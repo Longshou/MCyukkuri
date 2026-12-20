@@ -75,6 +75,12 @@ final class HabitatSeasonal {
         if(shade==null&&value!=null){BlockPos bed=value.bed(o.entity().getUUID());if(bed!=null&&o.entity().distanceToSqr(Vec3.atBottomCenterOf(bed))<=24*24)shade=bed;}
         return shade==null?null:new Rest(Task.SIESTA,shade);
     }
+    /** The rest the look found is still one this body may take (it has no urgent need, and today's siesta is not yet spent). */
+    boolean restHolds(Rest rest) {
+        return !o.entity().life().hasUrgentNeed()&&(rest.task()!=Task.SIESTA||siestaDay!=level().getDayTime()/24000);
+    }
+    /** Whether a portion may be handed on now (the cooldown after the last one is over). */
+    boolean shareReady() { return shareCooldown<=0; }
     /** Begins the rest {@link #peekRest} found. */
     void commitRest(Rest rest) {
         if(rest.task()==Task.SIESTA)siestaDay=level().getDayTime()/24000;

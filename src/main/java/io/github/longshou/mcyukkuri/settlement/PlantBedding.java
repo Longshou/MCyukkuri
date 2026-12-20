@@ -28,10 +28,11 @@ import net.minecraft.world.level.block.Block;
 
 /** A visible, interruptible harvest of one reachable plant block into one carried bedding portion. */
 public final class PlantBedding {
-    private record Target(BlockPos block, BlockState state, Vec3 stand, Vec3 touch) {}
+    /** A plant this body has found and could walk to: what a look remembers and {@link #begin} commits. */
+    public record Site(BlockPos block, BlockState state, Vec3 stand, Vec3 touch) {}
     private final YukkuriEntity entity;
     private final GoTo.Travel travel = new GoTo.Travel();
-    private Target target;
+    private Site target;
     private int contactTicks, elapsed;
     private int candidates, supportedSites, reachableSites;
     public PlantBedding(YukkuriEntity entity){this.entity=entity;}
@@ -67,11 +68,24 @@ public final class PlantBedding {
         if(Grazing.edible(state))return Grazing.yield(state);
         return ItemStack.EMPTY;
     }
+    /** The errand inside a running task: look for a plant and set about it at once. */
     public boolean find(BlockPos center,int radius,Predicate<BlockPos> allowed){
-        clearTarget();candidates=supportedSites=reachableSites=0;refused=false;if(!EventHooks.canEntityGrief(entity.level(),entity))return false;
+        clearTarget();
+        var site=look(center,radius,allowed);
+        return site!=null&&begin(site);
+    }
+    /** Starts toward a plant a look found, if it is still as it was seen. */
+    public boolean begin(Site site){
+        if(!EventHooks.canEntityGrief(entity.level(),entity)||!entity.level().hasChunkAt(site.block())
+                ||!entity.level().getBlockState(site.block()).equals(site.state())||!SurfaceApproach.supported(entity,site.stand()))return false;
+        clearTarget();target=site;return true;
+    }
+    /** Looks for a plant to gather from (spends one bedding search slot and changes nothing about the body's errand). */
+    public Site look(BlockPos center,int radius,Predicate<BlockPos> allowed){
+        candidates=supportedSites=reachableSites=0;refused=false;if(!EventHooks.canEntityGrief(entity.level(),entity))return null;
         // A crowd must not search in one tick, shared search budget; the first at a tuft takes it and the others find another.
-        if(!(entity.level() instanceof ServerLevel server))return false;
-        if(!SearchBudget.take(server,entity,Purpose.BEDDING)){refused=true;return false;}
+        if(!(entity.level() instanceof ServerLevel server))return null;
+        if(!SearchBudget.take(server,entity,Purpose.BEDDING)){refused=true;return null;}
         var plants=new ArrayList<BlockPos>();
         for(var pos:BlockPos.betweenClosed(center.offset(-radius,-1,-radius),center.offset(radius,2,radius)))
             if(allowed.test(pos)&&entity.level().hasChunkAt(pos)&&!material(entity.level().getBlockState(pos)).isEmpty())plants.add(pos.immutable());
@@ -90,11 +104,11 @@ public final class PlantBedding {
                 if(++paths>8)break;
                 if(!travel.admits(entity,stand))continue;reachableSites++;
                 if(visible(stand,touch,plant)){
-                    target=new Target(plant,state,stand,touch);return true;
+                    return new Site(plant,state,stand,touch);
                 }
             }
         }
-        return false;
+        return null;
     }
     private boolean visible(Vec3 feet,Vec3 point,BlockPos source){
         var hit=entity.level().clip(new ClipContext(feet.add(0,entity.getBbHeight()*.45,0),point,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,entity));

@@ -187,6 +187,9 @@ final class HabitatHomes {
             cancelRelocationSearch();
             SearchBudget.cancel(level,o.entity(),Purpose.DIG,0);
         }
+        var abandoned=relocationSearch;
+        if(abandoned!=null&&abandoned.createdTarget&&abandoned.movedIds.isEmpty()&&currentCore(abandoned.target)&&abandoned.target.residentIds().isEmpty())
+            abandoned.target.dismantle();
         pendingDig=null;homeContext=false;homeSearch=null;homeDimension=null;homeAnchor=null;relocationHome=null;relocationSearch=null;
         if(task==Task.DIG){dig=null;digWork=0;}roamTarget=null;
         if(task==Task.SURFACE_NEST){surfaceNest=null;surfacePlacing=0;}
@@ -356,31 +359,52 @@ final class HabitatHomes {
         return o.vagrant()&&EventHooks.canEntityGrief(level(),o.entity())
                 &&o.entity().life().nutrition()>=35&&o.entity().life().energy()>=30&&!level().isNight();
     }
-    Result vagrantProject() {
-        if(!vagrantWanted()){cancelVagrantProject();return Result.NOT_FOUND;}
+    /** What a vagrant could set about now. The target is already found by the look; {@code begin} commits it. */
+    record VagrantWork(String kind,Object target,Burrowing.Plan dig,SurfaceWork surface,BlockPos roam) {}
+    record SurfaceWork(SurfaceSite site,PlantBedding.Site bedding) {}
+    private boolean lookShort;
+    /** The household look of a vagrant: the next step of its search for an address, or null (read-only apart from the look's own memory). */
+    VagrantWork lookVagrant() {
+        if(!vagrantWanted()){cancelVagrantProject();return null;}
         if(pendingDig!=null&&!pendingDig.equals(digContext()))cancelVagrantProject();
-        if(searchWait>0)return pendingDig==null?Result.NOT_FOUND:deferVagrantProject();
-        searchWait=100;
-        if(pendingDig==null) {
-            var found=findHome();
-            if(found==Result.DEFERRED)return deferVagrantProject();
-            if(found==Result.FOUND)return Result.NOT_FOUND;
-            pendingDig=digContext();
-        }
-        var started=startDig();
-        if(started==Result.DEFERRED)return deferVagrantProject();
-        pendingDig=null;
-        if(started==Result.FOUND)return Result.FOUND;
-        var surface = startSurfaceNest();
-        if (surface != Result.NOT_FOUND) return surface;
-        return Result.of(roamWait<=0&&startRoam());
+        // A search for a registered home comes first and is the executor's work (it may place or claim a shelter).
+        if(pendingDig==null)return searchWait>0?null:new VagrantWork("find_home",null,null,null,null);
+        lookShort=false;
+        var dig=peekDig();
+        if(dig!=null)return new VagrantWork("dig",dig.mouth(),dig,null,null);
+        if(lookShort)return null;
+        var surface=peekSurfaceNest();
+        if(surface!=null)return new VagrantWork("surface_nest",surface.site().pos(),null,surface,null);
+        if(lookShort)return null;
+        var roam=roamWait<=0?peekRoam():null;
+        pendingDig=null;searchWait=100;
+        return roam==null?null:new VagrantWork("roam",roam,null,null,roam);
+    }
+    boolean beginVagrant(VagrantWork work) {
+        if(!vagrantWanted())return false;
+        if(work.kind().equals("find_home")){o.task(Task.FIND_HOME);o.resetTicks();return true;}
+        pendingDig=null;searchWait=100;
+        return switch(work.kind()) {
+            case "dig" -> beginDig(work.dig());
+            case "surface_nest" -> beginSurfaceNest(work.surface());
+            default -> beginRoam(work.roam());
+        };
+    }
+    /** The executor's slices of the registered-home search; a negative end leaves the dig to the next look. */
+    void tickFindHome() {
+        if(!vagrantWanted()){o.stop();return;}
+        var found=findHome();
+        if(found==Result.DEFERRED)return;
+        o.stop();
+        if(found==Result.NOT_FOUND)pendingDig=digContext();
     }
 
-    private record SurfaceSite(BlockPos pos, boolean covered) {}
+    record SurfaceSite(BlockPos pos, boolean covered) {}
 
-    private Result startSurfaceNest() {
+    /** The site a vagrant would lay a bed on and the bedding it would gather (read-only apart from the sites it has retired). */
+    private SurfaceWork peekSurfaceNest() {
         var entity = o.entity();
-        if (entity.family().carry().mouthBusy() || !o.carrying().isEmpty() && !HabitatLife.nestBedding(o.carrying())) return Result.NOT_FOUND;
+        if (entity.family().carry().mouthBusy() || !o.carrying().isEmpty() && !HabitatLife.nestBedding(o.carrying())) return null;
         var around = entity.blockPosition();
         // Interruptions can resume the errand. A refused site stays retired until the search moves to new ground.
         if (surfaceSearchAnchor == null || !around.closerThan(surfaceSearchAnchor, SURFACE_SEARCH)) {
@@ -402,25 +426,36 @@ final class HabitatHomes {
             if (!ShelterPlacement.surfacePreservesHomes(level(), pos)) continue;
             routes++;
             if (!entity.life().reachable(pos.south(2), false)) continue;
-            if (o.carrying().isEmpty() && !o.findSurfaceBedding(pos)) {
-                if (o.surfaceBeddingDeferred()) { o.retrySearch(); return Result.DEFERRED; }
-                continue;
+            PlantBedding.Site bedding = null;
+            if (o.carrying().isEmpty()) {
+                bedding = o.lookSurfaceBedding(pos);
+                if (bedding == null) {
+                    if (o.surfaceBeddingDeferred()) { o.retrySearch(); lookShort = true; return null; }
+                    continue;
+                }
             }
-            surfaceNest = pos;
-            surfacePlacing = 0;
-            boolean covered = site.covered();
-            o.task(Task.SURFACE_NEST);
-            o.resetTicks();
-            // No cave, no soil face and no cover in reach: it looks round for a hollow it cannot find before settling for the open.
-            if (!covered && !lookedForCover) {
-                lookedForCover = Performances.play(entity, "fear.no_cover_look",
-                        Facts.of("mood_bad").band(entity.mind().stage() == MindLife.Stage.CALM ? "calm" : "distressed"));
-            }
-            GameplayLog.event(entity, "settlement", "surface nest begin site={} covered={} reason={}", pos, covered,
-                    covered ? "no_cave_or_soil_face" : "no_cave_soil_face_or_cover");
-            return Result.FOUND;
+            return new SurfaceWork(site, bedding);
         }
-        return Result.NOT_FOUND;
+        return null;
+    }
+
+    private boolean beginSurfaceNest(SurfaceWork work) {
+        var entity = o.entity();
+        var pos = work.site().pos();
+        if (work.bedding() != null && !o.beginBedding(work.bedding())) return false;
+        surfaceNest = pos;
+        surfacePlacing = 0;
+        boolean covered = work.site().covered();
+        o.task(Task.SURFACE_NEST);
+        o.resetTicks();
+        // No cave, no soil face and no cover in reach: it looks round for a hollow it cannot find before settling for the open.
+        if (!covered && !lookedForCover) {
+            lookedForCover = Performances.play(entity, "fear.no_cover_look",
+                    Facts.of("mood_bad").band(entity.mind().stage() == MindLife.Stage.CALM ? "calm" : "distressed"));
+        }
+        GameplayLog.event(entity, "settlement", "surface nest begin site={} covered={} reason={}", pos, covered,
+                covered ? "no_cave_or_soil_face" : "no_cave_soil_face_or_cover");
+        return true;
     }
 
     boolean canBuildSurfaceNest() {
@@ -484,7 +519,6 @@ final class HabitatHomes {
         GameplayLog.limited(o.entity(), "settlement", reason, 200, "surface nest not laid reason={} site={}", reason, surfaceNest);
         o.stop();
     }
-    private Result deferVagrantProject() { searchWait=20;o.retrySearch();return Result.DEFERRED; }
     /** Soil faces a vagrant looks over for a new hollow: the reach it knows homes in (HomeSearch takes registered homes from
      *  24 blocks). Its sliced home search runs while it strolls on (a vagrant roams about 21 blocks), so a mound next to where
      *  it began is still in sight when the search ends. */
@@ -500,17 +534,14 @@ final class HabitatHomes {
         var worker = Encounter.standingOccupant(o.entity(), Vec3.atBottomCenterOf(stand));
         return worker != null && Behaviors.SHELTER_DIG.equals(worker.habitat().activity()) && Senses.sees(o.entity(), worker);
     }
-    private Result startDig() {
-        if(!SearchBudget.take(level(),o.entity(),Purpose.DIG))return Result.DEFERRED;
+    /** The hollow a vagrant would dig (a retained one first), read-only apart from the search budget it spends. */
+    private Burrowing.Plan peekDig() {
+        if(!SearchBudget.take(level(),o.entity(),Purpose.DIG)){lookShort=true;o.retrySearch();return null;}
         int want=wantedCells();
         Burrowing.Plan best=null;
         if(resumeMouth!=null) {
             var again=Burrowing.plan(level(),resumeMouth,resumeDirection,want);
-            if(again!=null&&!digStandTaken(resumeMouth)&&o.entity().life().reachable(resumeMouth,false)){
-                dig=again;extending=false;digIndex=0;digWork=0;o.task(Task.DIG);o.resetTicks();
-                GameplayLog.limited(o.entity(),"habitat","dig_start",200,"dig resumed mouth={} cells={}",dig.mouth(),dig.cells().size());return Result.FOUND;
-            }
-            resumeMouth=null;resumeDirection=null;
+            if(again!=null&&!digStandTaken(resumeMouth)&&o.entity().life().reachable(resumeMouth,false))return again;
         }
         // Plan with block checks first. One entrance uses one route test even if it has more than one dig direction.
         var origin=o.entity().blockPosition();
@@ -532,11 +563,17 @@ final class HabitatHomes {
         if(best==null) {
             GameplayLog.limited(o.entity(),"habitat","dig_none",1200,"dig search found no hollow radius={} faces={} plans={} routesTested={}",
                     DIG_SEARCH,faces.size(),plans.size(),routes);
-            return Result.NOT_FOUND;
+            return null;
         }
-        resumeMouth=best.mouth();resumeDirection=best.dig();
-        dig=best;extending=false;digIndex=0;digWork=0;o.task(Task.DIG);o.resetTicks();
-        GameplayLog.event(o.entity(),"habitat","dig begin mouth={} cells={}",dig.mouth(),dig.cells().size());return Result.FOUND;
+        return best;
+    }
+    private boolean beginDig(Burrowing.Plan plan) {
+        boolean resumed=plan.mouth().equals(resumeMouth);
+        resumeMouth=plan.mouth();resumeDirection=plan.dig();
+        dig=plan;extending=false;digIndex=0;digWork=0;o.task(Task.DIG);o.resetTicks();
+        if(resumed)GameplayLog.limited(o.entity(),"habitat","dig_start",200,"dig resumed mouth={} cells={}",dig.mouth(),dig.cells().size());
+        else GameplayLog.event(o.entity(),"habitat","dig begin mouth={} cells={}",dig.mouth(),dig.cells().size());
+        return true;
     }
     boolean extensionWanted(ShelterBlockEntity value) {
         if(extendWait>0)return false;
@@ -545,19 +582,25 @@ final class HabitatHomes {
                 &&!o.entity().independence().householdOuting()&&o.carrying().isEmpty()&&!o.hasNestProject();
     }
     /** The family has outgrown the cave: scrape one more cell out of the wall, away from the doorway. */
-    boolean startExtension(ShelterBlockEntity value) {
-        extendWait=2400;
+    /** Read-only apart from the look's own memory: the cell the family would scrape out next, or null (and a long pause). */
+    Burrowing.Plan lookExtension(ShelterBlockEntity value) {
         var plan=Burrowing.extension(level(),value);
         noExtension=plan==null;
-        if(plan==null)return false;
+        if(plan==null)extendWait=2400;
+        return plan;
+    }
+    boolean startExtension(ShelterBlockEntity value,Burrowing.Plan plan) {
+        extendWait=2400;
         dig=plan;extending=true;digIndex=0;digWork=0;o.task(Task.DIG);o.resetTicks();
         GameplayLog.event(o.entity(),"habitat","dig extension home={} cells={}",value.getBlockPos(),dig.cells().size());return true;
     }
     // ---- moving the household to a bigger home
     boolean relocationPending() { return relocationSearch!=null; }
     private int shortagePatience() { return SHORTAGE_BASE+SHORTAGE_PATIENCE*o.entity().life().personality().selfControl(); }
-    boolean relocationWanted(ShelterBlockEntity value) {
-        if(moveWait>0||!o.handlesLostHome()||o.unavailable()||!o.entity().family().adult()
+    boolean relocationWanted(ShelterBlockEntity value) { return moveWait==0&&relocationHeld(value); }
+    /** Whether the household still has the need and the means to move (the pause after a move or a failure not counted). */
+    boolean relocationHeld(ShelterBlockEntity value) {
+        if(!o.handlesLostHome()||o.unavailable()||!o.entity().family().adult()
                 ||o.entity().mind().feeling().mourning()||o.entity().life().hasUrgentNonFoodNeed()
                 || !o.carrying().isEmpty()||o.hasNestProject())return false;
         var mate=mate();
@@ -575,34 +618,34 @@ final class HabitatHomes {
     void addressChanged() {
         shortFoodTicks=0;denFound=false;noExtension=false;
     }
-    /** Nearby residents move as a household, assigning adults before dependent young who share their beds. */
-    Result relocate(ShelterBlockEntity old) {
-        if(relocationSearch==null&&!o.address().equals(relocationHome)) {
-            cancelRelocationSearch();
-            relocationHome=o.address();relocationGeneration=generation();
-        }
-        if(relocationSearch==null) {
-            relocationSearch=new RelocationSearch(this,old,deficit(old));
-            GameplayLog.event(o.entity(),"habitat","relocate begin home={} movers={} requiredCells={} reason={}",
-                    relocationHome,relocationSearch.movers.size(),relocationSearch.minimum,relocationSearch.deficit);
-        }
-        return advanceRelocation();
+    /** The household look: a search for a better home begins. This is memory only; the search reads the world and changes nothing. */
+    void lookRelocation(ShelterBlockEntity old) {
+        if(relocationSearch!=null)return;
+        cancelRelocationSearch();
+        relocationHome=o.address();relocationGeneration=generation();
+        relocationSearch=new RelocationSearch(this,old,deficit(old));
     }
-    Result continueRelocation() { return relocationSearch==null?Result.NOT_FOUND:advanceRelocation(); }
-    private Result advanceRelocation() {
-        var lease=SearchBudget.request(level(),o.entity(),Purpose.RELOCATE,relocationGeneration,SearchBudget.RELOCATION_SEARCH_SLICE);
-        if(lease==null){moveWait=20;o.retrySearch();return Result.DEFERRED;}
-        try(lease;var scope=lease.bind(o.entity())) { return relocate(lease); }
-    }
-    private Result relocate(Lease lease) {
+    /** The search has found the destination the household could move to. */
+    boolean relocationFound() { return relocationSearch!=null&&(relocationSearch.target!=null||relocationSearch.best!=null); }
+    BlockPos relocationTarget() {
         var search=relocationSearch;
-        if(search==null)return Result.NOT_FOUND;
+        return search.target!=null?search.target.getBlockPos():search.best.center();
+    }
+    /** Clock: one slice of the read-only search for a destination (nothing is placed and nobody is assigned). */
+    void searchRelocation() {
+        if(relocationSearch==null||relocationFound())return;
+        var lease=SearchBudget.request(level(),o.entity(),Purpose.RELOCATE,relocationGeneration,SearchBudget.RELOCATION_SEARCH_SLICE);
+        if(lease==null){moveWait=20;o.retrySearch();return;}
+        try(lease;var scope=lease.bind(o.entity())) { scan(); }
+    }
+    private void scan() {
+        var search=relocationSearch;
         // A missing core is a real starting condition. A subsequent replacement still ends this search.
-        if(!sourceCurrent(search))return abandonRelocation(search,"source_changed");
+        if(!sourceCurrent(search)){abandonRelocation(search,"source_changed");return;}
         if(search.core<search.cores.size()) {
             var core=search.cores.get(search.core++);
             SearchBudget.probe(level());
-            if(!currentCore(core))return Result.DEFERRED;
+            if(!currentCore(core))return;
             if(!core.getBlockPos().equals(search.old)&&core.residentIds().isEmpty()&&core.kind()==ShelterBlock.Kind.BURROW
                     &&core.sound()&&core.capacity()>=search.minimum
                     &&(!search.deficit.equals("food_shortage") || nearbyFood(core.entrance()))
@@ -612,7 +655,7 @@ final class HabitatHomes {
                 double score=fit(core.capacity(),core.capacity(),o.householdNeed(),o.entity().distanceToSqr(Vec3.atBottomCenterOf(core.getBlockPos())));
                 if(score<search.targetScore){search.target=core;search.targetScore=score;}
             }
-            return Result.DEFERRED;
+            return;
         }
         if(search.target==null&&search.best==null&&(search.cells.hasNext()||search.pendingCell!=null)) {
             BlockPos pos=search.pendingCell;
@@ -624,18 +667,18 @@ final class HabitatHomes {
                     pos=search.cells.next().immutable();
                     SearchBudget.probe(level());
                     if(level().hasChunkAt(pos)&&NaturalShelter.enclosed(level(),pos)) {
-                        if(light>0) { search.pendingCell=pos; return Result.DEFERRED; }
+                        if(light>0) { search.pendingCell=pos; return; }
                         break;
                     }
                     pos=null; light++;
                 }
-                if(pos==null&&search.cells.hasNext())return Result.DEFERRED;
+                if(pos==null&&search.cells.hasNext())return;
             }
             if(pos!=null) {
-                if(resumed) { SearchBudget.probe(level()); if(!level().hasChunkAt(pos)||!NaturalShelter.enclosed(level(),pos))return Result.DEFERRED; }
-                if(!EventHooks.canEntityGrief(level(),o.entity()))return abandonRelocation(search,"placement_denied");
+                if(resumed) { SearchBudget.probe(level()); if(!level().hasChunkAt(pos)||!NaturalShelter.enclosed(level(),pos))return; }
+                if(!EventHooks.canEntityGrief(level(),o.entity())){abandonRelocation(search,"placement_denied");return;}
                 if(search.deficit.equals("food_shortage")&&!nearbyFood(pos)
-                        ||search.deficit.equals("predator_at_den")&&pos.distSqr(search.old)<144)return Result.DEFERRED;
+                        ||search.deficit.equals("predator_at_den")&&pos.distSqr(search.old)<144)return;
                 for(var direction:Direction.Plane.HORIZONTAL) {
                     var candidate=new ShelterPlacement.Plan(pos,ShelterBlock.Kind.BURROW,direction);
                     if(!ShelterPlacement.canPlace(level(),candidate))continue;
@@ -645,21 +688,40 @@ final class HabitatHomes {
                         if(routeFromGround(o.entity(),pos)) {search.best=candidate;search.bestCells=size;}
                     }
                 }
-                return Result.DEFERRED;
+                return;
             }
         }
-        if(search.target==null&&search.best!=null) {
-            if(!level().hasChunkAt(search.best.center()))return abandonRelocation(search,"destination_unloaded");
+        if(search.target==null&&search.best==null)abandonRelocation(search,"no_destination");
+    }
+    /** Executor: the household sets about the move to the destination the look found. */
+    boolean beginRelocation() {
+        var search=relocationSearch;
+        GameplayLog.event(o.entity(),"habitat","relocate begin home={} movers={} requiredCells={} reason={}",
+                relocationHome,search.movers.size(),search.minimum,search.deficit);
+        o.task(Task.RELOCATE_ASSIGN);o.resetTicks();
+        return true;
+    }
+    /** Executor: one slice of the move (placing the burrow, assigning one mover); false once it is done or has ended. */
+    boolean tickRelocationAssign() {
+        if(relocationSearch==null)return false;
+        var lease=SearchBudget.request(level(),o.entity(),Purpose.RELOCATE,relocationGeneration,SearchBudget.RELOCATION_SEARCH_SLICE);
+        if(lease==null)return true;
+        try(lease;var scope=lease.bind(o.entity())) { return assign(lease); }
+    }
+    private boolean assign(Lease lease) {
+        var search=relocationSearch;
+        if(!sourceCurrent(search)){abandonRelocation(search,"source_changed");return false;}
+        if(search.target==null) {
+            if(!level().hasChunkAt(search.best.center())){abandonRelocation(search,"destination_unloaded");return false;}
             var placed=ShelterPlacement.place(level(),search.best);
-            if(placed==null)return abandonRelocation(search,"placement_failed");
+            if(placed==null){abandonRelocation(search,"placement_failed");return false;}
             search.target=placed.shelter();
             search.createdTarget=true;
-            if(!usableRelocationTarget(search)) { placed.rollback(level());return abandonRelocation(search,"destination_unusable"); }
+            if(!usableRelocationTarget(search)) { placed.rollback(level());abandonRelocation(search,"destination_unusable");return false; }
         }
-        if(search.target==null)return abandonRelocation(search,"no_destination");
         // Before the first arrival this requires a vacant, sound burrow large enough for the
         // whole household. On every later slice it admits only residents moved by this operation.
-        if(!usableRelocationTarget(search))return abandonRelocation(search,"destination_changed");
+        if(!usableRelocationTarget(search)){abandonRelocation(search,"destination_changed");return false;}
         if(search.mover<search.movers.size()) {
             var id=search.movers.get(search.mover++);
             if(level().getEntity(id) instanceof YukkuriEntity mover&&mover.isAlive()&&mover.distanceToSqr(o.entity())<=32*32
@@ -669,7 +731,7 @@ final class HabitatHomes {
                 boolean needsCarry=!mover.family().adult()&&mover.childhood().shouldStayWithParents();
                 boolean sealed=search.oldCore!=null&&DenBarrier.sealed(search.oldCore);
                 if(!carried&&!needsCarry&&!sealed&&!routeFromGround(mover,search.target.entrance()))
-                    return Result.DEFERRED;
+                    return true;
                 mover.life().trustRoutes(true);
                 boolean self=mover==o.entity();
                 if(self)relocatingSelf=true;
@@ -680,13 +742,13 @@ final class HabitatHomes {
                 }
                 finally{if(self)relocatingSelf=false;mover.life().trustRoutes(false);}
             }
-            return Result.DEFERRED;
+            return true;
         }
-        if(!search.movedIds.contains(o.entity().getUUID()))return abandonRelocation(search,"initiator_could_not_move");
+        if(!search.movedIds.contains(o.entity().getUUID())){abandonRelocation(search,"initiator_could_not_move");return false;}
         for(var id:search.movedIds)if(level().getEntity(id) instanceof YukkuriEntity mover
                 &&(mover.family().adult()||!mover.childhood().shouldStayWithParents()))
             mover.habitat().startRelocationTravel(search.target.bed(id));
-        return Result.FOUND;
+        return false;
     }
     boolean travelContinues() {
         var target=o.shelter();
@@ -835,8 +897,8 @@ final class HabitatHomes {
         o.stop();
     }
     /** No soil face to dig into here: walk on a good way and look again. */
-    private boolean startRoam() {
-        if(ShelterBlock.foundInterior(level(),o.entity().blockPosition())!=null)return false;
+    private BlockPos peekRoam() {
+        if(ShelterBlock.foundInterior(level(),o.entity().blockPosition())!=null)return null;
         roamWait=300;
         int tests=0;
         int span=40;
@@ -849,10 +911,13 @@ final class HabitatHomes {
             if(!level().hasChunkAt(ground)||ShelterBlock.foundInterior(level(),ground)!=null||!o.entity().life().dryStand(ground))continue;
             // Two route tests a turn; the rest of the eight draws come on the next turns (75 ticks later, 300 in all).
             if(!o.entity().life().reachable(ground,false)){if(++tests==2){roamWait=75;break;}continue;}
-            SearchBudget.cancel(level(),o.entity(),Purpose.DIG,0);
-            roamTarget=ground;o.task(Task.ROAM);o.resetTicks();return true;
+            return ground.immutable();
         }
-        return false;
+        return null;
+    }
+    private boolean beginRoam(BlockPos ground) {
+        SearchBudget.cancel(level(),o.entity(),Purpose.DIG,0);
+        roamTarget=ground;o.task(Task.ROAM);o.resetTicks();return true;
     }
     void tickRoam() {
         if(roamTarget==null){o.stop();return;}

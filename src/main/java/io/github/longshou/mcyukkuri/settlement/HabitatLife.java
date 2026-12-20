@@ -58,7 +58,9 @@ public final class HabitatLife {
     enum Task {
         NONE(0), DIG(900), ROAM(700), FOOD(400), PICKUP(400), HARVEST(400), DEPOSIT(400), CLEAN(400), SHARE(400),
         STAY(0), SIESTA(1200), NEST_PICKUP(600), NEST_HARVEST(600), NEST_BUILD(600), SURFACE_NEST(400),
-        GRAIN_TAKE(400), GRAIN_PUT(400), RATION(400), RELOCATE(1200), CHECK_PILE(0), CLEAR_DOOR(0);
+        GRAIN_TAKE(400), GRAIN_PUT(400), RATION(400), RELOCATE(1200), CHECK_PILE(0), CLEAR_DOOR(0),
+        /** The executor's slices of a household move (placing the burrow, assigning each mover) and of a vagrant's registered-home search. */
+        RELOCATE_ASSIGN(900), FIND_HOME(600);
 
         private final int limit;
         Task(int limit) { this.limit = limit; }
@@ -216,7 +218,7 @@ public final class HabitatLife {
             tag.putInt("Ticks",ticks);if(targetBlock!=null)tag.putString("Target",targetBlock.toShortString());return tag;}
     public String activity() { return task==Task.RELOCATE?Behaviors.RETURN_HOME:task==Task.CLEAN?Behaviors.SHELTER_CLEAN:task==Task.SURFACE_NEST?homes.surfaceNestActivity(plants):task==Task.NEST_BUILD?nestActivity():(task==Task.NEST_HARVEST||task==Task.HARVEST)
             &&plants.harvesting()?Behaviors.NEST_HARVEST:task==Task.NEST_PICKUP||task==Task.NEST_HARVEST?Behaviors.NEST_GATHER:task==Task.DEPOSIT||task==Task.SHARE
-            ||task==Task.GRAIN_PUT?Behaviors.SHELTER_CARRY:task==Task.STAY||task==Task.SIESTA||task==Task.CHECK_PILE?Behaviors.IDLE:task==Task.ROAM?Behaviors.ROAM:task==Task.DIG?Behaviors.SHELTER_DIG:task==Task.HARVEST||task==Task.PICKUP?Behaviors.SHELTER_GATHER:Behaviors.SHELTER_STOCK; }
+            ||task==Task.GRAIN_PUT?Behaviors.SHELTER_CARRY:task==Task.STAY||task==Task.SIESTA||task==Task.CHECK_PILE||task==Task.RELOCATE_ASSIGN||task==Task.FIND_HOME?Behaviors.IDLE:task==Task.ROAM?Behaviors.ROAM:task==Task.DIG?Behaviors.SHELTER_DIG:task==Task.HARVEST||task==Task.PICKUP?Behaviors.SHELTER_GATHER:Behaviors.SHELTER_STOCK; }
     private String nestActivity(){
         var value=shelter();if(value==null||targetBlock==null||!SurfaceApproach.arrived(entity,Vec3.atBottomCenterOf(targetBlock)))return Behaviors.NEST_CARRY;
         int phase=value.nestWork(entity.getUUID())%60;return phase<20?Behaviors.NEST_PLACE:phase<40?Behaviors.NEST_SPREAD:Behaviors.NEST_PRESS;
@@ -322,9 +324,10 @@ public final class HabitatLife {
         if(entity.inert()||entity.profile().houseBody())return;
         if(carrying().isEmpty())moveLoad=false;
         if(loss!=null&&!respondingToRaid())loss=null;
-        if(homes.relocationPending()&&!active()&&ready()&&!outingBlocksMaintenance())homes.continueRelocation();
+        if(homes.relocationPending()&&!active()&&ready()&&!outingBlocksMaintenance())homes.searchRelocation();
         if(hasNestProject()&&(!nestProjectValid()||!active()&&ready()&&!housedNow()))cancelNestProject();
         if(wait>0)wait--;
+        if(lookDue())look();
         homes.clock();
         seasonal.clock();
         if(entity.tickCount%100!=0)return;
@@ -441,30 +444,41 @@ public final class HabitatLife {
     }
     private boolean housedNow() { var value=shelter();return value!=null&&value.usable(entity); }
 
-    /** One thing this body could set about now: {@code target} is what it already knows (null for an errand of its own), {@code start} commits. */
-    private record Plan(String id,Object target,BooleanSupplier start) {}
+    /** One thing this body could set about now: {@code target} is what it already knows (null for an errand of its own),
+     *  {@code holds} re-reads at begin what the look saw, and {@code start} commits. */
+    private record Plan(String id,Object target,BooleanSupplier holds,BooleanSupplier start) {}
     /** The household look: what the body made of its home the last time its work clock ran out. It remembers and never commits. */
     private List<Plan> looked=List.of();
     private int lookGeneration;
     private BlockPos lookedAt;
-    private static Plan plan(String id,Object target,BooleanSupplier start) { return new Plan(id,target,start); }
+    private static Plan plan(String id,Object target,BooleanSupplier holds,BooleanSupplier start) { return new Plan(id,target,holds,start); }
 
-    /** The standing offers of this resident: the plans of the last look, and the raid check and recovery that cannot wait for the clock. */
+    private boolean lookDue() {
+        return wait==0&&!active()&&!carryingGarbage()&&!homes.relocationPending()&&ready()&&!outingBlocksMaintenance();
+    }
+    /** The body's own look round its home, on its work clock (not an offer: reading offers changes nothing). */
+    private void look() {
+        wait=(int)(60/entity.species().traits().chore());
+        lookGeneration++;
+        looked=routine();lookedAt=address();
+    }
+    /** Plans that do not wait for the clock, then the plans of the last look (those made for another address are stale). */
+    private List<Plan> plans(int[] urgent) {
+        var all=new ArrayList<>(prelude());
+        urgent[0]=all.size();
+        if(!homes.relocationPending()&&Objects.equals(lookedAt,address()))all.addAll(looked);
+        return all;
+    }
+
+    /** The standing offers of this resident: read-only. */
     public List<Desire> offers() {
         if(carryingGarbage())return List.of();
         if(task==Task.RELOCATE)return canContinue()?List.of(offer("relocating",null,90,0)):List.of();
-        if(!ready()||outingBlocksMaintenance()||homes.relocationPending())return List.of();
-        if(!Objects.equals(lookedAt,address()))looked=List.of(); // plans made for another address are stale
-        if(wait==0) {
-            wait=(int)(60/entity.species().traits().chore());
-            lookGeneration++;
-            looked=routine();lookedAt=address();
-        }
-        var urgent=prelude();
-        var all=new ArrayList<>(urgent);
-        all.addAll(looked);
+        if(!ready()||outingBlocksMaintenance())return List.of();
+        var urgent=new int[1];
+        var all=plans(urgent);
         var out=new ArrayList<Desire>(all.size());
-        for(int i=0;i<all.size();i++)out.add(offer(all.get(i).id(),all.get(i).target(),i<urgent.size()?85:70,i));
+        for(int i=0;i<all.size();i++)out.add(offer(all.get(i).id(),all.get(i).target(),i<urgent[0]?85:70,i));
         return out;
     }
     private Desire offer(String id,Object target,double desire,int rank) {
@@ -474,26 +488,36 @@ public final class HabitatLife {
     public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         var want=offer.desire();
         if(task==Task.RELOCATE)return "relocating".equals(want.intentId());
-        var all=new ArrayList<>(prelude());
-        all.addAll(looked);
-        var chosen=all.stream().filter(p->p.id().equals(want.intentId())&&Objects.equals(p.target(),want.target())).findFirst().orElse(null);
+        var chosen=plans(new int[1]).stream().filter(p->p.id().equals(want.intentId())&&Objects.equals(p.target(),want.target())).findFirst().orElse(null);
+        if(chosen==null)return false;
+        if(!chosen.holds().getAsBoolean()) {
+            GameplayLog.limited(entity,"habitat","plan_stale",200,"plan dropped id={} target={} reason=no_longer_holds",chosen.id(),chosen.target());
+            looked=looked.stream().filter(p->p!=chosen).toList();
+            return false;
+        }
         looked=List.of();
-        return chosen!=null&&chosen.start().getAsBoolean();
+        return chosen.start().getAsBoolean();
     }
     public ExecutorGate.Step advance() {
         if(!active())return ExecutorGate.Step.DONE;
         tickGoal();
         return active()?ExecutorGate.Step.RUNNING:ExecutorGate.Step.DONE;
     }
-    /** Plans that do not wait for the clock: looking towards a witnessed theft, and taking back the portion this keeper just out-puffed a thief for. */
+    /** Plans that do not wait for the clock: the household move once its destination is found, looking towards a witnessed theft,
+     *  and taking back the portion this keeper just out-puffed a thief for. */
     private List<Plan> prelude() {
         var out=new ArrayList<Plan>(2);
-        if(respondingToRaid()){out.add(plan("check_pile",null,()->{task=Task.CHECK_PILE;ticks=0;return true;}));return out;}
+        if(homes.relocationPending()) {
+            if(homes.relocationFound())out.add(plan("relocate",homes.relocationTarget(),
+                    ()->homes.relocationFound()&&homes.relocationHeld(shelter()),homes::beginRelocation));
+            return out;
+        }
+        if(respondingToRaid()){out.add(plan("check_pile",null,this::respondingToRaid,()->{task=Task.CHECK_PILE;ticks=0;return true;}));return out;}
         var value=shelter();
         if(carrying().isEmpty()&&freeForWork()&&fitForWork()&&value!=null&&value.usable(entity)) {
             var item=recoveredItem;
             if(recoverable(value,item)&&entity.life().reachable(item.blockPosition(),false))
-                out.add(plan("recover",item.getUUID(),()->beginPickup(item)));
+                out.add(plan("recover",item.getUUID(),()->carrying().isEmpty()&&freeForWork()&&fitForWork()&&recoverable(value,item),()->beginPickup(item)));
         }
         return out;
     }
@@ -501,45 +525,44 @@ public final class HabitatLife {
         if(!item.isAlive()||item.hasPickUpDelay())return false;
         targetItem=item;task=Task.PICKUP;ticks=0;return true;
     }
-    /** The household moves only if, when it sets about it, the home it holds still has the deficit that made it look. */
-    private Plan relocatePlan() {
-        return plan("relocate",null,()->{
-            var now=shelter();
-            if(!homes.relocationWanted(now))return false;
-            homes.relocate(now);return task==Task.RELOCATE;});
-    }
-    /** Read-only: everything the household could do now, in the order the old chores came. */
+    private boolean hungryAndEmpty() { return carrying().isEmpty()&&entity.life().canEat(); }
+    /** Everything the household could do now, in the order the old chores came. The look may spend search budget and keep its own
+     *  memory (what it found), and nothing else: every start is a plan that {@code begin} commits. */
     private List<Plan> routine() {
         var out=new ArrayList<Plan>();
         var value=shelter();boolean housed=value!=null&&value.usable(entity);
         if(!housed&&homes.relocationWanted(value)) {
-            out.add(relocatePlan());
+            homes.lookRelocation(value);
             return out;
         }
         if(!housed) {
             if(hasNestProject())return out; // tick() drops a nest project with no valid home
             if(residence()==Residence.HOUSED&&home==null)
                 GameplayLog.limited(entity,"habitat","care.housed",6000,"housed by care nest address={} no vagrant project",entity.life().homeStand());
-            if(freeForWork()&&!entity.mind().feeling().mourning()&&!entity.mind().feeling().prefersPartingGaze()&&homes.vagrantWanted())
-                out.add(plan("vagrant",null,()->homes.vagrantProject()==Result.FOUND));
+            if(freeForWork()&&!entity.mind().feeling().mourning()&&!entity.mind().feeling().prefersPartingGaze()&&homes.vagrantWanted()) {
+                var work=homes.lookVagrant();
+                if(work!=null)out.add(plan("vagrant_"+work.kind(),work.target(),()->freeForWork()&&homes.vagrantWanted(),()->homes.beginVagrant(work)));
+            }
             addRest(out,null);
             return out;
         }
         if(entity.forageTrip().provisioningFirst())return out;
         var clearance=doorway.peek(value);
-        if(clearance!=null)out.add(plan("clear_door",clearance.remains().getUUID(),()->{
+        if(clearance!=null)out.add(plan("clear_door",clearance.remains().getUUID(),()->clearance.remains().isAlive()&&housedNow(),()->{
             if(!doorway.begin(value,clearance))return false;
             task=Task.CLEAR_DOOR;ticks=0;return true;}));
         boolean outing=entity.independence().householdOuting();
-        if(carrying().isEmpty()&&entity.life().canEat()) {
+        if(hungryAndEmpty()) {
             if(value.hasFoodFor(entity)) {
                 if(!entity.wintering().usesWinterStores()) {
                     var bed=value.bed(entity.getUUID());
-                    out.add(plan("food",bed,()->{task=Task.FOOD;targetBlock=bed;ticks=0;return true;}));
+                    out.add(plan("food",bed,()->hungryAndEmpty()&&value.hasFoodFor(entity)&&!entity.wintering().usesWinterStores(),
+                            ()->{task=Task.FOOD;targetBlock=bed;ticks=0;return true;}));
                 }
             } else if(!outing) {
                 var meal=peekGranaryTake();
-                if(meal!=null)out.add(plan("granary_take",meal.pile().getBlockPos(),()->{
+                if(meal!=null)out.add(plan("granary_take",meal.pile().getBlockPos(),
+                        ()->hungryAndEmpty()&&!value.hasFoodFor(entity)&&!meal.pile().isRemoved(),()->{
                     if(!beginGranary(Task.GRAIN_TAKE,meal.pile()))return false;
                     stealing=meal.stealing();return true;}));
             }
@@ -547,35 +570,39 @@ public final class HabitatLife {
         if(!freeForWork())return out;
         if(carrying().isEmpty()&&!outing) {
             var pile=rationPile(value);
-            if(pile!=null)out.add(plan("ration",pile.getBlockPos(),()->beginGranary(Task.RATION,pile)));
+            if(pile!=null)out.add(plan("ration",pile.getBlockPos(),()->carrying().isEmpty()&&freeForWork()&&!pile.isRemoved(),()->beginGranary(Task.RATION,pile)));
             addRest(out,value);
         }
         boolean gazing=entity.mind().feeling().prefersPartingGaze();
         if(gazing) {
             if(!stockFirst()||!carrying().isEmpty()&&!carrying().is(YukkuriEntity.FOOD))return out;
         } else {
-            if(nestEligible(value))out.add(plan("nest",value.getBlockPos(),()->startNest(value)));
-            if(homes.extensionWanted(value))out.add(plan("extension",value.getBlockPos(),()->homes.startExtension(value)));
+            var nest=peekNest(value);
+            if(nest!=null)out.add(plan("nest",nest.target(value),()->nestEligible(value),()->startNest(value,nest)));
+            if(homes.extensionWanted(value)) {
+                var dig=homes.lookExtension(value);
+                if(dig!=null)out.add(plan("extension",value.getBlockPos(),()->homes.extensionWanted(value),()->homes.startExtension(value,dig)));
+            }
             if(homes.relocationWanted(value)) {
-                out.add(relocatePlan());
+                homes.lookRelocation(value);
                 return out;
             }
         }
         if(hasNestProject())return out;
         // Young residents eat and observe the season, but do not maintain the household before their nest gate.
         if(!entity.family().adult()&&!entity.childhood().canLiveIndependently()) {
-            if(!carrying().isEmpty()&&entity.life().dryStand(entity.blockPosition()))out.add(plan("set_down",null,()->{dropCarrying();return true;}));
+            if(!carrying().isEmpty()&&entity.life().dryStand(entity.blockPosition()))out.add(plan("set_down",null,()->!carrying().isEmpty(),()->{dropCarrying();return true;}));
             return out;
         }
         if(!gazing) {
             var shared=seasonal.peekShare(value);
-            if(shared!=null)out.add(plan("share",shared,()->{seasonal.shareStart(shared);return true;}));
+            if(shared!=null)out.add(plan("share",shared,()->carrying().isEmpty()&&seasonal.shareReady(),()->{seasonal.shareStart(shared);return true;}));
         }
         if(carrying().isEmpty()&&(entity.settlement().society().dejected()||!entity.settlement().duties().carrying().isEmpty()))return out;
         boolean mayWork=EventHooks.canEntityGrief(level(),entity)&&fitForWork();
         if(!carrying().isEmpty()) {
-            if(!mayWork)out.add(plan("set_down",null,()->{dropCarrying();return true;}));
-            else out.add(plan(carrying().is(ModItems.WASTE.get())?"clean":"deposit",null,
+            if(!mayWork)out.add(plan("set_down",null,()->!carrying().isEmpty(),()->{dropCarrying();return true;}));
+            else out.add(plan(carrying().is(ModItems.WASTE.get())?"clean":"deposit",null,()->!carrying().isEmpty()&&EventHooks.canEntityGrief(level(),entity)&&fitForWork(),
                     ()->{task=carrying().is(ModItems.WASTE.get())?Task.CLEAN:Task.DEPOSIT;ticks=0;return true;}));
             return out;
         }
@@ -586,14 +613,18 @@ public final class HabitatLife {
                     &&(wantsMaterial(value,it.getItem())||recoverable(value,it)))
                     .stream().sorted(Comparator.<ItemEntity>comparingDouble(entity::distanceToSqr)).limit(3)
                     .filter(it->entity.life().reachable(it.blockPosition(),false)).findFirst().orElse(null);
-            if(item!=null){var found=item;out.add(plan("pickup",found.getUUID(),()->beginPickup(found)));}
+            if(item!=null){var found=item;out.add(plan("pickup",found.getUUID(),()->carrying().isEmpty()&&freeForWork()&&fitForWork()&&found.isAlive(),()->beginPickup(found)));}
         }
-        if(harvestWanted(value))out.add(plan("harvest",null,this::beginHarvest));
+        if(harvestWanted(value)) {
+            var site=plants.look(entity.blockPosition(),8,pos->true);
+            if(site!=null)out.add(plan("harvest",site.block(),()->carrying().isEmpty()&&harvestWanted(value)&&mayWorkNow(),()->beginHarvest(site)));
+        }
         return out;
     }
+    private boolean mayWorkNow() { return EventHooks.canEntityGrief(level(),entity)&&fitForWork(); }
     private void addRest(List<Plan> out,ShelterBlockEntity value) {
         var rest=seasonal.peekRest(value);
-        if(rest!=null)out.add(plan("rest",rest.at(),()->{seasonal.commitRest(rest);return true;}));
+        if(rest!=null)out.add(plan("rest",rest.at(),()->seasonal.restHolds(rest),()->{seasonal.commitRest(rest);return true;}));
     }
     static boolean nestBedding(ItemStack stack) {
         return stack.is(ItemTags.LEAVES)||stack.is(Items.SHORT_GRASS)||stack.is(Items.WHEAT);
@@ -605,17 +636,28 @@ public final class HabitatLife {
                 &&!entity.life().needsFood()&&!entity.life().hasUrgentNeed()&&!entity.independence().householdOuting()
                 &&(!hasNestProject()||sameNestHome(value));
     }
-    private boolean startNest(ShelterBlockEntity value) {
+    /** What a late child or a nest-building adult would do next at its own bed: build with what it holds or has laid, or gather
+     *  bedding from a plant or a loose portion nearby. */
+    private record NestWork(Task task,PlantBedding.Site site,ItemEntity item) {
+        Object target(ShelterBlockEntity value) { return site!=null?site.block():item!=null?item.getUUID():value.getBlockPos(); }
+    }
+    private NestWork peekNest(ShelterBlockEntity value) {
+        if(!nestEligible(value))return null;
+        if(!carrying().isEmpty()&&!nestBedding(carrying())||!nestMaterial().isEmpty()&&!nestBedding(nestMaterial()))return null;
+        if(!carrying().isEmpty()||value.nestPortions(entity.getUUID())>0)return new NestWork(Task.NEST_BUILD,null,null);
+        return peekNestBedding(value);
+    }
+    private boolean startNest(ShelterBlockEntity value,NestWork work) {
         if(!nestEligible(value))return false;
         // A child that grew out of the family nest first takes a cell of its own.
         if(value.sharesBed(entity.getUUID())&&!value.separate(entity))return false;
         if(!carrying().isEmpty()&&!nestBedding(carrying()))return false;
         if(!nestMaterial().isEmpty()&&!nestBedding(nestMaterial()))return false;
         if(!carrying().isEmpty()&&nestHome==null)nestHome=GlobalPos.of(level().dimension(),value.getBlockPos());
-        if(!carrying().isEmpty()||value.nestPortions(entity.getUUID())>0) {
+        if(work.task()==Task.NEST_BUILD) {
             task=Task.NEST_BUILD;targetBlock=value.bed(entity.getUUID());targetItem=null;ticks=buildTicks=0;return true;
         }
-        return findNestBedding(value);
+        return beginNestBedding(work);
     }
     boolean hasNestProject() { return nestHome!=null; }
     private boolean sameNestHome(ShelterBlockEntity value) {
@@ -635,13 +677,26 @@ public final class HabitatLife {
         return value.beds().stream().anyMatch(bed->bed.distSqr(pos)<=9);
     }
     /** Select one physical bedding portion close to this home; blocks and paper never count as nest material. */
+    private NestWork peekNestBedding(ShelterBlockEntity value) {
+        var site=plants.look(value.bed(entity.getUUID()),4,pos->nearNest(value,pos));
+        if(site!=null)return new NestWork(Task.NEST_HARVEST,site,null);
+        var item=level().getEntitiesOfClass(ItemEntity.class,value.interior().inflate(3),it->it.isAlive()&&!it.hasPickUpDelay()
+                &&nearNest(value,it.blockPosition())&&nestBedding(it.getItem())
+                &&entity.life().reachable(it.blockPosition(),false)).stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+        return item==null?null:new NestWork(Task.NEST_PICKUP,null,item);
+    }
+    private boolean beginNestBedding(NestWork work) {
+        if(work.task()==Task.NEST_HARVEST) {
+            if(!plants.begin(work.site()))return false;
+            task=Task.NEST_HARVEST;targetBlock=null;targetItem=null;ticks=0;return true;
+        }
+        if(!work.item().isAlive()||work.item().hasPickUpDelay())return false;
+        targetItem=work.item();task=Task.NEST_PICKUP;targetBlock=null;ticks=0;return true;
+    }
+    /** The nest build ran out of material: look again and set about the next portion (inside the running errand). */
     private boolean findNestBedding(ShelterBlockEntity value) {
-        if(plants.find(value.bed(entity.getUUID()),4,pos->nearNest(value,pos))){task=Task.NEST_HARVEST;targetBlock=null;targetItem=null;ticks=0;return true;}
-        targetItem=level().getEntitiesOfClass(ItemEntity.class,value.interior().inflate(3),item->item.isAlive()&&!item.hasPickUpDelay()
-                &&nearNest(value,item.blockPosition())&&nestBedding(item.getItem())
-                &&entity.life().reachable(item.blockPosition(),false)).stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
-        if(targetItem!=null){task=Task.NEST_PICKUP;targetBlock=null;ticks=0;return true;}
-        return false;
+        var work=peekNestBedding(value);
+        return work!=null&&beginNestBedding(work);
     }
     private void takeNestMaterial(ShelterBlockEntity value,ItemStack material) {
         if(nestHome==null)nestHome=GlobalPos.of(level().dimension(),value.getBlockPos());
@@ -650,8 +705,8 @@ public final class HabitatLife {
     private boolean harvestWanted(ShelterBlockEntity value) {
         return wantsHarvest(value)&&(wantsBeddingHarvest(value,new ItemStack(Items.SHORT_GRASS))||FamilyProvision.letsGatherStock(entity));
     }
-    private boolean beginHarvest() {
-        if(!plants.find(entity.blockPosition(),8,pos->true))return false;
+    private boolean beginHarvest(PlantBedding.Site site) {
+        if(!plants.begin(site))return false;
         targetBlock=null;targetItem=null;task=Task.HARVEST;ticks=0;return true;
     }
     public boolean canContinue() {
@@ -659,6 +714,8 @@ public final class HabitatLife {
         if(task==Task.RELOCATE)return entity.isAlive()&&!entity.isPanicking()&&!entity.isPassenger()&&!entity.operations().active()
                 &&!entity.isInWaterOrBubble()&&!entity.isOnFire()&&homes.travelContinues();
         if(!active()||!ready())return false;
+        if(task==Task.RELOCATE_ASSIGN)return homes.relocationPending();
+        if(task==Task.FIND_HOME)return freeForWork()&&homes.vagrantWanted();
         if (task == Task.CHECK_PILE) return respondingToRaid();
         if (task == Task.CLEAR_DOOR) return doorway.active();
         if(entity.mind().feeling().prefersPartingGaze()&&!meal()&&!rationLoad
@@ -690,6 +747,8 @@ public final class HabitatLife {
             if (!doorway.tick(shelter())) stop();
             return;
         }
+        if(task==Task.RELOCATE_ASSIGN){if(!homes.tickRelocationAssign()&&task==Task.RELOCATE_ASSIGN)stop();return;}
+        if(task==Task.FIND_HOME){homes.tickFindHome();return;}
         if(task==Task.RELOCATE){homes.tickRelocationTravel();return;}
         if(task==Task.DIG){homes.tickDig();return;}
         if(task==Task.ROAM){homes.tickRoam();return;}
@@ -829,7 +888,8 @@ public final class HabitatLife {
         entity.getNavigation().stop();
         task=Task.RELOCATE;targetBlock=bed;ticks=0;
     }
-    boolean findSurfaceBedding(BlockPos nest) { return plants.find(nest, 10, pos -> !pos.closerThan(nest, 3)); }
+    PlantBedding.Site lookSurfaceBedding(BlockPos nest) { return plants.look(nest, 10, pos -> !pos.closerThan(nest, 3)); }
+    boolean beginBedding(PlantBedding.Site site) { return plants.begin(site); }
     boolean surfaceBeddingDeferred() { return plants.refused(); }
     public void stop() { travel.stop(); if(task==Task.RELOCATE)entity.family().carry().endFlight();
             if(task==Task.CLEAR_DOOR)doorway.stop();
