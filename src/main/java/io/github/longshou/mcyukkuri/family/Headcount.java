@@ -58,7 +58,6 @@ public final class Headcount {
     private final Map<UUID, Episode> episodes = new LinkedHashMap<>();
     private long fetchedAt = Long.MIN_VALUE / 2;
     private long anonymousLook = -1;
-    private boolean departing;
 
     Headcount(FamilyLife family) { this.family = family; }
 
@@ -292,13 +291,9 @@ public final class Headcount {
     /** Her own count has taken this child up (noticed it missing a moment ago, or decided to go for it): the land search leaves it to the
      *  count's call, wait and walk, which would otherwise find its last sighting already searched and give up without looking. */
     public boolean checking(UUID id) {
-        if (departing) return true;
         var e = episodes.get(id);
         return e != null && (e.seek || e.noticedAt >= 0 && now() - e.noticedAt < CHECK_TICKS && missing(id));
     }
-
-    /** Her setting out is under way: the count at its checkpoint is the one that finds a child missing, so no search runs ahead of it. */
-    public void departing(boolean under) { departing = under; }
 
     public boolean missing(UUID id) {
         var entry = memory().entry(id);
