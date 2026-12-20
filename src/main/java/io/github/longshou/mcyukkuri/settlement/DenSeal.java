@@ -713,7 +713,8 @@ public final class DenSeal {
             boolean opening = seal().opening.active()
                     || home != null && seal().opening.canStart((ServerLevel) y.level(), home);
             return List.of(Desire.offer("home", opening ? "den_open" : "den_seal",
-                    home == null ? null : home.getBlockPos(), opening ? OPEN_WANT : SEAL_WANT, 0, Tier.ORDINARY,
+                    home == null ? null : home.getBlockPos(), opening ? OPEN_WANT : SEAL_WANT, 0,
+                    opening ? Tier.URGENT : Tier.ORDINARY,
                     () -> List.of(y.blockPosition(), home == null ? "" : home.getBlockPos(), opening),
                     () -> opening ? "den_open" : "den_seal"));
         }

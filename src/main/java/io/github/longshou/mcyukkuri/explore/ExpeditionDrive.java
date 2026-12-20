@@ -190,7 +190,7 @@ public final class ExpeditionDrive extends DriveGoal {
 
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
-        double want = heardCall() != null || sendOff() != null ? 62 : active() ? 58 : 45;
+        double want = heardCall() != null || sendOff() != null ? 62 : active() ? 58 : 50;
         return List.of(Desire.offer("explore", "expedition", null, want, 0, Tier.ORDINARY,
                 () -> List.of(body.blockPosition(), active(), now() >= nextCheck), () -> "expedition"));
     }
