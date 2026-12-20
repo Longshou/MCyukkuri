@@ -491,14 +491,18 @@ public final class SurfaceApproach {
         var startBox = baseBox.move(start.subtract(actorPos));
         var endBox = baseBox.move(destination.subtract(actorPos));
         var hull = startBox.minmax(endBox);
-        boolean fluidInHull = false;
         double minY = Math.min(start.y, destination.y), maxY = Math.max(start.y, destination.y);
-        for (var cell : BlockPos.betweenClosed(BlockPos.containing(hull.minX, minY - .005, hull.minZ),
-                BlockPos.containing(hull.maxX - .005, maxY, hull.maxZ - .005))) {
-            if (!level.getFluidState(cell).isEmpty()) { fluidInHull = true; break; }
+        var minCell = BlockPos.containing(hull.minX, minY - .005, hull.minZ);
+        var maxCell = BlockPos.containing(hull.maxX - .005, maxY, hull.maxZ - .005);
+        boolean hullLoaded = level.hasChunksAt(minCell, maxCell);
+        boolean fluidInHull = !hullLoaded;
+        if (hullLoaded) {
+            for (var cell : BlockPos.betweenClosed(minCell, maxCell)) {
+                if (!level.getFluidState(cell).isEmpty()) { fluidInHull = true; break; }
+            }
         }
-        boolean hullClear = level.noCollision(actor, hull.deflate(.005));
-        double wet = fluidInHull ? wetArea(actor, start, false) : 0.0;
+        boolean hullClear = hullLoaded && level.noCollision(actor, hull.deflate(.005));
+        double wet = fluidInHull && level.hasChunkAt(BlockPos.containing(start)) ? wetArea(actor, start, false) : 0.0;
         double previous=start.y;
         for (int i=0; i<=samples; i++) {
             var sample=start.lerp(destination,(double)i/samples);
