@@ -100,7 +100,7 @@ public final class RoamingGoal extends Goal {
                 && !animal.pet().care().walk().onOwnerLead() && !animal.outing().onOuting() &&!ExamSession.running(animal)
                 && (!animal.profile().houseBody() || animal.house().homeless())
                 && !animal.life().hasUrgentNeed() && !animal.life().isSleeping() && !animal.body().weak()
-                && !animal.family().active() && !animal.isCommandPlaying() && !animal.operations().active()
+                && !animal.family().active() && !animal.family().holdingSpot() && !animal.isCommandPlaying() && !animal.operations().active()
                 && !performing()
                 && !BehaviorContinuity.emergency(animal) && outsideFoundShelter(animal.blockPosition());
     }

@@ -253,6 +253,8 @@ public final class FamilyLife {
     FamilyTether tether() { return tether; }
     /** Where a dependent young should keep its idle wandering, or null when it may roam as it likes (read by the idle goal). */
     public Leash roamingLeash() { return tether.leash(); }
+    /** True while this young is holding its spot watching or waiting for a departing caregiver (idle strolling yields to waiting). */
+    public boolean holdingSpot() { return tether.waiting(); }
     /** Runs the young's tether edge glance/hop/call inside a goal decision tick. */
     public void tetherEdge(Leash leash) { tether.edgeCue(leash); }
     /** A wait order is delivered from the speech callback, with the child's own hearing and reply. */
