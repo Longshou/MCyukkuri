@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.aquatic.AquaticLife;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.dialogue.SpeechTurn;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -13,7 +14,7 @@ import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
-import io.github.longshou.mcyukkuri.mind.Ousting.Answer;
+import io.github.longshou.mcyukkuri.mind.Ousting;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
@@ -26,13 +27,12 @@ import io.github.longshou.mcyukkuri.social.Departure;
 import io.github.longshou.mcyukkuri.social.SeveranceReaction;
 import io.github.longshou.mcyukkuri.social.SeveranceReaction.ParentStepInAnswer;
 import io.github.longshou.mcyukkuri.social.SeveranceVerdict.Verdict;
+import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -63,28 +63,34 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
     /** Finite budgets (ticks) for a sibling stepping in: walking to the stand, holding its plea for the parent to hear,
      *  waiting for the parent's answer, and reacting/stepping aside afterwards. Every step falls back cleanly when its budget runs out. */
     private static final int STEPIN_WALK_CAP = 200, PLEA_HEAR_TICKS = 35, STEPIN_PLEA_CAP = 300, STEPIN_ASIDE_CAP = 80;
+    /** Read-only public cue emitted by a child when its departure finishes and the tie is cut. */
+    public record DepartedCue(UUID parent, UUID child, long at) {}
+    /** Ticks a finished departure cue stays readable for nearby watching siblings. */
+    private static final int DEPARTED_CUE_TTL = 200;
     /** Front-shield angles (degrees) tried around the parent->child line when the exact midpoint is blocked. */
     private static final double[] SHIELD_ANGLES = {25, -25, 50, -50};
 
     private final YukkuriEntity entity;
     private final Departure departure;
-    private final Set<UUID> witnessed = new HashSet<>();
     private Departure.BannedRange banned;
-    private UUID driver, watchParent, watchChild;
-    /** The stance face a watching sibling keeps through the severance, renewed while the watch lasts. */
-    private String watchFace;
+    // Public cues owned and published by this body itself when it is driven out.
+    private UUID driver;
     private Verdict verdict;
     private String reason = "";
     private Phase phase = Phase.NONE;
+    private long orderedAt, turnedAt, rebuffedAt, deadline;
+    private DepartedCue departedCue;
+    private Vec3 centre;
+    private boolean begun;
+    // Self-owned listener/witness state (never written by another body).
+    private UUID watchParent, watchChild, listeningParent;
+    private String watchFace, stepInFallbackReason;
     private StepIn stepIn = StepIn.NONE;
     private Action stepInAction;
-    /** The tick the order lapses at: {@link #WINDOW} to reach dry ground, then {@link #BUDGET} for the whole departure. */
-    private long deadline, watchUntil, watchOrderBy, stepInDeadline, pleaSpokenAt, pleaTurnExpiresAt;
-    private Vec3 centre, stepInParentStart, stepInChildStart;
-    private boolean begun, stepInArrived, stepInRetargeted, stepInAfterDone, stepInAsideMoved;
-    private boolean pendingVerdict, pendingRebuff, pendingDeparture, pendingParting;
-    private String pendingVia = "", stepInFallbackReason;
-    private UUID pendingDepartedChild;
+    private long watchUntil, watchOrderBy, stepInDeadline, stepInStartedAt, pleaSpokenAt, pleaTurnExpiresAt;
+    private long listeningVerdictAt, seenVerdictAt, seenRebuffAt, seenTurnAt, seenDepartedAt;
+    private Vec3 stepInParentStart, stepInChildStart;
+    private boolean sawDeparture, stepInArrived, stepInRetargeted, stepInAfterDone, stepInAsideMoved;
 
     public DrivenOut(YukkuriEntity entity) {
         super(entity);
@@ -124,14 +130,23 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
     public UUID driver() { return driver; }
     public Phase phase() { return phase; }
     public Verdict verdict() { return verdict; }
+    public long orderedAt() { return orderedAt; }
+    public long turnedAt() { return turnedAt; }
+    public long rebuffedAt() { return rebuffedAt; }
+    public DepartedCue departedCue() {
+        return departedCue != null && level().getGameTime() - departedCue.at() <= DEPARTED_CUE_TTL ? departedCue : null;
+    }
     /** It stands in the hold of its plea or protest, before it turns to go. */
     public boolean holding() { return phase == Phase.GOING && departure.holding(); }
     /** It has already turned away to leave. */
     public boolean turned() { return phase == Phase.GOING && departure.turned(); }
     /** The pleader stands at her feet and waits for her answer. */
     public boolean pleaderAtParent() { return holding() && departure.atDriver(); }
-    /** She turned it away: its plea ends. */
-    public void rebuffed(boolean shoved) { departure.rebuff(shoved); }
+    /** She turned it away: its plea ends (and nearby siblings perceive the rebuff cue themselves). */
+    public void rebuffed(boolean shoved) {
+        rebuffedAt = level().getGameTime();
+        departure.rebuff(shoved);
+    }
     public String activity() { return phase == Phase.GOING ? departure.activity() : null; }
 
     private YukkuriEntity parent() {
@@ -158,9 +173,11 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         this.reason = reason;
         phase = Phase.WAITING;
         deadline = level().getGameTime() + WINDOW;
+        orderedAt = level().getGameTime();
+        turnedAt = 0;
+        rebuffedAt = 0;
         centre = parent.position();
         begun = false;
-        witnessed.clear();
         GameplayLog.event(entity, "family", "driven out ordered parent={} verdict={} in_water={} distance={}",
                 driver, verdict, entity.isInWaterOrBubble(), Math.round(entity.distanceTo(parent)));
     }
@@ -174,8 +191,10 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         driver = null;
         verdict = null;
         phase = Phase.NONE;
+        orderedAt = 0;
+        turnedAt = 0;
+        rebuffedAt = 0;
         begun = false;
-        witnessed.clear();
         SurfaceApproach.halt(entity);
     }
 
@@ -183,6 +202,12 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         return entity.isAlive() && !entity.isNoAi() && !entity.body().dying() && !entity.isPassenger() && !entity.isInWaterOrBubble()
                 && !entity.species().catchingBreath()
                 && entity.onGround() && !entity.isPanicking() && !entity.isOnFire() && !entity.isCommandPlaying()
+                && !entity.operations().active() && !entity.life().isSleeping() && !entity.life().hasUrgentNeed();
+    }
+
+    private boolean watchAvailable() {
+        return entity.isAlive() && !entity.isNoAi() && !entity.body().dying() && !entity.isInWaterOrBubble()
+                && !entity.isPanicking() && !entity.isOnFire() && !entity.isCommandPlaying()
                 && !entity.operations().active() && !entity.life().isSleeping() && !entity.life().hasUrgentNeed();
     }
 
@@ -204,12 +229,9 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         stopStepInMotor("watch_cleared");
         watchParent = watchChild = null;
         watchFace = null;
-        watchUntil = watchOrderBy = stepInDeadline = pleaSpokenAt = pleaTurnExpiresAt = 0;
+        watchUntil = watchOrderBy = stepInDeadline = stepInStartedAt = pleaSpokenAt = pleaTurnExpiresAt = 0;
         stepIn = StepIn.NONE;
-        stepInArrived = stepInRetargeted = stepInAfterDone = stepInAsideMoved = false;
-        pendingVerdict = pendingRebuff = pendingDeparture = pendingParting = false;
-        pendingVia = "";
-        pendingDepartedChild = null;
+        sawDeparture = stepInArrived = stepInRetargeted = stepInAfterDone = stepInAsideMoved = false;
         stepInParentStart = stepInChildStart = null;
         stepInFallbackReason = null;
     }
@@ -249,8 +271,8 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         return intercedingSibling(parent, child) != null;
     }
 
-    /** The parent answered this sibling's plea (soothed, nudged back, or ignored): it reacts and yields the line without vetoing the severance. */
-    public void stepInAnswered(ParentStepInAnswer answer) {
+    /** Reacts on this sibling's own tick after perceiving the parent's answer to its plea. */
+    private void onSiblingAnswered(ParentStepInAnswer answer) {
         if (stepIn != StepIn.PLEADING) return;
         var after = SeveranceReaction.siblingAfterStepIn(answer);
         watchFace = after.face();
@@ -269,26 +291,60 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         stepInAction = null;
     }
 
-    /** Keeps a witness at the child's side from the verdict to the cut, and the stance face it shows meanwhile; {@code orderBy} is when
-     *  the child should have begun its walk, after which a child still idle ends the watch. */
-    private static void watch(YukkuriEntity sibling, YukkuriEntity parent, YukkuriEntity child, String face, long orderBy) {
-        var watch = sibling.drivenOut();
-        if (watch.watchChild == null) {
-            watch.watchParent = parent.getUUID();
-            watch.watchChild = child.getUUID();
-            watch.watchOrderBy = orderBy;
-            watch.watchUntil = orderBy + WATCH_CAP;
+    private record PerceivedCue(YukkuriEntity parent, YukkuriEntity child, long eventAt, long orderBy, boolean self, Senses.Via via) {}
+
+    /** Pure perception check: reads only public cues on nearby parent/siblings through {@link Senses#perceives}. */
+    private PerceivedCue perceiveCue() {
+        if (entity.family().adult()) return null;
+        var parents = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(24),
+                p -> p != entity && p.isAlive() && Bonds.parentOf(p, entity));
+        if (parents.isEmpty()) return null;
+        for (var parent : parents) {
+            var v = AquaticLife.activeVerdict(parent);
+            if (v == null) continue;
+            boolean self = v.child().equals(entity.getUUID());
+            long last = self ? listeningVerdictAt : seenVerdictAt;
+            if (v.startedAt() == last) continue;
+            var via = Senses.perceives(entity, parent.getEyePosition(), null, Cue.DEPARTURE_CRY);
+            if (via == null) continue;
+            if (self) return new PerceivedCue(parent, entity, v.startedAt(), v.startedAt() + v.beatTicks() + 20, true, via);
+            if (level().getEntity(v.child()) instanceof YukkuriEntity c && c.isAlive())
+                return new PerceivedCue(parent, c, v.startedAt(), v.startedAt() + v.beatTicks() + 20, false, via);
         }
-        watch.watchFace = face;
+        if (watchChild != null) return null;
+        for (var parent : parents) {
+            for (var c : level().getEntitiesOfClass(YukkuriEntity.class, parent.getBoundingBox().inflate(24),
+                    y -> y != entity && y != parent && y.isAlive() && y.drivenOut().phase() != Phase.NONE
+                            && parent.getUUID().equals(y.drivenOut().driver())
+                            && y.drivenOut().orderedAt() > 0 && y.drivenOut().orderedAt() != seenVerdictAt)) {
+                var via = Senses.perceives(entity, c.getEyePosition(), null, Cue.DEPARTURE_CRY);
+                if (via != null) return new PerceivedCue(parent, c, c.drivenOut().orderedAt(), c.drivenOut().orderedAt() + WATCH_CAP, false, via);
+            }
+        }
+        return null;
+    }
+
+    private boolean listeningValid() {
+        if (listeningParent == null || phase != Phase.NONE) return false;
+        if (!(level().getEntity(listeningParent) instanceof YukkuriEntity p && p.isAlive())) return false;
+        var v = AquaticLife.activeVerdict(p);
+        return v != null && v.child().equals(entity.getUUID()) && v.startedAt() == listeningVerdictAt;
+    }
+
+    private boolean unseenDeparture(YukkuriEntity child) {
+        var cue = child.drivenOut().departedCue();
+        return cue != null && watchParent != null && watchParent.equals(cue.parent())
+                && watchChild != null && watchChild.equals(cue.child()) && cue.at() != seenDepartedAt;
     }
 
     /** Read-only check of whether this sibling still has a valid watch target (never mutates). */
     private boolean watchTargetValid() {
         if (watchChild == null || watchParent == null) return false;
         long now = level().getGameTime();
+        var child = level().getEntity(watchChild) instanceof YukkuriEntity c && c.isAlive() ? c : null;
+        if (child != null && unseenDeparture(child)) return true;
         if (now > watchUntil) return false;
         var parent = level().getEntity(watchParent) instanceof YukkuriEntity p && p.isAlive() ? p : null;
-        var child = level().getEntity(watchChild) instanceof YukkuriEntity c && c.isAlive() ? c : null;
         if (parent == null || child == null || entity.distanceToSqr(child) > 24 * 24) return false;
         return !(now > watchOrderBy && child.drivenOut().phase() == Phase.NONE);
     }
@@ -298,32 +354,79 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         return level().getEntity(watchChild) instanceof YukkuriEntity c && c.isAlive() ? c : null;
     }
 
-    /** Pure admission check: addressed severance orders and witnessed severance reactions compete as URGENT Drive offers. */
+    private boolean witnessCaresUrgently() {
+        var t = entity.life().personality().temperament();
+        return SeveranceReaction.siblingStepsIn(t) || t.is(Temperament.Gate.ATTACHED);
+    }
+
+    /** Pure admission check: orders are URGENT; witness reactions read public cues via Senses and choose their own tier. */
     @Override protected boolean eligible() {
-        return available() && (phase != Phase.NONE && stale() == null || watchTargetValid() || pendingParting);
+        if (phase != Phase.NONE && stale() == null && available()) return true;
+        if (!watchAvailable()) return false;
+        if (listeningValid() || watchTargetValid()) return true;
+        var cue = perceiveCue();
+        return cue != null && (!cue.self() || available());
     }
 
     @Override protected List<Desire> wants() {
         var held = entity.drive().held();
-        if (held != null && held.executor() == this && eligible()) return List.of(held.desire());
-        if (phase != Phase.NONE && stale() == null) {
+        if (held != null && held.executor() == this && eligible()) {
+            if (phase != Phase.NONE && stale() == null && !"driven_out".equals(held.desire().intentId())) {
+                return List.of(Desire.offer("family", "driven_out", driver, 96, 0, Tier.URGENT,
+                        () -> List.of(entity.blockPosition()), () -> "phase=" + phase + " verdict=" + verdict));
+            }
+            return List.of(held.desire());
+        }
+        if (phase != Phase.NONE && stale() == null && available()) {
             return List.of(Desire.offer("family", "driven_out", driver, 96, 0, Tier.URGENT,
                     () -> List.of(entity.blockPosition()), () -> "phase=" + phase + " verdict=" + verdict));
         }
-        if (pendingParting || watchTargetValid()) {
-            var target = watchChild != null ? watchChild : pendingDepartedChild;
-            return List.of(Desire.offer("family", "watch_severance", target, 94, 0, Tier.URGENT,
-                    () -> List.of(entity.blockPosition()), () -> "watch=" + target));
+        if (!watchAvailable()) return List.of();
+        if (listeningValid()) {
+            return List.of(Desire.offer("family", "listen_verdict", listeningParent, 95, 0, Tier.URGENT,
+                    () -> List.of(entity.blockPosition()), () -> "listen=" + listeningParent));
         }
-        return List.of();
+        if (watchTargetValid()) {
+            boolean urgent = witnessCaresUrgently();
+            return List.of(Desire.offer("family", "watch_severance", watchChild, urgent ? 90 : 60, 0,
+                    urgent ? Tier.URGENT : Tier.ORDINARY,
+                    () -> List.of(entity.blockPosition()), () -> "watch=" + watchChild));
+        }
+        var cue = perceiveCue();
+        if (cue == null) return List.of();
+        if (cue.self()) {
+            if (!available()) return List.of();
+            return List.of(Desire.offer("family", "listen_verdict", cue.parent().getUUID(), 95, 0, Tier.URGENT,
+                    () -> List.of(entity.blockPosition()), () -> "listen=" + cue.parent().getUUID()));
+        }
+        boolean urgent = witnessCaresUrgently();
+        return List.of(Desire.offer("family", "watch_severance", cue.child().getUUID(), urgent ? 90 : 60, 0,
+                urgent ? Tier.URGENT : Tier.ORDINARY,
+                () -> List.of(entity.blockPosition()), () -> "watch=" + cue.child().getUUID()));
     }
 
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         if (phase == Phase.NONE) {
+            if ("listen_verdict".equals(offer.desire().intentId())) {
+                var cue = perceiveCue();
+                if (cue == null || !cue.self() || !available()) return listeningValid();
+                listeningParent = cue.parent().getUUID();
+                listeningVerdictAt = cue.eventAt();
+                var ct = entity.life().personality().temperament();
+                String listen = SeveranceReaction.childListenFace(ct, ct.is(Temperament.Gate.PROTESTS_EXILE), Ousting.answer(ct));
+                entity.getLookControl().setLookAt(cue.parent(), 30, 30);
+                entity.forceReaction(listen, "", FaceRules.Tier.MEDIUM);
+                return true;
+            }
             SurfaceApproach.halt(entity);
-            handlePendingWitness();
-            return pendingParting || watchTargetValid();
+            if (!watchTargetValid()) {
+                var cue = perceiveCue();
+                if (cue == null || cue.self()) return false;
+                startWatch(cue);
+            }
+            return watchTargetValid();
         }
+        listeningParent = null;
         clearWatch();
         phase = Phase.GOING;
         var terms = terms();
@@ -340,10 +443,39 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         return true;
     }
 
+    private void startWatch(PerceivedCue cue) {
+        long now = level().getGameTime();
+        var parent = cue.parent();
+        var child = cue.child();
+        var t = entity.life().personality().temperament();
+        var stance = SeveranceReaction.siblingStance(t);
+        watchParent = parent.getUUID();
+        watchChild = child.getUUID();
+        watchOrderBy = cue.orderBy();
+        watchUntil = cue.orderBy() + WATCH_CAP;
+        watchFace = stance.verdictFace();
+        seenVerdictAt = cue.eventAt();
+        sawDeparture = false;
+        entity.getLookControl().setLookAt(parent, 30, 30);
+        entity.forceReaction(stance.verdictFace(), "", FaceRules.Tier.LONG);
+        entity.beat("sibling_verdict", "");
+        GameplayLog.event(entity, "family", "driven out sibling witnessed verdict child={} stance={} via={}",
+                child.getUUID(), stance, cue.via().name());
+        if (SeveranceReaction.siblingStepsIn(t)) {
+            if (entity.isPassenger()) {
+                GameplayLog.event(entity, "family", "driven out sibling stepin skipped child={} reason=aboard", child.getUUID());
+            } else if (stepIn == StepIn.NONE && !entity.isPanicking() && !entity.operations().active()
+                    && !entity.life().hasUrgentNeed() && intercedingSibling(parent, child) == null) {
+                beginStepIn(parent, child, now);
+            }
+        }
+    }
+
     @Override public boolean stillValid() {
         if (phase == Phase.GOING) return stale() == null && available();
         if (phase != Phase.NONE) return false;
-        return available() && (watchTargetValid() || pendingParting);
+        if (listeningParent != null) return available() && listeningValid();
+        return watchAvailable() && watchTargetValid();
     }
 
     @Override public ExecutorGate.Step advance() {
@@ -361,50 +493,13 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
 
     private Departure.Terms terms() {
         return new Departure.Terms("family", "driven out", centre, RANGE, parent(), driver, 1f, false, true, true, true, null,
-                this::siblingsCry, () -> intercessionActive(parent(), entity));
-    }
-
-    /** Perceived verdict notification: each sibling decides for itself (in its own DriveGoal tick/begin) how to react and whether to step in. */
-    public static void witnessVerdict(YukkuriEntity parent, YukkuriEntity child, int verdictTicks) {
-        if (!(parent.level() instanceof ServerLevel level)) return;
-        long orderBy = level.getGameTime() + verdictTicks + 20;
-        for (var sibling : level.getEntitiesOfClass(YukkuriEntity.class, parent.getBoundingBox().inflate(24),
-                y -> y != child && y != parent && y.isAlive() && !y.family().adult() && Bonds.parentOf(parent, y)
-                        && !y.body().dying() && !y.life().isSleeping())) {
-            var via = Senses.perceives(sibling, parent.getEyePosition(), null, Cue.DEPARTURE_CRY);
-            if (via == null) continue;
-            sibling.drivenOut().onHeardVerdict(parent, child, orderBy, via.name());
-        }
-    }
-
-    /** The driven child hears the verdict directed at it and shows its own listen face. */
-    public void onHeardVerdictListen(YukkuriEntity parent) {
-        if (entity.isInWaterOrBubble() || entity.isPassenger() || entity.body().dying() || entity.life().isSleeping()) return;
-        var ct = entity.life().personality().temperament();
-        String listen = SeveranceReaction.childListenFace(ct, ct.is(io.github.longshou.mcyukkuri.social.Temperament.Gate.PROTESTS_EXILE),
-                io.github.longshou.mcyukkuri.mind.Ousting.answer(ct));
-        entity.getLookControl().setLookAt(parent, 30, 30);
-        entity.forceReaction(listen, "", FaceRules.Tier.MEDIUM);
-    }
-
-    private void onHeardVerdict(YukkuriEntity parent, YukkuriEntity child, long orderBy, String via) {
-        var t = entity.life().personality().temperament();
-        if (entity.isInWaterOrBubble()) {
-            if (SeveranceReaction.siblingStepsIn(t))
-                GameplayLog.event(entity, "family", "driven out sibling stepin skipped child={} reason=in_water", child.getUUID());
-            return;
-        }
-        if (entity.isPassenger() && SeveranceReaction.siblingStepsIn(t))
-            GameplayLog.event(entity, "family", "driven out sibling stepin skipped child={} reason=aboard", child.getUUID());
-        var stance = SeveranceReaction.siblingStance(t);
-        watch(entity, parent, child, stance.verdictFace(), orderBy);
-        pendingVerdict = true;
-        pendingVia = via;
+                answer -> turnedAt = level().getGameTime(), () -> intercessionActive(parent(), entity));
     }
 
     private void beginStepIn(YukkuriEntity parent, YukkuriEntity child, long now) {
         stepIn = StepIn.WALKING;
         watchFace = "teary_frown";
+        stepInStartedAt = now;
         stepInDeadline = now + STEPIN_WALK_CAP;
         pleaSpokenAt = pleaTurnExpiresAt = 0;
         stepInArrived = stepInRetargeted = stepInAfterDone = stepInAsideMoved = false;
@@ -427,52 +522,16 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         watchFace = stance.rebuffFace();
     }
 
-    /** Perceiving ashore siblings are notified when the parent turns her back or shoves a pleading child; each reacts on its own tick. */
-    public static void witnessRebuff(YukkuriEntity parent, YukkuriEntity child) {
-        if (!(parent.level() instanceof ServerLevel level)) return;
-        long now = level.getGameTime();
-        for (var sibling : level.getEntitiesOfClass(YukkuriEntity.class, parent.getBoundingBox().inflate(24),
-                y -> y != child && y != parent && y.isAlive() && !y.family().adult() && Bonds.parentOf(parent, y)
-                        && !y.isInWaterOrBubble() && !y.body().dying() && !y.life().isSleeping())) {
-            var via = Senses.perceives(sibling, child.getEyePosition(), null, Cue.DEPARTURE_CRY);
-            if (via == null) continue;
-            var stance = SeveranceReaction.siblingStance(sibling.life().personality().temperament());
-            watch(sibling, parent, child, stance.rebuffFace(), now);
-            sibling.drivenOut().pendingRebuff = true;
-        }
-    }
-
-    /** It turns to go: only siblings that actually perceived it (saw or heard via {@link Senses}) are notified; each answers on its own tick. */
-    private void siblingsCry(Answer answer) {
-        var parent = parent();
-        if (parent == null) return;
-        long now = level().getGameTime();
-        for (var sibling : level().getEntitiesOfClass(YukkuriEntity.class, parent.getBoundingBox().inflate(24),
-                y -> y != entity && y.isAlive() && !y.family().adult() && Bonds.parentOf(parent, y))) {
-            var via = Senses.perceives(sibling, entity.getEyePosition(), null, Cue.DEPARTURE_CRY);
-            if (via == null) {
-                String missed = sibling.distanceToSqr(entity) > SIBLING_SIGHT * SIBLING_SIGHT ? "out_of_range" : "not_perceived";
-                GameplayLog.event(sibling, "family", "driven out sibling missed departure child={} reason={}", entity.getUUID(), missed);
-                continue;
-            }
-            witnessed.add(sibling.getUUID());
-            var stance = SeveranceReaction.siblingStance(sibling.life().personality().temperament());
-            watch(sibling, parent, entity, stance.turnFace(), now);
-            sibling.drivenOut().pendingDeparture = true;
-            sibling.drivenOut().pendingVia = via.name();
-        }
-    }
-
-    private void handlePendingWitness() {
-        long now = level().getGameTime();
-        if (pendingParting) {
-            pendingParting = false;
-            var child = pendingDepartedChild == null ? null : level().getEntity(pendingDepartedChild) instanceof YukkuriEntity c ? c : null;
-            pendingDepartedChild = null;
+    private void observeChildCues(YukkuriEntity child) {
+        var t = entity.life().personality().temperament();
+        var stance = SeveranceReaction.siblingStance(t);
+        var departed = child.drivenOut().departedCue();
+        if (departed != null && watchParent != null && watchParent.equals(departed.parent())
+                && watchChild != null && watchChild.equals(departed.child()) && departed.at() != seenDepartedAt) {
+            seenDepartedAt = departed.at();
+            boolean witnessed = sawDeparture;
             clearWatch();
-            if (child != null) {
-                var t = entity.life().personality().temperament();
-                var stance = SeveranceReaction.siblingStance(t);
+            if (witnessed) {
                 if (stance.partsWithGrief(t)) {
                     Departure.parting(entity, child);
                     GameplayLog.event(entity, "family", "driven out sibling parts child={} stance={}", child.getUUID(), stance);
@@ -484,51 +543,53 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
             }
             return;
         }
-        var parent = watchParent == null ? null : level().getEntity(watchParent) instanceof YukkuriEntity p && p.isAlive() ? p : null;
-        var child = watchChild == null ? null : level().getEntity(watchChild) instanceof YukkuriEntity c && c.isAlive() ? c : null;
-        if (parent == null || child == null) { pendingVerdict = pendingRebuff = pendingDeparture = false; return; }
-        var t = entity.life().personality().temperament();
-        var stance = SeveranceReaction.siblingStance(t);
-        if (pendingVerdict) {
-            pendingVerdict = false;
-            entity.getLookControl().setLookAt(parent, 30, 30);
-            entity.forceReaction(stance.verdictFace(), "", FaceRules.Tier.LONG);
-            entity.beat("sibling_verdict", "");
-            GameplayLog.event(entity, "family", "driven out sibling witnessed verdict child={} stance={} via={}",
-                    child.getUUID(), stance, pendingVia);
-            if (stepIn == StepIn.NONE && SeveranceReaction.siblingStepsIn(t) && !entity.isPassenger() && !entity.isPanicking()
-                    && !entity.operations().active() && !entity.life().hasUrgentNeed() && intercedingSibling(parent, child) == null) {
-                beginStepIn(parent, child, now);
-            }
-        }
-        if (pendingRebuff) {
-            pendingRebuff = false;
+        long rebuff = child.drivenOut().rebuffedAt();
+        if (rebuff > 0 && rebuff != seenRebuffAt && Senses.perceives(entity, child.getEyePosition(), null, Cue.DEPARTURE_CRY) != null) {
+            seenRebuffAt = rebuff;
+            watchFace = stance.rebuffFace();
             entity.getLookControl().setLookAt(child, 30, 30);
             entity.forceReaction(stance.rebuffFace(), "", FaceRules.Tier.LONG);
             entity.beat("sibling_rebuff", "");
         }
-        if (pendingDeparture) {
-            pendingDeparture = false;
-            var kin = SpeciesLife.siblingKin(entity, child);
-            String face = stance.turnFace(), line = stance.turnLine(kin);
-            YukkuriAction clip = stance.turnClip();
-            int clipTicks = clip == null ? 0 : Math.max(40, clip.durationTicks());
-            entity.getLookControl().setLookAt(child, 30, 30);
-            // Its line follows the one leaving on the shared speech clock (the turn's own line would otherwise swallow it).
-            entity.showWithDeferredLine(clip, clipTicks, face, line, FaceRules.Tier.LONG, SAY_PRIORITY, said -> {
-                entity.beat("sibling_cry", said.spoken() ? line : "");
-                GameplayLog.event(entity, "family", "driven out sibling cry tick={} event={} stance={} holdEnd={} spoken={}",
-                        said.tick() < 0 ? "none" : said.tick(), line, stance, said.holdEnd(), said.spoken());
-            });
-            GameplayLog.event(entity, "family", "driven out sibling cries child={} via={} stance={} kin={}", child.getUUID(), pendingVia, stance, kin);
+        long turned = child.drivenOut().turnedAt();
+        if (turned > 0 && turned != seenTurnAt) {
+            seenTurnAt = turned;
+            var via = Senses.perceives(entity, child.getEyePosition(), null, Cue.DEPARTURE_CRY);
+            if (via == null) {
+                String missed = entity.distanceToSqr(child) > SIBLING_SIGHT * SIBLING_SIGHT ? "out_of_range" : "not_perceived";
+                GameplayLog.event(entity, "family", "driven out sibling missed departure child={} reason={}", child.getUUID(), missed);
+            } else {
+                sawDeparture = true;
+                watchFace = stance.turnFace();
+                var kin = SpeciesLife.siblingKin(entity, child);
+                String face = stance.turnFace(), line = stance.turnLine(kin);
+                YukkuriAction clip = stance.turnClip();
+                int clipTicks = clip == null ? 0 : Math.max(40, clip.durationTicks());
+                entity.getLookControl().setLookAt(child, 30, 30);
+                // Its line follows the one leaving on the shared speech clock (the turn's own line would otherwise swallow it).
+                entity.showWithDeferredLine(clip, clipTicks, face, line, FaceRules.Tier.LONG, SAY_PRIORITY, said -> {
+                    entity.beat("sibling_cry", said.spoken() ? line : "");
+                    GameplayLog.event(entity, "family", "driven out sibling cry tick={} event={} stance={} holdEnd={} spoken={}",
+                            said.tick() < 0 ? "none" : said.tick(), line, stance, said.holdEnd(), said.spoken());
+                });
+                GameplayLog.event(entity, "family", "driven out sibling cries child={} via={} stance={} kin={}", child.getUUID(), via.name(), stance, kin);
+            }
         }
     }
 
     private void stepGoal() {
         if (phase == Phase.NONE) {
-            handlePendingWitness();
+            if (listeningParent != null) {
+                if (level().getEntity(listeningParent) instanceof YukkuriEntity p && p.isAlive()) {
+                    SurfaceApproach.stopWalking(entity);
+                    entity.getLookControl().setLookAt(p, 30, 30);
+                }
+                return;
+            }
             var target = watchTarget();
             if (target == null) return;
+            observeChildCues(target);
+            if (watchChild == null) return;
             if (stepIn != StepIn.NONE && stepIn != StepIn.DONE) {
                 tickStepIn(target);
                 return;
@@ -559,19 +620,13 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
     }
 
     /** Truly gone: now the tie is cut (even if the parent is unloaded or dead), the old range is banned permanently, the child is a stray,
-     *  and only the ones left behind that perceived it handle their own parting on their next tick. */
+     *  and publishes its own departed cue so watching siblings perceive it on their own tick. */
     private void departed(YukkuriEntity parent, double distance, boolean seen) {
         GameplayLog.event(entity, "family", "driven out departed parent={} verdict={} distance={} sight={} answer={}",
                 driver, verdict, Math.round(distance * 10) / 10.0, seen, departure.answer());
         banned = new Departure.BannedRange(GlobalPos.of(level().dimension(), BlockPos.containing(centre)), GONE_FAR);
+        departedCue = new DepartedCue(driver, entity.getUUID(), level().getGameTime());
         Departure.parted(level(), driver, parent, entity, verdict, reason);
-        if (parent != null) {
-            for (var sibling : level().getEntitiesOfClass(YukkuriEntity.class, parent.getBoundingBox().inflate(24),
-                    y -> y != entity && y.isAlive() && !y.family().adult() && Bonds.parentOf(parent, y) && witnessed.contains(y.getUUID()))) {
-                sibling.drivenOut().pendingDepartedChild = entity.getUUID();
-                sibling.drivenOut().pendingParting = true;
-            }
-        }
         entity.habitat().release();
         entity.life().releaseHome();
         entity.settlement().exile();
@@ -629,6 +684,11 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         if (stepIn == StepIn.PLEADING) {
             SurfaceApproach.stopWalking(entity);
             entity.getLookControl().setLookAt(parent, 30, 30);
+            var ans = AquaticLife.siblingAnswer(parent);
+            if (ans != null && entity.getUUID().equals(ans.sibling()) && ans.at() >= stepInStartedAt) {
+                onSiblingAnswered(ans.answer());
+                return;
+            }
             if (now > stepInDeadline) { endStepIn("plea_timeout"); return; }
             if (pleaSpokenAt == 0) {
                 if (pleaTurnExpiresAt == 0) pleaTurnExpiresAt = now + SpeechTurn.MAX_WAIT;
@@ -773,6 +833,7 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         }
         SurfaceApproach.halt(entity);
         if (phase == Phase.GOING) phase = Phase.WAITING;
+        else if (listeningParent != null) listeningParent = null;
         else if (watchTarget() == null) clearWatch();
     }
 }

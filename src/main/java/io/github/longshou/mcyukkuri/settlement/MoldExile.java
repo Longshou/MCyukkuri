@@ -327,9 +327,13 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
                         () -> List.of(entity.blockPosition()), () -> "leave");
         } else if (entity.family().adult() && currentHome() != null) {
             var observed = nearby().stream().filter(this::canNotice).max(Comparator.comparingDouble(y -> aversion(entity, y))).orElse(null);
-            if (observed != null)
-                return Desire.offer("settlement", "mold_witness", observed.getUUID(), 93, 0, Tier.URGENT,
+            if (observed != null) {
+                var address = encounterHome(observed);
+                boolean urgent = address != null && guardian(entity, observed, address) || aversion(entity, observed) > 0;
+                return Desire.offer("settlement", "mold_witness", observed.getUUID(), urgent ? 93 : 60, 0,
+                        urgent ? Tier.URGENT : Tier.ORDINARY,
                         () -> List.of(entity.blockPosition()), () -> "witness");
+            }
         }
         return peekExileTask();
     }

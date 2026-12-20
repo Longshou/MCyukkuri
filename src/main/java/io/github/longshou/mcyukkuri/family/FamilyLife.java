@@ -732,12 +732,15 @@ public final class FamilyLife {
     }
     /** The mother's birth choreography is running (bound placement, labour or recovery). */
     boolean birthActive() { return birth.active(); }
-    /** True when this body's pending brood expects {@code helper} to bring a catching hat before labour. */
-    boolean expectsCatcher(YukkuriEntity helper) {
+    /** True when this expectant mother is visibly near term or carrying ripening stem fruit (no catcher ID read). */
+    boolean preLabour() {
         var b=brood();
         if(!pregnant(b)||birth.active()||cabinBirth()||shoreLanding())return false;
-        if(b.kind!=FamilyData.BirthKind.STEM&&b.elapsed<b.duration-LiveBirth.APPROACH_LEAD)return false;
-        return helper.getUUID().equals(b.father)&&helper.getVariant()==YukkuriVariant.MARISA;
+        return b.kind==FamilyData.BirthKind.STEM||b.elapsed>=b.duration-LiveBirth.APPROACH_LEAD;
+    }
+    /** True when this body's pending brood expects {@code helper} to bring a catching hat before labour. */
+    boolean expectsCatcher(YukkuriEntity helper) {
+        return preLabour()&&helper.getUUID().equals(brood().father)&&helper.getVariant()==YukkuriVariant.MARISA;
     }
     /** True when this catcher has committed to coming for {@code mother} and is still on its way or waiting beside her. */
     boolean catchingMother(YukkuriEntity mother) { return task==Task.CATCH_BIRTH&&target==mother; }
@@ -1779,7 +1782,8 @@ public final class FamilyLife {
     }
     private YukkuriEntity findCatchMother(){
         return level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(Choreography.ROLE_RADIUS),
-                m->m!=entity&&m.isAlive()&&m.family().expectsCatcher(entity)&&entity.life().canRecognize(m))
+                m->m!=entity&&m.isAlive()&&m.family().preLabour()&&Bonds.eitherMate(m,entity)&&entity.life().canRecognize(m)
+                        &&Senses.perceives(entity,m.getEyePosition(),null,Cue.LABOUR)!=null)
                 .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
     }
     private Desire familyOffer(String intentId,double desire,String why) {
@@ -2323,7 +2327,8 @@ public final class FamilyLife {
         if(task==Task.COMFORT)return comfortTicks>0;
         if(task==Task.BIRTH_SITE){var b=brood();return pregnant(b)&&!birth.active()&&!cabinBirth()&&!shoreLanding()&&!entity.isPassenger()&&birthSiteTarget!=null&&taskTicks<1200;}
         if(task==Task.CATCH_BIRTH)return target!=null&&target.isAlive()&&!target.family().birthActive()&&Conductor.roleOf(entity)==null
-                &&HatProp.usable(entity)&&PlacedHatEntity.find(entity)==null&&target.family().expectsCatcher(entity)&&taskTicks<2400;
+                &&HatProp.usable(entity)&&PlacedHatEntity.find(entity)==null&&target.family().preLabour()
+                &&Bonds.eitherMate(target,entity)&&taskTicks<2400;
         // A young one called home leaves the tableau: a call elsewhere ends it like any family errand.
         if(task==Task.ATTEND)return activeAttendee!=null&&call.heard()==null&&activeAttendee.canContinue()&&(taskTicks%40!=39||!searchDue());
         // Early nest tending yields to a booked exam (the pet lock) and to near-term birth site preparation.

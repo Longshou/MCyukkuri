@@ -89,6 +89,13 @@ final class LeaveBehind implements Intent {
         boolean told;
         /** The verdict was drawn because she left this child ashore too many times (her words name that, not a capsize). */
         boolean leftTooOften;
+        /** Public cue while this verdict is actively spoken aloud (cleared when ordered or ended). */
+        long verdictStartedAt;
+        int verdictBeatTicks;
+        /** Public cue of the parent's answer to an interceding sibling's plea. */
+        UUID answeredSibling;
+        ParentStepInAnswer siblingAnswer;
+        long siblingAnswerAt;
 
         Memo(UUID child, Verdict verdict, long until, boolean ferry, boolean coldParent) {
             this.child = child;
@@ -103,6 +110,18 @@ final class LeaveBehind implements Intent {
 
     static void remember(YukkuriEntity parent, YukkuriEntity child, Verdict verdict) {
         MEMOS.put(parent, new Memo(child.getUUID(), verdict, parent.level().getGameTime() + MEMO, false, false));
+    }
+
+    static AquaticLife.ActiveVerdict activeVerdict(YukkuriEntity parent) {
+        var memo = MEMOS.get(parent);
+        if (memo == null || memo.ferry || memo.ordered || memo.verdict == Verdict.KEEP || memo.verdictStartedAt <= 0) return null;
+        return new AquaticLife.ActiveVerdict(memo.child, memo.verdict, memo.verdictStartedAt, memo.verdictBeatTicks);
+    }
+
+    static AquaticLife.SiblingAnswerCue siblingAnswer(YukkuriEntity parent) {
+        var memo = MEMOS.get(parent);
+        if (memo == null || memo.answeredSibling == null || memo.siblingAnswer == null) return null;
+        return new AquaticLife.SiblingAnswerCue(memo.answeredSibling, memo.siblingAnswer, memo.siblingAnswerAt);
     }
 
     /** Her hull is too full for this young and she sets out without it: she looks back at it from the hull (a verdict still owed from
@@ -250,8 +269,8 @@ final class LeaveBehind implements Intent {
         });
         parent.beat("verdict", line);
         if (!memo.ferry && memo.verdict != Verdict.KEEP) {
-            child.drivenOut().onHeardVerdictListen(parent);
-            DrivenOut.witnessVerdict(parent, child, beat);
+            memo.verdictStartedAt = started;
+            memo.verdictBeatTicks = beat;
         }
         GameplayLog.event(parent, "family", "overload beat start child={} verdict={} ferry={} distance={} child_in_water={}",
                 child.getUUID(), memo.verdict, memo.ferry, Math.round(parent.distanceTo(child)), child.isInWaterOrBubble());
@@ -283,6 +302,8 @@ final class LeaveBehind implements Intent {
     }
 
     @Override public void ended(IntentRunner.Result result) {
+        memo.verdictStartedAt = 0;
+        memo.verdictBeatTicks = 0;
         if (result != IntentRunner.Result.DONE) {
             memo.tries++;
             GameplayLog.event(parent, "family", "overload beat interrupted child={} result={} tries={}", child.getUUID(), result, memo.tries);
@@ -467,7 +488,9 @@ final class LeaveBehind implements Intent {
                         }, hold + 10, null);
                     },
                     () -> {
-                        if (sib.isAlive()) sib.drivenOut().stepInAnswered(answer);
+                        memo.answeredSibling = sib.getUUID();
+                        memo.siblingAnswer = answer;
+                        memo.siblingAnswerAt = parent.level().getGameTime();
                         return null;
                     });
         }
@@ -478,7 +501,6 @@ final class LeaveBehind implements Intent {
                 return List.of(() -> {
                     if (!child.drivenOut().pleaderAtParent()) return new Step.Wait(() -> true, 1, null);
                     child.drivenOut().rebuffed(true);
-                    DrivenOut.witnessRebuff(parent, child);
                     // The shove is a beat of her verdict state: LONG, so it replaces the verdict's hold and renews it.
                     var rebuff = Facts.of("");
                     if (Performances.play(parent, "anger.rebuff_shove", rebuff))
@@ -498,7 +520,6 @@ final class LeaveBehind implements Intent {
                         if (!child.drivenOut().pleaderAtParent()) return new Step.Wait(() -> true, 1, null);
                         fired[0] = true;
                         child.drivenOut().rebuffed(false);
-                        DrivenOut.witnessRebuff(parent, child);
                         turnedBack = true;
                         var rebuff = Facts.of("");
                         if (Performances.play(parent, "sad.rebuff_child", rebuff))
