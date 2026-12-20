@@ -572,8 +572,9 @@ public final class FamilyLife {
         if(migrationCareActive())return canContinue();
         // A standing watch over the home gives way to a baby the march has to lift (canContinue ends it); keep this peek pure.
         if(task==Task.WATCH_HOME)return scanChildSearch(true)!=null;
+        // Only for the moment: a parent busy eating or resting does not leave a baby she has to lift behind; the march waits for her.
         if(task!=Task.NONE||wait>0||entity.life().hasUrgentNeed()||entity.life().mealTicks()>0
-                ||entity.life().isSleeping()||entity.dailyLife().active())return false;
+                ||entity.life().isSleeping()||entity.dailyLife().active())return task==Task.NONE&&scanChildSearch(true)!=null;
         return feeding.canCare()||searchDue();
     }
     /** Pure: the bedtime walk yields to the same search that normally fetches a dependent home. */
