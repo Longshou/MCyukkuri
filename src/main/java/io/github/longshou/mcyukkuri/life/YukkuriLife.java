@@ -1122,6 +1122,8 @@ public final class YukkuriLife {
         if (entity.inert()) { temperature.tick(); return; }
         garbage.look();
         entity.wintering().look();
+        entity.homeTerritory().look();
+        entity.homeClaim().look();
         ageTicks++;
         personality.tick();
         if(exerciseReliefTicks>0)exerciseReliefTicks--;

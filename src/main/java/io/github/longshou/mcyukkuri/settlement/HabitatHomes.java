@@ -217,6 +217,7 @@ final class HabitatHomes {
             return;
         }
         cancelVagrantProject();
+        lostTicks=0;
         if(o.entity().level() instanceof ServerLevel level) {
             cancelHomeSearch();
             if(!relocatingSelf)cancelRelocationSearch();
@@ -792,7 +793,7 @@ final class HabitatHomes {
         GameplayLog.event(o.entity(),"habitat","relocate end source={} destination={} movers={} moved={}",
                 search.old,search.target.getBlockPos(),search.movers.size(),search.moved);
         if(search.moved==0&&search.createdTarget&&search.target.residentIds().isEmpty())search.target.dismantle();
-        boolean moved=search.moved>0; relocationSearch=null;relocationHome=null;moveWait=moved?6000:1200;
+        boolean moved=search.moved>0; if(moved)lostTicks=0; relocationSearch=null;relocationHome=null;moveWait=moved?6000:1200;
         return Result.of(moved);
     }
     private boolean currentCore(ShelterBlockEntity core) {
@@ -842,10 +843,13 @@ final class HabitatHomes {
             if(id!=null&&level().getEntity(id) instanceof YukkuriEntity parent&&parent.isAlive()&&parent.habitat().relocating())return true;
         return false;
     }
-    /** Each member lets go of a lost home by its own decision, once neither it nor its household is moving out of it. */
+    /** Each member lets go of a lost home by its own decision, accumulating patience across intermittent failed searches. */
     private void releaseLostHome() {
-        lostTicks=o.handlesLostHome()&&homeLost()&&relocationSearch==null&&!householdRelocating()?lostTicks+1:0;
-        if(lostTicks<LOST_HOME_PATIENCE)return;
+        if(!o.handlesLostHome()||o.address()==null){lostTicks=0;return;}
+        if(o.unavailable())return;
+        if(!homeLost()){lostTicks=0;return;}
+        lostTicks++;
+        if(lostTicks<LOST_HOME_PATIENCE||relocationSearch!=null||householdRelocating())return;
         lostTicks=0;
         GameplayLog.limited(o.entity(),"habitat","lost_home_released",1200,"lost home released address={}",o.address());
         o.release();

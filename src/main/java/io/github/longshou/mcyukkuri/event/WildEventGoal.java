@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.List;
 import java.util.EnumSet;
@@ -20,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 public final class WildEventGoal extends DriveGoal {
     private final YukkuriEntity entity;
     private final GoTo.Travel travel = new GoTo.Travel();
+    private BlockPos retreatGoal;
     public WildEventGoal(YukkuriEntity entity){super(entity);this.entity=entity;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
     @Override protected boolean eligible(){
         if (!WildEvents.reserved(entity) || entity.life().mealTicks()!=0 || entity.life().hasUrgentNeed()) return false;
@@ -37,7 +39,7 @@ public final class WildEventGoal extends DriveGoal {
     @Override public boolean stillValid() { return true; }
     @Override public Commitment commitment() { return Commitment.HARD; }
     @Override public ExecutorGate.Step advance() { step(); return ExecutorGate.Step.RUNNING; }
-    @Override public void end(String reason) { travel.stop(); entity.getNavigation().stop(); }
+    @Override public void end(String reason) { retreatGoal = null; travel.stop(); entity.getNavigation().stop(); }
     private void step() {
         var level=(ServerLevel)entity.level();var scene=WildEventData.get(level).controlling(entity.getUUID());if(scene==null)return;
         if(scene.kind==WildEventData.Kind.CARD){GroupCards.move(entity,scene,travel);return;}
@@ -46,14 +48,23 @@ public final class WildEventGoal extends DriveGoal {
         if(target==null||target==entity)return;
         entity.getLookControl().setLookAt(target,25,25);
         if(scene.kind==WildEventData.Kind.ABANDONMENT) {
-            if(scene.phaseTicks<80){entity.getNavigation().stop();return;}
-            if(scene.phaseTicks%20==0) {
+            if(scene.phaseTicks<80){retreatGoal=null;travel.stop();entity.getNavigation().stop();return;}
+            if(retreatGoal==null||entity.distanceToSqr(Vec3.atBottomCenterOf(retreatGoal))<=1
+                    ||!travel.admits(entity,Vec3.atBottomCenterOf(retreatGoal))) {
                 Vec3 away=entity.position().subtract(target.position()).multiply(1,0,1).normalize();
                 BlockPos goal=BlockPos.containing(entity.position().add(away.scale(3)));
-                if(entity.life().dryStand(goal))entity.life().navigate(goal,.7,false);
+                retreatGoal=entity.life().dryStand(goal)?goal:null;
             }
-        } else if(entity.distanceToSqr(target)>9 && scene.phaseTicks%20==0) {
-            if(!entity.life().navigate(target.blockPosition(),.75,false))WildEvents.finish(level,scene,WildEventData.Phase.INTERRUPTED,"unreachable_player");
-        } else if(entity.distanceToSqr(target)<=9)entity.getNavigation().stop();
+            if(retreatGoal!=null) {
+                var stand=Vec3.atBottomCenterOf(retreatGoal);
+                travel.tick("event_retreat",entity,stand,.7,level.getGameTime()+120,()->entity.distanceToSqr(stand)<=1);
+            }
+        } else if(entity.distanceToSqr(target)>9) {
+            Entity follow=target;
+            var move=travel.tick("event_follow",entity,follow.position(),.75,level.getGameTime()+200,
+                    ()->entity.distanceToSqr(follow)<=9);
+            if(move==IntentRunner.Result.EXHAUSTED||move==IntentRunner.Result.LOST)
+                WildEvents.finish(level,scene,WildEventData.Phase.INTERRUPTED,"unreachable_player");
+        } else {travel.stop();entity.getNavigation().stop();}
     }
 }

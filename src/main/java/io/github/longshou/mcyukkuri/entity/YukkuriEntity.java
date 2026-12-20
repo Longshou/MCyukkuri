@@ -74,6 +74,7 @@ import io.github.longshou.mcyukkuri.life.DutyClaim;
 import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.event.HomeClaimGoal;
 import io.github.longshou.mcyukkuri.event.HomeTerritoryGoal;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
@@ -705,6 +706,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public ForageGoal forage() { return goals.forage(); }
     public boolean temptingFood() { return goals.tempting(); }
     public HomeTerritoryGoal homeTerritory() { return goals.homeTerritory(); }
+    public HomeClaimGoal homeClaim() { return goals.homeClaim(); }
     public boolean walkingToPlayground() { return goals.roaming() != null && goals.roaming().walkingToPlayground(); }
     public GroupInteractionGoal groupInteraction() { return groupInteraction; }
     public PlayLife playLife(){return playLife;}

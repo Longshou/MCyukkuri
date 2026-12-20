@@ -4,7 +4,9 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -12,11 +14,15 @@ import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.PoopBlockEntity;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ClipContext;
@@ -49,8 +55,10 @@ public final class PitSlave {
     private BlockPos rejectedFrom;
     private final Set<BlockPos> rejectedHeaps = new HashSet<>();
     private int ticks;
-    private final GoTo.Travel walk = new GoTo.Travel(), stayWalk = new GoTo.Travel();
+    private final GoTo.Travel walk = new GoTo.Travel(), stayWalk = new GoTo.Travel(), mealWalk = new GoTo.Travel();
     private BlockPos stayCell;
+    private String mode = "";
+    private record MealChoice(BlockPos cell, Vec3 stand, boolean ground) {}
     /** Whether the last look found it inside the pit: the arrival is a real fact, not a phase of the walk. */
     private boolean inside;
 
@@ -87,131 +95,202 @@ public final class PitSlave {
                 && !entity.isPassenger() && !entity.isInWaterOrBubble() && !entity.isOnFire() && !entity.life().isSleeping()
                 && !entity.settlement().underway() && !entity.family().laboring() && !entity.family().birthDuty() && !entity.body().dying();
     }
-    /** Its post: stay in the pit unless it has cleaning to do for the one who assigned it (that is read, not claimed). */
+    /** Competing read-only offers: known pit/ground food, pleading when empty, returning when out, or staying inside. */
     public List<Desire> offers() {
-        if (!penned() || level().getGameTime() < retryAt || !ready() || entity.settlement().duties().workPending()) return List.of();
-        return List.of(Desire.offer("pit", "stay", null, 70, 0, Tier.ORDINARY,
-                () -> List.of(entity.blockPosition(), cells.size()), () -> "phase=" + phase));
-    }
-    public boolean stillValid() { return !offers().isEmpty(); }
-    public ExecutorGate.Step advance() { tick(); return ExecutorGate.Step.RUNNING; }
-
-    public void tick() {
-        ticks++;
-        if (!inPit(entity.blockPosition())) {
-            inside = false;
-            // Out on the ground after a heap the members left near the pit: finish the meal, then go back.
-            if (phase == Phase.EAT && entity.life().nutrition() <= HUNGRY_AT && entity.life().canEat() && eat()) return;
-            returnToPit();
-            return;
+        long now = level().getGameTime();
+        if (!penned() || now < retryAt || !ready() || entity.settlement().duties().workPending()) return List.of();
+        var out = new ArrayList<Desire>(4);
+        boolean inPit = inPit(entity.blockPosition());
+        boolean hungry = entity.life().nutrition() <= HUNGRY_AT && entity.life().canEat();
+        boolean starving = entity.life().nutrition() < BEG_BELOW;
+        if (hungry) {
+            var pitMeal = findMeal(cells, false);
+            if (pitMeal != null) out.add(Desire.offer("pit", "eat_pit", pitMeal.cell(), starving ? 82 : 76, 0, Tier.ORDINARY,
+                    () -> List.of(entity.blockPosition(), pitMeal.cell()), () -> "heap=" + pitMeal.cell()));
+            if (starving) {
+                var groundMeal = findMeal(groundHeaps(), true);
+                if (groundMeal != null) out.add(Desire.offer("pit", "eat_ground", groundMeal.cell(), 80, 0, Tier.ORDINARY,
+                        () -> List.of(entity.blockPosition(), groundMeal.cell()), () -> "ground=" + groundMeal.cell()));
+                var peer = findBegTarget();
+                if (peer != null) out.add(Desire.offer("pit", "beg", peer.getUUID(), 74, 0, Tier.ORDINARY,
+                        () -> List.of(entity.blockPosition(), peer.getUUID()), () -> "beg=" + peer.getUUID()));
+            }
         }
-        if (!inside) {
-            // A real arrival, whether the walk was still under way or an interruption had already put it down in the pit.
-            inside = true; phase = Phase.NONE; destination = null; walk.stop();
-            GameplayLog.event(entity, "settlement", "pit slave back in pit at={} cells={}", entity.blockPosition(), cells.size());
-        }
-        if (entity.life().nutrition() <= HUNGRY_AT && entity.life().canEat() && eat()) return;
-        if (phase == Phase.EAT) SurfaceApproach.halt(entity);
-        stay();
-    }
-
-    private void returnToPit() {
-        if (phase != Phase.RETURN) {
-            if (phase == Phase.EAT) SurfaceApproach.stopWalking(entity);
-            phase = Phase.RETURN; ticks = 0;
+        if (!inPit) {
             var nearest = nearestCell();
-            GameplayLog.limited(entity, "settlement", "pit_return", 600, "pit slave return start pit={} distance={} cause=outside_pit nutrition={}", () -> new Object[]{
+            out.add(Desire.offer("pit", "return", nearest, 78, 0, Tier.ORDINARY,
+                    () -> List.of(entity.blockPosition(), nearest), () -> "return=" + nearest));
+        } else {
+            out.add(Desire.offer("pit", "stay", null, 70, 0, Tier.ORDINARY,
+                    () -> List.of(entity.blockPosition(), cells.size()), () -> "phase=" + phase));
+        }
+        return out;
+    }
+
+    public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        if (!penned() || level().getGameTime() < retryAt || !ready() || entity.settlement().duties().workPending()) return false;
+        String intent = offer.desire().intentId();
+        ticks = 0;
+        switch (intent) {
+            case "eat_pit", "eat_ground" -> {
+                if (entity.life().nutrition() > HUNGRY_AT || !entity.life().canEat() || !entity.onGround()) return false;
+                boolean ground = "eat_ground".equals(intent);
+                if (ground && entity.life().nutrition() >= BEG_BELOW) return false;
+                var choice = findMeal(ground ? groundHeaps() : cells, ground);
+                if (choice == null || !choice.cell().equals(offer.desire().target())) return false;
+                if (!entity.blockPosition().equals(rejectedFrom)) { rejectedFrom = entity.blockPosition(); rejectedHeaps.clear(); }
+                mode = intent; phase = Phase.EAT; destination = choice.cell(); mealStand = choice.stand(); mealWalk.stop();
+                return true;
+            }
+            case "beg" -> {
+                if (entity.life().nutrition() >= BEG_BELOW || level().getGameTime() < begAt) return false;
+                if (!(offer.desire().target() instanceof UUID id) || !(level().getEntity(id) instanceof YukkuriEntity peer)
+                        || peer == entity || !peer.isAlive() || !SettlementSociety.accepted(peer)
+                        || Senses.sight(entity, peer, null) != Sight.Line.CLEAR) return false;
+                long now = level().getGameTime();
+                begAt = now + BEG_TICKS;
+                begUntil = now + 60;
+                entity.getLookControl().setLookAt(peer, 30, 30);
+                GameplayLog.event(entity, "settlement", "pit slave begs member={} nutrition={}", peer.getUUID(), entity.life().nutrition());
+                mode = intent;
+                return true;
+            }
+            case "return" -> {
+                if (inPit(entity.blockPosition())) return false;
+                var nearest = nearestCell();
+                mode = intent; phase = Phase.RETURN; destination = nearest; walk.stop();
+                GameplayLog.limited(entity, "settlement", "pit_return", 600, "pit slave return start pit={} distance={} cause=outside_pit nutrition={}", () -> new Object[]{
                         nearest, String.format("%.1f", Math.sqrt(nearest.distSqr(entity.blockPosition()))), entity.life().nutrition()});
-            destination = nearest;
-        } else if (destination == null || ticks % 100 == 0) destination = nearestCell();
+                return true;
+            }
+            case "stay" -> {
+                if (!inPit(entity.blockPosition())) return false;
+                mode = intent; phase = Phase.STAY; stayWalk.stop(); stayCell = null;
+                return true;
+            }
+            default -> { return false; }
+        }
+    }
+
+    public boolean stillValid() {
+        if (!penned() || level().getGameTime() < retryAt || !ready() || entity.settlement().duties().workPending()) return false;
+        return switch (mode) {
+            case "eat_pit", "eat_ground" -> destination != null && entity.life().nutrition() <= HUNGRY_AT && entity.life().canEat()
+                    && level().getBlockEntity(destination) instanceof PoopBlockEntity current && current.count() > 0;
+            case "beg" -> false;
+            case "return" -> !inPit(entity.blockPosition());
+            case "stay" -> inPit(entity.blockPosition());
+            default -> false;
+        };
+    }
+
+    public ExecutorGate.Step advance() {
+        ticks++;
+        boolean inPit = inPit(entity.blockPosition());
+        if (inPit && !inside) {
+            inside = true;
+            walk.stop();
+            GameplayLog.event(entity, "settlement", "pit slave back in pit at={} cells={}", entity.blockPosition(), cells.size());
+        } else if (!inPit) inside = false;
+        return switch (mode) {
+            case "eat_pit", "eat_ground" -> stepEat();
+            case "beg" -> ExecutorGate.Step.DONE;
+            case "return" -> inPit ? ExecutorGate.Step.DONE : returnToPit();
+            case "stay" -> {
+                if (!inPit) yield ExecutorGate.Step.DONE;
+                if (entity.life().nutrition() <= HUNGRY_AT && entity.life().canEat()
+                        && findMeal(cells, false) == null
+                        && (entity.life().nutrition() >= BEG_BELOW || findMeal(groundHeaps(), true) == null)) {
+                    GameplayLog.limited(entity, "settlement", "pit_hungry", 600, "pit slave hungry reason=no_droppings cells={} nutrition={}",
+                            cells.size(), entity.life().nutrition());
+                }
+                stay();
+                yield ExecutorGate.Step.RUNNING;
+            }
+            default -> ExecutorGate.Step.DONE;
+        };
+    }
+
+    private ExecutorGate.Step returnToPit() {
+        if (destination == null) destination = nearestCell();
         var stand = Vec3.atBottomCenterOf(destination);
         var result = walk.tick("pit_return", entity, stand, 1.0, level().getGameTime() + 600, () -> entity.distanceToSqr(stand) < 1);
         if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) {
             retryAt = level().getGameTime() + RETRY_TICKS;
             GameplayLog.limited(entity, "settlement", "pit_return_failed", 600, "pit slave return failed reason=no_path pit={} distance={}", () -> new Object[]{
-                        destination, String.format("%.1f", Math.sqrt(destination.distSqr(entity.blockPosition())))});
+                    destination, String.format("%.1f", Math.sqrt(destination.distSqr(entity.blockPosition())))});
+            return ExecutorGate.Step.FAILED;
         }
+        return ExecutorGate.Step.RUNNING;
     }
     private BlockPos nearestCell() {
         var here = entity.blockPosition();
         return cells.stream().min(Comparator.comparingDouble(c -> c.distSqr(here))).orElseThrow();
     }
 
-    /** True while a portion is being approached or taken. */
-    private boolean eat() {
-        if (!entity.onGround()) return true;
-        if (!entity.blockPosition().equals(rejectedFrom)) {
-            rejectedFrom = entity.blockPosition();
-            rejectedHeaps.clear();
-        }
-        var heap = phase == Phase.EAT && destination != null
-                && level().getBlockEntity(destination) instanceof PoopBlockEntity current
-                && current.count() > 0 ? current : chooseMeal();
-        if (heap == null) return false;
+    private ExecutorGate.Step stepEat() {
+        if (!entity.onGround()) return ExecutorGate.Step.RUNNING;
+        if (!(level().getBlockEntity(destination) instanceof PoopBlockEntity heap) || heap.count() <= 0)
+            return ExecutorGate.Step.DONE;
         var cell = heap.getBlockPos();
         var heapCentre = Vec3.atBottomCenterOf(cell);
         if (!canReachHeap(entity.position(), heapCentre)) {
-            var move = SurfaceApproach.walkResult(entity, mealStand, null, 1.0);
-            if (move == SurfaceApproach.Result.MOVING || move == SurfaceApproach.Result.WAITING) return true;
+            var move = mealWalk.tick("pit_meal", entity, mealStand, 1.0, level().getGameTime() + 200,
+                    () -> canReachHeap(entity.position(), heapCentre));
+            if (move == IntentRunner.Result.RUNNING || move == IntentRunner.Result.DONE) return ExecutorGate.Step.RUNNING;
             refuseHeap(cell);
             SurfaceApproach.halt(entity);
             phase = Phase.NONE;
-            return false;
+            return ExecutorGate.Step.FAILED;
         }
+        mealWalk.stop();
         SurfaceApproach.halt(entity);
         double before = heap.count();
         if (!heap.eat(bite -> entity.life().beginMeal(bite, null, false))) {
             GameplayLog.limited(entity, "settlement", "pit_eat_refused", 600, "pit slave meal refused reason=mouth_unavailable heap={} nutrition={}",
                     cell, entity.life().nutrition());
-            return false;
+            return ExecutorGate.Step.FAILED;
         }
         GameplayLog.event(entity, "settlement", "pit slave eats droppings heap={} volume={} -> {} nutrition={} in_pit={}",
                 cell, before, heap.count(), entity.life().nutrition(), inPit(cell));
         phase = Phase.NONE;
-        return true;
+        return ExecutorGate.Step.DONE;
     }
 
-    private PoopBlockEntity chooseMeal() {
+    /** Pure read of the richest heap in {@code pool} with a usable stand; never mutates rejections or begs. */
+    private MealChoice findMeal(List<BlockPos> pool, boolean ground) {
+        if (pool.isEmpty() || !entity.onGround()) return null;
         var here = entity.position();
-        var pool = cells;
-        var richest = Poops.richest(level(), pool, here);
-        boolean ground = false;
-        if (richest == null && entity.life().nutrition() < BEG_BELOW) {
-            // Starving with the pit empty, it takes what its members left on the ground near the pit (they soil it when
-            // the bank is too far or they cannot hold on); the pit stays its post, it goes back after the meal.
-            pool = groundHeaps();
-            richest = Poops.richest(level(), pool, here);
-            ground = richest != null;
-        }
-        if (richest == null) {
-            beg();
-            GameplayLog.limited(entity, "settlement", "pit_hungry", 600, "pit slave hungry reason=no_droppings cells={} nutrition={}",
-                    cells.size(), entity.life().nutrition());
-            return null;
-        }
-        for (var heap = richest; heap != null; heap = Poops.richest(level(),
-                pool.stream().filter(cell -> !rejectedHeaps.contains(cell)).toList(), here)) {
+        var skipped = new HashSet<BlockPos>();
+        if (entity.blockPosition().equals(rejectedFrom)) skipped.addAll(rejectedHeaps);
+        for (int i = 0; i < 16; i++) {
+            var candidates = pool.stream().filter(cell -> !skipped.contains(cell)).toList();
+            if (candidates.isEmpty()) return null;
+            var heap = Poops.richest(level(), candidates, here);
+            if (heap == null) return null;
             var cell = heap.getBlockPos();
             var centre = Vec3.atBottomCenterOf(cell);
             var stand = canReachHeap(here, centre) ? here : null;
-            if (stand == null && rejectedHeaps.contains(cell)) continue;
             if (stand == null) {
                 stand = SurfaceApproach.floor(entity, centre);
-                boolean onGround = ground;
-                if (stand == null || !mealStandFits(stand, centre, onGround) || !SurfaceApproach.canApproach(entity, stand))
+                if (stand == null || !mealStandFits(stand, centre, ground) || !SurfaceApproach.canApproach(entity, stand))
                     stand = SurfaceApproach.contactStands(entity, centre.add(0, .5, 0), MEAL_REACH - SurfaceApproach.ARRIVAL, null,
-                                    at -> mealStandFits(at, centre, onGround)).stream()
+                                    at -> mealStandFits(at, centre, ground)).stream()
                             .filter(at -> SurfaceApproach.canApproach(entity, at)).findFirst().orElse(null);
             }
-            if (stand != null) {
-                phase = Phase.EAT;
-                destination = cell;
-                mealStand = stand;
-                return heap;
-            }
-            refuseHeap(cell);
+            if (stand != null) return new MealChoice(cell, stand, ground);
+            skipped.add(cell);
         }
         return null;
+    }
+
+    private YukkuriEntity findBegTarget() {
+        if (level().getGameTime() < begAt) return null;
+        var box = entity.getBoundingBox().inflate(6);
+        return LoadedGroupMembers.minimum(level(), box, LoadedGroupMembers.query(level(), entity.settlement().group().id, box,
+                peer -> peer != entity && peer.isAlive() && !peer.inert() && !peer.life().isSleeping()
+                        && SettlementSociety.accepted(peer) && Senses.sight(entity, peer, null) == Sight.Line.CLEAR),
+                entity::distanceToSqr);
     }
 
     private boolean mealStandFits(Vec3 feet, Vec3 centre, boolean ground) {
@@ -239,21 +318,6 @@ public final class PitSlave {
         }
     }
 
-    /** Starving with nothing to eat, it pleads with a member standing at the bank (the outcome is unchanged). */
-    private void beg() {
-        long now = level().getGameTime();
-        if (entity.life().nutrition() >= BEG_BELOW || now < begAt) return;
-        begAt = now + 40;
-        var box = entity.getBoundingBox().inflate(6);
-        var member = LoadedGroupMembers.minimum(level(), box, LoadedGroupMembers.query(level(), entity.settlement().group().id, box,
-                peer -> peer != entity && SettlementSociety.accepted(peer) && peer.hasLineOfSight(entity)), entity::distanceToSqr);
-        if (member == null) return;
-        begAt = now + BEG_TICKS;
-        entity.getLookControl().setLookAt(member, 30, 30);
-        begUntil = now + 60;
-        GameplayLog.event(entity, "settlement", "pit slave begs member={} nutrition={}", member.getUUID(), entity.life().nutrition());
-    }
-
     private void stay() {
         phase = Phase.STAY;
         if (stayCell != null) {
@@ -268,7 +332,7 @@ public final class PitSlave {
     }
 
     public void stop() {
-        phase = Phase.NONE; destination = null; ticks = 0; walk.stop(); stayWalk.stop(); stayCell = null;
+        phase = Phase.NONE; mode = ""; destination = null; mealStand = null; ticks = 0; walk.stop(); stayWalk.stop(); mealWalk.stop(); stayCell = null;
         SurfaceApproach.stopWalking(entity);
     }
 }

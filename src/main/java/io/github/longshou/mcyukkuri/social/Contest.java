@@ -139,6 +139,16 @@ public final class Contest {
 
     boolean facingOff() { return level == Level.ATTACK_DECIDE || level == Level.PUFF_DECIDE; }
 
+    /** Only the irreversible beat of a contest is held HARD: the puff display once both swell, the shove once sumo starts, or a live charge. */
+    boolean bound() {
+        return !settled && switch (level) {
+            case PUFF_DECIDE -> elapsed >= puffAt;
+            case SUMO_DECIDE -> elapsed >= SUMO_FIRST_SHOVE;
+            case ATTACK_DECIDE -> chargeAt >= 0;
+            default -> true;
+        };
+    }
+
     /** Whether {@code body} steps in this tick to close the distance for contact. */
     boolean approaching(YukkuriEntity body) {
         if (level == Level.SUMO_DECIDE) return body == winner && rounds < SUMO_SHOVES;

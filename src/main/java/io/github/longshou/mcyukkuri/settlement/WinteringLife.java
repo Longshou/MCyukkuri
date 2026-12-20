@@ -119,9 +119,10 @@ public final class WinteringLife {
         elapsed++;
         staying = reached(target);
         if (staying) { travel.stop(); entity.getNavigation().stop(); }
-        else if (travel.tick("winter_shelter", entity, Vec3.atBottomCenterOf(target), 1,
-                level().getGameTime() + Math.max(1, 400 - elapsed), () -> reached(target)) == IntentRunner.Result.EXHAUSTED) {
-            stop(); return ExecutorGate.Step.DONE;
+        else {
+            var move = travel.tick("winter_shelter", entity, Vec3.atBottomCenterOf(target), 1,
+                    level().getGameTime() + Math.max(1, 400 - elapsed), () -> reached(target));
+            if (move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST) { stop(); return ExecutorGate.Step.FAILED; }
         }
         return ExecutorGate.Step.RUNNING;
     }
@@ -217,7 +218,7 @@ public final class WinteringLife {
     }
     public void load(CompoundTag tag) {
         yielded = tag.getBoolean("Yielded"); yieldLeft = yielded ? Math.clamp(tag.getInt("YieldLeft"), 0, 40) : 0;
-        mealRoute = running = staying = false; target = null; elapsed = mealTicks = 0; nextStay = nextMeal = 0; pileSeen.forget();
+        mealRoute = running = staying = false; target = null; elapsed = mealTicks = 0; nextStay = nextMeal = 0; pileSeen.forget(); travel.stop(); mealTravel.stop();
     }
     public Component observation() {
         String state = !usesWinterStores() ? "inactive" : mealRoute ? "meal" : running ? staying ? "staying" : "returning" : "available";

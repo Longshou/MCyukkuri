@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.settlement;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Sight;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -122,7 +124,7 @@ public final class SettlementSociety {
         // not another hatless encounter for it.
         if (record.role == SettlementData.Role.UNUN_SLAVE) return;
         var observers = LoadedGroupMembers.query(level(), group.id, box,
-                peer -> available(peer) && rejects(peer, entity) && peer.hasLineOfSight(entity)
+                peer -> available(peer) && rejects(peer, entity) && Senses.sight(peer, entity, null) == Sight.Line.CLEAR
                         && !(peer.getUUID().equals(record.observer) && now - (record.nextObservation - REJECT_GAP) < ENCOUNTER_GAP));
         var observer = LoadedGroupMembers.minimum(level(), box, observers, entity::distanceToSqr);
         if (observer == null) return;
@@ -182,12 +184,15 @@ public final class SettlementSociety {
         if (group == null || !accepted(entity)) return;
         long now = level().getGameTime();
         for (var slave : LoadedGroupMembers.query(level(), group.id, entity.getBoundingBox().inflate(7),
-                peer -> peer.isAlive() && peer.settlement().society().role() == SettlementData.Role.UNUN_SLAVE && entity.hasLineOfSight(peer))) {
+                peer -> peer.isAlive() && peer.settlement().society().role() == SettlementData.Role.UNUN_SLAVE
+                        && Senses.sight(entity, peer, null) == Sight.Line.CLEAR)) {
             var last = MOCKED.get(slave);
             if (last != null && now - last < 400) continue;
             MOCKED.put(slave, now);
             var witnesses = new ArrayList<>(LoadedGroupMembers.query(level(), group.id, slave.getBoundingBox().inflate(6),
-                    peer -> peer != slave && peer.isAlive() && accepted(peer) && peer.life().personality().temperament().is(Gate.HARSH) && peer.hasLineOfSight(slave)));
+                    peer -> peer != slave && peer.isAlive() && !peer.inert() && !peer.life().isSleeping()
+                            && accepted(peer) && peer.life().personality().temperament().is(Gate.HARSH)
+                            && Senses.sight(peer, slave, null) == Sight.Line.CLEAR));
             if (witnesses.size() > 3) witnesses.subList(3, witnesses.size()).clear();
             boolean ordered = false;
             for (var witness : witnesses) {

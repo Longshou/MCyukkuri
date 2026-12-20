@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.settlement;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 
 import java.util.Map;
@@ -354,7 +356,7 @@ final class Migration {
         if (group.sighted.size() > 32) group.sighted.values().removeIf(time -> now - time >= OMEN_REPEAT);
         var seen = caller.level().getEntitiesOfClass(YukkuriEntity.class, caller.getBoundingBox().inflate(SIGHT_RANGE),
                 p -> p.isAlive() && (p.profile().dangerToYukkuri() || RareForms.redEye(p))
-                        && !group.id.equals(p.settlement().groupId()) && caller.hasLineOfSight(p));
+                        && !group.id.equals(p.settlement().groupId()) && Senses.sees(caller, p));
         for (YukkuriEntity predator : seen) {
             if (!predator.profile().dangerToYukkuri()) continue;
             Long last = group.sighted.get(predator.getUUID());
@@ -586,7 +588,9 @@ final class Migration {
                 player.sendSystemMessage(Component.translatable(key, leader.getName()));
         var newsBox = leader.getBoundingBox().inflate(32);
         var informed = LoadedGroupMembers.query(level, group.id, newsBox,
-                e -> e != leader && e.isAlive() && group.id.equals(e.settlement().groupId()));
+                e -> e != leader && e.isAlive() && !e.inert() && !e.life().isSleeping()
+                        && group.id.equals(e.settlement().groupId())
+                        && (Senses.sees(e, leader) || Senses.hears(e, leader.getEyePosition(), leader.blockPosition(), Cue.FAMILY_CALL)));
         boolean competing = false;
         for (int i = 0; !competing && i < informed.size(); i++)
             for (int j = i + 1; j < informed.size(); j++)
@@ -720,6 +724,10 @@ final class Migration {
 
     /** Every remaining participant has stood on the destination ground. */
     private static void complete(SettlementData data, SettlementData.Group group, YukkuriEntity caller, long now, int households) {
+        var settledMembers = caller.level() instanceof ServerLevel level
+                ? LoadedGroupMembers.query(level, group.id, new AABB(group.migrateTo).inflate(16),
+                        e -> e.isAlive() && group.id.equals(e.settlement().groupId()) && e.settlement().reached(group))
+                : List.<YukkuriEntity>of();
         var arrived = SiteLife.bySpot(data, group.migrateTo);
         // The old ground is left to the next settlers; the new one is lived in from now on. Moving onto natural ground
         // leaves the planned site behind too: before, the group kept its old siteId and arrivals re-homed into the old burrows.
@@ -746,9 +754,7 @@ final class Migration {
         c.hunt.calledAt = 0; c.clearRations();
         data.setDirty();
         Performances.play(caller, "joy.migrant_hello", Facts.of("hello"));
-        if (caller.level() instanceof ServerLevel level)
-            for (YukkuriEntity m : LoadedGroupMembers.query(level, group.id, new AABB(group.center).inflate(16),
-                    e -> e.isAlive() && group.id.equals(e.settlement().groupId()))) m.mind().add(-4, "migrate_settled");
+        for (YukkuriEntity m : settledMembers) m.mind().add(-4, "migrate_settled");
     }
 
     private Migration() {}

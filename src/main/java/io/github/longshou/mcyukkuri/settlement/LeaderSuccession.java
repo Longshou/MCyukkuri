@@ -8,6 +8,9 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import java.util.Comparator;
 import java.util.Map;
@@ -170,7 +173,8 @@ public final class LeaderSuccession {
     /** Candidates see one another locally before they walk together. */
     private static boolean canStartTogether(YukkuriEntity candidate, YukkuriEntity witness) {
         return candidate.distanceToSqr(witness) <= CENTER_RADIUS * CENTER_RADIUS
-                && candidate.hasLineOfSight(witness) && witness.hasLineOfSight(candidate)
+                && Senses.sight(candidate, witness, null) == Sight.Line.CLEAR
+                && Senses.sight(witness, candidate, null) == Sight.Line.CLEAR
                 && candidate.life().canRecognize(witness) && witness.life().canRecognize(candidate);
     }
 
@@ -208,7 +212,8 @@ public final class LeaderSuccession {
 
     private static boolean mutualContact(YukkuriEntity first, YukkuriEntity second) {
         return first != second && first.distanceToSqr(second) <= WITNESS_RADIUS * WITNESS_RADIUS
-                && first.hasLineOfSight(second) && second.hasLineOfSight(first)
+                && Senses.sight(first, second, null) == Sight.Line.CLEAR
+                && Senses.sight(second, first, null) == Sight.Line.CLEAR
                 && first.life().canRecognize(second) && second.life().canRecognize(first);
     }
 
@@ -219,7 +224,10 @@ public final class LeaderSuccession {
         data.leaderDied(group, victim.getUUID(), level.getGameTime());
         if (!group.leaderDied || !victim.getUUID().equals(group.formerLeader)) return;
         for (var witness : LoadedGroupMembers.query(level, group.id, victim.getBoundingBox().inflate(10),
-                other -> other != victim && liveWitness(other) && other.hasLineOfSight(victim) && other.life().canRecognize(victim))) {
+                other -> other != victim && liveWitness(other)
+                        && (Senses.sight(other, victim, null) == Sight.Line.CLEAR
+                            || Senses.hears(other, victim.getEyePosition(), victim.blockPosition(), Cue.DYING_CRY))
+                        && other.life().canRecognize(victim))) {
             boolean closeKin = Bonds.careOrMate(witness, victim);
             markKnown(data, group, witness, closeKin, "death_witness");
         }
@@ -249,7 +257,7 @@ public final class LeaderSuccession {
     }
 
     private static boolean actualLeaderRemains(YukkuriEntity observer, SettlementData.Group group, RemainsEntity remains) {
-        if (remains.isRemoved() || !observer.hasLineOfSight(remains)) return false;
+        if (remains.isRemoved() || Senses.sight(observer, remains, null) != Sight.Line.CLEAR) return false;
         CompoundTag body = remains.data();
         return body.hasUUID("Identity") && group.formerLeader.equals(body.getUUID("Identity"))
                 && Recognition.remainsRecognized(observer, body);

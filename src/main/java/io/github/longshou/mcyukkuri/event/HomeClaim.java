@@ -128,7 +128,7 @@ public final class HomeClaim {
     }
     /** A jump delays action decisions, not membership or site discovery. */
     private static boolean decisionReady(YukkuriEntity e) { return e.onGround(); }
-    private static boolean eligible(YukkuriEntity e) {
+    static boolean eligible(YukkuriEntity e) {
         return e.isAlive() && !e.profile().houseBody() && !e.profile().dangerToYukkuri() && !e.profile().aquatic()
                 && (e.status().identity()==Identity.STRAY || e.status().identity()==Identity.WILD_FAMILY)
                 && WildEvents.availableForHome(e);
@@ -166,25 +166,36 @@ public final class HomeClaim {
         }
         return null;
     }
-    /** Called from {@link WildEvents#discover} for an available wild adult; true when a claim started. */
+    /** Pure read of an empty better bed or house block this adult may move into; started as an offer by HomeClaimGoal. */
+    static BlockPos occupationCandidate(YukkuriEntity e) {
+        if (!(e.level() instanceof ServerLevel level) || !YukkuriConfig.HOME_CLAIMS.get() || !e.family().adult() || !eligible(e)) return null;
+        if (HomeClaimData.get(level).cooling(e.getUUID(), level.getGameTime())) return null;
+        Player player = level.getNearestPlayer(e, WITNESS);
+        var better = betterHome(e, level, player);
+        if (better == null) return null;
+        boolean bed = level.getBlockEntity(better) instanceof CareBlockEntity;
+        var members = bed ? List.of(e) : family(e);
+        boolean ok = bed ? !e.family().tendsUnweaned()
+                : wholeHousehold(level, members) && members.stream().noneMatch(ParentCarry::needsCarry);
+        return ok ? better : null;
+    }
+    /** Commits a previously offered home occupation after rechecking the live site and household. */
+    static boolean beginOccupation(YukkuriEntity e, BlockPos site) {
+        if (!(e.level() instanceof ServerLevel level) || !site.equals(occupationCandidate(e))) return false;
+        Player player = level.getNearestPlayer(e, WITNESS);
+        boolean bed = level.getBlockEntity(site) instanceof CareBlockEntity;
+        var members = bed ? List.of(e) : family(e);
+        var claim = begin(level, members, site, player, false, true);
+        if (claim == null) return false;
+        GameplayLog.event(e, "home-claim", "occupation chosen site={} kind={} previous={}", site, bed ? "bed" : "house", e.life().home());
+        return true;
+    }
+    /** Called from {@link WildEvents#discover} for an available wild adult; true when a household claim started. */
     public static boolean discover(YukkuriEntity e) {
         if (!(e.level() instanceof ServerLevel level) || !YukkuriConfig.HOME_CLAIMS.get() || !e.family().adult() || !eligible(e)) return false;
         Player player=level.getNearestPlayer(e,WITNESS);
         var data=HomeClaimData.get(level);
         if (data.cooling(e.getUUID(),level.getGameTime())) return false;
-        var better=betterHome(e,level,player);
-        if (better!=null) {
-            boolean bed=level.getBlockEntity(better) instanceof CareBlockEntity;
-            var members=bed?List.of(e):family(e);
-            if (bed ? !e.family().tendsUnweaned()
-                    : wholeHousehold(level,members) && members.stream().noneMatch(ParentCarry::needsCarry)) {
-                var claim=begin(level,members,better,player,false,true);
-                if(claim!=null) {
-                    GameplayLog.event(e,"home-claim","occupation chosen site={} kind={} previous={}",better,bed?"bed":"house",e.life().home());
-                    return true;
-                }
-            }
-        }
         if (!needsHome(e) || player==null || !player.isAlive() || player.isSpectator()
                 || e.getRandom().nextInt(YukkuriConfig.HOME_CLAIM_CHANCE.get())!=0) return false;
         List<YukkuriEntity> members=family(e);

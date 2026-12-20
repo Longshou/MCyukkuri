@@ -7,6 +7,8 @@ import javax.annotation.Nullable;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.FoodNoticeGoal;
 import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -63,6 +65,7 @@ public final class ForageGoal extends Goal {
     /** A search that came up empty here: neither scan nor sweep runs again until the body moves off, hunger widens it or a way opens. */
     private final HungerDrive.FruitlessSearch fruitless = new HungerDrive.FruitlessSearch();
     private final HungerFace.Hold faceHold = new HungerFace.Hold();
+    private final GoTo.Travel targetWalk = new GoTo.Travel();
     public ForageGoal(YukkuriEntity entity) {
         this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         // Scan budgeting must not delay ownership of the hunger-driven search.
@@ -313,6 +316,7 @@ public final class ForageGoal extends Goal {
         if (!canContinueToUse()) { stop(); return; }
         if (target != null && (!edible(target) || ForageThreat.threatZone(entity, target))) {
             target = null;
+            targetWalk.stop();
             entity.getNavigation().stop();
         }
         if (target == null) {
@@ -375,18 +379,21 @@ public final class ForageGoal extends Goal {
                 GameplayLog.event(entity, "forage", "gathered item={} count=1 source={} holder=mouth", Items.SHORT_GRASS, target);
             }
             stop();
-        } else if (elapsed % 10 == 1) {
-            // A walk the ground navigation gave up on (no progress) is a path failure like a refused route, not a reason to re-issue it.
-            boolean stalled = entity.getNavigation().isStuck();
-            if (stalled || !entity.life().navigate(target, searchSpeed(), false)) {
-                GameplayLog.limited(entity,"forage","blocked_food",200,"food path blocked target={} stalled={}",target,stalled);
+        } else {
+            var move = targetWalk.tick("forage_plant", entity, Vec3.atBottomCenterOf(target), searchSpeed(),
+                    level().getGameTime() + 120, () -> entity.distanceToSqr(Vec3.atBottomCenterOf(target)) < 1);
+            if (move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST) {
+                GameplayLog.limited(entity, "forage", "blocked_food", 200, "food path blocked target={} stalled={}", target, move);
                 stalledPlant = target;
-                target = null; scanAfter = level().getGameTime() + 40;
+                target = null;
+                targetWalk.stop();
+                scanAfter = level().getGameTime() + 40;
             }
         }
     }
     @Override public void stop() {
         SearchBudget.cancel(level(),entity,Purpose.FORAGE,0);
+        targetWalk.stop();
         running = false; searchSpot = null; scanMissed = false; attendingHolder = false; faceHold.reset();
         target = null; entity.getNavigation().stop();
     }

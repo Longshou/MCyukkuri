@@ -8,8 +8,15 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
@@ -30,15 +37,15 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** One encounter at a real home. The same visitor gets one warning and one escalation per visit. */
-public final class HomeTerritoryGoal extends Goal implements MotorOwner {
+public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     private static final double RADIUS = 3;
     // Allow a visible turn before warning; allow a full puff before escalating.
     private static final int LOOK = 12;
@@ -55,8 +62,10 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
     private LivingEntity intruder;
     /** A taking from a guarded food pile ({@code pile}) makes the heap itself the home; any other offence is harm at the keeper's own home. */
     private record Offence(BlockPos site, LivingEntity actor, boolean pile) {}
+    private record Seen(Home home, LivingEntity intruder, boolean nest, boolean pile) {}
     private Offence offence;
-    private boolean pileMode, approached;
+    private Seen seen;
+    private boolean pileMode, approached, chaseLogged;
     private int approachTicks;
     private YukkuriEntity child;
     private RamPerson ram;
@@ -65,9 +74,10 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
     private int elapsed;
     private boolean active, yielded;
     private long scanAt;
-    private final GoTo.Travel refugeTravel = new GoTo.Travel();
+    private final GoTo.Travel chaseWalk = new GoTo.Travel(), refugeTravel = new GoTo.Travel();
 
     public HomeTerritoryGoal(YukkuriEntity body) {
+        super(body);
         this.body = body;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
@@ -168,6 +178,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         GameplayLog.event(body, "home-claim", "territory offended target={} site={} pile={}", actor.getUUID(), site, pile);
         if (pile && backsAway(actor)) return;
         offence = new Offence(site.immutable(), actor, pile);
+        seen = null;
         scanAt = body.level().getGameTime();
     }
 
@@ -217,53 +228,86 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         return at != null && (pileOffenceLive() || nearHome(at, body)) && (offence != null && offending(at, offence.actor) || visitor(at) != null);
     }
 
-    @Override public boolean canUse() {
+    /** Passive clock scan: observes the current intruder or pile thief; offers only read what was seen here. */
+    public void look() {
+        if (active || body.level().isClientSide) return;
         long now = body.level().getGameTime();
-        // A bout already owns this body (a keeper's puff over its heap): the territory warning must not talk over it.
-        if (body.groupInteraction().active()) return false;
-        if (now < scanAt || !available() || !body.onGround()) return false;
+        if (now < scanAt) return;
         scanAt = now + 10;
         if (offence != null && offence.pile && !pileOffenceLive()) offence = null;
+        if (body.groupInteraction().active() || !available() || !body.onGround()) { seen = null; return; }
         var current = home();
         if (current == null || home == null || !current.site.equals(home.site)) intruder = null;
-        home = current;
-        if (home == null || !pileOffenceLive() && !nearHome(home, body)) { offence = null; return false; }
-        if (offence != null && !offending(home, offence.actor)) offence = null;
-        if (offence != null) intruder = offence.actor;
+        if (current == null || !pileOffenceLive() && !nearHome(current, body)) { offence = null; seen = null; return; }
+        if (offence != null && !offending(current, offence.actor)) offence = null;
+        LivingEntity candidate;
+        if (offence != null) candidate = offence.actor;
         else {
-            if (intruder != null && visit(home, intruder)) return false;
-            intruder = visitor(home);
+            if (intruder != null && visit(current, intruder)) { seen = null; return; }
+            candidate = visitor(current);
         }
-        if (intruder == null) return false;
-        nestVisit = nestVisitor(home, intruder);
+        if (candidate == null) { seen = null; return; }
+        seen = new Seen(current, candidate, nestVisitor(current, candidate), offence != null && offence.pile && offence.actor == candidate);
+    }
+
+    @Override protected boolean eligible() {
+        return !body.level().isClientSide && (active || !body.groupInteraction().active()) && available();
+    }
+
+    @Override protected List<Desire> wants() {
+        if (active) return stillValid() ? List.of(offer(home, intruder, pileMode, nestVisit)) : List.of();
+        if (seen == null || !body.onGround() || !seen.intruder.isAlive() || seen.intruder.isRemoved()
+                || seen.intruder.level() != body.level() || !present(seen.home, seen.intruder)) return List.of();
+        return List.of(offer(seen.home, seen.intruder, seen.pile, seen.nest));
+    }
+
+    private Desire offer(Home at, LivingEntity target, boolean pile, boolean nest) {
+        return Desire.offer("territory", pile ? "pile" : nest ? "nest" : "guard", target.getUUID(),
+                pile ? 95 : 85, 0, Tier.URGENT,
+                () -> List.of(at.site, target.getUUID(), body.life().isSleeping(), body.blockPosition()),
+                () -> "site=" + at.site + " target=" + target.getUUID() + " pile=" + pile + " nest=" + nest);
+    }
+
+    @Override public boolean refusesWhenDeclined() { return true; }
+
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        if (seen == null || body.groupInteraction().active() || !available() || !body.onGround()) return false;
+        var current = home();
+        if (current == null || !current.site.equals(seen.home.site) || !present(current, seen.intruder)) { seen = null; return false; }
         if (body.life().isSleeping()) {
             body.life().wakeForDanger("territory");
-            scanAt = now + LOOK;
-            var visitor = intruder;
-            intruder = null;
-            GameplayLog.event(body, "home-claim", "territory woke target={} site={}", visitor.getUUID(), home.site);
+            scanAt = body.level().getGameTime() + LOOK;
+            var target = seen.intruder;
+            seen = null;
+            GameplayLog.event(body, "home-claim", "territory woke target={} site={}", target.getUUID(), current.site);
             return false;
         }
+        home = current;
+        intruder = seen.intruder;
+        nestVisit = seen.nest;
+        pileMode = seen.pile;
+        seen = null;
+        HomeClaim.interruptDeclaration(body);
+        active = true; elapsed = 0; yielded = false; approached = false; approachTicks = 0; chaseLogged = false;
+        child = body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(RADIUS),
+                y -> y.isAlive() && body.family().caresFor(y) && Recognition.recognizes(body, y))
+                .stream().min(Comparator.comparingDouble(body::distanceToSqr)).orElse(null);
+        EcologyMovement.halt(body);
         return true;
     }
 
-    @Override public boolean canContinueToUse() {
+    @Override public boolean stillValid() {
         var current = home();
         return active && !body.groupInteraction().active() && available() && current != null && current.site.equals(home.site)
                 && present(home, intruder) && elapsed < (nestVisit ? (aside != null ? NEST_VISIT : LOOK + PUFF + 1) : VISIT)
                 && !(intruder instanceof YukkuriEntity peer && (SocialDisposition.caringContact(body, peer) || FamilyNest.sameNest(body, peer)));
     }
 
-    @Override public boolean requiresUpdateEveryTick() { return true; }
+    @Override public Commitment commitment() { return active ? Commitment.SOFT : Commitment.NONE; }
 
-    @Override public void start() {
-        HomeClaim.interruptDeclaration(body);
-        active = true; elapsed = 0; yielded = false; approached = false; approachTicks = 0;
-        pileMode = offence != null && offence.pile && offence.actor == intruder;
-        child = body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(RADIUS),
-                y -> y.isAlive() && body.family().caresFor(y) && Recognition.recognizes(body, y))
-                .stream().min(Comparator.comparingDouble(body::distanceToSqr)).orElse(null);
-        EcologyMovement.halt(body);
+    @Override public ExecutorGate.Step advance() {
+        step();
+        return stillValid() ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
     }
 
     /** A keeper that stands its ground first walks up to the thief of its pile (bounded); true while that walk is still going. */
@@ -292,7 +336,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
                 against instanceof YukkuriEntity peer ? resolve(peer, body) : Double.NaN);
     }
 
-    @Override public void tick() {
+    private void step() {
         if (raiding(home, intruder)) return;
         // A noise at the pile warrants looking that way. Approach and warn only once the thief is in sight.
         if (pileMode && !Senses.sees(body, intruder)) {
@@ -384,8 +428,11 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
             }
         } else {
             var peer = (YukkuriEntity) intruder;
-            if (elapsed == LOOK + PUFF + PUFF / 2) {
-                boolean route = body.life().navigate(peer.blockPosition(), 1.2, false);
+            var move = chaseWalk.tick("territory_chase", body, peer.position(), 1.2, body.level().getGameTime() + 120,
+                    () -> body.distanceToSqr(peer) < 2.25);
+            if (!chaseLogged) {
+                chaseLogged = true;
+                boolean route = move != IntentRunner.Result.EXHAUSTED && move != IntentRunner.Result.LOST;
                 GameplayLog.event(body, "home-claim", "territory chase target={} route={}", peer.getUUID(), route);
             }
             if (body.distanceToSqr(peer) < 2.25 && courage > resolve(peer, body)) {
@@ -452,7 +499,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
                 && intruder instanceof YukkuriEntity peer) body.fleeFrom(peer);
     }
 
-    @Override public void stop() {
+    @Override public void end(String reason) {
         if (!pileMode && !nestVisit && !yielded && elapsed >= LOOK && intruder.isAlive() && !nearHome(home, intruder)
                 && home.equals(home()) && nearHome(home, body) && body.family().adult())
             HomeClaim.declareHome(body, home.site);
@@ -460,10 +507,11 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         // visitor is a fresh encounter when the body is free again, instead of being suppressed for the rest of the visit.
         if (elapsed < LOOK) intruder = null;
         else if (offence != null && offence.actor == intruder) offence = null;
+        chaseWalk.stop();
         body.motor().cancel(this, "territory_ended");
         refugeTravel.stop();
         SurfaceApproach.stopWalking(body);
-        active = false; pileMode = false; ram = null; child = null; aside = null;
+        active = false; pileMode = false; chaseLogged = false; ram = null; child = null; aside = null;
     }
 
 }

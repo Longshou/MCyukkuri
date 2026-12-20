@@ -21,6 +21,8 @@ import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.List;
 import java.util.Objects;
@@ -56,7 +58,8 @@ public final class SettlementLife {
     private boolean arrivalHomeStarted;
     private boolean pendingNatural;
     private BlockPos target;
-    private int wait, elapsed, navigationRetry;
+    private final GoTo.Travel travel = new GoTo.Travel();
+    private int wait, elapsed;
     private BlockPos searchDestination;
     private long navigationGeneration;
     private long greeted = -1;
@@ -245,7 +248,6 @@ public final class SettlementLife {
     public void tick() {
         if (entity.level().isClientSide || entity.inert()) return;
         if (wait > 0) wait--;
-        if (navigationRetry > 0) navigationRetry--;
         if (entity.status().identity().wild() && group() != null) look(); else plan = null;
         if (pendingNatural) {
             pendingNatural = false;
@@ -541,9 +543,9 @@ public final class SettlementLife {
                 successionMeeting = true;
             }
             default -> {
-                var route = navigateToward(seen.destination);
-                if (route != Result.FOUND) {
-                    if (route == Result.NOT_FOUND && seen.intent.equals("pack_walk")) packedFor = group.migrateSince;
+                var stand = Vec3.atBottomCenterOf(seen.destination);
+                if (!travel.admits(entity, stand)) {
+                    if (seen.intent.equals("pack_walk")) packedFor = group.migrateSince;
                     wait = 20;
                     return false;
                 }
@@ -706,38 +708,9 @@ public final class SettlementLife {
         CommunityRules.attacked(entity, source, fatal);
     }
 
-    Result navigateToward(BlockPos destination) {
-        if(searchDestination==null)navigationGeneration=generation();
-        searchDestination=destination.immutable();
-        if(navigationRetry>0){wait=20;return Result.DEFERRED;}
-        var lease=SearchBudget.request(level(),entity,Purpose.NAVIGATE,navigationGeneration,SearchBudget.NAVIGATE);
-        if(lease==null){navigationRetry=20;wait=20;return Result.DEFERRED;}
-        try(lease;var scope=lease.bind(entity)){
-            boolean found=navigateNow(destination);
-            if(!found)GameplayLog.limited(entity,"settlement","route_failed",200,"route failed group={} destination={} marching={}",groupId,destination,marching);
-            return Result.of(found);
-        }
-    }
-    private boolean navigateNow(BlockPos destination) {
-        Vec3 goal = Vec3.atBottomCenterOf(destination);
-        if (entity.distanceToSqr(goal) <= 16 * 16 && route(destination)) return true;
-        // Vanilla's local path search has a 16-block follow range. Walk bounded segments home.
-        Vec3 delta = goal.subtract(entity.position());
-        BlockPos waypoint = BlockPos.containing(entity.position().add(delta.normalize().scale(Math.min(8, delta.length()))));
-        var candidates = new ArrayList<BlockPos>();
-        for (BlockPos pos : BlockPos.betweenClosed(waypoint.offset(-2, -2, -2), waypoint.offset(2, 2, 2))) {
-            SearchBudget.probe(level());
-            if (entity.life().dryStand(pos) && pos.distSqr(destination) < entity.blockPosition().distSqr(destination)) candidates.add(pos.immutable());
-        }
-        candidates.sort(Comparator.comparingDouble(pos -> pos.distSqr(destination)));
-        for (BlockPos pos : candidates.stream().limit(12).toList()) if (route(pos)) return true;
-        return false;
-    }
-
-    private boolean route(BlockPos pos){SearchBudget.path(entity);return entity.life().navigate(pos,1,false);}
     private void cancelNavigation() {
         if(entity.level() instanceof ServerLevel level)SearchBudget.cancel(level,entity,Purpose.NAVIGATE,navigationGeneration);
-        searchDestination=null;navigationRetry=0;
+        searchDestination=null;
     }
     public boolean canContinue() {
         if (!entity.status().identity().wild()) return false;
@@ -774,14 +747,17 @@ public final class SettlementLife {
             }
             return ExecutorGate.Step.RUNNING;
         }
-        if (successionMeeting && entity.distanceToSqr(Vec3.atBottomCenterOf(target)) <= 2.25) {
+        var stand = Vec3.atBottomCenterOf(target);
+        if (successionMeeting && entity.distanceToSqr(stand) <= 2.25) {
+            travel.stop();
             entity.getNavigation().stop();
             return ExecutorGate.Step.RUNNING;
         }
-        if (elapsed % 20 == 1 || entity.getNavigation().isDone()) {
-            var result = navigateToward(target);
-            if (result == Result.NOT_FOUND) return ExecutorGate.Step.FAILED;
-            if (result == Result.DEFERRED) elapsed--; // Budget waiting is not a failed route or elapsed walking time.
+        var result = travel.tick("settlement_walk", entity, stand, 1.0, level().getGameTime() + 400,
+                () -> entity.distanceToSqr(stand) <= 2.25);
+        if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) {
+            GameplayLog.limited(entity, "settlement", "route_failed", 200, "route failed group={} destination={} marching={}", groupId, target, marching);
+            return ExecutorGate.Step.FAILED;
         }
         return ExecutorGate.Step.RUNNING;
     }
@@ -793,6 +769,7 @@ public final class SettlementLife {
                     groupId, target, origin, elapsed, entity.distanceToSqr(Vec3.atBottomCenterOf(target)),
                     entity.life().nutrition(), entity.life().energy(), entity.isPanicking(), entity.life().mealTicks()});
         cancelNavigation();
+        travel.stop();
         boolean wasMarching = marching;
         target = null;
         marching = false;

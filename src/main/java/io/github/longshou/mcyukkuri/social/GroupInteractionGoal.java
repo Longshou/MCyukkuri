@@ -214,7 +214,10 @@ public final class GroupInteractionGoal {
         return out;
     }
 
-    public Commitment commitment() { return active()?Commitment.HARD:Commitment.NONE; }
+    public Commitment commitment() {
+        if (!active()) return Commitment.NONE;
+        return bout.kind == Kind.CONTEST && bout.contest != null && !bout.contest.bound() ? Commitment.SOFT : Commitment.HARD;
+    }
 
     /** A keepsake the peer keeps is a reason of its own: the bout's strike takes the doll instead of hitting for it. */
     private boolean keepsakeOf(YukkuriEntity peer) { return entity.keepsake().keepsDoll(peer)&&entity.keepsake().canSnatch(); }

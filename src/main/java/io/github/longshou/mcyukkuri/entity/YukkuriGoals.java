@@ -83,6 +83,7 @@ final class YukkuriGoals {
     private Kindness kindness;
     private ForageGoal forage;
     private HomeTerritoryGoal homeTerritory;
+    private HomeClaimGoal homeClaim;
     private TemptGoal tempt;
     private FoodNoticeGoal foodNotice;
     private HookRescueGoal hookRescue;
@@ -91,6 +92,7 @@ final class YukkuriGoals {
     Kindness kindness() { return kindness; }
     ForageGoal forage() { return forage; }
     HomeTerritoryGoal homeTerritory() { return homeTerritory; }
+    HomeClaimGoal homeClaim() { return homeClaim; }
     boolean tempting() { return tempt != null && tempt.isRunning() || foodNotice != null && foodNotice.active(); }
     YukkuriGoals(YukkuriEntity owner, GoalSelector goalSelector) {
         this.owner = owner;
@@ -166,8 +168,9 @@ final class YukkuriGoals {
         // Below the life needs, above every errand: a slave kept in the waste pit stays in it (settlement/PitSlave).
         executor(4, presentationGoals.bind(PresentationGoals.PIT_SLAVE, new PitSlaveGoal()));
         homeTerritory = new HomeTerritoryGoal(owner);
-        goalSelector.addGoal(3, landBinding(PresentationGoals.HOME_TERRITORY, homeTerritory));
-        goalSelector.addGoal(3, voluntaryLandBinding(PresentationGoals.HOME_CLAIM, new HomeClaimGoal(owner)));
+        executor(3, presentationGoals.bind(PresentationGoals.HOME_TERRITORY, homeTerritory));
+        homeClaim = new HomeClaimGoal(owner);
+        executor(3, presentationGoals.bind(PresentationGoals.HOME_CLAIM, homeClaim));
         // The owner's voice command (come, follow, stay, nest): above every errand, behind the life needs, danger and penance registered before it.
         executor(3, new PetCommandGoal(owner));
         tempt = new TemptGoal(owner, 1.15, Ingredient.of(YukkuriEntity.FOOD), false) {
@@ -329,10 +332,6 @@ final class YukkuriGoals {
     /** The bound wrapper retains its selector identity and delegates the real goal only in its land territory. */
     private <G extends Goal> Goal landBinding(PresentationGoals.Source<G> source, G delegate) {
         return presentationGoals.bind(source, landGoal(delegate, false), delegate);
-    }
-    /** As {@link #landBinding}, behind the towed-on-a-lead gate of {@link #landGoal(Goal, boolean, boolean)}. */
-    private <G extends Goal> Goal voluntaryLandBinding(PresentationGoals.Source<G> source, G delegate) {
-        return presentationGoals.bind(source, landGoal(delegate, false, true), delegate);
     }
     private <G extends Goal> Goal basicBinding(PresentationGoals.Source<G> source, G delegate) {
         return presentationGoals.bind(source, landGoal(delegate, true), delegate);
@@ -540,7 +539,8 @@ final class YukkuriGoals {
         PitSlaveGoal() { super(owner); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override protected boolean eligible() { return true; }
         @Override protected List<Desire> wants() { return owner.settlement().duties().pit().offers(); }
-        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return true; }
+        @Override public boolean refusesWhenDeclined() { return true; }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.settlement().duties().pit().begin(offer); }
         @Override public boolean stillValid() { return owner.settlement().duties().pit().stillValid(); }
         @Override public Step advance() { return owner.settlement().duties().pit().advance(); }
         @Override public void end(String reason) { owner.settlement().duties().pit().stop(); }
@@ -602,7 +602,8 @@ final class YukkuriGoals {
         @Override public boolean stillValid() { return owner.groupInteraction().canContinueToUse(); }
         @Override public Commitment commitment() { return owner.groupInteraction().commitment(); }
         @Override protected boolean interruptible() {
-            return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending() || owner.pet().conscience().confessionUrgent();
+            return BehaviorContinuity.emergency(owner) || owner.groupInteraction().commitment() != Commitment.HARD
+                    || owner.pet().conscience().catchPending() || owner.pet().conscience().confessionUrgent();
         }
         @Override public Step advance() { return owner.groupInteraction().advance(); }
         @Override public void end(String reason) { owner.groupInteraction().stop(); }
