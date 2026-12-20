@@ -5,10 +5,44 @@ import com.google.gson.JsonParser;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 
 /** Shared presentation data. Selection observes behavior; rows never drive gameplay. */
 public final class Moments {
     private static final JsonObject DATA = read();
+    private static final Map<String, JsonObject> MOMENTS = indexObjects(DATA.getAsJsonObject("moments"));
+    private static final Map<String, JsonObject> PERFORMANCES = indexObjects(DATA.getAsJsonObject("performances"));
+    private static final Map<String, JsonObject> FAMILIES = indexObjects(DATA.getAsJsonObject("families"));
+    private static final Map<String, String> PREDATOR_FACES = indexStrings(DATA.getAsJsonObject("predator_faces"));
+    private static final Map<String, String> CLIP_BASES = indexStrings(DATA.getAsJsonObject("clip_bases"));
+    private static final Map<String, Map<String, String>> TABLES = indexTables(DATA);
+    private static Map<String, JsonObject> indexObjects(JsonObject object) {
+        var out = new HashMap<String, JsonObject>(object.size() * 2);
+        for (var entry : object.entrySet()) out.put(entry.getKey(), entry.getValue().getAsJsonObject());
+        return out;
+    }
+    private static Map<String, String> indexStrings(JsonObject object) {
+        var out = new HashMap<String, String>(object.size() * 2);
+        for (var entry : object.entrySet()) out.put(entry.getKey(), entry.getValue().getAsString());
+        return out;
+    }
+    private static Map<String, Map<String, String>> indexTables(JsonObject root) {
+        var out = new HashMap<String, Map<String, String>>(root.size() * 2);
+        for (var entry : root.entrySet()) {
+            if (!entry.getValue().isJsonObject()) continue;
+            var obj = entry.getValue().getAsJsonObject();
+            var map = new HashMap<String, String>(obj.size() * 2);
+            boolean allStrings = true;
+            for (var inner : obj.entrySet()) {
+                var val = inner.getValue();
+                if (val.isJsonPrimitive() && val.getAsJsonPrimitive().isString()) map.put(inner.getKey(), val.getAsString());
+                else { allStrings = false; break; }
+            }
+            if (allStrings) out.put(entry.getKey(), map);
+        }
+        return out;
+    }
     public record Frame(JsonObject step, int index, float seconds, float start) {
         public String clip() { return step.get("clip").getAsString(); }
         public float intensity() { return step.get("intensity").getAsFloat(); }
@@ -29,14 +63,15 @@ public final class Moments {
         } catch (java.io.IOException failure) { throw new java.io.UncheckedIOException(failure); }
     }
     public static String select(String table, String key, String fallback) {
+        var map = TABLES.get(table);
+        if (map != null) return map.getOrDefault(key, fallback);
         var value = DATA.getAsJsonObject(table).get(key);
         return value == null ? fallback : value.getAsString();
     }
     public static String predatorFace(String expression) {
-        var value = DATA.getAsJsonObject("predator_faces").get(expression);
-        return value == null ? expression : value.getAsString();
+        return PREDATOR_FACES.getOrDefault(expression, expression);
     }
-    public static JsonObject row(String id) { return DATA.getAsJsonObject("moments").getAsJsonObject(id); }
+    public static JsonObject row(String id) { return MOMENTS.get(id); }
     /** The clip the row plays: its own first step's, after any lead-in. */
     public static String clip(String id) { return row(id).getAsJsonArray("steps").get(lead(id)).getAsJsonObject().get("clip").getAsString(); }
     /**
@@ -53,15 +88,15 @@ public final class Moments {
     }
     /** The family of a semantic performance id. */
     public static String performanceFamily(String semantic) {
-        return DATA.getAsJsonObject("performances").getAsJsonObject(semantic).get("family").getAsString();
+        return PERFORMANCES.get(semantic).get("family").getAsString();
     }
     /** The tag of a performance entry: the kind of event it answers. */
     public static String performanceTag(String semantic) {
-        return DATA.getAsJsonObject("performances").getAsJsonObject(semantic).get("tag").getAsString();
+        return PERFORMANCES.get(semantic).get("tag").getAsString();
     }
     /** The row a semantic id and the body's facts select: the first row whose {@code when} it matches, else the unconditional one. */
     public static String performanceRow(String semantic, Facts facts) {
-        for (var value : DATA.getAsJsonObject("performances").getAsJsonObject(semantic).getAsJsonArray("rows")) {
+        for (var value : PERFORMANCES.get(semantic).getAsJsonArray("rows")) {
             var spec = value.getAsJsonObject();
             if (!spec.has("when") || facts.matches(spec.getAsJsonObject("when"))) return spec.get("row").getAsString();
         }
@@ -89,16 +124,15 @@ public final class Moments {
     }
     /** The face a family shows when a row paints none. */
     public static String familyFace(String family) {
-        return DATA.getAsJsonObject("families").getAsJsonObject(family).get("face").getAsString();
+        return FAMILIES.get(family).get("face").getAsString();
     }
     /** The row a family descends to when a row's clip cannot play on the form. */
     public static String familyDefault(String family) {
-        return DATA.getAsJsonObject("families").getAsJsonObject(family).get("default").getAsString();
+        return FAMILIES.get(family).get("default").getAsString();
     }
     /** The shared base action of a clip, or "" when it names none. */
     public static String clipBase(String clip) {
-        var value = DATA.getAsJsonObject("clip_bases").get(clip);
-        return value == null ? "" : value.getAsString();
+        return CLIP_BASES.getOrDefault(clip, "");
     }
     public static int ticks(String id) { return Math.max(1, (int)Math.ceil(duration(id)*20)); }
     /** The run a row writes for itself, else {@code fallback}. */
