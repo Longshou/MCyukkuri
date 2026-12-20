@@ -119,10 +119,10 @@ public final class CompanionMemory {
                 }
             }
         }
-        UUID myMother = family.mother(), myFather = family.father(), myPartner = family.partner();
+        UUID myMother = family.mother(), myFather = family.father(), myPartner = family.partner(), myFoster = adult ? family.fosterParent() : null;
         // Foster parents and older siblings may have no biological children in the ledger.
         var near = body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(Senses.sightRange(body, null)),
-                y -> y != body && y.isAlive() && mayBeCompanion(selfId, myMother, myFather, myPartner, adult, y, data));
+                y -> y != body && y.isAlive() && mayBeCompanion(selfId, myMother, myFather, myPartner, myFoster, adult, y, data));
         for (var other : near) {
             if (!adult && !Bonds.comfortFamily(body, other)) continue;
             sample(other, false);
@@ -161,14 +161,14 @@ public final class CompanionMemory {
     }
 
     /** Fast superset filter so strangers never enter {@code near} or hit {@code sample()}. */
-    private boolean mayBeCompanion(UUID selfId, UUID myMother, UUID myFather, UUID myPartner,
+    private boolean mayBeCompanion(UUID selfId, UUID myMother, UUID myFather, UUID myPartner, UUID myFoster,
                                    boolean adult, YukkuriEntity other, FamilyData data) {
         UUID otherId = other.getUUID();
         var b = other.family();
         if (selfId.equals(b.mother()) || selfId.equals(b.father())
                 || otherId.equals(myPartner) || otherId.equals(myMother) || otherId.equals(myFather)) return true;
         if (!adult) return false;
-        if (entries.containsKey(otherId)
+        if (entries.containsKey(otherId) || otherId.equals(myFoster)
                 || myMother != null && myMother.equals(b.mother())
                 || myFather != null && myFather.equals(b.father())) return true;
         if (b.adult()) return false;
