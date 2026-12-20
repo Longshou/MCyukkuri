@@ -635,7 +635,11 @@ public final class FamilyLife {
      * and the parent never noticed the wound.
      */
     public boolean yieldsToComfort() {
-        return !laboring()&&!inBirthBeat()&&!launchInFlight()&&!carry.lifting()&&!glass.finishing()&&comfortTicks==0
+        return comfortTicks==0&&yieldsTask();
+    }
+    /** Everyday errands that give way to comforting a hurt kin (both external {@code WoundComfort} and a newborn's own cry). */
+    private boolean yieldsTask() {
+        return !laboring()&&!inBirthBeat()&&!launchInFlight()&&!carry.lifting()&&!glass.finishing()
                 &&(task==Task.NONE||task==Task.WAIT_CHILD||task==Task.WATCH_CHILD||task==Task.WATCH_LEAVE||task==Task.FOLLOW||task==Task.STAY_HOME
                     ||task==Task.SEARCH||task==Task.ABSENCE||task==Task.WATCH_HOME||task==Task.ATTEND);
     }
@@ -2137,6 +2141,7 @@ public final class FamilyLife {
     }
     public boolean canContinue() {
         if(task==Task.NONE||entity.isPanicking()||entity.life().mealTicks()>0||entity.isCommandPlaying())return false;
+        if(task!=Task.COMFORT&&comfortTicks>0&&adult()&&yieldsTask())return false;
         if(task==Task.FEED_CHILD)return feeding.canContinue();
         if(urgentNeed()&&!courtship.finishingContact())return false;
         if(task==Task.ABSENCE)return absence().active();
