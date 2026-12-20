@@ -42,7 +42,7 @@ import java.util.UUID;
  * </ul>
  * Every run ends: the hop when it has caught up, a bout by its tick budget, the taut distance or an interruption, a turn by its clip
  * length, the leaving on arrival, a blocked step or {@link #LEAVE_TICKS}, everything when the lead comes off. A beat whose line cannot be
- * said inside its face hold is not begun; it is offered again when the speech clock opens. While the executor holds the body, vanilla's
+ * said inside its face hold is shown face-only; it is never dropped for a busy speech clock. While the executor holds the body, vanilla's
  * own follow is not run ({@link #holdsBody}). Bodies and positions are only ever driven through the navigation and shared faces.
  */
 public final class LeadFollow extends DriveGoal {
@@ -533,8 +533,8 @@ public final class LeadFollow extends DriveGoal {
     }
     private void noteOwnLine(int before) { if (animal.speechSequence() != before) ownLine = animal.speechSequence(); }
 
-    /** A lead beat whose face the row paints; the closed set of leash beats resolves here, so every id stays literal. A beat whose line
-     *  cannot be said inside its hold, or that would replace the body's own pending line, is not begun. */
+    /** A lead beat whose face the row paints; the closed set of leash beats resolves here, so every id stays literal. A beat that would replace the
+     *  body's own pending line is not begun. */
     private boolean beat(String name, String performance, String line, double distance, double comfort) {
         if (animal.hasDelayedLine()) return false;
         int said = animal.speechSequence();
@@ -556,9 +556,9 @@ public final class LeadFollow extends DriveGoal {
     }
 
     private boolean beat(String name, YukkuriAction clip, String face, String line, FaceRules.Tier tier, double distance, double comfort) {
-        // A leash beat is a call the owner should hear: its line waits for the first gap of the body's own speech clock inside the face's
-        // hold, a later beat waits for that line rather than replacing it unsaid, and a beat whose gap would come after the hold is not begun.
-        if (animal.hasDelayedLine() || !animal.lineFits(face, tier, 2)) return false;
+        // A leash beat is a call the owner should hear: its line waits for the first gap of the body's own speech clock, a later beat waits for
+        // that line rather than replacing it unsaid, and when the gap would come after the hold the face is shown alone (the owner still sees it).
+        if (animal.hasDelayedLine()) return false;
         int said = animal.speechSequence();
         clearOwnLine();
         boolean ok = animal.showWithDeferredLine(clip, clip == null ? 0 : clip.durationTicks(), face, line, tier, 2, null, spoken -> { });
