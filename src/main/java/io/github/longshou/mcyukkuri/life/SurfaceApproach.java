@@ -117,9 +117,9 @@ public final class SurfaceApproach {
             turnLeft=error;
             return true;
         }
-        Approach(YukkuriEntity actor,Entity other,AABB body,Vec3 destination){
+        Approach(YukkuriEntity actor,Entity other,Vec3 destination){
             navigation=actor.getNavigation();peer=other==null?null:other.getUUID();
-            this.body=body;this.destination=destination;
+            body=other==null?null:other.getBoundingBox();this.destination=destination;
         }
     }
     private Approach current;
@@ -1060,26 +1060,11 @@ public final class SurfaceApproach {
 
     /** Drive one step and give the owner the actual outcome, including a terminal refusal it can act on. */
     public static Result walkResult(YukkuriEntity actor, Vec3 destination, Entity other, double speed) {
-        return controller(actor).walkStep(actor,destination,other==actor?null:other,speed,false,false);
-    }
-
-    /**
-     * A walk to a stand pressed against a partner's body (a rear contact, a lean): the stand deliberately overlaps the partner's
-     * clearance margin, so only the partner's core is kept off the route and the walk never crosses its middle.
-     */
-    public static Result walkAgainst(YukkuriEntity actor, Vec3 destination, Entity partner, double speed) {
-        return controller(actor).walkStep(actor,destination,partner,speed,false,true);
-    }
-
-    /** The part of a partner's body a contact stand may not pass through: its box less the margin the stand is allowed to press into. */
-    private static AABB core(YukkuriEntity actor,Entity partner){
-        var box=partner.getBoundingBox();
-        double d=(actor.getBbWidth()+partner.getBbWidth())*.5*.4+BODY_CLEARANCE;
-        return new AABB(box.minX+d,box.minY,box.minZ+d,box.maxX-d,box.maxY,box.maxZ-d);
+        return controller(actor).walkStep(actor,destination,other==actor?null:other,speed,false);
     }
 
     public static Result retreatResult(YukkuriEntity actor, Vec3 destination, Entity other, double speed) {
-        return controller(actor).walkStep(actor,destination,other,speed,true,false);
+        return controller(actor).walkStep(actor,destination,other,speed,true);
     }
 
     /** A live contact stand can move by less than the ordinary route cache's slack. */
@@ -1099,9 +1084,9 @@ public final class SurfaceApproach {
         return walkResult(actor,destination,null,speed)==Result.ARRIVED;
     }
 
-    private Result walkStep(YukkuriEntity actor,Vec3 destination,Entity other,double speed,boolean retreat,boolean against){
+    private Result walkStep(YukkuriEntity actor,Vec3 destination,Entity other,double speed,boolean retreat){
         long started=System.nanoTime();
-        Result result=walkStepNow(actor,destination,other,speed,retreat,against);
+        Result result=walkStepNow(actor,destination,other,speed,retreat);
         if(retreat&&result==Result.MOVING&&actor.getNavigation() instanceof YukkuriGroundNavigation ground)
             ground.retreatSteering();
         long millis=(System.nanoTime()-started)/1_000_000;
@@ -1136,15 +1121,15 @@ public final class SurfaceApproach {
     }
 
     // ==== walking ====
-    private Result walkStepNow(YukkuriEntity actor,Vec3 destination,Entity other,double speed,boolean retreat,boolean against){
+    private Result walkStepNow(YukkuriEntity actor,Vec3 destination,Entity other,double speed,boolean retreat){
         var navigation=actor.getNavigation();
         // A body another body carries (brim, head, braid, mouth) is moved by its carrier: it routes and steers nothing of its own.
         if(actor.getVehicle() instanceof YukkuriEntity){current=null;stopInput(actor);return Result.WAITING;}
-        var body=other==null?null:against?core(actor,other):other.getBoundingBox();var peer=other==null?null:other.getUUID();
+        var body=other==null?null:other.getBoundingBox();var peer=other==null?null:other.getUUID();
         long now=actor.level().getGameTime();
         if(current==null||current.navigation!=navigation||!Objects.equals(peer,current.peer)||!sameBody(body,current.body)
                 ||current.destination.distanceToSqr(destination)>=.0025||now-current.touched>=200){
-            stopInput(actor);current=new Approach(actor,other,body,destination);
+            stopInput(actor);current=new Approach(actor,other,destination);
         }
         if(current.goal!=null&&now-current.hatsChecked>=HATS_CHECK){
             current.hatsChecked=now;

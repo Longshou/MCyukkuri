@@ -44,8 +44,6 @@ public final class Walk implements Action {
     private final double arrive;
     /** A body the route must go around instead of through, or null (the shared {@code SurfaceApproach.walkAround}). */
     private final Entity avoid;
-    /** The stand presses against {@link #avoid} on purpose (a contact stand), so the route only keeps off its core. */
-    private final boolean against;
     private double pace;
     /** A crawler on a host goes at its crawl gait and stroke clock, not the walk pace. */
     private boolean crawl;
@@ -80,16 +78,11 @@ public final class Walk implements Action {
     }
 
     private Walk(Vec3 target, double speed, double arrive, Entity avoid) {
-        this(target, speed, arrive, avoid, false);
-    }
-
-    private Walk(Vec3 target, double speed, double arrive, Entity avoid, boolean against) {
         if (target == null) throw new IllegalArgumentException("Walk needs a target");
         this.target = target;
         this.speed = speed;
         this.arrive = Math.max(0, arrive);
         this.avoid = avoid;
-        this.against = against;
         this.host = null;
         this.local = null;
     }
@@ -97,11 +90,6 @@ public final class Walk implements Action {
     /** Walks to a world point around another body (a partner at a rendezvous): the shared {@link SurfaceApproach#walkAround} plans the route around it instead of through it. */
     public static Walk to(Vec3 target, double speed, Entity other) {
         return new Walk(target, speed, 0, other);
-    }
-
-    /** Walks to a contact stand pressed against another body (a rear contact): done within {@code arrive} of it, never through the partner's core. */
-    public static Walk against(Vec3 target, double speed, double arrive, Entity other) {
-        return new Walk(target, speed, arrive, other, true);
     }
 
     public static Walk around(Vec3 target, Entity other) {
@@ -127,7 +115,6 @@ public final class Walk implements Action {
         this.speed = SPEED;
         this.arrive = 0;
         this.avoid = null;
-        this.against = false;
     }
 
     @Override public String id() { return ID; }
@@ -200,7 +187,6 @@ public final class Walk implements Action {
         double beforeRoute = measuredGroundRoute ? 0 : remaining(body);
         boolean arrived = avoid == null
                 ? SurfaceApproach.walk(body, target, speed)
-                : against ? SurfaceApproach.walkAgainst(body, target, avoid, speed) == SurfaceApproach.Result.ARRIVED
                 : SurfaceApproach.walkAround(body, target, avoid, speed);
         var moved = SurfaceApproach.goal(body, target);
         if (moved != null) goal = moved;
