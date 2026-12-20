@@ -54,11 +54,10 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
- * The birth as one choreography, conducted by the mother's {@link FamilyLife} from sprouting for STEM, or over the last
- * {@value #APPROACH_LEAD} ticks of a LIVE gestation. Roles: the mother, and the catcher (a Marisa father nearby,
- * hatted or not, else a hatted Marisa mother herself). The receiver is a hat the catcher sets down, a large nest or the ground. Both tables share the
- * site, meeting and hat beats and end after the recovery (the hat chore takes the hat and its young over); LIVE adds the labour beats, STEM one drop beat. The labour clock ({@link #conductData})
- * only advances the brood ledger; the bodies move through their own BirthGoal.
+ * The bound part of a birth, conducted by the mother's {@link FamilyLife} once labour is near enough to set the catch hat down
+ * (or at term / ripe fruit when there is no hat to place). Site seeking, catcher recruitment and pre-labour waits are self-driven
+ * offers in {@link FamilyLife}; this choreography binds only placement, exit clearance, delivery and postpartum recovery (the hat
+ * chore takes the catch hat and its young over afterwards).
  */
 final class LiveBirth extends Choreography {
     static final String MOTHER="mother", CATCHER="catcher";
@@ -75,8 +74,8 @@ final class LiveBirth extends Choreography {
     /** Her turns from facing the catcher a meeting site tries, in sixteenths, the least first (her stand and the catcher's
      *  outside the brim may need more room than one eighth leaves beside a wall or a tree). */
     private static final float[] TURNS={0,22.5f,-22.5f,45,-45,67.5f,-67.5f,90,-90,112.5f,-112.5f,135,-135,157.5f,-157.5f,180};
-    private static final Set<String> BEFORE_HAT=Set.of("site","meet","hat_wait","place"),LABOUR=Set.of("term","exit","exit_any","push","drop"),
-            STEM_LABOUR=Set.of("stem_term","stem_site","drop");
+    private static final Set<String> LABOUR=Set.of("exit","exit_any","push"),
+            STEM_LABOUR=Set.of("stem_site","drop");
     /** Where the newborns are meant to come down ({@code Receiver}); a placed hat's host is set once it is down. */
     sealed interface Receiver permits PlacedHat, Cabin, Nest, Ground { default String kind(){return getClass().getSimpleName();} }
     record PlacedHat(UUID host) implements Receiver {}
@@ -85,16 +84,14 @@ final class LiveBirth extends Choreography {
     record Ground() implements Receiver {}
     /** A newborn's real landing, greeted by its father and siblings from their own ticks. */
     record Welcome(UUID baby, long tick) {}
+    /** A mother's pre-labour destination (yaw is NaN when no specific facing is needed). */
+    record SiteTarget(Vec3 at, float yaw, String kind) {}
 
     private final FamilyLife o;
     private final UUID broodId;
     private final boolean live;
     // The receiver, outlet flags and qualified exit are saved; searches are rebuilt from the world.
     private Receiver receiver=new Ground();
-    private Rendezvous meeting;
-    /** Meeting sites that failed, kept out of the search for NEST_GRACE ticks (bounded, never saved). */
-    private record Excluded(Vec3 mother,Vec3 helper,long until){}
-    private final List<Excluded> excluded=new ArrayList<>();
     private long windowEnd;
     /** Once widened for this child, a miss is allowed; the outlet still needs dry ground and body clearance. */
     private boolean unprotected,forced;
@@ -111,30 +108,36 @@ final class LiveBirth extends Choreography {
     private final BirthMotion motion = new BirthMotion();
     private String hold="";
     private String rejection="";
-    LiveBirth(FamilyLife o,UUID broodId,boolean live){super(live?"live_birth":"stem_birth","site");this.o=o;this.broodId=broodId;this.live=live;}
-    /** Casts a new birth: who catches, and so what receives (a hat, else her large nest, else the ground). */
-    static LiveBirth cast(FamilyLife o,FamilyData.Brood brood){
-        var birth=new LiveBirth(o,brood.id,brood.kind==FamilyData.BirthKind.LIVE);birth.bind(MOTHER,o.entity().getUUID());
-        var hat=PlacedHatEntity.find(o.entity());
-        var cabin=hat==null?null:hat.behavior().birthCabin(hat,o.entity());
-        if(birth.live&&cabin!=null&&cabin.fits(brood))birth.receiver=new Cabin(hat.getUUID());
-        else birth.recast(catcher(o.entity(),brood));
+    LiveBirth(FamilyLife o,UUID broodId,boolean live,String start){super(live?"live_birth":"stem_birth",start);this.o=o;this.broodId=broodId;this.live=live;}
+    /** Casts the bound birth beat: placement (when a catcher still has a hat to put down), else delivery directly. */
+    static LiveBirth cast(FamilyLife o,FamilyData.Brood brood,YukkuriEntity catcher,String startBeat,Receiver initialReceiver){
+        boolean live=brood.kind==FamilyData.BirthKind.LIVE;
+        var birth=new LiveBirth(o,brood.id,live,startBeat);
+        birth.bind(MOTHER,o.entity().getUUID());
+        birth.receiver=initialReceiver;
+        if(catcher!=null&&!(initialReceiver instanceof Cabin)){
+            var hat=PlacedHatEntity.find(catcher);boolean boat=hat!=null&&!hat.catches();
+            if(!boat)birth.bind(CATCHER,catcher.getUUID());
+        }
         return birth;
     }
-    /** Binds the catcher and picks the receiver: the catcher's hat (already down, or to be set
-     *  down; one whose hat is out as a boat catches nothing and is not cast), else the large nest or the ground. */
-    private void recast(YukkuriEntity catcher){
-        var mother=o.entity();
-        var hat=catcher==null?null:PlacedHatEntity.find(catcher);boolean boat=hat!=null&&!hat.catches();
-        bind(CATCHER,catcher==null||boat?null:catcher.getUUID());
-        if(catcher!=null&&!boat&&HatProp.usable(catcher)&&!(catcher==mother&&FamilyNest.large(mother)))receiver=new PlacedHat(hat==null?null:hat.getUUID());
-        else receiver=FamilyNest.large(mother)?new Nest():new Ground();
+    /** True when this catcher has a usable hat to set down (not out as a boat, and a mother in her own large nest uses the nest). */
+    static boolean needsPlaceHat(YukkuriEntity mother,YukkuriEntity catcher){
+        if(catcher==null)return false;
+        var hat=PlacedHatEntity.find(catcher);
+        if(hat!=null)return false;
+        return HatProp.usable(catcher)&&!(catcher==mother&&FamilyNest.large(mother));
     }
-    /** A cast made while no catching hat was down (her own floated as a boat) is cast again once one can catch. */
-    private void recastIfBare(){
-        if(!(receiver instanceof Ground)||role(CATCHER)!=null||brood()==null||!(catcher(o.entity(),brood()) instanceof YukkuriEntity c))return;
-        recast(c);
-        if(role(CATCHER)!=null)GameplayLog.event(c,"family","catch duty noticed brood={} mother={} beat={} receiver={}",brood().id,o.entity().getUUID(),beat(),receiver.kind());
+    /** A usable catching hat already set down by this catcher. */
+    static PlacedHatEntity placedHatOf(YukkuriEntity catcher){
+        if(catcher==null)return null;
+        var hat=PlacedHatEntity.find(catcher);
+        return hat!=null&&hat.catches()?hat:null;
+    }
+    /** How many ticks before term (or ripe stem) the hat placement clip should start so it lands right on time. */
+    static int placeLead(YukkuriEntity catcher,boolean self,boolean live){
+        int release=new PlaceProp(new HatProp(catcher,self),catcher.position(),0).releaseTicks();
+        return (live?0:200)+release;
     }
     UUID broodId(){return broodId;}
     /** A Marisa father near enough to notice (with his hat, or without one only to cheer), else a hatted Marisa mother herself. */
@@ -145,34 +148,18 @@ final class LiveBirth extends Choreography {
         return HatProp.usable(mother)?mother:null;
     }
     @Override protected Map<String,Beat> table(){
-        var t=new HashMap<String,Beat>();String labour=live?"term":"stem_term";
-        t.put("site",new Beat.Perform(Beat.roles(MOTHER,this::site),()->Math.max(PAUSE,toTerm()),"sited","sited"));
-        t.put("sited",new Beat.Branch(r->{
-            recastIfBare();
-            return interrupted(r)?"site":receiver instanceof PlacedHat p&&p.host()==null?self()?"hat_wait":"find":labour;
-        }));
-        // A failed site stays out for NEST_GRACE ticks: the search picks another one or waits for the world to change.
-        t.put("find",new Beat.Branch(r->(meeting=meet())!=null?"meet":nocatch("no_site")));
-        t.put("meet",new Beat.Perform(Beat.roles(CATCHER,()->meeting.forB(),MOTHER,()->meeting.forA()),this::window,"met","nocatch"));
-        t.put("met",new Beat.Branch(r->{
-            if(r.done())return "hat_wait";
-            if(!interrupted(r)){if(excluded.size()>=32)excluded.removeFirst();excluded.add(new Excluded(meeting.site().a(),meeting.site().b(),now()+NEST_GRACE));}
-            return window()>PAUSE?"find":nocatch("rendezvous_"+r.detail());
-        }));
-        // At her side (or, catching herself, where she stands) until labour is near: the hat comes off only then.
-        t.put("hat_wait",new Beat.Await(Beat.roles(MOTHER,null,CATCHER,null),this::labourNear,this::window,"place","nocatch"));
+        var t=new HashMap<String,Beat>();
         t.put("place",new Beat.Perform(Beat.roles(CATCHER,this::placeHat,MOTHER,null),()->Math.max(40,window()),"placed","nocatch"));
         t.put("placed",new Beat.Branch(this::placed));
         t.put("nocatch",new Beat.Branch(r->nocatch("placement_timeout")));
         if(live){
-            t.put("term",new Beat.Await(Beat.roles(MOTHER,null,CATCHER,this::attend),()->brood()==null||toTerm()<=0,()->toTerm()+1200,receiver instanceof Cabin?"push":"exit","term"));
             t.put("exit",new Beat.Perform(Beat.roles(MOTHER,()->new Deliver(false),CATCHER,this::attend),()->(int)Math.max(1,exitUntil-now()),"turned","exit_any"));
             t.put("exit_any",new Beat.Perform(Beat.roles(MOTHER,()->new Deliver(true),CATCHER,this::attend),()->1200,"turned_any","force"));
             t.put("turned",new Beat.Branch(r->r.done()?"push":now()<exitUntil?"exit":"exit_any"));
             t.put("turned_any",new Beat.Branch(r->r.done()?"push":interrupted(r)?"exit_any":"force"));
             // The receiver's safety window expired; labour still needs dry ground and a clear outlet.
             t.put("force",new Beat.Branch(r->{
-                if(!o.deliveryGrounded())return "term";
+                if(!o.deliveryGrounded())return "exit_any";
                 if(!LiveBirthGeometry.clear(o.entity(),pushing,o.entity().yBodyRot)){
                     FamilyData.get(o.level()).cancel(brood(),o.entity(),"no_clear_birth_exit");return null;
                 }
@@ -191,8 +178,6 @@ final class LiveBirth extends Choreography {
             }));
             t.put("linger",new Beat.Present(Beat.roles(MOTHER,null,CATCHER,this::attend),Behaviors.POSTPARTUM,LiveBirthGeometry.RECOVERY,null));
         }else{
-            t.put("stem_term",new Beat.Await(Beat.roles(MOTHER,null,CATCHER,this::attend),()->brood()==null||toTerm()<=0,
-                    ()->toTerm()+40,"stem_site","stem_site"));
             t.put("stem_site",new Beat.Perform(Beat.roles(MOTHER,this::stemSite,CATCHER,this::attend),
                     ()->NEST_GRACE,"drop","drop"));
             t.put("drop",new Beat.Await(Beat.roles(MOTHER,null,CATCHER,this::attend),()->brood()==null||brood().complete(),()->toTerm()+1240,"linger","drop"));
@@ -204,8 +189,6 @@ final class LiveBirth extends Choreography {
     @Override protected void entered(String beat){
         var c=catcher();
         switch(beat){
-            case "meet" -> BirthStaging.caption(c,"父油察觉母油临产，走向她面前的出口");
-            case "hat_wait" -> { if(!self())BirthStaging.caption(c,"接生者守在母油身旁看着她，快生了才摘帽"); }
             case "place" -> BirthStaging.caption(c,self()?"母油自己摘下帽子（hat_off_self）":"接生者走到出口前方，用辫子摘下自己的帽子（hat_off）");
             case "exit","exit_any","push" -> {
                 int next=firstUnborn();
@@ -230,16 +213,8 @@ final class LiveBirth extends Choreography {
             var child=b.children.get(welcomed++);welcome=new Welcome(child.id,now);
             if(!"GROUND".equals(child.landing)&&!"WATER".equals(child.landing))BirthStaging.caption(o.entity(),"HAT".equals(child.landing)?"新生儿落进帽中，被稳稳接住":"新生儿落在地面（这一胎没有放帽）");
         }
-        if(b==null||b.cancelled){if(BEFORE_HAT.contains(beat())||attending())jump(null,"brood_gone");return;}
+        if(b==null||b.cancelled){if("place".equals(beat())||attending())jump(null,"brood_gone");return;}
         if(b.complete())return;
-        // Nobody to catch yet and the hat could still come down before term: notice a catcher who arrives (a real failure keeps hers bound).
-        if(!(receiver instanceof Cabin)&&role(CATCHER)==null&&now%20==0&&b.elapsed<b.duration&&(beat().equals("site")||LABOUR.contains(beat()))
-                &&catcher(o.entity(),b) instanceof YukkuriEntity c){
-            recast(c);
-            // A hat still afloat catches nothing: nobody is bound and the next look is a fresh one.
-            if(role(CATCHER)!=null)GameplayLog.event(c,"family","catch duty noticed brood={} mother={} beat={} receiver={}",b.id,o.entity().getUUID(),beat(),receiver.kind());
-            if(!beat().equals("site")&&receiver instanceof PlacedHat){jump("sited","catcher_found");return;}
-        }
         String before=hold;hold=advance(b);
         // A completed brood no longer has the outlet to read: a held release (outlet_blocked) resumes here on the tick the last child ships.
         if(b.complete())return;
@@ -252,9 +227,8 @@ final class LiveBirth extends Choreography {
         if(m.getVehicle() instanceof SurfaceHost host)
             sample=host.riders().contains(m.getUUID())?host.riders().local(m.getUUID()).scale(host.frame().unit()):null;
         double moved=motion.sample(m.getVehicle(),sample==null?null:new Vec(sample.x,sample.y,sample.z));
-        boolean sited=!"site".equals(beat());
         if(!live){
-            if(b.elapsed>=b.duration-200&&BEFORE_HAT.contains(beat())&&sited)return "waiting_for_catcher";
+            if(b.elapsed>=b.duration-200&&"place".equals(beat()))return "waiting_for_catcher";
             if(b.elapsed<b.duration||!"drop".equals(beat()))return "";
             if(!o.readyForStemDrop())return "mother_not_ready";
             for(int i=0;i<b.children.size();i++){
@@ -273,8 +247,8 @@ final class LiveBirth extends Choreography {
             }
             return "";
         }
-        if(b.elapsed<b.duration)return o.gestate(b,sited);
-        if(!"push".equals(beat()))return BEFORE_HAT.contains(beat())?"waiting_for_catcher":beat().startsWith("exit")?rejection.isEmpty()?"turning_to_exit":rejection:"";
+        if(b.elapsed<b.duration)return o.gestate(b,true);
+        if(!"push".equals(beat()))return "place".equals(beat())?"waiting_for_catcher":beat().startsWith("exit")?rejection.isEmpty()?"turning_to_exit":rejection:"";
         if(!o.deliverySupported())return "must_go_ashore";
         if(!o.readyForDelivery())return "mother_not_ready";
         if(moved>.0004&&!(receiver instanceof Cabin))return "mother_moving";
@@ -357,21 +331,20 @@ final class LiveBirth extends Choreography {
         receiver=hat!=null?new PlacedHat(hat.getUUID()):FamilyNest.largeCentre(o.entity())!=null?new Nest():new Ground();
         GameplayLog.event(o.entity(),"family","catch window closed brood={} reason={} receiver={}",b==null?null:b.id,why,receiver.kind());
         if(hat==null&&!why.startsWith("place_"))BirthStaging.caption(o.entity(),"这一胎没有接生帽，改为无垫分娩（"+why+"）");
-        return live?"term":"stem_term";
+        return live?"exit":"stem_site";
     }
     private String placed(Report r){
         var c=catcher();var hat=catcherHat();var b=brood();
-        if(interrupted(r)&&hat==null&&window()>PAUSE)return "find"; // the clip was broken off: meet and set it down again
+        if(interrupted(r)&&hat==null&&toTerm()>0)return null; // interrupted before labour: hand back to pre-labour self-drive
         if(hat==null||b==null){BirthStaging.caption(c,"帽子没能放下（落点不可用），这次改为无垫分娩");return nocatch("place_"+r.detail());}
         receiver=new PlacedHat(hat.getUUID());
         GameplayLog.event(c,"family","catch hat placed brood={} hat={} mother={} kind={} at={} yaw={} motherAt={}",b.id,hat.getUUID(),o.entity().getUUID(),b.kind,
                 hat.position(),String.format(Locale.ROOT,"%.1f",hat.getYRot()),o.entity().position());
         BirthStaging.caption(c,"帽子已翻面放在出口前（帽子离开了头顶，成为真实的帽实体），接生者扶住帽沿等待");
-        return live?"term":"stem_term";
+        return live?"exit":"stem_site";
     }
-    /** A catcher lost before the hat is down means no catch; during the labour the hat stays the receiver; in the cleanup it ends. */
-    @Override protected String onRoleLost(String role){return MOTHER.equals(role)?null:BEFORE_HAT.contains(beat())?nocatch("catcher_lost"):LABOUR.contains(beat())||beat().equals("linger")?beat():null;}
-    @Override protected String resume(String saved){return saved.equals("meet")?"find":saved;}
+    /** A catcher lost before the hat is down means no catch; during the labour the hat stays the receiver; after recovery it ends. */
+    @Override protected String onRoleLost(String role){return MOTHER.equals(role)?null:"place".equals(beat())?nocatch("catcher_lost"):attending()||"linger".equals(beat())?beat():null;}
     @Override protected void saveData(CompoundTag tag){
         var saved=new CompoundTag();saved.putString("Kind",receiver.kind());
         var host=receiver instanceof PlacedHat p?p.host():receiver instanceof Cabin c?c.host():null;
@@ -398,30 +371,37 @@ final class LiveBirth extends Choreography {
         while(b!=null&&welcomed<b.children.size()&&b.children.get(welcomed).born&&b.children.get(welcomed).landed)welcomed++;
     }
 
-    /** The mother's place for the term: out of the nest for a helper or a one-body cushion, into her large nest, or home. */
-    private Intent site(){
-        if(receiver instanceof Cabin)return null;
+    /** The mother's pre-labour place for the term: out of the nest for a helper or a one-body cushion, into her large nest, or home.
+     *  Pure when {@code log} is false (used by offers()). */
+    static SiteTarget motherSite(FamilyLife o,FamilyData.Brood brood,boolean live,YukkuriEntity catcher,boolean log){
         var m=o.entity();var care=FamilyNest.care(m);var shelter=m.habitat().shelter();
         BlockPos bed=care!=null?care.getBlockPos():shelter!=null?shelter.bed(m.getUUID()):null;
-        var canopy = o.canopyBirth();
-        if (canopy != null) return new GoTo("birth_site", m, canopy.stand(), now()+Math.max(NEST_GRACE,toTerm())).facing(canopy.yaw());
-        if(!live&&receiver instanceof Nest){
-            var centre=FamilyNest.largeCentre(m);var brood=brood();
+        var canopy=o.canopyBirth();
+        if(canopy!=null)return SurfaceApproach.at(m,canopy.stand())?null:new SiteTarget(canopy.stand(),canopy.yaw(),"canopy");
+        boolean helped=catcher!=null&&catcher!=m&&needsPlaceHat(m,catcher);
+        if(!live&&catcher==null&&FamilyNest.large(m)){
+            var centre=FamilyNest.largeCentre(m);
             var support=BedContainer.of(m,bed);
             if(centre!=null&&brood!=null&&support!=null){
-                var stand=stemNestStand(m,brood,centre,support);
-                if(stand!=null)return new GoTo("birth_site",m,stand.at(),now()+Math.max(NEST_GRACE,toTerm())).facing(stand.yaw());
+                var stand=stemNestStand(m,brood,centre,support,log);
+                if(stand!=null&&!GoTo.at(m,stand.at(),stand.yaw()))return new SiteTarget(stand.at(),stand.yaw(),"stem_nest");
+                if(stand!=null)return null;
             }
         }
-        boolean helped=receiver instanceof PlacedHat&&catcher()!=null&&!self(),cushion=live&&care!=null&&!care.largeNest();
-        Vec3 target=null;
-        if((helped||cushion)&&bed!=null){if(m.distanceToSqr(Vec3.atBottomCenterOf(bed))<=4)target=leaveNest(m,bed,helped?"catcher":"one_body_cushion_nest");}
-        else if(o.nestStand()!=null){
-            target=FamilyNest.restPosition(m,o.nestStand());
-            if(target==null&&receiver instanceof Nest)target=FamilyNest.bedMiddle(m,o.nestStand());
+        boolean cushion=live&&care!=null&&!care.largeNest();
+        if((helped||cushion)&&bed!=null){
+            if(m.distanceToSqr(Vec3.atBottomCenterOf(bed))<=4){
+                var exit=leaveNest(m,bed,helped?"catcher":"one_body_cushion_nest",log);
+                return exit==null?null:new SiteTarget(exit,Float.NaN,"leave_nest");
+            }
+            return null;
         }
-        if(target==null)return null;
-        return new GoTo("birth_site",m,target,now()+(live?Math.max(PAUSE,toTerm()):Math.max(NEST_GRACE,toTerm())));
+        if(o.nestStand()!=null){
+            Vec3 target=FamilyNest.restPosition(m,o.nestStand());
+            if(target==null&&FamilyNest.large(m))target=FamilyNest.bedMiddle(m,o.nestStand());
+            if(target!=null&&!SurfaceApproach.at(m,target))return new SiteTarget(target,Float.NaN,"nest");
+        }
+        return null;
     }
     boolean anchorsMother(){
         var b=brood();
@@ -432,14 +412,12 @@ final class LiveBirth extends Choreography {
     private Intent stemSite(){
         var m=o.entity();
         var hat=placedHat();var c=catcher();
-        if(hat==null||c==null)return receiver instanceof Nest ? site() : null;
-        if(self())return null;
-        if(meeting!=null){
-            var stand=meeting.site();
-            var aligned=HatGeometry.catchPose(m,brood(),c,HatGeometry.Role.HELPER,stand.a(),stand.yawA());
-            if(SurfaceApproach.supported(m,stand.a())&&aligned.at().distanceToSqr(hat.position())<.01)
-                return new GoTo("stem_drop_site",m,stand.a(),now()+NEST_GRACE).around(c).facing(stand.yawA());
+        if(hat==null||c==null){
+            if(!(receiver instanceof Nest))return null;
+            var site=motherSite(o,brood(),false,null,true);
+            return site==null?null:new GoTo("birth_site",m,site.at(),now()+NEST_GRACE).facing(site.yaw());
         }
+        if(self())return null;
         Vec3 best=null;
         float facing=0;
         for(float yaw:new float[]{hat.getYRot(),hat.getYRot()+180}){
@@ -459,7 +437,7 @@ final class LiveBirth extends Choreography {
     private record StemStand(Vec3 at,float yaw,double error,double span,double tossSpan,double axisLength){}
 
     /** Centre the full-size fruit row on a long diagonal of the rounded square. Only the mother's stand is moved. */
-    private static StemStand stemNestStand(YukkuriEntity mother,FamilyData.Brood brood,Vec3 centre,BedContainer support){
+    private static StemStand stemNestStand(YukkuriEntity mother,FamilyData.Brood brood,Vec3 centre,BedContainer support,boolean log){
         var bed=NestResting.LARGE;
         double halfAxis=(bed.half()-bed.corner())*Math.sqrt(2)+bed.corner();
         var local=new ArrayList<Vec3>();
@@ -507,7 +485,7 @@ final class LiveBirth extends Choreography {
                 break;
             }
         }
-        if(best!=null)GameplayLog.event(mother,"family","stem site facing yaw={} fruits={} stand={} centre={} rowSpan={} tossSpan={} supportAxis={} centringError={}",
+        if(best!=null&&log)GameplayLog.event(mother,"family","stem site facing yaw={} fruits={} stand={} centre={} rowSpan={} tossSpan={} supportAxis={} centringError={}",
                 best.yaw(),brood.unborn(),GameplayLog.at(best.at()),GameplayLog.at(centre),
                 best.span(),best.tossSpan(),best.axisLength(),best.error());
         return best;
@@ -519,20 +497,19 @@ final class LiveBirth extends Choreography {
         while(y>-drop){x+=vx;y+=vy;vx*=Ballistic.AIR_DRAG;vy=(vy-Ballistic.GRAVITY)*Ballistic.VERTICAL_DRAG;}
         return x;
     }
-    private static Vec3 leaveNest(YukkuriEntity m,BlockPos bed,String why){
+    private static Vec3 leaveNest(YukkuriEntity m,BlockPos bed,String why,boolean log){
         for(var side:Direction.Plane.HORIZONTAL){
             var at=SurfaceApproach.floor(m,Vec3.atBottomCenterOf(bed.relative(side,3)));
             if(at!=null&&SurfaceApproach.supported(m,at)&&m.life().reachable(BlockPos.containing(at),false)){
-                GameplayLog.event(m,"family","near-term leave nest target={} reason={}",at,why);return at;
+                if(log)GameplayLog.event(m,"family","near-term leave nest target={} reason={}",at,why);return at;
             }
         }
-        GameplayLog.limited(m,"family","nest_exit_blocked",200,"near-term nest exit blocked nest={}",bed);
+        if(log)GameplayLog.limited(m,"family","nest_exit_blocked",200,"near-term nest exit blocked nest={}",bed);
         return null;
     }
-    /** The two stands of the meeting: her place (where she is, else up to three blocks round) and the catcher's beside the hat. */
-    private Rendezvous meet(){
-        var m=o.entity();var c=catcher();var b=brood();
-        if(c==null||b==null||self())return null;
+    /** The catcher's stand beside the mother for pre-labour recruitment: pure read when {@code log} is false. */
+    static Rendezvous.Site findMeetingSite(YukkuriEntity m,YukkuriEntity c,FamilyData.Brood b,boolean live,boolean log){
+        if(c==null||b==null||c==m)return null;
         int checked=0,routes=0;String why="no_floor";
         for(int radius=0;radius<=3&&routes<12;radius++)for(int side=0;side<(radius==0?1:8)&&routes<12;side++){
             double angle=side*Math.PI/4;
@@ -541,23 +518,22 @@ final class LiveBirth extends Choreography {
             for(float turn:TURNS){
                 checked++;float yaw=SurfaceApproach.yaw(at,c.position())+turn;
                 var pose=HatGeometry.catchPose(m,b,c,HatGeometry.Role.HELPER,at,yaw);var stand=HatGeometry.stand(pose,c);
-                var helper=stand.at();long now=now();excluded.removeIf(e->e.until()<=now);
-                why=excluded.stream().anyMatch(e->e.mother().distanceToSqr(at)<.5625&&e.helper().distanceToSqr(helper)<.5625)?"excluded":refusal(m,c,b,at,pose,stand);
+                why=refusal(m,c,b,live,at,pose,stand);
                 if(why!=null)continue;
                 if(routes++>=12)break;
                 if((radius==0||SurfaceApproach.canApproach(m,at))&&SurfaceApproach.canApproach(c,stand.at())){
-                    GameplayLog.event(c,"family","catch site selected brood={} mother={} station={} yaw={} helper={} checked={}",b.id,m.getUUID(),at,yaw,stand.at(),checked);
-                    return new Rendezvous(m,c,new Rendezvous.Site(at,yaw,stand.at(),stand.yaw()),now()+window());
+                    if(log)GameplayLog.event(c,"family","catch site selected brood={} mother={} station={} yaw={} helper={} checked={}",b.id,m.getUUID(),at,yaw,stand.at(),checked);
+                    return new Rendezvous.Site(at,yaw,stand.at(),stand.yaw());
                 }
                 why="route";
             }
         }
-        GameplayLog.event(c,"family","catch site search failed brood={} reason={} checked={}",b.id,why,checked);
+        if(log)GameplayLog.event(c,"family","catch site search failed brood={} reason={} checked={}",b.id,why,checked);
         return null;
     }
     /** Why this meeting would not work, or null: both bodies supported, their footprints apart (hers with the full belly's front),
      *  the brim off her footprint (the catcher's stand lies outside it by construction) and clear of blocks. */
-    private String refusal(YukkuriEntity m,YukkuriEntity c,FamilyData.Brood b,Vec3 at,HatGeometry.Pose pose,HatGeometry.Stand stand){
+    private static String refusal(YukkuriEntity m,YukkuriEntity c,FamilyData.Brood b,boolean live,Vec3 at,HatGeometry.Pose pose,HatGeometry.Stand stand){
         if(!SurfaceApproach.supported(m,at))return "mother_support";
         if(!new HatProp(c,false).fits(pose.at(),pose.yaw()).ok())return "hat_support";
         if(!SurfaceApproach.supported(c,stand.at()))return "helper_support";
@@ -882,21 +858,14 @@ final class LiveBirth extends Choreography {
         return role!=null&&role.choreography()==this&&c.distanceToSqr(hat)<=WATCH_REACH*WATCH_REACH
                 &&hat.profile().clearance(local.x,local.z)*hat.unit()>=Occupancy.foot(c.getBbWidth());
     }
-    /** The catcher watches: her while it waits beside her for labour and through the labour, the young in the linger after it
-     *  and in the waits of the cleanup. */
-    boolean watching(){return attending()||"hat_wait".equals(beat())||"linger".equals(beat());}
+    /** The catcher watches: her through the labour, the young in the linger after it. */
+    boolean watching(){return attending()||"linger".equals(beat());}
     /** The one point a watching catcher looks at (FamilyLife.watchBirth) and so turns to (Attend): her outlet until the labour
      *  is over, then the young in the hat. */
     Vec3 watchPoint(){var hat=attending()?null:placedHat();return hat!=null?hat.position():LiveBirthGeometry.position(o.entity(),0);}
     String describe(){return "beat="+beat()+" receiver="+receiver.kind()+" roles="+roles().keySet()+" hold="+hold;}
     private int firstUnborn(){var b=brood();int next=0;while(b!=null&&next<b.children.size()-1&&b.children.get(next).born)next++;return next;}
     private int toTerm(){var b=brood();return b==null?0:Math.max(0,b.duration-b.elapsed);}
-    /** Labour is near enough for the hat to come off: the clip sets it down (PlaceProp's own release tick) by term, or for a
-     *  stem by the hold 200 ticks before it (advance), so the labour does not wait on the hat nor the hat long on the ground. */
-    private boolean labourNear(){
-        int release=new PlaceProp(new HatProp(catcher(),self()),o.entity().position(),0).releaseTicks();
-        return toTerm()<=(live?0:200)+release;
-    }
     /** Ticks left of the one placement window (the rest of the gestation plus CATCH_WAIT), fixed the first time it is asked. */
     private int window(){if(windowEnd==0)windowEnd=now()+toTerm()+CATCH_WAIT;return (int)Math.max(1,windowEnd-now());}
     private static boolean interrupted(Report r){return r.verdict()==Report.Verdict.INTERRUPTED;}

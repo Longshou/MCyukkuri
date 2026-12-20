@@ -26,6 +26,7 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.human.Custody;
+import io.github.longshou.mcyukkuri.intent.Choreography;
 import io.github.longshou.mcyukkuri.intent.Conductor;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
@@ -62,6 +63,7 @@ import io.github.longshou.mcyukkuri.social.YukkuriPersonality;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
+import io.github.longshou.mcyukkuri.headwear.HatProp;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -92,6 +94,7 @@ import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import net.minecraft.core.particles.ParticleTypes;
 
 /**
@@ -122,7 +125,7 @@ public final class FamilyLife {
     private static final double FAMILY_FOLLOW_DISTANCE_SQR = 2.25, FAMILY_FOLLOW_DISTANCE = 1.5;
     public static final double FAMILY_SEARCH_RANGE = 48;
     public enum Stage { BABY, JUVENILE, ADULT }
-    enum Task { NONE, COURT, RECEIVE_COURT, BROOD, FOLLOW, WAIT_CHILD, WATCH_CHILD, WATCH_LEAVE, SEARCH, FEED_CHILD, STAY_HOME, FETCH_HAT, CARRY, COMFORT, ABSENCE, WATCH_HOME, ATTEND }
+    enum Task { NONE, COURT, RECEIVE_COURT, BROOD, BIRTH_SITE, CATCH_BIRTH, FOLLOW, WAIT_CHILD, WATCH_CHILD, WATCH_LEAVE, SEARCH, FEED_CHILD, STAY_HOME, FETCH_HAT, CARRY, COMFORT, ABSENCE, WATCH_HOME, ATTEND }
     /** The family anchor a dependent young's wandering is held to, and its comfort band from that anchor (blocks). */
     public record Leash(BlockPos anchor, int near, int far) {}
 
@@ -200,6 +203,17 @@ public final class FamilyLife {
     private final GlassVigil glass;
     /** The near-term birth this mother conducts (saved as {@code Birth}). */
     private final Conductor birth;
+    /** Pre-labour cabin eligibility evaluated once per brood (HatBirth.fits logs its decision). */
+    private UUID cabinCheckedBrood, cabinHatId;
+    /** When a live brood reached term while a recruited catcher was still approaching (bounded by CATCH_WAIT). */
+    private UUID termWaitBrood;
+    private long termWaitStart;
+    /** Failed pre-labour destinations, reopened only when the world changes. */
+    private WorldSignature birthSiteFailed, catchBirthFailed;
+    private LiveBirth.SiteTarget birthSiteTarget;
+    private Vec3 catchStand, catchAnchor;
+    private float catchYaw = Float.NaN;
+    private boolean catchWaiting;
     /** A hurt newborn's fall (bump), a parent's comfort of it, and the hat errand of an orphaned catch hat; all transient. */
     private boolean bumped;
     private int bumpTicks, comfortTicks, comfortNear;
@@ -716,6 +730,21 @@ public final class FamilyLife {
                 &&(staging ? !entity.isOnFire()&&!entity.isInWaterOrBubble()&&!life.hotFloor().active()&&!entity.body().dying()
                         : !life.hasUrgentNeed()&&life.mealTicks()==0);
     }
+    /** The mother's birth choreography is running (bound placement, labour or recovery). */
+    boolean birthActive() { return birth.active(); }
+    /** True when this body's pending brood expects {@code helper} to bring a catching hat before labour. */
+    boolean expectsCatcher(YukkuriEntity helper) {
+        var b=brood();
+        if(!pregnant(b)||birth.active()||cabinBirth()||shoreLanding())return false;
+        if(b.kind!=FamilyData.BirthKind.STEM&&b.elapsed<b.duration-LiveBirth.APPROACH_LEAD)return false;
+        return helper.getUUID().equals(b.father)&&helper.getVariant()==YukkuriVariant.MARISA;
+    }
+    /** True when this catcher has committed to coming for {@code mother} and is still on its way or waiting beside her. */
+    boolean catchingMother(YukkuriEntity mother) { return task==Task.CATCH_BIRTH&&target==mother; }
+    /** True when this catcher is already waiting at its stand beside {@code mother}, ready to set the hat down. */
+    boolean readyToCatch(YukkuriEntity mother) {
+        return task==Task.CATCH_BIRTH&&target==mother&&catchWaiting&&entity.onGround()&&ordinaryLandFree(entity)&&HatProp.usable(entity);
+    }
     /** The birth role this body plays in the current beat (BirthGoal.canUse); when the goal yields, the beat's deadline decides the cost.
      *  Danger or a hunger emergency can displace a catcher. Ordinary comfort waits while the catch is under way. */
     public Conductor.Role birthRole() {
@@ -903,13 +932,23 @@ public final class FamilyLife {
         // An expecting mother shows it at a glance: a stem on her head or a swelling belly, and a small heart now and then.
         if(expecting&&brood.incidentSource==null&&entity.tickCount%60==0)
             level().sendParticles(ParticleTypes.HEART,entity.getX(),entity.getY()+entity.getBbHeight()+.15,entity.getZ(),1,.12,.04,.12,0);
-        // The conductor owns the whole stem growth and the late preparation and labour of live birth.
+        // The conductor owns only the bound placement, delivery and recovery beats; site seeking, catcher recruitment and
+        // pre-labour gestation run here through self-driven offers and the passive brood clock.
         // A birth still running for an older brood never holds a new one back: it ends, and its hat goes to the hat errand.
         if(expecting&&liveBirth() instanceof LiveBirth old&&!brood.id.equals(old.broodId()))birth.stop("brood_replaced");
+        if(!expecting){cabinCheckedBrood=null;cabinHatId=null;termWaitBrood=null;termWaitStart=0;}
         if(expecting&&!birth.active()){
-            if(brood.kind==FamilyData.BirthKind.STEM||brood.elapsed>=brood.duration-LiveBirth.APPROACH_LEAD)
-                birth.start(LiveBirth.cast(this,brood));
-            else if(brood.kind==FamilyData.BirthKind.LIVE)gestate(brood,true);
+            if(brood.kind==FamilyData.BirthKind.LIVE&&brood.elapsed>=brood.duration-LiveBirth.APPROACH_LEAD&&!brood.id.equals(cabinCheckedBrood)){
+                cabinCheckedBrood=brood.id;
+                var hat=PlacedHatEntity.find(entity);
+                var cabin=hat==null?null:hat.behavior().birthCabin(hat,entity);
+                cabinHatId=cabin!=null&&cabin.fits(brood)?hat.getUUID():null;
+            }
+            if(brood.kind==FamilyData.BirthKind.LIVE){
+                boolean sited=cabinBirth()||!shoreLanding()&&LiveBirth.motherSite(this,brood,true,LiveBirth.catcher(entity,brood),false)==null;
+                gestate(brood,sited);
+            }
+            tryStartBirth(brood);
         } else if(gestation!=null&&(brood==null||brood.cancelled||brood.complete()&&brood.kind!=FamilyData.BirthKind.STEM))gestation=null;
         if(expecting&&brood.kind==FamilyData.BirthKind.STEM){
             if(entity.life().isSleeping())entity.life().wakeForStemFood();
@@ -917,6 +956,51 @@ public final class FamilyLife {
             if(!entity.isAlive())return;
         }
         birth.tick();
+    }
+    /** Starts the bound {@link LiveBirth} choreography once labour is near enough to set the catch hat down, or at term / ripe fruit. */
+    private void tryStartBirth(FamilyData.Brood brood){
+        if(shoreLanding())return;
+        boolean live=brood.kind==FamilyData.BirthKind.LIVE;
+        int toTerm=Math.max(0,brood.duration-brood.elapsed);
+        if(live&&cabinBirth()){
+            if(toTerm<=0)birth.start(LiveBirth.cast(this,brood,null,"push",new LiveBirth.Cabin(cabinHatId)));
+            return;
+        }
+        var catcher=LiveBirth.catcher(entity,brood);
+        var alreadyDown=LiveBirth.placedHatOf(catcher);
+        if(alreadyDown!=null){
+            if(toTerm<=0&&(!live||deliveryGrounded())){
+                termWaitBrood=null;
+                birth.start(LiveBirth.cast(this,brood,catcher,live?"exit":"stem_site",new LiveBirth.PlacedHat(alreadyDown.getUUID())));
+            }
+            return;
+        }
+        if(LiveBirth.needsPlaceHat(entity,catcher)){
+            boolean self=catcher==entity;
+            int lead=LiveBirth.placeLead(catcher,self,live);
+            if(toTerm<=lead){
+                var site=LiveBirth.motherSite(this,brood,live,catcher,false);
+                boolean motherReady=(site==null||toTerm<=0)&&(!live||deliveryGrounded());
+                boolean helperReady=self||catcher.family().readyToCatch(entity)
+                        ||toTerm<=0&&catcher.distanceToSqr(entity)<=64&&ordinaryLandFree(catcher);
+                if(motherReady&&helperReady){
+                    termWaitBrood=null;
+                    birth.start(LiveBirth.cast(this,brood,catcher,"place",new LiveBirth.PlacedHat(null)));
+                    return;
+                }
+                if(!self&&toTerm<=0&&catcher.family().catchingMother(entity)){
+                    if(!brood.id.equals(termWaitBrood)){termWaitBrood=brood.id;termWaitStart=level().getGameTime();}
+                    if(level().getGameTime()-termWaitStart<LiveBirth.CATCH_WAIT)return;
+                    GameplayLog.event(entity,"family","catch window closed brood={} reason=catcher_late receiver={}",brood.id,FamilyNest.large(entity)?"Nest":"Ground");
+                }
+            }
+            if(toTerm>0)return;
+        }
+        if(toTerm>0)return;
+        termWaitBrood=null;
+        LiveBirth.Receiver receiver=FamilyNest.large(entity)?new LiveBirth.Nest():new LiveBirth.Ground();
+        var cheer=catcher!=null&&catcher!=entity&&PlacedHatEntity.find(catcher)==null?catcher:null;
+        birth.start(LiveBirth.cast(this,brood,cheer,live?"exit":"stem_site",receiver));
     }
 
     private void tickGrowth(boolean becameAdult) {
@@ -1054,8 +1138,12 @@ public final class FamilyLife {
     public boolean readyForDelivery(){
         return deliverySupported()&&!entity.isVehicle()&&gestationReady();
     }
-    public boolean cabinBirth(){return liveBirth()!=null&&liveBirth().cabinChosen();}
-    public BirthCabin birthCabin(){return liveBirth()==null?null:liveBirth().cabin();}
+    public boolean cabinBirth(){var running=liveBirth();return running!=null?running.cabinChosen():cabinHatId!=null;}
+    public BirthCabin birthCabin(){
+        var running=liveBirth();
+        if(running!=null)return running.cabin();
+        return cabinHatId!=null&&level().getEntity(cabinHatId) instanceof PlacedHatEntity hat?hat.behavior().birthCabin(hat,entity):null;
+    }
     boolean deliverySupported(){var cabin=birthCabin();return cabinBirth()?cabin!=null&&cabin.ready():deliveryGrounded();}
     boolean deliveryClear(FamilyData.Brood brood,int index){
         var cabin=birthCabin();return cabinBirth()?cabin!=null&&cabin.clear(brood,index):LiveBirthGeometry.clear(entity,index,entity.yBodyRot);
@@ -1079,7 +1167,7 @@ public final class FamilyLife {
     public boolean shoreBirthDue(){
         var b=brood();
         return attachedStem(b)||b!=null&&!b.cancelled&&!b.complete()&&b.kind==FamilyData.BirthKind.LIVE
-                &&b.duration-b.elapsed<=shoreBirthLead()&&liveBirth()!=null&&!cabinBirth();
+                &&b.duration-b.elapsed<=shoreBirthLead()&&!cabinBirth();
     }
     /** Pregnancy can advance aboard; labour and birth roles require her own ground support. */
     private boolean gestationReady(){
@@ -1567,6 +1655,10 @@ public final class FamilyLife {
         boolean callingErrand=errand()&&!searchDue()&&call.heard()==null&&offeringAttendance.pick()!=null;
         if(task!=Task.NONE&&!callingErrand)return List.of(familyOffer("resume",97,"resume_"+task.name().toLowerCase(Locale.ROOT)));
         if(comfortTicks>0&&adult())return List.of(familyOffer("comfort",97,"comfort"));
+        var motherPrep=motherPrepOffer();
+        if(motherPrep!=null)return List.of(motherPrep);
+        var catchOffer=catchBirthOffer();
+        if(catchOffer!=null)return List.of(catchOffer);
         if(!searchDue()&&call.heard()==null){
             var centre=offeringAttendance.pick();
             String kind="offering";
@@ -1654,6 +1746,35 @@ public final class FamilyLife {
         if(courtshipCandidateExists())offers.add(familyOffer("courtship",45,"courtship"));
         return offers;
     }
+    /** Pre-labour offer for an expectant mother to choose and walk to her birth site (pure read). */
+    private Desire motherPrepOffer(){
+        var b=brood();
+        if(!pregnant(b)||birth.active()||cabinBirth()||shoreLanding()||entity.isPassenger())return null;
+        boolean live=b.kind==FamilyData.BirthKind.LIVE;
+        if(live&&b.elapsed<b.duration-LiveBirth.APPROACH_LEAD)return null;
+        if(entity.getVariant().isPredator()&&entity.predator().needsBroodFlight())return null;
+        var site=LiveBirth.motherSite(this,b,live,LiveBirth.catcher(entity,b),false);
+        if(site==null)return null;
+        var sig=WorldSignature.of(entity.position(),site.at(),Set.of());
+        if(birthSiteFailed!=null&&birthSiteFailed.equals(sig))return null;
+        return familyOffer("birth_site",96,"birth_site");
+    }
+    /** Pre-labour offer for a hatted Marisa father to come and wait beside an expectant mother (pure read). */
+    private Desire catchBirthOffer(){
+        if(entity.getVariant()!=YukkuriVariant.MARISA||!adult()||laboring()||pregnant(brood())
+                ||Conductor.roleOf(entity)!=null||entity.life().isSleeping()||!ordinaryLandFree(entity)
+                ||carry.carrying()||!HatProp.usable(entity)||PlacedHatEntity.find(entity)!=null)return null;
+        var mom=findCatchMother();
+        if(mom==null)return null;
+        var sig=WorldSignature.of(entity.position(),mom.position(),Set.of());
+        if(catchBirthFailed!=null&&catchBirthFailed.equals(sig))return null;
+        return familyOffer("catch_birth",96,"catch_birth");
+    }
+    private YukkuriEntity findCatchMother(){
+        return level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(Choreography.ROLE_RADIUS),
+                m->m!=entity&&m.isAlive()&&m.family().expectsCatcher(entity)&&entity.life().canRecognize(m))
+                .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+    }
     private Desire familyOffer(String intentId,double desire,String why) {
         return Desire.offer("family",intentId,null,desire,0,Tier.ORDINARY,()->entity.blockPosition(),()->why);
     }
@@ -1663,6 +1784,8 @@ public final class FamilyLife {
         return switch(offer.intentId()) {
             case "resume" -> task!=Task.NONE;
             case "comfort" -> { if(!(comfortTicks>0&&adult()))yield false; task=Task.COMFORT;taskTicks=0;yield true; }
+            case "birth_site" -> beginBirthSite();
+            case "catch_birth" -> beginCatchBirth();
             case "attend_offering" -> beginAttend(offeringAttendance);
             case "attend_birth" -> beginAttend(birthAttendance);
             case "attend_welcome" -> beginAttend(welcomeAttendance);
@@ -1701,6 +1824,23 @@ public final class FamilyLife {
             case "courtship" -> commitCourtship();
             default -> false;
         };
+    }
+    private boolean beginBirthSite(){
+        var b=brood();
+        if(!pregnant(b)||birth.active()||cabinBirth()||shoreLanding()||entity.isPassenger())return false;
+        boolean live=b.kind==FamilyData.BirthKind.LIVE;
+        var site=LiveBirth.motherSite(this,b,live,LiveBirth.catcher(entity,b),true);
+        if(site==null)return false;
+        birthSiteTarget=site;task=Task.BIRTH_SITE;taskTicks=0;return true;
+    }
+    private boolean beginCatchBirth(){
+        var mom=findCatchMother();
+        if(mom==null)return false;
+        target=mom;catchStand=null;catchAnchor=null;catchYaw=Float.NaN;catchWaiting=false;
+        task=Task.CATCH_BIRTH;taskTicks=0;
+        Performances.play(entity,"fear.labour_noticed",Facts.of(""));
+        BirthStaging.caption(entity,"父油察觉母油临产，走向她面前的出口");
+        return true;
     }
     private boolean beginAttend(TableauAttendee chosen) {
         var centre=chosen.pick();
@@ -2174,11 +2314,14 @@ public final class FamilyLife {
         if(task==Task.RECEIVE_COURT&&!courtship.canReceive())return false;
         if(task==Task.FETCH_HAT)return (chore!=null||!choreHat.isRemoved()&&choreHat.catches())&&taskTicks<2400&&Conductor.roleOf(entity)==null;
         if(task==Task.COMFORT)return comfortTicks>0;
+        if(task==Task.BIRTH_SITE){var b=brood();return pregnant(b)&&!birth.active()&&!cabinBirth()&&!shoreLanding()&&!entity.isPassenger()&&birthSiteTarget!=null&&taskTicks<1200;}
+        if(task==Task.CATCH_BIRTH)return target!=null&&target.isAlive()&&!target.family().birthActive()&&Conductor.roleOf(entity)==null
+                &&HatProp.usable(entity)&&PlacedHatEntity.find(entity)==null&&target.family().expectsCatcher(entity)&&taskTicks<2400;
         // A young one called home leaves the tableau: a call elsewhere ends it like any family errand.
         if(task==Task.ATTEND)return activeAttendee!=null&&call.heard()==null&&activeAttendee.canContinue()&&(taskTicks%40!=39||!searchDue());
-        // Early nest tending yields to a booked exam (the pet lock) and resumes when the lock ends.
+        // Early nest tending yields to a booked exam (the pet lock) and to near-term birth site preparation.
         if(task==Task.BROOD){var pregnancy=brood();return pregnancy!=null&&!pregnancy.cancelled&&!pregnancy.complete()&&!birth.active()
-                &&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy);}
+                &&motherPrepOffer()==null&&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy);}
         if((task==Task.FOLLOW||task==Task.SEARCH||task==Task.STAY_HOME)&&ParentCarry.awaitsCarrier(entity)) {
             GameplayLog.limited(entity,"family","wait.carrier",1200,"baby waits for parent carry task={} ticks={}",task,taskTicks);
             return false;
@@ -2300,6 +2443,8 @@ public final class FamilyLife {
                 entity.getNavigation().stop();face(SurfaceApproach.yaw(entity.position(),target.position()));entity.getLookControl().setLookAt(target,20,20);
             }
             case FETCH_HAT -> tickHatChore();
+            case BIRTH_SITE -> tickBirthSite();
+            case CATCH_BIRTH -> tickCatchBirth();
             case COMFORT -> tickComfort();
             case ATTEND -> { if (activeAttendee != null) activeAttendee.tick(); }
             case CARRY -> { if(!carry.tickHome(taskTicks))stop(); }
@@ -2313,6 +2458,69 @@ public final class FamilyLife {
                 }
             }
             default -> { }
+        }
+    }
+    private void tickBirthSite(){
+        var site=birthSiteTarget;
+        if(site==null){stop();return;}
+        boolean atPos=SurfaceApproach.at(entity,site.at());
+        if(atPos){
+            SurfaceApproach.halt(entity);
+            if(Float.isNaN(site.yaw())||GoTo.at(entity,site.at(),site.yaw())){birthSiteFailed=null;stop();return;}
+            face(site.yaw());
+            return;
+        }
+        var result=route.tick("birth_site",entity,site.at(),1.0,level().getGameTime()+Math.max(LiveBirth.PAUSE,1200-taskTicks),
+                ()->SurfaceApproach.at(entity,site.at()));
+        if(result==IntentRunner.Result.RUNNING)return;
+        if(result==IntentRunner.Result.DONE){
+            if(Float.isNaN(site.yaw())||GoTo.at(entity,site.at(),site.yaw())){birthSiteFailed=null;stop();}
+            else face(site.yaw());
+            return;
+        }
+        birthSiteFailed=WorldSignature.of(entity.position(),site.at(),Set.of());
+        stop();
+    }
+    private void tickCatchBirth(){
+        var mom=target;
+        var b=mom.family().brood();
+        if(b==null){stop();return;}
+        boolean live=b.kind==FamilyData.BirthKind.LIVE;
+        if(catchAnchor==null||catchAnchor.distanceToSqr(mom.position())>.25){
+            catchAnchor=mom.position();
+            catchWaiting=false;
+            route.stop();
+            var site=LiveBirth.findMeetingSite(mom,entity,b,live,true);
+            if(site!=null){catchStand=site.b();catchYaw=site.yawB();}
+            else{
+                catchStand=SurfaceApproach.beside(entity,mom.position(),Math.max(1.8,mom.getBbWidth()+entity.getBbWidth()),at->true);
+                catchYaw=catchStand==null?Float.NaN:SurfaceApproach.yaw(catchStand,mom.position());
+            }
+        }
+        if(catchStand==null){catchBirthFailed=WorldSignature.of(entity.position(),mom.position(),Set.of());stop();return;}
+        entity.getLookControl().setLookAt(mom.getX(),mom.getY()+mom.getBbHeight()*.4,mom.getZ(),20,20);
+        if(catchWaiting){
+            face(SurfaceApproach.yaw(entity.position(),mom.position()));
+            if(entity.position().subtract(catchStand).horizontalDistance()>.8)catchWaiting=false;
+            return;
+        }
+        var stand=catchStand;var yaw=catchYaw;
+        if(SurfaceApproach.arrived(entity,stand)){
+            SurfaceApproach.halt(entity);
+            if(!Float.isNaN(yaw)&&!GoTo.at(entity,stand,yaw)){face(yaw);return;}
+            catchWaiting=true;catchBirthFailed=null;
+            BirthStaging.caption(entity,"接生者守在母油身旁看着她，快生了才摘帽");
+            return;
+        }
+        var result=route.tick("catch_approach",entity,stand,1.0,level().getGameTime()+600,
+                ()->SurfaceApproach.arrived(entity,stand),mom);
+        if(result==IntentRunner.Result.RUNNING)return;
+        if(result==IntentRunner.Result.DONE){
+            catchWaiting=true;catchBirthFailed=null;
+            BirthStaging.caption(entity,"接生者守在母油身旁看着她，快生了才摘帽");
+        }else{
+            catchBirthFailed=WorldSignature.of(entity.position(),mom.position(),Set.of());
+            stop();
         }
     }
     private void tickLandChildSearch() {
@@ -2431,6 +2639,8 @@ public final class FamilyLife {
         if(chore!=null){chore.stop("family_goal_stopped");chore=null;}
         choreHat=null;
         if(task==Task.COMFORT)comfortNear=0;
+        if(task==Task.BIRTH_SITE){birthSiteTarget=null;SurfaceApproach.halt(entity);}
+        if(task==Task.CATCH_BIRTH){catchStand=null;catchAnchor=null;catchYaw=Float.NaN;catchWaiting=false;SurfaceApproach.halt(entity);}
         if(task==Task.ATTEND&&activeAttendee!=null){activeAttendee.stop();activeAttendee=null;}
         if(task!=Task.NONE&&task!=Task.FOLLOW&&task!=Task.STAY_HOME&&task!=Task.WAIT_CHILD)GameplayLog.limited(entity,"family","task.stop."+task,200,
                 "task stopped task={} target={} ticks={} carriedFood={}",
@@ -2523,6 +2733,8 @@ public final class FamilyLife {
         if(awaitingLanding&&launch!=null)tag.put("BirthLaunch",BirthLaunch.save(launch));
         if(awaitingLanding&&launch!=null&&launched)tag.putBoolean("BirthLaunched",true);
         birth.save(tag);
+        if(cabinCheckedBrood!=null)tag.putUUID("CabinCheckedBrood",cabinCheckedBrood);
+        if(cabinHatId!=null)tag.putUUID("CabinHat",cabinHatId);
         tag.putInt("SpentStemCount",spentStemCount);tag.putFloat("SpentStemVariation",spentStemVariation);
         tag.put("CareDecisions",careDecisions.save());tag.put("Carry",carry.save());
         feeding.save(tag);
@@ -2564,8 +2776,12 @@ public final class FamilyLife {
             endBreedingPeriod();
         }
         // The birth after the gestation it belongs to; past the last child it keeps only its post-labour beats.
+        cabinCheckedBrood=tag.hasUUID("CabinCheckedBrood")?tag.getUUID("CabinCheckedBrood"):null;
+        cabinHatId=tag.hasUUID("CabinHat")?tag.getUUID("CabinHat"):null;
         birth.load(tag,saved->{if(entity.level().isClientSide)return null;var b=brood();
-            return new LiveBirth(this,b==null?null:b.id,b==null?!saved.getString("Beat").equals("drop"):b.kind==FamilyData.BirthKind.LIVE);});
+            String savedBeat=saved.getString("Beat");
+            boolean live=b==null?!savedBeat.equals("drop"):b.kind==FamilyData.BirthKind.LIVE;
+            return new LiveBirth(this,b==null?null:b.id,live,savedBeat.isEmpty()?(live?"exit":"stem_site"):savedBeat);});
         stop();entity.syncFamily();
     }
 }
