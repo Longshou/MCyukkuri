@@ -458,6 +458,8 @@ public final class ThreatReaction {
         int before = 0;
         if (actor != null) {
             if (!human) attackedBy(actor);
+            // The blow is felt where it lands: a struck body knows who hit it and from where, seen or not, so its flight has a source.
+            else evidence.perceive(actor, y.level().getGameTime(), HEARD, true, false, true);
             warnKin(actor, true);
             if (actor instanceof Player player) HumanNpc.witnessedStreetHurt(y, player);
             if (human) before = PunishmentReaction.recordHuman(y, actor, incident, loss);
