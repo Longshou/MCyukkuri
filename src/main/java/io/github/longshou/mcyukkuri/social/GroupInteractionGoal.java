@@ -317,7 +317,7 @@ public final class GroupInteractionGoal {
                 stop();
                 return;
             }
-            var result = approach.tickAgainst("bout_approach", entity, stand, .8, current.created + STALE,
+            var result = approach.tick("bout_approach", entity, stand, .8, current.created + STALE,
                     () -> entity.distanceToSqr(peer) <= contact * contact, peer);
             if (result == IntentRunner.Result.EXHAUSTED) {
                 stop();
