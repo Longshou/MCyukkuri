@@ -412,15 +412,9 @@ public final class YukkuriComponents {
                 .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 45, (c, ctx) -> c.stop("removed")).build(),
         // Shop stock at its window (docs/FEATURES.md, 宠物店): with the daily-life goals, below needs and care, above the social goals.
         ComponentSpec.ready(SHOP_WINDOW, ShopWindow::new)
-                .goal(5, EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK), (window, entity) -> new Goal() {
-                    { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-                    @Override public boolean canUse() { return window.canUse(); }
-                    @Override public boolean canContinueToUse() { return window.canContinue(); }
-                    @Override public boolean requiresUpdateEveryTick() { return true; }
-                    @Override public void start() { window.start(); }
-                    @Override public void tick() { window.tick(); }
-                    @Override public void stop() { window.stop(); }
-                }, PresentationGoals.SHOP_WINDOW)
+                .tick(346, ShopWindow::clock)
+                .goal(5, EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK), (window, entity) -> window.createGoal(entity),
+                        PresentationGoals.SHOP_WINDOW)
                 .interrupt(Interrupt.FRIGHT, InterruptPhase.MAIN, 87, (c, ctx) -> c.stop())
                 .interrupt(Interrupt.COMMAND, InterruptPhase.MAIN, 87, (c, ctx) -> c.stop())
                 .interrupt(Interrupt.HURT, InterruptPhase.AFTER_STATUS_HURT, 47, (c, ctx) -> c.stop())
@@ -520,7 +514,9 @@ public final class YukkuriComponents {
             selector.addGoal(goal.priority(), bridge);
             goalBindings.add(() -> {
                 C component = get(spec.key());
-                bridge.bind(goal.factory().apply(component, owner));
+                var created = goal.factory().apply(component, owner);
+                bridge.bind(created);
+                if (created instanceof Drive.Executor executor) get(DRIVE).bind(List.of(executor));
                 goal.presentation().ifPresent(source -> presentationGoals.bind(source.forComponent(component), bridge));
             });
         }
