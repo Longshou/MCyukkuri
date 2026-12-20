@@ -139,7 +139,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
 
     /** This parent's plea for {@code young} owns its answer to what {@code actor} does to it (no separate witness flinch or flight). */
     public boolean pleadingFor(YukkuriEntity young, LivingEntity actor) {
-        return active() && phase == Phase.PLEAD && kin == young && this.actor == actor;
+        // The grip itself may just have ended (the release being witnessed), so only the plea's own clock marks it stale.
+        return phase == Phase.PLEAD && kin == young && this.actor == actor && body.level().getGameTime() - since < PLEA_TICKS;
     }
 
     private void lifted(YukkuriEntity young, LivingEntity person) {
