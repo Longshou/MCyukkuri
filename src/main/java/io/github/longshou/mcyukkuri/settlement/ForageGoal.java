@@ -111,7 +111,7 @@ public final class ForageGoal extends Goal {
     @Override public boolean canUse() {
         if (entity.isPassenger() || entity.profile().houseBody() || entity.family().awaitingLanding() || entity.life().mealTicks() > 0
                 || entity.life().isSleeping() || entity.isInWaterOrBubble() || entity.groupInteraction().active()
-                || entity.life().raidDen() != null
+                || entity.life().raidDen() != null || entity.settlement().duties().pit().penned()
                 || !EventHooks.canEntityGrief(level(), entity) || !grazes()) return false;
         if (!entity.life().canEat()) return false;
         if (SettlementSeasons.forageBlocked(entity) || feedsChildFirst() || yieldsToMarch() || entity.forageTrip().provisioningFirst()) return false;

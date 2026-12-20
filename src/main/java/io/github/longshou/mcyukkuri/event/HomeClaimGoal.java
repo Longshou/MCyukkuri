@@ -99,29 +99,38 @@ public final class HomeClaimGoal extends DriveGoal implements MotorOwner {
     @Override protected List<Desire> wants() {
         var claim = HomeClaim.of(entity);
         if (claim == null) {
-            return pendingOccupation == null ? List.of() : List.of(
-                    Desire.offer("home_claim", "occupy", pendingOccupation, 58, 0, Tier.ORDINARY,
-                            () -> List.of(pendingOccupation, entity.blockPosition()), () -> "occupy@" + pendingOccupation));
+            var occ = pendingOccupation;
+            return occ == null ? List.of() : List.of(
+                    Desire.offer("home_claim", "occupy", occ, 58, 0, Tier.ORDINARY,
+                            () -> List.of(occ, entity.blockPosition()), () -> "occupy@" + occ));
         }
+        var claimId = claim.id;
+        var stage = claim.stage;
         if (active) {
             if (!stillValid()) return List.of();
             String intent = opening != null ? "pane" : crop != null ? "crop" : "return";
             Object key = opening != null ? opening.pane() : crop != null ? crop : claim.site.pos();
             return List.of(Desire.offer("home_claim", intent, key, opening != null ? 70 : crop != null ? 56 : 66, 0,
-                    claim.stage == HomeClaimData.Stage.RETREAT && homing ? Tier.URGENT : Tier.ORDINARY,
-                    () -> List.of(claim.id, claim.stage, key, entity.blockPosition()), () -> intent + "@" + key));
+                    stage == HomeClaimData.Stage.RETREAT && homing ? Tier.URGENT : Tier.ORDINARY,
+                    () -> List.of(claimId, stage, key, entity.blockPosition()), () -> intent + "@" + key));
         }
         var out = new java.util.ArrayList<Desire>(3);
-        if (pendingPane != null && !Boolean.FALSE.equals(paneChoices.get(pendingPane.pane())))
-            out.add(Desire.offer("home_claim", "pane", pendingPane.pane(), 70, 0, Tier.ORDINARY,
-                    () -> List.of(claim.id, pendingPane.pane(), entity.blockPosition()), () -> "pane@" + pendingPane.pane()));
-        if (HomeClaim.away(entity, claim, false) && HomeClaim.walkable(entity, claim, travel))
-            out.add(Desire.offer("home_claim", "return", claim.site.pos(), 66, 0,
-                    claim.stage == HomeClaimData.Stage.RETREAT ? Tier.URGENT : Tier.ORDINARY,
-                    () -> List.of(claim.id, claim.stage, claim.site.pos(), entity.blockPosition()), () -> "return@" + claim.site.pos()));
-        if (pendingCrop != null && Grazing.cropAt(entity, pendingCrop))
-            out.add(Desire.offer("home_claim", "crop", pendingCrop, 56, 0, Tier.ORDINARY,
-                    () -> List.of(claim.id, pendingCrop, entity.blockPosition()), () -> "crop@" + pendingCrop));
+        var paneCandidate = pendingPane;
+        if (paneCandidate != null && !Boolean.FALSE.equals(paneChoices.get(paneCandidate.pane()))) {
+            var pane = paneCandidate.pane();
+            out.add(Desire.offer("home_claim", "pane", pane, 70, 0, Tier.ORDINARY,
+                    () -> List.of(claimId, pane, entity.blockPosition()), () -> "pane@" + pane));
+        }
+        if (HomeClaim.away(entity, claim, false) && HomeClaim.walkable(entity, claim, travel)) {
+            var site = claim.site.pos();
+            out.add(Desire.offer("home_claim", "return", site, 66, 0,
+                    stage == HomeClaimData.Stage.RETREAT ? Tier.URGENT : Tier.ORDINARY,
+                    () -> List.of(claimId, stage, site, entity.blockPosition()), () -> "return@" + site));
+        }
+        var cropCandidate = pendingCrop;
+        if (cropCandidate != null && Grazing.cropAt(entity, cropCandidate))
+            out.add(Desire.offer("home_claim", "crop", cropCandidate, 56, 0, Tier.ORDINARY,
+                    () -> List.of(claimId, cropCandidate, entity.blockPosition()), () -> "crop@" + cropCandidate));
         return out;
     }
 

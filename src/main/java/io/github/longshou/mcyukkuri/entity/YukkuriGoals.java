@@ -514,7 +514,8 @@ final class YukkuriGoals {
     private final class HabitatGoal extends LandExecutor {
         HabitatGoal() { super(Flag.MOVE, Flag.LOOK); }
         @Override protected boolean eligible() {
-            return super.eligible() && !HomeClaim.holds(owner) && (owner.drive().activeGoal() == this || !owner.agitation().hunting());
+            return super.eligible() && !HomeClaim.holds(owner) && !owner.settlement().duties().pit().penned()
+                    && (owner.drive().activeGoal() == this || !owner.agitation().hunting());
         }
         @Override protected List<Desire> wants() {
             var held = owner.drive().held();
