@@ -283,6 +283,7 @@ final class SetOut implements Intent {
             owner.drive().urgent();
             return List.of(() -> new Step.Wait(() -> !headcount.departureDue(), 60, owner.isPassenger() ? Behaviors.BOAT_DRIFT : null));
         }
+        headcount.atDeparture();
         countReady = false;
         if (AquaticLife.ashore(owner)) {
             for (var child : headcount.perceivedNow()) {
