@@ -58,9 +58,15 @@ public final class FamilyFeedingContact {
     /** Supported stand beside the child, or null when no candidate is reachable; contact is checked separately. */
     public static Vec3 approachSpot(YukkuriEntity caregiver, YukkuriEntity child) {
         double heightSlack = Math.abs(caregiver.getBbHeight() - child.getBbHeight()) * .5;
-        return SurfaceApproach.beside(caregiver, child, standingDistance(caregiver, child),
-                MAX_MOUTH_HEIGHT_DELTA + heightSlack, Double.POSITIVE_INFINITY,
-                at -> standFits(caregiver, at, child, child.position()));
+        // The mouths meet over a band of distances: the nominal stand first, then the farthest the reach admits, for a young
+        // standing on a rim whose near side leaves no sole room at the nominal distance.
+        for (double distance : new double[]{standingDistance(caregiver, child), mouthDistance(caregiver, child) - .01}) {
+            var stand = SurfaceApproach.beside(caregiver, child, distance,
+                    MAX_MOUTH_HEIGHT_DELTA + heightSlack, Double.POSITIVE_INFINITY,
+                    at -> standFits(caregiver, at, child, child.position()));
+            if (stand != null) return stand;
+        }
+        return null;
     }
 
     /** Before committing either body to a meeting, test the mouth height and sight from the resolved stands. */
