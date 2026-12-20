@@ -485,11 +485,24 @@ public final class SurfaceApproach {
         if(NestDoorway.blocksLine(actor,start,destination))return false;
         if (!supported(actor, destination)) return false;
         int samples = Math.max(1, (int)Math.ceil(start.distanceTo(destination)/Math.min(.05, actor.getBbWidth()*.25)));
-        double wet = wetArea(actor, start, false);
+        var level = actor.level();
+        var baseBox = actor.getBoundingBox();
+        var actorPos = actor.position();
+        var startBox = baseBox.move(start.subtract(actorPos));
+        var endBox = baseBox.move(destination.subtract(actorPos));
+        var hull = startBox.minmax(endBox);
+        boolean fluidInHull = false;
+        double minY = Math.min(start.y, destination.y), maxY = Math.max(start.y, destination.y);
+        for (var cell : BlockPos.betweenClosed(BlockPos.containing(hull.minX, minY - .005, hull.minZ),
+                BlockPos.containing(hull.maxX - .005, maxY, hull.maxZ - .005))) {
+            if (!level.getFluidState(cell).isEmpty()) { fluidInHull = true; break; }
+        }
+        boolean hullClear = level.noCollision(actor, hull.deflate(.005));
+        double wet = fluidInHull ? wetArea(actor, start, false) : 0.0;
         double previous=start.y;
         for (int i=0; i<=samples; i++) {
             var sample=start.lerp(destination,(double)i/samples);
-            if(supportedStep(actor,sample,wet)){previous=sample.y;continue;}
+            if(supportedStep(actor,sample,wet,fluidInHull,hullClear)){previous=sample.y;continue;}
             // Partly over an edge (a nest rim or step it is stepping down from): the top under part of the sole is enough
             // for this sample; requiring all four feet here stranded wide bodies on a rim above the floor they walk to.
             var surface=top(actor,sample);
@@ -502,11 +515,16 @@ public final class SurfaceApproach {
     // ==== arrival and reach ====
     /** A step may begin with the body partly over the edge it just climbed onto. */
     private static boolean supportedStep(YukkuriEntity actor, Vec3 feet, double wet) {
+        return supportedStep(actor, feet, wet, true, false);
+    }
+    private static boolean supportedStep(YukkuriEntity actor, Vec3 feet, double wet, boolean checkFluid, boolean hullClear) {
         var level = actor.level();
-        if (!WeatherReaction.allowsStep(actor,BlockPos.containing(feet))) return false;
-        if (!level.hasChunkAt(BlockPos.containing(feet)) || wetArea(actor, feet, false) > wet + 1.0E-8) return false;
+        var blockPos = BlockPos.containing(feet);
+        if (!WeatherReaction.allowsStep(actor, blockPos)) return false;
+        if (!level.hasChunkAt(blockPos)) return false;
+        if (checkFluid && wetArea(actor, feet, false) > wet + 1.0E-8) return false;
         AABB body = actor.getBoundingBox().move(feet.subtract(actor.position())).deflate(.005);
-        if (!level.noCollision(actor, body)) return false;
+        if (!hullClear && !level.noCollision(actor, body)) return false;
         // Match the physical feet: vanilla can land while only part of the bounding box touches
         // the bank. Requiring all four inner corners here prevents walking further onto that bank.
         // Every sample still needs actual support, and the final standing place needs all corners.
