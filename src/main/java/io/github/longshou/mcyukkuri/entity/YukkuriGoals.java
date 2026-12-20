@@ -762,8 +762,8 @@ final class YukkuriGoals {
     }
     /** Care, search, following, attendance and courtship as one offer: {@link io.github.longshou.mcyukkuri.family.FamilyLife#offers}
      *  peeks the next errand (ATTEND included, since it preempts the rest exactly as the deleted AttendGoal did), {@code begin}
-     *  commits it. Only the stretches {@code FamilyLife.bound()} names are held (HARD) against an ordinary want; every other
-     *  errand is an offer (SOFT while running) that yields to a more pressing one, and an emergency breaks even the bound ones. */
+     *  commits it. Interruptability is per task, not a blanket flag: a running tableau (ATTEND) only yields to danger or the
+     *  birth-priority comfort beat; an ordinary errand also yields whenever the body would yield it to comfort anyway. */
     private final class FamilyExecutor extends DriveGoal {
         FamilyExecutor() { super(owner); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override protected boolean eligible() {
@@ -789,10 +789,12 @@ final class YukkuriGoals {
         @Override public boolean busy() {
             return owner.family().carryIndivisible() && !BehaviorContinuity.emergency(owner) && !owner.family().carry().setDownDue();
         }
-        @Override protected boolean interruptible() { return BehaviorContinuity.emergency(owner) || !owner.family().bound(); }
-        @Override public Commitment commitment() {
-            return owner.family().bound() ? Commitment.HARD : owner.family().active() ? Commitment.SOFT : Commitment.NONE;
+        @Override protected boolean interruptible() {
+            if (owner.family().attending()) return BehaviorContinuity.emergency(owner) || owner.family().prioritizesBirth();
+            return BehaviorContinuity.emergency(owner) || owner.family().carry().setDownDue()
+                    || owner.family().watchingHome() || owner.family().searchingFood() || owner.family().yieldsToComfort();
         }
+        @Override public Commitment commitment() { return interruptible() ? Commitment.NONE : Commitment.HARD; }
         @Override public Step advance() { owner.family().tickGoal(); return Step.RUNNING; }
         @Override public void end(String reason) { owner.family().stopGoal(); }
     }
