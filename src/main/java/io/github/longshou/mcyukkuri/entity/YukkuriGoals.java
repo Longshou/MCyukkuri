@@ -273,7 +273,7 @@ final class YukkuriGoals {
         goalSelector.addGoal(6, landBinding(PresentationGoals.SETTLEMENT, new SettlementGoal(false)));
         // A migration (discussion, packing, march) outranks daily, social and family routines; the life needs (3) still come first.
         goalSelector.addGoal(4, landBinding(PresentationGoals.MIGRATION, new SettlementGoal(true)));
-        executor(5, presentationGoals.bind(PresentationGoals.WILD_EVENT, new BadgeArcGoal(owner)));
+        executor(3, presentationGoals.bind(PresentationGoals.WILD_EVENT, new BadgeArcGoal(owner)));
         executor(5, presentationGoals.bind(PresentationGoals.WILD_EVENT, new WildEventGoal(owner)));
         kindness = new Kindness(owner);
         executor(4, new KindnessGoal());

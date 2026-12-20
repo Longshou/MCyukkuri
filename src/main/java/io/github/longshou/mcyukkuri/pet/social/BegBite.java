@@ -185,7 +185,7 @@ public final class BegBite {
                 }
                 if (elapsed >= duration) {
                     if (snatch) pose(scene, Beat.BACK, pet, DROOP, "open_cry", "beg_grudge", 1);
-                    else walk(scene, Beat.BACK, away(stray, pet, distance));
+                    else walk(scene, Beat.BACK, away(stray, pet, distance, false));
                 }
             }
             case BACK -> {
@@ -239,7 +239,7 @@ public final class BegBite {
                         WildEvents.finish(level, scene, Phase.COMPLETE, result);
                         return;
                     }
-                    walk(scene, Beat.LEAVE, away(stray, pet, Math.max(distance * 2.3, stray.distanceTo(pet) + distance)));
+                    walk(scene, Beat.LEAVE, away(stray, pet, Math.max(distance * 2.3, stray.distanceTo(pet) + distance), true));
                     stray.showReaction(YukkuriAction.WALK_LOOK_BACK, departureFace(), "",
                             ClipMarkers.of(YukkuriAction.WALK_LOOK_BACK.id()).length(), FaceRules.Tier.ofTicks(ClipMarkers.of(YukkuriAction.WALK_LOOK_BACK.id()).length()));
                 }
@@ -305,7 +305,7 @@ public final class BegBite {
             case LEAVE -> pose(scene, Beat.CRY, stray, DROOP, "teary_frown", "", 1);
             case PESTER -> {
                 pet.showReaction(TURN, "cold", "");
-                walk(scene, Beat.TURN_AWAY, away(pet, stray, pet.distanceTo(stray) + pet.getBbWidth()));
+                walk(scene, Beat.TURN_AWAY, away(pet, stray, pet.distanceTo(stray) + pet.getBbWidth(), false));
             }
             case SNATCH -> {
                 snatch = true;
@@ -419,14 +419,14 @@ public final class BegBite {
         return snatch ? "smug" : result.equals("shared") ? "closed_smile" : "side_teary";
     }
 
-    private Vec3 away(YukkuriEntity stray, YukkuriEntity pet, double radius) {
-        if (radius >= 4.0) {
-            var planned = stray.status().reactions().threat().flight().destination(pet.position(), radius);
+    private Vec3 away(YukkuriEntity actor, YukkuriEntity from, double radius, boolean escape) {
+        if (escape) {
+            var planned = actor.status().reactions().threat().flight().destination(from.position(), radius);
             if (planned != null) return planned;
         }
-        var radial = stray.position().subtract(pet.position()).multiply(1, 0, 1);
+        var radial = actor.position().subtract(from.position()).multiply(1, 0, 1);
         radial = radial.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : radial.normalize();
-        return SurfaceApproach.floor(stray, pet.position().add(radial.scale(radius)));
+        return SurfaceApproach.floor(actor, from.position().add(radial.scale(radius)));
     }
 
     private static double gap(YukkuriEntity a, YukkuriEntity b) {
