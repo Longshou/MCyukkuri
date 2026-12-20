@@ -472,15 +472,20 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False):
         problems += gated_problems(reports, gating_checks)
         checks = {item['check']: item['verdict'] for report in reports if report.get('scene') == scene.id
                   for item in report['summary']}
+        tick_stats = next((r.get('tick_stats') for r in reports if r.get('scene') == scene.id and r.get('tick_stats')), None)
         for _, text, tier in problems:
             print(f'FAIL {scene.id}: [{tier} run {run_index}] {text}', flush=True)
         if not problems:
             print(f'PASS {scene.id}: {len(scene.smoke["expect"])} expected patterns; no forbidden lines; no undeclared actor fate; '
                   f'no gating check failure ({", ".join(sorted(gating_checks))})', flush=True)
         for report in (r for r in reports if r.get('scene') == scene.id):
-            print(f'REPORT {scene.id}: seed={seed} ' + ' '.join(f'{r["check"]}={r["verdict"]}' for r in report['summary']), flush=True)
+            ts = report.get('tick_stats')
+            extra = (f' tick_ms={ts["mean_ms"]}/{ts["p95_ms"]}/{ts["max_ms"]} rec_ms={ts["rec_mean_ms"]} n={ts["ticks"]}'
+                     if ts and ts.get('mean_ms') is not None else '')
+            print(f'REPORT {scene.id}: seed={seed} ' + ' '.join(f'{r["check"]}={r["verdict"]}' for r in report['summary']) + extra, flush=True)
         return dict(scene=scene.id, index=run_index, log=str(log), passed=not problems,
                     seed=seed, rerun=rerun, observations=str(observations_dir / 'checks.json'), checks=checks,
+                    **({'tick_stats': tick_stats} if tick_stats is not None else {}),
                     reasons=list(dict.fromkeys(reason for reason, _, _ in problems)), problems=[text for _, text, _ in problems],
                     failures=[list(problem) for problem in problems])
 

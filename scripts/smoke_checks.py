@@ -1319,6 +1319,51 @@ def endings(records, samples, end, raw=''):
     return out
 
 
+def _percentile(sorted_vals, pct):
+    if not sorted_vals:
+        return None
+    idx = min(len(sorted_vals) - 1, max(0, math.ceil(pct * len(sorted_vals)) - 1))
+    return sorted_vals[idx]
+
+
+def tick_stats(lag, releases):
+    """Per-tick server work summary from `lag` records, excluding warm-up release, stall and summary rows."""
+    ms_vals = []
+    rec_vals = []
+    stall_vals = []
+    warmup_ms = None
+    for r in lag:
+        if r.get('summary'):
+            continue
+        if 'stall_ms' in r and isinstance(r['stall_ms'], (int, float)):
+            stall_vals.append(float(r['stall_ms']))
+            continue
+        if 'ms' not in r or not isinstance(r['ms'], (int, float)):
+            continue
+        if releases.get((r['run'], r['dim'], r['win'])) == r['t']:
+            warmup_ms = float(r['ms'])
+            continue
+        ms_vals.append(float(r['ms']))
+        if isinstance(r.get('rec_ms'), (int, float)):
+            rec_vals.append(float(r['rec_ms']))
+    ms_sorted = sorted(ms_vals)
+    rec_sorted = sorted(rec_vals)
+    return dict(
+        ticks=len(ms_sorted),
+        mean_ms=round(sum(ms_sorted) / len(ms_sorted), 3) if ms_sorted else None,
+        p95_ms=round(_percentile(ms_sorted, 0.95), 3) if ms_sorted else None,
+        max_ms=round(ms_sorted[-1], 3) if ms_sorted else None,
+        rec_mean_ms=round(sum(rec_sorted) / len(rec_sorted), 3) if rec_sorted else None,
+        rec_p95_ms=round(_percentile(rec_sorted, 0.95), 3) if rec_sorted else None,
+        rec_max_ms=round(rec_sorted[-1], 3) if rec_sorted else None,
+        over_50=sum(1 for v in ms_sorted if v > 50),
+        over_500=sum(1 for v in ms_sorted if v > 500),
+        warmup_ms=round(warmup_ms, 3) if warmup_ms is not None else None,
+        stalls=len(stall_vals),
+        max_stall_ms=round(max(stall_vals), 3) if stall_vals else 0.0,
+    )
+
+
 def observations(records, issues=(), raw='', allow=(), end=(), seed=None, rerun=None, evidence='F', dense=False, end_raw=None):
     """One scope only. New checks NEVER determine the smoke exit code; fates() alone keeps that gate."""
     samples = timeline.states(records)
@@ -1489,7 +1534,8 @@ def observations(records, issues=(), raw='', allow=(), end=(), seed=None, rerun=
                 nearby.extend(evidence_rows[actor][bisect_left(ticks, f['t'] - 100):bisect_right(ticks, f['t'] + 100)])
         nearby.sort(key=lambda entry: entry[1])
         f.update(evidence=evidence, seed=seed, rerun=rerun, timeline=[entry[2] for entry in nearby])
-    return dict(report_only=True, evidence=evidence, seed=seed, rerun=rerun, summary=summary, findings=findings)
+    return dict(report_only=True, evidence=evidence, seed=seed, rerun=rerun, summary=summary, findings=findings,
+                tick_stats=tick_stats(lag, releases))
 
 
 def main():

@@ -1777,3 +1777,80 @@ add('rump_dance_aq', 'headwear', '展示臀部：水生魔理沙戴着帽子摇�
                        rf'\[daily\][^\n]*uuid={_uuid_text("rump_dance_aq", "dancer")} [^\n]*dance turn round '],
                forbid=[rf'uuid={_uuid_text("rump_dance_aq", "dancer")} [^\n]*dance turn \w+ given up', r'\[body\][^\n]* invariant\b'],
                verify=_rump_dance_aq_result, verify_trace=True))
+
+
+# ---- performance benchmark: mixed crowd (adults, young, two families, predators) with food, water, shelter, and nest
+def _perf_crowd(total, predators):
+    sid = f'perf_crowd_{total}'
+    species = ('reimu', 'marisa', 'alice', 'chen', 'patchouli', 'myon')
+    pred_species = ('remilia', 'flandre')
+    lines = [
+        # Shelter roof (open on all sides) and recessed 1-deep shallow pond with solid floor
+        box(-16, 2, -20, -12, 2, -16, 'minecraft:stone_bricks'),
+        *[box(dx, 0, dz, dx, 1, dz, 'minecraft:stone_brick_wall')
+          for dx in (-16, -12) for dz in (-20, -16)],
+        box(10, -2, -20, 15, -2, -17, 'minecraft:cobblestone'),
+        box(10, -1, -20, 15, -1, -17, 'minecraft:water'),
+        # Food patch and dropped items
+        box(10, 0, -4, 22, 0, 6, 'minecraft:short_grass', 'keep'),
+        item('minecraft:apple', 4, 8, 4, name='perf_apple1'),
+        item('minecraft:bread', 4, 12, 2, name='perf_bread1'),
+        item('minecraft:apple', 4, 14, 5, name='perf_apple2'),
+        item('minecraft:bread', 4, -8, 4, name='perf_bread2'),
+        item('minecraft:apple', 4, -12, 2, name='perf_apple3'),
+        item('minecraft:bread', 4, 0, 6, name='perf_bread3'),
+    ]
+    # Two resident families near the existing forage_den (doorway at (0, 0, -1))
+    fam_home = []
+    for fi, ox in enumerate((-6, 2)):
+        tag_p = f'fam{fi}'
+        mid, fid = uid(sid, f'{tag_p}_m'), uid(sid, f'{tag_p}_f')
+        kin_c = kin_of(Mother=mid, Father=fid)
+        members = [
+            (f'{tag_p}_m', 'reimu', 'adult', ox, 2, dict(uuid=mid, kin=kin_of(Partner=fid), lead=(fi == 0))),
+            (f'{tag_p}_f', 'marisa', 'adult', ox + 2, 2, dict(uuid=fid, kin=kin_of(Partner=mid))),
+            (f'{tag_p}_c1', 'reimu', 'child', ox + 4, 2, dict(uuid=uid(sid, f'{tag_p}_c1'), kin=kin_c)),
+            (f'{tag_p}_c2', 'marisa', 'child', ox, 4, dict(uuid=uid(sid, f'{tag_p}_c2'), kin=kin_c)),
+            (f'{tag_p}_b', 'reimu', 'baby', ox + 2, 4, dict(uuid=uid(sid, f'{tag_p}_b'), kin=kin_c)),
+        ]
+        for name, sp, stg, dx, dz, kw in members:
+            lines.append(yk(sp, dx, dz, name, stage=stg, yaw=180, nutrition=60 + (fi * 10), energy=80, hygiene=75,
+                            friendliness=70, attachment=80, boldness=45, **kw))
+            fam_home.append(name)
+    # Predators at the north/west edges with moderate nutrition (real hunting drive without instant wipeout)
+    pred_spots = [(-18, -12), (-10, -12), (18, -12), (0, -16)]
+    for pi in range(predators):
+        dx, dz = pred_spots[pi]
+        lines.append(yk(pred_species[pi % len(pred_species)], dx, dz, f'pred{pi}', uuid=uid(sid, f'pred{pi}'),
+                        yaw=0, nutrition=70 + (pi % 2) * 10, energy=85, hygiene=80, boldness=75, friendliness=20))
+    # Remaining mixed adults and young on a 2-block grid in the guaranteed tree-free zone
+    slots = ([(dx, dz) for dz in (6, 8) for dx in range(-22, 23, 2)]
+             + [(dx, dz) for dz in range(-10, 5, 2) for dx in range(-24, -7, 2)]
+             + [(dx, dz) for dz in range(-10, 5, 2) for dx in range(8, 25, 2)])
+    rest = total - 10 - predators
+    assert rest <= len(slots), f'{sid} needs {rest} slots, have {len(slots)}'
+    for i in range(rest):
+        dx, dz = slots[i]
+        sp = species[i % len(species)]
+        stg = 'adult' if i % 10 < 7 else ('child' if i % 10 < 9 else 'baby')
+        nut = 45 + (i * 13) % 45
+        en = 50 + (i * 17) % 45
+        hyg = 50 + (i * 11) % 45
+        lines.append(yk(sp, dx, dz, f'c{i}', uuid=uid(sid, f'c{i}'), stage=stg, yaw=(i * 45) % 360,
+                        nutrition=nut, energy=en, hygiene=hyg,
+                        boldness=20 + (i * 19) % 70, friendliness=25 + (i * 23) % 65,
+                        attachment=25 + (i * 29) % 65, intelligence=30 + (i * 31) % 60,
+                        self_control=25 + (i * 37) % 65))
+    # Family home claims on the existing forage_den doorway (relative to spot (cx+4, cz+6), doorway is (0, 0, -1))
+    late = [f'yukkuri scenario home {sel(n)} ~ ~ ~-1' for n in fam_home]
+    add(sid, 'forage', f'性能基准：{total} 只混合族群', f'性能基准 {total}',
+        f'在有窝洞、石顶庇护、浅水池与草地食物的场地投放 {total} 只混合油库里（两个常住家庭、{predators} 只捕食种与自由成体/幼体），'
+        '无 NoAI 与强制目标，用于测量每 tick 服务端耗时与热点分布。',
+        '约 20 秒', lines, late=late, env=DAY, spot='forage', vantage=(0, 22, 180, 24),
+        note='性能基准测试场景（N=' + str(total) + '）。',
+        smoke=dict(ticks=400, expect=[], forbid=[r'\[body\][^\n]* invariant\b']))
+
+
+_perf_crowd(30, 2)
+_perf_crowd(60, 3)
+_perf_crowd(100, 4)
