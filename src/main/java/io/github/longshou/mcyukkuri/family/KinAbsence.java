@@ -245,7 +245,7 @@ final class KinAbsence {
     /** Read-only: whether {@link #start} would take up a search now (an overdue kin is still waiting on its own entrant). */
     boolean canStart() {
         var e = body();
-        if (!e.duty().mayTake(Kind.SEARCH) || e.life().isSleeping() || e.grieving() || e.isPassenger() || e.forageTrip().outing()
+        if (!family.canSearchDuty() || e.life().isSleeping() || e.grieving() || e.isPassenger() || e.forageTrip().outing()
                 || !FamilyLife.ordinaryLandFree(e) || family.familyTravelling()) return false;
         var home = FamilyProvision.home(e);
         if (home == null || e.distanceToSqr(Vec3.atBottomCenterOf(home)) > 24 * 24) return false;

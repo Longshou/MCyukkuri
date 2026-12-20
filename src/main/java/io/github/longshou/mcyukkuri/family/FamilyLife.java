@@ -317,7 +317,7 @@ public final class FamilyLife {
                 .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
     }
 
-    private boolean canSearchDuty() {
+    boolean canSearchDuty() {
         var duty = entity.duty();
         return duty.mayTake(Kind.SEARCH) || duty.available(Kind.SEARCH) && (duty.holds(Kind.WATCH) || duty.holds(Kind.RULES));
     }
