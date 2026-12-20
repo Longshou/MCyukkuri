@@ -276,6 +276,7 @@ final class YukkuriGoals {
         kindness = new Kindness(owner);
         executor(4, new KindnessGoal());
         executor(4, owner.outing());
+        executor(4, owner.lead());
         // Play outranks daily SING/EXERCISE while a wanted facility is reachable; PetOuting (4) still outranks play for picnic and recall.
         executor(5, presentationGoals.bind(PresentationGoals.PLAY, new PlaygroundGoal()));
         executor(5, presentationGoals.bind(PresentationGoals.DAILY, new DailyGoal()));

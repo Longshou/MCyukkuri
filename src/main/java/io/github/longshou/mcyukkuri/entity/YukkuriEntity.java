@@ -91,6 +91,7 @@ import io.github.longshou.mcyukkuri.motor.TravelMode;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
 import net.neoforged.neoforge.fluids.FluidType;
 import io.github.longshou.mcyukkuri.pet.PetLife;
+import io.github.longshou.mcyukkuri.pet.LeadFollow;
 import io.github.longshou.mcyukkuri.pet.PetOuting;
 import io.github.longshou.mcyukkuri.play.PlayLife;
 import io.github.longshou.mcyukkuri.predator.PredatorLife;
@@ -692,6 +693,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
     private PetOuting outing;
     public PetOuting outing() { if (outing == null) outing = new PetOuting(this); return outing; }
+    private LeadFollow lead;
+    public LeadFollow lead() { if (lead == null) lead = new LeadFollow(this); return lead; }
     public DailyLife dailyLife() { return dailyLife; }
     /** Species profile: behaviour coefficients, retching, speech hooks (worldview package 4). */
     public SpeciesLife species() { return species; }
@@ -1319,6 +1322,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             }
         }
         return shown;
+    }
+
+    /** Whether a deferred line asked for now would still be said inside the hold of {@code face}: a beat that must be heard is not begun when it cannot. */
+    public boolean lineFits(String face, FaceRules.Tier tier, int priorityFloor) {
+        return nextSpeech(priorityFloor) + 2 <= level().getGameTime() + personalHold(tier, face);
     }
 
     /** Yield only this beat's look to a new activity, without cutting its voice or an intervening reaction. */
@@ -2154,11 +2162,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (holder instanceof HumanNpc npc && npc.strollingWith(this)) return;
         if (life().pursuingFoodOnLead()) return;
         if (shouldStayCloseToLeashHolder() && !isPanicking() && !life().isSleeping()
-                && (pet().care().walk().pullBack() || pet().care().walk().followTurn(holder, followLeashSpeed()))) return;
+                && lead().holdsBody()) return;
         super.closeRangeLeashBehaviour(holder);
     }
-    /** The lead's follow gait: the walk, or a hop-run while an owner's pet trails beyond its comfort (LeadFollow). */
-    @Override protected double followLeashSpeed() { return pet().care().walk().followSpeed(); }
     @Override protected Vec3 getLeashOffset() { return interactions().getLeashOffset(); }
     /** It does not follow while something is urgent or it is busy: the lead only holds it back past 6 blocks. */
     @Override protected boolean shouldStayCloseToLeashHolder() { return interactions().shouldStayCloseToLeashHolder(); }

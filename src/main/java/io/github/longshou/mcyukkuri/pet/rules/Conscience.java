@@ -301,10 +301,15 @@ public final class Conscience {
         showRuleBeat(answer, 0, 0);
     }
 
-    /** Ticks until this pet's speech clock opens for a rank-2 line (its own gap and the nearest speaker's turn), bounded; 0 when open. One wait, not a poll: its face would otherwise end before its line. */
-    private int untilSpeechOpens() {
+    /**
+     * Ticks to wait before a beat that must be heard, given what it has already waited: until this pet's speech clock opens for a rank-2
+     * line (its own gap and the nearest speaker's turn), 0 when open or when the patience is spent. A wait that ends on a closed clock
+     * (a nearby cry took the turn meanwhile) waits again for the new opening, within the same total patience: its face would otherwise
+     * end before its line.
+     */
+    private int untilSpeechOpens(int waited) {
         long now = pet.level().getGameTime();
-        return (int) Math.max(0, Math.min(pet.nextSpeech(2) - now, NEXT_PATIENCE));
+        return (int) Math.max(0, Math.min(pet.nextSpeech(2) - now, NEXT_PATIENCE - waited));
     }
 
     /**
@@ -318,10 +323,10 @@ public final class Conscience {
             return;
         }
         var beat = answer.beats().get(index);
-        int wait = waited == 0 ? untilSpeechOpens() : 0;
+        int wait = untilSpeechOpens(waited);
         if (wait > 0) {
             holdRuleAnswer(owner, wait + 10);
-            PetScenes.later(pet, wait, () -> showRuleBeat(answer, index, ANSWER_PATIENCE));
+            PetScenes.later(pet, wait, () -> showRuleBeat(answer, index, waited + wait));
             return;
         }
         String line = BadgeSocial.reactionLine(pet, beat.event(), owner);
@@ -509,10 +514,10 @@ public final class Conscience {
             return;
         }
         LivingEntity firstFocus = target.isAlive() ? target : owner;
-        int wait = waited == 0 ? untilSpeechOpens() : 0;
+        int wait = untilSpeechOpens(waited);
         if (wait > 0) {
             holdRuleAnswer(firstFocus, wait + 10);
-            PetScenes.later(pet, wait, () -> showBystanderBeat(owner, target, rule, eventName, beat, NEXT_PATIENCE));
+            PetScenes.later(pet, wait, () -> showBystanderBeat(owner, target, rule, eventName, beat, waited + wait));
             return;
         }
         String line = BadgeSocial.reactionLine(pet, beat.event(), owner);
@@ -665,10 +670,11 @@ public final class Conscience {
         return guilt != null && pet.pet().ownedBy(owner.getUUID()) && pet.pet().ownedBy(guiltOwner) && secret.state(now()) == GuiltState.SUSPECTED;
     }
 
+    /** The owner the pet itself sees close by while its secret is still open: the pet's own view admits it, never the owner's sight of the pet. */
     LivingEntity encounter() {
         if (!undiscovered() || pet.level().getGameTime() < reactAfter || !pet.pet().canWelcomeOwner()) return null;
         var owner = pet.pet().presentOwner();
-        return owner != null && pet.distanceToSqr(owner) <= 36 && HumanSight.sees(owner, pet) && pet.hasLineOfSight(owner) ? owner : null;
+        return owner != null && pet.distanceToSqr(owner) <= 36 && HumanSight.watching(pet) ? owner : null;
     }
 
     void reacted() {
@@ -723,7 +729,7 @@ public final class Conscience {
         if (owner == null || confesses()) return;
         reacted();
         // The pet does not know it is found out: it shies and mutters to itself, and whatever the owner sees or hears of that is only evidence.
-        noted(OwnerEvidence.SAW_AFTERMATH, owner);
+        if (HumanSight.sees(owner, pet)) noted(OwnerEvidence.SAW_AFTERMATH, owner);
         if (Senses.perceives(owner, pet, Cue.GUILTY_MUTTER) != null) noted(OwnerEvidence.HEARD_MUTTER, owner);
         if (pet.pet().obedience() < 40 && pet.life().personality().temperament().is(Gate.BOLD)) {
             var away = pet.position().scale(2).subtract(owner.position());

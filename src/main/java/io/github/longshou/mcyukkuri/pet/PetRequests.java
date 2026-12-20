@@ -150,10 +150,12 @@ public final class PetRequests {
 
     // the request itself
     private void start(Kind kind, Player owner) {
+        // One outcome per ask: the request exists only with its voice. A voice the body's own face refused leaves nothing behind (no
+        // budget spent, no cooldown), and the next look tries again.
+        if (!voice(kind)) return;
         pending = kind; left = LIFETIME; lastAt = animal.level().getGameTime(); today++; walked = 0;
         baseAffection = animal.dailyLife().affectionNeed(); baseBoredom = animal.dailyLife().boredom();
         if (kind == Kind.WARM) animal.mind().felt(EmotionEvent.CHILLED);
-        voice(kind);
         if ((hinted & 1 << kind.ordinal()) == 0) {
             hinted |= 1 << kind.ordinal();
             owner.displayClientMessage(Component.translatable("pet.mcyukkuri.request." + key(kind), animal.getDisplayName()), true);
@@ -161,8 +163,8 @@ public final class PetRequests {
         GameplayLog.event(animal,"request","started kind={} owner={} today={} nutrition={} affectionNeed={} boredom={} dryness={}",
                 kind,owner.getUUID(),today,animal.life().nutrition(),baseAffection,baseBoredom,animal.life().dryness());
     }
-    /** Action, face, speech and the icon card of the pending request (also repeated by "ask"). */
-    private void voice(Kind kind) {
+    /** Action, face, speech and the icon card of the request (also repeated by "ask"); false when the face was refused and nothing was shown. */
+    private boolean voice(Kind kind) {
         String event = switch (kind) {
             case FOOD -> "ask_food";
             case WATER -> "ask_water";
@@ -185,7 +187,7 @@ public final class PetRequests {
                 : switch (kind) { case FOOD, WARM -> "food"; case WALK -> "walk"; default -> "plain"; };
         var facts = Facts.of(event).band(demand ? "demand" : band);
         // the insulting demand line is for strays facing strangers; a pet asks its keeper
-        Performances.play(animal, "anger.request_voice", facts);
+        if (!Performances.play(animal, "anger.request_voice", facts)) return false;
         GameplayLog.event(animal,"request","beat=ask face={} line={} kind={}",
                 Performances.face("anger.request_voice", facts),event,kind);
         dropCard();
@@ -199,6 +201,7 @@ public final class PetRequests {
             case SNACK -> Staging.itemCard(level(), at, new ItemStack(ModItems.SWEET_CANDY.get()), 100, .55f);
             case WALK -> Staging.itemCard(level(), at, new ItemStack(Items.LEAD), 100, .55f);
         };
+        return true;
     }
     private void dropCard() { if (card != null) Staging.removeCard(level(), card); card = null; }
     private void clear() { pending = null; left = 0; dropCard(); }
