@@ -318,15 +318,19 @@ final class LifeHome {
         }
         // Keep the cell scan's tie order and order of route tests, including pending block entities.
         candidates.sort(CARE_SCAN_ORDER);
-        BlockPos best = null; double distance = Double.MAX_VALUE;
+        // A fixture the body has looked at comes before one it has only not ruled out: it goes to a known site, and explores only without one.
+        BlockPos best = null, unlooked = null; double distance = Double.MAX_VALUE, unlookedDistance = Double.MAX_VALUE;
         for (BlockPos scan : candidates) {
             if (!TravelRange.babyDestination(entity, scan) || !level.hasChunkAt(scan)
                     || !(level.getBlockEntity(scan) instanceof CareBlockEntity care) || care.kind() != kind) continue;
             if (requireFood && o.avoidsField(scan) || kind == CareBlock.Kind.NEST && !care.canClaim(o.entity())) continue;
             double candidate = o.entity().distanceToSqr(Vec3.atCenterOf(scan));
-            if (candidate < distance) {
-                boolean supply = kind == CareBlock.Kind.WATERER || kind == CareBlock.Kind.BOWL && requireFood;
-                if (supply && !entity.component(YukkuriComponents.FIXTURE_BELIEF).counts(care, knowledge)) continue;
+            boolean supply = kind == CareBlock.Kind.WATERER || kind == CareBlock.Kind.BOWL && requireFood;
+            var belief = supply ? entity.component(YukkuriComponents.FIXTURE_BELIEF) : null;
+            if (candidate < Math.max(distance, unlookedDistance)) {
+                if (supply && !belief.counts(care, knowledge)) continue;
+                boolean known = !supply || belief.knows(scan);
+                if (candidate >= (known ? distance : unlookedDistance)) continue;
                 boolean access = switch (kind) {
                     case BOWL, WATERER -> o.servingRouteAvailable(Vec3.atBottomCenterOf(scan)) && ItemContact.bowlStand(entity, scan) != null;
                     case TOILET -> ToiletContact.facilitySeat(o.entity(), scan, need) != null && o.reachable(scan.above(), false);
@@ -336,10 +340,12 @@ final class LifeHome {
                         yield stand != null && SurfaceApproach.canApproach(o.entity(), stand);
                     }
                 };
-                if (access) { best = scan.immutable(); distance = candidate; }
+                if (!access) continue;
+                if (known) { best = scan.immutable(); distance = candidate; }
+                else { unlooked = scan.immutable(); unlookedDistance = candidate; }
             }
         }
-        return best;
+        return best != null ? best : unlooked;
     }
 
     boolean seesWater(BlockPos water){
