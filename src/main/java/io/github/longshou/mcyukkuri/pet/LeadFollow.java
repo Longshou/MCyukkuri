@@ -50,7 +50,7 @@ public final class LeadFollow extends DriveGoal {
     enum Mode { PET_ON, HURRY, TURN, SNAP_ON, STRAIN, SPENT, LEAVE }
 
     private static final int FIRST_BOUT_DELAY = 35, HURRY_GAP = 100, ALARM_GAP = 80, HURRY_HOLD = 20, RETRY = 10, RELIEF_PATIENCE = 60;
-    private static final double ANSWER_WANT = 85, LEAD_WANT = 80;
+    private static final double ANSWER_WANT = 85, LEAD_WANT = 80, TAUT_WANT = 60;
     /** Past the elastic pull: at this distance the body is being dragged, not leaning on the lead. */
     private static final double BOUT_ABORT_DISTANCE = LeadPace.ELASTIC + .6;
     private static final double SUSTAINED_PULL_DISTANCE = LeadPace.ELASTIC + .5;
@@ -216,9 +216,12 @@ public final class LeadFollow extends DriveGoal {
         if (held != null && held.executor() == this) return List.of(held.desire());
         var next = wanted();
         var who = animal.getLeashHolder();
-        double want = next == Mode.HURRY || next == Mode.STRAIN || next == Mode.TURN ? LEAD_WANT : ANSWER_WANT;
+        // A body the rope is already pulling past its comfort answers it before any ordinary want (the rope is a real tether, not a mood), yet
+        // below the other urgent answers (a retreat from danger is not overridden by a hurry).
+        boolean taut = next == Mode.HURRY;
+        double want = taut ? TAUT_WANT : next == Mode.STRAIN || next == Mode.TURN ? LEAD_WANT : ANSWER_WANT;
         return List.of(Desire.offer("pet", "lead_" + next.name().toLowerCase(java.util.Locale.ROOT), who == null ? holder : who.getUUID(), want,
-                who == null ? 0 : animal.distanceTo(who), Tier.ORDINARY, () -> List.of(next, retryAt, leave), () -> "mode=" + next));
+                who == null ? 0 : animal.distanceTo(who), taut ? Tier.URGENT : Tier.ORDINARY, () -> List.of(next, retryAt, leave), () -> "mode=" + next));
     }
 
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
