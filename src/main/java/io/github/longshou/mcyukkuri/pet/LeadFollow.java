@@ -77,7 +77,7 @@ public final class LeadFollow extends DriveGoal {
     private long leaveUntil;
     private boolean leaveAnswered;
     private int ownLine = -1;
-    private long hurryAt = Long.MIN_VALUE / 2, alarmAt = Long.MIN_VALUE / 2;
+    private long ownLineAt = Long.MIN_VALUE / 2, hurryAt = Long.MIN_VALUE / 2, alarmAt = Long.MIN_VALUE / 2;
 
     // ---- the run in hand ----
     private Mode mode;
@@ -309,7 +309,8 @@ public final class LeadFollow extends DriveGoal {
             }
         }
         boolean sustainedPull = alarmed && distance >= SUSTAINED_PULL_DISTANCE;
-        if ((!alarmed || sustainedPull) && distance >= taut && now - alarmAt >= ALARM_GAP && (!hurried || now - hurryAt >= HURRY_HOLD)) {
+        if ((!alarmed || sustainedPull) && distance >= taut && now - alarmAt >= ALARM_GAP && (!hurried || now - hurryAt >= HURRY_HOLD)
+                && (!ownLineSounding() || now - ownLineAt >= HURRY_HOLD)) {
             String face = !hopping ? "teary_pant" : scared ? "horrified" : "afraid";
             if (beat("lead_alarm", null, face, "lead_alarm", FaceRules.Tier.MEDIUM, distance, comfort)) {
                 alarmed = shown = hurried = true;
@@ -546,14 +547,19 @@ public final class LeadFollow extends DriveGoal {
     private boolean ownLineSounding() {
         return ownLine == animal.speechSequence() && animal.level().getGameTime() < animal.speechEnd();
     }
-    private void noteOwnLine(int before) { if (animal.speechSequence() != before) ownLine = animal.speechSequence(); }
+    private void noteOwnLine(int before) {
+        if (animal.speechSequence() != before) {
+            ownLine = animal.speechSequence();
+            ownLineAt = animal.level().getGameTime();
+        }
+    }
 
     /** A lead beat whose face the row paints; the closed set of leash beats resolves here, so every id stays literal. A beat that would replace the
      *  body's own pending line is not begun. */
     private boolean beat(String name, String performance, String line, double distance, double comfort) {
         if (animal.hasDelayedLine()) return false;
-        int said = animal.speechSequence();
         clearOwnLine();
+        int said = animal.speechSequence();
         boolean ok = switch (performance) {
             case "joy.lead_pet_on_leap" -> Performances.play(animal, "joy.lead_pet_on_leap", Facts.of(line));
             case "joy.lead_pet_on" -> Performances.play(animal, "joy.lead_pet_on", Facts.of(line));
@@ -574,8 +580,8 @@ public final class LeadFollow extends DriveGoal {
         // A leash beat is a call the owner should hear: its line waits for the first gap of the body's own speech clock, a later beat waits for
         // that line rather than replacing it unsaid, and when the gap would come after the hold the face is shown alone (the owner still sees it).
         if (animal.hasDelayedLine()) return false;
-        int said = animal.speechSequence();
         clearOwnLine();
+        int said = animal.speechSequence();
         boolean ok = animal.showWithDeferredLine(clip, clip == null ? 0 : clip.durationTicks(), face, line, tier, 2, null, result -> {
             if (result.spoken()) noteOwnLine(said);
             if (result.tick() >= 0)
