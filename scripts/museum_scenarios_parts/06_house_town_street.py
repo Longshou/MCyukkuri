@@ -1678,7 +1678,7 @@ add('date', 'town', '中介预约相亲：次日带来约会对象', '中介预�
     f'yukkuri scenario badge {sel("bride")} silver false', home('bride', -4, -3)],
     give=['minecraft:emerald 6'], vantage=(0, 12),
     smoke=dict(ticks=7400, commands=[(40, f'yukkuri scenario date {sel("keeper")} {sel("bride")}')],
-               expect=[r'\[shop\][^\n]* action=date result=arrived', r'\[shop\][^\n]* action=date result=(conceived|no_result)'],
+               expect=[r'\[shop\][^\n]* action=date result=arrived', r'\[shop\][^\n]* action=date result=conceived'],
                forbid=[r'\[shop\][^\n]* action=date result=(mate_gone|no_partner|lapsed)']))
 
 add('pred_pets', 'town', '饿了的宠物捕食种：受训的忍住', '饿了的宠物捕食种：受训的忍住', '两只捕食者都饿了：受过教育的银章蕾米莉亚面对受保护宠物忍住；未学等待的铜章芙兰不听令。可用徽章菜单下达停止／允许捕猎，观察资格差别', '约 30 秒；指令可反复操作', [

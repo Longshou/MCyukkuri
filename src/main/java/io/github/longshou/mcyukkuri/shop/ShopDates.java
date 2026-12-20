@@ -60,7 +60,7 @@ public final class ShopDates {
             }
             var mate = level.getEntity(d.mate()) instanceof YukkuriEntity y && y.isAlive() ? y : null;
             if (mate == null) { if (pet != null || ShopDateClock.lapsed(d.since(), now)) end(level, shop, d, "mate_gone"); continue; }
-            if (d.parting()) { if (ShopDateClock.parted(d.since(), now)) basket(level, shop, d, mate, pet); }
+            if (d.parting()) { if (ShopDateClock.parted(d.since(), now)) basket(level, shop, d, mate); }
             else if (ShopDateClock.over(d.since(), now) && !mate.dailyLife().inPairContact()) {
                 Performances.play(mate, "joy.date_fond", Facts.of("date_fond"));
                 ShopRegistry.get(level).dates(shop, dates -> dates.set(dates.indexOf(d), new ShopRegistry.DateBooking(d.player(), d.pet(), d.paid(), d.mate(), now, true)));
@@ -98,10 +98,11 @@ public final class ShopDates {
     }
 
     /** The broker takes the date pet into a basket and it leaves the world; nothing of it stays behind. */
-    private static void basket(ServerLevel level, ShopRegistry.Entry shop, ShopRegistry.DateBooking d, YukkuriEntity mate, YukkuriEntity pet) {
+    private static void basket(ServerLevel level, ShopRegistry.Entry shop, ShopRegistry.DateBooking d, YukkuriEntity mate) {
         if (!recall(level, mate)) return; // refused this time (still busy with something); the next tick asks again
         for (var staff : shop.loadedStaff(level)) staff.swing(InteractionHand.MAIN_HAND);
-        boolean conceived = pet != null && FamilyData.get(level).busyParent(pet.getUUID());
+        var family = FamilyData.get(level); // the player's pet carried: its brood may already be born by now, so the date pet's young count too
+        boolean conceived = family.busyParent(mate.getUUID()) || !family.children(mate.getUUID()).isEmpty();
         var player = level.getServer().getPlayerList().getPlayer(d.player());
         if (conceived && player != null) SurvivalProgress.award(player, "shop_date");
         end(level, shop, d, conceived ? "conceived" : "no_result");
