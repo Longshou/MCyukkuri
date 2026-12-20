@@ -2463,7 +2463,7 @@ public final class FamilyLife {
     private void tickBirthSite(){
         var site=birthSiteTarget;
         if(site==null){stop();return;}
-        boolean atPos=SurfaceApproach.at(entity,site.at());
+        boolean atPos=SurfaceApproach.arrived(entity,site.at());
         if(atPos){
             SurfaceApproach.halt(entity);
             if(Float.isNaN(site.yaw())||GoTo.at(entity,site.at(),site.yaw())){birthSiteFailed=null;stop();return;}
@@ -2471,7 +2471,7 @@ public final class FamilyLife {
             return;
         }
         var result=route.tick("birth_site",entity,site.at(),1.0,level().getGameTime()+Math.max(LiveBirth.PAUSE,1200-taskTicks),
-                ()->SurfaceApproach.at(entity,site.at()));
+                ()->SurfaceApproach.arrived(entity,site.at()));
         if(result==IntentRunner.Result.RUNNING)return;
         if(result==IntentRunner.Result.DONE){
             if(Float.isNaN(site.yaw())||GoTo.at(entity,site.at(),site.yaw())){birthSiteFailed=null;stop();}

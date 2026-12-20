@@ -92,6 +92,7 @@ final class LiveBirth extends Choreography {
     private final boolean live;
     // The receiver, outlet flags and qualified exit are saved; searches are rebuilt from the world.
     private Receiver receiver=new Ground();
+    private Rendezvous.Site placeSite;
     private long windowEnd;
     /** Once widened for this child, a miss is allowed; the outlet still needs dry ground and body clearance. */
     private boolean unprotected,forced;
@@ -117,7 +118,11 @@ final class LiveBirth extends Choreography {
         birth.receiver=initialReceiver;
         if(catcher!=null&&!(initialReceiver instanceof Cabin)){
             var hat=PlacedHatEntity.find(catcher);boolean boat=hat!=null&&!hat.catches();
-            if(!boat)birth.bind(CATCHER,catcher.getUUID());
+            if(!boat){
+                birth.bind(CATCHER,catcher.getUUID());
+                if("place".equals(startBeat)&&catcher!=o.entity())
+                    birth.placeSite=findMeetingSite(o.entity(),catcher,brood,live,true);
+            }
         }
         return birth;
     }
@@ -149,7 +154,7 @@ final class LiveBirth extends Choreography {
     }
     @Override protected Map<String,Beat> table(){
         var t=new HashMap<String,Beat>();
-        t.put("place",new Beat.Perform(Beat.roles(CATCHER,this::placeHat,MOTHER,null),()->Math.max(40,window()),"placed","nocatch"));
+        t.put("place",new Beat.Perform(Beat.roles(CATCHER,this::placeHat,MOTHER,this::turnForPlace),()->Math.max(40,window()),"placed","nocatch"));
         t.put("placed",new Beat.Branch(this::placed));
         t.put("nocatch",new Beat.Branch(r->nocatch("placement_timeout")));
         if(live){
@@ -548,12 +553,20 @@ final class LiveBirth extends Choreography {
         var p=pose.at();
         return m.level().getBlockCollisions(c,new AABB(p.x-width,p.y+.01,p.z-width,p.x+width,p.y+.3,p.z+width)).iterator().hasNext()?"hat_blocked":null;
     }
+    /** Turns (and if her spot was too tight for the brim, steps to) the meeting pose before the catcher drops the hat. */
+    private Intent turnForPlace(){
+        if(self()||placeSite==null)return null;
+        var m=o.entity();
+        return new GoTo("place_face",m,placeSite.a(),now()+Math.max(40,window())).facing(placeSite.yawA());
+    }
     /** The catcher's own hat, set down before the outlet (or under the stem) from the authored stand, at the clip's release marker. */
     private Intent placeHat(){
         var m=o.entity();var c=catcher();var b=brood();
         if(c==null||b==null)return null;
         var role=self()?HatGeometry.Role.SELF:HatGeometry.Role.HELPER;var prop=new HatProp(c,self());
-        var from=m.position();var pose=HatGeometry.catchPose(m,b,c,role,from,m.yBodyRot);
+        var from=!self()&&placeSite!=null?placeSite.a():m.position();
+        float motherYaw=!self()&&placeSite!=null?placeSite.yawA():m.yBodyRot;
+        var pose=HatGeometry.catchPose(m,b,c,role,from,motherYaw);
         if(self()&&!dryRoom(c,pose.at())){
             // On her own she sets the hat in front of where she stands: at a water's edge she first walks to the nearest ground
             // whose hat spot (in front of her as she arrives) has dry floor all round it, so the hat does not take the water.
@@ -565,10 +578,12 @@ final class LiveBirth extends Choreography {
             }
         }
         var stand=HatGeometry.stand(pose,c);var walked=from!=m.position();
+        float usedYaw=motherYaw;
         return new GoTo("place_hat",c,self()?from:stand.at(),now()+Math.max(40,window())).around(self()?null:m)
                 .facing(self()?Float.NaN:stand.yaw()).until(prop::deployed).then(()->{
                     // Where she stands and faces on arrival (a walk turns her), not where she stood when the walk was planned.
-                    var put=walked?HatGeometry.catchPose(m,b,c,role,m.position(),m.yBodyRot):pose;
+                    var put=self()&&walked?HatGeometry.catchPose(m,b,c,role,m.position(),m.yBodyRot)
+                            :!self()&&placeSite!=null?HatGeometry.catchPose(m,b,c,role,m.position(),usedYaw):pose;
                     return new PlaceProp(prop,put.at(),put.yaw());
                 });
     }
