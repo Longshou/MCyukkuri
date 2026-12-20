@@ -250,7 +250,7 @@ final class YukkuriGoals {
         foodNotice = new FoodNoticeGoal(owner);
         goalSelector.addGoal(4, basicBinding(PresentationGoals.TEMPT, foodNotice));
         executor(5, presentationGoals.bind(PresentationGoals.FAMILY, new FamilyExecutor()));
-        goalSelector.addGoal(5, new AgitationLife.BehaviorGoal(owner));
+        executor(5, new AgitationLife.BehaviorGoal(owner));
         goalSelector.addGoal(1, new AgitationLife.HeldGoal(owner));
         executor(4, presentationGoals.bind(PresentationGoals.HOUSE, new HouseGoal()));
         owner.createForageTrip();
@@ -763,8 +763,8 @@ final class YukkuriGoals {
     }
     /** Care, search, following, attendance and courtship as one offer: {@link io.github.longshou.mcyukkuri.family.FamilyLife#offers}
      *  peeks the next errand (ATTEND included, since it preempts the rest exactly as the deleted AttendGoal did), {@code begin}
-     *  commits it. Interruptability is per task, not a blanket flag: a running errand yields to danger, to a birth role
-     *  the body is cast in, or whenever the body would yield it to comfort anyway. */
+     *  commits it. Only the stretches {@code FamilyLife.bound()} names are held (HARD) against an ordinary want; attendance and
+     *  every other errand are offers (SOFT while running) that yield to a more pressing one, and an emergency breaks even the bound ones. */
     private final class FamilyExecutor extends DriveGoal {
         FamilyExecutor() { super(owner); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override protected boolean eligible() {
@@ -790,11 +790,10 @@ final class YukkuriGoals {
         @Override public boolean busy() {
             return owner.family().carryIndivisible() && !BehaviorContinuity.emergency(owner) && !owner.family().carry().setDownDue();
         }
-        @Override protected boolean interruptible() {
-            return BehaviorContinuity.emergency(owner) || owner.family().prioritizesBirth() || owner.family().carry().setDownDue()
-                    || owner.family().watchingHome() || owner.family().searchingFood() || owner.family().yieldsToComfort();
+        @Override protected boolean interruptible() { return BehaviorContinuity.emergency(owner) || !owner.family().bound(); }
+        @Override public Commitment commitment() {
+            return owner.family().bound() ? Commitment.HARD : owner.family().active() ? Commitment.SOFT : Commitment.NONE;
         }
-        @Override public Commitment commitment() { return interruptible() ? Commitment.NONE : Commitment.HARD; }
         @Override public Step advance() { owner.family().tickGoal(); return Step.RUNNING; }
         @Override public void end(String reason) { owner.family().stopGoal(); }
     }

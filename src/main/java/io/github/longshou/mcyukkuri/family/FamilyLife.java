@@ -135,10 +135,15 @@ public final class FamilyLife {
         // (an emergency) breaks it and a corpse's smell, a bed or a meal does not.
         if (courtship.finishingContact())
             return Desire.offer("family", held.intentId(), null, COURT_CLIMAX_DESIRE, 0, Tier.URGENT, () -> entity.blockPosition(), () -> "court_climax");
+        // Both sides chose to enter this meeting: each holds it by its own decision against lesser wants while yielding to feeding, search, home watch and danger.
+        if (courtship.inMeeting())
+            return familyOffer(held.intentId(), COURT_MEETING_DESIRE, "court_meeting");
         return searchingFood() ? familyOffer(held.intentId(), 45, "feed_search") : held;
     }
     /** Above a corpse's avoidance for any ordinary stench, below a young's protection (85): a child in danger still breaks it. */
     private static final double COURT_CLIMAX_DESIRE = 80;
+    /** Above watch_child (50), hat chores (58) and roaming/leisure; below feeding (68), home watch (72), absence (78) and search (80). */
+    private static final double COURT_MEETING_DESIRE = 65;
     private final YukkuriEntity entity;
     private Stage stage=Stage.ADULT;
     private long maturity=GrowthTiming.ADULT_START, age=maturity+1, nourishment=maturity,
@@ -463,7 +468,7 @@ public final class FamilyLife {
         var person = FamilyData.get(level()).person(entity.getUUID());
         return person == null ? null : person.foster();
     }
-    UUID fosterParent() {
+    public UUID fosterParent() {
         var record = foster();
         return record == null ? null : record.parent();
     }
@@ -642,6 +647,15 @@ public final class FamilyLife {
         return !laboring()&&!inBirthBeat()&&!launchInFlight()&&!carry.lifting()&&!glass.finishing()
                 &&(task==Task.NONE||task==Task.WAIT_CHILD||task==Task.WATCH_CHILD||task==Task.WATCH_LEAVE||task==Task.FOLLOW||task==Task.STAY_HOME
                     ||task==Task.SEARCH||task==Task.ABSENCE||task==Task.WATCH_HOME||task==Task.ATTEND);
+    }
+    /**
+     * The only stretches that ordinary wants do not walk away from: the body's own labour and birth beats, a lift in the air,
+     * a glass farewell finishing, the comfort beat, or the courtship's climax. Attendance and every other errand are offers
+     * that yield to a more pressing want (an emergency breaks even this).
+     */
+    public boolean bound() {
+        return laboring()||inBirthBeat()||launchInFlight()||carry.lifting()||glass.finishing()
+                ||comfortTicks>0||courtship.finishingContact();
     }
     // ==== birth staging ====
     public String activity() {
@@ -1622,8 +1636,9 @@ public final class FamilyLife {
         var offers=new ArrayList<Desire>();
         if(feeding.canFirstMealCare())offers.add(familyOffer("first_meal",88,"first_meal"));
         boolean land=ordinaryLandFree(entity);
-        // Under way with the group, the child left at the old centre is the march's care (the carry), not a search that competes with the march for the body.
-        if(land && searchDue() && !entity.settlement().underway())offers.add(familyOffer("land_search",80,"land_search"));
+        // Under way with the group, the march's carry owns only a dependent she knows needs carrying (not an unrelated lost-child search).
+        if(land && (entity.settlement().underway()?scanChildSearch(true)!=null:searchDue()))
+            offers.add(familyOffer("land_search",80,entity.settlement().underway()?"migration_carry":"land_search"));
         if(feeding.canCare())offers.add(familyOffer("feed_child",68,"feed_child"));
         if(land) {
             // A caring parent glances at its young: one that drifts to the band edge is called back before it is lost.
@@ -1670,7 +1685,11 @@ public final class FamilyLife {
                 tether.edgeCue(tether.leash());target=parent;task=Task.FOLLOW;taskTicks=0;yield true; }
             case "fetch_hat" -> { choreHat=hatChore(); if(choreHat==null)yield false;task=Task.FETCH_HAT;taskTicks=0;yield true; }
             case "first_meal" -> feeding.startFirstMealCare();
-            case "land_search" -> ordinaryLandFree(entity) && startLandChildSearch();
+            case "land_search" -> {
+                if(!ordinaryLandFree(entity))yield false;
+                var candidate=entity.settlement().underway()?scanChildSearch(true):childSearchCandidate();
+                yield candidate!=null&&startLandChildSearch(candidate.child());
+            }
             case "watch_child" -> startWatchChild();
             case "wait_child" -> {
                 var child=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(10),other->!other.family().adult()
@@ -1980,7 +1999,7 @@ public final class FamilyLife {
             if (a.visible() && child.family().exploring() && !child.life().hasUrgentNeed()) continue;
             boolean pickup = clear && carry.pickupWanted(child);
             boolean reunion = clear && carry.needsReunion(child);
-            boolean gather = bedtimeGather(id, a);
+            boolean gather = bedtimeGather(id, a) || migrationGather(id, a);
             if (!pickupOnly && call.hearsColdCry(id) && (!clear || !reached(child))) return new ChildSearch(id, false);
             if (pickupOnly && !pickup && !gather) continue;
             if (clear && !pickup && !reunion && (child.settlement().canCatchUpOnFoot() || followingOnMarch(child))) continue;
@@ -1997,6 +2016,13 @@ public final class FamilyLife {
     private boolean bedtimeGather(UUID id, FamilySearchPolicy.Assessment a) {
         var seen = headcount().memory().entry(id);
         return entity.life().drowsy() && !a.visible() && a.protectedNear() && seen != null && !seen.observation().home();
+    }
+
+    /** On a march, a dependent she knows needs carrying (remembered by her own memory, not visible now) is the march's carry. */
+    private boolean migrationGather(UUID id, FamilySearchPolicy.Assessment a) {
+        if (!entity.settlement().familyMarching() || a.visible()) return false;
+        var seen = headcount().memory().entry(id);
+        return seen != null && seen.observation().needsCarry();
     }
 
     private YukkuriEntity visibleChild(UUID id) {

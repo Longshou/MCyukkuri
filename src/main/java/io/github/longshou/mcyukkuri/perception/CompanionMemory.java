@@ -130,7 +130,7 @@ public final class CompanionMemory {
             if (Senses.inspects(body, e.lastPos().add(0, size > 0 ? size / 2 : .2, 0)))
                 vacant.add(e.id());
         }
-        var incidental = entries.values().stream().filter(e -> !e.dependent()).toList();
+        var incidental = entries.values().stream().filter(e -> e.relation() == Relation.CHILD).toList();
         for (int i = 0; i < incidental.size() - 8; i++) forget(incidental.get(i).id());
     }
 
@@ -163,7 +163,8 @@ public final class CompanionMemory {
         var old = entry(id);
         boolean cares = body.family().caresFor(other);
         boolean child = cares || body.family().careParentOf(other);
-        boolean companion = child || Bonds.mutualMates(body, other) || Bonds.parentOf(other, body);
+        boolean companion = child || Bonds.mutualMates(body, other) || Bonds.parentOf(other, body)
+                || other.getUUID().equals(body.family().fosterParent());
         if (!companion && old == null || !body.life().canRecognize(other)) return;
         boolean touching = contact(other);
         var sight = touching || released ? Sight.Line.CLEAR : Senses.sight(body, other, null);
@@ -235,9 +236,10 @@ public final class CompanionMemory {
     public void save(CompoundTag tag) {
         var list = new ListTag();
         for (var e : entries.values()) {
-            if (!e.dependent()) continue;
+            if (!e.dependent() && e.relation() != Relation.PARENT_OR_MATE) continue;
             var t = new CompoundTag();
             t.putUUID("Child", e.id());
+            t.putString("Relation", e.relation().name());
             t.putBoolean("Maternal", e.maternal());
             t.putLong("NewbornCare", e.newbornCare());
             if (e.lastPos() == null) {
@@ -291,7 +293,7 @@ public final class CompanionMemory {
                     t.contains("BankX") ? new Landing(t.getDouble("BankX"), t.getDouble("BankY"), t.getDouble("BankZ")) : null,
                     t.getBoolean("Home"), t.getBoolean("Attended"), t.getBoolean("Riding"),
                     t.getBoolean("Carry"), t.getFloat("Size"));
-            entries.put(id, new Entry(id, Relation.DEPENDENT, t.getBoolean("Maternal"), t.getString("Dimension"),
+            entries.put(id, new Entry(id, Relation.valueOf(t.getString("Relation")), t.getBoolean("Maternal"), t.getString("Dimension"),
                     new Vec3(t.getDouble("X"), t.getDouble("Y"), t.getDouble("Z")), t.getLong("Tick"), a, t.getLong("Cry"),
                     -1, t.hasUUID("Convoy") ? t.getUUID("Convoy") : null, t.getLong("Announced"), -1, care, new Homecoming()));
             if (t.getBoolean("Vacant")) vacant.add(id);

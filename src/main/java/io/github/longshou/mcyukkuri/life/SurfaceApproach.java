@@ -117,9 +117,9 @@ public final class SurfaceApproach {
             turnLeft=error;
             return true;
         }
-        Approach(YukkuriEntity actor,Entity other,Vec3 destination){
+        Approach(YukkuriEntity actor,Entity other,AABB body,Vec3 destination){
             navigation=actor.getNavigation();peer=other==null?null:other.getUUID();
-            body=other==null?null:other.getBoundingBox();this.destination=destination;
+            this.body=body;this.destination=destination;
         }
     }
     private Approach current;
@@ -1060,11 +1060,32 @@ public final class SurfaceApproach {
 
     /** Drive one step and give the owner the actual outcome, including a terminal refusal it can act on. */
     public static Result walkResult(YukkuriEntity actor, Vec3 destination, Entity other, double speed) {
-        return controller(actor).walkStep(actor,destination,other==actor?null:other,speed,false);
+        return controller(actor).walkStep(actor,destination,other==actor?null:other,speed,false,false);
+    }
+
+    /**
+     * A walk to a contact stand pressed against a partner's body (a rear contact, a lean): the stand deliberately overlaps the
+     * partner's clearance margin, so only the partner's core is kept off the route and the walk never crosses its middle.
+     */
+    public static Result walkAgainst(YukkuriEntity actor, Vec3 destination, Entity partner, double speed) {
+        var approach = controller(actor);
+        var request = approach.current;
+        if (request != null && (request.destination.distanceToSqr(destination) >= ARRIVAL * ARRIVAL
+                || request.goal == request.destination && at(actor, request.destination) && !at(actor, destination)))
+            approach.current = null;
+        return approach.walkStep(actor,destination,partner==actor?null:partner,speed,false,true);
+    }
+
+    /** The part of a partner's body a contact stand may not cross through, sized so {@code destination} lies strictly outside it. */
+    private static AABB contactCore(YukkuriEntity actor,Entity partner,Vec3 destination){
+        var box=partner.getBoundingBox();
+        double cx=(box.minX+box.maxX)*.5,cz=(box.minZ+box.maxZ)*.5;
+        double half=io.github.longshou.mcyukkuri.motor.geom.ContactStand.coreHalf(actor.getBbWidth(),partner.getBbWidth(),destination.x-cx,destination.z-cz,BODY_CLEARANCE);
+        return half<0?null:new AABB(cx-half,box.minY,cz-half,cx+half,box.maxY,cz+half);
     }
 
     public static Result retreatResult(YukkuriEntity actor, Vec3 destination, Entity other, double speed) {
-        return controller(actor).walkStep(actor,destination,other,speed,true);
+        return controller(actor).walkStep(actor,destination,other,speed,true,false);
     }
 
     /** A live contact stand can move by less than the ordinary route cache's slack. */
@@ -1084,9 +1105,9 @@ public final class SurfaceApproach {
         return walkResult(actor,destination,null,speed)==Result.ARRIVED;
     }
 
-    private Result walkStep(YukkuriEntity actor,Vec3 destination,Entity other,double speed,boolean retreat){
+    private Result walkStep(YukkuriEntity actor,Vec3 destination,Entity other,double speed,boolean retreat,boolean against){
         long started=System.nanoTime();
-        Result result=walkStepNow(actor,destination,other,speed,retreat);
+        Result result=walkStepNow(actor,destination,other,speed,retreat,against);
         if(retreat&&result==Result.MOVING&&actor.getNavigation() instanceof YukkuriGroundNavigation ground)
             ground.retreatSteering();
         long millis=(System.nanoTime()-started)/1_000_000;
@@ -1121,15 +1142,15 @@ public final class SurfaceApproach {
     }
 
     // ==== walking ====
-    private Result walkStepNow(YukkuriEntity actor,Vec3 destination,Entity other,double speed,boolean retreat){
+    private Result walkStepNow(YukkuriEntity actor,Vec3 destination,Entity other,double speed,boolean retreat,boolean against){
         var navigation=actor.getNavigation();
         // A body another body carries (brim, head, braid, mouth) is moved by its carrier: it routes and steers nothing of its own.
         if(actor.getVehicle() instanceof YukkuriEntity){current=null;stopInput(actor);return Result.WAITING;}
-        var body=other==null?null:other.getBoundingBox();var peer=other==null?null:other.getUUID();
+        var body=other==null?null:against?contactCore(actor,other,destination):other.getBoundingBox();var peer=other==null?null:other.getUUID();
         long now=actor.level().getGameTime();
         if(current==null||current.navigation!=navigation||!Objects.equals(peer,current.peer)||!sameBody(body,current.body)
                 ||current.destination.distanceToSqr(destination)>=.0025||now-current.touched>=200){
-            stopInput(actor);current=new Approach(actor,other,destination);
+            stopInput(actor);current=new Approach(actor,other,body,destination);
         }
         if(current.goal!=null&&now-current.hatsChecked>=HATS_CHECK){
             current.hatsChecked=now;

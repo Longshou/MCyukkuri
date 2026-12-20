@@ -179,8 +179,8 @@ public final class ForageTrip extends Goal {
     private Household household(ShelterBlockEntity home) {
         var provision = FamilyProvision.atHomeOf(entity);
         boolean covered = provision.caregivers().stream().anyMatch(peer -> peer != entity && !entity.family().kinOverdue(peer.getUUID()));
-        var provider = provision.choose(peer -> !entity.family().kinOverdue(peer.getUUID())
-                && (FamilyProvision.outForFood(peer) || peer.forageTrip().readyForHousehold(home, covered)));
+        var provider = provision.otherOutForFood(entity) ? null
+                : FamilyProvision.outForFood(entity) || readyForHousehold(home, covered) ? entity : null;
         return new Household(provider, covered, provision);
     }
 
@@ -376,8 +376,8 @@ public final class ForageTrip extends Goal {
             if (group != null && now - noMeadowAt >= 6000) { noMeadowAt = now; group.commons.outing(false); }
             return false;
         }
-        GameplayLog.event(entity,"forage","household provider={} covered={} food={} target={} drive={}",
-                entity.getUUID(),household.covered(),home.food(),HouseholdStores.target(home),household.provision().drive(entity));
+        GameplayLog.event(entity,"forage","household provider={} covered={} food={} target={} urgency={}",
+                entity.getUUID(),household.covered(),home.food(),HouseholdStores.target(home),household.provision().childFoodUrgency(entity));
         begin(Role.FAMILY, target, r, departure);
         return true;
     }

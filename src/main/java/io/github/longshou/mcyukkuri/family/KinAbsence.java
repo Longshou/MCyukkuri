@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.life.Duty.Kind;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
@@ -32,20 +33,11 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 final class KinAbsence {
     private enum Phase { WAIT, DOOR, CALL, SEARCH, RETURN, MOVED_ON }
     private static final class Memory {
-        BlockPos seen;
-        String dimension;
         int away, legTicks;
         Phase phase = Phase.WAIT;
         boolean confirmed;
         /** Where she was at the last sighting is the home, or she was heading into it (not out of it): this body believes she is there. */
         boolean home;
-        /** The exact spot of the last sighting, to tell which way she was heading at the door (transient). */
-        Vec3 at;
-
-        Memory(BlockPos seen, String dimension) {
-            this.seen = seen;
-            this.dimension = dimension;
-        }
     }
 
     private final FamilyLife family;
@@ -63,7 +55,11 @@ final class KinAbsence {
     }
 
     private YukkuriEntity body() { return family.entity(); }
-    private String dimension() { return family.level().dimension().location().toString(); }
+    private CompanionMemory.Entry seen(UUID id) { return family.headcount().memory().entry(id); }
+    private Vec3 seenPoint(UUID id) {
+        var entry = seen(id);
+        return entry == null || !family.headcount().memory().local(entry) ? null : entry.lastPos();
+    }
 
     /** Young or anxious watchers begin to miss a regular companion sooner. */
     int expectation() {
@@ -92,11 +88,11 @@ final class KinAbsence {
 
     int away(UUID id) { return kin.get(id).away; }
 
-    Vec3 point(UUID id) { return kin.get(id).at; }
+    Vec3 point(UUID id) { return seenPoint(id); }
 
     BlockPos lastSeen(UUID id) {
-        var memory = kin.get(id);
-        return memory == null ? null : memory.seen;
+        var point = seenPoint(id);
+        return point == null ? null : BlockPos.containing(point);
     }
 
     boolean gone(UUID id) {
@@ -113,9 +109,8 @@ final class KinAbsence {
     /** Keep the place of a companion this body is perceiving now (attending a mother in labour) fresh in its first-hand memory. */
     void sighted(YukkuriEntity peer) {
         if (peer == null) return;
-        var memory = new Memory(peer.blockPosition(), dimension());
-        memory.at = peer.position();
-        kin.put(peer.getUUID(), memory);
+        family.headcount().memory().look(peer);
+        kin.put(peer.getUUID(), new Memory());
     }
 
     String describe() {
@@ -197,16 +192,14 @@ final class KinAbsence {
             }
             // The heading at the door is read against the sighting just before it, not one from before she was out of sight.
             boolean continuing = memory != null && memory.away == 0 && !memory.confirmed;
-            boolean home = placesAtHome(peer, continuing ? memory : null);
+            var prevAt = continuing ? seenPoint(id) : null;
+            boolean home = placesAtHome(peer, prevAt, continuing && memory.home);
+            family.headcount().memory().look(peer);
             if (!continuing) {
-                memory = new Memory(peer.blockPosition(), dimension());
+                memory = new Memory();
                 kin.put(id, memory);
-            } else {
-                memory.seen = peer.blockPosition();
-                memory.dimension = dimension();
             }
             memory.home = home;
-            memory.at = peer.position();
         } else if (memory != null && !memory.confirmed && memory.away < 1_000_000 && !family.exploring()) {
             // Out on an expedition with its party, not seeing those at home is its own doing: the clock waits until it is back.
             memory.away += 20;
@@ -219,7 +212,7 @@ final class KinAbsence {
     }
 
     /** Whether this sighting places her at home: inside it, or on the doorstep heading in (the way she was heading decides there). */
-    private boolean placesAtHome(YukkuriEntity peer, Memory previous) {
+    private boolean placesAtHome(YukkuriEntity peer, Vec3 previousAt, boolean believedHome) {
         var e = body();
         var door = FamilyProvision.entrance(e);
         boolean inside = FamilySeparation.atHome(peer);
@@ -227,7 +220,7 @@ final class KinAbsence {
         var mouth = Vec3.atBottomCenterOf(door);
         double now = peer.position().distanceToSqr(mouth);
         return KinSightingMath.placesAtHome(inside, now <= KinSightingMath.DOOR_ZONE * KinSightingMath.DOOR_ZONE, now,
-                previous == null || previous.at == null ? Double.NaN : previous.at.distanceToSqr(mouth), previous != null && previous.home);
+                previousAt == null ? Double.NaN : previousAt.distanceToSqr(mouth), believedHome);
     }
 
     void witness(UUID id, BlockPos at) {
@@ -237,7 +230,7 @@ final class KinAbsence {
         if (memory == null && !(id.equals(family.mother()) || id.equals(family.father())
                 || id.equals(family.partner()) || id.equals(family.fosterParent()))) return;
         if (memory == null) {
-            memory = new Memory(at, dimension());
+            memory = new Memory();
             kin.put(id, memory);
         }
         memory.confirmed = true;
@@ -275,7 +268,7 @@ final class KinAbsence {
             if (memory.phase == Phase.WAIT) {
                 memory.phase = Phase.DOOR;
                 GameplayLog.event(e, "family", "kin overdue kin={} away={} expected={} lastSeen={} stage={}",
-                        searching, memory.away, expectation(), memory.seen, family.stageId());
+                        searching, memory.away, expectation(), lastSeen(searching), family.stageId());
             }
             if (memory.phase == Phase.SEARCH) {
                 if (sweep.isEmpty()) beginSweep(home, memory);
@@ -324,12 +317,14 @@ final class KinAbsence {
         sweep = List.of();
         index = pause = memory.legTicks = 0;
         destination = null;
-        if (home == null || !dimension().equals(memory.dimension)) return;
+        if (home == null) return;
+        var last = lastSeen(searching);
+        if (last == null) return;
         var e = body();
         var p = e.life().personality();
         double radius = (family.adult() ? 20 : 12) * e.life().personality().exploreMultiplier();
         var origin = Vec3.atBottomCenterOf(home);
-        var toward = Vec3.atBottomCenterOf(memory.seen).subtract(origin);
+        var toward = Vec3.atBottomCenterOf(last).subtract(origin);
         var shelter = e.habitat().shelter();
         double heading = shelter == null ? 0 : Math.toDegrees(Math.atan2(shelter.facing().getStepZ(), shelter.facing().getStepX()));
         var points = new ArrayList<Vec3>();
@@ -384,7 +379,8 @@ final class KinAbsence {
         var memory = kin.get(searching);
         if (memory.phase == Phase.CALL) {
             if (!callStarted) {
-                var toward = dimension().equals(memory.dimension) ? Vec3.atBottomCenterOf(memory.seen) : e.position();
+                var last = seenPoint(searching);
+                var toward = last != null ? last : e.position();
                 family.call().beginAbsence(searching, toward);
                 callStarted = true;
             }
@@ -450,8 +446,6 @@ final class KinAbsence {
         kin.forEach((id, memory) -> {
             var value = new CompoundTag();
             value.putUUID("Kin", id);
-            value.putLong("Seen", memory.seen.asLong());
-            value.putString("Dimension", memory.dimension);
             value.putInt("Away", memory.away);
             value.putInt("Phase", memory.phase.ordinal());
             value.putInt("LegTicks", memory.legTicks);
@@ -467,7 +461,7 @@ final class KinAbsence {
         for (var raw : tag.getList("KinAbsence", Tag.TAG_COMPOUND)) {
             var value = (CompoundTag) raw;
             if (!value.hasUUID("Kin") || kin.size() >= 3) continue;
-            var memory = new Memory(BlockPos.of(value.getLong("Seen")), value.getString("Dimension"));
+            var memory = new Memory();
             memory.away = Math.clamp(value.getInt("Away"), 0, 1_000_000);
             memory.phase = Phase.values()[Math.clamp(value.getInt("Phase"), 0, Phase.values().length - 1)];
             memory.legTicks = Math.clamp(value.getInt("LegTicks"), 0, 460);

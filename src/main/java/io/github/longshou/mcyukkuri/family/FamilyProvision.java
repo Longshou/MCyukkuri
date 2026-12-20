@@ -2,14 +2,11 @@ package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
-import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -26,14 +23,10 @@ public final class FamilyProvision {
     public List<YukkuriEntity> caregivers() { return caregivers; }
     public boolean hasChildren() { return !children.isEmpty(); }
 
-    /** Routine grass stocking follows the same household choice even while its provider is preparing to leave. */
+    /** Routine grass stocking yields only when another caregiver of this home is already visibly out for food. */
     public static boolean letsGatherStock(YukkuriEntity body) {
         var provision = atHomeOf(body);
-        if (!provision.hasChildren()) return true;
-        var provider = provision.choose(peer -> !body.family().kinOverdue(peer.getUUID())
-                && (outForFood(peer) || FamilyLife.ordinaryLandFree(peer) && !peer.life().isSleeping() && !peer.life().sedated()
-                        && peer.life().energy() >= 40 && peer.life().nutrition() >= 35 && peer.body().healthRatio() >= .6));
-        return provider == null || provider == body;
+        return !provision.hasChildren() || !provision.otherOutForFood(body);
     }
 
     static BlockPos home(YukkuriEntity body) {
@@ -94,26 +87,13 @@ public final class FamilyProvision {
         return new FamilyProvision(children, List.copyOf(members));
     }
 
-    public YukkuriEntity choose(Predicate<YukkuriEntity> available) {
-        return caregivers.stream().filter(available)
-                .max(Comparator.comparing(FamilyProvision::outForFood)
-                        .thenComparingDouble(this::drive)
-                        .thenComparing(YukkuriEntity::getUUID)).orElse(null);
+    /** True when another caregiver sharing this home is already out gathering or fetching food. */
+    public boolean otherOutForFood(YukkuriEntity body) {
+        return caregivers.stream().anyMatch(peer -> peer != body && !body.family().kinOverdue(peer.getUUID()) && outForFood(peer));
     }
 
     public static boolean outForFood(YukkuriEntity body) {
         return body.forageTrip().familyOuting() || body.family().feeding().fetchingOutside();
-    }
-
-    public double drive(YukkuriEntity body) {
-        var life = body.life();
-        // The role outweighs ordinary differences among healthy adults; boldness, restlessness and condition can reverse it.
-        boolean father = children.stream().anyMatch(child -> body.getUUID().equals(child.family().father())
-                && caregivers.stream().anyMatch(peer -> peer.getUUID().equals(child.family().mother())));
-        return (father ? 30 : 0) + (100 - life.nutrition()) * .5
-                - Math.max(0, 55 - life.nutrition()) * 2 + life.personality().boldness() * .25
-                + body.dailyLife().boredom() * .2 + body.body().healthRatio() * 25 + life.energy() * .1
-                + body.getAttributeValue(Attributes.MOVEMENT_SPEED) * 100 - life.personality().attachment() * .2;
     }
 
     /** A sole caregiver hurries for a hungry dependant, within its own strength and willingness to act. */
@@ -127,9 +107,7 @@ public final class FamilyProvision {
     }
 
     static boolean canFetchOutside(YukkuriEntity body) {
-        var pick = atHomeOf(body).choose(candidate -> !body.family().absence().overdue(candidate.getUUID())
-                && (outForFood(candidate) || candidate.family().feeding().careReady()));
-        return pick == null || pick == body;
+        return !atHomeOf(body).otherOutForFood(body);
     }
 
     static boolean nearHome(YukkuriEntity body, BlockPos point) {

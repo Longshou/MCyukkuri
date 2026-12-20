@@ -23,6 +23,9 @@ public final class GoTo implements Intent {
     private final Vec3 target;
     private final long deadline;
     private Entity avoid;
+    private boolean against;
+    /** How near a contact stand counts as reached by the walk itself (blocks). */
+    public static final double CONTACT_ARRIVED = .3;
     private double speed = 1;
     private float yaw = Float.NaN;
     private BooleanSupplier until;
@@ -39,6 +42,9 @@ public final class GoTo implements Intent {
     public GoTo speed(double value) { speed = value; return this; }
 
     public GoTo around(Entity other) { avoid = other; return this; }
+
+    /** The stand is a contact stand pressed against {@code partner}'s body, so it may overlap the partner's clearance margin; only its core is kept off the route. */
+    public GoTo against(Entity partner) { avoid = partner; against = true; return this; }
 
     public GoTo facing(float value) { yaw = value; return this; }
 
@@ -62,7 +68,7 @@ public final class GoTo implements Intent {
 
     /** Around the partner first, the plain route second; one method only when an action closes it (no second try of it). */
     @Override public List<Method> methods() {
-        return avoid == null || then != null ? List.of(new Route(avoid)) : List.of(new Route(avoid), new Route(null));
+        return avoid == null || then != null || against ? List.of(new Route(avoid)) : List.of(new Route(avoid), new Route(null));
     }
 
     /** Source selection and execution must agree on the first leg, including the final approach on a short route. */
@@ -93,7 +99,7 @@ public final class GoTo implements Intent {
                 acted = false;
                 if (leg == null) leg = SurfaceApproach.dryLeg(body, target);
                 if (leg == null || SurfaceApproach.arrived(body, leg)) return null;
-                var walk = Walk.to(leg, speed, around);
+                var walk = against ? Walk.against(leg, speed, CONTACT_ARRIVED, around) : Walk.to(leg, speed, around);
                 leg = null;
                 return new Step.Do(walk);
             }
@@ -128,6 +134,17 @@ public final class GoTo implements Intent {
 
         public IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, long deadline,
                                         BooleanSupplier reached, Entity avoid) {
+            return tick(id, body, stand, speed, deadline, reached, avoid, false);
+        }
+
+        /** The same walk to a contact stand pressed against {@code partner}'s body. */
+        public IntentRunner.Result tickAgainst(String id, YukkuriEntity body, Vec3 stand, double speed, long deadline,
+                                               BooleanSupplier reached, Entity partner) {
+            return tick(id, body, stand, speed, deadline, reached, partner, true);
+        }
+
+        private IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, long deadline,
+                                         BooleanSupplier reached, Entity avoid, boolean against) {
             if (reached.getAsBoolean()) {
                 stop();
                 failed = null;
@@ -137,7 +154,8 @@ public final class GoTo implements Intent {
             // restarted each tick would never leave the place. A stand that moved farther is another one.
             if (runner != null && ((GoTo) runner.intent()).target.distanceToSqr(stand) > STAND_DRIFT * STAND_DRIFT) stop();
             if (runner == null) {
-                var route = new GoTo(id, body, stand, deadline).speed(speed).around(avoid).until(reached);
+                var route = new GoTo(id, body, stand, deadline).speed(speed).until(reached);
+                if (against) route.against(avoid); else route.around(avoid);
                 runner = new IntentRunner(body, route, id);
                 runner.start();
             }

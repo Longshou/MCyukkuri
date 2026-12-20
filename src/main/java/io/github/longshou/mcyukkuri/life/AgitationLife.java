@@ -17,8 +17,16 @@ import io.github.longshou.mcyukkuri.motor.Outcome;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
 import java.util.Comparator;
 import java.util.EnumSet;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.intent.Tier;
+import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -52,6 +60,8 @@ public final class AgitationLife {
     private static final int WATCH_TICKS = 60, APPROACH_LIMIT = 360;
     private static final int MIN_ACT_LOOP = 100, MAX_ACT_LOOP = 160;
     private static final int SETTLE_CHANCE = 4, BUFFET_COOLDOWN = 600;
+    /** Hunt is an ordinary want (SOFT); only the pinned act holds URGENT HARD (above corpse smell, below kin protection 85). */
+    private static final double HUNT_DESIRE = 76, ACT_DESIRE = 82;
     private final YukkuriEntity entity;
     private Phase phase = Phase.IDLE;
     private int phaseTicks, cooldown, episodeTicks, frightCooldown;
@@ -175,6 +185,14 @@ public final class AgitationLife {
         if (!entity.isAlive() || !eligible() || entity.inert()) { stop(); return; }
         if (cooldown > 0) cooldown--;
         if (phase == Phase.IDLE && entity.family().inBreedingPeriod()) beginHeat();
+        if (!active() && !entity.family().inBreedingPeriod() && available()) {
+            var family = entity.family();
+            var temper = entity.life().personality().temperament();
+            var episode = PentUpMath.episode(family.pentUp(), temper.patient(),
+                    entity.getVariant() == YukkuriVariant.ALICE && temper.is(Gate.IMPULSIVE),
+                    FamilyConfig.NATURAL_PAIRING.get() || family.partner() != null, cooldown, family.recovery());
+            if (episode == PentUpMath.Episode.HEAT && family.beginBreedingPeriod()) beginHeat();
+        }
         if (phase == Phase.HEAT) {
             // Meals, care, threats and handling hide this cue without clearing FamilyLife's timer.
             if (!entity.family().inBreedingPeriod()) {
@@ -311,26 +329,49 @@ public final class AgitationLife {
         return null;
     }
 
-    private boolean plan() {
-        // A held victim claims MOVE/LOOK through this same goal so ordinary errands cannot drag it away.
-        if (phase == Phase.HELD) return true;
-        if (!available()) return false;
-        if (alicePhase() || phase == Phase.ALICE_ACT) return true; // legitimate saved Alice states resume when the goal gets its turn
-        if (active()&&!reliefRole.withoutHeat() || entity.family().inBreedingPeriod()) return false;
+    /** Pure read-only offers for the body Drive: never mutates state. HeldGoal owns {@link Phase#HELD}. */
+    List<Desire> offers() {
+        if (!available()) return List.of();
+        if (phase == Phase.ALICE_ACT)
+            return List.of(Desire.offer("agitation", "act", null, ACT_DESIRE, 0, Tier.URGENT, () -> entity.blockPosition(), () -> "alice_act"));
+        if (alicePhase())
+            return List.of(Desire.offer("agitation", "hunt", null, HUNT_DESIRE, 0, Tier.ORDINARY, () -> entity.blockPosition(), () -> "alice_hunt"));
+        if (active() && !reliefRole.withoutHeat() || entity.family().inBreedingPeriod()) return List.of();
         var family = entity.family();
         var temper = entity.life().personality().temperament();
         var episode = PentUpMath.episode(family.pentUp(), temper.patient(),
                 entity.getVariant() == YukkuriVariant.ALICE && temper.is(Gate.IMPULSIVE),
                 FamilyConfig.NATURAL_PAIRING.get() || family.partner() != null, cooldown, family.recovery());
-        if (episode == PentUpMath.Episode.HUNT) {
-            begin(Phase.ALICE_WATCH, ALICE_COOLDOWN);
-            entity.speak("rapem_hunt");
+        if (episode == PentUpMath.Episode.HUNT)
+            return List.of(Desire.offer("agitation", "hunt", null, HUNT_DESIRE, 0, Tier.ORDINARY, () -> entity.blockPosition(), () -> "alice_hunt"));
+        return List.of();
+    }
+
+    boolean begin(Desire offer) {
+        if (!available()) return false;
+        if (alicePhase() || phase == Phase.ALICE_ACT) {
+            controlling = true;
+            phaseStart = entity.level().getGameTime() - phaseTicks;
+            entity.getNavigation().stop();
             return true;
         }
-        if (episode == PentUpMath.Episode.HEAT && family.beginBreedingPeriod()) beginHeat();
-        // Starting a normal period is a state change, not a movement goal.
-        return false;
+        if (!"hunt".equals(offer.intentId()) || active() && !reliefRole.withoutHeat() || entity.family().inBreedingPeriod()) return false;
+        var family = entity.family();
+        var temper = entity.life().personality().temperament();
+        var episode = PentUpMath.episode(family.pentUp(), temper.patient(),
+                entity.getVariant() == YukkuriVariant.ALICE && temper.is(Gate.IMPULSIVE),
+                FamilyConfig.NATURAL_PAIRING.get() || family.partner() != null, cooldown, family.recovery());
+        if (episode != PentUpMath.Episode.HUNT) return false;
+        begin(Phase.ALICE_WATCH, ALICE_COOLDOWN);
+        entity.speak("rapem_hunt");
+        controlling = true;
+        phaseStart = entity.level().getGameTime() - phaseTicks;
+        entity.getNavigation().stop();
+        return true;
     }
+
+    boolean canContinueGoal() { return (alicePhase() || phase == Phase.ALICE_ACT) && available(); }
+    boolean runningHunt() { return controlling && alicePhase(); }
     private void beginHeat() {
         begin(Phase.HEAT, HEAT_COOLDOWN);
         controlling = false;
@@ -714,28 +755,21 @@ public final class AgitationLife {
         if (active()) { rapistEpisode = alicePhase() || phase == Phase.ALICE_ACT; cooldown = Math.max(cooldown, rapistEpisode ? ALICE_COOLDOWN : HEAT_COOLDOWN); }
     }
 
-    /** Lower priority than survival, handling, food, shelter and family care. */
-    public static final class BehaviorGoal extends Goal {
+    /** Drive executor for Alice's hunt and pinned act. Only the pinned act is bound HARD; the hunt before it yields. */
+    public static final class BehaviorGoal extends DriveGoal {
         private final YukkuriEntity entity;
-        public BehaviorGoal(YukkuriEntity entity) { this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return entity.agitation().plan(); }
-        @Override public boolean canContinueToUse() {
+        public BehaviorGoal(YukkuriEntity entity) { super(entity); this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override protected boolean eligible() { return true; }
+        @Override protected List<Desire> wants() { return entity.agitation().offers(); }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return entity.agitation().begin(offer.desire()); }
+        @Override public boolean stillValid() { return entity.agitation().canContinueGoal(); }
+        @Override protected boolean interruptible() { return BehaviorContinuity.emergency(entity) || !entity.agitation().pinned(); }
+        @Override public Commitment commitment() {
             var life = entity.agitation();
-            if (life.phase() == Phase.HELD) return true;
-            return (life.alicePhase() || life.phase() == Phase.ALICE_ACT) && life.available();
+            return life.pinned() ? Commitment.HARD : life.runningHunt() ? Commitment.SOFT : Commitment.NONE;
         }
-        /** Only the pinned act is not walked away from by an ordinary want (a bed, a meal); an emergency still breaks it. */
-        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(entity) || !entity.agitation().pinned(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void start() {
-            var life = entity.agitation();
-            life.controlling = true;
-            // holdBy has already started the victim's clip on the attacker's contact tick.
-            if (life.phase != Phase.HELD) life.phaseStart = entity.level().getGameTime() - life.phaseTicks;
-            entity.getNavigation().stop();
-        }
-        @Override public void tick() { entity.agitation().tickGoal(); }
-        @Override public void stop() { entity.agitation().releaseGoal(); }
+        @Override public Step advance() { entity.agitation().tickGoal(); return Step.RUNNING; }
+        @Override public void end(String reason) { entity.agitation().releaseGoal(); }
     }
 
     /** Claims MOVE/LOOK above family errands so a seized body cannot be walked away mid-act. */
