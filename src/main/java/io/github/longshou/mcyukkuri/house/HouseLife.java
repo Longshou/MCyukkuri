@@ -594,7 +594,7 @@ public final class HouseLife implements EcologyRoutine {
         if (planned == null || !available()) return false;
         var step = planned; var work = List.copyOf(deferred);
         forgetPlanKeepingTargets();
-        for (var booked : work) if (!booked.getAsBoolean()) return false;
+        for (var booked : work) if (!booked.getAsBoolean()) { forgetPlan(); wait = Math.max(wait, 40); return false; }
         active = true; failed = false; phase(step);
         return true;
     }
