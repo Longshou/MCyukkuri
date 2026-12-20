@@ -11,11 +11,11 @@ import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.FamilyTableau;
 import io.github.longshou.mcyukkuri.family.KinComfort;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
-import io.github.longshou.mcyukkuri.intent.GoTo;
-import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -627,10 +627,13 @@ public final class EmotionCourse {
      */
     public void fledFrom(LivingEntity threat) {
         boolean predator = threat instanceof YukkuriEntity peer && peer.profile().dangerToYukkuri();
+        fledFrom(threat == null ? null : threat.getUUID(), predator);
+    }
+    public void fledFrom(UUID threat, boolean predator) {
         // A predator flight is always the full fright and costs boldness, as before; any other flight only starts one.
         if (!predator && (kind == Kind.TERROR && stage() != Stage.FADING || entity.newbornStage())) return;
         // TERROR outranks RAGE in begin(), so a running anger ends here and the face follows the fright.
-        if (begin(Kind.TERROR, predator ? 1 : FIRM_FRIGHT, threat == null ? null : threat.getUUID(), entity.blockPosition()) && predator)
+        if (begin(Kind.TERROR, predator ? 1 : FIRM_FRIGHT, threat, entity.blockPosition()) && predator)
             entity.life().personality().experienced(Trait.BOLDNESS, -1, "terrified");
     }
 
@@ -1493,9 +1496,10 @@ public final class EmotionCourse {
     public static final class CourseGoal extends Goal {
         private final YukkuriEntity y;
         private final int priority;
+        private final GoTo.Travel travel = new GoTo.Travel();
         private int sit, ticks;
         private BlockPos stroll;
-        private final GoTo.Travel strollWalk = new GoTo.Travel();
+        private long strollDeadline, withdrawDeadline;
         private Vec3 withdrawTarget, hugTarget;
         private boolean withdrew;
         private GriefFocus watched;
@@ -1520,27 +1524,27 @@ public final class EmotionCourse {
         @Override public boolean canUse() { return wanted(); }
         @Override public boolean canContinueToUse() { return wanted(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
+        private void beginStroll(BlockPos target) {
+            travel.stop();
+            stroll = target;
+            strollDeadline = y.level().getGameTime() + 200;
+        }
         @Override public void start() {
             f().running = true; f().runningPriority = priority; ticks = 0; stroll = null;
             withdrawTarget = null; hugTarget = null; withdrew = false;
+            travel.stop();
             sit = 60 + y.getRandom().nextInt(80);
             SurfaceApproach.halt(y);
             var f = f();
             watched = f.griefFocus;
             if (f.legHugTicks <= 0 && f.aftermathWithdrawn && priority == 6) {
                 Vec3 awayFrom = place(f);
-                if (awayFrom == null) awayFrom = y.position();
-                Vec3 delta = y.position().subtract(awayFrom).multiply(1, 0, 1);
-                if (delta.lengthSqr() < 0.04) {
-                    float yaw = (y.getYRot() + 180f) * Mth.DEG_TO_RAD;
-                    delta = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
-                }
-                Vec3 goal = y.position().add(delta.normalize().scale(2.8));
-                withdrawTarget = SurfaceApproach.retreatFloor(y, goal);
+                withdrawTarget = y.status().reactions().threat().flight().destination(awayFrom == null ? y.position() : awayFrom, 2.8);
+                withdrawDeadline = y.level().getGameTime() + 80;
             }
             if (f.kind == Kind.TERROR && priority == 3) {
                 var home = y.life().homeStand();
-                if (home != null && home.distSqr(y.blockPosition()) > 4 && home.distSqr(y.blockPosition()) <= 32 * 32) stroll = home;
+                if (home != null && home.distSqr(y.blockPosition()) > 4 && home.distSqr(y.blockPosition()) <= 32 * 32) beginStroll(home);
             }
         }
         @Override public void tick() {
@@ -1572,10 +1576,12 @@ public final class EmotionCourse {
             }
             if (f.aftermathWithdrawn && priority == 6) {
                 if (!withdrew) {
-                    if (withdrawTarget != null && ticks <= 80) {
-                        var res = SurfaceApproach.walkResult(y, withdrawTarget, null, 0.7);
-                        if (res != SurfaceApproach.Result.ARRIVED && res != SurfaceApproach.Result.BLOCKED) return;
+                    if (withdrawTarget != null && y.level().getGameTime() <= withdrawDeadline) {
+                        var res = travel.tick("emotion_withdraw", y, withdrawTarget, 0.7, withdrawDeadline,
+                                () -> SurfaceApproach.arrived(y, withdrawTarget));
+                        if (res == IntentRunner.Result.RUNNING) return;
                     }
+                    travel.stop();
                     withdrawTarget = null;
                     withdrew = true;
                     SurfaceApproach.halt(y);
@@ -1593,17 +1599,21 @@ public final class EmotionCourse {
             if (watched != f.griefFocus) {
                 if (watched != null) watched.stop(y);
                 watched = f.griefFocus;
+                travel.stop();
                 stroll = null;
-                strollWalk.stop();
                 SurfaceApproach.halt(y);
             }
             if (stroll != null) {
                 // Going somewhere: home to tremble in (fright), or a few aimless steps (easing). Slow unless frightened.
                 double speed = f.kind == Kind.TERROR && priority == 3 ? 1.1 : .7;
-                var result = strollWalk.tick("emotion_stroll", y, Vec3.atBottomCenterOf(stroll), speed,
-                        y.level().getGameTime() + Math.max(1, 200 - ticks), () -> stroll.distSqr(y.blockPosition()) <= 2);
-                if (result != IntentRunner.Result.RUNNING || ticks > 200) stroll = null;
-                if (stroll == null) { strollWalk.stop(); SurfaceApproach.halt(y); ticks = 0; }
+                var res = travel.tick("emotion_stroll", y, Vec3.atBottomCenterOf(stroll), speed, strollDeadline,
+                        () -> stroll.distSqr(y.blockPosition()) <= 2);
+                if (res != IntentRunner.Result.RUNNING) {
+                    travel.stop();
+                    stroll = null;
+                    SurfaceApproach.halt(y);
+                    ticks = 0;
+                }
                 return;
             }
             if (watched != null) {
@@ -1639,12 +1649,13 @@ public final class EmotionCourse {
             if (f.kind == Kind.TERROR && FamilyNest.occupiedBed(y) != null) return;
             // Never back into a home it was driven out of (settlement/MoldExile).
             var to = LandRandomPos.getPos(y, 4, 2);
-            if (to != null && Departure.allowsAddress(y, BlockPos.containing(to))) stroll = BlockPos.containing(to);
+            if (to != null && Departure.allowsAddress(y, BlockPos.containing(to))) beginStroll(BlockPos.containing(to));
         }
         @Override public void stop() {
             if (watched != null) watched.stop(y);
             watched = null;
-            f().running = false; f().runningPriority = 0; stroll = null; strollWalk.stop();
+            travel.stop();
+            f().running = false; f().runningPriority = 0; stroll = null;
             withdrawTarget = null; hugTarget = null; withdrew = false;
             SurfaceApproach.halt(y);
         }

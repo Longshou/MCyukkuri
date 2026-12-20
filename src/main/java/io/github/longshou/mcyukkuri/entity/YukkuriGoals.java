@@ -421,7 +421,7 @@ final class YukkuriGoals {
                 && !owner.family().carry().shelteredFrom(owner.status().reactions().threat().evidence()); }
         @Override public void start() {
             var hurter = owner.getLastHurtByMob();
-            var fix = hurter == null ? null : owner.status().reactions().threat().contact(hurter);
+            var fix = hurter == null ? owner.status().reactions().threat().evidence() : owner.status().reactions().threat().contact(hurter);
             if (fix != null) owner.grief().protectOrFlee("panic", fix);
         }
         @Override public boolean requiresUpdateEveryTick() { return true; }
@@ -450,8 +450,8 @@ final class YukkuriGoals {
             var hurter = owner.getLastHurtByMob();
             var flight = owner.status().reactions().threat().flight();
             // A body that took a blow flees the one it knows struck it, from where it last perceived it (contact is a perception);
-            // one it neither sees nor remembers it flees from nothing in particular.
-            var fix = hurter == null ? null : owner.status().reactions().threat().contact(hurter);
+            // with no live hurter it flees its threat evidence point, or from nothing in particular.
+            var fix = hurter == null ? owner.status().reactions().threat().evidence() : owner.status().reactions().threat().contact(hurter);
             if (fix == null) flight.fleeWithoutSource();
             else if (fix.distanceSqr(owner) <= 576) flight.flee(fix);
             else SurfaceApproach.halt(owner);

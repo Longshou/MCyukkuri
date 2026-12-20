@@ -53,6 +53,7 @@ import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.KinProtection;
 import io.github.longshou.mcyukkuri.family.KinWitness;
+import io.github.longshou.mcyukkuri.perception.ThreatEvidence;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
@@ -735,6 +736,25 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         mind.feeling().fledFrom(threat);
         if (threat instanceof YukkuriEntity peer) cannibalism.fledFrom(peer);
         life.involuntaryRelease("fright", false);
+    }
+    /** Retreat from the body's perceived threat fix (its live entity only while perceived, else the remembered point). */
+    public void fleeFrom(ThreatEvidence.Fix fix) {
+        if (level().isClientSide || !isAlive() || mind.nonYukkuri()) return;
+        boolean held = Pin.predatorHeld(this) != null || ParentCarry.predatorHeld(this) != null;
+        if (!held) {
+            interrupt(Interrupt.FRIGHT);
+            if (speechTiming.ordinaryRunning(level().getGameTime())) interruptSpeech();
+        }
+        setLastHurtByMob(fix == null ? null : fix.live());
+        panicTicks = held ? Math.max(panicTicks, 100) : 100;
+        if (fix != null) {
+            status.reactions().threat().rememberFix(fix);
+            mind.feeling().fledFrom(fix.id(), fix.predator());
+            cannibalism.fledFrom(fix.id());
+        } else {
+            mind.feeling().fledFrom(null, false);
+        }
+        if (!held) life.involuntaryRelease("fright", false);
     }
     /** Actual bullying shares the same numeric choice as a peer's accepted attack. */
     public boolean respondToBullying(YukkuriEntity threat) {

@@ -33,7 +33,11 @@ import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
+import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.Motor;
+import io.github.longshou.mcyukkuri.motor.MotorOwner;
+import io.github.longshou.mcyukkuri.motor.Outcome;
+import io.github.longshou.mcyukkuri.motor.action.OperationRoll;
 import io.github.longshou.mcyukkuri.motor.geom.BodyRollMath;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -107,6 +111,15 @@ public final class OperationLife {
     private long warmedUntil;
     private UUID warmedBy;
     private boolean liftWarmed, meltAwarded;
+    private OperationRoll rollAction;
+    private boolean rollStarted;
+    private final MotorOwner rollOwner = new MotorOwner() {
+        @Override public String ownerId() { return OperationRoll.ID; }
+        @Override public boolean active() { return pose == Pose.ROLL; }
+        @Override public void finished(Action action, Outcome outcome) {
+            if (action == rollAction) rollAction = null;
+        }
+    };
     /** The dose occupies the same durable reservation slot as a physical tool. */
     public boolean beginAssistance(Player player,InteractionHand hand){
         var stack=player.getItemInHand(hand);
@@ -125,6 +138,8 @@ public final class OperationLife {
     public boolean controlling(){return table!=null||pose!=Pose.NONE&&pose!=Pose.SLIDE;}
     public Pose pose(){return table!=null?Pose.FIXED:pose;}
     public boolean pinned(){return pose==Pose.PIN;}
+    public boolean rolling(){return pose==Pose.ROLL;}
+    public int rollRemaining(){return remaining;}
     /** On its back in this player's hold (laid down, or lying on its command): the one hold a roll may take over (the wheel's 滚动·放倒 item). */
     public boolean laidOutBy(Player player){return pose==Pose.SUPINE&&table==null&&player.getUUID().equals(operator);}
     public boolean pinsWound(UUID wound){return pinned()&&wound.equals(attachedWound);}
@@ -580,6 +595,7 @@ public final class OperationLife {
         stopForContact();
         if (next != Pose.ROLL) entity.component(YukkuriComponents.BODY_ROLL).stop("operation");
         pose=next;operator=actor.getUUID();remaining=duration;elapsed=0;turn=abrasion=0;anchor=last=entity.position();
+        rollAction=null;rollStarted=false;
         ceiling=support;
         attachedWound=wound==null?null:wound.id();
         if(binding!=null&&!(actor instanceof Player player&&player.getAbilities().instabuild))inserted=actor.getMainHandItem().split(1);
@@ -704,10 +720,16 @@ public final class OperationLife {
                 Performances.play(entity, "sad.rotor_plea", Facts.of("").band(entity.life().personality().temperament().is(Gate.SHARP) ? "sharp" : "calm")
                         .stage(entity.family().adult() ? "adult" : "young"));
         }else if(pose==Pose.ROLL){
-            var forward=entity.position().subtract(actor.position()).multiply(1,0,1);
-            if(forward.lengthSqr()<1e-6)forward=actor.getLookAngle().multiply(1,0,1);
-            if(forward.lengthSqr()>1e-6)forward=forward.normalize();
-            Motor.move(entity,forward.scale(.045).add(0,-.04,0),"operation_roll");
+            if(rollStarted&&rollAction==null){end("motor_ended");return;}
+            if(!rollStarted){
+                var candidate=new OperationRoll(actor);
+                if(entity.motor().run(rollOwner,candidate)){
+                    rollAction=candidate;
+                    rollStarted=true;
+                }else if(!entity.motor().refusedBusy()){
+                    end("motor_refused");return;
+                }
+            }
         }else if(pose==Pose.RUMP){
             Motor.face(entity, actor.getYRot());
         }
@@ -828,7 +850,9 @@ public final class OperationLife {
         if(pose!=Pose.NONE)GameplayLog.event(entity,"interaction","operation ended; actor={} pose={} elapsed={} remaining={} reason={}",
                 operator,pose,elapsed,remaining,reason);
         pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;rubFollow=null;liftWarmed=false;
+        rollAction=null;rollStarted=false;
         if (wasRolling) {
+            entity.motor().cancel(rollOwner, reason);
             var bodyRoll = entity.component(YukkuriComponents.BODY_ROLL);
             if (entity.isAlive() && !entity.body().dying() && !entity.isInWaterOrBubble() && !entity.isOnFire())
                 bodyRoll.beginSettle();

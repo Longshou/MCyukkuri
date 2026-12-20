@@ -152,6 +152,13 @@ public final class ThreatReaction {
         var fix = evidence();
         return fix == null ? null : fix.live();
     }
+    /** Records the perceived point of a threat (no live entity when out of sight) so flight runs from that point. */
+    public void rememberFix(Fix fix) {
+        long now = y.level().getGameTime();
+        if (evidence.struckPerceived(now) && !evidence.knows(fix.id())) return;
+        if (fix.perceived()) evidence.perceive(fix.live(), now, SIGHT_MEMORY, fix.human(), fix.predator(), evidence.struckBy(fix.id()));
+        else evidence.perceivePoint(fix.id(), fix.at(), now, SIGHT_MEMORY);
+    }
     /**
      * What this body knows of {@code danger} it is in contact with (a blow, a stance): a danger it sees is perceived now; one it no
      * longer sees is the point it last perceived it at; one it neither sees nor holds is unknown (null), never its live position.

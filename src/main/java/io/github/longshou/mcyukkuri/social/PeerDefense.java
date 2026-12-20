@@ -8,8 +8,12 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.ThreatEvidence;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.EnumSet;
@@ -25,7 +29,10 @@ public final class PeerDefense extends Goal {
     private static final int PUFF_COOLDOWN = 70;
     /** Whose puffs leave no lasting fear: blood and care kin, mates and the same family household (the same set that is "not a peer" elsewhere). */
     private static final Set<Bonds.Kin> FAMILY = EnumSet.of(Bonds.Kin.BIO, Bonds.Kin.CARE, Bonds.Kin.MATE, Bonds.Kin.HOUSEHOLD);
+    private static final int ATTACKER_MEMORY = 80;
     private final YukkuriEntity entity;
+    private final ThreatEvidence attackerEvidence = new ThreatEvidence();
+    private final GoTo.Travel chaseTravel = new GoTo.Travel();
     private YukkuriEntity attacker;
     private long until;
     private int strikeWait;
@@ -127,7 +134,8 @@ public final class PeerDefense extends Goal {
                 // A guard that flees gives its watch up with its own words; a carrion eater is ashamed to have been caught.
                 if (guarding) entity.cannibalism().guardYielded(source);
                 answerFace("puff_flee", YukkuriAction.STARTLE, "surprise", guarding ? "corpse_guard_give_up" : eatingCarrion ? "corpse_eater_ashamed" : "afraid");
-                stop(); entity.cannibalism().driven(source); entity.life().interrupt(); entity.fleeFrom(source); return result;
+                var fix = perceivedFix(source);
+                stop(); entity.cannibalism().driven(source); entity.life().interrupt(); entity.fleeFrom(fix); return result;
             }
             case ATTACK, PUFF_BACK -> {
                 if (guarding) {
@@ -144,6 +152,7 @@ public final class PeerDefense extends Goal {
         decision = result;
         score = combat;
         attacker = source;
+        attackerEvidence.perceive(source, now, ATTACKER_MEMORY, false, source.profile().dangerToYukkuri(), false);
         puffBack = result.equals("puff_back");
         until = now + (puffBack ? YukkuriAction.PUFF.durationTicks() : 240);
         strikeWait = 12;
@@ -198,7 +207,7 @@ public final class PeerDefense extends Goal {
         entity.cannibalism().driven(source);
         entity.life().interrupt();
         double reach = 2.5 + (1 - Temperament.ramp(boldness, 20, 85));
-        var route = entity.status().reactions().threat().flight().retreatRoute(source.position(), reach);
+        var route = entity.status().reactions().threat().flight().retreatRoute(perceivedFix(source).at(), reach);
         boolean back = route != null && SurfaceApproach.startRetreat(entity, route, 1.1);
         GameplayLog.event(entity, "social", "puff flinch broke meal source={} stepBack={} reach={}", source.getUUID(), back, reach);
     }
@@ -216,6 +225,7 @@ public final class PeerDefense extends Goal {
             puffBack = false;
             boolean fresh = attacker != aggressor;
             attacker = aggressor;
+            attackerEvidence.perceive(aggressor, entity.level().getGameTime(), ATTACKER_MEMORY, false, aggressor.profile().dangerToYukkuri(), true);
             until = entity.level().getGameTime() + 240;
             if (fresh) strikeWait = 12;
             entity.groupInteraction().stop();
@@ -290,19 +300,39 @@ public final class PeerDefense extends Goal {
         return true;
     }
 
+    private ThreatEvidence.Fix perceivedFix(YukkuriEntity source) {
+        long now = entity.level().getGameTime();
+        boolean predator = source.profile().dangerToYukkuri();
+        if (Senses.sees(entity, source)) {
+            return ThreatEvidence.Fix.of(source, now, false, predator);
+        }
+        return new ThreatEvidence.Fix(source.getUUID(), source.position(), now, null, false, predator);
+    }
+
+    private ThreatEvidence.Fix attackerFix() {
+        if (attacker == null) return null;
+        long now = entity.level().getGameTime();
+        if (Senses.sees(entity, attacker)) {
+            attackerEvidence.perceive(attacker, now, ATTACKER_MEMORY, false, attacker.profile().dangerToYukkuri(), false);
+        }
+        return attackerEvidence.fix(now);
+    }
+
     private void retreat(String reason) {
-        var threat = attacker;
+        var threatId = attacker.getUUID();
+        var fix = attackerFix();
         decision = reason;
         stop();
-        entity.fleeFrom(threat);
+        entity.fleeFrom(fix);
         GameplayLog.event(entity, "social", "self defense retreat attacker={} reason={} health={}/{} energy={}",
-                threat.getUUID(), reason, entity.getHealth(), entity.getMaxHealth(), entity.life().energy());
+                threatId, reason, entity.getHealth(), entity.getMaxHealth(), entity.life().energy());
     }
 
     private boolean valid() {
-        return entity.isAlive() && !entity.inert() && !entity.body().dying() && !entity.life().isSleeping()
+        var fix = attackerFix();
+        return fix != null && entity.isAlive() && !entity.inert() && !entity.body().dying() && !entity.life().isSleeping()
                 && !entity.isOnFire() && !entity.isInWaterOrBubble() && !entity.isPanicking()
-                && entity.distanceToSqr(attacker) <= 144 && entity.level().getGameTime() < until;
+                && fix.distanceSqr(entity) <= 144 && entity.level().getGameTime() < until;
     }
 
     @Override public boolean canUse() {
@@ -319,17 +349,23 @@ public final class PeerDefense extends Goal {
     @Override public void tick() {
         if (!canUse()) return;
         var target = attacker;
-        entity.getLookControl().setLookAt(target, 30, 30);
-        if (puffBack) { EcologyMovement.halt(entity); return; }
+        var fix = attackerFix();
+        if (fix == null) { stop(); return; }
+        if (fix.perceived()) entity.getLookControl().setLookAt(fix.live(), 30, 30);
+        else entity.getLookControl().setLookAt(fix.at().x, fix.at().y, fix.at().z, 30, 30);
+        if (puffBack) { chaseTravel.stop(); EcologyMovement.halt(entity); return; }
         double reach = (entity.getBbWidth() + target.getBbWidth()) * .5 + .18;
-        if (entity.distanceToSqr(target) > reach * reach || !entity.hasLineOfSight(target)) {
-            if (entity.tickCount % 10 == 0) {
-                boolean path = entity.life().navigate(target.blockPosition(), 1.2, false);
-                if (!path) GameplayLog.limited(entity, "social", "defense_path", 100,
-                        "self defense approach blocked attacker={} distanceSqr={}", () -> new Object[]{target.getUUID(), entity.distanceToSqr(target)});
-            }
+        if (fix.distanceSqr(entity) > reach * reach || !fix.perceived() || !entity.hasLineOfSight(fix.live())) {
+            if (!fix.perceived() && fix.distanceSqr(entity) <= reach * reach) { chaseTravel.stop(); return; }
+            var at = fix.at();
+            if (!chaseTravel.admits(entity, at)) return;
+            var res = chaseTravel.tick("peer_defense_chase", entity, at, 1.2, until,
+                    () -> entity.position().distanceToSqr(at) <= reach * reach);
+            if (res == IntentRunner.Result.EXHAUSTED) GameplayLog.limited(entity, "social", "defense_path", 100,
+                    "self defense approach blocked attacker={} distanceSqr={}", () -> new Object[]{fix.id(), fix.distanceSqr(entity)});
             return;
         }
+        chaseTravel.stop();
         entity.getNavigation().stop();
         if (strikeWait > 0) return;
         strikeWait = 30;
@@ -351,6 +387,8 @@ public final class PeerDefense extends Goal {
         GameplayLog.event(entity, "social", "self defense ended attacker={} decision={} health={} energy={}",
                 attacker.getUUID(), decision, entity.getHealth(), entity.life().energy());
         attacker = null;
+        attackerEvidence.clear();
+        chaseTravel.stop();
         puffBack = false;
         entity.getNavigation().stop();
     }
