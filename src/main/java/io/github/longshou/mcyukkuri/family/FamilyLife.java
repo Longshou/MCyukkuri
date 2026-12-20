@@ -1901,11 +1901,12 @@ public final class FamilyLife {
         return parent.family().isBeckoning() && heardBeckon(parent)
                 ? SurfaceApproach.beside(entity, parent, (entity.getBbWidth() + parent.getBbWidth()) / 2 + .05, 1.2) : null;
     }
-    /** Early movement practice yields to an actual parent's beckon this child heard; ordinary family-follow owns the approach. */
+    /** Early movement practice yields to an actual parent's beckon this child heard, or a parent it sees visibly preparing or boarding a hat; ordinary family-follow owns the approach. */
     boolean gathering() {
         for(var id:new UUID[]{mother,father})if(id!=null&&level().getEntity(id) instanceof YukkuriEntity parent
                 &&parent.isAlive()&&entity.distanceToSqr(parent)<FAMILY_SEARCH_RANGE*FAMILY_SEARCH_RANGE
-                &&parent.family().isBeckoning()&&heardBeckon(parent))return true;
+                &&(parent.family().isBeckoning()&&heardBeckon(parent)
+                        ||FamilyTether.settingOut(parent)&&Senses.sees(entity,parent)))return true;
         return false;
     }
     private double familyRadiusSqr() {

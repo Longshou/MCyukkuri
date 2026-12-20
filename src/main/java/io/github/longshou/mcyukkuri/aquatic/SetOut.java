@@ -47,7 +47,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Setting out (出航; SOFT, ordinary wants wait while danger, rescue, birth and missing-child checks preempt immediately): with her stick (tucked in the hat, or
+ * Setting out (出航; SOFT, with only the short fragile boarding-to-seated stretch HARD against ordinary wants; danger, rescue, birth and missing-child checks always preempt immediately): with her stick (tucked in the hat, or
  * one picked up nearby, lying or afloat beside the bank; with none in reach she sets out without) she walks to a bank edge beside
  * calm water with room for the hull (the nearest one carrying a hull within {@link Waters#FAR} blocks when none is within berth
  * reach, calling for the young that follow on their own between strides of a few blocks), sets her hat down on the water
@@ -118,7 +118,13 @@ final class SetOut implements Intent {
 
     @Override public String id() { return "set_out"; }
     @Override public long deadline() { return started + DEADLINE; }
-    @Override public Commitment commitment() { return Commitment.SOFT; }
+    @Override public Commitment commitment() {
+        var hat = AquaticLife.hat(owner);
+        // Only the short fragile physical stretch from boarding the hat until seated is HARD; the rest of departure stays SOFT.
+        // Urgent offers (dangers, rescue, birth, departure count) still preempt HARD immediately.
+        if (hat != null && AquaticLife.aboard(owner, hat) && !hat.settled(owner)) return Commitment.HARD;
+        return Commitment.SOFT;
+    }
     /** The birth's own lead forbids a departure once labour is due ashore: the departure ends at its next interruptible boundary. */
     @Override public boolean valid() { return !owner.family().shoreBirthDue(); }
     Vec3 gatherAt(YukkuriEntity child) {

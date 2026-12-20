@@ -40,6 +40,9 @@ public final class PlaceProp implements Action {
 
     @Override public String id() { return ID; }
 
+    /** Whether this placement handles the prop with the given id (e.g. {@code "hat"}). */
+    public boolean isProp(String propId) { return propId.equals(prop.id()); }
+
     @Override public Feasibility check(YukkuriEntity body) {
         if (!prop.worn()) return Feasibility.of(Reason.NO_TOOL, 0, "prop_not_worn");
         // The hat never moves with children on its brim or in the braid that would carry it.

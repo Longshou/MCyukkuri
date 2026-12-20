@@ -10,6 +10,8 @@ import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.Outcome;
 import io.github.longshou.mcyukkuri.motor.action.Gesture;
+import io.github.longshou.mcyukkuri.motor.action.Hop;
+import io.github.longshou.mcyukkuri.motor.action.PlaceProp;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.ForageTrip;
 import io.github.longshou.mcyukkuri.social.Temperament;
@@ -180,9 +182,17 @@ final class FamilyTether {
         return null;
     }
 
-    /** She is going away from it: sitting in her hat afloat, or beckoning her young before she sails (observed, never reading her intent). */
+    /** Visibly preparing or aboard a hat boat: seated on an afloat hat, setting her hat down, or hopping onto a placed hat. */
+    static boolean settingOut(YukkuriEntity parent) {
+        if (parent.getVehicle() instanceof PlacedHatEntity hat && hat.afloat()) return true;
+        var action = parent.motor().current();
+        return action instanceof PlaceProp p && p.isProp("hat")
+                || action instanceof Hop hop && hop.host() instanceof PlacedHatEntity;
+    }
+
+    /** She is going away from it: sitting in her hat afloat, setting her hat down, hopping onto a placed hat, or beckoning her young before she sails (observed, never reading her intent). */
     private boolean leaving(YukkuriEntity parent) {
-        return parent.getVehicle() instanceof PlacedHatEntity hat && hat.afloat()
+        return settingOut(parent)
                 || parent.family().isBeckoning() && entity().family().heardBeckon(parent);
     }
 

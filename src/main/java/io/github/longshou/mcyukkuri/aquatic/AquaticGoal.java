@@ -377,6 +377,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean runningCount = runner != null && runner.intent() instanceof Count c && !c.satisfied();
         var runningC = runningCount ? (Count) runner.intent() : null;
         if (!aboard) {
+            if (resumeAboard) { resumeDeparture = false; resumeAshore = resumeAboard = resumeAfterWait = false; }
             // labour's shore requirement is urgent unless saving a drowning child: it comes before every ordinary want, a committed departure included
             if (birth && hat != null && !Ashore.landed(body, hat)) out.add(Desire.of(DOMAIN, "come_ashore", floor(birthWant),
                     () -> List.of(cellOrZero(AquaticLife.hat(body)), body.family().shoreBirthDue()),
