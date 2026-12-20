@@ -132,7 +132,7 @@ public final class LeadFollow extends DriveGoal {
         var at = animal.position();
         stillTicks = lastAt != null && at.distanceToSqr(lastAt) < 1e-4 ? stillTicks + 1 : 0;
         lastAt = at;
-        trailing = free() && !LeadPace.settled(stillTicks) && LeadPace.trailing(trailing, animal.distanceTo(owner), comfort);
+        trailing = unoccupied() && !LeadPace.settled(stillTicks) && LeadPace.trailing(trailing, animal.distanceTo(owner), comfort);
         hopping = trailing && !BodyAbility.cannotSpring(animal) && animal.childhood().canJump();
     }
 
@@ -169,12 +169,16 @@ public final class LeadFollow extends DriveGoal {
         return held != null && held.executor() == this;
     }
 
-    /** What vanilla's close-range follow would already do: only while it is free to follow, never over a need, a meal, sleep, a lock or a panic. */
-    private boolean free() {
+    /** What vanilla's close-range follow would already do: only while it is free to follow, never over a need, a meal, sleep, a lock or a panic.
+     *  A hop's airborne ticks are still the same run. */
+    private boolean unoccupied() {
         return !animal.life().hasUrgentNeed() && !animal.pet().busy() && animal.life().mealTicks() == 0 && !animal.isCommandPlaying()
                 && !animal.operations().active() && !animal.isPanicking() && !animal.life().isSleeping()
-                && animal.onGround() && !animal.isPassenger();
+                && !animal.isPassenger();
     }
+
+    /** {@link #unoccupied} and standing on the ground (a bout, an answer or a turn start from the floor). */
+    private boolean free() { return unoccupied() && animal.onGround(); }
 
     // ---- the offers ----
 
@@ -280,7 +284,7 @@ public final class LeadFollow extends DriveGoal {
         if (!trailing) {
             // Caught up after a hurry or a pull: the relief waits for its line a little. An episode that ends with the body standing
             // still far out is a blocked body, not a relieved one: it is logged as stuck and gets no relief.
-            if (shown && free()) {
+            if (shown && unoccupied()) {
                 if (distance <= LeadPace.CAUGHT_UP) return relief(owner, distance) || ++reliefWaited > RELIEF_PATIENCE;
                 if (LeadPace.settled(stillTicks)) GameplayLog.event(animal, "lead", "hop ended reason=stuck distance={} still={}", String.format("%.2f", distance), stillTicks);
             }
