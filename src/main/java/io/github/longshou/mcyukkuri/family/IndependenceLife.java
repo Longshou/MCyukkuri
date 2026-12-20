@@ -227,7 +227,12 @@ public final class IndependenceLife extends DriveGoal {
 
     @Override protected List<Desire> wants() {
         var held = entity.drive().held();
-        if (held != null && held.executor() == this && task != Task.NONE) return List.of(held.desire());
+        if (held != null && held.executor() == this && task != Task.NONE) {
+            if (task == Task.FAREWELL || task == Task.DEPART)
+                return List.of(Desire.offer("family", "independence_depart", null, 75, 0, Tier.ORDINARY,
+                        () -> List.of(entity.blockPosition()), () -> "depart"));
+            return List.of(held.desire());
+        }
         if (!eligible()) return List.of();
         return List.of(Desire.offer("family", "independence_depart", null, 55, 0, Tier.ORDINARY,
                 () -> List.of(entity.blockPosition()), () -> "depart"));

@@ -788,8 +788,10 @@ public final class FamilyLife {
     public boolean flying(){return launchInFlight();}
     /** The hat does not collide with its own incoming passenger: a newborn launched into it. */
     public boolean boardingThrough(PlacedHatEntity hat){ return awaitingLanding&&launch!=null&&hat!=null&&hat.getUUID().equals(launch.hat()); }
-    /** The body's own decision-tick owner of its birth actions (the launch, the rim roll, the impact bounce, the welcome hop). */
+    /** The body's own decision-tick owner of its birth actions (the launch, the rim roll, the impact bounce). */
     private static final MotorOwner BIRTH_BODY=new MotorOwner(){@Override public String ownerId(){return "birth_body";}@Override public boolean active(){return true;}};
+    /** Cosmetic greeting turn or welcome hop: yields immediately when a goal needs the motor. */
+    private static final MotorOwner BIRTH_GREET=new MotorOwner(){@Override public String ownerId(){return "birth_greet";}@Override public boolean active(){return false;}};
     /** The one drawn birth impulse, kept (and saved) exactly as drawn; the body leaves on its own first decision tick. */
     void launch(BirthLaunch.Plan plan,FamilyData.Brood brood,int index,PlacedHatEntity hat){
         launch=plan;launched=false;
@@ -806,12 +808,12 @@ public final class FamilyLife {
             if(task==Task.ATTEND&&activeAttendee instanceof BirthAttendance ba&&!ba.inPlace())return false;
             // A catcher in its birth role hops from its own Attend instead: one owner of that hop.
             var hello=greetHop();
-            if(hello!=null&&level().getGameTime()-hello.tick()==30&&birthRole()==null)entity.motor().run(BIRTH_BODY,new Gesture(Gesture.Kind.HOP_SMALL));
+            if(hello!=null&&level().getGameTime()-hello.tick()==30&&birthRole()==null)entity.motor().run(BIRTH_GREET,new Gesture(Gesture.Kind.HOP_SMALL));
             else if(greetee() instanceof YukkuriEntity other){
                 // Only on an idle motor (a running Face is left to finish), and only once it is off by more than GREET_TURN.
                 float yaw=SurfaceApproach.yaw(entity.position(),other.position());
                 // Face completes on the body yaw, so the same yaw is what tells whether a turn is still owed.
-                if(!CareApproach.seatedWith(entity,other)&&Math.abs(Mth.wrapDegrees(yaw-entity.yBodyRot))>GREET_TURN)entity.motor().run(BIRTH_BODY,new Face(yaw));
+                if(!CareApproach.seatedWith(entity,other)&&Math.abs(Mth.wrapDegrees(yaw-entity.yBodyRot))>GREET_TURN)entity.motor().run(BIRTH_GREET,new Face(yaw));
             }
             return false;
         }
