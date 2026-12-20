@@ -3681,10 +3681,12 @@ add('wheel_gripped', 'town', '轮盘：用力抓着时的抓握盘', '轮盘：�
                        r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET [^\n]*acts_as=[^ \n]*\blay_down>roll\b',
                        r'operation ended; actor=\S+ pose=SUPINE [^\n]*reason=rolled', r'operation started; actor=\S+ pose=ROLL ',
                        r'care result; actor=\S+ action=ROLL success=true',
-                       r'\[action\][^\n]*start id=operation_roll owner=operation_roll '],
+                       r'\[action\][^\n]*start id=operation_roll owner=operation_roll ',
+                       r'operation ended; actor=\S+ pose=ROLL elapsed=(?:[2-4]\d|50) remaining=\d+ reason=(?:timeout|operator_unreachable)',
+                       r'\[action\][^\n]*end id=operation_roll outcome=INTERRUPTED why=(?:timeout|operator_unreachable)'],
                forbid=[_HELD_ENDS % 'GRIP', r'\[interaction\][^\n]*wheel_open [^\n]*shown=[^ \n]*\broll\b',
                        r'interaction refused; player=\S+ action=(?:roll|lay_down) ',
-                       r'operation ended; [^\n]*pose=ROLL [^\n]*reason=motor_refused\b']))
+                       r'operation ended; [^\n]*pose=ROLL [^\n]*reason=(?:motor_refused|motor_ended)\b']))
 
 _carried_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
                  (10, f'yukkuri scenario owner_at {_wheel_pet} watch'),
