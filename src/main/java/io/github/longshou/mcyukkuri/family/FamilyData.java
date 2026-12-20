@@ -26,6 +26,7 @@ import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -41,12 +42,14 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import io.github.longshou.mcyukkuri.house.HouseNestBlockEntity;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.notebook.SurvivalProgress;
@@ -245,12 +248,19 @@ public final class FamilyData extends SavedData {
         return YukkuriPersonality.inheritBirth(child.id,child.variant,first.life().personality(),
                 second==null?null:second.life().personality(),deficient,kind);
     }
+    private static final Factory<FamilyData> FACTORY = new Factory<>(FamilyData::new, FamilyData::load);
+    private static final Map<MinecraftServer, FamilyData> CACHE = new IdentityHashMap<>();
     private final Map<UUID, Brood> broods = new HashMap<>();
     private final Set<UUID> spawning = new HashSet<>();
     public static FamilyData get(ServerLevel level) {
-        return level.getServer().overworld().getDataStorage().computeIfAbsent(
-                new Factory<>(FamilyData::new, FamilyData::load), "mcyukkuri_families");
+        var server = level.getServer();
+        var cached = CACHE.get(server);
+        if (cached != null) return cached;
+        var loaded = server.overworld().getDataStorage().computeIfAbsent(FACTORY, "mcyukkuri_families");
+        CACHE.put(server, loaded);
+        return loaded;
     }
+    public static void stopped(ServerStoppedEvent event) { CACHE.remove(event.getServer()); }
     public Person person(UUID id) { return id == null ? null : people.get(id); }
     int dependents(YukkuriEntity parent) {
         var level = (ServerLevel) parent.level();
