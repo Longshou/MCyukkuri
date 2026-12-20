@@ -131,6 +131,12 @@ final class Courtship {
         return leader!=null&&leader.courtship().climax();
     }
 
+    /** The two are in rear contact: a round under way ends by what the pair does, not by the heat window or a want running out. */
+    private boolean touching() {
+        var leader=leader();
+        return leader!=null&&leader.courtship().courtContactTicks>0;
+    }
+
     int roundTimeCap() {
         var leader=leader();
         return leader!=null&&leader.courtship().courtContactTicks>0 ? ROUND_TICKS+leader.courtship().requiredTicks() : ROUND_TICKS;
@@ -446,7 +452,7 @@ final class Courtship {
     boolean stillWanted() {
         var peer=o.target();
         if(peer==null)return false;
-        if(climax())return leader()!=null&&safeContact(peer);
+        if(touching())return safeContact(peer);
         if(canReproduceWith(peer))return true;
         if(declinedRound)return declinedPairing(peer);
         return returning&&pairingAllowed(peer)&&inComebackRange(peer);
@@ -587,6 +593,6 @@ final class Courtship {
     }
 
     boolean canReceive() {
-        return finishingContact()?safeContact(o.target()):canReproduceWith(o.target())||answeringDecline();
+        return touching()?safeContact(o.target()):canReproduceWith(o.target())||answeringDecline();
     }
 }

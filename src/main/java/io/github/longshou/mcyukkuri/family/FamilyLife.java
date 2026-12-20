@@ -128,8 +128,14 @@ public final class FamilyLife {
     public boolean searchingFood() { return task == Task.FEED_CHILD && feeding.carrying().isEmpty(); }
     /** The held errand's strength now: a feed that has found no food yet weighs less than one with the meal in hand. */
     public Desire heldDesire(Desire held) {
+        // The climax is the one irreversible stretch of a courtship: it is held as an urgent want, so only a stronger urgent one
+        // (an emergency) breaks it and a corpse's smell, a bed or a meal does not.
+        if (courtship.finishingContact())
+            return Desire.offer("family", held.intentId(), null, COURT_CLIMAX_DESIRE, 0, Tier.URGENT, () -> entity.blockPosition(), () -> "court_climax");
         return searchingFood() ? familyOffer(held.intentId(), 45, "feed_search") : held;
     }
+    /** Above a corpse's avoidance for any ordinary stench, below a young's protection (85): a child in danger still breaks it. */
+    private static final double COURT_CLIMAX_DESIRE = 80;
     private final YukkuriEntity entity;
     private Stage stage=Stage.ADULT;
     private long maturity=GrowthTiming.ADULT_START, age=maturity+1, nourishment=maturity,
