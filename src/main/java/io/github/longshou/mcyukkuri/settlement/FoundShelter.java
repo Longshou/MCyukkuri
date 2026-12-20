@@ -84,6 +84,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.family.Beckoning;
+import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
@@ -143,7 +145,8 @@ public final class FoundShelter implements MotorOwner {
     private Action drapeAction;
     private boolean decidedSelfFirst;
     private int babyWaitTicks;
-    private YukkuriEntity beckoned;
+    private final Beckoning beckon;
+    private final GoTo.Travel travel = new GoTo.Travel();
     private Vec3 aim;
     private Phase phase;
     private long nextScan, deadline, began;
@@ -151,7 +154,7 @@ public final class FoundShelter implements MotorOwner {
     private UUID yieldingRival;
     private long warnUntil;
 
-    public FoundShelter(YukkuriEntity body) { this.body = body; }
+    public FoundShelter(YukkuriEntity body) { this.body = body; beckon = new Beckoning(body); }
     private ServerLevel level() { return (ServerLevel)body.level(); }
     private long now() { return level().getGameTime(); }
     @Override public boolean active() { return shelter != null || gap != null; }
@@ -450,7 +453,7 @@ public final class FoundShelter implements MotorOwner {
     }
 
     /** What a look found: a carton to go to, a street spot, or a wind gap (one of them). */
-    private record Spot(ShelterBlockEntity carton, Street street, BlockPos gap) {}
+    private record Spot(ShelterBlockEntity carton, Street street, BlockPos gap, Paper paper) {}
     private record Street(BlockPos pos, StreetSpot kind, Vec3 stand, Vec3 launch) {}
     private final Sighting<Spot> seen = new Sighting<>();
 
@@ -465,13 +468,15 @@ public final class FoundShelter implements MotorOwner {
     private Spot survey() {
         var here = body.blockPosition();
         var found = findUsableShelter(here, false);
-        if (found != null) return new Spot(found, null, null);
+        if (found != null) return new Spot(found, null, null, null);
         if (now() >= streetAfter && streetUser(body)) {
             var street = findStreet(here);
-            if (street != null) return new Spot(null, street, null);
+            if (street != null) return new Spot(null, street, null, null);
         }
         var cell = findGap(here);
-        return cell == null ? null : new Spot(null, null, cell);
+        if (cell == null) return null;
+        // The paper is looked for here, with the gap (a gap with paper in it needs none): the start only goes for what the look found.
+        return new Spot(null, null, cell, paperAt(cell) ? null : findPaper(here, cell).paper());
     }
 
     private boolean live(Spot spot) {
@@ -514,7 +519,10 @@ public final class FoundShelter implements MotorOwner {
         drapeAction = null;
         decidedSelfFirst = false;
         babyWaitTicks = 0;
-        if (!paperAt(gap) && tryAdvancePaperFetch(here) == SearchBudget.Result.FOUND) return true;
+        if (spot.paper() != null) {
+            beginPaperFetch(spot.paper(), false);
+            return true;
+        }
         enterGap();
         GameplayLog.event(body, "habitat", "wind cover approach at={}", gap);
         return true;
@@ -672,8 +680,8 @@ public final class FoundShelter implements MotorOwner {
         return body.skills().knows(Ability.PAPER_COVER) && needsSelfCover();
     }
 
-    private boolean wantsPaperBedding() {
-        return body.life().temperature().cold() && !paperAt(gap);
+    private boolean wantsPaperBedding(BlockPos cell) {
+        return body.life().temperature().cold() && !paperAt(cell);
     }
 
     private List<ItemEntity> coverPaperAt(BlockPos pos) {
@@ -805,7 +813,9 @@ public final class FoundShelter implements MotorOwner {
                 .stream().min(Comparator.comparingDouble(body::distanceToSqr)).orElse(null);
     }
 
-    private YukkuriEntity coldUncoveredBabyEnteringSameGap() {
+    private YukkuriEntity coldUncoveredBabyEnteringSameGap() { return coldUncoveredBabyEntering(gap); }
+
+    private YukkuriEntity coldUncoveredBabyEntering(BlockPos gap) {
         if (gap == null || !body.family().adult() || familyDutyPreempts(false)) return null;
         return level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(TravelRange.NURSE_RADIUS),
                         c -> eligibleOwnColdBaby(c) && samePlainGap(gap, c.blockPosition())
@@ -969,13 +979,26 @@ public final class FoundShelter implements MotorOwner {
                 && !item.getPersistentData().getBoolean(BROUGHT_PAPER);
     }
 
+    /** Where paper can be fetched from: a loose item with the mouth stand beside it, or a stack face. */
+    private record Paper(ItemEntity item, BlockPull.Stand stack, Vec3 stand) {}
+
+    /** The body's own running step looks again for paper, and goes for it when it finds some. */
     private SearchBudget.Result tryAdvancePaperFetch(BlockPos origin) {
+        var found = findPaper(origin, gap);
+        if (found.result() != SearchBudget.Result.FOUND) return found.result();
+        beginPaperFetch(found.paper(), paperAt(gap));
+        return SearchBudget.Result.FOUND;
+    }
+
+    private record PaperLook(SearchBudget.Result result, Paper paper) {}
+
+    /** Looks for paper (spends the search budget, writes nothing else): the clock's look for a gap, or the resting body's own re-look. */
+    private PaperLook findPaper(BlockPos origin, BlockPos cell) {
         if (now() < nextPaperScan || body.life().holdingPaperCover() || !canPullPaper(body)
-                || !wantsSelfCover() && !wantsPaperBedding()
-                        && !(prefersBabyCover() && coldUncoveredBabyEnteringSameGap() != null))
-            return SearchBudget.Result.NOT_FOUND;
-        if (!SearchBudget.take(level(), body, Purpose.BEDDING)) return SearchBudget.Result.DEFERRED;
-        var event = paperAt(gap) ? "paper cover fetch source={} gap={}" : "wind cover paper approach source={} gap={}";
+                || !wantsSelfCover() && !wantsPaperBedding(cell)
+                        && !(prefersBabyCover() && coldUncoveredBabyEntering(cell) != null))
+            return new PaperLook(SearchBudget.Result.NOT_FOUND, null);
+        if (!SearchBudget.take(level(), body, Purpose.BEDDING)) return new PaperLook(SearchBudget.Result.DEFERRED, null);
         var options = new ArrayList<BlockPos>();
         int reach = TravelRange.search(body, RADIUS);
         var drops = level().getEntitiesOfClass(ItemEntity.class, new AABB(origin).inflate(reach, 2, reach),
@@ -987,10 +1010,7 @@ public final class FoundShelter implements MotorOwner {
                     : SurfaceApproach.beside(body, item.position(), reachFromFeet,
                             at -> ContactGeometry.inMouthReach(body, at, item));
             if (stand == null) continue;
-            loosePaper = item;
-            beginPaperFetch(stand);
-            GameplayLog.event(body, "habitat", event, item.getUUID(), gap);
-            return SearchBudget.Result.FOUND;
+            return new PaperLook(SearchBudget.Result.FOUND, new Paper(item, null, stand));
         }
         for (var pos : BlockPos.betweenClosed(origin.offset(-reach, -1, -reach), origin.offset(reach, 2, reach))) {
             if (refusing(pos) || !TravelRange.babyDestination(body, pos) || !canPullFromStack(body, pos)) continue;
@@ -1000,20 +1020,19 @@ public final class FoundShelter implements MotorOwner {
         options.sort(Comparator.comparingDouble(origin::distSqr));
         for (var pos : options.stream().limit(4).toList()) {
             var stand = BlockPull.stand(body, pos, triedSidesAt(pos));
-            if (stand != null) {
-                paperStand = stand;
-                beginPaperFetch(stand.feet());
-                GameplayLog.event(body, "habitat", event, stand.block(), gap);
-                return SearchBudget.Result.FOUND;
-            }
+            if (stand != null) return new PaperLook(SearchBudget.Result.FOUND, new Paper(null, stand, stand.feet()));
         }
         // Look for newly available sources later. Rejected faces stay excluded for this rest.
         nextPaperScan = now() + 80;
-        return SearchBudget.Result.NOT_FOUND;
+        return new PaperLook(SearchBudget.Result.NOT_FOUND, null);
     }
 
-    private void beginPaperFetch(Vec3 stand) {
-        aim = stand;
+    private void beginPaperFetch(Paper paper, boolean coverFetch) {
+        loosePaper = paper.item();
+        paperStand = paper.stack();
+        GameplayLog.event(body, "habitat", coverFetch ? "paper cover fetch source={} gap={}" : "wind cover paper approach source={} gap={}",
+                loosePaper != null ? loosePaper.getUUID() : paperStand.block(), gap);
+        aim = paper.stand();
         phase = Phase.PULL_PAPER;
         began = now();
         failures = 0;
@@ -1343,39 +1362,25 @@ public final class FoundShelter implements MotorOwner {
     }
 
     private Step beckonOrInspect() {
-        var family = body.family();
-        var child = shelter == null || beckoned != null ? null : family.childToBeckon(shelter::contains);
-        if (child == null) {
+        if (shelter == null || !beckon.begin(shelter::contains)) {
             GameplayLog.event(body, "habitat", "found no beckon shelter={}", target());
             return inspect();
         }
-        beckoned = child;
-        int patience = family.beckonPatience();
         phase = Phase.BECKON;
-        began = now();
-        deadline = began + patience;
-        family.beginBeckon(child.getUUID());
         GameplayLog.event(body, "habitat", "found beckon child={} distance={} patience={}",
-                child.getUUID(), body.distanceTo(child), patience);
+                beckon.child().getUUID(), body.distanceTo(beckon.child()), body.family().beckonPatience());
         return Step.ACTIVE;
     }
 
     private Step tickBeckon() {
-        var family = body.family();
-        if (!beckoned.isAlive() || beckoned.level() != level() || !body.life().canRecognize(beckoned)) {
-            family.endBeckon();
-            return inspect();
-        }
-        if (shelter.contains(beckoned.blockPosition()) || family.beckonAnswered(beckoned.getUUID()) && body.distanceToSqr(beckoned) <= 2.5 * 2.5) {
-            GameplayLog.event(body, "habitat", "found beckon answered child={} after={}", beckoned.getUUID(), now() - began);
-        } else if (now() >= deadline) {
-            GameplayLog.event(body, "habitat", "found beckon unanswered child={} calls={}", beckoned.getUUID(), family.beckonRounds());
-        } else {
-            SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), beckoned.position()));
-            family.beckon(beckoned.getUUID());
-            return Step.ACTIVE;
-        }
-        family.endBeckon();
+        var child = beckon.child();
+        var state = beckon.tick(shelter::contains);
+        if (state == Beckoning.State.CALLING) return Step.ACTIVE;
+        if (state == Beckoning.State.ANSWERED)
+            GameplayLog.event(body, "habitat", "found beckon answered child={} after={}", child.getUUID(), now() - beckon.began());
+        else if (state == Beckoning.State.UNANSWERED)
+            GameplayLog.event(body, "habitat", "found beckon unanswered child={} calls={}", child.getUUID(), beckon.rounds());
+        beckon.end();
         return inspect();
     }
 
@@ -1584,8 +1589,8 @@ public final class FoundShelter implements MotorOwner {
 
     public void stop() {
         if (!active()) return;
-        if (phase == Phase.BECKON) body.family().endBeckon();
-        beckoned = null;
+        beckon.reset();
+        travel.stop();
         body.motor().cancel(this, "found_cover_ended");
         body.life().releasePaperCover("left_cover");
         if (shelter != null && !shelter.isRemoved() && (exiting() || !shelter.contains(body.blockPosition())))
@@ -1635,6 +1640,15 @@ public final class FoundShelter implements MotorOwner {
                 .add(forward.scale(clearance - .5 + SurfaceApproach.ARRIVAL));
     }
 
+    /** The open-ground leg to {@code aim} (carton, street spot, gap or paper stand) is one route; only the lip and the lane inside a carton are stepped. */
+    private SurfaceApproach.Result route() {
+        return switch (travel.tick("found_cover", body, aim, 1, Math.max(now() + 40, began + 330), () -> SurfaceApproach.arrived(body, aim))) {
+            case DONE -> SurfaceApproach.Result.ARRIVED;
+            case RUNNING -> SurfaceApproach.Result.MOVING;
+            default -> SurfaceApproach.Result.BLOCKED;
+        };
+    }
+
     private SurfaceApproach.Result walk() {
         if (!body.onGround() && !body.isInWaterOrBubble()) return SurfaceApproach.Result.WAITING;
         // If a companion took the chosen spot, a free dry stand already reached under that roof is enough.
@@ -1655,7 +1669,7 @@ public final class FoundShelter implements MotorOwner {
             }
             if (SurfaceApproach.tryStraightStep(body, aim, 1)) return SurfaceApproach.Result.MOVING;
         }
-        if (shelter == null || !shelter.contains(body.blockPosition())) return SurfaceApproach.walkResult(body, aim, null, 1);
+        if (shelter == null || !shelter.contains(body.blockPosition())) return route();
         // A newly placed or lifted body has not landed yet. Its short step can be checked once its feet are down.
         if (!body.onGround()) return SurfaceApproach.Result.WAITING;
         if (SurfaceApproach.at(body, aim)) {

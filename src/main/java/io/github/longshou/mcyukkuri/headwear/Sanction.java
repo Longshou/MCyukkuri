@@ -300,7 +300,7 @@ public final class Sanction {
         double reach = (entity.getBbWidth() + target.getBbWidth()) * .5 + .45;
         double distance = entity.distanceToSqr(target);
         if (!declared) {
-            if (distance > 9 || !entity.hasLineOfSight(target)) { if (ticks % 10 == 1) entity.life().navigate(target.blockPosition(), 1.15, false); return; }
+            if (distance > 9 || !Senses.sees(entity, target)) { if (ticks % 10 == 1) entity.life().navigate(target.blockPosition(), 1.15, false); return; }
             declared = true; declareTicks = 30; entity.getNavigation().stop();
             String declareLine = reason.equals("monster") ? "hatless_monster" : hatlessReason() ? "hatless_sanction" : "settlement_drive";
             var declare = Facts.of(declareLine);
@@ -312,7 +312,7 @@ public final class Sanction {
             return;
         }
         if (declareTicks > 0) { declareTicks--; entity.getNavigation().stop(); return; }
-        if (distance > reach * reach || !entity.hasLineOfSight(target)) { if (ticks % 8 == 1) entity.life().navigate(target.blockPosition(), 1.25, false); return; }
+        if (distance > reach * reach || !Senses.sees(entity, target)) { if (ticks % 8 == 1) entity.life().navigate(target.blockPosition(), 1.25, false); return; }
         entity.getNavigation().stop();
         if (--actWait > 0) return;
         actWait = ACT_INTERVAL;

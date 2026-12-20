@@ -12,6 +12,7 @@ import io.github.longshou.mcyukkuri.family.FamilyLife.Stage;
 import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
 import io.github.longshou.mcyukkuri.human.GarbageBinBlock;
 import io.github.longshou.mcyukkuri.human.GarbageBinBlockEntity;
+import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.life.MealRoute;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.Toxins;
@@ -81,6 +82,8 @@ public final class GarbageSearch implements MotorOwner {
     private MealRoute braid;
     private Vec3 braidContact;
     private Shove stroke;
+    /** Every leg on foot (to the stand, round to the other side, away from a person, away with the loot) is this one route. */
+    private final GoTo.Travel travel = new GoTo.Travel();
 
     public GarbageSearch(YukkuriEntity body) { this.body = body; }
     private ServerLevel level() { return (ServerLevel)body.level(); }
@@ -148,6 +151,7 @@ public final class GarbageSearch implements MotorOwner {
         if (found == null || !wants0(found)) return false;
         point = found;
         aim = point.approach();
+        travel.stop();
         phase = Phase.WALK; deadline = now() + APPROACH_TICKS; rams = 0;
         GameplayLog.event(body, "forage", "garbage approach point={} tipped={}", point.bin().getBlockPos(), point.fall() == null);
         return true;
@@ -232,6 +236,7 @@ public final class GarbageSearch implements MotorOwner {
             if (body.motor().current() == stroke) return true;
             if (!(body.motor().last() instanceof Outcome.Done)) { decline("rummage_obstructed"); return false; }
             if (!body.habitat().carryingGarbage()) { stop(); return false; }
+            travel.stop();
             phase = Phase.CARRY;
             deadline = now() + 100;
             aim = DefaultRandomPos.getPosAway(body, 3, 1, Vec3.atCenterOf(pos));
@@ -341,6 +346,7 @@ public final class GarbageSearch implements MotorOwner {
         point = next;
         braid = null;
         aim = next.approach();
+        travel.stop();
         phase = Phase.WALK; deadline = now() + APPROACH_TICKS;
         GameplayLog.event(body, "forage", "garbage reroute point={} to={} why={}", next.bin().getBlockPos(), next.stand().toShortString(), why);
     }
@@ -412,6 +418,7 @@ public final class GarbageSearch implements MotorOwner {
         body.motor().cancel(this, "garbage_retreat");
         if (rummaging()) putDownScrap();
         Performances.play(body, "fear.garbage_retreat", Facts.of(""));
+        travel.stop();
         phase = Phase.RETREAT; deadline = now() + 100;
         aim = body.status().reactions().threat().flight().destination(from, 5);
     }
@@ -423,8 +430,11 @@ public final class GarbageSearch implements MotorOwner {
         GameplayLog.event(body, "forage", "garbage gave_up point={} reason={} rams={} cooldown=2400", pos, reason, rams);
     }
     private SurfaceApproach.Result walk() {
-        return phase == Phase.RETREAT ? SurfaceApproach.retreatResult(body, aim, null, 1)
-                : SurfaceApproach.walkResult(body, aim, null, 1);
+        return switch (travel.tick("garbage_walk", body, aim, 1, deadline, () -> SurfaceApproach.arrived(body, aim))) {
+            case DONE -> SurfaceApproach.Result.ARRIVED;
+            case RUNNING -> SurfaceApproach.Result.MOVING;
+            default -> SurfaceApproach.Result.BLOCKED;
+        };
     }
     private void putDownScrap() {
         refusedDrop = body.habitat().putDownMouthLoad() ? null : body.blockPosition();
@@ -443,6 +453,7 @@ public final class GarbageSearch implements MotorOwner {
         if (phase == Phase.CARRY || rummaging()) putDownScrap();
         point = null; aim = null; phase = null; rams = 0;
         braid = null; braidContact = null; stroke = null;
+        travel.stop();
         SurfaceApproach.stopWalking(body);
     }
 }

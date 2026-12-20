@@ -64,7 +64,7 @@ public final class Contempt {
                         y -> y != observer && y.isAlive() && !y.life().hasAccessory())
                 .stream().sorted(Comparator.comparingDouble(observer::distanceToSqr)).limit(6)
                 .map(y -> "#" + y.getId() + "[known=" + Recognition.recognizes(observer, y)
-                        + ",sight=" + observer.hasLineOfSight(y) + ",wait=" + observer.headwear().contactWait(y) + "]").toList();
+                        + ",sight=" + Senses.sees(observer, y) + ",wait=" + observer.headwear().contactWait(y) + "]").toList();
         return "perceives=" + perceives(observer) + " mobile=" + mobile(observer) + " nearby=" + String.join(",", nearby);
     }
 
@@ -79,7 +79,7 @@ public final class Contempt {
         var nearby = level.getEntitiesOfClass(YukkuriEntity.class, sightBox(observer),
                         y -> y != observer && y.isAlive() && !y.profile().dangerToYukkuri()
                                 && (kindOf(observer, y) != null)
-                                && observer.headwear().readyForHatlessContact(y) && observer.hasLineOfSight(y))
+                                && observer.headwear().readyForHatlessContact(y) && Senses.sees(observer, y))
                 .stream().sorted(Comparator.comparingDouble(observer::distanceToSqr)).toList();
         for (var target : nearby) {
             var kind = kindOf(observer, target);
@@ -101,7 +101,7 @@ public final class Contempt {
     static boolean stands(YukkuriEntity observer, Sighting sighting) {
         var target = sighting.target();
         return perceives(observer) && target.isAlive() && observer.distanceToSqr(target) <= (RANGE + 2) * (RANGE + 2)
-                && observer.hasLineOfSight(target) && observer.headwear().readyForHatlessContact(target)
+                && Senses.sees(observer, target) && observer.headwear().readyForHatlessContact(target)
                 && kindOf(observer, target) == sighting.kind();
     }
 
@@ -174,7 +174,7 @@ public final class Contempt {
         return !level.getEntitiesOfClass(YukkuriEntity.class, sightBox(observer),
                 other -> other != observer && other != target && other.isAlive() && !other.inert()
                         && !other.life().isSleeping() && !other.body().dying()
-                        && other.hasLineOfSight(observer) && other.hasLineOfSight(target)).isEmpty();
+                        && Senses.sees(other, observer) && Senses.sees(other, target)).isEmpty();
     }
 
     /**

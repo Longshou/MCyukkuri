@@ -26,6 +26,7 @@ import io.github.longshou.mcyukkuri.intent.DriveWeights;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -75,7 +76,7 @@ public final class HouseLife implements EcologyRoutine {
     private Phase planned;
     private int planTtl;
     private boolean settling;
-    private final List<Runnable> deferred = new ArrayList<>();
+    private final List<BooleanSupplier> deferred = new ArrayList<>();
     private static final int PLAN_TTL = 40;
     private static final String DOMAIN = "house";
     private boolean failed, active, tending, rested, careContact, feeding, lifting, hurry, denRest;
@@ -553,7 +554,13 @@ public final class HouseLife implements EcologyRoutine {
     private void settle() { settle(this::dropCarrying); }
     private void settle(Runnable work) { settling = true; later(work); }
     /** Work booked while planning waits for the start; a running routine's own steps do it at once. */
-    private void later(Runnable work) { if (active) work.run(); else deferred.add(work); }
+    private void later(Runnable work) { book(() -> { work.run(); return true; }); }
+    /** Work that can be refused when it is done (the nest's booking): while planning it is only kept, so the start answers for it. */
+    private boolean book(BooleanSupplier work) {
+        if (active) return work.getAsBoolean();
+        deferred.add(work);
+        return true;
+    }
     /** The clock's look: plans the routine's next step from what the body can see (a read of the world, no work on the mouth or the eggs). */
     private void look() {
         if (planned != null && (--planTtl <= 0 || !available())) forgetPlan();
@@ -587,7 +594,7 @@ public final class HouseLife implements EcologyRoutine {
         if (planned == null || !available()) return false;
         var step = planned; var work = List.copyOf(deferred);
         forgetPlanKeepingTargets();
-        work.forEach(Runnable::run);
+        for (var booked : work) if (!booked.getAsBoolean()) return false;
         active = true; failed = false; phase(step);
         return true;
     }
@@ -908,12 +915,12 @@ public final class HouseLife implements EcologyRoutine {
         if (best == null) return false;
         // The nest's booking is the start's work, not the look's: the chosen destination is only remembered until the routine is chosen.
         var destination = best;
-        later(() -> {
-            if (!source.beginEggRelocation(destination)) return;
+        return book(() -> {
+            if (!source.beginEggRelocation(destination)) return false;
             GameplayLog.event(entity,"house","egg relocation begin source={} destination={} eggs={}",source.getBlockPos(),destination.getBlockPos(),source.eggs());
             lifting = true;
+            return true;
         });
-        return true;
     }
     private void tickRelocate(HouseNestBlockEntity source) {
         var relocation = source.relocation();
