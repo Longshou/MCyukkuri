@@ -6,7 +6,6 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import static io.github.longshou.mcyukkuri.world.SearchBudget.generation;
 
 import io.github.longshou.mcyukkuri.world.SearchBudget.Purpose;
-import io.github.longshou.mcyukkuri.world.SearchBudget.Result;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
