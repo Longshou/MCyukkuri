@@ -1542,34 +1542,39 @@ public final class EmotionCourse {
             var stage = f.goalStage();
             if (stage == null) return List.of();
             if (f.legHugTicks > 0) {
-                return List.of(Desire.offer(DOMAIN, "leg_hug", f.legHugOwner, AFTERMATH_WANT, 0,
+                var owner = f.legHugOwner;
+                return List.of(Desire.offer(DOMAIN, "leg_hug", owner, AFTERMATH_WANT, 0,
                         io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
-                        () -> List.of(y.blockPosition(), f.legHugOwner), () -> "leg_hug"));
+                        () -> List.of(y.blockPosition(), owner == null ? "" : owner), () -> "leg_hug"));
             }
             if (f.aftermathWithdrawn && f.stage() != Stage.FADING) {
-                return List.of(Desire.offer(DOMAIN, "aftermath", f.aftermathKind, AFTERMATH_WANT, 0,
+                var aftermath = f.aftermathKind;
+                return List.of(Desire.offer(DOMAIN, "aftermath", aftermath, AFTERMATH_WANT, 0,
                         io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
-                        () -> List.of(y.blockPosition(), f.aftermathKind, withdrew), () -> "aftermath_withdraw"));
+                        () -> List.of(y.blockPosition(), aftermath == null ? "" : aftermath, withdrew), () -> "aftermath_withdraw"));
             }
+            var kind = f.kind;
+            var about = f.about;
+            var aboutKey = about == null ? "" : about;
             if (stage == Stage.PEAK) {
-                if (f.kind == Kind.TERROR) {
-                    return List.of(Desire.offer(DOMAIN, "peak_terror", f.about, TERROR_PEAK_WANT, 0,
+                if (kind == Kind.TERROR) {
+                    return List.of(Desire.offer(DOMAIN, "peak_terror", about, TERROR_PEAK_WANT, 0,
                             io.github.longshou.mcyukkuri.intent.Tier.URGENT,
-                            () -> List.of(f.kind, stage, f.about), () -> "terror_peak"));
+                            () -> List.of(kind, stage, aboutKey), () -> "terror_peak"));
                 }
-                if (f.kind == Kind.PARTING) {
-                    return List.of(Desire.offer(DOMAIN, "parting", f.about, PARTING_WANT, 0,
+                if (kind == Kind.PARTING) {
+                    return List.of(Desire.offer(DOMAIN, "parting", about, PARTING_WANT, 0,
                             io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
-                            () -> List.of(f.kind, stage, f.about), () -> "parting_gaze"));
+                            () -> List.of(kind, stage, aboutKey), () -> "parting_gaze"));
                 }
-                return List.of(Desire.offer(DOMAIN, "peak_grief", f.about, GRIEF_PEAK_WANT, 0,
+                return List.of(Desire.offer(DOMAIN, "peak_grief", about, GRIEF_PEAK_WANT, 0,
                         io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
-                        () -> List.of(f.kind, stage, f.about), () -> "grief_peak"));
+                        () -> List.of(kind, stage, aboutKey), () -> "grief_peak"));
             }
-            String id = f.kind == Kind.RAGE ? "rage" : "easing";
-            return List.of(Desire.offer(DOMAIN, id, f.about, EASING_WANT, 0,
+            String id = kind == Kind.RAGE ? "rage" : "easing";
+            return List.of(Desire.offer(DOMAIN, id, about, EASING_WANT, 0,
                     io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
-                    () -> List.of(f.kind, stage, f.about), () -> id));
+                    () -> List.of(kind, stage, aboutKey), () -> id));
         }
 
         @Override public Commitment commitment() { return Commitment.NONE; }
