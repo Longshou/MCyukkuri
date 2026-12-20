@@ -53,7 +53,7 @@ public final class Headcount {
         }
     }
 
-    private static final int CONVOY_HEARD = 2400, RETRY = 2400, CHECK_TICKS = 1500;
+    private static final int CONVOY_HEARD = 2400, RETRY = 2400;
     private final FamilyLife family;
     private final Map<UUID, Episode> episodes = new LinkedHashMap<>();
     private long fetchedAt = Long.MIN_VALUE / 2;
@@ -286,13 +286,6 @@ public final class Headcount {
         e.noticedAt = now();
         e.apart = true;
         GameplayLog.event(body(), "family", "headcount noticed missing={} basis={}", missing, basis.name().toLowerCase(Locale.ROOT));
-    }
-
-    /** Her own count has taken this child up (noticed it missing a moment ago, or decided to go for it): the land search leaves it to the
-     *  count's call, wait and walk, which would otherwise find its last sighting already searched and give up without looking. */
-    public boolean checking(UUID id) {
-        var e = episodes.get(id);
-        return e != null && (e.seek || e.noticedAt >= 0 && now() - e.noticedAt < CHECK_TICKS && missing(id));
     }
 
     public boolean missing(UUID id) {
