@@ -318,7 +318,8 @@ public final class GroupInteractionGoal {
                 return;
             }
             var result = approach.tick("bout_approach", entity, stand, .8, current.created + STALE,
-                    () -> entity.distanceToSqr(peer) <= contact * contact, peer);
+                    // Standing at the stand ends this walk too: a peer that slid on meanwhile is another stand, the next tick's.
+                    () -> entity.distanceToSqr(peer) <= contact * contact || SurfaceApproach.arrived(entity, stand), peer);
             if (result == IntentRunner.Result.EXHAUSTED) {
                 stop();
                 return;
