@@ -13,14 +13,14 @@
 ## 派活
 
 - 生命周期与合入统一走 `<py> scripts/pkg.py start|land|status|runtime`；门禁统一跑 `<py> scripts/gates.py --changed origin/main`；改脸部部件前跑 `scripts/face_part_impact.py`。
-- **模型分工**（每次显式指定模型与推理强度；Gemini 默认用 Helium `gemini-helium-*`，用户 12-20：「gemini以后默认用这个模型吧」）：
+- **模型分工**（每次显式指定模型与推理强度；Gemini 默认用 Helium `gemini-helium-*`，用户 12-20：「gemini以后默认用这个模型吧」；不用 DeepSeek，Claude 与 Gemini 交替作者与审查，用户 12-21：「之后不用deepseek了 claude和gemini交替吧」）：
 
   | 类型 | 首选 | 备选 | 推理强度 |
   | --- | --- | --- | --- |
-  | 核心玩法、修复与共用层 | Sonnet | Opus（极难根因/架构）；Gemini Helium | high |
+  | 核心玩法、修复与共用层 | Sonnet 或 Gemini Helium（交替） | Opus（极难根因/架构） | high |
   | 建模、美术、动作与共用层审查 | GPT 6.3 Astra | Gemini Helium / Opus / Sonnet（与作者不同模型） | high（难则 xhigh） |
   | 台词与配音 | Gemini hydrogen | Gemini Helium（见[台词写作](../DIALOGUE_WRITING.md)） | high |
-  | 文档、脚本与机械活 | DeepSeek 4.1 Flash | Gemini Helium（工作日 9:00–12:00、14:00–18:00 高峰价不用 DeepSeek） | low / medium |
+  | 文档、脚本与机械活 | Gemini Helium | Sonnet | low / medium |
 
 - **分层审查**：
   - 纯文档、台词、场景微调、独立单点小修：**免代码审查**，门禁与作者自查通过直接合入。
@@ -29,7 +29,7 @@
   - 冒烟只硬卡 **FLOOR**（崩溃、未声明死亡／溺水／饥饿、卡死或 400 次重复拒绝、空日志、守恒／刷出错误）与本包新引入回归；有合理解释的 PATH 变体、主线既有偶发（`FLAKY`／`MAIN-FLAKY`／`KNOWN`）或日志精度问题**一律不拦合入**、不加复测轮次。
   - 纯文档、台词、纯客户端不冒烟；分支上已确认 FLOOR 通过且无新问题时，合入直接运行 `<py> scripts/pkg.py land <名>`（不传 `--scene` 跳过重复冒烟）；合入后按批次后台跑 `<py> scripts/pkg.py runtime` 更新试玩运行包。
 - 任务说明保持简短：只写目标、用户验收要求、范围文件、硬门槛与验收场景。
-- 渠道与安全：Claude 用后台 Agent（注意 5h 额度），也可经 `.local/tools/agy_task.sh` 用 hakimi 自带额度的 `claude-opus-5-5-*`／`claude-sonnet-5-5-*`；DeepSeek 走 `.local/tools/cc_task.py`，Gemini 走 `.local/tools/agy_task.sh`，GPT 走 `.local/tools/codex_task.py`；禁用项由 `scripts/agent_guard.py` 拦截；冒烟与录像默认走 Colab 热池（`scripts/colab_pool.py`）。
+- 渠道与安全：Claude 用后台 Agent（注意 5h 额度），也可经 `.local/tools/agy_task.sh` 用 hakimi 自带额度的 `claude-opus-5-5-*`／`claude-sonnet-5-5-*`；Gemini 走 `.local/tools/agy_task.sh`，GPT 走 `.local/tools/codex_task.py`；禁用项由 `scripts/agent_guard.py` 拦截；冒烟与录像默认走 Colab 热池（`scripts/colab_pool.py`）。
 
 ## 与用户协作
 
