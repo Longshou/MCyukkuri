@@ -711,8 +711,13 @@ final class HabitatHomes {
             o.stop();
         }
     }
+    /** A body standing in the waterlogged den walks out by its dry doorway first, so the flooded cell it stands in does not decide the search. */
     private boolean routeFromGround(YukkuriEntity body, BlockPos target) {
-        var here=body.blockPosition();
+        if(routeFrom(body,body.blockPosition(),target))return true;
+        var den=relocationSearch==null?null:relocationSearch.oldCore;
+        return den!=null&&den.contains(body.blockPosition())&&routeFrom(body,den.entrance(),target);
+    }
+    private static boolean routeFrom(YukkuriEntity body, BlockPos here, BlockPos target) {
         for(int down=0;down<=2;down++) {
             var floor=here.below(down);
             if(body.life().dryStand(floor))return body.life().dryRouteFrom(floor,Set.of(target));

@@ -446,6 +446,7 @@ public final class HabitatLife {
     /** The household look: what the body made of its home the last time its work clock ran out. It remembers and never commits. */
     private List<Plan> looked=List.of();
     private int lookGeneration;
+    private BlockPos lookedAt;
     private static Plan plan(String id,Object target,BooleanSupplier start) { return new Plan(id,target,start); }
 
     /** The standing offers of this resident: the plans of the last look, and the raid check and recovery that cannot wait for the clock. */
@@ -453,10 +454,11 @@ public final class HabitatLife {
         if(carryingGarbage())return List.of();
         if(task==Task.RELOCATE)return canContinue()?List.of(offer("relocating",null,90,0)):List.of();
         if(!ready()||outingBlocksMaintenance()||homes.relocationPending())return List.of();
+        if(!Objects.equals(lookedAt,address()))looked=List.of(); // plans made for another address are stale
         if(wait==0) {
             wait=(int)(60/entity.species().traits().chore());
             lookGeneration++;
-            looked=routine();
+            looked=routine();lookedAt=address();
         }
         var urgent=prelude();
         var all=new ArrayList<>(urgent);
@@ -499,12 +501,19 @@ public final class HabitatLife {
         if(!item.isAlive()||item.hasPickUpDelay())return false;
         targetItem=item;task=Task.PICKUP;ticks=0;return true;
     }
+    /** The household moves only if, when it sets about it, the home it holds still has the deficit that made it look. */
+    private Plan relocatePlan() {
+        return plan("relocate",null,()->{
+            var now=shelter();
+            if(!homes.relocationWanted(now))return false;
+            homes.relocate(now);return task==Task.RELOCATE;});
+    }
     /** Read-only: everything the household could do now, in the order the old chores came. */
     private List<Plan> routine() {
         var out=new ArrayList<Plan>();
         var value=shelter();boolean housed=value!=null&&value.usable(entity);
         if(!housed&&homes.relocationWanted(value)) {
-            out.add(plan("relocate",null,()->{homes.relocate(value);return task==Task.RELOCATE;}));
+            out.add(relocatePlan());
             return out;
         }
         if(!housed) {
@@ -548,7 +557,7 @@ public final class HabitatLife {
             if(nestEligible(value))out.add(plan("nest",value.getBlockPos(),()->startNest(value)));
             if(homes.extensionWanted(value))out.add(plan("extension",value.getBlockPos(),()->homes.startExtension(value)));
             if(homes.relocationWanted(value)) {
-                out.add(plan("relocate",null,()->{homes.relocate(value);return task==Task.RELOCATE;}));
+                out.add(relocatePlan());
                 return out;
             }
         }
