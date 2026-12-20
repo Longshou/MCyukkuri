@@ -370,7 +370,7 @@ public final class ForageGoal extends Goal {
                 // Nothing to eat in reach and nowhere to walk: that is a fact about this ground, not a reason to ask again in ten ticks.
                 // The search ends (canContinueToUse) and stays ended while it would run unchanged. A refusal by a threat zone is no
                 // fact about the ground (the threat passes), so it is not remembered.
-                if (searchSpot == null && scanMissed && refused[2] == 0) {
+                if (searchSpot == null && (scanMissed || refused[3] == attempts) && refused[2] == 0) {
                     fruitless.remember(entity.getX(), entity.getZ(), reach, attempts);
                     String tell = showHunger();
                     GameplayLog.event(entity, "forage", "search came up empty reach={} attempts={} nutrition={} tell={}",
