@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.GlassPress;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.social.BondLevels;
@@ -79,8 +80,8 @@ public final class ShopWindow implements MotorOwner {
     private final GoTo.Travel travel = new GoTo.Travel();
     private DriveGoal goal;
 
-    // Passive perception memory written only by clock(): never commits work.
-    private UUID seenCustomer, seenSale;
+    // Passive perception memory written only by clock() / heardSale(): never commits work.
+    private UUID seenCustomer, seenSale, heardSale;
     private long nextScan, cooldownUntil, forgiveAt;
     private int rejections;
     /** The last neighbour whose sale it watched: one sale is answered once. */
@@ -147,11 +148,14 @@ public final class ShopWindow implements MotorOwner {
         if (!stock() || !Senses.awake(entity) || entity.inert()) {
             seenCustomer = null;
             seenSale = null;
+            heardSale = null;
             return;
         }
         var prevSale = seenSale;
         var prevCustomer = seenCustomer;
-        seenSale = findSale();
+        if (heardSale != null && liveSale(heardSale) == null) heardSale = null;
+        var sighted = findSale();
+        seenSale = sighted != null ? sighted : heardSale;
         seenCustomer = findCustomer();
         if (seenCustomer != null && !active()) {
             String busy = busy();
@@ -162,6 +166,22 @@ public final class ShopWindow implements MotorOwner {
         }
         if (!Objects.equals(seenSale, prevSale) || !Objects.equals(seenCustomer, prevCustomer))
             entity.drive().urgent();
+    }
+
+    /** Hearing counts as seeing: neighbours in the same shop who hear a sale reaction or call remember it for their chooser. */
+    public static void announceSale(ServerLevel level, YukkuriEntity sold) {
+        var shop = Custody.view(sold).owner();
+        if (shop == null) return;
+        for (var o : level.getEntitiesOfClass(YukkuriEntity.class, sold.getBoundingBox().inflate(SALE_RANGE, HEIGHT, SALE_RANGE),
+                y -> y != sold && y.isAlive() && ShopTrade.stockOf(y, shop)))
+            o.shopWindow().heardSale(sold);
+    }
+
+    private void heardSale(YukkuriEntity sold) {
+        if (!stock() || !Senses.awake(entity) || entity.inert() || sold.getUUID().equals(witnessed) || !ShopTrade.order(sold)) return;
+        if (!Senses.hears(entity, sold.getEyePosition(), null, Cue.DEPARTURE_CRY)) return;
+        heardSale = seenSale = sold.getUUID();
+        entity.drive().urgent();
     }
 
     /** Component interrupt handler (FRIGHT, COMMAND, HURT, PET_LOCK, DEATH, REMOVED). */
@@ -220,7 +240,7 @@ public final class ShopWindow implements MotorOwner {
             if (!(offer.desire().target() instanceof UUID id)) return false;
             if ("window_witness".equals(offer.desire().intentId())) {
                 var sold = liveSale(id);
-                if (sold == null || !Senses.sees(entity, sold)) return false;
+                if (sold == null || !(Senses.sees(entity, sold) || id.equals(heardSale))) return false;
                 beginWitness(sold, now);
                 return true;
             }
@@ -594,6 +614,7 @@ public final class ShopWindow implements MotorOwner {
     private void beginWitness(YukkuriEntity sold, long now) {
         var level = (ServerLevel) entity.level();
         witnessed = sold.getUUID();
+        if (sold.getUUID().equals(heardSale)) heardSale = null;
         // The buyer is whoever holds the sale; it may be away (an operator's purchase) or out of sight.
         var buyer = sold.pet().lockedBy() == null ? null : level.getPlayerByUUID(sold.pet().lockedBy());
         var p = entity.life().personality();

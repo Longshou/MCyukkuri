@@ -597,6 +597,7 @@ public final class ShopStaff {
             y.life().wakeForService(); // a sleeping animal is woken: the order or the move goes on
             y.getLookControl().setLookAt(staff, 30, 30);
             y.playAction("basket_in"); y.speak("basket_enter");
+            if (job.kind == Kind.BUY) ShopWindow.announceSale(level, y);
         }
         GameplayLog.event(staff, "shop", "action=job result=reach kind={} reach={} distance={} call_ticks={} target={} staff_at={} target_at={}", job.kind,
                 job.reachIn ? "through" : "hand", staff.position().distanceTo(point), callTicks,
@@ -637,7 +638,8 @@ public final class ShopStaff {
             staff.getNavigation().stop();
             ShopDoors.enter(staff, job.hatch.door());
             y.life().wakeForService();
-            if (job.kind != Kind.BUY) y.pet().lock(FETCH_LOCK, null);
+            if (job.kind == Kind.BUY) ShopWindow.announceSale(level, y);
+            else y.pet().lock(FETCH_LOCK, null);
             job.hatchApproach = new HatchApproach(job.hatch.inside());
             y.pet().direct(job.hatchApproach);
             staff.getLookControl().setLookAt(y, 30, 30);

@@ -256,6 +256,7 @@ public final class ShopTrade {
         y.playAction(joyful ? "joy_jump" : "bow");
         Performances.play(y, "joy.shop_chosen", Facts.of(guarded ? "hello" : line).band(guarded ? "guarded" : ""));
         y.getLookControl().setLookAt(p, 30, 30);
+        if (action.equals("buy_live")) ShopWindow.announceSale((ServerLevel) y.level(), y);
         GameplayLog.event(y, "shop", "action={} result={} shop={} buyer={} due={} reaction={} esteem={} wariness={} closeness={} fear={}",
                 action, result, shop.id, p.getUUID(), due, guarded ? "guarded_bow" : joyful ? "joyful" : "bow", esteem, wary, bond.closeness(), bond.fear());
     }
