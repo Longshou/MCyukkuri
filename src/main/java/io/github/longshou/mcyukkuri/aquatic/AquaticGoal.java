@@ -374,6 +374,11 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             if (birth && hat != null && !Ashore.landed(body, hat)) out.add(Desire.of(DOMAIN, "come_ashore", floor(birthWant),
                     () -> List.of(cellOrZero(AquaticLife.hat(body)), body.family().shoreBirthDue()),
                     () -> "birth_lead", () -> Ashore.come(body)).as(saving ? Tier.ORDINARY : Tier.URGENT));
+            // A running weather come_ashore stays offered on the bank until its hat is taken up, so weather:shelter waits for the landing to finish.
+            if (!birth && runner != null && "come_ashore".equals(runner.intent().id()) && hat != null && !Ashore.landed(body, hat) && AquaticLife.weatherAshore(body))
+                out.add(Desire.of(DOMAIN, "come_ashore", floor(Math.max(weather, num("wet_need", 70))),
+                        () -> List.of(cellOrZero(AquaticLife.hat(body)), AquaticLife.weatherAshore(body)),
+                        () -> "weather_landing", () -> Ashore.come(body)).as(Tier.URGENT));
 
             // A missing stick never keeps her ashore: SetOut takes one lying (or afloat beside the bank) within reach first, and afloat
             // she goes for sticks on the water or comes ashore for one (fetch_stick, come_ashore).

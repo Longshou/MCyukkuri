@@ -108,6 +108,7 @@ public final class Headwear implements MotorOwner {
     /** Runtime-only target-side scorn history within {@link ScornLadder#HISTORY_WINDOW} (not saved). */
     private int scornedRounds;
     private long lastScornedTick;
+    private long lastScornEventTick;
     private String lastScornEvent = "";
     /** Runtime-only avoidance of taunters after going numb or leaving (not saved). */
     private final Map<UUID, Long> scornAvoidUntil = new HashMap<>();
@@ -283,16 +284,16 @@ public final class Headwear implements MotorOwner {
         return scornedRounds;
     }
 
-    /** Target-side: the tick it last answered a scorn (0 when never). */
-    long lastScornedAt() { return lastScornedTick; }
+    /** Target-side: the tick of the last spoken scorn event recorded by this body (0 when never). */
+    long lastScornEventTick() { return lastScornEventTick; }
 
     /** Target-side: last spoken scorn event heard by this body within the window, or empty. */
     String lastScornEvent() {
-        return entity.level().getGameTime() - lastScornedTick > ScornLadder.HISTORY_WINDOW ? "" : lastScornEvent;
+        return entity.level().getGameTime() - lastScornEventTick > ScornLadder.HISTORY_WINDOW ? "" : lastScornEvent;
     }
 
-    void recordTargetScornEvent(String event) {
-        if (event != null && !event.isEmpty()) lastScornEvent = event;
+    void recordTargetScornEvent(String event, long tick) {
+        if (event != null && !event.isEmpty()) { lastScornEvent = event; lastScornEventTick = tick; }
     }
 
     /** Target-side: avoid approaching {@code taunter} for {@code ticks} after going numb or leaving. */
@@ -882,7 +883,7 @@ public final class Headwear implements MotorOwner {
             sawBare.put(entry.getUUID("Young"), entry.getLong("Since"));
         }
         if (shattered && shardToken == null) { shattered = false; lost = true; }
-        target = null; hatlessContacts.clear(); scornedRounds = 0; lastScornedTick = 0; lastScornEvent = ""; scornAvoidUntil.clear();
+        target = null; hatlessContacts.clear(); scornedRounds = 0; lastScornedTick = 0; lastScornEventTick = 0; lastScornEvent = ""; scornAvoidUntil.clear();
         gatherCheck="not_checked";gatherScanTick=-1;gatherCandidates=gatherReachable=0;
     }
 }

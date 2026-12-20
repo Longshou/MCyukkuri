@@ -186,7 +186,7 @@ public final class Contempt {
         return level.getEntitiesOfClass(YukkuriEntity.class, sightBox(observer),
                         y -> y != observer && y != target && y.isAlive() && y.headwear().act() != null && Senses.perceives(observer, y.getEyePosition(), null, Cue.PUFF) != null
                                 && y.headwear().act().target().equals(target.getUUID()) && !y.headwear().act().event().isEmpty()
-                                && y.headwear().act().tick() > target.headwear().lastScornedAt()
+                                && y.headwear().act().tick() > target.headwear().lastScornEventTick()
                                 && now - y.headwear().act().tick() <= ScornLadder.HISTORY_WINDOW)
                 .stream().max(Comparator.comparingLong(y -> y.headwear().act().tick())).map(y -> y.headwear().act().event())
                 .orElseGet(() -> target.headwear().lastScornEvent());
@@ -310,7 +310,7 @@ public final class Contempt {
 
     private static void scorned(YukkuriEntity self, YukkuriEntity observer, Act act, ServerLevel level) {
         var relations = YukkuriWorldData.get(level);
-        if (!act.event().isEmpty()) self.headwear().recordTargetScornEvent(act.event());
+        if (!act.event().isEmpty()) self.headwear().recordTargetScornEvent(act.event(), act.tick());
         // It thinks less of the scorner in turn.
         int regard = relations.affinity(self.getUUID(), observer.getUUID());
         if (regard > SCORN_FLOOR) relations.relate(self.getUUID(), observer.getUUID(), Math.max(SCORN, SCORN_FLOOR - regard));
