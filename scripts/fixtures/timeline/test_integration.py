@@ -139,10 +139,10 @@ class GatedChecks(unittest.TestCase):
     def test_gating_check_fail_is_a_scene_problem(self):
         orphan = smoke_checks.result('ORPHAN', 'fail', 'dependent orphaned in hazard', dict(u=ACTOR, t=40))
         self.assertEqual(smoke_museum.gated_problems([self.report(orphan)]),
-                         [('ORPHAN', f'ORPHAN dependent orphaned in hazard (actor={ACTOR} t=40)')])
+                         [('ORPHAN', f'ORPHAN dependent orphaned in hazard (actor={ACTOR} t=40)', 'FLOOR')])
         spawn = smoke_checks.result('SPAWN', 'fail', 'spawn obstructed/unsupported', None, drop=.2)
         self.assertEqual(smoke_museum.gated_problems([self.report(spawn)]),
-                         [('SPAWN', 'SPAWN spawn obstructed/unsupported (actor=None t=None)')])
+                         [('SPAWN', 'SPAWN spawn obstructed/unsupported (actor=None t=None)', 'FLOOR')])
 
     def test_report_only_checks_and_softer_verdicts_never_gate(self):
         for finding in (smoke_checks.result('ORPHAN', 'suspect', 'early scene refusal', dict(u=ACTOR, t=40)),
@@ -156,7 +156,7 @@ class GatedChecks(unittest.TestCase):
         report = self.report(smoke_checks.result('LOOP', 'fail', 'stalled worker', dict(u=ACTOR, t=10)),
                              smoke_checks.result('SPAWN', 'fail', 'first actor sample inside wall', dict(u=ACTOR, t=1)))
         self.assertEqual(smoke_museum.gated_problems([report]),
-                         [('SPAWN', f'SPAWN first actor sample inside wall (actor={ACTOR} t=1)')])
+                         [('SPAWN', f'SPAWN first actor sample inside wall (actor={ACTOR} t=1)', 'FLOOR')])
 
 
 if __name__ == '__main__':
