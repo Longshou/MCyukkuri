@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
+import io.github.longshou.mcyukkuri.dialogue.SpeechTurn;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -76,43 +77,17 @@ public final class Departure {
     private static final int[] EXIT_ANGLES = {0, 45, -45, 90, -90, 135, -135, 180};
 
     private final YukkuriEntity entity;
-    private final BooleanSupplier myTurn;
     private Terms terms;
     private Vec3 destination, outward, turnPos, approachAt;
     private int ticks, nextExit, extra, shockTicks, answerTicks, lookBacks, lookBackTicks, atDriver, approachStall, stall, intercedeWait, turnedAt = -TURN_SHOW;
+    private long turnExpiresAt;
     private double best, approachBest = Double.MAX_VALUE;
     private boolean resists, pleads, turned, rebuffed, listened, muttered;
     private Answer answer;
     private String failure = "";
 
-    /** Lines take turns among neighbours: a beat that speaks waits while anyone within {@code radius} is mid-line, at most {@code cap} asks. */
-    public static final class Turn implements BooleanSupplier {
-        private final YukkuriEntity entity;
-        private final int radius, cap;
-        private int waited;
-
-        public Turn(YukkuriEntity entity, int radius, int cap) {
-            this.entity = entity;
-            this.radius = radius;
-            this.cap = cap;
-        }
-
-        @Override public boolean getAsBoolean() {
-            long now = entity.level().getGameTime();
-            if (waited < cap && !entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(radius),
-                    y -> y != entity && y.isAlive() && y.speechEnd() > now).isEmpty()) {
-                waited++;
-                return false;
-            }
-            waited = 0;
-            return true;
-        }
-    }
-
-    /** {@code myTurn} says whether it may speak now (lines take turns); it is asked at the beats that speak. */
-    public Departure(YukkuriEntity entity, BooleanSupplier myTurn) {
+    public Departure(YukkuriEntity entity) {
         this.entity = entity;
-        this.myTurn = myTurn;
     }
 
     /** Decides the beats of a fresh departure from the individual's own character. */
@@ -125,6 +100,7 @@ public final class Departure {
         approachAt = null;
         turned = rebuffed = listened = muttered = false;
         turnedAt = -TURN_SHOW;
+        turnExpiresAt = 0;
         failure = "";
         resists = !terms.repeat() && t.is(Gate.PROTESTS_EXILE);
         // Whether it begs is its own character: attached or fond of the one driving it, and not too proud or selfish to ask.
@@ -151,6 +127,7 @@ public final class Departure {
         this.terms = terms;
         ticks = turned ? answerTicks : 0;
         turnedAt = -TURN_SHOW;
+        turnExpiresAt = 0;
         listened = false;
         nextExit = lookBackTicks = atDriver = approachStall = stall = intercedeWait = 0;
         best = 0;
@@ -220,15 +197,20 @@ public final class Departure {
         boolean speakingBeat = extra == 0 && (ticks == 1 && answerTicks > 0 && !terms.repeat()
                 || shockTicks > 0 && ticks == shockTicks + 1 && !terms.repeat()
                 || ticks == answerTicks + 1);
-        if (speakingBeat && !(entity.quiet() && myTurn.getAsBoolean())) {
-            if (driver != null && ticks <= answerTicks) entity.getLookControl().setLookAt(driver, 30, 30);
-            if (!listened && ticks == 1 && terms.severance() && !terms.repeat()) {
-                listened = true;
-                String face = SeveranceReaction.childListenFace(entity.life().personality().temperament(), resists, answer);
-                entity.forceReaction(face, "", FaceRules.Tier.MEDIUM);
+        if (speakingBeat) {
+            long now = entity.level().getGameTime();
+            if (turnExpiresAt == 0) turnExpiresAt = now + SpeechTurn.MAX_WAIT;
+            if (!entity.quiet() || entity.speechTurn(turnExpiresAt).defer()) {
+                if (driver != null && ticks <= answerTicks) entity.getLookControl().setLookAt(driver, 30, 30);
+                if (!listened && ticks == 1 && terms.severance() && !terms.repeat()) {
+                    listened = true;
+                    String face = SeveranceReaction.childListenFace(entity.life().personality().temperament(), resists, answer);
+                    entity.forceReaction(face, "", FaceRules.Tier.MEDIUM);
+                }
+                ticks--;
+                return Status.RUNNING;
             }
-            ticks--;
-            return Status.RUNNING;
+            turnExpiresAt = 0;
         }
         if (ticks <= answerTicks) {
             hold(driver);

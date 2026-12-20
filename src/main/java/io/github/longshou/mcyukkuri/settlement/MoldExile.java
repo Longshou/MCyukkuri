@@ -1,8 +1,15 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
+import io.github.longshou.mcyukkuri.dialogue.SpeechTurn;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.body.BodySigns;
 import io.github.longshou.mcyukkuri.cognition.Ability;
@@ -37,7 +44,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -49,14 +55,12 @@ import net.minecraft.world.phys.Vec3;
  * walks off with looks back the more attached it is, saying goodbye at the last; a young it leaves behind cries after it. Once
  * outside, the exile grieves its lost home (mind/EmotionCourse) before it comes back to ask again.
  */
-public final class MoldExile extends Goal implements MotorOwner {
+public final class MoldExile extends DriveGoal implements MotorOwner {
     private static final int SIGHT = 6;
     private static final int UNAWARE_RELIEF = 12; // Spots alone lack the fear of catching it.
     private static final int REACTION = 60;
     /** Witness beats: the start at the sight, then the warning, then (harsh ones) the scorn and the push. */
     private static final int NOTICE = 30, SCORN_AFTER = 50, WARN_HOLD = 80, SCORN_HOLD = 150;
-    /** Lines take turns: a beat that speaks waits for the others close by to finish theirs, at most this long. */
-    private static final int TURN_CAP = 120;
     /** Blocks it keeps walking beyond the home range after the departure is settled, out of sight of the home. */
     private static final int TRUDGE = 6;
     // The visit walk limit leaves time to try another dry stand and cover the colony return radius at a crawl.
@@ -120,12 +124,12 @@ public final class MoldExile extends Goal implements MotorOwner {
     private int noticeEnd;
     private boolean fond, harsh, trudging;
     private Verdict childVerdict;
-    private final Departure.Turn myTurn;
+    private long turnExpiresAt;
 
     public MoldExile(YukkuriEntity entity) {
+        super(entity);
         this.entity = entity;
-        myTurn = new Departure.Turn(entity, 2 * SIGHT, TURN_CAP);
-        departure = new Departure(entity, myTurn);
+        departure = new Departure(entity);
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
@@ -304,11 +308,73 @@ public final class MoldExile extends Goal implements MotorOwner {
         return address != null && local(address) && child.childhood().shouldStayWithParents() && healthyParent(child, address) != null;
     }
 
-    @Override public boolean canUse() {
+    /** Pure admission check: never mutates task, peer, home, or expired records. */
+    @Override protected boolean eligible() {
         long now = level().getGameTime();
-        if (now < nextScan || !available() || !entity.onGround()) return false;
+        if (!available() || !entity.onGround()) return false;
+        if (task != null) return true;
+        return now >= nextScan && peekOffer(now) != null;
+    }
+
+    private Desire peekOffer(long now) {
+        if (canResumeLeave(now))
+            return Desire.offer("settlement", "mold_leave", interrupted.driver(), 95, 0, Tier.URGENT,
+                    () -> List.of(entity.blockPosition()), () -> "resume_leave");
+        if (entity.body().mold() != 0) {
+            Home address = exile == null ? currentHome() : null;
+            if (address != null && driverForDeparture(address) instanceof YukkuriEntity driver)
+                return Desire.offer("settlement", "mold_leave", driver.getUUID(), 95, 0, Tier.URGENT,
+                        () -> List.of(entity.blockPosition()), () -> "leave");
+        } else if (entity.family().adult() && currentHome() != null) {
+            var observed = nearby().stream().filter(this::canNotice).max(Comparator.comparingDouble(y -> aversion(entity, y))).orElse(null);
+            if (observed != null)
+                return Desire.offer("settlement", "mold_witness", observed.getUUID(), 93, 0, Tier.URGENT,
+                        () -> List.of(entity.blockPosition()), () -> "witness");
+        }
+        return peekExileTask();
+    }
+
+    private boolean canResumeLeave(long now) {
+        var cut = interrupted;
+        if (cut == null) return false;
+        var driver = level().getEntity(cut.driver()) instanceof YukkuriEntity y && y.isAlive() ? y : null;
+        return now < cut.until() && exile == null && entity.body().mold() != 0 && cut.home().equals(currentHome())
+                && driver != null && canLeave(cut.home(), driver);
+    }
+
+    private Desire peekExileTask() {
+        if (exile == null || !local(exile.home) || failed(null)) return null;
+        var address = exile.home;
+        boolean sick = entity.body().mold() > 0;
+        if (sick) {
+            if (exile.appeal == Appeal.WITHDREW || exile.appeal == Appeal.NONE && entity.mind().feeling().stricken()) return null;
+            if (exile.appeal == Appeal.AWAITING_REPLY || exile.appeal == Appeal.WITHDRAWING)
+                return Desire.offer("settlement", exile.appeal == Appeal.AWAITING_REPLY ? "mold_appeal" : "mold_leave",
+                        address.den(), exile.appeal == Appeal.WITHDRAWING ? 95 : 55, 0,
+                        exile.appeal == Appeal.WITHDRAWING ? Tier.URGENT : Tier.ORDINARY,
+                        () -> List.of(entity.blockPosition()), () -> exile.appeal.name());
+        }
+        if (!level().hasChunkAt(address.range().pos())) return null;
+        if (!sick && (address.colony() ? reunionPeer() != null : !denStillPresent(address))) return null;
+        if (entity.distanceToSqr(address.centre()) > 32 * 32) return null;
+        return Desire.offer("settlement", sick ? "mold_appeal" : "mold_visit", address.den(), 55, 0, Tier.ORDINARY,
+                () -> List.of(entity.blockPosition()), () -> sick ? "appeal" : "visit");
+    }
+
+    @Override protected List<Desire> wants() {
+        var held = entity.drive().held();
+        if (held != null && held.executor() == this && task != null) return List.of(held.desire());
+        long now = level().getGameTime();
+        if (!available() || !entity.onGround()) return List.of();
+        var offer = peekOffer(now);
+        return offer == null ? List.of() : List.of(offer);
+    }
+
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        long now = level().getGameTime();
+        if (now < nextScan) return false;
         nextScan = now + 12;
-        if (resumeLeave(now)) return true;
+        if (resumeLeave(now)) { beginTask(); return true; }
         if (entity.body().mold() != 0) {
             Home address = exile == null ? currentHome() : null;
             if (address != null) {
@@ -316,6 +382,7 @@ public final class MoldExile extends Goal implements MotorOwner {
                 if (peer != null) {
                     home = address;
                     task = Task.LEAVE;
+                    beginTask();
                     return true;
                 }
             }
@@ -325,11 +392,23 @@ public final class MoldExile extends Goal implements MotorOwner {
                 task = Task.WITNESS;
                 peer = observed;
                 home = encounterHome(observed);
+                beginTask();
                 return true;
             }
         }
-        return beginExileTask();
+        if (!beginExileTask()) return false;
+        beginTask();
+        return true;
     }
+
+    @Override public boolean stillValid() { return continues(); }
+
+    @Override public ExecutorGate.Step advance() {
+        stepTask();
+        return ExecutorGate.Step.RUNNING;
+    }
+
+    @Override public void end(String reason) { haltTask(); }
 
     /** The departure a higher need cut short goes on where it stopped, while it is still owed: sick, at that home, its driver at hand. */
     private boolean resumeLeave(long now) {
@@ -406,9 +485,10 @@ public final class MoldExile extends Goal implements MotorOwner {
                 && failedStage == entity.body().mold();
     }
 
-    @Override public void start() {
+    private void beginTask() {
         ticks = 0;
         pushed = false;
+        turnExpiresAt = 0;
         var t = entity.life().personality().temperament();
         if (task == Task.WITNESS) {
             entity.body().discoverMold("mold_sight");
@@ -479,7 +559,7 @@ public final class MoldExile extends Goal implements MotorOwner {
         return null;
     }
 
-    @Override public boolean canContinueToUse() {
+    private boolean continues() {
         if (task == null || !available()) return false;
         return switch (task) {
             case WITNESS -> ticks < noticeEnd + (harsh ? SCORN_HOLD : WARN_HOLD) + (driveOffRunning() ? WALK_LIMIT : 0) && peer.isAlive()
@@ -500,11 +580,9 @@ public final class MoldExile extends Goal implements MotorOwner {
         return departing() || (pushed && entity.motor().current() instanceof Push);
     }
 
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-
-    @Override public void tick() {
+    private void stepTask() {
         // A terminal tick can end this task before the selector clears its running wrapper.
-        if (!canContinueToUse()) return;
+        if (!continues()) return;
         ticks++;
         switch (task) {
             case WITNESS -> watch();
@@ -518,7 +596,12 @@ public final class MoldExile extends Goal implements MotorOwner {
         entity.getLookControl().setLookAt(peer, 30, 30);
         int answerAt = Math.max(noticeEnd, 1);
         boolean scorn = harsh && childVerdict != Verdict.DRIVE_TEARFUL && ticks == noticeEnd + SCORN_AFTER;
-        if ((ticks == 1 && noticeEnd > 0 || ticks == answerAt || scorn) && !myTurn.getAsBoolean()) { ticks--; return; }
+        if (ticks == 1 && noticeEnd > 0 || ticks == answerAt || scorn) {
+            long now = level().getGameTime();
+            if (turnExpiresAt == 0) turnExpiresAt = now + SpeechTurn.MAX_WAIT;
+            if (entity.speechTurn(turnExpiresAt).defer()) { ticks--; return; }
+            turnExpiresAt = 0;
+        }
         if (ticks == 1 && noticeEnd > 0)
             Performances.play(entity, "fear.mold_notice", Facts.of(entity.skills().knows(Ability.MOLD_LORE) ? "mold_notice" : "mold_notice_unaware"));
         if (ticks == answerAt) answer();
@@ -701,7 +784,7 @@ public final class MoldExile extends Goal implements MotorOwner {
         SurfaceApproach.stopWalking(entity);
         destination = null;
         task = Task.LEAVE;
-        start();
+        beginTask();
     }
 
     private void fail(String reason) {
@@ -713,7 +796,7 @@ public final class MoldExile extends Goal implements MotorOwner {
         end();
     }
 
-    @Override public void stop() {
+    private void haltTask() {
         if (task == Task.LEAVE || task == Task.APPEAL || task == Task.VISIT)
             GameplayLog.limited(entity, "settlement", "mold_exile.preempted", 200,
                     "mold exile interrupted task={} reason=preempted group={} den={}", task, home.group(), home.den());

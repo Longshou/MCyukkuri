@@ -7,6 +7,12 @@ import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -20,6 +26,7 @@ import io.github.longshou.mcyukkuri.social.PairContact.Pose;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.UUID;
 import java.util.Locale;
 import java.util.function.Predicate;
@@ -29,7 +36,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -50,7 +56,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * that it takes up only when free; the child's farewell never waits for it, so neither can be stuck by the other: a child
  * that cannot get close tries to say goodbye from a stand in sight of the parent.
  */
-public final class IndependenceLife extends Goal {
+public final class IndependenceLife extends DriveGoal {
     private enum Task { NONE, FAREWELL, DEPART, SEE_OFF }
     private static final int CHECK_INTERVAL = 1200, FAREWELL_LIMIT = 600, CALL_RANGE = 4, PARENT_RANGE = 24;
     private static final int PARENT_CHECK_INTERVAL = 200, PARENT_WAIT_TICKS = 8 * PARENT_CHECK_INTERVAL;
@@ -80,7 +86,7 @@ public final class IndependenceLife extends Goal {
     private long seeUntil;
     private boolean sobbing;
 
-    public IndependenceLife(YukkuriEntity entity) { this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+    public IndependenceLife(YukkuriEntity entity) { super(entity); this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
     private ServerLevel level() { return (ServerLevel)entity.level(); }
     public boolean active() { return running && task != Task.NONE; }
     boolean leaving() { return task == Task.FAREWELL || task == Task.DEPART; }
@@ -156,7 +162,7 @@ public final class IndependenceLife extends Goal {
         return "ok";
     }
     /** A capable late juvenile (or an adult still at home) that has a usable bed in a home its parent owns. */
-    public boolean eligible() {
+    public boolean canLeaveHome() {
         if (independent || !wild() || !entity.childhood().canLiveIndependently() || entity.family().elder() || entity.family().partner() != null
                 || entity.family().recovery() > 0 || hasDependents()) return false;
         var home = entity.habitat().shelter();
@@ -193,9 +199,11 @@ public final class IndependenceLife extends Goal {
     /** Loaded-time clock only; a paused or captured individual never leaves offline. */
     public void clock() {
         if (entity.level().isClientSide || entity.inert()) return;
-        if (seeing != null && task != Task.SEE_OFF && !attached()) {
+        if (seeing != null && task != Task.SEE_OFF) {
             var child = seen();
-            if (child == null || !child.isAlive() || coolWindow(child) == FarewellWindow.CLOSED) seeing = null;
+            if (child == null || !child.isAlive()
+                    || (attached() ? level().getGameTime() > seeUntil || child.independence().beat() == -2 : coolWindow(child) == FarewellWindow.CLOSED))
+                seeing = null;
         }
         if (task == Task.NONE && visitor != null && (!(level().getEntity(visitor) instanceof YukkuriEntity parent)
                 || !entity.getUUID().equals(parent.independence().seeing))) visitor = null;
@@ -211,11 +219,23 @@ public final class IndependenceLife extends Goal {
         if (entity.life().personality().temperament().is(Gate.CLINGY)) chance -= 5;
         return chance;
     }
-    @Override public boolean canUse() {
+    /** Pure admission check: never rolls, sets wait timers or assigns a visitor. */
+    @Override protected boolean eligible() {
+        return task == Task.NONE && !independent && loadGrace <= 0 && wait <= 0 && ready() && member() && canLeaveHome() && !level().isNight();
+    }
+
+    @Override protected List<Desire> wants() {
+        var held = entity.drive().held();
+        if (held != null && held.executor() == this && task != Task.NONE) return List.of(held.desire());
+        if (!eligible()) return List.of();
+        return List.of(Desire.offer("family", "independence_depart", null, 55, 0, Tier.ORDINARY,
+                () -> List.of(entity.blockPosition()), () -> "depart"));
+    }
+
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         if (independent || loadGrace > 0 || wait > 0 || !ready() || !member()) return false;
         wait = armed ? 100 : CHECK_INTERVAL;
-        if (!eligible()) return false;
-        // Departures are by day. A night-time roll is not spent: look again soon, not a full interval later.
+        if (!canLeaveHome()) return false;
         if (level().isNight()) { wait = 200; return false; }
         if (!armed && parentWait < 0) {
             int roll = entity.getRandom().nextInt(100);
@@ -225,7 +245,6 @@ public final class IndependenceLife extends Goal {
         }
         var parent = parentNearby();
         if (parent == null) {
-            // The parent has time to come home even while another goal owns this child's movement.
             if (parentWait < 0) {
                 parentWait = PARENT_WAIT_TICKS;
                 GameplayLog.limited(entity, "independence", "parent.wait", PARENT_WAIT_TICKS,
@@ -236,9 +255,21 @@ public final class IndependenceLife extends Goal {
             return false;
         }
         parentWait = -1;
-        visitor = parent.getUUID(); task = Task.FAREWELL; return true;
+        visitor = parent.getUUID(); task = Task.FAREWELL;
+        beginTask();
+        return true;
     }
-    @Override public void start() {
+
+    @Override public boolean stillValid() { return continues(); }
+
+    @Override public ExecutorGate.Step advance() {
+        stepTask();
+        return ExecutorGate.Step.RUNNING;
+    }
+
+    @Override public void end(String why) { haltTask(); }
+
+    private void beginTask() {
         running = true; elapsed = contact = departTicks = lookBackTicks = 0; target = progress = null; stalled = 0; said = false; sobbing = false;
         if (task == Task.SEE_OFF) {
             GameplayLog.event(entity, "independence", "see off started child={}", seeing);
@@ -247,14 +278,7 @@ public final class IndependenceLife extends Goal {
         GameplayLog.event(entity, "independence", "farewell started parent={}", visitor);
         if (level().getEntity(visitor) instanceof YukkuriEntity parent) parent.independence().seeOff(entity);
     }
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-    /** Once on its way the farewell only gives way to real danger or need; picking up a bite of grass or a mild hunger do not call it off. */
-    private boolean steady() {
-        return wild() && entity.isAlive() && !entity.inert() && !entity.isPassenger() && !entity.isLeashed() && !entity.isPanicking()
-                && !entity.isCommandPlaying() && !entity.operations().active() && !entity.life().hasUrgentNeed() && !entity.life().isSleeping()
-                && !entity.isInWaterOrBubble() && !entity.isOnFire() && !entity.shellRetraction().active();
-    }
-    @Override public boolean canContinueToUse() {
+    private boolean continues() {
         if (!active() || !steady()) return false;
         return switch (task) {
             case FAREWELL -> !independent && (said || elapsed < FAREWELL_LIMIT + GO_LINE);
@@ -263,9 +287,9 @@ public final class IndependenceLife extends Goal {
             case NONE -> false;
         };
     }
-    @Override public void tick() {
+    private void stepTask() {
         if (task == Task.NONE) return;
-        if (!canContinueToUse()) { stop(); return; }
+        if (!continues()) { haltTask(); return; }
         elapsed++;
         switch (task) {
             case FAREWELL -> farewell();
@@ -278,7 +302,7 @@ public final class IndependenceLife extends Goal {
     // ---- the child's goodbye -----------------------------------------------------------------------------------------------------
     private void farewell() {
         if (!(level().getEntity(visitor) instanceof YukkuriEntity parent) || !parent.isAlive() || parent.isPanicking() || parent.isCommandPlaying()) {
-            stop(); return;
+            haltTask(); return;
         }
         if (!said) {
             double reach = (entity.getBbWidth() + parent.getBbWidth()) * .5 + .15;
@@ -304,7 +328,7 @@ public final class IndependenceLife extends Goal {
                 case UNREACHABLE -> {
                     GameplayLog.limited(entity, "independence", "farewell.sight", CHECK_INTERVAL,
                             "farewell interrupted reason=no_visible_stand parent={}", visitor);
-                    stop();
+                    haltTask();
                     wait = CHECK_INTERVAL;
                     return;
                 }
@@ -427,10 +451,10 @@ public final class IndependenceLife extends Goal {
             if (--lookBackTicks == 0) GameplayLog.event(entity, "independence", "looked back parent={} distance={} count={}/{}", visitor, Math.round(from), looked, lookBacks);
             return;
         }
-        if (parent == null) { stop(); return; }
+        if (parent == null) { haltTask(); return; }
         if (away == null) {
             away = departureStand(parent);
-            if (away == null) { stop(); return; }
+            if (away == null) { haltTask(); return; }
             GameplayLog.event(entity, "independence", "farewell departure stand parent={} stand={}", visitor, away);
         }
         // A look back at about 4 and 7 blocks (or a single one at 5); the most attached call out at the last one.
@@ -455,16 +479,26 @@ public final class IndependenceLife extends Goal {
     private int looked;
 
     // ---- the parent's side -------------------------------------------------------------------------------------------------------
-    public Goal seeOffGoal() { return new SeeOffGoal(); }
+    public DriveGoal seeOffGoal() { return new SeeOffGoal(); }
 
-    private final class SeeOffGoal extends Goal {
-        SeeOffGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return task == Task.NONE && seeOffReady(); }
-        @Override public void start() { task = Task.SEE_OFF; IndependenceLife.this.start(); }
-        @Override public boolean canContinueToUse() { return task == Task.SEE_OFF && IndependenceLife.this.canContinueToUse(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() { IndependenceLife.this.tick(); }
-        @Override public void stop() { if (task == Task.SEE_OFF) IndependenceLife.this.stop(); }
+    private final class SeeOffGoal extends DriveGoal {
+        SeeOffGoal() { super(entity); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override protected boolean eligible() { return task == Task.NONE && seeOffReady(); }
+        @Override protected List<Desire> wants() {
+            var held = entity.drive().held();
+            if (held != null && held.executor() == this && task == Task.SEE_OFF) return List.of(held.desire());
+            if (!eligible()) return List.of();
+            return List.of(Desire.offer("family", "independence_see_off", seeing, 64, 0, Tier.ORDINARY,
+                    () -> List.of(entity.blockPosition()), () -> "see_off"));
+        }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+            if (task != Task.NONE || !seeOffReady()) return false;
+            task = Task.SEE_OFF; IndependenceLife.this.beginTask();
+            return true;
+        }
+        @Override public boolean stillValid() { return task == Task.SEE_OFF && IndependenceLife.this.continues(); }
+        @Override public ExecutorGate.Step advance() { IndependenceLife.this.stepTask(); return ExecutorGate.Step.RUNNING; }
+        @Override public void end(String why) { if (task == Task.SEE_OFF) IndependenceLife.this.haltTask(); }
         @Override public String toString() { return "SeeOffGoal"; }
     }
 
@@ -472,24 +506,20 @@ public final class IndependenceLife extends Goal {
     void seeOff(YukkuriEntity child) { seeing = child.getUUID(); seeUntil = level().getGameTime() + SEE_OFF_LIMIT; }
     boolean seeingOff(YukkuriEntity child) { return task == Task.SEE_OFF && running && child.getUUID().equals(seeing); }
     private boolean attached() { return entity.life().personality().temperament().is(Gate.ATTACHED); }
-    private boolean parentFree() {
-        return FarewellArbitration.canAnswer(steady() && !entity.life().protectsStep() && !BehaviorContinuity.emergency(entity), this::parentOnDuty);
+    private boolean steady() {
+        return wild() && entity.isAlive() && !entity.inert() && !entity.isPassenger() && !entity.isLeashed() && !entity.isPanicking()
+                && !entity.isCommandPlaying() && !entity.operations().active() && !entity.life().hasUrgentNeed() && !entity.life().isSleeping()
+                && !entity.isInWaterOrBubble() && !entity.isOnFire() && !entity.shellRetraction().active();
     }
-    private boolean parentOnDuty() {
-        var family = entity.family();
-        var settlement = entity.settlement();
-        return entity.duty().claimed() || family.active() || settlement.active() || settlement.underway()
-                || settlement.duties().pit().penned() || settlement.duties().workPending() || WildEvents.reserved(entity)
-                || entity.forageTrip().outing() || family.claimHomeWatch() || family.hasExecutableChildCare()
-                || entity.forageTrip().provisioningFirst();
+    private boolean parentFree() {
+        return steady() && !entity.life().protectsStep() && !BehaviorContinuity.emergency(entity) && !entity.duty().claimed();
     }
     private boolean seeOffReady() {
         if (seeing == null) return false;
         var child = seen();
         boolean attached = attached();
-        if (child == null || !child.isAlive() || attached && (level().getGameTime() > seeUntil || child.independence().beat() == -2)) {
-            seeing = null; return false;
-        }
+        if (child == null || !child.isAlive() || attached && (level().getGameTime() > seeUntil || child.independence().beat() == -2))
+            return false;
         return FarewellWindow.inRange(entity.distanceToSqr(child)) && (attached || coolCanAnswer(child, coolWindow(child))) && parentFree();
     }
     private boolean seeOffValid() {
@@ -641,7 +671,7 @@ public final class IndependenceLife extends Goal {
         target = progress = away = null;
         SurfaceApproach.halt(entity);
     }
-    @Override public void stop() { stop(false); }
+    private void haltTask() { stop(false); }
     private void stop(boolean reachedStand) {
         // The selector also stops a farewell that already ended itself during tick().
         if (task == Task.NONE) { running = false; return; }
@@ -661,9 +691,9 @@ public final class IndependenceLife extends Goal {
     }
     public void dropCarrying() {}
     /** Nothing is held across a departure any more; kept for the entity's death and reload hooks. */
-    public void abandon() { stop(); wait = CHECK_INTERVAL; }
+    public void abandon() { haltTask(); wait = CHECK_INTERVAL; }
     public Component observation() {
-        String status = independent ? household ? "independent" : "vagrant" : task == Task.FAREWELL ? "farewell" : eligible() ? "eligible" : "family";
+        String status = independent ? household ? "independent" : "vagrant" : task == Task.FAREWELL ? "farewell" : canLeaveHome() ? "eligible" : "family";
         var shelter = entity.habitat().shelter();
         return Component.translatable("notebook.mcyukkuri.independence", Component.translatable("independence.mcyukkuri." + status),
                 origin == null ? "—" : origin.pos().toShortString(),

@@ -250,12 +250,7 @@ final class LeaveBehind implements Intent {
         });
         parent.beat("verdict", line);
         if (!memo.ferry && memo.verdict != Verdict.KEEP) {
-            if (!child.isInWaterOrBubble() && !child.isPassenger() && !child.body().dying() && !child.life().isSleeping()) {
-                var ct = child.life().personality().temperament();
-                String listen = SeveranceReaction.childListenFace(ct, ct.is(Temperament.Gate.PROTESTS_EXILE), Ousting.answer(ct));
-                child.getLookControl().setLookAt(parent, 30, 30);
-                child.forceReaction(listen, "", FaceRules.Tier.MEDIUM);
-            }
+            child.drivenOut().onHeardVerdictListen(parent);
             DrivenOut.witnessVerdict(parent, child, beat);
         }
         GameplayLog.event(parent, "family", "overload beat start child={} verdict={} ferry={} distance={} child_in_water={}",

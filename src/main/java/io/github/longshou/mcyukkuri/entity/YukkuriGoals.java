@@ -14,7 +14,6 @@ import io.github.longshou.mcyukkuri.event.HomeTerritoryGoal;
 import io.github.longshou.mcyukkuri.event.WildEventGoal;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.CareGoal;
-import io.github.longshou.mcyukkuri.family.FarewellArbitration;
 import io.github.longshou.mcyukkuri.family.LeaveHostGoal;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
 import io.github.longshou.mcyukkuri.intent.Conductor;
@@ -161,10 +160,10 @@ final class YukkuriGoals {
         goalSelector.addGoal(6, landBinding(PresentationGoals.EMOTION, new EmotionCourse.CourseGoal(owner, 6)));
         goalSelector.addGoal(3, landBinding(PresentationGoals.DEN_SEAL, new DenSeal.FamilyGoal(owner)));
         owner.createMoldExile();
-        // An order or sentence addressed to this individual answers above the childhood practice, the life errands and the course goals (3).
-        goalSelector.addGoal(2, landBinding(PresentationGoals.MOLD_EXILE, owner.moldExile()));
+        // An order or sentence addressed to this individual competes as urgent Drive work.
+        executor(2, presentationGoals.bind(PresentationGoals.MOLD_EXILE, owner.moldExile()));
         owner.createDrivenOut();
-        goalSelector.addGoal(2, landBinding(PresentationGoals.DRIVEN_OUT, owner.drivenOut()));
+        executor(2, presentationGoals.bind(PresentationGoals.DRIVEN_OUT, owner.drivenOut()));
         // Below the life needs, above every errand: a slave kept in the waste pit stays in it (settlement/PitSlave).
         executor(4, presentationGoals.bind(PresentationGoals.PIT_SLAVE, new PitSlaveGoal()));
         homeTerritory = new HomeTerritoryGoal(owner);
@@ -267,11 +266,10 @@ final class YukkuriGoals {
         owner.createOffering();
         executor(2, presentationGoals.bind(PresentationGoals.SELF_OFFERING, owner.offering()));
         owner.createIndependence();
-        // A reply may displace errands. Earlier priority-3 owners win ties, and the reply yields to active duties.
-        goalSelector.addGoal(FarewellArbitration.ANSWER_PRIORITY, landBinding(PresentationGoals.INDEPENDENCE, owner.independence().seeOffGoal()));
+        // A reply and departure compete as Drive offers; the parent's reply yields to claimed duties and emergencies.
+        executor(3, presentationGoals.bind(PresentationGoals.INDEPENDENCE, owner.independence().seeOffGoal()));
         executor(4, presentationGoals.bind(PresentationGoals.HABITAT, new HabitatGoal()));
-        // Priority 4: at 6 the (also priority 6) social goals kept the move flag whenever the child was seeking its parents' company, so the leave-taking never got its turn.
-        goalSelector.addGoal(FarewellArbitration.DEPARTURE_PRIORITY, landBinding(PresentationGoals.INDEPENDENCE, owner.independence()));
+        executor(4, presentationGoals.bind(PresentationGoals.INDEPENDENCE, owner.independence()));
         executor(6, presentationGoals.bind(PresentationGoals.DUTIES, new SettlementDutyGoal()));
         // A migration (discussion, packing, march) outranks daily, social and family routines by its want; the life needs still come first.
         executor(4, presentationGoals.bind(PresentationGoals.SETTLEMENT, new SettlementGoal()));

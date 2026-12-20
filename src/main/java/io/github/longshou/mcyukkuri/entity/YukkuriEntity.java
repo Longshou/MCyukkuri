@@ -1977,6 +1977,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** How long a running line is heard before an owner's reply may cut it, 15-30 ticks: a patient body finishes more of it. */
     private int ownerDwell() { return 15 + (int) Math.round(15 * life().personality().temperament().patient()); }
 
+    /** One shared speech-turn check using {@link SpeechTurn} (SPEAK_NOW, DEFER or DROP). */
+    public SpeechTurn.Decision speechTurn(long expiresAt) {
+        long now = level().getGameTime();
+        return SpeechTurn.evaluate(now, nearbyTurnBusyUntil(now), expiresAt);
+    }
+
     private long nearbyTurnBusyUntil(long now) {
         return nearbyBusyUntil(now, SpeechTurn.TURN_RADIUS, SpeechTurn.TURN_BREATH);
     }
