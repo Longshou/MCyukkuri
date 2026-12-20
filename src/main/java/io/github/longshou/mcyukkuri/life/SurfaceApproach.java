@@ -123,6 +123,8 @@ public final class SurfaceApproach {
         }
     }
     private Approach current;
+    /** The straight step into a bed's doorway has no route to give up: a body nest-mates hold in it refuses the walk instead. */
+    private final StepWatch doorwayWatch = new StepWatch();
     private record FailedStep(Vec3 from, Vec3 destination, Vec3 node, Vec3 blockedStep, AABB body) {}
     private final List<FailedStep> failedSteps = new ArrayList<>();
     /** The last destination found to have no stand clear of a hat, and until when that answer holds. */
@@ -1171,8 +1173,9 @@ public final class SurfaceApproach {
                 // Finish the already-issued straight step; a rim position alone never starts entry.
                 if(here==bed||at(actor,door)||Double.isFinite(ground.way(inner))){
                     navigation.stop();current.target=null;current.lastStep=null;
-                    boolean arrived=ground.step(clipped?surface(actor,bed.centre()):here==bed?destination:inner,speed);
-                    return observed(actor,here==bed&&!clipped&&arrived?Result.ARRIVED:Result.MOVING);
+                    boolean arrived=ground.step(clipped?surface(actor,bed.centre()):here==bed?destination:inner,speed)&&here==bed&&!clipped;
+                    if(!arrived&&doorwayWatch.stalled(actor))return blocked(actor,"doorway_held");
+                    return observed(actor,arrived?Result.ARRIVED:Result.MOVING);
                 }
                 // A nearby release or rest stand can shift the doorway alignment sideways. The
                 // capped ground turn can circle a close target, so close this clear segment
