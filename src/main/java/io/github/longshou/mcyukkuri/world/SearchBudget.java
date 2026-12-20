@@ -72,12 +72,12 @@ public final class SearchBudget {
                 if (active != null) throw new IllegalStateException("Search lease crossed a server tick");
                 if (initialized) now = add(now, Integer.toUnsignedLong(tick - stamp));
                 initialized = true; stamp = tick; used = 0; exclusive = false;
-            }
-            if (!waiting.isEmpty()) {
-                waiting.entrySet().removeIf(e -> !e.getValue().identity.valid(server, e.getKey())
-                        || now - e.getValue().lastRequested >= IDLE_TTL
-                        || e.getValue().headSince >= 0 && now - e.getValue().headSince >= HEAD_WINDOW);
-                head();
+                if (!waiting.isEmpty()) {
+                    waiting.entrySet().removeIf(e -> !e.getValue().identity.valid(server, e.getKey())
+                            || now - e.getValue().lastRequested >= IDLE_TTL
+                            || e.getValue().headSince >= 0 && now - e.getValue().headSince >= HEAD_WINDOW);
+                    head();
+                }
             }
         }
         void head() { if (!waiting.isEmpty()) {
@@ -119,6 +119,15 @@ public final class SearchBudget {
             return null;
         }
         if (ticket != null) { ticket.lastRequested = ledger.now; ticket.upper = upper; }
+        while (!ledger.waiting.isEmpty()) {
+            var front = ledger.waiting.firstEntry();
+            var frontTicket = front.getValue();
+            if (frontTicket.identity.valid(server, front.getKey())
+                    && ledger.now - frontTicket.lastRequested < IDLE_TTL
+                    && !(frontTicket.headSince >= 0 && ledger.now - frontTicket.headSince >= HEAD_WINDOW)) break;
+            ledger.waiting.remove(front.getKey());
+            ledger.head();
+        }
         boolean first = ledger.waiting.isEmpty() || ledger.waiting.firstEntry().getKey().equals(key);
         boolean fits = upper <= PER_TICK && upper <= PER_TICK - Math.min(PER_TICK, ledger.used);
         if (ledger.active != null || ledger.exclusive || !first || !fits) {
