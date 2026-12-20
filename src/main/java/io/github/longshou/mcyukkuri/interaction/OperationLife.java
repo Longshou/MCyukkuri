@@ -138,8 +138,19 @@ public final class OperationLife {
     public boolean controlling(){return table!=null||pose!=Pose.NONE&&pose!=Pose.SLIDE;}
     public Pose pose(){return table!=null?Pose.FIXED:pose;}
     public boolean pinned(){return pose==Pose.PIN;}
-    public boolean rolling(){return pose==Pose.ROLL;}
     public int rollRemaining(){return remaining;}
+    /** Starts the roll motor action from the deciding pass ({@code OperationGoal}), never from the component tick. */
+    public void driveRoll(){
+        if(pose!=Pose.ROLL||rollStarted||!(entity.level() instanceof ServerLevel))return;
+        if(!(loadedOperator() instanceof LivingEntity actor))return;
+        var candidate=new OperationRoll(actor);
+        if(entity.motor().run(rollOwner,candidate)){
+            rollAction=candidate;
+            rollStarted=true;
+        }else if(!entity.motor().refusedBusy()){
+            end("motor_refused");
+        }
+    }
     /** On its back in this player's hold (laid down, or lying on its command): the one hold a roll may take over (the wheel's 滚动·放倒 item). */
     public boolean laidOutBy(Player player){return pose==Pose.SUPINE&&table==null&&player.getUUID().equals(operator);}
     public boolean pinsWound(UUID wound){return pinned()&&wound.equals(attachedWound);}
@@ -721,15 +732,6 @@ public final class OperationLife {
                         .stage(entity.family().adult() ? "adult" : "young"));
         }else if(pose==Pose.ROLL){
             if(rollStarted&&rollAction==null){end("motor_ended");return;}
-            if(!rollStarted){
-                var candidate=new OperationRoll(actor);
-                if(entity.motor().run(rollOwner,candidate)){
-                    rollAction=candidate;
-                    rollStarted=true;
-                }else if(!entity.motor().refusedBusy()){
-                    end("motor_refused");return;
-                }
-            }
         }else if(pose==Pose.RUMP){
             Motor.face(entity, actor.getYRot());
         }

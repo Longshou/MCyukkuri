@@ -1606,8 +1606,9 @@ public final class EmotionCourse {
             if (stroll != null) {
                 // Going somewhere: home to tremble in (fright), or a few aimless steps (easing). Slow unless frightened.
                 double speed = f.kind == Kind.TERROR && priority == 3 ? 1.1 : .7;
-                var res = travel.tick("emotion_stroll", y, Vec3.atBottomCenterOf(stroll), speed, strollDeadline,
-                        () -> stroll.distSqr(y.blockPosition()) <= 2);
+                var target = stroll;
+                var res = travel.tick("emotion_stroll", y, Vec3.atBottomCenterOf(target), speed, strollDeadline,
+                        () -> target.distSqr(y.blockPosition()) <= 2);
                 if (res != IntentRunner.Result.RUNNING) {
                     travel.stop();
                     stroll = null;

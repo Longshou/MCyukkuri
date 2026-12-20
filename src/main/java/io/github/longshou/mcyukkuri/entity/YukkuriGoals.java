@@ -368,8 +368,8 @@ final class YukkuriGoals {
         @Override public boolean canUse(){return owner.operations().controlling();}
         @Override public boolean canContinueToUse(){return owner.operations().controlling();}
         @Override public boolean requiresUpdateEveryTick(){return true;}
-        @Override public void start(){owner.directNavigation().stop();}
-        @Override public void tick(){owner.directNavigation().stop();}
+        @Override public void start(){owner.directNavigation().stop(); owner.operations().driveRoll();}
+        @Override public void tick(){owner.directNavigation().stop(); owner.operations().driveRoll();}
     }
     private final class HoldActionGoal extends Goal {
         HoldActionGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }

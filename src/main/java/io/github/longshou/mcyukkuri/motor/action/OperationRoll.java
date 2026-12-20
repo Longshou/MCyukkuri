@@ -39,8 +39,6 @@ public final class OperationRoll implements Action {
             return Outcome.of(Reason.NO_SUPPORT, 0, "roll_unsupported");
         if (!operator.isAlive() || operator.level() != body.level())
             return Outcome.of(Reason.TARGET_GONE, 0, "operator_gone");
-        if (!body.operations().rolling())
-            return new Outcome.Done("operation_ended");
         var forward = body.position().subtract(operator.position()).multiply(1, 0, 1);
         if (forward.lengthSqr() < 1e-6) forward = operator.getLookAngle().multiply(1, 0, 1);
         if (forward.lengthSqr() > 1e-6) forward = forward.normalize();

@@ -207,7 +207,8 @@ public final class PeerDefense extends Goal {
         entity.cannibalism().driven(source);
         entity.life().interrupt();
         double reach = 2.5 + (1 - Temperament.ramp(boldness, 20, 85));
-        var route = entity.status().reactions().threat().flight().retreatRoute(perceivedFix(source).at(), reach);
+        var fix = perceivedFix(source);
+        var route = fix == null ? null : entity.status().reactions().threat().flight().retreatRoute(fix.at(), reach);
         boolean back = route != null && SurfaceApproach.startRetreat(entity, route, 1.1);
         GameplayLog.event(entity, "social", "puff flinch broke meal source={} stepBack={} reach={}", source.getUUID(), back, reach);
     }
@@ -302,11 +303,13 @@ public final class PeerDefense extends Goal {
 
     private ThreatEvidence.Fix perceivedFix(YukkuriEntity source) {
         long now = entity.level().getGameTime();
-        boolean predator = source.profile().dangerToYukkuri();
         if (Senses.sees(entity, source)) {
-            return ThreatEvidence.Fix.of(source, now, false, predator);
+            return ThreatEvidence.Fix.of(source, now, false, source.profile().dangerToYukkuri());
         }
-        return new ThreatEvidence.Fix(source.getUUID(), source.position(), now, null, false, predator);
+        var own = attackerEvidence.fix(now);
+        if (own != null && own.id().equals(source.getUUID())) return own;
+        var threat = entity.status().reactions().threat().evidence();
+        return threat != null && threat.id().equals(source.getUUID()) ? threat : null;
     }
 
     private ThreatEvidence.Fix attackerFix() {
