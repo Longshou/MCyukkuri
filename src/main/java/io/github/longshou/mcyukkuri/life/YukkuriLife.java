@@ -9,7 +9,6 @@ import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
-import io.github.longshou.mcyukkuri.social.Kindness.ShelterReply;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 
@@ -147,7 +146,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 public final class YukkuriLife {
     // ==== state ====
     private enum Task { NONE, FOOD, FOOD_GLASS, FOOD_BEG, WINTER_FOOD, HOME, CLAIM_BED, TOILET, GROUND_TOILET, SLEEP, DRINK, TEMPERATURE,
-        SHELTER_REPLY, SHELTER_DECLINED, FOUND_COVER, GARBAGE, CROP, STALL, RAID, NAP }
+        GARBAGE, CROP, STALL, RAID, NAP }
     private enum BegPhase { APPROACH, TURN, HOLD, GIVE_UP }
     private final YukkuriEntity entity;
     private final SurfaceApproach approach = new SurfaceApproach();
@@ -385,7 +384,6 @@ public final class YukkuriLife {
         if (fatigueTicks == 0) return;
         if (!fullFatigueSleep && foundCover.tryBetterCover()) {
             stopFatigueRest("better_shelter");
-            task = Task.FOUND_COVER;
             return;
         }
         SurfaceApproach.halt(entity);
@@ -927,9 +925,9 @@ public final class YukkuriLife {
         if (nutrition < HungerDrive.wakeLevel(personality.boldness()) && canEat() && !entity.predator().spent()) return "hunger";
         return entity.family().hasChildAwaitingFeed() ? "child_hungry" : null;
     }
-    public boolean isSleeping() { return fatigueActive() || task == Task.SLEEP && sleepTicks >= 20 && wakeAt == 0 || entity.house().sleeping(); }
+    public boolean isSleeping() { return fatigueActive() || (task == Task.SLEEP || foundCover.sleeping()) && sleepTicks >= 20 && wakeAt == 0 || entity.house().sleeping(); }
     /** Lying down to sleep or already asleep (the settling steps of the sleep task count). */
-    public boolean goingToSleep() { return task == Task.SLEEP && wakeAt == 0 || isSleeping(); }
+    public boolean goingToSleep() { return (task == Task.SLEEP || foundCover.sleeping()) && wakeAt == 0 || isSleeping(); }
     public boolean outingResting() { return outingRest; }
     public void wakeForStemFood() {
         if (drugSleep()>0) return;
@@ -979,9 +977,10 @@ public final class YukkuriLife {
                 ? Behaviors.TOILET : Behaviors.SEEK_TOILET;
             case GROUND_TOILET -> toiletTicks > 0 ? toiletAccident ? Behaviors.TOILET_ACCIDENT : Behaviors.GROUND_TOILET : Behaviors.SEEK_TOILET;
             case DRINK -> drinkTicks>0?Behaviors.DRINK:Behaviors.SEEK_WATER; case TEMPERATURE -> temperature.activity();
-            case FOUND_COVER -> foundCover.activity(); case GARBAGE -> garbage.activity(); case STALL -> stallTheft.activity(); case RAID -> denRaid.activity();
+            case GARBAGE -> garbage.activity(); case STALL -> stallTheft.activity(); case RAID -> denRaid.activity();
             default -> Behaviors.IDLE; };
     }
+    public FoundShelter foundCover() { return foundCover; }
     public ShelterBlockEntity foundShelter() { return foundCover.inside(); }
     public boolean leadingToFoundShelter(YukkuriEntity child) { return foundCover.leads(child); }
     public boolean usingFoundCover() { return foundCover.active(); }
@@ -1052,7 +1051,6 @@ public final class YukkuriLife {
     public boolean ownsStreetCover(BlockPos pos) { return foundCover.ownsStreetCover(pos); }
     public long yieldFoundShelter(BlockPos pos) { return foundCover.yield(pos); }
     public void foundShelterRemoved(BlockPos pos, boolean wet) {
-        if (foundCover.targeting(pos)) stopGoal();
         foundCover.removed(pos, wet);
     }
     /** The one rain judgement of land and water bodies alike: wet past what this personality bears (timid and clever early, bold once soaked). */
@@ -1179,7 +1177,7 @@ public final class YukkuriLife {
         if(isSleeping() && (entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble()
                 || rainOnBody() || temperature.unsafeSleep() && !coldPaperSleepAllowed())) wakeForDanger("environment");
         if (entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble()) {
-            if (mealTicks() > 0 || task != Task.NONE || sprayDelay()>0 || drugSleep()>0) interrupt();
+            if (mealTicks() > 0 || task != Task.NONE || foundCover.active() || sprayDelay()>0 || drugSleep()>0) interrupt();
             return;
         }
         doses.tickSpray();
@@ -1264,7 +1262,7 @@ public final class YukkuriLife {
         garbage.stop();
         stallTheft.stop();
         denRaid.stop();
-        if(task==Task.SLEEP&&sleepTicks>=20)GameplayLog.limited(entity,"sleep","interrupt",200,
+        if((task==Task.SLEEP || foundCover.sleeping())&&sleepTicks>=20)GameplayLog.limited(entity,"sleep","interrupt",200,
                 "interrupted source=life ticks={} energy={} nutrition={} panic={} water={} fire={}", () -> new Object[]{
                     sleepTicks,energy,nutrition,entity.isPanicking(),entity.isInWaterOrBubble(),entity.isOnFire()});
         meal.clearInterrupted(); doses.clearReturnBottle();
@@ -1376,7 +1374,7 @@ public final class YukkuriLife {
                 || !foundCover.tryBetterCover()) return;
         if (sleepTicks >= 20) GameplayLog.event(entity, "sleep", "end source=life cause=better_shelter ticks={} energy={}", sleepTicks, energy);
         resetSleep();
-        task = Task.FOUND_COVER;
+        task = Task.NONE;
     }
 
     // ==== task hub ====
@@ -1388,8 +1386,8 @@ public final class YukkuriLife {
      * meters ({@link NeedDesire}); an offer reads cheap facts only, and the search for where and how runs when the want is chosen.
      */
     private enum Want {
-        RESUME, STALL_CARRY, GARBAGE_CARRY, DRUG_SLEEP, FOUND_INSIDE, SHELTER_REPLY, DRINK, RAIN_HOME, RELIEF, WARMTH, WINTER_MEAL, MEAL,
-        CROP, COVER, STALL, RAID, GARBAGE, BEG, BED_CLAIM, OUTING_REST, REST, NAP;
+        RESUME, STALL_CARRY, GARBAGE_CARRY, DRUG_SLEEP, DRINK, RAIN_HOME, RELIEF, WARMTH, WINTER_MEAL, MEAL,
+        CROP, STALL, RAID, GARBAGE, BEG, BED_CLAIM, OUTING_REST, REST, NAP;
         String id() { return name().toLowerCase(java.util.Locale.ROOT); }
         static Want of(String id) {
             for (var want : values()) if (want.id().equals(id)) return want;
@@ -1398,15 +1396,77 @@ public final class YukkuriLife {
     }
     private static int band(float meter) { return Math.round(meter / 5); }
 
-    /** Whether ordinary life may hold this body at all right now. Reads only. */
-    public boolean eligible() {
+    public boolean eligibleBase() {
         // A broken mind keeps no ordinary life: no errand to a bowl, a toilet or a bed (it stays where it stands until it dies).
         if (entity.mind().nonYukkuri()) return false;
         // A bout holds the body (a bed contest stands both claimants down from their errand); the errand starts again after it.
         if (entity.groupInteraction().active() || entity.family().awaitingLanding() || entity.predator().active()) return false;
         if (entity.isPanicking() || entity.isCommandPlaying() || entity.isInWaterOrBubble()) return false;
+        return !(BadgeArcs.running(entity) && (!hasUrgentNeed() || BadgeArcs.handlesFoodHunger(entity)));
+    }
+    /** Whether ordinary life may hold this body at all right now. Reads only. */
+    public boolean eligible() {
+        if (entity.mind().nonYukkuri() || entity.groupInteraction().active() || entity.family().awaitingLanding() || entity.predator().active())
+            return false;
+        if (entity.isPanicking() || entity.isCommandPlaying() || entity.isInWaterOrBubble()) return false;
         if (mealTicks() > 0) return true;
         return !(BadgeArcs.running(entity) && (!hasUrgentNeed() || BadgeArcs.handlesFoodHunger(entity)));
+    }
+    public int planWaitTicks() { return planWait; }
+    public boolean isPenned() { return penned(); }
+    public boolean wakeDue() { return wakeAt > 0; }
+    public void beginCoverSleep() { targetBlock = null; resetSleep(); }
+    public void endCoverSleep() { resetSleep(); }
+    public void endCoverSleepLogged(String cause) {
+        if (sleepTicks >= 20) GameplayLog.event(entity, "sleep", "end source=life cause={} ticks={} energy={}", cause, sleepTicks, energy);
+        resetSleep();
+    }
+    public String sleepActivity() { return sleepTicks < 20 ? Behaviors.SLEEP_ENTER : wakeAt > 0 ? Behaviors.WAKE : Behaviors.SLEEP; }
+    public boolean handToRealWarmth() {
+        if (!temperature.planRealWarmth()) return false;
+        resetSleep();
+        task = Task.TEMPERATURE;
+        return true;
+    }
+    /** Returns false once the sleep finished waking and the body should get up. */
+    public boolean tickCoverSleep(FoundShelter cover) {
+        if (level().isRainingAt(entity.blockPosition())) { doses.clearDrugSleep(); resetSleep(); return false; }
+        entity.getNavigation().stop();
+        sleepTicks++;
+        if (sleepTicks == 1) entity.speak("sleep");
+        entity.keepsake().onSleepTick(sleepTicks, wakeAt > 0);
+        boolean drugged = drugSleep() > 0;
+        if (drugged) { doses.tickDrugSleep(); sleepTicks = Math.min(sleepTicks, 600); }
+        if (sleepTicks == 20) {
+            GameplayLog.event(entity, "sleep", "begin source=life occupancy=none bed=none energy={} nutrition={} drugTicks={} reason={}",
+                    energy, nutrition, drugSleep(), restTime() ? "rest_time" : "energy");
+        }
+        if (sleepTicks >= 20 && wakeAt == 0) {
+            float rest = .5f;
+            energy = Math.min(100, energy + (entity.family().repressed() && !drugged ? .8f * rest : rest));
+        }
+        int stretch = ClipMarkers.of(Behaviors.WAKE).length();
+        if (drugged && drugSleep() == 0) wakeAt = SLEEP_TICKS + stretch;
+        else if (wakeAt == 0 && drugSleep() == 0) {
+            String need = sleepTicks % 20 == 0 ? needWakeCause() : null;
+            if (sleepTicks >= 20 && cover.humanNearBench()) wakeAt = sleepTicks + stretch;
+            else if (sleepTicks >= sleepDuration() && nutrition < 15) wakeNow("hunger");
+            else if (need != null) wakeNow(need);
+            else if (sleepTicks >= SLEEP_TICKS && (!sleepTime() || cover.restingAtBench())) wakeAt = sleepTicks + stretch;
+        }
+        if (wakeAt > 0 && sleepTicks >= wakeAt) {
+            String cause = wakeCause != null ? wakeCause : sleepTicks > SLEEP_TICKS + stretch ? "rested_dawn" : "rested";
+            int slept = sleepTicks;
+            GameplayLog.event(entity, "sleep", "end source=life cause={} night={} ticks={} energy={} nutrition={} stretched={}",
+                    cause, level().isNight(), slept, energy, nutrition, slept > SLEEP_TICKS);
+            temperature.stop();
+            restWait = restInterval();
+            resetSleep();
+            if (cause.startsWith("rested")) entity.mind().feeling().easedBySleep(slept);
+            if (!entity.family().woke()) Performances.play(entity, "neutral.wake", Facts.of(cause.startsWith("rested") ? "awake" : ""));
+            return false;
+        }
+        return true;
     }
 
     /** A task is under way, or a meal is being chewed: the body is held by its ordinary life. */
@@ -1449,13 +1509,7 @@ public final class YukkuriLife {
         if (stallTheft.carrying() && stallTheft.resumeCarry()) want(out, Want.STALL_CARRY, 98, "stall_loot");
         if (garbage.canResumeCarry()) want(out, Want.GARBAGE_CARRY, 98, "bin_loot");
         if (drugSleep() > 0) want(out, Want.DRUG_SLEEP, 100, "drugged");
-        if (!entity.isPassenger() && ShelterBlock.foundInterior(level(), entity.blockPosition()) != null) {
-            want(out, Want.FOUND_INSIDE, 90, "inside_shelter", ParentCarry.awaitsCarrier(entity));
-            return;
-        }
-        // Own MOVE while watching the live gesture so ordinary food searches cannot step away before the answer.
-        var invitation = entity.kindness().liveShelterOffer();
-        if (invitation != null && freeToAnswerShelter()) want(out, Want.SHELTER_REPLY, 88, "invited", invitation);
+        if (!entity.isPassenger() && ShelterBlock.foundInterior(level(), entity.blockPosition()) != null) return;
         if (planWait > 0) return;
         boolean penned = penned();
         boolean thirsty = needsDrink();
@@ -1489,10 +1543,8 @@ public final class YukkuriLife {
             want(out, Want.CROP, 50, "crop", band(nutrition));
         if (entity.family().followsShelterLead()) return;
         if (!penned) {
-            boolean freeToShelter = !ParentCarry.awaitsCarrier(entity);
             double errand = NeedDesire.errand(nutrition);
             boolean provisioning = entity.forageTrip().provisioningFirst();
-            if (freeToShelter && foundCover.wantsNow()) want(out, Want.COVER, foundCover.seekingStreetRoof() ? 66 : 36, "cover", band(nutrition));
             if (!provisioning && stallTheft.wants()) want(out, Want.STALL, errand + 2, "stall", band(nutrition));
             if (!provisioning && denRaid.wants()) want(out, Want.RAID, errand + 1, "den", band(nutrition));
             if (EventHooks.canEntityGrief(level(), entity) && garbage.wants()) want(out, Want.GARBAGE, errand, "bin", band(nutrition));
@@ -1540,17 +1592,6 @@ public final class YukkuriLife {
                 task = Task.SLEEP; resetSleep(); sleepTicks = 20;
                 return true;
             }
-            case FOUND_INSIDE -> {
-                var inside = ShelterBlock.foundInterior(level(), entity.blockPosition());
-                if (inside == null || entity.isPassenger() || !foundCover.planInside(inside, !ParentCarry.awaitsCarrier(entity))) return false;
-                task = Task.FOUND_COVER;
-                return true;
-            }
-            case SHELTER_REPLY -> {
-                if (entity.kindness().liveShelterOffer() == null || !freeToAnswerShelter()) return false;
-                task = Task.SHELTER_REPLY;
-                return true;
-            }
             case DRINK -> {
                 var water = home.nearestDrink(needsDrink());
                 if (water == null) return false;
@@ -1575,11 +1616,6 @@ public final class YukkuriLife {
                 targetBlock = Grazing.nearbyCrop(entity);
                 if (targetBlock == null) return false;
                 task = Task.CROP; cropLook = pursuitTicks = 0;
-                return true;
-            }
-            case COVER -> {
-                if (!foundCover.plan()) return false;
-                task = Task.FOUND_COVER;
                 return true;
             }
             case STALL -> {
@@ -1801,7 +1837,6 @@ public final class YukkuriLife {
             stopGoal();
             return false;
         }
-        if (task == Task.SHELTER_DECLINED) return !hasUrgentNeed() && entity.reactionAction() == YukkuriAction.DROOP;
         if (task == Task.WINTER_FOOD) {
             if (entity.wintering().continueMeal()) {
                 if (pursuitTicks >= winterNeedCheckAt) {
@@ -1817,33 +1852,16 @@ public final class YukkuriLife {
         if (task == Task.SLEEP && temperature.hasTemporarySleepSite() && !temperature.canSleepAtRefuge()) {
             stopGoal(); return false;
         }
-        if (task == Task.SLEEP && foundCover.active()) {
-            if (drugSleep() == 0 && temperature.unsafeSleep() && temperature.planRealWarmth()) {
-                foundCover.stop();
-                task = Task.TEMPERATURE; resetSleep(); return true;
-            }
-            if (foundCover.checkRest(foundCover.restingAtBench() && wakeAt > 0)) {
-                seekBetterCoverFromSleep();
-                return true;
-            }
-            resetSleep();
-            if (foundCover.exiting()) { task = Task.FOUND_COVER; return true; }
-            stopGoal(); planWait = 0; return false;
-        }
         if (task == Task.TEMPERATURE) {
             if (temperature.canContinue()) return true;
             stopGoal(); planWait = 0;
             return false;
         }
-        if ((task == Task.SLEEP || task == Task.HOME) && drugSleep() == 0 && temperature.unsafeSleep() && temperature.plan()
-                || task == Task.FOUND_COVER && foundCover.restingInPlainGap() && drugSleep() == 0
-                        && temperature.unsafeSleep() && temperature.planRealWarmth()) {
-            foundCover.stop();
+        if ((task == Task.SLEEP || task == Task.HOME) && drugSleep() == 0 && temperature.unsafeSleep() && temperature.plan()) {
             task = Task.TEMPERATURE; resetSleep(); return true;
         }
         if (task == Task.SLEEP) seekBetterCoverFromSleep();
         if ((task == Task.FOOD || task == Task.FOOD_GLASS || task == Task.FOOD_BEG) && entity.forageTrip().provisioningFirst()) { stopGoal(); return false; }
-        if (task == Task.FOUND_COVER && foundCover.approachingPlainGap() && entity.family().hearsColdCry()) { stopGoal(); return false; }
         // A hurt kin it can see is comforted before the ordinary trip home or bed claim; the comfort goal owns the choice and the session.
         if ((task == Task.HOME || task == Task.CLAIM_BED) && yieldsToComfort()) { stopGoal(); return false; }
         return true;
@@ -2082,15 +2100,6 @@ public final class YukkuriLife {
         pursuitTicks++;
         if (walkingToToilet()) tickUrge();
         switch (task) {
-            case SHELTER_REPLY -> replyToShelter();
-            case SHELTER_DECLINED -> SurfaceApproach.halt(entity);
-            case FOUND_COVER -> {
-                var step = foundCover.tick();
-                if (step == FoundShelter.Step.ENDED) stopGoal();
-                else if (step == FoundShelter.Step.RESTING && drowsy() && !entity.family().stemFoodUrgent() && foundCover.readyToSleep()) {
-                    task = Task.SLEEP; targetBlock = null; resetSleep();
-                }
-            }
             case GARBAGE -> { if (!garbage.tick()) stopGoal(); }
             case STALL -> { if (!stallTheft.tick()) stopGoal(); }
             case RAID -> { if (!denRaid.tick()) stopGoal(); }
@@ -2324,12 +2333,11 @@ public final class YukkuriLife {
                     // Real needs end a sleep at once, with the thresholds the daytime plan uses (checked once a second, like the nest sample).
                     String need = sleepTicks % 20 == 0 ? needWakeCause() : null;
                     if (outingRest && !entity.outing().escorted()) wakeNow("outing_ended");
-                    else if (sleepTicks >= 20 && foundCover.humanNearBench()) wakeAt = sleepTicks + stretch;
                     else if (sleepTicks >= sleepDuration() && nutrition < 15) wakeNow("hunger");
                     else if (need != null) wakeNow(need);
                     // A sleep taken at its own rest time (the night, or a house body's day) goes on past the full stretch, so a night sleep
                     // lasts until that time is over; the rested wake clip then runs as usual.
-                    else if (sleepTicks >= SLEEP_TICKS && (!sleepTime() || foundCover.restingAtBench())) wakeAt = sleepTicks + stretch;
+                    else if (sleepTicks >= SLEEP_TICKS && !sleepTime()) wakeAt = sleepTicks + stretch;
                 }
                 if (wakeAt > 0 && sleepTicks >= wakeAt) {
                     // The sleep ran past a full one only because its sleep time was still on, so it got up at that time's end (dawn; dusk for a
@@ -2339,9 +2347,7 @@ public final class YukkuriLife {
                     GameplayLog.event(entity,"sleep","end source=life cause={} night={} ticks={} energy={} nutrition={} stretched={}",
                             cause,level().isNight(),slept,energy,nutrition,slept > SLEEP_TICKS);
                     temperature.stop();
-                    boolean leaving = foundCover.leaveAfterSleep();
-                    if (!leaving) foundCover.stop();
-                    task = leaving ? Task.FOUND_COVER : Task.NONE; restWait = restInterval(); resetSleep();
+                    task = Task.NONE; restWait = restInterval(); resetSleep();
                     if (cause.startsWith("rested")) entity.mind().feeling().easedBySleep(slept);
                     // "Good morning" greets a rested wake only; a hunger, thirst, toilet or child's call that broke the sleep says nothing of it.
                     if(!entity.family().woke())Performances.play(entity, "neutral.wake", Facts.of(cause.startsWith("rested") ? "awake" : ""));
@@ -2351,25 +2357,9 @@ public final class YukkuriLife {
         }
     }
 
-    private boolean freeToAnswerShelter() {
+    public boolean freeToAnswerShelter() {
         return !penned() && !ParentCarry.awaitsCarrier(entity) && !entity.family().active()
                 && !thirstUrgent() && !toiletUrgent() && !foundCover.seekingStreetRoof();
-    }
-
-    private void replyToShelter() {
-        var invitation = entity.kindness().liveShelterOffer();
-        if (invitation == null || !freeToAnswerShelter()) { stopGoal(); return; }
-        SurfaceApproach.halt(entity);
-        if (!invitation.ready()) {
-            var opening = FoundShelter.invitationOpening(invitation.carton());
-            entity.getLookControl().setLookAt(opening.x, opening.y, opening.z);
-            return;
-        }
-        var answer = entity.kindness().answerShelter(invitation);
-        if (answer == ShelterReply.STAY) task = Task.SHELTER_DECLINED;
-        else if (answer == ShelterReply.FOLLOW && foundCover.planInvited(invitation.carton(), invitation.local().getUUID()))
-            task = Task.FOUND_COVER;
-        else stopGoal();
     }
     /**
      * The pit trip's last steps: reach the bank cell, step to its brink and turn the back to the pit. False while still on the way
@@ -3382,7 +3372,6 @@ public final class YukkuriLife {
         if (task == Task.NAP) stopFatigueRest();
         walk.stop();
         temperature.stop();
-        foundCover.stop();
         garbage.stop();
         stallTheft.stop();
         denRaid.stop();

@@ -149,6 +149,7 @@ final class YukkuriGoals {
         goalSelector.addGoal(3, presentationGoals.bind(PresentationGoals.LEAF_SWADDLE, swaddle));
         goalSelector.addGoal(3, presentationGoals.bind(PresentationGoals.COMFORT_GIVER, comfort));
         executor(3, presentationGoals.bind(PresentationGoals.LIFE, new LifeExecutor()));
+        executor(3, presentationGoals.bind(PresentationGoals.FOUND_SHELTER, new FoundShelterExecutor()));
         // Above the life errands (3) and every daily goal: a pet caught breaking a rule, or owning up to it, is not drawn away.
         goalSelector.addGoal(2, landBinding(PresentationGoals.CONSCIENCE, new ConscienceGoal(owner)));
         goalSelector.addGoal(TrystGoal.PRIORITY, landBinding(PresentationGoals.TRYST, new TrystGoal(owner)));
@@ -494,6 +495,21 @@ final class YukkuriGoals {
         @Override protected boolean interruptible() { return owner.life().interruptible(); }
         @Override public Step advance() { return owner.life().advance(); }
         @Override public void end(String reason) { owner.life().stopGoal(); }
+    }
+    private final class FoundShelterExecutor extends DriveGoal {
+        FoundShelterExecutor() {
+            super(owner);
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+        @Override protected boolean eligible() { return owner.life().foundCover().eligible(); }
+        @Override protected List<Desire> wants() { return owner.life().foundCover().offers(); }
+        @Override public boolean refusesWhenDeclined() { return true; }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.life().foundCover().begin(offer); }
+        @Override public boolean stillValid() { return owner.life().foundCover().stillValid(); }
+        @Override public Commitment commitment() { return owner.life().foundCover().commitment(); }
+        @Override protected boolean interruptible() { return owner.life().foundCover().interruptible(); }
+        @Override public Step advance() { return owner.life().foundCover().advance(); }
+        @Override public void end(String reason) { owner.life().foundCover().stop(); }
     }
     private final class HabitatGoal extends LandExecutor {
         HabitatGoal() { super(Flag.MOVE, Flag.LOOK); }

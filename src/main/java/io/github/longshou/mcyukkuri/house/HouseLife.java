@@ -903,11 +903,12 @@ public final class HouseLife implements EcologyRoutine {
                     && HouseEggs.ticket((ServerLevel)entity.level(), held(), underway.carryingRef());
             return held().isEmpty() && underway.readyFor(entity.getUUID());
         }
-        if (!held().isEmpty() || !entity.family().adult() || source.eggs() == 0 || !source.unfit()
+        if (!held().isEmpty() || !entity.family().adult() || source.eggs() == 0 || !source.unfit() || source.hasIncomingEggRelocation()
                 || entity.life().nutrition() < 40 || entity.life().energy() < 25 || !(entity.level() instanceof ServerLevel level)) return false;
         HouseNestBlockEntity best = null; double score = Double.MAX_VALUE;
         for (var other : new SupplyPileView(level).nearbyNests(source.getBlockPos(), 16)) {
-            if (other == source || other.isRemoved() || other.eggRoom() < source.eggs() || other.unfit() || !other.usable(entity)
+            if (other == source || other.isRemoved() || other.relocation() != null || other.hasIncomingEggRelocation()
+                    || other.eggRoom() < source.eggs() || other.unfit() || !other.usable(entity)
                     || !entity.life().reachable(other.entrance(), false)) continue;
             double distance = other.getBlockPos().distSqr(source.getBlockPos());
             if (distance < score) { best = other; score = distance; }

@@ -73,6 +73,7 @@ public final class PresentationGoals {
     public static final Source<Goal> CHILDHOOD = state("childhood", e -> nonIdle(e.childhood().activity()));
     public static final Source<Goal> TEMPT = state("food_in_hand", e -> Behaviors.SEEK_FOOD);
     public static final Source<Goal> LIFE = state("life", e -> nonIdle(e.life().activity()));
+    public static final Source<Goal> FOUND_SHELTER = state("found_shelter", e -> e.life().usingFoundCover() ? e.life().foundCover().activity() : null);
     public static final Source<Goal> CONSCIENCE = state("conscience", e -> Behaviors.SEEK_AFFECTION);
     public static final Source<Goal> TRYST = state("tryst", e -> e.family().active() ? e.family().activity() : Behaviors.SEEK_AFFECTION);
     public static final Source<HomeClaimGoal> HOME_CLAIM = observed("home_claim", HomeClaimGoal::activity);

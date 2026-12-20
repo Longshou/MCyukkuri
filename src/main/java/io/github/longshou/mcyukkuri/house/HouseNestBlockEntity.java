@@ -140,6 +140,7 @@ public final class HouseNestBlockEntity extends BlockEntity {
 
     // ------------------------------------------------------------------------------------------------ moving a full clutch
     HouseEggRelocation relocation(){return eggRelocation;}
+    boolean hasIncomingEggRelocation(){return incomingEggRelocation!=null;}
     /** Read-only progress for scenario logs: source owns remaining/in-flight/arrived counts until final household handoff. */
     public String eggRelocationStatus(){return eggRelocation==null?"-":eggRelocation.status();}
     boolean relocationTargets(HouseNestBlockEntity target){return eggRelocation!=null&&eggRelocation.targets(target);}

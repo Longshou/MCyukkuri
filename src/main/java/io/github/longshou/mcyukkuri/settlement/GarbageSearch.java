@@ -430,6 +430,7 @@ public final class GarbageSearch implements MotorOwner {
         GameplayLog.event(body, "forage", "garbage gave_up point={} reason={} rams={} cooldown=2400", pos, reason, rams);
     }
     private SurfaceApproach.Result walk() {
+        if (phase == Phase.RETREAT) return SurfaceApproach.retreatResult(body, aim, null, 1);
         return switch (travel.tick("garbage_walk", body, aim, 1, deadline, () -> SurfaceApproach.arrived(body, aim))) {
             case DONE -> SurfaceApproach.Result.ARRIVED;
             case RUNNING -> SurfaceApproach.Result.MOVING;
