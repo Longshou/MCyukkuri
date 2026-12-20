@@ -558,7 +558,9 @@ final class YukkuriGoals {
     private final class SettlementGoal extends LandExecutor {
         SettlementGoal() { super(Flag.MOVE, Flag.LOOK); }
         @Override protected boolean eligible() {
-            return super.eligible() && !HomeClaim.holds(owner) && (owner.drive().activeGoal() == this || !owner.agitation().hunting());
+            // A body on its owner's outing walks the outing's way, not the settlement's: the outing alone carries it home.
+            return super.eligible() && !owner.outing().onOuting() && !HomeClaim.holds(owner)
+                    && (owner.drive().activeGoal() == this || !owner.agitation().hunting());
         }
         @Override protected List<Desire> wants() { return owner.settlement().offers(); }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.settlement().begin(offer); }
