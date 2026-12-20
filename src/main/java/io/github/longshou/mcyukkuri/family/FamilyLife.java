@@ -2238,8 +2238,9 @@ public final class FamilyLife {
                 var stand=followStand(target);
                 if(!denial&&(!entity.life().canRecognize(target)||tether.staying())||stand==null||!denial&&followReached(target,stand)){stop();return;}
                 entity.getLookControl().setLookAt(target,20,20);
+                var other=target;  // the walk's test outlives this task: it must not read the field stop() clears
                 var result=route.tick("follow",entity,stand,1.15,level().getGameTime()+(familyTravelling()?1200:240)-taskTicks,
-                        ()->followReached(target,stand),target);
+                        ()->followReached(other,stand),other);
                 if(result!=IntentRunner.Result.RUNNING)stop();
             }
             case STAY_HOME -> {
