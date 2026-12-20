@@ -1001,7 +1001,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             var snap = hat.boardingSnapshot(parent, body);
             var load = new BoardingLoad(hat.getUUID(), snap.loadRatio(), size / hat.hullScale(),
                     hat.loadRead(parent).limit(), snap.seed());
-            var standWorld = List.of(youngParentWorld(parent, hat), hat.getPassengers().size());
+            var standWorld = youngParentWorld(parent, hat);
             if ((refusedBoarding == null || !refusedBoarding.stillFull(load)) && !standWorld.equals(noBoardingStand)) {
                 var full = hat.boardingRefusal(body);
                 refusedBoarding = full == null ? null : load;
@@ -1072,7 +1072,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 + " doing=" + (running == null ? "none" : running.intent().id());
         // What a failed offer was read from: aboard, the hull, which part of it the young is on, how many ride it and whether the
         // captain is paddling (hull-local, so drift never retries a failed hop out, while finishing a paddle turn reopens it);
-        // ashore, where it stands and where the hull lies.
+        // ashore, where it stands, where the hull lies and how many ride it (so a hull that emptied after a full-hull refusal reopens boarding).
         Object world = youngParentWorld(parent, hat);
         Supplier<Object> parentWorldReader = () -> youngParentWorld(parent, AquaticLife.hat(parent));
         if (on && parentOn && body.family().stage() == FamilyLife.Stage.BABY) play(out, parent, hat, world, parentWorldReader);
@@ -1120,7 +1120,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean parentPaddling = parent.motor().current() instanceof Paddle;
         return body.getVehicle() == hat
                 ? List.of(hat.getUUID(), Objects.requireNonNullElse(PlayAboard.place(body, hat), ""), hat.getPassengers().size(), parentOn, parentPaddling)
-                : on ? List.of(hat.getUUID(), "head", parentOn) : List.of(cell(hat), body.blockPosition(), parentOn);
+                : on ? List.of(hat.getUUID(), "head", parentOn) : List.of(cell(hat), body.blockPosition(), parentOn, hat.getPassengers().size());
     }
 
     private void play(List<Desire> out, YukkuriEntity parent, PlacedHatEntity hat, Object world, Supplier<Object> worldReader) {
