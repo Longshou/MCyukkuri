@@ -5,6 +5,10 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.intent.Conductor;
+import io.github.longshou.mcyukkuri.intent.Intent;
+import io.github.longshou.mcyukkuri.intent.Rendezvous;
+import io.github.longshou.mcyukkuri.mind.GriefMath;
+import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -82,7 +86,7 @@ final class OfferingAttendance implements TableauAttendee {
     private final FamilyLife o;
     private UUID parent, offerId, gaveUpOfferId;
     private final FamilyTableau.Attendance meeting = new FamilyTableau.Attendance();
-    private boolean recipient, pleaded;
+    private boolean recipient, pleaded, askSeen, insistSeen, crackSeen;
     private long begun;
     private double pull, ring;
 
@@ -131,7 +135,7 @@ final class OfferingAttendance implements TableauAttendee {
         offerId = p.offering().offerId();
         recipient = e.getUUID().equals(p.offering().recipient());
         meeting.clear();
-        pleaded = false;
+        pleaded = askSeen = insistSeen = crackSeen = false;
         begun = e.level().getGameTime();
         if (recipient) {
             pull = 1.0;
@@ -164,8 +168,7 @@ final class OfferingAttendance implements TableauAttendee {
         var p = parent();
         if (p == null) return;
         double drift = recipient ? RECIPIENT_DRIFT : DRIFT;
-        var result = meeting.tick(e, p, () -> chooseSlot(e, p),
-                drift, begun + LIMIT);
+        var result = meeting.tick(e, p, () -> chooseSlot(e, p), at -> route(e, p, at), drift);
         e.getLookControl().setLookAt(p, 20, 20);
         switch (result) {
             case NO_SLOT -> { giveUp(p, "no_slot"); return; }
@@ -177,7 +180,44 @@ final class OfferingAttendance implements TableauAttendee {
             case STAYING -> { }
         }
         o.face(SurfaceApproach.yaw(e.position(), p.position()));
-        if (!recipient) tickOnlooker(e, p);
+        if (recipient) tickRecipient(e, p);
+        else tickOnlooker(e, p);
+    }
+
+    /** The recipient's way to the stand the offerer's meeting fixed is that meeting's own route; any other stand is an ordinary ring walk. */
+    private Intent route(YukkuriEntity e, YukkuriEntity p, Vec3 at) {
+        var shared = recipient && at.equals(p.offering().meetingStand()) ? p.offering().meetingRoute() : null;
+        return shared != null ? shared : Rendezvous.attend(e, p, at, begun + LIMIT);
+    }
+
+    /** The recipient's own response to what it hears and sees of the offering: it cries refusal or asks, and the loss it feels is its own. */
+    private void tickRecipient(YukkuriEntity e, YukkuriEntity p) {
+        var offer = p.offering();
+        boolean weeps = !e.life().personality().temperament().is(Gate.SELFISH);
+        if (offer.asking() && !askSeen) {
+            askSeen = true;
+            e.life().interrupt();
+            Performances.play(e, weeps ? "sad.offering_child_refused" : "sad.offering_child_asks", Facts.of(weeps ? "offer_refuse" : ""));
+            e.beat("self_offer_child_ask", weeps ? "offer_refuse" : "");
+            loss(e, p, GriefMath.offerAskMag(e.mind().deathMag(p.getUUID(), p.family().partner())));
+        }
+        if (offer.insisting() && !insistSeen) {
+            insistSeen = true;
+            Performances.play(e, weeps ? "sad.offering_child_insist" : "sad.offering_child_asks", Facts.of(weeps ? "offer_refuse" : ""));
+            e.beat("self_offer_child_insist", weeps ? "offer_refuse" : "");
+            loss(e, p, GriefMath.offerInsistMag(e.mind().deathMag(p.getUUID(), p.family().partner())));
+        }
+        if (offer.cracked() && !crackSeen) {
+            crackSeen = true;
+            if (!e.body().dying() && e.distanceToSqr(p) <= 144) {
+                Performances.play(e, "sad.offering_child_crack", Facts.of(""));
+                e.beat("self_offer_child_crack", "");
+            }
+        }
+    }
+
+    private static void loss(YukkuriEntity e, YukkuriEntity p, float mag) {
+        if (mag > 0) e.mind().impulse(Sweetness.Channel.LOSS, mag, null, "offering", GriefMath.kinLossId(p.getUUID()), GriefMath.LOSS_TAU, 100);
     }
 
     private void tickOnlooker(YukkuriEntity e, YukkuriEntity p) {
@@ -205,6 +245,8 @@ final class OfferingAttendance implements TableauAttendee {
     @Nullable private Vec3 chooseSlot(YukkuriEntity e, YukkuriEntity p) {
         Vec3 fwd = forwardAxis(p);
         if (recipient) {
+            var site = p.offering().meetingStand();
+            if (site != null && meeting.available(site)) return site;
             Vec3 ideal = SurfaceApproach.floor(e, p.position().add(fwd.scale(ring)));
             if (ideal != null && meeting.available(ideal) && SurfaceApproach.roomAt(e, ideal, p)) return ideal;
             return FamilyTableau.slot(e, p.position(), p, ring, meeting::available);
@@ -247,6 +289,6 @@ final class OfferingAttendance implements TableauAttendee {
         parent = null;
         offerId = null;
         meeting.clear();
-        recipient = pleaded = false;
+        recipient = pleaded = askSeen = insistSeen = crackSeen = false;
     }
 }

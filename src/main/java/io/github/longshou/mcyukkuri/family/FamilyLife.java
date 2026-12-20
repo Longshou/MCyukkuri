@@ -336,10 +336,6 @@ public final class FamilyLife {
     Task task() { return task; }
     /** Where this body stands or walks to round a labouring mother or offering parent, or null (read by the others choosing their slots). */
     Vec3 attendingAt() { return activeAttendee == null ? null : activeAttendee.standingAt(); }
-    /** Wakes the attendance scan when a nearby parent emits {@code Cue.OFFERING_CALL}; yields passive follow/wait tasks. */
-    public void nudgeAttend() {
-        leaveErrand();
-    }
     /** A passive errand (follow, wait, stay home, watch home) that gives way to a call or to a trip the body chooses. */
     public boolean errand() { return task == Task.FOLLOW || task == Task.WAIT_CHILD || task == Task.STAY_HOME || task == Task.WATCH_HOME; }
     public void leaveErrand() { if (errand()) stop(); }
@@ -1531,7 +1527,9 @@ public final class FamilyLife {
         // A shared ability (ParentCarry.beginCarry) sets task directly rather than through this executor's own begin: offer it
         // as-is so a fresh admission (this body's own task, not yet held by this executor) picks it up at once, exactly as the
         // deleted first-match chain's own "task != NONE" first line did. Once held, wants() re-offers this same key every tick.
-        if(task!=Task.NONE)return List.of(familyOffer("resume",97,"resume_"+task.name().toLowerCase(Locale.ROOT)));
+        // A passive errand gives way to a call this body itself perceives (its own decision, not a poke from the caller).
+        boolean callingErrand=errand()&&!searchDue()&&call.heard()==null&&offeringAttendance.pick()!=null;
+        if(task!=Task.NONE&&!callingErrand)return List.of(familyOffer("resume",97,"resume_"+task.name().toLowerCase(Locale.ROOT)));
         if(comfortTicks>0&&adult())return List.of(familyOffer("comfort",97,"comfort"));
         if(!searchDue()&&call.heard()==null){
             var centre=offeringAttendance.pick();
@@ -1665,6 +1663,7 @@ public final class FamilyLife {
     private boolean beginAttend(TableauAttendee chosen) {
         var centre=chosen.pick();
         if(centre==null)return false;
+        leaveErrand();
         activeAttendee=chosen;
         activeAttendee.begin(centre);target=centre;task=Task.ATTEND;taskTicks=0;return true;
     }
