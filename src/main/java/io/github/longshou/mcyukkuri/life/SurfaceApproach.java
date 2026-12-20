@@ -1074,7 +1074,7 @@ public final class SurfaceApproach {
     /** The part of a partner's body a contact stand may not pass through: its box less the margin the stand is allowed to press into. */
     private static AABB core(YukkuriEntity actor,Entity partner){
         var box=partner.getBoundingBox();
-        double d=(actor.getBbWidth()+partner.getBbWidth())*.5*.7+BODY_CLEARANCE;
+        double d=(actor.getBbWidth()+partner.getBbWidth())*.5*.4+BODY_CLEARANCE;
         return new AABB(box.minX+d,box.minY,box.minZ+d,box.maxX-d,box.maxY,box.maxZ-d);
     }
 
