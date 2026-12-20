@@ -57,8 +57,11 @@ public final class FixtureBelief {
         return Belief.state(looks.get(pos), now, Belief.decay(Senses.urgency(body, need))) == Belief.State.FULL;
     }
 
-    /** Whether the body has looked at this fixture (a site it knows of), as against one it has only not ruled out. */
-    public boolean knows(BlockPos pos) { return looks.containsKey(pos); }
+    /** Whether the body holds a look at this fixture that has not faded (a site it knows of), as against one it has only not ruled out. Reads only. */
+    public boolean knows(CareBlockEntity care) {
+        var need = need(care.kind());
+        return Belief.state(looks.get(care.getBlockPos()), body.level().getGameTime(), Belief.decay(Senses.urgency(body, need))) != Belief.State.UNKNOWN;
+    }
 
     /** Whether the fixture counts as a place to get what the body needs, under the given reading of what it knows. */
     public boolean counts(CareBlockEntity care, Knowledge knowledge) {

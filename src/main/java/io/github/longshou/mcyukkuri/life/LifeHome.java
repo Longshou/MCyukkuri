@@ -280,6 +280,9 @@ final class LifeHome {
         return claimable && !deferred ? bed : null;
     }
 
+    /** When the next bed search may run: a refused bed claim reopens when the search has been tried again. */
+    long nextBedSearch() { return nextNestSearch; }
+
     void yieldedBed() { nextNestSearch = o.level().getGameTime() + BedApproachMemory.WAIT; }
 
     private static final Comparator<BlockPos> CARE_SCAN_ORDER = Comparator.comparingInt((BlockPos pos) -> pos.getZ())
@@ -327,9 +330,9 @@ final class LifeHome {
             double candidate = o.entity().distanceToSqr(Vec3.atCenterOf(scan));
             boolean supply = kind == CareBlock.Kind.WATERER || kind == CareBlock.Kind.BOWL && requireFood;
             var belief = supply ? entity.component(YukkuriComponents.FIXTURE_BELIEF) : null;
-            if (candidate < Math.max(distance, unlookedDistance)) {
+            if (candidate < (best != null ? distance : Double.MAX_VALUE)) {
                 if (supply && !belief.counts(care, knowledge)) continue;
-                boolean known = !supply || belief.knows(scan);
+                boolean known = !supply || belief.knows(care);
                 if (candidate >= (known ? distance : unlookedDistance)) continue;
                 boolean access = switch (kind) {
                     case BOWL, WATERER -> o.servingRouteAvailable(Vec3.atBottomCenterOf(scan)) && ItemContact.bowlStand(entity, scan) != null;

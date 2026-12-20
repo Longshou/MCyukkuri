@@ -1396,7 +1396,7 @@ public final class YukkuriLife {
             return null;
         }
     }
-    private static int band(float meter) { return Math.round(meter / 10); }
+    private static int band(float meter) { return Math.round(meter / 5); }
 
     /** Whether ordinary life may hold this body at all right now. Reads only. */
     public boolean eligible() {
@@ -1439,6 +1439,7 @@ public final class YukkuriLife {
     private void want(List<Desire> out, Want want, double desire, String why, Object... facts) {
         var world = new ArrayList<Object>(facts.length + 1);
         world.add(entity.blockPosition());
+        world.add(hasUrgentNeed());
         Collections.addAll(world, facts);
         out.add(Desire.offer(DOMAIN, want.id(), null, desire, 0, Tier.ORDINARY, () -> world, () -> why));
     }
@@ -1449,7 +1450,7 @@ public final class YukkuriLife {
         if (garbage.canResumeCarry()) want(out, Want.GARBAGE_CARRY, 98, "bin_loot");
         if (drugSleep() > 0) want(out, Want.DRUG_SLEEP, 100, "drugged");
         if (!entity.isPassenger() && ShelterBlock.foundInterior(level(), entity.blockPosition()) != null) {
-            want(out, Want.FOUND_INSIDE, 90, "inside_shelter");
+            want(out, Want.FOUND_INSIDE, 90, "inside_shelter", ParentCarry.awaitsCarrier(entity));
             return;
         }
         // Own MOVE while watching the live gesture so ordinary food searches cannot step away before the answer.
@@ -1464,7 +1465,7 @@ public final class YukkuriLife {
         if (!entity.isPassenger() && rainOutside() && !covered(entity.blockPosition()) && nutrition >= 30 && !entity.settlement().underway()
                 && !ParentCarry.awaitsCarrier(entity) && !comfortDue()) {
             var nest = homeStand();
-            if (nest != null) want(out, Want.RAIN_HOME, 68, "rain", nest);
+            if (nest != null) want(out, Want.RAIN_HOME, 68, "rain", nest, comfortDue(), isNestOverflow(nest), covered(nest), mayReturnToBed(nest));
         }
         float pressure = toiletPressure();
         if (pressure >= 40 && !entity.isPassenger() && !entity.leafSwaddle().wrapped() && toiletTripWorthIt())
@@ -1472,15 +1473,16 @@ public final class YukkuriLife {
         // The house body's own routine outranks every errand of the day; a body that cannot sleep as it is warms first.
         boolean routine = homeProvider().routineDue(this);
         if (temperature.wantsRefuge() && (!routine || temperature.unsafeSleep()))
-            want(out, Want.WARMTH, NeedDesire.warmth(temperature.unsafeSleep()), temperature.unsafeSleep() ? "unsafe" : "uncomfortable", temperature.feltBand(), temperature.unsafeSleep());
+            want(out, Want.WARMTH, NeedDesire.warmth(temperature.unsafeSleep()), temperature.unsafeSleep() ? "unsafe" : "uncomfortable", temperature.feltBand(), temperature.unsafeSleep(), temperature.heatSourceCount());
         if (routine) return;
         if (!penned && canEat()) {
             double hunger = NeedDesire.meal(nutrition);
             // A pending care of the young is not pushed aside by a long walk to the winter stock.
             if ((temperature.unsafeSleep() || hasUrgentNeed() || !familyCareDue()) && entity.wintering().wantsMeal())
                 want(out, Want.WINTER_MEAL, hunger + 2, "winter_stock", band(nutrition));
-            if (maySeekFood() && (mealPlan() != null
-                    || EventHooks.canEntityGrief(level(), entity) && !refusedServingAtReach().isEmpty())) want(out, Want.MEAL, hunger, "nutrition=" + Math.round(nutrition), band(nutrition));
+            boolean planned = maySeekFood() && mealPlan() != null;
+            if (maySeekFood() && (planned
+                    || EventHooks.canEntityGrief(level(), entity) && !refusedServingAtReach().isEmpty())) want(out, Want.MEAL, hunger, "nutrition=" + Math.round(nutrition), band(nutrition), planned);
         }
         if (!penned && nutrition < 30 && canEat() && level().getGameTime() >= cropSearchAfter
                 && Grazing.streetForager(entity) && EventHooks.canEntityGrief(level(), entity) && Grazing.nearbyCrop(entity) != null)
@@ -1499,12 +1501,12 @@ public final class YukkuriLife {
         if (begged != null) want(out, Want.BEG, NeedDesire.errand(nutrition) - 3, "beg", band(nutrition), begged.getUUID());
         if (!penned && !entity.isPassenger() && !entity.settlement().underway() && !hasUrgentNeed() && !entity.social().canContinue()
                 && !comfortDue() && home.mayLookForBed())
-            want(out, Want.BED_CLAIM, 34, "bed", band(energy), restTime());
+            want(out, Want.BED_CLAIM, 34, "bed", band(energy), restTime(), comfortDue(), home.nextBedSearch());
         boolean restAllowed = !entity.isPassenger() && homeProvider().ordinaryRestAllowed(this);
-        if (restAllowed && entity.outing().restsHere()) want(out, Want.OUTING_REST, 46, "outing", band(energy));
+        if (restAllowed && entity.outing().restsHere()) want(out, Want.OUTING_REST, 46, "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
         if (restAllowed && wantsOrdinarySleep() && (!temperature.unsafeSleep() || coldPaperSleepAllowed()))
             want(out, Want.REST, NeedDesire.rest(energy, restTime()), "energy=" + Math.round(energy),
-                    band(energy), restTime(), temperature.unsafeSleep());
+                    band(energy), restTime(), temperature.unsafeSleep(), bedLook, comfortDue(), quietSite(entity.blockPosition()));
         if (canNap()) want(out, Want.NAP, NeedDesire.nap(energy), "nap", band(energy));
     }
 
@@ -1780,7 +1782,9 @@ public final class YukkuriLife {
     /** One tick of the running task (the old goal's continuation, then its step); DONE once the body is free again. */
     public ExecutorGate.Step advance() {
         if (!continueTask()) return ExecutorGate.Step.DONE;
+        walkFailed = false;
         tickGoal();
+        if (walkFailed) { walkFailed = false; return ExecutorGate.Step.FAILED; }
         return running() ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
     }
 
@@ -3617,8 +3621,12 @@ public final class YukkuriLife {
     private boolean walkTo(BlockPos cell, double speed, BooleanSupplier arrived, int ticksLeft) {
         var stand = Vec3.atBottomCenterOf(cell);
         var result = walk.tick("life_walk", entity, stand, speed, level().getGameTime() + Math.max(1, ticksLeft), arrived);
-        return result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST;
+        boolean routed = result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST;
+        if (!routed) walkFailed = true;
+        return routed;
     }
+    /** A walk of this tick found no route: the step ends FAILED, so the chooser refuses the want on its facts. */
+    private boolean walkFailed;
     /** At the ground toilet stand: the place the release starts from. */
     private boolean atGroundStand() { return entity.distanceToSqr(Vec3.atBottomCenterOf(targetBlock)) <= .25; }
     /** Close enough to the water, in sight of it and on firm ground to drink. */

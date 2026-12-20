@@ -133,6 +133,11 @@ public final class TemperatureLife {
     public boolean unsafeSleep() { return cold() || hot(); }
     /** The felt temperature in 2-degree bands: the fact a refused refuge search waits on. */
     public int feltBand() { return (int) Math.floor(current.felt() / 2); }
+    /** Heat sources a refuge search would count: a refused search reopens when one appears or goes. */
+    public int heatSourceCount() {
+        return ThermalSourceCache.sources(level(), entity.blockPosition(), TravelRange.search(entity, 6) + ThermalComfort.HEAT_RADIUS,
+                2 + ThermalComfort.HEAT_HEIGHT).size();
+    }
     /** The body is out of its comfort here and could look for a refuge now (the search itself is {@link #plan()}). Reads only. */
     public boolean wantsRefuge() { return cooldown <= 0 && !active() && available() && !comfortable(current.felt()); }
     public boolean comfortableAt(BlockPos pos) { return pos != null && level().hasChunkAt(pos) && comfortable(sample(pos).felt()); }

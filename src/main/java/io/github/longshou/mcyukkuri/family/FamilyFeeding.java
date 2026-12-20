@@ -583,8 +583,6 @@ final class FamilyFeeding {
     }
 
     private boolean reach(Vec3 stand, double speed, java.util.function.BooleanSupplier contact) {
-        // A stand with no route (or one that already failed from here) ends the search at once instead of waiting out the walk's deadline.
-        if(!contact.getAsBoolean()&&!travel.admits(o.entity(),stand)){stopSearch("source_unreachable");return false;}
         var result=travel.tick("feed_source",o.entity(),stand,speed,o.level().getGameTime()+1200-o.taskTicks(),contact);
         if(result==IntentRunner.Result.DONE)return true;
         if(result!=IntentRunner.Result.RUNNING)stopSearch("source_unreachable");
