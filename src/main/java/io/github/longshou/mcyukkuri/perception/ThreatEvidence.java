@@ -79,6 +79,14 @@ public final class ThreatEvidence {
         return new Fix(id, live ? ref.position() : at, seenAt, live ? ref : null, human, predator);
     }
 
+    /**
+     * The body keeps the danger it knows in mind: its memory runs {@code memory} ticks from {@code now} at least. Nothing it
+     * perceives changes: the point and the last-perceived time stay, so no one reads the danger's live position from this.
+     */
+    public void remember(UUID danger, long now, int memory) {
+        if (knows(danger) && now < until) until = Math.max(until, now + memory);
+    }
+
     /** Whether the record holds a danger that is perceived right now (a second danger does not displace it unless it struck). */
     public boolean perceivedNow(long now) {
         return id != null && ref != null && now < until && now - seenAt <= LIVE_TICKS && ref.isAlive();

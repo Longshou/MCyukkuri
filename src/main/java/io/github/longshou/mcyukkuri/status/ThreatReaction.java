@@ -141,6 +141,8 @@ public final class ThreatReaction {
         return fix == null || !fix.perceived() && fix.distanceSqr(y) >= 576 ? null : fix;
     }
     public boolean aware() { return evidence() != null; }
+    /** A body fleeing {@code danger} with its young keeps it in mind for the sight memory past the run (it need not see it to hide from it). */
+    public void remember(java.util.UUID danger) { evidence.remember(danger, y.level().getGameTime(), SIGHT_MEMORY); }
     /** The danger's live entity while this body perceives it, else null. */
     public LivingEntity perceived() {
         var fix = evidence();

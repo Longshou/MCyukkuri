@@ -2010,6 +2010,9 @@ public final class ParentCarry {
     private void tickBound() {
         String why = breakReason();
         if (why != null) { breakOff(why); return; }
+        // She keeps in mind the danger she flees with the young while the flight runs (cover hides her from it, not it from her mind); the
+        // hide then holds on that memory and ends when it has gone quiet for the memory window.
+        if (leg != Leg.HIDE && dangerId != null) carrier.status().reactions().threat().remember(dangerId);
         if (leg == Leg.GATHER) {
             if (tickFlight(danger())) return;
             leg = Leg.RUN;
