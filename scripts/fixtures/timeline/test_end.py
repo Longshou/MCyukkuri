@@ -113,20 +113,20 @@ class EndChecks(unittest.TestCase):
                 r['st']['g'] = False
         self.assertEqual(verdict(airborne + births + drops, end), 'fail')
 
-    def test_caught_birth_rejects_missing_forced_and_late_release(self):
+    def test_caught_birth_rejects_missing_and_late_hat_leave(self):
         import museum_scenarios as scenes
         def line(cat, who, msg):
             return f'[{cat}] marisa #1 uuid={who} t=10 {msg}\n'
         births = ''.join(line('family', child, 'birth landed outcome=HAT') for child in (CHILD, OTHER))
-        drops = [line('family', ACTOR, 'carry put down cause=release child=' + child)
-                 for child in (CHILD, OTHER)]
+        leaves = [line('body', child, 'dismount at=(1,2,3) cause=' + cause)
+                  for child, cause in ((CHILD, 'release'), (OTHER, 'hop_takeoff'))]
         worn = line('headwear', ACTOR, 'custody DEPLOYED -> WORN')
         verify = scenes._caught_birth_release_verify
-        self.assertIsNone(verify(births + ''.join(drops) + worn))
-        for broken in (births + drops[0] + worn,
-                       births + ''.join(drops).replace('cause=release', 'cause=fetch_ended', 1) + worn,
-                       births + drops[0] + worn + drops[1] + worn,
-                       births + ''.join(drops), ''.join(drops) + worn):
+        self.assertIsNone(verify(births + ''.join(leaves) + worn))
+        for broken in (births + leaves[0] + worn,
+                       births + ''.join(leaves).replace('hop_takeoff', 'fall', 1) + worn,
+                       births + leaves[0] + worn + leaves[1] + worn,
+                       births + ''.join(leaves), ''.join(leaves) + worn):
             self.assertIsNotNone(verify(broken))
 
     def test_world_events_bound_to_same_group_and_scene_leader(self):

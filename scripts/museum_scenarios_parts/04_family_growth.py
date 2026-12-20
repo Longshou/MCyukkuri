@@ -4,21 +4,21 @@ NEWBORNS = '@e[type=#mcylab:yukkuri,distance=..48,nbt={YukkuriFamily:{Stage:"BAB
 
 
 def _caught_birth_release_verify(log):
-    events = list(re.finditer(r'\[(family|headwear)\] \w+ #\d+ uuid=(\S+)[^\n]*', log))
-    caught = [e for e in events if ' birth landed ' in e[0] and 'outcome=HAT' in e[0]]
+    # A caught newborn leaves the hat before the catcher takes the empty hat back: carried out (release) or by its own hop.
+    events = list(re.finditer(r'\[(family|headwear|body)\] \w+ #\d+ uuid=(\S+)[^\n]*', log))
+    caught = [e for e in events if e[1] == 'family' and ' birth landed ' in e[0] and 'outcome=HAT' in e[0]]
     if not caught:
         return 'no newborn caught in hat'
     for birth in caught:
         child = birth[2]
-        drops = [e for e in events if e.start() > birth.start() and ' carry put down ' in e[0]
-                 and re.search(r'\bchild=' + re.escape(child) + r'\b', e[0])]
-        if not drops or not re.search(r'\bcause=release\b', drops[0][0]):
-            return f'caught newborn lacks physical release: {child}'
-        release = drops[0]
-        recovered = next((e for e in events if e.start() > birth.start() and e[2] == release[2]
+        off = next((e for e in events if e.start() > birth.start() and e[1] == 'body' and e[2] == child
+                    and ' dismount ' in e[0] and re.search(r'cause=(?:release|hop_takeoff)', e[0])), None)
+        if off is None:
+            return f'caught newborn never left the hat: {child}'
+        recovered = next((e for e in events if e.start() > birth.start() and e[1] == 'headwear'
                           and 'custody DEPLOYED -> WORN' in e[0]), None)
-        if recovered is None or recovered.start() < release.start():
-            return f'caught newborn not released before first hat recovery: {child}'
+        if recovered is None or recovered.start() < off.start():
+            return f'caught newborn not off the hat before first hat recovery: {child}'
 
 
 _LAND_BIRTH_SMOKE = dict(ticks=6000, verify=_caught_birth_release_verify,
