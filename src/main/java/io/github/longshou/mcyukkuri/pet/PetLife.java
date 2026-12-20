@@ -644,6 +644,53 @@ public final class PetLife {
         }
     }
 
+    /** Where a stray steps away to after its badge was taken (a fact set by the scene; the walk is {@link StepAwayGoal}'s). */
+    private Vec3 stepStand;
+    private double stepSpeed;
+    private long stepUntil;
+    void stepAway(Vec3 stand, double speed, long until) { stepStand = stand; stepSpeed = speed; stepUntil = until; }
+
+    /** The stray's step away from the one who took its badge, walked in the body's own deciding pass. */
+    public static final class StepAwayGoal extends DriveGoal {
+        private final YukkuriEntity animal;
+        private final GoTo.Travel travel = new GoTo.Travel();
+
+        public StepAwayGoal(YukkuriEntity animal) {
+            super(animal);
+            this.animal = animal;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private boolean pending() {
+            var pet = animal.pet();
+            return pet.stepStand != null && animal.level().getGameTime() < pet.stepUntil && animal.hurtTime == 0 && !animal.isPanicking();
+        }
+
+        @Override protected boolean eligible() { return pending(); }
+
+        @Override protected List<Desire> wants() {
+            var stand = animal.pet().stepStand;
+            if (stand == null) return List.of();
+            return List.of(Desire.offer("pet", "step_away", BlockPos.containing(stand), 45, 0, Tier.ORDINARY,
+                    () -> List.of(animal.pet().stepUntil), () -> "stand=" + stand));
+        }
+
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return pending() && travel.admits(animal, animal.pet().stepStand); }
+
+        @Override public ExecutorGate.Step advance() {
+            var pet = animal.pet();
+            if (!pending()) return ExecutorGate.Step.DONE;
+            var stand = pet.stepStand;
+            var result = travel.tick("pet_step_away", animal, stand, pet.stepSpeed, pet.stepUntil, () -> SurfaceApproach.arrived(animal, stand));
+            return result == IntentRunner.Result.RUNNING ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
+        }
+
+        @Override public void end(String reason) {
+            travel.stop();
+            animal.pet().stepStand = null;
+        }
+    }
+
     // sessions
     public boolean busy() { return lockKind != null; }
     public String busyWith() { return lockKind == null ? "" : lockKind; }

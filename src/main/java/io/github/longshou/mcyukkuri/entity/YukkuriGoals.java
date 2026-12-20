@@ -293,6 +293,7 @@ final class YukkuriGoals {
         goalSelector.addGoal(EmotionCourse.PARTING_PRIORITY, basicBinding(PresentationGoals.EMOTION,
                 new EmotionCourse.CourseGoal(owner, EmotionCourse.PARTING_PRIORITY)));
         executor(8, new PetLife.VigilGoal(owner));
+        executor(8, new PetLife.StepAwayGoal(owner));
         roaming = new RoamingGoal(owner);
         var destination = new DestinationGoal();
         presentationGoals.bind(PresentationGoals.ROAMING, destination, roaming);

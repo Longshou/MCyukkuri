@@ -7,9 +7,6 @@ import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.coordination.DeadlineMap;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.intent.GoTo;
-import io.github.longshou.mcyukkuri.intent.IntentRunner;
-import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.shop.ShopPerformance;
@@ -177,17 +174,10 @@ public final class PetScenes {
                 Vec3 away = y.position().subtract(actor.position()).multiply(1, 0, 1);
                 away = away.lengthSqr() < .01 ? new Vec3(1, 0, 0) : away.normalize();
                 double dist = finalStyle.equals("stray_run") ? 7 : 5;
-                var travel = new GoTo.Travel();
                 for (double f : new double[] {1, .75, .5}) {
                     BlockPos goal = BlockPos.containing(y.position().add(away.scale(dist * f)));
-                    var stand = Vec3.atBottomCenterOf(goal);
-                    if (!y.life().dryStand(goal) || !travel.admits(y, stand)) continue;
-                    double speed = finalStyle.equals("stray_run") ? 1.0 : .75;
-                    long deadline = y.level().getGameTime() + 200;
-                    ShopPerformance.schedule((ServerLevel) y.level(), y.getUUID(), age -> {
-                        if (!y.isAlive() || y.isRemoved() || y.hurtTime > 0 || y.isPanicking()) { travel.stop(); return true; }
-                        return travel.tick("pet_step_away", y, stand, speed, deadline, () -> SurfaceApproach.arrived(y, stand)) != IntentRunner.Result.RUNNING;
-                    });
+                    if (!y.life().dryStand(goal)) continue;
+                    y.pet().stepAway(Vec3.atBottomCenterOf(goal), finalStyle.equals("stray_run") ? 1.0 : .75, y.level().getGameTime() + 200);
                     break;
                 }
             }

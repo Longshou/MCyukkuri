@@ -66,6 +66,7 @@ public final class ForageGoal extends Goal {
     private final HungerDrive.FruitlessSearch fruitless = new HungerDrive.FruitlessSearch();
     private final HungerFace.Hold faceHold = new HungerFace.Hold();
     private final GoTo.Travel targetWalk = new GoTo.Travel(), holderWalk = new GoTo.Travel();
+    private boolean holderWalking;
     public ForageGoal(YukkuriEntity entity) {
         this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         // Scan budgeting must not delay ownership of the hunger-driven search.
@@ -183,6 +184,18 @@ public final class ForageGoal extends Goal {
      * the next life plan: a player holding food in sight is walked to (the hand feeds it), and loose food or a stocked
      * bowl makes the life goal plan its meal this tick.
      */
+    private void abandonHolder(Player holder, long now, float nutrition, String why) {
+        int selfControl = entity.life().personality().selfControl();
+        giveUpUntil = now + 600 + 4L * selfControl;
+        entity.social().begs().ended(now, nutrition, FoodNoticeGoal.key(holder));
+        parked = 0;
+        attendingHolder = false;
+        holderWalking = false;
+        holderWalk.stop();
+        Performances.play(entity, "sad.forage_gave_up", Facts.of(""));
+        GameplayLog.event(entity, "forage", "gave up at hand nutrition={} selfControl={} why={}", nutrition, selfControl, why);
+        searchSpot = null;
+    }
     private boolean attendFood() {
         Player holder = null;
         long now = level().getGameTime();
@@ -208,21 +221,20 @@ public final class ForageGoal extends Goal {
             entity.getLookControl().setLookAt(holder, 20, 20);
             if (entity.distanceToSqr(holder) > 2.25) {
                 var near = holder;
-                holderWalk.tick("forage_holder", entity, near.position(), 1.15, level().getGameTime() + 600, () -> entity.distanceToSqr(near) <= 2.25);
+                var stand = near.position();
+                // A hand with no route to it is given up like a hand that did not answer; a started walk is not surveyed again each tick.
+                if (!holderWalking && !holderWalk.admits(entity, stand)) { abandonHolder(holder, now, nutrition, "no_route"); return false; }
+                var walk = holderWalk.tick("forage_holder", entity, stand, 1.15, now + 600, () -> entity.distanceToSqr(near) <= 2.25);
+                holderWalking = walk == IntentRunner.Result.RUNNING;
+                if (walk == IntentRunner.Result.EXHAUSTED || walk == IntentRunner.Result.LOST) { abandonHolder(holder, now, nutrition, "no_progress"); return false; }
             } else {
-                holderWalk.stop();
+                holderWalk.stop(); holderWalking = false;
                 // Below the social ask's range nothing speaks for the stray: it pleads at the hand, and gives up sooner the hungrier
                 // and the less self-controlled it is (waits ~60..420 ticks), then ignores hands for a while.
                 parked++;
                 int selfControl = entity.life().personality().selfControl();
                 if (parked >= Math.round((120 + 3 * selfControl) * (0.5 + nutrition / 60))) {
-                    giveUpUntil = now + 600 + 4L * selfControl;
-                    entity.social().begs().ended(now, nutrition, FoodNoticeGoal.key(holder));
-                    parked = 0;
-                    attendingHolder = false;
-                    Performances.play(entity, "sad.forage_gave_up", Facts.of(""));
-                    GameplayLog.event(entity, "forage", "gave up at hand nutrition={} selfControl={}", nutrition, selfControl);
-                    searchSpot = null;
+                    abandonHolder(holder, now, nutrition, "waited");
                     return false;
                 }
                 if (nutrition < HungerDrive.URGENT && parked % 100 == 1) Performances.play(entity, "sad.beg_human_food", Facts.of("human_food_ask"));
@@ -396,7 +408,7 @@ public final class ForageGoal extends Goal {
     @Override public void stop() {
         SearchBudget.cancel(level(),entity,Purpose.FORAGE,0);
         targetWalk.stop();
-        holderWalk.stop();
+        holderWalk.stop(); holderWalking = false;
         running = false; searchSpot = null; scanMissed = false; attendingHolder = false; faceHold.reset();
         target = null; entity.getNavigation().stop();
     }
