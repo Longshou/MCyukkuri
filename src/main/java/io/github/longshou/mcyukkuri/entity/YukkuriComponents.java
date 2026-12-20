@@ -461,6 +461,7 @@ public final class YukkuriComponents {
     }
 
     private static final List<SyncSlot<?>> SYNC_SLOTS = SPECS.stream().flatMap(spec -> spec.syncSlots().stream()).toList();
+    private static final int SLOT_COUNT = SPECS.stream().mapToInt(spec -> spec.key().slot()).max().orElse(-1) + 1;
     private static boolean schemaInstalled;
     static {
         var ids = new HashSet<String>();
@@ -486,7 +487,7 @@ public final class YukkuriComponents {
     private record TickCall(TickPhase phase, int order, Runnable action) {}
     private record OrderedCall<T>(int order, Consumer<T> action) {}
     private final YukkuriEntity owner;
-    private final Map<ComponentKey<?>, Object> instances = new HashMap<>();
+    private final Object[] instances = new Object[SLOT_COUNT];
     private final List<TickCall> ticks = new ArrayList<>();
     private final List<OrderedCall<CompoundTag>> saves = new ArrayList<>();
     private final List<OrderedCall<LoadContext>> loads = new ArrayList<>();
@@ -498,7 +499,9 @@ public final class YukkuriComponents {
     YukkuriComponents(YukkuriEntity owner) { this.owner = owner; }
 
     public <C> C get(ComponentKey<C> key) {
-        return key.type().cast(Objects.requireNonNull(instances.get(key), "Component not initialized: " + key.id()));
+        int slot = key.slot();
+        Object value = slot < instances.length ? instances[slot] : null;
+        return key.type().cast(Objects.requireNonNull(value, "Component not initialized: " + key.id()));
     }
 
     void registerGoals(GoalSelector selector, PresentationGoals presentationGoals) {
@@ -543,7 +546,9 @@ public final class YukkuriComponents {
 
     private <C> void initialize(ComponentSpec<C> spec) {
         C instance = Objects.requireNonNull(spec.factory().apply(owner), "Null component: " + spec.key().id());
-        if (instances.putIfAbsent(spec.key(), instance) != null) throw new IllegalStateException("Component initialized twice: " + spec.key().id());
+        int slot = spec.key().slot();
+        if (instances[slot] != null) throw new IllegalStateException("Component initialized twice: " + spec.key().id());
+        instances[slot] = instance;
         for (var action : spec.interruptions()) interruptions.add(new InterruptCall(action.reason(), action.phase(),
                 action.order(), context -> action.action().accept(instance, context)));
         for (var tick : spec.ticks()) ticks.add(new TickCall(tick.phase(), tick.order(), () -> tick.action().accept(instance)));
