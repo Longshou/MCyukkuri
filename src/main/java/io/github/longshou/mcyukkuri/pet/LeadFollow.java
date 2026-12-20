@@ -49,7 +49,7 @@ public final class LeadFollow extends DriveGoal {
     /** What the body is doing about the lead; each is one offer id of the pet's chooser. */
     enum Mode { PET_ON, HURRY, TURN, SNAP_ON, STRAIN, SPENT, LEAVE }
 
-    private static final int FIRST_BOUT_DELAY = 35, HURRY_GAP = 100, ALARM_GAP = 80, HURRY_HOLD = 20, RETRY = 10, RELIEF_PATIENCE = 60;
+    private static final int FIRST_BOUT_DELAY = 35, HURRY_GAP = 100, ALARM_GAP = 80, HURRY_HOLD = 20, RETRY = 10, RELIEF_PATIENCE = 60, RELIEF_HARD_CAP = 200;
     private static final double ANSWER_WANT = 85, LEAD_WANT = 80, TAUT_WANT = 60;
     /** Past the elastic pull: at this distance the body is being dragged, not leaning on the lead. */
     private static final double BOUT_ABORT_DISTANCE = LeadPace.ELASTIC + .6;
@@ -82,7 +82,7 @@ public final class LeadFollow extends DriveGoal {
     // ---- the run in hand ----
     private Mode mode;
     private boolean hurried, alarmed, shown, waits, finished;
-    private int reliefWaited;
+    private int reliefWaited, reliefTries;
     private long boutEnd;
     private double boutFrom, boutNow;
     private Vec3 stand, turnAside, leaveTarget;
@@ -233,7 +233,7 @@ public final class LeadFollow extends DriveGoal {
         long now = animal.level().getGameTime();
         switch (next) {
             case PET_ON -> { return petOn(now); }
-            case HURRY -> { hurried = alarmed = shown = false; reliefWaited = 0; return true; }
+            case HURRY -> { hurried = alarmed = shown = false; reliefWaited = reliefTries = 0; return true; }
             case TURN -> { return beginTurn(now); }
             case SNAP_ON -> { return snapOn(now); }
             case STRAIN -> { return beginBout(now); }
@@ -288,7 +288,12 @@ public final class LeadFollow extends DriveGoal {
             // Caught up after a hurry or a pull: the relief waits for its line a little. An episode that ends with the body standing
             // still far out is a blocked body, not a relieved one: it is logged as stuck and gets no relief.
             if (shown && unoccupied()) {
-                if (distance <= LeadPace.CAUGHT_UP) return relief(owner, distance) || ++reliefWaited > RELIEF_PATIENCE;
+                if (distance <= LeadPace.CAUGHT_UP) {
+                    if (++reliefWaited > RELIEF_HARD_CAP) return true;
+                    // Wait for this body's own queued or active hurry/alarm line before relieving, instead of cutting it off or losing relief to speakingFace().
+                    if (animal.hasDelayedLine() || ownLineSounding()) return false;
+                    return relief(owner, distance) || ++reliefTries > RELIEF_PATIENCE;
+                }
                 if (LeadPace.settled(stillTicks)) GameplayLog.event(animal, "lead", "hop ended reason=stuck distance={} still={}", String.format("%.2f", distance), stillTicks);
             }
             return true;
@@ -538,6 +543,9 @@ public final class LeadFollow extends DriveGoal {
     private void clearOwnLine() {
         if (ownLine == animal.speechSequence() && !animal.quiet()) animal.interruptSpeech();
     }
+    private boolean ownLineSounding() {
+        return ownLine == animal.speechSequence() && animal.level().getGameTime() < animal.speechEnd();
+    }
     private void noteOwnLine(int before) { if (animal.speechSequence() != before) ownLine = animal.speechSequence(); }
 
     /** A lead beat whose face the row paints; the closed set of leash beats resolves here, so every id stays literal. A beat that would replace the
@@ -568,7 +576,11 @@ public final class LeadFollow extends DriveGoal {
         if (animal.hasDelayedLine()) return false;
         int said = animal.speechSequence();
         clearOwnLine();
-        boolean ok = animal.showWithDeferredLine(clip, clip == null ? 0 : clip.durationTicks(), face, line, tier, 2, null, spoken -> { });
+        boolean ok = animal.showWithDeferredLine(clip, clip == null ? 0 : clip.durationTicks(), face, line, tier, 2, null, result -> {
+            if (result.spoken()) noteOwnLine(said);
+            if (result.tick() >= 0)
+                GameplayLog.event(animal, "lead", "beat_line={} spoken={} tick={}", name, result.spoken(), result.tick());
+        });
         if (!ok) return false;
         noteOwnLine(said);
         animal.beat(name, line);

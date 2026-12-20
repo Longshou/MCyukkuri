@@ -277,7 +277,8 @@ final class YukkuriGoals {
         kindness = new Kindness(owner);
         executor(4, new KindnessGoal());
         executor(4, owner.outing());
-        executor(4, owner.lead());
+        // Above non-DriveGoal emotion/forage goals (CourseGoal 3, ForageGoal 4) so a pet towed on a real lead still answers it; DriveGoals compete inside Drive.
+        executor(2, owner.lead());
         // Play outranks daily SING/EXERCISE while a wanted facility is reachable; PetOuting (4) still outranks play for picnic and recall.
         executor(5, presentationGoals.bind(PresentationGoals.PLAY, new PlaygroundGoal()));
         executor(5, presentationGoals.bind(PresentationGoals.DAILY, new DailyGoal()));

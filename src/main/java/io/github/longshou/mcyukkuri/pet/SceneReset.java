@@ -10,7 +10,6 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.AABB;
-import io.github.longshou.mcyukkuri.item.CarrierItem;
 import io.github.longshou.mcyukkuri.pet.exam.ExamHall;
 import io.github.longshou.mcyukkuri.pet.exam.ExamSession;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
@@ -24,14 +23,14 @@ public final class SceneReset {
     private SceneReset() {}
     private static void reset() {
         PetScenes.reset(); BadgeSocial.reset(); PredatorLife.resetAlerts();
-        ExamSession.reset(); Staging.reset(); ExamHall.reset(); CarrierItem.resetScenes();
+        ExamSession.reset(); Staging.reset(); ExamHall.reset();
     }
     /** Field command only; session performances end before the cleared UUIDs may be summoned again. */
     public static void field(ServerLevel level, AABB box, Set<UUID> ids, Set<UUID> tokens) {
         ShopPerformance.forget(level, box, ids);
         ShopStaff.forget(ids, tokens);
         PetScenes.forget(ids); BadgeSocial.forget(ids); PredatorLife.forget(ids);
-        ExamSession.forget(ids); Staging.forget(ids); ExamHall.forget(ids); CarrierItem.forget(ids);
+        ExamSession.forget(ids); Staging.forget(ids); ExamHall.forget(ids);
         for (var dimension : level.getServer().getAllLevels()) Sanction.forget(dimension, ids);
         AskLedger.server().forget(ids);
         Conductor.forget(ids);

@@ -77,6 +77,22 @@ final class Elopement {
         return null;
     }
     boolean choose() {
+        if (visit != null) {
+            if (visit.reason != null) { visit = null; return false; }
+            if (visit.phase == Phase.COURT) {
+                if (!visit.wild.isAlive() || !visit.pet.isAlive() || visit.pet.level() != visit.wild.level()) {
+                    visit.end("partner_lost"); visit = null; return false;
+                }
+                if (!visit.wild.family().courting(visit.pet) || !visit.pet.family().courting(visit.wild)) {
+                    visit.pet.family().interruptCourtship(); visit.wild.family().interruptCourtship();
+                    visit.returnHome();
+                    if (visit.reason != null) { visit = null; return false; }
+                    return available();
+                }
+                return false;
+            }
+            return visit.phase == Phase.RETURN && available();
+        }
         long now = body.level().getGameTime();
         if (now < nextCheck || now < nextPoll || !body.family().adult()) return false;
         nextPoll = now + 20;
@@ -132,14 +148,20 @@ final class Elopement {
     void start() {
         body.duty().take(Duty.Kind.RULES, TRAVEL_TICKS, 0, "tryst");
         SurfaceApproach.halt(body);
-        if (body == visit.wild)
+        if (body == visit.wild && visit.phase == Phase.EDGE)
             GameplayLog.event(body, "rules", "tryst approach pet={} from={} edge={} pressure={} boldness={} petNutrition={} petHygiene={}",
                     visit.pet.getUUID(), body.position(), visit.edge, body.family().pentUp(), body.life().personality().boldness(),
                     visit.pet.life().nutrition(), visit.pet.life().hygiene());
     }
-    boolean continues() { return visit.reason == null && body.duty().holds(Duty.Kind.RULES); }
+    boolean continues() { return visit.reason == null && visit.phase != Phase.COURT && body.duty().holds(Duty.Kind.RULES); }
     void tick() { if (continues()) visit.tick(body); }
     void stop() {
+        // Hand the body to each participant's FamilyExecutor during COURT; keep the visit so trystWith() stays true and RETURN resumes after.
+        if (visit.reason == null && visit.phase == Phase.COURT) {
+            body.duty().release(Duty.Kind.RULES, Duty.End.DONE, "court");
+            SurfaceApproach.stopWalking(body);
+            return;
+        }
         if (visit.reason == null) visit.end("interrupted");
         body.duty().release(Duty.Kind.RULES, visit.completed() ? Duty.End.DONE : Duty.End.FAILED, visit.reason);
         SurfaceApproach.stopWalking(body);
@@ -315,13 +337,7 @@ final class Elopement {
                             || wild.family().inBreedingPeriod()) && wild.family().beginTrystCourt(pet)) { phase = Phase.COURT; return; }
                     returnHome();
                 }
-                case COURT -> {
-                    if (actor.family().courting(peer(actor))) actor.family().tickGoal();
-                    if (!wild.family().courting(pet) || !pet.family().courting(wild)) {
-                        pet.family().interruptCourtship(); wild.family().interruptCourtship();
-                        returnHome();
-                    }
-                }
+                case COURT -> {}
                 case RETURN -> {
                     if (actor == wild) {
                         if (wildStand != null && SurfaceApproach.walkResult(wild, wildStand, null, .9) == SurfaceApproach.Result.BLOCKED)

@@ -4,7 +4,6 @@ import io.github.longshou.mcyukkuri.event.HomeClaim;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import io.github.longshou.mcyukkuri.coordination.LeaseTable;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.interaction.RestraintTableBlockEntity;
@@ -12,16 +11,11 @@ import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
-import io.github.longshou.mcyukkuri.shop.ShopPerformance;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
-import io.github.longshou.mcyukkuri.status.CoverSearch;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -92,26 +86,6 @@ public final class CarrierItem extends Item {
         var name = super.getName(stack);
         return count == 0 ? name : Component.translatable("care.mcyukkuri.carrier.loaded_name", name, count);
     }
-    /** Click suppression follows game time; callback identity survives natural expiry until its scheduled age. */
-    private static final int SCENE_WINDOW = 24;
-    private static final LeaseTable<UUID, Object> SCENES = new LeaseTable<>(SCENE_WINDOW);
-    private static final Map<UUID, Object> RUNNING = new HashMap<>();
-    public static void resetScenes() { SCENES.clear(); RUNNING.clear(); }
-    public static void forget(Set<UUID> ids) {
-        SCENES.removeKeys(ids::contains); RUNNING.keySet().removeAll(ids);
-    }
-    private static Object scene(ServerLevel level, UUID id) {
-        long now = level.getGameTime();
-        if (!SCENES.free(List.of(id), now)) return null;
-        if (SCENES.size() > 64) SCENES.prune(now);
-        var session = new Object();
-        if (!SCENES.acquireAll(List.of(id), session, now + SCENE_WINDOW, now)) return null;
-        RUNNING.put(id, session); return session;
-    }
-    private static boolean finishScene(UUID id, Object session) {
-        if (!RUNNING.remove(id, session)) return false;
-        SCENES.release(id, session); return true;
-    }
     @Override public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (!(target instanceof YukkuriEntity entity)) return InteractionResult.PASS;
         if (player.level().isClientSide) return InteractionResult.SUCCESS;
@@ -133,10 +107,11 @@ public final class CarrierItem extends Item {
         float weakness = entity.life().weakness();
         double resistance = CarrierLoad.resistance(contact.insistence(), contact.esteem(), contact.fear());
         var admission = admission(player, entity, weakness, resistance);
-        if (admission == Admission.WILLING) welcome(level, player, hand, stack, entity, contact);
-        else if (admission == Admission.REFUSED) refuse(level, player, entity, contact, weakness, resistance);
+        if (admission == Admission.REFUSED) refuse(player, entity, contact, weakness, resistance);
         else {
-            var reason = capture(level, player, hand, stack, entity, admission);
+            var reason = admission == Admission.WILLING
+                    ? welcome(level, player, hand, stack, entity, contact)
+                    : capture(level, player, hand, stack, entity, admission);
             if (reason != null) {
                 InteractionDispatch.refuse(player,entity,"capture",reason);
                 return InteractionResult.FAIL;
@@ -159,35 +134,16 @@ public final class CarrierItem extends Item {
                 || Bonds.trustedPlayer(entity, id);
         return known && !entity.isPanicking() && !entity.isOnFire() && entity.hurtTime == 0 && !entity.predator().active();
     }
-    private void welcome(ServerLevel level, Player player, InteractionHand hand, ItemStack stack, YukkuriEntity entity,
-                         SocialDisposition.Contact contact) {
-        var session = scene(level, entity.getUUID());
-        if (session == null) {
-            InteractionDispatch.refuse(player,entity,"capture","busy");
-            return;
-        }
-        GameplayLog.event(player,"carrier","action=capture result=accepted target={} completion=pending",entity.getUUID());
+    private String welcome(ServerLevel level, Player player, InteractionHand hand, ItemStack stack, YukkuriEntity entity,
+                           SocialDisposition.Contact contact) {
         var response = contact.response(true);
         entity.playAction("basket_in");
         if (response == SocialDisposition.Response.GUARDED) Performances.play(entity, "sad.basket_enter_guarded", Facts.of("basket_enter"));
         else Performances.play(entity, "joy.carrier_basket_enter",
                 Facts.of(response == SocialDisposition.Response.GRATEFUL ? "request_thanks" : "basket_enter"));
-        ShopPerformance.schedule(level, entity.getUUID(), age -> {
-            if (age < 16) return false;
-            if (!finishScene(entity.getUUID(), session)) return true;
-            var reason = InteractionDispatch.reachRefusal(player, entity, 4);
-            if (reason == null) {
-                var now = SocialDisposition.contact(entity, player);
-                var admission = admission(player, entity, entity.life().weakness(),
-                        CarrierLoad.resistance(now.insistence(), now.esteem(), now.fear()));
-                reason = admission == Admission.REFUSED ? entity.isPanicking() ? "fear" : "condition"
-                        : capture(level, player, hand, stack, entity, admission);
-            }
-            if(reason!=null)InteractionDispatch.refuse(player,entity,"capture",reason);
-            return true;
-        });
+        return capture(level, player, hand, stack, entity, Admission.WILLING);
     }
-    private static void refuse(ServerLevel level, Player player, YukkuriEntity entity, SocialDisposition.Contact contact,
+    private static void refuse(Player player, YukkuriEntity entity, SocialDisposition.Contact contact,
                                float weakness, double resistance) {
         int suppressed = GameplayLog.admit(entity, "carrier", "unwilling", 40);
         if (suppressed >= 0) {
@@ -195,11 +151,6 @@ public final class CarrierItem extends Item {
             GameplayLog.limitedEvent(entity, "carrier", suppressed, "action=capture result=refused target={} player={} reason=unwilling weakness={} resistance={} trust={} fear={} spray_delay={} panic={} fire={} hurt_ticks={} predator_active={} owner={} role={}",
                     entity.getUUID(), player.getUUID(), weakness, resistance, contact.closeness(), contact.fear(), entity.life().sprayDelay(),
                     entity.isPanicking(), entity.isOnFire(), entity.hurtTime, entity.predator().active(), custody.owner(), custody.role());
-        }
-        var session = scene(level, entity.getUUID());
-        if (session == null) {
-            player.displayClientMessage(Component.translatable("care.mcyukkuri.carrier.refuse", entity.getName()), true);
-            return;
         }
         var response = contact.response(false);
         boolean mobile = canReact(entity);
@@ -212,17 +163,6 @@ public final class CarrierItem extends Item {
         GameplayLog.event(entity, "carrier", "capture reaction player={} response={} esteem={} wariness={} insistence={} nutrition={} mobile={}",
                 player.getUUID(), !mobile ? "busy" : weary ? "weary" : response.id(),
                 contact.esteem(), contact.wariness(), contact.insistence(), entity.life().nutrition(), mobile);
-        ShopPerformance.schedule(level, entity.getUUID(), age -> {
-            if (age < 20) return false;
-            if (!finishScene(entity.getUUID(), session)) return true;
-            if (mobile && !weary && canReact(entity) && entity.life().weakness() < YukkuriLife.WEAKNESS_WARNING
-                    && InteractionDispatch.reachRefusal(player, entity, 4) == null) {
-                var away = CoverSearch.escapeStand(entity, player, 5, Set.of());
-                if (away != null) io.github.longshou.mcyukkuri.life.SurfaceApproach.startRetreat(entity,
-                        entity.life().path(BlockPos.containing(away), false), 1.1);
-            }
-            return true;
-        });
     }
 
     private static boolean canReact(YukkuriEntity entity) {
