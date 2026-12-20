@@ -16,10 +16,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 
@@ -72,8 +74,11 @@ public final class Senses {
     /** The same entity sight used by {@link #sees}, with the intervening glass distinguished from a clear ray. */
     public static Sight.Line sight(YukkuriEntity body, Entity target, Cue.Need need) {
         if (body.level() != target.level() || !inView(body, target.getBoundingBox().getCenter(), need)) return Sight.Line.HIDDEN;
-        if (body.hasLineOfSight(target)) return Sight.Line.CLEAR;
-        return GlassSight.glassBetween(body, body.getEyePosition(), target) != null ? Sight.Line.GLASS : Sight.Line.HIDDEN;
+        var eye = body.getEyePosition();
+        var end = target.getEyePosition();
+        var hit = body.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body));
+        if (hit.getType() == HitResult.Type.MISS) return Sight.Line.CLEAR;
+        return GlassSight.glassHit(body, eye, end, hit) != null ? Sight.Line.GLASS : Sight.Line.HIDDEN;
     }
 
     /** The one sight test for harm done to a body: the observer sees both the victim and the one who did it (a null actor needs only the victim). */

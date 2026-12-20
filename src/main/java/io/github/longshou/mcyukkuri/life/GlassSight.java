@@ -21,9 +21,14 @@ import java.util.function.Predicate;
 public final class GlassSight {
     /** The first glass tile hit by a ray through one layer, or null when clear or occluded. */
     public static BlockHitResult glassBetween(Entity observer, Vec3 eye, Entity target) {
-        var level = observer.level(); var end = target.getEyePosition();
-        var hit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, observer));
-        if (!glass(level, hit)) return null;
+        var end = target.getEyePosition();
+        var hit = observer.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, observer));
+        return glassHit(observer, eye, end, hit);
+    }
+
+    /** Return {@code hit} when it strikes glass with nothing solid beyond that one layer along {@code eye}..{@code end}. */
+    public static BlockHitResult glassHit(Entity observer, Vec3 eye, Vec3 end, BlockHitResult hit) {
+        if (!glass(observer.level(), hit)) return null;
         return beyond(observer, eye, end, ClipContext.Block.COLLIDER, hit, true).getType() == HitResult.Type.MISS ? hit : null;
     }
 
