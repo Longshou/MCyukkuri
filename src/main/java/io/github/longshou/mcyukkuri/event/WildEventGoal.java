@@ -15,28 +15,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
 
-/** The part a member plays in a running wild event, offered to the body's chooser: it yields to physiology, restraint and danger, and holds against ordinary wants once begun. */
+/** The part a member plays in a running wild event (ADOPTION, ABANDONMENT or CARD), offered to the body's chooser: it yields to physiology, restraint and danger, and holds against ordinary wants once begun. */
 public final class WildEventGoal extends DriveGoal {
     private final YukkuriEntity entity;
-    private final boolean badge;
     private final GoTo.Travel travel = new GoTo.Travel();
-    public WildEventGoal(YukkuriEntity entity, boolean badge){super(entity);this.entity=entity;this.badge=badge;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
+    public WildEventGoal(YukkuriEntity entity){super(entity);this.entity=entity;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
     @Override protected boolean eligible(){
-        if (!WildEvents.reserved(entity) || entity.life().mealTicks()!=0
-                || entity.life().hasUrgentNeed() && !(badge && BadgeArcs.handlesFoodHunger(entity))) return false;
-        if (entity.outing().onEscortLead()) {
-            var scene = WildEventData.get((ServerLevel) entity.level()).controlling(entity.getUUID());
-            if (scene != null && WildEvents.optionalPerformance(scene.kind, scene.card)) return false;
-        }
-        if (badge) return BadgeArcs.running(entity) && BadgeArcs.canMove(entity);
-        return !BadgeArcs.running(entity) && WildEvents.safe(entity) && !entity.dailyLife().active() && !entity.social().active();
+        if (!WildEvents.reserved(entity) || entity.life().mealTicks()!=0 || entity.life().hasUrgentNeed()) return false;
+        var scene = WildEventData.get((ServerLevel) entity.level()).controlling(entity.getUUID());
+        return scene != null && scene.kind != WildEventData.Kind.BADGE_ARC
+                && WildEvents.safe(entity) && !entity.dailyLife().active() && !entity.social().active();
     }
     @Override protected List<Desire> wants() {
         var scene = WildEventData.get((ServerLevel) entity.level()).controlling(entity.getUUID());
         if (scene == null) return List.of();
-        return List.of(Desire.offer("event", badge ? "badge" : "member", scene.id, badge ? 88 : 62, 0, Tier.ORDINARY,
+        return List.of(Desire.offer("event", "member", scene.id, 62, 0, Tier.ORDINARY,
                 () -> List.of(scene.phase), () -> "kind=" + scene.kind));
     }
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return true; }
@@ -47,7 +41,6 @@ public final class WildEventGoal extends DriveGoal {
     private void step() {
         var level=(ServerLevel)entity.level();var scene=WildEventData.get(level).controlling(entity.getUUID());if(scene==null)return;
         if(scene.kind==WildEventData.Kind.CARD){GroupCards.move(entity,scene,travel);return;}
-        if(scene.kind==WildEventData.Kind.BADGE_ARC){BadgeArcs.move(entity,scene);return;}
         Entity target=scene.player==null?null:level.getPlayerByUUID(scene.player);
         if(target==null && scene.members.size()>1)target=level.getEntity(scene.members.getFirst());
         if(target==null||target==entity)return;

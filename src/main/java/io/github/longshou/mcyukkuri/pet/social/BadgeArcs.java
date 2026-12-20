@@ -32,10 +32,10 @@ import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.Rumours;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 import java.util.Set;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -43,21 +43,25 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** The multi-beat badge scenes. Every arc is a WildEventData scene of kind BADGE_ARC (so claims, exclusion, persistence and yielding of the other
  *  systems come for free): members are [observer, subject, optional third], {@code Scene.responses} is the beat, {@code sourceCount} the tick the beat
  *  began and {@code result} the stance chosen so far. Each arc ends with an outcome that {@link #settle} writes into the ledgers, affinity, stress,
- *  Poise and the community's rumours; an interrupted arc writes nothing. Movement is done by {@link #move} (called from WildEventGoal). */
+ *  Poise and the community's rumours; an interrupted arc writes nothing. Each participant executes its own beat offer through {@link BadgeArcGoal}. */
 public final class BadgeArcs {
+    private record RetreatKey(UUID scene, UUID actor) {}
     private static final DeadlineMap<UUID> TOLD = new DeadlineMap<>();
+    private static final Set<RetreatKey> RETREAT_ENDED = new HashSet<>();
     private static final int TIMEOUT = 1400;
     private BadgeArcs() {}
 
-    public static void reset() { TOLD.clear(); }
-    public static void forget(Set<UUID> ids) { for (UUID id : ids) TOLD.remove(id); }
+    public static void reset() { TOLD.clear(); RETREAT_ENDED.clear(); }
+    public static void forget(Set<UUID> ids) {
+        for (UUID id : ids) TOLD.remove(id);
+        RETREAT_ENDED.removeIf(k -> ids.contains(k.actor()));
+    }
     public static boolean handles(Scene s) { return s != null && s.kind == Kind.BADGE_ARC; }
 
     /** Ticks the participants stay out of new scenes after the arc closes (the observer's own pair cooldown lives in the budget). */
@@ -74,16 +78,24 @@ public final class BadgeArcs {
 
     // ------------------------------------------------------------------ starting
 
-    /** Whether the participant may be pulled into an arc right now; no tasks or sessions that this would break. */
+    /** Whether the participant may be pulled into an arc right now; no tasks, sessions, or migration that this would break. */
     static boolean usable(YukkuriEntity e) {
         return e.isAlive() && !e.isRemoved() && !e.inert() && !e.isPanicking() && !e.pet().busy() && !e.operations().active() && !e.isInWaterOrBubble()
                 && !e.isOnFire() && !e.isPassenger() && !e.life().isSleeping() && e.hurtTime == 0 && e.family().brood() == null
-                && !e.duty().holds(Duty.Kind.RULES);
+                && !e.duty().holds(Duty.Kind.RULES) && !e.settlement().underway();
+    }
+    static Scene activeScene(ServerLevel level, YukkuriEntity e) {
+        var scene = WildEventData.get(level).controlling(e.getUUID());
+        return scene != null && scene.active() && scene.kind == Kind.BADGE_ARC ? scene : null;
     }
     public static boolean running(YukkuriEntity e) {
+        return e.level() instanceof ServerLevel level && activeScene(level, e) != null;
+    }
+    static boolean optional(YukkuriEntity e) {
         if (!(e.level() instanceof ServerLevel level)) return false;
-        var scene = WildEventData.get(level).controlling(e.getUUID());
-        return scene != null && scene.active() && scene.kind == Kind.BADGE_ARC;
+        var scene = activeScene(level, e);
+        var arc = scene == null ? null : Arc.byId(scene.card);
+        return arc != null && arc.optionalPerformance();
     }
     public static boolean canMove(YukkuriEntity e) { return usable(e); }
     public static boolean handlesFoodHunger(YukkuriEntity e) {
@@ -107,7 +119,7 @@ public final class BadgeArcs {
         if (!usable(o) || !WildEvents.available(o)) return "observer_unavailable";
         if (!subjectReady(s, arc == Arc.BEG_BITE)) return "subject_unavailable";
         if (!WildEventData.get(level).opportunitySlot(s.getUUID())) return "subject_in_scene";
-        if (o.distanceToSqr(s) > 144 || !o.hasLineOfSight(s)) return "not_in_sight";
+        if (o.distanceToSqr(s) > 144 || !Senses.sees(o, s)) return "not_in_sight";
         switch (arc) {
             case BEG_BITE -> { return BegBite.check(level, o, s); }
             case ENVY -> { if (grade(s) <= grade(o)) return "badge_not_higher"; }
@@ -173,14 +185,39 @@ public final class BadgeArcs {
 
     // ------------------------------------------------------------------ helpers
 
-    private static YukkuriEntity member(ServerLevel level, Scene s, int index) {
+    static YukkuriEntity member(ServerLevel level, Scene s, int index) {
         return index < s.members.size() && level.getEntity(s.members.get(index)) instanceof YukkuriEntity y && y.isAlive() ? y : null;
+    }
+    static void noteRetreatEnded(UUID sceneId, UUID actorId) {
+        RETREAT_ENDED.add(new RetreatKey(sceneId, actorId));
+    }
+    static boolean retreatDone(Scene s, YukkuriEntity actor, Entity from, double clearance) {
+        if (RETREAT_ENDED.contains(new RetreatKey(s.id, actor.getUUID()))) return true;
+        return BadgeArcPlan.retreatSatisfied(actor.distanceTo(from), !actor.hasLineOfSight(from), clearance);
+    }
+    static BadgeArcPlan.Step plan(YukkuriEntity entity, Scene s) {
+        if (!(entity.level() instanceof ServerLevel level)) return null;
+        Arc arc = Arc.byId(s.card);
+        if (arc == null || RETREAT_ENDED.contains(new RetreatKey(s.id, entity.getUUID()))) return null;
+        int idx = s.members.indexOf(entity.getUUID());
+        BadgeArcPlan.Role role = switch (idx) {
+            case 0 -> BadgeArcPlan.Role.OBSERVER;
+            case 1 -> BadgeArcPlan.Role.SUBJECT;
+            case 2 -> BadgeArcPlan.Role.EXTRA;
+            default -> null;
+        };
+        if (role == null) return null;
+        var sub = member(level, s, 1);
+        boolean hasExtra = member(level, s, 2) != null;
+        boolean hasOwner = sub != null && BadgeSocial.ownerWithin(level, sub, 24) != null;
+        boolean hasPlayer = s.player != null && level.getPlayerByUUID(s.player) != null;
+        boolean hasHome = sub != null && sub.life().home() != null;
+        return BadgeArcPlan.plan(arc, role, s.responses, s.result, hasExtra, hasOwner, hasPlayer, hasHome, entity.life().nutrition());
     }
     private static int since(Scene s) { return s.ticks - s.sourceCount; }
     private static void next(Scene s) { s.responses++; s.sourceCount = s.ticks; }
     private static void end(ServerLevel level, Scene s, Phase phase, String result) { WildEvents.finish(level, s, phase, result); }
     private static void quiet(YukkuriEntity e) { if (e.isCommandPlaying() && !e.isPanicking()) e.playAction("idle"); }
-    private static void look(YukkuriEntity e, Entity at) { if (at != null) e.getLookControl().setLookAt(at, 30, 30); }
     private static int grade(YukkuriEntity e) { return BadgeSocial.visibleRank(e).id(); }
     private static void like(ServerLevel level, YukkuriEntity a, YukkuriEntity b, int delta) { BadgeSocial.nudge(YukkuriWorldData.get(level), a.getUUID(), b.getUUID(), delta); }
     /** Holder remembers the subject and the actual event. */
@@ -294,7 +331,7 @@ public final class BadgeArcs {
                 }
                 if (parent.distanceToSqr(o) <= 4 || t >= 120) { s.result = s.result + "|pulled"; next(s); }
             }
-            default -> { if (t >= 70) end(level, s, Phase.COMPLETE, "glance_" + s.result.replace("|", "_")); }
+            default -> { if (parent == null || retreatDone(s, parent, sub, 10)) end(level, s, Phase.COMPLETE, "glance_" + s.result.replace("|", "_")); }
         }
     }
 
@@ -526,7 +563,7 @@ public final class BadgeArcs {
                 if (child != null && t == 1) PetScenes.act(child, (String) null, "surprise", warn ? null : "badge_ask", 60, sub);
                 if (t >= 50) next(s);
             }
-            default -> { if (t >= (warn ? 80 : 20)) end(level, s, Phase.COMPLETE, warn ? "elder_warned" : "elder_allowed"); }
+            default -> { if (warn ? retreatDone(s, o, sub, 10) : t >= 20) end(level, s, Phase.COMPLETE, warn ? "elder_warned" : "elder_allowed"); }
         }
     }
 
@@ -601,7 +638,7 @@ public final class BadgeArcs {
                 }
                 if (t >= 30) { quiet(o); next(s); }
             }
-            default -> { if (t >= 70) end(level, s, Phase.COMPLETE, "snatched"); }
+            default -> { if (retreatDone(s, o, sub, 12)) end(level, s, Phase.COMPLETE, "snatched"); }
         }
     }
 
@@ -623,83 +660,6 @@ public final class BadgeArcs {
         return true;
     }
 
-    // ------------------------------------------------------------------ movement (WildEventGoal)
-
-    private static void walk(YukkuriEntity e, Entity target, double stopSqr, Scene s) {
-        look(e, target);
-        if (e.distanceToSqr(target) <= stopSqr) { e.getNavigation().stop(); return; }
-        if ((s.ticks + e.getId()) % 10 == 0) e.life().navigate(target.blockPosition(), .85, false);
-    }
-    private static void walkTo(YukkuriEntity e, BlockPos pos, double stopSqr, Scene s) {
-        if (e.blockPosition().distSqr(pos) <= stopSqr) { e.getNavigation().stop(); return; }
-        if ((s.ticks + e.getId()) % 10 == 0) e.life().navigate(pos, .85, false);
-    }
-    private static void retreat(YukkuriEntity e, Entity from, double distance, Scene s) {
-        if ((s.ticks + e.getId()) % 20 != 0) return;
-        Vec3 away = e.position().subtract(from.position()).multiply(1, 0, 1);
-        away = away.lengthSqr() < .01 ? new Vec3(1, 0, 0) : away.normalize();
-        for (double f : new double[] {1, .7, .5}) {
-            BlockPos goal = BlockPos.containing(e.position().add(away.scale(distance * f)));
-            if (e.life().dryStand(goal) && e.life().navigate(goal, .8, false)) return;
-        }
-    }
-    private static void hold(YukkuriEntity e, Entity at) { e.getNavigation().stop(); look(e, at); }
-
-    public static void move(YukkuriEntity e, Scene s) {
-        Arc arc = Arc.byId(s.card);
-        if (arc == null || !(e.level() instanceof ServerLevel level)) return;
-        YukkuriEntity o = member(level, s, 0), sub = member(level, s, 1), extra = member(level, s, 2);
-        if (o == null || sub == null) return;
-        boolean isO = e == o, isSub = e == sub, isExtra = e == extra;
-        Entity other = isO ? sub : o;
-        int b = s.responses;
-        switch (arc) {
-            case GLANCE -> {
-                if (isO && b == 1) walk(e, sub, 9, s);
-                else if (isExtra && b == 4) walk(e, o, 4, s);
-                else if (b >= 5 && (isExtra || isO)) { if (isExtra) retreat(e, sub, 10, s); else walk(e, extra == null ? sub : extra, 4, s); }
-                else hold(e, isExtra ? o : isSub ? o : sub);
-            }
-            case ENVY -> hold(e, other);
-            case BOAST -> { if (isO && b == 0) walk(e, sub, 16, s); else hold(e, other); }
-            case BEG_BITE -> { if (s.begging != null) s.begging.move(level, e, o, sub); }
-            case PROVOKE -> {
-                var owner = BadgeSocial.ownerWithin(level, sub, 24);
-                if (isO && b == 0) walk(e, sub, 6.25, s);
-                else if (isSub && b == 2 && s.result.equals("flee") && owner != null) walk(e, owner, 6.25, s);
-                else if (isSub && b >= 4 && owner != null) walk(e, owner, 6.25, s);
-                else hold(e, other);
-            }
-            case PLEA -> {
-                var player = s.player == null ? null : level.getPlayerByUUID(s.player);
-                if (player == null) { hold(e, other); return; }
-                if (isO && b == 0) walk(e, player, 9, s);
-                else if (isO && b >= 1) { hold(e, player); }
-                else hold(e, isSub ? o : sub);
-            }
-            case PITY -> { if (isO && b == 0) walk(e, sub, 4, s); else hold(e, other); }
-            case ELDER_WARN -> {
-                if (isO && b >= 2 && !s.result.equals("kind")) retreat(e, sub, 10, s);
-                else if (isExtra && b >= 1) walk(e, o, 4, s);
-                else hold(e, isExtra ? o : sub);
-            }
-            case HOME_CLAIM -> {
-                var home = sub.life().home();
-                var owner = BadgeSocial.ownerWithin(level, sub, 24);
-                if (home == null) { hold(e, other); return; }
-                if (isO && b == 0) walkTo(e, home.pos(), 4, s);
-                else if (isSub && b == 2 && s.result.equals("guard")) walk(e, o, 6.25, s);
-                else if (isSub && b >= 4 && owner != null) walk(e, owner, 6.25, s);
-                else hold(e, other);
-            }
-            case SNATCH -> {
-                if (isO && b == 0) walk(e, sub, 2.25, s);
-                else if (isO && b >= 2) retreat(e, sub, 12, s);
-                else hold(e, other);
-            }
-        }
-    }
-
     // ------------------------------------------------------------------ hooks from WildEvents
 
     /** The player took the pleading wild one in (WildEvents.adopt already made it a companion). */
@@ -716,6 +676,7 @@ public final class BadgeArcs {
 
     /** Writes the lasting consequences of a closed arc; called by WildEvents.finish before the scene is retired (so Scene.result still holds the stance). */
     public static void settle(ServerLevel level, Scene s, Phase phase, String result) {
+        RETREAT_ENDED.removeIf(k -> k.scene().equals(s.id));
         Arc arc = Arc.byId(s.card);
         if (arc == null) return;
         var o = member(level, s, 0); var sub = member(level, s, 1); var extra = member(level, s, 2);

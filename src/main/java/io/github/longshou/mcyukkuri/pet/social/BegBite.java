@@ -15,6 +15,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.Rumours;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
@@ -281,7 +282,7 @@ public final class BegBite {
         var p = stray.life().personality();
         double confidence = SocialDisposition.confidence(view.esteem());
         boolean people = level.players().stream().anyMatch(player -> player.isAlive() && !player.isSpectator()
-                && player.distanceToSqr(stray) <= 64 && stray.hasLineOfSight(player)
+                && player.distanceToSqr(stray) <= 64 && Senses.sees(stray, player)
                 && SocialDisposition.contact(stray, player).response(false) == SocialDisposition.Response.GUARDED);
         boolean young = !level.getEntitiesOfClass(YukkuriEntity.class, stray.getBoundingBox().inflate(4),
                 child -> child.isAlive() && !child.family().adult() && WildEvents.childOf(stray, child)).isEmpty();
@@ -350,7 +351,7 @@ public final class BegBite {
     private boolean ownerSeesRobbery(ServerLevel level, YukkuriEntity pet, YukkuriEntity stray) {
         var ownerId = pet.pet().owner();
         return ownerId != null && level.getEntity(ownerId) instanceof HumanNpc owner && owner.isAlive()
-                && owner.distanceToSqr(pet) <= 144 && owner.hasLineOfSight(pet) && owner.hasLineOfSight(stray)
+                && owner.distanceToSqr(pet) <= 144 && Senses.sees(owner, pet) && Senses.sees(owner, stray)
                 && owner.helpPet(pet, stray);
     }
 
@@ -419,7 +420,12 @@ public final class BegBite {
     }
 
     private Vec3 away(YukkuriEntity stray, YukkuriEntity pet, double radius) {
-        var radial = stray.position().subtract(pet.position()).multiply(1, 0, 1).normalize();
+        if (radius >= 4.0) {
+            var planned = stray.status().reactions().threat().flight().destination(pet.position(), radius);
+            if (planned != null) return planned;
+        }
+        var radial = stray.position().subtract(pet.position()).multiply(1, 0, 1);
+        radial = radial.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : radial.normalize();
         return SurfaceApproach.floor(stray, pet.position().add(radial.scale(radius)));
     }
 
@@ -432,10 +438,10 @@ public final class BegBite {
     private static LivingEntity helper(ServerLevel level, YukkuriEntity pet) {
         Entity owner = pet.pet().owner() == null ? null : level.getEntity(pet.pet().owner());
         if ((owner instanceof Player || owner instanceof HumanNpc) && owner.isAlive() && !owner.isSpectator()
-                && owner.distanceToSqr(pet) <= 144 && pet.hasLineOfSight(owner)) return (LivingEntity) owner;
+                && owner.distanceToSqr(pet) <= 144 && Senses.sees(pet, owner)) return (LivingEntity) owner;
         return level.getNearestPlayer(pet.getX(), pet.getY(), pet.getZ(), 8,
                 e -> e instanceof Player player && player.isAlive() && !player.isSpectator()
-                        && Bonds.trustedPlayer(pet, player.getUUID()) && pet.hasLineOfSight(player));
+                        && Bonds.trustedPlayer(pet, player.getUUID()) && Senses.sees(pet, player));
     }
 
     private static void look(YukkuriEntity actor, Entity peer) {
