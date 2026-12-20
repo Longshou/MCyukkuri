@@ -182,13 +182,18 @@ public final class FoundShelter implements MotorOwner {
     public boolean interruptible() {
         return phase != Phase.SLEEP || BehaviorContinuity.emergency(body) || body.family().carry().setDownDue();
     }
+    private record ResumeFacts(Phase phase, BlockPos target) {}
+    private record CoverFacts(BlockPos at, BlockPos site, Object paper, int nutritionBand, boolean streetRoof) {}
+    private static Object paperKey(Paper paper) {
+        return paper == null ? null : paper.item() != null ? paper.item().getUUID() : new StackFace(paper.stack().block(), paper.stack().side());
+    }
     public List<Desire> offers() {
         if (!eligible()) return List.of();
         if (active()) {
             var held = body.drive().held();
             boolean mine = held != null && DOMAIN.equals(held.key().domain());
             return List.of(Desire.offer(DOMAIN, mine ? held.key().intentId() : "resume", mine ? held.key().target() : target(), 100, 0,
-                    Tier.ORDINARY, () -> List.of(phase, target()), () -> "found_shelter phase=" + phase));
+                    Tier.ORDINARY, () -> new ResumeFacts(phase, target()), () -> "found_shelter phase=" + phase));
         }
         var life = body.life();
         if (life.planWaitTicks() == 0 && body.family().hearsColdCry()) return List.of();
@@ -207,8 +212,9 @@ public final class FoundShelter implements MotorOwner {
                 && !ParentCarry.awaitsCarrier(body) && wantsNow()) {
             var spot = seen.get(now());
             var site = spot.carton() != null ? spot.carton().getBlockPos() : spot.street() != null ? spot.street().pos() : spot.gap();
+            var paperKey = paperKey(spot.paper());
             return List.of(Desire.offer(DOMAIN, "cover", site, seekingStreetRoof() ? 66 : 36, 0, Tier.ORDINARY,
-                    () -> List.of(body.blockPosition(), site, spot.paper(), Math.round(life.nutrition() / 5), seekingStreetRoof()),
+                    () -> new CoverFacts(body.blockPosition(), site, paperKey, Math.round(life.nutrition() / 5), seekingStreetRoof()),
                     () -> "cover"));
         }
         return List.of();
