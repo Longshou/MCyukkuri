@@ -2003,7 +2003,7 @@ public final class ParentCarry {
 
     /** The bound flight's danger as this body's own evidence holds it (perceived, or the point it was last perceived at), or null. */
     private Fix danger() {
-        var fix = carrier.status().reactions().threat().evidence();
+        var fix = carrier.status().reactions().threat().remembered();
         return fix != null && fix.id().equals(dangerId) ? fix : null;
     }
 

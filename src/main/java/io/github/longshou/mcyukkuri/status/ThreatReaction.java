@@ -136,10 +136,14 @@ public final class ThreatReaction {
      * is {@link Fix#live()} only while perceived; every reader that acts on a danger out of sight acts on {@link Fix#at()}.
      */
     public Fix evidence() {
-        if (y.life().isSleeping()) return null;
-        var fix = evidence.fix(y.level().getGameTime());
+        var fix = remembered();
         return fix == null || !fix.perceived() && fix.distanceSqr(y) >= 576 ? null : fix;
     }
+    /**
+     * The danger this body still holds in mind however far its last perceived point is (a parent who ran with her young out of its
+     * reach hides from it still, until the memory lapses); out of sight it is only {@link Fix#at()}, never the live entity.
+     */
+    public Fix remembered() { return y.life().isSleeping() ? null : evidence.fix(y.level().getGameTime()); }
     public boolean aware() { return evidence() != null; }
     /** A body fleeing {@code danger} with its young keeps it in mind for the sight memory past the run (it need not see it to hide from it). */
     public void remember(java.util.UUID danger) { evidence.remember(danger, y.level().getGameTime(), SIGHT_MEMORY); }
