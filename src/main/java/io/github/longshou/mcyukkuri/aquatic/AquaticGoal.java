@@ -862,6 +862,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 var decision = ledger.decide(ask, refusal == null ? 1 : 0,
                         () -> { fresh[0] = true; return body.getRandom().nextDouble(); }, body);
                 boolean kindly = body.life().personality().temperament().is(Gate.KINDLY);
+                if (fresh[0] && decision != null && decision.accepted()) drive().urgent();
                 if (fresh[0] && decision != null && !decision.accepted()) {
                     GameplayLog.event(body, "aquatic", "rescue refused faller={} incident={} reason={} protected={}",
                             y.getUUID(), id, refusal, kindly);

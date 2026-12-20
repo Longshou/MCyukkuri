@@ -175,8 +175,8 @@ public final class EscapeWater implements Intent {
                             : i == 2 ? new Step.Do(Climb.onto(placed)) : null;
                 }),
                 new Way("bank", bank == null ? Feasibility.of(Reason.TOO_HIGH, 0, "no_climbable_edge") : Feasibility.pass(), AT_BANK, i -> switch (i) {
-                    case 0 -> { tried.add(bank.stand()); yield new Step.Do(Swim.to(bank::front, 0)); }
-                    case 1 -> new Step.Do(Swim.to(bank::edge, 0));
+                    case 0 -> { tried.add(bank.stand()); yield new Step.Do(Swim.to(bank::front, 0, () -> rescueApproach() != null)); }
+                    case 1 -> new Step.Do(Swim.to(bank::edge, 0, () -> rescueApproach() != null));
                     case 2 -> new Step.Do(Climb.onto((climbing = bank).edge(), bank.land()));
                     case 3 -> new Step.Wait(() -> body.isInWaterOrBubble() || satisfied(), 20, "water_contact");
                     default -> null;
@@ -236,6 +236,8 @@ public final class EscapeWater implements Intent {
                 }
                 if (!body.isInWaterOrBubble()) return null;
             }
+            if (body.isInWaterOrBubble() && id.equals("bank") && next <= 2 && rescueApproach() != null)
+                return press(() -> rescueApproach() == null);
             Step step = steps.apply(next);
             // Swimming ends at water exit; keep the intent while the body falls back or reaches dry support.
             if (step instanceof Step.Do action && action.action() instanceof Swim && !body.isInWaterOrBubble())
@@ -353,12 +355,16 @@ public final class EscapeWater implements Intent {
 
     /** Re-aim during the swim as help becomes available or leaves. */
     private Step press() {
+        return press(() -> body.onGround() && bankStep(stands) != null);
+    }
+
+    private Step press(java.util.function.BooleanSupplier stop) {
         Vec3 shore = nearest();
         if (shore == null && rescueApproach() == null) return null;
         return new Step.Do(Swim.toward(() -> {
             Vec3 help = rescueApproach();
             return help == null ? shore : help;
-        }, PRESS, () -> body.onGround() && bankStep(stands) != null));
+        }, PRESS, stop));
     }
 
     private Vec3 bankStep(List<Vec3> candidates) {

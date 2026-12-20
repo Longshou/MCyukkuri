@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.aquatic.ConvoyChoice.Choice;
+import io.github.longshou.mcyukkuri.aquatic.ConvoyChoice.Refusal;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -45,5 +46,26 @@ class ConvoyChoiceTest {
         assertEquals(3, ConvoyChoice.leash(0), 1e-9);
         assertEquals(4.5, ConvoyChoice.leash(50), 1e-9);
         assertEquals(6, ConvoyChoice.leash(100), 1e-9);
+    }
+
+    @Test void aStayFromNotOnBankHoldsMidHopAndReopensOnTheBank() {
+        assertFalse(ConvoyChoice.reopen(Choice.STAY, Refusal.NOT_ON_BANK, 1, Refusal.NOT_ON_BANK, 1));
+        assertFalse(ConvoyChoice.reopen(Choice.STAY, Refusal.NOT_ON_BANK, 1, Refusal.NOT_ON_BANK, 2));
+        assertTrue(ConvoyChoice.reopen(Choice.STAY, Refusal.NOT_ON_BANK, 1, Refusal.NONE, 1));
+        assertTrue(ConvoyChoice.reopen(Choice.STAY, Refusal.NOT_ON_BANK, 1, Refusal.HULL_REFUSED, 1));
+    }
+
+    @Test void aStayFromHullRefusalHoldsUntilTheLoadFactChanges() {
+        assertFalse(ConvoyChoice.reopen(Choice.STAY, Refusal.HULL_REFUSED, 2, Refusal.HULL_REFUSED, 2));
+        assertTrue(ConvoyChoice.reopen(Choice.STAY, Refusal.HULL_REFUSED, 2, Refusal.HULL_REFUSED, 1));
+        assertTrue(ConvoyChoice.reopen(Choice.STAY, Refusal.HULL_REFUSED, 2, Refusal.NONE, 2));
+        assertTrue(ConvoyChoice.reopen(Choice.STAY, Refusal.HULL_REFUSED, 2, Refusal.NOT_ON_BANK, 2));
+    }
+
+    @Test void convoyAndSqueezeHoldForTheWholeOuting() {
+        assertFalse(ConvoyChoice.reopen(Choice.CONVOY, Refusal.NOT_ON_BANK, 1, Refusal.NONE, 1));
+        assertFalse(ConvoyChoice.reopen(Choice.SQUEEZE, Refusal.NONE, 1, Refusal.NOT_ON_BANK, 1));
+        assertFalse(ConvoyChoice.reopen(Choice.SQUEEZE, Refusal.NONE, 1, Refusal.HULL_REFUSED, 2));
+        assertFalse(ConvoyChoice.reopen(Choice.STAY, Refusal.NONE, 1, Refusal.NONE, 1));
     }
 }

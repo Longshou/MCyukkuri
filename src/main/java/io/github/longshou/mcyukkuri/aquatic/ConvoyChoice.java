@@ -6,6 +6,8 @@ import io.github.longshou.mcyukkuri.social.Temperament;
  *  choice for the outing and does the paddling). */
 final class ConvoyChoice {
     enum Choice { CONVOY, SQUEEZE, STAY }
+    /** What stopped a young from squeezing aboard the parent's hat when it last chose. */
+    enum Refusal { NONE, NOT_ON_BANK, HULL_REFUSED }
 
     /** The least convoy score at which a young that cannot squeeze goes out on its own hat rather than stays ashore. */
     static final double CONVOY_MIN = .35;
@@ -35,6 +37,15 @@ final class ConvoyChoice {
         if (!convoyOk) return Choice.SQUEEZE;
         if (Math.abs(convoy - squeeze) < 1e-9) return previous != null ? previous : Choice.SQUEEZE;
         return convoy > squeeze ? Choice.CONVOY : Choice.SQUEEZE;
+    }
+
+    /** Whether a held choice must be reconsidered because the fact that refused squeezing changed.
+     *  Only a {@link Choice#STAY} decision caused by a refusal reopens; {@link Choice#CONVOY} and {@link Choice#SQUEEZE} hold for the outing. */
+    static boolean reopen(Choice held, Refusal heldRefusal, int heldRiders, Refusal currentRefusal, int currentRiders) {
+        if (held != Choice.STAY) return false;
+        if (heldRefusal == Refusal.NOT_ON_BANK) return currentRefusal != Refusal.NOT_ON_BANK;
+        if (heldRefusal == Refusal.HULL_REFUSED) return currentRefusal != Refusal.HULL_REFUSED || currentRiders != heldRiders;
+        return false;
     }
 
     /** How far (blocks) from her hat it keeps: 3 to 6, the bolder the further. */

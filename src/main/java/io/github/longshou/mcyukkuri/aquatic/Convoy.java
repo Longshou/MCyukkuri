@@ -34,8 +34,8 @@ import net.minecraft.world.phys.Vec3;
  * landing; it follows her ashore through the ordinary {@code come_ashore}.
  */
 final class Convoy implements Intent {
-    /** The choice held for one outing: the parent hat it was made for. */
-    private record Pick(UUID hat, ConvoyChoice.Choice choice) {}
+    /** The choice held for one outing: the parent hat it was made for, and (for a refused squeeze) the refusal fact that caused it. */
+    private record Pick(UUID hat, ConvoyChoice.Choice choice, ConvoyChoice.Refusal refusal, int riders) {}
 
     private static final Map<YukkuriEntity, Pick> PICKS = Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -72,20 +72,26 @@ final class Convoy implements Intent {
         return held != null && held.hat().equals(parentHat.getUUID()) ? held.choice() : null;
     }
 
-    /** The choice for this outing: made once for her hat from the young's own stats, then held. */
+    /** The choice for this outing: made once for her hat from the young's own stats, then held (a {@code STAY} caused by a squeeze refusal
+     *  reopens once the refusing fact changes, e.g. a young that was mid-hop lands back on the bank). */
     static ConvoyChoice.Choice decide(YukkuriEntity young, PlacedHatEntity parentHat) {
-        var held = picked(young, parentHat);
-        if (held != null) return held;
+        boolean onBank = AquaticLife.ashore(young) && AquaticLife.jumper(young);
+        String refusal = onBank ? parentHat.boardingRefusal(young) : "not_on_the_bank";
+        var refusalKind = !onBank ? ConvoyChoice.Refusal.NOT_ON_BANK
+                : refusal != null ? ConvoyChoice.Refusal.HULL_REFUSED : ConvoyChoice.Refusal.NONE;
+        int riders = parentHat.getPassengers().size();
+        var held = PICKS.get(young);
+        if (held != null && held.hat().equals(parentHat.getUUID())
+                && !ConvoyChoice.reopen(held.choice(), held.refusal(), held.riders(), refusalKind, riders))
+            return held.choice();
         var p = young.life().personality();
         var life = young.life();
         double size = young.growthScale() * young.getScale() / HullBounds.youngLimit(parentHat.hullScale() / HullBounds.SCALE);
         boolean needy = life.nutrition() < HUNGRY || life.energy() < TIRED;
         boolean convoyOk = able(young);
-        String refusal = AquaticLife.ashore(young) && AquaticLife.jumper(young) ? parentHat.boardingRefusal(young) : "not_on_the_bank";
-        var previous = PICKS.get(young);
         var choice = ConvoyChoice.choose(p.boldness(), p.attachment(), life.energy(), size, needy, convoyOk, refusal == null,
-                previous == null ? null : previous.choice());
-        PICKS.put(young, new Pick(parentHat.getUUID(), choice));
+                held == null ? null : held.choice());
+        PICKS.put(young, new Pick(parentHat.getUUID(), choice, refusalKind, riders));
         GameplayLog.event(young, "aquatic", "convoy choice choice={} convoy={} squeeze={} convoy_ok={} squeeze_refusal={} boldness={} attachment={} energy={} hat={}",
                 choice, String.format(Locale.ROOT, "%.2f", ConvoyChoice.convoyScore(p.boldness(), p.attachment(), life.energy(), size)),
                 String.format(Locale.ROOT, "%.2f", ConvoyChoice.squeezeScore(p.boldness(), p.attachment(), life.energy(), needy)), convoyOk,
