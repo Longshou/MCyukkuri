@@ -1416,9 +1416,11 @@ public final class ParentCarry {
             if (id != null && level.getEntity(id) instanceof YukkuriEntity parent && parent.isAlive() && parent.family().adult()) {
                 var carry = parent.family().carry();
                 // A parent turning in for the night brings the babies still out of the nest rather than leaving them to hop after her.
-                boolean incoming = parent.family().searchingFor(child.getUUID())
+                // It waits only while it sees that parent awake and free to come: asleep, out of sight or already carrying another young, it goes home by itself.
+                boolean coming = !parent.life().isSleeping() && carry.room(child) > 0 && Senses.sees(child, parent);
+                boolean incoming = coming && (parent.family().searchingFor(child.getUUID())
                         || parent.life().drowsy() && parent.distanceToSqr(child) <= FLIGHT_GATHER_RANGE * FLIGHT_GATHER_RANGE * 4
-                        || parent.family().task() == FamilyLife.Task.CARRY && child.getUUID().equals(carry.gathering);
+                        || parent.family().task() == FamilyLife.Task.CARRY && child.getUUID().equals(carry.gathering));
                 boolean escort = parent.family().task() != FamilyLife.Task.SEARCH && child.family().familyTravelling()
                         && child.family().migrationEscort() == parent && carry.pickupDue(child);
                 if ((incoming || escort) && carry.ready() && carry.pickupWanted(child) && child.life().canRecognize(parent)
