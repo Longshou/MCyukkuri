@@ -943,7 +943,7 @@ def baseline(commit, ids, args, stop=None):
         try:
             builder = load_builder(tree)
             available = {scene.id: scene for scene in builder.museum_scenarios.S if scene.smoke is not None}
-            wanted = ids or list(available)
+            wanted = ids or [sid for sid, scene in available.items() if not scene.smoke.get('opt_in')]
             absent = [sid for sid in wanted if sid not in available]
             if absent:
                 print(f'No smoke expectations on {commit[:9]}, so no baseline: {", ".join(absent)}', flush=True)
@@ -1046,7 +1046,9 @@ def main():
     unknown = set(args.scenes) - scenes.keys()
     if unknown:
         parser.error('No smoke expectations for: ' + ', '.join(sorted(unknown)))
-    selected = [scenes[sid] for sid in (args.scenes or scenes)]
+    selected = [scenes[sid] for sid in args.scenes] if args.scenes else [
+        scene for scene in scenes.values() if args.layout or not scene.smoke.get('opt_in')
+    ]
     label = f'{source.name}: ' + ' '.join(dict.fromkeys(scene.id for scene in selected))
     if args.layout:
         return 0 if all(session(source, args.worktree is not None, builder, selected, args, label)) else 1

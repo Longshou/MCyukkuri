@@ -1848,7 +1848,7 @@ def _perf_crowd(total, predators):
         '无 NoAI 与强制目标，用于测量每 tick 服务端耗时与热点分布。',
         '约 20 秒', lines, late=late, env=DAY, spot='forage', vantage=(0, 22, 180, 24),
         note='性能基准测试场景（N=' + str(total) + '）。',
-        smoke=dict(ticks=400, expect=[], forbid=[r'\[body\][^\n]* invariant\b']))
+        smoke=dict(ticks=400, opt_in=True, expect=[], forbid=[r'\[body\][^\n]* invariant\b']))
 
 
 _perf_crowd(30, 2)
