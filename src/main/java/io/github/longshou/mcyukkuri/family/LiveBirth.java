@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
-import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
@@ -18,7 +17,6 @@ import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Rendezvous;
 import io.github.longshou.mcyukkuri.intent.Step;
-import io.github.longshou.mcyukkuri.intent.WorldSignature;
 import io.github.longshou.mcyukkuri.life.NestResting;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
@@ -50,7 +48,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -60,7 +57,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * The birth as one choreography, conducted by the mother's {@link FamilyLife} from sprouting for STEM, or over the last
  * {@value #APPROACH_LEAD} ticks of a LIVE gestation. Roles: the mother, and the catcher (a Marisa father nearby,
  * hatted or not, else a hatted Marisa mother herself). The receiver is a hat the catcher sets down, a large nest or the ground. Both tables share the
- * site, meeting, hat and cleanup beats; LIVE adds the labour beats, STEM one drop beat. The labour clock ({@link #conductData})
+ * site, meeting and hat beats and end after the recovery (the hat chore takes the hat and its young over); LIVE adds the labour beats, STEM one drop beat. The labour clock ({@link #conductData})
  * only advances the brood ledger; the bodies move through their own BirthGoal.
  */
 final class LiveBirth extends Choreography {
@@ -78,7 +75,7 @@ final class LiveBirth extends Choreography {
     /** Her turns from facing the catcher a meeting site tries, in sixteenths, the least first (her stand and the catcher's
      *  outside the brim may need more room than one eighth leaves beside a wall or a tree). */
     private static final float[] TURNS={0,22.5f,-22.5f,45,-45,67.5f,-67.5f,90,-90,112.5f,-112.5f,135,-135,157.5f,-157.5f,180};
-    private static final Set<String> BEFORE_HAT=Set.of("site","meet","regroup","hat_wait","place"),LABOUR=Set.of("term","exit","exit_any","push","drop"),
+    private static final Set<String> BEFORE_HAT=Set.of("site","meet","hat_wait","place"),LABOUR=Set.of("term","exit","exit_any","push","drop"),
             STEM_LABOUR=Set.of("stem_term","stem_site","drop");
     /** Where the newborns are meant to come down ({@code Receiver}); a placed hat's host is set once it is down. */
     sealed interface Receiver permits PlacedHat, Cabin, Nest, Ground { default String kind(){return getClass().getSimpleName();} }
@@ -98,13 +95,11 @@ final class LiveBirth extends Choreography {
     /** Meeting sites that failed, kept out of the search for NEST_GRACE ticks (bounded, never saved). */
     private record Excluded(Vec3 mother,Vec3 helper,long until){}
     private final List<Excluded> excluded=new ArrayList<>();
-    private long windowEnd,cleanupEnd;
+    private long windowEnd;
     /** Once widened for this child, a miss is allowed; the outlet still needs dry ground and body clearance. */
     private boolean unprotected,forced;
-    private int pushing,welcomed,unloads,takes;
+    private int pushing,welcomed;
     private Welcome welcome;
-    /** The world the last cleanup step failed in: the same step waits until it has changed (never saved). */
-    private WorldSignature failed;
     /** One child's qualified stand/aim in the receiver's frame, and facing relative to its yaw; never a reserved seat. */
     private record Exit(int child,UUID hat,float yaw,Vec3 aim,int ticks) {}
     private Exit exit;
@@ -157,14 +152,13 @@ final class LiveBirth extends Choreography {
             return interrupted(r)?"site":receiver instanceof PlacedHat p&&p.host()==null?self()?"hat_wait":"find":labour;
         }));
         // A failed site stays out for NEST_GRACE ticks: the search picks another one or waits for the world to change.
-        t.put("find",new Beat.Branch(r->(meeting=meet())!=null?"meet":!excluded.isEmpty()&&window()>PAUSE?"regroup":nocatch("no_site")));
+        t.put("find",new Beat.Branch(r->(meeting=meet())!=null?"meet":nocatch("no_site")));
         t.put("meet",new Beat.Perform(Beat.roles(CATCHER,()->meeting.forB(),MOTHER,()->meeting.forA()),this::window,"met","nocatch"));
         t.put("met",new Beat.Branch(r->{
             if(r.done())return "hat_wait";
             if(!interrupted(r)){if(excluded.size()>=32)excluded.removeFirst();excluded.add(new Excluded(meeting.site().a(),meeting.site().b(),now()+NEST_GRACE));}
-            return window()>PAUSE?"regroup":nocatch("rendezvous_"+r.detail());
+            return window()>PAUSE?"find":nocatch("rendezvous_"+r.detail());
         }));
-        t.put("regroup",new Beat.Await(Beat.roles(MOTHER,null),()->false,()->PAUSE,"find","find"));
         // At her side (or, catching herself, where she stands) until labour is near: the hat comes off only then.
         t.put("hat_wait",new Beat.Await(Beat.roles(MOTHER,null,CATCHER,null),this::labourNear,this::window,"place","nocatch"));
         t.put("place",new Beat.Perform(Beat.roles(CATCHER,this::placeHat,MOTHER,null),()->Math.max(40,window()),"placed","nocatch"));
@@ -195,29 +189,15 @@ final class LiveBirth extends Choreography {
                 }
                 return brood().children.get(pushing).born?"exit":"force";
             }));
-            t.put("linger",new Beat.Present(Beat.roles(MOTHER,null,CATCHER,this::attend),Behaviors.POSTPARTUM,LiveBirthGeometry.RECOVERY,"lingered"));
+            t.put("linger",new Beat.Present(Beat.roles(MOTHER,null,CATCHER,this::attend),Behaviors.POSTPARTUM,LiveBirthGeometry.RECOVERY,null));
         }else{
             t.put("stem_term",new Beat.Await(Beat.roles(MOTHER,null,CATCHER,this::attend),()->brood()==null||toTerm()<=0,
                     ()->toTerm()+40,"stem_site","stem_site"));
             t.put("stem_site",new Beat.Perform(Beat.roles(MOTHER,this::stemSite,CATCHER,this::attend),
                     ()->NEST_GRACE,"drop","drop"));
             t.put("drop",new Beat.Await(Beat.roles(MOTHER,null,CATCHER,this::attend),()->brood()==null||brood().complete(),()->toTerm()+1240,"linger","drop"));
-            t.put("linger",new Beat.Present(Beat.roles(MOTHER,null,CATCHER,this::attend),"",120,"lingered"));
+            t.put("linger",new Beat.Present(Beat.roles(MOTHER,null,CATCHER,this::attend),"",120,null));
         }
-        t.put("lingered",new Beat.Branch(r->placedHat()!=null&&catcher()!=null?"unload":null));
-        // The cleanup has one deadline from the end of the linger and at most four real attempts of each step: a failed step is
-        // tried again only once the world it failed in has changed, the catcher attending meanwhile; then the hat errand.
-        t.put("unload",new Beat.Perform(Beat.roles(CATCHER,()->placedHat()==null||catcher()==null?null:new Unload(placedHat(),catcher(),false)),
-                ()->Math.min(Unload.DEADLINE_TICKS+40,cleanupLeft()),"unloaded","unloaded"));
-        t.put("unloaded",new Beat.Branch(this::unloaded));
-        t.put("rest",new Beat.Await(Beat.roles(CATCHER,this::attend),()->placedHat()==null||failed==null||!failed.equals(cleanupWorld()),this::cleanupLeft,"rested","rested"));
-        t.put("rested",new Beat.Branch(r->placedHat()==null||catcher()==null?null:placedHat().getPassengers().isEmpty()?"take_hat":"unload"));
-        t.put("take_hat",new Beat.Perform(Beat.roles(CATCHER,()->takeHat(catcher(),placedHat(),now()+600)),()->Math.min(600,cleanupLeft()),"taken","taken"));
-        t.put("taken",new Beat.Branch(r->{
-            if(r.done()||placedHat()==null)return caption(catcher(),"帽子已戴回头上");
-            if(catcher()==null)return null;
-            failed=cleanupWorld();return "rest";
-        }));
         return t;
     }
 
@@ -241,18 +221,6 @@ final class LiveBirth extends Choreography {
             }
             default -> {}
         }
-        if(!beat.equals("unload")&&!beat.equals("take_hat"))return;
-        if(cleanupEnd==0)cleanupEnd=now()+Unload.DEADLINE_TICKS+1200;
-        int entries=beat.equals("unload")?++unloads:++takes;
-        if(entries<=4&&now()<cleanupEnd){
-            // Said once: a later entry is the same step tried in a changed world.
-            if(entries==1&&beat.equals("take_hat"))BirthStaging.caption(c,self()?"接生者把帽子戴回头上（hat_on_self）":"幼体已被放出，接生者用辫子把帽子戴回（hat_on）");
-            return;
-        }
-        var hat=placedHat();
-        GameplayLog.event(c==null?o.entity():c,"family","catch cleanup gave up hat={} passengers={} reason={} unloads={} takes={}",hat==null?null:hat.getUUID(),
-                hat==null?0:hat.getPassengers().size(),entries>4?beat+"_retries":"cleanup_deadline",unloads,takes);
-        jump(null,"cleanup_exhausted"); // the owner's hat errand (FamilyLife.hatChore) takes the hat over
     }
     /** The labour clock for live gestation and pushes, or the release of ripe stem fruit. */
     @Override protected void conductData(long now){
@@ -393,7 +361,7 @@ final class LiveBirth extends Choreography {
     }
     private String placed(Report r){
         var c=catcher();var hat=catcherHat();var b=brood();
-        if(interrupted(r)&&hat==null&&window()>PAUSE)return "regroup"; // the clip was broken off: meet and set it down again
+        if(interrupted(r)&&hat==null&&window()>PAUSE)return "find"; // the clip was broken off: meet and set it down again
         if(hat==null||b==null){BirthStaging.caption(c,"帽子没能放下（落点不可用），这次改为无垫分娩");return nocatch("place_"+r.detail());}
         receiver=new PlacedHat(hat.getUUID());
         GameplayLog.event(c,"family","catch hat placed brood={} hat={} mother={} kind={} at={} yaw={} motherAt={}",b.id,hat.getUUID(),o.entity().getUUID(),b.kind,
@@ -401,26 +369,9 @@ final class LiveBirth extends Choreography {
         BirthStaging.caption(c,"帽子已翻面放在出口前（帽子离开了头顶，成为真实的帽实体），接生者扶住帽沿等待");
         return live?"term":"stem_term";
     }
-    private String unloaded(Report r){
-        var hat=placedHat();var c=catcher();
-        if(hat==null||c==null)return null;
-        GameplayLog.event(c,"family","catch cleanup {} hat={} passengers={} result={}",r.done()?"completed":"interrupted",hat.getUUID(),hat.getPassengers().size(),r.detail());
-        if(r.done())return "take_hat";
-        failed=cleanupWorld();return "rest";
-    }
-    /** The world a cleanup step is tried in: the young aboard (the nearest one's place) or the catcher's place and the hat's place; the
-     *  wait for it to change is bounded by the cleanup's own deadline. */
-    private WorldSignature cleanupWorld(){
-        var hat=placedHat();var c=catcher();
-        if(hat==null||c==null)return null;
-        var young=hat.youngPassengers();
-        var at=young.stream().map(Entity::position).min(Comparator.comparingDouble(p->p.distanceToSqr(c.position()))).orElse(c.position());
-        return WorldSignature.of(at,hat.position(),Encounter.hostBlockers(c,hat));
-    }
-    private String caption(YukkuriEntity actor,String text){BirthStaging.caption(actor==null?o.entity():actor,text);return null;}
     /** A catcher lost before the hat is down means no catch; during the labour the hat stays the receiver; in the cleanup it ends. */
     @Override protected String onRoleLost(String role){return MOTHER.equals(role)?null:BEFORE_HAT.contains(beat())?nocatch("catcher_lost"):LABOUR.contains(beat())||beat().equals("linger")?beat():null;}
-    @Override protected String resume(String saved){return saved.equals("meet")||saved.equals("regroup")?"find":saved;}
+    @Override protected String resume(String saved){return saved.equals("meet")?"find":saved;}
     @Override protected void saveData(CompoundTag tag){
         var saved=new CompoundTag();saved.putString("Kind",receiver.kind());
         var host=receiver instanceof PlacedHat p?p.host():receiver instanceof Cabin c?c.host():null;
@@ -933,7 +884,7 @@ final class LiveBirth extends Choreography {
     }
     /** The catcher watches: her while it waits beside her for labour and through the labour, the young in the linger after it
      *  and in the waits of the cleanup. */
-    boolean watching(){return attending()||"hat_wait".equals(beat())||"linger".equals(beat())||"rest".equals(beat());}
+    boolean watching(){return attending()||"hat_wait".equals(beat())||"linger".equals(beat());}
     /** The one point a watching catcher looks at (FamilyLife.watchBirth) and so turns to (Attend): her outlet until the labour
      *  is over, then the young in the hat. */
     Vec3 watchPoint(){var hat=attending()?null:placedHat();return hat!=null?hat.position():LiveBirthGeometry.position(o.entity(),0);}
@@ -948,7 +899,6 @@ final class LiveBirth extends Choreography {
     }
     /** Ticks left of the one placement window (the rest of the gestation plus CATCH_WAIT), fixed the first time it is asked. */
     private int window(){if(windowEnd==0)windowEnd=now()+toTerm()+CATCH_WAIT;return (int)Math.max(1,windowEnd-now());}
-    private int cleanupLeft(){return (int)Math.max(1,cleanupEnd-now());}
     private static boolean interrupted(Report r){return r.verdict()==Report.Verdict.INTERRUPTED;}
     /** The hat the catcher has set down near the mother, found by its owner (also after the catcher herself is lost). */
     private PlacedHatEntity catcherHat(){

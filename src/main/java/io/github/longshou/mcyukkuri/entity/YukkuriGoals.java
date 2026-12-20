@@ -763,8 +763,8 @@ final class YukkuriGoals {
     }
     /** Care, search, following, attendance and courtship as one offer: {@link io.github.longshou.mcyukkuri.family.FamilyLife#offers}
      *  peeks the next errand (ATTEND included, since it preempts the rest exactly as the deleted AttendGoal did), {@code begin}
-     *  commits it. Interruptability is per task, not a blanket flag: a running tableau (ATTEND) only yields to danger or the
-     *  birth-priority comfort beat; an ordinary errand also yields whenever the body would yield it to comfort anyway. */
+     *  commits it. Interruptability is per task, not a blanket flag: a running errand yields to danger, to a birth role
+     *  the body is cast in, or whenever the body would yield it to comfort anyway. */
     private final class FamilyExecutor extends DriveGoal {
         FamilyExecutor() { super(owner); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override protected boolean eligible() {
@@ -791,8 +791,7 @@ final class YukkuriGoals {
             return owner.family().carryIndivisible() && !BehaviorContinuity.emergency(owner) && !owner.family().carry().setDownDue();
         }
         @Override protected boolean interruptible() {
-            if (owner.family().attending()) return BehaviorContinuity.emergency(owner) || owner.family().prioritizesBirth();
-            return BehaviorContinuity.emergency(owner) || owner.family().carry().setDownDue()
+            return BehaviorContinuity.emergency(owner) || owner.family().prioritizesBirth() || owner.family().carry().setDownDue()
                     || owner.family().watchingHome() || owner.family().searchingFood() || owner.family().yieldsToComfort();
         }
         @Override public Commitment commitment() { return interruptible() ? Commitment.NONE : Commitment.HARD; }
@@ -802,20 +801,17 @@ final class YukkuriGoals {
     /**
      * Both roles of a running birth: while the current beat casts this body, it runs the beat's intent for it with
      * its own IntentRunner and reports the end to the choreography; a role with nothing to run holds still and plays its beat.
-     * Otherwise the birth-priority family duty (comforting a hurt newborn).
+     * A hurt newborn's comfort is an ordinary family offer, not a duty of this goal.
      */
     private final class BirthGoal extends Goal {
         private IntentRunner runner;
         private Conductor.Role runnerRole;
         BirthGoal() { setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK)); }
-        @Override public boolean canUse() { return owner.family().birthRole()!=null||owner.family().prioritizesBirth()&&owner.family().birthComfortDue(); }
-        @Override public boolean canContinueToUse() { return owner.family().birthRole()!=null||owner.family().prioritizesBirth()&&owner.family().canContinue(); }
+        @Override public boolean canUse() { return owner.family().birthRole()!=null; }
         @Override public boolean requiresUpdateEveryTick() { return true; }
-        // The displaced ordinary family goal may have stopped after canUse; reacquire the same birth duty.
-        @Override public void start() { if(owner.family().birthRole()==null)owner.family().startBirthComfort(); }
         @Override public void tick() {
             var role=owner.family().birthRole();
-            if(role==null){ release("role_ended"); owner.family().tickGoal(); return; }
+            if(role==null){ release("role_ended"); return; }
             var intent=role.choreography().intentFor(owner.getUUID());
             if(runner!=null&&runner.intent()!=intent) release("beat_changed");
             if(intent==null){ owner.family().holdBirthRole(role); return; }
@@ -825,7 +821,7 @@ final class YukkuriGoals {
             owner.family().watchBirth(role);
             if(runner.result()!=IntentRunner.Result.RUNNING){ role.choreography().report(owner.getUUID(),intent,runner.result()); runner=null; }
         }
-        @Override public void stop() { release("birth_goal_stop"); owner.family().stopBirthGoal(); }
+        @Override public void stop() { release("birth_goal_stop"); }
         // A runner cut off (the body panics, is carried, the goal yields) reports INTERRUPTED, so its beat branches at once; a stale one is ignored.
         private void release(String why) { if(runner!=null){ runner.stop(why); runnerRole.choreography().report(owner.getUUID(),runner.intent(),runner.result()); runner=null; } }
     }

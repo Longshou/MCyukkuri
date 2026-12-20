@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -32,6 +33,7 @@ import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
+import io.github.longshou.mcyukkuri.intent.WorldSignature;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.life.GlassSight;
@@ -78,6 +80,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -203,8 +206,8 @@ public final class FamilyLife {
     private static final float GREET_TURN=10;
     private PlacedHatEntity choreHat;
     private IntentRunner chore;
-    /** A failed hat errand waits this long before the same body tries again (bounded retries, never a busy loop). */
-    private long choreRetry;
+    /** The world the last hat errand step failed in: the errand is offered again once it has changed, not after a wait. */
+    private WorldSignature choreFailed;
     public FamilyLife(YukkuriEntity entity) {
         this.entity=entity;
         carry=new ParentCarry(entity);
@@ -732,10 +735,8 @@ public final class FamilyLife {
     }
     /** A role's intent starts in BirthGoal: the father who notices the labour shows it (project original staging). */
     public void birthIntentStarted(Conductor.Role role,Intent intent) { if(LiveBirth.CATCHER.equals(role.role())&&"rendezvous".equals(intent.id()))Performances.play(entity, "fear.labour_noticed", Facts.of("")); }
-    /** BirthGoal stops: only a family task it took over is stopped, so a finished role leaves the next errand no pause. */
-    public void stopBirthGoal() { if(task!=Task.NONE)stop(); }
-    /** A birth role, or comforting a hurt newborn, comes before ordinary household routines. Pure observation. */
-    public boolean prioritizesBirth() { return birthRole()!=null||comfortTicks>0&&birthFree(); }
+    /** A birth role comes before ordinary household routines. Pure observation. */
+    public boolean prioritizesBirth() { return birthRole()!=null; }
     /** In a drawn birth launch: the body is not on its own feet. */
     public boolean flying(){return launchInFlight();}
     /** The hat does not collide with its own incoming passenger: a newborn launched into it. */
@@ -1241,9 +1242,12 @@ public final class FamilyLife {
     // ==== hat chore and growth ====
     /** A catch hat this body set down that no running birth uses any more, or a dead owner's hat with this body's own young aboard. */
     private PlacedHatEntity hatChore(){
-        if(Conductor.roleOf(entity)!=null||level().getGameTime()<choreRetry)return null;
+        if(Conductor.roleOf(entity)!=null)return null;
         var own=PlacedHatEntity.find(entity);
-        if(own!=null&&own.catches())return own;
+        var hat=own!=null&&own.catches()?own:foreignHat();
+        return hat!=null&&choreFailed!=null&&choreFailed.equals(choreWorld(hat))?null:hat;
+    }
+    private PlacedHatEntity foreignHat(){
         return level().getEntitiesOfClass(PlacedHatEntity.class,entity.getBoundingBox().inflate(48),hat->hat.catches()&&hat.ownerYukkuri()!=null&&!hat.ownerYukkuri().equals(entity.getUUID())
                         &&FamilyData.get(level()).person(hat.ownerYukkuri()) instanceof FamilyData.Person owner&&owner.status==FamilyData.Status.DEAD
                         &&hat.getPassengers().stream().anyMatch(rider->rider instanceof YukkuriEntity young&&young.isAlive()&&!young.family().adult()&&Bonds.parentOf(entity,young)))
@@ -1266,7 +1270,12 @@ public final class FamilyLife {
         var ended=chore;chore=null;
         GameplayLog.event(entity,"family","catch cleanup {} hat={} passengers={} foreign={} step={} result={}",ended.result()==IntentRunner.Result.DONE?"advanced":"interrupted",
                 hat.getUUID(),hat.getPassengers().size(),!own,ended.intent().id(),ended.result());
-        if(ended.result()!=IntentRunner.Result.DONE){choreRetry=level().getGameTime()+600;stop();}
+        if(ended.result()!=IntentRunner.Result.DONE){choreFailed=choreWorld(hat);stop();}
+    }
+    /** The world a hat step is tried in: the young aboard (the nearest one's place), the hat's place and the bodies in the way. */
+    private WorldSignature choreWorld(PlacedHatEntity hat){
+        var at=hat.youngPassengers().stream().map(Entity::position).min(Comparator.comparingDouble(p->p.distanceToSqr(entity.position()))).orElse(entity.position());
+        return WorldSignature.of(at,hat.position(),Encounter.hostBlockers(entity,hat));
     }
     /** The nest bed whose real supported floor carries this body (INSIDE_SUPPORTED), or null on bare ground. */
     private BedContainer carryingBed(){
@@ -1528,14 +1537,6 @@ public final class FamilyLife {
     /** An adult with a dependent young out of reach goes to find it before standing round a labour. */
     private boolean searchDue() { return childSearchCandidate()!=null; }
     // ==== goal hub ====
-    /** Pure: the hurt-newborn comfort beat BirthGoal runs ahead of every ordinary family errand ({@link #startBirthComfort} commits it). */
-    public boolean birthComfortDue() {
-        return freeForFamily()&&!receivingComfortFromSearchTarget()&&(task==Task.COMFORT||comfortTicks>0&&adult());
-    }
-    /** BirthGoal's start: take up the comfort beat (an ordinary task keeps running when it already holds one). */
-    public void startBirthComfort() {
-        if(task==Task.NONE&&comfortTicks>0&&adult()){task=Task.COMFORT;taskTicks=0;}
-    }
     /** Pure: the next family errand this body would take up, highest priority first (at most one, since every branch here is
      *  mutually exclusive); empty while none applies. Mirrors the deleted first-match chain and {@code AttendGoal} exactly,
      *  as read-only peeks over the same finder calls {@link #begin} re-runs to commit. Never writes state. */
@@ -2399,7 +2400,7 @@ public final class FamilyLife {
         }
         if(task==Task.WATCH_HOME)watch.finishIfDue();
         if(task==Task.BROOD||task==Task.STAY_HOME||task==Task.ABSENCE||task==Task.WATCH_HOME)SurfaceApproach.halt(entity);
-        if(chore!=null){chore.stop("family_goal_stopped");chore=null;if(task==Task.FETCH_HAT)choreRetry=level().getGameTime()+600;}
+        if(chore!=null){chore.stop("family_goal_stopped");chore=null;}
         choreHat=null;
         if(task==Task.COMFORT)comfortNear=0;
         if(task==Task.ATTEND&&activeAttendee!=null){activeAttendee.stop();activeAttendee=null;}
