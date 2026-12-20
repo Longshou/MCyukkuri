@@ -6,6 +6,8 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Task;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.geom.ContactStand;
@@ -28,6 +30,8 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 /** Mutual courtship reads one initiator clock; the owner keeps all durable family and goal state. */
 final class Courtship {
     private final FamilyLife o;
+    /** The father's own walk to the contact stand behind the mother: a stand pressed against her body by design. */
+    private final GoTo.Travel rearWalk=new GoTo.Travel();
     private int courtNearTicks, courtContactTicks, courtPathFailures, courtLoopTicks;
     private long courtStart=-1, courtContactStart=-1;
     private static final int COURT_ACCEPT_TICKS=28;
@@ -199,7 +203,7 @@ final class Courtship {
                 +" returning="+returning+" failedPeer="+(failed==null?null:failed.peer())+" receiverGoal="+(failed==null?null:failed.receiverBlocker());
     }
 
-    void resetCourtProgress(){courtNearTicks=courtContactTicks=courtLoopTicks=0;courtStart=courtContactStart=-1;}
+    void resetCourtProgress(){rearWalk.stop();courtNearTicks=courtContactTicks=courtLoopTicks=0;courtStart=courtContactStart=-1;}
 
     private int loopTicks(YukkuriEntity peer) {
         var body=o.entity();
@@ -343,12 +347,14 @@ final class Courtship {
             var rear=rearStand(mother,father);
             float yaw=(float)(Mth.atan2(mother.getZ()-father.getZ(),mother.getX()-father.getX())*Mth.RAD_TO_DEG)-90;
             self.face(Mth.approachDegrees(father.getYRot(),yaw,8));
-            if(father.distanceToSqr(rear)>.16&&leader.courtship().courtContactTicks==0) {
-                if(court.courtNearTicks%10==1) {
-                    if(father.life().navigate(net.minecraft.core.BlockPos.containing(rear),.8,false))court.courtPathFailures=0;
-                    else if(++court.courtPathFailures>=3){court.courtStopped("rear_path_failed");leader.stop();}
+            var walk=self.courtship().rearWalk;
+            if(court.courtContactTicks==0) {
+                var result=walk.tickAgainst("court_rear",father,rear,.8,father.level().getGameTime()+ROUND_TICKS,()->court.rearAligned(leader),mother);
+                if(result==IntentRunner.Result.EXHAUSTED) {
+                    court.courtStopped("rear_path_failed");
+                    self.stop();
                 }
-            } else father.getNavigation().stop();
+            } else { walk.stop();father.getNavigation().stop(); }
         }
     }
 
