@@ -399,19 +399,59 @@ def start(runtime, java, datapack, name, mod, instances):
     return st
 
 
-def sample_methods(events):
-    counts = Counter()
+MOD_PREFIX = 'io.github.longshou.mcyukkuri.'
+
+
+def _frame_name(frame):
+    method = frame['method']
+    return method['type']['name'].replace('/', '.') + '.' + method['name']
+
+
+def _server_stacks(events):
+    out = []
     for event in events:
         stack = event['values'].get('stackTrace')
         if not stack or not stack.get('frames'):
             continue
-        # Execution samples describe the sampled thread; report server-thread samples separately.
         thread = event['values'].get('sampledThread') or {}
         if thread.get('javaName') != 'Server thread':
             continue
-        method = stack['frames'][0]['method']
-        counts[method['type']['name'].replace('/', '.') + '.' + method['name']] += 1
+        out.append([_frame_name(frame) for frame in stack['frames']])
+    return out
+
+
+def sample_methods(events):
+    counts = Counter(frames[0] for frames in _server_stacks(events))
     return [dict(method=method, samples=count) for method, count in counts.most_common(15)]
+
+
+def sample_mod_profile(events):
+    stacks = _server_stacks(events)
+    leaf = Counter()
+    mod_self = Counter()
+    mod_incl = Counter()
+    chains = Counter()
+    mod_hits = 0
+    for frames in stacks:
+        leaf[frames[0]] += 1
+        mod_frames = [f for f in frames if f.startswith(MOD_PREFIX)]
+        if mod_frames:
+            mod_hits += 1
+            mod_self[mod_frames[0].removeprefix(MOD_PREFIX)] += 1
+            for mf in set(mod_frames):
+                mod_incl[mf.removeprefix(MOD_PREFIX)] += 1
+            leaf_short = frames[0].removeprefix(MOD_PREFIX) if frames[0].startswith(MOD_PREFIX) else frames[0].rsplit('.', 2)[-2] + '.' + frames[0].rsplit('.', 1)[-1]
+            chain = ' <- '.join([leaf_short, *(m.removeprefix(MOD_PREFIX) for m in mod_frames[:2] if m != frames[0])])
+            chains[chain] += 1
+    return dict(
+        server_samples=len(stacks),
+        mod_samples=mod_hits,
+        mod_share=round(mod_hits / len(stacks), 4) if stacks else None,
+        top_methods=[dict(method=m, samples=c) for m, c in leaf.most_common(15)],
+        top_mod_frames=[dict(method=m, samples=c) for m, c in mod_self.most_common(20)],
+        top_mod_inclusive=[dict(method=m, samples=c) for m, c in mod_incl.most_common(20)],
+        top_mod_chains=[dict(chain=k, samples=c) for k, c in chains.most_common(15)],
+    )
 
 
 def jfr_start(st, name):
@@ -434,17 +474,18 @@ def jfr_summary(st, name):
         return dict(verdict='no-evidence', detail=dump.stderr or dump.stdout)
     printed = path.with_suffix('.samples.json')
     with printed.open('w', encoding='utf-8') as output:
-        run = subprocess.run([jdk_tool(java, 'jfr'), 'print', '--json', '--stack-depth', '1', '--events',
+        run = subprocess.run([jdk_tool(java, 'jfr'), 'print', '--json', '--stack-depth', '24', '--events',
                               'jdk.ExecutionSample,jdk.NativeMethodSample', str(path)], stdout=output,
                              stderr=subprocess.PIPE, text=True, encoding='utf-8')
     if run.returncode:
         return dict(verdict='no-evidence', detail=run.stderr, path=str(path))
-    with printed.open(encoding='utf-8') as source:
-        events = json.load(source)['recording']['events']
+    raw = printed.read_text(encoding='utf-8')
+    brace = raw.find('{')
+    if brace < 0:
+        return dict(verdict='no-evidence', detail='no JSON payload in jfr print output', path=str(path))
+    events = json.loads(raw[brace:])['recording']['events']
     printed.unlink()
-    return dict(verdict='observed', path=str(path), scope='this scene run',
-                server_samples=sum(1 for e in events if (e['values'].get('sampledThread') or {}).get('javaName') == 'Server thread'),
-                top_methods=sample_methods(events))
+    return dict(verdict='observed', path=str(path), scope='this scene run', **sample_mod_profile(events))
 
 
 def sprint(st, ticks):

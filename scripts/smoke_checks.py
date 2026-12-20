@@ -1326,12 +1326,14 @@ def _percentile(sorted_vals, pct):
     return sorted_vals[idx]
 
 
-def tick_stats(lag, releases):
+def tick_stats(lag, releases, start=None):
     """Per-tick server work summary from `lag` records, excluding warm-up release, stall and summary rows."""
     ms_vals = []
+    steady_vals = []
     rec_vals = []
     stall_vals = []
     warmup_ms = None
+    steady_from = start + 60 if start is not None else None
     for r in lag:
         if r.get('summary'):
             continue
@@ -1343,16 +1345,24 @@ def tick_stats(lag, releases):
         if releases.get((r['run'], r['dim'], r['win'])) == r['t']:
             warmup_ms = float(r['ms'])
             continue
-        ms_vals.append(float(r['ms']))
+        val = float(r['ms'])
+        ms_vals.append(val)
+        if steady_from is not None and r.get('t', -1) >= steady_from:
+            steady_vals.append(val)
         if isinstance(r.get('rec_ms'), (int, float)):
             rec_vals.append(float(r['rec_ms']))
     ms_sorted = sorted(ms_vals)
+    steady_sorted = sorted(steady_vals)
     rec_sorted = sorted(rec_vals)
     return dict(
         ticks=len(ms_sorted),
         mean_ms=round(sum(ms_sorted) / len(ms_sorted), 3) if ms_sorted else None,
         p95_ms=round(_percentile(ms_sorted, 0.95), 3) if ms_sorted else None,
         max_ms=round(ms_sorted[-1], 3) if ms_sorted else None,
+        steady_ticks=len(steady_sorted),
+        steady_mean_ms=round(sum(steady_sorted) / len(steady_sorted), 3) if steady_sorted else None,
+        steady_p95_ms=round(_percentile(steady_sorted, 0.95), 3) if steady_sorted else None,
+        steady_max_ms=round(steady_sorted[-1], 3) if steady_sorted else None,
         rec_mean_ms=round(sum(rec_sorted) / len(rec_sorted), 3) if rec_sorted else None,
         rec_p95_ms=round(_percentile(rec_sorted, 0.95), 3) if rec_sorted else None,
         rec_max_ms=round(rec_sorted[-1], 3) if rec_sorted else None,
@@ -1535,7 +1545,7 @@ def observations(records, issues=(), raw='', allow=(), end=(), seed=None, rerun=
         nearby.sort(key=lambda entry: entry[1])
         f.update(evidence=evidence, seed=seed, rerun=rerun, timeline=[entry[2] for entry in nearby])
     return dict(report_only=True, evidence=evidence, seed=seed, rerun=rerun, summary=summary, findings=findings,
-                tick_stats=tick_stats(lag, releases))
+                tick_stats=tick_stats(lag, releases, start))
 
 
 def main():
