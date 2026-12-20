@@ -105,21 +105,33 @@ public final class CompanionMemory {
     public void scan() {
         if (!Senses.awake(body) || body.inert()) return;
         present.clear();
-        boolean home = body.family().atHome(), adult = body.family().adult();
+        var family = body.family();
+        boolean home = family.atHome(), adult = family.adult();
         var data = FamilyData.get((ServerLevel) body.level());
-        for (var id : dependents()) if (!data.acknowledgesChild(body.getUUID(), id)) forget(id);
+        UUID selfId = body.getUUID();
+        if (!entries.isEmpty()) {
+            for (var it = entries.entrySet().iterator(); it.hasNext(); ) {
+                var e = it.next().getValue();
+                if (e.dependent() && !data.acknowledgesChild(selfId, e.id())) {
+                    it.remove();
+                    present.remove(e.id());
+                    vacant.remove(e.id());
+                }
+            }
+        }
+        UUID myMother = family.mother(), myFather = family.father(), myPartner = family.partner();
         // Foster parents and older siblings may have no biological children in the ledger.
         var near = body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(Senses.sightRange(body, null)),
-                y -> y != body && y.isAlive());
+                y -> y != body && y.isAlive() && mayBeCompanion(selfId, myMother, myFather, myPartner, adult, y, data));
         for (var other : near) {
             if (!adult && !Bonds.comfortFamily(body, other)) continue;
             sample(other, false);
             if (!home || !present.contains(other.getUUID())) continue;
             var e = entry(other.getUUID());
-            if (!e.observation().home() || !Bonds.comfortFamily(body, other) || !body.family().sharesHome(other)
+            if (!e.observation().home() || !Bonds.comfortFamily(body, other) || !family.sharesHome(other)
                     || e.observation().mode() == Mode.CONTACT && !Senses.sees(body, other)) continue;
             long now = now();
-            if (e.homecoming().see(now, now - body.family().cameHomeAt() > Homecoming.WINDOW
+            if (e.homecoming().see(now, now - family.cameHomeAt() > Homecoming.WINDOW
                     && !other.expedition().treasureHomecoming())) body.drive().urgent();
         }
         // Seeing the place empty defeats proximity grace, but never erases a waypoint or the child's identity.
@@ -130,8 +142,38 @@ public final class CompanionMemory {
             if (Senses.inspects(body, e.lastPos().add(0, size > 0 ? size / 2 : .2, 0)))
                 vacant.add(e.id());
         }
-        var incidental = entries.values().stream().filter(e -> e.relation() == Relation.CHILD).toList();
-        for (int i = 0; i < incidental.size() - 8; i++) forget(incidental.get(i).id());
+        if (entries.size() > 8) {
+            int extra = 0;
+            for (var e : entries.values()) if (e.relation() == Relation.CHILD) extra++;
+            extra -= 8;
+            if (extra > 0) {
+                for (var it = entries.entrySet().iterator(); it.hasNext() && extra > 0; ) {
+                    var e = it.next().getValue();
+                    if (e.relation() == Relation.CHILD) {
+                        it.remove();
+                        present.remove(e.id());
+                        vacant.remove(e.id());
+                        extra--;
+                    }
+                }
+            }
+        }
+    }
+
+    /** Fast superset filter so strangers never enter {@code near} or hit {@code sample()}. */
+    private boolean mayBeCompanion(UUID selfId, UUID myMother, UUID myFather, UUID myPartner,
+                                   boolean adult, YukkuriEntity other, FamilyData data) {
+        UUID otherId = other.getUUID();
+        var b = other.family();
+        if (selfId.equals(b.mother()) || selfId.equals(b.father())
+                || otherId.equals(myPartner) || otherId.equals(myMother) || otherId.equals(myFather)) return true;
+        if (!adult) return false;
+        if (entries.containsKey(otherId)
+                || myMother != null && myMother.equals(b.mother())
+                || myFather != null && myFather.equals(b.father())) return true;
+        if (b.adult()) return false;
+        var person = data.person(otherId);
+        return person != null && person.foster() != null && selfId.equals(person.foster().parent());
     }
 
     /** An active search can keep its eyes on the same child between ordinary scans. */
