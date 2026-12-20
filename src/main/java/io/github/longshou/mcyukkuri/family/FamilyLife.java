@@ -317,9 +317,14 @@ public final class FamilyLife {
                 .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
     }
 
+    private boolean canSearchDuty() {
+        var duty = entity.duty();
+        return duty.mayTake(Kind.SEARCH) || duty.available(Kind.SEARCH) && (duty.holds(Kind.WATCH) || duty.holds(Kind.RULES));
+    }
+
     /** A cry can take precedence over walking to a bare wind gap. The normal family goal owns the response. */
     public boolean hearsColdCry() {
-        if (!adult() || active() || urgentNeed() || !ordinaryLandFree(entity) || !entity.duty().mayTake(Kind.SEARCH)) return false;
+        if (!adult() || active() || urgentNeed() || !ordinaryLandFree(entity) || !canSearchDuty()) return false;
         for (var id : headcount().roster()) {
             if (!call.hearsColdCry(id) || separation.lastSeen(id) == null || !canSearchForChild(id)) continue;
             if (headcount().assess(id).sight() != Sight.Line.CLEAR || !reached(visibleChild(id))) return true;
@@ -1934,7 +1939,7 @@ public final class FamilyLife {
     }
 
     private boolean startLandChildSearch(UUID child) {
-        if (!entity.duty().mayTake(Kind.SEARCH) || !canSearchForChild(child) || separation.lastSeen(child) == null) return false;
+        if (!canSearchDuty() || !canSearchForChild(child) || separation.lastSeen(child) == null) return false;
         boolean coldCry = call.hearsColdCry(child);
         if (coldCry) GameplayLog.event(entity, "family", "heard cold cry child={} heardFrom={}", child,
                 GameplayLog.at(separation.lastSeen(child)));
@@ -1942,15 +1947,15 @@ public final class FamilyLife {
         if (!evidence.settled() || evidence.sight() == Sight.Line.GLASS || coldCry)
             headcount().episode(child).apart = true;
         // The last-sighting walk has a 1200-tick cap. Leave room for goal handoffs.
-        entity.duty().take(Kind.SEARCH,1400,0,coldCry ? "child_cold" : "child_lost");
+        entity.duty().replace(Kind.SEARCH,1400,0,coldCry ? "child_cold" : "child_lost",Kind.WATCH,Kind.RULES);
         task=Task.SEARCH;searchChild=child;target=visibleChild(child);searchAt=separation.lastSeen(child);taskTicks=0;
         Performances.play(entity, "sad.search_child", Facts.of("wait_family"));return true;
     }
 
     private boolean startAbsence() {
-        if(!entity.duty().mayTake(Kind.SEARCH)||!absence().start())return false;
+        if(!canSearchDuty()||!absence().start())return false;
         var p=entity.life().personality();
-        entity.duty().take(Kind.SEARCH,600*(FamilyDutyMath.searchWaypoints(p.attachment(),p.selfControl())+3),0,"kin_overdue");
+        entity.duty().replace(Kind.SEARCH,600*(FamilyDutyMath.searchWaypoints(p.attachment(),p.selfControl())+3),0,"kin_overdue",Kind.WATCH,Kind.RULES);
         task=Task.ABSENCE;taskTicks=0;return true;
     }
 
@@ -2122,7 +2127,7 @@ public final class FamilyLife {
     }
 
     private ChildSearch childSearchCandidate() {
-        if(!adult()||!ordinaryLandFree(entity)||aquaticCountOrDeparture()||!entity.duty().mayTake(Kind.SEARCH))return null;
+        if(!adult()||!ordinaryLandFree(entity)||aquaticCountOrDeparture()||!canSearchDuty())return null;
         long now=level().getGameTime();
         // While nobody needs a search, the ordinary goals share the same scan interval as the previous glass check.
         if(childSearch==null&&now<childSearchChecked+CHILD_SEARCH_SCAN_INTERVAL)return null;

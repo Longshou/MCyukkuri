@@ -76,7 +76,6 @@ import net.minecraft.world.phys.Vec3;
  * body (the land goals cannot steer a body on the water); with no intent running any goal may.
  */
 final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
-    static final int PRIORITY = 3;
     static final String DOMAIN = "aquatic";
     /** The clips of the boat life the presentation may show while this goal drives the body. */
     private static final Set<String> SHOWN = Set.of(Behaviors.BOAT_CALL, Behaviors.BOAT_DRIFT,

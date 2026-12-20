@@ -397,6 +397,13 @@ public final class PetLife {
                 && !animal.childhood().needsNewbornCare() && !animal.family().tendsUnweaned();
     }
 
+    /** Read-only peek matching {@link #takeOwnerWelcome}'s availability check. */
+    public boolean hasOwnerWelcome() {
+        if (ownerAbsence >= 0 || now() < welcomeWaivedUntil || !canWelcomeOwner()) return false;
+        var person = presentOwner();
+        return person != null && seesReturningOwner(person);
+    }
+
     /** The social goal spends a welcome once when it can choose an approach. Sleep can outlast the window. */
     public LivingEntity takeOwnerWelcome() {
         if (ownerAbsence >= 0 || now() < welcomeWaivedUntil || !canWelcomeOwner()) return null;

@@ -76,6 +76,27 @@ final class Elopement {
         }
         return null;
     }
+    /** Read-only peek for Drive offer collection; never mutates visit state or poll clocks. */
+    boolean canOffer() {
+        if (visit != null) {
+            if (visit.reason != null) return false;
+            if (visit.phase == Phase.COURT) return !visit.wild.isAlive() || !visit.pet.isAlive()
+                    || visit.pet.level() != visit.wild.level()
+                    || !visit.wild.family().courting(visit.pet) || !visit.pet.family().courting(visit.wild);
+            return visit.phase == Phase.RETURN && available();
+        }
+        long now = body.level().getGameTime();
+        if (now < nextCheck || now < nextPoll || !body.family().adult() || !available()) return false;
+        if (body.status().identity() == Identity.PET) {
+            var v = caller();
+            return body.life().homeStand() != null && v != null && v.phase == Phase.CALL && body.hasLineOfSight(v.wild);
+        }
+        return body.status().identity().wild() && body.family().pentUp() > 40;
+    }
+
+    Object offerTarget() { return visit == null ? null : visit.peer(body).getUUID(); }
+    Object offerState() { return visit == null ? "idle" : visit.phase; }
+
     boolean choose() {
         if (visit != null) {
             if (visit.reason != null) { visit = null; return false; }

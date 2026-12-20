@@ -6,6 +6,12 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.life.Duty;
 import io.github.longshou.mcyukkuri.life.GlassSight;
@@ -14,13 +20,14 @@ import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.CoverSearch;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 
-public final class ConscienceGoal extends Goal {
+public final class ConscienceGoal extends DriveGoal {
+    private static final double WANT = 92;
     private static final double BESIDE_CHILD = 1.5;
     private static final int APPROACH_TICKS = 400;
     /** Walk up, bow, lie low for at most fifteen seconds, take the answer and close: well inside this. */
@@ -46,11 +53,40 @@ public final class ConscienceGoal extends Goal {
     private boolean bearer;
 
     public ConscienceGoal(YukkuriEntity pet) {
+        super(pet);
         this.pet = pet;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
-    @Override public boolean canUse() {
+    @Override protected boolean eligible() {
+        var conscience = pet.pet().conscience();
+        var waiting = conscience.running();
+        if (waiting != null && pet.duty().holds(Duty.Kind.RULES) && waiting.lapse() == null) return true;
+        if (!pet.duty().mayTake(Duty.Kind.RULES)) return false;
+        if (conscience.catchPending() && freeToFreeze()) {
+            var guilty = conscience.guiltyOwner();
+            if (guilty != null && pet.distanceToSqr(guilty) <= Penance.AUDIENCE_SQ) return true;
+        }
+        if (broodResponseReady(pet)) return true;
+        if (conscience.undiscovered() && conscience.confesses() && conscience.encounter() != null) return true;
+        return conscience.answeringRule();
+    }
+
+    @Override protected List<Desire> wants() {
+        if (!eligible()) return List.of();
+        return List.of(Desire.offer("rules", "conscience", null, WANT, 0, Tier.URGENT,
+                () -> List.of(pet.blockPosition(), pet.pet().conscience().catchPending(),
+                        pet.pet().conscience().answeringRule(), pet.pet().conscience().running() != null),
+                () -> "conscience"));
+    }
+
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        if (!prepare()) return false;
+        beginPrepared();
+        return true;
+    }
+
+    private boolean prepare() {
         var conscience = pet.pet().conscience();
         var waiting = conscience.running();
         if (waiting != null) {
@@ -221,7 +257,7 @@ public final class ConscienceGoal extends Goal {
         return ok ? new Candidate(entry, style, child, mother) : null;
     }
 
-    @Override public void start() {
+    private void beginPrepared() {
         var conscience = pet.pet().conscience();
         finished = false;
         lieSpoken = false;
@@ -274,7 +310,7 @@ public final class ConscienceGoal extends Goal {
                 && pet.hasLineOfSight(child) && !GlassSight.clearTo(owner, child.getEyePosition()));
     }
 
-    @Override public boolean canContinueToUse() { return (lapseReason = lapse()) == null; }
+    @Override public boolean stillValid() { return (lapseReason = lapse()) == null; }
 
     /** The condition that ends the goal (logged by {@link #stop}), or null while it goes on. */
     private String lapse() {
@@ -316,7 +352,7 @@ public final class ConscienceGoal extends Goal {
         pet.pet().conscience().startedPenance(running);
     }
 
-    @Override public void tick() {
+    @Override public Step advance() {
         if (answering) {
             var focus = pet.pet().conscience().answerFocus();
             if (focus != null && focus.isAlive()) {
@@ -324,9 +360,14 @@ public final class ConscienceGoal extends Goal {
                 SurfaceApproach.face(pet, SurfaceApproach.yaw(pet.position(), focus.position()));
                 pet.getLookControl().setLookAt(focus, 30, 30);
             }
-            return;
+            return pet.pet().conscience().answeringRule() ? Step.RUNNING : Step.DONE;
         }
-        if (!pet.duty().holds(Duty.Kind.RULES)) return;
+        if (!pet.duty().holds(Duty.Kind.RULES)) return Step.DONE;
+        stepBody();
+        return finished ? Step.DONE : Step.RUNNING;
+    }
+
+    private void stepBody() {
         if (penance != null) {
             penance.tick();
             if (penance.finished()) finish(Duty.End.DONE, penance.outcome());
@@ -431,9 +472,7 @@ public final class ConscienceGoal extends Goal {
         pet.duty().release(Duty.Kind.RULES, end, reason);
     }
 
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-
-    @Override public void stop() {
+    @Override public void end(String reason) {
         pet.pet().conscience().endAwait();
         if (answering) {
             answering = false;

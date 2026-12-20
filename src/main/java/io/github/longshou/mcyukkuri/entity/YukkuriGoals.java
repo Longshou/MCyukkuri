@@ -24,8 +24,10 @@ import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.AgitationLife;
 import io.github.longshou.mcyukkuri.life.EscapeWater;
+import io.github.longshou.mcyukkuri.life.NeedDesire;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.MindLife;
@@ -41,7 +43,6 @@ import io.github.longshou.mcyukkuri.predator.PredatorLife;
 import io.github.longshou.mcyukkuri.predator.PredatorPlayMove;
 import io.github.longshou.mcyukkuri.settlement.ForageGoal;
 import io.github.longshou.mcyukkuri.settlement.DenSeal;
-import io.github.longshou.mcyukkuri.settlement.ForageTrip;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Kindness;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -70,6 +71,9 @@ import net.minecraft.world.phys.Vec3;
 
 /** Existing ordered goals and their presentation identity bindings. No second component catalogue. */
 final class YukkuriGoals {
+    /** One vanilla priority for every voluntary executor: below fixed reflex/control (0-2), above idle wandering/looks (9-11). */
+    static final int VOLUNTARY_PRIORITY = 3;
+
     private Goal idleWalk, idleLook, playerLook, randomLook;
     private final YukkuriEntity owner;
     private final GoalSelector goalSelector;
@@ -102,7 +106,7 @@ final class YukkuriGoals {
         presentationGoals = new PresentationGoals(owner);
         goalSelector.addGoal(0, new EscapeWaterGoal());
         // A young the catch hat is unloading leaves on its own (walk to the brim or hop out); the taker's own goal only signals it.
-        executor(2, new LeaveHostGoal(owner));
+        executor(new LeaveHostGoal(owner));
         goalSelector.addGoal(0, new HotFloorGoal());
         goalSelector.addGoal(0, new HouseExitGoal());
         goalSelector.addGoal(0, new OperationGoal());
@@ -111,25 +115,25 @@ final class YukkuriGoals {
         goalSelector.addGoal(1, new FleeGoal());
         owner.createMyon();
         goalSelector.addGoal(1, owner.myon().goal());
-        executor(5, owner.myon().stickGoal());
+        executor(owner.myon().stickGoal());
         goalSelector.addGoal(1, presentationGoals.bind(PresentationGoals.MIND, new MindLife.FrenzyGoal(owner)));
         owner.createSanction();
-        executor(2, presentationGoals.bind(PresentationGoals.SANCTION, owner.sanction().goal()));
+        executor(presentationGoals.bind(PresentationGoals.SANCTION, owner.sanction().goal()));
         owner.createHeadwear();
-        executor(3, presentationGoals.bind(PresentationGoals.HEADWEAR, owner.headwear().goal()));
-        executor(3, owner.headwear().contemptGoal());
-        executor(3, owner.headwear().scornedGoal());
-        // Fetching its own lost hat outranks the grief that losing it started (the course's peak is 3) and every errand.
-        goalSelector.addGoal(2, landBinding(PresentationGoals.SOCIAL, new AccessoryGoal()));
+        executor(presentationGoals.bind(PresentationGoals.HEADWEAR, owner.headwear().goal()));
+        executor(owner.headwear().contemptGoal());
+        executor(owner.headwear().scornedGoal());
+        // Fetching its own lost hat competes as an urgent Drive offer above ordinary errands and grief.
+        executor(presentationGoals.bind(PresentationGoals.SOCIAL, new AccessoryGoal()));
         var hookRescue = this.hookRescue = new HookRescueGoal(owner);
-        executor(1, hookRescue);
-        executor(2, owner.kinProtection());
-        // A parent pleading for its young in a hand, going to lick it when let go and huddling home with it (above the fright course, 3).
-        executor(2, owner.kinWitness());
+        executor(hookRescue);
+        executor(owner.kinProtection());
+        // A parent pleading for its young in a hand, going to lick it when let go and huddling home with it.
+        executor(owner.kinWitness());
         goalSelector.addGoal(1, presentationGoals.bind(PresentationGoals.THREAT, new ThreatReaction.ThreatGoal(owner, hookRescue)));
-        executor(2, new LearnedFear.RetreatGoal(owner));
-        executor(2, presentationGoals.bind(PresentationGoals.WEATHER, new WeatherReaction.WeatherGoal(owner)));
-        goalSelector.addGoal(1, landBinding(PresentationGoals.LIFE, new FatigueGoal()));
+        executor(new LearnedFear.RetreatGoal(owner));
+        executor(presentationGoals.bind(PresentationGoals.WEATHER, new WeatherReaction.WeatherGoal(owner)));
+        goalSelector.addGoal(1, presentationGoals.bind(PresentationGoals.LIFE, new FatigueGoal()));
         goalSelector.addGoal(1, new ShellGoal());
         // A player holding the care wheel open: the body stops and attends, above every errand and every daily goal. It yields
         // to the urgent reactions above the errands (logged reason) and the selector cannot start those while it holds the flags.
@@ -142,36 +146,34 @@ final class YukkuriGoals {
         inputs = DomainHooks.addGoals(owner, goalSelector, presentationGoals);
         goalSelector.addGoal(2, presentationGoals.bind(PresentationGoals.COMFORT_RECEIVER, new ComfortReceiverGoal()));
         goalSelector.addGoal(2, new PetLife.SessionGoal(owner));
-        executor(3, presentationGoals.bind(PresentationGoals.PREDATOR, new PredatorLife.PredatorExecutor(owner)));
+        executor(presentationGoals.bind(PresentationGoals.PREDATOR, new PredatorLife.PredatorExecutor(owner)));
         var development = new CareGoal(owner, owner::childhood);
         var swaddle = new CareGoal(owner, owner::leafSwaddle);
         var comfort = new CareGoal(owner, owner::woundComfort);
-        owner.bindDriveExecutors(List.of(development, swaddle, comfort));
-        goalSelector.addGoal(3, presentationGoals.bind(PresentationGoals.CHILDHOOD, development));
-        goalSelector.addGoal(3, presentationGoals.bind(PresentationGoals.LEAF_SWADDLE, swaddle));
-        goalSelector.addGoal(3, presentationGoals.bind(PresentationGoals.COMFORT_GIVER, comfort));
-        executor(3, presentationGoals.bind(PresentationGoals.LIFE, new LifeExecutor()));
-        executor(3, presentationGoals.bind(PresentationGoals.FOUND_SHELTER, new FoundShelterExecutor()));
-        // Above the life errands (3) and every daily goal: a pet caught breaking a rule, or owning up to it, is not drawn away.
-        goalSelector.addGoal(2, landBinding(PresentationGoals.CONSCIENCE, new ConscienceGoal(owner)));
-        goalSelector.addGoal(TrystGoal.PRIORITY, landBinding(PresentationGoals.TRYST, new TrystGoal(owner)));
-        // A strong feeling's peak holds the body above errands; its easing idles listlessly above roaming (mind/EmotionCourse).
-        goalSelector.addGoal(3, landBinding(PresentationGoals.EMOTION, new EmotionCourse.CourseGoal(owner, 3)));
-        goalSelector.addGoal(6, landBinding(PresentationGoals.EMOTION, new EmotionCourse.CourseGoal(owner, 6)));
-        goalSelector.addGoal(3, landBinding(PresentationGoals.DEN_SEAL, new DenSeal.FamilyGoal(owner)));
+        executor(presentationGoals.bind(PresentationGoals.CHILDHOOD, development));
+        executor(presentationGoals.bind(PresentationGoals.LEAF_SWADDLE, swaddle));
+        executor(presentationGoals.bind(PresentationGoals.COMFORT_GIVER, comfort));
+        executor(presentationGoals.bind(PresentationGoals.LIFE, new LifeExecutor()));
+        executor(presentationGoals.bind(PresentationGoals.FOUND_SHELTER, new FoundShelterExecutor()));
+        // Rule catches, confessions and penances compete as urgent Drive offers.
+        executor(presentationGoals.bind(PresentationGoals.CONSCIENCE, new ConscienceGoal(owner)));
+        executor(presentationGoals.bind(PresentationGoals.TRYST, new TrystGoal(owner)));
+        // One executor driven by the course's current stage (peak holds/watches/gazes; easing sits idle-level so needs win).
+        executor(presentationGoals.bind(PresentationGoals.EMOTION, new EmotionCourse.CourseGoal(owner)));
+        executor(presentationGoals.bind(PresentationGoals.DEN_SEAL, new DenSeal.FamilyGoal(owner)));
         owner.createMoldExile();
         // An order or sentence addressed to this individual competes as urgent Drive work.
-        executor(2, presentationGoals.bind(PresentationGoals.MOLD_EXILE, owner.moldExile()));
+        executor(presentationGoals.bind(PresentationGoals.MOLD_EXILE, owner.moldExile()));
         owner.createDrivenOut();
-        executor(2, presentationGoals.bind(PresentationGoals.DRIVEN_OUT, owner.drivenOut()));
-        // Below the life needs, above every errand: a slave kept in the waste pit stays in it (settlement/PitSlave).
-        executor(4, presentationGoals.bind(PresentationGoals.PIT_SLAVE, new PitSlaveGoal()));
+        executor(presentationGoals.bind(PresentationGoals.DRIVEN_OUT, owner.drivenOut()));
+        // A slave kept in the waste pit stays in it (settlement/PitSlave).
+        executor(presentationGoals.bind(PresentationGoals.PIT_SLAVE, new PitSlaveGoal()));
         homeTerritory = new HomeTerritoryGoal(owner);
-        executor(3, presentationGoals.bind(PresentationGoals.HOME_TERRITORY, homeTerritory));
+        executor(presentationGoals.bind(PresentationGoals.HOME_TERRITORY, homeTerritory));
         homeClaim = new HomeClaimGoal(owner);
-        executor(3, presentationGoals.bind(PresentationGoals.HOME_CLAIM, homeClaim));
-        // The owner's voice command (come, follow, stay, nest): above every errand, behind the life needs, danger and penance registered before it.
-        executor(3, new PetCommandGoal(owner));
+        executor(presentationGoals.bind(PresentationGoals.HOME_CLAIM, homeClaim));
+        // The owner's voice command (come, follow, stay, nest) competes through Drive.
+        executor(new PetCommandGoal(owner));
         tempt = new TemptGoal(owner, 1.15, Ingredient.of(YukkuriEntity.FOOD), false) {
             private Player teaseOwner;
             private PetSweetTease.Mode teaseMode;
@@ -248,67 +250,61 @@ final class YukkuriGoals {
                 }
             }
         };
-        goalSelector.addGoal(4, basicBinding(PresentationGoals.TEMPT, tempt));
+        executor(presentationGoals.bind(PresentationGoals.TEMPT, new TemptExecutor()));
         foodNotice = new FoodNoticeGoal(owner);
-        goalSelector.addGoal(4, basicBinding(PresentationGoals.TEMPT, foodNotice));
-        executor(5, presentationGoals.bind(PresentationGoals.FAMILY, new FamilyExecutor()));
-        executor(5, new AgitationLife.BehaviorGoal(owner));
+        executor(presentationGoals.bind(PresentationGoals.TEMPT, foodNotice));
+        executor(presentationGoals.bind(PresentationGoals.FAMILY, new FamilyExecutor()));
+        executor(new AgitationLife.BehaviorGoal(owner));
         goalSelector.addGoal(1, new AgitationLife.HeldGoal(owner));
-        executor(4, presentationGoals.bind(PresentationGoals.HOUSE, new HouseGoal()));
+        executor(presentationGoals.bind(PresentationGoals.HOUSE, new HouseGoal()));
         owner.createForageTrip();
-        goalSelector.addGoal(ForageTrip.GOAL_PRIORITY, basicBinding(PresentationGoals.FORAGE_TRIP, owner.forageTrip()));
+        executor(presentationGoals.bind(PresentationGoals.FORAGE_TRIP, owner.forageTrip()));
         forage = new ForageGoal(owner);
-        goalSelector.addGoal(4, basicBinding(PresentationGoals.FORAGE, forage));
+        executor(presentationGoals.bind(PresentationGoals.FORAGE, forage));
         owner.createTreasure();
-        goalSelector.addGoal(4, landBinding(PresentationGoals.TREASURE, owner.treasure()));
+        executor(presentationGoals.bind(PresentationGoals.TREASURE, owner.treasure()));
         owner.createCannibalism();
-        executor(2, presentationGoals.bind(PresentationGoals.CANNIBALISM, owner.cannibalism()));
+        executor(presentationGoals.bind(PresentationGoals.CANNIBALISM, owner.cannibalism()));
         owner.createOffering();
-        executor(2, presentationGoals.bind(PresentationGoals.SELF_OFFERING, owner.offering()));
+        executor(presentationGoals.bind(PresentationGoals.SELF_OFFERING, owner.offering()));
         owner.createIndependence();
         // A reply and departure compete as Drive offers; the parent's reply yields to claimed duties and emergencies.
-        executor(3, presentationGoals.bind(PresentationGoals.INDEPENDENCE, owner.independence().seeOffGoal()));
-        executor(4, presentationGoals.bind(PresentationGoals.HABITAT, new HabitatGoal()));
-        executor(4, presentationGoals.bind(PresentationGoals.INDEPENDENCE, owner.independence()));
-        executor(6, presentationGoals.bind(PresentationGoals.DUTIES, new SettlementDutyGoal()));
-        // A migration (discussion, packing, march) outranks daily, social and family routines by its want; the life needs still come first.
-        executor(4, presentationGoals.bind(PresentationGoals.SETTLEMENT, new SettlementGoal()));
-        executor(3, presentationGoals.bind(PresentationGoals.WILD_EVENT, new BadgeArcGoal(owner)));
-        executor(5, presentationGoals.bind(PresentationGoals.WILD_EVENT, new WildEventGoal(owner)));
+        executor(presentationGoals.bind(PresentationGoals.INDEPENDENCE, owner.independence().seeOffGoal()));
+        executor(presentationGoals.bind(PresentationGoals.HABITAT, new HabitatGoal()));
+        executor(presentationGoals.bind(PresentationGoals.INDEPENDENCE, owner.independence()));
+        executor(presentationGoals.bind(PresentationGoals.DUTIES, new SettlementDutyGoal()));
+        executor(presentationGoals.bind(PresentationGoals.SETTLEMENT, new SettlementGoal()));
+        executor(presentationGoals.bind(PresentationGoals.WILD_EVENT, new BadgeArcGoal(owner)));
+        executor(presentationGoals.bind(PresentationGoals.WILD_EVENT, new WildEventGoal(owner)));
         kindness = new Kindness(owner);
-        executor(4, new KindnessGoal());
-        executor(4, owner.outing());
-        // Above non-DriveGoal emotion/forage goals (CourseGoal 3, ForageGoal 4) so a pet towed on a real lead still answers it; DriveGoals compete inside Drive.
-        executor(2, owner.lead());
-        // Play outranks daily SING/EXERCISE while a wanted facility is reachable; PetOuting (4) still outranks play for picnic and recall.
-        executor(5, presentationGoals.bind(PresentationGoals.PLAY, new PlaygroundGoal()));
-        executor(5, presentationGoals.bind(PresentationGoals.DAILY, new DailyGoal()));
-        executor(6, presentationGoals.bind(PresentationGoals.SOCIAL, new PeerGoal()));
-        goalSelector.addGoal(6, basicBinding(PresentationGoals.SOCIAL, new SocialGoal()));
-        executor(5, presentationGoals.bind(PresentationGoals.GROUP, new GroupGoal()));
-        goalSelector.addGoal(6, landBinding(PresentationGoals.KEEPSAKE, new KeepsakeGoal()));
+        executor(new KindnessGoal());
+        executor(owner.outing());
+        executor(owner.lead());
+        executor(presentationGoals.bind(PresentationGoals.PLAY, new PlaygroundGoal()));
+        executor(presentationGoals.bind(PresentationGoals.DAILY, new DailyGoal()));
+        executor(presentationGoals.bind(PresentationGoals.SOCIAL, new PeerGoal()));
+        executor(presentationGoals.bind(PresentationGoals.SOCIAL, new SocialGoal()));
+        executor(presentationGoals.bind(PresentationGoals.GROUP, new GroupGoal()));
+        executor(presentationGoals.bind(PresentationGoals.KEEPSAKE, new KeepsakeGoal()));
         owner.createWintering();
-        executor(7, presentationGoals.bind(PresentationGoals.WINTERING, new WinteringGoal()));
-        // Needs and duties can take the flags from a parent that is watching its child leave.
-        goalSelector.addGoal(EmotionCourse.PARTING_PRIORITY, basicBinding(PresentationGoals.EMOTION,
-                new EmotionCourse.CourseGoal(owner, EmotionCourse.PARTING_PRIORITY)));
-        executor(8, new PetLife.VigilGoal(owner));
-        executor(8, new PetLife.StepAwayGoal(owner));
+        executor(presentationGoals.bind(PresentationGoals.WINTERING, new WinteringGoal()));
+        executor(new PetLife.VigilGoal(owner));
+        executor(new PetLife.StepAwayGoal(owner));
         roaming = new RoamingGoal(owner);
         var destination = new DestinationGoal();
         presentationGoals.bind(PresentationGoals.ROAMING, destination, roaming);
-        executor(8, destination);
+        executor(destination);
         // Plain incidental looks and an undirected stroll stay below all chosen work.
         wildLook = new WildLookAroundGoal(owner);
-        goalSelector.addGoal(9, idleLook = basicBinding(PresentationGoals.WILD_LOOK_AROUND, wildLook));
-        goalSelector.addGoal(9, idleWalk = basicBinding(PresentationGoals.ROAMING, roaming));
-        goalSelector.addGoal(10, playerLook = landGoal(new LookAtPlayerGoal(owner, Player.class, 6.0F), true));
-        goalSelector.addGoal(11, randomLook = landGoal(new RandomLookAroundGoal(owner), true));
+        goalSelector.addGoal(9, idleLook = presentationGoals.bind(PresentationGoals.WILD_LOOK_AROUND, idleGoal(wildLook), wildLook));
+        goalSelector.addGoal(9, idleWalk = presentationGoals.bind(PresentationGoals.ROAMING, idleGoal(roaming), roaming));
+        goalSelector.addGoal(10, playerLook = idleGoal(new LookAtPlayerGoal(owner, Player.class, 6.0F)));
+        goalSelector.addGoal(11, randomLook = idleGoal(new RandomLookAroundGoal(owner)));
     }
 
-    /** Register the same object with vanilla and the READY chooser. Each executor keeps its own flags. */
-    private void executor(int priority, DriveGoal goal) {
-        goalSelector.addGoal(priority, goal);
+    /** Register every voluntary executor at the one shared priority below fixed reflex/control and above idle wandering/looks. */
+    private void executor(DriveGoal goal) {
+        goalSelector.addGoal(VOLUNTARY_PRIORITY, goal);
         owner.bindDriveExecutors(List.of(goal));
     }
 
@@ -328,30 +324,16 @@ final class YukkuriGoals {
         }
     }
 
-    /** The bound wrapper retains its selector identity and delegates the real goal only in its land territory. */
-    private <G extends Goal> Goal landBinding(PresentationGoals.Source<G> source, G delegate) {
-        return presentationGoals.bind(source, landGoal(delegate, false), delegate);
-    }
-    private <G extends Goal> Goal basicBinding(PresentationGoals.Source<G> source, G delegate) {
-        return presentationGoals.bind(source, landGoal(delegate, true), delegate);
-    }
-    private Goal landGoal(Goal delegate, boolean basic) { return landGoal(delegate, basic, basic); }
-    /**
-     * The one admission gate of the ordinary-life goals. {@code voluntary} walking goals (strolls, company walks, play, daily and social
-     * walks, foraging, habitat, tempt and food notice: every {@code basic} goal with the MOVE flag, and Kindness) are neither started
-     * nor continued while the body is towed on a person's lead: the lead's follow, hop and bouts (pet/LeadFollow) are its only movers.
-     * Needs, danger, family and story goals are admitted as before.
-     */
-    private Goal landGoal(Goal delegate, boolean basic, boolean voluntary) {
-        boolean walks = voluntary && delegate.getFlags().contains(Goal.Flag.MOVE);
+    /** Idle wandering and incidental looks stay plain low-priority goals that yield while towed or under a claimed duty. */
+    private Goal idleGoal(Goal delegate) {
+        boolean walks = delegate.getFlags().contains(Goal.Flag.MOVE);
         return new Goal() {
             { setFlags(delegate.getFlags()); }
             @Override public boolean canUse() {
-                return !(walks && owner.pet().care().walk().towed()) && (!basic || basicFree(false)) && delegate.canUse();
+                return !(walks && owner.pet().care().walk().towed()) && basicFree(false) && delegate.canUse();
             }
             @Override public boolean canContinueToUse() {
-                return !(walks && owner.pet().care().walk().towed()) && (!basic || basicFree(true))
-                        && delegate.canContinueToUse();
+                return !(walks && owner.pet().care().walk().towed()) && delegate.canContinueToUse();
             }
             @Override public boolean isInterruptable() { return delegate.isInterruptable(); }
             @Override public boolean requiresUpdateEveryTick() { return delegate.requiresUpdateEveryTick(); }
@@ -360,6 +342,54 @@ final class YukkuriGoals {
             @Override public void stop() { delegate.stop(); }
             @Override public String toString() { return delegate.getClass().getSimpleName(); }
         };
+    }
+
+    private final class TemptExecutor extends LandExecutor {
+        TemptExecutor() { super(Flag.MOVE, Flag.LOOK); }
+        private Player nearbyHolder() {
+            Player best = null;
+            double bestDist = 100.0;
+            for (var p : owner.level().players()) {
+                if (!p.isAlive() || p.isSpectator()) continue;
+                double d = owner.distanceToSqr(p);
+                if (d > bestDist) continue;
+                if (!p.getMainHandItem().is(YukkuriEntity.FOOD) && !p.getOffhandItem().is(YukkuriEntity.FOOD)) continue;
+                boolean sweetHold = owner.life().holdsSweet(p);
+                if (!owner.life().canEat() && !sweetHold) continue;
+                if (!owner.life().seeksOfferedFood(p)) continue;
+                if (!(LearnedFear.hungerOverrides(owner) || owner.life().personality().fear(p.getUUID()) < BondLevels.SOCIAL_FEAR_LIMIT))
+                    continue;
+                best = p;
+                bestDist = d;
+            }
+            return best;
+        }
+        @Override protected boolean eligible() {
+            return super.eligible() && !owner.isPassenger() && !owner.life().widensFoodNotice()
+                    && (owner.life().canEat() || owner.life().canTakeAnySweet())
+                    && (tempt.isRunning() || nearbyHolder() != null);
+        }
+        @Override protected List<Desire> wants() {
+            Player p = nearbyHolder();
+            if (p == null && !tempt.isRunning()) return List.of();
+            boolean sweetHold = p != null && owner.life().holdsSweet(p);
+            double want = sweetHold ? 65 : Math.max(42, NeedDesire.meal(owner.life().nutrition()));
+            return List.of(Desire.offer("life", "tempt", p == null ? null : p.getUUID(), want, 0, Tier.ORDINARY,
+                    () -> List.of(owner.blockPosition(), p == null ? "" : p.getUUID(), (int) (owner.life().nutrition() / 10)),
+                    () -> sweetHold ? "sweet_hold" : "tempt"));
+        }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+            if (!tempt.canUse()) return false;
+            tempt.start();
+            return true;
+        }
+        @Override public boolean stillValid() { return tempt.canContinueToUse(); }
+        @Override public Step advance() {
+            tempt.tick();
+            return tempt.canContinueToUse() ? Step.RUNNING : Step.DONE;
+        }
+        @Override public void end(String reason) { tempt.stop(); }
+        @Override public String toString() { return "TemptGoal"; }
     }
     private final class OperationGoal extends Goal {
         OperationGoal(){setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
@@ -582,15 +612,25 @@ final class YukkuriGoals {
         @Override public Step advance() { return owner.playLife().advance(); }
         @Override public void end(String reason) { owner.playLife().stop(); }
     }
-    private final class KeepsakeGoal extends Goal {
-        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending()
-                || owner.pet().conscience().confessionUrgent() || !owner.keepsake().committing(); }
-        KeepsakeGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return !owner.agitation().hunting() && !owner.mind().feeling().subdued() && owner.keepsake().canUse(); }
-        @Override public boolean canContinueToUse() { return owner.keepsake().canContinue(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() { owner.keepsake().tickGoal(); }
-        @Override public void stop() { owner.keepsake().stop(); }
+    private final class KeepsakeGoal extends DriveGoal {
+        KeepsakeGoal() { super(owner); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override protected boolean eligible() {
+            return !owner.agitation().hunting() && !owner.mind().feeling().subdued() && owner.keepsake().canOffer();
+        }
+        @Override protected List<Desire> wants() {
+            if (!eligible()) return List.of();
+            return List.of(Desire.offer("social", "keepsake", null, owner.keepsake().offerWant(), 0, Tier.ORDINARY,
+                    () -> List.of(owner.blockPosition(), owner.keepsake().phaseName()), () -> "keepsake"));
+        }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.keepsake().canUse(); }
+        @Override public boolean stillValid() { return owner.keepsake().canContinue(); }
+        @Override public boolean busy() { return owner.keepsake().committing() && !BehaviorContinuity.emergency(owner); }
+        @Override protected boolean interruptible() {
+            return BehaviorContinuity.emergency(owner) || owner.pet().conscience().catchPending()
+                    || owner.pet().conscience().confessionUrgent() || !owner.keepsake().committing();
+        }
+        @Override public Step advance() { owner.keepsake().tickGoal(); return owner.keepsake().canContinue() ? Step.RUNNING : Step.DONE; }
+        @Override public void end(String reason) { owner.keepsake().stop(); }
     }
     private final class GroupGoal extends LandExecutor {
         GroupGoal() { super(Flag.MOVE, Flag.LOOK); }
@@ -660,26 +700,46 @@ final class YukkuriGoals {
         @Override public void end(String reason) { roaming.stop(); }
     }
 
-    private final class AccessoryGoal extends Goal {
-        AccessoryGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return owner.social().startAccessory(); }
-        @Override public boolean canContinueToUse() { return owner.social().retrievingAccessory() && owner.social().canContinue(); }
-        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(owner); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() { owner.social().tickGoal(); }
-        @Override public void stop() { owner.social().endFromGoal(); }
+    private final class AccessoryGoal extends DriveGoal {
+        AccessoryGoal() { super(owner); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+        @Override protected boolean eligible() {
+            return owner.social().retrievingAccessory() || owner.social().canOfferAccessory();
+        }
+        @Override protected List<Desire> wants() {
+            if (!eligible()) return List.of();
+            return List.of(Desire.offer("social", "accessory", null, 88, 0, Tier.URGENT,
+                    () -> List.of(owner.blockPosition(), owner.life().hasAccessory()), () -> "own_accessory"));
+        }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.social().startAccessory(); }
+        @Override public boolean stillValid() { return owner.social().retrievingAccessory() && owner.social().canContinue(); }
+        @Override protected boolean interruptible() { return BehaviorContinuity.emergency(owner); }
+        @Override public Step advance() {
+            owner.social().tickGoal();
+            return owner.social().retrievingAccessory() && owner.social().canContinue() ? Step.RUNNING : Step.DONE;
+        }
+        @Override public void end(String reason) { owner.social().endFromGoal(); }
     }
-    private final class SocialGoal extends Goal {
-        @Override public boolean isInterruptable() {
+    private final class SocialGoal extends LandExecutor {
+        SocialGoal() { super(Flag.MOVE, Flag.LOOK); }
+        @Override protected boolean eligible() {
+            return super.eligible() && !owner.mind().feeling().subdued() && owner.social().canOfferHuman();
+        }
+        @Override protected List<Desire> wants() {
+            if (!eligible()) return List.of();
+            return List.of(Desire.offer("social", "human", null, owner.social().humanOfferWant(), 0, Tier.ORDINARY,
+                    () -> List.of(owner.blockPosition(), owner.social().humanContact()), () -> "social"));
+        }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.social().canUse(); }
+        @Override public boolean stillValid() { return owner.social().canContinue(); }
+        @Override protected boolean interruptible() {
             return BehaviorContinuity.emergency(owner) || owner.social().humanContact() || !owner.social().active()
                     || owner.family().canAnswerDenial() || owner.pet().conscience().broodResponseUrgent();
         }
-        SocialGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
-        @Override public boolean canUse() { return !owner.mind().feeling().subdued() && owner.social().canUse(); }
-        @Override public boolean canContinueToUse() { return owner.social().canContinue(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() { owner.social().tickGoal(); }
-        @Override public void stop() { owner.social().endFromGoal(); }
+        @Override public Step advance() {
+            owner.social().tickGoal();
+            return owner.social().canContinue() ? Step.RUNNING : Step.DONE;
+        }
+        @Override public void end(String reason) { owner.social().endFromGoal(); }
     }
     /** In water the body works its way out through one EscapeWater run per fall; exhaustion does not renew its attempts within the fall
      *  (a finished run is dropped only once the body stops struggling, so the next fall gets its own).

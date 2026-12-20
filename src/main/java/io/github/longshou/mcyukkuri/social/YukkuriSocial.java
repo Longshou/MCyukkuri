@@ -513,6 +513,48 @@ public final class YukkuriSocial implements MotorOwner {
         return peerBlocked ? Step.FAILED : peerTask() ? Step.RUNNING : Step.DONE;
     }
 
+    /** Read-only peek for Drive offer collection: whether human/tool/welcome/study/play social work can be tried now. */
+    public boolean canOfferHuman() {
+        if (peerTask() || entity.dailyLife().active()) return false;
+        if (task != Task.NONE) return canContinue();
+        if (!entity.childhood().canLearn() || !availableForSocial()) return false;
+        if (hasToolNotice() || entity.pet().hasOwnerWelcome()) return true;
+        boolean regular = entity.life().nutrition() >= 40;
+        boolean canAsk = canRequestFood();
+        if (!regular && !canAsk) return false;
+        if (entity.pet().lessons().practicing(Ability.GREETING) && PetStudy.visitor(entity) != null) return true;
+        return entity.life().socialWait() <= 0;
+    }
+
+    /** Pure priority-free strength for the human/social offer. */
+    public double humanOfferWant() {
+        return humanContact() || hasToolNotice() || entity.pet().hasOwnerWelcome() ? 78 : 40;
+    }
+
+    private boolean hasToolNotice() {
+        if (entity.profile().houseBody() || entity.profile().dangerToYukkuri()
+                || entity.settlement().society().slave() || entity.status().identity() == Identity.STOCK
+                || entity.isPassenger() || entity.isLeashed()) return false;
+        return !entity.level().getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(4),
+                other -> (other instanceof Player || other instanceof HumanNpc) && holdingTool(other)
+                        && !seenTools.contains(other) && entity.distanceToSqr(other) <= 16 && Senses.sees(entity, other)).isEmpty();
+    }
+
+    /** Read-only peek for Drive offer collection: whether a loose own accessory or recalled hat is visible. */
+    public boolean canOfferAccessory() {
+        if (task != Task.NONE || entity.tickCount < accessoryRetry || entity.life().hasAccessory() || entity.life().accessoryCustodied()
+                || !entity.childhood().canLearn() || entity.isPanicking() || entity.life().isSleeping()
+                || entity.life().hasUrgentNeed() || entity.waterDistress().active() || entity.life().mealTicks() > 0
+                || entity.isCommandPlaying() || entity.operations().active()) return false;
+        if (entity.tickCount >= hatScan && !entity.level().getEntitiesOfClass(PlacedHatEntity.class,
+                entity.getBoundingBox().inflate(16),
+                placed -> placed.ownerYukkuri() == null && Senses.sees(entity, placed) && placed.recognisedBy(entity)).isEmpty())
+            return true;
+        return !entity.level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(8),
+                item -> item.isAlive() && AccessoryItem.matches(entity, item.getItem())
+                        && AccessoryItem.isMine(entity, item.getItem()) && Senses.sees(entity, item)).isEmpty();
+    }
+
     // ==== human goal ====
     public boolean canUse() {
         if (peerTask() || entity.dailyLife().active()) return false;

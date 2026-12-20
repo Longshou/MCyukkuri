@@ -12,6 +12,11 @@ public final class BehaviorContinuity {
         return entity.isCommandPlaying() || danger(entity);
     }
 
+    /** Whether a claimed family obligation or active duty must interrupt an ordinary pet session such as an exam. */
+    public static boolean familyEmergency(YukkuriEntity entity) {
+        return entity.duty().claimed() || entity.family().laboring() || entity.family().birthDuty();
+    }
+
     /** Real danger or physical incapacitation, excluding ordinary command-played performance clips (such as a badge bow). */
     public static boolean danger(YukkuriEntity entity) {
         return entity.isPanicking() || entity.operations().controlling() || hazard(entity, null);

@@ -22,14 +22,15 @@ REFUSAL = '\n'.join([
 class ParkAidTests(unittest.TestCase):
     def test_forage_must_wait_until_after_the_reply(self):
         calm = [record('st', 73, WAITER, st={'animation': 'droop'}),
-                record('st', 151, WAITER, st={'animation': 'waddle', 'goals': ['ForageGoal@4']})]
+                record('st', 151, WAITER, st={'animation': 'waddle', 'goals': ['ForageGoal@3']})]
         self.assertIsNone(_verify_park_aid(REFUSAL, log(calm).splitlines()))
-        interrupted = [record('st', 71, WAITER, st={'goals': ['ForageGoal@4']}), *calm]
-        self.assertIn('took MOVE', _verify_park_aid(REFUSAL, log(interrupted).splitlines()))
-        inherited = [record('st', 67, WAITER, st={'goals': ['ForageGoal@4']}),
-                     record('st', 72, WAITER, st={'goals': ['LifeGoal@3']}), *calm]
+        for goal in ('ForageGoal@3', 'ForageGoal@4', 'ForageGoal@9'):
+            interrupted = [record('st', 71, WAITER, st={'goals': [goal]}), *calm]
+            self.assertIn('took MOVE', _verify_park_aid(REFUSAL, log(interrupted).splitlines()))
+        inherited = [record('st', 67, WAITER, st={'goals': ['ForageGoal@3']}),
+                     record('st', 72, WAITER, st={'goals': ['LifeExecutor@3']}), *calm]
         self.assertIn('took MOVE', _verify_park_aid(REFUSAL, log(inherited).splitlines()))
-        inherited[1] = record('st', 69, WAITER, st={'goals': ['LifeGoal@3']})
+        inherited[1] = record('st', 69, WAITER, st={'goals': ['LifeExecutor@3']})
         self.assertIsNone(_verify_park_aid(REFUSAL, log(inherited).splitlines()))
 
     def test_refusal_readout_requires_active_vigil_and_exact_site(self):

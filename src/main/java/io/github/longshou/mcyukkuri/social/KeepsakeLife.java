@@ -257,6 +257,32 @@ public final class KeepsakeLife implements MotorOwner {
         }
     }
 
+    /** Read-only peek for Drive offer collection; never drops items, mutates phase or consumes scan timers. */
+    public boolean canOffer() {
+        if (phase == Phase.GRAB) return canContinue();
+        if (!carried().isEmpty()) return !entity.blockPosition().equals(blockedDropAt) && carryEligible(true) && ownBed() != null;
+        if (phase != Phase.IDLE) return canContinue();
+        if (canOfferTalk()) return true;
+        if (cooldown > 0 || scanWait > 0 || !carryEligible(false) || !mouth().freeForExternalWork()) return false;
+        return PlayWant.wants(entity) && TravelRange.nearHomeForLeisure(entity) && ownBed() != null
+                && !Keepsakes.hasNearBed(level(), entity, ownBed().centre());
+    }
+
+    public double offerWant() {
+        if (!carried().isEmpty()) return 72;
+        return phase == Phase.GRAB ? 60 : 38;
+    }
+
+    public String phaseName() { return phase.name(); }
+
+    private boolean canOfferTalk() {
+        if (talkCooldown > 0 || entity.family().adult() || entity.motor().current() != null) return false;
+        if (!talkEligible(false) || entity.life().hasUrgentNeed() || entity.life().nutrition() < 30
+                || entity.life().mealTicks() > 0 || !Keepsakes.wantsComfort(entity)) return false;
+        return !Keepsakes.hasAwakePeerNear(level(), entity, PEER_GUARD_RANGE)
+                && Keepsakes.nearestVisibleDoll(level(), entity, TALK_RANGE, true) != null;
+    }
+
     public boolean canUse() {
         if (phase == Phase.GRAB) {
             if (canContinue()) return true;

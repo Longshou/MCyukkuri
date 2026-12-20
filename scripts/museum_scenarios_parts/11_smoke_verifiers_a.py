@@ -856,7 +856,7 @@ def _verify_park_aid(window, trace):
     goal_changes = [(row['t'], row['st']['goals']) for row in frames if row['k'] == 'st'
                     and row['u'] == _park_waiter_log and row['t'] < answered_at and 'goals' in row['st']]
     goal_changes.append((answered_at, ()))
-    if any(max(start, offered_at) < end and 'ForageGoal@4' in goals
+    if any(max(start, offered_at) < end and any(goal.split('@')[0] == 'ForageGoal' for goal in goals)
            for (start, goals), (end, _) in pairwise(goal_changes)):
         return 'Ordinary foraging took MOVE before the waiter answered the live gesture'
     clips = [row['st']['animation'] for row in frames if row['k'] == 'st' and row['u'] == _park_waiter_log

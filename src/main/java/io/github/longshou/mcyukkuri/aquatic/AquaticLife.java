@@ -55,8 +55,8 @@ public final class AquaticLife {
 
     /** The registration entry calls this once, after {@link HullAfloat#register}. */
     public static void register() {
-        DomainHooks.goal(AquaticGoal.PRIORITY, AquaticGoal::bound);
-        DomainHooks.goal(AquaticGoal.PRIORITY, (body, presentation) -> new BrimPerformance(body));
+        DomainHooks.goal(AquaticGoal::bound);
+        DomainHooks.reflex(1, (body, presentation) -> new BrimPerformance(body));
         DomainHooks.spawn(AquaticLife::spawned);
         DomainHooks.seatedLeisure(BoatDance::seat);
         DomainHooks.severanceCues(LeaveBehind::activeVerdict, LeaveBehind::siblingAnswer);

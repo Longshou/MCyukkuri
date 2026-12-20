@@ -53,7 +53,13 @@ public final class DomainHooks {
         return null;
     }
 
-    public static void goal(int priority, BiFunction<YukkuriEntity, PresentationGoals, Goal> create) { GOALS.add(new GoalFactory(priority, create)); }
+    public static void goal(BiFunction<YukkuriEntity, PresentationGoals, Goal> create) {
+        GOALS.add(new GoalFactory(YukkuriGoals.VOLUNTARY_PRIORITY, create));
+    }
+
+    public static void reflex(int priority, BiFunction<YukkuriEntity, PresentationGoals, Goal> create) {
+        GOALS.add(new GoalFactory(priority, create));
+    }
 
     public static void spawn(BiConsumer<YukkuriEntity, String> place) { SPAWNS.add(place); }
 

@@ -8,9 +8,14 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.family.FamilyData;
-import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.FamilyTableau;
 import io.github.longshou.mcyukkuri.family.KinComfort;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -34,6 +39,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
@@ -45,8 +51,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -64,8 +68,6 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * punished penance; {@link #soothed} and {@link #forgiven} lead it back up its recovery ladder), {@link #begin} for the rest.
  */
 public final class EmotionCourse {
-    public static final int PARTING_PRIORITY = 8;
-
     public enum Kind { GRIEF, TERROR, RAGE, JOY, PARTING }
 
     /** What its owner did to it (the usual strength of the aftermath); a blow's own strength comes from the hurt ({@link #blow}). */
@@ -194,8 +196,8 @@ public final class EmotionCourse {
     private Stage beatStage;
     private final RecallClock recallClock = new RecallClock();
     private boolean running;
-    /** The selector priority of the course goal that is running now: the previous stage holds the face until the next goal takes over. */
-    private int runningPriority;
+    /** The stage whose body behaviour the single course goal is executing now: holds the face across the easing handoff. */
+    private Stage runningStage;
     private String publishedActivity;
     private Stage publishedStage;
     private GriefFocus griefFocus;
@@ -339,7 +341,7 @@ public final class EmotionCourse {
     public String face() {
         // A cowed pet eats with tears at the side of its eyes instead of the chewing faces (F 6.1 余波里吃普通粮).
         if (entity.life().mealTicks() > 0) return chastened() && rung <= 1 ? CourseFaces.LADDER.get(1) : null;
-        if (kind == null || running && goalPriority() != 0 && kind != Kind.RAGE && !disciplined()) return null;
+        if (kind == null || running && goalStage() != null && kind != Kind.RAGE && !disciplined()) return null;
         if (entity.life().isSleeping()) return grieving() && stage() != Stage.ONSET ? "teary_sleep" : null;
         return stageFace();
     }
@@ -361,10 +363,10 @@ public final class EmotionCourse {
         return s.capsizeLook(lean(), strength, about, underThreat() || entity.fighting() || struggling);
     }
 
-    /** The stage whose face shows now: until the goal of a new stage has taken over, the running goal's stage holds (easing handoff). */
+    /** The stage whose face shows now: until the executor switches from peak to easing, the running peak stage holds. */
     private Stage shownStage() {
         Stage s = stage();
-        return running && runningPriority == 3 && s == Stage.EASING ? Stage.PEAK : s;
+        return running && runningStage == Stage.PEAK && s == Stage.EASING ? Stage.PEAK : s;
     }
 
     private String stageFace() {
@@ -472,7 +474,7 @@ public final class EmotionCourse {
     /** The behaviour shown while its own goal runs. */
     public String activity() {
         Stage s = shownStage();
-        if (kind == null || disciplined() || legHugTicks > 0 || !running || goalPriority() == 0 || s == Stage.ONSET && entity.hasReaction()) return null;
+        if (kind == null || disciplined() || legHugTicks > 0 || !running || goalStage() == null || s == Stage.ONSET && entity.hasReaction()) return null;
         boolean peak = s.presentation() == Stage.PEAK;
         return switch (kind) {
             case GRIEF -> peak ? Behaviors.MOURN : entity.hasReaction() ? null : Behaviors.MOURN_LISTLESS;
@@ -514,36 +516,33 @@ public final class EmotionCourse {
 
     /**
      * Grief for kin it was cut off from (the severed tie is in the pedigree) is carried while it lives on: face, pace, lines and droop show
-     * it, but it neither holds the body where it stands ({@link #goalPriority}) nor counts as {@link #mourning} for home search and habitat
+     * it, but it neither holds the body where it stands ({@link #goalStage}) nor counts as {@link #mourning} for home search and habitat
      * work, so the severed one goes on to live as a stray. Grief about anyone whose tie is not severed (a death or a loss) still pins it.
      */
     private boolean carried() {
         return kind == Kind.GRIEF && about != null && FamilyData.get((ServerLevel)entity.level()).severed(entity.getUUID(), about);
     }
 
-    /** The peak goal of a grief (the one hunger is weighed against the bond for). */
-    private boolean griefPeak(int priority) { return priority == 3 && kind == Kind.GRIEF; }
-
-    /** Its own fright holds the body (the peak goal, above errands and comforting): it shakes where it stands. */
-    public boolean shaking() { return kind == Kind.TERROR && goalPriority() == 3; }
+    /** Its own fright holds the body (the peak stage, above errands and comforting): it shakes where it stands. */
+    public boolean shaking() { return kind == Kind.TERROR && goalStage() == Stage.PEAK; }
     /** A fright stronger than the firm one any threat gives ({@link #FIRM_FRIGHT}: a predator's full one) at its onset or peak: real terror. */
     public boolean terrified() {
         var s = stage();
         return kind == Kind.TERROR && strength > FIRM_FRIGHT && (s == Stage.ONSET || s == Stage.PEAK);
     }
 
-    /** The selector tier for the current stage, or 0 when it owns no goal. */
-    int goalPriority() {
-        // Pet aftermath withdrawal and post-relief leg-hug share the easing goal slot (yields to meals, commands and urgent needs).
-        if (legHugTicks > 0 || aftermathWithdrawn && kind != null && stage() != Stage.FADING) return 6;
+    /** The stage whose body behaviour this course wants to execute now, or null when it owns no goal. */
+    Stage goalStage() {
+        // Pet aftermath withdrawal and post-relief leg-hug share the easing stage (yields to meals, commands and urgent needs).
+        if (legHugTicks > 0 || aftermathWithdrawn && kind != null && stage() != Stage.FADING) return Stage.EASING;
         // A scolded pet keeps going about its living (its owner's commands included): the aftermath owns no goal, only face, pace and spirits.
-        if (kind == null || carried() || dying() || hurt() || disciplined()) return 0;
+        if (kind == null || carried() || dying() || hurt() || disciplined()) return null;
         Stage s = stage().presentation();
         return switch (kind) {
-            case GRIEF, TERROR -> s == Stage.PEAK ? 3 : s == Stage.EASING ? 6 : 0;
-            case RAGE -> s == Stage.PEAK ? 6 : 0;
-            case PARTING -> s == Stage.PEAK ? PARTING_PRIORITY : 0;
-            case JOY -> 0;
+            case GRIEF, TERROR -> s == Stage.PEAK || s == Stage.EASING ? s : null;
+            case RAGE -> s == Stage.PEAK ? Stage.EASING : null;
+            case PARTING -> s == Stage.PEAK ? Stage.PEAK : null;
+            case JOY -> null;
         };
     }
 
@@ -1489,72 +1488,144 @@ public final class EmotionCourse {
     }
 
     /**
-     * The body side of the strong stages. The peak goal (priority 3, above errands) watches the place of a loss and sends a
-     * frightened one home to tremble; the easing goal (priority 6, above roaming) sits listlessly and
-     * strolls a few slow steps between sits. The parting goal watches the departing child below needs and duties.
+     * One Drive executor for the body side of the emotion course. The peak stage watches the place of a loss, sends a frightened
+     * one home to tremble, or gazes after a departing child; easing sits listlessly as an idle-level offer so needs and errands win
+     * without duplicating roaming strolls.
      */
-    public static final class CourseGoal extends Goal {
+    public static final class CourseGoal extends DriveGoal {
+        private static final String DOMAIN = "emotion";
+        private static final double TERROR_PEAK_WANT = 75, GRIEF_PEAK_WANT = 75, AFTERMATH_WANT = 55,
+                PARTING_WANT = 42, EASING_WANT = 22;
+
         private final YukkuriEntity y;
-        private final int priority;
         private final GoTo.Travel travel = new GoTo.Travel();
-        private int sit, ticks;
-        private BlockPos stroll;
-        private long strollDeadline, withdrawDeadline;
+        private Stage committedStage;
+        private boolean committedLegHug, committedAftermath;
+        private int ticks;
+        private BlockPos homeWalk;
+        private long homeWalkDeadline, withdrawDeadline;
         private Vec3 withdrawTarget, hugTarget;
         private boolean withdrew;
         private GriefFocus watched;
 
-        public CourseGoal(YukkuriEntity y, int priority) {
-            this.y = y; this.priority = priority;
+        public CourseGoal(YukkuriEntity y) {
+            super(y);
+            this.y = y;
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
+
         private EmotionCourse f() { return y.mind().feeling(); }
-        private boolean wanted() {
+
+        private boolean baseEligible(EmotionCourse f, Stage stage) {
             // A parent carrying its young yields movement/look to getting them to safety first; the course still ticks and
-            // shows its facial overlay while walking, then plays its tremble/stroll once the young are set down.
-            return f().goalPriority() == priority && y.isAlive() && !y.inert() && !y.isPassenger() && !y.isPanicking()
+            // shows its facial overlay while walking, then plays its tremble/mourn once the young are set down.
+            boolean griefPeak = stage == Stage.PEAK && f.kind == Kind.GRIEF;
+            boolean parting = stage == Stage.PEAK && f.kind == Kind.PARTING;
+            return y.isAlive() && !y.inert() && !y.isPassenger() && !y.isPanicking()
                     && !y.isInWaterOrBubble() && !y.isOnFire() && !y.isCommandPlaying() && !y.operations().active()
-                    && !(f().griefPeak(priority) ? f().peakGivesWay() || y.family().stemFoodUrgent() || y.life().hasUrgentNonFoodNeed()
+                    && !(griefPeak ? f.peakGivesWay() || y.family().stemFoodUrgent() || y.life().hasUrgentNonFoodNeed()
                             : y.life().hasUrgentNeed())
                     && !y.life().isSleeping() && y.life().mealTicks() == 0 && !y.body().dying()
                     && !y.family().laboring() && !y.family().carry().carrying() && !y.mind().nonYukkuri() && !HomeClaim.retreating(y)
                     && !y.social().recallingOwnHat() && !y.headwear().gatheringShard()
-                    && (priority != PARTING_PRIORITY || !y.duty().claimed());
+                    && (!parting || !y.pet().care().walk().towed() && (y.drive().activeGoal() == this || !y.duty().claimed()));
         }
-        @Override public boolean canUse() { return wanted(); }
-        @Override public boolean canContinueToUse() { return wanted(); }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        private void beginStroll(BlockPos target) {
-            travel.stop();
-            stroll = target;
-            strollDeadline = y.level().getGameTime() + 200;
-        }
-        @Override public void start() {
-            f().running = true; f().runningPriority = priority; ticks = 0; stroll = null;
-            withdrawTarget = null; hugTarget = null; withdrew = false;
-            travel.stop();
-            sit = 60 + y.getRandom().nextInt(80);
-            SurfaceApproach.halt(y);
+
+        @Override protected boolean eligible() {
             var f = f();
+            var stage = f.goalStage();
+            return stage != null && baseEligible(f, stage);
+        }
+
+        @Override protected List<Desire> wants() {
+            var f = f();
+            var stage = f.goalStage();
+            if (stage == null) return List.of();
+            if (f.legHugTicks > 0) {
+                return List.of(Desire.offer(DOMAIN, "leg_hug", f.legHugOwner, AFTERMATH_WANT, 0,
+                        io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
+                        () -> List.of(y.blockPosition(), f.legHugOwner), () -> "leg_hug"));
+            }
+            if (f.aftermathWithdrawn && f.stage() != Stage.FADING) {
+                return List.of(Desire.offer(DOMAIN, "aftermath", f.aftermathKind, AFTERMATH_WANT, 0,
+                        io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
+                        () -> List.of(y.blockPosition(), f.aftermathKind, withdrew), () -> "aftermath_withdraw"));
+            }
+            if (stage == Stage.PEAK) {
+                if (f.kind == Kind.TERROR) {
+                    return List.of(Desire.offer(DOMAIN, "peak_terror", f.about, TERROR_PEAK_WANT, 0,
+                            io.github.longshou.mcyukkuri.intent.Tier.URGENT,
+                            () -> List.of(f.kind, stage, f.about), () -> "terror_peak"));
+                }
+                if (f.kind == Kind.PARTING) {
+                    return List.of(Desire.offer(DOMAIN, "parting", f.about, PARTING_WANT, 0,
+                            io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
+                            () -> List.of(f.kind, stage, f.about), () -> "parting_gaze"));
+                }
+                return List.of(Desire.offer(DOMAIN, "peak_grief", f.about, GRIEF_PEAK_WANT, 0,
+                        io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
+                        () -> List.of(f.kind, stage, f.about), () -> "grief_peak"));
+            }
+            String id = f.kind == Kind.RAGE ? "rage" : "easing";
+            return List.of(Desire.offer(DOMAIN, id, f.about, EASING_WANT, 0,
+                    io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
+                    () -> List.of(f.kind, stage, f.about), () -> id));
+        }
+
+        @Override public Commitment commitment() { return Commitment.NONE; }
+
+        @Override public boolean stillValid() {
+            var f = f();
+            var stage = f.goalStage();
+            return stage != null && stage == committedStage && (f.legHugTicks > 0) == committedLegHug
+                    && (f.legHugTicks <= 0 && f.aftermathWithdrawn && f.stage() != Stage.FADING) == committedAftermath
+                    && baseEligible(f, stage);
+        }
+
+        private void beginHomeWalk(BlockPos target) {
+            travel.stop();
+            homeWalk = target;
+            homeWalkDeadline = y.level().getGameTime() + 200;
+        }
+
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+            var f = f();
+            var stage = f.goalStage();
+            if (stage == null || !baseEligible(f, stage)) return false;
+            committedStage = stage;
+            committedLegHug = f.legHugTicks > 0;
+            committedAftermath = !committedLegHug && f.aftermathWithdrawn && f.stage() != Stage.FADING;
+            f.running = true;
+            f.runningStage = stage;
+            ticks = 0;
+            homeWalk = null;
+            withdrawTarget = null;
+            hugTarget = null;
+            withdrew = false;
+            travel.stop();
+            SurfaceApproach.halt(y);
             watched = f.griefFocus;
-            if (f.legHugTicks <= 0 && f.aftermathWithdrawn && priority == 6) {
+            if (committedAftermath) {
                 Vec3 awayFrom = place(f);
                 withdrawTarget = y.status().reactions().threat().flight().destination(awayFrom == null ? y.position() : awayFrom, 2.8);
                 withdrawDeadline = y.level().getGameTime() + 80;
             }
-            if (f.kind == Kind.TERROR && priority == 3) {
+            if (f.kind == Kind.TERROR && stage == Stage.PEAK) {
                 var home = y.life().homeStand();
-                if (home != null && home.distSqr(y.blockPosition()) > 4 && home.distSqr(y.blockPosition()) <= 32 * 32) beginStroll(home);
+                if (home != null && home.distSqr(y.blockPosition()) > 4 && home.distSqr(y.blockPosition()) <= 32 * 32)
+                    beginHomeWalk(home);
             }
+            return true;
         }
-        @Override public void tick() {
+
+        @Override public Step advance() {
             var f = f();
             ticks++;
             if (f.legHugTicks > 0 && f.legHugOwner != null) {
                 Player owner = y.level().getPlayerByUUID(f.legHugOwner);
                 if (owner == null || !owner.isAlive() || owner.isSpectator() || y.distanceToSqr(owner) > 144.0) {
                     f.legHugTicks = 0; f.legHugOwner = null; hugTarget = null; SurfaceApproach.halt(y);
-                    return;
+                    return Step.DONE;
                 }
                 if (y.distanceToSqr(owner) <= 1.8 * 1.8) {
                     SurfaceApproach.halt(y);
@@ -1564,7 +1635,7 @@ public final class EmotionCourse {
                     y.pet().care().nuzzled(owner);
                     GameplayLog.event(y, "aftermath", "leg_hug owner={} face=teary_smile", owner.getUUID());
                     f.legHugTicks = 0; f.legHugOwner = null; hugTarget = null;
-                    return;
+                    return Step.DONE;
                 }
                 if (hugTarget == null || ticks % 10 == 1)
                     hugTarget = SurfaceApproach.beside(y, owner, 0.8, 1.2, 1.6);
@@ -1572,14 +1643,14 @@ public final class EmotionCourse {
                     var res = SurfaceApproach.walkResult(y, hugTarget, owner, 0.8);
                     if (res == SurfaceApproach.Result.ARRIVED || res == SurfaceApproach.Result.BLOCKED) hugTarget = null;
                 }
-                return;
+                return Step.RUNNING;
             }
-            if (f.aftermathWithdrawn && priority == 6) {
+            if (f.aftermathWithdrawn && committedStage == Stage.EASING) {
                 if (!withdrew) {
                     if (withdrawTarget != null && y.level().getGameTime() <= withdrawDeadline) {
                         var res = travel.tick("emotion_withdraw", y, withdrawTarget, 0.7, withdrawDeadline,
                                 () -> SurfaceApproach.arrived(y, withdrawTarget));
-                        if (res == IntentRunner.Result.RUNNING) return;
+                        if (res == IntentRunner.Result.RUNNING) return Step.RUNNING;
                     }
                     travel.stop();
                     withdrawTarget = null;
@@ -1594,28 +1665,26 @@ public final class EmotionCourse {
                     GameplayLog.event(y, "aftermath", "withdrew kind={} dist={} at={}",
                             f.aftermathKind == null ? "none" : f.aftermathKind.id(), dist, y.blockPosition());
                 }
-                return;
+                return Step.RUNNING;
             }
             if (watched != f.griefFocus) {
                 if (watched != null) watched.stop(y);
                 watched = f.griefFocus;
                 travel.stop();
-                stroll = null;
+                homeWalk = null;
                 SurfaceApproach.halt(y);
             }
-            if (stroll != null) {
-                // Going somewhere: home to tremble in (fright), or a few aimless steps (easing). Slow unless frightened.
-                double speed = f.kind == Kind.TERROR && priority == 3 ? 1.1 : .7;
-                var target = stroll;
-                var res = travel.tick("emotion_stroll", y, Vec3.atBottomCenterOf(target), speed, strollDeadline,
+            if (homeWalk != null) {
+                var target = homeWalk;
+                var res = travel.tick("emotion_stroll", y, Vec3.atBottomCenterOf(target), 1.1, homeWalkDeadline,
                         () -> target.distSqr(y.blockPosition()) <= 2);
                 if (res != IntentRunner.Result.RUNNING) {
                     travel.stop();
-                    stroll = null;
+                    homeWalk = null;
                     SurfaceApproach.halt(y);
                     ticks = 0;
                 }
-                return;
+                return Step.RUNNING;
             }
             if (watched != null) {
                 long now = y.level().getGameTime();
@@ -1624,42 +1693,46 @@ public final class EmotionCourse {
                 if ((f.stage() == Stage.PEAK || f.stage() == Stage.EASING && watched.recalled) && !watched.peakSeen) watched.plan(y, f, point, now);
                 if (watched.stand != null) {
                     watched.walk(y, point, now);
-                    if (watched.stand != null) return;
+                    if (watched.stand != null) return Step.RUNNING;
                     face(y, point);
                 }
                 if (watched.result != null && yawError(y, point) <= 3) watched.reportEnd(y, point);
             }
-            // Standing still here (nothing above walks it): its stage's micro-beats count down on the goal's own tick.
+            // Standing still here: its stage's micro-beats count down on the executor's own tick.
             f.stationaryBeat();
             if (f.kind == Kind.PARTING) {
                 var level = (ServerLevel)y.level();
                 if (f.about != null && level.getEntity(f.about) instanceof YukkuriEntity child && child.isAlive())
                     face(y, child.position());
                 else face(y, place(f));
-                return;
+                return Step.RUNNING;
             }
             if (ticks == 1 && f.kind == Kind.RAGE && f.about != null && y.level() instanceof ServerLevel level
                     && level.getEntity(f.about) instanceof LivingEntity other
                     && other.distanceToSqr(y) <= 144) y.getLookControl().setLookAt(other, 30, 30);
-            if (priority != 6 || ticks < sit) return;
-            // Easing: after a sit, a few slow aimless steps, then another sit.
-            sit = 100 + y.getRandom().nextInt(140);
-            ticks = 0;
-            if (f.kind == Kind.RAGE) return;
-            // A frightened individual already inside or on its nest stays where it is safe instead of stepping back out over the rim.
-            if (f.kind == Kind.TERROR && FamilyNest.occupiedBed(y) != null) return;
-            // Never back into a home it was driven out of (settlement/MoldExile).
-            var to = LandRandomPos.getPos(y, 4, 2);
-            if (to != null && Departure.allowsAddress(y, BlockPos.containing(to))) beginStroll(BlockPos.containing(to));
+            return Step.RUNNING;
         }
-        @Override public void stop() {
+
+        @Override public void end(String reason) {
             if (watched != null) watched.stop(y);
             watched = null;
             travel.stop();
-            f().running = false; f().runningPriority = 0; stroll = null;
-            withdrawTarget = null; hugTarget = null; withdrew = false;
+            var f = f();
+            f.running = false;
+            f.runningStage = null;
+            committedStage = null;
+            committedLegHug = false;
+            committedAftermath = false;
+            homeWalk = null;
+            withdrawTarget = null;
+            hugTarget = null;
+            withdrew = false;
             SurfaceApproach.halt(y);
         }
-        @Override public String toString() { return "EmotionCourse.CourseGoal(" + priority + ")"; }
+
+        @Override public String toString() {
+            var s = f().runningStage;
+            return "EmotionCourse.CourseGoal(" + (s == null ? "idle" : s.name().toLowerCase(Locale.ROOT)) + ")";
+        }
     }
 }

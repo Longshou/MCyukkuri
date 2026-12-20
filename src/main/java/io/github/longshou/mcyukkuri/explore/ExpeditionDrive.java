@@ -5,8 +5,14 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Stage;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Motor;
@@ -32,7 +38,6 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -41,7 +46,7 @@ import net.minecraft.world.phys.Vec3;
  * knows the call and its last sight of her. Only the juvenile stage starts or joins a party (a subadult
  * no longer does); one who grows past it mid-trip finishes the trip.
  */
-public final class ExpeditionDrive extends Goal {
+public final class ExpeditionDrive extends DriveGoal {
     private static final int SIGHT_MEMORY = 240;
     /** Bounds of walking toward a seen/remembered companion before the rally call (ticks and blocks). */
     private static final int APPROACH_TICKS = 300;
@@ -86,6 +91,7 @@ public final class ExpeditionDrive extends Goal {
     private String homeward;
 
     public ExpeditionDrive(YukkuriEntity body) {
+        super(body);
         this.body = body;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
@@ -135,10 +141,10 @@ public final class ExpeditionDrive extends Goal {
                 && body.subspecies().congenital() == Congenital.NORMAL && body.family().stage() == Stage.JUVENILE;
     }
 
-    private boolean free() { return busy() == null; }
+    private boolean free() { return busyReason() == null; }
 
     /** What keeps this body from an expedition's walk right now, or null when it is free. */
-    private String busy() {
+    private String busyReason() {
         if (!Senses.awake(body)) return "asleep";
         if (body.inert()) return "inert";
         if (!body.childhood().canLearn()) return "cannot_learn";
@@ -161,7 +167,7 @@ public final class ExpeditionDrive extends Goal {
     /** What keeps this body from joining or starting an expedition right now, or null when it is ready. */
     private String unready() {
         if (!explorer() || body.family().subadult()) return "not_explorer";
-        var busy = busy();
+        var busy = busyReason();
         if (busy != null) return busy;
         if (body.family().tendsUnweaned()) return "tends_unweaned";
         if (body.dailyLife().active()) return "daily_life";
@@ -175,7 +181,27 @@ public final class ExpeditionDrive extends Goal {
 
     private boolean daylight() { return level().isDay() && !level().isRaining(); }
 
-    @Override public boolean canUse() {
+    @Override protected boolean eligible() {
+        if (active()) return free();
+        if (heardCall() != null || sendOff() != null) return true;
+        return now() >= nextCheck && ready() && daylight() && traits().is(Gate.EXPLORER)
+                && body.life().nutrition() >= 50 && body.life().energy() >= 60;
+    }
+
+    @Override protected List<Desire> wants() {
+        if (!eligible()) return List.of();
+        double want = heardCall() != null || sendOff() != null ? 62 : active() ? 58 : 45;
+        return List.of(Desire.offer("explore", "expedition", waypoint, want, 0, Tier.ORDINARY,
+                () -> List.of(body.blockPosition(), active(), now() >= nextCheck), () -> "expedition"));
+    }
+
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        if (!prepare()) return false;
+        beginPrepared();
+        return true;
+    }
+
+    private boolean prepare() {
         if (active()) return free();
         if (heardCall() != null || sendOff() != null) return true;
         if (now() < nextCheck) return false;
@@ -208,7 +234,7 @@ public final class ExpeditionDrive extends Goal {
         pressure = 0;
     }
 
-    @Override public void start() {
+    private void beginPrepared() {
         if (active()) return; // resuming after an errand
         var caller = heardCall();
         if (caller != null) {
@@ -232,18 +258,17 @@ public final class ExpeditionDrive extends Goal {
                         && body.distanceToSqr(peer) <= 100 && Senses.sees(body, peer) && body.life().canRecognize(peer))
                 .stream().min(Comparator.comparingDouble(body::distanceToSqr)).map(YukkuriEntity::getUUID).orElse(null);
         if (!Performances.play(body, "joy.explore_spark", Facts.of("")))
-            end("distracted");
+            finish("distracted");
     }
 
-    @Override public boolean canContinueToUse() { return active() && free(); }
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-    @Override public void stop() {
+    @Override public boolean stillValid() { return active() && free(); }
+    @Override public void end(String reason) {
         SurfaceApproach.stopWalking(body);
         route.stop();
-        if (opening != null) end("interrupted_call");
+        if (opening != null) finish("interrupted_call");
     }
 
-    private void end(String reason) {
+    private void finish(String reason) {
         GameplayLog.event(body, "explore", "ended reason={} captain={} homeward={}", reason, captain(), homeward);
         // Four minutes around the midpoint, shifted by up to half a minute each way by patience.
         nextCheck = now() + 4200 + Math.round(1200 * traits().patient());
@@ -262,7 +287,7 @@ public final class ExpeditionDrive extends Goal {
     public void clock() {
         if (!active()) return;
         if (now() >= deadline || !explorer() || body.settlement().underway() || body.isPassenger() || body.life().isSleeping()) {
-            end(now() >= deadline ? "timeout" : "unavailable");
+            finish(now() >= deadline ? "timeout" : "unavailable");
             return;
         }
         if (homeward == null) {
@@ -387,7 +412,7 @@ public final class ExpeditionDrive extends Goal {
         if (!body.life().canRecognize(captainBody) || body.grieving() || BehaviorContinuity.emergency(body)) return false;
         Performances.playNoticed(body, "joy.explore_return", Facts.of("").to(captainBody));
         returned(false);
-        end("rejoined_home");
+        finish("rejoined_home");
         return true;
     }
 
@@ -517,7 +542,7 @@ public final class ExpeditionDrive extends Goal {
     private void rally() {
         opening = Opening.CALL;
         if (!Performances.play(body, "joy.explore_rally", Facts.of("explore_rally").whenSpoken(this::recruit)))
-            end("interrupted_call");
+            finish("interrupted_call");
     }
 
     private List<Senses.Witness> witnesses(boolean spoken) {
@@ -574,7 +599,7 @@ public final class ExpeditionDrive extends Goal {
             SurfaceApproach.stopWalking(body);
             Motor.face(body, SurfaceApproach.yaw(body.position(), anchor));
         } else if (SurfaceApproach.walkResult(body, anchor, null, catchingUp || !sees ? 1.25 : 1) == SurfaceApproach.Result.BLOCKED)
-            end("follow_blocked");
+            finish("follow_blocked");
     }
 
     private void walk(BlockPos target, int reach) {
@@ -585,10 +610,14 @@ public final class ExpeditionDrive extends Goal {
 
     private void blocked() {
         if (homeward == null) turn("blocked");
-        else end("home_blocked");
+        else finish("home_blocked");
     }
 
-    @Override public void tick() {
+    @Override public Step advance() {
+        stepBody();
+        return active() && free() ? Step.RUNNING : Step.DONE;
+    }
+    private void stepBody() {
         if (!active()) return;
         if (opening != null) {
             rememberCompanions();
@@ -615,7 +644,7 @@ public final class ExpeditionDrive extends Goal {
                 var near = level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(JOIN_REACH), c -> c != body && c.isAlive());
                 if (near.stream().anyMatch(c -> !c.expedition().active() && c.expedition().heardCall() != null)) return;
                 if (near.stream().noneMatch(c -> c.expedition().active() && companions().together(c)) && !traits().is(Gate.BOLDISH)) {
-                    end("no_company");
+                    finish("no_company");
                     return;
                 }
                 opening = null;
@@ -670,6 +699,6 @@ public final class ExpeditionDrive extends Goal {
                     Facts.of(treasure ? "" : "explore_return").band(proudBand()).whenSpoken(spoken -> { if (!treasure) returnedSpoken = spoken; }));
         }
         body.dailyLife().entertained(20);
-        end("home");
+        finish("home");
     }
 }

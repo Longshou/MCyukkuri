@@ -12,6 +12,12 @@ import io.github.longshou.mcyukkuri.entity.component.Interrupt;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyDutyMath;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.life.Duty.End;
 import io.github.longshou.mcyukkuri.life.Duty.Kind;
@@ -353,7 +359,7 @@ public final class DenSeal {
         if (stand == null || danger != null && !decidesToSeal(danger, home, stand) || !mouthFree()) return false;
         walkBudget = (int) Math.ceil(2 * travelTicks(stand));
         paused = 0;
-        if (!parents.isEmpty() && !y.duty().take(Kind.SEAL, walkBudget + y.childhood().denSealPressTicks() + DOORWAY_WAIT + RECHECK, 0, "den_seal_outing"))
+        if (!parents.isEmpty() && !y.duty().replace(Kind.SEAL, walkBudget + y.childhood().denSealPressTicks() + DOORWAY_WAIT + RECHECK, 0, "den_seal_outing", Kind.WATCH, Kind.SEARCH, Kind.RULES))
             return false;
         if (danger == null) { dangerId = null; committedSide = null; }
         den = home.getBlockPos().immutable(); cells = plan.cells(); absent = parents;
@@ -456,6 +462,14 @@ public final class DenSeal {
         return oldest.orElseThrow() == y ? List.of(mother.getUUID(), father.getUUID()) : List.of();
     }
 
+    private boolean canStartFamily(ServerLevel level, ShelterBlockEntity home) {
+        if (home == null || !skilledResident(home) || !mouthFree() || DenBarrier.sealed(home) || level.getGameTime() < nextCheck)
+            return false;
+        if (!home.contains(y.blockPosition()) && y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR) return false;
+        var parents = departure(level, home, DEPARTED_SQR);
+        return !parents.isEmpty() && (!parents.equals(considered) || remembered);
+    }
+
     private boolean startFamily(ServerLevel level, ShelterBlockEntity home) {
         // Remember a decision until the actual trips end, including while a parent is approaching the door.
         if (!considered.isEmpty()) considered = considered.stream().filter(id -> level.getEntity(id) instanceof YukkuriEntity parent
@@ -495,6 +509,26 @@ public final class DenSeal {
         private int elapsed, budget, patience;
 
         boolean active() { return barrier != null && !barrier.isRemoved(); }
+
+        /** Pure peek: whether this resident sees a barrier at its den mouth with a live reason to open it. */
+        boolean canStart(ServerLevel level, ShelterBlockEntity home) {
+            if (home == null || !home.owns(y.getUUID())
+                    || !(level.getBlockEntity(home.entrance()) instanceof DenBarrierBlockEntity screen)
+                    || screen == refusedBarrier && y.blockPosition().equals(refusedFrom)) return false;
+            if (home.contains(y.blockPosition())) {
+                boolean hasCaller = !level.getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(8), caller -> {
+                    var other = caller.status().reactions().threat().seal().opening;
+                    return other.barrier == screen && other.phase == OpeningPhase.CALL && other.callee == y
+                            && Senses.hears(y, caller.getEyePosition(), screen.getBlockPos(), Cue.FAMILY_CALL);
+                }).isEmpty();
+                return hasCaller || screen.calm() || screen.familyReason(y, home) != null;
+            }
+            if (!(y.family().adult() || y.family().subadult()) || y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR)
+                return false;
+            var threat = y.status().reactions().threat();
+            if (threat.flight().shieldsHomeFrom(threat.evidence() == null ? null : threat.evidence().id())) return false;
+            return emergency() || !y.getUUID().equals(screen.owner()) || departure(level, home, RETURN_SQR).isEmpty();
+        }
 
         String activity() {
             if (!active()) return Behaviors.RETURN_HOME;
@@ -654,34 +688,56 @@ public final class DenSeal {
         }
     }
 
-    public static final class FamilyGoal extends Goal {
+    public static final class FamilyGoal extends DriveGoal {
+        private static final double OPEN_WANT = 72, SEAL_WANT = 70;
         private final YukkuriEntity y;
         public FamilyGoal(YukkuriEntity y) {
+            super(y);
             this.y = y;
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
         private DenSeal seal() { return y.status().reactions().threat().seal(); }
-        @Override public boolean canUse() {
+        @Override protected boolean eligible() {
+            return y.level() instanceof ServerLevel && !y.isPanicking() && seal().available()
+                    && (seal().opening.active() || seal().active() && !y.life().hasUrgentNeed() || canOffer());
+        }
+        private boolean canOffer() {
+            var home = y.habitat().shelter();
+            if (home == null) return false;
+            return seal().opening.canStart((ServerLevel) y.level(), home)
+                    || !y.life().hasUrgentNeed() && seal().canStartFamily((ServerLevel) y.level(), home);
+        }
+        @Override protected List<Desire> wants() {
+            if (!eligible()) return List.of();
+            var home = y.habitat().shelter();
+            boolean opening = seal().opening.active()
+                    || home != null && seal().opening.canStart((ServerLevel) y.level(), home);
+            return List.of(Desire.offer("home", opening ? "den_open" : "den_seal",
+                    home == null ? null : home.getBlockPos(), opening ? OPEN_WANT : SEAL_WANT, 0, Tier.ORDINARY,
+                    () -> List.of(y.blockPosition(), home == null ? "" : home.getBlockPos(), opening),
+                    () -> opening ? "den_open" : "den_seal"));
+        }
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
             if (!(y.level() instanceof ServerLevel level) || y.isPanicking() || !seal().available()) return false;
             var home = y.habitat().shelter();
             if (home != null && seal().opening.start(level, home, null)) return true;
             return !y.life().hasUrgentNeed() && seal().startFamily(level, home);
         }
-        @Override public boolean canContinueToUse() {
+        @Override public boolean stillValid() {
             return !y.isPanicking() && seal().available() && (seal().opening.active() || seal().active() && !y.life().hasUrgentNeed());
         }
-        @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void tick() {
+        @Override public Step advance() {
             var seal = seal();
             var level = (ServerLevel) y.level();
             var home = y.habitat().shelter();
-            if (seal.opening.active()) { seal.opening.tick(level, home, false); return; }
-            if (!seal.active()) return;
+            if (seal.opening.active()) { seal.opening.tick(level, home, false); return Step.RUNNING; }
+            if (!seal.active()) return Step.DONE;
             if (home != null && (seal.ticks % RECHECK == 0 || seal.ticks + 1 >= y.childhood().denSealPressTicks())
                     && !seal.absent.equals(seal.departure(level, home, MOUTH_APPROACH_SQR))) seal.abort("departure_changed");
             else seal.work(level, home, null);
+            return seal.active() ? Step.RUNNING : Step.DONE;
         }
-        @Override public void stop() {
+        @Override public void end(String reason) {
             if (seal().dangerId == null) seal().abort("family_work_interrupted");
             seal().opening.stop();
             SurfaceApproach.halt(y);

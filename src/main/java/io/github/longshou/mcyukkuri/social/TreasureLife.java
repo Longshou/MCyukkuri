@@ -11,6 +11,12 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
@@ -44,7 +50,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -65,7 +70,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * is a loss: fear and distrust of the taker, stress, crying, and between peers a lasting grudge. Kept pets are excluded, so this never
  * overlaps with the {@code PetLife} toys (an owner's gift) and nothing is counted twice.
  */
-public final class TreasureLife extends Goal implements MotorOwner {
+public final class TreasureLife extends DriveGoal implements MotorOwner {
     public static final TagKey<Item> TAG = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("mcyukkuri", "yukkuri_treasure"));
     public static final int MAX = 3;
     /** The displays of one owner lie in its nest: the cells of a den are a few blocks deep, so a dozen covers any of them. */
@@ -96,6 +101,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
     private List<PlacedTreasureEntity> listed = List.of();
 
     public TreasureLife(YukkuriEntity entity) {
+        super(entity);
         this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         scanWait = 40 + entity.getRandom().nextInt(100);
     }
@@ -152,14 +158,14 @@ public final class TreasureLife extends Goal implements MotorOwner {
 
     /** Why it is or is not looking for finds right now (status observation). */
     public String describe() {
-        return "held=" + count() + " eligible=" + eligible() + " home=" + (homePos() != null) + " scan=" + scanWait + " cooldown=" + cooldown
+        return "held=" + count() + " eligible=" + canCollect() + " home=" + (homePos() != null) + " scan=" + scanWait + " cooldown=" + cooldown
                 + " carrying=" + !carried().isEmpty() + " target=" + (target != null);
     }
     private boolean mustStop() {
         return BehaviorContinuity.emergency(entity) || entity.life().isSleeping() || entity.life().hasUrgentNeed();
     }
 
-    private boolean eligible() {
+    private boolean canCollect() {
         return !mustStop() && !entity.inert() && !entity.profile().houseBody() && !entity.pet().isPet()
                 && !entity.operations().active() && !entity.groupInteraction().active() && !entity.dailyLife().active()
                 && !entity.playLife().active() && !entity.family().active()
@@ -182,18 +188,39 @@ public final class TreasureLife extends Goal implements MotorOwner {
         if (entity.tickCount % 10 == 0) for (var ignored : kept.lookOver(entity, shown())) discovered();
         if (gazeWait > 0) { gazeWait--; return; }
         gazeWait = 100;
-        if (count() == 0 || !level().isNight() || active() || !eligible() || entity.getRandom().nextInt(6) != 0) return;
+        if (count() == 0 || !level().isNight() || active() || !canCollect() || entity.getRandom().nextInt(6) != 0) return;
         var home = homePos();
         if (home == null || entity.blockPosition().distSqr(home) > 36) return;
         entity.getNavigation().stop();
         Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san"));
     }
 
-    @Override public boolean canUse() {
-        if (!carried().isEmpty()) return blockedDropAt == null && eligible();
+    @Override protected boolean eligible() {
+        if (!carried().isEmpty()) return blockedDropAt == null && canCollect();
         boolean looking = entity.expedition().seeking();
         if (entity.expedition().active() ? !looking : !entity.family().adult()) return false;
-        if (scanWait > 0 || !eligible() || !mouthFree()
+        if (scanWait > 0 || !canCollect() || !mouthFree() || !EventHooks.canEntityGrief(level(), entity)) return false;
+        return wantsJunk() || cooldown == 0 && !full() && homePos() != null;
+    }
+
+    @Override protected List<Desire> wants() {
+        if (!eligible()) return List.of();
+        double want = !carried().isEmpty() ? 72 : wantsJunk() ? 46 : 44;
+        return List.of(Desire.offer("social", "treasure", target == null ? null : target.getUUID(), want, 0, Tier.ORDINARY,
+                () -> List.of(entity.blockPosition(), !carried().isEmpty()), () -> "treasure"));
+    }
+
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        if (!prepare()) return false;
+        closestHome = Double.POSITIVE_INFINITY;
+        return true;
+    }
+
+    private boolean prepare() {
+        if (!carried().isEmpty()) return blockedDropAt == null && canCollect();
+        boolean looking = entity.expedition().seeking();
+        if (entity.expedition().active() ? !looking : !entity.family().adult()) return false;
+        if (scanWait > 0 || !canCollect() || !mouthFree()
                 || !EventHooks.canEntityGrief(level(), entity)) return false;
         boolean junk = wantsJunk();
         boolean treasure = cooldown == 0 && !full() && homePos() != null;
@@ -235,18 +262,20 @@ public final class TreasureLife extends Goal implements MotorOwner {
     /** This individual is walking to this loose piece right now; a resident's tidy-up leaves it to them. */
     public boolean hunting(ItemEntity piece) { return target == piece; }
 
-    @Override public boolean isInterruptable() { return !(picking || placing) || mustStop(); }
-    @Override public void start() { closestHome = Double.POSITIVE_INFINITY; }
+    @Override public boolean busy() { return (picking || placing) && !mustStop(); }
 
-    @Override public boolean canContinueToUse() {
+    @Override public boolean stillValid() {
         if (mustStop()) return false;
         if (placing || picking) return true;
         if (elapsed > 400) return false;
         return !carried().isEmpty() && blockedDropAt == null || target != null && target.isAlive()
                 && (treasure(target.getItem()) || JunkHeadwear.isItem(target.getItem()) && wantsJunk());
     }
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-    @Override public void tick() {
+    @Override public Step advance() {
+        stepBody();
+        return stillValid() ? Step.RUNNING : Step.DONE;
+    }
+    private void stepBody() {
         elapsed++;
         var mouth = entity.component(YukkuriComponents.MOUTH);
         if (placing) {
@@ -473,7 +502,7 @@ public final class TreasureLife extends Goal implements MotorOwner {
         }
         @Override public String detail() { return "bed=" + place.bed(); }
     }
-    @Override public void stop() {
+    @Override public void end(String reason) {
         if (placing && placeAction.released() != null && carried().isEmpty()) { delivered(); return; }
         if (entity.motor().owner() == this) entity.motor().cancel(this, "treasure_stop");
         picking = false;

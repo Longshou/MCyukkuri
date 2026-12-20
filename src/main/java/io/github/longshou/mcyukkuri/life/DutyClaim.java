@@ -21,25 +21,53 @@ public final class DutyClaim {
     public boolean holds(Kind wanted) { return kind == wanted; }
     public Kind kind() { return kind; }
 
+    public boolean available(Kind wanted) {
+        return now() >= coolUntil.getOrDefault(wanted, 0L);
+    }
+
     public boolean mayTake(Kind wanted) {
-        return Duty.mayReplace(kind, wanted) && now() >= coolUntil.getOrDefault(wanted, 0L);
+        return available(wanted) && (!claimed() || holds(wanted));
     }
 
     public boolean take(Kind wanted, int ticks, int failureCooldown, String why) {
-        if (!mayTake(wanted)) {
-            String reason = Duty.mayReplace(kind, wanted) ? "cooldown" : "outranked";
-            GameplayLog.limited(body, "duty", "refused." + wanted + "." + reason, 600,
-                    "refused kind={} reason={} holder={}", wanted, reason, kind);
+        if (!available(wanted)) {
+            GameplayLog.limited(body, "duty", "refused." + wanted + ".cooldown", 600,
+                    "refused kind={} reason=cooldown holder={}", wanted, kind);
+            return false;
+        }
+        if (claimed() && !holds(wanted)) {
+            GameplayLog.limited(body, "duty", "refused." + wanted + ".busy", 600,
+                    "refused kind={} reason=busy holder={}", wanted, kind);
             return false;
         }
         if (holds(wanted)) return true;
-        if (claimed()) release(kind, End.REPLACED, why);
         kind = wanted;
         since = now();
         deadline = since + ticks;
         failCooldown = failureCooldown;
         GameplayLog.event(body, "duty", "claimed kind={} ticks={} why={}", kind, ticks, why);
         return true;
+    }
+
+    /** Takes {@code wanted}, releasing the current obligation as {@link End#REPLACED} only if it is one of {@code superseded}. */
+    public boolean replace(Kind wanted, int ticks, int failureCooldown, String why, Kind... superseded) {
+        if (!available(wanted)) {
+            GameplayLog.limited(body, "duty", "refused." + wanted + ".cooldown", 600,
+                    "refused kind={} reason=cooldown holder={}", wanted, kind);
+            return false;
+        }
+        if (holds(wanted)) return true;
+        if (claimed()) {
+            boolean allowed = false;
+            for (Kind k : superseded) if (kind == k) { allowed = true; break; }
+            if (!allowed) {
+                GameplayLog.limited(body, "duty", "refused." + wanted + ".busy", 600,
+                        "refused kind={} reason=busy holder={}", wanted, kind);
+                return false;
+            }
+            release(kind, End.REPLACED, why);
+        }
+        return take(wanted, ticks, failureCooldown, why);
     }
 
     public void release(Kind held, End end, String why) {

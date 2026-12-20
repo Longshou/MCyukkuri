@@ -7,8 +7,14 @@ import javax.annotation.Nullable;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.FoodNoticeGoal;
 import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -19,10 +25,10 @@ import net.minecraft.world.entity.ai.util.LandRandomPos;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.entity.ai.goal.Goal;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.HungerFace;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -45,7 +51,7 @@ import net.neoforged.neoforge.event.VanillaGameEvent;
  * animal, share the server-wide {@link SearchBudget}, test a hunger-driven number of paths, and skip tufts in
  * the remembered threat zone ({@link ForageThreat}); nothing is reserved: the first body at a plant eats it and the others rescan.
  */
-public final class ForageGoal extends Goal {
+public final class ForageGoal extends DriveGoal {
     private final YukkuriEntity entity;
     private BlockPos target;
     private BlockPos searchSpot;
@@ -68,6 +74,7 @@ public final class ForageGoal extends Goal {
     private final GoTo.Travel targetWalk = new GoTo.Travel(), holderWalk = new GoTo.Travel();
     private boolean holderWalking;
     public ForageGoal(YukkuriEntity entity) {
+        super(entity);
         this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         // Scan budgeting must not delay ownership of the hunger-driven search.
     }
@@ -109,7 +116,38 @@ public final class ForageGoal extends Goal {
     private boolean yieldsToMarch() {
         return entity.life().nutrition() >= 30 && entity.settlement().familyMarching();
     }
-    @Override public boolean canUse() {
+    private boolean baseEligible() {
+        return !entity.pet().care().walk().towed()
+                && (entity.drive().activeGoal() == this || !entity.duty().claimed())
+                && !entity.isPassenger() && !entity.profile().houseBody() && !entity.family().awaitingLanding()
+                && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.isInWaterOrBubble()
+                && !entity.groupInteraction().active() && entity.life().raidDen() == null
+                && !entity.settlement().duties().pit().penned() && EventHooks.canEntityGrief(level(), entity)
+                && grazes() && entity.life().canEat()
+                && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !yieldsToMarch()
+                && !entity.forageTrip().provisioningFirst();
+    }
+
+    @Override protected boolean eligible() {
+        if (running) return stillValid();
+        return baseEligible() && !searchedOut() && (target != null || level().getGameTime() >= scanAfter);
+    }
+
+    @Override protected List<Desire> wants() {
+        if (!eligible()) return List.of();
+        double want = entity.life().nutrition() < HungerDrive.URGENT ? 68 : 42;
+        return List.of(Desire.offer("forage", "graze", target, want, 0, Tier.ORDINARY,
+                () -> List.of(entity.blockPosition(), (int) (entity.life().nutrition() / 10)),
+                () -> target == null ? "search" : "plant=" + target.toShortString()));
+    }
+
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        if (!prepare()) return false;
+        beginPrepared();
+        return true;
+    }
+
+    private boolean prepare() {
         if (entity.isPassenger() || entity.profile().houseBody() || entity.family().awaitingLanding() || entity.life().mealTicks() > 0
                 || entity.life().isSleeping() || entity.isInWaterOrBubble() || entity.groupInteraction().active()
                 || entity.life().raidDen() != null || entity.settlement().duties().pit().penned()
@@ -312,21 +350,24 @@ public final class ForageGoal extends Goal {
         if (target != null && tooColdToGraze(target)) target = null;
         scanMissed = target == null;
     }
-    @Override public void start() {
+    private void beginPrepared() {
         running = true; parked = 0; attendingHolder = false; faceHold.reset();
         GameplayLog.limited(entity,"forage","start",1200,"food search started target={} nutrition={}",target,entity.life().nutrition());
     }
-    @Override public boolean canContinueToUse() {
+    @Override public boolean stillValid() {
         if (yieldsToMarch() || entity.groupInteraction().active() || entity.life().raidDen() != null) return false;
         return running && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.family().awaitingLanding() && entity.life().canEat()
                 && (target != null || entity.life().nutrition() < 30 && !searchedOut())
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !entity.forageTrip().provisioningFirst()
                 && !entity.isInWaterOrBubble() && EventHooks.canEntityGrief(level(), entity);
     }
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-    @Override public void tick() {
+    @Override public Step advance() {
         elapsed++;
-        if (!canContinueToUse()) { stop(); return; }
+        if (!stillValid()) return Step.DONE;
+        stepBody();
+        return running && stillValid() ? Step.RUNNING : Step.DONE;
+    }
+    private void stepBody() {
         if (target != null && (!edible(target) || ForageThreat.threatZone(entity, target))) {
             target = null;
             targetWalk.stop();
@@ -405,7 +446,7 @@ public final class ForageGoal extends Goal {
             }
         }
     }
-    @Override public void stop() {
+    @Override public void end(String reason) {
         SearchBudget.cancel(level(),entity,Purpose.FORAGE,0);
         targetWalk.stop();
         holderWalk.stop(); holderWalking = false;

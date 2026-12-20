@@ -19,14 +19,19 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.family.FamilyProvision;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -49,12 +54,11 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  *     hunter's) to the common store and then the rest home; a household short of food pays nothing. Each finished
  *     outing is reported to the community ({@link Commons#outing}) for the leader's food check.</li>
  * </ul>
- * The goal is registered at selector priority {@value #GOAL_PRIORITY}, below the life needs (3). Perception, weather and
+ * Competes in the body's Drive chooser. Perception, weather and
  * attacks decide in the status module; it may call {@link #recall} to send a forager home and reads {@link #outing()},
  * {@link #role()}, {@link #away()} and {@link #debug()}.
  */
-public final class ForageTrip extends Goal {
-    public static final int GOAL_PRIORITY = 4;
+public final class ForageTrip extends DriveGoal {
     /** CHIEF and HUNTER: the leader and members of a communal hunt ({@link CommonHunt}), delivering to the common store. */
     public enum Role { NONE, FAMILY, CHIEF, HUNTER }
     /** MUSTER: a hunter waiting at the gathering point for the party to leave. */
@@ -89,6 +93,7 @@ public final class ForageTrip extends Goal {
     private long noMeadowAt = Long.MIN_VALUE / 2;
 
     public ForageTrip(YukkuriEntity entity) {
+        super(entity);
         this.entity = entity; this.plants = new PlantBedding(entity); this.contact = new PileContact(entity);
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         scanAfter = 100 + entity.getRandom().nextInt(200);
@@ -328,8 +333,35 @@ public final class ForageTrip extends Goal {
         return best;
     }
 
+    private boolean canOffer() {
+        if (!(entity.level() instanceof ServerLevel) || entity.pet().care().walk().towed()) return false;
+        if (entity.drive().activeGoal() != this && entity.duty().claimed()) return false;
+        if (!body() || entity.bereaving() || recoveringNeeds && ((load().isEmpty() && entity.life().nutrition() < 30) || entity.life().energy() < 30))
+            return false;
+        if (urgent() || !canCarryForage()) return false;
+        if (phase != Phase.NONE) return true;
+        if (wild() && CommonHunt.drafted(entity) != null) return true;
+        return entity.tickCount >= scanAfter && shelter() != null
+                && (!load().isEmpty() || familyConditions());
+    }
+
+    @Override protected boolean eligible() { return canOffer(); }
+
+    @Override protected List<Desire> wants() {
+        if (!canOffer()) return List.of();
+        double want = phase != Phase.NONE || !load().isEmpty() || wild() && CommonHunt.drafted(entity) != null ? 65 : 60;
+        return List.of(Desire.offer("forage", "trip", dest, want, 0, Tier.ORDINARY,
+                () -> List.of(entity.blockPosition(), phase, load().getCount()), () -> "phase=" + phase));
+    }
+
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        if (!prepare()) return false;
+        beginPrepared();
+        return true;
+    }
+
     // ---- selector ----
-    @Override public boolean canUse() {
+    private boolean prepare() {
         if (!(entity.level() instanceof ServerLevel)) return false;
         if (phase != Phase.NONE && level().getGameTime() > deadline + 3600) { giveUp("lapsed"); return false; }
         if (!body() || entity.bereaving()) return false;
@@ -431,20 +463,19 @@ public final class ForageTrip extends Goal {
         this.levy = -1; this.gathered = 0; this.storeAim = null;
         GameplayLog.event(entity,"forage","begin role={} phase={} reason={} muster={} destination={} deadline={}",role,phase,reason,this.home,dest,deadline);
     }
-    @Override public boolean canContinueToUse() {
+    @Override public boolean stillValid() {
         if (phase == Phase.NONE || !body() || entity.bereaving()) return false;
         if (urgent()) { recoveringNeeds = true; return false; }
         if (!canCarryForage()) return false; // the state survives; the goal resumes when the mouth is available
         return true;
     }
-    @Override public boolean requiresUpdateEveryTick() { return true; }
-    @Override public void start() {
+    private void beginPrepared() {
         ticks = 0;
         // Up to 45% faster for a hungry child, in the same range as the ordinary emergency pace.
         pace = hunting ? 1 : 1 + .45 * FamilyProvision.atHomeOf(entity).childFoodUrgency(entity);
         GameplayLog.limited(entity,"forage","active",200,"goal active phase={} reason={} carried={} elapsed={} pace={}", () -> new Object[]{phase,reason,load().getCount(),away(),pace});
     }
-    @Override public void stop() {
+    @Override public void end(String stopReason) {
         if (clearingDoor) { entity.habitat().doorway().stop(); clearingDoor = false; }
         SearchBudget.cancel(level(),entity,Purpose.FORAGE_TRIP,0);
         plants.stop(); contact.reset(); pileTravel.stop(); travelWalk.stop(); entity.getNavigation().stop();
@@ -510,7 +541,11 @@ public final class ForageTrip extends Goal {
     }
 
     // ---- the trip itself ----
-    @Override public void tick() {
+    @Override public Step advance() {
+        stepBody();
+        return phase != Phase.NONE && stillValid() ? Step.RUNNING : Step.DONE;
+    }
+    private void stepBody() {
         if (phase == Phase.NONE) return;
         ticks++;
         var level = level(); long now = level.getGameTime();

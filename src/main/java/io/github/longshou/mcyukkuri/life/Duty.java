@@ -1,7 +1,7 @@
 package io.github.longshou.mcyukkuri.life;
 
 public final class Duty {
-    /** A later kind may replace an earlier one. */
+    /** Real obligations that hold a body's lifetime and release with a cooldown (no ordinal ranking). */
     public enum Kind { RULES, WATCH, SEARCH, SEAL }
     public enum End { DONE, FAILED, DEADLINE, EMERGENCY, YIELDED, REPLACED }
 
@@ -9,10 +9,6 @@ public final class Duty {
     static final int EMERGENCY_SETTLE = 100;
 
     private Duty() {}
-
-    static boolean mayReplace(Kind held, Kind wanted) {
-        return held == null || wanted.ordinal() >= held.ordinal();
-    }
 
     static End lapse(long now, long deadline, boolean emergency) {
         return emergency ? End.EMERGENCY : now >= deadline ? End.DEADLINE : null;

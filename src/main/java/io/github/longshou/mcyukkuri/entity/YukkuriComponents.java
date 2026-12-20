@@ -237,7 +237,7 @@ public final class YukkuriComponents {
                 .tick(149, ExpeditionDrive::clock)
                 .save(75, ExpeditionDrive::save)
                 .load(65, (c, ctx) -> c.load(ctx.root()))
-                .goal(5, EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK), (drive, entity) -> drive, PresentationGoals.EXPEDITION)
+                .goal(YukkuriGoals.VOLUNTARY_PRIORITY, EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK), (drive, entity) -> drive, PresentationGoals.EXPEDITION)
                 .build(),
         ComponentSpec.ready(TREASURE, YukkuriEntity::treasure)
                 .tick(150, TreasureLife::clock)
@@ -410,10 +410,10 @@ public final class YukkuriComponents {
                 .interrupt(Interrupt.PET_LOCK, InterruptPhase.MAIN, 45, (c, ctx) -> c.stop("pet_lock"))
                 .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_ONCE, 80, (c, ctx) -> c.died())
                 .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 45, (c, ctx) -> c.stop("removed")).build(),
-        // Shop stock at its window (docs/FEATURES.md, 宠物店): with the daily-life goals, below needs and care, above the social goals.
+        // Shop stock at its window (docs/FEATURES.md, 宠物店): competes in the body's Drive at the shared voluntary priority.
         ComponentSpec.ready(SHOP_WINDOW, ShopWindow::new)
                 .tick(346, ShopWindow::clock)
-                .goal(5, EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK), (window, entity) -> window.createGoal(entity),
+                .goal(YukkuriGoals.VOLUNTARY_PRIORITY, EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK), (window, entity) -> window.createGoal(entity),
                         PresentationGoals.SHOP_WINDOW)
                 .interrupt(Interrupt.FRIGHT, InterruptPhase.MAIN, 87, (c, ctx) -> c.stop())
                 .interrupt(Interrupt.COMMAND, InterruptPhase.MAIN, 87, (c, ctx) -> c.stop())

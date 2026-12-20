@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.human.TownMarkers;
+import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.mind.Naming;
 import io.github.longshou.mcyukkuri.notebook.SurvivalProgress;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
@@ -286,8 +287,8 @@ public final class ExamSession {
         if (candidate.isOnFire()) return "fire";
         if (candidate.hurtTime > 0) return "hurt";
         if (candidate.isPanicking()) return "panic";
-        // A family duty claiming the body ends the exam; the pet lock is the exam's own hold.
-        if (candidate.duty().claimed() || !LOCK.equals(candidate.pet().busyWith())) return "duty";
+        // A family obligation or emergency ends the exam through the shared control decision; the pet lock is the exam's own hold.
+        if (BehaviorContinuity.familyEmergency(candidate) || !LOCK.equals(candidate.pet().busyWith())) return "duty";
         if (owner == null || !owner.isAlive()) return "owner_gone";
         if (owner.level() != level || owner.distanceToSqr(candidate) > 144) return "owner_far";
         if (phase != Phase.RESULT && candidate.pet().disqualified()) return "disqualified";
