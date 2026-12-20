@@ -161,6 +161,7 @@ final class HabitatHomes {
                     && predator.distanceToSqr(Vec3.atBottomCenterOf(den.entrance()))<16
                     && (predator.predator().pursuing(body)||den.contains(predator.blockPosition())))denFound=true;
         }
+        releaseLostHome();
         if(pendingDig!=null&&(!pendingDig.equals(digContext())||!o.vagrant()
                 ||o.entity().life().nutrition()<35||o.entity().life().energy()<30||level().isNight()))cancelVagrantProject();
     }
@@ -822,13 +823,33 @@ final class HabitatHomes {
                 reason,search.old,search.target==null?null:search.target.getBlockPos(),search.movers.size(),search.moved);
         if(search.createdTarget&&search.movedIds.isEmpty()&&currentCore(search.target)&&search.target.residentIds().isEmpty())search.target.dismantle();
         cancelRelocationSearch();relocationSearch=null;relocationHome=null;moveWait=1200;
-        if (search.moved==0 && (search.deficit.equals("destroyed")||search.deficit.equals("flooded"))) {
-            for(var id:search.movers)if(level().getEntity(id) instanceof YukkuriEntity mover&&search.old.equals(mover.habitat().address())) {
-                mover.habitat().release();
-                mover.life().releaseHome();
-            }
-        }
         return Result.NOT_FOUND;
+    }
+    /** How long a member lets a destroyed or flooded home stand in its memory before it gives the address up (longer than a household's pause between searches). */
+    private static final int LOST_HOME_PATIENCE=1500;
+    private int lostTicks;
+    /** Whether this member's own address is a destroyed or flooded home nobody in its household is still moving out of. */
+    private boolean homeLost() {
+        if(o.address()==null||o.unavailable())return false;
+        var why=deficit(o.shelter());
+        return why!=null&&(why.equals("destroyed")||why.equals("flooded"));
+    }
+    private boolean householdRelocating() {
+        var mate=mate();
+        if(mate!=null&&mate.habitat().relocating())return true;
+        var family=o.entity().family();
+        for(var id:new UUID[]{family.mother(),family.father()})
+            if(id!=null&&level().getEntity(id) instanceof YukkuriEntity parent&&parent.isAlive()&&parent.habitat().relocating())return true;
+        return false;
+    }
+    /** Each member lets go of a lost home by its own decision, once neither it nor its household is moving out of it. */
+    private void releaseLostHome() {
+        lostTicks=o.handlesLostHome()&&homeLost()&&relocationSearch==null&&!householdRelocating()?lostTicks+1:0;
+        if(lostTicks<LOST_HOME_PATIENCE)return;
+        lostTicks=0;
+        GameplayLog.limited(o.entity(),"habitat","lost_home_released",1200,"lost home released address={}",o.address());
+        o.release();
+        o.entity().life().releaseHome();
     }
     void tickDig() {
         while(digIndex<dig.cells().size()&&Burrowing.cleared(level(),dig.cells().get(digIndex))) {
