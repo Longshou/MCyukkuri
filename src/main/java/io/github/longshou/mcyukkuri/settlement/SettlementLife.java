@@ -399,12 +399,14 @@ public final class SettlementLife {
     }
 
     /**
-     * Plain tiredness (energy 12 to 25) does not stop a migrant that is still walking: it keeps going and rests in place at the
-     * next stop. Hunger, a full bladder, wetness, water and fire still do, and below 12 it has to sleep.
+     * Plain tiredness does not stop a migrant that is still walking: it keeps going, and its life goals rest it where it stands when
+     * it can (a quiet place, at energy 10) or it drops at 0 and resumes the march on waking. Hunger, a full bladder, wetness, water
+     * and fire still stop it. A tired member that merely stood by had no goal at all: the march refused it for need and nothing
+     * rested it.
      */
     private boolean tiredOnlyUrgent() {
         var life = entity.life();
-        return life.energy() < 25 && life.energy() >= 12 && life.nutrition() >= 30
+        return life.energy() < 25 && life.energy() > 0 && life.nutrition() >= 30
                 && life.toiletPressure() < 90
                 && !entity.isInWaterOrBubble() && !entity.isOnFire() && life.wetness() <= 40;
     }

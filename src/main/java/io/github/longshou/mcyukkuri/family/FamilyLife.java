@@ -1729,7 +1729,8 @@ public final class FamilyLife {
     /** An urgent need puts family aside, except a dependent young's hunger: that keeps it with its parents, who feed it or find food with it. */
     private boolean urgentNeed(){
         var life=entity.life();
-        if(!life.hasUrgentNeed())return false;
+        // A tired marcher still lifts and feeds its young (the same rule ParentCarry keeps); only rest ends the march.
+        if(!life.hasUrgentNeed()||entity.settlement().marchTiredOnly())return false;
         boolean hungerOnly=life.nutrition()<30&&life.energy()>=25&&life.toiletPressure() < 90&&life.wetness()<=40
                 &&!entity.isInWaterOrBubble()&&!entity.isOnFire();
         return adult()||!hungerOnly||!entity.childhood().shouldStayWithParents();
