@@ -430,8 +430,8 @@ public final class AgitationLife {
                 && entity.distanceToSqr(other) <= 144;
     }
     public boolean held() { return phase == Phase.HELD; }
-    /** The hunt or the act itself is under way (ordinary wants wait for it). */
-    boolean seizing() { return controlling && (phase == Phase.ALICE_APPROACH || phase == Phase.ALICE_ACT); }
+    /** The victim is pinned: the one irreversible stretch, bound until it ends (the hunt before it is only a want and yields). */
+    boolean pinned() { return controlling && phase == Phase.ALICE_ACT; }
     /** She is out after a target: her own errands and leisure wait until the hunt is over. */
     public boolean hunting() { return phase == Phase.ALICE_APPROACH; }
     private YukkuriEntity findTarget() {
@@ -724,8 +724,8 @@ public final class AgitationLife {
             if (life.phase() == Phase.HELD) return true;
             return (life.alicePhase() || life.phase() == Phase.ALICE_ACT) && life.available();
         }
-        /** A hunt or an act in progress is not walked away from by an ordinary want (a bed, a meal) that falls due mid-act. */
-        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(entity) || !entity.agitation().seizing(); }
+        /** Only the pinned act is not walked away from by an ordinary want (a bed, a meal); an emergency still breaks it. */
+        @Override public boolean isInterruptable() { return BehaviorContinuity.emergency(entity) || !entity.agitation().pinned(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void start() {
             var life = entity.agitation();

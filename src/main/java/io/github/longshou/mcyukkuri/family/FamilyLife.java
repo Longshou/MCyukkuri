@@ -1968,15 +1968,23 @@ public final class FamilyLife {
             if (a.visible() && child.family().exploring() && !child.life().hasUrgentNeed()) continue;
             boolean pickup = clear && carry.pickupWanted(child);
             boolean reunion = clear && carry.needsReunion(child);
+            boolean gather = bedtimeGather(id, a);
             if (!pickupOnly && call.hearsColdCry(id) && (!clear || !reached(child))) return new ChildSearch(id, false);
-            if (pickupOnly && !pickup) continue;
+            if (pickupOnly && !pickup && !gather) continue;
             if (clear && !pickup && !reunion && (child.settlement().canCatchUpOnFoot() || followingOnMarch(child))) continue;
             var admission = separation.admission(id, child, entity.duty().holds(Kind.WATCH));
-            if (!pickup && !reunion && !admission.warrantsSearch()) continue;
+            if (!pickup && !reunion && !gather && !admission.warrantsSearch()) continue;
             double distance = entity.distanceToSqr(at);
             if (distance < best) { closest = new ChildSearch(id, admission.startsVigil()); best = distance; }
         }
         return closest;
+    }
+
+    /** Her own bedtime: a young she last saw outside its home and cannot see now (a wall, the dark) is still where she saw it;
+     *  she goes to look and gather it by her own memory instead of lying down short of a young (目击原则: remembered, not read). */
+    private boolean bedtimeGather(UUID id, FamilySearchPolicy.Assessment a) {
+        var seen = headcount().memory().entry(id);
+        return entity.life().drowsy() && !a.visible() && a.protectedNear() && seen != null && !seen.observation().home();
     }
 
     private YukkuriEntity visibleChild(UUID id) {
