@@ -189,6 +189,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         if (body.social().greeting()) return ExecutorGate.Step.RUNNING;
         runner.tick();
         var result = runner.result();
+        body.family().headcount().departing(result == IntentRunner.Result.RUNNING && runner.intent() instanceof SetOut);
         if (result == IntentRunner.Result.RUNNING) return ExecutorGate.Step.RUNNING;
         runner = null;
         return result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST
@@ -206,6 +207,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             resumeAfterWait = s.countedAfterWait();
         }
         runner = null;
+        body.family().headcount().departing(false);
         if (r != null) r.stop(reason);
     }
 
