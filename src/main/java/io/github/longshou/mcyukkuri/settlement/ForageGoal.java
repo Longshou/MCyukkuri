@@ -65,7 +65,7 @@ public final class ForageGoal extends Goal {
     /** A search that came up empty here: neither scan nor sweep runs again until the body moves off, hunger widens it or a way opens. */
     private final HungerDrive.FruitlessSearch fruitless = new HungerDrive.FruitlessSearch();
     private final HungerFace.Hold faceHold = new HungerFace.Hold();
-    private final GoTo.Travel targetWalk = new GoTo.Travel(), sweepWalk = new GoTo.Travel();
+    private final GoTo.Travel targetWalk = new GoTo.Travel(), holderWalk = new GoTo.Travel();
     public ForageGoal(YukkuriEntity entity) {
         this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         // Scan budgeting must not delay ownership of the hunger-driven search.
@@ -208,9 +208,9 @@ public final class ForageGoal extends Goal {
             entity.getLookControl().setLookAt(holder, 20, 20);
             if (entity.distanceToSqr(holder) > 2.25) {
                 var near = holder;
-                sweepWalk.tick("forage_holder", entity, near.position(), 1.15, level().getGameTime() + 600, () -> entity.distanceToSqr(near) <= 2.25);
+                holderWalk.tick("forage_holder", entity, near.position(), 1.15, level().getGameTime() + 600, () -> entity.distanceToSqr(near) <= 2.25);
             } else {
-                sweepWalk.stop();
+                holderWalk.stop();
                 // Below the social ask's range nothing speaks for the stray: it pleads at the hand, and gives up sooner the hungrier
                 // and the less self-controlled it is (waits ~60..420 ticks), then ignores hands for a while.
                 parked++;
@@ -330,18 +330,11 @@ public final class ForageGoal extends Goal {
             if ((attendingHolder || elapsed % 10 == 3) && attendFood()) return;
             if (searchSpot != null && ForageThreat.threatZone(entity, searchSpot)) {
                 searchSpot = null;
-                sweepWalk.stop();
+                entity.getNavigation().stop();
             }
             // A sweep walk is walked to its end, not re-aimed every few blocks: a destination down the slope is then really
             // reached (re-aiming six blocks into every leg left a member circling a bare hill top until it starved).
-            if (searchSpot != null) {
-                var stand = Vec3.atBottomCenterOf(searchSpot);
-                var sweep = sweepWalk.tick("forage_sweep", entity, stand, searchSpeed(), level().getGameTime() + 600,
-                        () -> SurfaceApproach.arrived(entity, stand));
-                if (sweep == IntentRunner.Result.RUNNING) return;
-                searchSpot = null;
-            }
-            {
+            if (searchSpot == null || entity.getNavigation().isDone()) {
                 if (elapsed % 10 != 1) return;
                 searchSpot = null;
                 // A sweep reaches as far down as sideways: the walk itself is what carries a member above its food down
@@ -361,12 +354,12 @@ public final class ForageGoal extends Goal {
                             || !entity.family().allowsForageWalk(point)) { refused[1]++; continue; }
                     var candidate = BlockPos.containing(point);
                     if (ForageThreat.threatZone(entity, candidate)) { refused[2]++; continue; }
-                    if (entity.life().reachableAndBack(candidate)) { searchSpot = candidate; break; }
+                    if (entity.life().reachableAndBack(candidate) && entity.life().navigate(candidate,searchSpeed(),false)) { searchSpot = candidate; break; }
                     refused[3]++;
                 }
                 GameplayLog.limited(entity,"forage","search_path",200,
                         "search sweep destination={} moving={} nutrition={} rain={} elapsed={} reach={} refused(noPoint,step,threat,route)={}", () -> new Object[]{searchSpot,
-                        searchSpot != null,entity.life().nutrition(),level().isRainingAt(entity.blockPosition()),elapsed,reach,java.util.Arrays.toString(refused)});
+                        !entity.getNavigation().isDone(),entity.life().nutrition(),level().isRainingAt(entity.blockPosition()),elapsed,reach,java.util.Arrays.toString(refused)});
                 // Nothing to eat in reach and nowhere to walk: that is a fact about this ground, not a reason to ask again in ten ticks.
                 // The search ends (canContinueToUse) and stays ended while it would run unchanged. A refusal by a threat zone is no
                 // fact about the ground (the threat passes), so it is not remembered.
@@ -403,7 +396,7 @@ public final class ForageGoal extends Goal {
     @Override public void stop() {
         SearchBudget.cancel(level(),entity,Purpose.FORAGE,0);
         targetWalk.stop();
-        sweepWalk.stop();
+        holderWalk.stop();
         running = false; searchSpot = null; scanMissed = false; attendingHolder = false; faceHold.reset();
         target = null; entity.getNavigation().stop();
     }
