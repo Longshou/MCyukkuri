@@ -163,14 +163,17 @@ class ShippedSignatures(unittest.TestCase):
             self.assertEqual(self.kind(scene, text), 'KNOWN', text)
 
     def test_the_fixed_face_signatures_are_now_new(self):
-        # These were ledger entries removed when the shared face-rule fix landed; a recurrence is a regression, not known.
+        # These were ledger entries removed when the shared face-rule fix landed or the scene stabilized (#21 at 100be2065a);
+        # a recurrence is a regression, not known.
         for scene, text in (
                 ("hat_sever_tearful", "normal: a beat showed another face than the declared one: ['give_way_notice shown=pursed declared=surprise']"),
                 ("hat_sever_tearful", "x: a beat showed another face than the declared one: ['rebuff_turn_back shown=teary_tongue declared=cry']"),
                 ('toy_contest', 'toy beat=contest_won showed pursed, declared smug'),
                 ('toy_contest', 'the slide contest winner did not start playing after the verdict'),
                 ('hatless_scorn', 'beat face mismatch actor=ab-12 beat=scorn_jeer shown=closed_smile declared=smug'),
-                ('park_wait_switch', 'wait_impatient beat wait_watch showed face=happy instead of declared=sparkle with no holder')):
+                ('park_wait_switch', 'wait_impatient beat wait_watch showed face=happy instead of declared=sparkle with no holder'),
+                ('park_wait_switch', r'missing /uuid=3b4f4afd-d8d8-6bbe-7e35-1e7e10fa1f8a [^\n]*facility session ended kind=(?:SLIDE|CERAMIC)[^\n]*completed=true\b/'),
+                ('park_wait_switch', 'wait_impatient did not switch to and complete another free facility after wait_give_up')):
             self.assertEqual(self.kind(scene, text), 'NEW', text)
 
     def test_a_different_failure_of_the_same_scene_is_new(self):
