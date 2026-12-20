@@ -492,8 +492,9 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
             var between = child.position().add(toward.scale((body.getBbWidth() + child.getBbWidth()) * .5));
             if (SurfaceApproach.walkResult(body, between, child, 1) != SurfaceApproach.Result.BLOCKED) return;
         }
-        var result = refugeTravel.tick("home_refuge", body, Vec3.atBottomCenterOf(home.refuge), 1,
-                body.level().getGameTime() + 200, () -> body.blockPosition().distSqr(home.refuge) <= 2);
+        BlockPos refuge = home.refuge;
+        var result = refugeTravel.tick("home_refuge", body, Vec3.atBottomCenterOf(refuge), 1,
+                body.level().getGameTime() + 200, () -> body.blockPosition().distSqr(refuge) <= 2);
         if ((result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST)
                 && body.blockPosition().distSqr(home.refuge) > 2
                 && intruder instanceof YukkuriEntity peer) body.fleeFrom(peer);

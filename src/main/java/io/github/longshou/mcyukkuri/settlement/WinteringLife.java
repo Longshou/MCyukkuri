@@ -120,8 +120,9 @@ public final class WinteringLife {
         staying = reached(target);
         if (staying) { travel.stop(); entity.getNavigation().stop(); }
         else {
-            var move = travel.tick("winter_shelter", entity, Vec3.atBottomCenterOf(target), 1,
-                    level().getGameTime() + Math.max(1, 400 - elapsed), () -> reached(target));
+            BlockPos bed = target;
+            var move = travel.tick("winter_shelter", entity, Vec3.atBottomCenterOf(bed), 1,
+                    level().getGameTime() + Math.max(1, 400 - elapsed), () -> reached(bed));
             if (move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST) { stop(); return ExecutorGate.Step.FAILED; }
         }
         return ExecutorGate.Step.RUNNING;
