@@ -97,15 +97,23 @@ final class SetOut implements Intent {
     private final Map<UUID, String> attempts = new LinkedHashMap<>();
     /** Told the young her hull newly left ashore (the account of every child she leaves is her headcount's own). */
     private final Consumer<Map<UUID, String>> left;
-    /** The bank gather call is over for this outing; the current departure checkpoint found a gap ready for the competing count_young offer. */
-    private boolean gatherDone, countReady;
+    /** The bank gather call is over for this outing; the current departure checkpoint found a gap ready for the competing count_young offer;
+     *  the bank, aboard and post-wait count checkpoints each run at most once per setting out (preserved across the Count handoff). */
+    private boolean gatherDone, countReady, countedAshore, countedAboard, countedAfterWait;
     /** End of the one bounded wait for a young getting ready to convoy, or zero before she first sees one. */
     private long convoyUntil;
 
     SetOut(YukkuriEntity owner, Consumer<Map<UUID, String>> left) {
+        this(owner, left, false, false, false);
+    }
+
+    SetOut(YukkuriEntity owner, Consumer<Map<UUID, String>> left, boolean countedAshore, boolean countedAboard, boolean countedAfterWait) {
         this.owner = owner;
         this.started = owner.level().getGameTime();
         this.left = left;
+        this.countedAshore = countedAshore;
+        this.countedAboard = countedAboard;
+        this.countedAfterWait = countedAfterWait;
     }
 
     @Override public String id() { return "set_out"; }
@@ -255,6 +263,9 @@ final class SetOut implements Intent {
     private static boolean returns(String reason) { return "hull_full".equals(reason) || "ferry_stay".equals(reason); }
 
     boolean countReady() { return countReady; }
+    boolean countedAshore() { return countedAshore; }
+    boolean countedAboard() { return countedAboard; }
+    boolean countedAfterWait() { return countedAfterWait; }
 
     /** Updates perception, issues any due ferry stay order ashore, and yields to the competing {@code count_young} offer when a gap opens. */
     private List<Supplier<Step>> yieldForCountOrOrder() {
@@ -398,10 +409,11 @@ final class SetOut implements Intent {
                         .map(y -> y.getUUID() + "@" + GameplayLog.at(y.position())).toList());
             }
             // Before the hat goes down: issue any due ferry stay order and yield if a missing child needs the competing count_young offer.
-            if (edge != null) {
+            if (edge != null && !countedAshore) {
                 var check = yieldForCountOrOrder();
                 if (check != null) return check;
                 if (owner.family().headcount().seekingAny()) return null;
+                countedAshore = true;
             }
             return place(owner);
         }
@@ -413,48 +425,62 @@ final class SetOut implements Intent {
         }
         // A hull the landing left moored at this bank is still the hull she is about to sit in: children who stay with the
         // food are told where they stand before she steps aboard (from the brim she is no longer ashore to read it).
-        if (AquaticLife.ashore(owner)) {
+        if (AquaticLife.ashore(owner) && !countedAshore) {
             var check = yieldForCountOrOrder();
             if (check != null) return check;
             if (owner.family().headcount().seekingAny()) return null;
+            countedAshore = true;
         }
         var dependent = dependentAshore(hat);
         if (!dependent.isEmpty()) return load(hat, dependent);
         if (!hat.settled(owner)) return Ferry.hopAboard(owner, hat, beckoning);
-        var checkAboard = yieldForCountOrOrder();
-        if (checkAboard != null) return checkAboard;
-        if (owner.family().headcount().seekingAny()) return null;
-        if (satisfied()) return List.of(() -> new Step.Wait(() -> true, 1, null));
-        long now = owner.level().getGameTime();
-        if (boardWaitUntil == 0) boardWaitUntil = now + WAIT_YOUNG;
-        if (now < boardWaitUntil) {
-            // A child can see one parent's departing hull and miss the other parent's moored one.
-            // Invite visible stragglers during the same boarding wait, once each, as on the bank.
-            BooleanSupplier over = () -> satisfied() || !dependentAshore(hat).isEmpty()
-                    || owner.level().getGameTime() >= boardWaitUntil;
-            return gatherCall(over, () -> owner.family().headcount().perceivedNow().stream()
-                    .filter(y -> AquaticLife.ashore(y) && staying(y) == null).toList());
-        }
-        var awaited = awaitedYoung(hat);
-        // Never pull the hull out from under an awaited child already on its way aboard (walking to the stand or mid-hop):
-        // one bounded grace covers its active boarding approach.
-        if (awaited.stream().anyMatch(y -> boarding(y, hat))) {
-            if (boardingUntil == 0) boardingUntil = now + WAIT_YOUNG;
-            if (now < boardingUntil) {
-                long left = Math.max(1, boardingUntil - now);
-                return List.of(() -> new Step.Wait(() -> satisfied() || !dependentAshore(hat).isEmpty()
-                        || awaitedYoung(hat).stream().noneMatch(y -> boarding(y, hat))
-                        || owner.level().getGameTime() >= boardingUntil, (int) left + 20, Behaviors.BOAT_DRIFT));
+        if (!countedAboard) {
+            var checkAboard = yieldForCountOrOrder();
+            if (checkAboard != null) {
+                if (countReady) countedAboard = true;
+                return checkAboard;
             }
+            if (owner.family().headcount().seekingAny()) return null;
+            countedAboard = true;
         }
-        // The boarding wait elapsed: if a remembered nearby child dropped out of sight, yield to the competing count_young offer.
-        var afterWait = yieldForCountOrOrder();
-        if (afterWait != null) return afterWait;
-        if (owner.family().headcount().seekingAny()) return null;
+        if (satisfied()) return List.of(() -> new Step.Wait(() -> true, 1, null));
+        if (!countedAfterWait) {
+            long now = owner.level().getGameTime();
+            if (boardWaitUntil == 0) boardWaitUntil = now + WAIT_YOUNG;
+            if (now < boardWaitUntil) {
+                // A child can see one parent's departing hull and miss the other parent's moored one.
+                // Invite visible stragglers during the same boarding wait, once each, as on the bank.
+                BooleanSupplier over = () -> satisfied() || !dependentAshore(hat).isEmpty()
+                        || owner.level().getGameTime() >= boardWaitUntil;
+                return gatherCall(over, () -> owner.family().headcount().perceivedNow().stream()
+                        .filter(y -> AquaticLife.ashore(y) && staying(y) == null).toList());
+            }
+            var awaited = awaitedYoung(hat);
+            // Never pull the hull out from under an awaited child already on its way aboard (walking to the stand or mid-hop):
+            // one bounded grace covers its active boarding approach.
+            if (awaited.stream().anyMatch(y -> boarding(y, hat))) {
+                if (boardingUntil == 0) boardingUntil = now + WAIT_YOUNG;
+                if (now < boardingUntil) {
+                    long left = Math.max(1, boardingUntil - now);
+                    return List.of(() -> new Step.Wait(() -> satisfied() || !dependentAshore(hat).isEmpty()
+                            || awaitedYoung(hat).stream().noneMatch(y -> boarding(y, hat))
+                            || owner.level().getGameTime() >= boardingUntil, (int) left + 20, Behaviors.BOAT_DRIFT));
+                }
+            }
+            // The boarding wait elapsed: if a remembered nearby child dropped out of sight, yield to the competing count_young offer.
+            var afterWait = yieldForCountOrOrder();
+            if (afterWait != null) {
+                if (countReady) countedAfterWait = true;
+                return afterWait;
+            }
+            if (owner.family().headcount().seekingAny()) return null;
+            countedAfterWait = true;
+        }
+        long now = owner.level().getGameTime();
         // The look can reveal a dependent that could never take the hop on its own.
         dependent = dependentAshore(hat);
         if (!dependent.isEmpty()) return load(hat, dependent);
-        awaited = awaitedYoung(hat);
+        var awaited = awaitedYoung(hat);
         for (var y : awaited)
             if (owner.family().headcount().perceivesNow(y) && AquaticLife.jumper(y)
                     && !AquaticLife.aboard(y, hat) && staying(y) == null) attempts.put(y.getUUID(), "did_not_board");
