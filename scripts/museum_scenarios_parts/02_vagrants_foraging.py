@@ -254,7 +254,7 @@ def _stray_child_flight(window, trace):
     if not hit or hit[2] not in ('FLEE', 'FREEZE'):
         return 'The baby must flee or briefly freeze on the first hit'
     tick, stance, duration, key = int(hit[1]), hit[2], int(hit[3]), hit[4]
-    lines = re.findall(rf'\[speech\][^\n]* uuid={_stray_child_log} t={tick} [^\n]* line event=(\S+) key=(\S+)', window)
+    lines = re.findall(rf'\[speech\][^\n]* uuid={_stray_child_log} t={tick} [^\n]* line event=(\S+) (?:line=\S+ )?key=(\S+)', window)
     if lines != [('wounded' if stance == 'FLEE' else 'hurt_freeze', key)]:
         return f'The struck baby must give one cry matching {stance}: {lines}'
     mother = _stray_mother_log
