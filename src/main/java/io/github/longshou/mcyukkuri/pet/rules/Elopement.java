@@ -273,6 +273,8 @@ final class Elopement {
                     if (!SurfaceApproach.at(wild, edge)) { move(wild, edge, null); return; }
                     if (!wild.hasLineOfSight(pet) || watched(pet, wild)) { end("no_private_call"); return; }
                     SurfaceApproach.halt(wild);
+                    // Wait for the caller's own speech gap to open instead of firing an unvoiced call (as ChildCall and ConscienceGoal do).
+                    if (wild.nextSpeech(2) > now) { wild.getLookControl().setLookAt(pet, 30, 30); return; }
                     boolean spoke = PetScenes.say(wild, YukkuriAction.BANK_BECKON, "happy", "elope_invite", pet);
                     GameplayLog.event(wild, "rules", "tryst call pet={} at={} yard={} spoke={}", pet.getUUID(), wild.position(), yard, spoke);
                     since = now; phase = Phase.CALL;

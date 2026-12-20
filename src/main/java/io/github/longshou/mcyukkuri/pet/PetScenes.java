@@ -53,7 +53,10 @@ public final class PetScenes {
     /** Report only intelligible words actually delivered, including when a speaker can only babble. */
     public static boolean say(YukkuriEntity y, YukkuriAction action, String face, String event, Entity look) {
         if (look != null) y.getLookControl().setLookAt(look, 30, 30);
-        if (!y.showReaction(action, face, "", action.durationTicks(), FaceRules.Tier.ofTicks(action.durationTicks()))
+        if (y.nextSpeech(2) > y.level().getGameTime()) return false;
+        var clipTier = FaceRules.Tier.ofTicks(action.durationTicks());
+        var tier = clipTier.compareTo(FaceRules.Tier.MEDIUM) < 0 ? FaceRules.Tier.MEDIUM : clipTier;
+        if (!y.showReaction(action, face, "", action.durationTicks(), tier)
                 || !y.speakCueTo(BadgeSocial.reactionLine(y, event, look), null, 2, look)) return false;
         var line = NativeDialogue.byKey(y.getDialogueKey());
         return line != null && (line.events().contains(event)
