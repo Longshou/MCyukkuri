@@ -64,9 +64,9 @@ public final class GroupInteractionGoal {
     public void interrupt() { stop(); defense.stop(); }
     public boolean active() { return bout!=null&&!bout.ended; }
     /** These two bodies intend to meet, even between the closing steps when neither has a route. */
-    public boolean facingContestant(YukkuriEntity peer) {
-        return active() && bout.kind == Kind.CONTEST && peer.groupInteraction().bout == bout && entity != peer
-                && bout.contest != null && bout.contest.facingOff();
+    public boolean meeting(YukkuriEntity peer) {
+        return active() && peer.groupInteraction().bout == bout && entity != peer
+                && (bout.kind != Kind.CONTEST || bout.contest != null && bout.contest.facingOff());
     }
     /** Verified contact already accumulated by the running bout; observation only. */
     public int contactProgress() { return active() ? bout.contactTicks : 0; }
