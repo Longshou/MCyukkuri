@@ -60,7 +60,7 @@ public final class FamilyFeedingContact {
         double heightSlack = Math.abs(caregiver.getBbHeight() - child.getBbHeight()) * .5;
         // The mouths meet over a band of distances: the nominal stand first, then the farthest the reach admits, for a young
         // standing on a rim whose near side leaves no sole room at the nominal distance.
-        for (double distance : new double[]{standingDistance(caregiver, child), mouthDistance(caregiver, child) - .01}) {
+        for (double distance : new double[]{standingDistance(caregiver, child), mouthDistance(caregiver, child) - SurfaceApproach.ARRIVAL}) {
             var stand = SurfaceApproach.beside(caregiver, child, distance,
                     MAX_MOUTH_HEIGHT_DELTA + heightSlack, Double.POSITIVE_INFINITY,
                     at -> standFits(caregiver, at, child, child.position()));
