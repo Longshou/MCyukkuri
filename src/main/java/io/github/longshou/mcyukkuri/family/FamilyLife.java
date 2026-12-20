@@ -2280,7 +2280,8 @@ public final class FamilyLife {
                 if(searchChild!=null)tickLandChildSearch();
                 else {
                     if(searchAt==null||entity.distanceToSqr(searchAt)<2){stop();return;}
-                    var result=route.tick("search_walk",entity,searchAt,.9,level().getGameTime()+240-taskTicks,()->entity.distanceToSqr(searchAt)<2);
+                    var at=searchAt;
+                    var result=route.tick("search_walk",entity,at,.9,level().getGameTime()+240-taskTicks,()->entity.distanceToSqr(at)<2);
                     if(result!=IntentRunner.Result.RUNNING)stop();
                 }
             }
