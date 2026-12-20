@@ -197,7 +197,7 @@ public final class FoundShelter implements MotorOwner {
         }
         var life = body.life();
         if (life.planWaitTicks() == 0 && body.family().hearsColdCry()) return List.of();
-        if (!body.isPassenger()) {
+        if (!body.isPassenger() && now() >= nextScan && !body.isOnFire() && !body.operations().active()) {
             var inside = ShelterBlock.foundInterior(level(), body.blockPosition());
             if (inside != null)
                 return List.of(Desire.offer(DOMAIN, "inside", inside.getBlockPos(), 90, 0, Tier.ORDINARY,
@@ -549,8 +549,8 @@ public final class FoundShelter implements MotorOwner {
 
     /** The passive clock's look (YukkuriLife.tick): remember a roof or gap it can walk to, so the errand is only offered once one is known. */
     public void look() {
-        if (phase == null && shelter == null && gap == null && now() >= nextScan && looking()) {
-            nextScan = now() + 80;
+        if (phase == null && shelter == null && gap == null && now() >= nextScan && looking()
+                && ShelterBlock.foundInterior(level(), body.blockPosition()) == null) {
             seen.look(now(), 80, 100, this::survey);
         }
     }
