@@ -265,7 +265,7 @@ final class Elopement {
             if (familyCheck && (HouseholdProtection.protectedAt(level(pet), BlockPos.containing(edge))
                     || HouseholdProtection.protectedAt(level(pet), BlockPos.containing(yard))
                     || HouseholdProtection.protectedAt(level(pet), wild.blockPosition()))) { chase("repellent", null); return; }
-            if (actor == pet && crossedAt >= 0 && flat(pet.position(), yard) > 64 && HumanSight.watching(pet))
+            if (actor == pet && crossedAt >= 0 && flat(pet.position(), yard) > 64 && watched(pet, pet))
                 pet.pet().conscience().witnessedYard(crossedAt);
             if (phase == Phase.LEAVE && (!pet.hasLineOfSight(wild) || pet.distanceToSqr(wild) > 256)) { end("partner_lost"); return; }
             switch (phase) {

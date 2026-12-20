@@ -583,7 +583,9 @@ public final class PetLife {
         }
 
         @Override protected boolean eligible() {
-            return animal.pet().now() >= animal.pet().nextVigilCheck && keepsVigil() && !animal.duty().claimed();
+            var held = animal.drive().held();
+            return (held != null && held.executor() == this || animal.pet().now() >= animal.pet().nextVigilCheck)
+                    && keepsVigil() && !animal.duty().claimed();
         }
 
         @Override protected List<Desire> wants() {
