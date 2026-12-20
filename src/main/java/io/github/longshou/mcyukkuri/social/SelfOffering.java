@@ -7,7 +7,6 @@ import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
-import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Rendezvous;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
@@ -59,13 +58,15 @@ public final class SelfOffering extends DriveGoal {
     private static final int MEET_WINDOW = 600;
     /** How far apart the two stand once they meet, beyond their half-widths (blocks). */
     private static final double MEET_GAP = 0.45;
+    /** How near its own stand each body must be for the meeting to stand (blocks). */
+    private static final double MEET_REACH = 0.6;
     /** How long it has watched its child starve before the gift comes up at all: time enough for a meal or its other parent's care to come first. */
     private static final int PATIENCE = 600;
     private static final int MAX_WITNESS_PLEAS = 2;
     private final YukkuriEntity entity;
     /** The offering as the offerer's side of a meeting; null when none is going on. */
     @Nullable private OfferingMeeting meeting;
-    /** The meeting site both bodies walk to, each by its own decision: this body here, the recipient through {@link #meetingRoute}. */
+    /** The meeting site both bodies walk to, each by its own decision: this body through {@code forA}, the recipient to its stand by its own attendance. */
     @Nullable private Rendezvous rendezvous;
     @Nullable private IntentRunner walk;
     private long meetBy;
@@ -94,9 +95,8 @@ public final class SelfOffering extends DriveGoal {
     public boolean insisting() { return at(OfferingMeeting.Stage.INSIST); }
     public boolean cracked() { return crackFired; }
     public int phaseTicks() { return meeting == null ? 0 : meeting.held(); }
-    /** The stand this offerer meets its recipient at, while the meeting is on; the recipient's route to it is {@link #meetingRoute}. */
+    /** The stand this offerer meets its recipient at, while the meeting is on (the recipient walks to it by its own attendance). */
     @Nullable public Vec3 meetingStand() { return rendezvous == null || !gathering() ? null : rendezvous.site().b(); }
-    @Nullable public Intent meetingRoute() { return rendezvous == null || !gathering() ? null : rendezvous.forB(); }
     @Nullable public UUID offerId() { return offerId; }
     @Nullable public YukkuriEntity recipientEntity() {
         if (child != null && child.isAlive()) return child;
@@ -390,7 +390,7 @@ public final class SelfOffering extends DriveGoal {
         entity.getLookControl().setLookAt(child, 30, 30);
         var before = m.stage();
         // The meeting is made when both stand at the site; once held, it lasts while the two are near and in sight.
-        boolean met = before == OfferingMeeting.Stage.CALL ? rendezvous.satisfied() : entity.distanceToSqr(child) <= 6 && entity.hasLineOfSight(child);
+        boolean met = before == OfferingMeeting.Stage.CALL ? standing() : entity.distanceToSqr(child) <= 6 && entity.hasLineOfSight(child);
         if (before == OfferingMeeting.Stage.CALL && !met) walk();
         boolean late = walkBlocked || level().getGameTime() >= meetBy;
         boolean rescued = alreadyRescued(child);
@@ -434,6 +434,13 @@ public final class SelfOffering extends DriveGoal {
             case GIVE -> give();
             case NONE -> { }
         }
+    }
+    /** Both bodies stand at their own side of the site (to within a step, whichever way each faces) and see each other. */
+    private boolean standing() {
+        var site = rendezvous.site();
+        return entity.position().subtract(site.a()).horizontalDistance() <= MEET_REACH
+                && child.position().subtract(site.b()).horizontalDistance() <= MEET_REACH
+                && entity.hasLineOfSight(child) && child.hasLineOfSight(entity);
     }
     /** Not at the site yet: this body walks its own side of the meeting (the recipient walks its own by its own decision). */
     private void walk() {

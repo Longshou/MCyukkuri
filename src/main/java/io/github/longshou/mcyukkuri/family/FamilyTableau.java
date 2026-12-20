@@ -4,11 +4,9 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.social.Temperament;
-import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Rendezvous;
 import java.util.ArrayList;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -73,18 +71,13 @@ public final class FamilyTableau {
         boolean available(Vec3 at) { return !rejected.contains(at); }
 
         Result tick(YukkuriEntity self, YukkuriEntity centre, Supplier<Vec3> choose, double drift, long deadline) {
-            return tick(self, centre, choose, at -> Rendezvous.attend(self, centre, at, deadline), drift);
-        }
-
-        /** As above, with the intent that walks to a chosen stand given by {@code route} (a stand a shared meeting site already fixes). */
-        Result tick(YukkuriEntity self, YukkuriEntity centre, Supplier<Vec3> choose, Function<Vec3, Intent> route, double drift) {
             if (stand != null && anchor.distanceTo(centre.position()) > 1.5) clear();
             if (arrived() && self.position().subtract(stand).horizontalDistance() <= drift) return Result.STAYING;
             if (runner == null) {
                 if (stand == null) stand = choose.get();
                 if (stand == null) return Result.NO_SLOT;
                 anchor = centre.position();
-                runner = new IntentRunner(self, route.apply(stand), "attendance");
+                runner = new IntentRunner(self, Rendezvous.attend(self, centre, stand, deadline), "attendance");
                 runner.start();
             }
             runner.tick();

@@ -5,8 +5,6 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.intent.Conductor;
-import io.github.longshou.mcyukkuri.intent.Intent;
-import io.github.longshou.mcyukkuri.intent.Rendezvous;
 import io.github.longshou.mcyukkuri.mind.GriefMath;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -168,7 +166,8 @@ final class OfferingAttendance implements TableauAttendee {
         var p = parent();
         if (p == null) return;
         double drift = recipient ? RECIPIENT_DRIFT : DRIFT;
-        var result = meeting.tick(e, p, () -> chooseSlot(e, p), at -> route(e, p, at), drift);
+        if (recipient) tickRecipient(e, p);
+        var result = meeting.tick(e, p, () -> chooseSlot(e, p), drift, begun + LIMIT);
         e.getLookControl().setLookAt(p, 20, 20);
         switch (result) {
             case NO_SLOT -> { giveUp(p, "no_slot"); return; }
@@ -180,14 +179,7 @@ final class OfferingAttendance implements TableauAttendee {
             case STAYING -> { }
         }
         o.face(SurfaceApproach.yaw(e.position(), p.position()));
-        if (recipient) tickRecipient(e, p);
-        else tickOnlooker(e, p);
-    }
-
-    /** The recipient's way to the stand the offerer's meeting fixed is that meeting's own route; any other stand is an ordinary ring walk. */
-    private Intent route(YukkuriEntity e, YukkuriEntity p, Vec3 at) {
-        var shared = recipient && at.equals(p.offering().meetingStand()) ? p.offering().meetingRoute() : null;
-        return shared != null ? shared : Rendezvous.attend(e, p, at, begun + LIMIT);
+        if (!recipient) tickOnlooker(e, p);
     }
 
     /** The recipient's own response to what it hears and sees of the offering: it cries refusal or asks, and the loss it feels is its own. */
