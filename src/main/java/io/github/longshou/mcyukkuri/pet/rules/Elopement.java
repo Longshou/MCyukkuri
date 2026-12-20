@@ -94,7 +94,6 @@ final class Elopement {
         return body.status().identity().wild() && body.family().pentUp() > 40;
     }
 
-    Object offerTarget() { return visit == null ? null : visit.peer(body).getUUID(); }
     Object offerState() { return visit == null ? "idle" : visit.phase; }
 
     boolean choose() {

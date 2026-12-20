@@ -29,7 +29,7 @@ public final class TrystGoal extends DriveGoal {
 
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
-        return List.of(Desire.offer("rules", "tryst", departure().offerTarget(), WANT, 0, Tier.ORDINARY,
+        return List.of(Desire.offer("rules", "tryst", null, WANT, 0, Tier.ORDINARY,
                 () -> List.of(body.blockPosition(), departure().offerState()), () -> "tryst"));
     }
 

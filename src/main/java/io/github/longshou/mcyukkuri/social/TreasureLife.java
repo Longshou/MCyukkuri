@@ -206,7 +206,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
         double want = !carried().isEmpty() ? 72 : wantsJunk() ? 46 : 44;
-        return List.of(Desire.offer("social", "treasure", target == null ? null : target.getUUID(), want, 0, Tier.ORDINARY,
+        return List.of(Desire.offer("social", "treasure", null, want, 0, Tier.ORDINARY,
                 () -> List.of(entity.blockPosition(), !carried().isEmpty()), () -> "treasure"));
     }
 

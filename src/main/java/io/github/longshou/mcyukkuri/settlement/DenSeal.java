@@ -689,7 +689,7 @@ public final class DenSeal {
     }
 
     public static final class FamilyGoal extends DriveGoal {
-        private static final double OPEN_WANT = 72, SEAL_WANT = 70;
+        private static final double OPEN_WANT = 80, SEAL_WANT = 78;
         private final YukkuriEntity y;
         public FamilyGoal(YukkuriEntity y) {
             super(y);

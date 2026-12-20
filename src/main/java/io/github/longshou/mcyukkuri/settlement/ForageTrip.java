@@ -350,7 +350,7 @@ public final class ForageTrip extends DriveGoal {
     @Override protected List<Desire> wants() {
         if (!canOffer()) return List.of();
         double want = phase != Phase.NONE || !load().isEmpty() || wild() && CommonHunt.drafted(entity) != null ? 65 : 60;
-        return List.of(Desire.offer("forage", "trip", dest, want, 0, Tier.ORDINARY,
+        return List.of(Desire.offer("forage", "trip", null, want, 0, Tier.ORDINARY,
                 () -> List.of(entity.blockPosition(), phase, load().getCount()), () -> "phase=" + phase));
     }
 
