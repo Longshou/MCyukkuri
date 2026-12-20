@@ -225,6 +225,7 @@ public final class YukkuriLife {
     /** Approach budget of the current drink or food walk in ticks: a base plus what the walk needs at a walking pace (the planned route
      *  once the stand is chosen, the straight distance before). */
     private int pursuitLimit = 240;
+    private double dishLastRouteLength = Double.POSITIVE_INFINITY;
     private boolean useBowlNicely;
     /** True while the body's current PUFF reaction is its own dish guard (a warn at an approacher or a claim on arrival). */
     private boolean dishPuffing;
@@ -593,7 +594,7 @@ public final class YukkuriLife {
     }
 
     private void rememberBoarding(BlockPos bed, Vec3 stand) {
-        var blockers = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(entity.getBbWidth()),
+        var blockers = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(entity.getBbWidth() + .25),
                 peer -> blocksBoarding(peer, stand));
         failedBoarding = new FailedBoarding(bed, entity.position(), stand, blockers.isEmpty() ? null : blockers.getFirst().getUUID(),
                 blockers.isEmpty() && SurfaceApproach.clearLastStep(entity, stand));
@@ -601,7 +602,11 @@ public final class YukkuriLife {
 
     public boolean walkToBed(BlockPos bed, Vec3 position, double speed) {
         // Held by nest-mates on the seat or in the way: the walk is given up and the body settles where it stands.
-        if (entity.childhood().shouldStayWithParents() && bedWatch.stalled(entity)) { SurfaceApproach.halt(entity); return false; }
+        if (entity.childhood().shouldStayWithParents() && bedWatch.stalled(entity)) {
+            if (FamilyNest.shared(entity, bed)) rememberBoarding(bed, position);
+            SurfaceApproach.halt(entity);
+            return false;
+        }
         SurfaceApproach.walk(entity, position, speed);
         if (entity.childhood().shouldStayWithParents() && SurfaceApproach.lastResult(entity, position) == SurfaceApproach.Result.BLOCKED) {
             var reason = SurfaceApproach.why(entity, position);
@@ -1497,7 +1502,7 @@ public final class YukkuriLife {
     /** An offer of one want. Its refusal facts are the body's block and what that want itself turns on: its own need band and the target
      *  the offer already found. A start that fails is not tried again until one of them changes. */
     private void want(List<Desire> out, Want want, double desire, String why, Object... facts) {
-        var world = new ArrayList<Object>(facts.length + 1);
+        var world = new ArrayList<Object>(facts.length + 2);
         world.add(entity.blockPosition());
         world.add(hasUrgentNeed());
         Collections.addAll(world, facts);
@@ -1532,22 +1537,34 @@ public final class YukkuriLife {
         if (!penned && canEat()) {
             double hunger = NeedDesire.meal(nutrition);
             // A pending care of the young is not pushed aside by a long walk to the winter stock.
-            if ((temperature.unsafeSleep() || hasUrgentNeed() || !familyCareDue()) && entity.wintering().wantsMeal())
-                want(out, Want.WINTER_MEAL, hunger + 2, "winter_stock", band(nutrition));
-            boolean planned = maySeekFood() && mealPlan() != null;
-            if (maySeekFood() && (planned
+            if (temperature.unsafeSleep() || hasUrgentNeed() || !familyCareDue()) {
+                var winterTarget = entity.wintering().mealTarget();
+                if (winterTarget != null) want(out, Want.WINTER_MEAL, hunger + 2, "winter_stock", band(nutrition), winterTarget);
+            }
+            boolean maySeek = maySeekFood();
+            boolean planned = maySeek && mealPlan() != null;
+            if (maySeek && (planned
                     || EventHooks.canEntityGrief(level(), entity) && !refusedServingAtReach().isEmpty())) want(out, Want.MEAL, hunger, "nutrition=" + Math.round(nutrition), band(nutrition), planned);
         }
         if (!penned && nutrition < 30 && canEat() && level().getGameTime() >= cropSearchAfter
-                && Grazing.streetForager(entity) && EventHooks.canEntityGrief(level(), entity) && Grazing.nearbyCrop(entity) != null)
-            want(out, Want.CROP, 50, "crop", band(nutrition));
+                && Grazing.streetForager(entity) && EventHooks.canEntityGrief(level(), entity)) {
+            var crop = Grazing.nearbyCrop(entity);
+            if (crop != null) want(out, Want.CROP, 50, "crop", band(nutrition), crop);
+        }
         if (entity.family().followsShelterLead()) return;
         if (!penned) {
             double errand = NeedDesire.errand(nutrition);
             boolean provisioning = entity.forageTrip().provisioningFirst();
-            if (!provisioning && stallTheft.wants()) want(out, Want.STALL, errand + 2, "stall", band(nutrition));
-            if (!provisioning && denRaid.wants()) want(out, Want.RAID, errand + 1, "den", band(nutrition));
-            if (EventHooks.canEntityGrief(level(), entity) && garbage.wants()) want(out, Want.GARBAGE, errand, "bin", band(nutrition));
+            if (!provisioning) {
+                var stallStand = stallTheft.wantedStand();
+                if (stallStand != null) want(out, Want.STALL, errand + 2, "stall", band(nutrition), stallStand.block(), stallStand.side());
+                var raidSite = denRaid.wantedSite();
+                if (raidSite != null) want(out, Want.RAID, errand + 1, "den", band(nutrition), raidSite);
+            }
+            if (EventHooks.canEntityGrief(level(), entity)) {
+                var binTarget = garbage.wantedTarget();
+                if (binTarget != null) want(out, Want.GARBAGE, errand, "bin", band(nutrition), binTarget.get(0), binTarget.get(1));
+            }
         }
         var begged = eligibleForFoodBeg() ? findBegPlayer() : null;
         if (begged != null) want(out, Want.BEG, NeedDesire.errand(nutrition) - 3, "beg", band(nutrition), begged.getUUID());
@@ -1556,7 +1573,8 @@ public final class YukkuriLife {
             want(out, Want.BED_CLAIM, 34, "bed", band(energy), restTime(), comfortDue(), home.nextBedSearch());
         boolean restAllowed = !entity.isPassenger() && homeProvider().ordinaryRestAllowed(this);
         if (restAllowed && entity.outing().restsHere()) want(out, Want.OUTING_REST, 46, "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
-        if (restAllowed && wantsOrdinarySleep() && (!temperature.unsafeSleep() || coldPaperSleepAllowed()))
+        if (restAllowed && wantsOrdinarySleep() && (!temperature.unsafeSleep() || coldPaperSleepAllowed())
+                && (!ParentCarry.awaitsCarrier(entity) || energy <= 10))
             want(out, Want.REST, NeedDesire.rest(energy, restTime()), "energy=" + Math.round(energy),
                     band(energy), restTime(), temperature.unsafeSleep(), bedLook, comfortDue(), quietSite(entity.blockPosition()));
         if (canNap()) want(out, Want.NAP, NeedDesire.nap(energy), "nap", band(energy));
@@ -1760,7 +1778,9 @@ public final class YukkuriLife {
             return false;
         }
         // A slave kept in the waste pit has no bed to go to: it sleeps where it is once it cannot go on (energy 10 or less).
-        targetBlock = penned || ParentCarry.awaitsCarrier(entity) ? null : homeStand();
+        boolean awaitsCarrier = ParentCarry.awaitsCarrier(entity);
+        if (awaitsCarrier && energy > 10) return false;
+        targetBlock = penned || awaitsCarrier ? null : homeStand();
         if (targetBlock != null && entity.family().homeCarryDue()) return false;
         boolean overflow = targetBlock != null && isNestOverflow(targetBlock);
         if (overflow) {
@@ -2112,7 +2132,7 @@ public final class YukkuriLife {
                     if (++cropLook >= 20 && !Grazing.biteCrop(entity, targetBlock)) stopGoal();
                 } else {
                     cropLook = 0;
-                    if (pursuitTicks % 10 == 1 && !navigate(targetBlock, 1, false)) stopGoal();
+                    if (!walkTo(targetBlock, 1, () -> Grazing.reachesCrop(entity, targetBlock), 200 - pursuitTicks)) stopGoal();
                 }
             }
             case TEMPERATURE -> {
@@ -2218,7 +2238,8 @@ public final class YukkuriLife {
                 if (targetBlock == null || !(level().getBlockEntity(targetBlock) instanceof CareBlockEntity care) || care.kind() != CareBlock.Kind.TOILET
                         || pursuitTicks > 240) { stopGoal(); return; }
                 if (toiletTicks < ToiletContact.DROP_TICKS && (toiletNeeds.pressure(toiletKind) < 40 || ToiletContact.facilitySeat(entity, targetBlock, toiletKind) == null)) { stopGoal(); return; }
-                if (toiletTicks >= ToiletContact.DROP_TICKS || ToiletContact.approachFacility(entity, targetBlock, toiletKind)) {
+                if (toiletTicks >= ToiletContact.DROP_TICKS || ToiletContact.approachFacility(entity, targetBlock, toiletKind,
+                        seat -> walkTo(seat, 1, () -> SurfaceApproach.arrived(entity, seat), 240 - pursuitTicks), walk::stop)) {
                     toiletTicks++;
                     // The stool leaves the anus at the end of the second push; the clip then relaxes for a few ticks.
                     if (toiletTicks == ToiletContact.DROP_TICKS) {
@@ -2397,6 +2418,22 @@ public final class YukkuriLife {
     /** The approach budget: a base plus the ticks this walk really takes at {@code request}, so a walk paced to a young child is not cut off. */
     private void budgetPursuit(Vec3 target, double request) {
         pursuitLimit = 240 + walkTicks(Math.sqrt(entity.distanceToSqr(target)), request);
+        dishLastRouteLength = Double.POSITIVE_INFINITY;
+    }
+
+    /** Right before a dish pursuit would expire, keep it going if the body has genuinely closed distance along the real detour route.
+     *  Strictly shrinking {@link #dishLastRouteLength} by at least 0.5 blocks per extension guarantees a stalled or circling body still expires. */
+    private boolean extendsDishPursuit(double request) {
+        if (targetFood != null || bowlStand == null || !entity.onGround() || guardingDish()) return false;
+        double remaining = SurfaceApproach.routeLength(entity, bowlStand.feet(), null);
+        if (!dishProgressMade(remaining, dishLastRouteLength)) return false;
+        dishLastRouteLength = remaining;
+        pursuitLimit = pursuitTicks + 240 + walkTicks(remaining, request);
+        return true;
+    }
+
+    public static boolean dishProgressMade(double remaining, double previousBest) {
+        return Double.isFinite(remaining) && remaining + .5 < previousBest;
     }
 
     private int walkTicks(double distance, double request) {
@@ -2421,7 +2458,7 @@ public final class YukkuriLife {
         // An empty dish is only known once the body sees it; until then it keeps walking.
         if (source.empty() && Senses.sees(entity, targetBlock, Cue.Need.WATER)) { refuseEmptyDrink(); return; }
         var waterer = source.waterer();
-        if (pursuitTicks > pursuitLimit) {
+        if (pursuitTicks > pursuitLimit && !(waterer != null && extendsDishPursuit(1))) {
             if (waterer != null) refuseDishRoute("dish_pursuit_expired");
             else stopGoal();
             return;
@@ -2620,7 +2657,10 @@ public final class YukkuriLife {
         bowlStand = ItemContact.bowlStand(entity, targetBlock);
         if (bowlStand == null || !first) return;
         double length = SurfaceApproach.routeLength(entity, bowlStand.feet(), null);
-        if (Double.isFinite(length)) pursuitLimit = Math.max(pursuitLimit, pursuitTicks + 240 + walkTicks(length, foodPace()));
+        if (Double.isFinite(length)) {
+            dishLastRouteLength = Math.min(dishLastRouteLength, length);
+            pursuitLimit = Math.max(pursuitLimit, pursuitTicks + 240 + walkTicks(length, foodPace()));
+        }
     }
 
     private boolean meetDish() {
@@ -3151,7 +3191,7 @@ public final class YukkuriLife {
 
     private void seekFood() {
         if (!canEat() || !EventHooks.canEntityGrief(level(), entity)) { stopGoal(); return; }
-        if (pursuitTicks > pursuitLimit) {
+        if (pursuitTicks > pursuitLimit && !(targetFood == null && targetBlock != null && extendsDishPursuit(foodPace()))) {
             if (targetFood == null && targetBlock != null) refuseDishRoute("dish_pursuit_expired");
             else stopGoal();
             return;
@@ -3511,7 +3551,7 @@ public final class YukkuriLife {
         return hygiene < 60 && nutrition >= 30 && !rainOutside() && FoundShelter.streetUser(entity)
                 && level().getGameTime() >= streetDrinkAfter && MouthGates.allowsDrink(mouthFree());
     }
-    private Path path(BlockPos target, boolean escapeWater) {
+    public Path path(BlockPos target, boolean escapeWater) {
         // A nest occupies the feet cell with a fractional-height floor. Vanilla's walk node
         // sits at floor(y + collisionShape.max(Y) + .5), which for a low nest is the nest cell itself.
         BlockState targetState = level().getBlockState(target);
@@ -3608,7 +3648,9 @@ public final class YukkuriLife {
      *  walk never stops where that step would not start) and by the caller's own trip budget in ticks (the one clock of the errand, not a second one).
      *  False when it has no route; a failed walk stays a fact until the stand, start or occupants change. */
     private boolean walkTo(BlockPos cell, double speed, BooleanSupplier arrived, int ticksLeft) {
-        var stand = Vec3.atBottomCenterOf(cell);
+        return walkTo(Vec3.atBottomCenterOf(cell), speed, arrived, ticksLeft);
+    }
+    private boolean walkTo(Vec3 stand, double speed, BooleanSupplier arrived, int ticksLeft) {
         var result = walk.tick("life_walk", entity, stand, speed, level().getGameTime() + Math.max(1, ticksLeft), arrived);
         boolean routed = result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST;
         if (!routed) walkFailed = true;
@@ -3625,10 +3667,6 @@ public final class YukkuriLife {
     public boolean navigate(BlockPos target, double speed, boolean escapeWater) {
         // This is a movement request, unlike reachable(): failure must not leave an earlier destination running.
         return entity.getNavigation().moveTo(path(target, escapeWater), speed);
-    }
-
-    public boolean retreatTo(BlockPos target, double speed) {
-        return SurfaceApproach.startRetreat(entity, path(target, false), speed);
     }
 
     // ==== save and load ====

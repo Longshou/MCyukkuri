@@ -10,6 +10,8 @@ import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -25,6 +27,8 @@ public final class WinteringLife {
     private final YukkuriEntity entity;
     private BlockPos target;
     private boolean running, staying, mealRoute, yielded;
+    private final GoTo.Travel travel = new GoTo.Travel();
+    private final GoTo.Travel mealTravel = new GoTo.Travel();
     private int elapsed, mealTicks, yieldLeft;
     private long nextStay, nextMeal, probeAt;
     private BlockPos probed;
@@ -114,8 +118,11 @@ public final class WinteringLife {
         if (!canContinue()) { stop(); return ExecutorGate.Step.DONE; }
         elapsed++;
         staying = reached(target);
-        if (staying) entity.getNavigation().stop();
-        else if (elapsed % 20 == 1 && !entity.life().navigate(target, 1, false)) { stop(); return ExecutorGate.Step.DONE; }
+        if (staying) { travel.stop(); entity.getNavigation().stop(); }
+        else if (travel.tick("winter_shelter", entity, Vec3.atBottomCenterOf(target), 1,
+                level().getGameTime() + Math.max(1, 400 - elapsed), () -> reached(target)) == IntentRunner.Result.EXHAUSTED) {
+            stop(); return ExecutorGate.Step.DONE;
+        }
         return ExecutorGate.Step.RUNNING;
     }
     public void stop() {
@@ -124,6 +131,7 @@ public final class WinteringLife {
                 target, staying, elapsed, entity.life().nutrition(), entity.life().energy());
         running = staying = false; target = null; elapsed = 0;
         nextStay = level().getGameTime() + 200;
+        travel.stop();
         entity.getNavigation().stop();
     }
 
@@ -145,13 +153,18 @@ public final class WinteringLife {
     }
 
     /** Whether a meal from the own stock can be walked to now: the stock is stocked and the pile was seen reachable. Reads only. */
-    public boolean wantsMeal() {
-        return mayMeal() && pileSeen.get(level().getGameTime()) != null && stockedHome() != null;
+    public boolean wantsMeal() { return mealTarget() != null; }
+    /** The pile stand cell for a winter meal when one is wanted and reachable, else null. Reads only. */
+    public BlockPos mealTarget() {
+        if (!mayMeal() || pileSeen.get(level().getGameTime()) == null) return null;
+        var home = stockedHome();
+        var pile = home == null ? null : home.pile();
+        return pile == null ? null : pile.standCell();
     }
     /** Called by the higher-priority life goal, after drink/toilet/thermal and family checks. */
     public boolean planMeal() {
         if (!wantsMeal()) return false;
-        mealRoute = true; mealTicks = 0; mealContact.reset(); return true;
+        mealRoute = true; mealTicks = 0; mealContact.reset(); mealTravel.stop(); return true;
     }
     public boolean continueMeal() {
         return mealRoute && mealTicks < 240 && ready() && entity.life().canEat() && stockedHome() != null
@@ -164,8 +177,11 @@ public final class WinteringLife {
         // The stock is a pile outside the sleeping place: walk to its feeding side and touch it with the mouth first.
         if (!mealContact.near(pile)) {
             mealContact.reset();
-            return mealTicks % 10 != 1 || entity.life().navigate(pile.standCell(), 1.15, false);
+            var result = mealTravel.tick("winter_meal", entity, Vec3.atBottomCenterOf(pile.standCell()), 1.15,
+                    level().getGameTime() + Math.max(1, 240 - mealTicks), () -> mealContact.near(pile));
+            return result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST;
         }
+        mealTravel.stop();
         if (!mealContact.tick(pile)) return true;
         entity.getNavigation().stop();
         ItemStack portion = home.foodFor(entity);
@@ -195,7 +211,7 @@ public final class WinteringLife {
                             || entity.family().adult() && !other.family().adult() && other.life().nutrition() <= entity.life().nutrition()))
                 .isEmpty();
     }
-    public void stopMeal() { if (mealRoute) nextMeal = level().getGameTime() + 40; mealRoute = false; mealTicks = 0; mealContact.reset(); }
+    public void stopMeal() { if (mealRoute) nextMeal = level().getGameTime() + 40; mealRoute = false; mealTicks = 0; mealContact.reset(); mealTravel.stop(); }
     public CompoundTag save() {
         var tag = new CompoundTag(); tag.putBoolean("Yielded", yielded); tag.putInt("YieldLeft", yieldLeft); return tag;
     }

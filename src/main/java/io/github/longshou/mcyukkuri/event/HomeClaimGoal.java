@@ -22,6 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import net.neoforged.neoforge.common.Tags;
 
 /** Keeps a claimant near its claimed site (or retreating), and lets it eat the claimed crops when hungry. */
@@ -97,12 +98,15 @@ public final class HomeClaimGoal extends Goal implements MotorOwner {
         if (crop==null) { if (!HomeClaim.step(entity,claim,travel)) stop(); return; }
         elapsed++;
         if (Grazing.reachesCrop(entity,crop)) {
+            travel.stop();
             entity.getNavigation().stop();
             entity.getLookControl().setLookAt(crop.getX()+.5, crop.getY()+.25, crop.getZ()+.5);
             if (++cropLook >= 20) { Grazing.biteCrop(entity,crop); crop=null; cooldown=20; }
         } else {
             cropLook = 0;
-            if (elapsed%10==1 && !entity.life().navigate(crop,1,false)) { crop=null; cooldown=60; }
+            var result = travel.tick("claim_crop", entity, Vec3.atBottomCenterOf(crop), 1,
+                    entity.level().getGameTime() + 200, () -> Grazing.reachesCrop(entity, crop));
+            if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) { crop=null; cooldown=60; }
         }
     }
     private void paneTick() {

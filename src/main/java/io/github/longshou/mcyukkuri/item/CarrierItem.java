@@ -218,7 +218,8 @@ public final class CarrierItem extends Item {
             if (mobile && !weary && canReact(entity) && entity.life().weakness() < YukkuriLife.WEAKNESS_WARNING
                     && InteractionDispatch.reachRefusal(player, entity, 4) == null) {
                 var away = CoverSearch.escapeStand(entity, player, 5, Set.of());
-                if (away != null) entity.life().retreatTo(BlockPos.containing(away), 1.1);
+                if (away != null) io.github.longshou.mcyukkuri.life.SurfaceApproach.startRetreat(entity,
+                        entity.life().path(BlockPos.containing(away), false), 1.1);
             }
             return true;
         });

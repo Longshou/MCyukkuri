@@ -102,7 +102,13 @@ final class DenRaid implements MotorOwner {
     }
 
     /** A hungry, bold enough member of a band that could scout a den, or that hears a scout's rally. Reads only. */
-    boolean wants() { return heardRally() != null || scoutWants() && seen.get(now()) != null && !seen.get(now()).isRemoved(); }
+    boolean wants() { return wantedSite() != null; }
+    BlockPos wantedSite() {
+        var call = heardRally();
+        if (call != null) return call;
+        var found = scoutWants() ? seen.get(now()) : null;
+        return found != null && !found.isRemoved() ? found.getBlockPos() : null;
+    }
 
     private boolean scoutWants() {
         // A band's exceptional timid follower stays behind: it neither scouts nor rushes a den.

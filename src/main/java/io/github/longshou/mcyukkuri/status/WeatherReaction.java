@@ -456,7 +456,7 @@ public final class WeatherReaction {
                 else if (y.family().carry().tickFlight(null)) return;
                 if (ticks % 10 == 1 || y.getNavigation().isDone()) {
                     var away = y.status().reactions().threat().flight().destination(Vec3.atCenterOf(water), 8);
-                    if (away != null) life.retreatTo(BlockPos.containing(away), 1.4);
+                    if (away != null) SurfaceApproach.startRetreat(y, life.path(BlockPos.containing(away), false), 1.4);
                 }
             }
             case RUN -> {

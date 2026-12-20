@@ -285,10 +285,12 @@ public final class ToiletContact {
         return seat;
     }
 
-    public static boolean approachFacility(YukkuriEntity actor, BlockPos pos, ToiletNeeds.Kind kind) {
+    public static boolean approachFacility(YukkuriEntity actor, BlockPos pos, ToiletNeeds.Kind kind,
+                                           java.util.function.Consumer<Vec3> walker, Runnable stopWalk) {
         var seat = facilitySeat(actor, pos, kind);
         if (seat == null) return false;
         if (SurfaceApproach.arrived(actor, seat)) {
+            stopWalk.run();
             SurfaceApproach.halt(actor);
             SurfaceApproach.face(actor, kind == ToiletNeeds.Kind.URINE ? 90 : -90);
             return facilityContact(actor, pos, kind);
@@ -296,10 +298,11 @@ public final class ToiletContact {
         // Once on the low tray, close the last centimetres straight: ground steering circles a point this close.
         if (actor.onGround() && Math.abs(actor.getY() - seat.y) < .08
                 && actor.position().subtract(seat).horizontalDistanceSqr() < .36) {
+            stopWalk.run();
             actor.getNavigation().stop();
             SurfaceApproach.tryStraightStep(actor, seat, .55);
-        } else if (actor.getNavigation().isDone() || actor.tickCount % 10 == 0) {
-            actor.life().navigate(pos.above(), 1, false);
+        } else {
+            walker.accept(seat);
         }
         return false;
     }

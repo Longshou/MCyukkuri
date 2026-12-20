@@ -183,7 +183,7 @@ public final class FoundShelter implements MotorOwner {
         return phase != Phase.SLEEP || BehaviorContinuity.emergency(body) || body.family().carry().setDownDue();
     }
     private record ResumeFacts(Phase phase, BlockPos target) {}
-    private record CoverFacts(BlockPos at, BlockPos site, Object paper, int nutritionBand, boolean streetRoof) {}
+    private record CoverFacts(BlockPos at, BlockPos site, Object paper, int nutritionBand, boolean streetRoof, boolean urgent) {}
     private static Object paperKey(Paper paper) {
         return paper == null ? null : paper.item() != null ? paper.item().getUUID() : new StackFace(paper.stack().block(), paper.stack().side());
     }
@@ -214,7 +214,7 @@ public final class FoundShelter implements MotorOwner {
             var site = spot.carton() != null ? spot.carton().getBlockPos() : spot.street() != null ? spot.street().pos() : spot.gap();
             var paperKey = paperKey(spot.paper());
             return List.of(Desire.offer(DOMAIN, "cover", site, seekingStreetRoof() ? 66 : 36, 0, Tier.ORDINARY,
-                    () -> new CoverFacts(body.blockPosition(), site, paperKey, Math.round(life.nutrition() / 5), seekingStreetRoof()),
+                    () -> new CoverFacts(body.blockPosition(), site, paperKey, Math.round(life.nutrition() / 5), seekingStreetRoof(), life.hasUrgentNeed()),
                     () -> "cover"));
         }
         return List.of();

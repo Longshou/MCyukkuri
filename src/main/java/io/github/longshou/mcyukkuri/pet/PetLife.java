@@ -14,6 +14,8 @@ import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
@@ -568,6 +570,8 @@ public final class PetLife {
         private final YukkuriEntity animal;
         private BlockPos destination;
         private boolean pleaded;
+        private final GoTo.Travel travel = new GoTo.Travel();
+        private long deadline;
 
         public VigilGoal(YukkuriEntity animal) {
             super(animal);
@@ -602,11 +606,15 @@ public final class PetLife {
             var drop = pet.abandonmentSite();
             pleaded = false;
             if (animal.blockPosition().distSqr(drop) > 36 && animal.life().dryStand(drop) && !WeatherReaction.rainAt(animal, drop)) {
-                if (animal.life().navigate(drop, .6, false)) {
-                    destination = drop;
+                destination = drop;
+                deadline = animal.level().getGameTime() + 600;
+                var result = travel.tick("pet_vigil", animal, Vec3.atBottomCenterOf(drop), .6, deadline,
+                        () -> animal.blockPosition().distSqr(drop) <= 36);
+                if (result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST) {
                     GameplayLog.event(animal, "pet", "vigil return started site={}", destination);
                     return true;
                 }
+                destination = null;
                 return false;
             }
             animal.mind().felt(EmotionEvent.SEPARATED);
@@ -617,13 +625,16 @@ public final class PetLife {
 
         @Override public ExecutorGate.Step advance() {
             if (pleaded) return ExecutorGate.Step.DONE;
-            boolean going = destination.equals(animal.getNavigation().getTargetPos()) && !animal.getNavigation().isDone();
-            return going && keepsVigil() && animal.level().hasChunkAt(destination) && !WeatherReaction.rainAt(animal, destination)
-                    ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
+            if (!keepsVigil() || !animal.level().hasChunkAt(destination) || WeatherReaction.rainAt(animal, destination))
+                return ExecutorGate.Step.DONE;
+            var result = travel.tick("pet_vigil", animal, Vec3.atBottomCenterOf(destination), .6, deadline,
+                    () -> animal.blockPosition().distSqr(destination) <= 36);
+            return result == IntentRunner.Result.RUNNING ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
         }
 
         @Override public void end(String reason) {
-            if (destination != null && destination.equals(animal.getNavigation().getTargetPos())) {
+            if (destination != null) {
+                travel.stop();
                 SurfaceApproach.stopWalking(animal);
                 GameplayLog.event(animal, "pet", "vigil return released site={} day={} rain={}", destination,
                         animal.level().isDay(), animal.level().isRaining());

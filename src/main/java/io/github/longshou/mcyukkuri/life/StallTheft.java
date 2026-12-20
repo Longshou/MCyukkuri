@@ -64,7 +64,8 @@ public final class StallTheft implements MotorOwner {
     }
 
     /** A hungry street body with a crate it can see and stand at. Reads only, so the offer exists only when there is one. */
-    boolean wants() { return eligible() && mouth().freeForExternalWork() && findStand() != null; }
+    boolean wants() { return wantedStand() != null; }
+    BlockPull.Stand wantedStand() { return eligible() && mouth().freeForExternalWork() ? findStand() : null; }
 
     private boolean paused(BlockPos pos) {
         var pause = pauses.get(pos);

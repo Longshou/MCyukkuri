@@ -14,6 +14,8 @@ import io.github.longshou.mcyukkuri.family.KinComfort;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -1493,6 +1495,7 @@ public final class EmotionCourse {
         private final int priority;
         private int sit, ticks;
         private BlockPos stroll;
+        private final GoTo.Travel strollWalk = new GoTo.Travel();
         private Vec3 withdrawTarget, hugTarget;
         private boolean withdrew;
         private GriefFocus watched;
@@ -1591,14 +1594,16 @@ public final class EmotionCourse {
                 if (watched != null) watched.stop(y);
                 watched = f.griefFocus;
                 stroll = null;
+                strollWalk.stop();
                 SurfaceApproach.halt(y);
             }
             if (stroll != null) {
                 // Going somewhere: home to tremble in (fright), or a few aimless steps (easing). Slow unless frightened.
                 double speed = f.kind == Kind.TERROR && priority == 3 ? 1.1 : .7;
-                if (ticks % 20 == 1 && !y.life().navigate(stroll, speed, false)) stroll = null;
-                if (stroll != null && (stroll.distSqr(y.blockPosition()) <= 2 || ticks > 200)) stroll = null;
-                if (stroll == null) { SurfaceApproach.halt(y); ticks = 0; }
+                var result = strollWalk.tick("emotion_stroll", y, Vec3.atBottomCenterOf(stroll), speed,
+                        y.level().getGameTime() + Math.max(1, 200 - ticks), () -> stroll.distSqr(y.blockPosition()) <= 2);
+                if (result != IntentRunner.Result.RUNNING || ticks > 200) stroll = null;
+                if (stroll == null) { strollWalk.stop(); SurfaceApproach.halt(y); ticks = 0; }
                 return;
             }
             if (watched != null) {
@@ -1639,7 +1644,7 @@ public final class EmotionCourse {
         @Override public void stop() {
             if (watched != null) watched.stop(y);
             watched = null;
-            f().running = false; f().runningPriority = 0; stroll = null;
+            f().running = false; f().runningPriority = 0; stroll = null; strollWalk.stop();
             withdrawTarget = null; hugTarget = null; withdrew = false;
             SurfaceApproach.halt(y);
         }

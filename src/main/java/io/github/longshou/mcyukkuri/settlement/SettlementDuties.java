@@ -284,8 +284,10 @@ public final class SettlementDuties {
         if (!canContinue()) { stop(); return; }
         elapsed++;
         if (task == Task.RETREAT) {
-            if (entity.distanceToSqr(Vec3.atBottomCenterOf(destination)) < .64
-                    || elapsed % 20 == 1 && !entity.life().retreatTo(destination, 1)) stop();
+            var stand = Vec3.atBottomCenterOf(destination);
+            var result = walk.tick("duty_retreat", entity, stand, 1, level().getGameTime() + Math.max(1, 400 - elapsed),
+                    () -> entity.distanceToSqr(stand) < .64);
+            if (result != IntentRunner.Result.RUNNING) stop();
             return;
         }
         if (task == Task.PICKUP) {

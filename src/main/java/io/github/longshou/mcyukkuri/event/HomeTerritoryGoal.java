@@ -8,6 +8,8 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
@@ -63,6 +65,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
     private int elapsed;
     private boolean active, yielded;
     private long scanAt;
+    private final GoTo.Travel refugeTravel = new GoTo.Travel();
 
     public HomeTerritoryGoal(YukkuriEntity body) {
         this.body = body;
@@ -434,13 +437,17 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
     }
 
     private void shelter() {
-        if (home().sealed || elapsed % 10 != 0) return;
+        if (home().sealed) return;
         if (child != null && child.isAlive() && !child.isPassenger() && body.distanceToSqr(child) < RADIUS * RADIUS) {
+            refugeTravel.stop();
+            if (elapsed % 10 != 0) return;
             var toward = intruder.position().subtract(child.position()).multiply(1, 0, 1).normalize();
             var between = child.position().add(toward.scale((body.getBbWidth() + child.getBbWidth()) * .5));
             if (SurfaceApproach.walkResult(body, between, child, 1) != SurfaceApproach.Result.BLOCKED) return;
         }
-        if (!body.life().navigate(home.refuge, 1, false)
+        var result = refugeTravel.tick("home_refuge", body, Vec3.atBottomCenterOf(home.refuge), 1,
+                body.level().getGameTime() + 200, () -> body.blockPosition().distSqr(home.refuge) <= 2);
+        if ((result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST)
                 && body.blockPosition().distSqr(home.refuge) > 2
                 && intruder instanceof YukkuriEntity peer) body.fleeFrom(peer);
     }
@@ -454,6 +461,7 @@ public final class HomeTerritoryGoal extends Goal implements MotorOwner {
         if (elapsed < LOOK) intruder = null;
         else if (offence != null && offence.actor == intruder) offence = null;
         body.motor().cancel(this, "territory_ended");
+        refugeTravel.stop();
         SurfaceApproach.stopWalking(body);
         active = false; pileMode = false; ram = null; child = null; aside = null;
     }

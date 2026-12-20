@@ -28,6 +28,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.UUID;
@@ -119,7 +120,12 @@ public final class GarbageSearch implements MotorOwner {
     }
 
     /** Whether a bin stand is already known and it could go through it now. Reads only. */
-    public boolean wants() { return sighted != null && now() < sightedUntil && stillThere(sighted); }
+    public boolean wants() { return wantedTarget() != null; }
+    /** Bin and stand cell for refusal facts when a bin stand is already known and usable, else null. Reads only. */
+    public List<BlockPos> wantedTarget() {
+        return sighted != null && now() < sightedUntil && stillThere(sighted)
+                ? List.of(sighted.bin().getBlockPos(), sighted.stand()) : null;
+    }
 
     /** The passive clock's look (YukkuriLife.tick): remember a bin stand it can walk to, so the errand is only offered once one is known. */
     public void look() {

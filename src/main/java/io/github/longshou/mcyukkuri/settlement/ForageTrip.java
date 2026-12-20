@@ -17,6 +17,8 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.family.FamilyProvision;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -63,6 +65,7 @@ public final class ForageTrip extends Goal {
     private final YukkuriEntity entity;
     private final PlantBedding plants;
     private final PileContact contact;
+    private final GoTo.Travel pileTravel = new GoTo.Travel();
     private Phase phase = Phase.NONE;
     private Role role = Role.NONE;
     private BlockPos home, dest;
@@ -441,7 +444,7 @@ public final class ForageTrip extends Goal {
     @Override public void stop() {
         if (clearingDoor) { entity.habitat().doorway().stop(); clearingDoor = false; }
         SearchBudget.cancel(level(),entity,Purpose.FORAGE_TRIP,0);
-        plants.stop(); contact.reset(); entity.getNavigation().stop();
+        plants.stop(); contact.reset(); pileTravel.stop(); entity.getNavigation().stop();
         if (hunting) { var hunt = CommonHunt.of(entity); if (hunt != null) hunt.mustered.remove(entity.getUUID()); } // a paused hunter is no longer at the muster point
         // A trip is not cancelled by an interruption; it lapses only through its own deadline (see tick).
         if (phase != Phase.NONE && level().getGameTime() > deadline + 2400) giveUp("lapsed");
@@ -464,7 +467,7 @@ public final class ForageTrip extends Goal {
         if (ok) lastTrip = level().getGameTime();
         else lastTrip = level().getGameTime() - STOCK_INTERVAL / 2;
         if (clearingDoor) { entity.habitat().doorway().stop(); clearingDoor = false; }
-        phase = Phase.NONE; ticks = 0; dest = null; plants.stop(); contact.reset();
+        phase = Phase.NONE; ticks = 0; dest = null; plants.stop(); contact.reset(); pileTravel.stop();
     }
     private static final Set<String> FAILED = Set.of("barren", "late", "no_route", "stuck", "stuck_home", "no_route_home", "lapsed");
     private static final Set<String> KEEPS_LOAD = Set.of("stuck_home", "no_route_home");
@@ -638,11 +641,15 @@ public final class ForageTrip extends Goal {
         if (horizontal(pile.standCell()) > 6) { travel(pile.standCell()); return; }
         if (!contact.near(pile)) {
             contact.reset();
-            if (entity.life().navigate(pile.standCell(), pace, false)) { doorWait = 0; return; }
+            var result = pileTravel.tick("forage_pile", entity, Vec3.atBottomCenterOf(pile.standCell()), pace,
+                    Math.max(level().getGameTime() + 1, deadline), () -> contact.near(pile));
+            if (result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST) { doorWait = 0; return; }
+            pileTravel.stop();
             if (entity.habitat().doorway().begin(home)) { clearingDoor = true; doorWait = 0; return; }
             heldAtDoor(pile.standCell());
             return;
         }
+        pileTravel.stop();
         if (!contact.tick(pile)) return;
         int before = load().getCount();
         carry(home.returnFood(load()));
@@ -670,9 +677,11 @@ public final class ForageTrip extends Goal {
         if (horizontal(pile.standCell()) > 14) { travel(pile.standCell()); return true; }
         if (!contact.near(pile)) {
             contact.reset();
-            if (entity.getNavigation().isDone() || ticks % 40 == 1) entity.life().navigate(pile.standCell(), pace, false);
+            pileTravel.tick("forage_levy", entity, Vec3.atBottomCenterOf(pile.standCell()), pace,
+                    Math.max(level().getGameTime() + 1, deadline + 1200), () -> contact.near(pile));
             return true;
         }
+        pileTravel.stop();
         if (!contact.tick(pile)) return true;
         int owed = Math.min(levy, load().getCount());
         var rest = pile.returnFood(load().copyWithCount(owed));
@@ -686,7 +695,7 @@ public final class ForageTrip extends Goal {
     }
     private void skipLevy(String why) {
         GameplayLog.event(entity,"forage","levy skipped reason={} owed={} store={} carried={}",why,levy,storeAim,load().getCount());
-        levy = 0; storeAim = null; contact.reset(); watchBest = Double.MAX_VALUE; watchdog = 0;
+        levy = 0; storeAim = null; contact.reset(); pileTravel.stop(); watchBest = Double.MAX_VALUE; watchdog = 0;
         if (hunting) { var own = shelter(); if (own != null) toHome(own, why); else giveUp(why); }
     }
     /** A hunter that has paid its levy takes the rest of the load home like a family forager. */
@@ -695,7 +704,7 @@ public final class ForageTrip extends Goal {
         CommonHunt.done(entity, why);
         hunting = false; this.home = own.getBlockPos(); reason = why; storeAim = null; levy = 0;
         GameplayLog.event(entity,"forage","hunt handoff home={} reason={} carried={}",home,why,load().getCount());
-        contact.reset(); watchBest = Double.MAX_VALUE; watchdog = 0;
+        contact.reset(); pileTravel.stop(); watchBest = Double.MAX_VALUE; watchdog = 0;
     }
     /** At the gathering point until the leader sets off. */
     private void muster(Commons.Hunt hunt) {
