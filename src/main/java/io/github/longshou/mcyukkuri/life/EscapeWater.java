@@ -9,7 +9,7 @@ import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
-import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
@@ -373,12 +373,25 @@ public final class EscapeWater implements Intent {
         return null;
     }
 
+    /**
+     * Where this body can meet a rescuer it sees coming, else null (seek its own way out). It reads only what it sees of the helper: how
+     * far the braid still has to reach and how fast the helper is really closing (its own displacement this tick plus this body's own
+     * swim), and it holds still once the helper is within reach. It presses toward the helper only while its breath outlasts that gap.
+     */
     private Vec3 rescueApproach() {
         if (incident == null || !(body.level() instanceof ServerLevel level)) return null;
         for (var id : AskLedger.server().helpers(incident)) {
-            if (!(level.getEntity(id) instanceof YukkuriEntity helper)) continue;
-            Vec3 at = Drive.rescueApproach(helper, incident);
-            if (at != null) return at;
+            if (!(level.getEntity(id) instanceof YukkuriEntity helper) || !helper.isAlive() || helper.isInWaterOrBubble()
+                    || !Senses.sees(body, helper)) continue;
+            double gap = ContactGeometry.braidGap(helper, body, false);
+            if (gap <= 0) return body.position();
+            var mover = helper.getVehicle() != null ? helper.getVehicle() : helper;
+            double dx = body.getX() - helper.getX(), dz = body.getZ() - helper.getZ(), length = Math.hypot(dx, dz);
+            if (length < 1e-6) continue;
+            double coming = ((mover.getX() - mover.xo) * dx + (mover.getZ() - mover.zo) * dz) / length;
+            double closing = coming + BodyAbility.of(body).swimSpeed();
+            if (coming <= 0 || gap / closing >= body.getAirSupply()) continue;
+            return helper.position();
         }
         return null;
     }

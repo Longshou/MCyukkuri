@@ -136,16 +136,6 @@ public final class Drive implements ExecutorGate.Port<Drive.Executor> {
     /** The intent {@code body} runs for {@code domain} now (between two of its actions too), or null; another body reads it. */
     public static Intent running(YukkuriEntity body, String domain) { return body.drive().running(domain); }
 
-    /** The approach offered by the runner currently moving this helper. */
-    public static Vec3 rescueApproach(YukkuriEntity helper, String incident) {
-        var h = helper.drive().held();
-        if (h == null) return null;
-        var intent = h.executor().runningIntent();
-        if (intent == null) return null;
-        return helper.motor().owner() instanceof IntentRunner r && r.active() && r.intent() == intent
-                ? intent.rescueApproach(incident) : null;
-    }
-
     /** The {@code aquatic.desire} readout: last evaluation age, current choice, all offers with captured reasons, and refused choices. */
     public static String status(YukkuriEntity body) { return status(body, true); }
 

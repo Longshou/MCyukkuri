@@ -30,9 +30,6 @@ public interface Intent {
     /** Whether this intent, rather than the general water-escape goal, currently owns the body's movement in water. */
     default boolean ownsBodyInWater() { return false; }
 
-    /** Where the faller can meet this running rescue, or null when it should seek its own way out. */
-    default Vec3 rescueApproach(String incident) { return null; }
-
     /** Called once by the {@link IntentRunner} when this intent ends, whatever the result: the one place a domain rule can leave the world consistent again, e.g. a held carry. */
     default void ended(IntentRunner.Result result) {}
 }
