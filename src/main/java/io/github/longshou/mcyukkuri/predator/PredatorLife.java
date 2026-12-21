@@ -1078,6 +1078,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
 
     private void warnTrespasser(List<Desire> out, BlockPos pad) {
         if (pad == null || !animal.onGround() || animal.getY() < pad.getY() - 3 || !inTerritory(pad, animal.position())) return;
+        if (!hasAirExit()) return;
         if (warnedIntruder != null && !territoryIntruder(pad, warnedIntruder)) warnedIntruder = null;
         var area = new AABB(pad).inflate(ThreatPass.ZONE_RADIUS, 0, ThreatPass.ZONE_RADIUS);
         var canopy = new AABB(area.minX, pad.getY() - 3, area.minZ, area.maxX, level().getMaxBuildHeight(), area.maxZ);
@@ -2327,6 +2328,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 || target instanceof Player && animal.life().personality().boldness() < 50 && provisionChild() == null) {
             GameplayLog.event(animal, "predator", "territory warn stopped target={} airExit={} energy={}",
                     target.getUUID(), airExit, animal.life().energy());
+            if (!airExit) warnedIntruder = null;
             stop(); return;
         }
         phase(Task.THREAT_APPROACH);
