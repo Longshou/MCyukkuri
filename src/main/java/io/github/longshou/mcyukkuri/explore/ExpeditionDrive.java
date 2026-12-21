@@ -201,9 +201,10 @@ public final class ExpeditionDrive extends DriveGoal {
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
         var t = traits();
-        double want = expeditionWant(heardCall() != null, sendOff() != null, active(),
+        boolean joining = heardCall() != null;
+        double want = expeditionWant(joining, sendOff() != null, active(),
                 t.curious(), t.attached(), t.caring(), body.dailyLife().boredom());
-        return List.of(Desire.offer("explore", "expedition", null, want, 0, Tier.ORDINARY,
+        return List.of(Desire.offer("explore", "expedition", null, want, 0, joining ? Tier.URGENT : Tier.ORDINARY,
                 () -> List.of(body.blockPosition(), active(), now() >= nextCheck), () -> "expedition"));
     }
 

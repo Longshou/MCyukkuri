@@ -461,13 +461,22 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         float inward = SurfaceApproach.yaw(rest, Vec3.atBottomCenterOf(home.entrance()));
         double reach = Math.max(.18, MouthPlacement.position(entity).subtract(entity.position()).horizontalDistance());
         var stands = TreasureSpots.stands(plan(rest), inward);
+        Spot fallback = null;
         for (; standIdx < stands.size(); standIdx++) {
             var stand = new Vec3(stands.get(standIdx).x(), rest.y, stands.get(standIdx).z());
             if (standIdx > 0 && !fits(stand)
                     || TreasureSpots.direction(stands.get(standIdx), reach, inward, lying(), p -> lands(p, rest.y)) == null) continue;
-            return new Spot(stand, bed, inward, reach, rest.y);
+            var candidate = new Spot(stand, bed, inward, reach, rest.y);
+            if (!crowded(stand)) return candidate;
+            if (fallback == null) fallback = candidate;
         }
-        return null;
+        return fallback;
+    }
+
+    /** Another living body stands right on this bed-side spot. */
+    private boolean crowded(Vec3 stand) {
+        var box = entity.getBoundingBox().move(stand.subtract(entity.position())).deflate(.05);
+        return !level().getEntitiesOfClass(YukkuriEntity.class, box, other -> other != entity && other.isAlive()).isEmpty();
     }
 
     /** This spot was taken, crowded or unreachable: on to the next place round the bed. */
