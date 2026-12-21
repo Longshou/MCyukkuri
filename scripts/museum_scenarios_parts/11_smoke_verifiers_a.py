@@ -1794,13 +1794,14 @@ _smoke('aftermath_growth', 3600, [r'\[family\][^\n]* stem drain stage', r'\[fami
                                 r'\[family\][^\n]* stem ripe [^\n]*fruit=3\b'])
 
 # MD-11's reservation logs the live UUID and the two pens' distinct starting reserves before either stem draws.
+# FamilyLife.noticeAftermath spends 8 energy when the victim receives the brood, before stem drain stage 0->1 logs.
 _MD11_STEM_START = (r'\[family\] reimu #\d+ uuid=(?P<actor>[0-9a-f-]{36}) [^\n]* '
                     r'stem drain stage 0->1 brood=(?P<brood>[0-9a-f-]{36}) unborn=3 nutrition=')
-_MD11_UNFED_MOTHER = _MD11_STEM_START + r'55\.0 energy=60\.0\b'
+_MD11_UNFED_MOTHER = _MD11_STEM_START + r'55\.0 energy=52\.0\b'
 
 
 def _aftermath_growth_verify(window):
-    for lane, mother in (('growth', _MD11_STEM_START + r'100\.0 energy=100\.0\b'), ('burden', _MD11_UNFED_MOTHER)):
+    for lane, mother in (('growth', _MD11_STEM_START + r'100\.0 energy=92\.0\b'), ('burden', _MD11_UNFED_MOTHER)):
         start = re.search(mother, window)
         if start is None:
             return f'{lane}: stem mother not identified at reservation'
