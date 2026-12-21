@@ -85,4 +85,14 @@ class HeadcountMathTest {
         assertEquals(region(-1, -1), region(-4, -4));
         assertNotEquals(region(-1, -1), region(0, 0));
     }
+
+    @Test void exploreWaitFollowsParentCalmnessAndWorry() {
+        int calm = exploreWaitTicks(20, 90, 90, 0);
+        int anxious = exploreWaitTicks(95, 20, 18, 40);
+        int extreme = exploreWaitTicks(100, 0, 0, 100);
+        assertTrue(calm > anxious, "calm detached parent waits longer than anxious attached parent");
+        assertTrue(anxious > extreme);
+        assertTrue(extreme >= 1800 && calm <= 5600);
+        assertTrue(exploreWaitTicks(95, 50, 18, 0) >= 3000, "worried mother stays calm for a normal juvenile expedition");
+    }
 }

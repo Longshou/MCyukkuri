@@ -413,7 +413,7 @@ public final class ExpeditionDrive extends DriveGoal {
         anchor = caller.position();
         SurfaceApproach.stopWalking(body);
         answerAt = now() + Performances.notice(body);
-        Performances.playNoticed(body, "joy.explore_depart", answer().to(caller));
+        Performances.playNoticed(body, "joy.explore_depart", answer().to(caller).whenSpoken(this::noteDeparture));
     }
 
     /** A follower who sees her captain home comes home with her and greets whoever else is there. */
@@ -566,6 +566,11 @@ public final class ExpeditionDrive extends DriveGoal {
         GameplayLog.event(body, "explore", "rally listeners={} destination={}", witnesses(spoken).size(), waypoint);
     }
 
+    private void noteDeparture(boolean spoken) {
+        for (var witness : witnesses(spoken))
+            witness.body().family().headcount().sawOut(body);
+    }
+
     /** Whether this body, hearing or seeing {@code caller}'s fresh rally, would take it in (the join and the see-off share this). */
     private boolean perceivesCall(YukkuriEntity caller) {
         var via = Senses.perceives(body, caller.getEyePosition(), null, Cue.COMPANION_CALL);
@@ -589,6 +594,7 @@ public final class ExpeditionDrive extends DriveGoal {
     private void seeOff(YukkuriEntity caller) {
         sentOffCaller = caller.getUUID();
         sentOffAt = caller.expedition().rallyAt;
+        body.family().headcount().sawOut(caller);
         var t = traits();
         boolean shown = t.is(Gate.ATTACHED) || !t.is(Gate.BOLDISH)
                 ? Performances.play(body, "fear.explore_family_watch", Facts.of("wait_family").band(t.is(Gate.TIMID) ? "timid" : "").to(caller))
@@ -659,7 +665,7 @@ public final class ExpeditionDrive extends DriveGoal {
                 opening = null;
                 // The call clip has finished. Its longer face hold must not reject the shorter departure.
                 if (body.reactionEntry().startsWith("joy.explore_rally")) body.cancelReaction();
-                Performances.play(body, "joy.explore_depart", answer());
+                Performances.play(body, "joy.explore_depart", answer().whenSpoken(this::noteDeparture));
                 GameplayLog.event(body, "explore", "depart destination={}", waypoint);
             }
             return;

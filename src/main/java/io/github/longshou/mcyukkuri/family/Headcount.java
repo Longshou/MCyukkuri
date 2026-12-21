@@ -26,7 +26,7 @@ import net.minecraft.server.level.ServerLevel;
 
 /** The parent's separation decisions. All knowledge, including the roster, belongs to CompanionMemory. */
 public final class Headcount {
-    public enum Account { NONE, HOME, ANSWERED, LEFT_RETURN, LEFT_FINAL }
+    public enum Account { NONE, HOME, ANSWERED, LEFT_RETURN, LEFT_FINAL, OUT }
     public enum Basis { DEPARTURE, WATCH, CRY, SEEK }
     public record Tally(int expected, int perceived, int cap, List<UUID> missing) {
         HeadcountMath.Gap gap() { return HeadcountMath.gap(perceived, expected, cap); }
@@ -98,13 +98,42 @@ public final class Headcount {
                 CompanionMath.retentionTicks(p.intelligence(), p.attachment()));
     }
 
+    private int outAllowance() {
+        var p = body().life().personality();
+        return HeadcountMath.exploreWaitTicks(p.attachment(), p.selfControl(), p.boldness(), body().mind().unease());
+    }
+
+    private boolean outOverdue(UUID id) {
+        var e = episodes.get(id);
+        return e != null && e.account == Account.OUT && now() - e.leftAt >= outAllowance();
+    }
+
+    /** Records that this parent saw or heard her child leave exploring, so she waits calmly within her trait-based range. */
+    public void sawOut(YukkuriEntity child) {
+        if (child == null || !family.adult() || !family.caresFor(child) || !body().life().canRecognize(child)) return;
+        var id = child.getUUID();
+        memory().look(child);
+        if (memory().entry(id) == null) memory().heard(child, Cue.COMPANION_CALL, null);
+        var entry = memory().entry(id);
+        if (entry == null || !entry.dependent()) return;
+        var episode = episode(id);
+        if (episode.account == Account.OUT && now() - episode.leftAt < 200) return;
+        episode.account = Account.OUT;
+        episode.leftAt = now();
+        episode.worry = 0;
+        episode.seek = false;
+        episode.apart = false;
+        GameplayLog.event(body(), "family", "headcount saw out child={} allowance={}", id, outAllowance());
+    }
+
     FamilySearchPolicy.Assessment assess(UUID id) {
         var m = memory();
         var e = m.entry(id);
         var p = body().life().personality();
         boolean here = m.local(e);
         var account = account(id);
-        boolean planned = account == Account.LEFT_RETURN || account == Account.LEFT_FINAL || account == Account.HOME;
+        boolean planned = account == Account.LEFT_RETURN || account == Account.LEFT_FINAL || account == Account.HOME
+                || account == Account.OUT && !outOverdue(id);
         // A birth is known before the mother can necessarily see the landing. It supplies no search point.
         boolean delivering = e != null && e.maternal() && e.lastPos() == null && e.newbornCare() >= 0
                 && (family.laboring() || now() - e.newbornCare() <= HeadcountMath.grace(p.intelligence()));
@@ -171,6 +200,13 @@ public final class Headcount {
                 episode.apart = true;
             if (episode.account == Account.LEFT_RETURN && !body().isPassenger() && !away(id, episode)
                     && pull(id) >= 1 && !a.counted()) reopen(id, episode, "return");
+            if (episode.account == Account.OUT) {
+                if (!a.contact() && (!a.visible() || at != null && body().blockPosition().distSqr(at) > 64))
+                    episode.apart = true;
+                if (e.cry() > episode.leftAt) reopen(id, episode, "cry");
+                else if (outOverdue(id)) reopen(id, episode, "out_overdue");
+                else if (episode.apart && !body().isPassenger() && (a.visible() && a.near() || a.contact())) close(id);
+            }
         }
     }
 

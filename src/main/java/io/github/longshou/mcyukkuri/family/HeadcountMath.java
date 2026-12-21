@@ -75,6 +75,13 @@ public final class HeadcountMath {
     /** How long she stands and calls before she chooses again: 300..900 ticks. */
     public static int waitTicks(int selfControl) { return 300 + 6 * clamp(selfControl); }
 
+    /** How long a parent who saw her child leave exploring waits before worrying: 1800..5600 ticks, shorter for the attached, timid or uneasy. */
+    public static int exploreWaitTicks(int attachment, int selfControl, int boldness, float unease) {
+        double calm = (clamp(selfControl) + clamp(boldness)) / 200.0;
+        double worry = clamp(attachment) / 100.0 * 0.6 + Math.clamp(unease / 100.0, 0, 1) * 0.4;
+        return (int) Math.clamp(Math.round(3200 + 2400 * calm - 1400 * worry), 1800, 5600);
+    }
+
     /** Where in the ramp the pull to go back stands, 0 before {@code lo} and 1 from {@code hi} on (not a timer: it only rises). */
     public static double ramp(long elapsed, int lo, int hi) {
         if (elapsed <= lo) return 0;
