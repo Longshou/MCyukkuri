@@ -61,6 +61,13 @@ public final class PetLessons {
         return true;
     }
 
+    /** Read-only check for whether {@link #studyExample()} would offer a counting exercise right now. */
+    public boolean canStudyExample() {
+        long now = level().getGameTime();
+        return animal.pet().isPet() && state == State.IDLE && now >= nextStudy && animal.childhood().canLearn()
+                && PetStudy.counting(animal) != null;
+    }
+
     public PetStudy.Exercise studyExample() {
         long now = level().getGameTime();
         if (!animal.pet().isPet() || state != State.IDLE || now < nextStudy || !animal.childhood().canLearn()) return null;

@@ -527,7 +527,7 @@ public final class YukkuriSocial implements MotorOwner {
             if (guest != null && contactReady(guest)) return true;
         }
         if (entity.life().socialWait() > 0) return false;
-        if (entity.pet().lessons().studyExample() != null) return true;
+        if (entity.pet().lessons().canStudyExample()) return true;
         if (canAsk && hasHumanCandidate(true)) return true;
         if (!regular) return false;
         if (PlayWant.wants(entity) && hasVisibleToy()) return true;
