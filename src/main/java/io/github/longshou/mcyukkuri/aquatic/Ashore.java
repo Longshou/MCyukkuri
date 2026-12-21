@@ -815,10 +815,13 @@ final class Ashore implements Intent {
     /** She has paddled in against the landing she chose. */
     private boolean docked() { return landing != null && tried.contains(landing.stand()); }
 
-    /** The family landing must also be reachable by the young who will leave under their own power. */
+    /** The family landing must also be reachable by the young who will leave under their own power. A hopper with no way off here
+     *  that she has a hold for is no reason to paddle on: it is the dependent she takes up ({@link #dependentAboard}), as a newborn whose
+     *  hop never reaches a bank from any brim would otherwise keep the whole family on the water. */
     private boolean youngCanLand(PlacedHatEntity hat) {
         for (var child : AquaticLife.riders(owner, hat))
-            if (AquaticLife.jumper(child) && Waters.brimAshore(hat, child) == null) return false;
+            if (AquaticLife.jumper(child) && Waters.brimAshore(hat, child) == null && ParentCarry.capacityProblem(owner, child) != null)
+                return false;
         return true;
     }
 
