@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.predator;
 
-import io.github.longshou.mcyukkuri.coordination.DeadlineMap;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.predator.PredatorFlight.Task;
 import java.util.List;
@@ -105,21 +104,17 @@ class PredatorFlightTest {
         assertEquals(spot.x(), orbit.get(0).x(), 1e-6);
         assertTrue(orbit.get(0).z() > spot.z());
     }
-    @Test void anEarlyFlightRefusalBlocksTheSameVisitUntilItsDeadline() {
-        var refused = new DeadlineMap<PredatorFlight.Visit>();
+    @Test void aFlightRefusalBlocksTheSameVisitUntilTheWorldItFailedInChanges() {
+        var refused = new java.util.HashMap<PredatorFlight.Visit, io.github.longshou.mcyukkuri.intent.WorldSignature>();
         var child = new UUID(0, 1);
         var firstStand = new PredatorFlight.Visit(child, 481, 482);
         var secondStand = new PredatorFlight.Visit(child, 481, 483);
-        long retryAt = PredatorFlight.visitRetryAt(1061, 61);
-        assertEquals(1801, retryAt);
-        refused.put(firstStand, retryAt);
-        assertTrue(refused.active(firstStand, 1062));
-        assertTrue(refused.active(firstStand, 1800));
-        assertFalse(refused.active(firstStand, 1801));
-        assertFalse(refused.active(secondStand, 1062));
-        refused.put(secondStand, PredatorFlight.visitRetryAt(1122, 61));
-        assertTrue(refused.active(firstStand, 1123));
-        assertTrue(refused.active(secondStand, 1123));
+        var failedIn = io.github.longshou.mcyukkuri.intent.WorldSignature.of(10, 70, 10, 10, 60, 10, java.util.Set.of());
+        refused.put(firstStand, failedIn);
+        assertEquals(failedIn, refused.get(firstStand));
+        assertNull(refused.get(secondStand));
+        var moved = io.github.longshou.mcyukkuri.intent.WorldSignature.of(14, 70, 10, 10, 60, 10, java.util.Set.of());
+        assertNotEquals(moved, refused.get(firstStand));
     }
 
     /** A first flight must be a visible circuit, not a hop to the next branch (user 12-11: "这个试飞太短了，根据飞行能力绕一圈"). */
@@ -179,18 +174,9 @@ class PredatorFlightTest {
         assertFalse(PredatorFlight.Task.FIRST_FLIGHT.needsLanding(0));
     }
 
-    @Test void aTimedOutGroundVisitPausesOnlyItsOwnCondition() {
+    @Test void aGroundVisitTimesOutAfterItsLimit() {
         assertFalse(PredatorFlight.Task.VISIT_YOUNG.timedOut(800));
         assertTrue(PredatorFlight.Task.VISIT_YOUNG.timedOut(801));
-        var refused = new DeadlineMap<PredatorFlight.Visit>();
-        var visit = new PredatorFlight.Visit(new UUID(0, 1), 481, 482);
-        long retryAt = PredatorFlight.visitRetryAt(1801, 801);
-        assertEquals(2601, retryAt);
-        refused.put(visit, retryAt);
-        assertTrue(refused.active(visit, 2600));
-        assertFalse(refused.active(new PredatorFlight.Visit(new UUID(0, 2), 481, 482), 1802));
-        assertFalse(refused.active(new PredatorFlight.Visit(visit.child(), 480, 482), 1802));
-        assertFalse(refused.active(visit, 2601));
     }
 
     /** A fledgling's first flight is a range of its own practice, energy and boldness, not one fixed outcome. */

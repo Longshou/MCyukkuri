@@ -78,8 +78,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import io.github.longshou.mcyukkuri.intent.WorldSignature;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -164,6 +163,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private long lostNestUntil;
     private Task task = Task.NONE;
     private Visit visiting;
+    private Vec3 visitFrom;
     /** The memory tick of each young whose last-perceived place a sweep has already looked over: it is searched for again only after a new perception. */
     private final Map<UUID, Long> swept = new HashMap<>();
     /** The stands of the sweep that looks for the missed young. */
@@ -203,7 +203,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private List<Vec3> youngSweep = List.of();
     private int sweepIndex;
     private boolean sweepLooked;
-    private final DeadlineMap<Visit> failedVisits = new DeadlineMap<>();
+    /** The ground visits that failed, each under the world it failed in: it returns once the predator or the young stands somewhere else, never because time passed. */
+    private final Map<Visit, WorldSignature> failedVisits = new java.util.LinkedHashMap<>() {
+        @Override protected boolean removeEldestEntry(Map.Entry<Visit, WorldSignature> eldest) { return size() > 16; }
+    };
     private Order order = Order.NATURAL;
     private UUID commander;
     private YukkuriEntity prey;
@@ -893,7 +896,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 && (waiting || animal.life().energy() >= 35);
     }
 
-    Commitment commitment() { return active() && !task.idle() ? Commitment.HARD : Commitment.NONE; }
+    /** Only an indivisible beat holds the body HARD; the rest of a flight or errand is SOFT (a far stronger want takes it). */
+    Commitment commitment() { return !active() || task.idle() ? Commitment.NONE : task.indivisible() ? Commitment.HARD : Commitment.SOFT; }
 
     boolean begin(Chooser.Offer<Drive.Executor> offer) {
         committed = (Plan) offer.desire().target();
@@ -956,6 +960,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             var stand = visit.stand();
             want(out, plan("visit_young", visit.course().child(), Task.VISIT_YOUNG, () -> {
                 visiting = visit.course();
+                visitFrom = animal.position();
                 GameplayLog.event(animal, "predator", "fallen young perceived; going child={} stand={}", visiting.child(), stand);
                 destination = stand;
             }), Tier.URGENT, PredatorNeeds.VISIT);
@@ -1079,10 +1084,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private void warnTrespasser(List<Desire> out, BlockPos pad) {
         if (pad == null || !animal.onGround() || animal.getY() < pad.getY() - 3 || !inTerritory(pad, animal.position())) return;
         if (!hasAirExit()) return;
-        if (warnedIntruder != null && !territoryIntruder(pad, warnedIntruder)) warnedIntruder = null;
+        // A warned one that has left the territory is a fresh intruder when it comes back (read here; nothing is written by an offer).
+        var warned = warnedIntruder != null && territoryIntruder(pad, warnedIntruder) ? warnedIntruder : null;
         var area = new AABB(pad).inflate(ThreatPass.ZONE_RADIUS, 0, ThreatPass.ZONE_RADIUS);
         var canopy = new AABB(area.minX, pad.getY() - 3, area.minZ, area.maxX, level().getMaxBuildHeight(), area.maxZ);
-        LivingEntity target = level().getEntitiesOfClass(YukkuriEntity.class, canopy, other -> other != warnedIntruder
+        LivingEntity target = level().getEntitiesOfClass(YukkuriEntity.class, canopy, other -> other != warned
                 && other.onGround() && territoryIntruder(pad, other) && animal.hasLineOfSight(other)
                 && (CanopySite.tree(level().getBlockState(other.getBlockPosBelowThatAffectsMyMovement()))
                 || level().getBlockState(other.blockPosition()).is(ModBlocks.PREDATOR_NEST.get()))).stream()
@@ -1090,7 +1096,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (target == null) {
             var centre = padCentre(pad);
             target = level().getNearestPlayer(centre.x, centre.y, centre.z, 5,
-                    other -> other instanceof Player player && player != warnedIntruder && territoryIntruder(pad, player)
+                    other -> other instanceof Player player && player != warned && territoryIntruder(pad, player)
                             && animal.hasLineOfSight(player));
         }
         if (target == null) return;
@@ -1574,9 +1580,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return null;
     }
 
+    /** Where the predator set out from and where the young lies: the facts a visit's failure is keyed on. */
+    private static WorldSignature visitWorld(Vec3 from, BlockPos groundCell) {
+        return WorldSignature.of(from, Vec3.atBottomCenterOf(groundCell), Set.of());
+    }
     private Vec3 visitStand(YukkuriEntity child) {
-        long now = level().getGameTime();
-        return groundStand(child, feet -> !failedVisits.active(visitAt(child, feet), now));
+        var world = visitWorld(animal.position(), child.blockPosition());
+        return groundStand(child, feet -> !world.equals(failedVisits.get(visitAt(child, feet))));
     }
     private Vec3 groundStand(YukkuriEntity child, Predicate<Vec3> allowed) {
         Vec3 closest = null;
@@ -1593,12 +1603,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return new Visit(child.getUUID(), child.blockPosition().asLong(), BlockPos.containing(feet).asLong());
     }
     private void rememberBlockedVisit(String reason) {
-        long now = level().getGameTime();
-        long retryAt = PredatorFlight.visitRetryAt(now, ticks);
-        failedVisits.prune(now);
-        failedVisits.put(visiting, retryAt);
-        GameplayLog.event(animal, "predator", "ground visit refused child={} reason={} ground={} stand={} retry_at={}",
-                visiting.child(), reason, BlockPos.of(visiting.groundCell()), BlockPos.of(visiting.standCell()), retryAt);
+        failedVisits.put(visiting, visitWorld(visitFrom, BlockPos.of(visiting.groundCell())));
+        GameplayLog.event(animal, "predator", "ground visit refused child={} reason={} ground={} stand={}",
+                visiting.child(), reason, BlockPos.of(visiting.groundCell()), BlockPos.of(visiting.standCell()));
     }
     /** The young this parent has not perceived for its absence expectation (the shared clock of FamilyLife#absenceExpectation) while it is
      *  near its nest, read from its companion memory: where it last perceived it, by sight, contact or the cry of one on the ground. */
@@ -3813,20 +3820,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         tag.putBoolean("NaturalSpawn", naturalSpawn); if (commander != null) tag.putUUID("Commander", commander);
         if (animal.level().getGameTime() < avoidTerritoryUntil) tag.putLong("AvoidTerritoryUntil", avoidTerritoryUntil);
         nestBuild.save(tag);
-        if (failedVisits.size() > 0) {
-            long now = animal.level().getGameTime();
-            var cells = new ListTag();
-            failedVisits.snapshot().forEach((visit, until) -> {
-                if (until <= now) return;
-                var blocked = new CompoundTag();
-                blocked.putUUID("Child", visit.child());
-                blocked.putLong("Ground", visit.groundCell());
-                blocked.putLong("Stand", visit.standCell());
-                blocked.putLong("Until", until);
-                cells.add(blocked);
-            });
-            if (!cells.isEmpty()) tag.put("FailedVisits", cells);
-        }
         if (lostNest != null && animal.level().getGameTime() < lostNestUntil) {
             var lost = new CompoundTag(); lost.putLong("Pos", lostNest.asLong()); lost.putLong("Until", lostNestUntil);
             tag.put("LostNest", lost);
@@ -3844,12 +3837,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         avoidTerritoryUntil = tag.getLong("AvoidTerritoryUntil");
         nestBuild.load(tag);
         failedVisits.clear();
-        for (var saved : tag.getList("FailedVisits", Tag.TAG_COMPOUND)) {
-            var blocked = (CompoundTag)saved;
-            if (!blocked.hasUUID("Child")) continue;
-            var visit = new Visit(blocked.getUUID("Child"), blocked.getLong("Ground"), blocked.getLong("Stand"));
-            failedVisits.put(visit, blocked.getLong("Until"));
-        }
         var lost = tag.getCompound("LostNest");
         lostNest = lost.contains("Pos") ? BlockPos.of(lost.getLong("Pos")) : null;
         lostNestUntil = lost.getLong("Until");
