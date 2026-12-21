@@ -1559,13 +1559,13 @@ public final class YukkuriLife {
             boolean provisioning = entity.forageTrip().provisioningFirst();
             if (!provisioning) {
                 var stallStand = stallTheft.wantedStand();
-                if (stallStand != null) want(out, Want.STALL, errand + 2, "stall", band(nutrition), stallStand.block(), stallStand.side());
+                if (stallStand != null) want(out, Want.STALL, errand + 16, "stall", band(nutrition), stallStand.block(), stallStand.side());
                 var raidSite = denRaid.wantedSite();
-                if (raidSite != null) want(out, Want.RAID, errand + 1, "den", band(nutrition), raidSite);
+                if (raidSite != null) want(out, Want.RAID, errand + 15, "den", band(nutrition), raidSite);
             }
             if (EventHooks.canEntityGrief(level(), entity)) {
                 var binTarget = garbage.wantedTarget();
-                if (binTarget != null) want(out, Want.GARBAGE, errand, "bin", band(nutrition), binTarget.get(0), binTarget.get(1));
+                if (binTarget != null) want(out, Want.GARBAGE, errand + 14, "bin", band(nutrition), binTarget.get(0), binTarget.get(1));
             }
         }
         var begged = eligibleForFoodBeg() ? findBegPlayer() : null;

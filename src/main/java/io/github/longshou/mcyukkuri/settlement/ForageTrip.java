@@ -340,8 +340,8 @@ public final class ForageTrip extends DriveGoal {
             return false;
         if (urgent() || !canCarryForage()) return false;
         if (load().isEmpty() && entity.independence().seeOffPending()) return false;
+        if (load().isEmpty() && entity.mind().feeling().prefersPartingGaze()) return false;
         if (phase != Phase.NONE) return true;
-        if (entity.mind().feeling().prefersPartingGaze()) return false;
         if (wild() && CommonHunt.drafted(entity) != null) return true;
         if (entity.tickCount < scanAfter) return false;
         var home = shelter();
