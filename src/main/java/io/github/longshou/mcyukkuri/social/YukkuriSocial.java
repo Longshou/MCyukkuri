@@ -1112,11 +1112,8 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         if (humanMayAsk && canRequestFood() && mayRequestFrom((LivingEntity) target)) {
-            if (entity.subspecies().congenital() == SubspeciesLife.Congenital.NORMAL
-                    && (!entity.quiet() || entity.level().getGameTime() < entity.speechBusyUntil())
-                    && elapsed < duration - 40) return;
-            if (!askForFood(wariness, relation)) return;
             greeted = true;
+            askForFood(wariness, relation);
             return;
         }
         greeted = true;
@@ -1201,30 +1198,31 @@ public final class YukkuriSocial implements MotorOwner {
         return false;
     }
 
-    private boolean askForFood(double wariness, YukkuriWorldData.Relation relation) {
+    private void askForFood(double wariness, YukkuriWorldData.Relation relation) {
         double esteem = SocialDisposition.selfEsteem(entity);
         double chance = SocialDisposition.demandProbability(personality(), esteem, wariness, relation, entity.life().nutrition());
         // A kept pet asks its own keeper in the pet's words (ask_food); the stranger-facing demand and "Mr. Human" are for everyone else.
         boolean keeper = entity.pet().ownedBy(target.getUUID());
         boolean demand = !keeper && entity.getRandom().nextDouble() < chance;
         String line = keeper ? "ask_food" : demand ? "human_food_demand" : "human_food_ask";
-        // A presentation cue: the demand may take over the ambient address that brought the animal near, instead of being swallowed by it.
-        boolean spoken = entity.speakCue(line);
-        if (!spoken && entity.subspecies().congenital() == SubspeciesLife.Congenital.NORMAL && elapsed < duration - 40)
-            return false;
         Performances.play(entity, "sad.beg_food", Facts.of("").band(demand ? "demand" : "ask"));
-        if (!spoken || entity.subspecies().congenital() != SubspeciesLife.Congenital.NORMAL) {
+        if (entity.subspecies().congenital() != SubspeciesLife.Congenital.NORMAL) {
             GameplayLog.limited(entity, "social", "food_request_unsaid", 200, "human food request unvoiced target={}", target.getUUID());
             stop();
-            return true;
+            return;
         }
-        lastFoodRequest = entity.life().nutrition();
-        foodDemand = demand;
-        // Allow three to six seconds to respond after the actual line, with more patience at higher self-control.
-        replyUntil = entity.speechEnd() + 60 + Math.round(.60 * personality().selfControl());
-        GameplayLog.event(entity, "social", "human food request target={} nutrition={} esteem={} wariness={} chance={} line={} replyUntil={}",
-                target.getUUID(), lastFoodRequest, esteem, wariness, chance, line, replyUntil);
-        return true;
+        final Entity asked = target;
+        final float askedNutrition = entity.life().nutrition();
+        // Run the request state and log only when this cue is actually spoken, including after a deferred speech turn.
+        entity.speakCueThen(line, null, () -> {
+            if (!contactWith(asked)) return;
+            lastFoodRequest = askedNutrition;
+            foodDemand = demand;
+            // Allow three to six seconds to respond after the actual line, with more patience at higher self-control.
+            replyUntil = entity.speechEnd() + 60 + Math.round(.60 * personality().selfControl());
+            GameplayLog.event(entity, "social", "human food request target={} nutrition={} esteem={} wariness={} chance={} line={} replyUntil={}",
+                    asked.getUUID(), lastFoodRequest, esteem, wariness, chance, line, replyUntil);
+        });
     }
 
     public boolean foodRequestTo(Entity person) {
