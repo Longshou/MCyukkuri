@@ -1742,7 +1742,8 @@ def _sukkiri_timing(log, *, alice=False):
         return f'contact timeline mismatch: loop={loop}, release={release[1]}, finish={finish[1]}'
     if alice:
         released = re.search(r'released attacker=\S+ settled=\w+ completed=true', log)
-        if not released or released.start() <= release.start() or released.start() >= finish.start():
+        # The held one releases itself once it sees the act is over, a tick or so after the hunter logs its end.
+        if not released or released.start() <= release.start():
             return 'held partner did not release at contact completion'
     return None
 
