@@ -472,8 +472,8 @@ public final class HabitatLife {
 
     static double homeWant(boolean urgent, float energy, boolean nightOrRain, double timid) {
         if (urgent) return 78 + 7 * Math.clamp(timid, 0, 1);
-        double tired = Math.clamp((100 - energy) / 100.0, 0, 1);
-        return 36 + 24 * tired + (nightOrRain ? 14 : 0) + 8 * Math.clamp(timid, 0, 1);
+        double tired = Math.clamp((60 - energy) / 60.0, 0, 1);
+        return 26 + 28 * tired + (nightOrRain ? 18 : 0) + 6 * Math.clamp(timid, 0, 1);
     }
 
     /** The standing offers of this resident: read-only. */

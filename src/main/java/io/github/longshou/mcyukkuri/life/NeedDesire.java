@@ -73,7 +73,7 @@ public final class NeedDesire {
 
     /** Foraging grass: searching wild tufts sits below concrete food sites (stall, den, bin) so perceived food wins cleanly. */
     public static double graze(float nutrition, boolean hasTarget, boolean running) {
-        if (nutrition < HungerDrive.URGENT) return 28 + 30 * span(HungerDrive.URGENT - nutrition, HungerDrive.URGENT) + (hasTarget ? 4 : 0);
+        if (nutrition < HungerDrive.URGENT) return 20 + 30 * span(HungerDrive.URGENT - nutrition, HungerDrive.URGENT) + (hasTarget ? 4 : 0);
         double hunger = span(LifeMeal.FULL - nutrition, LifeMeal.FULL);
         return (running || hasTarget ? 30 : 12) + 12 * hunger;
     }

@@ -51,8 +51,10 @@ class NeedDesireTest {
         assertTrue(NeedDesire.cropErrand(15, 1) > NeedDesire.cropErrand(15, 0));
         assertTrue(NeedDesire.graze(15, true, false) > NeedDesire.graze(15, false, false));
         assertTrue(NeedDesire.graze(15, false, false) > NeedDesire.graze(60, false, false));
-        assertTrue(NeedDesire.garbageErrand(15, 50) >= NeedDesire.graze(15, true, true) * 1.15 + 5);
-        assertTrue(NeedDesire.stallErrand(15, 0.5, 0.5) >= NeedDesire.graze(15, true, true) * 1.15 + 5);
+        for (float n = 0; n < HungerDrive.URGENT; n += 5) {
+            assertTrue(NeedDesire.garbageErrand(n, 50) >= NeedDesire.graze(n, true, true) * 1.15 + 5, "bin must beat graze at n=" + n);
+            assertTrue(NeedDesire.stallErrand(n, 0.5, 0.5) >= NeedDesire.graze(n, true, true) * 1.15 + 5, "stall must beat graze at n=" + n);
+        }
         assertTrue(NeedDesire.bedClaim(20, true) > NeedDesire.bedClaim(90, false));
         assertTrue(NeedDesire.homeOccupy(80, 95, false, false) > NeedDesire.bedClaim(95, false) * 1.15 + 5);
         assertTrue(NeedDesire.homeOccupy(38, 95, false, false) < 41);
