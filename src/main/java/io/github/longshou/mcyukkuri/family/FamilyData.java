@@ -336,11 +336,11 @@ public final class FamilyData extends SavedData {
         Person person = identity == null ? null : people.get(identity);
         return person == null ? List.of() : List.copyOf(person.badgeAcquisitions);
     }
-    /** The live aftermath brood this mother has not yet taken up (it is not her current gestation). */
+    /** The live aftermath brood this mother has not yet taken up (it is not her current gestation and has not been detached). */
     Brood unreceivedAftermath(UUID mother, UUID gestation) {
         for (var brood : broods.values())
             if (mother.equals(brood.mother) && brood.kind == BirthKind.STEM && brood.incidentSource != null && !brood.cancelled
-                    && !brood.complete() && !brood.id.equals(gestation)) return brood;
+                    && brood.detachedHolder == null && !brood.complete() && !brood.id.equals(gestation)) return brood;
         return null;
     }
     public Brood brood(UUID id) { return id == null ? null : broods.get(id); }
