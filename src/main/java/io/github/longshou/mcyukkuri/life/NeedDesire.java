@@ -65,6 +65,12 @@ public final class NeedDesire {
         return errand(nutrition) + 4 * Math.clamp(bold, 0, 1);
     }
 
+    /** Seeing off a departing child rises with the parent's own attachment, caring, and bond to that child. */
+    public static double seeOff(double attached, double caring, double childAttachment) {
+        return Math.clamp(56 + 18 * Math.clamp(attached, 0, 1) + 8 * Math.clamp(caring, 0, 1)
+                + 12 * Math.clamp(childAttachment, 0, 1), 56, 92);
+    }
+
     /** Foraging grass: searching wild tufts sits below concrete food sites (stall, den, bin) so perceived food wins cleanly. */
     public static double graze(float nutrition, boolean hasTarget, boolean running) {
         if (nutrition < HungerDrive.URGENT) return 28 + 30 * span(HungerDrive.URGENT - nutrition, HungerDrive.URGENT) + (hasTarget ? 4 : 0);

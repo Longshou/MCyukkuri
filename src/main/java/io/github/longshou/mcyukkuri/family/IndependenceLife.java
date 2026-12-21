@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
+import io.github.longshou.mcyukkuri.life.NeedDesire;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.action.Face;
@@ -496,10 +497,11 @@ public final class IndependenceLife extends DriveGoal {
             return task == Task.SEE_OFF ? IndependenceLife.this.continues() : task == Task.NONE && seeOffReady();
         }
         @Override protected List<Desire> wants() {
-            var held = entity.drive().held();
-            if (held != null && held.executor() == this && task == Task.SEE_OFF) return List.of(held.desire());
             if (!eligible()) return List.of();
-            return List.of(Desire.offer("family", "independence_see_off", seeing, 64, 0, Tier.ORDINARY,
+            var t = entity.life().personality().temperament();
+            double childAtt = seen() != null ? entity.life().personality().attachment() / 100.0 : t.attached();
+            double want = NeedDesire.seeOff(t.attached(), t.caring(), childAtt);
+            return List.of(Desire.offer("family", "independence_see_off", seeing, want, 0, Tier.ORDINARY,
                     () -> List.of(entity.blockPosition()), () -> "see_off"));
         }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
