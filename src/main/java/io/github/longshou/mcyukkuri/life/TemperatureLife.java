@@ -265,7 +265,7 @@ public final class TemperatureLife {
         coldComplaint = false;
         entity.getNavigation().stop();
         // It freezes where it stands: the walk's last step is not left for the body to glide on after it can no longer correct it.
-        entity.setDeltaMovement(Vec3.ZERO);
+        Motor.velocity(entity, Vec3.ZERO, "stiff");
         var at = entity.position().add(0, entity.getBbHeight() / 2, 0);
         level().sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 10, entity.getBbWidth() / 2, entity.getBbHeight() / 2, entity.getBbWidth() / 2, .02);
         level().playSound(null, entity.blockPosition(), SoundType.GLASS.getPlaceSound(), SoundSource.NEUTRAL, .65f, 1.25f);
