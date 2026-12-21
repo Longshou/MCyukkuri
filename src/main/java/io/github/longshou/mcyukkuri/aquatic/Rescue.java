@@ -86,7 +86,10 @@ final class Rescue implements Intent {
     YukkuriEntity faller() { return faller; }
     @Override public String id() { return "rescue"; }
     @Override public long deadline() { return started + (long) DriveWeights.of(AquaticGoal.DOMAIN, "rescue_ticks"); }
-    @Override public Commitment commitment() { return Commitment.HARD; }
+    @Override public Commitment commitment() {
+        // An active rescue is already Tier.URGENT (wins at once, holds against ordinary wants and weaker urgent ones); never HARD.
+        return Commitment.SOFT;
+    }
     @Override public boolean satisfied() {
         return faller.isAlive() && (AquaticLife.aboard(faller, AquaticLife.hat(helper))
                 || AquaticLife.ashore(faller) && (landing == null || landing.satisfied()));
