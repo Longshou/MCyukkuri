@@ -681,6 +681,11 @@ public final class TemperatureLife {
         if (!mayUse(target)) return "not_ours";
         // A moving body does not occupy a stand. A new arrival must clear the actual volume of every resting body.
         if (targetFire != null && arrived && !fireStandFree(entity.getBoundingBox())) return "occupied_stand";
+        // Reaching unheated, uninsulated, sunless shade in freezing cold ends the walk instead of idling 200 ticks while shelter work waits.
+        if (arrived && restTicks == 1 && seekingWarmth && targetFire == null && !basking) {
+            var at = sample(target, false);
+            if (at.warmth() <= 0 && !at.insulated() && !at.sun() && tooCold(at.felt())) return "unwarmed";
+        }
         if (taskTicks % 20 == 0) {
             if (waterTakesPriority()) return "lost_refuge";
             var at = sample(target, basking);
