@@ -695,6 +695,8 @@ public final class ExpeditionDrive extends DriveGoal {
                 || body.hasReaction() && (body.reactionEntry().startsWith("joy.treasure_found")
                 || body.reactionEntry().startsWith("fear.explore_regroup") || body.reactionEntry().startsWith("fear.explore_lost")
                 || body.reactionEntry().startsWith("sad.explore_member_dead"))) {
+            // Drop the running leg while pausing for the reaction clip so its 40-tick NO_PROGRESS clock cannot exhaust mid-cry.
+            route.stop();
             SurfaceApproach.stopWalking(body);
             return;
         }
