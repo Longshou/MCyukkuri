@@ -30,7 +30,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
@@ -64,7 +63,7 @@ public final class SettlementLife {
     private long greeted = -1;
     /** Walking to a migration site lifts the ordinary 48-block return leash. */
     private boolean marching;
-    private Path marchRoute;
+    private Vec3 marchStand;
     private BlockPos marchStart;
     private boolean marchDetour;
     private record MarchRefusal(BlockPos from, BlockPos destination, long legAt, boolean detour, String reason) {}
@@ -531,11 +530,15 @@ public final class SettlementLife {
             }
             case "march", "regroup" -> {
                 if (!march(group, seen.destination)) { wait = 20; return false; }
+                if (!travel.admits(entity, marchStand)) {
+                    marchBlocked(group, seen.destination, "no_dry_route");
+                    wait = 20;
+                    return false;
+                }
                 if (seen.intent.equals("march")) migrationDeparture = GlobalPos.of(entity.level().dimension(), group.center);
                 GameplayLog.limited(entity, "settlement", seen.intent, 1200,
                         "{} route accepted group={} origin={} destination={} nutrition={} carried={}",
                         seen.intent, groupId, origin, target, entity.life().nutrition(), entity.habitat().carrying().getCount());
-                entity.getNavigation().moveTo(marchRoute, 1);
             }
             case "meeting" -> {
                 target = seen.destination;
@@ -615,11 +618,12 @@ public final class SettlementLife {
         if (lease == null) return false;
         try (lease; var scope = lease.bind(entity)) {
             SearchBudget.path(entity);
-            marchRoute = entity.life().dryTravelPath(Migration.approaches(entity, destination, marchDetour));
-            if (marchRoute == null) {
+            var route = entity.life().dryTravelPath(Migration.approaches(entity, destination, marchDetour));
+            if (route == null) {
                 marchBlocked(group, destination, "no_dry_route");
                 return false;
             }
+            marchStand = Vec3.atBottomCenterOf(route.getTarget());
         }
         target = destination;
         marchStart = entity.blockPosition();
@@ -736,15 +740,15 @@ public final class SettlementLife {
         if (acting) return ExecutorGate.Step.DONE;
         elapsed++;
         if (marching) {
-            if (entity.getNavigation().isDone() && Migration.readyToPlan(entity)) {
-                var nav = entity.getNavigation();
-                if (nav.isStuck() || nav.getPath() != null && marchStart.equals(entity.blockPosition())) {
-                    marchBlocked(group(), target, "no_progress");
-                    return ExecutorGate.Step.FAILED;
-                }
-                return ExecutorGate.Step.DONE;
+            var stand = marchStand != null ? marchStand : Vec3.atBottomCenterOf(target);
+            double arriveSq = target.equals(BlockPos.containing(stand)) ? 8 * 8 : 2.25;
+            var result = travel.tick("settlement_march", entity, stand, 1.0, level().getGameTime() + MARCH_TRAVEL_TICKS,
+                    () -> entity.distanceToSqr(stand) <= arriveSq);
+            if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) {
+                marchBlocked(group(), target, "no_progress");
+                return ExecutorGate.Step.FAILED;
             }
-            return ExecutorGate.Step.RUNNING;
+            return result == IntentRunner.Result.DONE ? ExecutorGate.Step.DONE : ExecutorGate.Step.RUNNING;
         }
         var stand = Vec3.atBottomCenterOf(target);
         if (successionMeeting && entity.distanceToSqr(stand) <= 2.25) {
@@ -772,7 +776,7 @@ public final class SettlementLife {
         boolean wasMarching = marching;
         target = null;
         marching = false;
-        marchRoute = null;
+        marchStand = null;
         successionMeeting = false;
         running = null;
         acting = false;

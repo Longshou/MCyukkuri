@@ -15,6 +15,8 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -298,7 +300,8 @@ public final class GriefLife {
         }
         @Override public boolean canContinueToUse() { return valid(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void start() { protecting = true; unseenSince = 0; entity.beginProtectionApproach(); entity.life().interrupt(); }
+        @Override public void start() { protecting = true; unseenSince = 0; approach.stop(); entity.beginProtectionApproach(); entity.life().interrupt(); }
+        private final GoTo.Travel approach = new GoTo.Travel();
         @Override public void tick() {
             protectTicks++;
             boolean seen = Senses.sees(entity, challenger);
@@ -321,9 +324,19 @@ public final class GriefLife {
             // Ground distance: a hunter stooping at the child is 4-5 blocks above the defender, and the puff must still reach it.
             if (entity.position().subtract(challenger.position()).horizontalDistanceSqr() > 36 || !seen) {
                 tauntTicks = 0;
-                if (at != null && protectTicks % 10 == 1) entity.getNavigation().moveTo(at.x, at.y, at.z, 1.15);
+                if (at != null) {
+                    if (!approach.admits(entity, at)) { decision = "approach_blocked"; protectTicks = 160; return; }
+                    var res = approach.tick("grief_protect", entity, at, 1.15,
+                            entity.level().getGameTime() + Math.max(1, 160 - protectTicks),
+                            () -> Senses.sees(entity, challenger) && entity.position().subtract(challenger.position()).horizontalDistanceSqr() <= 36);
+                    if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) {
+                        decision = "approach_blocked";
+                        protectTicks = 160;
+                    }
+                }
                 return;
             }
+            approach.stop();
             SurfaceApproach.halt(entity);
             SurfaceApproach.face(entity,SurfaceApproach.yaw(entity.position(),challenger.position()));
             boolean first = ++tauntTicks == 1;
@@ -361,6 +374,7 @@ public final class GriefLife {
                 GameplayLog.event(entity,"grief","protection interrupted ticks={} predator={} child={}",protectTicks,challenger==null?null:challenger.getUUID(),protectedChild==null?null:protectedChild.getUUID());
             }
             challenger = protectedChild = null; endangeredChildren = List.of(); protecting = false; tauntTicks = 0; unseenSince = 0;
+            approach.stop();
             entity.getNavigation().stop();
         }
     }

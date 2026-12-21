@@ -19,6 +19,8 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.geom.SweptBody.Box;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
@@ -80,7 +82,9 @@ public final class TemperatureLife {
     /** Presentation-only clocks for the R5 ice shell growth (40 ticks) and post-thaw recovery clip; never alter cold-stiff logic. */
     private long stiffStartTick;
     private int thawTicks;
-    private BlockPos target, targetFire, temporarySleepSite;
+    private BlockPos target, targetFire, temporarySleepSite, checkedTarget;
+    private final GoTo.Travel walk = new GoTo.Travel();
+    private long walkDeadline;
     private boolean seekingWarmth, basking;
 
     public TemperatureLife(YukkuriEntity entity) { this.entity = entity; }
@@ -694,6 +698,7 @@ public final class TemperatureLife {
         taskTicks++;
         var occupancy = FamilyNest.bedOccupancy(entity, target);
         if (reached(target, occupancy)) {
+            walk.stop();
             if (occupancy != null) SurfaceApproach.halt(entity); else entity.getNavigation().stop();
             restTicks++;
             if (targetFire != null && (restTicks == 1 || restTicks == 60)) {
@@ -707,22 +712,20 @@ public final class TemperatureLife {
             return true;
         }
         restTicks = 0;
+        if (!target.equals(checkedTarget)) {
+            if (safePath(target) == null) { stop(); return false; }
+            checkedTarget = target;
+            walkDeadline = level().getGameTime() + 400;
+        }
         // A nest refuge admits only a whole footprint inside it: the last two blocks go onto the place its claim assigned.
-        if (occupancy != null && entity.distanceToSqr(Vec3.atBottomCenterOf(target)) <= 4) {
-            var place = FamilyNest.restPosition(entity, target);
-            SurfaceApproach.walk(entity, place != null ? place : Vec3.atBottomCenterOf(target), 1.15);
-            return true;
-        }
-        // Vanilla advances a node once the body is within 0.75 - width/2 of its corner, so a narrow body can call itself
-        // arrived while its block is still outside the stand; the last step onto a bed-less stand is walked.
-        if (occupancy == null && entity.getNavigation().isDone() && nextToStand(target)) {
-            SurfaceApproach.walk(entity, Vec3.atBottomCenterOf(target), 1.15);
-            return true;
-        }
-        if (taskTicks % 20 == 1) {
-            var path = safePath(target);
-            if (path == null || !entity.getNavigation().moveTo(path, 1)) { stop(); return false; }
-        }
+        boolean closeNest = occupancy != null && entity.distanceToSqr(Vec3.atBottomCenterOf(target)) <= 4;
+        boolean lastStep = occupancy == null && nextToStand(target);
+        Vec3 stand = closeNest ? FamilyNest.restPosition(entity, target) : null;
+        if (stand == null) stand = Vec3.atBottomCenterOf(target);
+        double speed = closeNest || lastStep ? 1.15 : 1.0;
+        var res = walk.tick("temperature_refuge", entity, stand, speed, walkDeadline,
+                () -> reached(target, FamilyNest.bedOccupancy(entity, target)));
+        if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) { stop(); return false; }
         return true;
     }
     /** The stand or a block touching it: the navigation may park a small body at the stand's corner. */
@@ -746,7 +749,8 @@ public final class TemperatureLife {
         temporarySleepSite = target;
         GameplayLog.limited(entity, "temperature", "refuge.sleep", 1200,
                 "refuge handed to sleep site={} felt={} restTicks={}", target, at.felt(), restTicks);
-        target = targetFire = null; taskTicks = restTicks = 0; basking = false; cooldown = Math.max(cooldown, 60);
+        target = targetFire = checkedTarget = null; taskTicks = restTicks = 0; walkDeadline = 0; basking = false; cooldown = Math.max(cooldown, 60);
+        walk.stop();
         return true;
     }
     public boolean hasTemporarySleepSite() { return temporarySleepSite != null; }
@@ -766,7 +770,8 @@ public final class TemperatureLife {
         // Only another sun bask rests for a minute: a real heat source or shade can still meet a new thermal need.
         if ("rested".equals(gate) && basking) baskCooldown = BASK_REST;
         cooldown = "lost_refuge".equals(gate) ? 0 : Math.max(cooldown, 60);
-        target = targetFire = temporarySleepSite = null; taskTicks = restTicks = 0; basking = false;
+        target = targetFire = temporarySleepSite = checkedTarget = null; taskTicks = restTicks = 0; walkDeadline = 0; basking = false;
+        walk.stop();
     }
 
     public Component observation() {

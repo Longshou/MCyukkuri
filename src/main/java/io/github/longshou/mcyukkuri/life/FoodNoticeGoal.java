@@ -3,12 +3,15 @@ package io.github.longshou.mcyukkuri.life;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
 import java.util.EnumSet;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * A free stray sees a player holding food in the open from as far as hunger and nerve carry it ({@link HungerDrive#noticeRange}),
@@ -22,9 +25,10 @@ public final class FoodNoticeGoal extends Goal {
     private static final double CONTACT = 2.25, RING = 3.5, HANG_BACK = 4;
     private static final int GIVE_UP = 400;
     private final YukkuriEntity owner;
+    private final GoTo.Travel approach = new GoTo.Travel();
     private Player holder;
     private int waited;
-    private boolean crowded, reached;
+    private boolean crowded, reached, gaveUpPath;
 
     public FoodNoticeGoal(YukkuriEntity owner) {
         this.owner = owner;
@@ -65,23 +69,26 @@ public final class FoodNoticeGoal extends Goal {
 
     @Override public boolean canContinueToUse() {
         // The keen range keeps its hand through a step or two of margin so a stray at the edge does not flicker in and out.
-        return able() && waited < GIVE_UP && holder != null && holds(holder, owner.life().foodNoticeRange() + 2)
+        return able() && !gaveUpPath && waited < GIVE_UP && holder != null && holds(holder, owner.life().foodNoticeRange() + 2)
                 && !owner.social().takeFoodApproach(holder);
     }
 
     @Override public void start() {
         waited = 0;
-        crowded = reached = false;
+        crowded = reached = gaveUpPath = false;
+        approach.stop();
         owner.speakCue("food_found"); // the first sight of a serving it wants
     }
 
     @Override public void stop() {
-        if (waited >= GIVE_UP) {
+        if (waited >= GIVE_UP || gaveUpPath) {
             owner.social().begs().ended(owner.level().getGameTime(), owner.life().nutrition(), key(holder));
             GameplayLog.limited(owner, "meal", "food_wait_gave_up", 400, "gave up waiting at a held serving player={} nutrition={}",
                     holder.getUUID(), owner.life().nutrition());
         }
+        approach.stop();
         holder = null;
+        gaveUpPath = false;
         owner.getNavigation().stop();
     }
 
@@ -96,14 +103,20 @@ public final class FoodNoticeGoal extends Goal {
                     holder.getUUID(), owner.life().nutrition());
         }
         if (distance > CONTACT && owner.life().noticing(holder)) {
+            approach.stop();
             owner.getNavigation().stop();
             return;
         }
         if (owner.tickCount % 10 == 0) crowded = ringed();
         if (distance > CONTACT && !(crowded && distance <= HANG_BACK)) {
-            owner.getNavigation().moveTo(holder, 1.15);
+            Vec3 stand = holder.position();
+            if (!approach.admits(owner, stand)) { gaveUpPath = true; return; }
+            var res = approach.tick("food_notice", owner, stand, 1.15, owner.level().getGameTime() + GIVE_UP,
+                    () -> owner.distanceTo(holder) <= CONTACT || crowded && owner.distanceTo(holder) <= HANG_BACK);
+            if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) gaveUpPath = true;
             return;
         }
+        approach.stop();
         owner.getNavigation().stop();
         if (waited++ % 60 == 0) Performances.play(owner, "body.food_wait_drool", Facts.of(""));
     }

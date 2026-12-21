@@ -98,7 +98,9 @@ public final class Cannibalism extends DriveGoal {
     /** The guard's own record of the eater (live only while perceived, else the last perceived point). */
     private static final int EATER_MEMORY = 80;
     private final ThreatEvidence eaterEvidence = new ThreatEvidence();
+    private final ThreatEvidence preyEvidence = new ThreatEvidence();
     private final GoTo.Travel guardTravel = new GoTo.Travel();
+    private final GoTo.Travel huntTravel = new GoTo.Travel();
     /** Short glance-back window after hearing {@link Cue#CARRION_ATTEMPT} with clear line of sight so a listener facing away can turn and verify by sight. */
     @Nullable private LivingEntity heardEater;
     @Nullable private Entity heardBody;
@@ -1257,15 +1259,32 @@ public final class Cannibalism extends DriveGoal {
         entity.beat("corpse_guard_end", line);
     }
     private void hunt() {
-        entity.getLookControl().setLookAt(prey, 30, 30);
+        long now = level().getGameTime();
+        if (Senses.sees(entity, prey)) preyEvidence.perceive(prey, now, EATER_MEMORY, false, false, false);
+        var fix = preyEvidence.fix(now);
+        if (fix == null) { huntTravel.stop(); return; }
+        if (fix.perceived()) entity.getLookControl().setLookAt(fix.live(), 30, 30);
+        else entity.getLookControl().setLookAt(fix.at().x, fix.at().y, fix.at().z, 30, 30);
         double reach = (entity.getBbWidth() + prey.getBbWidth()) * .5 + .18;
         if (entity.life().mealTicks() > 0) return;
-        if (entity.distanceToSqr(prey) > reach * reach || !entity.hasLineOfSight(prey)) {
-            // The last blocks are walked straight at the target: path navigation ends beside it, still out of biting range.
-            if (entity.distanceToSqr(prey) < 16) entity.getMoveControl().setWantedPosition(prey.getX(), prey.getY(), prey.getZ(), 1.25);
-            else if (elapsed % 8 == 1) entity.getNavigation().moveTo(prey, 1.25);
+        if (!fix.perceived()) {
+            Vec3 destination = fix.at();
+            if (entity.position().distanceToSqr(destination) <= reach * reach) { huntTravel.stop(); return; }
+            if (!huntTravel.admits(entity, destination)) { end("hunt_unreachable"); return; }
+            var res = huntTravel.tick("hunt_chase", entity, destination, 1.25, now + 80,
+                    () -> entity.position().distanceToSqr(destination) <= reach * reach);
+            if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) end("hunt_unreachable");
             return;
         }
+        if (entity.distanceToSqr(prey) > reach * reach || !entity.hasLineOfSight(prey)) {
+            Vec3 destination = fix.at();
+            if (!huntTravel.admits(entity, destination)) { end("hunt_unreachable"); return; }
+            var res = huntTravel.tickAgainst("hunt_chase", entity, destination, 1.25, now + 80,
+                    () -> entity.distanceToSqr(destination) <= reach * reach, fix.live());
+            if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) end("hunt_unreachable");
+            return;
+        }
+        huntTravel.stop();
         if (biteClock > 0) return;
         if (!entity.life().canAcceptBodyFood()) return;
         float healthBefore = prey.getHealth();
@@ -1319,7 +1338,9 @@ public final class Cannibalism extends DriveGoal {
         guardEnd = null;
         stenchFlinched = false; probeCueSent = false; flinchTicks = 0; probeTotal = 0; carrionStench = null; carrionStenchExcess = 0;
         eaterEvidence.clear();
+        preyEvidence.clear();
         guardTravel.stop();
+        huntTravel.stop();
         mode = Mode.NONE; body = null; guardDrop = null; prey = null; eater = null; away = null; avoiding = null; glance = 0; witnessTicks = 0; half = null; refuseEnd = null;
         if (wasRunning) {
             EcologyMovement.halt(entity);
