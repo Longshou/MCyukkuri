@@ -78,7 +78,8 @@ public final class Penance {
     private String beat = "", face = "", line = "";
     // The line of the beat on show, waiting for the shared speech clock (empty once spoken or dropped), and when the beat's line started.
     private String pending = "";
-    private long pendingSince;
+    /** The absolute tick the line's wait on the speech clock ends: it is dropped then, never retried. */
+    private long pendingUntil;
     private YukkuriAction clip = YukkuriAction.IDLE;
     private long beatAt, holdUntil;
     private int beatTicks;
@@ -565,7 +566,7 @@ public final class Penance {
 
     private void enter(Phase next, String name, YukkuriAction action, String expression, String event, int ticks) {
         if (!pending.isEmpty()) {
-            GameplayLog.event(pet, "rules", "penance line dropped beat={} line={} waited={}", beat, line, now() - pendingSince);
+            GameplayLog.event(pet, "rules", "penance line dropped beat={} line={} waited={}", beat, line, now() - (pendingUntil - SPEECH_PATIENCE));
             pending = "";
         }
         phase = next;
@@ -587,7 +588,7 @@ public final class Penance {
         // talking), and the beat is not over until it has been said (spent).
         voiced = false;
         pending = line.isEmpty() ? "" : BadgeSocial.reactionLine(pet, line, owner);
-        pendingSince = now();
+        pendingUntil = now() + SPEECH_PATIENCE;
         speakPending(now());
     }
 
@@ -599,8 +600,8 @@ public final class Penance {
             voiced = said && heard != null && (heard.events().contains(line)
                     || heard.events().contains(SpeechAddress.toward(line, pet.humanRelation(owner))));
             pending = "";
-        } else if (now - pendingSince >= SPEECH_PATIENCE) {
-            GameplayLog.event(pet, "rules", "penance line dropped beat={} line={} waited={}", beat, line, now - pendingSince);
+        } else if (now >= pendingUntil) {
+            GameplayLog.event(pet, "rules", "penance line dropped beat={} line={} waited={}", beat, line, SPEECH_PATIENCE);
             pending = "";
         }
     }

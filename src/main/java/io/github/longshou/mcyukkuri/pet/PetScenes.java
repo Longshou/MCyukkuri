@@ -99,6 +99,22 @@ public final class PetScenes {
         ShopPerformance.schedule(level, owner.getUUID(), age -> { if (age < ticks) return false; run.run(); return true; });
     }
 
+    /**
+     * One wait with one absolute deadline: {@code attempt} runs at once if {@code from} has come, then each tick until it returns true,
+     * and for the last time on the deadline tick (it gets {@code expired} true and must settle then). Never rescheduled from itself.
+     */
+    public static void await(YukkuriEntity owner, long from, long deadline, java.util.function.Predicate<Boolean> attempt) {
+        var level = (ServerLevel) owner.level();
+        long now = level.getGameTime();
+        if (from <= now && (attempt.test(now >= deadline) || now >= deadline)) return;
+        ShopPerformance.schedule(level, owner.getUUID(), age -> {
+            long at = level.getGameTime();
+            if (at < from) return false;
+            boolean expired = at >= deadline;
+            return attempt.test(expired) || expired;
+        });
+    }
+
     /** The owner pins the badge on: bold ones swagger, the rest hop or bow. */
     public static void pinned(YukkuriEntity y, Player owner) {
         if (!y.pet().calm() || !ready(y, "pin", 100)) return;
