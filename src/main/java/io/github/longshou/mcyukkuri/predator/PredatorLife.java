@@ -227,7 +227,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private int landingSearchRadius = 8;
     private Long lastPerch, previousPerch;
     private int watchTicks;
-    int ticks, biteTicks;
+    int ticks, landTicks, biteTicks;
     private int reactWait, restrainWait, prowlPause;
     /** A beaten fighter's landing search keeps this far from the body that beat it. */
     private static final int WITHDRAW_CLEARANCE_SQR = 256;
@@ -2947,7 +2947,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if(task!=Task.LAND)GameplayLog.event(animal,"predator","landing started; previous_task={} prey={} elapsed={} energy={}",
                 task,prey==null?"none":prey.getUUID(),ticks,animal.life().energy());
         if (task != Task.LAND || avoid != null && !avoid.equals(landingAvoid) || !Objects.equals(avoidPad, landingAvoidPad)) {
-            if (task != Task.LAND) ticks = 0;
+            if (task != Task.LAND) landTicks = 0;
             visiting = null;
             landingStand = null;
             refusedStands.clear();
@@ -3141,15 +3141,16 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private void tickGoal() {
         ticks++;
+        if (task == Task.LAND) landTicks++;
         if (drivenFrom != null && !inTerritory(drivenFrom, animal.position())) {
             GameplayLog.event(animal, "predator", "intruder left pad={} feet={} avoid_until={}",
                     drivenFrom, animal.position(), avoidTerritoryUntil);
             drivenFrom = null;
         }
-        boolean timedOut = task.timedOut(ticks) && !closing();
+        boolean timedOut = task.timedOut(task == Task.LAND ? landTicks : ticks) && !closing();
         if (!runnable() || timedOut) {
             if (timedOut && task == Task.VISIT_YOUNG && tending == null) rememberBlockedVisit("timeout");
-            GameplayLog.event(animal,"predator","activity cancelled; reason={} elapsed={}",timedOut?"timeout":"not_ready",ticks);
+            GameplayLog.event(animal,"predator","activity cancelled; reason={} elapsed={}",timedOut?"timeout":"not_ready",task==Task.LAND?landTicks:ticks);
             stop(timedOut && task == Task.LAND); return;
         }
         if (task.needsLanding(animal.life().energy()) && !finishing()) {
