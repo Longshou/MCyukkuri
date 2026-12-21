@@ -377,16 +377,16 @@ public final class EscapeWater implements Intent {
 
     /**
      * Where this body can meet a rescuer it perceives coming, else null (seek its own way out). It reads only what it sees or hears of
-     * the helper: how far the braid still has to reach and how fast the helper is really closing (its own displacement this tick plus
-     * this body's own swim), and it holds still once the helper is within reach. It presses toward the helper only while its breath
-     * outlasts that gap.
+     * the helper: how far her braid, leaning low over the water as it does to lift, still has to reach and how fast the helper is
+     * really closing (its own displacement this tick plus this body's own swim), and it holds still once it is within that reach, even
+     * while she stops there to reach for it. It presses toward the helper only while its breath outlasts that gap.
      */
     private Vec3 rescueApproach() {
         if (incident == null || !(body.level() instanceof ServerLevel level)) return null;
         for (var id : AskLedger.server().helpers(incident)) {
             if (!(level.getEntity(id) instanceof YukkuriEntity helper) || !helper.isAlive() || helper.isInWaterOrBubble()
                     || !perceives(helper)) continue;
-            double gap = ContactGeometry.braidGap(helper, body, false);
+            double gap = ContactGeometry.braidGap(helper, body, true);
             if (gap <= 0) return body.position();
             var mover = helper.getVehicle() != null ? helper.getVehicle() : helper;
             double dx = body.getX() - helper.getX(), dz = body.getZ() - helper.getZ(), length = Math.hypot(dx, dz);

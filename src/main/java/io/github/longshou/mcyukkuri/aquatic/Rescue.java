@@ -141,13 +141,21 @@ final class Rescue implements Intent {
         // The hull would be overloaded by the faller (her own load rule, the one her choice follows): she does not lift it aboard to
         // sink the hull under both of them. Where a bank stand reaches it she goes ashore and takes it out from there.
         // Once per rescue: a bank she then could not reach from sends her back to the hull's lift, not round again.
-        if (!fromBank && hat.directLoadRefusal(helper, faller) != null && bankStand(true) != null) {
+        var read = hat.directLoadRead(helper, faller);
+        if (!fromBank && !read.accepts() && bankStand(true) != null) {
             fromBank = true;
             GameplayLog.event(helper, "aquatic", "rescue from bank faller={} incident={} reason=hull_full", faller.getUUID(), incident);
             return List.of(Ferry.hopAshore(helper), () -> {
                         var stand = bankStand(false);
                         return stand == null || SurfaceApproach.arrived(helper, stand) ? null : new Step.Do(Walk.stand(stand, 1));
                     }, () -> new Step.Do(helper.family().carry().pickup(faller, null)));
+        }
+        // Past the hull's own capacity, where a load starts to capsize it, by her read: lifting it into her hold from the hull would
+        // throw the hull over with both of them and whoever else is aboard, so from the hull this is no rescue (only a bank stand is).
+        if (read.perceived() > 1) {
+            GameplayLog.event(helper, "aquatic", "rescue lift refused faller={} incident={} reason=sinks_hull est={} real={}",
+                    faller.getUUID(), incident, Math.round(read.perceived() * 1000) / 1000.0, Math.round(read.real() * 1000) / 1000.0);
+            return null;
         }
         return Ferry.rescuePickup(helper, hat, faller);
     }

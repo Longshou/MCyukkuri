@@ -401,10 +401,10 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     /** The load rule a carer's own choice follows: her young may only be put down while the hull still carries it, with what she
      *  brings aboard herself when she is not aboard yet (she puts it down from her seat). */
     @Override public String loadRefusal(YukkuriEntity carer, YukkuriEntity child) { return refusal(loadReadWith(carer, child)); }
-    /** Direct load refusal without shore-baby capacity reservation: used by water rescue so an unperceived swimming victim is never
-     *  diverted to a bank detour by dry shore babies. */
-    public String directLoadRefusal(YukkuriEntity carer, YukkuriEntity child) {
-        return refusal(loadRead(carer, directLoadBodiesFor(carer, child, true)));
+    /** How the carer reads the hull with this young in her hold, without the shore-baby capacity reservation: used by water rescue
+     *  so an unperceived swimming victim is never diverted to a bank detour by dry shore babies. */
+    public LoadSense.Read directLoadRead(YukkuriEntity carer, YukkuriEntity child) {
+        return loadRead(carer, directLoadBodiesFor(carer, child, true));
     }
     /** How the carer reads the hull with this young put down on it ({@link #loadRefusal}'s own read). For a non-baby boarding
      *  from dry shore, the captain reserves capacity for any perceived awake boardable BABY-stage children waiting ashore so
