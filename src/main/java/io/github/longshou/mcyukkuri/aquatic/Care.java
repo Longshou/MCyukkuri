@@ -102,7 +102,11 @@ final class Care implements Intent {
 
         @Override public String id() { return hat == null ? "set_down_young" : lowering ? "lower_young" : "shelter_young"; }
         @Override public long deadline() { return started + COMFORT; }
-        @Override public Commitment commitment() { return Commitment.HARD; }
+        @Override public Commitment commitment() {
+            // Only the bounded transfer release beat once the child is held in braid/mouth is HARD.
+            return child.getVehicle() == parent && ParentCarry.hold(parent, child) != ParentCarry.Hold.HEAD
+                    ? Commitment.HARD : Commitment.SOFT;
+        }
         @Override public boolean satisfied() { return release.released(); }
         @Override public List<Method> methods() { return List.of(Plan.of(id(), this::derive)); }
         private List<Supplier<Step>> derive() {
