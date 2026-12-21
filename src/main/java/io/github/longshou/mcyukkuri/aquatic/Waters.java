@@ -608,6 +608,8 @@ final class Waters {
                 if (refusedBefore(body, from, at)) return Landing.KNOWN;
                 var hop = Hop.off(hat, local, at).check(body, search);
                 var landing = stops.check(stop, hop);
+                if (!hop.ok()) GameplayLog.limited(body, "aquatic", "shore.offhop." + BlockPos.containing(from).asLong() + "." + BlockPos.containing(at).asLong(),
+                        REFUSED_FOR, "hop off refused brim={} stand={} reason={} detail={}", GameplayLog.at(from), GameplayLog.at(at), hop.reason(), hop.detail());
                 // a geometry refusal stands; a crowded brim (NO_ROOM) is the riders' to change and is asked again as they do
                 if (landing == Landing.NEXT_BANK && hop.reason() != Reason.NO_ROOM) remember(body, from, at);
                 return landing;
