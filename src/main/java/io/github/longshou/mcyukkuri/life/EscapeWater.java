@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -375,15 +376,16 @@ public final class EscapeWater implements Intent {
     }
 
     /**
-     * Where this body can meet a rescuer it sees coming, else null (seek its own way out). It reads only what it sees of the helper: how
-     * far the braid still has to reach and how fast the helper is really closing (its own displacement this tick plus this body's own
-     * swim), and it holds still once the helper is within reach. It presses toward the helper only while its breath outlasts that gap.
+     * Where this body can meet a rescuer it perceives coming, else null (seek its own way out). It reads only what it sees or hears of
+     * the helper: how far the braid still has to reach and how fast the helper is really closing (its own displacement this tick plus
+     * this body's own swim), and it holds still once the helper is within reach. It presses toward the helper only while its breath
+     * outlasts that gap.
      */
     private Vec3 rescueApproach() {
         if (incident == null || !(body.level() instanceof ServerLevel level)) return null;
         for (var id : AskLedger.server().helpers(incident)) {
             if (!(level.getEntity(id) instanceof YukkuriEntity helper) || !helper.isAlive() || helper.isInWaterOrBubble()
-                    || !Senses.sees(body, helper)) continue;
+                    || !perceives(helper)) continue;
             double gap = ContactGeometry.braidGap(helper, body, false);
             if (gap <= 0) return body.position();
             var mover = helper.getVehicle() != null ? helper.getVehicle() : helper;
@@ -396,6 +398,14 @@ public final class EscapeWater implements Intent {
             return helper.position();
         }
         return null;
+    }
+
+    /** It sees the helper, or hears her voice while she is speaking on her way to it (the call her run for this incident opens with):
+     *  a helper behind it is found by her call, and the turn toward the voice brings her into sight. */
+    private boolean perceives(YukkuriEntity helper) {
+        return Senses.sees(body, helper) || helper.speechEnd() > body.level().getGameTime()
+                && AskLedger.server().answering(incident, helper.getUUID())
+                && Senses.hears(body, helper.getEyePosition(), null, Cue.FAMILY_CALL);
     }
 
     /** What the swimmer has seen of one helper: where it was and when, and how fast it was coming over the last window. */

@@ -91,6 +91,14 @@ public final class AskLedger {
         return d != null && d.accepted() && !i.ended.containsKey(helper);
     }
 
+    /** It accepted and a run of its own for this open incident is under way now (begun and not ended): the helper is going for this
+     *  subject, not merely holding an answer to it while busy with another. */
+    public boolean answering(String incident, UUID helper) {
+        var i = open.get(incident);
+        var d = i == null ? null : i.decided.get(helper);
+        return d != null && d.accepted() && i.runs.getOrDefault(helper, 0) > 0 && !i.ended.containsKey(helper);
+    }
+
     /** Runs one helper may spend on one incident, the first included. */
     static final int RUNS = 3;
 
