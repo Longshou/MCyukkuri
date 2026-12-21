@@ -1112,6 +1112,11 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         if (humanMayAsk && canRequestFood() && mayRequestFrom((LivingEntity) target)) {
+            if (entity.nextSpeech(2) > entity.level().getGameTime()) {
+                EcologyMovement.halt(entity);
+                faceContact(target);
+                return;
+            }
             greeted = true;
             askForFood(wariness, relation);
             return;
