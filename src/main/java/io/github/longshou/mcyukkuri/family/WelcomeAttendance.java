@@ -31,7 +31,7 @@ final class WelcomeAttendance implements TableauAttendee {
 
     private final FamilyLife o;
     private UUID centre, answeredCentre;
-    private long answeredAt = -1;
+    private long centreAt = -1, answeredAt = -1;
     private final FamilyTableau.Attendance meeting = new FamilyTableau.Attendance();
     private boolean played;
     private long begun, playedAt;
@@ -76,8 +76,7 @@ final class WelcomeAttendance implements TableauAttendee {
     @Override public void begin(YukkuriEntity c) {
         var e = me();
         centre = c.getUUID();
-        answeredCentre = centre;
-        answeredAt = c.expedition().returnedAt();
+        centreAt = c.expedition().returnedAt();
         meeting.clear();
         played = false;
         begun = e.level().getGameTime();
@@ -123,6 +122,8 @@ final class WelcomeAttendance implements TableauAttendee {
 
     /** The welcome this body's own character and tie give the returner; the semantic names the stat split, no new row is written. */
     private void welcome(YukkuriEntity c) {
+        answeredCentre = centre;
+        answeredAt = centreAt;
         var e = me();
         var t = e.life().personality().temperament();
         String beat, band = "", line = "";
@@ -143,6 +144,8 @@ final class WelcomeAttendance implements TableauAttendee {
     }
 
     private void giveUp(YukkuriEntity c, String why) {
+        answeredCentre = centre;
+        answeredAt = centreAt;
         GameplayLog.event(me(), "explore", "welcome gather gave up captain={} member={} reason={} tried={}", centre, me().getUUID(), why,
                 meeting.tried());
         o.stop();
