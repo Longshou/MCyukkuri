@@ -89,6 +89,13 @@ public final class WoundComfort implements CareGoal.Work {
         final int easedAtOpen, lengthAtOpen;
         int elapsed, contact, apart, calm, waited, retries;
         boolean ended;
+        /** The meeting's result, written once when it ends and read by each body on its own tick. */
+        boolean completed;
+        int endCooldown, victimRelief;
+        String interruption;
+        /** The hurt one's own side of the session: it has joined, has noted the contact, and has eased this many times. */
+        boolean victimJoined, victimMet;
+        int easedSteps;
         /** The last reason the lick had not started (see {@link #stalled}); named by an approach timeout. */
         String stall = "none";
         Vec3 watch;
@@ -156,6 +163,56 @@ public final class WoundComfort implements CareGoal.Work {
         // The moment of a hit (or the comforting that follows it) is what a kin that saw it comes for.
         if (entity.hurtTime > 0 || receiving() && hurtAt >= 0) hurtAt = entity.level().getGameTime();
         if (active() && !valid()) stop();
+        else if (session != null && session.ended) leave();
+        else if (receiving()) receiveOwn();
+    }
+
+    /** The hurt one's own side of a session a kin opened: it takes the visit in, feels each ease and the end, and writes only itself. */
+    private void receiveOwn() {
+        var s = session;
+        var licker = s.licker;
+        if (!s.victimJoined) {
+            s.victimJoined = true;
+            entity.life().personality().protectRelation(licker.getUUID());
+            entity.social().stop();
+            if (entity.family().yieldsToComfort()) entity.family().stopGoal();
+        }
+        if (s.contact == 0) s.victimMet = false;
+        else if (!s.victimMet) {
+            s.victimMet = true;
+            entity.family().metChildAtComfortContact(licker);
+            // Pressed to her, the young stays; she takes it in, still shaken (priority 2: the two take turns).
+            if (s.kin) entity.speak("kin_comfort_received");
+        }
+        int steps = s.contact / EASE_INTERVAL;
+        if (steps > s.easedSteps) {
+            entity.dailyLife().comfort(8);
+            entity.mind().soothe(1, "pet");
+        }
+        s.easedSteps = steps;
+    }
+
+    /** This body lets go of its own part of a session that ended (the other side does the same on its own tick). */
+    private void leave() {
+        var s = session;
+        session = null;
+        approach.stop();
+        if (s.licker == entity) {
+            lastContact = s.contact;
+            entity.life().personality().releaseRelation(s.victim.getUUID());
+            cooldown = Math.max(cooldown, s.endCooldown);
+            if (s.interruption != null) interruption = s.interruption;
+        } else {
+            if (s.victimJoined) entity.life().personality().releaseRelation(s.licker.getUUID());
+            if (s.completed) {
+                relief = s.victimRelief;
+                entity.dailyLife().comfort(10);
+                // A parent still cowed by its owner keeps the face of its aftermath (the embrace shortens it, it does not end it).
+                if (!s.kin) Performances.play(entity, "joy.lick_wound", Facts.of(""));
+                entity.life().personality().relationshipChanged(s.licker.getUUID(), 4, -3);
+            }
+        }
+        entity.getNavigation().stop();
     }
 
     /**
@@ -443,13 +500,11 @@ public final class WoundComfort implements CareGoal.Work {
         lastContact = 0;
         interruption = null;
         entity.life().personality().protectRelation(victim.getUUID());
-        victim.life().personality().protectRelation(entity.getUUID());
+        // The session is one shared record: the hurt one is named in it and accepts it on its own tick (receiveOwn).
         victim.woundComfort().session = session;
-        entity.social().stop(); victim.social().stop();
+        entity.social().stop();
         // Everyday errands (waiting for the child, following the parent) are put down for the comforting.
         if (entity.family().yieldsToComfort()) entity.family().stop();
-        if (victim.family().yieldsToComfort()) victim.family().stopGoal();
-        victim.getNavigation().stop();
         entity.setPersistenceRequired();
         GameplayLog.event(entity,"comfort","approach started; victim=#{} uuid={} cause={} wounds={} health={}",
                 victim.getId(),victim.getUUID(),needReason(victim),victim.body().wounds().size(),victim.getHealth());
@@ -533,13 +588,11 @@ public final class WoundComfort implements CareGoal.Work {
         s.apart = 0;
         if(s.contact==0){
             GameplayLog.event(entity,"comfort","mouth contact started; victim={} elapsed={}",victim.getUUID(),s.elapsed);
-            victim.family().metChildAtComfortContact(entity);
         }
         // The young presses its face to its parent and she takes it in (the parent's receiving pose is the only clip there is: no hair wrap yet).
         if (s.kin && s.contact == 0) {
             // Pressed to her, the young stays; she takes it in, still shaken (priority 2: the two take turns).
             entity.speak("kin_comfort_pressed");
-            victim.speak("kin_comfort_received");
             GameplayLog.event(entity, "kin", "embrace child={} parent={} warmth={} rate={} child_clip={} parent_clip={} hair_wrap=none", entity.getId(),
                     victim.getId(), Math.round(s.warmth * 100) / 100.0, KinComfort.rate(s.warmth), Behaviors.COMFORT_LICK, Behaviors.COMFORT_RECEIVE);
         }
@@ -595,10 +648,8 @@ public final class WoundComfort implements CareGoal.Work {
         if (receiving() && !frightened(entity) && !entity.status().reactions().threat().responding()) stop();
     }
 
-    /** Mood (closeness need, stress) and, while a mild wound is open, a little health from the sugar-water saliva. */
+    /** While a mild wound is open, a little health from the sugar-water saliva (the hurt one's mood eases on its own tick). */
     private void ease(YukkuriEntity victim) {
-        victim.dailyLife().comfort(8);
-        victim.mind().soothe(1, "pet");
         if (YukkuriConfig.LICK_HEALS.get() && victim.body().canLickMend()) victim.heal(.25f);
     }
 
@@ -610,18 +661,15 @@ public final class WoundComfort implements CareGoal.Work {
         boolean mended = YukkuriConfig.LICK_HEALS.get() && victim.body().canLickMend() && victim.body().lickMend();
         if (mended) licker.life().spendNutrition(3);
         // Mild wounds still open after a good lick are licked again soon; deep ones only wait the full comfort cooldown.
-        victim.woundComfort().relief = mended && victim.body().canLickMend() ? RELIEF_SHORT : RELIEF_COOLDOWN;
-        victim.dailyLife().comfort(10);
+        s.victimRelief = mended && victim.body().canLickMend() ? RELIEF_SHORT : RELIEF_COOLDOWN;
+        s.completed = true;
         licker.dailyLife().comfort(10);
-        // A parent still cowed by its owner keeps the face of its aftermath (the embrace shortens it, it does not end it).
-        if (!s.kin) Performances.play(victim, "joy.lick_wound", Facts.of(""));
         Performances.play(licker, "sad.wound_licked", Facts.of(""));
         BirthStaging.affection(licker);
         var relations = YukkuriWorldData.get(level());
         relations.relate(licker.getUUID(), victim.getUUID(), 1);
-        victim.life().personality().relationshipChanged(licker.getUUID(), 4, -3);
         GameplayLog.event(licker,"comfort","completed; victim={} mended={} final_heal_health={} -> {} nutrition={} -> {} contact={} elapsed={} relief={}",
-                victim.getUUID(),mended,beforeHealth,victim.getHealth(),beforeNutrition,licker.life().nutrition(),s.contact,s.elapsed,victim.woundComfort().relief);
+                victim.getUUID(),mended,beforeHealth,victim.getHealth(),beforeNutrition,licker.life().nutrition(),s.contact,s.elapsed,s.victimRelief);
         end(KIN_COOLDOWN);
     }
 
@@ -637,32 +685,26 @@ public final class WoundComfort implements CareGoal.Work {
             MCYukkuri.LOGGER.info("[comfort-debug] stop entity {} contact {} elapsed {} by {} <- {} <- {}", entity.getId(), session.contact, session.elapsed,
                     trace.length > 1 ? trace[1] : "?", trace.length > 2 ? trace[2] : "?", trace.length > 3 ? trace[3] : "?");
         }
-        if (session != null && !session.ended) {
+        if (session == null) return;
+        if (!session.ended) {
             GameplayLog.event(session.licker,"comfort","interrupted; victim={} condition={} elapsed={} contact={}",
                     session.victim.getUUID(),invalidReason(),session.elapsed,session.contact);
-            session.licker.woundComfort().interruption = session.licker.mind().feeling().shaking() ? "own_fright" : "other";
+            session.interruption = session.licker.mind().feeling().shaking() ? "own_fright" : "other";
             end(INTERRUPTED_COOLDOWN);
-        }
-        session = null;
+        } else leave();
     }
 
     private void end(int kinCooldown) {
         var s = session;
         if (s == null || s.ended) return;
         s.ended = true;
-        s.licker.woundComfort().approach.stop();
+        s.endCooldown = kinCooldown;
         if (s.kin) {
             int gained = s.victim.mind().feeling().easedByKin() - s.easedAtOpen;
             GameplayLog.event(s.victim, "course", "eased_by_kin parent={} child={} contact={} gained={} len={} course={}", s.victim.getId(),
                     s.licker.getId(), s.contact, gained, s.lengthAtOpen - gained, s.victim.mind().feeling().describe());
         }
-        s.licker.woundComfort().lastContact = s.contact;
-        s.licker.life().personality().releaseRelation(s.victim.getUUID());
-        s.victim.life().personality().releaseRelation(s.licker.getUUID());
-        s.licker.woundComfort().session = null;
-        s.victim.woundComfort().session = null;
-        s.licker.woundComfort().cooldown = Math.max(s.licker.woundComfort().cooldown, kinCooldown);
-        s.licker.getNavigation().stop(); s.victim.getNavigation().stop();
+        leave();
     }
 
     public CompoundTag save() {
