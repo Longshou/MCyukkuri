@@ -1623,11 +1623,11 @@ public final class EmotionCourse {
             f.running = true;
             f.runningStage = stage;
             ticks = 0;
+            travel.stop();
             homeWalk = null;
             withdrawTarget = null;
             hugTarget = null;
             withdrew = false;
-            travel.stop();
             SurfaceApproach.halt(y);
             watched = f.griefFocus;
             if (committedAftermath) {
