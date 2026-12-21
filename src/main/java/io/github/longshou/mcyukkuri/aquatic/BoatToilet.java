@@ -9,7 +9,6 @@ import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
-import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.ToiletContact;
 import io.github.longshou.mcyukkuri.life.ToiletNeeds;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
@@ -88,7 +87,7 @@ final class BoatToilet implements Intent {
                         loosened ? ToiletNeeds.Kind.STOOL : Objects.requireNonNullElse(body.life().leadingToiletNeed(), kind), loosened),
                 () -> String.format(Locale.ROOT, "%s=%.0f place=%s%s", kind, pressure, place, loosened ? " loosened=true" : ""),
                 () -> new BoatToilet(body, hat, kind, onRelieved));
-        out.add(loosened ? desire.as(Tier.URGENT) : desire);
+        out.add(desire);
     }
 
     /** A young of {@code parent} is visibly out on the brim of {@code hat} turning or straining over the rim (never reads its Drive). */
