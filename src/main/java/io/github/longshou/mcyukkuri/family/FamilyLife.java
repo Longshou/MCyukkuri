@@ -455,7 +455,7 @@ public final class FamilyLife {
         GameplayLog.event(entity, "family", "pressure reason={} pentUp={} -> {}", reason, before, pentUp);
     }
     void addPentUp(float gain, String reason) { setPressure(PentUpMath.add(pentUp, gain), reason); }
-    private void relievePentUp(String reason) { setPressure(0, reason); }
+    void relievePentUp(String reason) { setPressure(0, reason); }
 
     public void completedContact(YukkuriEntity peer, boolean mutual) {
         var audience = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8),
@@ -2314,6 +2314,7 @@ public final class FamilyLife {
         if(FamilyData.ordinaryWildBurrow(mother,entity,home)&&!home.owns(entity.getUUID()))entity.habitat().choose(home);
     }
     public boolean canContinue() {
+        if(courtship.concluding())return true;
         if(task==Task.NONE||entity.isPanicking()||entity.life().mealTicks()>0||entity.isCommandPlaying())return false;
         if(task!=Task.COMFORT&&comfortTicks>0&&adult()&&yieldsTask())return false;
         if(task==Task.FEED_CHILD)return feeding.canContinue();

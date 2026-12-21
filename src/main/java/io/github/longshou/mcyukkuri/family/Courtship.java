@@ -458,29 +458,49 @@ final class Courtship {
                     peer.getUUID(),contactTick,requiredTicks());
         }
         if(climaxTick==SukkiriTimeline.PEAK_END) {
-            var body = o.entity();
             boolean motherHeat=mother.family().inBreedingPeriod(),fatherHeat=father.family().inBreedingPeriod();
             var brood=FamilyData.get(o.level()).conceive(mother,father,mother.family().naturalBirthKind(father),GlobalPos.of(o.level().dimension(),mother.family().birthAnchor()));
-            o.completedContact(peer, true);
-            if(brood!=null) {
-                PetPrivileges.voluntaryBrood(brood.id, mother, father);
-                mother.agitation().completePair(true,motherHeat);
-                father.agitation().completePair(false,fatherHeat);
-            } else {
-                mother.family().endBreedingPeriod();father.family().endBreedingPeriod();
-                mother.agitation().markRelieved(true);father.agitation().markRelieved(false);
-                Performances.play(o.entity(), "fear.pairing_fizzled", Facts.of(""));Performances.play(peer, "fear.pairing_fizzled", Facts.of(""));
-            }
-            boolean breached = body.pet().ownedBy(initiatingRuleOwner) && !body.pet().breedingPermitted(peer.getUUID())
-                    && body.pet().conscience().breach(HouseRule.NO_SUKKIRI);
-            boolean peerBreached = peer.pet().ownedBy(receivingRuleOwner) && !peer.pet().breedingPermitted(body.getUUID())
-                    && peer.pet().conscience().breach(HouseRule.NO_SUKKIRI);
-            GameplayLog.event(body,"family","courtship contact ended partner={} mother={} father={} ticks={} conceived={} unauthorized={}",
-                    peer.getUUID(),mother.getUUID(),father.getUUID(),contactTick,brood!=null,breached || peerBreached);
-            o.entity().social().noteContact(peer);peer.social().noteContact(o.entity());
-            peer.family().stop();peer.family().waitTicks(200);
-            o.stop();o.waitTicks(200);
+            if(brood!=null)PetPrivileges.voluntaryBrood(brood.id, mother, father);
+            // The meeting's result is one shared record; each side reads it and settles its own state on its own tick.
+            ended=new Ended(mother.getUUID(),brood!=null,motherHeat,fatherHeat,contactTick,receivingRuleOwner,o.level().getGameTime());
+            concludeContact(ended,peer,initiatingRuleOwner);
         }
+    }
+
+    /** What the contact came to, written once by the initiator at the peak and read by both sides; it is never edited afterwards. */
+    private record Ended(UUID mother, boolean conceived, boolean motherHeat, boolean fatherHeat, int ticks, UUID peerRuleOwner, long at) {}
+    private Ended ended;
+    /** A side that has not yet settled the meeting's result still sees it for this long (the peer reads it on its next tick). */
+    private static final int ENDED_WINDOW=20;
+
+    /** The meeting's result as the receiver perceives it from the initiator's record, until it has settled its own side. */
+    private Ended pendingEnded() {
+        var peer=o.target();
+        if(o.task()!=Task.RECEIVE_COURT||peer==null)return null;
+        var e=peer.family().courtship().ended;
+        return e==null||settled==e||o.level().getGameTime()-e.at()>ENDED_WINDOW?null:e;
+    }
+    private Ended settled;
+    /** The meeting is over and this side still owes its own settling: nothing else may cut that tick short. */
+    boolean concluding() { return pendingEnded()!=null; }
+
+    /** Each side settles only itself: its breeding period, its relief, its reaction, its own rule breach, then ends its own court task. */
+    private void concludeContact(Ended e, YukkuriEntity peer, UUID ruleOwner) {
+        var body=o.entity();settled=e;
+        boolean mother=body.getUUID().equals(e.mother());
+        if(e.conceived())body.agitation().completePair(mother,mother?e.motherHeat():e.fatherHeat());
+        else {
+            o.endBreedingPeriod();body.agitation().markRelieved(mother);
+            Performances.play(body, "fear.pairing_fizzled", Facts.of(""));
+        }
+        if(o.task()==Task.COURT)o.completedContact(peer, false);else o.relievePentUp("sukkiri");
+        boolean breached = body.pet().ownedBy(ruleOwner) && !body.pet().breedingPermitted(peer.getUUID())
+                && body.pet().conscience().breach(HouseRule.NO_SUKKIRI);
+        var motherBody=mother?body:peer;var fatherBody=mother?peer:body;
+        GameplayLog.event(body,"family","courtship contact ended partner={} mother={} father={} ticks={} conceived={} unauthorized={}",
+                peer.getUUID(),motherBody.getUUID(),fatherBody.getUUID(),e.ticks(),e.conceived(),breached);
+        body.social().noteContact(peer);
+        o.stop();o.waitTicks(200);
     }
 
     /**
@@ -623,6 +643,8 @@ final class Courtship {
     }
 
     void tickReceiver() {
+        var result=pendingEnded();
+        if(result!=null){concludeContact(result,o.target(),result.peerRuleOwner());return;}
         if(o.target().family().task()!=Task.COURT||o.target().family().target()!=o.entity()
                 ||!canReceive()){o.stop();return;}
         var leader=o.target().family();
