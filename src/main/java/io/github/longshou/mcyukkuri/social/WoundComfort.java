@@ -162,10 +162,38 @@ public final class WoundComfort implements CareGoal.Work {
         scan.tick();
         // The moment of a hit (or the comforting that follows it) is what a kin that saw it comes for.
         if (entity.hurtTime > 0 || receiving() && hurtAt >= 0) hurtAt = entity.level().getGameTime();
+    }
+
+    /** How often a hurt body looks round for a kin that has set out to lick it. */
+    private static final int PERCEIVE_EVERY = 5;
+
+    /**
+     * The body's own deciding pass: a session this body is in ends or goes on, the hurt one takes in a visit it perceives (or declines
+     * it), and each side lets go of a session that ended.
+     */
+    public void decide() {
         if (active() && !valid()) stop();
         else if (session != null && session.ended) leave();
         else if (receiving()) receiveOwn();
+        else if (session == null && entity.tickCount % PERCEIVE_EVERY == 0) perceiveVisit();
     }
+
+    /** A kin walking up to lick this body: it joins the shared session by its own decision, unless it fears that kin. */
+    private void perceiveVisit() {
+        var kin = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NOTICE_RANGE + 2),
+                other -> other != entity && other.woundComfort().offersVisitTo(entity)).stream()
+                .min(java.util.Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+        if (kin == null) return;
+        if (entity.life().personality().fear(kin.getUUID()) >= 60 || !entity.isAlive() || entity.inert()) {
+            GameplayLog.limited(entity, "comfort", "visit_declined", 200, "visit declined licker={} fear={}", () -> new Object[]{
+                    kin.getUUID(), entity.life().personality().fear(kin.getUUID())});
+            return;
+        }
+        session = kin.woundComfort().session;
+    }
+
+    /** This body is a kin that has opened a session on {@code victim} and walks to it. */
+    private boolean offersVisitTo(YukkuriEntity victim) { return licking() && session.victim == victim; }
 
     /** The hurt one's own side of a session a kin opened: it takes the visit in, feels each ease and the end, and writes only itself. */
     private void receiveOwn() {
@@ -184,6 +212,11 @@ public final class WoundComfort implements CareGoal.Work {
             // Pressed to her, the young stays; she takes it in, still shaken (priority 2: the two take turns).
             if (s.kin) entity.speak("kin_comfort_received");
         }
+        easeOwn(s);
+    }
+
+    /** The mood eased by each full interval of contact so far, each once. */
+    private void easeOwn(Session s) {
         int steps = s.contact / EASE_INTERVAL;
         if (steps > s.easedSteps) {
             entity.dailyLife().comfort(8);
@@ -204,6 +237,7 @@ public final class WoundComfort implements CareGoal.Work {
             if (s.interruption != null) interruption = s.interruption;
         } else {
             if (s.victimJoined) entity.life().personality().releaseRelation(s.licker.getUUID());
+            easeOwn(s);
             if (s.completed) {
                 relief = s.victimRelief;
                 entity.dailyLife().comfort(10);
@@ -500,8 +534,7 @@ public final class WoundComfort implements CareGoal.Work {
         lastContact = 0;
         interruption = null;
         entity.life().personality().protectRelation(victim.getUUID());
-        // The session is one shared record: the hurt one is named in it and accepts it on its own tick (receiveOwn).
-        victim.woundComfort().session = session;
+        // The session is one shared record: the hurt one is named in it and joins it by its own decision (perceiveVisit).
         entity.social().stop();
         // Everyday errands (waiting for the child, following the parent) are put down for the comforting.
         if (entity.family().yieldsToComfort()) entity.family().stop();
@@ -532,6 +565,7 @@ public final class WoundComfort implements CareGoal.Work {
         if (able != null) return able;
         var busy = busyReason(victim, true);
         if (busy != null) return "victim_" + busy;
+        if (victim.woundComfort().session != null && victim.woundComfort().session != s && !victim.woundComfort().session.ended) return "victim_taken";
         if (s.kin && ownErrand(victim)) return "victim_command";
         // A young that has come to its cowed parent stays pressed to her while her course still runs, even into its fading tail
         // (a late, timid young must not touch her and leave at once); the session's own contact length still ends it.
