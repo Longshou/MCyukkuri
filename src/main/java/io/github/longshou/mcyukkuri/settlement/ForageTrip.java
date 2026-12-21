@@ -166,6 +166,7 @@ public final class ForageTrip extends Goal {
                 && migrationAllowsForage() && !entity.wintering().active() && !entity.independence().householdOuting()
                 && !entity.settlement().duties().active()
                 && !SettlementEvents.homeClaimHeld(entity)
+                && !entity.habitat().respondingToRaid()
                 && EventHooks.canEntityGrief(level(), entity);
     }
     private boolean migrationAllowsForage() {
