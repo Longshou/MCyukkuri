@@ -149,7 +149,7 @@ public final class WildEvents {
         List<UUID> ids=all.stream().map(Entity::getUUID).toList();
         if(!data.canStart(origin,ids,level.getGameTime()))return null;
         Scene scene=data.start(kind,kind.name().toLowerCase(Locale.ROOT),origin,ids,player==null?null:player.getUUID(),level.getGameTime());
-        if(scene!=null)for(var e:all){e.setPersistenceRequired();e.social().stop();}
+        if(scene!=null)for(var e:all)e.setPersistenceRequired();
         return scene;
     }
     public static void discover(EntityTickEvent.Post event) {
@@ -276,7 +276,6 @@ public final class WildEvents {
         if(arc && level!=null)BadgeArcs.settle(level,s,phase,result);
         s.begging = null;
         data.finish(s,phase,result,level==null?s.supervision.originTime():level.getGameTime(),cooldown);
-        if(level!=null)for(UUID id:s.members)if(level.getEntity(id) instanceof YukkuriEntity e)e.getNavigation().stop();
     }
     /** Called only at the existing successful food swallow, before its feeder UUID is cleared. */
     public static void fed(YukkuriEntity e, UUID player) {

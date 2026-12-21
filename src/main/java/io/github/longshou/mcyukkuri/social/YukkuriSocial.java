@@ -821,6 +821,7 @@ public final class YukkuriSocial implements MotorOwner {
      */
     private boolean walkingUpToHuman() { return task == Task.PLAYER && !greeted && !retreat; }
     public boolean canContinue() {
+        if (WildEvents.reserved(entity)) return false;
         if (task == Task.STUDY) return elapsed < duration && freeForSocial() && !entity.pet().busy();
         if (task == Task.OWNER_RETURN) return entity.pet().canWelcomeOwner() && target.isAlive()
                 && target.level() == entity.level() && entity.pet().nearReturningOwner((LivingEntity) target)
