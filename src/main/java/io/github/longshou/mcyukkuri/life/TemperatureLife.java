@@ -687,8 +687,8 @@ public final class TemperatureLife {
         if (!active()) return "inactive";
         if (!available()) return "unavailable";
         if (taskTicks >= 400) return "elapsed";
-        if (restTicks >= (basking ? BASK_TICKS : 200)) return "rested";
-        boolean arrived = reached(target, FamilyNest.bedOccupancy(entity, target));
+        if (restTicks >= (basking ? BASK_TICKS : 200) && !shieldingChildAtFire()) return "rested";
+        boolean arrived = reached(target, FamilyNest.bedOccupancy(entity, target), targetFire != null);
         if (!safeStand(target, arrived ? entity.getBoundingBox() : bodyAt(Vec3.atBottomCenterOf(target)))) return "unsafe_stand";
         if (!mayUse(target)) return "not_ours";
         // A moving body does not occupy a stand. A new arrival must clear the actual volume of every resting body.
@@ -705,6 +705,11 @@ public final class TemperatureLife {
         }
         return null;
     }
+    private boolean shieldingChildAtFire() {
+        if (targetFire == null || taskTicks >= 380) return false;
+        var child = entity.family().coldChildNearby();
+        return child != null && targetFire.equals(child.life().temperature().targetFire);
+    }
     private boolean waterTakesPriority() {
         var life = entity.life();
         // When there is no reachable water, thirst must not strand an animal in direct sun.
@@ -714,7 +719,7 @@ public final class TemperatureLife {
         if (!canContinue()) { stop(); return false; }
         taskTicks++;
         var occupancy = FamilyNest.bedOccupancy(entity, target);
-        if (reached(target, occupancy)) {
+        if (reached(target, occupancy, targetFire != null)) {
             walk.stop();
             if (occupancy != null) SurfaceApproach.halt(entity); else entity.getNavigation().stop();
             restTicks++;
@@ -741,8 +746,9 @@ public final class TemperatureLife {
         if (stand == null) stand = Vec3.atBottomCenterOf(target);
         double speed = closeNest || lastStep ? 1.15 : 1.0;
         BlockPos refuge = target;
+        boolean atFire = targetFire != null;
         var res = walk.tick("temperature_refuge", entity, stand, speed, walkDeadline,
-                () -> reached(refuge, FamilyNest.bedOccupancy(entity, refuge)));
+                () -> reached(refuge, FamilyNest.bedOccupancy(entity, refuge), atFire));
         if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) { stop(); return false; }
         return true;
     }
@@ -752,15 +758,16 @@ public final class TemperatureLife {
         return Math.abs(stand.getX() - at.getX()) <= 1 && Math.abs(stand.getY() - at.getY()) <= 1
                 && Math.abs(stand.getZ() - at.getZ()) <= 1;
     }
-    /** A refuge is reached on a real bed only inside it; a stand without a bed is a whole block, and the body stands in it. */
-    private boolean reached(BlockPos site, Occupancy occupancy) {
-        return occupancy != null ? occupancy == Occupancy.INSIDE_SUPPORTED
-                : entity.blockPosition().equals(site) && entity.onGround();
+    /** A refuge is reached on a real bed only inside it; at a fire a body centers on the stand so a shielding parent aligns behind its child. */
+    private boolean reached(BlockPos site, Occupancy occupancy, boolean atFire) {
+        if (occupancy != null) return occupancy == Occupancy.INSIDE_SUPPORTED;
+        if (!entity.blockPosition().equals(site) || !entity.onGround()) return false;
+        return !atFire || entity.position().subtract(Vec3.atBottomCenterOf(site)).horizontalDistanceSqr() <= .15 * .15;
     }
     /** Transfers only a physically reached safe place, never home ownership or elapsed sleep. */
     public boolean beginSleepAtRefuge() {
         if (!active() || restTicks < 20 || !available() || waterTakesPriority()
-                || !reached(target, FamilyNest.bedOccupancy(entity, target)) || !safeStand(target, entity.getBoundingBox()) || !mayUse(target)
+                || !reached(target, FamilyNest.bedOccupancy(entity, target), targetFire != null) || !safeStand(target, entity.getBoundingBox()) || !mayUse(target)
                 || level().isRainingAt(target)) return false;
         var at = sample(entity.blockPosition());
         if (!comfortable(at.felt()) || !refuge(at)) return false;
@@ -774,7 +781,7 @@ public final class TemperatureLife {
     public boolean hasTemporarySleepSite() { return temporarySleepSite != null; }
     public boolean canSleepAtRefuge() {
         return temporarySleepSite != null && available()
-                && reached(temporarySleepSite, FamilyNest.bedOccupancy(entity, temporarySleepSite))
+                && reached(temporarySleepSite, FamilyNest.bedOccupancy(entity, temporarySleepSite), false)
                 && safeStand(temporarySleepSite, entity.getBoundingBox()) && mayUse(temporarySleepSite)
                 && !level().isRainingAt(temporarySleepSite) && comfortable(current.felt())
                 && (sampleTicks != 0 || !waterTakesPriority());
