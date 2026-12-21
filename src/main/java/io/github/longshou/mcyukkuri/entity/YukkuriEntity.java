@@ -1111,6 +1111,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 if (!inert()) goals.updateInputs();
                 groupInteraction.takePush();
                 woundComfort().decide();
+                family.carry().yieldToLift();
             }
             super.aiStep();
         } finally { BodyDriver.deciding(wasDeciding); }

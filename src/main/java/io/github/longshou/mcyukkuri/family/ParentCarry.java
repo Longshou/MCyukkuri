@@ -250,6 +250,8 @@ public final class ParentCarry {
     private Purpose purpose;
     private long since;
     private UUID lifting;
+    /** As a rider: the carrier it last yielded its own goals to. */
+    private UUID yieldedTo;
     /** The dependent this retrieval goes for next, recomputed every tick while it still has holds for one (no reservation: the
      *  child's own wait for a carrying parent reads it, {@link #awaitsCarrier}). */
     private UUID gathering;
@@ -2333,15 +2335,23 @@ public final class ParentCarry {
         e.remove("I");
         e.remove("L");
         write(carrier, child.getUUID(), e);
-        child.life().interrupt();
-        child.family().stop();
-        child.social().stop();
-        child.dailyLife().stop();
-        child.getNavigation().stop();
         carrier.setPersistenceRequired();
         child.setPersistenceRequired();
         child.fallDistance = 0;
         if (familyLift) carry.aboard(child);
+    }
+
+    /** The rider's own side of a lift (its deciding pass): finding itself carried, it lets go of what it was doing, once per ride. */
+    public void yieldToLift() {
+        UUID ride = carrier.getVehicle() instanceof YukkuriEntity v && riding(v, carrier) ? v.getUUID() : null;
+        if (Objects.equals(ride, yieldedTo)) return;
+        yieldedTo = ride;
+        if (ride == null) return;
+        carrier.life().interrupt();
+        carrier.family().stop();
+        carrier.social().stop();
+        carrier.dailyLife().stop();
+        carrier.getNavigation().stop();
     }
 
     private void aboard(YukkuriEntity child) {
