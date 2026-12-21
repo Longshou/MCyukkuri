@@ -1100,8 +1100,8 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         if (!approachGreeting()) return;
-        greeted = true;
         if (task == Task.OWNER_RETURN) {
+            greeted = true;
             welcomePhase = ContactPhase.GREETING;
             greetingBody(returnClip);
             Performances.play(entity, "joy.owner_welcome",
@@ -1112,9 +1112,14 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         if (humanMayAsk && canRequestFood() && mayRequestFrom((LivingEntity) target)) {
-            askForFood(wariness, relation);
+            if (entity.subspecies().congenital() == SubspeciesLife.Congenital.NORMAL
+                    && (!entity.quiet() || entity.level().getGameTime() < entity.speechBusyUntil())
+                    && elapsed < duration - 40) return;
+            if (!askForFood(wariness, relation)) return;
+            greeted = true;
             return;
         }
+        greeted = true;
         boolean keeper = entity.status().identity().companion() && entity.pet().ownedBy(target.getUUID());
         if (keeper && target instanceof Player && entity.pet().lessons().studyWithOwner()) return;
         String line = keeper || relation.closeness() >= BondLevels.TRUST_AT_20 ? "caregiver" : "hello";
@@ -1196,7 +1201,7 @@ public final class YukkuriSocial implements MotorOwner {
         return false;
     }
 
-    private void askForFood(double wariness, YukkuriWorldData.Relation relation) {
+    private boolean askForFood(double wariness, YukkuriWorldData.Relation relation) {
         double esteem = SocialDisposition.selfEsteem(entity);
         double chance = SocialDisposition.demandProbability(personality(), esteem, wariness, relation, entity.life().nutrition());
         // A kept pet asks its own keeper in the pet's words (ask_food); the stranger-facing demand and "Mr. Human" are for everyone else.
@@ -1206,10 +1211,12 @@ public final class YukkuriSocial implements MotorOwner {
         Performances.play(entity, "sad.beg_food", Facts.of("").band(demand ? "demand" : "ask"));
         // A presentation cue: the demand may take over the ambient address that brought the animal near, instead of being swallowed by it.
         boolean spoken = entity.speakCue(line);
+        if (!spoken && entity.subspecies().congenital() == SubspeciesLife.Congenital.NORMAL && elapsed < duration - 40)
+            return false;
         if (!spoken || entity.subspecies().congenital() != SubspeciesLife.Congenital.NORMAL) {
             GameplayLog.limited(entity, "social", "food_request_unsaid", 200, "human food request unvoiced target={}", target.getUUID());
             stop();
-            return;
+            return true;
         }
         lastFoodRequest = entity.life().nutrition();
         foodDemand = demand;
@@ -1217,6 +1224,7 @@ public final class YukkuriSocial implements MotorOwner {
         replyUntil = entity.speechEnd() + 60 + Math.round(.60 * personality().selfControl());
         GameplayLog.event(entity, "social", "human food request target={} nutrition={} esteem={} wariness={} chance={} line={} replyUntil={}",
                 target.getUUID(), lastFoodRequest, esteem, wariness, chance, line, replyUntil);
+        return true;
     }
 
     public boolean foodRequestTo(Entity person) {

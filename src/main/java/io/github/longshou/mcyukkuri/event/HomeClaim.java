@@ -352,7 +352,8 @@ public final class HomeClaim {
                 if (c.ticks>1200) { finish(level,data,c,alive,"never_arrived"); return; }
                 boolean house=houseOccupation(level,c);
                 if(house && !alive.stream().allMatch(y -> y.onGround()&&insideClaimedHouse(y,c)))return;
-                var first=alive.stream().filter(y -> y.family().adult()&&mayAct(y)&&(house||arrived(y,c))).findFirst().orElse(null);
+                var first=alive.stream().filter(y -> y.family().adult()&&mayAct(y)&&(house||arrived(y,c))
+                        &&(y.quiet()||c.ticks>=400)).findFirst().orElse(null);
                 if (first!=null) declare(level,c,first,alive);
             }
             case HOLD, ENCLOSED, COLLAPSING -> hold(level,data,c,alive,now);

@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -104,7 +105,12 @@ public final class DailyLife {
                     && leader.distanceToSqr(companion) <= (kind == Kind.NUZZLE ? NUZZLE_SIGHT * NUZZLE_SIGHT : 36)
                     && (leader.distanceToSqr(companion) <= 4 || leader.hasLineOfSight(companion));
         }
-        boolean invitationOpen() { return elapsed < ClipMarkers.of("greet").length() && nearby(); }
+        /** Wait long enough for a listener finishing a stroll to clear Drive's sustain window while still nearby. */
+        boolean invitationOpen() {
+            int window = Math.max(ClipMarkers.of("greet").length(),
+                    DriveMath.SUSTAIN_EVALUATIONS * DriveMath.EVALUATE_EVERY + 20);
+            return elapsed < window && nearby();
+        }
         /** The leader keeps its original leisure choice and rule decision. No listener role was committed. */
         void unanswered() {
             if (kind == Kind.NUZZLE) {
@@ -231,6 +237,9 @@ public final class DailyLife {
 
     private static boolean available(YukkuriEntity e) { return available(e, false, false); }
     private static boolean available(YukkuriEntity e, boolean continuing, boolean exercise) {
+        return available(e, continuing, exercise, false);
+    }
+    private static boolean available(YukkuriEntity e, boolean continuing, boolean exercise, boolean playerInvited) {
         return !WildEvents.reserved(e) && e.isAlive() && !e.isRemoved() && !e.inert()
                 && (continuing || exercise && e.life().constipated() || !e.family().listeningToBeckon())
                 && (!e.mind().feeling().prefersPartingGaze() || exercise && e.life().constipated()
@@ -245,7 +254,8 @@ public final class DailyLife {
                 && !e.childhood().needsNewbornCare() && e.body().condition().readyForAffection() && e.life().spicyTicks() == 0
                 && MouthGates.allowsDailyLife(e.component(YukkuriComponents.MOUTH).freeForExternalWork())
                 && wellAndFree(e, continuing)
-                && !e.groupInteraction().active() && !e.playLife().active() && !e.pet().busy()
+                && (!e.groupInteraction().active() || playerInvited && e.groupInteraction().playfulSumo())
+                && !e.playLife().active() && !e.pet().busy()
                 && !e.family().active() && !e.house().active() && !e.habitat().active()
                 && !e.independence().active() && !e.forageTrip().outing() && !e.settlement().active() && !e.settlement().duties().active()
                 && !SettlementSeasons.confined(e);
@@ -291,9 +301,9 @@ public final class DailyLife {
         } else if (!(companion instanceof Player player) || !trusted(player)) return false;
         return begin(Kind.NUZZLE, companion, false, companion instanceof Player);
     }
-    /** A care-menu invitation respects the same needs, trust, space and cooldown as autonomous leisure. */
+    /** A care-menu invitation respects the same needs, trust, space and cooldown as autonomous leisure (and preempts playful sumo). */
     public boolean canInvite(Player player, Kind kind) {
-        return trusted(player) && entity.hasLineOfSight(player) && canBegin(kind, player);
+        return trusted(player) && entity.hasLineOfSight(player) && canBegin(kind, player, true);
     }
     public boolean invite(Player player, Kind kind) {
         if (kind == Kind.SING && !entity.pet().owned(player)) return begin(kind, player, false, true);
@@ -360,11 +370,12 @@ public final class DailyLife {
                 && (!(companion instanceof YukkuriEntity peer) || peer.outing().permitsPerformance(optional));
     }
 
-    private boolean canBegin(Kind kind, Entity companion) {
+    private boolean canBegin(Kind kind, Entity companion) { return canBegin(kind, companion, false); }
+    private boolean canBegin(Kind kind, Entity companion, boolean playerInvited) {
         if (!permitsPerformance(entity, kind == Kind.NUZZLE ? companion : null, kind)) return false;
         if ((kind == Kind.SING || kind == Kind.DANCE || kind == Kind.EXERCISE && !entity.life().constipated())
                 && (entity.keepsake().fetchingDoll() || entity.walkingToPlayground() || PlayWant.seesPlayable(entity, 24))) return false;
-        if (entity.level().isClientSide || !available(entity, false, kind == Kind.EXERCISE) || active() || cooldown > 0) return false;
+        if (entity.level().isClientSide || !available(entity, false, kind == Kind.EXERCISE, playerInvited) || active() || cooldown > 0) return false;
         if (kind == Kind.EXERCISE && !entity.childhood().canExercise()) return false;
         // A shy one dances only before the company it picked itself, never alone and never at the owner's show-rump command.
         if (kind == Kind.DANCE && (!RumpDancer.may(entity) || RumpDancer.shy(entity)
@@ -728,7 +739,7 @@ public final class DailyLife {
         if (session.pair != null && session.pair.complete()) return !session.pair.finished();
         boolean waiting = session.awaitingAnswer();
         if (!permitsPerformance(session.leader, waiting ? null : session.companion, session.kind)) return false;
-        if (!available(session.leader, true, session.kind == Kind.EXERCISE) || !session.hasTime()) return false;
+        if (!available(session.leader, true, session.kind == Kind.EXERCISE, session.playerInvited) || !session.hasTime()) return false;
         // A lost ornament, a wound, a load in the mouth or on the back, or a dark mood ends the dance where it is.
         if (session.kind == Kind.DANCE && RumpDancer.facts(session.leader).never()) return false;
         if (session.kind != Kind.SING && session.leader.isPassenger()) return false;

@@ -68,6 +68,7 @@ public final class HomeClaimGoal extends DriveGoal implements MotorOwner {
         var claim = HomeClaim.of(entity);
         if (claim == null) {
             pendingPane = null; pendingCrop = null;
+            if (!HomeClaim.eligible(entity)) return;
             if (now >= lookAt) { lookAt = now + 40; pendingOccupation = HomeClaim.occupationCandidate(entity); }
             return;
         }

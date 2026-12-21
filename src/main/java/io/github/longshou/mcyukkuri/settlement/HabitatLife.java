@@ -470,6 +470,12 @@ public final class HabitatLife {
         return all;
     }
 
+    static double homeWant(boolean urgent, float energy, boolean nightOrRain, double timid) {
+        if (urgent) return 78 + 7 * Math.clamp(timid, 0, 1);
+        double tired = Math.clamp((100 - energy) / 100.0, 0, 1);
+        return 36 + 24 * tired + (nightOrRain ? 14 : 0) + 8 * Math.clamp(timid, 0, 1);
+    }
+
     /** The standing offers of this resident: read-only. */
     public List<Desire> offers() {
         if(carryingGarbage())return List.of();
@@ -478,7 +484,11 @@ public final class HabitatLife {
         var urgent=new int[1];
         var all=plans(urgent);
         var out=new ArrayList<Desire>(all.size());
-        for(int i=0;i<all.size();i++)out.add(offer(all.get(i).id(),all.get(i).target(),i<urgent[0]?85:70,i));
+        float energy=entity.life().energy();
+        boolean nightOrRain=level().isNight()||level().isRaining();
+        double timid=entity.life().personality().temperament().timid();
+        for(int i=0;i<all.size();i++)
+            out.add(offer(all.get(i).id(),all.get(i).target(),homeWant(i<urgent[0],energy,nightOrRain,timid),i));
         return out;
     }
     private Desire offer(String id,Object target,double desire,int rank) {

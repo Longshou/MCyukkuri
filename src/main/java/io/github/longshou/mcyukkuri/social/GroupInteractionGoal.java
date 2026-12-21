@@ -94,6 +94,7 @@ public final class GroupInteractionGoal {
     public YukkuriAction contestPose() {
         return active() && bout.kind == Kind.CONTEST && bout.contest != null ? entity.reactionAction() : null;
     }
+    public boolean playfulSumo() { return active() && bout.kind == Kind.SUMO; }
     public int cooldown() { return cooldown; }
     public String detail() {
         return (!active()?"idle":"kind="+bout.kind
@@ -228,6 +229,11 @@ public final class GroupInteractionGoal {
     /** The drive domain of the bout executor. */
     public static final String DOMAIN = "bout";
 
+    static double sumoWant(float sumo, double boredom, float energy) {
+        return 22 + 16 * Math.clamp(sumo, 0f, 1f) + 10 * Math.clamp(boredom / 100.0, 0, 1)
+                + 6 * Math.clamp(energy / 100.0, 0, 1);
+    }
+
     /** A running bout (held by either end), else one choice per peer this body could pick a fight or a sumo bout with. */
     public List<Desire> offers() {
         if(entity.level().isClientSide)return List.of();
@@ -243,7 +249,9 @@ public final class GroupInteractionGoal {
         for(var peer:level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(4),e->e!=entity&&!e.inert())) {
             var id=peer.getUUID();
             if(entity.species().traits().sumo()>0&&challengeable(peer))
-                out.add(Desire.offer(DOMAIN,"sumo",id,30+30*entity.species().traits().sumo(),0,Tier.ORDINARY,()->List.of(entity.blockPosition(),peer.blockPosition()),()->"sumo"));
+                out.add(Desire.offer(DOMAIN,"sumo",id,sumoWant(entity.species().traits().sumo(),
+                        entity.dailyLife().boredom(),entity.life().energy()),0,Tier.ORDINARY,
+                        ()->List.of(entity.blockPosition(),peer.blockPosition()),()->"sumo"));
             if(bullies(peer,keepsakeOf(peer)))
                 out.add(Desire.offer(DOMAIN,"bully",id,45,0,Tier.ORDINARY,()->List.of(entity.blockPosition(),peer.blockPosition()),()->"bully"));
         }
