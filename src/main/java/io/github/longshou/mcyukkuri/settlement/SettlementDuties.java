@@ -50,7 +50,11 @@ public final class SettlementDuties {
     private final PitSlave pit;
     private long pendingCheckAt;
     private boolean pending;
-    private int elapsed, wait;
+    private static final long DUTY_TICKS = 400;
+    private record Budget(Task task, Object target, long deadline) {}
+    private Budget budget;
+    private long deadline;
+    private int wait;
     private final GoTo.Travel walk = new GoTo.Travel();
     public SettlementDuties(YukkuriEntity entity) { this.entity = entity; pit = new PitSlave(entity); }
     public PitSlave pit() { return pit; }
@@ -206,8 +210,15 @@ public final class SettlementDuties {
     public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         var plan = plan();
         if (plan == null || plan.task() != task(offer) || !plan.target().equals(offer.desire().target())) { wait = 80; memoUntil = 0; return false; }
-        elapsed = 0; held = plan.target(); heldTask = task = plan.task(); item = plan.item(); heap = plan.heap(); toilet = plan.toilet();
+        held = plan.target(); heldTask = task = plan.task(); item = plan.item(); heap = plan.heap(); toilet = plan.toilet();
         workCenter = plan.workCenter();
+        long now = level().getGameTime();
+        if (budget != null && budget.task() == task && budget.target().equals(held)) {
+            deadline = budget.deadline();
+        } else {
+            deadline = now + DUTY_TICKS;
+            budget = new Budget(task, held, deadline);
+        }
         if (task == Task.RETREAT) {
             var route = entity.status().reactions().threat().flight().retreatRoute(plan.other().position(), 10);
             if (route == null || !local(route.getTarget()) || !entity.life().dryStand(route.getTarget())) { stop(); return false; }
@@ -266,7 +277,7 @@ public final class SettlementDuties {
     }
 
     public boolean canContinue() {
-        if (!active() || !ready() || elapsed >= 400 || destination == null || !local(destination)) return false;
+        if (!active() || !ready() || destination == null || !local(destination)) return false;
         if (task == Task.RETREAT) {
             var record = entity.settlement().society().record();
             var source = record == null || record.observer == null ? null : level().getEntity(record.observer);
@@ -280,45 +291,55 @@ public final class SettlementDuties {
     private boolean routeFailed;
     public void tickGoal() {
         if (!canContinue()) { stop(); return; }
-        elapsed++;
+        if (level().getGameTime() >= deadline) {
+            GameplayLog.event(entity, "settlement", "duty expired task={} target={}", task, held);
+            routeFailed = true; budget = null; stop();
+            return;
+        }
         if (task == Task.RETREAT) {
             var stand = Vec3.atBottomCenterOf(destination);
-            var result = walk.tick("duty_retreat", entity, stand, 1, level().getGameTime() + Math.max(1, 400 - elapsed),
+            var result = walk.tick("duty_retreat", entity, stand, 1, deadline,
                     () -> entity.distanceToSqr(stand) < .64);
-            if (result != IntentRunner.Result.RUNNING) stop();
+            if (result != IntentRunner.Result.RUNNING) {
+                if (result != IntentRunner.Result.DONE) routeFailed = true;
+                budget = null;
+                stop();
+            }
             return;
         }
         if (task == Task.PICKUP) {
             if (item == null || !item.isAlive() || item.hasPickUpDelay() || !item.getItem().is(ModItems.WASTE.get())
-                    || !workArea(item.blockPosition()) || !entity.hasLineOfSight(item)) { stop(); return; }
+                    || !workArea(item.blockPosition()) || !entity.hasLineOfSight(item)) { budget = null; stop(); return; }
             if (approach(item.blockPosition()) && entity.distanceToSqr(item) < 2.25) {
                 store(item.getItem().copyWithCount(1));
                 var remaining = item.getItem().copy(); remaining.shrink(1);
                 if (remaining.isEmpty()) item.discard(); else item.setItem(remaining);
-                item = null; task = Task.DUMP; elapsed = 0;
+                item = null; task = Task.DUMP;
             }
         } else if (task == Task.SCOOP) {
-            if (heap == null || !workArea(heap) || !(level().getBlockEntity(heap) instanceof PoopBlockEntity source) || source.count() == 0) { stop(); return; }
+            if (heap == null || !workArea(heap) || !(level().getBlockEntity(heap) instanceof PoopBlockEntity source) || source.count() == 0) { budget = null; stop(); return; }
             if (approach(heap) && entity.distanceToSqr(Vec3.atBottomCenterOf(heap)) < 2.25) {
                 store(source.takeForCleanup());
                 if (!carrying().isEmpty()) GameplayLog.event(entity, "settlement", "cleanup lifted source=heap at={} volume={}", heap, DetachedItems.volume(carrying()));
-                task = carrying().isEmpty() ? Task.NONE : Task.DUMP; elapsed = 0; heap = null;
+                heap = null;
+                if (carrying().isEmpty()) { budget = null; stop(); } else task = Task.DUMP;
             }
         } else if (task == Task.TOILET) {
             if (toilet == null || !workArea(toilet) || !(level().getBlockEntity(toilet) instanceof CareBlockEntity care)
-                    || care.kind() != CareBlock.Kind.TOILET || care.waste() == 0) { stop(); return; }
+                    || care.kind() != CareBlock.Kind.TOILET || care.waste() == 0) { budget = null; stop(); return; }
             var stand = standBeside(toilet);
-            if (stand == null) { stop(); return; }
+            if (stand == null) { budget = null; stop(); return; }
             if (approach(stand) && entity.distanceToSqr(Vec3.atCenterOf(toilet)) < 2.25 && clearContact(toilet)) {
                 store(care.takeWasteForCleanup());
                 if (!carrying().isEmpty()) GameplayLog.event(entity, "settlement", "cleanup lifted source=toilet at={} volume={}", toilet, DetachedItems.volume(carrying()));
-                task = carrying().isEmpty() ? Task.NONE : Task.DUMP; elapsed = 0;
+                if (carrying().isEmpty()) { budget = null; stop(); } else task = Task.DUMP;
             }
         } else if (task == Task.DUMP && approach(destination)) {
             if (dropCarrying()) {
                 entity.life().personality().decided("settlement_cleaned");
                 GameplayLog.event(entity, "settlement", "cleanup done dumped_at={} pit={}", entity.blockPosition(),
                         GroupPits.inPit(level(), entity.settlement().group(), entity.blockPosition()));
+                budget = null;
                 stop();
             }
         }
@@ -332,8 +353,8 @@ public final class SettlementDuties {
         if (!local(pos) || !entity.life().dryStand(pos)) { stop(); return false; }
         var stand = Vec3.atBottomCenterOf(pos);
         if (entity.distanceToSqr(stand) < .64) { walk.stop(); entity.getNavigation().stop(); return true; }
-        var result = walk.tick("duty_walk", entity, stand, 1, level().getGameTime() + 400, () -> entity.distanceToSqr(stand) < .64);
-        if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) { routeFailed = true; stop(); }
+        var result = walk.tick("duty_walk", entity, stand, 1, deadline, () -> entity.distanceToSqr(stand) < .64);
+        if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) { routeFailed = true; budget = null; stop(); }
         return false;
     }
     public boolean dropCarrying() {
@@ -373,9 +394,9 @@ public final class SettlementDuties {
                 drop.blockPosition(), DetachedItems.volume(waste), drop.getUUID());
         return true;
     }
-    public void cancelAssignment() { if (active()) stop(); dropCarrying(); }
+    public void cancelAssignment() { budget = null; if (active()) stop(); dropCarrying(); }
     public void stop() {
-        task = Task.NONE; heldTask = Task.NONE; held = null; item = null; toilet = destination = workCenter = heap = null; elapsed = 0; wait = 80;
+        task = Task.NONE; heldTask = Task.NONE; held = null; item = null; toilet = destination = workCenter = heap = null; deadline = 0; wait = 80;
         walk.stop();
         entity.getNavigation().stop();
     }
@@ -384,6 +405,6 @@ public final class SettlementDuties {
         return tag;
     }
     public void load(CompoundTag tag) {
-        task = Task.NONE; item = null; toilet = destination = workCenter = null; elapsed = 0; wait = 80;
+        task = Task.NONE; item = null; toilet = destination = workCenter = null; budget = null; deadline = 0; wait = 80;
     }
 }
