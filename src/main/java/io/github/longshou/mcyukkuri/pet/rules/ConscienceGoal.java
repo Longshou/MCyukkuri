@@ -59,6 +59,8 @@ public final class ConscienceGoal extends DriveGoal {
     }
 
     @Override protected boolean eligible() {
+        // A running conscience act keeps its own continuation check (stillValid) instead of re-running the start gate.
+        if (pet.drive().activeGoal() == this) return stillValid();
         var conscience = pet.pet().conscience();
         // A performance the owner's hand interrupted is settled by begin: resumed if it still stands, abandoned if it lapsed meanwhile.
         if (conscience.running() != null) return true;
