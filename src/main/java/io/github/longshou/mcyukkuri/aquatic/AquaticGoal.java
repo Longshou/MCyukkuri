@@ -109,6 +109,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     /** The tick each fall's grace ends (incident id): a child that sails tries its own way out first; bounded, never saved. */
     private final Map<String, Long> graces = new HashMap<>();
     private static final int GRACES = 16;
+    /** Hat aboard which a boat dance noticed a loosened stool need; cleared once relieved, left, or empty. */
+    private UUID danceLoosenedHat;
     /** The world (hull cell, her cell, the captain aboard, riders) in which no stand reached the hull for this young: the stand
      *  search is not run again until one of them changes. */
     private Object noBoardingStand;
@@ -236,6 +238,11 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         day = null;
         help = null;
         boardingHat = null;
+        if (danceLoosenedHat != null) {
+            var current = AquaticLife.hat(body);
+            if (current == null || !danceLoosenedHat.equals(current.getUUID()) || !AquaticLife.aboard(body, current)
+                    || body.life().bowel() < 10) danceLoosenedHat = null;
+        }
         boolean active = eligible();
         if (active != observing) drive().urgent();
         observing = active;
@@ -552,8 +559,9 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                     () -> "item at=" + GameplayLog.at(floating.position()), () -> Provision.stick(body, floating)).on(stickId));
         }
         care(out, hat, young);
-        BoatToilet.offer(out, body, hat);
-        BoatDance.offer(out, body, hat);
+        boolean loosened = danceLoosenedHat != null && danceLoosenedHat.equals(hat.getUUID());
+        BoatToilet.offer(out, body, hat, loosened, () -> danceLoosenedHat = null);
+        BoatDance.offer(out, body, hat, loosened, () -> danceLoosenedHat = hat.getUUID());
         // Newborns in her care on the water (in her hat, her mate's, or the water itself) hold her where she is; those ashore are young
         // left ashore like any other, and pull her to them (young_ashore).
         if (young.stream().anyMatch(y -> nursing.contains(y.getUUID()) && onTheWater(y))) return;
@@ -1083,7 +1091,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         Object world = youngParentWorld(parent, hat);
         Supplier<Object> parentWorldReader = () -> youngParentWorld(parent, AquaticLife.hat(parent));
         if (on && parentOn && body.family().stage() == FamilyLife.Stage.BABY) play(out, parent, hat, world, parentWorldReader);
-        if (on) BoatToilet.offer(out, body, hat);
+        if (on) BoatToilet.offer(out, body, hat, false, () -> {});
         // At night a young in the hold sleeps once the hull lies still and its body is ready (the parent moors first, then lies down herself).
         // The night is part of what a failed rest was read from, as in the parent's own desire: without it a young that could not lie down
         // one evening would not be offered the rest again while it rode the same hull place.

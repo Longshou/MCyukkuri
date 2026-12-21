@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.ToiletContact;
 import io.github.longshou.mcyukkuri.life.ToiletNeeds;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
@@ -50,6 +51,7 @@ final class BoatToilet implements Intent {
     private final YukkuriEntity body;
     private final PlacedHatEntity hat;
     private final long started;
+    private final Runnable onRelieved;
     private HostMove hop;
     private Vec3 out;
     /** Strained (the clip started), relieved (the stool really left), finished (the clip played to its end: she sits back down). */
@@ -58,19 +60,21 @@ final class BoatToilet implements Intent {
     private ItemEntity stool;
     private int landTick;
 
-    private BoatToilet(YukkuriEntity body, PlacedHatEntity hat, ToiletNeeds.Kind kind) {
+    private BoatToilet(YukkuriEntity body, PlacedHatEntity hat, ToiletNeeds.Kind kind, Runnable onRelieved) {
         this.body = body;
         body.life().selectToiletNeed(kind);
         this.hat = hat;
+        this.onRelieved = onRelieved;
         started = body.level().getGameTime();
     }
 
-    /** The want, from the real bladder and a place this body can really use. */
-    static void offer(List<Desire> out, YukkuriEntity body, PlacedHatEntity hat) {
+    /** The want, from the real bladder (or a stool need noticed during a boat dance) and a place this body can really use. */
+    static void offer(List<Desire> out, YukkuriEntity body, PlacedHatEntity hat, boolean loosened, Runnable onRelieved) {
         var life = body.life();
-        var kind = life.leadingToiletNeed();
-        double from = AquaticGoal.num("toilet_from", 70), pressure = life.toiletPressure();
-        if (pressure < from || body.leafSwaddle().wrapped()
+        var kind = loosened ? ToiletNeeds.Kind.STOOL : life.leadingToiletNeed();
+        double from = AquaticGoal.num("toilet_from", 70);
+        double pressure = loosened ? life.bowel() : life.toiletPressure();
+        if ((loosened ? pressure < 10 : pressure < from) || body.leafSwaddle().wrapped()
                 || life.isSleeping() || life.mealTicks() > 0 || body.family().birthRole() != null || !hat.steady()) return;
         var place = PlayAboard.place(body, hat);
         boolean adult = body.family().adult();
@@ -78,16 +82,14 @@ final class BoatToilet implements Intent {
         // A young does not go out over the rim of a hull being paddled: it would come down ahead of the moving hull (the captain in turn
         // does not set off while it is out there, overboard).
         if (!adult && hat.owner() != null && hat.owner().motor().current() instanceof Paddle) return;
-        double want = AquaticGoal.num("toilet_want", 40) + (pressure - from) * AquaticGoal.num("toilet_slope", 2);
-        out.add(Desire.of(AquaticGoal.DOMAIN, "boat_toilet", want,
+        double want = AquaticGoal.num("toilet_want", 40) + Math.max(0, pressure - from) * AquaticGoal.num("toilet_slope", 2);
+        var desire = Desire.of(AquaticGoal.DOMAIN, "boat_toilet", want,
                 () -> List.of(hat.getUUID(), Objects.requireNonNullElse(PlayAboard.place(body, hat), "none"),
-                        Objects.requireNonNullElse(body.life().leadingToiletNeed(), kind)),
-                () -> String.format(Locale.ROOT, "%s=%.0f place=%s", kind, pressure, place),
-                () -> new BoatToilet(body, hat, kind)));
+                        loosened ? ToiletNeeds.Kind.STOOL : Objects.requireNonNullElse(body.life().leadingToiletNeed(), kind), loosened),
+                () -> String.format(Locale.ROOT, "%s=%.0f place=%s%s", kind, pressure, place, loosened ? " loosened=true" : ""),
+                () -> new BoatToilet(body, hat, kind, onRelieved));
+        out.add(loosened ? desire.as(Tier.URGENT) : desire);
     }
-
-    /** A dancer without self-control that let go aboard (BoatDance): the stool goes over the rim this same way, below the toilet line too. */
-    static BoatToilet loosened(YukkuriEntity body, PlacedHatEntity hat) { return new BoatToilet(body, hat, ToiletNeeds.Kind.STOOL); }
 
     /** A young of {@code parent} is visibly out on the brim of {@code hat} turning or straining over the rim (never reads its Drive). */
     static boolean overboard(YukkuriEntity parent, PlacedHatEntity hat) {
@@ -194,6 +196,7 @@ final class BoatToilet implements Intent {
         }
         var at = plan.release().at();
         landTick = ToiletContact.DROP_TICKS + plan.ticks() + 1;
+        onRelieved.run();
         GameplayLog.event(body, "aquatic", "boat_toilet dropped hat={} place={} at={} release_distance={} push={} lands={} land_distance={} air_ticks={} bladder={} -> {}",
                 hat.getUUID(), PlayAboard.place(body, hat), GameplayLog.at(at), distance(at, middle),
                 String.format(Locale.ROOT, "%.3f", Math.sqrt(plan.push().lengthSqr())), GameplayLog.at(plan.lands()), distance(plan.lands(), middle),

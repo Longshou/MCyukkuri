@@ -28,9 +28,9 @@ import net.minecraft.util.Mth;
  * setting facts (DailyLife.seatedDanceWanted / beginSeatedDance, RumpShow): her boredom picks it or a trusted owner's show-rump asks
  * for it; a child on her body (her head, braid or mouth) keeps her from it, young sitting in the hollow or on the brim do not. Turned
  * away from an owner who asked, she plays {@code boat_rump_dance} (boat_toilet's lean, face down in the hollow, rear up over the brim)
- * once or more by her eagerness, rocking the hull a little (HullAfloat). A body without self-control that lets go mid-dance sits back
- * up and relieves itself over the rim by the boat toilet (BoatToilet.loosened), never into the hollow. A child getting on, a hull
- * that stops lying steady or a shy dancer seeing a stranger end it where it is.
+ * once or more by her eagerness, rocking the hull a little (HullAfloat). A body without self-control that lets go mid-dance finishes
+ * the clip's sit-back and ends with the noticed-need fact left behind for the boat toilet offer ({@link BoatToilet}), never into the
+ * hollow. A child getting on, a hull that stops lying steady or a shy dancer seeing a stranger end it where it is.
  */
 final class BoatDance implements Intent {
     private final YukkuriEntity body;
@@ -39,15 +39,16 @@ final class BoatDance implements Intent {
     /** Null when the house rule held her back (the dance ends at once). */
     private final RumpShow show;
     private final int shows;
+    private final Runnable onLoosened;
     private int shown;
-    /** The roll let her go: she finishes the clip's sit-back, then the boat toilet (its stool over the rim). */
+    /** The roll let her go: she finishes the clip's sit-back and leaves a fact for the boat toilet offer to take over. */
     private boolean loosening;
-    private BoatToilet toilet;
     private String ended;
 
-    private BoatDance(YukkuriEntity body, PlacedHatEntity hat) {
+    private BoatDance(YukkuriEntity body, PlacedHatEntity hat, Runnable onLoosened) {
         this.body = body;
         this.hat = hat;
+        this.onLoosened = onLoosened;
         started = body.level().getGameTime();
         show = body.dailyLife().beginSeatedDance();
         shows = Math.max(1, Math.round(RumpDance.sessionTicks(RumpDancer.eagerness(body)) / (float) YukkuriAction.BOAT_RUMP_DANCE.durationTicks()));
@@ -65,13 +66,13 @@ final class BoatDance implements Intent {
 
     /** The want, when her own leisure asks for the dance in her seat and nothing of her body's comes first; a dance under way keeps it
      *  (its start spent the leisure, so the ask itself is gone) until it ends by its own facts. */
-    static void offer(List<Desire> out, YukkuriEntity body, PlacedHatEntity hat) {
+    static void offer(List<Desire> out, YukkuriEntity body, PlacedHatEntity hat, boolean loosened, Runnable onLoosened) {
         var life = body.life();
         boolean dancing = Drive.running(body, AquaticGoal.DOMAIN) instanceof BoatDance;
-        if (!dancing && (life.isSleeping() || life.mealTicks() > 0 || life.hasUrgentNeed() || !seat(body)
+        if (!dancing && (loosened || life.isSleeping() || life.mealTicks() > 0 || life.hasUrgentNeed() || !seat(body)
                 || !body.dailyLife().seatedDanceWanted())) return;
         out.add(Desire.of(AquaticGoal.DOMAIN, "boat_dance", AquaticGoal.num("dance_want", 40), () -> List.of(hat.getUUID()),
-                () -> String.format(Locale.ROOT, "eagerness=%.2f", RumpDancer.eagerness(body)), () -> new BoatDance(body, hat)));
+                () -> String.format(Locale.ROOT, "eagerness=%.2f", RumpDancer.eagerness(body)), () -> new BoatDance(body, hat, onLoosened)));
     }
 
     @Override public String id() { return "boat_dance"; }
@@ -80,16 +81,8 @@ final class BoatDance implements Intent {
     @Override public List<Method> methods() { return List.of(Plan.of(id(), this::derive)); }
 
     private List<Supplier<Step>> derive() {
-        // Over (a play ended it, or the stool went over the rim): one empty tick, so the runner reads it satisfied rather than stuck.
-        if (ended != null || toilet != null && toilet.satisfied()) {
-            if (ended == null) ended = "loosened";
-            return List.of(() -> new Step.Wait(() -> true, 1, "boat_dance_over"));
-        }
-        if (toilet != null) return null;  // the boat toilet found no way out over the rim: she holds it, the dance is not done
-        if (loosening) {
-            toilet = BoatToilet.loosened(body, hat);
-            return List.of(() -> new Step.Sub(toilet));
-        }
+        // Over (a play ended it, or loosening ended it): one empty tick, so the runner reads it satisfied rather than stuck.
+        if (ended != null) return List.of(() -> new Step.Wait(() -> true, 1, "boat_dance_over"));
         return shown == 0 ? List.of(this::turn, this::dance) : List.of(this::dance);
     }
 
@@ -121,7 +114,8 @@ final class BoatDance implements Intent {
                 }
             }
             if (tick[0] < length) return false;
-            if (!loosening && ++shown >= shows) {
+            if (loosening) ended = "loosened";
+            else if (++shown >= shows) {
                 show.finished();
                 ended = "done";
             }
@@ -130,6 +124,7 @@ final class BoatDance implements Intent {
     }
 
     @Override public void ended(IntentRunner.Result result) {
+        if (loosening) onLoosened.run();
         GameplayLog.event(body, "aquatic", "boat_dance end hat={} result={} reason={} shown={}/{} shakes={}", hat.getUUID(), result, ended,
                 shown, shows, show == null ? 0 : show.shakes());
     }
