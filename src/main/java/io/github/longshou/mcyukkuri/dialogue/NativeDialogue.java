@@ -159,14 +159,15 @@ public final class NativeDialogue {
     public static boolean has(String species, String tier, String quirk, String event) { return EVENTS.containsKey(indexKey(species, tier, quirk, event)); }
     public static int priority(String event) {
         return switch (event) {
-            case "family_alarm_call", "family_alarm_answer" -> 4;
+            // A call a body in danger must hear: an alarm, and the rescuer's call to the young she goes for (it finds her by it).
+            case "family_alarm_call", "family_alarm_answer", "braid_rescue_offer" -> 4;
             case "wounded", "wounded_owner", "hurt_flee", "hurt_defy", "hurt_freeze", "hurt_endure", "hurt_tame_plea",
                     "hurt_plea", "plea_spare", "plea_spare_owner", "afraid", "afraid_owner", "watch_startle", "family_alarm_flee", "lost_accessory", "family_died", "lost_parent", "birth", "non_yukkuri", "renamed_upset",
                     "dying_kin", "kin_dying", "sacrifice", "protect_taunt",
                     "offer_ask", "offer_insist", "offer_give", "offer_refuse", "offer_eat", "offer_grief", "offer_spared",
                     "offer_hesitate", "offer_refuse_corpse", "offer_witness_plea",
                     "boat_rock_startle", "water_help", "hull_feels_heavy_warm", "hull_feels_heavy_cold",
-                    "braid_rescue_offer", "braid_rescue_grip", "braid_rescue_mouth_grip",
+                    "braid_rescue_grip", "braid_rescue_mouth_grip",
                     "self_rescue_hat", "self_rescue_hat_seek", "self_rescue_grip",
                     "self_rescue_climb", "self_rescue_slip", "hat_drifting", "hat_out_of_reach", "hurt",
                     "sole_burned", "leak" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded; leak: the involuntary accident outranks the urge line it follows

@@ -59,8 +59,9 @@ final class Rescue implements Intent {
         started = helper.level().getGameTime();
         // a new run after an unsuccessful one of the same accepted ask (the incident is still open): its end is told afresh
         AskLedger.server().resumed(incident, helper.getUUID());
-        // The one going for the faller says so before it moves (辫子救援：招呼落水的孩子).
-        Performances.play(helper, "sad.braid_rescue_offer", Facts.of("braid_rescue_offer"));
+        // The one going for the faller says so before it moves (辫子救援：招呼落水的孩子). A faller that cannot see her finds her by this
+        // call, so a face she is still holding (the fright of her own climb back) does not silence it: then she calls without a new face.
+        if (!Performances.play(helper, "sad.braid_rescue_offer", Facts.of("braid_rescue_offer"))) helper.speakCue("braid_rescue_offer");
         GameplayLog.event(helper, "aquatic", "rescue start faller={} incident={}", faller.getUUID(), incident);
     }
 
