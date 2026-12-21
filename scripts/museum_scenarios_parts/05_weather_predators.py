@@ -1958,20 +1958,23 @@ def _explore_lost_trace(window, trace):
     scene = 'marisa_explore_lost'
     captain_id = _uuid_text(scene, 'captain')
     scout_id = _uuid_text(scene, 'scout')
-    def event(who, category, pattern):
-        match = re.search(rf'\[{category}\] \S+ #\d+ uuid={who} t=(\d+) [^\n]* {pattern}', window)
-        return int(match[1]) if match else None
+    def event(who, category, pattern, after=0):
+        for match in re.finditer(rf'\[{category}\] \S+ #\d+ uuid={who} t=(\d+) [^\n]* {pattern}', window):
+            t = int(match[1])
+            if t >= after:
+                return t
+        return None
     joined = event(scout_id, 'explore', rf'decision=join caller={captain_id}\b')
-    lost_cap = event(scout_id, 'explore', r'turn reason=lost_captain\b')
-    sep_lost = event(scout_id, 'family', r'child separation lost=true\b')
-    cry = event(scout_id, 'family', r'lost cry cue=LOST_CRY\b')
-    home = event(scout_id, 'explore', r'ended reason=home [^\n]*homeward=lost_captain\b')
+    lost_cap = event(scout_id, 'explore', r'turn reason=lost_captain\b', after=joined or 0)
+    sep_lost = event(scout_id, 'family', r'child separation lost=true\b', after=lost_cap or 0)
+    cry = event(scout_id, 'family', r'lost cry cue=LOST_CRY\b', after=lost_cap or 0)
+    home = event(scout_id, 'explore', r'ended reason=home [^\n]*homeward=lost_captain\b', after=lost_cap or 0)
     if None in (joined, lost_cap, sep_lost, cry, home):
         return f'expected join/lost_captain/sep_lost/cry/home, saw {joined}, {lost_cap}, {sep_lost}, {cry}, {home}'
     if not joined < lost_cap <= sep_lost <= home:
         return f'out of order join={joined} lost_captain={lost_cap} sep_lost={sep_lost} home={home}'
     shown = [row['t'] for line in trace for row in (json.loads(line.split('[trace] ', 1)[1]),)
-             if row['k'] == 'pf' and row.get('u') == scout_id and row['sem'] == 'fear.explore_lost' and row['shown']]
+             if row['k'] == 'pf' and row.get('u') == scout_id and row['sem'] == 'fear.explore_lost' and row['shown'] and row['t'] >= lost_cap]
     if not shown:
         return 'scout never showed fear.explore_lost'
     print(f'scout joined={joined} lost_captain={lost_cap} sep_lost={sep_lost} cry={cry} shown={shown[0]} home={home}')
@@ -2050,18 +2053,20 @@ add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '目击同伴�
         yk('marisa', -11, 0, 'scout', uuid=uid(_loss, 'scout'), label='队友', yaw=90, stage='child',
            boldness=75, intelligence=80, self_control=92, **pair_ready()),
         box(-14, 0, -1, -6, 0, 3, 'minecraft:fern'),
+        # Low leaf canopy over the fern rally patch hides the pair from Remilia's aerial scan until they set out east.
+        box(-14, 2, -1, -6, 2, 3, 'minecraft:oak_leaves[persistent=true]'),
         # Enclose the hunting valley on all four sides (5 interior blocks wide) with Remilia at the east end, so both friends
         # flee west together along the same corridor and the survivor stays within hearing/sight of the dying friend.
         box(-15, 0, -2, 24, 0, -2, 'minecraft:oak_fence'),
         box(-15, 0, -2, -15, 0, 4, 'minecraft:oak_fence'),
         box(-15, 0, 4, 24, 0, 4, 'minecraft:oak_fence'),
         box(24, 0, -2, 24, 0, 4, 'minecraft:oak_fence'),
-        yk('remilia', 18, 1, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, nutrition=11, energy=95)],
+        yk('remilia', 18, 1, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, nutrition=11.5, energy=95)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("captain")} 15'],
     env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读队友', f'yukkuri status {sel("scout")} raw')],
-    smoke=dict(ticks=2800, verify=_explore_loss_trace, verify_trace=True,
+    smoke=dict(ticks=2400, verify=_explore_loss_trace, verify_trace=True,
                expect=[r'\[explore\] marisa [^\n]*decision=join',
                        r'\[explore\] marisa [^\n]*turn reason=(?:friend_dead|member_dead)\b'],
                forbid=_trip_forbid,
