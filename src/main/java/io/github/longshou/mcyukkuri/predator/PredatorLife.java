@@ -2322,8 +2322,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         SurfaceApproach.face(animal, SurfaceApproach.yaw(animal.position(), target.position()));
         animal.getLookControl().setLookAt(target, 30, 30);
         if (ticks < screechTicks()) return;
-        if (Task.THREAT_APPROACH.needsLanding(animal.life().energy()) || !hasAirExit()
+        boolean airExit = hasAirExit();
+        if (Task.THREAT_APPROACH.needsLanding(animal.life().energy()) || !airExit
                 || target instanceof Player && animal.life().personality().boldness() < 50 && provisionChild() == null) {
+            GameplayLog.event(animal, "predator", "territory warn stopped target={} airExit={} energy={}",
+                    target.getUUID(), airExit, animal.life().energy());
             stop(); return;
         }
         phase(Task.THREAT_APPROACH);
@@ -2623,8 +2626,22 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return !needsSideExit(pos) || sideExit(pos, feet, null, contact) != null;
     }
 
+    private BlockPos nestCellAt(BlockPos pos, Vec3 feet) {
+        if (level().getBlockState(pos).getBlock() instanceof LargeNestBlock) return pos;
+        double half = Math.max(0, animal.getBbWidth() * .5 - 1e-3);
+        for (var cell : BlockPos.betweenClosed(
+                BlockPos.containing(feet.x - half, pos.getY(), feet.z - half),
+                BlockPos.containing(feet.x + half, pos.getY(), feet.z + half))) {
+            if (level().getBlockState(cell).getBlock() instanceof LargeNestBlock) return cell.immutable();
+        }
+        return pos;
+    }
+
     private Vec3 sideExit(BlockPos pos, Vec3 feet, Vec3 toward, Entity contact) {
-        var entrance = level().getBlockState(pos).is(ModBlocks.PREDATOR_NEST.get()) ? animal.life().homeEntrance(pos) : null;
+        // A body resting across a 2x2 aerie rim can have its centre fractionally outside the nest cell; measure from the straddled nest.
+        var cellPos = nestCellAt(pos, feet);
+        var cell = level().getBlockState(cellPos);
+        var entrance = cell.is(ModBlocks.PREDATOR_NEST.get()) ? animal.life().homeEntrance(cellPos) : null;
         var aim = entrance == null ? toward : entrance;
         var directions = new ArrayList<Vec3>();
         for (var side : Direction.Plane.HORIZONTAL) directions.add(new Vec3(side.getStepX(), 0, side.getStepZ()));
@@ -2632,10 +2649,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         for (var dir : directions) {
             // Measure the clear leg from the entrance (or the branch edge), beyond the overhanging leaf.
             // The aerie is two cells across: its edge lies a full block from its own centre, not half a block from this cell's.
-            var cell = level().getBlockState(pos);
             double edge = cell.getBlock() instanceof LargeNestBlock
-                    ? 1 + LargeNestBlock.centreOf(LargeNestBlock.origin(cell, pos)).subtract(feet).dot(dir)
-                    : .5 + Vec3.atBottomCenterOf(pos).subtract(feet).dot(dir);
+                    ? 1 + LargeNestBlock.centreOf(LargeNestBlock.origin(cell, cellPos)).subtract(feet).dot(dir)
+                    : .5 + Vec3.atBottomCenterOf(cellPos).subtract(feet).dot(dir);
             if (entrance != null) edge = Math.max(edge, entrance.subtract(feet).dot(dir));
             var exit = feet.add(dir.scale(edge + 1.5));
             if (flightSweepClear(feet, exit, contact) && flightSweepClear(exit, exit.add(0, 1.2, 0), contact)) return exit;
