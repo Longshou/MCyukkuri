@@ -188,9 +188,20 @@ public final class ExpeditionDrive extends DriveGoal {
                 && body.life().nutrition() >= 50 && body.life().energy() >= 60;
     }
 
+    static double expeditionWant(boolean joining, boolean seeingOff, boolean ongoing,
+                                 double curious, double attached, double caring, double boredom) {
+        double bored = Math.clamp(boredom / 100.0, 0, 1);
+        if (joining) return 50 + 14 * Math.clamp(curious, 0, 1) + 10 * Math.clamp(attached, 0, 1);
+        if (seeingOff) return 48 + 16 * Math.clamp(attached, 0, 1) + 8 * Math.clamp(caring, 0, 1);
+        if (ongoing) return 48 + 12 * Math.clamp(curious, 0, 1) + 8 * bored;
+        return 40 + 14 * Math.clamp(curious, 0, 1) + 10 * bored;
+    }
+
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
-        double want = heardCall() != null || sendOff() != null ? 62 : active() ? 58 : 50;
+        var t = traits();
+        double want = expeditionWant(heardCall() != null, sendOff() != null, active(),
+                t.curious(), t.attached(), t.caring(), body.dailyLife().boredom());
         return List.of(Desire.offer("explore", "expedition", null, want, 0, Tier.ORDINARY,
                 () -> List.of(body.blockPosition(), active(), now() >= nextCheck), () -> "expedition"));
     }

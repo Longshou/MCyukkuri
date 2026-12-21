@@ -41,4 +41,27 @@ class NeedDesireTest {
         assertEquals(48, NeedDesire.rest(90, true), 1e-9);
         assertEquals(25, NeedDesire.rest(90, false), 1e-9);
     }
+
+    @Test
+    void foodErrandsAndLeisureScaleByStateAndTraits() {
+        assertTrue(NeedDesire.stallErrand(15, 1, 0) > NeedDesire.stallErrand(15, 0, 1));
+        assertTrue(NeedDesire.raidErrand(15, 1, 1) > NeedDesire.raidErrand(15, 0, 0));
+        assertTrue(NeedDesire.garbageErrand(5, 0) > NeedDesire.garbageErrand(25, 100));
+        assertTrue(NeedDesire.begErrand(15, 1, 1) > NeedDesire.begErrand(15, 0, 0));
+        assertTrue(NeedDesire.cropErrand(15, 1) > NeedDesire.cropErrand(15, 0));
+        assertTrue(NeedDesire.graze(15, true, false) > NeedDesire.graze(15, false, false));
+        assertTrue(NeedDesire.graze(15, false, false) > NeedDesire.graze(60, false, false));
+        assertTrue(NeedDesire.bedClaim(20, true) > NeedDesire.bedClaim(90, false));
+        assertTrue(NeedDesire.outingRest(20) > NeedDesire.outingRest(80));
+        assertTrue(NeedDesire.sweetTempt(0, 100) > NeedDesire.sweetTempt(1, 0));
+        for (double v : new double[] {
+                NeedDesire.stallErrand(0, 1, 0), NeedDesire.raidErrand(0, 1, 1),
+                NeedDesire.garbageErrand(0, 0), NeedDesire.begErrand(0, 1, 1),
+                NeedDesire.cropErrand(0, 1), NeedDesire.graze(0, true, true),
+                NeedDesire.bedClaim(0, true), NeedDesire.outingRest(0),
+                NeedDesire.sweetTempt(0, 100)
+        }) {
+            assertTrue(v >= 0 && v <= 100, "desire out of range: " + v);
+        }
+    }
 }

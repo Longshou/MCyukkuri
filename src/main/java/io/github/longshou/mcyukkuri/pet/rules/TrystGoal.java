@@ -12,13 +12,17 @@ import java.util.List;
 
 /** Calling at the yard and responding to a real invitation compete through Drive. */
 public final class TrystGoal extends DriveGoal {
-    private static final double WANT = 68;
     private final YukkuriEntity body;
 
     public TrystGoal(YukkuriEntity body) {
         super(body);
         this.body = body;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    static double trystWant(boolean active, double attached, double bold, double patient, double boredom) {
+        return (active ? 60 : 48) + 12 * Math.clamp(attached, 0, 1) + 8 * Math.clamp(bold, 0, 1)
+                - 6 * Math.clamp(patient, 0, 1) + 6 * Math.clamp(boredom / 100.0, 0, 1);
     }
 
     private Elopement departure() { return body.pet().conscience().departure; }
@@ -29,7 +33,10 @@ public final class TrystGoal extends DriveGoal {
 
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
-        return List.of(Desire.offer("rules", "tryst", null, WANT, 0, Tier.ORDINARY,
+        var t = body.life().personality().temperament();
+        boolean running = !"idle".equals(departure().offerState());
+        double want = trystWant(running, t.attached(), 1 - t.timid(), t.patient(), body.dailyLife().boredom());
+        return List.of(Desire.offer("rules", "tryst", null, want, 0, Tier.ORDINARY,
                 () -> List.of(body.blockPosition(), departure().offerState()), () -> "tryst"));
     }
 

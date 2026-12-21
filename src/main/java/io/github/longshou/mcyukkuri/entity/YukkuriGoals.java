@@ -393,7 +393,9 @@ final class YukkuriGoals {
             Player p = nearbyHolder();
             if (p == null && !tempt.isRunning()) return List.of();
             boolean sweetHold = p != null && owner.life().holdsSweet(p);
-            double want = sweetHold ? 65 : Math.max(42, NeedDesire.meal(owner.life().nutrition()));
+            double want = sweetHold
+                    ? NeedDesire.sweetTempt(owner.life().personality().temperament().patient(), owner.life().pickiness())
+                    : Math.max(40, NeedDesire.meal(owner.life().nutrition()));
             return List.of(Desire.offer("life", "tempt", null, want, 0, Tier.ORDINARY,
                     () -> List.of(owner.blockPosition(), p == null ? "" : p.getUUID(), (int) (owner.life().nutrition() / 10)),
                     () -> sweetHold ? "sweet_hold" : "tempt"));

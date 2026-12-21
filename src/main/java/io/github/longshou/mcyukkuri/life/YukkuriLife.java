@@ -1548,33 +1548,39 @@ public final class YukkuriLife {
             if (maySeek && (planned
                     || EventHooks.canEntityGrief(level(), entity) && !refusedServingAtReach().isEmpty())) want(out, Want.MEAL, hunger, "nutrition=" + Math.round(nutrition), band(nutrition), planned);
         }
+        var t = personality().temperament();
+        double bold = 1 - t.timid();
         if (!penned && nutrition < 30 && canEat() && level().getGameTime() >= cropSearchAfter
                 && Grazing.streetForager(entity) && EventHooks.canEntityGrief(level(), entity)) {
             var crop = Grazing.nearbyCrop(entity);
-            if (crop != null) want(out, Want.CROP, 50, "crop", band(nutrition), crop);
+            if (crop != null) want(out, Want.CROP, NeedDesire.cropErrand(nutrition, bold), "crop", band(nutrition), crop);
         }
         if (entity.family().followsShelterLead()) return;
         if (!penned) {
-            double errand = NeedDesire.errand(nutrition);
             boolean provisioning = entity.forageTrip().provisioningFirst();
             if (!provisioning) {
                 var stallStand = stallTheft.wantedStand();
-                if (stallStand != null) want(out, Want.STALL, errand + 16, "stall", band(nutrition), stallStand.block(), stallStand.side());
+                if (stallStand != null) want(out, Want.STALL, NeedDesire.stallErrand(nutrition, bold, t.patient()),
+                        "stall", band(nutrition), stallStand.block(), stallStand.side());
                 var raidSite = denRaid.wantedSite();
-                if (raidSite != null) want(out, Want.RAID, errand + 15, "den", band(nutrition), raidSite);
+                if (raidSite != null) want(out, Want.RAID, NeedDesire.raidErrand(nutrition, bold, t.selfish()),
+                        "den", band(nutrition), raidSite);
             }
             if (EventHooks.canEntityGrief(level(), entity)) {
                 var binTarget = garbage.wantedTarget();
-                if (binTarget != null) want(out, Want.GARBAGE, errand + 14, "bin", band(nutrition), binTarget.get(0), binTarget.get(1));
+                if (binTarget != null) want(out, Want.GARBAGE, NeedDesire.garbageErrand(nutrition, pickiness()),
+                        "bin", band(nutrition), binTarget.get(0), binTarget.get(1));
             }
         }
         var begged = eligibleForFoodBeg() ? findBegPlayer() : null;
-        if (begged != null) want(out, Want.BEG, NeedDesire.errand(nutrition) - 3, "beg", band(nutrition), begged.getUUID());
+        if (begged != null) want(out, Want.BEG, NeedDesire.begErrand(nutrition, t.attached(), t.caring()),
+                "beg", band(nutrition), begged.getUUID());
         if (!penned && !entity.isPassenger() && !entity.settlement().underway() && !hasUrgentNeed() && !entity.social().canContinue()
                 && !comfortDue() && home.mayLookForBed())
-            want(out, Want.BED_CLAIM, 34, "bed", band(energy), restTime(), comfortDue(), home.nextBedSearch());
+            want(out, Want.BED_CLAIM, NeedDesire.bedClaim(energy, restTime()), "bed", band(energy), restTime(), comfortDue(), home.nextBedSearch());
         boolean restAllowed = !entity.isPassenger() && homeProvider().ordinaryRestAllowed(this);
-        if (restAllowed && entity.outing().restsHere()) want(out, Want.OUTING_REST, 46, "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
+        if (restAllowed && entity.outing().restsHere()) want(out, Want.OUTING_REST, NeedDesire.outingRest(energy),
+                "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
         if (restAllowed && wantsOrdinarySleep() && (!temperature.unsafeSleep() || coldPaperSleepAllowed())
                 && (!ParentCarry.awaitsCarrier(entity) || energy <= 10))
             want(out, Want.REST, NeedDesire.rest(energy, restTime()), "energy=" + Math.round(energy),

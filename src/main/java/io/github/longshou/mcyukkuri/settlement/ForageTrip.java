@@ -347,9 +347,18 @@ public final class ForageTrip extends DriveGoal {
 
     @Override protected boolean eligible() { return canOffer(); }
 
+    static double tripWant(boolean activeOrLoad, int shortage, double caring, double attached) {
+        return (activeOrLoad ? 54 : 46) + 4 * Math.clamp(shortage, 0, 3)
+                + 8 * Math.clamp(caring, 0, 1) + 6 * Math.clamp(attached, 0, 1);
+    }
+
     @Override protected List<Desire> wants() {
         if (!canOffer()) return List.of();
-        double want = phase != Phase.NONE || !load().isEmpty() || wild() && CommonHunt.drafted(entity) != null ? 65 : 60;
+        boolean activeOrLoad = phase != Phase.NONE || !load().isEmpty() || wild() && CommonHunt.drafted(entity) != null;
+        var home = shelter();
+        int shortLevel = home == null ? 0 : shortage(home);
+        var t = entity.life().personality().temperament();
+        double want = tripWant(activeOrLoad, shortLevel, t.caring(), t.attached());
         return List.of(Desire.offer("forage", "trip", null, want, 0, Tier.ORDINARY,
                 () -> List.of(entity.blockPosition(), phase, load().getCount()), () -> "phase=" + phase));
     }

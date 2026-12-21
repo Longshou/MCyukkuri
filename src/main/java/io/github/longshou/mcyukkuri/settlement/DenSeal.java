@@ -718,12 +718,14 @@ public final class DenSeal {
     }
 
     public static final class FamilyGoal extends DriveGoal {
-        private static final double SEAL_WANT = 78;
         private final YukkuriEntity y;
         public FamilyGoal(YukkuriEntity y) {
             super(y);
             this.y = y;
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+        static double sealWant(double attached, double timid, double patient) {
+            return 62 + 10 * Math.clamp(attached, 0, 1) + 10 * Math.clamp(timid, 0, 1) + 4 * Math.clamp(patient, 0, 1);
         }
         static double openWant(boolean urgent, boolean answeringCall, double attached, double caring, double timid, float healthRatio, float nutrition) {
             if (urgent) return 82 + 10 * (1 - Math.clamp(healthRatio, 0f, 1f)) + 6 * Math.clamp(timid, 0, 1);
@@ -753,7 +755,7 @@ public final class DenSeal {
             double want = opening
                     ? openWant(urgent, seal().opening.answeringCall(level, home), t.attached(), t.caring(), t.timid(),
                             y.body().healthRatio(), y.life().nutrition())
-                    : SEAL_WANT;
+                    : sealWant(t.attached(), t.timid(), t.patient());
             return List.of(Desire.offer("home", opening ? "den_open" : "den_seal",
                     home == null ? null : home.getBlockPos(), want, 0,
                     urgent ? Tier.URGENT : Tier.ORDINARY,

@@ -550,8 +550,19 @@ public final class YukkuriSocial implements MotorOwner {
     }
 
     /** Pure priority-free strength for the human/social offer. */
+    public static double humanWant(boolean contact, boolean welcome, boolean tool,
+                                   double attached, double caring, double curious, double timid, float nutrition) {
+        if (contact) return 66 + 10 * Math.clamp(attached, 0, 1) + 8 * Math.clamp(caring, 0, 1);
+        if (welcome) return 62 + 16 * Math.clamp(attached, 0, 1) + 6 * Math.clamp(caring, 0, 1);
+        if (tool) return 60 + 14 * Math.clamp(curious, 0, 1) + 10 * Math.clamp(timid, 0, 1);
+        double hunger = Math.clamp((100 - nutrition) / 100.0, 0, 1);
+        return 30 + 12 * Math.clamp(caring, 0, 1) + 10 * hunger;
+    }
+
     public double humanOfferWant() {
-        return humanContact() || hasToolNotice() || entity.pet().hasOwnerWelcome() ? 78 : 40;
+        var t = personality().temperament();
+        return humanWant(humanContact(), entity.pet().hasOwnerWelcome(), hasToolNotice(),
+                t.attached(), t.caring(), t.curious(), t.timid(), entity.life().nutrition());
     }
 
     private boolean hasToolNotice() {

@@ -207,16 +207,30 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         return wantsJunk() || cooldown == 0 && !full() && homePos() != null;
     }
 
+    static double carryingWant(double attached, double cocky, float nutrition) {
+        double fed = Math.clamp((nutrition - 25) / 55.0, 0, 1);
+        return 58 + 10 * Math.clamp(attached, 0, 1) + 8 * Math.clamp(cocky, 0, 1) + 6 * fed;
+    }
+
+    static double findWant(boolean junk, double curious, double cocky, double boredom) {
+        return 32 + 10 * Math.clamp(curious, 0, 1) + (junk ? 8 : 6) * Math.clamp(cocky, 0, 1)
+                + 8 * Math.clamp(boredom / 100.0, 0, 1);
+    }
+
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
+        var t = entity.life().personality().temperament();
+        double boredom = entity.dailyLife().boredom();
         if (!carried().isEmpty() || entity.drive().activeGoal() == this) {
-            double want = !carried().isEmpty() ? 72 : target != null && JunkHeadwear.isItem(target.getItem()) ? 46 : 44;
+            double want = !carried().isEmpty()
+                    ? carryingWant(t.attached(), t.cocky(), entity.life().nutrition())
+                    : findWant(target != null && JunkHeadwear.isItem(target.getItem()), t.curious(), t.cocky(), boredom);
             return List.of(Desire.offer("social", "treasure", null, want, 0, Tier.ORDINARY,
                     () -> List.of(entity.blockPosition(), !carried().isEmpty()), () -> "treasure"));
         }
         ItemEntity item = peekItem();
         if (item == null) return List.of();
-        double want = JunkHeadwear.isItem(item.getItem()) ? 46 : 44;
+        double want = findWant(JunkHeadwear.isItem(item.getItem()), t.curious(), t.cocky(), boredom);
         return List.of(Desire.offer("social", "treasure", null, want, 0, Tier.ORDINARY,
                 () -> List.of(entity.blockPosition(), false), () -> "treasure"));
     }

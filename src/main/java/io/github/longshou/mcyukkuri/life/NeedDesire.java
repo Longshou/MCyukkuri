@@ -39,6 +39,54 @@ public final class NeedDesire {
         return 38 + 40 * span(HungerDrive.URGENT - nutrition, HungerDrive.URGENT);
     }
 
+    /** Raiding a stall grows with hunger, boldness and impatience (lower self-control). */
+    public static double stallErrand(float nutrition, double bold, double patient) {
+        return errand(nutrition) + 6 * Math.clamp(bold, 0, 1) + 6 * (1 - Math.clamp(patient, 0, 1));
+    }
+
+    /** Raiding a rival den grows with hunger, boldness and selfishness. */
+    public static double raidErrand(float nutrition, double bold, double selfish) {
+        return errand(nutrition) + 5 * Math.clamp(bold, 0, 1) + 5 * Math.clamp(selfish, 0, 1);
+    }
+
+    /** Picking food from a bin grows with desperation and low pickiness. */
+    public static double garbageErrand(float nutrition, int pickiness) {
+        return errand(nutrition) + 4 * span(HungerDrive.URGENT - nutrition, HungerDrive.URGENT)
+                + 4 * (1 - span(pickiness, 100));
+    }
+
+    /** Begging a person grows with hunger, attachment and caring. */
+    public static double begErrand(float nutrition, double attached, double caring) {
+        return errand(nutrition) - 4 + 4 * Math.clamp(attached, 0, 1) + 4 * Math.clamp(caring, 0, 1);
+    }
+
+    /** Grazing street crops grows with hunger and boldness. */
+    public static double cropErrand(float nutrition, double bold) {
+        return errand(nutrition) + 4 * Math.clamp(bold, 0, 1);
+    }
+
+    /** Foraging grass: a perceived plant pulls harder than an empty search; well-fed bodies graze lightly. */
+    public static double graze(float nutrition, boolean hasTarget, boolean running) {
+        if (nutrition < HungerDrive.URGENT) return Math.min(78, errand(nutrition) - 4 + (hasTarget ? 6 : 0));
+        double hunger = span(LifeMeal.FULL - nutrition, LifeMeal.FULL);
+        return (running || hasTarget ? 34 : 12) + 12 * hunger;
+    }
+
+    /** Claiming a bed strengthens with tiredness and bedtime. */
+    public static double bedClaim(float energy, boolean restTime) {
+        return 28 + 14 * span(100 - energy, 100) + (restTime ? 8 : 0);
+    }
+
+    /** Resting during an outing grows with tiredness. */
+    public static double outingRest(float energy) {
+        return 38 + 20 * span(80 - energy, 80);
+    }
+
+    /** Sweet-hold temptation grows with impulsiveness (lower self-control) and pickiness. */
+    public static double sweetTempt(double patient, int pickiness) {
+        return 52 + 16 * (1 - Math.clamp(patient, 0, 1)) + 8 * span(pickiness, 100);
+    }
+
     /** Warmth or shade: a body that cannot sleep as it is outweighs one that is only uncomfortable. */
     public static double warmth(boolean unsafeSleep) { return unsafeSleep ? 78 : 42; }
 
