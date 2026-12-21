@@ -1028,11 +1028,17 @@ public final class DailyLife {
             current.leader.pet().care().nuzzled(player);
         if (current.companion != null && !dollCompanion && current.kind == Kind.NUZZLE) {
             current.leader.life().personality().relationshipChanged(current.companion.getUUID(), 3, -2);
-            if(current.companion instanceof YukkuriEntity peer)peer.life().personality().relationshipChanged(current.leader.getUUID(), 3, -2);
         }
         if (current.companion instanceof YukkuriEntity peer) {
-            complete(peer, current.kind, 35);
-            if (current.kind == Kind.NUZZLE) { current.leader.social().noteContact(peer); peer.social().noteContact(current.leader); }
+            var leader = current.leader;
+            var kind = current.kind;
+            boolean bonded = !dollCompanion && kind == Kind.NUZZLE;
+            peer.peerCues().offer(leader, self -> {
+                if (bonded) self.life().personality().relationshipChanged(leader.getUUID(), 3, -2);
+                complete(self, kind, 35);
+                if (kind == Kind.NUZZLE) self.social().noteContact(leader);
+            });
+            if (kind == Kind.NUZZLE) leader.social().noteContact(peer);
         }
         if (!peerNuzzle) stop();
     }

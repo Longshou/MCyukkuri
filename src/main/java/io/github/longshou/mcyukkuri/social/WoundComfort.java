@@ -121,6 +121,9 @@ public final class WoundComfort implements CareGoal.Work {
      */
     private String interruption;
     private long hurtAt = -1;
+    /** The young this kin itself saw hurt (a parent that begged for it in a person's hand), and when: its own witness, not the young's record. */
+    private UUID sawHurt;
+    private long sawHurtAt;
     /** The cowed parent this young first saw (null: none), when, and how long it hesitates before it comes (-1: it does not). */
     private UUID kinSeen;
     private long kinSeenAt, kinLast;
@@ -162,10 +165,13 @@ public final class WoundComfort implements CareGoal.Work {
         scan.tick();
         // The moment of a hit (or the comforting that follows it) is what a kin that saw it comes for.
         if (entity.hurtTime > 0 || receiving() && hurtAt >= 0) hurtAt = entity.level().getGameTime();
+        if (licking() && session.victim.getUUID().equals(sawHurt)) sawHurtAt = entity.level().getGameTime();
     }
 
     /** How often a hurt body looks round for a kin that has set out to lick it. */
     private static final int PERCEIVE_EVERY = 5;
+    /** Close enough to feel the licker without looking. */
+    private static final double TOUCH_SQR = 4;
 
     /**
      * The body's own deciding pass: a session this body is in ends or goes on, the hurt one takes in a visit it perceives (or declines
@@ -181,7 +187,8 @@ public final class WoundComfort implements CareGoal.Work {
     /** A kin walking up to lick this body: it joins the shared session by its own decision, unless it fears that kin. */
     private void perceiveVisit() {
         var kin = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NOTICE_RANGE + 2),
-                other -> other != entity && other.woundComfort().offersVisitTo(entity)).stream()
+                other -> other != entity && other.woundComfort().offersVisitTo(entity)
+                        && (entity.distanceToSqr(other) <= TOUCH_SQR || Senses.sees(entity, other))).stream()
                 .min(java.util.Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
         if (kin == null) return;
         if (entity.life().personality().fear(kin.getUUID()) >= 60 || !entity.isAlive() || entity.inert()) {
@@ -321,11 +328,13 @@ public final class WoundComfort implements CareGoal.Work {
      * Who is worth a kin's comfort: a visible wound, a dying body, or one hit a moment ago that the kin can see (comfort only,
      * nothing to mend unless a mild wound is open).
      */
-    private static String needReason(YukkuriEntity victim) {
+    private String needReason(YukkuriEntity victim) {
         if (victim.body().condition().hasSkinOrBurnDamage()) return "wound";
         if (victim.body().dying()) return "dying";
         if (victim.body().mold() > 0) return "mold";
-        if (victim.woundComfort().hurtAt >= 0 && victim.level().getGameTime() - victim.woundComfort().hurtAt <= WITNESS_WINDOW) return "witnessed_hurt";
+        long now = victim.level().getGameTime();
+        if (victim.woundComfort().hurtAt >= 0 && now - victim.woundComfort().hurtAt <= WITNESS_WINDOW
+                || victim.getUUID().equals(sawHurt) && now - sawHurtAt <= WITNESS_WINDOW) return "witnessed_hurt";
         // Low over its owner's scold, slight, penance or its hat taken, and not yet through the worst of it (EmotionCourse.cowed): its own young comes.
         return victim.mind().feeling().cowed() ? "chastened" : null;
     }
@@ -512,7 +521,7 @@ public final class WoundComfort implements CareGoal.Work {
      */
     public String reunite(YukkuriEntity child, boolean again) {
         if (again) cooldown = 0;
-        else child.woundComfort().hurtAt = entity.level().getGameTime();
+        else { sawHurt = child.getUUID(); sawHurtAt = entity.level().getGameTime(); }
         String why = whyNot(child, false);
         if (why != null) return why;
         return begin(child, false) ? null : "begin_refused";
@@ -569,7 +578,7 @@ public final class WoundComfort implements CareGoal.Work {
         if (s.kin && ownErrand(victim)) return "victim_command";
         // A young that has come to its cowed parent stays pressed to her while her course still runs, even into its fading tail
         // (a late, timid young must not touch her and leave at once); the session's own contact length still ends it.
-        if (needReason(victim) == null && !(s.kin && victim.mind().feeling().kind() != null)) return "healed";
+        if (licker.woundComfort().needReason(victim) == null && !(s.kin && victim.mind().feeling().kind() != null)) return "healed";
         return null;
     }
 

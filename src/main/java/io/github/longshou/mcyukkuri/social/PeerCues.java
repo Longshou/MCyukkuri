@@ -1,0 +1,33 @@
+package io.github.longshou.mcyukkuri.social;
+
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.Senses;
+import java.util.ArrayDeque;
+import java.util.function.Consumer;
+
+/**
+ * What one body did to another as seen by the other: an offer is only a cue on the receiver, and the receiver's own deciding pass
+ * (once it sees or hears the source) applies its half - hurt, fright, contact memory. The source never writes the receiver's state.
+ */
+public final class PeerCues {
+    private static final int HEARD_SQR = 16, KEPT = 4;
+    private record Cue(YukkuriEntity source, Consumer<YukkuriEntity> reaction) {}
+    private final YukkuriEntity body;
+    private final ArrayDeque<Cue> cues = new ArrayDeque<>();
+
+    public PeerCues(YukkuriEntity body) { this.body = body; }
+
+    /** Offer {@code reaction}: it runs on the receiving body, in its deciding pass, if it perceives {@code source} by then. */
+    public void offer(YukkuriEntity source, Consumer<YukkuriEntity> reaction) {
+        if (cues.size() < KEPT) cues.add(new Cue(source, reaction));
+    }
+
+    /** The receiver's deciding pass. */
+    public void decide() {
+        for (Cue cue; (cue = cues.poll()) != null; ) {
+            var source = cue.source();
+            if (source.isAlive() && source.level() == body.level()
+                    && (body.distanceToSqr(source) <= HEARD_SQR || Senses.sees(body, source))) cue.reaction().accept(body);
+        }
+    }
+}

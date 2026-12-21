@@ -390,12 +390,15 @@ public final class GroupInteractionGoal {
                 entity.pet().conscience().breach(HouseRule.NO_BULLYING);
             if (snatched) return;
             if(!peer.life().hasAccessory()&&!Recognition.recognizes(entity,peer)&&peer.isAlive()){
-                peer.mind().addSlavePressure(6,"bullied_hatless");peer.mind().feltSlavePressure(EmotionEvent.SOCIAL_HURT);
-                if (!peer.isPanicking() && !peer.groupInteraction().defense().active()
-                        && Performances.play(peer, "sad.bullied_hatless", Facts.of(""))) {
-                    peer.getLookControl().setLookAt(entity, 30, 30);
-                    peer.speak(ReactionSpeech.contempt(SettlementSociety.sameGroup(entity, peer)));
-                }
+                var bully = entity;
+                peer.peerCues().offer(bully, self -> {
+                    self.mind().addSlavePressure(6,"bullied_hatless");self.mind().feltSlavePressure(EmotionEvent.SOCIAL_HURT);
+                    if (!self.isPanicking() && !self.groupInteraction().defense().active()
+                            && Performances.play(self, "sad.bullied_hatless", Facts.of(""))) {
+                        self.getLookControl().setLookAt(bully, 30, 30);
+                        self.speak(ReactionSpeech.contempt(SettlementSociety.sameGroup(bully, self)));
+                    }
+                });
             }
             return;
         }

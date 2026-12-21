@@ -116,6 +116,7 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.KeepsakeLife;
 import io.github.longshou.mcyukkuri.social.TreasureLife;
 import io.github.longshou.mcyukkuri.explore.ExpeditionDrive;
+import io.github.longshou.mcyukkuri.social.PeerCues;
 import io.github.longshou.mcyukkuri.social.WoundComfort;
 import io.github.longshou.mcyukkuri.social.Kindness;
 import io.github.longshou.mcyukkuri.social.YukkuriSocial;
@@ -219,6 +220,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private final DailyLife dailyLife = new DailyLife(this);
     private final SpeciesLife species = new SpeciesLife(this);
     private final WoundComfort woundComfort = new WoundComfort(this);
+    private final PeerCues peerCues = new PeerCues(this);
     /** Created in registerGoals (it runs inside the Mob constructor, before field initialisers); deliberately no initialiser. */
     private TreasureLife treasure;
     public TreasureLife treasure() { return treasure; }
@@ -701,6 +703,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** Species profile: behaviour coefficients, retching, speech hooks (worldview package 4). */
     public SpeciesLife species() { return species; }
     public WoundComfort woundComfort() { return woundComfort; }
+    public PeerCues peerCues() { return peerCues; }
     public YukkuriSocial social() { return social; }
     public Kindness kindness() { return goals.kindness(); }
     public ForageGoal forage() { return goals.forage(); }
@@ -1111,6 +1114,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 if (!inert()) goals.updateInputs();
                 groupInteraction.takePush();
                 woundComfort().decide();
+                peerCues.decide();
                 family.carry().yieldToLift();
                 family.takeFosterHome();
                 family.noticeAftermath();
