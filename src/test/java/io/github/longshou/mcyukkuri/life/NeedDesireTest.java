@@ -51,6 +51,8 @@ class NeedDesireTest {
         assertTrue(NeedDesire.cropErrand(15, 1) > NeedDesire.cropErrand(15, 0));
         assertTrue(NeedDesire.graze(15, true, false) > NeedDesire.graze(15, false, false));
         assertTrue(NeedDesire.graze(15, false, false) > NeedDesire.graze(60, false, false));
+        assertTrue(NeedDesire.garbageErrand(15, 50) >= NeedDesire.graze(15, true, true) * 1.15 + 5);
+        assertTrue(NeedDesire.stallErrand(15, 0.5, 0.5) >= NeedDesire.graze(15, true, true) * 1.15 + 5);
         assertTrue(NeedDesire.bedClaim(20, true) > NeedDesire.bedClaim(90, false));
         assertTrue(NeedDesire.outingRest(20) > NeedDesire.outingRest(80));
         assertTrue(NeedDesire.sweetTempt(0, 100) > NeedDesire.sweetTempt(1, 0));

@@ -510,14 +510,6 @@ public final class DenSeal {
 
         boolean active() { return barrier != null && !barrier.isRemoved(); }
 
-        private boolean hasEmergencyCaller(ServerLevel level, ShelterBlockEntity home, DenBarrierBlockEntity screen) {
-            return !level.getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(8), caller -> {
-                var other = caller.status().reactions().threat().seal().opening;
-                return other.barrier == screen && other.phase == OpeningPhase.CALL && other.callee == y
-                        && other.emergency() && Senses.hears(y, caller.getEyePosition(), screen.getBlockPos(), Cue.FAMILY_CALL);
-            }).isEmpty();
-        }
-
         private boolean hasCaller(ServerLevel level, DenBarrierBlockEntity screen) {
             return !level.getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(8), caller -> {
                 var other = caller.status().reactions().threat().seal().opening;
@@ -526,13 +518,13 @@ public final class DenSeal {
             }).isEmpty();
         }
 
-        /** Pure peek: whether this opening is an immediate danger/kin-rescue response (URGENT under §5 Q1). */
+        /** Pure peek: whether this opening is an immediate danger/kin-rescue response or answering a caller at the sealed mouth (§5 Q1). */
         boolean urgentOpen(ServerLevel level, ShelterBlockEntity home) {
             if (home == null) return false;
             if (emergency()) return true;
-            if (active()) return "emergency".equals(reason);
+            if (active()) return "emergency".equals(reason) || "answered_call".equals(reason);
             if (!(level.getBlockEntity(home.entrance()) instanceof DenBarrierBlockEntity screen)) return false;
-            return home.contains(y.blockPosition()) && hasEmergencyCaller(level, home, screen);
+            return home.contains(y.blockPosition()) && hasCaller(level, screen);
         }
 
         /** Pure peek: whether a heard caller outside waits to be let in (calm call vs reopening after danger passed). */
@@ -731,7 +723,7 @@ public final class DenSeal {
             if (urgent) return 82 + 10 * (1 - Math.clamp(healthRatio, 0f, 1f)) + 6 * Math.clamp(timid, 0, 1);
             if (answeringCall) return 64 + 16 * Math.clamp(attached, 0, 1) + 8 * Math.clamp(caring, 0, 1);
             double hunger = Math.clamp((60 - nutrition) / 60.0, 0, 1);
-            return 54 + 14 * (1 - Math.clamp(timid, 0, 1)) + 8 * hunger;
+            return 66 + 12 * (1 - Math.clamp(timid, 0, 1)) + 8 * hunger;
         }
         private DenSeal seal() { return y.status().reactions().threat().seal(); }
         @Override protected boolean eligible() {

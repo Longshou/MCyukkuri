@@ -65,11 +65,11 @@ public final class NeedDesire {
         return errand(nutrition) + 4 * Math.clamp(bold, 0, 1);
     }
 
-    /** Foraging grass: a perceived plant pulls harder than an empty search; well-fed bodies graze lightly. */
+    /** Foraging grass: searching wild tufts sits below concrete food sites (stall, den, bin) so perceived food wins cleanly. */
     public static double graze(float nutrition, boolean hasTarget, boolean running) {
-        if (nutrition < HungerDrive.URGENT) return Math.min(78, errand(nutrition) - 4 + (hasTarget ? 6 : 0));
+        if (nutrition < HungerDrive.URGENT) return 28 + 30 * span(HungerDrive.URGENT - nutrition, HungerDrive.URGENT) + (hasTarget ? 4 : 0);
         double hunger = span(LifeMeal.FULL - nutrition, LifeMeal.FULL);
-        return (running || hasTarget ? 34 : 12) + 12 * hunger;
+        return (running || hasTarget ? 30 : 12) + 12 * hunger;
     }
 
     /** Claiming a bed strengthens with tiredness and bedtime. */

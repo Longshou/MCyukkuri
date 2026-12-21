@@ -1208,11 +1208,11 @@ public final class YukkuriSocial implements MotorOwner {
         boolean keeper = entity.pet().ownedBy(target.getUUID());
         boolean demand = !keeper && entity.getRandom().nextDouble() < chance;
         String line = keeper ? "ask_food" : demand ? "human_food_demand" : "human_food_ask";
-        Performances.play(entity, "sad.beg_food", Facts.of("").band(demand ? "demand" : "ask"));
         // A presentation cue: the demand may take over the ambient address that brought the animal near, instead of being swallowed by it.
         boolean spoken = entity.speakCue(line);
         if (!spoken && entity.subspecies().congenital() == SubspeciesLife.Congenital.NORMAL && elapsed < duration - 40)
             return false;
+        Performances.play(entity, "sad.beg_food", Facts.of("").band(demand ? "demand" : "ask"));
         if (!spoken || entity.subspecies().congenital() != SubspeciesLife.Congenital.NORMAL) {
             GameplayLog.limited(entity, "social", "food_request_unsaid", 200, "human food request unvoiced target={}", target.getUUID());
             stop();
