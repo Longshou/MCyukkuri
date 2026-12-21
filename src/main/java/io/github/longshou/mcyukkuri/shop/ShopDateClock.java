@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.shop;
 
 /** When a paid date request acts: all in game ticks, no world access. */
 final class ShopDateClock {
-    /** A game day after payment the date pet arrives; a request nobody could serve three days later is refunded. */
+    /** A game day after payment the date pet arrives; a request nobody could serve three days later expires. */
     static final long WAIT = ShopStock.DAY, GRACE = 3 * ShopStock.DAY;
     /** How long the two have to court before the broker takes the date pet back. */
     static final long DATE = 6000;

@@ -31620,7 +31620,6 @@
   "shop.mcyukkuri.keeper.booked": "予約しました。ゲーム内で一日後に仲介人が相手を連れてきます。",
   "shop.mcyukkuri.keeper.date_matched": "お見合いが成立しました。仲介人が相手をかごに戻しました。",
   "shop.mcyukkuri.keeper.date_over": "お見合いが終わりました。仲介人が相手をかごに戻しました。",
-  "shop.mcyukkuri.keeper.date_refunded": "お見合いを手配できませんでした。エメラルド %s 個を返金しました。",
   "shop.mcyukkuri.keeper.no_subject": "近くに自分のゆっくりがいません。",
   "shop.mcyukkuri.keeper.subject": "うちの子：%s（%s/%s）",
   "shop.mcyukkuri.keeper.state.0": "予約できます。料金はエメラルド %s 個。ゲーム内で一日後に仲介人が相手を連れてきます。",

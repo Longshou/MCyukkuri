@@ -54,7 +54,7 @@ public final class ShopDates {
             var pet = level.getEntity(d.pet()) instanceof YukkuriEntity y && y.isAlive() && y.pet().ownedBy(d.player()) ? y : null;
             if (d.mate() == null) {
                 if (!ShopDateClock.arrives(d.paid(), now)) continue;
-                if (ShopDateClock.lapsed(d.paid(), now)) { end(level, shop, d, "lapsed"); refund(level, shop, d); }
+                if (ShopDateClock.lapsed(d.paid(), now)) end(level, shop, d, "lapsed");
                 else if (pet != null) arrive(level, shop, d, pet, now);
                 continue;
             }
@@ -94,7 +94,7 @@ public final class ShopDates {
             GameplayLog.event(mate, "shop", "action=date result=arrived shop={} pet={} species={}", shop.id, pet.getUUID(), variant);
             return;
         }
-        end(level, shop, d, "no_partner"); refund(level, shop, d);
+        end(level, shop, d, "no_partner");
     }
 
     /** The broker takes the date pet into a basket and it leaves the world; nothing of it stays behind. */
@@ -132,12 +132,6 @@ public final class ShopDates {
     private static void end(ServerLevel level, ShopRegistry.Entry shop, ShopRegistry.DateBooking d, String result) {
         ShopRegistry.get(level).dates(shop, dates -> dates.remove(d));
         GameplayLog.world(level, "shop", "action=date result={} shop={} pet={}", result, shop.id, d.pet());
-    }
-
-    private static void refund(ServerLevel level, ShopRegistry.Entry shop, ShopRegistry.DateBooking d) {
-        var registry = ShopRegistry.get(level);
-        registry.owe(shop, d.player(), FEE, true);
-        registry.tell(level, d.player(), "keeper.date_refunded", FEE);
     }
 
     /** Nearest free spot beside the centre, so the arriving animal does not land inside a block. */

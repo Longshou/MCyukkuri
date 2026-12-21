@@ -31731,7 +31731,6 @@
   "shop.mcyukkuri.keeper.booked": "已预约，过一个游戏日中介会带来约会对象。",
   "shop.mcyukkuri.keeper.date_matched": "相亲成功了，中介已把约会对象收回篮子。",
   "shop.mcyukkuri.keeper.date_over": "相亲结束了，中介已把约会对象收回篮子。",
-  "shop.mcyukkuri.keeper.date_refunded": "相亲没能安排成，已退还 %s 绿宝石。",
   "shop.mcyukkuri.keeper.no_subject": "附近没有你的油库里。",
   "shop.mcyukkuri.keeper.subject": "你的：%s（%s/%s）",
   "shop.mcyukkuri.keeper.state.0": "可以预约，费用 %s 绿宝石。过一个游戏日，中介会带来约会对象。",

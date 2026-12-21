@@ -31733,7 +31733,6 @@
   "shop.mcyukkuri.keeper.booked": "Booked. The broker brings a date a game day from now.",
   "shop.mcyukkuri.keeper.date_matched": "The date worked out; the broker has basketed the date partner.",
   "shop.mcyukkuri.keeper.date_over": "The date is over; the broker has basketed the date partner.",
-  "shop.mcyukkuri.keeper.date_refunded": "The date could not be arranged. %s emeralds refunded.",
   "shop.mcyukkuri.keeper.no_subject": "None of your yukkuri is close enough.",
   "shop.mcyukkuri.keeper.subject": "Yours: %s (%s/%s)",
   "shop.mcyukkuri.keeper.state.0": "Ready. Fee: %s emeralds. A game day later the broker brings a date.",
