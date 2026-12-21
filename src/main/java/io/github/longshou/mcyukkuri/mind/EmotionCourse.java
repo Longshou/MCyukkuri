@@ -1494,8 +1494,12 @@ public final class EmotionCourse {
      */
     public static final class CourseGoal extends DriveGoal {
         private static final String DOMAIN = "emotion";
-        private static final double TERROR_PEAK_WANT = 70, GRIEF_PEAK_WANT = 75, AFTERMATH_WANT = 55,
+        private static final double GRIEF_PEAK_WANT = 75, AFTERMATH_WANT = 55,
                 PARTING_WANT = 55, EASING_WANT = 22;
+
+        static double terrorPeakWant(float courseStrength, double timid, double patient) {
+            return 56 + 18 * Math.clamp(courseStrength, 0f, 1f) + 10 * Math.clamp(timid, 0, 1) - 6 * Math.clamp(patient, 0, 1);
+        }
 
         private final YukkuriEntity y;
         private final GoTo.Travel travel = new GoTo.Travel();
@@ -1558,8 +1562,10 @@ public final class EmotionCourse {
             var aboutKey = about == null ? "" : about;
             if (stage == Stage.PEAK) {
                 if (kind == Kind.TERROR) {
-                    return List.of(Desire.offer(DOMAIN, "peak_terror", about, TERROR_PEAK_WANT, 0,
-                            io.github.longshou.mcyukkuri.intent.Tier.URGENT,
+                    var t = y.life().personality().temperament();
+                    double want = terrorPeakWant(f.strength, t.timid(), t.patient());
+                    return List.of(Desire.offer(DOMAIN, "peak_terror", about, want, 0,
+                            io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
                             () -> List.of(kind, stage, aboutKey), () -> "terror_peak"));
                 }
                 if (kind == Kind.PARTING) {

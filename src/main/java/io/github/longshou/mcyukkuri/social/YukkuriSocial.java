@@ -563,6 +563,17 @@ public final class YukkuriSocial implements MotorOwner {
                         && !seenTools.contains(other) && entity.distanceToSqr(other) <= 16 && Senses.sees(entity, other)).isEmpty();
     }
 
+    /** Pure priority-free strength for retrieving the body's own lost accessory or recalled hat. */
+    public static double accessoryWant(double attached, double cocky, float nutrition, boolean recalling) {
+        double fed = Math.clamp((nutrition - 25) / 55.0, 0, 1);
+        return (recalling ? 68 : 60) + 12 * attached + 8 * cocky + 8 * fed;
+    }
+
+    public double accessoryWant() {
+        var t = personality().temperament();
+        return accessoryWant(t.attached(), t.cocky(), entity.life().nutrition(), recallingOwnHat());
+    }
+
     /** Read-only peek for Drive offer collection: whether a loose own accessory or recalled hat is visible. */
     public boolean canOfferAccessory() {
         if (task != Task.NONE || entity.tickCount < accessoryRetry || entity.life().hasAccessory() || entity.life().accessoryCustodied()

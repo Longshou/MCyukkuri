@@ -510,18 +510,47 @@ public final class DenSeal {
 
         boolean active() { return barrier != null && !barrier.isRemoved(); }
 
+        private boolean hasEmergencyCaller(ServerLevel level, ShelterBlockEntity home, DenBarrierBlockEntity screen) {
+            return !level.getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(8), caller -> {
+                var other = caller.status().reactions().threat().seal().opening;
+                return other.barrier == screen && other.phase == OpeningPhase.CALL && other.callee == y
+                        && other.emergency() && Senses.hears(y, caller.getEyePosition(), screen.getBlockPos(), Cue.FAMILY_CALL);
+            }).isEmpty();
+        }
+
+        private boolean hasCaller(ServerLevel level, DenBarrierBlockEntity screen) {
+            return !level.getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(8), caller -> {
+                var other = caller.status().reactions().threat().seal().opening;
+                return other.barrier == screen && other.phase == OpeningPhase.CALL && other.callee == y
+                        && Senses.hears(y, caller.getEyePosition(), screen.getBlockPos(), Cue.FAMILY_CALL);
+            }).isEmpty();
+        }
+
+        /** Pure peek: whether this opening is an immediate danger/kin-rescue response (URGENT under §5 Q1). */
+        boolean urgentOpen(ServerLevel level, ShelterBlockEntity home) {
+            if (home == null) return false;
+            if (emergency()) return true;
+            if (active()) return "emergency".equals(reason);
+            if (!(level.getBlockEntity(home.entrance()) instanceof DenBarrierBlockEntity screen)) return false;
+            return home.contains(y.blockPosition()) && hasEmergencyCaller(level, home, screen);
+        }
+
+        /** Pure peek: whether a heard caller outside waits to be let in (calm call vs reopening after danger passed). */
+        boolean answeringCall(ServerLevel level, ShelterBlockEntity home) {
+            if (home == null) return false;
+            if (active()) return "answered_call".equals(reason);
+            if (!home.contains(y.blockPosition()) || !(level.getBlockEntity(home.entrance()) instanceof DenBarrierBlockEntity screen))
+                return false;
+            return hasCaller(level, screen);
+        }
+
         /** Pure peek: whether this resident sees a barrier at its den mouth with a live reason to open it. */
         boolean canStart(ServerLevel level, ShelterBlockEntity home) {
             if (home == null || !home.owns(y.getUUID())
                     || !(level.getBlockEntity(home.entrance()) instanceof DenBarrierBlockEntity screen)
                     || screen == refusedBarrier && y.blockPosition().equals(refusedFrom)) return false;
             if (home.contains(y.blockPosition())) {
-                boolean hasCaller = !level.getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(8), caller -> {
-                    var other = caller.status().reactions().threat().seal().opening;
-                    return other.barrier == screen && other.phase == OpeningPhase.CALL && other.callee == y
-                            && Senses.hears(y, caller.getEyePosition(), screen.getBlockPos(), Cue.FAMILY_CALL);
-                }).isEmpty();
-                return hasCaller || screen.calm() || screen.familyReason(y, home) != null;
+                return hasCaller(level, screen) || screen.calm() || screen.familyReason(y, home) != null;
             }
             if (!(y.family().adult() || y.family().subadult()) || y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR)
                 return false;
@@ -689,12 +718,18 @@ public final class DenSeal {
     }
 
     public static final class FamilyGoal extends DriveGoal {
-        private static final double OPEN_WANT = 80, SEAL_WANT = 78;
+        private static final double SEAL_WANT = 78;
         private final YukkuriEntity y;
         public FamilyGoal(YukkuriEntity y) {
             super(y);
             this.y = y;
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+        static double openWant(boolean urgent, boolean answeringCall, double attached, double caring, double timid, float healthRatio, float nutrition) {
+            if (urgent) return 82 + 10 * (1 - Math.clamp(healthRatio, 0f, 1f)) + 6 * Math.clamp(timid, 0, 1);
+            if (answeringCall) return 64 + 16 * Math.clamp(attached, 0, 1) + 8 * Math.clamp(caring, 0, 1);
+            double hunger = Math.clamp((60 - nutrition) / 60.0, 0, 1);
+            return 54 + 14 * (1 - Math.clamp(timid, 0, 1)) + 8 * hunger;
         }
         private DenSeal seal() { return y.status().reactions().threat().seal(); }
         @Override protected boolean eligible() {
@@ -709,12 +744,19 @@ public final class DenSeal {
         }
         @Override protected List<Desire> wants() {
             if (!eligible()) return List.of();
+            var level = (ServerLevel) y.level();
             var home = y.habitat().shelter();
             boolean opening = seal().opening.active()
-                    || home != null && seal().opening.canStart((ServerLevel) y.level(), home);
+                    || home != null && seal().opening.canStart(level, home);
+            boolean urgent = opening && seal().opening.urgentOpen(level, home);
+            var t = y.life().personality().temperament();
+            double want = opening
+                    ? openWant(urgent, seal().opening.answeringCall(level, home), t.attached(), t.caring(), t.timid(),
+                            y.body().healthRatio(), y.life().nutrition())
+                    : SEAL_WANT;
             return List.of(Desire.offer("home", opening ? "den_open" : "den_seal",
-                    home == null ? null : home.getBlockPos(), opening ? OPEN_WANT : SEAL_WANT, 0,
-                    opening ? Tier.URGENT : Tier.ORDINARY,
+                    home == null ? null : home.getBlockPos(), want, 0,
+                    urgent ? Tier.URGENT : Tier.ORDINARY,
                     () -> List.of(y.blockPosition(), home == null ? "" : home.getBlockPos(), opening),
                     () -> opening ? "den_open" : "den_seal"));
         }

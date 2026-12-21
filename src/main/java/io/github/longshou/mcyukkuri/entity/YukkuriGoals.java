@@ -123,7 +123,7 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.HEADWEAR, owner.headwear().goal()));
         executor(owner.headwear().contemptGoal());
         executor(owner.headwear().scornedGoal());
-        // Fetching its own lost hat competes as an urgent Drive offer above ordinary errands and grief.
+        // Fetching its own lost hat is a strong ordinary want driven by attachment, pride and hunger.
         executor(presentationGoals.bind(PresentationGoals.SOCIAL, new AccessoryGoal()));
         var hookRescue = this.hookRescue = new HookRescueGoal(owner);
         executor(hookRescue);
@@ -707,7 +707,7 @@ final class YukkuriGoals {
         }
         @Override protected List<Desire> wants() {
             if (!eligible()) return List.of();
-            return List.of(Desire.offer("social", "accessory", null, 88, 0, Tier.URGENT,
+            return List.of(Desire.offer("social", "accessory", null, owner.social().accessoryWant(), 0, Tier.ORDINARY,
                     () -> List.of(owner.blockPosition(), owner.life().hasAccessory()), () -> "own_accessory"));
         }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.social().startAccessory(); }
