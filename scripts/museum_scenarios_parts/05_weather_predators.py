@@ -1951,3 +1951,112 @@ add(_danger, 'weather', '魔理沙探险遇蕾米，受惊逃回家', '遇险示
                expect=[r'\[explore\] marisa [^\n]*decision=join', r'\[threat\] marisa [^\n]* flight away ',
                        r'\[explore\] marisa [^\n]*turn reason=shaken', r'\[explore\] marisa [^\n]*ended reason=home [^\n]*homeward=shaken'],
                forbid=_trip_forbid + [r'\[explore\] [^\n]*welcome captain=']))
+
+
+def _explore_lost_trace(window, trace):
+    scene = 'marisa_explore_lost'
+    captain_id = _uuid_text(scene, 'captain')
+    scout_id = _uuid_text(scene, 'scout')
+    def event(who, category, pattern):
+        match = re.search(rf'\[{category}\] \S+ #\d+ uuid={who} t=(\d+) [^\n]* {pattern}', window)
+        return int(match[1]) if match else None
+    joined = event(scout_id, 'explore', rf'decision=join caller={captain_id}\b')
+    lost_cap = event(scout_id, 'explore', r'turn reason=lost_captain\b')
+    sep_lost = event(scout_id, 'family', r'child separation lost=true\b')
+    cry = event(scout_id, 'family', r'lost cry cue=LOST_CRY\b')
+    home = event(scout_id, 'explore', r'ended reason=home [^\n]*homeward=lost_captain\b')
+    if None in (joined, lost_cap, sep_lost, cry, home):
+        return f'expected join/lost_captain/sep_lost/cry/home, saw {joined}, {lost_cap}, {sep_lost}, {cry}, {home}'
+    if not joined < lost_cap <= sep_lost <= home:
+        return f'out of order join={joined} lost_captain={lost_cap} sep_lost={sep_lost} home={home}'
+    shown = [row['t'] for line in trace for row in (json.loads(line.split('[trace] ', 1)[1]),)
+             if row['k'] == 'pf' and row.get('u') == scout_id and row['sem'] == 'fear.explore_lost' and row['shown']]
+    if not shown:
+        return 'scout never showed fear.explore_lost'
+    print(f'scout joined={joined} lost_captain={lost_cap} sep_lost={sep_lost} cry={cry} shown={shown[0]} home={home}')
+
+
+_lost = 'marisa_explore_lost'
+_lost_den, _ = den(_trip_x - 18, _trip_z)
+add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '走散判定、哭喊求救与独自折返',
+    '两只小子油魔理沙结伴离开洞口向东走，队长先拐过土埂看不见后，落后的妹妹记住的最后位置卡在拐角，'
+    '超过记忆时间便判为走散，哭喊着找亲油并独自折返回家。',
+    '约两分钟', [
+        *_lost_den,
+        yk('reimu', -18, -2, 'parent', label='亲油', uuid=uid(_lost, 'parent'), yaw=0, boldness=18, attachment=95),
+        yk('marisa', -14, 1, 'captain', uuid=uid(_lost, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
+           boldness=85, intelligence=75, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')),
+           extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
+        yk('marisa', -13, 0, 'scout', uuid=uid(_lost, 'scout'), label='走散的魔理沙', yaw=90, stage='child',
+           boldness=75, intelligence=80, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')), **pair_ready()),
+        # Fenced trail around a solid dirt ridge: the captain's pathfinder curves behind the ridge, hiding her from the trailing scout.
+        box(-16, 0, -4, 26, 0, -4, 'minecraft:oak_fence'),
+        box(-16, 0, -4, -16, 0, 5, 'minecraft:oak_fence'),
+        box(-16, 0, 5, -2, 0, 5, 'minecraft:oak_fence'),
+        box(0, 0, -2, 3, 2, 2, 'minecraft:dirt'), box(0, 3, -2, 3, 3, 2, 'minecraft:grass_block')],
+    at_spawn=[home('parent', -18, -1), home('captain', -18, -1), home('scout', -18, -1),
+              f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
+              f'yukkuri scenario relate {sel("captain")} {sel("parent")} 15',
+              f'yukkuri scenario relate {sel("scout")} {sel("parent")} 15'],
+    env=DAY, spot='roaming', vantage=(-8, -7, 24, 10), protagonists=('scout', 'captain'),
+    reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读走散妹妹', f'yukkuri status {sel("scout")} raw')],
+    smoke=dict(ticks=2800, verify=_explore_lost_trace, verify_trace=True,
+               expect=[r'\[explore\] marisa [^\n]*decision=join',
+                       r'\[explore\] marisa [^\n]*turn reason=lost_captain',
+                       r'\[family\] marisa [^\n]*child separation lost=true',
+                       r'\[family\] marisa [^\n]*lost cry cue=LOST_CRY',
+                       r'\[explore\] marisa [^\n]*ended reason=home [^\n]*homeward=lost_captain'],
+               forbid=_trip_forbid))
+
+
+def _explore_loss_trace(window, trace):
+    scene = 'marisa_explore_loss'
+    actors = {_uuid_text(scene, name): name for name in ('captain', 'scout')}
+    dead = []
+    for name, uid_str in ((n, _uuid_text(scene, n)) for n in ('captain', 'scout')):
+        m = re.search(rf'\[body\] \S+ #\d+ uuid={uid_str} t=(\d+) [^\n]* death settled', window)
+        if m:
+            dead.append((name, uid_str, int(m[1])))
+    if not dead:
+        return 'neither explorer died to the predator'
+    survivor = next((n for n in ('scout', 'captain') if all(n != d[0] for d in dead)), None)
+    if survivor is None:
+        return 'both explorers died; no survivor left to mourn'
+    surv_id = _uuid_text(scene, survivor)
+    turn = re.search(rf'\[explore\] \S+ #\d+ uuid={surv_id} t=(\d+) [^\n]* turn reason=(?:friend_dead|member_dead)\b', window)
+    if not turn:
+        return f'{survivor} did not log turn reason=friend_dead|member_dead after {dead[0][0]} died at {dead[0][2]}'
+    shown = [row['t'] for line in trace for row in (json.loads(line.split('[trace] ', 1)[1]),)
+             if row['k'] == 'pf' and row.get('u') == surv_id and row['sem'] == 'sad.explore_member_dead' and row['shown']]
+    if not shown:
+        return f'{survivor} never showed sad.explore_member_dead'
+    print(f'dead={dead[0][0]}@{dead[0][2]} survivor={survivor} turn={turn[1]} mourned={shown[0]}')
+
+
+_loss = 'marisa_explore_loss'
+add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '目击同伴死亡后的哀悼与折返',
+    '两只非亲属的小子油魔理沙朋友结伴向东走，绕过土坡迎面撞见饿着的蕾米（没有玻璃墙）。'
+    '同伴遇害后，幸存的一只在脱险后哀悼同伴（sad.explore_member_dead）并折返回家。',
+    '约两分钟', [
+        yk('marisa', -12, 1, 'captain', uuid=uid(_loss, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
+           boldness=92, intelligence=75, self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}',
+           nutrition=55, energy=85),
+        yk('marisa', -11, 0, 'scout', uuid=uid(_loss, 'scout'), label='队友', yaw=90, stage='child',
+           boldness=75, intelligence=80, self_control=92, **pair_ready()),
+        box(-15, 0, -2, 24, 0, -2, 'minecraft:oak_fence'),
+        box(-15, 0, -2, -15, 0, 4, 'minecraft:oak_fence'),
+        box(-15, 0, 4, -6, 0, 4, 'minecraft:oak_fence'),
+        box(-5, 0, 2, -4, 2, 10, 'minecraft:dirt'), box(-5, 3, 2, -4, 3, 10, 'minecraft:grass_block'),
+        yk('remilia', 9, 1, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, nutrition=18, energy=95)],
+    at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
+              f'yukkuri scenario relate {sel("scout")} {sel("captain")} 15'],
+    env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),
+    reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读队友', f'yukkuri status {sel("scout")} raw')],
+    smoke=dict(ticks=2800, verify=_explore_loss_trace, verify_trace=True,
+               expect=[r'\[explore\] marisa [^\n]*decision=join',
+                       r'\[explore\] marisa [^\n]*turn reason=(?:friend_dead|member_dead)\b'],
+               forbid=_trip_forbid,
+               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text(_loss, who)} ',
+                                match=r'cause=(?:mob\b|generic internal=leak\b)',
+                                why='the un-walled hungry predator hunts and kills one exploring friend while the other witnesses and mourns')
+                           for who in ('captain', 'scout')]))

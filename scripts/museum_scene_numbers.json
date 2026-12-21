@@ -471,6 +471,8 @@
     "pet_evening_sleep": "MD-42",
     "perf_crowd_30": "FG-26",
     "perf_crowd_60": "FG-27",
-    "perf_crowd_100": "FG-28"
+    "perf_crowd_100": "FG-28",
+    "marisa_explore_lost": "WT-33",
+    "marisa_explore_loss": "WT-34"
   }
 }
