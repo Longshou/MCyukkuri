@@ -383,9 +383,11 @@ public final class EscapeWater implements Intent {
      */
     private Vec3 rescueApproach() {
         if (incident == null || !(body.level() instanceof ServerLevel level)) return null;
-        for (var id : AskLedger.server().helpers(incident)) {
-            if (!(level.getEntity(id) instanceof YukkuriEntity helper) || !helper.isAlive() || helper.isInWaterOrBubble()
-                    || !perceives(helper)) continue;
+        var ledger = AskLedger.server();
+        for (var id : ledger.helpers(incident)) {
+            // only a helper whose run is for this body is coming to it: one busy with another faller first is not waited for
+            if (!ledger.answering(incident, id) || !(level.getEntity(id) instanceof YukkuriEntity helper) || !helper.isAlive()
+                    || helper.isInWaterOrBubble() || !perceives(helper)) continue;
             double gap = ContactGeometry.braidGap(helper, body, true);
             if (gap <= 0) return body.position();
             var mover = helper.getVehicle() != null ? helper.getVehicle() : helper;
@@ -400,11 +402,10 @@ public final class EscapeWater implements Intent {
         return null;
     }
 
-    /** It sees the helper, or hears her voice while she is speaking on her way to it (the call her run for this incident opens with):
+    /** It sees the helper, or hears her voice while she speaks on her way to it (the call her run for this incident opens with):
      *  a helper behind it is found by her call, and the turn toward the voice brings her into sight. */
     private boolean perceives(YukkuriEntity helper) {
         return Senses.sees(body, helper) || helper.speechEnd() > body.level().getGameTime()
-                && AskLedger.server().answering(incident, helper.getUUID())
                 && Senses.hears(body, helper.getEyePosition(), null, Cue.FAMILY_CALL);
     }
 

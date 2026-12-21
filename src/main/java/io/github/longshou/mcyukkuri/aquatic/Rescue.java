@@ -66,10 +66,13 @@ final class Rescue implements Intent {
     }
 
     /** Why she cannot accept this rescue, or null. A missing seat does not refuse a dependent child;
-     *  the accepted rescue still needs a reachable destination and physically feasible actions. */
+     *  the accepted rescue still needs a reachable destination and physically feasible actions. Sitting in her hull, a child she reads
+     *  as sinking it once in her hold (past its capacity) is one she cannot lift from where she is: she does not call it to her. */
     static String refusal(YukkuriEntity parent, YukkuriEntity child) {
         if (child.childhood().canSail() && AquaticLife.selfReliant(child)) return "can_sail";
-        if (AquaticLife.hat(parent) == null && !parent.life().custody().worn()) return "no_hat";
+        var hat = AquaticLife.hat(parent);
+        if (hat == null && !parent.life().custody().worn()) return "no_hat";
+        if (hat != null && AquaticLife.aboard(parent, hat) && hat.directLoadRead(parent, child).perceived() > 1) return "sinks_hull";
         return null;
     }
 
