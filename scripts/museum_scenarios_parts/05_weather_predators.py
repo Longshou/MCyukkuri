@@ -2050,7 +2050,7 @@ add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '目击同伴�
         box(-15, 0, -2, -15, 0, 4, 'minecraft:oak_fence'),
         box(-15, 0, 4, -6, 0, 4, 'minecraft:oak_fence'),
         box(-5, 0, 2, -4, 2, 10, 'minecraft:dirt'), box(-5, 3, 2, -4, 3, 10, 'minecraft:grass_block'),
-        yk('remilia', 18, 1, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, nutrition=8, energy=95)],
+        yk('remilia', 18, 1, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, nutrition=11, energy=95)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("captain")} 15'],
     env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),
