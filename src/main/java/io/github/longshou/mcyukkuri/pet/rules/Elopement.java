@@ -83,7 +83,9 @@ final class Elopement {
             if (visit.phase == Phase.COURT) return !visit.wild.isAlive() || !visit.pet.isAlive()
                     || visit.pet.level() != visit.wild.level()
                     || !visit.wild.family().courting(visit.pet) || !visit.pet.family().courting(visit.wild);
-            return visit.phase == Phase.RETURN && available();
+            // A visit in any phase between its start and RETURN is held by this body's own run and stays eligible until it ends;
+            // only a visit that is back in RETURN after COURT must be able to walk back before it is offered again.
+            return visit.phase != Phase.RETURN || available();
         }
         long now = body.level().getGameTime();
         if (now < nextCheck || now < nextPoll || !body.family().adult() || !available()) return false;
