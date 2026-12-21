@@ -1933,6 +1933,11 @@ add(_danger, 'weather', '魔理沙探险遇蕾米，受惊逃回家', '遇险示
     '危险过去后仍然惊魂未定，收拢折返，不会马上笑起来。',
     '约两分钟', [
         *_explorers(_danger),
+        # Fence the rally yard on north, west, and south so the only open route leads east past the glass room;
+        # the low oak fence stays below the camera sightline.
+        box(-15, 0, -2, 24, 0, -2, 'minecraft:oak_fence'),
+        box(-15, 0, -2, -15, 0, 4, 'minecraft:oak_fence'),
+        box(-15, 0, 4, -6, 0, 4, 'minecraft:oak_fence'),
         # Screen the glass room from the rally, leaving the eastbound path along the north face in view of the scout.
         box(-5, 0, 2, -4, 2, 10, 'minecraft:dirt'), box(-5, 3, 2, -4, 3, 10, 'minecraft:grass_block'),
         box(13, 0, 3, 23, 4, 10, 'minecraft:glass'), box(14, 0, 4, 22, 3, 9, 'minecraft:air'),
