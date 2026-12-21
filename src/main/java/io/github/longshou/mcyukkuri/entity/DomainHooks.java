@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import java.util.function.Function;
+import io.github.longshou.mcyukkuri.social.SeveranceCues;
 import java.util.function.Predicate;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
@@ -28,7 +30,28 @@ public final class DomainHooks {
     private static final List<BiConsumer<YukkuriEntity, String>> SPAWNS = new CopyOnWriteArrayList<>();
     private static final List<Predicate<YukkuriEntity>> SEATS = new CopyOnWriteArrayList<>();
 
+    private static final List<Function<YukkuriEntity, SeveranceCues.ActiveVerdict>> VERDICTS = new CopyOnWriteArrayList<>();
+    private static final List<Function<YukkuriEntity, SeveranceCues.SiblingAnswerCue>> ANSWERS = new CopyOnWriteArrayList<>();
+
     private DomainHooks() {}
+
+    /** An add-on that runs a parent's severance verdict supplies what the verdict gives off (its spoken beat, its answer to a sibling's plea). */
+    public static void severanceCues(Function<YukkuriEntity, SeveranceCues.ActiveVerdict> verdict, Function<YukkuriEntity, SeveranceCues.SiblingAnswerCue> answer) {
+        VERDICTS.add(verdict);
+        ANSWERS.add(answer);
+    }
+
+    /** The overload verdict this parent is speaking aloud, or null. */
+    public static SeveranceCues.ActiveVerdict activeVerdict(YukkuriEntity parent) {
+        for (var source : VERDICTS) { var cue = source.apply(parent); if (cue != null) return cue; }
+        return null;
+    }
+
+    /** The parent's answer to an interceding sibling's plea, or null. */
+    public static SeveranceCues.SiblingAnswerCue siblingAnswer(YukkuriEntity parent) {
+        for (var source : ANSWERS) { var cue = source.apply(parent); if (cue != null) return cue; }
+        return null;
+    }
 
     public static void goal(int priority, BiFunction<YukkuriEntity, PresentationGoals, Goal> create) { GOALS.add(new GoalFactory(priority, create)); }
 

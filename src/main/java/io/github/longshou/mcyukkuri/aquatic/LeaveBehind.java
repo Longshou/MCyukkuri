@@ -26,6 +26,7 @@ import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Departure;
 import io.github.longshou.mcyukkuri.social.SeveranceReaction;
 import io.github.longshou.mcyukkuri.social.SeveranceReaction.ParentStepInAnswer;
+import io.github.longshou.mcyukkuri.social.SeveranceCues;
 import io.github.longshou.mcyukkuri.social.SeveranceVerdict;
 import io.github.longshou.mcyukkuri.social.SeveranceVerdict.Verdict;
 import io.github.longshou.mcyukkuri.social.Temperament;
@@ -112,16 +113,16 @@ final class LeaveBehind implements Intent {
         MEMOS.put(parent, new Memo(child.getUUID(), verdict, parent.level().getGameTime() + MEMO, false, false));
     }
 
-    static AquaticLife.ActiveVerdict activeVerdict(YukkuriEntity parent) {
+    static SeveranceCues.ActiveVerdict activeVerdict(YukkuriEntity parent) {
         var memo = MEMOS.get(parent);
         if (memo == null || memo.ferry || memo.ordered || memo.verdict == Verdict.KEEP || memo.verdictStartedAt <= 0) return null;
-        return new AquaticLife.ActiveVerdict(memo.child, memo.verdict, memo.verdictStartedAt, memo.verdictBeatTicks);
+        return new SeveranceCues.ActiveVerdict(memo.child, memo.verdict, memo.verdictStartedAt, memo.verdictBeatTicks);
     }
 
-    static AquaticLife.SiblingAnswerCue siblingAnswer(YukkuriEntity parent) {
+    static SeveranceCues.SiblingAnswerCue siblingAnswer(YukkuriEntity parent) {
         var memo = MEMOS.get(parent);
         if (memo == null || memo.answeredSibling == null || memo.siblingAnswer == null) return null;
-        return new AquaticLife.SiblingAnswerCue(memo.answeredSibling, memo.siblingAnswer, memo.siblingAnswerAt);
+        return new SeveranceCues.SiblingAnswerCue(memo.answeredSibling, memo.siblingAnswer, memo.siblingAnswerAt);
     }
 
     /** Her hull is too full for this young and she sets out without it: she looks back at it from the hull (a verdict still owed from

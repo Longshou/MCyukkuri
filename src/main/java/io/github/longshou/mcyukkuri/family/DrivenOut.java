@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
-import io.github.longshou.mcyukkuri.aquatic.AquaticLife;
+import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.dialogue.SpeechTurn;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -301,7 +301,7 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
                 p -> p != entity && p.isAlive() && Bonds.parentOf(p, entity));
         if (parents.isEmpty()) return null;
         for (var parent : parents) {
-            var v = AquaticLife.activeVerdict(parent);
+            var v = DomainHooks.activeVerdict(parent);
             if (v == null) continue;
             boolean self = v.child().equals(entity.getUUID());
             long last = self ? listeningVerdictAt : seenVerdictAt;
@@ -328,7 +328,7 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
     private boolean listeningValid() {
         if (listeningParent == null || phase != Phase.NONE) return false;
         if (!(level().getEntity(listeningParent) instanceof YukkuriEntity p && p.isAlive())) return false;
-        var v = AquaticLife.activeVerdict(p);
+        var v = DomainHooks.activeVerdict(p);
         return v != null && v.child().equals(entity.getUUID()) && v.startedAt() == listeningVerdictAt;
     }
 
@@ -686,7 +686,7 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         if (stepIn == StepIn.PLEADING) {
             SurfaceApproach.stopWalking(entity);
             entity.getLookControl().setLookAt(parent, 30, 30);
-            var ans = AquaticLife.siblingAnswer(parent);
+            var ans = DomainHooks.siblingAnswer(parent);
             if (ans != null && entity.getUUID().equals(ans.sibling()) && ans.at() >= stepInStartedAt) {
                 onSiblingAnswered(ans.answer());
                 return;

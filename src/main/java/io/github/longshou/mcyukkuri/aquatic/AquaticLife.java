@@ -59,6 +59,7 @@ public final class AquaticLife {
         DomainHooks.goal(AquaticGoal.PRIORITY, (body, presentation) -> new BrimPerformance(body));
         DomainHooks.spawn(AquaticLife::spawned);
         DomainHooks.seatedLeisure(BoatDance::seat);
+        DomainHooks.severanceCues(LeaveBehind::activeVerdict, LeaveBehind::siblingAnswer);
     }
 
     /** Her own hat while it is set down (ridden or not), else null. */
@@ -303,13 +304,6 @@ public final class AquaticLife {
         return board(body, hat, hat.restSpot(body), cause, true);
     }
 
-    /** Read-only public cue of an ongoing overload verdict being spoken aloud by a parent. */
-    public record ActiveVerdict(UUID child, SeveranceVerdict.Verdict verdict, long startedAt, int beatTicks) {}
-    /** Read-only public cue of a parent's answer to an interceding sibling's plea. */
-    public record SiblingAnswerCue(UUID sibling, io.github.longshou.mcyukkuri.social.SeveranceReaction.ParentStepInAnswer answer, long at) {}
-
-    public static ActiveVerdict activeVerdict(YukkuriEntity parent) { return LeaveBehind.activeVerdict(parent); }
-    public static SiblingAnswerCue siblingAnswer(YukkuriEntity parent) { return LeaveBehind.siblingAnswer(parent); }
 
     private static String board(YukkuriEntity body, PlacedHatEntity hat, SeatTarget seat, String cause, boolean own) {
         Motor.relocate(body, seat.world(), hat.getYRot(), "spawn_initial_seat");
