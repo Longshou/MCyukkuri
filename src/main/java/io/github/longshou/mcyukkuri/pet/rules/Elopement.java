@@ -36,6 +36,8 @@ final class Elopement {
     private Visit visit;
     private long nextCheck, nextPoll;
     private Failure lastFailure;
+    /** Whether this body's TrystGoal is the one running the visit (a visit in COURT is held by the family goals instead). */
+    private boolean running;
 
     Elopement(YukkuriEntity body) { this.body = body; }
     private static Elopement of(YukkuriEntity y) { return y.pet().conscience().departure; }
@@ -99,22 +101,7 @@ final class Elopement {
     Object offerState() { return visit == null ? "idle" : visit.phase; }
 
     boolean choose() {
-        if (visit != null) {
-            if (visit.reason != null) { visit = null; return false; }
-            if (visit.phase == Phase.COURT) {
-                if (!visit.wild.isAlive() || !visit.pet.isAlive() || visit.pet.level() != visit.wild.level()) {
-                    visit.end("partner_lost"); visit = null; return false;
-                }
-                if (!visit.wild.family().courting(visit.pet) || !visit.pet.family().courting(visit.wild)) {
-                    visit.pet.family().interruptCourtship(); visit.wild.family().interruptCourtship();
-                    visit.returnHome();
-                    if (visit.reason != null) { visit = null; return false; }
-                    return available();
-                }
-                return false;
-            }
-            return visit.phase == Phase.RETURN && available();
-        }
+        if (visit != null) return visit.reason == null && visit.phase == Phase.RETURN && available();
         long now = body.level().getGameTime();
         if (now < nextCheck || now < nextPoll || !body.family().adult()) return false;
         nextPoll = now + 20;
@@ -127,14 +114,14 @@ final class Elopement {
             if (now - v.since < traits.temperament().clever() * YukkuriAction.LOOK_AROUND.durationTicks()
                     || traits.temperament().clever() >= .5 && HumanSight.watching(body)) return false;
             if (flat(body.position(), v.yard) > 64 || !RulesMath.receptive(affinity(body, v.wild), body.family().pentUp(), traits.attachment())) {
-                v.end("declined"); return false;
+                declined(v, "declined"); return false;
             }
             var conscience = body.pet().conscience();
             var rule = conscience.tempted(HouseRule.NO_LEAVING_YARD, body.family().pentUp() / 100,
                     1 - .65 * Math.clamp(affinity(body, v.wild) / 30.0, 0, 1));
             if (rule == RulesMath.Choice.HOLD || rule == RulesMath.Choice.WAIT) {
                 if (rule == RulesMath.Choice.HOLD) body.family().heldCourtship(v.wild, rule);
-                v.end("stayed_home"); return false;
+                declined(v, "stayed_home"); return false;
             }
             visit = v;
             v.phase = Phase.MEET;
@@ -163,11 +150,42 @@ final class Elopement {
         return false;
     }
 
+    /** The pet turns the call down: the call ends and this body rests its own check clock. */
+    private void declined(Visit v, String why) {
+        v.end(why);
+        nextCheck = v.endedAt + v.delay;
+    }
+
+    /**
+     * This body's own side of a visit it is not running (passive: never moves the body). During COURT the family goals hold both
+     * bodies, so each body notices a broken courtship or an ended visit here, ends its own courtship and settles its own records.
+     */
+    void perceive() {
+        var v = visit;
+        if (v == null || running) return;
+        if (v.reason == null && v.phase == Phase.COURT) {
+            if (!v.wild.isAlive() || !v.pet.isAlive() || v.pet.level() != v.wild.level()) v.end("partner_lost");
+            else if (v.wild.family().courting(v.pet) && v.pet.family().courting(v.wild)) return;
+            else { body.family().interruptCourtship(); v.returnHome(); }
+        }
+        if ((v.reason != null || v.phase == Phase.RETURN) && body.family().courting(v.peer(body))) body.family().interruptCourtship();
+        if (v.reason != null) settle(v);
+    }
+
+    /** The visit is over: this body takes its own clock, its own failure memory and its own fright from it. */
+    private void settle(Visit v) {
+        nextCheck = v.endedAt + v.delay;
+        if (body == v.pet && v.failed != null) lastFailure = v.failed;
+        if (body == v.wild && v.scare != null && v.scare.isAlive()) body.fleeFrom(v.scare);
+        visit = null;
+    }
+
     boolean trystWith(YukkuriEntity peer) {
         return visit != null && visit.reason == null && (visit.phase == Phase.TRYST || visit.phase == Phase.COURT)
                 && visit.peer(body) == peer;
     }
     void start() {
+        running = true;
         body.duty().take(Duty.Kind.RULES, TRAVEL_TICKS, 0, "tryst");
         SurfaceApproach.halt(body);
         if (body == visit.wild && visit.phase == Phase.EDGE)
@@ -178,6 +196,7 @@ final class Elopement {
     boolean continues() { return visit.reason == null && visit.phase != Phase.COURT && body.duty().holds(Duty.Kind.RULES); }
     void tick() { if (continues()) visit.tick(body); }
     void stop() {
+        running = false;
         // Hand the body to each participant's FamilyExecutor during COURT; keep the visit so trystWith() stays true and RETURN resumes after.
         if (visit.reason == null && visit.phase == Phase.COURT) {
             body.duty().release(Duty.Kind.RULES, Duty.End.DONE, "court");
@@ -187,7 +206,8 @@ final class Elopement {
         if (visit.reason == null) visit.end("interrupted");
         body.duty().release(Duty.Kind.RULES, visit.completed() ? Duty.End.DONE : Duty.End.FAILED, visit.reason);
         SurfaceApproach.stopWalking(body);
-        visit = null;
+        if (body.family().courting(visit.peer(body))) body.family().interruptCourtship();
+        settle(visit);
     }
 
     void counter(UUID actor) {
@@ -250,6 +270,10 @@ final class Elopement {
         long since;
         long crossedAt = -1;
         String reason;
+        /** When and why the visit ended: each body reads these on its own side (see {@link Elopement#settle}). */
+        long endedAt, delay;
+        Failure failed;
+        LivingEntity scare;
 
         Visit(YukkuriEntity wild, YukkuriEntity pet, Vec3 yard, Vec3 edge) {
             this.wild = wild; this.pet = pet; this.yard = yard; this.edge = edge;
@@ -265,13 +289,12 @@ final class Elopement {
             return new Failure(wild.getUUID(), p, w, 31 * route(pet, p) + route(wild, w), conditions);
         }
         void end(String why) {
+            if (reason != null) return;
             reason = why;
-            if (phase == Phase.COURT) { wild.family().interruptCourtship(); pet.family().interruptCourtship(); }
-            var memory = of(pet);
             boolean failedDeparture = phase == Phase.LEAVE && !completed();
-            if (failedDeparture) memory.lastFailure = failure();
-            long delay = failedDeparture ? RETRY_TICKS : RulesMath.nextVisitTicks(wild.life().personality().temperament().timid());
-            memory.nextCheck = of(wild).nextCheck = pet.level().getGameTime() + delay;
+            if (failedDeparture) failed = failure();
+            delay = failedDeparture ? RETRY_TICKS : RulesMath.nextVisitTicks(wild.life().personality().temperament().timid());
+            endedAt = pet.level().getGameTime();
             GameplayLog.event(pet, "rules", "departure ended reason={} partner={} petAt={} wildAt={}", why, wild.getUUID(), pet.position(), wild.position());
         }
         void chase(String why, LivingEntity person) {
@@ -282,7 +305,7 @@ final class Elopement {
             end(why);
             GameplayLog.event(wild, "rules", "tryst chased pet={} reason={} returns={} -> {} bond={} -> {} reciprocal={} -> {}",
                     pet.getUUID(), why, before, after, bond, affinity(pet, wild), reciprocal, affinity(wild, pet));
-            if (person != null) wild.fleeFrom(person);
+            scare = person;
         }
         void move(YukkuriEntity actor, Vec3 at, YukkuriEntity target) {
             if (at == null || SurfaceApproach.walkResult(actor, at, target, .9) == SurfaceApproach.Result.BLOCKED) end("blocked");

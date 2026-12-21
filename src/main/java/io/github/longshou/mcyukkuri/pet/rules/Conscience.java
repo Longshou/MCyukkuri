@@ -650,6 +650,7 @@ public final class Conscience {
      */
     public void tickAct() {
         expireCatch();
+        departure.perceive();
         if (guilt != null && pet.pet().ownedBy(guiltOwner) && now() - at <= ACTIVE_BREACH && secret.state(now()) == GuiltState.SECRET)
             ownerPerceives(cueOf(guilt));
     }

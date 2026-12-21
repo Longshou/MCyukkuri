@@ -60,8 +60,8 @@ public final class ConscienceGoal extends DriveGoal {
 
     @Override protected boolean eligible() {
         var conscience = pet.pet().conscience();
-        var waiting = conscience.running();
-        if (waiting != null && pet.duty().holds(Duty.Kind.RULES) && waiting.lapse() == null) return true;
+        // A performance the owner's hand interrupted is settled by begin: resumed if it still stands, abandoned if it lapsed meanwhile.
+        if (conscience.running() != null) return true;
         if (!pet.duty().mayTake(Duty.Kind.RULES)) return false;
         if (conscience.catchPending() && freeToFreeze()) {
             var guilty = conscience.guiltyOwner();
@@ -73,7 +73,6 @@ public final class ConscienceGoal extends DriveGoal {
     }
 
     @Override protected List<Desire> wants() {
-        if (!eligible()) return List.of();
         return List.of(Desire.offer("rules", "conscience", null, WANT, 0, Tier.URGENT,
                 () -> List.of(pet.blockPosition(), pet.pet().conscience().catchPending(),
                         pet.pet().conscience().answeringRule(), pet.pet().conscience().running() != null),
