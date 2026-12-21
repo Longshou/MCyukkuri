@@ -372,13 +372,13 @@ final class HabitatHomes {
         // A search for a registered home comes first and is the executor's work (it may place or claim a shelter).
         if(pendingDig==null)return searchWait>0?null:new VagrantWork("find_home",null,null,null,null);
         lookShort=false;
-        var dig=peekDig();
+        var dig=lookDig();
         if(dig!=null)return new VagrantWork("dig",dig.mouth(),dig,null,null);
         if(lookShort)return null;
-        var surface=peekSurfaceNest();
+        var surface=lookSurfaceNest();
         if(surface!=null)return new VagrantWork("surface_nest",surface.site().pos(),null,surface,null);
         if(lookShort)return null;
-        var roam=roamWait<=0?peekRoam():null;
+        var roam=roamWait<=0?lookRoam():null;
         pendingDig=null;searchWait=100;
         return roam==null?null:new VagrantWork("roam",roam,null,null,roam);
     }
@@ -404,7 +404,7 @@ final class HabitatHomes {
     record SurfaceSite(BlockPos pos, boolean covered) {}
 
     /** The site a vagrant would lay a bed on and the bedding it would gather (read-only apart from the sites it has retired). */
-    private SurfaceWork peekSurfaceNest() {
+    private SurfaceWork lookSurfaceNest() {
         var entity = o.entity();
         if (entity.family().carry().mouthBusy() || !o.carrying().isEmpty() && !HabitatLife.nestBedding(o.carrying())) return null;
         var around = entity.blockPosition();
@@ -537,7 +537,7 @@ final class HabitatHomes {
         return worker != null && Behaviors.SHELTER_DIG.equals(worker.habitat().activity()) && Senses.sees(o.entity(), worker);
     }
     /** The hollow a vagrant would dig (a retained one first), read-only apart from the search budget it spends. */
-    private Burrowing.Plan peekDig() {
+    private Burrowing.Plan lookDig() {
         if(!SearchBudget.take(level(),o.entity(),Purpose.DIG)){lookShort=true;o.retrySearch();return null;}
         int want=wantedCells();
         Burrowing.Plan best=null;
@@ -922,7 +922,7 @@ final class HabitatHomes {
         o.stop();
     }
     /** No soil face to dig into here: walk on a good way and look again. */
-    private BlockPos peekRoam() {
+    private BlockPos lookRoam() {
         if(ShelterBlock.foundInterior(level(),o.entity().blockPosition())!=null)return null;
         roamWait=300;
         int tests=0;

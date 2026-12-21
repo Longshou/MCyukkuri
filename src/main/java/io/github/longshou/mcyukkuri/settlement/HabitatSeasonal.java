@@ -58,7 +58,7 @@ final class HabitatSeasonal {
     /** A rest this body would take now: the task and the cell it holds in. */
     record Rest(Task task, BlockPos at) {}
     /** Read-only: the rest on offer (winter closed nest at the bed, or the summer noon siesta in shade), or null. Both only hold the animal in place; eating still comes first. */
-    Rest peekRest(ShelterBlockEntity value) {
+    Rest lookRest(ShelterBlockEntity value) {
         if(!Seasons.enabled()||o.entity().profile().dangerToYukkuri()||o.entity().family().active()
                 ||o.entity().independence().householdOuting()||o.entity().life().hasUrgentNeed())return null;
         if(value!=null&&!o.entity().wintering().usesWinterStores()&&SettlementSeasons.confined(o.entity()))
@@ -81,18 +81,18 @@ final class HabitatSeasonal {
     }
     /** Whether a portion may be handed on now (the cooldown after the last one is over). */
     boolean shareReady() { return shareCooldown<=0; }
-    /** Begins the rest {@link #peekRest} found. */
+    /** Begins the rest {@link #lookRest} found. */
     void commitRest(Rest rest) {
         if(rest.task()==Task.SIESTA)siestaDay=level().getDayTime()/24000;
         o.task(rest.task());o.targetBlock(rest.at());o.resetTicks();arrived=false;
     }
-    /** At a gathering, a household with plenty hands one real portion to the poorest other household of the group ({@link #peekShare}'s target). */
+    /** At a gathering, a household with plenty hands one real portion to the poorest other household of the group ({@link #lookShare}'s target). */
     void shareStart(BlockPos target) {
         // Nothing is taken yet: the portion leaves the own pile by real mouth contact once the errand is under way.
         shareTo=target;shareLoaded=false;o.resetContact();o.task(Task.SHARE);o.resetTicks();shareCooldown=YukkuriConfig.SHARE_COOLDOWN.get();
     }
     /** Read-only: the poorest other household's shelter this one would hand a portion to, or null. */
-    BlockPos peekShare(ShelterBlockEntity value) {
+    BlockPos lookShare(ShelterBlockEntity value) {
         var group=o.entity().settlement().group();
         if(group==null||shareCooldown>0||!o.carrying().isEmpty()||o.entity().independence().householdOuting()
                 ||o.entity().settlement().society().dejected()||!o.entity().settlement().duties().carrying().isEmpty()

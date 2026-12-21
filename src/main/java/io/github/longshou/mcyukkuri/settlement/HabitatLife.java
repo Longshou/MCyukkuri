@@ -595,7 +595,7 @@ public final class HabitatLife {
             return out;
         }
         if(!gazing) {
-            var shared=seasonal.peekShare(value);
+            var shared=seasonal.lookShare(value);
             if(shared!=null)out.add(plan("share",shared,()->carrying().isEmpty()&&seasonal.shareReady(),()->{seasonal.shareStart(shared);return true;}));
         }
         if(carrying().isEmpty()&&(entity.settlement().society().dejected()||!entity.settlement().duties().carrying().isEmpty()))return out;
@@ -623,7 +623,7 @@ public final class HabitatLife {
     }
     private boolean mayWorkNow() { return EventHooks.canEntityGrief(level(),entity)&&fitForWork(); }
     private void addRest(List<Plan> out,ShelterBlockEntity value) {
-        var rest=seasonal.peekRest(value);
+        var rest=seasonal.lookRest(value);
         if(rest!=null)out.add(plan("rest",rest.at(),()->seasonal.restHolds(rest),()->{seasonal.commitRest(rest);return true;}));
     }
     static boolean nestBedding(ItemStack stack) {
