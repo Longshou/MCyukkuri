@@ -1497,7 +1497,8 @@ public final class YukkuriLife {
     private Desire runningOffer() {
         var held = entity.drive().held();
         boolean mine = held != null && DOMAIN.equals(held.key().domain());
-        return Desire.offer(DOMAIN, mine ? held.key().intentId() : Want.RESUME.id(), mine ? held.key().target() : null, 100, 0,
+        double score = task == Task.CLAIM_BED ? NeedDesire.bedClaim(energy, restTime()) : 100;
+        return Desire.offer(DOMAIN, mine ? held.key().intentId() : Want.RESUME.id(), mine ? held.key().target() : null, score, 0,
                 Tier.ORDINARY, () -> List.of(task, entity.blockPosition()), () -> "task=" + task);
     }
 

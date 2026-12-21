@@ -77,6 +77,15 @@ public final class NeedDesire {
         return 28 + 14 * span(100 - energy, 100) + (restTime ? 8 : 0);
     }
 
+    /** Occupying an empty better bed/house drops sharply when hungry so feeding/begging beats squatting; rises when rested, homeless or at night/rain. */
+    public static double homeOccupy(float nutrition, float energy, boolean restTime, boolean sheltered) {
+        double hungerPenalty = 32 * span(55 - nutrition, 45);
+        double tiredness = 16 * span(100 - energy, 100);
+        double shelter = sheltered ? 0 : 12;
+        double timing = restTime ? 10 : 0;
+        return Math.clamp(36 + tiredness + shelter + timing - hungerPenalty, 12, 72);
+    }
+
     /** Resting during an outing grows with tiredness. */
     public static double outingRest(float energy) {
         return 38 + 20 * span(80 - energy, 80);

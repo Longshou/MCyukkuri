@@ -54,6 +54,9 @@ class NeedDesireTest {
         assertTrue(NeedDesire.garbageErrand(15, 50) >= NeedDesire.graze(15, true, true) * 1.15 + 5);
         assertTrue(NeedDesire.stallErrand(15, 0.5, 0.5) >= NeedDesire.graze(15, true, true) * 1.15 + 5);
         assertTrue(NeedDesire.bedClaim(20, true) > NeedDesire.bedClaim(90, false));
+        assertTrue(NeedDesire.homeOccupy(80, 95, false, false) > NeedDesire.bedClaim(95, false) * 1.15 + 5);
+        assertTrue(NeedDesire.homeOccupy(38, 95, false, false) < 41);
+        assertTrue(NeedDesire.homeOccupy(60, 20, true, false) > NeedDesire.homeOccupy(60, 95, false, true));
         assertTrue(NeedDesire.outingRest(20) > NeedDesire.outingRest(80));
         assertTrue(NeedDesire.sweetTempt(0, 100) > NeedDesire.sweetTempt(1, 0));
         for (double v : new double[] {

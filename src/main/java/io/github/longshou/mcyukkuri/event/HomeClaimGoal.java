@@ -12,6 +12,7 @@ import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
+import io.github.longshou.mcyukkuri.life.NeedDesire;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
@@ -101,9 +102,12 @@ public final class HomeClaimGoal extends DriveGoal implements MotorOwner {
         var claim = HomeClaim.of(entity);
         if (claim == null) {
             var occ = pendingOccupation;
-            return occ == null ? List.of() : List.of(
-                    Desire.offer("home_claim", "occupy", occ, 58, 0, Tier.ORDINARY,
-                            () -> List.of(occ, entity.blockPosition()), () -> "occupy@" + occ));
+            if (occ == null) return List.of();
+            double want = NeedDesire.homeOccupy(entity.life().nutrition(), entity.life().energy(),
+                    entity.level().isNight() || entity.level().isRaining(),
+                    entity.life().home() != null || entity.habitat().shelter() != null);
+            return List.of(Desire.offer("home_claim", "occupy", occ, want, 0, Tier.ORDINARY,
+                    () -> List.of(occ, entity.blockPosition()), () -> "occupy@" + occ));
         }
         var claimId = claim.id;
         var stage = claim.stage;
