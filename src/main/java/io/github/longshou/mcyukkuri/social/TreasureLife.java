@@ -205,9 +205,34 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
 
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
-        double want = !carried().isEmpty() ? 72 : wantsJunk() ? 46 : 44;
+        if (!carried().isEmpty() || entity.drive().activeGoal() == this) {
+            double want = !carried().isEmpty() ? 72 : target != null && JunkHeadwear.isItem(target.getItem()) ? 46 : 44;
+            return List.of(Desire.offer("social", "treasure", null, want, 0, Tier.ORDINARY,
+                    () -> List.of(entity.blockPosition(), !carried().isEmpty()), () -> "treasure"));
+        }
+        ItemEntity item = peekItem();
+        if (item == null) return List.of();
+        double want = JunkHeadwear.isItem(item.getItem()) ? 46 : 44;
         return List.of(Desire.offer("social", "treasure", null, want, 0, Tier.ORDINARY,
-                () -> List.of(entity.blockPosition(), !carried().isEmpty()), () -> "treasure"));
+                () -> List.of(entity.blockPosition(), false), () -> "treasure"));
+    }
+
+    private ItemEntity peekItem() {
+        boolean looking = entity.expedition().seeking();
+        boolean junk = wantsJunk();
+        boolean treasure = cooldown == 0 && !full() && homePos() != null;
+        if (!junk && !treasure) return null;
+        ItemEntity best = null; double bestDist = 1e9;
+        for (var item : level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(16, 3, 16),
+                i -> i.isAlive() && !i.hasPickUpDelay() && (junk && JunkHeadwear.isItem(i.getItem()) || treasure && treasure(i.getItem())))) {
+            double d = entity.distanceToSqr(item);
+            if (d >= bestDist) continue;
+            if (JunkHeadwear.isItem(item.getItem())) {
+                if (d > 36 || !entity.hasLineOfSight(item) || !SurfaceApproach.canApproach(entity, ItemContact.approach(entity, item.position()))) continue;
+            } else if (looking && !Senses.sees(entity, item) || !entity.life().reachable(item.blockPosition(), false)) continue;
+            best = item; bestDist = d;
+        }
+        return best;
     }
 
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {

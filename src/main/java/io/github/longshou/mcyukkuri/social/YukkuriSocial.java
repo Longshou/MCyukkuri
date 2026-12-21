@@ -513,7 +513,7 @@ public final class YukkuriSocial implements MotorOwner {
         return peerBlocked ? Step.FAILED : peerTask() ? Step.RUNNING : Step.DONE;
     }
 
-    /** Read-only peek for Drive offer collection: whether human/tool/welcome/study/play social work can be tried now. */
+    /** Read-only peek for Drive offer collection: whether human/tool/welcome/study/play social work has a live target now. */
     public boolean canOfferHuman() {
         if (peerTask() || entity.dailyLife().active()) return false;
         if (task != Task.NONE) return canContinue();
@@ -522,8 +522,31 @@ public final class YukkuriSocial implements MotorOwner {
         boolean regular = entity.life().nutrition() >= 40;
         boolean canAsk = canRequestFood();
         if (!regular && !canAsk) return false;
-        if (entity.pet().lessons().practicing(Ability.GREETING) && PetStudy.visitor(entity) != null) return true;
-        return entity.life().socialWait() <= 0;
+        if (entity.pet().lessons().practicing(Ability.GREETING)) {
+            var guest = PetStudy.visitor(entity);
+            if (guest != null && contactReady(guest)) return true;
+        }
+        if (entity.life().socialWait() > 0) return false;
+        if (entity.pet().lessons().studyExample() != null) return true;
+        if (canAsk && hasHumanCandidate(true)) return true;
+        if (!regular) return false;
+        if (PlayWant.wants(entity) && hasVisibleToy()) return true;
+        return (!canAsk || !entity.status().identity().free()) && hasHumanCandidate(false);
+    }
+
+    private boolean hasVisibleToy() {
+        double sight = Math.min(14, Sight.range(personality().intelligence(), true));
+        return !entity.level().getEntitiesOfClass(RollingToyEntity.class, entity.getBoundingBox().inflate(sight, 3, sight),
+                t -> t.isAlive() && !t.toy().isEmpty() && !t.isInWaterOrBubble() && Senses.sees(entity, t, Cue.Need.PLAY)).isEmpty();
+    }
+
+    private boolean hasHumanCandidate(boolean ask) {
+        return !entity.level().getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(6),
+                person -> (person instanceof Player player && !player.isSpectator() || person instanceof HumanNpc)
+                        && person.isAlive() && contactReady(person) && entity.hasLineOfSight(person)
+                        && entity.distanceToSqr(person) <= 36
+                        && personality().relation(person.getUUID()).closeness() >= 0
+                        && (!ask || mayRequestFrom(person) && !LearnedFear.waryOf(entity, person))).isEmpty();
     }
 
     /** Pure priority-free strength for the human/social offer. */

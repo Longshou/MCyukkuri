@@ -135,7 +135,8 @@ public final class ForageGoal extends DriveGoal {
 
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
-        double want = entity.life().nutrition() < HungerDrive.URGENT ? 68 : 42;
+        double want = entity.life().nutrition() < HungerDrive.URGENT ? 68
+                : running || target != null ? 42 : 15;
         return List.of(Desire.offer("forage", "graze", null, want, 0, Tier.ORDINARY,
                 () -> List.of(entity.blockPosition(), (int) (entity.life().nutrition() / 10)),
                 () -> target == null ? "search" : "plant=" + target.toShortString()));

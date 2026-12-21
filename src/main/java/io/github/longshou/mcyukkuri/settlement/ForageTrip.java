@@ -341,8 +341,13 @@ public final class ForageTrip extends DriveGoal {
         if (urgent() || !canCarryForage()) return false;
         if (phase != Phase.NONE) return true;
         if (wild() && CommonHunt.drafted(entity) != null) return true;
-        return entity.tickCount >= scanAfter && shelter() != null
-                && (!load().isEmpty() || familyConditions());
+        if (entity.tickCount < scanAfter) return false;
+        var home = shelter();
+        if (home == null || doorHeld(home)) return false;
+        if (!load().isEmpty()) return true;
+        if (!familyConditions()) return false;
+        var household = household(home);
+        return household.provider() == entity && !waitsForMate(household);
     }
 
     @Override protected boolean eligible() { return canOffer(); }
