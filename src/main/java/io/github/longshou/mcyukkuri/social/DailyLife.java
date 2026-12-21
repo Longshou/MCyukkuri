@@ -1030,15 +1030,15 @@ public final class DailyLife {
             current.leader.life().personality().relationshipChanged(current.companion.getUUID(), 3, -2);
         }
         if (current.companion instanceof YukkuriEntity peer) {
-            var leader = current.leader;
-            var kind = current.kind;
-            boolean bonded = !dollCompanion && kind == Kind.NUZZLE;
-            peer.peerCues().offer(leader, self -> {
-                if (bonded) self.life().personality().relationshipChanged(leader.getUUID(), 3, -2);
-                complete(self, kind, 35);
-                if (kind == Kind.NUZZLE) self.social().noteContact(leader);
+            var starter = current.leader;
+            var sessionKind = current.kind;
+            boolean bonded = !dollCompanion && sessionKind == Kind.NUZZLE;
+            peer.peerCues().offer(starter, self -> {
+                if (bonded) self.life().personality().relationshipChanged(starter.getUUID(), 3, -2);
+                complete(self, sessionKind, 35);
+                if (sessionKind == Kind.NUZZLE) self.social().noteContact(starter);
             });
-            if (kind == Kind.NUZZLE) leader.social().noteContact(peer);
+            if (sessionKind == Kind.NUZZLE) starter.social().noteContact(peer);
         }
         if (!peerNuzzle) stop();
     }

@@ -359,7 +359,7 @@ public final class WoundComfort implements CareGoal.Work {
      * A visible wound, not a newborn (the birth staging already comforts a fallen newborn), nobody licking it yet. A kin that only
      * notices it does not set out after one running or cowering; a parent that watched it suffer goes to it all the same.
      */
-    private static String victimReason(YukkuriEntity victim, boolean noticing) {
+    private String victimReason(YukkuriEntity victim, boolean noticing) {
         if (victim.family().stage() == FamilyLife.Stage.BABY) return "newborn";
         if (victim.woundComfort().session != null) return "being_licked";
         if (victim.woundComfort().relief != 0) return "already_soothed";
