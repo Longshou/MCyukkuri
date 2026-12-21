@@ -185,6 +185,8 @@ final class FamilySeparation {
                 if (episode != null) episode.worry = 0;
                 continue;
             }
+            episode = count.existing(id);
+            if ((episode == null || episode.worry == 0) && o.checkingInitialSearch(id)) continue;
             episode = count.episode(id);
             episode.worry += 20;
             pressure(.12f, e.settlement().society().slave() ? MindLife.UNEASY : e.mind().breakpoint() - 10, "missing_child");

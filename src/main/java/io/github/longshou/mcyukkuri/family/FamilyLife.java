@@ -641,6 +641,8 @@ public final class FamilyLife {
     /** A parent on her way to a child she searches for (the aquatic life does not set out under it); current family work only. */
     public boolean searchingChild() { return task==Task.SEARCH&&searchChild!=null; }
     boolean searchingFor(UUID id) { return searchingChild() && searchChild.equals(id); }
+    /** Initial turn-and-look pause before walking for a child out of sight; the lost-child worry clock waits until she has looked around. */
+    boolean checkingInitialSearch(UUID id) { return searchingFor(id) && taskTicks <= 80; }
     /** Current family work only: no search or willingness decision is performed for this readout. */
     public boolean migrationCareActive() { return task==Task.FEED_CHILD || searchingChild(); }
     public boolean elder() { return age>=GrowthTiming.ELDER_START; }
