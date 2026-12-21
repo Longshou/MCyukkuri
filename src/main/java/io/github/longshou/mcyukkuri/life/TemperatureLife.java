@@ -56,7 +56,7 @@ public final class TemperatureLife {
     /** {@code sun}: the felt temperature counts the winter sun on a body basking flat in it ({@link #SUN_BASK}). */
     public record Conditions(double felt, boolean shade, boolean insulated, double warmth, boolean sun, double uncoveredFelt,
                              BlockPos fire) {}
-    private record Refuge(BlockPos pos, double score, Conditions at) {}
+    private record Refuge(BlockPos pos, double score, Conditions at, boolean shielding) {}
     /** Felt-temperature bonus of a swaddle in the cold and the largest combined bonus of swaddle and nest (project-original numbers). */
     public static final double SWADDLE_WARMTH = .5, SWADDLE_CAP = 1.5;
     /** Warmth the direct sun of a clear cold day gives a chilled body that holds still and flat in it (project design). */
@@ -70,7 +70,7 @@ public final class TemperatureLife {
     private boolean initialSample = true;
     private boolean coldComplaint;
     /** Sampling is staggered; exposure keeps its legacy 20 loaded-and-AI-enabled tick cadence. */
-    private int sampleTicks, temperatureSampleTicks, coldTicks, hotTicks, cooldown, baskCooldown, taskTicks, restTicks;
+    private int sampleTicks, temperatureSampleTicks, coldTicks, hotTicks, cooldown, baskCooldown, taskTicks, restTicks, lastHeatSources = -1;
     private double coldExposure, departureFelt;
     /** Cold stiffening: while {@code stiff} the body is {@link YukkuriEntity#inert} and only this layer runs; {@code stiffLeft} is its window in
      *  ticks, {@code stiffMax} the window it entered with (see {@link ColdStiffness}). The exposure stays where it was until the thaw. */
@@ -172,11 +172,19 @@ public final class TemperatureLife {
         if (initialSample) {
             // A loaded entity has a useful current reading at once, without advancing exposure.
             sampleHere();
+            lastHeatSources = tooCold(current.felt()) ? heatSourceCount() : -1;
             initialSample = false;
             temperatureSampleTicks = Math.floorMod(entity.getUUID().hashCode(), 20);
         } else if (++temperatureSampleTicks >= 20) {
             temperatureSampleTicks = 0;
             sampleHere();
+            if (tooCold(current.felt())) {
+                int seenHeat = heatSourceCount();
+                if (lastHeatSources >= 0 && seenHeat > lastHeatSources) cooldown = 0;
+                lastHeatSources = seenHeat;
+            } else {
+                lastHeatSources = -1;
+            }
         }
         if (++sampleTicks < 20) return;
         sampleTicks = 0;
@@ -547,12 +555,15 @@ public final class TemperatureLife {
         var sources = heatSources(center, reach, 2);
         var candidates = new ArrayList<Refuge>();
         var baby = seekingWarmth ? entity.family().coldChildNearby() : null;
+        var babyFire = baby == null ? null : baby.life().temperature().targetFire;
         var parent = seekingWarmth ? entity.family().coldCryParent() : null;
         for (var pos : BlockPos.betweenClosed(center.offset(-reach, -2, -reach), center.offset(reach, 2, reach))) {
             if (!safeStand(pos)) continue;
             if (!mayUse(pos)) continue;
             var at = sample(pos, sources, seekingWarmth && baskCooldown == 0);
-            if (!refuge(at)) continue;
+            boolean shieldBaby = seekingWarmth && babyFire != null && babyFire.equals(at.fire())
+                    && !center.equals(pos) && ThermalComfort.warmerRefuge(here.uncoveredFelt(), at.felt(), hotLimit());
+            if (!refuge(at) && !shieldBaby) continue;
             if (requireHeatOrNest && seekingWarmth && !(at.warmth() > 0 || at.insulated() || at.sun())) continue;
             double distance = pos.distSqr(center);
             double score = seekingWarmth ? distance * .18 - 8 * (at.felt() - departureFelt) : distance;
@@ -560,12 +571,13 @@ public final class TemperatureLife {
                 if (!fireStandFree(bodyAt(Vec3.atBottomCenterOf(pos)))) continue;
                 score += fireRingScore(pos, at.fire(), baby, parent);
             }
-            candidates.add(new Refuge(pos.immutable(), score, at));
+            candidates.add(new Refuge(pos.immutable(), score, at, shieldBaby));
         }
         candidates.sort(Comparator.comparingDouble(Refuge::score));
         for (int i = 0; i < Math.min(16, candidates.size()); i++) {
             var candidate = candidates.get(i);
             if (safePath(candidate.pos()) == null) continue;
+            if (candidate.shielding()) departureFelt = Math.min(departureFelt, here.uncoveredFelt());
             target = candidate.pos(); taskTicks = restTicks = 0; basking = candidate.at().sun();
             targetFire = seekingWarmth ? candidate.at().fire() : null;
             GameplayLog.limited(entity, "temperature", "refuge.start", 1200,
