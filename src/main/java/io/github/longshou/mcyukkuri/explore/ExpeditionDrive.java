@@ -158,6 +158,7 @@ public final class ExpeditionDrive extends DriveGoal {
         if (body.family().active() && !body.family().errand()) return "family_task";
         if (body.operations().active()) return "operation";
         if (body.duty().claimed()) return "duty";
+        if (body.treasure().active() || body.treasure().expeditionFind()) return "treasure";
         if (BehaviorContinuity.emergency(body)) return "emergency";
         if (body.status().reactions().threat().responding()) return "threat";
         return null;
@@ -173,7 +174,6 @@ public final class ExpeditionDrive extends DriveGoal {
         if (body.family().tendsUnweaned()) return "tends_unweaned";
         if (body.dailyLife().active()) return "daily_life";
         if (body.groupInteraction().active()) return "group_interaction";
-        if (body.treasure().active()) return "treasure";
         if (body.grieving()) return "grieving";
         if (!DailyLife.wellAndFree(body, false)) return "unwell_or_busy";
         if (body.roaming().drawnToPlay()) return "drawn_to_play";

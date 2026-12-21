@@ -213,25 +213,35 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         return 58 + 10 * Math.clamp(attached, 0, 1) + 8 * Math.clamp(cocky, 0, 1) + 6 * fed;
     }
 
-    static double findWant(boolean junk, double curious, double cocky, double boredom) {
-        return 32 + 10 * Math.clamp(curious, 0, 1) + (junk ? 8 : 6) * Math.clamp(cocky, 0, 1)
+    static double findWant(boolean junk, boolean exploring, double curious, double cocky, double boredom) {
+        return (exploring && !junk ? 48 : 32) + 10 * Math.clamp(curious, 0, 1) + (junk ? 8 : 6) * Math.clamp(cocky, 0, 1)
                 + 8 * Math.clamp(boredom / 100.0, 0, 1);
+    }
+
+    /** Pure read: this explorer sees a reachable treasure she can pick up right now. */
+    public boolean expeditionFind() {
+        if (!entity.expedition().seeking() || scanWait > 0 || !canCollect() || !mouthFree() || cooldown != 0 || full() || homePos() == null)
+            return false;
+        if (entity.drive().failed("social", "treasure", null) || !EventHooks.canEntityGrief(level(), entity)) return false;
+        var item = peekItem();
+        return item != null && treasure(item.getItem());
     }
 
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
         var t = entity.life().personality().temperament();
         double boredom = entity.dailyLife().boredom();
+        boolean exploring = entity.expedition().seeking();
         if (!carried().isEmpty() || committed()) {
             double want = !carried().isEmpty()
                     ? carryingWant(t.attached(), t.cocky(), entity.life().nutrition())
-                    : findWant(target != null && JunkHeadwear.isItem(target.getItem()), t.curious(), t.cocky(), boredom);
+                    : findWant(target != null && JunkHeadwear.isItem(target.getItem()), exploring, t.curious(), t.cocky(), boredom);
             return List.of(Desire.offer("social", "treasure", null, want, 0, Tier.ORDINARY,
                     () -> List.of(entity.blockPosition(), !carried().isEmpty()), () -> "treasure"));
         }
         ItemEntity item = peekItem();
         if (item == null) return List.of();
-        double want = findWant(JunkHeadwear.isItem(item.getItem()), t.curious(), t.cocky(), boredom);
+        double want = findWant(JunkHeadwear.isItem(item.getItem()), exploring, t.curious(), t.cocky(), boredom);
         return List.of(Desire.offer("social", "treasure", null, want, 0, Tier.ORDINARY,
                 () -> List.of(entity.blockPosition(), false), () -> "treasure"));
     }
