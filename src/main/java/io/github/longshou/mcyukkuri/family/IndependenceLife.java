@@ -487,6 +487,7 @@ public final class IndependenceLife extends DriveGoal {
     private int looked;
 
     // ---- the parent's side -------------------------------------------------------------------------------------------------------
+    public boolean seeOffPending() { return task == Task.NONE && seeOffReady(); }
     public DriveGoal seeOffGoal() { return new SeeOffGoal(); }
 
     private final class SeeOffGoal extends DriveGoal {

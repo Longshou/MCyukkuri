@@ -1495,7 +1495,7 @@ public final class EmotionCourse {
     public static final class CourseGoal extends DriveGoal {
         private static final String DOMAIN = "emotion";
         private static final double TERROR_PEAK_WANT = 75, GRIEF_PEAK_WANT = 75, AFTERMATH_WANT = 55,
-                PARTING_WANT = 42, EASING_WANT = 22;
+                PARTING_WANT = 55, EASING_WANT = 22;
 
         private final YukkuriEntity y;
         private final GoTo.Travel travel = new GoTo.Travel();

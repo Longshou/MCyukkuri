@@ -38,11 +38,12 @@ add('forage', 'forage', '野生：一方外出觅食，一方照看孩子', '野
 _absent, _stayer, _older, _baby = (uid('family_absence', n) for n in ('absent', 'stayer', 'older', 'baby'))
 _absence_x, _absence_z = BY_ID['forage'].spots['forage']
 # The family remembers the last point before Reimu turned behind the bank.
-_departure_pos = (((_absence_x + 2) & 0x3ffffff) << 38) | (((_absence_z + 4) & 0x3ffffff) << 12) | FEET
-if _departure_pos >= 1 << 63:
-    _departure_pos -= 1 << 64
-_departure_memory = (f'KinAbsence:[{{Kin:{uuid_nbt(_absent)},Seen:{_departure_pos}L,'
-                     'Dimension:"minecraft:overworld",Away:0,Phase:0}]')
+_departure_memory = f'KinAbsence:[{{Kin:{uuid_nbt(_absent)},Away:0,Phase:0}}]'
+_departure_known = (f'KnownYoung:[{{Child:{uuid_nbt(_absent)},Relation:"PARENT_OR_MATE",Maternal:0b,'
+                    f'NewbornCare:-1L,Dimension:"minecraft:overworld",'
+                    f'X:{_absence_x + 2.5}d,Y:{FEET}.0d,Z:{_absence_z + 4.5}d,Tick:0L,'
+                    'Mode:"CLEAR",Side:0.0d,Size:0.0f,Shore:0b,Home:0b,Attended:0b,'
+                    'Riding:0b,Carry:0b,Vacant:0b,Cry:-1L}]')
 _absence_kin = f'Mother:{uuid_nbt(_absent)},Father:{uuid_nbt(_stayer)},{_departure_memory}'
 add('family_absence', 'forage', '出门采草的亲油迟迟不归', '出门采草的亲油迟迟不归',
     '开场时灵梦已在土坡后的草场采草，家人记得她离开的方向。她在家人看不到的地方死亡。'
@@ -54,11 +55,11 @@ add('family_absence', 'forage', '出门采草的亲油迟迟不归', '出门采�
         yk('reimu', 1, 11, 'absent', uuid=_absent, yaw=0, kin=f'Partner:{uuid_nbt(_stayer)}', nutrition=82, energy=100,
            boldness=100),
         yk('marisa', -1, -2, 'stayer', uuid=_stayer, yaw=0, kin=f'Partner:{uuid_nbt(_absent)},{_departure_memory}',
-           nutrition=100, energy=90, boldness=38, friendliness=100, attachment=0, affection=0, self_control=50),
-        yk('reimu', 1, -2, 'older', stage='child', uuid=_older, kin=_absence_kin, nutrition=76, boldness=20, self_control=35,
-           childhood=CHILDHOOD_HOPPING, lead=True),
-        yk('marisa', 1, -3, 'baby', stage='baby', uuid=_baby, kin=_absence_kin, nutrition=15,
-           childhood=CHILDHOOD_CRAWLING_READY),
+           extra=_departure_known, nutrition=100, energy=90, boldness=38, friendliness=100, attachment=0, affection=0, self_control=50),
+        yk('reimu', 1, -2, 'older', stage='child', uuid=_older, kin=_absence_kin, extra=_departure_known,
+           nutrition=76, boldness=20, self_control=35, childhood=CHILDHOOD_HOPPING, lead=True),
+        yk('marisa', 1, -3, 'baby', stage='baby', uuid=_baby, kin=_absence_kin, extra=_departure_known,
+           nutrition=15, childhood=CHILDHOOD_CRAWLING_READY),
         ],
     late=[*(f'yukkuri scenario home {sel(n)} ~ ~ ~-1' for n in ('absent', 'stayer', 'older', 'baby')),
           f'yukkuri scenario forage_out {sel("absent")}',
