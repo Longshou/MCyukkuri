@@ -895,13 +895,16 @@ def water_aftermath(window):
 
 def _seat_load_aftermath(window):
     """The hull was full by her own read of its load (LoadSense: what she reads past the limit she accepts), not by missing places,
-    once she had gone for the faller, and the same child is set down ashore and lives."""
+    once the faller was in the water (she reads it when she decides and again as she goes), and the same child is set down ashore
+    and lives."""
     parent, faller = _uuid_text('rescue_no_seat', 'a'), _uuid_text('rescue_no_seat', 'c1')
-    start = re.search(rf'\[aquatic\][^\n]*uuid={parent} [^\n]* rescue start faller={faller}', window)
-    if start is None:
+    fell = re.search(rf'\[incident\][^\n]* open id=water#[^\n]*subject={faller}', window)
+    if fell is None:
+        return 'the faller never fell in'
+    if not re.search(rf'\[aquatic\][^\n]*uuid={parent} [^\n]* rescue start faller={faller}', window[fell.start():]):
         return 'no rescue of the faller started'
     refusal = re.search(rf'\[aquatic\][^\n]*uuid={parent} [^\n]* load estimate [^\n]* est=(\S+) [^\n]* limit=(\S+) accept=false',
-                        window[start.start():])
+                        window[fell.start():])
     if refusal is None:
         return 'she never read the hull with the faller as past her load limit'
     if float(refusal[1]) <= float(refusal[2]):
