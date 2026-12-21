@@ -340,7 +340,7 @@ final class YukkuriGoals {
         }
 
         @Override protected boolean eligible() {
-            return !owner.pet().care().walk().towed() && basicFree(owner.drive().activeGoal() == this);
+            return !owner.pet().care().walk().towed() && basicFree(running());
         }
     }
 
@@ -566,7 +566,7 @@ final class YukkuriGoals {
         HabitatGoal() { super(Flag.MOVE, Flag.LOOK); }
         @Override protected boolean eligible() {
             return super.eligible() && !HomeClaim.holds(owner) && !owner.settlement().duties().pit().penned()
-                    && (owner.drive().activeGoal() == this || !owner.agitation().hunting());
+                    && (running() || !owner.agitation().hunting());
         }
         @Override protected List<Desire> wants() {
             var held = owner.drive().held();
@@ -613,7 +613,7 @@ final class YukkuriGoals {
         @Override protected boolean eligible() {
             // A body on its owner's outing walks the outing's way, not the settlement's: the outing alone carries it home.
             return super.eligible() && !owner.outing().onOuting() && !HomeClaim.holds(owner)
-                    && (owner.drive().activeGoal() == this || !owner.agitation().hunting());
+                    && (running() || !owner.agitation().hunting());
         }
         @Override protected List<Desire> wants() { return owner.settlement().offers(); }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.settlement().begin(offer); }

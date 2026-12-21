@@ -199,12 +199,13 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
     }
 
     @Override protected boolean eligible() {
-        if (entity.drive().activeGoal() == this) return stillValid();
-        if (!carried().isEmpty()) return blockedDropAt == null && canCollect();
-        boolean looking = entity.expedition().seeking();
-        if (entity.expedition().active() ? !looking : !entity.family().adult()) return false;
-        if (scanWait > 0 || !canCollect() || !mouthFree() || !EventHooks.canEntityGrief(level(), entity)) return false;
-        return wantsJunk() || cooldown == 0 && !full() && homePos() != null;
+        return keepRunningOr(() -> {
+            if (!carried().isEmpty()) return blockedDropAt == null && canCollect();
+            boolean looking = entity.expedition().seeking();
+            if (entity.expedition().active() ? !looking : !entity.family().adult()) return false;
+            if (scanWait > 0 || !canCollect() || !mouthFree() || !EventHooks.canEntityGrief(level(), entity)) return false;
+            return wantsJunk() || cooldown == 0 && !full() && homePos() != null;
+        });
     }
 
     static double carryingWant(double attached, double cocky, float nutrition) {
@@ -221,7 +222,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         if (!eligible()) return List.of();
         var t = entity.life().personality().temperament();
         double boredom = entity.dailyLife().boredom();
-        if (!carried().isEmpty() || entity.drive().activeGoal() == this) {
+        if (!carried().isEmpty() || running()) {
             double want = !carried().isEmpty()
                     ? carryingWant(t.attached(), t.cocky(), entity.life().nutrition())
                     : findWant(target != null && JunkHeadwear.isItem(target.getItem()), t.curious(), t.cocky(), boredom);

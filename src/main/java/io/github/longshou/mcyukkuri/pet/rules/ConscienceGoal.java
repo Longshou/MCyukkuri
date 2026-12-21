@@ -60,18 +60,19 @@ public final class ConscienceGoal extends DriveGoal {
 
     @Override protected boolean eligible() {
         // A running conscience act keeps its own continuation check (stillValid) instead of re-running the start gate.
-        if (pet.drive().activeGoal() == this) return stillValid();
-        var conscience = pet.pet().conscience();
-        // A performance the owner's hand interrupted is settled by begin: resumed if it still stands, abandoned if it lapsed meanwhile.
-        if (conscience.running() != null) return true;
-        if (!pet.duty().mayTake(Duty.Kind.RULES)) return false;
-        if (conscience.catchPending() && freeToFreeze()) {
-            var guilty = conscience.guiltyOwner();
-            if (guilty != null && pet.distanceToSqr(guilty) <= Penance.AUDIENCE_SQ) return true;
-        }
-        if (broodResponseReady(pet)) return true;
-        if (conscience.undiscovered() && conscience.confesses() && conscience.encounter() != null) return true;
-        return conscience.answeringRule();
+        return keepRunningOr(() -> {
+            var conscience = pet.pet().conscience();
+            // A performance the owner's hand interrupted is settled by begin: resumed if it still stands, abandoned if it lapsed meanwhile.
+            if (conscience.running() != null) return true;
+            if (!pet.duty().mayTake(Duty.Kind.RULES)) return false;
+            if (conscience.catchPending() && freeToFreeze()) {
+                var guilty = conscience.guiltyOwner();
+                if (guilty != null && pet.distanceToSqr(guilty) <= Penance.AUDIENCE_SQ) return true;
+            }
+            if (broodResponseReady(pet)) return true;
+            if (conscience.undiscovered() && conscience.confesses() && conscience.encounter() != null) return true;
+            return conscience.answeringRule();
+        });
     }
 
     @Override protected List<Desire> wants() {

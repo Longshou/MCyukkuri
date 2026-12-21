@@ -1546,7 +1546,7 @@ public final class EmotionCourse {
                     && !y.life().isSleeping() && y.life().mealTicks() == 0 && !y.body().dying()
                     && !y.family().laboring() && !y.family().carry().carrying() && !y.mind().nonYukkuri() && !HomeClaim.retreating(y)
                     && !y.social().recallingOwnHat() && !y.headwear().gatheringShard()
-                    && (!parting || !y.pet().care().walk().towed() && (y.drive().activeGoal() == this || !y.duty().claimed()));
+                    && (!parting || !y.pet().care().walk().towed() && (running() || !y.duty().claimed()));
         }
 
         @Override protected boolean eligible() {

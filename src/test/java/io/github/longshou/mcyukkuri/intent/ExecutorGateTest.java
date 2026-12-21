@@ -372,4 +372,33 @@ class ExecutorGateTest {
         assertEquals(List.of("end:drive_switch:aquatic:count_young@far", "begin:aquatic:count_young@far", "tick"), aquatic.log);
         assertEquals(countGap.key(), chooser.held().key());
     }
+
+    @Test
+    void keepRunningOrUsesStillValidWhenCommittedAndCanStartWhenIdle() {
+        var stillValidCalls = new AtomicLong();
+        var canStartCalls = new AtomicLong();
+        assertTrue(ExecutorGate.keepRunningOr(true,
+                () -> { stillValidCalls.incrementAndGet(); return true; },
+                () -> { canStartCalls.incrementAndGet(); return false; }));
+        assertEquals(1, stillValidCalls.get());
+        assertEquals(0, canStartCalls.get());
+
+        assertFalse(ExecutorGate.keepRunningOr(true,
+                () -> { stillValidCalls.incrementAndGet(); return false; },
+                () -> { canStartCalls.incrementAndGet(); return true; }));
+        assertEquals(2, stillValidCalls.get());
+        assertEquals(0, canStartCalls.get());
+
+        assertTrue(ExecutorGate.keepRunningOr(false,
+                () -> { stillValidCalls.incrementAndGet(); return false; },
+                () -> { canStartCalls.incrementAndGet(); return true; }));
+        assertEquals(2, stillValidCalls.get());
+        assertEquals(1, canStartCalls.get());
+
+        assertFalse(ExecutorGate.keepRunningOr(false,
+                () -> { stillValidCalls.incrementAndGet(); return true; },
+                () -> { canStartCalls.incrementAndGet(); return false; }));
+        assertEquals(2, stillValidCalls.get());
+        assertEquals(2, canStartCalls.get());
+    }
 }

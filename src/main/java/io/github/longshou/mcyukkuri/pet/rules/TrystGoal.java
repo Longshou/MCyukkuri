@@ -28,7 +28,7 @@ public final class TrystGoal extends DriveGoal {
     private Elopement departure() { return body.pet().conscience().departure; }
 
     @Override protected boolean eligible() {
-        return !body.pet().care().walk().towed() && departure().canOffer();
+        return !body.pet().care().walk().towed() && keepRunningOr(() -> departure().canOffer());
     }
 
     @Override protected List<Desire> wants() {

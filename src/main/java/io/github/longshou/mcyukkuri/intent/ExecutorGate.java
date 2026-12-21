@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.intent;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -76,6 +77,11 @@ public final class ExecutorGate<E> {
     public boolean committed() {
         var held = port().held();
         return held != null && held.executor() == executor;
+    }
+
+    /** Shared eligibility rule: a running executor stays eligible while {@code stillValid} holds; otherwise {@code canStart}. */
+    public static boolean keepRunningOr(boolean committed, BooleanSupplier stillValid, BooleanSupplier canStart) {
+        return committed ? stillValid.getAsBoolean() : canStart.getAsBoolean();
     }
 
     /** Vanilla {@code Goal.canUse}: evaluates when due and admits only the chooser's winner. Commits nothing. */

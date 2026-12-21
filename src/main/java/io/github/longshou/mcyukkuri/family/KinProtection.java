@@ -106,7 +106,7 @@ public final class KinProtection extends DriveGoal implements MotorOwner {
     /** A witnessed response not yet begun lapses with its time; one under way goes on while its act does. Dropping a lapsed response is no commitment. */
     @Override protected boolean eligible() {
         if (response == null) return false;
-        boolean running = parent.drive().activeGoal() == this;
+        boolean running = running();
         if (running ? !active() : parent.level().getGameTime() >= response.until()) return false;
         return mobile() && perceived();
     }

@@ -78,16 +78,10 @@ final class Elopement {
         }
         return null;
     }
-    /** Read-only peek for Drive offer collection; never mutates visit state or poll clocks. */
+    /** Read-only peek for Drive offer collection; never mutates visit state or poll clocks. Running visits stay eligible via DriveGoal.keepRunningOr. */
     boolean canOffer() {
         if (visit != null) {
-            if (visit.reason != null) return false;
-            if (visit.phase == Phase.COURT) return !visit.wild.isAlive() || !visit.pet.isAlive()
-                    || visit.pet.level() != visit.wild.level()
-                    || !visit.wild.family().courting(visit.pet) || !visit.pet.family().courting(visit.wild);
-            // A visit in any phase between its start and RETURN is held by this body's own run and stays eligible until it ends;
-            // only a visit that is back in RETURN after COURT must be able to walk back before it is offered again.
-            return visit.phase != Phase.RETURN || available();
+            return visit.reason == null && visit.phase == Phase.RETURN && available();
         }
         long now = body.level().getGameTime();
         if (now < nextCheck || now < nextPoll || !body.family().adult() || !available()) return false;

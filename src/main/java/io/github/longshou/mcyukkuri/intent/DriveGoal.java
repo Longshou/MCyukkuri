@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.intent;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 /** A vanilla executor. Constructed during Mob registration, before the body's Drive component exists. */
@@ -15,6 +16,14 @@ public abstract class DriveGoal extends Goal implements Drive.Executor, Executor
     protected abstract boolean eligible();
     protected abstract List<Desire> wants();
     protected boolean interruptible() { return true; }
+
+    /** Whether this executor currently owns the body's committed drive choice. */
+    protected final boolean running() { return gate.committed(); }
+
+    /** Shared rule: a running executor stays eligible while {@link #stillValid()} holds; otherwise {@code canStart}. */
+    protected final boolean keepRunningOr(BooleanSupplier canStart) {
+        return ExecutorGate.keepRunningOr(gate.committed(), this::stillValid, canStart);
+    }
 
     @Override public final Goal goal() { return this; }
     @Override public final List<Desire> offers() { return eligible() ? wants() : List.of(); }
