@@ -35,8 +35,8 @@ final class PredatorFlight {
         boolean pursuit() { return this==TAKEOFF || this==CHASE || this==DIVE; }
         /** A walk or watch with nothing owed to anyone: any real want may take the body from it. */
         boolean idle() { return this==PERCH || this==PROWL || this==SEARCH_PREY || this==GUARD_YOUNG; }
-        /** The beats nothing may cut in the middle, each bounded by its own physics or limit: a dive, a landing, a meal, young held in the beak. */
-        boolean indivisible() { return this==DIVE || this==THREAT_DIVE || this==LAND || this==EAT || this==CARRY_YOUNG || this==DELIVER; }
+        /** The beats nothing may cut in the middle, each bounded by its own physics or limit: a dive, a meal, young held in the beak. */
+        boolean indivisible() { return this==DIVE || this==THREAT_DIVE || this==EAT || this==CARRY_YOUNG || this==DELIVER; }
         boolean timedOut(int ticks) {
             if (this==NONE || this==LAND || this==FOUND || this==PERCH || this==PROWL || this==GUARD_YOUNG) return false;
             return ticks>(this==FIRST_FLIGHT?FIRST_FLIGHT_LIMIT:pursuit()?1200:OTHER_TASK_LIMIT);

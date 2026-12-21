@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.Encounter;
+import io.github.longshou.mcyukkuri.family.BraidFetch;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -388,12 +389,34 @@ public final class EscapeWater implements Intent {
             var mover = helper.getVehicle() != null ? helper.getVehicle() : helper;
             double dx = body.getX() - helper.getX(), dz = body.getZ() - helper.getZ(), length = Math.hypot(dx, dz);
             if (length < 1e-6) continue;
-            double coming = ((mover.getX() - mover.xo) * dx + (mover.getZ() - mover.zo) * dz) / length;
+            double coming = comingSpeed(id, mover, dx / length, dz / length);
             double closing = coming + BodyAbility.of(body).swimSpeed();
-            if (coming <= 0 || gap / closing >= body.getAirSupply()) continue;
+            int grip = BraidFetch.marker(BraidFetch.REACH, "contact") + BraidFetch.marker(BraidFetch.HOLD, "grip");
+            if (coming <= 0 || gap / closing + grip >= body.getAirSupply()) continue;
             return helper.position();
         }
         return null;
+    }
+
+    /** What the swimmer has seen of one helper: where it was and when, and how fast it was coming over the last window. */
+    private record Seen(Vec3 at, long tick, double coming) {}
+    private static final int SEEN_WINDOW = 8;
+    private final Map<java.util.UUID, Seen> seen = new HashMap<>();
+
+    /** The helper's speed toward this body, observed as its displacement over a short window so one paused tick does not turn the swimmer away. */
+    private double comingSpeed(java.util.UUID id, net.minecraft.world.entity.Entity mover, double towardX, double towardZ) {
+        long now = body.level().getGameTime();
+        var last = seen.get(id);
+        if (last == null) {
+            double first = (mover.getX() - mover.xo) * towardX + (mover.getZ() - mover.zo) * towardZ;
+            seen.put(id, new Seen(mover.position(), now, first));
+            return first;
+        }
+        if (now - last.tick() < SEEN_WINDOW) return last.coming();
+        var moved = mover.position().subtract(last.at());
+        double coming = (moved.x * towardX + moved.z * towardZ) / (now - last.tick());
+        seen.put(id, new Seen(mover.position(), now, coming));
+        return coming;
     }
 
     /** Prefer a routed stand, an avoided one last; only without a route does a weak struggle press toward an unrouted stand. */
