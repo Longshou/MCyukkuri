@@ -75,4 +75,16 @@ class ExpeditionRecruitTest {
         assertFalse(ExpeditionRecruit.candidate(false, true, true, false, true, 15), "an adult Marisa is not a juvenile companion");
         assertFalse(ExpeditionRecruit.candidate(true, true, true, true, true, 15), "the explorer is not her own companion");
     }
+
+    @Test
+    void joinWantFollowsTraitsBoredomClosenessAndFreshness() {
+        double eagerFresh = ExpeditionRecruit.joinWant(0, 75, 1.0, 15, 0, 200);
+        double eagerMid = ExpeditionRecruit.joinWant(0, 75, 1.0, 15, 100, 200);
+        double reluctantStale = ExpeditionRecruit.joinWant(0, 15, 0.1, 3, 180, 200);
+        double boredClose = ExpeditionRecruit.joinWant(90, 75, 1.0, 30, 0, 200);
+        assertTrue(eagerFresh > eagerMid, "fresher calls draw harder than aging ones");
+        assertTrue(eagerMid > 42 * 1.15 + 5, "an eager juvenile still outbids stay_home (42) through the ordinary sustain window");
+        assertTrue(reluctantStale < 12 * 1.15 + 5, "a reluctant stale listener need not outbid roam:companion (12)");
+        assertTrue(boredClose > eagerFresh && boredClose <= 80, "boredom and closeness raise join want within range");
+    }
 }

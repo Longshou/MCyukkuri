@@ -66,7 +66,7 @@ public final class ExpeditionDrive extends DriveGoal {
     }
     private final YukkuriEntity body;
     private long nextCheck, deadline, lastSeen, answerAt, returnedAt = -1;
-    private boolean returnedSpoken;
+    private boolean returnedSpoken, arrived;
     private final Map<UUID, Recall> sightings = new LinkedHashMap<>();
     private UUID approachId;
     private long approachStart;
@@ -189,10 +189,8 @@ public final class ExpeditionDrive extends DriveGoal {
                 && body.life().nutrition() >= 50 && body.life().energy() >= 60;
     }
 
-    static double expeditionWant(boolean joining, boolean seeingOff, boolean ongoing,
-                                 double curious, double attached, double caring, double boredom) {
+    static double expeditionWant(boolean seeingOff, boolean ongoing, double curious, double attached, double caring, double boredom) {
         double bored = Math.clamp(boredom / 100.0, 0, 1);
-        if (joining) return 50 + 14 * Math.clamp(curious, 0, 1) + 10 * Math.clamp(attached, 0, 1);
         if (seeingOff) return 48 + 16 * Math.clamp(attached, 0, 1) + 8 * Math.clamp(caring, 0, 1);
         if (ongoing) return 48 + 12 * Math.clamp(curious, 0, 1) + 8 * bored;
         return 40 + 14 * Math.clamp(curious, 0, 1) + 10 * bored;
@@ -201,10 +199,17 @@ public final class ExpeditionDrive extends DriveGoal {
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
         var t = traits();
-        boolean joining = heardCall() != null;
-        double want = expeditionWant(joining, sendOff() != null, active(),
-                t.curious(), t.attached(), t.caring(), body.dailyLife().boredom());
-        return List.of(Desire.offer("explore", "expedition", null, want, 0, joining ? Tier.URGENT : Tier.ORDINARY,
+        var caller = active() ? null : heardCall();
+        double want;
+        if (caller != null) {
+            var relation = body.life().personality().relation(caller.getUUID());
+            long age = Math.max(0, now() - caller.expedition().rallyAt);
+            want = ExpeditionRecruit.joinWant(body.dailyLife().boredom(), body.life().personality().boldness(),
+                    t.curious(), relation.closeness(), age, CALL_WINDOW);
+        } else {
+            want = expeditionWant(sendOff() != null, active(), t.curious(), t.attached(), t.caring(), body.dailyLife().boredom());
+        }
+        return List.of(Desire.offer("explore", "expedition", null, want, 0, Tier.ORDINARY,
                 () -> List.of(body.blockPosition(), active(), now() >= nextCheck), () -> "expedition"));
     }
 
@@ -286,6 +291,7 @@ public final class ExpeditionDrive extends DriveGoal {
         // Four minutes around the midpoint, shifted by up to half a minute each way by patience.
         nextCheck = now() + 4200 + Math.round(1200 * traits().patient());
         addressee = null;
+        arrived = false;
         companions().leaveParty();
         opening = null;
         origin = waypoint = null;
@@ -298,7 +304,7 @@ public final class ExpeditionDrive extends DriveGoal {
 
     /** The clock only ages this body's intention and sight memory, including while another goal owns movement. */
     public void clock() {
-        if (!active()) return;
+        if (!active() || arrived) return;
         if (now() >= deadline || !explorer() || body.settlement().underway() || body.isPassenger() || body.life().isSleeping()) {
             finish(now() >= deadline ? "timeout" : "unavailable");
             return;
@@ -377,8 +383,8 @@ public final class ExpeditionDrive extends DriveGoal {
         return Facts.of("explore_depart").band(!leading() && traits().is(Gate.BOLDISH) ? "bold" : "");
     }
 
-    /** A rally stays open longer than Drive's ordinary sustain window so a listener finishing a stroll can still answer. */
-    private static final int CALL_WINDOW = DriveMath.SUSTAIN_EVALUATIONS * DriveMath.EVALUATE_EVERY + 40;
+    /** A rally stays open long enough for an eager listener to sustain the ordinary switch window (100 ticks) and still answer. */
+    private static final int CALL_WINDOW = DriveMath.SUSTAIN_EVALUATIONS * DriveMath.EVALUATE_EVERY + 100;
     /** Whether this captain's rally is still in the air (a hearer perceives it herself, see {@link #heardCall}). */
     private boolean calling() { return rallyAt >= 0 && now() - rallyAt <= CALL_WINDOW && leading(); }
 
@@ -676,6 +682,14 @@ public final class ExpeditionDrive extends DriveGoal {
             if (!leading()) Motor.face(body, SurfaceApproach.yaw(body.position(), anchor));
             return;
         }
+        if (arrived) {
+            SurfaceApproach.stopWalking(body);
+            if (!body.hasReaction() || !body.reactionEntry().startsWith("joy.explore_return")) {
+                arrived = false;
+                finish("home");
+            }
+            return;
+        }
         // Separation starts on the first tick past sight memory. The family check can precede it on that tick.
         if (separated() && body.family().stage() == Stage.JUVENILE && now() - lastSeen <= SIGHT_MEMORY + 1 + 20
                 || body.hasReaction() && (body.reactionEntry().startsWith("joy.treasure_found")
@@ -707,14 +721,20 @@ public final class ExpeditionDrive extends DriveGoal {
     private void arrive() {
         SurfaceApproach.stopWalking(body);
         if (leading()) homeAt = now();
+        boolean playing = false;
         if (("waypoint".equals(homeward) || "treasure".equals(homeward) || "dispersed".equals(homeward)) && !body.grieving()) {
             // The treasure's return was published when it was stored; any other return is published here, kin welcome her themselves.
             boolean treasure = "treasure".equals(homeward);
             if (!treasure) returned(false);
-            if (leading()) Performances.play(body, "joy.explore_return",
+            if (leading()) playing = Performances.play(body, "joy.explore_return",
                     Facts.of(treasure ? "" : "explore_return").band(proudBand()).whenSpoken(spoken -> { if (!treasure) returnedSpoken = spoken; }));
         }
         body.dailyLife().entertained(20);
+        if (playing && body.hasReaction() && body.reactionEntry().startsWith("joy.explore_return")) {
+            // Hold the body still until the return pose finishes so stay_home/waddle do not overwrite it.
+            arrived = true;
+            return;
+        }
         finish("home");
     }
 }

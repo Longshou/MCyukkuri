@@ -26,6 +26,20 @@ final class ExpeditionRecruit {
                 && traits.curious() + traits.friendliness() / 100.0 > wary + traits.timid();
     }
 
+    /**
+     * Join want as a range (10..80) from the listener's own state and traits: boredom, boldness, curiosity, closeness to the
+     * caller, and how recently she heard the rally. An eager child naturally outbids {@code roam:companion} (12) and {@code stay_home}
+     * (42) over the ordinary sustain window, while a reluctant or stale listener may stay put.
+     */
+    static double joinWant(double boredom, double boldness, double curious, double closeness, long ageTicks, long windowTicks) {
+        double bored = Math.clamp(boredom / 100.0, 0, 1);
+        double bold = Math.clamp(boldness / 100.0, 0, 1);
+        double cur = Math.clamp(curious, 0, 1);
+        double close = Math.clamp(closeness / 30.0, 0, 1);
+        double fresh = windowTicks <= 0 ? 0 : Math.clamp(1.0 - (double) Math.max(0, ageTicks) / windowTicks, 0, 1);
+        return 10 + 22 * cur + 18 * bold + 12 * bored + 10 * close + 8 * fresh;
+    }
+
     /** Candidate from the recruiter's own sight and relation only: a recognized, non-hostile juvenile Marisa. */
     static boolean candidate(boolean self, boolean alive, boolean marisa, boolean juvenile, boolean recognized, double closeness) {
         return !self && alive && marisa && juvenile && recognized && closeness > BondLevels.AFFINITY_HOSTILE;
