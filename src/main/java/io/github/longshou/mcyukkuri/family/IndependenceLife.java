@@ -664,7 +664,7 @@ public final class IndependenceLife extends DriveGoal {
 
     private void approach(YukkuriEntity parent) {
         Vec3 stand = target;
-        var result = approachWalk.tickAgainst("independence_approach", entity, stand, .8,
+        var result = approachWalk.tick("independence_approach", entity, stand, .8,
                 level().getGameTime() + FAREWELL_LIMIT, () -> SurfaceApproach.arrived(entity, stand), parent);
         if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) reject(stand, "stalled");
         else if (result == IntentRunner.Result.DONE) {

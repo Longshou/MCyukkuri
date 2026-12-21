@@ -31,6 +31,7 @@ import java.util.Set;
 import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The living side of death (docs/FEATURES.md). Komicolle's overview ends on the dying wish "还想继续慢慢来……"
@@ -325,14 +326,18 @@ public final class GriefLife {
             if (entity.position().subtract(challenger.position()).horizontalDistanceSqr() > 36 || !seen) {
                 tauntTicks = 0;
                 if (at != null) {
-                    if (!approach.admits(entity, at)) { decision = "approach_blocked"; protectTicks = 160; return; }
-                    var target = challenger;
-                    var res = approach.tick("grief_protect", entity, at, 1.15,
-                            entity.level().getGameTime() + Math.max(1, 160 - protectTicks),
-                            () -> Senses.sees(entity, target) && entity.position().subtract(target.position()).horizontalDistanceSqr() <= 36);
-                    if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) {
-                        decision = "approach_blocked";
-                        protectTicks = 160;
+                    Vec3 ground = new Vec3(at.x, entity.getY(), at.z);
+                    Vec3 stand = SurfaceApproach.floor(entity, ground);
+                    if (stand == null) stand = ground;
+                    if (approach.admits(entity, stand)) {
+                        var target = challenger;
+                        var res = approach.tick("grief_protect", entity, stand, 1.15,
+                                entity.level().getGameTime() + Math.max(1, 160 - protectTicks),
+                                () -> Senses.sees(entity, target) && entity.position().subtract(target.position()).horizontalDistanceSqr() <= 36);
+                        if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) {
+                            decision = "approach_blocked";
+                            protectTicks = 160;
+                        }
                     }
                 }
                 return;

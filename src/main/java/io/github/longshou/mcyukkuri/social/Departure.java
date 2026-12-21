@@ -350,7 +350,7 @@ public final class Departure {
         if (stand == null) return;
         long now = entity.level().getGameTime();
         if (approachDeadline == 0) approachDeadline = now + APPROACH_WINDOW;
-        var result = approachWalk.tickAgainst("departure_approach", entity, stand, 1, approachDeadline,
+        var result = approachWalk.tick("departure_approach", entity, stand, 1, approachDeadline,
                 () -> ContactGeometry.inMouthReach(driver, entity), driver);
         if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) {
             approachGaveUp = true;
