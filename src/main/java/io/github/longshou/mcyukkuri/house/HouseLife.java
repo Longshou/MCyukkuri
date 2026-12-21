@@ -600,8 +600,10 @@ public final class HouseLife implements EcologyRoutine {
     /** The routine's one offer while it has a step planned or running. */
     public List<Desire> offers() {
         if (!offered()) return List.of();
+        var step = active ? phase : planned;
+        Object world = step == Phase.SCOUT || step == Phase.SNIFF ? scoutFact() : List.of(step, entity.blockPosition());
         return List.of(Desire.offer(DOMAIN, "routine", null, DriveWeights.of(DOMAIN, urgent() ? "routine_urgent" : "routine", urgent() ? 72 : 60), 0,
-                Tier.ORDINARY, () -> phase, () -> "house phase=" + (active ? phase : planned)));
+                Tier.ORDINARY, () -> world, () -> "house phase=" + step));
     }
     /** One tick of the running routine. */
     public ExecutorGate.Step stepGoal() {
