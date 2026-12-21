@@ -30,8 +30,7 @@ public final class WinteringLife {
     private final GoTo.Travel travel = new GoTo.Travel();
     private final GoTo.Travel mealTravel = new GoTo.Travel();
     private static final long STAY_TICKS = 400;
-    private record Budget(BlockPos bed, long deadline) {}
-    private Budget budget;
+    private final TaskDeadline<BlockPos> budget = new TaskDeadline<>();
     private long startedAt, deadline;
     private int mealTicks, yieldLeft;
     private long nextStay, nextMeal, probeAt;
@@ -108,12 +107,7 @@ public final class WinteringLife {
         if (!bed.equals(probe())) { probeAt = 0; nextStay = level().getGameTime() + 100; return false; }
         long now = level().getGameTime();
         target = bed; running = true; staying = false; startedAt = now;
-        if (budget != null && budget.bed().equals(bed)) {
-            deadline = budget.deadline();
-        } else {
-            deadline = now + STAY_TICKS;
-            budget = new Budget(bed, deadline);
-        }
+        deadline = budget.take(bed, now, STAY_TICKS);
         GameplayLog.limited(entity, "winter", "shelter.start", 1200, "shelter started bed={} nutrition={} energy={}",
                 target, entity.life().nutrition(), entity.life().energy());
         return true;
@@ -128,7 +122,7 @@ public final class WinteringLife {
         if (!canContinue()) { stop(); return ExecutorGate.Step.DONE; }
         if (level().getGameTime() >= deadline) {
             boolean wasStaying = staying;
-            budget = null;
+            budget.clear();
             stop();
             return wasStaying ? ExecutorGate.Step.DONE : ExecutorGate.Step.FAILED;
         }
@@ -138,7 +132,7 @@ public final class WinteringLife {
             BlockPos bed = target;
             var move = travel.tick("winter_shelter", entity, Vec3.atBottomCenterOf(bed), 1,
                     deadline, () -> reached(bed));
-            if (move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST) { budget = null; stop(); return ExecutorGate.Step.FAILED; }
+            if (move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST) { budget.clear(); stop(); return ExecutorGate.Step.FAILED; }
         }
         return ExecutorGate.Step.RUNNING;
     }
@@ -146,7 +140,7 @@ public final class WinteringLife {
         if (running) GameplayLog.limited(entity, "winter", "shelter.stop", 1200,
                 "shelter stopped bed={} staying={} elapsed={} nutrition={} energy={}",
                 target, staying, level().getGameTime() - startedAt, entity.life().nutrition(), entity.life().energy());
-        if (staying) budget = null;
+        if (staying) budget.clear();
         running = staying = false; target = null; startedAt = deadline = 0;
         nextStay = level().getGameTime() + 200;
         travel.stop();
@@ -240,7 +234,7 @@ public final class WinteringLife {
     }
     public void load(CompoundTag tag) {
         yielded = tag.getBoolean("Yielded"); yieldLeft = yielded ? Math.clamp(tag.getInt("YieldLeft"), 0, 40) : 0;
-        mealRoute = running = staying = false; target = null; budget = null; startedAt = deadline = 0; mealTicks = 0; nextStay = nextMeal = 0; pileSeen.forget(); travel.stop(); mealTravel.stop();
+        mealRoute = running = staying = false; target = null; budget.clear(); startedAt = deadline = 0; mealTicks = 0; nextStay = nextMeal = 0; pileSeen.forget(); travel.stop(); mealTravel.stop();
     }
     public Component observation() {
         String state = !usesWinterStores() ? "inactive" : mealRoute ? "meal" : running ? staying ? "staying" : "returning" : "available";
