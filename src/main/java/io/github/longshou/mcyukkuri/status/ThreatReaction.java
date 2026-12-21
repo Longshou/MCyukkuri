@@ -362,6 +362,10 @@ public final class ThreatReaction {
     }
 
     private void fright(LivingEntity danger, boolean notice, boolean startle, boolean expedition) {
+        fright(danger, notice, startle, expedition, false);
+    }
+
+    private void fright(LivingEntity danger, boolean notice, boolean startle, boolean expedition, boolean warning) {
         boolean predator = isPredatorThreat(danger);
         var stimulus = predator ? ExcitedLeak.Stimulus.PREDATOR : ExcitedLeak.Stimulus.SCARE;
         y.mind().felt(EmotionEvent.FRIGHTENED, stimulus);
@@ -376,7 +380,8 @@ public final class ThreatReaction {
         calmLostSince = 0;
         // Clear stale idle chatter when a real threat hits (T4), and match the body's own panic face (babies cry on alarm too).
         if (y.life().mealTicks() > 0) y.life().interrupt();
-        y.component(YukkuriComponents.MOUTH).spitForAlarm("threat");
+        // A guard's warning/shoo drives a thief off without making it spit what it just stole (Expulsion contract); real danger still spits.
+        if (!warning) y.component(YukkuriComponents.MOUTH).spitForAlarm("threat");
         y.interruptSpeech();
         if (expedition && (!notice || danger == perceived()))
             Performances.play(y, "fear.explore_danger", Facts.of(event).band(y.life().personality().temperament().is(Gate.TIMID) ? "timid" : "").to(danger));
@@ -401,17 +406,17 @@ public final class ThreatReaction {
             z.status().reactions().threat().heard(danger, now);
         }
     }
-    void heard(LivingEntity danger, long now) { heard(danger, now, HEARD); }
+    void heard(LivingEntity danger, long now) { heard(danger, now, HEARD, false); }
     /**
      * Someone chisels at this body frozen stiff: it takes no blow and answers nothing, but its kin within earshot learn who it is,
      * as for any strike on it (the one entry for every swing; the sight of the break itself is {@code FamilyLife#died}).
      */
     public void chiselled(LivingEntity actor) { warnKin(actor, true); }
-    /** A guard's visible warning or shoo. The threat goal can steer once the mouth is free to move. */
+    /** A guard's visible warning or shoo. The threat goal drives the body off without dropping loot already in its mouth. */
     public void warnedBy(LivingEntity guard) {
         long now = y.level().getGameTime();
         cooldownUntil = now;
-        heard(guard, now);
+        heard(guard, now, HEARD, true);
     }
     /** The one that just hurt this body: a bitten animal does not forget it at once, but a peer's blow is not a three-minute peril. */
     private void attackedBy(LivingEntity danger) {
@@ -554,7 +559,7 @@ public final class ThreatReaction {
         GameplayLog.event(y, "punishment", "victim actor={} incident={} response={} fear={} -> {} health={}",
                 actor.getUUID(), incident, name, before, y.life().personality().fear(actor.getUUID()), y.getHealth());
     }
-    private void heard(LivingEntity danger, long now, int window) {
+    private void heard(LivingEntity danger, long now, int window, boolean warning) {
         if(y.life().isSleeping())return;
         if (danger == y || !danger.isAlive()) return;
         // A report names one danger: a body already looking at another one keeps its eyes on that.
@@ -565,7 +570,7 @@ public final class ThreatReaction {
         boolean expedition = y.expedition().alarm();
         if (!fresh(danger, now)) return;
         know(danger, now);
-        if (now >= noticeUntil && stage == Stage.NONE) { noticeUntil = now + 400; fright(danger, true, false, expedition); }
+        if (now >= noticeUntil && stage == Stage.NONE) { noticeUntil = now + 400; fright(danger, true, false, expedition, warning); }
     }
 
     boolean wants() {
