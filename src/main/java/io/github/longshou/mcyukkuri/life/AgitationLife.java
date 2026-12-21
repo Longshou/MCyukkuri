@@ -240,7 +240,7 @@ public final class AgitationLife {
         var attacker = target;
         if (!entity.isAlive() || attacker == null || !attacker.isAlive() || attacker.level() != entity.level()
                 || attacker.agitation().phase() != Phase.ALICE_ACT || !heldAvailable()
-                || !(entity.motor().current() instanceof Pin.Held)) { release(false); return; }
+                || !(entity.motor().current() instanceof Pin.Held)) { release(); return; }
         entity.getNavigation().stop();
     }
 
@@ -253,7 +253,7 @@ public final class AgitationLife {
     /** Goal-side held presentation: pinned face-forward, bobbing with each thrust (1.12 label_2624). */
     private void tickHeldGoal() {
         var attacker = target;
-        if (attacker == null || !attacker.isAlive()) { release(false); return; }
+        if (attacker == null || !attacker.isAlive()) { release(); return; }
         entity.getNavigation().stop();
         // The pinned body keeps facing away from the hunter; no look-back.
         phaseTicks=attacker.agitation().actElapsed();
@@ -613,7 +613,7 @@ public final class AgitationLife {
             return;
         }
         // Fear is visible immediately. Running away ends the real pin, so that waits for release.
-        actSettled = data.createAftermath(target, entity, false) != null;
+        actSettled = data.createAftermath(target, entity) != null;
         encounterDescription = actSettled ? "素鸡立已结算：受袭者获得茎生胎次" : "最终胎次或人口检查拒绝，未产生胎次";
         GameplayLog.event(entity,"agitation","outcome target={} roll={} denominator={} created={}",
                 target.getUUID(),roll,SETTLE_CHANCE,actSettled);
@@ -623,7 +623,6 @@ public final class AgitationLife {
         boolean settled = actSettled;
         YukkuriEntity victim = target;
         entity.motor().cancel(motorOwner, "act_complete");
-        victim.agitation().release(true);
         entity.family().completedContact(victim, false);
         GameplayLog.event(entity,"agitation","contact ended target={} settled={} energy={} ticks={}",
                 victim.getUUID(),settled,entity.life().energy(),phaseTicks);
@@ -677,9 +676,11 @@ public final class AgitationLife {
     }
 
     /** Victim-side release; a body left without a settled burden says it survived (1.12 発情9). */
-    private void release(boolean completed) {
+    private void release() {
         if (phase != Phase.HELD) return;
         var attacker = target;
+        // The victim reads the end from the hunter it sees: its act ran out (relieved) rather than being broken off.
+        boolean completed = attacker != null && attacker.agitation().phase() == Phase.HEAT_RELIEVED;
         boolean settled = attacker != null && attacker.agitation().actSettled;
         float energyBefore=entity.life().energy();
         if (entity.motor().current() instanceof Pin.Held) entity.motor().cancel(entity.motor().owner(), "held_released");
@@ -694,7 +695,7 @@ public final class AgitationLife {
         }
         GameplayLog.event(entity,"agitation","released attacker={} settled={} completed={} phase={} energy={} -> {}",
                 attacker == null ? null : attacker.getUUID(),settled,completed,phase,energyBefore,entity.life().energy());
-        if ((completed || settled) && attacker.isAlive() && attacker.level() == entity.level()) entity.frightenFrom(attacker);
+        if ((completed || settled) && attacker != null && attacker.isAlive() && attacker.level() == entity.level()) entity.frightenFrom(attacker);
     }
 
     /** Clients receive only a presentation phase, clock and currently visible target; decisions stay here. */

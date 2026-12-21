@@ -544,16 +544,27 @@ public final class FamilyLife {
     }
     public boolean adopt(YukkuriEntity child) {
         if (!canAdopt(child)) return false;
+        // Offer only: the adopter checks there is room; the child takes the home up itself ({@link #takeFosterHome}).
         var care = FamilyNest.care(entity);
-        boolean foundHome = child.family().sharesHome(entity)
-                || (care != null ? child.life().assignHome(entity.life().home()) : child.habitat().takeInBy(entity));
-        if (!foundHome && entity.status().identity() == Identity.WILD_FAMILY) return false;
+        var shelter = entity.habitat().shelter();
+        if (entity.status().identity() == Identity.WILD_FAMILY && !child.family().sharesHome(entity)
+                && !(care != null ? care.canClaim(child) : shelter != null && shelter.owns(entity.getUUID()))) return false;
         FamilyData.get(level()).recordFoster(child, entity);
         headcount().memory().look(child);
         child.family().absence().observe();
         child.family().wait = 0;
         GameplayLog.event(entity, "family", "foster accepted child={}", child.getUUID());
         return true;
+    }
+    /** The fostered young's own side of being taken in (its deciding pass): shortly after the acceptance it takes up the foster parent's home when it sees her. */
+    public void takeFosterHome() {
+        if (entity.tickCount % 20 != 0 || adult()) return;
+        var record = foster();
+        if (record == null || level().getGameTime() - record.acceptedAt() > 1200
+                || !(level().getEntity(record.parent()) instanceof YukkuriEntity foster) || !isActiveFoster(foster)
+                || sharesHome(foster) || !Senses.sees(entity, foster)) return;
+        boolean taken = FamilyNest.care(foster) != null ? entity.life().assignHome(foster.life().home()) : entity.habitat().takeInBy(foster);
+        if (taken) GameplayLog.event(entity, "family", "foster home taken parent={}", foster.getUUID());
     }
     // ==== care duties ====
     public boolean caresFor(YukkuriEntity child) {
@@ -1494,11 +1505,17 @@ public final class FamilyLife {
                 && !entity.profile().houseBody() && !entity.profile().dangerToYukkuri()
                 && gestation==null && recovery==0 && !awaitingLanding && !birthDuty();
     }
-    /** Called only after a checked STEM reservation; the source gains no partner or care role. */
-    void receiveAftermath(UUID brood) {
-        endBreedingPeriod();gestation=brood;conceptions++;recovery=FamilyConfig.RECOVERY.get();
+    /** The victim's own side of an aftermath (its deciding pass): it carries the recorded STEM brood, and is hurt and frightened by it. The source gains no partner or care role. */
+    public void noticeAftermath() {
+        if(entity.tickCount%20!=0||!adult())return;
+        var brood=FamilyData.get(level()).unreceivedAftermath(entity.getUUID(),gestation);
+        if(brood==null)return;
+        endBreedingPeriod();gestation=brood.id;conceptions++;recovery=FamilyConfig.RECOVERY.get();
         spentStemCount=0;stemDrained=true;
-        stop();entity.setPersistenceRequired();entity.syncFamily();
+        stop();entity.setPersistenceRequired();
+        entity.life().applyEnvironment(0,0,8);entity.pet().addStress(25);
+        entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity,"fear.aftermath",Facts.of("afraid"));
+        entity.syncFamily();
     }
     public boolean growingStem(){
         var b=brood();

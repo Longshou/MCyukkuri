@@ -336,6 +336,13 @@ public final class FamilyData extends SavedData {
         Person person = identity == null ? null : people.get(identity);
         return person == null ? List.of() : List.copyOf(person.badgeAcquisitions);
     }
+    /** The live aftermath brood this mother has not yet taken up (it is not her current gestation). */
+    Brood unreceivedAftermath(UUID mother, UUID gestation) {
+        for (var brood : broods.values())
+            if (mother.equals(brood.mother) && brood.kind == BirthKind.STEM && brood.incidentSource != null && !brood.cancelled
+                    && !brood.complete() && !brood.id.equals(gestation)) return brood;
+        return null;
+    }
     public Brood brood(UUID id) { return id == null ? null : broods.get(id); }
     public Person register(YukkuriEntity entity) {
         GlobalPos position = GlobalPos.of(entity.level().dimension(), entity.blockPosition());
@@ -636,11 +643,11 @@ public final class FamilyData extends SavedData {
     private long aftermathSeed(YukkuriEntity victim,YukkuriEntity source) {
         return victim.getUUID().getMostSignificantBits()^source.getUUID().getLeastSignificantBits()^victim.family().conceptions()^0x41465445524cL;
     }
-    /** A real STEM reservation with biological ancestry but no invented partnership, care father or source reward. */
-    public Brood createAftermath(YukkuriEntity victim,YukkuriEntity source,boolean fleeImmediately) {
-        return createAftermath(victim,source,fleeImmediately,0);
+    /** A real STEM reservation with biological ancestry but no invented partnership, care father or source reward. It records the brood only; the victim takes its own side from it in its deciding pass ({@link #unreceivedAftermath}). */
+    public Brood createAftermath(YukkuriEntity victim,YukkuriEntity source) {
+        return createAftermath(victim,source,0);
     }
-    public Brood createAftermath(YukkuriEntity victim,YukkuriEntity source,boolean fleeImmediately,int startingCount) {
+    public Brood createAftermath(YukkuriEntity victim,YukkuriEntity source,int startingCount) {
         if(aftermathRefusal(victim,source,startingCount)!=null)return null;
         var level=(ServerLevel)victim.level();
         long seed=aftermathSeed(victim,source);
@@ -660,11 +667,6 @@ public final class FamilyData extends SavedData {
         }
         GrowthSize.assignBirthSizes(brood);
         broods.put(brood.id,brood);
-        victim.family().receiveAftermath(brood.id);
-        victim.life().applyEnvironment(0,0,8);victim.pet().addStress(25);
-        if(fleeImmediately)victim.frightenFrom(source);
-        victim.mind().felt(EmotionEvent.FRIGHTENED); Performances.play(victim, "fear.aftermath", Facts.of("afraid"));
-        victim.syncFamily();
         setDirty();
         GameplayLog.event(victim,"family","aftermath reserved brood={} source={} children={}",brood.id,source.getUUID(),count);
         return brood;

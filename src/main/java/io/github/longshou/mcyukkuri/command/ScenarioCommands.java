@@ -1078,8 +1078,9 @@ public final class ScenarioCommands {
         var data=FamilyData.get(c.getSource().getLevel());
         String reason=data.aftermathRefusal(victim,source,litter);
         if(reason!=null)return refused(c.getSource(),victim,"事后茎生场景",reason);
-        var brood=data.createAftermath(victim,source,true,litter);
+        var brood=data.createAftermath(victim,source,litter);
         if(brood==null)return refused(c.getSource(),victim,"事后茎生场景","状态已改变，未建立新的胎次");
+        victim.frightenFrom(source);
         tell(c.getSource().getLevel(),victim.position(),"[试玩场] 茎开始生长。每秒汲取营养，缺馅时消耗母油生命。",ChatFormatting.YELLOW);
         return done(c.getSource(),"事后状态已建立；可读取营养、生命和胎次进度。");
     }
