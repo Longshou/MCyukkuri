@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
@@ -51,6 +52,8 @@ public final class GroupInteractionGoal {
         boolean ended;
         /** The bout opens without the shared reaction (a contest or a keepsake snatch plays its own beats). */
         boolean silent;
+        /** The last push of the bout, waiting for the pushed body's own tick. */
+        Shove shove;
         Choice rule = Choice.ALLOW;
         String lastPushedFace = "";
         Bout(YukkuriEntity first, YukkuriEntity second, Kind kind) { this.first=first;this.second=second;this.kind=kind; }
@@ -167,11 +170,20 @@ public final class GroupInteractionGoal {
     static void shove(YukkuriEntity pushed, YukkuriEntity pusher) {
         shove(pushed, pusher, .13);
     }
+    /** The push is written into the shared bout; the pushed body moves itself by it on its own tick (takeShove). */
     static void shove(YukkuriEntity pushed, YukkuriEntity pusher, double strength) {
-        Vec3 direction=pushed.position().subtract(pusher.position()).multiply(1,0,1).normalize();
-        if(direction.lengthSqr()<.01)direction=new Vec3(1,0,0);
-        pushed.setDeltaMovement(direction.scale(strength));pushed.hurtMarked=true;
+        var shared=pusher.groupInteraction().bout;
+        if(shared!=null)shared.shove=new Shove(pushed,pusher.position(),strength);
     }
+    private void takeShove(Bout current) {
+        var push=current.shove;
+        if(push==null||push.pushed!=entity)return;
+        current.shove=null;
+        Vec3 direction=entity.position().subtract(push.from).multiply(1,0,1).normalize();
+        if(direction.lengthSqr()<.01)direction=new Vec3(1,0,0);
+        Motor.velocity(entity,direction.scale(push.strength),"bout_pushed");entity.hurtMarked=true;
+    }
+    private record Shove(YukkuriEntity pushed, Vec3 from, double strength) {}
     private boolean reserve(YukkuriEntity peer, Kind kind) { return reserve(peer, kind, false); }
     private boolean reserve(YukkuriEntity peer, Kind kind, boolean ownOpening) {
         if(bout!=null||peer.groupInteraction().bout!=null)return false;
@@ -204,6 +216,7 @@ public final class GroupInteractionGoal {
     /** The bout ended while this body was in it: it lets go of its own part (the relation, the face-off hand-off), on its own tick. */
     private void leave(Bout ended) {
         if(bout!=ended)return;
+        takeShove(ended);
         if(joined)entity.life().personality().releaseRelation((entity==ended.first?ended.second:ended.first).getUUID());
         else cooldown=2400;
         bout=null;defending=false;joined=false;
@@ -322,6 +335,7 @@ public final class GroupInteractionGoal {
     /** Whether the running bout still holds (the executor's {@code stillValid}). */
     public boolean canContinueToUse() { return valid(); }
     private void tick() {
+        if(bout!=null)takeShove(bout);
         if(!valid()){stop();return;}
         join();
         var current=bout;var peer=entity==current.first?current.second:current.first;
