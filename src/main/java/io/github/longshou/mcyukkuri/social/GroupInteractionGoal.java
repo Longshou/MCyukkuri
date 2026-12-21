@@ -49,6 +49,8 @@ public final class GroupInteractionGoal {
         long created;
         int ticks, contactTicks;
         boolean ended;
+        /** The bout opens without the shared reaction (a contest or a keepsake snatch plays its own beats). */
+        boolean silent;
         Choice rule = Choice.ALLOW;
         String lastPushedFace = "";
         Bout(YukkuriEntity first, YukkuriEntity second, Kind kind) { this.first=first;this.second=second;this.kind=kind; }
@@ -58,7 +60,7 @@ public final class GroupInteractionGoal {
     private final GoTo.Travel approach = new GoTo.Travel();
     private Bout bout;
     private int cooldown, scanWait;
-    private boolean defending;
+    private boolean defending, joined;
     public GroupInteractionGoal(YukkuriEntity entity) { this.entity=entity;defense=new PeerDefense(entity); }
     public PeerDefense defense() { return defense; }
     public void interrupt() { stop(); defense.stop(); }
@@ -100,6 +102,7 @@ public final class GroupInteractionGoal {
         defense.clock();
         if(cooldown>0)cooldown--;if(scanWait>0)scanWait--;
         if(active()&&!valid())stop();
+        else if(bout!=null&&bout.ended)leave(bout);
     }
     public CompoundTag save() { var tag=new CompoundTag();tag.putInt("Cooldown",cooldown);return tag; }
     public void load(CompoundTag tag) { interrupt();cooldown=Math.clamp(tag.getInt("Cooldown"),0,24000); }
@@ -171,24 +174,43 @@ public final class GroupInteractionGoal {
     }
     private boolean reserve(YukkuriEntity peer, Kind kind) { return reserve(peer, kind, false); }
     private boolean reserve(YukkuriEntity peer, Kind kind, boolean ownOpening) {
+        if(bout!=null||peer.groupInteraction().bout!=null)return false;
         if(kind!=Kind.SUMO&&kind!=Kind.CONTEST&&(!space(entity)||!space(peer)))return false;
-        entity.social().stop();peer.social().stop();
+        // The bout is one shared record; this body opens it, the peer is named in it and joins it on its own tick (join).
         bout=new Bout(entity,peer,kind);peer.groupInteraction().bout=bout;bout.created=level().getGameTime();
-        entity.life().personality().protectRelation(peer.getUUID());peer.life().personality().protectRelation(entity.getUUID());
-        cooldown=peer.groupInteraction().cooldown=2400;
-        // A contest and a keepsake snatch own their opening beats; other bouts open with this shared reaction.
-        if(kind!=Kind.CONTEST&&!ownOpening) {
-            if (kind == Kind.SUMO) {
-                Performances.play(entity, "joy.sumo_start", Facts.of("sumo_start"));
-                Performances.play(peer, "joy.sumo_start", Facts.of("sumo_start"));
-            } else {
-                Performances.play(entity, "fear.bout_opened", Facts.of("mine"));
-                peer.mind().felt(EmotionEvent.FRIGHTENED);
-                Performances.play(peer, "fear.bout", Facts.of("afraid"));
-            }
-        }
+        bout.silent=kind==Kind.CONTEST||ownOpening;
+        join();
         GameplayLog.event(entity, "social", "bout reserved kind={} peer={}", kind, peer.getUUID());
         return true;
+    }
+    /** This body's own side of entering the bout: it stands down its social, guards the relation, takes the cooldown and plays its opening. */
+    private void join() {
+        if(joined||bout==null)return;
+        joined=true;
+        var current=bout;var kind=current.kind;boolean opener=entity==current.first;
+        var peer=opener?current.second:current.first;
+        entity.social().stop();
+        entity.life().personality().protectRelation(peer.getUUID());
+        cooldown=2400;
+        // A contest and a keepsake snatch own their opening beats; other bouts open with this shared reaction.
+        if(current.silent)return;
+        if (kind == Kind.SUMO) Performances.play(entity, "joy.sumo_start", Facts.of("sumo_start"));
+        else if (opener) Performances.play(entity, "fear.bout_opened", Facts.of("mine"));
+        else {
+            entity.mind().felt(EmotionEvent.FRIGHTENED);
+            Performances.play(entity, "fear.bout", Facts.of("afraid"));
+        }
+    }
+    /** The bout ended while this body was in it: it lets go of its own part (the relation, the face-off hand-off), on its own tick. */
+    private void leave(Bout ended) {
+        if(bout!=ended)return;
+        if(joined)entity.life().personality().releaseRelation((entity==ended.first?ended.second:ended.first).getUUID());
+        else cooldown=2400;
+        bout=null;defending=false;joined=false;
+        entity.getNavigation().stop();
+        // A planted face-off (a contest, not a bully strike or a sumo prepare) hands off to whatever walks the body off next;
+        // that very first route turns fully to its heading before stepping, the same guarantee a yielder resuming gets.
+        if(ended.kind==Kind.CONTEST&&entity.getNavigation() instanceof YukkuriGroundNavigation g)g.armFaceFirst();
     }
     // ---- executor surface: offers are pure; the bout, its rolls and its opening beats are committed by beginOffer
 
@@ -301,6 +323,7 @@ public final class GroupInteractionGoal {
     public boolean canContinueToUse() { return valid(); }
     private void tick() {
         if(!valid()){stop();return;}
+        join();
         var current=bout;var peer=entity==current.first?current.second:current.first;
         entity.getLookControl().setLookAt(peer,30,30);
         if(current.kind==Kind.CONTEST) {
@@ -503,18 +526,15 @@ public final class GroupInteractionGoal {
 
     public void stop() {
         approach.stop();
-        var current=bout;bout=null;defending=false;
-        if(current!=null&&!current.ended){current.ended=true;
+        var current=bout;
+        if(current==null)return;
+        // The one ending of the shared record; each body lets go of its own part (the peer on its own next tick).
+        if(!current.ended){current.ended=true;
             if(current.contest!=null)current.contest.abandon();
             GameplayLog.event(current.first, "social", "bout ended kind={} peer={} elapsed={} contact={} protected={}",
                     current.kind, current.second.getUUID(), current.ticks, current.contactTicks,
                     current.protectedPeer == null ? null : current.protectedPeer.getUUID());
-            for(var e:List.of(current.first,current.second)) {
-            e.life().personality().releaseRelation((e == current.first ? current.second : current.first).getUUID());
-            e.groupInteraction().bout=null;e.groupInteraction().defending=false;e.getNavigation().stop();
-            // A planted face-off (a contest, not a bully strike or a sumo prepare) hands off to whatever walks the body off next;
-            // that very first route turns fully to its heading before stepping, the same guarantee a yielder resuming gets.
-            if(current.kind==Kind.CONTEST&&e.getNavigation() instanceof YukkuriGroundNavigation g)g.armFaceFirst();
-        }}
+        }
+        leave(current);
     }
 }
