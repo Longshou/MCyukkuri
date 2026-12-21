@@ -277,7 +277,7 @@ public final class IndependenceLife extends DriveGoal {
     @Override public void end(String why) { haltTask(); }
 
     private void beginTask() {
-        running = true; elapsed = contact = departTicks = lookBackTicks = 0; target = progress = null; stalled = 0; said = false; sobbing = false;
+        running = true; elapsed = contact = departTicks = lookBackTicks = 0; target = null; approachWalk.stop(); said = false; sobbing = false;
         if (task == Task.SEE_OFF) {
             GameplayLog.event(entity, "independence", "see off started child={}", seeing);
             return;
@@ -364,7 +364,8 @@ public final class IndependenceLife extends DriveGoal {
             double reach = touch - SurfaceApproach.ARRIVAL;
             if (target != null && target.distanceToSqr(parent.position()) > reach * reach) {
                 stands.retire(target);
-                target = progress = null;
+                target = null;
+                approachWalk.stop();
             }
             if (target == null) target = standNear(parent, touch - .10, at -> Math.abs(at.y - parent.getY()) <= .35
                     && at.distanceToSqr(parent.position()) <= reach * reach);
@@ -427,7 +428,7 @@ public final class IndependenceLife extends DriveGoal {
 
     /** The exchange is decided at the first word, from both their values. */
     private void begin(YukkuriEntity parent, boolean close) {
-        said = true; touching = close; contact = 0; stalled = 0; target = progress = null;
+        said = true; touching = close; contact = 0; target = null; approachWalk.stop();
         stands.clear();
         var t = entity.life().personality().temperament();
         int own = t.attachment(), theirs = parent.life().personality().attachment();
@@ -726,6 +727,6 @@ public final class IndependenceLife extends DriveGoal {
         visits = Math.max(0, tag.getInt("Visits"));
         parentWait = tag.contains("ParentWait") ? tag.getInt("ParentWait") : -1;
         task = Task.NONE; running = false; visitor = null; elapsed = contact = 0; loadGrace = 100;
-        target = progress = null; stalled = 0; stands.clear();
+        target = null; approachWalk.stop(); stands.clear();
     }
 }
