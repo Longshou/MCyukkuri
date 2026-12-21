@@ -71,6 +71,9 @@ final class Courtship {
     /** Called before FamilyLife drops its task/target. Cap and path failures never earn a comeback. */
     void reset() {
         var peer=o.target();
+        // Stopped from outside between the initiator's result and its own tick: it still settles its own side of the contact.
+        var result=pendingEnded();
+        if(result!=null)settleContact(result,peer,result.peerRuleOwner());
         if(o.task()==Task.COURT&&peer!=null&&o.entity().isAlive()) {
             if(declinedRound){askedUntilBy=peer.getUUID();askedUntil=o.level().getGameTime()+REFUSAL_PAUSE;}
             else if(failed==null&&(courtLoopTicks==0||courtContactTicks<=requiredTicks()))
@@ -462,13 +465,13 @@ final class Courtship {
             var brood=FamilyData.get(o.level()).conceive(mother,father,mother.family().naturalBirthKind(father),GlobalPos.of(o.level().dimension(),mother.family().birthAnchor()));
             if(brood!=null)PetPrivileges.voluntaryBrood(brood.id, mother, father);
             // The meeting's result is one shared record; each side reads it and settles its own state on its own tick.
-            ended=new Ended(mother.getUUID(),brood!=null,motherHeat,fatherHeat,contactTick,receivingRuleOwner,o.level().getGameTime());
+            ended=new Ended(mother.getUUID(),peer.getUUID(),brood!=null,motherHeat,fatherHeat,contactTick,receivingRuleOwner,o.level().getGameTime());
             concludeContact(ended,peer,initiatingRuleOwner);
         }
     }
 
     /** What the contact came to, written once by the initiator at the peak and read by both sides; it is never edited afterwards. */
-    private record Ended(UUID mother, boolean conceived, boolean motherHeat, boolean fatherHeat, int ticks, UUID peerRuleOwner, long at) {}
+    private record Ended(UUID mother, UUID receiver, boolean conceived, boolean motherHeat, boolean fatherHeat, int ticks, UUID peerRuleOwner, long at) {}
     private Ended ended;
     /** A side that has not yet settled the meeting's result still sees it for this long (the peer reads it on its next tick). */
     private static final int ENDED_WINDOW=20;
@@ -478,7 +481,7 @@ final class Courtship {
         var peer=o.target();
         if(o.task()!=Task.RECEIVE_COURT||peer==null)return null;
         var e=peer.family().courtship().ended;
-        return e==null||settled==e||o.level().getGameTime()-e.at()>ENDED_WINDOW?null:e;
+        return e==null||settled==e||!o.entity().getUUID().equals(e.receiver())||o.level().getGameTime()-e.at()>ENDED_WINDOW?null:e;
     }
     private Ended settled;
     /** The meeting is over and this side still owes its own settling: nothing else may cut that tick short. */
@@ -486,6 +489,10 @@ final class Courtship {
 
     /** Each side settles only itself: its breeding period, its relief, its reaction, its own rule breach, then ends its own court task. */
     private void concludeContact(Ended e, YukkuriEntity peer, UUID ruleOwner) {
+        settleContact(e,peer,ruleOwner);
+        o.stop();
+    }
+    private void settleContact(Ended e, YukkuriEntity peer, UUID ruleOwner) {
         var body=o.entity();settled=e;
         boolean mother=body.getUUID().equals(e.mother());
         if(e.conceived())body.agitation().completePair(mother,mother?e.motherHeat():e.fatherHeat());
@@ -500,7 +507,7 @@ final class Courtship {
         GameplayLog.event(body,"family","courtship contact ended partner={} mother={} father={} ticks={} conceived={} unauthorized={}",
                 peer.getUUID(),motherBody.getUUID(),fatherBody.getUUID(),e.ticks(),e.conceived(),breached);
         body.social().noteContact(peer);
-        o.stop();o.waitTicks(200);
+        o.waitTicks(200);
     }
 
     /**
