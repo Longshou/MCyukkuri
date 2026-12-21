@@ -1109,6 +1109,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             if (!level().isClientSide && isAlive()) {
                 status().observeKin();
                 if (!inert()) goals.updateInputs();
+                groupInteraction.takePush();
+                woundComfort().decide();
             }
             super.aiStep();
         } finally { BodyDriver.deciding(wasDeciding); }
