@@ -201,7 +201,8 @@ public final class Headcount {
             if (episode.account == Account.LEFT_RETURN && !body().isPassenger() && !away(id, episode)
                     && pull(id) >= 1 && !a.counted()) reopen(id, episode, "return");
             if (episode.account == Account.OUT) {
-                if (!a.contact() && (!a.visible() || at != null && body().blockPosition().distSqr(at) > 64))
+                if (!a.contact() && (at != null && body().blockPosition().distSqr(at) > 64
+                        || !a.visible() && now() - episode.leftAt >= 300))
                     episode.apart = true;
                 if (e.cry() > episode.leftAt) reopen(id, episode, "cry");
                 else if (outOverdue(id)) reopen(id, episode, "out_overdue");
