@@ -2188,7 +2188,12 @@ public final class FamilyLife {
     }
     private boolean followingOnMarch(YukkuriEntity child) {
         return child.family().familyTravelling() && child.family().task == Task.FOLLOW
-                && child.family().target == entity && !child.getNavigation().isDone();
+                && child.family().target == entity && Senses.sees(entity, child) && walking(child);
+    }
+    /** What the parent sees of a body: it is moving along the ground this tick. */
+    private static boolean walking(YukkuriEntity other) {
+        double dx = other.getX() - other.xo, dz = other.getZ() - other.zo;
+        return dx * dx + dz * dz > 1e-5;
     }
     /** Where a follower walks to: a parent's own gathering stand, the caller it hears (hearing counts as seeing), the body it sees
      *  now, else the place it last saw it (the companion memory); null when it has no idea where the other is. */
