@@ -437,7 +437,8 @@ public final class GarbageSearch implements MotorOwner {
     }
     private SurfaceApproach.Result walk() {
         if (phase == Phase.RETREAT) return SurfaceApproach.retreatResult(body, aim, null, 1);
-        return switch (travel.tick("garbage_walk", body, aim, 1, deadline, () -> SurfaceApproach.arrived(body, aim))) {
+        var goal = aim;
+        return switch (travel.tick("garbage_walk", body, goal, 1, deadline, () -> SurfaceApproach.arrived(body, goal))) {
             case DONE -> SurfaceApproach.Result.ARRIVED;
             case RUNNING -> SurfaceApproach.Result.MOVING;
             default -> SurfaceApproach.Result.BLOCKED;
@@ -458,9 +459,9 @@ public final class GarbageSearch implements MotorOwner {
         if (phase == null) return;
         body.motor().cancel(this, "garbage_ended");
         if (phase == Phase.CARRY || rummaging()) putDownScrap();
+        travel.stop();
         point = null; aim = null; phase = null; rams = 0;
         braid = null; braidContact = null; stroke = null;
-        travel.stop();
         SurfaceApproach.stopWalking(body);
     }
 }
