@@ -96,7 +96,7 @@ add('wound_sources','body','用真实武器和环境造成伤','用真实武器�
     '先看右后追咬，再逐类手动操作。针和钩贴在各自刺出的伤口。扎针后走开超过 5 格等 20 秒再回来，看针仍在原处。双手空着右键个体拔针，听脱针声并看生存模式的原针从伤处落下，创造模式可在物品栏找到原针。在台上再点一次松绑。离开固定台使用吊钩需要顶板。剪发和剪饰物看头部掉落并听剪声。清场恢复地形与实体。',[
         *[yk('reimu',dx,dz,name,label=label,nutrition=90,energy=95,lead=i==0) for i,(name,dx,dz,label) in enumerate(_source_cases)],
         box(10,-1,7,20,5,17,'minecraft:glass','hollow'),
-        yk('reimu',15,11,'bite_target',label='真实追咬猎物',nutrition=70,energy=95)],
+        yk('reimu',15,11,'bite_target',label='真实追咬猎物',nutrition=70,energy=95,uuid=uid('wound_sources','bite_target'))],
     late=[yk('remilia',15,15,'bite_hunter',label='饥饿捕食种',nutrition=10,energy=95)],
     env=DAY,vantage=(0,17),give=['minecraft:wooden_sword','minecraft:stick','minecraft:bow','minecraft:arrow 16',
         'minecraft:trident','minecraft:sand 4','minecraft:cactus 4','minecraft:pointed_dripstone 4','minecraft:tnt 2','minecraft:redstone_torch 2',
