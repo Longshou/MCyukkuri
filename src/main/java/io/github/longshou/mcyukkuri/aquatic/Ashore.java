@@ -186,7 +186,15 @@ final class Ashore implements Intent {
     }
     @Override public boolean ownsBodyInWater() { return reclaim() && waterTried; }
     @Override public long deadline() { return started + (reclaim() ? RECLAIM : purpose == Purpose.CALL ? CALL : COME); }
-    @Override public Commitment commitment() { return reclaim() || purpose == Purpose.CALL ? Commitment.SOFT : Commitment.HARD; }
+    @Override public Commitment commitment() {
+        if (reclaim() || purpose == Purpose.CALL) return Commitment.SOFT;
+        var hat = AquaticLife.hat(owner);
+        // Only the bounded landing transition (unseated on the hull, or releasing a carried/head rider once ashore) is HARD.
+        if (hat != null && AquaticLife.aboard(owner, hat) && !hat.settled(owner)
+                || AquaticLife.ashore(owner) && (AquaticLife.carried(owner) != null || !owner.getPassengers().isEmpty()))
+            return Commitment.HARD;
+        return Commitment.SOFT;
+    }
 
     @Override public boolean satisfied() {
         if (owner.motor().current() != null && !owner.motor().current().interruptible()) return false;
