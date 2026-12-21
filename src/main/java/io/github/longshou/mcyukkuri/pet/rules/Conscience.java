@@ -789,6 +789,7 @@ public final class Conscience {
             // The face is the pet's from this very tick (the song's or the chewing's face is cut); the goal takes over once the pet is free.
             Performances.play(pet, "fear.caught_rule", Facts.of(""));
             witnessDiscipline(guiltyOwner(), guilt, denied, false);
+            pet.drive().urgent();
         }
         GameplayLog.event(pet, "rules", "caught rule={} evidence={} owner={} entrance={}", guilt.key(), evidence, guiltOwner, catchEntrance);
     }
