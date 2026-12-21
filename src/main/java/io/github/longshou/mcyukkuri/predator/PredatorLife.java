@@ -2947,6 +2947,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if(task!=Task.LAND)GameplayLog.event(animal,"predator","landing started; previous_task={} prey={} elapsed={} energy={}",
                 task,prey==null?"none":prey.getUUID(),ticks,animal.life().energy());
         if (task != Task.LAND || avoid != null && !avoid.equals(landingAvoid) || !Objects.equals(avoidPad, landingAvoidPad)) {
+            if (task != Task.LAND) ticks = 0;
             visiting = null;
             landingStand = null;
             refusedStands.clear();
@@ -3149,7 +3150,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (!runnable() || timedOut) {
             if (timedOut && task == Task.VISIT_YOUNG && tending == null) rememberBlockedVisit("timeout");
             GameplayLog.event(animal,"predator","activity cancelled; reason={} elapsed={}",timedOut?"timeout":"not_ready",ticks);
-            stop(); return;
+            stop(timedOut && task == Task.LAND); return;
         }
         if (task.needsLanding(animal.life().energy()) && !finishing()) {
             if (task == Task.SEARCH_YOUNG) endYoungSearch();
@@ -3740,7 +3741,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 task,next,prey==null?"none":prey.getUUID(),ticks);
         task=next;
     }
-    public void stop() {
+    public void stop() { stop(false); }
+    private void stop(boolean forceLanding) {
         play.endPlay("interrupted");
         endPadPush();
         if (animal.motor().owner() == carryOwner) animal.motor().cancel(carryOwner, "carry_stopped");
@@ -3774,7 +3776,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             var held = carriedYoung();
             if (held != null) animal.family().carry().finish(held, "carry_interrupted");
         }
-        if (animal.predatorFlying() && !dryLanded() && canSustainFlight()) {
+        if (!forceLanding && animal.predatorFlying() && !dryLanded() && canSustainFlight()) {
             cancelNestSearch();
             if (task != Task.LAND) {
                 pendingRest = 0; restTicks = 0; eatRemains = null;

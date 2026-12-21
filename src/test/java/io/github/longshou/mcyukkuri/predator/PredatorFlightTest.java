@@ -84,6 +84,8 @@ class PredatorFlightTest {
             assertTrue(task.needsLanding(14.99));
         }
         assertFalse(PredatorFlight.Task.LAND.needsLanding(10));
+        assertFalse(PredatorFlight.Task.LAND.timedOut(PredatorFlight.OTHER_TASK_LIMIT));
+        assertTrue(PredatorFlight.Task.LAND.timedOut(PredatorFlight.OTHER_TASK_LIMIT + 1));
         assertFalse(PredatorFlight.Task.GUARD_YOUNG.needsLanding(10));
         assertFalse(PredatorFlight.Task.GUARD_YOUNG.timedOut(2000));
         assertTrue(PredatorFlight.Task.SEARCH_PREY.needsLanding(14.99));

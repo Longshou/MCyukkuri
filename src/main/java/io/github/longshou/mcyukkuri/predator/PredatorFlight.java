@@ -38,7 +38,7 @@ final class PredatorFlight {
         /** The beats nothing may cut in the middle, each bounded by its own physics or limit: a dive, a meal, young held in the beak. */
         boolean indivisible() { return this==DIVE || this==THREAT_DIVE || this==EAT || this==CARRY_YOUNG || this==DELIVER; }
         boolean timedOut(int ticks) {
-            if (this==NONE || this==LAND || this==FOUND || this==PERCH || this==PROWL || this==GUARD_YOUNG) return false;
+            if (this==NONE || this==FOUND || this==PERCH || this==PROWL || this==GUARD_YOUNG) return false;
             return ticks>(this==FIRST_FLIGHT?FIRST_FLIGHT_LIMIT:pursuit()?1200:OTHER_TASK_LIMIT);
         }
     }
