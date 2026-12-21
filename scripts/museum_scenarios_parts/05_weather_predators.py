@@ -1662,12 +1662,12 @@ def _explorers(scene):
     stage = 'child'
     # The family lives in the den: the captain and her sibling scout stand just outside its door (the doorway faces the trail), the mother
     # is inside beside her sleeping baby. The dangerous walk's pair stands in the open as before.
-    cx, cz = (-19, 2) if scene == 'marisa_explore' else (-12, 1)
+    cx, cz = (-18, 2) if scene == 'marisa_explore' else (-12, 1)
     mother = kin_of(Mother=uid(scene, 'parent')) if scene == 'marisa_explore' else ''
     return [yk('marisa', cx, cz, 'captain', uuid=uid(scene, 'captain'), lead=True, label='队长', yaw=-90, stage=stage,
                boldness=85, intelligence=75, kin=mother,
                self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
-            yk('marisa', cx + 2 if scene == 'marisa_explore' else cx + 1, 2 if scene == 'marisa_explore' else 0, 'scout', kin=mother, uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage=stage,
+            yk('marisa', cx + 1 if scene == 'marisa_explore' else cx + 1, 2 if scene == 'marisa_explore' else 0, 'scout', kin=mother, uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage=stage,
                boldness=75, intelligence=80, self_control=92, **pair_ready())]
 
 
@@ -1977,24 +1977,26 @@ def _explore_lost_trace(window, trace):
 
 
 _lost = 'marisa_explore_lost'
-_lost_den, _ = den(_trip_x - 18, _trip_z)
+_lost_den, _ = den(_trip_x - 24, _trip_z)
 add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '走散判定、哭喊求救与独自折返',
     '两只小子油魔理沙结伴离开洞口向东走，队长先拐过土埂看不见后，落后的妹妹记住的最后位置卡在拐角，'
     '超过记忆时间便判为走散，哭喊着找亲油并独自折返回家。',
     '约两分钟', [
         *_lost_den,
-        yk('reimu', -18, -2, 'parent', label='亲油', uuid=uid(_lost, 'parent'), yaw=0, boldness=18, attachment=95),
-        yk('marisa', -14, 1, 'captain', uuid=uid(_lost, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
+        yk('reimu', -24, -2, 'parent', label='亲油', uuid=uid(_lost, 'parent'), yaw=0, boldness=18, attachment=95),
+        yk('marisa', -10, 1, 'captain', uuid=uid(_lost, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
            boldness=85, intelligence=75, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')),
            extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
-        yk('marisa', -13, 0, 'scout', uuid=uid(_lost, 'scout'), label='走散的魔理沙', yaw=90, stage='child',
+        yk('marisa', -18, 1, 'scout', uuid=uid(_lost, 'scout'), label='走散的魔理沙', yaw=-90, stage='child',
            boldness=75, intelligence=80, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')), **pair_ready()),
-        # Fenced trail around a solid dirt ridge: the captain's pathfinder curves behind the ridge, hiding her from the trailing scout.
-        box(-16, 0, -4, 26, 0, -4, 'minecraft:oak_fence'),
-        box(-16, 0, -4, -16, 0, 5, 'minecraft:oak_fence'),
-        box(-16, 0, 5, -2, 0, 5, 'minecraft:oak_fence'),
-        box(0, 0, -2, 3, 2, 2, 'minecraft:dirt'), box(0, 3, -2, 3, 3, 2, 'minecraft:grass_block')],
-    at_spawn=[home('parent', -18, -1), home('captain', -18, -1), home('scout', -18, -1),
+        # Keep the eastbound trail straight around a tall dirt bend right ahead of the captain:
+        # starting 8 blocks apart (still in JOIN_REACH), the captain rounds the corner out of the scout's sight.
+        box(-27, 0, -5, 26, 0, -5, 'minecraft:oak_fence'),
+        box(-27, 0, -5, -27, 0, 5, 'minecraft:oak_fence'),
+        box(-27, 0, 5, 26, 0, 5, 'minecraft:oak_fence'),
+        box(-7, 0, 0, -5, 2, 4, 'minecraft:dirt'), box(-7, 3, 0, -5, 3, 4, 'minecraft:grass_block'),
+        box(-1, 0, -3, 1, 2, 1, 'minecraft:dirt'), box(-1, 3, -3, 1, 3, 1, 'minecraft:grass_block')],
+    at_spawn=[home('parent', -24, -1), home('captain', -24, -1), home('scout', -24, -1),
               f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("captain")} {sel("parent")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("parent")} 15'],
@@ -2047,7 +2049,7 @@ add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '目击同伴�
         box(-15, 0, -2, -15, 0, 4, 'minecraft:oak_fence'),
         box(-15, 0, 4, -6, 0, 4, 'minecraft:oak_fence'),
         box(-5, 0, 2, -4, 2, 10, 'minecraft:dirt'), box(-5, 3, 2, -4, 3, 10, 'minecraft:grass_block'),
-        yk('remilia', 9, 1, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, nutrition=18, energy=95)],
+        yk('remilia', 22, 1, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, nutrition=18, energy=95)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("captain")} 15'],
     env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),
