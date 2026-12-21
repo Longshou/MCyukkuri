@@ -28,7 +28,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
@@ -210,10 +209,9 @@ public final class SettlementDuties {
         elapsed = 0; held = plan.target(); heldTask = task = plan.task(); item = plan.item(); heap = plan.heap(); toilet = plan.toilet();
         workCenter = plan.workCenter();
         if (task == Task.RETREAT) {
-            Vec3 away = DefaultRandomPos.getPosAway(entity, 10, 2, plan.other().position());
-            if (away == null || !local(BlockPos.containing(away)) || !entity.life().dryStand(BlockPos.containing(away))
-                    || !entity.life().reachable(BlockPos.containing(away), false)) { stop(); return false; }
-            destination = BlockPos.containing(away);
+            var route = entity.status().reactions().threat().flight().retreatRoute(plan.other().position(), 10);
+            if (route == null || !local(route.getTarget()) || !entity.life().dryStand(route.getTarget())) { stop(); return false; }
+            destination = route.getTarget();
             return true;
         }
         destination = plan.destination();
