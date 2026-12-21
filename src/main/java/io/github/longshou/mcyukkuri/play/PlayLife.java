@@ -429,7 +429,7 @@ public final class PlayLife {
      */
     public void contested(PlayBlockEntity target, boolean won, UUID rival) {
         cooldown = won ? Contest.GLOAT_TICKS : LOSS_COOLDOWN;
-        if (!won) rememberGiveUp(target.getBlockPos(), 0);
+        if (!won) rememberGiveUp(target.getBlockPos(), LOSS_COOLDOWN);
         if (won) {
             wonStation = target;
             wonUntil = StationWin.until(entity.level().getGameTime(), Contest.GLOAT_TICKS);
