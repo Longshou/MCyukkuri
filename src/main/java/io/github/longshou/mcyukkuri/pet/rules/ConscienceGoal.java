@@ -171,7 +171,7 @@ public final class ConscienceGoal extends DriveGoal {
             if (entry.verdict() != null) continue;
             var candidate = candidateFor(pet, owner, entry);
             if (candidate == null) continue;
-            String blocked = candidate.style() == ArcStyle.CONFESS ? confessBlock(pet) : broodBlock(pet);
+            String blocked = candidate.style() == ArcStyle.CONFESS ? confessBlock(pet) : broodBlock(pet, candidate.style() == ArcStyle.HIDE);
             if (blocked != null) continue;
             if (candidate.style() == ArcStyle.CONFESS ? !conscience.guiltDue() : !conscience.responseDue()) continue;
             if (conscience.mayApproach(entry)) return true;
@@ -180,9 +180,9 @@ public final class ConscienceGoal extends DriveGoal {
     }
 
     /** Why the pet cannot answer its secret brood just now (null when it can): the first of the body's own commitments. */
-    private String broodBlock() { return broodBlock(pet); }
+    private String broodBlock() { return broodBlock(pet, style == ArcStyle.HIDE); }
 
-    private static String broodBlock(YukkuriEntity pet) {
+    private static String broodBlock(YukkuriEntity pet, boolean hide) {
         if (BehaviorContinuity.emergency(pet)) return "emergency";
         if (pet.hurtTime != 0) return "hurt";
         if (pet.isPassenger()) return "passenger";
@@ -193,8 +193,8 @@ public final class ConscienceGoal extends DriveGoal {
         if (pet.life().isSleeping()) return "sleeping";
         if (pet.house().active()) return "house";
         if (pet.family().carry().carrying()) return "carrying";
-        if (!pet.family().yieldsToComfort()) return "comfort_task";
-        return pet.family().hasUrgentlyHungryChild() ? "hungry_child" : null;
+        if (!hide && !pet.family().yieldsToComfort()) return "comfort_task";
+        return !hide && pet.family().hasUrgentlyHungryChild() ? "hungry_child" : null;
     }
 
     /**
@@ -244,7 +244,7 @@ public final class ConscienceGoal extends DriveGoal {
             if (!young.childhood().shouldStayWithParents()) continue;
             // A confessing parent owns up on its own account: its young's meal or mood is no part of the plea.
             if (style == ArcStyle.CONFESS) continue;
-            if (!young.childhood().firstMealDone() || young.life().nutrition() < 30 || young.isPanicking()) return null;
+            if (style != ArcStyle.HIDE && (!young.childhood().firstMealDone() || young.life().nutrition() < 30) || young.isPanicking()) return null;
             if (style == ArcStyle.HIDE && (ParentCarry.needsCarry(young) || young.isPassenger()
                     || young.life().isSleeping() || pet.distanceToSqr(young) > 36)) return null;
             if (child == null || pet.distanceToSqr(young) < pet.distanceToSqr(child)) child = young;
@@ -328,7 +328,7 @@ public final class ConscienceGoal extends DriveGoal {
             if (pet.distanceToSqr(owner) > 256) return "owner_away";
             if (style != ArcStyle.HIDE && !watched()) return "owner_not_looking";
             if (child != null && (!child.isAlive() || child.level() != pet.level())) return "child_gone";
-            if (child != null && (child.life().nutrition() < 30 || child.isPanicking())) return "child_in_need";
+            if (child != null && (style != ArcStyle.HIDE && child.life().nutrition() < 30 || child.isPanicking())) return "child_in_need";
             return null;
         }
         if (!pet.pet().conscience().undiscovered()) return "found_out";
