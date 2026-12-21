@@ -196,6 +196,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
     }
 
     @Override protected boolean eligible() {
+        if (entity.drive().activeGoal() == this) return stillValid();
         if (!carried().isEmpty()) return blockedDropAt == null && canCollect();
         boolean looking = entity.expedition().seeking();
         if (entity.expedition().active() ? !looking : !entity.family().adult()) return false;
