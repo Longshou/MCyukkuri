@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -375,8 +376,10 @@ public final class ExpeditionDrive extends DriveGoal {
         return Facts.of("explore_depart").band(!leading() && traits().is(Gate.BOLDISH) ? "bold" : "");
     }
 
+    /** A rally stays open longer than Drive's ordinary sustain window so a listener finishing a stroll can still answer. */
+    private static final int CALL_WINDOW = DriveMath.SUSTAIN_EVALUATIONS * DriveMath.EVALUATE_EVERY + 40;
     /** Whether this captain's rally is still in the air (a hearer perceives it herself, see {@link #heardCall}). */
-    private boolean calling() { return rallyAt >= 0 && now() - rallyAt <= 40 && leading(); }
+    private boolean calling() { return rallyAt >= 0 && now() - rallyAt <= CALL_WINDOW && leading(); }
 
     /** Whether this captain's party is still setting out: someone who was busy at the call can still see her off while she is in sight. */
     private boolean settingOut() { return rallyAt >= 0 && now() - rallyAt <= SEE_OFF_TICKS && leading() && active(); }
