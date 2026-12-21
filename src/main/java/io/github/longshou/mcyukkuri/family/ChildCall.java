@@ -55,6 +55,7 @@ final class ChildCall {
     private long callStart = -1, nextCall;
     private FamilyCall emitted, reply;
     private final Map<UUID, FamilyCall> heard = new HashMap<>(2);
+    private final Map<UUID, Vec3> heardFrom = new HashMap<>(2);
     private final Map<UUID, FamilyCall> answered = new HashMap<>(2);
     /** Child: whether the glass answer line resolved and whether it was actually spoken. */
     private boolean answerLineResolved, answerLineSpoken;
@@ -329,6 +330,7 @@ final class ChildCall {
                 listener.family().absence().sighted(parent);
                 if (addressed) {
                     listener.family().call().heard.put(parent.getUUID(), call);
+                    listener.family().call().heardFrom.put(parent.getUUID(), parent.position());
                     GameplayLog.event(listener, "family", "call received parent={} kind={} spoken={} until={}",
                             parent.getUUID(), kind, now, call.end());
                 }
@@ -368,6 +370,7 @@ final class ChildCall {
 
     void waitHere(UUID parent) {
         heard.remove(parent);
+        heardFrom.remove(parent);
         answered.remove(parent);
     }
 
@@ -414,6 +417,7 @@ final class ChildCall {
         answered.put(id, call);
         beckon = call.kind() == Kind.BECKON;
         var at = o.absence().point(id);
+        if (at == null) at = heardFrom.get(id);
         var previous = glassParent;
         glassParent = call.kind() == Kind.GLASS ? parent : null;
         if (glassParent != previous && glassParent != null) {

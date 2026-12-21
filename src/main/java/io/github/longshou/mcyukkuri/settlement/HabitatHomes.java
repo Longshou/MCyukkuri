@@ -191,7 +191,7 @@ final class HabitatHomes {
         var abandoned=relocationSearch;
         if(abandoned!=null&&abandoned.createdTarget&&abandoned.movedIds.isEmpty()&&currentCore(abandoned.target)&&abandoned.target.residentIds().isEmpty())
             abandoned.target.dismantle();
-        pendingDig=null;homeContext=false;homeSearch=null;homeDimension=null;homeAnchor=null;relocationHome=null;relocationSearch=null;
+        if(task!=Task.NONE)pendingDig=null;homeContext=false;homeSearch=null;homeDimension=null;homeAnchor=null;relocationHome=null;relocationSearch=null;
         if(task==Task.DIG){dig=null;digWork=0;}roamTarget=null;
         if(task==Task.SURFACE_NEST){surfaceNest=null;surfacePlacing=0;}
     }
