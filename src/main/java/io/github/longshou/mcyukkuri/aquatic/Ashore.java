@@ -284,7 +284,7 @@ final class Ashore implements Intent {
     private Relocation planRelocate() {
         var hat = AquaticLife.hat(owner);
         if (hat == null || hat.isRemoved() || !AquaticLife.aboard(owner, hat) || hat.capsized()) return null;
-        var held = AquaticLife.carried(owner);
+        var held = putBack();
         if (held != null && isCarriedHopRefused() && !setDown.contains(held.getUUID()) && !attemptedReleases.contains(held.getUUID())
                 && hat.restSpot(held) != null && Release.counted(held, hat).check(owner).ok())
             return new Relocation.ReleaseHeld(hat, held);
@@ -507,7 +507,9 @@ final class Ashore implements Intent {
             if (!canLand) return paddle(hat);
             // Docked: a young that cannot leave by itself (cannot hop, or no dry stand in its hop reach) is taken up while she still
             // has a hold for it, whatever she holds already.
-            if (dependent != null && carryProblem == null) return grabStill(hat, dependent);
+            // One she set back down after a refused hop comes on a later trip, once what she still holds is ashore.
+            if (dependent != null && carryProblem == null && (held == null || !setDown.contains(dependent.getUUID())))
+                return grabStill(hat, dependent);
             if (held == null && dependent == null && youngAboard(hat))
                 return List.of(() -> new Step.Wait(() -> !youngAboard(hat), WAIT, Behaviors.BOAT_DRIFT));
             if (carryProblem != null) GameplayLog.limited(owner, "aquatic", "land.carry", WAIT,
@@ -539,14 +541,15 @@ final class Ashore implements Intent {
             }
             // Her hop with a child in her mouth was refused by the world (the held body does not clear the flight): it is set down on the
             // hull again to leave by its own hop; a second refusal for the same child sets the take-off aside and lands elsewhere.
-            if (held != null && carriedHopRefused()) {
+            var putBack = putBack();
+            if (putBack != null && carriedHopRefused()) {
                 var exit = Waters.brimAshore(hat, owner);
-                boolean first = setDown.add(held.getUUID());
+                boolean first = setDown.add(putBack.getUUID());
                 GameplayLog.limited(owner, "aquatic", "land.carry_refused", WAIT, "land hop with held child refused child={} first={} reason={}",
-                        held.getUUID(), first, owner.motor().last());
+                        putBack.getUUID(), first, owner.motor().last());
                 if (first) {
-                    attemptedReleases.add(held.getUUID());
-                    return List.of(() -> new Step.Do(Release.counted(held, hat)));
+                    attemptedReleases.add(putBack.getUUID());
+                    return List.of(() -> new Step.Do(Release.counted(putBack, hat)));
                 }
                 if (exit != null) Waters.setAside(hat, owner, exit);
                 return paddle(hat);
@@ -845,12 +848,22 @@ final class Ashore implements Intent {
     /** Young whose carried landing was refused once and was set down on the hull to leave by its own hop. */
     private final Set<UUID> setDown = new HashSet<>();
 
-    /** Pure: whether her own hop (or its flight) was the last action and the world refused it, not yet handled. */
+    /** Pure: whether her own hop (or its flight) was the last action and the world refused it, not yet handled: its arc, or the turn
+     *  it takes with what she carries (a body standing on the landing stand is {@link #isHopCrowded}'s). */
     private boolean isCarriedHopRefused() {
         var driver = owner.motor();
         return driver.last() instanceof Outcome.Blocked blocked
-                && (blocked.reason() == Reason.NO_SUPPORT || blocked.reason() == Reason.TOO_HIGH)
+                && (blocked.reason() == Reason.NO_SUPPORT || blocked.reason() == Reason.TOO_HIGH
+                    || blocked.reason() == Reason.NO_ROOM && !blocked.detail().startsWith("destination_occupied"))
                 && Hop.ID.equals(driver.lastAction()) && driver.lastTick() > carryRefusedHandled;
+    }
+
+    /** The young her refused hop carried that she sets back down on the hull first: the one in her mouth (taken up last, for this
+     *  landing; it comes on a later trip), else the one she holds otherwise. */
+    private YukkuriEntity putBack() {
+        for (var p : owner.getPassengers())
+            if (p instanceof YukkuriEntity y && y.isAlive() && ParentCarry.hold(owner, y) == ParentCarry.Hold.MOUTH) return y;
+        return AquaticLife.carried(owner);
     }
 
     /** Her own hop (or its flight) was the last action and the world refused it: a refused grab or set-down is another failure (once per refusal). */
