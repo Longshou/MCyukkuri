@@ -560,6 +560,7 @@ public final class Conscience {
                 }
             });
         }
+        return true;
     }
 
     public Choice tempted(HouseRule rule, double pressure, double restraint) {
