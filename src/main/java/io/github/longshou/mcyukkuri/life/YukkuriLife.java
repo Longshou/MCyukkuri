@@ -3482,6 +3482,11 @@ public final class YukkuriLife {
         if (bed == null || hasUrgentNeed() || home() != null && !naturalHome() || entity.social().canContinue()) {
             stopGoal(); return;
         }
+        var snap = entity.drive().snapshot();
+        if (snap != null && snap.top() != null && "home_claim".equals(snap.top().key().domain())
+                && "occupy".equals(snap.top().key().intentId()) && targetBlock.equals(snap.top().key().target())) {
+            stopGoal(); return;
+        }
         if (stand == null || pursuitTicks > 600) {
             home.refusedApproach(bed);
             stopGoal(); return;
