@@ -190,13 +190,16 @@ public abstract class HullProfile {
             }
             return inside?0:best;
         }
-        private double sector(double angle) {
+        /** The ray that starts the sector containing {@code angle}. Only the index is used, so a fractional position
+         *  that rounds up to the next ray can't push it past the last one. */
+        private int sector(double angle) {
             double deg = (Math.toDegrees(angle) % 360 + 360) % 360;
-            int found=Arrays.binarySearch(angles,deg),i=found>=0?found:-found-2;
-            return i + (deg-angles[i])/((i+1 == angles.length ? 360 : angles[i+1])-angles[i]);
+            if (deg >= 360) deg = 0; // a tiny negative remainder rounds up to exactly 360
+            int found=Arrays.binarySearch(angles,deg);
+            return found>=0?found:-found-2;
         }
         private double radial(double[] values, double angle) {
-            double sector = sector(angle); int i = (int)sector;
+            int i = sector(angle);
             // Intersect the ray with the chord, preserving the current form's rectangular opening.
             double a = Math.toRadians(angles[i]), b = Math.toRadians(i+1 == angles.length ? 360 : angles[i+1]);
             double t = angle-a; t -= Math.floor(t/(2*Math.PI))*2*Math.PI;

@@ -16,6 +16,15 @@ class HullProfileTest {
         assertTrue(boat.blocksWalking(63.8, 63.9));
         assertTrue(boat.blocksWalking(Double.NaN, 63.9));
     }
+    @Test void anglesJustBelowZeroWrapToTheFirstRay() {
+        for (var id : new String[]{HullProfile.CURRENT, HullProfile.BASIN}) {
+            var p = HullProfile.of(id);
+            for (double a : new double[]{-1e-17, -Math.ulp(2 * Math.PI), 2 * Math.PI, 4 * Math.PI - 1e-16}) {
+                assertEquals(p.reach(0), p.reach(a), 1e-6, id + " reach at " + a);
+                assertEquals(p.mouth(0), p.mouth(a), 1e-6, id + " mouth at " + a);
+            }
+        }
+    }
     @Test void loadsBothExportedProfilesInTheirOwnFrame() {
         var current=HullProfile.of(HullProfile.CURRENT);var basin=HullProfile.of(HullProfile.BASIN);
         assertEquals("marisa_hat_turned",current.hull());assertEquals("aquatic_basin_hat_turned",basin.hull());
