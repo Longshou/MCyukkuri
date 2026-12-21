@@ -23,6 +23,7 @@ import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
+import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.AgitationLife;
@@ -178,6 +179,7 @@ final class YukkuriGoals {
             private Player teaseOwner;
             private PetSweetTease.Mode teaseMode;
             private int teaseTicks;
+            private final GoTo.Travel teaseTravel = new GoTo.Travel();
 
             @Override public boolean canUse() {
                 // A free stray has its own wider, line-of-sight scan (FoodNoticeGoal); this one keeps pets, house bodies and the wild.
@@ -197,12 +199,12 @@ final class YukkuriGoals {
             }
             @Override public void start() {
                 super.start();
+                teaseTravel.stop();
                 teaseOwner = null;
                 teaseMode = null;
                 teaseTicks = 0;
             }
             @Override public void tick() {
-                super.tick();
                 if (player != null && owner.pet().isPet() && owner.pet().owned(player) && owner.life().holdsSweet(player)) {
                     if (teaseOwner != player || teaseMode == null) {
                         var p = owner.life().personality();
@@ -212,16 +214,30 @@ final class YukkuriGoals {
                                 waitGrade, p.selfControl(), owner.pet().obedience(), p.boldness(),
                                 owner.life().pickiness(), owner.getUUID().getLeastSignificantBits()));
                         teaseTicks = 0;
+                        teaseTravel.stop();
                         GameplayLog.event(owner, "tease", "mode={} owner={} wait_grade={} self_control={} obedience={} pickiness={}",
                                 teaseMode.id(), player.getUUID(), waitGrade, p.selfControl(), owner.pet().obedience(), owner.life().pickiness());
                     }
                     teaseTicks++;
                     if (teaseMode == PetSweetTease.Mode.WAIT) {
+                        teaseTravel.stop();
+                        super.tick();
                         if (owner.distanceToSqr(player) <= 3.5 * 3.5) owner.getNavigation().stop();
                         if (teaseTicks == 1 || teaseTicks % 40 == 0) owner.showAmbient("drool", "", 36);
                     } else {
-                        if (owner.distanceToSqr(player) > 1.5 * 1.5 && owner.distanceToSqr(player) < 6.25)
-                            owner.getNavigation().moveTo(player, 1.15);
+                        double distSqr = owner.distanceToSqr(player);
+                        if (distSqr > 1.5 * 1.5 && distSqr < 6.25) {
+                            owner.getLookControl().setLookAt(player, owner.getMaxHeadYRot() + 20, owner.getMaxHeadXRot());
+                            Player target = player;
+                            if (teaseTravel.admits(owner, target.position())) {
+                                teaseTravel.tick("tease_lunge", owner, target.position(), 1.15,
+                                        owner.level().getGameTime() + 60,
+                                        () -> owner.distanceToSqr(target) <= 1.5 * 1.5 || owner.distanceToSqr(target) >= 6.25);
+                            }
+                        } else {
+                            teaseTravel.stop();
+                            super.tick();
+                        }
                         if (teaseTicks == 1 || teaseTicks % 36 == 0) owner.showAmbient("open_drool", "", 34);
                         // The eager pet's own hop: the less self-control it has, the more often it springs; the height is its body's.
                         if (teaseTicks >= 8 && owner.distanceToSqr(player) <= 4.0 * 4.0
@@ -229,9 +245,13 @@ final class YukkuriGoals {
                             if (Motor.hopInPlace(owner, "tease_lunge"))
                                 GameplayLog.event(owner, "tease", "hop owner={} self_control={}", player.getUUID(), owner.life().personality().selfControl());
                     }
+                    return;
                 }
+                teaseTravel.stop();
+                super.tick();
             }
             @Override public void stop() {
+                teaseTravel.stop();
                 Player watched = teaseOwner;
                 PetSweetTease.Mode mode = teaseMode;
                 int held = teaseTicks;
