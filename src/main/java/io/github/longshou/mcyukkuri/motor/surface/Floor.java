@@ -221,7 +221,7 @@ public final class Floor {
                 proposed.set(i, new FloorSearch.Placed(other.body(), destinations.getFirst()));
             }
             if (fits && Motor.clearTurnSpot(host, body, point(at))) return new Turn(stepDeg, at, proposed);
-            if (fits) why = "turner_spot";
+            if (fits) why = "turner_spot " + Motor.turnSpotReading(host, body, point(at));
         }
         String reason = why;
         GameplayLog.limited(body, "hat", "turn_refused", 100, "turn refused body={} yaw={} step={} reason={}",

@@ -374,10 +374,13 @@ public final class Motor {
         }
     }
 
+    /** The contact slack of a spot check (blocks): a box is deflated by it, and a turn at a contact may sink by it. */
+    private static final double HAIR = .001;
+
     /** A host-local displacement must clear the world's blocks as well as the host's other riders. */
     public static boolean clearSpot(SurfaceHost host, YukkuriEntity body, Vec3 local) {
         var delta = host.frame().toWorld(local).subtract(body.position());
-        return !body.level().getBlockCollisions(body, body.getBoundingBox().expandTowards(delta).deflate(.001)).iterator().hasNext();
+        return !body.level().getBlockCollisions(body, body.getBoundingBox().expandTowards(delta).deflate(HAIR)).iterator().hasNext();
     }
 
     /** A turn in place on a host: the same clearance as {@link #clearSpot}, except that a body already touching a block (a brim
@@ -386,10 +389,20 @@ public final class Motor {
     public static boolean clearTurnSpot(SurfaceHost host, YukkuriEntity body, Vec3 local) {
         if (clearSpot(host, body, local)) return true;
         var delta = host.frame().toWorld(local).subtract(body.position());
-        if (delta.length() > .05 || !body.level().getBlockCollisions(body, body.getBoundingBox().inflate(.001)).iterator().hasNext()) return false;
-        // only a turn that goes no deeper into any block than the body already stands
+        if (delta.length() > .05 || !body.level().getBlockCollisions(body, body.getBoundingBox().inflate(HAIR)).iterator().hasNext()) return false;
+        // only a turn that goes no deeper into any block than the body already stands, within the hair a rider's spot drifts by on a
+        // hull pressed to the bank (an exact comparison refused a turn whose move and overlap matched to the millimetre there, so the
+        // laden captain could neither hop off nor set a young down)
         var box = body.getBoundingBox();
-        return penetration(body, box.move(delta)) <= penetration(body, box) + 1e-6;
+        return penetration(body, box.move(delta)) <= penetration(body, box) + HAIR;
+    }
+
+    /** What {@link #clearTurnSpot} read when it refused a turn: the move, whether the body touched a block, its overlap before and after. */
+    public static String turnSpotReading(SurfaceHost host, YukkuriEntity body, Vec3 local) {
+        var delta = host.frame().toWorld(local).subtract(body.position());
+        var box = body.getBoundingBox();
+        return String.format(Locale.ROOT, "delta=(%.4f,%.4f,%.4f) touching=%s pen=%.5f->%.5f", delta.x, delta.y, delta.z,
+                body.level().getBlockCollisions(body, box.inflate(HAIR)).iterator().hasNext(), penetration(body, box), penetration(body, box.move(delta)));
     }
 
     /** The deepest overlap (blocks) of {@code box} with a block collision shape, along the axis of least overlap. */
