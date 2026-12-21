@@ -85,6 +85,8 @@ public final class IndependenceLife extends DriveGoal {
     // The parent's side: the child it is seeing off and until when the request stands.
     private UUID seeing;
     private long seeUntil;
+    /** The busy parent has already reacted to this child's farewell answer. */
+    private boolean answeredBusy;
     private boolean sobbing;
 
     public IndependenceLife(YukkuriEntity entity) { super(entity); this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
@@ -202,6 +204,12 @@ public final class IndependenceLife extends DriveGoal {
         if (entity.level().isClientSide || entity.inert()) return;
         if (seeing != null && task != Task.SEE_OFF) {
             var child = seen();
+            // A busy attached parent hears the answer and still reacts from where it is, once.
+            if (child != null && !answeredBusy && attached() && child.independence().beat() >= ANSWER && !entity.life().isSleeping()) {
+                answeredBusy = true;
+                entity.mind().felt(EmotionEvent.COMFORTED);
+                Performances.play(entity, "joy.farewell_comfort", Facts.of("gentle"));
+            }
             if (child == null || !child.isAlive()
                     || (attached() ? level().getGameTime() > seeUntil || child.independence().beat() == -2 : coolWindow(child) == FarewellWindow.CLOSED))
                 seeing = null;
@@ -379,10 +387,6 @@ public final class IndependenceLife extends DriveGoal {
             if (teary) Performances.play(entity, "bittersweet.farewell_say", Facts.of("farewell_say_teary"));
             else Performances.play(entity, "joy.farewell_say", Facts.of("farewell_say"));
         }
-        if (contact == ANSWER && parent.independence().attached() && !parent.independence().seeingOff(entity)) {
-            // A busy attached parent can still react from where it is.
-            if (!parent.life().isSleeping()) { parent.mind().felt(EmotionEvent.COMFORTED); Performances.play(parent, "joy.farewell_comfort", Facts.of("gentle")); }
-        }
         if (contact >= CLOSE && contact <= closeEnd() && nuzzling()) {
             if (canNuzzle(parent, touch)) {
                 pair = new PairContact(entity, parent, Pose.FAREWELL, closeTicks);
@@ -417,13 +421,9 @@ public final class IndependenceLife extends DriveGoal {
         contact = closeEnd();
     }
 
-    /** Either participant can release a rub if its body is taken over. */
+    /** A body taken over lets go of its own rub; the other side sees the parent no longer free (canNuzzle) and lets go on its own tick. */
     public void interruptContact() {
         if (pair != null) releaseNuzzle();
-        if (task == Task.SEE_OFF) {
-            var child = seen();
-            if (child != null && child.independence().pair != null) child.independence().releaseNuzzle();
-        }
     }
 
     /** The exchange is decided at the first word, from both their values. */
@@ -513,7 +513,7 @@ public final class IndependenceLife extends DriveGoal {
     }
 
     /** A child of this parent has begun its goodbye to it; the parent sees it off when it is free to. */
-    void seeOff(YukkuriEntity child) { seeing = child.getUUID(); seeUntil = level().getGameTime() + SEE_OFF_LIMIT; }
+    void seeOff(YukkuriEntity child) { answeredBusy = false; seeing = child.getUUID(); seeUntil = level().getGameTime() + SEE_OFF_LIMIT; }
     boolean seeingOff(YukkuriEntity child) { return task == Task.SEE_OFF && running && child.getUUID().equals(seeing); }
     private boolean attached() { return entity.life().personality().temperament().is(Gate.ATTACHED); }
     private boolean steady() {
@@ -577,6 +577,7 @@ public final class IndependenceLife extends DriveGoal {
             // Its answer, once, by its own attachment: a glad blessing, or a sob and "come back sometimes".
             if (!attached && !Performances.play(entity, "joy.farewell_bless", Facts.of("farewell_bless"))) return;
             contact = 1;
+            answeredBusy = true;
             entity.mind().felt(EmotionEvent.COMFORTED);
             if (attached) Performances.play(entity, "sad.farewell_cry", Facts.of("farewell_cry"));
             GameplayLog.event(entity, "independence", "see off answer child={} attached={} attachment={} attachmentScore={} late={} distance={}",
