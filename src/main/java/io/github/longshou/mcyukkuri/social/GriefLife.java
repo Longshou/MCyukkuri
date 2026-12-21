@@ -326,9 +326,10 @@ public final class GriefLife {
                 tauntTicks = 0;
                 if (at != null) {
                     if (!approach.admits(entity, at)) { decision = "approach_blocked"; protectTicks = 160; return; }
+                    var target = challenger;
                     var res = approach.tick("grief_protect", entity, at, 1.15,
                             entity.level().getGameTime() + Math.max(1, 160 - protectTicks),
-                            () -> Senses.sees(entity, challenger) && entity.position().subtract(challenger.position()).horizontalDistanceSqr() <= 36);
+                            () -> Senses.sees(entity, target) && entity.position().subtract(target.position()).horizontalDistanceSqr() <= 36);
                     if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) {
                         decision = "approach_blocked";
                         protectTicks = 160;
@@ -373,8 +374,8 @@ public final class GriefLife {
                 decision = "interrupted";
                 GameplayLog.event(entity,"grief","protection interrupted ticks={} predator={} child={}",protectTicks,challenger==null?null:challenger.getUUID(),protectedChild==null?null:protectedChild.getUUID());
             }
-            challenger = protectedChild = null; endangeredChildren = List.of(); protecting = false; tauntTicks = 0; unseenSince = 0;
             approach.stop();
+            challenger = protectedChild = null; endangeredChildren = List.of(); protecting = false; tauntTicks = 0; unseenSince = 0;
             entity.getNavigation().stop();
         }
     }

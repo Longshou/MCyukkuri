@@ -663,11 +663,12 @@ public final class IndependenceLife extends DriveGoal {
     }
 
     private void approach(YukkuriEntity parent) {
-        var result = approachWalk.tickAgainst("independence_approach", entity, target, .8,
-                level().getGameTime() + FAREWELL_LIMIT, () -> SurfaceApproach.arrived(entity, target), parent);
-        if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) reject(target, "stalled");
+        Vec3 stand = target;
+        var result = approachWalk.tickAgainst("independence_approach", entity, stand, .8,
+                level().getGameTime() + FAREWELL_LIMIT, () -> SurfaceApproach.arrived(entity, stand), parent);
+        if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) reject(stand, "stalled");
         else if (result == IntentRunner.Result.DONE) {
-            stands.refuse(target);
+            stands.refuse(stand);
             target = null;
         }
     }
@@ -675,8 +676,8 @@ public final class IndependenceLife extends DriveGoal {
     private void reject(Vec3 stand, String reason) {
         stands.refuse(stand);
         GameplayLog.event(entity, "independence", "farewell stand refused phase={} stand={} reason={}", task, stand, reason);
-        target = away = null;
         approachWalk.stop();
+        target = away = null;
         SurfaceApproach.halt(entity);
     }
     private void haltTask() { stop(false); }

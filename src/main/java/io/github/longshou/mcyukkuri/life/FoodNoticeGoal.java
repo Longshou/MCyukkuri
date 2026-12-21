@@ -110,9 +110,10 @@ public final class FoodNoticeGoal extends Goal {
         if (owner.tickCount % 10 == 0) crowded = ringed();
         if (distance > CONTACT && !(crowded && distance <= HANG_BACK)) {
             Vec3 stand = holder.position();
+            Player target = holder;
             if (!approach.admits(owner, stand)) { gaveUpPath = true; return; }
             var res = approach.tick("food_notice", owner, stand, 1.15, owner.level().getGameTime() + GIVE_UP,
-                    () -> owner.distanceTo(holder) <= CONTACT || crowded && owner.distanceTo(holder) <= HANG_BACK);
+                    () -> owner.distanceTo(target) <= CONTACT || crowded && owner.distanceTo(target) <= HANG_BACK);
             if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) gaveUpPath = true;
             return;
         }

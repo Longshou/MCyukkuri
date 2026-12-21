@@ -723,8 +723,9 @@ public final class TemperatureLife {
         Vec3 stand = closeNest ? FamilyNest.restPosition(entity, target) : null;
         if (stand == null) stand = Vec3.atBottomCenterOf(target);
         double speed = closeNest || lastStep ? 1.15 : 1.0;
+        BlockPos refuge = target;
         var res = walk.tick("temperature_refuge", entity, stand, speed, walkDeadline,
-                () -> reached(target, FamilyNest.bedOccupancy(entity, target)));
+                () -> reached(refuge, FamilyNest.bedOccupancy(entity, refuge)));
         if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) { stop(); return false; }
         return true;
     }
@@ -749,8 +750,8 @@ public final class TemperatureLife {
         temporarySleepSite = target;
         GameplayLog.limited(entity, "temperature", "refuge.sleep", 1200,
                 "refuge handed to sleep site={} felt={} restTicks={}", target, at.felt(), restTicks);
-        target = targetFire = checkedTarget = null; taskTicks = restTicks = 0; walkDeadline = 0; basking = false; cooldown = Math.max(cooldown, 60);
         walk.stop();
+        target = targetFire = checkedTarget = null; taskTicks = restTicks = 0; walkDeadline = 0; basking = false; cooldown = Math.max(cooldown, 60);
         return true;
     }
     public boolean hasTemporarySleepSite() { return temporarySleepSite != null; }
@@ -770,8 +771,8 @@ public final class TemperatureLife {
         // Only another sun bask rests for a minute: a real heat source or shade can still meet a new thermal need.
         if ("rested".equals(gate) && basking) baskCooldown = BASK_REST;
         cooldown = "lost_refuge".equals(gate) ? 0 : Math.max(cooldown, 60);
-        target = targetFire = temporarySleepSite = checkedTarget = null; taskTicks = restTicks = 0; walkDeadline = 0; basking = false;
         walk.stop();
+        target = targetFire = temporarySleepSite = checkedTarget = null; taskTicks = restTicks = 0; walkDeadline = 0; basking = false;
     }
 
     public Component observation() {
