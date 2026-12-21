@@ -21,10 +21,14 @@ import io.github.longshou.mcyukkuri.registry.ModItems;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import io.github.longshou.mcyukkuri.intent.Attempts;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.DriveWeights;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
+import io.github.longshou.mcyukkuri.intent.WorldSignature;
+import io.github.longshou.mcyukkuri.motor.Reason;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
@@ -59,7 +63,7 @@ public final class HouseLife implements EcologyRoutine {
     private static final int CARRY_LIMIT = 2400;
     /** People closer than this (a crouching person counts as farther) send a resident indoors; farther than QUIET lets it roam by day. */
     private static final double SHY = 3.5, QUIET = 8;
-    private static final int LOCATE_RADIUS = 8, SCOUT_RADIUS = 14, MAX_SCOUTS = 3;
+    private static final int LOCATE_RADIUS = 8, SCOUT_RADIUS = 14;
     private enum Phase { NONE, APPROACH, ENTER, REST, LEAVE, PEEK, TEND, LISTEN, LIFT, RETURN, RETURN_EXIT, STARTLED, SEARCH, SCOUT, SNIFF, HIDE, SHAPE }
     private enum HandoffResult { DONE, WAIT, ROLLBACK }
     private enum Stat { PICKED, DELIVERED, FOUNDED, BUILT, STASHED, ATE, TENDED, MOVED, HIDDEN, SCOUTED }
@@ -89,7 +93,9 @@ public final class HouseLife implements EcologyRoutine {
     /** The way out it last found blocked, kept until the body, the entrance or the bodies in it change. */
     private BlockedExit exitBlocked;
     private record BlockedExit(BlockPos from, net.minecraft.world.level.block.state.BlockState entrance, long crowd) {}
-    private int carryAge, restCheckAt, scoutAt, scouts, hideUntil, peekAt, denCheckAt;
+    private int carryAge, restCheckAt, hideUntil, peekAt, denCheckAt;
+    /** Failed scout facts, cleared when a scout finds a source or on load; retries only when the signature changes. */
+    private Attempts scoutAttempts = new Attempts(1);
     private double humanDistance = 99;
     private boolean lastDeliveredLint;
     private final int[] stats = new int[Stat.values().length];
@@ -372,8 +378,22 @@ public final class HouseLife implements EcologyRoutine {
     private boolean wantsMaterials(HouseNestBlockEntity value) {
         return value == null ? den != null : !value.built() || value.food() < HouseNestBlockEntity.FOOD_GOAL;
     }
-    /** Hunger ends the scouting cooldown; the search then reaches as far as the hunger drives it. */
-    private boolean scoutAllowed() { return (entity.tickCount >= scoutAt || hungry()) && entity.family().adult(); }
+    /** Adult scouting is allowed until it fails on the current origin and hunger reach. */
+    private boolean scoutAllowed() { return entity.family().adult() && !scoutAttempts.excluded("scout", scoutFact()); }
+    private BlockPos scoutOrigin() {
+        return nestPosition() != null ? nestPosition() : den != null ? den.site() : entity.blockPosition();
+    }
+    private WorldSignature scoutFact() {
+        return WorldSignature.of(Vec3.atBottomCenterOf(scoutOrigin()), new Vec3(hungerReach(SCOUT_RADIUS), hungry() ? 1 : 0, 0), Set.of());
+    }
+    private void scoutFail(Reason reason, String detail) {
+        scoutAttempts.fail("scout", reason, 0, scoutFact());
+        GameplayLog.limited(entity, "house", "scout_failed", 200, "scout failed reason={} detail={} origin={} reach={}",
+                reason, detail, scoutOrigin(), hungerReach(SCOUT_RADIUS));
+        stop();
+        failed = true;
+        wait = 60;
+    }
     private boolean hungry() { return entity.life().nutrition() < HungerDrive.URGENT && entity.life().canEat(); }
     private int hungerReach(int radius) { return (int)Math.round(radius * HungerDrive.reachScale(entity.life().nutrition())); }
 
@@ -603,7 +623,7 @@ public final class HouseLife implements EcologyRoutine {
     public boolean canContinue() {
         if (!active || !available()) return false;
         if (phase == Phase.STARTLED || phase == Phase.SEARCH) return ticks < 160;
-        if (phase == Phase.SCOUT) return ticks < 600 && entranceCell() != null;
+        if (phase == Phase.SCOUT) return entranceCell() != null;
         if (phase == Phase.SNIFF || phase == Phase.SHAPE) return ticks < 80;
         if (phase == Phase.HIDE) return ticks < (denRest ? 900 : 600);
         if (feeding) return ticks < travelLimit() && (sourceAvailable() || foodAvailable() || SupplyPiles.crumb(carrying()));
@@ -816,16 +836,17 @@ public final class HouseLife implements EcologyRoutine {
 
     // ------------------------------------------------------------------------------------------------ patrol and hiding
     private void tickScout(HouseNestBlockEntity value) {
+        if (ticks >= 600) { scoutFail(Reason.NO_PROGRESS, "timeout"); return; }
         if (scoutTarget == null) {
             scoutTarget = pickScoutCell();
-            if (scoutTarget == null) { scouts = 0; scoutAt = entity.tickCount + 1200; stop(); wait = 60; return; }
+            if (scoutTarget == null) { scoutFail(Reason.NO_PATH, "no_cell"); return; }
         }
         Vec3 point = Vec3.atBottomCenterOf(scoutTarget);
         if (entity.distanceToSqr(point) < .09) { movement.stop(); phase(Phase.SNIFF); return; }
-        if (!movement.moveTo(point, .7)) { scoutTarget = null; scouts++; if (scouts >= MAX_SCOUTS) { scouts = 0; scoutAt = entity.tickCount + 1200; stop(); wait = 60; } }
+        if (!movement.moveTo(point, .7)) scoutFail(Reason.NO_PROGRESS, "move_failed");
     }
     private BlockPos pickScoutCell() {
-        var origin = nestPosition() != null ? nestPosition() : den != null ? den.site() : entity.blockPosition();
+        var origin = scoutOrigin();
         if (!(entity.level() instanceof ServerLevel level)) return null;
         int tries = 0;
         for (var cell : HouseholdEcology.patrolCells(level, origin, hungerReach(SCOUT_RADIUS))) {
@@ -841,7 +862,7 @@ public final class HouseLife implements EcologyRoutine {
         if (ticks == 24 && mayTransfer()) {
             locate(value, hungerReach(LOCATE_RADIUS));
             if (sourceAvailable()) {
-                scouts = 0; count(Stat.SCOUTED);
+                scoutAttempts = new Attempts(1); count(Stat.SCOUTED);
                 double dust = entity.level() instanceof ServerLevel level ? HouseholdEcology.dustIntensity(level, entity.blockPosition()) : 0;
                 if (dust <= 0 || !Sneeze.consider(entity, SneezeRules.Trigger.DUST, dust))
                     Performances.play(entity, "joy.houseware_pickup", Facts.of("house_pickup"));
@@ -853,9 +874,8 @@ public final class HouseLife implements EcologyRoutine {
             }
         }
         if (ticks >= 50) {
-            count(Stat.SCOUTED); scoutTarget = null; scouts++;
-            if (scouts >= MAX_SCOUTS) { scouts = 0; scoutAt = entity.tickCount + 1800; stop(); wait = 60; }
-            else phase(Phase.SCOUT);
+            count(Stat.SCOUTED);
+            scoutFail(Reason.TARGET_GONE, "empty_sniff");
         }
     }
     /** Without a nest to run to, a startled resident freezes in its corner. */
@@ -1269,7 +1289,7 @@ public final class HouseLife implements EcologyRoutine {
     }
     public void load(CompoundTag tag) {
         stopExit();
-        stop(); nest = FamilyData.position(tag, "Nest"); nestIdentity = tag.hasUUID("NestIdentity") ? tag.getUUID("NestIdentity") : null;
+        stop(); scoutAttempts = new Attempts(1); nest = FamilyData.position(tag, "Nest"); nestIdentity = tag.hasUUID("NestIdentity") ? tag.getUUID("NestIdentity") : null;
         den = null;
         if (tag.contains("Den")) {
             var direction = Direction.byName(tag.getString("DenEntrance"));
