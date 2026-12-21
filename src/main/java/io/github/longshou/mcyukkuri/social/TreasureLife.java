@@ -222,7 +222,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         if (!eligible()) return List.of();
         var t = entity.life().personality().temperament();
         double boredom = entity.dailyLife().boredom();
-        if (!carried().isEmpty() || running()) {
+        if (!carried().isEmpty() || committed()) {
             double want = !carried().isEmpty()
                     ? carryingWant(t.attached(), t.cocky(), entity.life().nutrition())
                     : findWant(target != null && JunkHeadwear.isItem(target.getItem()), t.curious(), t.cocky(), boredom);

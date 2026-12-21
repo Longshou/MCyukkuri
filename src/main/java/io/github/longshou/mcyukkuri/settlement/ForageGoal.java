@@ -119,7 +119,7 @@ public final class ForageGoal extends DriveGoal {
     }
     private boolean baseEligible() {
         return !entity.pet().care().walk().towed()
-                && (running() || !entity.duty().claimed())
+                && (committed() || !entity.duty().claimed())
                 && !entity.isPassenger() && !entity.profile().houseBody() && !entity.family().awaitingLanding()
                 && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.isInWaterOrBubble()
                 && !entity.groupInteraction().active() && entity.life().raidDen() == null

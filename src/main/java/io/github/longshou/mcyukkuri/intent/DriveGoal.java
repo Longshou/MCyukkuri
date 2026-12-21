@@ -18,7 +18,7 @@ public abstract class DriveGoal extends Goal implements Drive.Executor, Executor
     protected boolean interruptible() { return true; }
 
     /** Whether this executor currently owns the body's committed drive choice. */
-    protected final boolean running() { return gate.committed(); }
+    protected final boolean committed() { return gate.committed(); }
 
     /** Shared rule: a running executor stays eligible while {@link #stillValid()} holds; otherwise {@code canStart}. */
     protected final boolean keepRunningOr(BooleanSupplier canStart) {
