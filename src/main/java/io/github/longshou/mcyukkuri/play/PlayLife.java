@@ -9,6 +9,8 @@ import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -52,9 +54,8 @@ public final class PlayLife {
     private static final int IMPATIENCE_FINISH_TICKS = 60;
     /** A body that lost a station contest plays nowhere for this long: half the 600-tick session cap, so the winner is well into its first round. */
     private static final int LOSS_COOLDOWN = 300;
-    /** Approach stall budget (~1.25 s) before giving up and switching to another facility; interior safety bound (~2.5 s). */
-    private static final int APPROACH_STALL_TICKS = 25;
-    private static final int INTERIOR_STALL_TICKS = 50;
+    /** Approach deadline window (ticks); interior per-waypoint deadline window (ticks). Progress failures come from {@link GoTo.Travel}. */
+    private static final long APPROACH_TIMEOUT_TICKS = 200, INTERIOR_WAYPOINT_TICKS = 100;
     /** The aside is a suggested clear spot: pressed this long within a body width of it, the body stands where it is. */
     private static final int ASIDE_ARRIVE_TICKS = 10;
     /** A walk that ends within three blocks of the owner is not routed round the owner's body (its stand lies beside it). */
@@ -84,8 +85,10 @@ public final class PlayLife {
     private long wonUntil;
     private List<Vec3> route = List.of();
     private List<Vec3> interiorLocal = List.of();
-    private Vec3 waitStand, lastPos;
-    private int cooldown, elapsed, waypoint, entryAt, interiorAt, bounces, rounds, stalled;
+    private Vec3 waitStand;
+    private final GoTo.Travel approachWalk = new GoTo.Travel();
+    private long waypointDeadline, asideDeadline;
+    private int cooldown, elapsed, waypoint, entryAt, interiorAt, bounces, rounds;
     /** Route index of the owner-side exit aside (-1 when the route has none); it is a suggested spot, not a strict target. */
     private int asideAt = -1;
     private int waitTicks, waitLimit, waitElapsed, lastWaitElapsed, waitSwitchTicks;
@@ -100,7 +103,6 @@ public final class PlayLife {
     private Beat pendingBeat;
     /** The face published last, for a beat replaced while it waited for its face to settle. */
     private String lastShown = "";
-    private double lastDistance = Double.MAX_VALUE;
     private boolean completed, springing, peakVoiced, playVoiced, waitWatching, waitFaced, waitImpatient, waitImpatientRefused;
 
     public PlayLife(YukkuriEntity entity) { this.entity = entity; }
@@ -705,16 +707,15 @@ public final class PlayLife {
         wonStation = null;
         interiorLocal = local;
         route = points;
-        elapsed = waypoint = bounces = rounds = stalled = 0;
-        lastDistance = Double.MAX_VALUE;
-        lastPos = entity.position();
+        elapsed = waypoint = bounces = rounds = 0;
+        waypointDeadline = asideDeadline = 0;
+        approachWalk.stop();
         completed = springing = peakVoiced = playVoiced = false;
         stopReason = null;
         soakAt = localSeatAt < 0 ? -1 : interiorAt + localSeatAt;
         soakTicks = 0;
         soakHurt = hurt;
         lastElapsed = -1;
-        entity.getNavigation().moveTo(path, .9);
         boolean firstOrNew = lastFacility == null || !lastFacility.equals(target.getBlockPos());
         String chooseFace = target.kind() == PlayBlock.Kind.POOL && hurt ? "teary"
                 : entity.dailyLife().boredom() >= 60 ? "sparkle" : "happy";
@@ -849,7 +850,7 @@ public final class PlayLife {
         int rel = waypoint - interiorAt;
         boolean trampoline = facility.kind() == PlayBlock.Kind.TRAMPOLINE;
         if (soaking() && distance < .22 && Math.abs(entity.getY() - target.y) < .6) {
-            if (soak()) { waypoint++; lastDistance = Double.MAX_VALUE; lastPos = entity.position(); stalled = 0; }
+            if (soak()) { waypoint++; waypointDeadline = asideDeadline = 0; }
             return;
         }
         if (trampoline && rel == 1) {
@@ -868,7 +869,7 @@ public final class PlayLife {
                 }
                 springing = false;
                 if (entity.getDeltaMovement().y <= 0) TrampolineMotion.hop(entity);
-                waypoint++; lastDistance = Double.MAX_VALUE; lastPos = entity.position(); stalled = 0;
+                waypoint++; waypointDeadline = asideDeadline = 0;
                 target = route.get(waypoint);
                 distance = target.subtract(entity.position()).horizontalDistance();
                 rel = waypoint - interiorAt;
@@ -900,11 +901,15 @@ public final class PlayLife {
         }
         double arriveDist = waypoint <= entryAt ? .45 : .22;
         // A peer may settle on the few centimetres of the exit aside: the body stands where it is rather than pressing on.
-        boolean asideReached = waypoint == asideAt && stalled >= ASIDE_ARRIVE_TICKS
-                && distance < arriveDist + entity.getBbWidth();
+        boolean asideReached = false;
+        if (waypoint == asideAt && distance < arriveDist + entity.getBbWidth()) {
+            long now = entity.level().getGameTime();
+            if (asideDeadline == 0) asideDeadline = now + ASIDE_ARRIVE_TICKS;
+            else if (now >= asideDeadline) asideReached = true;
+        }
         if ((distance < arriveDist || asideReached) && Math.abs(entity.getY() - target.y) < .6 && !(trampoline && rel == 1)
                 && (!leavingTrampoline || PlayBlock.facility(entity.level(), entity.getOnPos()) != facility)) {
-            waypoint++; lastDistance = Double.MAX_VALUE; lastPos = entity.position(); stalled = 0;
+            waypoint++; waypointDeadline = asideDeadline = 0;
             if (waypoint >= route.size()) {
                 finishPass(trampoline);
                 return;
@@ -914,36 +919,30 @@ public final class PlayLife {
             rel = waypoint - interiorAt;
             distance = target.subtract(entity.position()).horizontalDistance();
         }
-        boolean crowded = entity.horizontalCollision || entity.motor().contact.pushedThisTick(entity.level().getGameTime()) || stalled >= 5;
-        // Approach phase (up to the standoff in front of the mouth): walk via ground navigation around the shell, giving the
-        // escorting owner's body a berth (ground navigation plans round yukkuri bodies only). The mouth and the interior are the body's
-        // own gait below, which turns first and steps up a lip. Progress is measured by actual displacement so curving round a
-        // shell or bench never false-stalls.
+        boolean crowded = entity.horizontalCollision || entity.motor().contact.pushedThisTick(entity.level().getGameTime());
+        // Approach phase (up to the standoff in front of the mouth): walk via GoTo.Travel around the shell, giving the
+        // escorting owner's body a berth. The mouth and the interior are the body's own gait below.
         if (waypoint <= entryAt) {
-            if (lastPos == null || entity.position().distanceToSqr(lastPos) > 0.04) {
-                stalled = 0;
-                lastPos = entity.position();
-            } else {
-                ++stalled;
-            }
-            boolean wasBlocked = SurfaceApproach.lastResult(entity, target) == SurfaceApproach.Result.BLOCKED;
-            var res = SurfaceApproach.walkResult(entity, target, routeAroundOwner(target), 1.0);
-            boolean blocked = res == SurfaceApproach.Result.BLOCKED;
-            boolean peerInWay = (blocked || crowded) && askToYield(target);
-            // SurfaceApproach caches a refusal while the peer steps aside. Allow its replan even after the lane clears.
-            int approachLimit = blocked || BodyAbility.of(entity).walkSpeed() < 0.06 ? 50 : APPROACH_STALL_TICKS;
-            if (blocked && !wasBlocked && !peerInWay || stalled > approachLimit) {
+            long now = entity.level().getGameTime();
+            if (waypointDeadline == 0) waypointDeadline = now + APPROACH_TIMEOUT_TICKS;
+            Vec3 aim = target;
+            var res = approachWalk.tick("play_approach", entity, aim, 1.0, waypointDeadline,
+                    () -> aim.subtract(entity.position()).horizontalDistance() < arriveDist && Math.abs(entity.getY() - aim.y) < .6,
+                    routeAroundOwner(aim));
+            if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) {
+                if (crowded) askToYield(aim);
                 rememberSkip(refusedAt, facility.getBlockPos());
                 stopReason = "unreachable";
                 stop();
             }
             return;
         }
+        approachWalk.stop();
         if (crowded) askToYield(target);
-        if (distance < lastDistance - .015) { stalled = 0; lastDistance = distance; }
-        else ++stalled;
+        long now = entity.level().getGameTime();
+        if (waypointDeadline == 0) waypointDeadline = now + INTERIOR_WAYPOINT_TICKS;
         // Interior phase (from the mouth through the authored facility route): turn first and drive with body gait.
-        if (stalled > INTERIOR_STALL_TICKS) {
+        if (now >= waypointDeadline) {
             GameplayLog.limited(entity, "play", "stalled", 1200,
                     "facility route stalled waypoint={} at={} target={} collided={} onGround={} navDone={} navTarget={} wanted={} speed={} motor={} leashed={} riding={}",
                     waypoint, GameplayLog.at(entity.position()), GameplayLog.at(target), entity.horizontalCollision, entity.onGround(),
@@ -953,14 +952,12 @@ public final class PlayLife {
             stop();
             return;
         }
-        boolean turning;
         if (facility.kind() == PlayBlock.Kind.SLIDE && rel == 6) {
-            turning = PlayMotion.slideDescent(entity, target);
+            PlayMotion.slideDescent(entity, target);
         } else {
             double effort = facility.kind() == PlayBlock.Kind.SLIDE && rel >= 1 && rel <= 5 ? 0.85 : 1.0;
-            turning = PlayMotion.routeStep(entity, target, effort);
+            PlayMotion.routeStep(entity, target, effort);
         }
-        if (turning && stalled > 0) stalled--;
     }
 
     private void finishPass(boolean trampoline) {
@@ -999,13 +996,10 @@ public final class PlayLife {
             waypoint = 0;
             elapsed = 0;
             lastElapsed = -1;
-            lastDistance = Double.MAX_VALUE;
-            lastPos = entity.position();
-            stalled = 0;
+            waypointDeadline = asideDeadline = 0;
+            approachWalk.stop();
             playVoiced = false;
             emitBeat("go_again", "sparkle", "toy", FaceRules.Tier.SHORT, kind);
-            var start = route.getFirst();
-            entity.getNavigation().moveTo(start.x, start.y, start.z, .9);
             return;
         }
         lastFacility = facility.getBlockPos();
@@ -1084,17 +1078,19 @@ public final class PlayLife {
             facility.vacate(entity);
             if (log) {
                 GameplayLog.event(entity, "play",
-                        "facility session ended kind={} at={} completed={} reason={} elapsed={} waypoint={} rounds={} bounces={} stalled={} nutrition={} energy={} boredom={}",
+                        "facility session ended kind={} at={} completed={} reason={} elapsed={} waypoint={} rounds={} bounces={} nutrition={} energy={} boredom={}",
                         facility.kind(), facility.getBlockPos(), completed,
                         stopReason == null ? (completed ? "done" : "interrupted") : stopReason,
-                        elapsed, waypoint, rounds, bounces, stalled,
+                        elapsed, waypoint, rounds, bounces,
                         entity.life().nutrition(), entity.life().energy(), entity.dailyLife().boredom());
                 // Short pause while still wanting to play so the body re-evaluates smoothly; longer rest once satisfied.
                 cooldown = PlayWant.wants(entity) ? 20 : 200;
             }
         }
+        approachWalk.stop();
+        waypointDeadline = asideDeadline = 0;
         springing = false; peakVoiced = false; playVoiced = false; stopReason = null;
-        facility = null; route = List.of(); interiorLocal = List.of(); entryAt = 0; interiorAt = 0; asideAt = -1; soakAt = -1; soakTicks = 0; soakHurt = false; soakRule = null; lastPos = null;
+        facility = null; route = List.of(); interiorLocal = List.of(); entryAt = 0; interiorAt = 0; asideAt = -1; soakAt = -1; soakTicks = 0; soakHurt = false; soakRule = null;
         if (!log) { pendingBeat = null; gaveUp.clear(); refusedAt.clear(); lastFacility = null; }
         entity.getNavigation().stop();
     }

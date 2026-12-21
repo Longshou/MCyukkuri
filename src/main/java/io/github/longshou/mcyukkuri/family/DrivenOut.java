@@ -195,6 +195,7 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         turnedAt = 0;
         rebuffedAt = 0;
         begun = false;
+        departure.stop();
         SurfaceApproach.halt(entity);
     }
 
@@ -855,6 +856,7 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
             GameplayLog.event(entity, "family", "driven out sibling stepin fallback child={} reason=interrupted phase={}", watchChild, stepIn);
             stepIn = StepIn.DONE;
         }
+        departure.stop();
         SurfaceApproach.halt(entity);
         if (phase == Phase.GOING) phase = Phase.WAITING;
         else if (listeningParent != null) listeningParent = null;

@@ -12,6 +12,8 @@ import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -73,8 +75,7 @@ public final class IndependenceLife extends DriveGoal {
     private int parentWait = -1;
     private boolean running;
     private Vec3 target;
-    private int stalled;
-    private Vec3 progress;
+    private final GoTo.Travel approachWalk = new GoTo.Travel();
     private final FarewellStands<Vec3> stands = new FarewellStands<>((a, b) -> a.distanceToSqr(b) < .0625);
     // The exchange as decided at its first word, the walk away and its looks back. Transient.
     private boolean touching, teary;
@@ -661,22 +662,20 @@ public final class IndependenceLife extends DriveGoal {
     }
 
     private void approach(YukkuriEntity parent) {
-        if (progress == null || entity.position().distanceToSqr(progress) > .0036) {
-            progress = entity.position(); stalled = 0;
-        } else stalled++;
-        if (stalled >= 60) { reject(target, "stalled"); return; }
-        var result = SurfaceApproach.walkToContact(entity, target, parent, .8);
-        if (result == SurfaceApproach.Result.BLOCKED) reject(target, "blocked");
-        else if (result == SurfaceApproach.Result.ARRIVED) {
+        var result = approachWalk.tickAgainst("independence_approach", entity, target, .8,
+                level().getGameTime() + FAREWELL_LIMIT, () -> SurfaceApproach.arrived(entity, target), parent);
+        if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) reject(target, "stalled");
+        else if (result == IntentRunner.Result.DONE) {
             stands.refuse(target);
-            target = progress = null;
+            target = null;
         }
     }
 
     private void reject(Vec3 stand, String reason) {
         stands.refuse(stand);
         GameplayLog.event(entity, "independence", "farewell stand refused phase={} stand={} reason={}", task, stand, reason);
-        target = progress = away = null;
+        target = away = null;
+        approachWalk.stop();
         SurfaceApproach.halt(entity);
     }
     private void haltTask() { stop(false); }
@@ -688,12 +687,13 @@ public final class IndependenceLife extends DriveGoal {
         // A farewell that was already heard by the parent is not taken back by an interruption: the leaving goes ahead.
         if (task == Task.FAREWELL && said && contact >= ANSWER && !independent) leave();
         if (task == Task.FAREWELL || task == Task.DEPART) GameplayLog.limited(entity, "independence", "farewell.stop", 200,
-                "farewell stopped parent={} departed={} elapsed={} contact={} stalled={} walked={}", visitor, independent, elapsed, contact, stalled, departTicks);
+                "farewell stopped parent={} departed={} elapsed={} contact={} walked={}", visitor, independent, elapsed, contact, departTicks);
         // Keep the farewell partner through the ordinary walk after a successful departure handoff.
         if (!reachedStand) visitor = null;
         // At the stand the selector still owns MOVE until its stop callback hands it to ordinary travel.
-        task = Task.NONE; running = reachedStand; elapsed = contact = departTicks = lookBackTicks = 0; wait = 40; target = progress = null;
-        stalled = 0; said = false; sobbing = false; away = null;
+        task = Task.NONE; running = reachedStand; elapsed = contact = departTicks = lookBackTicks = 0; wait = 40; target = null;
+        said = false; sobbing = false; away = null;
+        approachWalk.stop();
         stands.clear();
         SurfaceApproach.halt(entity);
     }

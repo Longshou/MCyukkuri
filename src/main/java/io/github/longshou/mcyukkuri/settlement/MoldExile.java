@@ -829,6 +829,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private void end() {
         if (task == null) return;
         if (trudging) headHome();
+        departure.stop();
         entity.motor().cancel(this, "mold_exile_end");
         SurfaceApproach.stopWalking(entity);
         task = null;

@@ -2,6 +2,8 @@ package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
@@ -28,6 +30,8 @@ public final class CareApproach {
     private record Places(Vec3 child, Vec3 parent) {}
     private record Refusal(long until, Places failedAt) {}
     private static final int RETRY_MEMORY = 16;
+    /** Absolute deadline window for one meeting leg or post-arrival contact wait (ticks). */
+    private static final long LEG_TICKS = 400, CONTACT_WAIT_TICKS = 70;
     /** A changed approach must start appreciably elsewhere, past arrival error and ordinary collision jitter. */
     private static final double NEW_START_SQR = .25 * .25;
     private final YukkuriEntity owner;
@@ -37,14 +41,15 @@ public final class CareApproach {
     private YukkuriEntity child;
     private Kind kind;
     private final ContactInterval contact = new ContactInterval();
+    private final GoTo.Travel walk = new GoTo.Travel();
+    private final GoTo.Travel receiverWalk = new GoTo.Travel();
 
     public int contactTicks() { return contact.ticks(); }
     int feedingTarget() { return kind == Kind.FEED ? child.getId() : -1; }
     private Places places;
     private List<Vec3> floorRoute;
-    private Vec3 lastParent, lastChild;
-    private int stalled, retries, bodyContacts;
-    private long lease, started;
+    private int retries, bodyContacts;
+    private long lease, started, legDeadline, contactDeadline;
 
     public CareApproach(YukkuriEntity owner) { this.owner = owner; }
     /** Observe the existing incoming agreement without validating or cancelling it. */
@@ -115,12 +120,12 @@ public final class CareApproach {
     }
     /** The share of the contact cone's half angle a floor meeting point is chosen within. */
     private static final double CONE_MARGIN=.8;
-    public void cancelIncoming() { if (incoming!=null) incoming.cancel("receiver_cancelled"); }
+    public void cancelIncoming() { receiverWalk.stop(); if (incoming!=null) incoming.cancel("receiver_cancelled"); }
     public boolean cooperatingWith(YukkuriEntity other){
         return child==other&&valid()&&lease>=owner.level().getGameTime() || waiting()&&incoming.owner==other;
     }
     public CompoundTag debug(){
-        var tag=new CompoundTag();tag.putBoolean("Waiting",waiting());tag.putInt("Stalled",stalled);tag.putInt("Retries",retries);tag.putInt("BodyContacts",bodyContacts);
+        var tag=new CompoundTag();tag.putBoolean("Waiting",waiting());tag.putInt("Retries",retries);tag.putInt("BodyContacts",bodyContacts);
         if(child!=null)tag.putUUID("Child",child.getUUID());if(kind!=null)tag.putString("Kind",kind.name());
         if(places!=null){tag.putString("ParentStand",places.parent().toString());tag.putString("ChildStand",places.child().toString());}
         return tag;
@@ -128,7 +133,7 @@ public final class CareApproach {
 
     /** The receiver owns its MOVE/LOOK goal too; normal wandering cannot fight a live handoff. */
     public void tickReceiver() {
-        if (!waiting()) return;
+        if (!waiting()) { receiverWalk.stop(); return; }
         var session = incoming;
         if(owner.getVehicle() instanceof SurfaceHost host&&sameFloor(owner,session.owner)) {
             if(!Floor.standing(owner)||!Floor.standing(session.owner))return;
@@ -155,10 +160,17 @@ public final class CareApproach {
             else if(!Floor.follow(host,owner,session.floorRoute))session.fail("no_reachable_meeting");
             return;
         }
-        if (session.places==null || owner.life().mealTicks()>0) SurfaceApproach.halt(owner);
-        else if (session.walkToMeeting(owner, session.places.child(), session.owner, .65)==SurfaceApproach.Result.ARRIVED) {
-            float yaw = SurfaceApproach.yaw(owner.position(), session.owner.position());
-            SurfaceApproach.face(owner, session.kind==Kind.REAR ? yaw+180 : yaw);
+        if (session.places==null || owner.life().mealTicks()>0) { receiverWalk.stop(); SurfaceApproach.halt(owner); }
+        else {
+            var res = session.walkToMeeting(owner, session.places.child(), session.owner, .65, receiverWalk, "care_receive", session.legDeadline);
+            if (res == WalkState.ARRIVED) {
+                float yaw = SurfaceApproach.yaw(owner.position(), session.owner.position());
+                SurfaceApproach.face(owner, session.kind==Kind.REAR ? yaw+180 : yaw);
+            } else if (res == WalkState.FAILED) {
+                receiverWalk.stop();
+                session.replan("stalled");
+                if (++session.retries >= 3) session.fail("stalled_retry_limit");
+            }
         }
     }
 
@@ -198,11 +210,16 @@ public final class CareApproach {
         // line-of-sight, mouth separation and facing checks, plus full actual floor support.
         if (kind==Kind.FEED && supportedContact) {
             places=new Places(child.position(), owner.position());
+            legDeadline=owner.level().getGameTime()+LEG_TICKS;
+            walk.stop();
             SurfaceApproach.halt(owner); SurfaceApproach.halt(child);
-            stalled=bodyContacts=0; lastParent=owner.position(); lastChild=child.position();
+            bodyContacts=0; contactDeadline=0;
         }
         if (places!=null && (!SurfaceApproach.supported(owner, places.parent()) || !SurfaceApproach.supported(child, places.child()))) replan("support_lost");
-        if (places==null && (places=choosePlaces())==null) return fail("no_reachable_meeting");
+        if (places==null) {
+            if ((places=choosePlaces())==null) return fail("no_reachable_meeting");
+            legDeadline=owner.level().getGameTime()+LEG_TICKS;
+        }
         // Vanilla paths do not route around this cooperating receiver. At a ledge they can
         // approach a valid far-side stand through the child, whose real collision then pushes
         // both bodies back and forth. That motion is not route progress. Reject this meeting
@@ -214,43 +231,53 @@ public final class CareApproach {
         else if (owner.getBoundingBox().intersects(child.getBoundingBox()) && ++bodyContacts >= 12) {
             replan("body_contacts"); if (++retries>=3) return fail("body_contact_retry_limit"); return Result.APPROACHING;
         }
-        if (lastParent!=null && lastParent.distanceToSqr(owner.position())<.0004
-                && lastChild.distanceToSqr(child.position())<.0004) stalled++;
-        else {
-            // A newborn's supported crawl advances millimetres per tick. Measure accumulated
-            // progress, not one frame, or every valid slow relocation is mistaken for a blockage.
-            stalled=0; lastParent=owner.position(); lastChild=child.position();
-        }
-        if (stalled>50 && !meetingReached) {
-            replan("stalled"); if (++retries>=3) return fail("stalled_retry_limit"); return Result.APPROACHING;
-        }
         // A frightened/pushed child invalidates the meeting rather than becoming an endlessly moving target.
         if (child.position().distanceToSqr(places.child())>16) return fail("child_left_meeting");
         boolean ready = SurfaceApproach.arrived(child, places.child());
-        if (!ready) { SurfaceApproach.halt(owner); return Result.APPROACHING; }
-        var walking = walkToMeeting(owner, places.parent(), child, .9);
-        if (kind == Kind.FEED && walking == SurfaceApproach.Result.BLOCKED) {
-            replan("route_blocked");
-            if (++retries >= 3) return fail("route_retry_limit");
+        if (!ready) { walk.stop(); SurfaceApproach.halt(owner); return Result.APPROACHING; }
+        var walking = walkToMeeting(owner, places.parent(), child, .9, walk, "care_approach", legDeadline);
+        if (walking == WalkState.FAILED) {
+            if (kind == Kind.FEED) {
+                replan("route_blocked");
+                if (++retries >= 3) return fail("route_retry_limit");
+            } else {
+                replan("stalled");
+                if (++retries >= 3) return fail("stalled_retry_limit");
+            }
+            return Result.APPROACHING;
         }
-        if (walking != SurfaceApproach.Result.ARRIVED) return Result.APPROACHING;
+        if (walking != WalkState.ARRIVED) { contactDeadline = 0; return Result.APPROACHING; }
         float towardChild = SurfaceApproach.yaw(owner.position(), child.position());
         SurfaceApproach.face(owner, towardChild);
         SurfaceApproach.face(child, kind==Kind.FEED ? towardChild+180 : towardChild);
         boolean contact = touching();
-        if (!contact && stalled>70) { replan("contact_not_reached"); if (++retries>=3) return fail("contact_retry_limit"); }
-        return contact ? Result.CONTACT : Result.APPROACHING;
+        if (contact) { contactDeadline = 0; return Result.CONTACT; }
+        long now = owner.level().getGameTime();
+        if (contactDeadline == 0) contactDeadline = now + CONTACT_WAIT_TICKS;
+        else if (now >= contactDeadline) { replan("contact_not_reached"); if (++retries>=3) return fail("contact_retry_limit"); }
+        return Result.APPROACHING;
     }
+
+    private enum WalkState { MOVING, ARRIVED, FAILED }
 
     private boolean touching() {
         return kind==Kind.FEED?FamilyFeedingContact.mouthsMeet(owner,child):ChildhoodLife.toiletContact(owner,child);
     }
 
-    private SurfaceApproach.Result walkToMeeting(YukkuriEntity walker, Vec3 stand, YukkuriEntity peer, double speed) {
+    private WalkState walkToMeeting(YukkuriEntity walker, Vec3 stand, YukkuriEntity peer, double speed,
+                                    GoTo.Travel travel, String id, long deadline) {
         if (kind==Kind.FEED && FamilyFeedingContact.atCanopyRim(owner,child) && !SurfaceApproach.at(walker,stand)
                 && !SurfaceApproach.crossesBody(walker,walker.position(),stand,peer.getBoundingBox())
-                && SurfaceApproach.tryStraightStep(walker,stand,speed)) return SurfaceApproach.Result.MOVING;
-        return SurfaceApproach.walkResult(walker,stand,peer,speed);
+                && SurfaceApproach.tryStraightStep(walker,stand,speed)) {
+            travel.stop();
+            return WalkState.MOVING;
+        }
+        var result = travel.tick(id, walker, stand, speed, deadline, () -> SurfaceApproach.arrived(walker, stand), peer);
+        return switch (result) {
+            case DONE -> WalkState.ARRIVED;
+            case EXHAUSTED, LOST -> WalkState.FAILED;
+            default -> WalkState.MOVING;
+        };
     }
 
     /** Contact from the caregiver's existing place; only the receiver's goal moves or turns the young. */
@@ -278,7 +305,8 @@ public final class CareApproach {
     private void replan(String reason) {
         logBoundary("replan",reason);
         if (places!=null) rejected.add(places.parent());
-        places=null; stalled=bodyContacts=0; lastParent=lastChild=null;
+        places=null; bodyContacts=0; legDeadline=contactDeadline=0;
+        walk.stop();
         SurfaceApproach.halt(owner);
     }
     private Result fail(String reason) {
@@ -298,13 +326,14 @@ public final class CareApproach {
         if (child!=null && child.careApproach().incoming==this) child.careApproach().incoming=null;
         if (child!=null) SurfaceApproach.halt(owner);
         contact.clear();
-        child=null; kind=null; places=null; floorRoute=null; rejected.clear(); retries=stalled=bodyContacts=0; lastParent=lastChild=null;
+        walk.stop();
+        child=null; kind=null; places=null; floorRoute=null; rejected.clear(); retries=bodyContacts=0; legDeadline=contactDeadline=0;
         blocked.values().removeIf(refusal -> refusal.failedAt() == null && refusal.until() <= owner.level().getGameTime());
     }
     private void logBoundary(String boundary,String reason){
         GameplayLog.limited(owner,"care",boundary+"."+reason,200,
-                "approach {} child={} kind={} reason={} retries={} stalled={} bodyContacts={} parentStand={} childStand={} childPosition={} childNutrition={} childEnergy={} parentPosition={} parentYaw={} childYaw={}", () -> new Object[]{
-                    boundary,child==null?null:child.getUUID(),kind,reason,retries,stalled,bodyContacts,
+                "approach {} child={} kind={} reason={} retries={} bodyContacts={} parentStand={} childStand={} childPosition={} childNutrition={} childEnergy={} parentPosition={} parentYaw={} childYaw={}", () -> new Object[]{
+                    boundary,child==null?null:child.getUUID(),kind,reason,retries,bodyContacts,
                     places==null?null:places.parent(),places==null?null:places.child(),child==null?null:child.position(),
                     child==null?null:child.life().nutrition(),child==null?null:child.life().energy(),owner.position(),owner.getYHeadRot(),child==null?null:child.getYHeadRot()});
     }
