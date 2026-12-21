@@ -1109,13 +1109,17 @@ public final class FoundShelter implements MotorOwner {
         var drops = level().getEntitiesOfClass(ItemEntity.class, new AABB(origin).inflate(reach, 2, reach),
                 item -> loosePaperAvailable(item) && TravelRange.babyDestination(body, item.blockPosition()));
         drops.sort(Comparator.comparingDouble(body::distanceToSqr));
+        Paper best = null;
+        double bestDist = Double.MAX_VALUE;
         for (var item : drops.stream().limit(4).toList()) {
             double reachFromFeet = MouthPlacement.position(body).subtract(body.position()).horizontalDistance();
             Vec3 stand = ContactGeometry.inMouthReach(body, item) ? body.position()
                     : SurfaceApproach.beside(body, item.position(), reachFromFeet,
                             at -> ContactGeometry.inMouthReach(body, at, item));
             if (stand == null) continue;
-            return new Paper(item, null, stand);
+            best = new Paper(item, null, stand);
+            bestDist = body.distanceToSqr(item);
+            break;
         }
         for (var pos : BlockPos.betweenClosed(origin.offset(-reach, -1, -reach), origin.offset(reach, 2, reach))) {
             if (refusing(pos) || !TravelRange.babyDestination(body, pos) || !canPullFromStack(body, pos)) continue;
@@ -1124,10 +1128,12 @@ public final class FoundShelter implements MotorOwner {
         }
         options.sort(Comparator.comparingDouble(origin::distSqr));
         for (var pos : options.stream().limit(4).toList()) {
+            double dist = body.distanceToSqr(Vec3.atCenterOf(pos));
+            if (dist >= bestDist) continue;
             var stand = BlockPull.stand(body, pos, triedSidesAt(pos));
-            if (stand != null) return new Paper(null, stand, stand.feet());
+            if (stand != null) { best = new Paper(null, stand, stand.feet()); bestDist = dist; }
         }
-        return null;
+        return best;
     }
 
     private void beginPaperFetch(Paper paper, boolean coverFetch) {
