@@ -771,10 +771,10 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         return perp < .75;
     }
 
-    private static Vec3 validStepInStand(YukkuriEntity sibling, YukkuriEntity parent, Vec3 raw) {
+    private static Vec3 validStepInStand(YukkuriEntity sibling, YukkuriEntity parent, Vec3 raw, boolean dryBank) {
         var at = SurfaceApproach.floor(sibling, raw);
         if (at == null || !SurfaceApproach.stands(sibling, at)
-                || !SurfaceApproach.hasDryBankBuffer(sibling, at, sibling.getMaxFallDistance())
+                || dryBank && !SurfaceApproach.hasDryBankBuffer(sibling, at, sibling.getMaxFallDistance())
                 || !ContactGeometry.inMouthReach(sibling, at, parent)
                 || !SurfaceApproach.roomAt(sibling, at, parent)
                 || !SurfaceApproach.canApproach(sibling, at)) return null;
@@ -782,8 +782,13 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
     }
 
     /** Picks a reachable dry stand between {@code parent} and {@code child} within mouth reach of {@code parent}, falling back to
-     *  front-shield angles or the nearest clear stand beside {@code parent}. */
+     *  front-shield angles or the nearest clear stand beside {@code parent}; prefers the extra dry-bank buffer when one exists. */
     private static Vec3 betweenStand(YukkuriEntity sibling, YukkuriEntity parent, YukkuriEntity child) {
+        var buffered = betweenStand(sibling, parent, child, true);
+        return buffered != null ? buffered : betweenStand(sibling, parent, child, false);
+    }
+
+    private static Vec3 betweenStand(YukkuriEntity sibling, YukkuriEntity parent, YukkuriEntity child, boolean dryBank) {
         Vec3 p = parent.position(), c = child.position();
         Vec3 delta = c.subtract(p).multiply(1, 0, 1);
         double dist = delta.length();
@@ -792,18 +797,18 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         double minChild = (child.getBbWidth() + sibling.getBbWidth()) * .5 + .12;
         if (dist >= minParent + minChild) {
             double mid = Math.clamp(dist * .5, minParent, Math.min(dist - minChild, minParent + .20));
-            var hit = validStepInStand(sibling, parent, p.add(u.scale(mid)));
+            var hit = validStepInStand(sibling, parent, p.add(u.scale(mid)), dryBank);
             if (hit != null) return hit;
         }
-        var front = validStepInStand(sibling, parent, p.add(u.scale(minParent)));
+        var front = validStepInStand(sibling, parent, p.add(u.scale(minParent)), dryBank);
         if (front != null) return front;
         for (double deg : SHIELD_ANGLES) {
             Vec3 dir = u.yRot((float) Math.toRadians(deg));
-            var hit = validStepInStand(sibling, parent, p.add(dir.scale(minParent + .04)));
+            var hit = validStepInStand(sibling, parent, p.add(dir.scale(minParent + .04)), dryBank);
             if (hit != null) return hit;
         }
         return SurfaceApproach.beside(sibling, parent, minParent, ContactGeometry.GRAB_HEIGHT, Double.POSITIVE_INFINITY,
-                at -> SurfaceApproach.hasDryBankBuffer(sibling, at, sibling.getMaxFallDistance())
+                at -> (!dryBank || SurfaceApproach.hasDryBankBuffer(sibling, at, sibling.getMaxFallDistance()))
                         && ContactGeometry.inMouthReach(sibling, at, parent) && SurfaceApproach.roomAt(sibling, at, parent));
     }
 
