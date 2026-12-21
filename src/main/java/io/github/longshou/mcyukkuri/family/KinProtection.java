@@ -107,10 +107,7 @@ public final class KinProtection extends DriveGoal implements MotorOwner {
     @Override protected boolean eligible() {
         if (response == null) return false;
         boolean running = parent.drive().activeGoal() == this;
-        if (running ? !active() : parent.level().getGameTime() >= response.until()) {
-            response = null;
-            return false;
-        }
+        if (running ? !active() : parent.level().getGameTime() >= response.until()) return false;
         return mobile() && perceived();
     }
 
@@ -124,7 +121,9 @@ public final class KinProtection extends DriveGoal implements MotorOwner {
                 () -> response.choice() + " child=" + child.getUUID()));
     }
 
-    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return response != null; }
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        return response != null && parent.level().getGameTime() < response.until();
+    }
     @Override public ExecutorGate.Step advance() {
         step();
         return ExecutorGate.Step.RUNNING;

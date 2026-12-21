@@ -439,17 +439,8 @@ public final class WoundComfort implements CareGoal.Work {
         if (active()) return canContinue() ? List.of(offer(session.victim)) : List.of();
         if (cooldown > 0 || unableReason(entity) != null) return List.of();
         return scan.nearby(entity, NOTICE_RANGE, SCAN_TICKS + Math.floorMod(entity.getId(), 20),
-                other -> other != entity && needReason(other) != null && eligible(other))
+                other -> other != entity && needReason(other) != null && whyNot(other) == null)
                 .stream().map(this::offer).toList();
-    }
-
-    /** Whether the scan may offer this hurt body; its own cowed parent that it does not go to now is named with the real reason. */
-    private boolean eligible(YukkuriEntity other) {
-        String why = whyNot(other);
-        if (why != null && "chastened".equals(needReason(other)) && Bonds.parentOf(other, entity))
-            GameplayLog.limited(entity, "kin", "comfort_held_" + why.replaceAll("\\d+", ""), 200, "comfort held back child={} parent={} reason={}",
-                    () -> new Object[]{entity.getId(), other.getId(), why});
-        return why == null;
     }
 
     private Desire offer(YukkuriEntity victim) {

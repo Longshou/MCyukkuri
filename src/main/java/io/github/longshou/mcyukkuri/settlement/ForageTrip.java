@@ -174,14 +174,7 @@ public final class ForageTrip extends DriveGoal {
                 && !entity.habitat().respondingToRaid()
                 && EventHooks.canEntityGrief(level(), entity);
     }
-    private boolean migrationAllowsForage() {
-        boolean underway = Migration.underway(entity);
-        if (underway && entity.life().nutrition() < 30)
-            GameplayLog.limited(entity, "forage", "migration.hungry", 1200,
-                    "forage refused reason=migration_unsettled group={} nutrition={} phase={} carried={}",
-                    entity.settlement().groupId(), entity.life().nutrition(), phase, load().getCount());
-        return !underway;
-    }
+    private boolean migrationAllowsForage() { return !Migration.underway(entity); }
     private record Household(YukkuriEntity provider, boolean covered, FamilyProvision provision) {}
 
     private Household household(ShelterBlockEntity home) {
@@ -371,6 +364,13 @@ public final class ForageTrip extends DriveGoal {
     private boolean prepare() {
         if (!(entity.level() instanceof ServerLevel)) return false;
         if (phase != Phase.NONE && level().getGameTime() > deadline + 3600) { giveUp("lapsed"); return false; }
+        if (Migration.underway(entity)) {
+            if (entity.life().nutrition() < 30)
+                GameplayLog.limited(entity, "forage", "migration.hungry", 1200,
+                        "forage refused reason=migration_unsettled group={} nutrition={} phase={} carried={}",
+                        entity.settlement().groupId(), entity.life().nutrition(), phase, load().getCount());
+            return false;
+        }
         if (!body() || entity.bereaving()) return false;
         if (recoveringNeeds) {
             if ((load().isEmpty() && entity.life().nutrition() < 30) || entity.life().energy() < 30) return false;

@@ -87,12 +87,11 @@ public final class WinteringLife {
     private boolean warmHome(ShelterBlockEntity home) {
         return home != null && home.insulated() && entity.life().temperature().comfortableAt(home.bed(entity.getUUID()));
     }
-    /** Staying in a warm, stocked home: offered only once its bed is known to be reachable (that look is kept for 100 ticks). */
+    /** Staying in a warm, stocked home: offered only once its bed is known to be reachable (refreshed by {@link #look()}). */
     public List<Desire> offers() {
         if (running) return canContinue() ? List.of(offer(target)) : List.of();
         long now = level().getGameTime();
         if (now < nextStay || !stayReady() || RareForms.winterActive(entity)) return List.of();
-        if (now >= probeAt) { probeAt = now + 100; probed = probe(); }
         return probed == null ? List.of() : List.of(offer(probed));
     }
     private Desire offer(BlockPos bed) {
@@ -161,8 +160,13 @@ public final class WinteringLife {
                 && !(entity.independence().householdOuting() && !entity.life().hasUrgentNeed());
     }
 
-    /** The passive clock's look (YukkuriLife.tick): whether the own stock's pile can be walked to, paced; the offer only reads the answer. */
+    /** The passive clock's look (YukkuriLife.tick): whether the own stock's pile or warm bed can be walked to, paced; offers only read the answers. */
     public void look() {
+        long now = level().getGameTime();
+        if (!running && now >= nextStay && stayReady() && !RareForms.winterActive(entity) && now >= probeAt) {
+            probeAt = now + 100;
+            probed = probe();
+        }
         if (!mayMeal()) return;
         pileSeen.look(level().getGameTime(), 100, 100, () -> {
             var home = stockedHome();

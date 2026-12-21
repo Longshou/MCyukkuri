@@ -67,6 +67,10 @@ public final class SettlementDuties {
     public void clock() {
         if (wait > 0) wait--;
         if (entity.tickCount % 100 == 0 && !carrying().isEmpty() && assigner() == null) dropCarrying();
+        if (!active() && wait == 0 && ready()) {
+            long now = level().getGameTime();
+            if (now >= memoUntil) { memo = plan(); memoUntil = now + 40; }
+        }
     }
 
     private boolean ready() {
@@ -161,8 +165,6 @@ public final class SettlementDuties {
     public List<Desire> offers() {
         if (active()) return canContinue() ? List.of(offer(heldTask, held)) : List.of();
         if (wait > 0 || !ready()) return List.of();
-        long now = level().getGameTime();
-        if (now >= memoUntil) { memo = plan(); memoUntil = now + 40; }
         return memo == null ? List.of() : List.of(offer(memo.task(), memo.target()));
     }
     private Desire offer(Task kind, Object target) {

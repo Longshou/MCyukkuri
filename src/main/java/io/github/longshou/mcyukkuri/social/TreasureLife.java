@@ -108,19 +108,21 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
     @Override public String ownerId() { return "treasure"; }
 
     // ==== the displays ====
-    /** This owner's displays in and around its home (or where it stands without one); empty while that place is not loaded. */
+    /** This owner's displays in and around its home (or where it stands without one), refreshed by {@link #clock()} and {@link #refreshDisplays()}. Pure read. */
     public List<PlacedTreasureEntity> displays() {
-        long now = entity.level().getGameTime();
-        if (now - listedAt >= COUNT_CACHE) {
-            listedAt = now;
-            var home = Homes.of(entity);
-            var at = home == null ? entity.blockPosition() : home.getBlockPos();
-            listed = !level().hasChunkAt(at) ? List.of() : level().getEntitiesOfClass(PlacedTreasureEntity.class,
-                    new AABB(at).inflate(DISPLAY_RANGE, 4, DISPLAY_RANGE), d -> d.belongsTo(entity));
-        }
         return listed.stream().filter(d -> d.isAlive()).toList();
     }
-    private void relist() { listedAt = NEVER; }
+    private void refreshDisplays() {
+        listedAt = entity.level().getGameTime();
+        var home = Homes.of(entity);
+        var at = home == null ? entity.blockPosition() : home.getBlockPos();
+        listed = !level().hasChunkAt(at) ? List.of() : level().getEntitiesOfClass(PlacedTreasureEntity.class,
+                new AABB(at).inflate(DISPLAY_RANGE, 4, DISPLAY_RANGE), d -> d.belongsTo(entity));
+    }
+    private void relist() {
+        listedAt = NEVER;
+        if (entity.level() instanceof ServerLevel) refreshDisplays();
+    }
     public int count() { return displays().size(); }
     public List<ItemStack> items() { return displays().stream().map(PlacedTreasureEntity::item).toList(); }
     /** At the limit, or the place its displays lie in is out of reach of the world's loaded chunks (then it is not known). */
@@ -150,7 +152,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         var ground = ItemContact.releaseSurface(entity, from.add(0, .3, 0), from.y);
         if (ground == null) return "no floor to lay it on";
         if (PlacedTreasureEntity.place(level(), stack, ground, entity.getYRot(), entity.getUUID()) == null) return "the world refused the display";
-        relist();
+        refreshDisplays();
         GameplayLog.event(entity, "treasure", "stored item={} count=1 held={}", stack.getItem(), count());
         return null;
     }
@@ -176,9 +178,10 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         return home == null ? null : home.entrance();
     }
 
-    /** Every tick from the entity: cooldowns, and the bedtime look at the treasures. */
+    /** Every tick from the entity: cooldowns, display cache refresh, and the bedtime look at the treasures. */
     public void clock() {
         if (entity.level().isClientSide) return;
+        if (entity.level().getGameTime() - listedAt >= COUNT_CACHE) refreshDisplays();
         if (cooldown > 0) cooldown--;
         // Water can refuse a drop. On dry ground an urgent need still prevents the treasure goal from starting.
         if (!picking && !placing && !carried().isEmpty() && entity.onGround() && !entity.isInWaterOrBubble()
@@ -652,7 +655,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         var tag = new CompoundTag(); tag.putInt("Cooldown", cooldown); return tag;
     }
     public void load(CompoundTag tag) {
-        target = null; blockedDropAt = null; kept.clear(); relist();
+        target = null; blockedDropAt = null; kept.clear(); listedAt = NEVER; listed = List.of();
         cooldown = Math.clamp(tag.getInt("Cooldown"), 0, 24000);
     }
 }

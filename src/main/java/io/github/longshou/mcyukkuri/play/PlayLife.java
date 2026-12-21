@@ -272,6 +272,9 @@ public final class PlayLife {
         if (!refusedAt.isEmpty()) refusedAt.values().removeIf(at -> entity.dailyLife().boredom() > at + 10);
         if (wonStation != null && wonStation() == null) wonStation = null;
         if (cooldown > 0) cooldown--;
+        if (!active() && !waiting() && cooldown == 0 && !entity.outing().onOuting() && !entity.walkingToPlayground()) {
+            refreshScan(entity.level().isDay());
+        }
         if (active()) {
             if (elapsed == lastElapsed || !valid()) stop();
             lastElapsed = elapsed;
@@ -338,8 +341,12 @@ public final class PlayLife {
 
     public Commitment commitment() { return active() ? Commitment.HARD : waiting() ? Commitment.SOFT : Commitment.NONE; }
 
-    /** The scan around the body, memoised for the span the old scan wait spaced it by; a stray's walk to a playground drops it. */
+    /** The last scan refreshed by {@link #clock()}; pure read for offer collection. */
     private List<PlayBlockEntity> scanned(boolean day) {
+        return scanDay == day ? scan : List.of();
+    }
+
+    private void refreshScan(boolean day) {
         long now = entity.level().getGameTime();
         var at = entity.blockPosition();
         long span = PlayWant.wants(entity) || PlayWant.wantsTub(entity) ? 40 : 160;
@@ -349,7 +356,6 @@ public final class PlayLife {
             scanFrom = at;
             scanDay = day;
         }
-        return scan;
     }
 
     private List<PlayBlockEntity> scanLocal(BlockPos center, boolean day) {

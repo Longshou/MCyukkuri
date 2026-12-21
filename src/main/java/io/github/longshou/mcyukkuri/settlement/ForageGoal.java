@@ -157,6 +157,7 @@ public final class ForageGoal extends DriveGoal {
                 || !EventHooks.canEntityGrief(level(), entity) || !grazes()) return false;
         if (!entity.life().canEat()) return false;
         if (SettlementSeasons.forageBlocked(entity) || feedsChildFirst() || yieldsToMarch() || entity.forageTrip().provisioningFirst()) return false;
+        if (entity.life().nutrition() >= HungerDrive.URGENT) fruitless.forget();
         if (searchedOut()) return false;
         scanFood();
         if (target == null && (entity.life().nutrition() >= 30 || entity.family().keepsToParent())) return false;
@@ -175,11 +176,10 @@ public final class ForageGoal extends DriveGoal {
     }
     /** How far the sweep sends a leg: hunger sends it farther (the path range still caps what it can walk). */
     private int sweepReach() { return (int)Math.round(TravelRange.search(entity, 12) * HungerDrive.reachScale(entity.life().nutrition())); }
-    /** The search here already came up empty and would run unchanged: the body rests on its other drives instead of re-running it. */
+    /** The search here already came up empty and would run unchanged: the body rests on its other drives instead of re-running it. Pure read. */
     private boolean searchedOut() {
         float n = entity.life().nutrition();
-        // A meal that lifts it out of urgent hunger ends that hunger's search: the next hunger searches afresh.
-        if (n >= HungerDrive.URGENT) { fruitless.forget(); return false; }
+        if (n >= HungerDrive.URGENT) return false;
         return fruitless.stands(entity.getX(), entity.getZ(), sweepReach(), HungerDrive.sweepAttempts(n),
                 HungerDrive.retryWidening(entity.life().personality().boldness()));
     }

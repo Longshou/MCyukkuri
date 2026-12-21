@@ -100,8 +100,7 @@ public final class FoodNoticeGoal extends DriveGoal {
 
     @Override public boolean stillValid() {
         // The keen range keeps its hand through a step or two of margin so a stray at the edge does not flicker in and out.
-        return able() && !gaveUpPath && waited < GIVE_UP && holder != null && holds(holder, owner.life().foodNoticeRange() + 2)
-                && !owner.social().takeFoodApproach(holder);
+        return able() && !gaveUpPath && waited < GIVE_UP && holder != null && holds(holder, owner.life().foodNoticeRange() + 2);
     }
 
     @Override public void end(String reason) {
@@ -117,6 +116,7 @@ public final class FoodNoticeGoal extends DriveGoal {
     }
 
     @Override public Step advance() {
+        if (owner.social().takeFoodApproach(holder)) return Step.DONE;
         double distance = owner.distanceTo(holder);
         owner.getLookControl().setLookAt(holder, 30, 30);
         if (!reached && distance <= CONTACT) {

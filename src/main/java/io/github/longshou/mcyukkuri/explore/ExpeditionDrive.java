@@ -384,12 +384,7 @@ public final class ExpeditionDrive extends DriveGoal {
         var unready = unready();
         if (unready == null && body.distanceToSqr(caller) > 100) unready = "out_of_reach";
         if (unready == null && !body.life().canRecognize(caller)) unready = "unrecognized_caller";
-        if (unready != null) {
-            // A recruit that heard the call and did not decide: which family task or other claim it was busy with.
-            GameplayLog.limited(body, "explore", "join_undecided", 100, "decision=undecided caller={} reason={} family={}",
-                    caller.getUUID(), unready, body.family().busyWith());
-            return false;
-        }
+        if (unready != null) return false;
         var relation = body.life().personality().relation(caller.getUUID());
         return ExpeditionRecruit.willing(traits(), relation.closeness(), SocialDisposition.wariness(body, relation));
     }
