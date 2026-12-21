@@ -1190,6 +1190,7 @@ public final class FoundShelter implements MotorOwner {
         var item = loosePaper;
         if (!loosePaperAvailable(item) || !canPullPaper(body)) return abortPullAttempt("paper_source_unavailable");
         if (ContactGeometry.inMouthReach(body, item) && body.onGround()) {
+            travel.stop();
             SurfaceApproach.halt(body);
             SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), item.position()));
             pullAction = new Pick(item, one -> {
@@ -1386,6 +1387,7 @@ public final class FoundShelter implements MotorOwner {
             if (pullStep == SurfaceApproach.Result.BLOCKED)
                 return abortPullAttempt("paper_approach_blocked");
             if (pullStep == SurfaceApproach.Result.ARRIVED && body.onGround() || BlockPull.reaches(body, paperStand)) {
+                travel.stop();
                 SurfaceApproach.halt(body);
                 pullAction = BlockPull.action(paperStand, MouthOccupancy.Purpose.PAPER,
                         this::canPullFromStack, NewspaperStackBlock::takeSheet,
