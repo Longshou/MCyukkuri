@@ -1768,7 +1768,8 @@ def _explore_trace(window, trace):
         parent_at, captain_at = nearest('parent'), nearest('captain')
         if parent_at and captain_at and abs(parent_at[0] - call) <= 40 and abs(captain_at[0] - call) <= 40 \
                 and (parent_at[1]['p'][0] - captain_at[1]['p'][0]) ** 2 + (parent_at[1]['p'][2] - captain_at[1]['p'][2]) ** 2 <= 25 \
-                and not event('parent', 'explore', r'see-off captain='):
+                and not event('parent', 'explore', r'see-off captain=') \
+                and not event('parent', 'family', rf'headcount saw out child={captain_id}\b'):
             return f'the parent stood within 5 blocks of the captain at the call {call} but logged no see-off'
     if not danger and event('scout', 'explore', rf'decision=(?:join|stay|undecided) caller={_uuid_text(scene, "captain")}\b') is None:
         # A recruit hears the call only inside its reach (10 blocks, halved through walls): out of it there is nothing to decide.
@@ -1987,15 +1988,18 @@ add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '走散判定�
         yk('marisa', -9, -2, 'captain', uuid=uid(_lost, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
            boldness=85, intelligence=75, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')),
            extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
-        yk('marisa', -11, 5, 'scout', uuid=uid(_lost, 'scout'), label='走散的魔理沙', yaw=180, stage='child',
+        yk('marisa', -11, 4, 'scout', uuid=uid(_lost, 'scout'), label='走散的魔理沙', yaw=180, stage='child',
            boldness=75, intelligence=80, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')), **pair_ready()),
-        # Place the scout south-west of the wall's open west end (7.3 blocks away, clear LOS at the rally).
-        # Once the captain steps east past x=-8 and rounds the bend at x=-5..-3, the walls hide her from the scout.
-        box(-27, 0, -7, 26, 0, -7, 'minecraft:oak_fence'),
-        box(-27, 0, -7, -27, 0, 7, 'minecraft:oak_fence'),
-        box(-27, 0, 7, 26, 0, 7, 'minecraft:oak_fence'),
-        box(-8, 0, 0, 24, 2, 1, 'minecraft:dirt'), box(-8, 3, 0, 24, 3, 1, 'minecraft:grass_block'),
-        box(-5, 0, -4, -3, 2, -2, 'minecraft:dirt'), box(-5, 3, -4, -3, 3, -2, 'minecraft:grass_block')],
+        # Place the scout south-west of the wall's open west end (6.3 blocks away, clear LOS at the rally).
+        # Close the yard on north, east, and south; fence the far north past x=20 so valid east destinations lie in the south pocket
+        # behind the long dirt wall (x=-8..18, z=0..1), forcing the captain around the corner.
+        box(-27, 0, -7, 36, 0, -7, 'minecraft:oak_fence'),
+        box(-27, 0, -7, -27, 0, 10, 'minecraft:oak_fence'),
+        box(-27, 0, 10, 36, 0, 10, 'minecraft:oak_fence'),
+        box(36, 0, -7, 36, 0, 10, 'minecraft:oak_fence'),
+        box(21, 0, -7, 21, 0, -1, 'minecraft:oak_fence'),
+        box(21, 0, -1, 36, 0, -1, 'minecraft:oak_fence'),
+        box(-8, 0, 0, 18, 2, 1, 'minecraft:dirt'), box(-8, 3, 0, 18, 3, 1, 'minecraft:grass_block')],
     at_spawn=[home('parent', -24, -1), home('captain', -24, -1), home('scout', -24, -1),
               f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("captain")} {sel("parent")} 15',
@@ -2046,10 +2050,12 @@ add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '目击同伴�
         yk('marisa', -11, 0, 'scout', uuid=uid(_loss, 'scout'), label='队友', yaw=90, stage='child',
            boldness=75, intelligence=80, self_control=92, **pair_ready()),
         box(-14, 0, -1, -6, 0, 3, 'minecraft:fern'),
+        # Enclose the hunting valley on all four sides (5 interior blocks wide) with Remilia at the east end, so both friends
+        # flee west together along the same corridor and the survivor stays within hearing/sight of the dying friend.
         box(-15, 0, -2, 24, 0, -2, 'minecraft:oak_fence'),
         box(-15, 0, -2, -15, 0, 4, 'minecraft:oak_fence'),
-        box(-15, 0, 4, -6, 0, 4, 'minecraft:oak_fence'),
-        box(-5, 0, 2, -4, 2, 10, 'minecraft:dirt'), box(-5, 3, 2, -4, 3, 10, 'minecraft:grass_block'),
+        box(-15, 0, 4, 24, 0, 4, 'minecraft:oak_fence'),
+        box(24, 0, -2, 24, 0, 4, 'minecraft:oak_fence'),
         yk('remilia', 18, 1, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, nutrition=11, energy=95)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("captain")} 15'],
