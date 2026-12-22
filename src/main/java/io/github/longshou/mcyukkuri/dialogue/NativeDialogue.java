@@ -185,6 +185,7 @@ public final class NativeDialogue {
             // The huddle and the gentle lift, the owner's return (welcome or holding back), the jealous crowd, the apology and its answer, and
             // the young comforting its cowed parent: beats of a scene, in turn with the others nearby.
             case "kin_huddle", "kin_lift_calm", "kin_lift_tense", "owner_welcome_leap", "owner_welcome_calm", "owner_welcome_hang_back",
+                 "owner_welcome_torn", "gentle_owner_torn", "gentle_owner_flinch",
                  "owner_welcome_aloof", "jealous_puff", "jealous_shove", "jealous_gave_up", "quarrel_apology", "quarrel_apology_answered",
                  "kin_comfort_come", "kin_comfort_pressed", "kin_comfort_received" -> 2;
             // A discipline beat's own words come in the same tick as the scold's generic answer (rank 2) and must replace it.
