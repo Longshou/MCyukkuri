@@ -2007,13 +2007,13 @@ add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '停下来吃�
         # Windfall behind the first ridge, out of sight from the den: the hungry follower stops for it, the sated captain walks on past.
         item('minecraft:melon_slice', 1, -8, 1, 'melon_a'), item('minecraft:melon_slice', 1, -7, 0, 'melon_b'),
         item('minecraft:melon_slice', 1, -8, -1, 'melon_c'), item('minecraft:apple', 1, -7, 2, 'apple_d'),
-        box(-27, 0, -7, 14, 0, -7, 'minecraft:oak_fence'),
-        box(-27, 0, -7, -27, 0, 14, 'minecraft:oak_fence'),
-        box(-27, 0, 14, 14, 0, 14, 'minecraft:oak_fence'),
-        box(14, 0, -7, 14, 0, 14, 'minecraft:oak_fence'),
+        box(-27, 0, -7, 30, 0, -7, 'minecraft:oak_fence'),
+        box(-27, 0, -7, -27, 0, 13, 'minecraft:oak_fence'),
+        box(-27, 0, 13, 30, 0, 13, 'minecraft:oak_fence'),
+        box(30, 0, -7, 30, 0, 13, 'minecraft:oak_fence'),
         # Three earth ridges: the way east goes round the south end of the first, the north end of the second and the south end of the third.
         box(-10, 0, -7, -10, 2, 6, 'minecraft:dirt'), box(-10, 3, -7, -10, 3, 6, 'minecraft:grass_block'),
-        box(-4, 0, -2, -4, 2, 14, 'minecraft:dirt'), box(-4, 3, -2, -4, 3, 14, 'minecraft:grass_block'),
+        box(-4, 0, -2, -4, 2, 13, 'minecraft:dirt'), box(-4, 3, -2, -4, 3, 13, 'minecraft:grass_block'),
         box(0, 0, -7, 0, 2, 2, 'minecraft:dirt'), box(0, 3, -7, 0, 3, 2, 'minecraft:grass_block')],
     at_spawn=[home('parent', -18, -1), home('captain', -18, -1), home('scout', -18, -1),
               f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
@@ -2063,13 +2063,13 @@ add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '同伴死亡�
            boldness=85, intelligence=75, self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10},Health:3.4f', **pair_ready()),
         yk('marisa', -13, 0, 'scout', uuid=uid(_loss, 'scout'), label='队友', yaw=-90, stage='child',
            boldness=75, intelligence=80, self_control=92, extra='YukkuriDailyLife:{Boredom:40,Affection:10},Health:3.4f', **pair_ready()),
-        # A hedge hides the party from the hunter until it has come round into the open; voices carry through leaves.
-        box(-6, 0, -7, -6, 3, 5, 'minecraft:oak_leaves[persistent=true]'),
+        # A hedge, too low to perch on, hides the party from the hunter until it has come round into the open; voices carry through leaves.
+        box(-6, 0, -7, -6, 2, 5, 'minecraft:oak_leaves[persistent=true]'),
         box(-16, 0, -7, 36, 0, -7, 'minecraft:oak_fence'), box(-16, 0, 10, 36, 0, 10, 'minecraft:oak_fence'),
         box(-16, 0, -7, -16, 0, 10, 'minecraft:oak_fence'), box(36, 0, -7, 36, 0, 10, 'minecraft:oak_fence'),
-        # Too hungry and impatient to play with its prey; the one it catches fills it, so it leaves the other alone.
+        # Too hungry and impatient to play with its prey, too tired to patrol; the one it catches fills it and it sleeps where it ate.
         yk('remilia', 24, 2, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, boldness=40, friendliness=10,
-           self_control=20, nutrition=22, energy=70)],
+           self_control=20, nutrition=22, energy=37)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("captain")} 15'],
     env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),

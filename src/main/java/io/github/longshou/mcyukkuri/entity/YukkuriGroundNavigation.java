@@ -192,16 +192,23 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     }
 
     private Path travelPath(BlockPos from, Set<BlockPos> targets) {
-        float range = TravelRange.PATH_RANGE;
-        for (var target : targets) range = Math.max(range, (float)Math.sqrt(target.distSqr(from)) + 16);
-        return createPath(targets, 8, false, 0, range);
+        return createPath(targets, 8, false, 0, detourRange(from, targets));
+    }
+
+    /** Vanilla adds up every look at a cell as distance walked, so a winding route spends far more range than its length: the way back
+     *  from a trip was refused over the same ground as the way out. The local range comes on top of the straight line; the node budget
+     *  bounds the search. */
+    private static float detourRange(BlockPos from, Set<BlockPos> targets) {
+        double far = 0;
+        for (var target : targets) far = Math.max(far, Math.sqrt(target.distSqr(from)));
+        return TravelRange.PATH_RANGE + (float)far;
     }
 
     /** Whole vanilla routes to physically usable last-step nodes, with the interaction partner treated as an obstacle; footprints are kept clear as far as {@code goal} allows. */
     public Path createApproachPath(Set<BlockPos> targets,AABB obstacle,Vec3 goal){
         var previous=planningObstacle;boolean forced=forceSearch;var end=planGoal;
         planningObstacle=obstacle;forceSearch=true;planGoal=goal;
-        try{return createPath(targets,8,false,0);}
+        try{return createPath(targets,8,false,0,detourRange(mob.blockPosition(),targets));}
         finally{planningObstacle=previous;forceSearch=forced;planGoal=end;}
     }
 
@@ -773,9 +780,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         return aimed != null && partner(footprint(other), goal(aimed), Occupancy.foot(mob.getBbWidth()));
     }
 
+    /** Where the walk is stepping to right now; null when it takes no step. */
+    Vec3 aimed() { return level.getGameTime() - steerTick <= 2 ? aimed : null; }
+
     /** Where the walk's last step heads (unit, level), or the way it is moving; null when it does neither. */
     Vec3 heading() {
-        Vec3 to = aimed != null && level.getGameTime() - steerTick <= 2 ? aimed.subtract(mob.position()) : mob.getDeltaMovement();
+        Vec3 to = aimed() != null ? aimed().subtract(mob.position()) : mob.getDeltaMovement();
         double length = Math.hypot(to.x, to.z);
         return length < .02 ? null : new Vec3(to.x / length, 0, to.z / length);
     }

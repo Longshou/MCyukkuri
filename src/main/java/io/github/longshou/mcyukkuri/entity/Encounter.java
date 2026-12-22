@@ -228,21 +228,29 @@ public final class Encounter {
     private static AABB box(YukkuriEntity body, Vec3 stand) { return body.getBoundingBox().move(stand.subtract(body.position())); }
 
     /**
-     * The nearest stand where {@code body} leaves {@code other}'s line clear, looking back from where it stands along {@code away}
-     * (a unit horizontal vector pointing away from {@code other}) up to {@code reach} blocks; the station-0 sidestep is the first
-     * candidate. Null when there is none. A body walks the {@link Place#legs()} in order.
+     * The nearest stand where {@code body} leaves {@code other} its way, looking back from where it stands along {@code away} (a unit
+     * horizontal vector pointing away from {@code other}) up to {@link #REACH} blocks; the station-0 sidestep is the first candidate.
+     * A body walks the {@link Place#legs()} in order. Its way is the line it stands on and the step it is taking: short of a narrow
+     * opening the two lie apart, and a stand clear of the first alone blocked the opening. With nothing clear of both, its line counts.
      */
-    public static Place place(YukkuriEntity body, Vec3 away, Entity other, double reach) {
-        return search(body, away, other.position(), Passage.halfWidth(other, new Vec3(-away.z, 0, away.x)), reach).place();
+    private static Found search(YukkuriEntity body, Vec3 away, YukkuriEntity other) {
+        Vec3 perp = new Vec3(-away.z, 0, away.x), at = other.position();
+        double half = Passage.halfWidth(other, perp);
+        if (other.directNavigation() instanceof YukkuriGroundNavigation nav && nav.aimed() != null) {
+            var step = nav.aimed();
+            var found = search(body, away, at.lerp(step, .5), half + Math.abs(step.subtract(at).dot(perp)) * .5);
+            if (found.place() != null) return found;
+        }
+        return search(body, away, at, half);
     }
 
-    private static Found search(YukkuriEntity body, Vec3 away, Vec3 otherAt, double otherHalf, double reach) {
+    private static Found search(YukkuriEntity body, Vec3 away, Vec3 otherAt, double otherHalf) {
         Vec3 side = new Vec3(-away.z, 0, away.x);
         if (body.position().subtract(otherAt).multiply(1, 0, 1).dot(side) < 0) side = side.reverse();
         double width = Passage.halfWidth(body, side) + otherHalf, margin = Passage.MARGIN + .4 * eagerness(body);
         Vec3 previous = body.position(), farthest = previous;
         double reached = 0;
-        for (double s = 0; s <= reach; s += STATION) {
+        for (double s = 0; s <= REACH; s += STATION) {
             Vec3 at = body.position().add(away.scale(s)), station = at;
             if (s > 0) {
                 if (!standFree(body, previous, at)) break;
@@ -320,7 +328,7 @@ public final class Encounter {
             // b is passing someone: when it is the keeper nobody stops it, so this body gives way to it; when it is the yielder this body waits for it to settle.
             if (bn.encounter.keeper != b) { an.waitFor(b); return true; }
             if (!canYield(a)) return false;
-            var found = search(a, u.reverse(), b.position(), Passage.halfWidth(b, perp), REACH);
+            var found = search(a, u.reverse(), b);
             new Encounter(bn, b, an, a, u.reverse(), found, "busy_keeper", true).open(cost(found), 0, gap);
             return true;
         }
@@ -332,8 +340,8 @@ public final class Encounter {
                 && food.position().subtract(a.position()).multiply(1, 0, 1).dot(food.position().subtract(b.position())) < 0) return false;
         boolean ay = canYield(a), by = canYield(b);
         if (!ay && !by) return false;
-        Found fa = ay ? search(a, u.reverse(), b.position(), Passage.halfWidth(b, perp), REACH) : null;
-        Found fb = by ? search(b, u, a.position(), Passage.halfWidth(a, perp), REACH) : null;
+        Found fa = ay ? search(a, u.reverse(), b) : null;
+        Found fb = by ? search(b, u, a) : null;
         double ca = ay ? YieldRule.cost(cost(fa), score(a, b)) : Double.POSITIVE_INFINITY, cb = by ? YieldRule.cost(cost(fb), score(b, a)) : Double.POSITIVE_INFINITY;
         boolean tie = YieldRule.tie(ca, cb), aYields = YieldRule.aYields(ca, cb, a.getId(), b.getId());
         var found = aYields ? fa : fb;
@@ -363,9 +371,9 @@ public final class Encounter {
                 || bn.gaveUpWithin(YukkuriGroundNavigation.GAVE_UP_REST)) return false;
         boolean ay = canYield(a), by = able(b) && canYield(b) && bn.walking();
         if (!ay && !by) return false;
-        Vec3 u = away(an, a, b), perp = new Vec3(-u.z, 0, u.x);
-        Found fa = ay ? search(a, u, b.position(), Passage.halfWidth(b, perp), REACH) : null;
-        Found fb = by ? search(b, u.reverse(), a.position(), Passage.halfWidth(a, perp), REACH) : null;
+        Vec3 u = away(an, a, b);
+        Found fa = ay ? search(a, u, b) : null;
+        Found fb = by ? search(b, u.reverse(), a) : null;
         double ca = ay ? YieldRule.cost(cost(fa), score(a, b)) : Double.POSITIVE_INFINITY, cb = by ? YieldRule.cost(cost(fb), score(b, a)) : Double.POSITIVE_INFINITY;
         boolean aYields = YieldRule.aYields(ay, by, ca, cb, a.getId(), b.getId());
         var keeper = aYields ? b : a;
@@ -637,8 +645,8 @@ public final class Encounter {
     private void handOver() {
         // The one hand-over may pull a body out of a nest's doorway: the dead end is the stub its own nest sits in.
         if (!canYield(keeper) || !able(keeper) || !able(yielder)) return;
-        Vec3 u = axis.reverse(), perp = new Vec3(-u.z, 0, u.x);
-        var found = search(keeper, u, yielder.position(), Passage.halfWidth(yielder, perp), REACH);
+        Vec3 u = axis.reverse();
+        var found = search(keeper, u, yielder);
         double gap = keeper.position().subtract(yielder.position()).multiply(1, 0, 1).dot(u) - Passage.halfWidth(keeper, u) - Passage.halfWidth(yielder, u);
         new Encounter(yielderNav, yielder, keeperNav, keeper, u, found, "dead_end", true).open(cost(found), 0, gap);
     }
@@ -694,7 +702,7 @@ public final class Encounter {
                 // The farthest clear station is a new position: one more search from here is a changed condition; none left is a dead end.
                 if (!researched) {
                     researched = true;
-                    var found = search(me, axis, keeper.position(), Passage.halfWidth(keeper, new Vec3(-axis.z, 0, axis.x)), REACH);
+                    var found = search(me, axis, keeper);
                     if (found.place() != null) {
                         legs = found.place().legs(); leg = 0; legFrom = null; retreating = false;
                         deadline += budget(found.place().length());
@@ -738,7 +746,7 @@ public final class Encounter {
     /** A third body took the place before the yielder got there: the next station behind it, or the retreat when none is left. */
     private void replace(long now) {
         var me = yielder;
-        var found = search(me, axis, keeper.position(), Passage.halfWidth(keeper, new Vec3(-axis.z, 0, axis.x)), REACH);
+        var found = search(me, axis, keeper);
         GameplayLog.event(me, "move", "encounter place taken was={} next={}", GameplayLog.at(legs.getLast()), found.place() == null ? "none" : GameplayLog.at(found.place().legs().getLast()));
         leg = 0; legFrom = null;
         if (found.place() != null) { legs = found.place().legs(); deadline += budget(found.place().length()); }
