@@ -3600,6 +3600,9 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
         block(0, 0, -7, 'mcyukkuri:yukkuri_nest[facing=south]'),
         block(-8, 0, -1, 'mcyukkuri:straw_nest[facing=south]'),
         block(5, 0, -5, 'mcyukkuri:straw_nest[facing=south]'),
+        # Tiny roof over sb_newcomer's nest so home assignment sees a covered, collision-free approach.
+        box(4, 0, -6, 4, 2, -6, 'minecraft:stripped_oak_log[axis=y]'),
+        box(4, 3, -6, 6, 3, -4, 'minecraft:oak_slab[type=bottom]'),
         block(2, 0, -8, 'mcyukkuri:yukkuri_toilet'),
         block(-4, 0, -4, 'mcyukkuri:food_bowl{Items:[{Slot:0b,id:"mcyukkuri:oil_grain_regular",count:8}]}'),
         block(-2, 0, -4, 'mcyukkuri:waterer{Water:4}'),
@@ -4031,7 +4034,7 @@ _oh_cmds = [
     (1, 'yukkuri scenario tool_operator enter'),
     *_owner_assign(*_OH_PETS),
     (20, f'yukkuri status relate {sel("oh_clingy")} {_oh_op} 45'),
-    (21, f'yukkuri status fear {sel("oh_fearful")} {_oh_op} 45'),
+    (21, f'yukkuri status fear {sel("oh_fearful")} {_oh_op} 36'),
     (22, f'yukkuri status relate {sel("oh_ab_chase")} {_oh_op} 45'),
     (23, f'yukkuri status fear {sel("oh_ab_beg")} {_oh_op} 38'),
     (24, f'yukkuri status relate {sel("oh_ab_hostile")} {_oh_op} -20'),
@@ -4051,14 +4054,14 @@ _oh_cmds = [
     (300, f'yukkuri scenario care_click {sel("oh_bold")} release'),
     # 3. Abandonment: chase, beg, confused, hostile (glad).
     (340, f'yukkuri scenario owner_at {sel("oh_ab_chase")} watch'),
-    (341, f'yukkuri scenario care_click {sel("oh_ab_chase")} abandon'),
+    (341, f'yukkuri scenario care_click {sel("oh_ab_chase")} wheel_abandon'),
     (343, 'execute positioned ~0 ~ ~3.5 run yukkuri scenario tool_operator move'),
     (380, f'yukkuri scenario owner_at {sel("oh_ab_beg")} watch'),
-    (381, f'yukkuri scenario care_click {sel("oh_ab_beg")} abandon'),
+    (381, f'yukkuri scenario care_click {sel("oh_ab_beg")} wheel_abandon'),
     (420, f'yukkuri scenario owner_at {sel("oh_ab_confused")} watch'),
-    (421, f'yukkuri scenario care_click {sel("oh_ab_confused")} abandon'),
+    (421, f'yukkuri scenario care_click {sel("oh_ab_confused")} wheel_abandon'),
     (460, f'yukkuri scenario owner_at {sel("oh_ab_hostile")} watch'),
-    (461, f'yukkuri scenario care_click {sel("oh_ab_hostile")} abandon'),
+    (461, f'yukkuri scenario care_click {sel("oh_ab_hostile")} wheel_abandon'),
     (680, 'yukkuri scenario tool_operator leave'),
 ]
 
