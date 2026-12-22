@@ -6,7 +6,7 @@
   "code": {
     "scripts/aquestalk_prosody.py": "b5283e92881451261b0dfa2927800e2b881fde0e",
     "scripts/build_aquestalk_dialogue.py": "c5a86f4a1730be88932119735b1a272e8d01aa95",
-    "scripts/build_ecology_audio.py": "da8543562a595f51a4915fe22b468d93e5be9581"
+    "scripts/build_ecology_audio.py": "bb6bf4a744b0aac147d8d7242d2a6883b8a9bb89"
   },
   "inputs": {
     "files": {
@@ -31,6 +31,6 @@
     "outputs_digest": "45339859cfa221589aa71a11d08ff411a5757d87c04aa2b7e32a829885a1c6ab"
   },
   "output_slices": {
-    "src/main/resources/assets/mcyukkuri/sounds.json": "cb85f3ff03716d3331c45beac08dc8b30da3a3e6a5541143db1b9c8fedf4ad32"
+    "src/main/resources/assets/mcyukkuri/sounds.json": "2ac1dc1d5cc59a34e037ed4c338de1f9a2b2e9e6d598791cb226bafece65ab97"
   }
 }

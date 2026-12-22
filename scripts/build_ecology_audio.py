@@ -98,6 +98,8 @@ def main():
     sounds_path=ASSETS/'sounds.json'; sounds=json.loads(sounds_path.read_text(encoding='utf-8'))
     for name in recipe['profiles']:
         sounds['ecology.song.'+name]={'subtitle':'subtitles.mcyukkuri.ecology_song','sounds':[{'name':'mcyukkuri:ecology/'+name+'_song','attenuation_distance':12}]}
+    # The same two melodies heard through a wall: one random voice, so the hum does not name the singer.
+    sounds['ecology.song.muffled']={'subtitle':'subtitles.mcyukkuri.muffled_hum','sounds':[{'name':'mcyukkuri:ecology/'+name+'_song','attenuation_distance':16} for name in recipe['profiles']]}
     sounds_path.write_text(json.dumps(sounds,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
     print('Original ecology songs exported; listening review pending')
 
