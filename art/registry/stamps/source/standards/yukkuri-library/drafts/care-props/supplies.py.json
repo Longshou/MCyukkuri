@@ -10,13 +10,14 @@
   },
   "inputs": {
     "files": {
-      "standards/yukkuri-library/drafts/care-props/README.md": "21b64895ab176002da6c0e9ce6a94aebee55f4aa",
+      "standards/yukkuri-library/drafts/care-props/README.md": "32835c1048cca12dd567c61cc74cda3ad55cfb11",
       "standards/yukkuri-library/drafts/care-props/bags.py": "0e7181b05f71ed3db0a3f7d61c7b1ddc9f48b6e4",
       "standards/yukkuri-library/drafts/care-props/bowl.py": "95d143162adae58f55e5bb138dc7526cf0d510a0",
       "standards/yukkuri-library/drafts/care-props/build.py": "3e6241a1e8fad36270f5d34c5f462ffc35c4c0fb",
       "standards/yukkuri-library/drafts/care-props/goods.py": "2359ac7d6a8568a1be2ac25f7b75923f31f1aaae",
       "standards/yukkuri-library/drafts/care-props/kit.py": "d52e5119c4b60325f81d40186a7eb4f362eeb978",
       "standards/yukkuri-library/drafts/care-props/large_nests.py": "35a4a477fd0ced9b77c61490f817628a52042e4b",
+      "standards/yukkuri-library/drafts/care-props/mouthfuls.py": "2f13b93b19a10b6ceff6cc2e9b61eb42adface68",
       "standards/yukkuri-library/drafts/care-props/placed.py": "87cce59edd2f0be8aea07f3faaaa1ce1c2fa0d4d",
       "standards/yukkuri-library/drafts/care-props/preview_fit.py": "71b82d681b1cbadae28de4f3f1b6266c04f80251",
       "standards/yukkuri-library/drafts/care-props/preview_large_nests.py": "0e864d828ceec0aa5a8f01bcecdbf9cebbebe893",
