@@ -107,11 +107,12 @@ final class Elopement {
             // An observant pet checks the owner's gaze before committing its one house-rule choice.
             if (now - v.since < traits.temperament().clever() * YukkuriAction.LOOK_AROUND.durationTicks()
                     || traits.temperament().clever() >= .5 && HumanSight.watching(body)) return false;
-            if (flat(body.position(), v.yard) > 64 || !RulesMath.receptive(affinity(body, v.wild), body.family().pentUp(), traits.attachment())) {
+            if (!RulesMath.receptive(affinity(body, v.wild), body.family().pentUp(), traits.attachment())) {
                 declined(v, "declined"); return false;
             }
-            var conscience = body.pet().conscience();
-            var rule = conscience.tempted(HouseRule.NO_LEAVING_YARD, body.family().pentUp() / 100,
+            // Already out past the edge of its yard, it has no rule left to weigh: it goes to the caller from where it is.
+            var rule = flat(body.position(), v.yard) > 64 ? RulesMath.Choice.ALLOW
+                    : body.pet().conscience().tempted(HouseRule.NO_LEAVING_YARD, body.family().pentUp() / 100,
                     1 - .65 * Math.clamp(affinity(body, v.wild) / 30.0, 0, 1));
             if (rule == RulesMath.Choice.HOLD || rule == RulesMath.Choice.WAIT) {
                 if (rule == RulesMath.Choice.HOLD) body.family().heldCourtship(v.wild, rule);

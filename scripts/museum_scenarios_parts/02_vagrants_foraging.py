@@ -61,8 +61,9 @@ add('family_absence', 'forage', '出门采草的亲油迟迟不归', '出门采�
         yk('marisa', 1, -3, 'baby', stage='baby', uuid=_baby, kin=_absence_kin, extra=_departure_known,
            nutrition=15, childhood=CHILDHOOD_CRAWLING_READY),
         ],
-    late=[*(f'yukkuri scenario home {sel(n)} ~ ~ ~-1' for n in ('absent', 'stayer', 'older', 'baby')),
-          f'yukkuri scenario forage_out {sel("absent")}',
+    # They live here before their first plan: a homeless parent would set out to search the meadow for the hungry baby's food.
+    at_spawn=[home(n, 0, -1) for n in ('absent', 'stayer', 'older', 'baby')],
+    late=[f'yukkuri scenario forage_out {sel("absent")}',
           Retry(f'kill @e[tag={tag("absent")},limit=1]', sel('absent'), tries=1, first=60)],
     # West of the bank's end, on its north row: the mouth, the patrol, the first search stand and the meadow behind the bank.
     env=DAY, spot='forage', vantage=(-10, 4, -80, 10),
@@ -294,8 +295,13 @@ def _stray_child_flight(window, trace):
     _, start, parent = flight[0]
     def gap(child):
         return math.hypot(child[0] - parent[0], child[2] - parent[2])
-    if not any(gap(child) <= gap(start) - .4 for _, child, _ in flight):
-        return 'The fleeing baby did not move toward its mother'
+    # The operator strikes from three blocks south. A mother that bolts without the baby is no longer where it could run to: then it runs
+    # the way she does, off from the blow.
+    def from_blow(child):
+        return math.hypot(child[0] - start[0], child[2] - start[2] - 3)
+    left = any(row['u'] == mother and row['msg'].startswith('carry flight leaves') for row in events)
+    if not any(gap(child) <= gap(start) - .4 or left and from_blow(child) >= from_blow(start) + .4 for _, child, _ in flight):
+        return 'The fleeing baby moved neither toward its mother nor, after she bolted, away from the blow'
     # A mother reaching for her young in the flight has it stand still for the lift (bracingForPickup); its steering is judged from the
     # moment her reach ends (a lift, or she leaves it), not from the blow.
     freed = max((row['t'] for row in events if row['u'] == mother and row['msg'].startswith('carry flight')

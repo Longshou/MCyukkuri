@@ -1285,6 +1285,15 @@ def _den_family_verify(log):
         return 'den family: no positive deposit from the mother after her departure'
     if not any(tick > death_tick for tick, _ in events(child, 'meal', r'swallowed item=\S+')):
         return 'den family: child did not eat after father death'
+    # A warned stranger is driven off, unless the stench of the remains sends the mother out of her own doorway first.
+    stranger = _uuid_text('den_family', 'territory_intruder')
+    answers = [(tick, 'warn') for tick, _ in events(mother, 'home-claim', rf'territory warn target={stranger}\b')]
+    answers += [(tick, 'chase') for tick, _ in events(mother, 'home-claim', rf'territory chase target={stranger}\b')]
+    answers += [(tick, 'stench') for tick, _ in events(mother, 'cannibal', r'started mode=AVOID\b')]
+    answers.sort()
+    for (_, beat), (tick, after) in zip(answers, answers[1:] + [(None, 'nothing')]):
+        if beat == 'warn' and after not in ('chase', 'stench'):
+            return f'den family: the mother warned the stranger and then did {after}'
     # The child may smell the remains before recognizing its father. The immunity lasts from grief onset until fading.
     onset = [tick for tick, _ in events(child, 'emotion', rf'course begun kind=grief [^\n]*\babout={father}\b')]
     complaints = [tick for tick, _ in events(child, 'cannibal', r'started mode=AVOID\b')]
@@ -1523,9 +1532,15 @@ for _sid, _at, _dx, _dz in (('home_greedy', 360, 7.7, 4.6), ('den_family', 6000,
     _intruder = uid(_sid, 'territory_intruder')
     _spec = next(s for s in S if s.id == _sid).smoke
     _spec['commands'] = [(_at, yk('reimu', _dx, _dz, 'territory_intruder', uuid=_intruder, boldness=0, extra='NoAI:1b'))]
-    _spec['expect'] += [rf'\[home-claim\][^\n]* territory {beat} target={_uuid_text(_sid, "territory_intruder")}\b'
-                        for beat in ('warn', 'chase')]
+    _target = rf'target={_uuid_text(_sid, "territory_intruder")}\b'
+    if _sid == 'den_family':
+        # The widow answers by her own nerve (docs/features/wild-ecology.md): still bold enough she warns (and chases, see the verify),
+        # frightened by the loss she gives way and shields the child.
+        _mother, _child = (_uuid_text('den_family', n) for n in ('mother', 'child'))
+        _spec['expect'].append(AnyOf(rf'\[home-claim\][^\n]*uuid={_mother} [^\n]* territory warn {_target}',
+                                     rf'\[home-claim\][^\n]*uuid={_mother} [^\n]* territory yield {_target} child={_child}\b'))
     if _sid == 'home_greedy':
+        _spec['expect'] += [rf'\[home-claim\][^\n]* territory {beat} {_target}' for beat in ('warn', 'chase')]
         _spec['ticks'] = 1510
         _spec['commands'] += [
             (25, 'execute positioned ~5.5 ~ ~10.5 run yukkuri scenario tool_operator enter'),

@@ -1624,8 +1624,9 @@ public final class EmotionCourse {
                             io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
                             () -> List.of(kind, stage, aboutKey), () -> "parting_gaze"));
                 }
+                // The shock of a loss stops the body where it is; once it has passed, the mourning is weighed against the other wants.
                 return List.of(Desire.offer(DOMAIN, "peak_grief", about, griefPeakWant(f.strength, t.attached()), 0,
-                        io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
+                        y.bereaving() ? io.github.longshou.mcyukkuri.intent.Tier.URGENT : io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
                         () -> List.of(kind, stage, aboutKey), () -> "grief_peak"));
             }
             String id = kind == Kind.RAGE ? "rage" : "easing";

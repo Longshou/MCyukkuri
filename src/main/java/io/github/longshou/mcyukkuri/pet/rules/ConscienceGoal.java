@@ -290,8 +290,7 @@ public final class ConscienceGoal extends DriveGoal {
         switch (style) {
             case HIDE -> {
                 // Join a child that already has cover. A mobile child in the open can follow a short retreat.
-                stand = child != null && !GlassSight.clearTo(owner, child.getEyePosition())
-                        ? SurfaceApproach.beside(pet, child, 1, .5, BESIDE_CHILD, this::screened)
+                stand = childCovered() ? besideChild()
                         : CoverSearch.escapeStand(pet, owner, 6, at -> screened(at) && (child == null || child.distanceToSqr(at) <= 36));
                 String hideLine = pet.life().personality().intelligence() < 45 ? "exam_hide_fail" : "sukkiri_hide";
                 PetScenes.act(pet, YukkuriAction.SHY, "confused_small", hideLine, 40, owner);
@@ -307,9 +306,13 @@ public final class ConscienceGoal extends DriveGoal {
 
     private boolean screened(Vec3 at) { return !GlassSight.clearTo(owner, at.add(0, pet.getEyeHeight(), 0)); }
 
+    private boolean childCovered() { return child != null && !GlassSight.clearTo(owner, child.getEyePosition()); }
+
+    private Vec3 besideChild() { return SurfaceApproach.beside(pet, child, 1, .5, BESIDE_CHILD, this::screened); }
+
     private boolean reachedCover() {
         return screened(pet.position()) && (child == null || pet.distanceToSqr(child) <= BESIDE_CHILD * BESIDE_CHILD
-                && pet.hasLineOfSight(child) && !GlassSight.clearTo(owner, child.getEyePosition()));
+                && pet.hasLineOfSight(child) && childCovered());
     }
 
     @Override public boolean stillValid() { return (lapseReason = lapse()) == null; }
@@ -396,6 +399,11 @@ public final class ConscienceGoal extends DriveGoal {
         }
         if (brood != null && (style == ArcStyle.HIDE || style == ArcStyle.LIE)) {
             boolean sheltered = style == ArcStyle.HIDE && reachedCover();
+            if (style == ArcStyle.HIDE && !sheltered && childCovered() && child.distanceToSqr(stand) > BESIDE_CHILD * BESIDE_CHILD) {
+                // The child moved on behind its cover: she hides where it is now, not where it was.
+                var beside = besideChild();
+                if (beside != null) stand = beside;
+            }
             var result = sheltered ? SurfaceApproach.Result.ARRIVED
                     : SurfaceApproach.retreatResult(pet, stand, style == ArcStyle.HIDE ? owner : child, .9);
             if (result == SurfaceApproach.Result.ARRIVED) {

@@ -263,7 +263,8 @@ public final class Kindness {
             case RECEIVE -> 56 + .2 * giver.life().personality().attachment();
         };
         return Desire.offer("kindness", keyKind.name().toLowerCase(java.util.Locale.ROOT), peer.getUUID(),
-                pressure, giver.distanceTo(peer), Tier.ORDINARY,
+                // A young that is being taken in drops its practice or its way home and waits for the meeting.
+                pressure, giver.distanceTo(peer), kind == Act.RECEIVE && of(peer).act == Act.ADOPT ? Tier.URGENT : Tier.ORDINARY,
                 () -> List.of(giver.blockPosition(), peer.blockPosition(), giver.getBbWidth(), peer.getBbWidth()),
                 () -> "care=" + care);
     }
@@ -275,7 +276,7 @@ public final class Kindness {
         boolean helping = cooldown == 0 && giver.life().mealTicks() == 0 && ready()
                 && giver.life().personality().temperament().willingToGive() > 0;
         for (var target : level().getEntitiesOfClass(YukkuriEntity.class, giver.getBoundingBox().inflate(8), p -> p != giver)) {
-            if (invitedBy(target) && Senses.sees(giver, target) && accepts(target, Act.COMPANY))
+            if (invitedBy(target) && Senses.sees(giver, target) && accepts(target, of(target).act))
                 options.add(offer(Act.RECEIVE, target));
             // Chewing is visible. Wait for the bite to finish before asking the child about adoption.
             if (!helping || !peer(target) || target.life().mealTicks() > 0) continue;
@@ -289,7 +290,7 @@ public final class Kindness {
 
     private boolean invitedBy(YukkuriEntity visitor) {
         var invitation = of(visitor);
-        return invitation.act == Act.COMPANY && invitation.guest == giver && invitation.running && !invitation.finished
+        return (invitation.act == Act.COMPANY || invitation.act == Act.ADOPT) && invitation.guest == giver && invitation.running && !invitation.finished
                 && invitation.carton == null && visitor.isAlive() && giver.hasLineOfSight(visitor);
     }
 
@@ -303,7 +304,7 @@ public final class Kindness {
             } else {
                 if (!offerTo(target, request)) return false;
                 if (act == Act.BITE) pile = source(guest);
-                if (act == Act.COMPANY) guest.drive().urgent();
+                if (act == Act.COMPANY || act == Act.ADOPT) guest.drive().urgent();
             }
         }
         committedAct = act;
@@ -333,7 +334,7 @@ public final class Kindness {
     }
 
     private boolean valid() {
-        if (act == Act.RECEIVE) return invitedBy(guest) && accepts(guest, Act.COMPANY);
+        if (act == Act.RECEIVE) return invitedBy(guest) && accepts(guest, of(guest).act);
         // Stay out of active lane-pass encounters before starting, but let an already-running visit pass through a doorway encounter.
         if (act == null || !ready(running) || !peer(guest, running) || giver.distanceToSqr(guest) > 12 * 12) return false;
         if (giver.life().mealTicks() > 0) return false;

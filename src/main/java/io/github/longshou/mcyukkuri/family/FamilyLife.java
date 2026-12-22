@@ -1744,7 +1744,8 @@ public final class FamilyLife {
         var home=earlyHomeStand();
         if(home!=null) {
             if(tether.leavingParent()!=null)return List.of(familyOffer("watch_leave",45,"watch_leave"));
-            if(needsBedReturn(home))return List.of(familyOffer("stay_home",42,"stay_home"));
+            // Eating from the home store is staying home too: the bed waits until the meal is taken.
+            if(needsBedReturn(home)&&!entity.habitat().meal())return List.of(familyOffer("stay_home",42,"stay_home"));
             return List.of();
         }
         // A travelling child that can locate its escort follows the live body before answering an old call.
@@ -1792,7 +1793,11 @@ public final class FamilyLife {
         return b!=null&&b.kind==FamilyData.BirthKind.LIVE&&b.elapsed>=b.duration-LiveBirth.APPROACH_LEAD
                 &&!cabinBirth()&&!shoreLanding();
     }
-    /** Pre-labour offer for an expectant mother to choose and walk to her birth site (pure read). */
+    /** The last ticks before a live labour are spent at the birth site: an errand now would stop the pregnancy clock and lead her catcher away. */
+    private boolean awaitsTerm(FamilyData.Brood b){
+        return b.kind==FamilyData.BirthKind.LIVE&&b.elapsed>=b.duration-LiveBirth.NEST_GRACE&&deliveryGrounded();
+    }
+    /** Pre-labour offer for an expectant mother to choose, walk to and wait at her birth site (pure read). */
     private Desire motherPrepOffer(){
         var b=brood();
         if(!pregnant(b)||birth.active()||cabinBirth()||shoreLanding()||entity.isPassenger())return null;
@@ -1800,7 +1805,7 @@ public final class FamilyLife {
         if(live&&b.elapsed<b.duration-LiveBirth.APPROACH_LEAD)return null;
         if(entity.getVariant().isPredator()&&entity.predator().needsBroodFlight())return null;
         var site=LiveBirth.motherSite(this,b,live,LiveBirth.catcher(entity,b),false);
-        if(site==null)return null;
+        if(site==null)return awaitsTerm(b)?familyOffer("birth_site",96,"await_term"):null;
         var sig=WorldSignature.of(entity.position(),site.at(),Set.of());
         if(birthSiteFailed!=null&&birthSiteFailed.equals(sig))return null;
         return familyOffer("birth_site",96,"birth_site");
@@ -1877,7 +1882,7 @@ public final class FamilyLife {
         if(!pregnant(b)||birth.active()||cabinBirth()||shoreLanding()||entity.isPassenger())return false;
         boolean live=b.kind==FamilyData.BirthKind.LIVE;
         var site=LiveBirth.motherSite(this,b,live,LiveBirth.catcher(entity,b),true);
-        if(site==null)return false;
+        if(site==null&&!awaitsTerm(b))return false;
         birthSiteTarget=site;task=Task.BIRTH_SITE;taskTicks=0;return true;
     }
     private boolean beginCatchBirth(){
@@ -2369,7 +2374,7 @@ public final class FamilyLife {
         if(task==Task.RECEIVE_COURT&&!courtship.canReceive())return false;
         if(task==Task.FETCH_HAT)return (chore!=null||!choreHat.isRemoved()&&choreHat.catches())&&taskTicks<2400&&Conductor.roleOf(entity)==null;
         if(task==Task.COMFORT)return comfortTicks>0;
-        if(task==Task.BIRTH_SITE){var b=brood();return pregnant(b)&&!birth.active()&&!cabinBirth()&&!shoreLanding()&&!entity.isPassenger()&&birthSiteTarget!=null&&taskTicks<1200;}
+        if(task==Task.BIRTH_SITE){var b=brood();return pregnant(b)&&!birth.active()&&!cabinBirth()&&!shoreLanding()&&!entity.isPassenger()&&(birthSiteTarget!=null||awaitsTerm(b))&&taskTicks<1200;}
         if(task==Task.CATCH_BIRTH)return target!=null&&target.isAlive()&&!target.family().birthActive()&&Conductor.roleOf(entity)==null
                 &&HatProp.usable(entity)&&PlacedHatEntity.find(entity)==null&&target.family().preLabour()
                 &&Bonds.eitherMate(target,entity)&&taskTicks<2400;
@@ -2519,20 +2524,22 @@ public final class FamilyLife {
         }
     }
     private void tickBirthSite(){
+        // At her place she waits for the labour (pushed off it, she steps back); validity ends the wait.
+        if(birthSiteTarget==null)birthSiteTarget=LiveBirth.motherSite(this,brood(),true,LiveBirth.catcher(entity,brood()),false);
         var site=birthSiteTarget;
-        if(site==null){stop();return;}
+        if(site==null){SurfaceApproach.halt(entity);return;}
         boolean atPos=SurfaceApproach.arrived(entity,site.at());
         if(atPos){
             SurfaceApproach.halt(entity);
-            if(Float.isNaN(site.yaw())||GoTo.at(entity,site.at(),site.yaw())){birthSiteFailed=null;stop();return;}
-            face(site.yaw());
+            if(Float.isNaN(site.yaw())||GoTo.at(entity,site.at(),site.yaw())){birthSiteTarget=null;birthSiteFailed=null;}
+            else face(site.yaw());
             return;
         }
         var result=route.tick("birth_site",entity,site.at(),1.0,level().getGameTime()+Math.max(LiveBirth.PAUSE,1200-taskTicks),
                 ()->SurfaceApproach.arrived(entity,site.at()));
         if(result==IntentRunner.Result.RUNNING)return;
         if(result==IntentRunner.Result.DONE){
-            if(Float.isNaN(site.yaw())||GoTo.at(entity,site.at(),site.yaw())){birthSiteFailed=null;stop();}
+            if(Float.isNaN(site.yaw())||GoTo.at(entity,site.at(),site.yaw())){birthSiteTarget=null;birthSiteFailed=null;}
             else face(site.yaw());
             return;
         }

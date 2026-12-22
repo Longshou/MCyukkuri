@@ -284,7 +284,7 @@ class PressureEpisodes(unittest.TestCase):
 
 class ElopementScenes(unittest.TestCase):
     def test_pair_history_and_affinity_are_start_conditions(self):
-        for sid, pet_bond, wild_bond, boldness, visits in [('elope', 30, 8, 20, 0), ('elope_leave', 20, 20, 95, 2)]:
+        for sid, pet_bond, wild_bond, boldness, visits in [('elope', 30, 8, 20, 0), ('elope_leave', 40, 20, 95, 2)]:
             scene = next(s for s in S if s.id == sid)
             pet = next(l for l in scene.lines if l.startswith('summon mcyukkuri:reimu '))
             if visits:

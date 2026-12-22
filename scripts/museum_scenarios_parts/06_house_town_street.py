@@ -1044,7 +1044,8 @@ for _x in (-10, 18):
 
 for _sid, _title, _returns, _pet_bond, _pet_boldness, _watch in (
         ('elope', '被勾引，偷偷私会', 0, 30, 20, '灵梦平时不爱走远，却很喜欢篱笆外的魔理沙。看魔理沙从右侧招呼、灵梦从左院溜出去贴贴，又独自回窝。'),
-        ('elope_leave', '跟野生伴侣离家', 2, 20, 95, '两只已有两次私会。看冷落已久的灵梦再次应邀越界，回望原窝，随魔理沙走向右侧远窝，再核对灵梦的原铜章和归属。')):
+        # Well past its trust in the owner, the bond makes leaving due (about 0.96 for one tryst), not a coin toss.
+        ('elope_leave', '跟野生伴侣离家', 2, 40, 95, '两只已有两次私会。看冷落已久的灵梦再次应邀越界，回望原窝，随魔理沙走向右侧远窝，再核对灵梦的原铜章和归属。')):
     _pet, _wild = sel('pet'), sel('wild')
     _wild_bond = 8 + 6 * _returns
     _history = ',Conscience:{Trysts:[{Partner:' + uuid_nbt(uid(_sid, 'wild')) + ',Returns:2}]}' if _returns else ''
@@ -1752,9 +1753,9 @@ for sid, title, description, traits, child_pos in (
          yk('reimu', 0, 0, 'pet', grade=2, lead=True, uuid=uid(sid, 'mother'),
             extra='YukkuriMouth:{Purpose:"CARE",Items:[{id:"minecraft:apple",count:1}]}' if hide else '', **pair_ready(), **traits),
          yk('marisa', 12, 2, 'father', grade=1, uuid=uid(sid, 'father'), **pair_ready()),
-         *own('pet'), *own('father'), f'yukkuri scenario bond {sel("pet")} {sel("father")}',
-         *([] if sid == 'arc_confess' else [home('pet', 0, 5)])],
-        at_spawn=[home('pet', 0, 5)] if sid == 'arc_confess' else [],
+         *own('pet'), *own('father'), f'yukkuri scenario bond {sel("pet")} {sel("father")}'],
+        # The nest is hers before her first decision: a homeless mother sets off on a long stroll in the two seconds before the birth.
+        at_spawn=[home('pet', 0, 5)],
         late=[f'{_PENDING_BROOD} {child_pos}',
               f'data merge entity {sel("child")} {{YukkuriFamily:{{Age:76000L,Nourishment:76000L,Scale:0.40f,AwaitingLanding:0b}},'
               f'YukkuriChildhood:{{{CHILDHOOD_HOPPING}}},YukkuriLife:{{Nutrition:{45 if hide else 85}f}}}}',

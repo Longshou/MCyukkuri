@@ -336,7 +336,7 @@ public final class ForageTrip extends DriveGoal {
         if (!body() || entity.bereaving() || recoveringNeeds && ((load().isEmpty() && entity.life().nutrition() < 30) || entity.life().energy() < 30))
             return false;
         if (urgent() || !canCarryForage()) return false;
-        if (load().isEmpty() && entity.independence().seeOffPending()) return false;
+        if (entity.independence().seeOffDue()) return false;
         if (load().isEmpty() && entity.mind().feeling().prefersPartingGaze()) return false;
         if (phase != Phase.NONE) return true;
         if (wild() && CommonHunt.drafted(entity) != null) return true;

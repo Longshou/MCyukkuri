@@ -375,7 +375,8 @@ public final class HabitatLife {
             default -> false;
         };
     }
-    private boolean meal() { return task==Task.FOOD||task==Task.GRAIN_TAKE; }
+    /** A meal out of the household store or the granary is under way. */
+    public boolean meal() { return task==Task.FOOD||task==Task.GRAIN_TAKE; }
     /** The granary pile a meal would be taken from, and whether that meal is theft. */
     private record GranaryMeal(ForagePileBlockEntity pile,boolean stealing) {}
     /** Own store empty and hungry: the nearest granary pile that holds something this animal eats (the look spends a search slot). */

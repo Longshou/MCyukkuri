@@ -201,7 +201,7 @@ public final class FoundShelter implements MotorOwner {
         var life = body.life();
         if (life.planWaitTicks() == 0 && body.family().hearsColdCry()) return List.of();
         if (!body.isPassenger() && now() >= nextScan && !body.isOnFire() && !body.operations().active()) {
-            var inside = ShelterBlock.foundInterior(level(), body.blockPosition());
+            var inside = standsIn();
             if (inside != null)
                 return List.of(Desire.offer(DOMAIN, "inside", inside.getBlockPos(), 90, 0, Tier.ORDINARY,
                         () -> List.of(body.blockPosition(), ParentCarry.awaitsCarrier(body), inside.getBlockPos()),
@@ -227,7 +227,7 @@ public final class FoundShelter implements MotorOwner {
         return switch (offer.desire().intentId()) {
             case "resume" -> active();
             case "inside" -> {
-                var inside = ShelterBlock.foundInterior(level(), body.blockPosition());
+                var inside = standsIn();
                 yield inside != null && !body.isPassenger() && planInside(inside, !ParentCarry.awaitsCarrier(body));
             }
             case "reply" -> {
@@ -279,8 +279,13 @@ public final class FoundShelter implements MotorOwner {
     public boolean ownsStreetCover(BlockPos pos) { return streetSpot != null && resting() && pos.equals(gap); }
     public ShelterBlockEntity inside() {
         if (!(body.level() instanceof ServerLevel)) return null;
-        var core = ShelterBlock.foundInterior(level(), body.blockPosition());
+        var core = standsIn();
         return core != null && core.owns(body.getUUID()) ? core : null;
+    }
+    /** The found shelter round this body. A carton's cells reach past its walls: a body pressed against the outside is not in it. */
+    private ShelterBlockEntity standsIn() {
+        var home = ShelterBlock.foundInterior(level(), body.blockPosition());
+        return home != null && home.interior().contains(body.position()) ? home : null;
     }
 
     public static ShelterBlockEntity atOpening(YukkuriEntity y) {
@@ -553,7 +558,7 @@ public final class FoundShelter implements MotorOwner {
     /** The passive clock's look (YukkuriLife.tick): remember a roof or gap it can walk to, so the errand is only offered once one is known. */
     public void look() {
         if (phase == null && shelter == null && gap == null && now() >= nextScan && looking()
-                && ShelterBlock.foundInterior(level(), body.blockPosition()) == null) {
+                && standsIn() == null) {
             seen.look(now(), 80, 100, this::survey);
         }
     }

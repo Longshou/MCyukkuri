@@ -65,7 +65,9 @@ public final class IndependenceLife extends DriveGoal {
     private static final int PARENT_CHECK_INTERVAL = 200, PARENT_WAIT_TICKS = 8 * PARENT_CHECK_INTERVAL;
     /** Beats of the exchange, in ticks from the first word: the parent's answer, then the nuzzle (or the bow). */
     private static final int ANSWER = 40, CLOSE = 80, BOW_TICKS = 24, GO_LINE = 30;
-    private static final int DEPART_LIMIT = 500, DEPART_DISTANCE = 10, SEE_OFF_LIMIT = 1800;
+    private static final int DEPART_LIMIT = 850, SEE_OFF_LIMIT = 1800;
+    /** How far it walks off: past the sixteen blocks within which its parent still sees it off ({@link FarewellWindow}), else as far as the ground allows. */
+    private static final double[] DEPART_DISTANCES = {17, 8, 5};
     private final YukkuriEntity entity;
     /** The parents' home that was left; the leaver never moves back into it. */
     private GlobalPos origin;
@@ -488,7 +490,8 @@ public final class IndependenceLife extends DriveGoal {
     private int looked;
 
     // ---- the parent's side -------------------------------------------------------------------------------------------------------
-    public boolean seeOffPending() { return task == Task.NONE && seeOffReady(); }
+    /** This parent is seeing a leaving child off, or would now: its errands wait. */
+    public boolean seeOffDue() { return task == Task.SEE_OFF || task == Task.NONE && seeOffReady(); }
     public DriveGoal seeOffGoal() { return new SeeOffGoal(); }
 
     private final class SeeOffGoal extends DriveGoal {
@@ -644,10 +647,12 @@ public final class IndependenceLife extends DriveGoal {
             entity.settlement().establishHousehold(home);
     }
     private Vec3 departureStand(YukkuriEntity parent) {
-        Vec3 stand = standNear(parent, DEPART_DISTANCE, at -> true);
-        // A shorter route can still pass the second look-back mark at seven blocks.
-        if (stand == null && lookBacks == 2) stand = standNear(parent, 8, at -> true);
-        return stand == null ? standNear(parent, DEPART_DISTANCE / 2.0, at -> true) : stand;
+        // The shorter walks still pass the look-back marks (seven blocks for the second, five for a single one).
+        for (double distance : DEPART_DISTANCES) {
+            Vec3 stand = standNear(parent, distance, at -> true);
+            if (stand != null) return stand;
+        }
+        return null;
     }
 
     private Vec3 standNear(YukkuriEntity parent, double distance, Predicate<Vec3> suitable) {
