@@ -1,11 +1,12 @@
 package io.github.longshou.mcyukkuri.settlement;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -125,7 +126,7 @@ public final class CommonsCommands {
         String why = CommonHunt.call(leader, group, true);
         if (why != null) {
             // Scenes and datapacks issue this without anyone reading the reply.
-            io.github.longshou.mcyukkuri.status.GameplayLog.event(leader, "settlement", "hunt not called reason={}", why);
+            GameplayLog.event(leader, "settlement", "hunt not called reason={}", why);
             // Thrown like a vanilla refusal: a returned 0 still counts as success to "execute store success".
             throw new SimpleCommandExceptionType(Component.literal("hunt not called: " + why)).create();
         }
