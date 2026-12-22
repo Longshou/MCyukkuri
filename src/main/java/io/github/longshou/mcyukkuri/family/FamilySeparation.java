@@ -151,7 +151,11 @@ final class FamilySeparation {
             // Nor is a parent's death, returning home alone, or waiting: joy.family_reunion plays only when a living caregiver is actually near.
             if(lost!=wasLost&&!e.grieving()&&!o.disowned()){
                 if(lost){
-                    var facts = Facts.of("lost_parent").whenSpoken(spoken -> { if (spoken) Headcount.cry(e); });
+                    var facts = Facts.of("lost_parent").whenSpoken(spoken -> {
+                        if (!spoken) return;
+                        Headcount.cry(e);
+                        o.call().cried();
+                    });
                     if (e.expedition().separated()) Performances.play(e, "fear.explore_lost", facts.stage("young"));
                     else Performances.play(e, "sad.child_lost", facts);
                     BirthStaging.tears(e);

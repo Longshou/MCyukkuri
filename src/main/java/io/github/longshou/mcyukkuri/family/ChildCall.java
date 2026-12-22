@@ -447,6 +447,21 @@ final class ChildCall {
         return glassParent == null ? at : e.position();
     }
 
+    /** A lost child's cry is the line that answers a searching parent. Said while her call is still open, it is that answer: she
+     *  hears it from where the child stands, and the child does not say the same line to her a second time. */
+    void cried() {
+        long now = o.level().getGameTime();
+        for (var id : o.caregiverIds()) {
+            var call = heard.get(id);
+            if (call == null || call.kind() != Kind.SEARCH || !call.live(now) || call.equals(answered.get(id))) continue;
+            answered.put(id, call);
+            var from = heardFrom.get(id);
+            GameplayLog.event(o.entity(), "family", "child heard parent call parent={} distance={} heardFrom={} beckon=false cry=true",
+                    id, Math.round(o.entity().position().distanceTo(from) * 10) / 10.0, GameplayLog.at(from));
+            deliverReply(call, Cue.FAMILY_CALL);
+        }
+    }
+
     boolean waitingAtGlass() { return glassParent!=null && glassParent.family().glass().callingTo(o.entity()); }
 
     /** True while the answer holds the child: turning and calling back for the clip, then its hop toward her while in the air. */

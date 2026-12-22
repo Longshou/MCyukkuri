@@ -132,6 +132,9 @@ public final class Walk implements Action {
 
     @Override public String id() { return ID; }
 
+    /** The body whose side this walk goes to, or null. */
+    public Entity partner() { return avoid; }
+
     @Override public Feasibility check(YukkuriEntity body) {
         from = body.position();
         if (host != null) {

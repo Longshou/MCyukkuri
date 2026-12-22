@@ -49,6 +49,7 @@ import io.github.longshou.mcyukkuri.perception.ThreatEvidence.Fix;
 import io.github.longshou.mcyukkuri.predator.PreyEyes;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.ThreatReaction;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -1387,7 +1388,8 @@ public final class ParentCarry {
                 && !child.operations().active() && !family.awaitingLanding() && !family.laboring() && !family.birthDuty();
     }
 
-    /** A dry child stops its own movement while its parent's accepted Grab is reaching for it, and while it lies low beside a parent
+    /** A dry child stops its own movement while its parent's accepted Grab is reaching for it, a young that has to be carried already
+     *  while she walks to the stand beside it (it would crawl into that stand), and while it lies low beside a parent
      *  hiding with it from a danger (a young keeps still as its mother does; a blow on it frees it). */
     public static boolean bracingForPickup(YukkuriEntity child) {
         if (!(child.level() instanceof ServerLevel level) || child.family().adult() || !pickupFree(child)
@@ -1395,7 +1397,8 @@ public final class ParentCarry {
         for (var id : child.family().caregiverIds())
             if (id != null && level.getEntity(id) instanceof YukkuriEntity parent) {
                 var carry = parent.family().carry();
-                boolean reaching = parent.motor().current() instanceof Grab grab && grab.target() == child;
+                boolean reaching = parent.motor().current() instanceof Grab grab && grab.target() == child
+                        || parent.motor().current() instanceof Walk walk && walk.partner() == child && needsCarry(child);
                 // A parent running for this child in a flight is reaching for it from the first step: the stand must not move away.
                 if (reaching && (!child.isPanicking() || carry.protectiveGrip(child)) || carry.reachingInFlight(child) || carry.hidingWith(child)) return true;
             }
@@ -2299,7 +2302,9 @@ public final class ParentCarry {
     public boolean shelteredFrom(Fix threat) {
         if (purpose != Purpose.PROTECT || !carrying()) return false;
         var home = destination(carried());
-        return atHome(home) && (threat == null || Vec3.atBottomCenterOf(home).distanceToSqr(threat.at()) > 25);
+        // Nothing hunts her: the rain drives her, and it falls beside her home as well. Only its roof is the refuge.
+        return atHome(home) && (threat == null ? !WeatherReaction.rainAt(carrier, carrier.blockPosition())
+                : Vec3.atBottomCenterOf(home).distanceToSqr(threat.at()) > 25);
     }
 
     public void reachedCover() {
