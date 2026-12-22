@@ -714,8 +714,8 @@ public final class WoundComfort implements CareGoal.Work {
         if (!receiving() || frightened(entity)) return;
         var licker = session.licker;
         SurfaceApproach.halt(entity);
-        if (session.kin && inContact()) {
-            // Hold yaw steady during the side-hair hug so the child stays pressed against the parent's cheek.
+        if (session.kin) {
+            // Hold body yaw steady throughout the approach and side-hair hug: turning would orbit the side spot away from the young.
             entity.getLookControl().setLookAt(licker, 20, 20);
             return;
         }
