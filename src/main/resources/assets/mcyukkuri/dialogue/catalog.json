@@ -499518,6 +499518,5718 @@
     "variant": "warm"
   },
   {
+    "id": "reimu.baby.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.reimu.baby.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.baby.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 62,
+    "sound": "voice.original.reimu.baby.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "reimu.baby.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.reimu.baby.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "reimu.baby.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.reimu.baby.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.juvenile.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.reimu.juvenile.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.juvenile.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.reimu.juvenile.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "reimu.juvenile.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.reimu.juvenile.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "reimu.juvenile.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 145,
+    "sound": "voice.original.reimu.juvenile.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.young.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.reimu.young.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 113,
+    "sound": "voice.original.reimu.young.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.young.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.reimu.young.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 109,
+    "sound": "voice.original.reimu.young.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "reimu.young.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.reimu.young.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.reimu.young.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "reimu.young.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.reimu.young.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 146,
+    "sound": "voice.original.reimu.young.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 137,
+    "sound": "voice.original.reimu.adult.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.adult.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 126,
+    "sound": "voice.original.reimu.adult.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "reimu.adult.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 133,
+    "sound": "voice.original.reimu.adult.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "reimu.adult.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 159,
+    "sound": "voice.original.reimu.adult.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.baby.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.marisa.baby.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.baby.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.marisa.baby.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "marisa.baby.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.marisa.baby.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "marisa.baby.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 120,
+    "sound": "voice.original.marisa.baby.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.juvenile.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.marisa.juvenile.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.juvenile.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.marisa.juvenile.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "marisa.juvenile.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.marisa.juvenile.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "marisa.juvenile.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 150,
+    "sound": "voice.original.marisa.juvenile.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.young.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.marisa.young.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.marisa.young.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.young.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.marisa.young.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.marisa.young.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "marisa.young.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.marisa.young.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.marisa.young.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "marisa.young.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.marisa.young.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 131,
+    "sound": "voice.original.marisa.young.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 137,
+    "sound": "voice.original.marisa.adult.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.adult.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.marisa.adult.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "marisa.adult.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 157,
+    "sound": "voice.original.marisa.adult.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "marisa.adult.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 170,
+    "sound": "voice.original.marisa.adult.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.baby.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.alice.baby.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.alice.baby.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.baby.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.alice.baby.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 69,
+    "sound": "voice.original.alice.baby.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "alice.baby.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.alice.baby.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.alice.baby.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "alice.baby.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.alice.baby.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 93,
+    "sound": "voice.original.alice.baby.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.juvenile.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 124,
+    "sound": "voice.original.alice.juvenile.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.juvenile.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.alice.juvenile.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "alice.juvenile.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 129,
+    "sound": "voice.original.alice.juvenile.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "alice.juvenile.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 152,
+    "sound": "voice.original.alice.juvenile.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.young.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.alice.young.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.alice.young.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.young.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.alice.young.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.alice.young.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "alice.young.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.alice.young.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 120,
+    "sound": "voice.original.alice.young.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "alice.young.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.alice.young.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.alice.young.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.alice.adult.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 135,
+    "sound": "voice.original.alice.adult.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.adult.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.alice.adult.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.alice.adult.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "alice.adult.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.alice.adult.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 137,
+    "sound": "voice.original.alice.adult.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "alice.adult.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.alice.adult.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.alice.adult.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.baby.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.chen.baby.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.chen.baby.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.baby.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.chen.baby.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.chen.baby.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "chen.baby.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.chen.baby.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 63,
+    "sound": "voice.original.chen.baby.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "chen.baby.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.chen.baby.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.chen.baby.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.juvenile.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.chen.juvenile.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.juvenile.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.chen.juvenile.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "chen.juvenile.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.chen.juvenile.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "chen.juvenile.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.chen.juvenile.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.young.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.chen.young.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.chen.young.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.young.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.chen.young.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.chen.young.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "chen.young.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.chen.young.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.chen.young.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "chen.young.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.chen.young.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.chen.young.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.chen.adult.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 101,
+    "sound": "voice.original.chen.adult.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.adult.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.chen.adult.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.chen.adult.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "chen.adult.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.chen.adult.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 114,
+    "sound": "voice.original.chen.adult.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "chen.adult.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.chen.adult.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.chen.adult.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.baby.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 90,
+    "sound": "voice.original.patchouli.baby.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.baby.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.patchouli.baby.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "patchouli.baby.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.patchouli.baby.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "patchouli.baby.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.patchouli.baby.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.juvenile.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.patchouli.juvenile.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.juvenile.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.patchouli.juvenile.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "patchouli.juvenile.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 128,
+    "sound": "voice.original.patchouli.juvenile.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "patchouli.juvenile.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.patchouli.juvenile.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.young.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.patchouli.young.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.young.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.patchouli.young.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "patchouli.young.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 123,
+    "sound": "voice.original.patchouli.young.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "patchouli.young.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 134,
+    "sound": "voice.original.patchouli.young.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 161,
+    "sound": "voice.original.patchouli.adult.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.adult.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 153,
+    "sound": "voice.original.patchouli.adult.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "patchouli.adult.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 146,
+    "sound": "voice.original.patchouli.adult.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "patchouli.adult.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 194,
+    "sound": "voice.original.patchouli.adult.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.baby.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.remilia.baby.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.baby.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 111,
+    "sound": "voice.original.remilia.baby.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "remilia.baby.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.remilia.baby.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "remilia.baby.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 129,
+    "sound": "voice.original.remilia.baby.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.juvenile.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 162,
+    "sound": "voice.original.remilia.juvenile.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.juvenile.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 150,
+    "sound": "voice.original.remilia.juvenile.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "remilia.juvenile.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 163,
+    "sound": "voice.original.remilia.juvenile.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "remilia.juvenile.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 190,
+    "sound": "voice.original.remilia.juvenile.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.young.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.remilia.young.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 160,
+    "sound": "voice.original.remilia.young.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.young.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.remilia.young.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 151,
+    "sound": "voice.original.remilia.young.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "remilia.young.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.remilia.young.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 149,
+    "sound": "voice.original.remilia.young.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "remilia.young.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.remilia.young.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 165,
+    "sound": "voice.original.remilia.young.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.adult.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 197,
+    "sound": "voice.original.remilia.adult.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.adult.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 184,
+    "sound": "voice.original.remilia.adult.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "remilia.adult.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 177,
+    "sound": "voice.original.remilia.adult.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "remilia.adult.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 211,
+    "sound": "voice.original.remilia.adult.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.baby.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 81,
+    "sound": "voice.original.flandre.baby.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.baby.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.flandre.baby.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "flandre.baby.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.flandre.baby.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "flandre.baby.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.flandre.baby.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.juvenile.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.flandre.juvenile.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.juvenile.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.flandre.juvenile.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "flandre.juvenile.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.flandre.juvenile.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "flandre.juvenile.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 128,
+    "sound": "voice.original.flandre.juvenile.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.young.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.flandre.young.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.flandre.young.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.young.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.flandre.young.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 94,
+    "sound": "voice.original.flandre.young.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "flandre.young.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.flandre.young.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.flandre.young.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "flandre.young.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.flandre.young.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 126,
+    "sound": "voice.original.flandre.young.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.adult.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 137,
+    "sound": "voice.original.flandre.adult.pv4_owner_welcome_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.adult.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 129,
+    "sound": "voice.original.flandre.adult.pv4_owner_welcome_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "flandre.adult.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.flandre.adult.pv4_owner_welcome_torn_fond",
+    "variant": "fond"
+  },
+  {
+    "id": "flandre.adult.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 147,
+    "sound": "voice.original.flandre.adult.pv4_owner_welcome_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.baby.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.myon.miyo.baby.pv4_owner_welcome_torn_plain",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.baby.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.myon.miyo.baby.pv4_owner_welcome_torn_wary",
+    "quirk": "miyo",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.miyo.baby.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.myon.miyo.baby.pv4_owner_welcome_torn_fond",
+    "quirk": "miyo",
+    "variant": "fond"
+  },
+  {
+    "id": "myon.miyo.baby.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.myon.miyo.baby.pv4_owner_welcome_torn_timid",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.juvenile.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 126,
+    "sound": "voice.original.myon.miyo.juvenile.pv4_owner_welcome_torn_plain",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.juvenile.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 120,
+    "sound": "voice.original.myon.miyo.juvenile.pv4_owner_welcome_torn_wary",
+    "quirk": "miyo",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.miyo.juvenile.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 140,
+    "sound": "voice.original.myon.miyo.juvenile.pv4_owner_welcome_torn_fond",
+    "quirk": "miyo",
+    "variant": "fond"
+  },
+  {
+    "id": "myon.miyo.juvenile.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 171,
+    "sound": "voice.original.myon.miyo.juvenile.pv4_owner_welcome_torn_timid",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.young.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 121,
+    "sound": "voice.original.myon.miyo.young.pv4_owner_welcome_torn_plain",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.young.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 139,
+    "sound": "voice.original.myon.miyo.young.pv4_owner_welcome_torn_wary",
+    "quirk": "miyo",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.miyo.young.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 131,
+    "sound": "voice.original.myon.miyo.young.pv4_owner_welcome_torn_fond",
+    "quirk": "miyo",
+    "variant": "fond"
+  },
+  {
+    "id": "myon.miyo.young.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 158,
+    "sound": "voice.original.myon.miyo.young.pv4_owner_welcome_torn_timid",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 168,
+    "sound": "voice.original.myon.miyo.adult.pv4_owner_welcome_torn_plain",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.adult.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 180,
+    "sound": "voice.original.myon.miyo.adult.pv4_owner_welcome_torn_wary",
+    "quirk": "miyo",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.miyo.adult.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 172,
+    "sound": "voice.original.myon.miyo.adult.pv4_owner_welcome_torn_fond",
+    "quirk": "miyo",
+    "variant": "fond"
+  },
+  {
+    "id": "myon.miyo.adult.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 140,
+    "sound": "voice.original.myon.miyo.adult.pv4_owner_welcome_torn_timid",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.baby.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 93,
+    "sound": "voice.original.myon.kinbao.baby.pv4_owner_welcome_torn_plain",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.baby.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 91,
+    "sound": "voice.original.myon.kinbao.baby.pv4_owner_welcome_torn_wary",
+    "quirk": "kinbao",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.kinbao.baby.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.myon.kinbao.baby.pv4_owner_welcome_torn_fond",
+    "quirk": "kinbao",
+    "variant": "fond"
+  },
+  {
+    "id": "myon.kinbao.baby.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 109,
+    "sound": "voice.original.myon.kinbao.baby.pv4_owner_welcome_torn_timid",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.juvenile.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.myon.kinbao.juvenile.pv4_owner_welcome_torn_plain",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.juvenile.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 121,
+    "sound": "voice.original.myon.kinbao.juvenile.pv4_owner_welcome_torn_wary",
+    "quirk": "kinbao",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.kinbao.juvenile.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 179,
+    "sound": "voice.original.myon.kinbao.juvenile.pv4_owner_welcome_torn_fond",
+    "quirk": "kinbao",
+    "variant": "fond"
+  },
+  {
+    "id": "myon.kinbao.juvenile.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 145,
+    "sound": "voice.original.myon.kinbao.juvenile.pv4_owner_welcome_torn_timid",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.young.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 135,
+    "sound": "voice.original.myon.kinbao.young.pv4_owner_welcome_torn_plain",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.young.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 139,
+    "sound": "voice.original.myon.kinbao.young.pv4_owner_welcome_torn_wary",
+    "quirk": "kinbao",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.kinbao.young.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 143,
+    "sound": "voice.original.myon.kinbao.young.pv4_owner_welcome_torn_fond",
+    "quirk": "kinbao",
+    "variant": "fond"
+  },
+  {
+    "id": "myon.kinbao.young.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 133,
+    "sound": "voice.original.myon.kinbao.young.pv4_owner_welcome_torn_timid",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.pv4_owner_welcome_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.pv4_owner_welcome_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 164,
+    "sound": "voice.original.myon.kinbao.adult.pv4_owner_welcome_torn_plain",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.adult.pv4_owner_welcome_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.pv4_owner_welcome_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 137,
+    "sound": "voice.original.myon.kinbao.adult.pv4_owner_welcome_torn_wary",
+    "quirk": "kinbao",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.kinbao.adult.pv4_owner_welcome_torn_fond",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.pv4_owner_welcome_torn_fond",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 165,
+    "sound": "voice.original.myon.kinbao.adult.pv4_owner_welcome_torn_fond",
+    "quirk": "kinbao",
+    "variant": "fond"
+  },
+  {
+    "id": "myon.kinbao.adult.pv4_owner_welcome_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.pv4_owner_welcome_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_welcome_torn"
+    ],
+    "ticks": 184,
+    "sound": "voice.original.myon.kinbao.adult.pv4_owner_welcome_torn_timid",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.baby.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.reimu.baby.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.baby.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.reimu.baby.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "reimu.baby.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.reimu.baby.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "reimu.baby.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 145,
+    "sound": "voice.original.reimu.baby.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.juvenile.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.juvenile.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 144,
+    "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "reimu.juvenile.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "reimu.juvenile.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 153,
+    "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.young.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.reimu.young.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 126,
+    "sound": "voice.original.reimu.young.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.young.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.reimu.young.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 145,
+    "sound": "voice.original.reimu.young.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "reimu.young.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.reimu.young.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 113,
+    "sound": "voice.original.reimu.young.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "reimu.young.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.reimu.young.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 146,
+    "sound": "voice.original.reimu.young.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 175,
+    "sound": "voice.original.reimu.adult.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.adult.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 188,
+    "sound": "voice.original.reimu.adult.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "reimu.adult.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 168,
+    "sound": "voice.original.reimu.adult.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "reimu.adult.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 209,
+    "sound": "voice.original.reimu.adult.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.baby.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 126,
+    "sound": "voice.original.marisa.baby.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.baby.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 124,
+    "sound": "voice.original.marisa.baby.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "marisa.baby.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 100,
+    "sound": "voice.original.marisa.baby.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.baby.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 144,
+    "sound": "voice.original.marisa.baby.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.juvenile.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 161,
+    "sound": "voice.original.marisa.juvenile.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.juvenile.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 167,
+    "sound": "voice.original.marisa.juvenile.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "marisa.juvenile.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 133,
+    "sound": "voice.original.marisa.juvenile.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.juvenile.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 206,
+    "sound": "voice.original.marisa.juvenile.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.young.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.marisa.young.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 151,
+    "sound": "voice.original.marisa.young.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.young.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.marisa.young.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 177,
+    "sound": "voice.original.marisa.young.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "marisa.young.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.marisa.young.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 141,
+    "sound": "voice.original.marisa.young.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.young.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.marisa.young.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 176,
+    "sound": "voice.original.marisa.young.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 200,
+    "sound": "voice.original.marisa.adult.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.adult.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 194,
+    "sound": "voice.original.marisa.adult.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "marisa.adult.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 175,
+    "sound": "voice.original.marisa.adult.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.adult.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 232,
+    "sound": "voice.original.marisa.adult.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.baby.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.alice.baby.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 123,
+    "sound": "voice.original.alice.baby.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.baby.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.alice.baby.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.alice.baby.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "alice.baby.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.alice.baby.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.alice.baby.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.baby.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.alice.baby.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 134,
+    "sound": "voice.original.alice.baby.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.juvenile.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 150,
+    "sound": "voice.original.alice.juvenile.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.juvenile.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 158,
+    "sound": "voice.original.alice.juvenile.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "alice.juvenile.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 141,
+    "sound": "voice.original.alice.juvenile.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.juvenile.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 192,
+    "sound": "voice.original.alice.juvenile.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.young.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.alice.young.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 138,
+    "sound": "voice.original.alice.young.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.young.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.alice.young.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 151,
+    "sound": "voice.original.alice.young.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "alice.young.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.alice.young.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.alice.young.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.young.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.alice.young.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 175,
+    "sound": "voice.original.alice.young.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.alice.adult.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 191,
+    "sound": "voice.original.alice.adult.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.adult.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.alice.adult.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 203,
+    "sound": "voice.original.alice.adult.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "alice.adult.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.alice.adult.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 181,
+    "sound": "voice.original.alice.adult.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "alice.adult.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.alice.adult.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 225,
+    "sound": "voice.original.alice.adult.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.baby.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 123,
+    "sound": "voice.original.patchouli.baby.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.baby.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.patchouli.baby.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "patchouli.baby.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.patchouli.baby.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.baby.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 155,
+    "sound": "voice.original.patchouli.baby.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.juvenile.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 134,
+    "sound": "voice.original.patchouli.juvenile.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.juvenile.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 140,
+    "sound": "voice.original.patchouli.juvenile.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "patchouli.juvenile.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 147,
+    "sound": "voice.original.patchouli.juvenile.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.juvenile.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 180,
+    "sound": "voice.original.patchouli.juvenile.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.young.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 142,
+    "sound": "voice.original.patchouli.young.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.young.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 139,
+    "sound": "voice.original.patchouli.young.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "patchouli.young.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 140,
+    "sound": "voice.original.patchouli.young.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.young.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 169,
+    "sound": "voice.original.patchouli.young.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 189,
+    "sound": "voice.original.patchouli.adult.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.adult.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 173,
+    "sound": "voice.original.patchouli.adult.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "patchouli.adult.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 184,
+    "sound": "voice.original.patchouli.adult.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "patchouli.adult.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 232,
+    "sound": "voice.original.patchouli.adult.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.baby.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.chen.baby.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.chen.baby.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.baby.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.chen.baby.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.chen.baby.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "chen.baby.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.chen.baby.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.chen.baby.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.baby.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.chen.baby.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.chen.baby.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.juvenile.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 114,
+    "sound": "voice.original.chen.juvenile.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.juvenile.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 115,
+    "sound": "voice.original.chen.juvenile.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "chen.juvenile.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.chen.juvenile.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.juvenile.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.chen.juvenile.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.young.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.chen.young.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 109,
+    "sound": "voice.original.chen.young.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.young.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.chen.young.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.chen.young.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "chen.young.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.chen.young.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 115,
+    "sound": "voice.original.chen.young.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.young.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.chen.young.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 128,
+    "sound": "voice.original.chen.young.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.chen.adult.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 133,
+    "sound": "voice.original.chen.adult.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.adult.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.chen.adult.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 149,
+    "sound": "voice.original.chen.adult.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "chen.adult.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.chen.adult.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.chen.adult.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "chen.adult.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.chen.adult.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 160,
+    "sound": "voice.original.chen.adult.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.baby.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.myon.miyo.baby.pv4_gentle_owner_torn_plain",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.baby.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.myon.miyo.baby.pv4_gentle_owner_torn_wary",
+    "quirk": "miyo",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.miyo.baby.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.myon.miyo.baby.pv4_gentle_owner_torn_warm",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.miyo.baby.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 128,
+    "sound": "voice.original.myon.miyo.baby.pv4_gentle_owner_torn_timid",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.juvenile.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 151,
+    "sound": "voice.original.myon.miyo.juvenile.pv4_gentle_owner_torn_plain",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.juvenile.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 173,
+    "sound": "voice.original.myon.miyo.juvenile.pv4_gentle_owner_torn_wary",
+    "quirk": "miyo",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.miyo.juvenile.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 154,
+    "sound": "voice.original.myon.miyo.juvenile.pv4_gentle_owner_torn_warm",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.miyo.juvenile.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 184,
+    "sound": "voice.original.myon.miyo.juvenile.pv4_gentle_owner_torn_timid",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.young.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 145,
+    "sound": "voice.original.myon.miyo.young.pv4_gentle_owner_torn_plain",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.young.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 151,
+    "sound": "voice.original.myon.miyo.young.pv4_gentle_owner_torn_wary",
+    "quirk": "miyo",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.miyo.young.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 149,
+    "sound": "voice.original.myon.miyo.young.pv4_gentle_owner_torn_warm",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.miyo.young.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 178,
+    "sound": "voice.original.myon.miyo.young.pv4_gentle_owner_torn_timid",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 214,
+    "sound": "voice.original.myon.miyo.adult.pv4_gentle_owner_torn_plain",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.adult.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 213,
+    "sound": "voice.original.myon.miyo.adult.pv4_gentle_owner_torn_wary",
+    "quirk": "miyo",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.miyo.adult.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 203,
+    "sound": "voice.original.myon.miyo.adult.pv4_gentle_owner_torn_warm",
+    "quirk": "miyo",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.miyo.adult.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 232,
+    "sound": "voice.original.myon.miyo.adult.pv4_gentle_owner_torn_timid",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.baby.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 134,
+    "sound": "voice.original.myon.kinbao.baby.pv4_gentle_owner_torn_plain",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.baby.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 124,
+    "sound": "voice.original.myon.kinbao.baby.pv4_gentle_owner_torn_wary",
+    "quirk": "kinbao",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.kinbao.baby.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.myon.kinbao.baby.pv4_gentle_owner_torn_warm",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.baby.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 142,
+    "sound": "voice.original.myon.kinbao.baby.pv4_gentle_owner_torn_timid",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.juvenile.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 160,
+    "sound": "voice.original.myon.kinbao.juvenile.pv4_gentle_owner_torn_plain",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.juvenile.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 166,
+    "sound": "voice.original.myon.kinbao.juvenile.pv4_gentle_owner_torn_wary",
+    "quirk": "kinbao",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.kinbao.juvenile.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 147,
+    "sound": "voice.original.myon.kinbao.juvenile.pv4_gentle_owner_torn_warm",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.juvenile.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 164,
+    "sound": "voice.original.myon.kinbao.juvenile.pv4_gentle_owner_torn_timid",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.young.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 170,
+    "sound": "voice.original.myon.kinbao.young.pv4_gentle_owner_torn_plain",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.young.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 158,
+    "sound": "voice.original.myon.kinbao.young.pv4_gentle_owner_torn_wary",
+    "quirk": "kinbao",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.kinbao.young.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.myon.kinbao.young.pv4_gentle_owner_torn_warm",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.young.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 176,
+    "sound": "voice.original.myon.kinbao.young.pv4_gentle_owner_torn_timid",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 206,
+    "sound": "voice.original.myon.kinbao.adult.pv4_gentle_owner_torn_plain",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.adult.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 204,
+    "sound": "voice.original.myon.kinbao.adult.pv4_gentle_owner_torn_wary",
+    "quirk": "kinbao",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.kinbao.adult.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 186,
+    "sound": "voice.original.myon.kinbao.adult.pv4_gentle_owner_torn_warm",
+    "quirk": "kinbao",
+    "variant": "warm"
+  },
+  {
+    "id": "myon.kinbao.adult.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 235,
+    "sound": "voice.original.myon.kinbao.adult.pv4_gentle_owner_torn_timid",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.baby.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 144,
+    "sound": "voice.original.remilia.baby.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.baby.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.remilia.baby.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "remilia.baby.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.remilia.baby.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "remilia.baby.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 151,
+    "sound": "voice.original.remilia.baby.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.juvenile.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 169,
+    "sound": "voice.original.remilia.juvenile.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.juvenile.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 187,
+    "sound": "voice.original.remilia.juvenile.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "remilia.juvenile.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 142,
+    "sound": "voice.original.remilia.juvenile.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "remilia.juvenile.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 200,
+    "sound": "voice.original.remilia.juvenile.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.young.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.remilia.young.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 170,
+    "sound": "voice.original.remilia.young.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.young.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.remilia.young.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 183,
+    "sound": "voice.original.remilia.young.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "remilia.young.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.remilia.young.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 159,
+    "sound": "voice.original.remilia.young.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "remilia.young.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.remilia.young.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 227,
+    "sound": "voice.original.remilia.young.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.adult.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 224,
+    "sound": "voice.original.remilia.adult.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.adult.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 261,
+    "sound": "voice.original.remilia.adult.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "remilia.adult.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 219,
+    "sound": "voice.original.remilia.adult.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "remilia.adult.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 285,
+    "sound": "voice.original.remilia.adult.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.baby.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 94,
+    "sound": "voice.original.flandre.baby.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.baby.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.flandre.baby.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "flandre.baby.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.flandre.baby.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "flandre.baby.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 120,
+    "sound": "voice.original.flandre.baby.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.juvenile.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.flandre.juvenile.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.juvenile.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.flandre.juvenile.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "flandre.juvenile.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.flandre.juvenile.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "flandre.juvenile.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.flandre.juvenile.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.young.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.flandre.young.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 131,
+    "sound": "voice.original.flandre.young.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.young.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.flandre.young.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.flandre.young.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "flandre.young.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.flandre.young.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.flandre.young.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "flandre.young.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.flandre.young.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 151,
+    "sound": "voice.original.flandre.young.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.adult.pv4_gentle_owner_torn_plain",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.pv4_gentle_owner_torn_plain",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 167,
+    "sound": "voice.original.flandre.adult.pv4_gentle_owner_torn_plain",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.adult.pv4_gentle_owner_torn_wary",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.pv4_gentle_owner_torn_wary",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 158,
+    "sound": "voice.original.flandre.adult.pv4_gentle_owner_torn_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "flandre.adult.pv4_gentle_owner_torn_warm",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.pv4_gentle_owner_torn_warm",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 139,
+    "sound": "voice.original.flandre.adult.pv4_gentle_owner_torn_warm",
+    "variant": "warm"
+  },
+  {
+    "id": "flandre.adult.pv4_gentle_owner_torn_timid",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.pv4_gentle_owner_torn_timid",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "gentle_owner_torn"
+    ],
+    "ticks": 175,
+    "sound": "voice.original.flandre.adult.pv4_gentle_owner_torn_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.baby.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 66,
+    "sound": "voice.original.reimu.baby.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.baby.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.reimu.baby.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.baby.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.reimu.baby.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "reimu.baby.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.reimu.baby.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.juvenile.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 92,
+    "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.juvenile.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 90,
+    "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.juvenile.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "reimu.juvenile.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.young.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 91,
+    "sound": "voice.original.reimu.young.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.young.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.reimu.young.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.reimu.young.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.young.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.reimu.young.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 100,
+    "sound": "voice.original.reimu.young.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "reimu.young.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.reimu.young.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 111,
+    "sound": "voice.original.reimu.young.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "reimu.adult.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 114,
+    "sound": "voice.original.reimu.adult.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.adult.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 121,
+    "sound": "voice.original.reimu.adult.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.adult.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 121,
+    "sound": "voice.original.reimu.adult.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "reimu.adult.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 141,
+    "sound": "voice.original.reimu.adult.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.baby.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 93,
+    "sound": "voice.original.marisa.baby.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.baby.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.marisa.baby.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.baby.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 94,
+    "sound": "voice.original.marisa.baby.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "marisa.baby.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.marisa.baby.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.juvenile.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.marisa.juvenile.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.juvenile.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.marisa.juvenile.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.juvenile.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.marisa.juvenile.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "marisa.juvenile.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 128,
+    "sound": "voice.original.marisa.juvenile.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.young.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.marisa.young.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.young.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.marisa.young.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.marisa.young.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.young.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.marisa.young.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 81,
+    "sound": "voice.original.marisa.young.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "marisa.young.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.marisa.young.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 126,
+    "sound": "voice.original.marisa.young.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 138,
+    "sound": "voice.original.marisa.adult.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.adult.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 151,
+    "sound": "voice.original.marisa.adult.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.adult.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 137,
+    "sound": "voice.original.marisa.adult.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "marisa.adult.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 135,
+    "sound": "voice.original.marisa.adult.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.baby.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.alice.baby.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.alice.baby.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.baby.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.alice.baby.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 72,
+    "sound": "voice.original.alice.baby.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.baby.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.alice.baby.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.alice.baby.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "alice.baby.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.alice.baby.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 101,
+    "sound": "voice.original.alice.baby.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.juvenile.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.alice.juvenile.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.juvenile.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 124,
+    "sound": "voice.original.alice.juvenile.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.juvenile.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.alice.juvenile.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "alice.juvenile.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 147,
+    "sound": "voice.original.alice.juvenile.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.young.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.alice.young.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.alice.young.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.young.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.alice.young.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.alice.young.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.young.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.alice.young.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.alice.young.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "alice.young.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.alice.young.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 150,
+    "sound": "voice.original.alice.young.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "alice.adult.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 128,
+    "sound": "voice.original.alice.adult.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.adult.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.alice.adult.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 140,
+    "sound": "voice.original.alice.adult.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.adult.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.alice.adult.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 135,
+    "sound": "voice.original.alice.adult.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "alice.adult.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.alice.adult.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 177,
+    "sound": "voice.original.alice.adult.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.baby.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.chen.baby.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.chen.baby.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.baby.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.chen.baby.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.chen.baby.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.baby.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.chen.baby.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 68,
+    "sound": "voice.original.chen.baby.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "chen.baby.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.chen.baby.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.chen.baby.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.juvenile.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.chen.juvenile.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.juvenile.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.chen.juvenile.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.juvenile.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 92,
+    "sound": "voice.original.chen.juvenile.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "chen.juvenile.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 121,
+    "sound": "voice.original.chen.juvenile.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.young.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.chen.young.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 71,
+    "sound": "voice.original.chen.young.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.young.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.chen.young.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.chen.young.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.young.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.chen.young.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.chen.young.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "chen.young.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.chen.young.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.chen.young.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "chen.adult.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.chen.adult.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.adult.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.chen.adult.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.chen.adult.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.adult.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.chen.adult.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.chen.adult.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "chen.adult.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.chen.adult.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.chen.adult.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.baby.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.patchouli.baby.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.baby.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 93,
+    "sound": "voice.original.patchouli.baby.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.baby.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.patchouli.baby.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "patchouli.baby.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.patchouli.baby.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.juvenile.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.patchouli.juvenile.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.juvenile.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 120,
+    "sound": "voice.original.patchouli.juvenile.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.juvenile.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 111,
+    "sound": "voice.original.patchouli.juvenile.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "patchouli.juvenile.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 144,
+    "sound": "voice.original.patchouli.juvenile.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.young.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.patchouli.young.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.young.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.patchouli.young.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.young.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 101,
+    "sound": "voice.original.patchouli.young.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "patchouli.young.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.patchouli.young.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "patchouli.adult.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.patchouli.adult.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.adult.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.patchouli.adult.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.adult.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.patchouli.adult.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "patchouli.adult.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 162,
+    "sound": "voice.original.patchouli.adult.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.baby.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.remilia.baby.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.baby.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.remilia.baby.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.baby.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.remilia.baby.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "remilia.baby.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.remilia.baby.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.juvenile.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 141,
+    "sound": "voice.original.remilia.juvenile.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.juvenile.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 135,
+    "sound": "voice.original.remilia.juvenile.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.juvenile.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.remilia.juvenile.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "remilia.juvenile.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 179,
+    "sound": "voice.original.remilia.juvenile.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.young.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.remilia.young.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.young.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.remilia.young.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.remilia.young.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.young.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.remilia.young.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.remilia.young.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "remilia.young.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.remilia.young.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 151,
+    "sound": "voice.original.remilia.young.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "remilia.adult.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 185,
+    "sound": "voice.original.remilia.adult.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.adult.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 175,
+    "sound": "voice.original.remilia.adult.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.adult.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 187,
+    "sound": "voice.original.remilia.adult.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "remilia.adult.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 197,
+    "sound": "voice.original.remilia.adult.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.baby.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 90,
+    "sound": "voice.original.flandre.baby.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.baby.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.flandre.baby.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.baby.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.flandre.baby.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "flandre.baby.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.flandre.baby.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.juvenile.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 100,
+    "sound": "voice.original.flandre.juvenile.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.juvenile.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.flandre.juvenile.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.juvenile.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.flandre.juvenile.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "flandre.juvenile.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 120,
+    "sound": "voice.original.flandre.juvenile.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.young.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.flandre.young.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.young.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.flandre.young.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.flandre.young.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.young.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.flandre.young.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 92,
+    "sound": "voice.original.flandre.young.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "flandre.young.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.flandre.young.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 113,
+    "sound": "voice.original.flandre.young.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "flandre.adult.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 115,
+    "sound": "voice.original.flandre.adult.pv4_gentle_owner_flinch_plain1",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.adult.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 122,
+    "sound": "voice.original.flandre.adult.pv4_gentle_owner_flinch_plain2",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.adult.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 123,
+    "sound": "voice.original.flandre.adult.pv4_gentle_owner_flinch_wary",
+    "variant": "wary"
+  },
+  {
+    "id": "flandre.adult.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.flandre.adult.pv4_gentle_owner_flinch_timid",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.baby.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.myon.miyo.baby.pv4_gentle_owner_flinch_plain1",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.baby.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.myon.miyo.baby.pv4_gentle_owner_flinch_plain2",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.baby.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.myon.miyo.baby.pv4_gentle_owner_flinch_wary",
+    "quirk": "miyo",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.miyo.baby.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 111,
+    "sound": "voice.original.myon.miyo.baby.pv4_gentle_owner_flinch_timid",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.juvenile.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 127,
+    "sound": "voice.original.myon.miyo.juvenile.pv4_gentle_owner_flinch_plain1",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.juvenile.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 125,
+    "sound": "voice.original.myon.miyo.juvenile.pv4_gentle_owner_flinch_plain2",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.juvenile.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 127,
+    "sound": "voice.original.myon.miyo.juvenile.pv4_gentle_owner_flinch_wary",
+    "quirk": "miyo",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.miyo.juvenile.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.myon.miyo.juvenile.pv4_gentle_owner_flinch_timid",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.young.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.myon.miyo.young.pv4_gentle_owner_flinch_plain1",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.young.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.myon.miyo.young.pv4_gentle_owner_flinch_plain2",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.young.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.myon.miyo.young.pv4_gentle_owner_flinch_wary",
+    "quirk": "miyo",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.miyo.young.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 139,
+    "sound": "voice.original.myon.miyo.young.pv4_gentle_owner_flinch_timid",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.miyo.adult.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 141,
+    "sound": "voice.original.myon.miyo.adult.pv4_gentle_owner_flinch_plain1",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.adult.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.myon.miyo.adult.pv4_gentle_owner_flinch_plain2",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.adult.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 137,
+    "sound": "voice.original.myon.miyo.adult.pv4_gentle_owner_flinch_wary",
+    "quirk": "miyo",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.miyo.adult.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 168,
+    "sound": "voice.original.myon.miyo.adult.pv4_gentle_owner_flinch_timid",
+    "quirk": "miyo",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.baby.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.myon.kinbao.baby.pv4_gentle_owner_flinch_plain1",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.baby.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.myon.kinbao.baby.pv4_gentle_owner_flinch_plain2",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.baby.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.myon.kinbao.baby.pv4_gentle_owner_flinch_wary",
+    "quirk": "kinbao",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.kinbao.baby.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.myon.kinbao.baby.pv4_gentle_owner_flinch_timid",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.juvenile.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.myon.kinbao.juvenile.pv4_gentle_owner_flinch_plain1",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.juvenile.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.myon.kinbao.juvenile.pv4_gentle_owner_flinch_plain2",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.juvenile.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.myon.kinbao.juvenile.pv4_gentle_owner_flinch_wary",
+    "quirk": "kinbao",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.kinbao.juvenile.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 133,
+    "sound": "voice.original.myon.kinbao.juvenile.pv4_gentle_owner_flinch_timid",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.young.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 109,
+    "sound": "voice.original.myon.kinbao.young.pv4_gentle_owner_flinch_plain1",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.young.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 121,
+    "sound": "voice.original.myon.kinbao.young.pv4_gentle_owner_flinch_plain2",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.young.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.myon.kinbao.young.pv4_gentle_owner_flinch_wary",
+    "quirk": "kinbao",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.kinbao.young.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 139,
+    "sound": "voice.original.myon.kinbao.young.pv4_gentle_owner_flinch_timid",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
+    "id": "myon.kinbao.adult.pv4_gentle_owner_flinch_plain1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.pv4_gentle_owner_flinch_plain1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 133,
+    "sound": "voice.original.myon.kinbao.adult.pv4_gentle_owner_flinch_plain1",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.adult.pv4_gentle_owner_flinch_plain2",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.pv4_gentle_owner_flinch_plain2",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 169,
+    "sound": "voice.original.myon.kinbao.adult.pv4_gentle_owner_flinch_plain2",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.adult.pv4_gentle_owner_flinch_wary",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.pv4_gentle_owner_flinch_wary",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 150,
+    "sound": "voice.original.myon.kinbao.adult.pv4_gentle_owner_flinch_wary",
+    "quirk": "kinbao",
+    "variant": "wary"
+  },
+  {
+    "id": "myon.kinbao.adult.pv4_gentle_owner_flinch_timid",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.pv4_gentle_owner_flinch_timid",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "gentle_owner_flinch"
+    ],
+    "ticks": 180,
+    "sound": "voice.original.myon.kinbao.adult.pv4_gentle_owner_flinch_timid",
+    "quirk": "kinbao",
+    "variant": "timid"
+  },
+  {
     "id": "cold.seek_warmth",
     "key": "dialogue.mcyukkuri.original.cold.seek_warmth",
     "origin": "project-original",
