@@ -1755,7 +1755,9 @@ for sid, title, description, traits, child_pos in (
               f'data merge entity {sel("child")} {{YukkuriFamily:{{Age:76000L,Nourishment:76000L,Scale:0.40f,AwaitingLanding:0b}},'
               f'YukkuriChildhood:{{{CHILDHOOD_HOPPING}}},YukkuriLife:{{Nutrition:{45 if hide else 85}f}}}}',
               # Face the mother toward her just-staged penned child so she sees it on the spawn tick instead of starting a lost clock.
-              *([f'execute as {sel("pet")} at @s run tp @s ~ ~ ~ facing entity {sel("child")} eyes'] if sid == 'arc_confess' else [])],
+              *([f'execute as {sel("pet")} at @s run tp @s ~ ~ ~ facing entity {sel("child")} eyes'] if sid == 'arc_confess' else []),
+              # She denies the child only to an owner she sees: she faces them when it appears, wherever she was looking.
+              *([f'execute as {sel("pet")} at @s run tp @s ~ ~ ~ facing entity @p[distance=..32] eyes'] if sid == 'arc_lie' else [])],
         give=['mcyukkuri:field_notebook'], smoke=smoke, env=DAY, vantage=(0, -5, 0, 9),
         # The plain confession films mother and owner together from the first recorded tick: a front-quarter side two-shot west of
         # the mother that follows her walk to the owner, keeps both faces and the glass-penned child in frame, and holds through

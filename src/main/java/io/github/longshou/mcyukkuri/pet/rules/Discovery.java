@@ -90,7 +90,8 @@ public final class Discovery {
     void spoke(YukkuriEntity parent, BadgeConduct.Case entry, ArcStyle response, LivingEntity owner, UUID child) {
         exchange = entry;
         style = response;
-        spokeAt = parent.level().getGameTime();
+        // The window opens with its last word: a long line takes nothing off the time for an answer.
+        spokeAt = parent.speechEnd();
         entry.exchange(parent.getUUID(), spokeAt + window(response));
         sequence = parent.speechSequence();
         introduced = child;
