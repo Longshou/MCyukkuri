@@ -49,8 +49,9 @@ final class DenRaid implements MotorOwner {
     // The existing snatch lunge reaches the heap at impact.
     private static final int SNATCH_TICKS = ClipMarkers.of(YukkuriAction.LUNGE_RAM.id()).ticks("impact");
     private static final Purpose LOOT = Purpose.STALL_FOOD;
-    /** An item with this pick-up delay is never picked up while it is put down for a stand-off; the verdict itself frees it. */
-    private static final int PROTECTED_DELAY = 32767;
+    /** Outlasts any bout, so nobody takes the mouthful put down for a stand-off; the verdict frees it. The claim is not saved:
+     *  after a reload the drop becomes ordinary ground food once this runs out. */
+    private static final int PROTECTED_DELAY = 600;
 
     private final YukkuriEntity body;
     private final PileContact contact;
