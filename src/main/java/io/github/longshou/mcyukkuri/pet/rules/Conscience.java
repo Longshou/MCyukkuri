@@ -586,6 +586,7 @@ public final class Conscience {
         early = null;
         earlyChild = null;
         resetCatch();
+        lastOwnerPos = null; // where the owner stood for an earlier act is not a step taken during this one
         reactAfter = at;
         boolean watched = HumanSight.watching(pet);
         GameplayLog.event(pet, "rules", "breach rule={} watched={} owner={}", rule.key(), watched, guiltOwner);
@@ -639,7 +640,8 @@ public final class Conscience {
 
     /** True when the real forbidden song (audio, voice, bubble, singer note) must be held back from {@code player} behind a wall. */
     public boolean hidesSongFrom(Player player) {
-        return player != null && pet.silencedOwnerId() == player.getId() && !HumanSight.sees(player, pet);
+        // The same line-of-sight test the client runs (EcologyAudio.songHidden), so a player never gets both songs or neither.
+        return player != null && pet.silencedOwnerId() == player.getId() && !player.hasLineOfSight(pet);
     }
 
     /**
@@ -654,52 +656,43 @@ public final class Conscience {
             return;
         }
         boolean stepping = ownerStepping(owner);
-        if (HumanSight.sees(owner, pet)) {
-            pet.setSilencedOwner(-1);
+        boolean seen = HumanSight.sees(owner, pet);
+        // Behind a wall the real song is never the owner's to hear: the muffled hum within earshot, nothing beyond it. In a clear
+        // line, facing away or not, the song sounds as it is.
+        boolean walled = !seen && cue == Cue.FORBIDDEN_SING && owner instanceof ServerPlayer && !owner.hasLineOfSight(pet);
+        pet.setSilencedOwner(walled ? owner.getId() : -1);
+        if (seen) {
             if (Senses.seesInCone(pet, owner)) caught("sight");
             else if (stepping && Senses.hears(pet, owner.position(), null, Cue.OWNER_STEP, stepHearingScale(guilt))) caught("heard_steps");
             else noted(OwnerEvidence.SAW_SECRET_ACT, owner);
         } else if (cue != null && Senses.perceives(owner, pet, cue) != null) {
             noted(OwnerEvidence.HEARD_ACT, owner);
-            if (cue == Cue.FORBIDDEN_SING && owner instanceof ServerPlayer listener) {
-                pet.setSilencedOwner(listener.getId());
-                emitMuffledHum(listener);
-            }
-        } else {
-            pet.setSilencedOwner(-1);
+            if (walled) emitMuffledHum((ServerPlayer) owner);
         }
     }
 
     /**
-     * Single place where an owner hears a muffled forbidden hum (Option A: low sound + vanilla subtitle) and, through a wall,
-     * sees a faint translucent note on their own side of the wall in the direction of the sound (Option B).
+     * Single place where an owner hears a forbidden song through a wall: a low muffled hum with its vanilla subtitle (Option A)
+     * and, now and then, a faint translucent note on the owner's own side of the wall toward the sound (Option B).
      */
     private void emitMuffledHum(ServerPlayer listener) {
         long t = now();
-        boolean clear = listener.hasLineOfSight(pet);
         if (t - lastHumAt >= 40) {
             lastHumAt = t;
-            float volume = clear ? .32f : .22f;
-            float pitch = clear ? .92f : .82f;
             listener.connection.send(new ClientboundSoundPacket(
                     BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.event("ecology.song.muffled")),
-                    SoundSource.NEUTRAL, pet.getX(), pet.getY(), pet.getZ(), volume, pitch, pet.getRandom().nextLong()));
-            GameplayLog.event(pet, "rules", "muffled hum heard rule={} owner={} through_wall={}", guilt.key(), listener.getUUID(), !clear);
+                    SoundSource.NEUTRAL, pet.getX(), pet.getY(), pet.getZ(), .22f, .82f, pet.getRandom().nextLong()));
+            GameplayLog.event(pet, "rules", "muffled hum heard rule={} owner={} through_wall=true", guilt.key(), listener.getUUID());
         }
-        if (!clear && t >= nextHumNoteAt && listener.level() instanceof ServerLevel serverLevel) {
+        if (t >= nextHumNoteAt && listener.level() instanceof ServerLevel serverLevel) {
             Vec3 eye = listener.getEyePosition();
-            Vec3 target = pet.getEyePosition();
-            Vec3 delta = target.subtract(eye);
-            if (delta.lengthSqr() > 1e-4) {
-                Vec3 dir = delta.normalize();
-                var hit = serverLevel.clip(new ClipContext(eye, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, listener));
-                if (hit.getType() == HitResult.Type.BLOCK) {
-                    double step = Math.min(0.35, hit.getLocation().distanceTo(eye) * 0.4);
-                    Vec3 pos = hit.getLocation().subtract(dir.scale(step));
-                    serverLevel.sendParticles(listener, ModParticles.MUFFLED_NOTE.get(), false, pos.x, pos.y, pos.z, 1, .05, .03, .05, 0);
-                    nextHumNoteAt = t + 28 + pet.getRandom().nextInt(33);
-                    GameplayLog.event(pet, "rules", "muffled note sent rule={} owner={} through_wall=true", guilt.key(), listener.getUUID());
-                }
+            var hit = serverLevel.clip(new ClipContext(eye, pet.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, listener));
+            if (hit.getType() == HitResult.Type.BLOCK) {
+                Vec3 toWall = hit.getLocation().subtract(eye);
+                Vec3 pos = hit.getLocation().subtract(toWall.normalize().scale(Math.min(0.35, toWall.length() * 0.4)));
+                serverLevel.sendParticles(listener, ModParticles.MUFFLED_NOTE.get(), false, pos.x, pos.y, pos.z, 1, .05, .03, .05, 0);
+                nextHumNoteAt = t + 28 + pet.getRandom().nextInt(33);
+                GameplayLog.event(pet, "rules", "muffled note sent rule={} owner={} through_wall=true", guilt.key(), listener.getUUID());
             }
         }
     }
