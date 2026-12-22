@@ -4,7 +4,7 @@
   "export_families": {
     "weather": {"clips": ["rain_huddle_right", "rain_huddle_left", "cower", "cover_hide", "sunbathe"], "braid_follow": true, "side_profile": true},
     "life": {"clips": ["call_child", "wake", "meal_content", "puff_teary", "sneeze_c"], "braid_follow": true},
-    "comfort": {"clips": ["comfort_lick", "nuzzle"], "braid_follow": true},
+    "comfort": {"clips": ["comfort_lick", "nuzzle", "kin_hug_right", "kin_hug_left"], "braid_follow": true},
     "bin-rummage": {"clips": ["bin_sniff", "bin_nose_in", "bin_nose_in_tail"], "braid_follow": true},
     "brim-carry": {"clips": ["braid_brim_lift", "braid_brim_lower"]},
     "carry": {"clips": ["boat_carry_young", "boat_be_carried", "boat_prepare_carry", "boat_release_carry", "mouth_release"]},
@@ -2420,6 +2420,103 @@
       "triggers": [
         "nuzzle"
       ]
+    },
+    "kin_hug_right": {
+      "label": "侧发拢抱（子油在右）",
+      "duration": 5.0,
+      "loop": true,
+      "requires": ["all"],
+      "side": 1,
+      "gather": 0.9,
+      "release": 1.3,
+      "squash": 0.035,
+      "widen": 0.025,
+      "slide": 0.025,
+      "roll": 5.0,
+      "lean": 2.0,
+      "breath": 0.012,
+      "sway_roll": 1.0,
+      "sway_shift": 0.008,
+      "markers": {"lean_in": 0.0, "hold": 0.9, "release": 3.7},
+      "faces": [[0.0, 0.9, "teary_frown"], [0.9, 3.7, "teary_smile"], [3.7, 5.0, "side_teary"]],
+      "variants": {
+        "marisa": {
+          "match": ["marisa", "marisa_face", "marisa_tsumuri"],
+          "hair_chain_keys": {
+            "hand_right": {
+              "group": "braid_chain",
+              "weights": [0.05, 0.16, 0.24, 0.24, 0.16, 0.10, 0.05],
+              "lag": 0.025,
+              "sag": [0.0, 0.4, 1.0, 2.0, 3.2, 4.4, 5.8],
+              "root_keys": [[0.0, [0, 0, 0]], [0.45, [4, 0, 12]], [0.9, [8, 0, 10]], [2.3, [10, 0, 9]], [3.7, [8, 0, 10]], [4.4, [3, 0, 8]], [5.0, [0, 0, 0]]],
+              "drive_keys": [[0.0, [0, 0, 0]], [0.45, [12, 4, 28]], [0.9, [42, -10, 16]], [2.3, [46, -12, 14]], [3.7, [42, -10, 16]], [4.4, [12, 2, 14]], [5.0, [0, 0, 0]]],
+              "tip_keys": [[0.0, [0, 0, 0]], [0.45, [6, 0, 6]], [0.9, [14, -8, -10]], [2.3, [16, -8, -12]], [3.7, [14, -8, -10]], [4.4, [4, 0, -4]], [5.0, [0, 0, 0]]],
+              "tip_shares": [0.4, 0.6]
+            }
+          }
+        },
+        "reimu": {
+          "match": ["reimu", "reimu_face", "reimu_deibu"],
+          "hair_chain_keys": {
+            "hand_right": {"group": "sideburn", "guide": {"sag": 0.35, "droop": 0.42, "keys": [[0.0, [0, 0]], [0.45, [22, 10]], [0.9, [10, 34]], [2.3, [11, 38]], [3.7, [10, 34]], [4.4, [14, 14]], [5.0, [0, 0]]]}}
+          }
+        },
+        "patchouli": {
+          "match": ["patchouli"],
+          "hair_chain_keys": {
+            "hand_right": {"group": "cheek_lock", "guide": {"sag": 0.50, "droop": 0.50, "keys": [[0.0, [0, 0]], [0.45, [3, 12]], [0.9, [4, 26]], [2.3, [4, 30]], [3.7, [4, 26]], [4.4, [2, 10]], [5.0, [0, 0]]]}}
+          }
+        },
+        "predator": {
+          "match": ["remilia", "flandre"],
+          "predator_wings": {
+            "gather_yaw": 48.0,
+            "gather_roll": 8.0,
+            "gather_pitch": -4.0,
+            "breath_yaw": 3.0,
+            "breath_roll": 2.0,
+            "relax_yaw": 4.0,
+            "relax_roll": 2.0,
+            "crystal_lag": 0.14
+          }
+        }
+      },
+      "lore": "Project design (MD-35 侧发拢抱): when a cowed pet's own young comes to comfort her on her right side (+X), she leans in, gathers it against her cheek with her species' appendage (Marisa 7-bone braid, Reimu 6-bone cuffed sideburn, Patchouli 6-bone cheek lock, Remilia/Flandre wing), holds with slow calm breathing, and releases gently. Forms without articulated hair/wings lean with cheek and body only. Pitch + roll <= 8 deg.",
+      "triggers": ["kin comfort receive, young on parent's right (+X)"]
+    },
+    "kin_hug_left": {
+      "base": "kin_hug_right",
+      "label": "侧发拢抱（子油在左）",
+      "side": -1,
+      "variants": {
+        "reimu": {
+          "match": ["reimu", "reimu_face", "reimu_deibu"],
+          "hair_chain_keys": {
+            "hand_left": {"group": "sideburn", "guide": {"sag": 0.35, "droop": 0.42, "keys": [[0.0, [0, 0]], [0.45, [22, 10]], [0.9, [10, 34]], [2.3, [11, 38]], [3.7, [10, 34]], [4.4, [14, 14]], [5.0, [0, 0]]]}}
+          }
+        },
+        "patchouli": {
+          "match": ["patchouli"],
+          "hair_chain_keys": {
+            "hand_left": {"group": "cheek_lock", "guide": {"sag": 0.50, "droop": 0.50, "keys": [[0.0, [0, 0]], [0.45, [3, 12]], [0.9, [4, 26]], [2.3, [4, 30]], [3.7, [4, 26]], [4.4, [2, 10]], [5.0, [0, 0]]]}}
+          }
+        },
+        "predator": {
+          "match": ["remilia", "flandre"],
+          "predator_wings": {
+            "gather_yaw": 48.0,
+            "gather_roll": 8.0,
+            "gather_pitch": -4.0,
+            "breath_yaw": 3.0,
+            "breath_roll": 2.0,
+            "relax_yaw": 4.0,
+            "relax_roll": 2.0,
+            "crystal_lag": 0.14
+          }
+        }
+      },
+      "lore": "Mirror of kin_hug_right for a young on the parent's left (-X). Marisa has no braid on her left side so she uses her cheek and body only (no fake second braid).",
+      "triggers": ["kin comfort receive, young on parent's left (-X)"]
     },
     "comfort_lick": {
       "label": "担心地舔舐安抚",
@@ -9117,6 +9214,8 @@
     "stand_ground",
     "offer_bite",
     "comfort_lick",
+    "kin_hug_right",
+    "kin_hug_left",
     "hop_leg",
     "rain_huddle_left",
     "rain_huddle_right",

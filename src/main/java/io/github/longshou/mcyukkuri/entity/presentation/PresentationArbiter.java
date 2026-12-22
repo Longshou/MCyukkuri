@@ -975,6 +975,11 @@ public final class PresentationArbiter {
                 state.animationId(e.social().greetingClip());
                 state.animationStart(e.social().greetStart());
             }
+            String hugClip = e.woundComfort().kinHugClip();
+            if (hugClip != null && behavior.equals(Behaviors.COMFORT_RECEIVE)) {
+                state.animationId(hugClip);
+                state.animationStart(e.woundComfort().contactStartTick());
+            }
         }
         // EcologyPresentation.expression reads this new behavior/start; keep fallback evaluation here.
         state.behavior(behavior);

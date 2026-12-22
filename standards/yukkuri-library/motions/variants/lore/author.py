@@ -1246,6 +1246,29 @@ def clip_shake(action, t, c, height):
     return s, r, lift, shift
 
 
+@clip('kin_hug_left', 'kin_hug_right')
+def clip_kin_hug(action, t, c, height):
+    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
+    d, side = c['duration'], c['side']
+    g, rel = c['gather'], c['release']
+    # Project design (MD-35): cowed parent leans gently toward her comforting child on `side` (+1: +X right, -1: -X left),
+    # holds pressed with slow calm breathing and one tiny comforting sway, then eases smoothly back to upright rest.
+    if t < g:
+        press = smooth(t / g)
+    elif t <= d - rel:
+        press = 1.0
+    else:
+        press = 1.0 - smooth((t - (d - rel)) / rel)
+    hold_q = min(1., max(0., (t - g) / max(1e-6, d - g - rel)))
+    breath = math.sin(math.pi * hold_q) ** 2 * press
+    sway = math.sin(2 * math.pi * hold_q) * bump(hold_q)
+    k, wide = c['squash'] * press, c['widen'] * press
+    s = [1 + wide, 1 - k + c['breath'] * breath, 1 + .4 * wide]
+    r = [c['lean'] * press, 0., -side * (c['roll'] * press + c['sway_roll'] * sway)]
+    shift[0] = side * (c['slide'] * height * press + c['sway_shift'] * height * sway)
+    return s, r, lift, shift
+
+
 @clip('rain_huddle_left', 'rain_huddle_right')
 def clip_rain_huddle_left(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
@@ -2981,6 +3004,26 @@ def predator_wing_tracks(model, action, samples, c, height=9.6):
                 pitch = base_pitch + (pitch_k - fold_p0)
                 return [pitch, sign * yaw, sign * roll]
             return [pitch_k, sign * (yaw_k - open_delta), sign * (roll_k + roll_delta)]
+        if action in ('kin_hug_left', 'kin_hug_right'):
+            d_h, g, rel, side = c['duration'], c['gather'], c['release'], c['side']
+            tm = t % d_h if loop else t
+            if tm < g:
+                sweep = smooth(tm / g)
+            elif tm <= d_h - rel:
+                sweep = 1.0
+            else:
+                sweep = 1.0 - smooth((tm - (d_h - rel)) / rel)
+            hold_q = min(1., max(0., (tm - g) / max(1e-6, d_h - g - rel)))
+            breath = math.sin(math.pi * hold_q) ** 2 * sweep
+            if sign == side:
+                yaw_rel = base_yaw + (pw['gather_yaw'] + pw.get('breath_yaw', 0.0) * breath) * sweep
+                roll = base_roll + (pw['gather_roll'] + pw.get('breath_roll', 0.0) * breath) * sweep
+                pitch = base_pitch + pw['gather_pitch'] * sweep
+            else:
+                yaw_rel = base_yaw + pw.get('relax_yaw', 0.0) * sweep
+                roll = base_roll + pw.get('relax_roll', 0.0) * sweep
+                pitch = base_pitch
+            return [pitch, sign * yaw_rel, sign * roll]
         if action == 'rump_dance':
             asym = dance_sway(t, c)
             beat = abs(asym)

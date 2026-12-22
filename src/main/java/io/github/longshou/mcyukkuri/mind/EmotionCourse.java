@@ -708,6 +708,11 @@ public final class EmotionCourse {
                 step, act, face == null ? "none" : face, kind.name().toLowerCase(Locale.ROOT), stage().name().toLowerCase(Locale.ROOT),
                 CourseFaces.LADDER.get(rung), Math.round(strength * 100) / 100f, length, elapsed,
                 Math.round(Chastening.shrink(p.boldness(), dread) * 100) / 100f, Math.round(dread * 100) / 100.0, by.getUUID());
+        // A nearby young that sees its parent cowed notices on the next tick instead of waiting out a blind scan (mirrors GriefLife.noticeDying).
+        for (var young : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(10),
+                y -> y != entity && y.isAlive() && !y.family().adult() && Bonds.parentOf(entity, y) && Senses.sees(y, entity))) {
+            young.woundComfort().noticeNow();
+        }
     }
 
     /**
