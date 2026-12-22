@@ -2167,9 +2167,10 @@ add('toy_contest', 'park', '两个无聊的成油争一个游具', '两个无聊
         # Covered nests keep the four actors housed so vagrant nest construction does not pull winners off the approach lawn.
         *shed(-5, -8, half=1), *shed(-1, -8, half=1), *shed(7, -16, half=1), *shed(11, -17, half=1),
         street_trial('toy_contest', 'marisa', -.7, -3, 'a', boldness=85, intelligence=70, adult_scale=.9, nutrition=95, energy=100, yaw=0,
-                     label='甲', lead=True, extra='YukkuriDailyLife:{Boredom:98,Affection:20}'),
+                     label='甲', lead=True, extra='YukkuriDailyLife:{Boredom:98,Affection:20,Cooldown:2400}'),
+        # No songs or dances of their own: a loser that entertains itself while it sulks is no longer bored when its turn comes.
         street_trial('toy_contest', 'marisa', .7, -3, 'b', boldness=85, intelligence=70, adult_scale=.9, nutrition=95, energy=96, yaw=0,
-                     label='乙', extra='YukkuriDailyLife:{Boredom:95,Affection:20}'),
+                     label='乙', extra='YukkuriDailyLife:{Boredom:95,Affection:20,Cooldown:2400}'),
         # South of the slide, out of the trampoline's and the tube's reach: only the slide is a candidate for these two.
         street_trial('toy_contest', 'marisa', 7, -9, 'c', boldness=95, friendliness=30, intelligence=70, adult_scale=.9,
                      nutrition=90, energy=90, yaw=0, label='丙',
