@@ -9,7 +9,6 @@ import io.github.longshou.mcyukkuri.shop.ShopStaff;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -89,7 +88,7 @@ final class ShelterCartons extends Goal {
 
     private boolean route(Leg next, BlockPos destination) {
         if (!level().hasChunkAt(destination) || !level().getFluidState(destination).isEmpty()
-                || !level().getBlockState(destination.below()).isFaceSturdy(level(), destination.below(), Direction.UP)) return false;
+                || !GarbageBinBlock.sturdyFloor(level(), destination.below())) return false;
         var inReach = atStand(destination);
         var route = inReach ? null : npc.getNavigation().createPath(destination, 0);
         if (!inReach && (route == null || !route.canReach() || !site.allowsWalk(npc, route))) return false;
