@@ -65,7 +65,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     private record Seen(Home home, LivingEntity intruder, boolean nest, boolean pile) {}
     private Offence offence;
     private Seen seen;
-    private boolean pileMode, approached, chaseLogged;
+    private boolean pileMode, approached, chaseLogged, chaseWarned;
     private int approachTicks;
     private YukkuriEntity child;
     private RamPerson ram;
@@ -288,7 +288,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
         pileMode = seen.pile;
         seen = null;
         HomeClaim.interruptDeclaration(body);
-        active = true; elapsed = 0; yielded = false; approached = false; approachTicks = 0; chaseLogged = false;
+        active = true; elapsed = 0; yielded = false; approached = false; approachTicks = 0; chaseLogged = false; chaseWarned = false;
         child = body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(RADIUS),
                 y -> y.isAlive() && body.family().caresFor(y) && Recognition.recognizes(body, y))
                 .stream().min(Comparator.comparingDouble(body::distanceToSqr)).orElse(null);
@@ -430,10 +430,20 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
             var peer = (YukkuriEntity) intruder;
             var move = chaseWalk.tick("territory_chase", body, peer.position(), 1.2, body.level().getGameTime() + 120,
                     () -> body.distanceToSqr(peer) < 2.25);
+            boolean blocked = move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST;
             if (!chaseLogged) {
                 chaseLogged = true;
-                boolean route = move != IntentRunner.Result.EXHAUSTED && move != IntentRunner.Result.LOST;
-                GameplayLog.event(body, "home-claim", "territory chase target={} route={}", peer.getUUID(), route);
+                GameplayLog.event(body, "home-claim", "territory chase target={} route={} standoff={}",
+                        peer.getUUID(), !blocked, blocked);
+            }
+            if (blocked) {
+                SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), peer.position()));
+                if (!chaseWarned && body.distanceToSqr(peer) >= 2.25) {
+                    chaseWarned = true;
+                    Performances.play(body, "anger.territory_warn", Facts.of("puff"));
+                }
+            } else if (move == IntentRunner.Result.RUNNING) {
+                chaseWarned = false;
             }
             if (body.distanceToSqr(peer) < 2.25 && courage > resolve(peer, body)) {
                 peer.fleeFrom(body);
@@ -512,7 +522,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
         body.motor().cancel(this, "territory_ended");
         refugeTravel.stop();
         SurfaceApproach.stopWalking(body);
-        active = false; pileMode = false; chaseLogged = false; ram = null; child = null; aside = null;
+        active = false; pileMode = false; chaseLogged = false; chaseWarned = false; ram = null; child = null; aside = null;
     }
 
 }

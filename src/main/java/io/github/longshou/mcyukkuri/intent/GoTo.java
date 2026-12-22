@@ -114,17 +114,23 @@ public final class GoTo implements Intent {
         /** How far a followed stand may drift from the one the walk was planned to before it is another stand (blocks). */
         private static final double STAND_DRIFT = .25;
         private IntentRunner runner;
-        private record Failure(WorldSignature stand, Vec3 leg) {
-            static Failure at(YukkuriEntity body, Vec3 stand, Vec3 leg) {
-                return new Failure(WorldSignature.of(stand, body.position(), Encounter.occupantIds(body, stand)), leg);
-            }
+        private final TravelRetry retry = new TravelRetry();
+
+        private static WorldSignature worldAt(YukkuriEntity body, Vec3 stand) {
+            return WorldSignature.of(stand, body.position(), Encounter.occupantIds(body, stand));
         }
-        private Failure failed;
 
         /** A failed source outlives its task. A different stand, route, starting place or occupant can reopen it. */
         public boolean admits(YukkuriEntity body, Vec3 stand) {
-            var leg = firstLeg(body, stand);
-            return leg != null && (failed == null || !failed.equals(Failure.at(body, stand, leg)));
+            var world = worldAt(body, stand);
+            long now = body.level().getGameTime();
+            Vec3[] probed = new Vec3[1];
+            boolean[] didProbe = new boolean[1];
+            if (!retry.allows(world, now, () -> {
+                didProbe[0] = true;
+                return probed[0] = firstLeg(body, stand);
+            })) return false;
+            return (didProbe[0] ? probed[0] : firstLeg(body, stand)) != null;
         }
 
         public IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, long deadline,
@@ -147,13 +153,16 @@ public final class GoTo implements Intent {
                                          BooleanSupplier reached, Entity avoid, boolean against) {
             if (reached.getAsBoolean()) {
                 stop();
-                failed = null;
+                retry.clear();
                 return IntentRunner.Result.DONE;
             }
             // A live stand beside a body that sways or shifts moves a little every tick: that is the same stand, and a walk
             // restarted each tick would never leave the place. A stand that moved farther is another one.
             if (runner != null && ((GoTo) runner.intent()).target.distanceToSqr(stand) > STAND_DRIFT * STAND_DRIFT) stop();
             if (runner == null) {
+                var world = worldAt(body, stand);
+                if (!retry.allows(world, body.level().getGameTime(), () -> firstLeg(body, stand)))
+                    return IntentRunner.Result.EXHAUSTED;
                 var route = new GoTo(id, body, stand, deadline).speed(speed).until(reached);
                 if (against) route.against(avoid); else route.around(avoid);
                 runner = new IntentRunner(body, route, id);
@@ -161,8 +170,9 @@ public final class GoTo implements Intent {
             }
             runner.tick();
             var result = runner.result();
-            if (result == IntentRunner.Result.EXHAUSTED) failed = Failure.at(body, stand, firstLeg(body, stand));
-            if (result == IntentRunner.Result.DONE) failed = null;
+            if (result == IntentRunner.Result.EXHAUSTED)
+                retry.failed(worldAt(body, stand), firstLeg(body, stand), body.level().getGameTime());
+            if (result == IntentRunner.Result.DONE) retry.clear();
             if (!runner.active()) runner = null;
             return result;
         }

@@ -404,14 +404,17 @@ public final class OperationLife {
                         && player.getUUID().equals(warmedBy)
                         && entity.level().getGameTime() <= warmedUntil;
                 // An owned pet (past newcomer settling) reacts from its own stats and relation; wild/stray keep the sudden-lift surprise.
-                if (entity.pet().ownedBy(player.getUUID()) && entity.pet().isPet()) {
-                    if (!entity.pet().care().activeNewcomer(player.getUUID())) {
-                        var beat = OwnerHandReaction.decide(OwnerHandReaction.Moment.PICKED_UP,
-                                ownerHandSubject(entity, player.getUUID(), liftWarmed));
-                        playOwnerHand(entity, beat, player);
+                // A pet woken by a scold stays groggy first: do not cut across that beat.
+                if (!entity.life().groggy()) {
+                    if (entity.pet().ownedBy(player.getUUID()) && entity.pet().isPet()) {
+                        if (!entity.pet().care().activeNewcomer(player.getUUID())) {
+                            var beat = OwnerHandReaction.decide(OwnerHandReaction.Moment.PICKED_UP,
+                                    ownerHandSubject(entity, player.getUUID(), liftWarmed));
+                            playOwnerHand(entity, beat, player);
+                        }
+                    } else {
+                        Performances.play(entity, "fear.lifted", Facts.of(""));
                     }
-                } else {
-                    Performances.play(entity, "fear.lifted", Facts.of(""));
                 }
                 HomeClaim.displaced(entity,player);
                 yield true;
@@ -924,7 +927,7 @@ public final class OperationLife {
             Performances.play(entity, "sad.released_from_hand", Facts.of(""));
         if (wasLift && holder instanceof Player owner && entity.pet().ownedBy(owner.getUUID()) && entity.pet().isPet()
                 && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire()
-                && !entity.life().isSleeping() && !entity.isPanicking()) {
+                && !entity.life().isSleeping() && !entity.life().groggy() && !entity.isPanicking()) {
             var beat = OwnerHandReaction.decide(OwnerHandReaction.Moment.PUT_DOWN,
                     ownerHandSubject(entity, owner.getUUID(), wasWarmed));
             playOwnerHand(entity, beat, owner);

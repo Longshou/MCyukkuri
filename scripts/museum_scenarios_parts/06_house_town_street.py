@@ -3464,7 +3464,7 @@ add('pet_ask_repeat', 'house', '反复问近况：按数值分流', '反复问�
                forbid=[r'\[mind\][^\n]* shock ', r'penance begin']))
 
 # ====================================================================================================== standard pet free-play sandbox (HS-15)
-# Exempt from 一场一出戏 by user order: 7 pets with contrasting stats in the 23x19 fenced yard (House spot `sandbox_yard`),
+# Exempt from 一场一出戏 by user order: 9 pets (8 owned with contrasting stats + 1 non-owned free adult) in the 23x19 fenced yard (House spot `sandbox_yard`),
 # hotbar slot 0 empty hand + 1..8 care tools, and 3 labeled supply chests with verified registered ids.
 _SB_NAMES = ('sb_clingy', 'sb_bold', 'sb_timid', 'sb_picky', 'sb_greedy', 'sb_mother', 'sb_child', 'sb_newcomer')
 _SB_UID = {name: uid('pet_sandbox_yard', name) for name in _SB_NAMES}

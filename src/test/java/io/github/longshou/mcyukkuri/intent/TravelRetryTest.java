@@ -1,0 +1,72 @@
+package io.github.longshou.mcyukkuri.intent;
+
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** A refused GoTo.Travel walk stays closed until the physical signature or probed route leg changes. */
+class TravelRetryTest {
+    private static final WorldSignature HERE = WorldSignature.of(5.0, 64.0, 5.0, 1.0, 64.0, 5.0, Set.of(10));
+
+    @Test
+    void unchangedWorldStaysClosedAndSkipsRouteProbeUntilRecheck() {
+        var retry = new TravelRetry();
+        var probes = new AtomicInteger();
+        retry.failed(HERE, null, 100);
+
+        for (long t = 100; t < 100 + TravelRetry.ROUTE_RECHECK_TICKS; t++) {
+            assertFalse(retry.allows(HERE, t, () -> { probes.incrementAndGet(); return null; }));
+        }
+        assertEquals(0, probes.get(), "must not re-probe route while inside the unchanged failure window");
+
+        long recheck = 100 + TravelRetry.ROUTE_RECHECK_TICKS;
+        assertFalse(retry.allows(HERE, recheck, () -> { probes.incrementAndGet(); return null; }));
+        assertEquals(1, probes.get(), "must probe once at the recheck tick");
+
+        assertFalse(retry.allows(HERE, recheck + 1, () -> { probes.incrementAndGet(); return null; }));
+        assertEquals(1, probes.get(), "failed recheck must push the next probe window forward");
+    }
+
+    @Test
+    void reopensImmediatelyWhenTargetWalkerOrBlockerChanges() {
+        var retry = new TravelRetry();
+        var probes = new AtomicInteger();
+        WorldSignature targetMoved = WorldSignature.of(6.0, 64.0, 5.0, 1.0, 64.0, 5.0, Set.of(10));
+        WorldSignature walkerMoved = WorldSignature.of(5.0, 64.0, 5.0, 2.0, 64.0, 5.0, Set.of(10));
+        WorldSignature blockerChanged = WorldSignature.of(5.0, 64.0, 5.0, 1.0, 64.0, 5.0, Set.of());
+
+        retry.failed(HERE, null, 100);
+        assertTrue(retry.allows(targetMoved, 101, () -> { probes.incrementAndGet(); return null; }));
+        assertFalse(retry.active());
+
+        retry.failed(HERE, null, 100);
+        assertTrue(retry.allows(walkerMoved, 101, () -> { probes.incrementAndGet(); return null; }));
+        assertFalse(retry.active());
+
+        retry.failed(HERE, null, 100);
+        assertTrue(retry.allows(blockerChanged, 101, () -> { probes.incrementAndGet(); return null; }));
+        assertFalse(retry.active());
+        assertEquals(0, probes.get());
+    }
+
+    @Test
+    void reopensWhenRouteProbeFindsDifferentLegAndClearsOnDone() {
+        var retry = new TravelRetry();
+        retry.failed(HERE, null, 100);
+        long recheck = 100 + TravelRetry.ROUTE_RECHECK_TICKS;
+        assertTrue(retry.allows(HERE, recheck, () -> "new_leg"));
+        assertFalse(retry.active());
+
+        retry.failed(HERE, "old_leg", 200);
+        assertFalse(retry.allows(HERE, 200 + TravelRetry.ROUTE_RECHECK_TICKS, () -> "old_leg"));
+        assertTrue(retry.allows(HERE, 200 + 2 * TravelRetry.ROUTE_RECHECK_TICKS, () -> "other_leg"));
+
+        retry.failed(HERE, null, 300);
+        retry.clear();
+        assertTrue(retry.allows(HERE, 300, () -> null));
+    }
+}
