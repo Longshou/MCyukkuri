@@ -1986,37 +1986,34 @@ def _explore_lost_trace(window, trace):
 
 
 _lost = 'marisa_explore_lost'
-_lost_den, _ = den(_trip_x - 24, _trip_z)
 add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '走散判定、哭喊求救与独自折返',
-    '两只小子油魔理沙结伴离开洞口向东走，队长先拐过土埂看不见后，落后的妹妹记住的最后位置卡在拐角，'
-    '超过记忆时间便判为走散，哭喊着找亲油并独自折返回家。',
+    '两只小子油魔理沙结伴离开洞口向东走，落后的妹妹在路边停下吃瓜，队长没回头，绕过土埂拐角走远了。'
+    '妹妹超过记忆时间没再看见队长，便判为走散，哭喊着找亲油并独自折返回家。',
     '约两分钟', [
-        *_lost_den,
-        yk('reimu', -24, -2, 'parent', label='亲油', uuid=uid(_lost, 'parent'), yaw=0, boldness=18, attachment=95),
-        yk('marisa', -9, -2, 'captain', uuid=uid(_lost, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
+        *_trip_den,
+        yk('reimu', -18, -2, 'parent', label='亲油', uuid=uid(_lost, 'parent'), yaw=0, boldness=18, attachment=95),
+        yk('marisa', -18, 2, 'captain', uuid=uid(_lost, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
            boldness=85, intelligence=75, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')),
            extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
-        yk('marisa', -11, 4, 'scout', uuid=uid(_lost, 'scout'), label='走散的魔理沙', yaw=180, stage='child',
-           boldness=75, intelligence=80, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')), **pair_ready()),
-        # Place the scout south-west of the wall's open west end (6.3 blocks away, clear LOS at the rally).
-        # Close the yard on north, east, and south; fence the far north past x=20 so valid east destinations lie in the south pocket
-        # behind the long dirt wall (x=-8..18, z=0..1), forcing the captain around the corner.
+        yk('marisa', -17, 2, 'scout', uuid=uid(_lost, 'scout'), label='走散的魔理沙', yaw=90, stage='child',
+           boldness=75, intelligence=80, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')), nutrition=45, energy=100),
+        # Fruit beside the trail: the hungry follower stops for it while the sated captain walks on.
+        item('minecraft:melon_slice', 1, -10, 3, 'melon_a'), item('minecraft:apple', 1, -9, 3, 'apple_b'),
+        item('minecraft:melon_slice', 1, -9, 2, 'melon_c'),
         box(-27, 0, -7, 36, 0, -7, 'minecraft:oak_fence'),
         box(-27, 0, -7, -27, 0, 10, 'minecraft:oak_fence'),
         box(-27, 0, 10, 36, 0, 10, 'minecraft:oak_fence'),
         box(36, 0, -7, 36, 0, 10, 'minecraft:oak_fence'),
-        box(21, 0, -7, 21, 0, -1, 'minecraft:oak_fence'),
-        box(21, 0, -1, 36, 0, -1, 'minecraft:oak_fence'),
-        box(-8, 0, 0, 18, 2, 1, 'minecraft:dirt'), box(-8, 3, 0, 18, 3, 1, 'minecraft:grass_block')],
-    at_spawn=[home('parent', -24, -1), home('captain', -24, -1), home('scout', -24, -1),
+        # Two earth ridges from opposite sides: the only way east goes round the first one's south end and the second one's north end.
+        box(-5, 0, -7, -5, 2, 4, 'minecraft:dirt'), box(-5, 3, -7, -5, 3, 4, 'minecraft:grass_block'),
+        box(1, 0, -1, 1, 2, 10, 'minecraft:dirt'), box(1, 3, -1, 1, 3, 10, 'minecraft:grass_block')],
+    at_spawn=[home('parent', -18, -1), home('captain', -18, -1), home('scout', -18, -1),
               f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("captain")} {sel("parent")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("parent")} 15'],
     env=DAY, spot='roaming', vantage=(-8, -9, 24, 10), protagonists=('scout', 'captain'),
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读走散妹妹', f'yukkuri status {sel("scout")} raw')],
-    # Opt-in only: real-run proof exists (55c482e96 passed 1/6, cc40ffc33 lost-23 full path), but blind-corner separation for >240 ticks
-    # with faster follower catch-up (1.25 vs 0.85) does not reliably reach 4/6; see .local/refactor/reports/wp-explore-1221.md.
-    smoke=dict(ticks=2800, opt_in=True, verify=_explore_lost_trace, verify_trace=True,
+    smoke=dict(ticks=2800, verify=_explore_lost_trace, verify_trace=True,
                expect=[r'\[explore\] marisa [^\n]*decision=join',
                        r'\[explore\] marisa [^\n]*turn reason=lost_captain',
                        r'\[family\] marisa [^\n]*child separation lost=true',
@@ -2051,35 +2048,30 @@ def _explore_loss_trace(window, trace):
 
 _loss = 'marisa_explore_loss'
 add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '目击同伴死亡后的哀悼与折返',
-    '两只非亲属的小子油魔理沙朋友结伴向东走，绕过土坡迎面撞见饿着的蕾米（没有玻璃墙）。'
-    '同伴遇害后，幸存的一只在脱险后哀悼同伴（sad.explore_member_dead）并折返回家。',
+    '两只非亲属的小子油魔理沙朋友沿土崖夹道向东走，崖壁凹口里藏着饿着的蕾米，走到凹口前才互相看见。'
+    '同伴遇害后，幸存的一只哀悼同伴（sad.explore_member_dead）并折返回家。',
     '约两分钟', [
         yk('marisa', -12, 1, 'captain', uuid=uid(_loss, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
            boldness=92, intelligence=75, self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}',
            nutrition=55, energy=85),
-        yk('marisa', -11, 0, 'scout', uuid=uid(_loss, 'scout'), label='队友', yaw=90, stage='child',
+        yk('marisa', -13, 0, 'scout', uuid=uid(_loss, 'scout'), label='队友', yaw=-90, stage='child',
            boldness=75, intelligence=80, self_control=92, **pair_ready()),
-        box(-14, 0, -1, -6, 0, 3, 'minecraft:fern'),
-        # Low leaf canopy over the fern rally patch hides the pair from Remilia's aerial scan until they set out east.
-        box(-14, 2, -1, -6, 2, 3, 'minecraft:oak_leaves[persistent=true]'),
-        # Enclose the hunting valley on all four sides (5 interior blocks wide) with Remilia at the east end, so both friends
-        # flee west together along the same corridor and the survivor stays within hearing/sight of the dying friend.
-        box(-15, 0, -2, 24, 0, -2, 'minecraft:oak_fence'),
-        box(-15, 0, -2, -15, 0, 4, 'minecraft:oak_fence'),
-        box(-15, 0, 4, 24, 0, 4, 'minecraft:oak_fence'),
-        box(24, 0, -2, 24, 0, 4, 'minecraft:oak_fence'),
-        yk('remilia', 18, 1, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, nutrition=11.5, energy=95)],
+        # An earth bank runs along the south of the trail; its one notch hides the hunter until the pair stands in front of it.
+        box(-15, 0, 3, 36, 2, 12, 'minecraft:dirt'), box(-15, 3, 3, 36, 3, 12, 'minecraft:grass_block'),
+        box(6, 0, 3, 9, 3, 6, 'minecraft:air'), box(4, 0, 7, 11, 3, 11, 'minecraft:air'),
+        box(-15, 0, -2, 36, 0, -2, 'minecraft:oak_fence'),
+        box(-15, 0, -2, -15, 0, 2, 'minecraft:oak_fence'),
+        box(36, 0, -2, 36, 0, 2, 'minecraft:oak_fence'),
+        yk('remilia', 7, 9, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=180, nutrition=11.5, energy=95)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("captain")} 15'],
     env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读队友', f'yukkuri status {sel("scout")} raw')],
-    # Opt-in only: real-run proof exists (a3ab03a90 run 2 passed), but keeping fleeing friends within DYING_CRY range (10) while avoiding
-    # pre-rally aggro (HUNT_RANGE=60) and corridor no_dry_destination does not reliably reach 4/6; see .local/refactor/reports/wp-explore-1221.md.
-    smoke=dict(ticks=2400, opt_in=True, verify=_explore_loss_trace, verify_trace=True,
+    smoke=dict(ticks=2400, verify=_explore_loss_trace, verify_trace=True,
                expect=[r'\[explore\] marisa [^\n]*decision=join',
                        r'\[explore\] marisa [^\n]*turn reason=(?:friend_dead|member_dead)\b'],
                forbid=_trip_forbid,
                allow_fate=[dict(kind='death', who=f'uuid={_uuid_text(_loss, who)} ',
                                 match=r'cause=(?:mob\b|generic internal=leak\b)',
-                                why='the un-walled hungry predator hunts and kills one exploring friend while the other witnesses and mourns')
+                                why='the hungry predator hunts and kills one exploring friend while the other witnesses and mourns')
                            for who in ('captain', 'scout')]))
