@@ -722,6 +722,14 @@ add('bandit_roam', 'weather', '匪帮结伴换营，雨中借石棚歇脚', '结
 
 
 _NIGHT = 260
+
+
+def _night_beats(window, trace):
+    for name in _BAND:
+        who = _uuid_text('bandit_night', name)
+        rows = re.findall(rf'(?m)^.*uuid={who} t=(\d+)[^\n]*?(wind cover settled|\[sleep\][^\n]*|band follows camp[^\n]*)$', window)
+        for row in re.findall(rf'(?m)^.*\[(?:sleep|habitat|settlement|shelter)\][^\n]* uuid={who} [^\n]*$', window)[-6:]:
+            print(f'night {name} {row.split("]: ", 1)[-1].strip()[:200]}')
 add('bandit_night', 'weather', '匪帮赶路时天黑', '赶路的匪帮天黑了怎么办？',
     '三只匪帮结伴向新营地走，约十秒后天黑：它们不再赶路，拐进左边的石棚歇下，没有认窝。', '约一分钟',
     [*(box(x, 0, 4, x, 1, 4, 'minecraft:air') for x in (-4, 4)),
@@ -731,7 +739,7 @@ add('bandit_night', 'weather', '匪帮赶路时天黑', '赶路的匪帮天黑�
      f'schedule function mcylab:util/time_night {_NIGHT}t replace'],
     env=DAY, spot='roof', vantage=(6, 15, 165, 12), protagonists=('front', 'right'), demo_ticks=1120,
     reads=[('读匪帮去向和住所', f'yukkuri status {sel("front")} raw')],
-    smoke=dict(ticks=1800, expect=[r'band camp moved '],
+    smoke=dict(ticks=1800, expect=[r'band camp moved '], verify_trace=True, verify=_night_beats,
                forbid=[r'home chosen|assigned kind=roof|migration reached|found settled', r'\[body\][^\n]* invariant\b']))
 
 
@@ -887,12 +895,28 @@ _CARRY_AT = [home('host', 0, -1), home('guest', 0, -1),
              f'execute positioned ~ ~ ~16 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits']
 _CARRY_FORBID = [r'\[body\][^\n]* invariant\b']
 
+
+def _carry_beats(window, trace):
+    # A passing run's log is deleted with its instance: the beats go to the smoke stdout.
+    for line in re.findall(r'(?m)^.*\[(?:settlement|meal|body|threat)\][^\n]*(?:den raid|pickup|mouth drop|flight away|struck)[^\n]*$', window):
+        print(f'carry beat {line.split("]: ", 1)[-1].strip()[:220]}')
+
+
+def _melon_beats(window, trace):
+    broken = next((json.loads(line.split('[trace] ', 1)[1]) for line in trace
+                   if '"item":"minecraft:melon_slice"' in line), None)
+    taken = re.search(r'\[meal\] [^\n]* t=(\d+) [^\n]* pickup item=minecraft:melon_slice ', window)
+    if broken and taken:
+        print(f'melon slices out t={broken["t"]} first pickup t={taken[1]} after {int(taken[1]) - broken["t"]} ticks')
+    for line in re.findall(r'(?m)^.*\[meal\][^\n]*(?:pickup|strange_food_pause|food_plan_refused)[^\n]*$', window):
+        print(f'melon beat {line.split("]: ", 1)[-1].strip()[:220]}')
+
 add('den_raid_struck', 'den', '匪帮叼着苹果挨打，苹果掉地上', '叼着偷来的苹果挨打会怎样？',
     '饿着的匪帮灵梦从胆小住户的粮堆叼走苹果往外跑，半路挨了一下：苹果掉在它脚下，它受惊逃开；地上的苹果按普通食物算，谁饿了都能吃。',
     '约半分钟', _carry_raid('den_raid_struck'), at_spawn=_CARRY_AT,
     env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('raider',), demo_ticks=1000,
     reads=[('读匪帮灵梦', f'yukkuri status {sel("raider")} raw')],
-    smoke=dict(ticks=1400, commands=[(330, f'damage {sel("raider")} 1 minecraft:generic')],
+    smoke=dict(ticks=1400, commands=[(330, f'damage {sel("raider")} 1 minecraft:generic')], verify_trace=True, verify=_carry_beats,
                expect=[r'den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
                        r'mouth drop item=minecraft:apple count=1 purpose=STALL_FOOD ',
                        r'pickup item=minecraft:apple count=1 '],
@@ -904,6 +928,7 @@ add('den_raid_reload', 'den', '匪帮叼着苹果跑时存档重载', '叼着偷
     env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('raider',), demo_ticks=1000,
     reads=[('读匪帮灵梦', f'yukkuri status {sel("raider")} raw')],
     smoke=dict(ticks=1400, reload=(330, sel('raider')), reload_paths=('YukkuriMouth', 'YukkuriLife.RaidEscape.Den'),
+               verify_trace=True, verify=_carry_beats,
                expect=[r'den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
                        r'den raid escape reason=rally [^\n]*eating=true ',
                        r'swallowed item=minecraft:apple count=1'],
@@ -917,7 +942,7 @@ add('bandit_melon', 'den', '匪帮吃刚打碎的西瓜', '饿着的匪帮会马
     at_spawn=[f'yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
     env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('raider',), demo_ticks=600,
     reads=[('读匪帮魔理沙', f'yukkuri status {sel("raider")} raw')],
-    smoke=dict(ticks=800, commands=[(200, 'setblock ~ ~ ~3 minecraft:air destroy')],
+    smoke=dict(ticks=800, commands=[(200, 'setblock ~ ~ ~3 minecraft:air destroy')], verify_trace=True, verify=_melon_beats,
                expect=[r'pickup item=minecraft:melon_slice count=1 '], forbid=_CARRY_FORBID))
 
 # A selfish, tired owner and its sister fill a two-bed burrow. The owner (friendliness 5, self control 10: top selfish gate; energy 45 < 50)
