@@ -328,7 +328,7 @@ add(_doll_interrupt, 'park', '叼布偶途中受惊与饥饿时原地放下', '�
         *shed(4, 26, half=1),
         doll('mcyukkuri:marisa_doll', 3, 5, 'doll_fright'),
         doll('mcyukkuri:marisa_doll', 9, 26, 'doll_hungry'),
-        item('minecraft:apple', 1, 10, 24, 'snack_apple'),
+        item('minecraft:apple', 1, 10, 26, 'snack_apple'),
         street_trial(_doll_interrupt, 'marisa', 6, 5, 'int_fright', boldness=90, attachment=85, friendliness=60,
                      nutrition=95, energy=95, yaw=90, lead=True, label='受惊的魔理沙',
                      extra='YukkuriDailyLife:{Boredom:44}'),

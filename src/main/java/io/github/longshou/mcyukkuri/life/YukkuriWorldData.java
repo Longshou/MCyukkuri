@@ -452,7 +452,9 @@ public final class YukkuriWorldData extends SavedData {
         return release(token, level, position, yaw, false);
     }
     public YukkuriEntity releaseAtNest(UUID token, ServerLevel level, BlockPos nest, float yaw) {
-        return release(token, level, Vec3.atBottomCenterOf(nest), yaw, false, 0, nest, null, null).animal();
+        var res = release(token, level, Vec3.atBottomCenterOf(nest), yaw, false, 0, nest, null, null);
+        if (res.animal() != null || !"occupied_ground".equals(res.refusal())) return res.animal();
+        return release(token, level, Vec3.atBottomCenterOf(nest), yaw, false, 1, nest, null, null).animal();
     }
     public YukkuriEntity releaseOnGround(UUID token, ServerLevel level, Vec3 position, float yaw) {
         return release(token, level, position, yaw, true);

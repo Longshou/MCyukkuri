@@ -2365,7 +2365,7 @@ add('yard_owner_return', 'town', '宠物院子：主人归来，宠物上前迎�
 
 # ================================================================================================= the rump-shake dance (摇臀舞)
 _DANCE_DAILY = 'YukkuriDailyLife:{Boredom:0,Affection:0}'
-_DANCE_BYSTANDER = 'YukkuriDailyLife:{Boredom:0,Cooldown:2400}'
+_DANCE_BYSTANDER = 'YukkuriDailyLife:{Boredom:0,Cooldown:2400},YukkuriGroupInteraction:{Cooldown:2400}'
 _dance_a = _uuid_text('rump_dance', 'rule_pet')
 _dance_shy = _uuid_text('rump_dance_shy', 'rule_pet')
 _dance_loose_a = _uuid_text('rump_dance_loose', 'rule_pet')
