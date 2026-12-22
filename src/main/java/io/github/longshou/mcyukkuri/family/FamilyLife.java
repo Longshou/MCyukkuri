@@ -2193,9 +2193,10 @@ public final class FamilyLife {
         return entity.life().drowsy() && !a.visible() && a.protectedNear() && seen != null && !seen.observation().home();
     }
 
-    /** On a march, a dependent she knows needs carrying (remembered by her own memory, not visible now) is the march's carry. */
+    /** While the village moves, a dependent she knows needs carrying (remembered by her own memory, not visible now) is the
+     *  move's carry: on the march, and after her own arrival too, when she could bring only some of them. */
     private boolean migrationGather(UUID id, FamilySearchPolicy.Assessment a) {
-        if (!entity.settlement().familyMarching() || a.visible()) return false;
+        if (!(entity.settlement().familyMarching() || entity.settlement().migrating()) || a.visible()) return false;
         var seen = headcount().memory().entry(id);
         return seen != null && seen.observation().needsCarry();
     }
