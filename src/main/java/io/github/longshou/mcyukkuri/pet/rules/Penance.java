@@ -133,10 +133,10 @@ public final class Penance {
         return penance;
     }
 
-    /** Whether a pet caught breaking a non-brood rule honestly thinks it was fine (never low-quality/puffing or fearful). */
+    /** Whether a pet caught breaking a non-brood rule honestly thinks it was fine (smart enough to plead its case, not fearful). */
     static boolean naiveJustifies(YukkuriEntity pet, LivingEntity owner) {
         var personality = pet.life().personality();
-        return !pet.pet().lowQuality()
+        return personality.intelligence() > 25
                 && ArcStyle.boasts(personality.temperament(), pet.pet().obedience())
                 && personality.fear(owner.getUUID()) < 25;
     }
