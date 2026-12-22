@@ -32,7 +32,7 @@
   - `hat_load_misjudge`：已接入待试玩（12-11 未失败）。
   - `hat_left_ashore_sever`：已接入待试玩（12-11 未失败）。
   - `kid_sails_family`：已接入待试玩（12-11 未失败）。
-  - `kid_sails_independent`：未做（PD-45 12-07 不通过）。
+  - `kid_sails_independent`：已接入待试玩（PD-45 12-07 不通过；修法 24d7e9622c：学会划船不等于独立，离巢期才离家，卡片 `pt-kid-sails-independent`）。
 
 - 摇臀舞（`rump_dance_shy`、`rump_dance_loose`、`rule_dance_sneak`、`boat_toilet`）：已接入待试玩。修法（da6c2e9ce）：`RumpDance.Facts.gloomy`，情绪低谷时 脸闸 `FaceRules` 会把舞脸压成抿嘴则不起舞、新低谷即停 → 帽船 91/91、陆地 262/262 刻 `happy`。修法（00162685f）：`boat_toilet` 改陆上排便同款发力脸 `puff`、`boat_paddle` 改 `neutral` → 冒烟 1/1。11-30：「增加一种动作，摇臀舞 全种族通用」「自制低的油库里会在摇臀舞时拉大便。家谱里这个是可以禁止的」；12-01：「甩臀舞导致头饰卡进臀部中」「如果动作相似可以考虑合并」。
 
@@ -153,8 +153,6 @@
 - 争抢后的物品与游玩（`doll_contest`、`toy_contest`）：已接入待试玩。叼取和放下布偶、宝物时，普通分心等动作结束，危险和急需仍可打断，家规抓包仍可打断布偶动作。水中放不下的宝物仍留在嘴里，移到新的干地后再放下。叼布偶途中不开始游玩。游具进场受阻时请挡路的非游玩同伴让行，等重新寻路，持续受阻则放弃。`toy_contest` 配带顶窝棚，避免流浪搭窝挡路。验证器核对两名胜者叼起各自争到的布偶并在床边实际落位，以及滑梯胜者在赢得的首场游玩中滑完一轮。
 
 - 长语音与短争抢的衔接：部分接入。已按 `catalog.json` 全量实测（wp-red-keep-1223）：`contest_puff` 最长 128 刻、`contest_puff_raid` 150 刻（均超过 84 刻噗咕窗口），`contest_yield_complain` 最长 118 刻（窗口 56 刻），`contest_yield_polite` 最长 135 刻（窗口 34 刻），`contest_won_food` 最长 158 刻；`Contest.ending()` 立即结算，`YukkuriLife.foodVerdict()` 固定等待 `GLOAT_TICKS=30` 刻进食，确认不会为语音拖延进食（`food_contest` 冒烟 3/3 实测 `until` 超出 `pause=30` 仍按时开吃）。仅语音与动作窗口重叠待后续按需收紧。
-
-- 争抢后挖窝（`food_contest`）：部分接入。`3307a4c71` 原始日志已清理，未能在现网复现；`food_contest` 在 `wp-red-keep-1223` 冒烟 3/3 通过且未见挖窝停起重复（`HabitatHomes.tickDig` 仅在 `SHELTER_DIG` 下检查 `Encounter.standingOccupant`）。若后续复现再抓现场日志排查。
 
 - 出航清点（`hat_headcount`）：已接入待试玩。`542b69ddb` 第三家的亲油与两只幼油已上船并划走，却因未感知的远处幼油仍被计入等待而超时。修法（`wp-headcount-perceived`）：`Headcount` 区分此刻感知（`perceivesNow`/`perceivedNow`）与记忆位置（`awareNear`/`perceivedNear`/`stayingHere`），`Count` 缺位置改放弃、`SetOut` 岸上集合与装船只用此刻感知、清点与搜寻交接未完不结算完成，登船等待改为有界完成并给正在登船的感知幼油一次宽限，三家均按感知清点且恰好结算一次出航（已删 `smoke_known.json` #49）。
 
