@@ -939,6 +939,7 @@ public final class OperationLife {
                 var beat = OwnerHandReaction.decide(OwnerHandReaction.Moment.GRIP_RELEASE,
                         ownerHandSubject(entity, owner.getUUID(), false));
                 playOwnerHand(entity, beat, owner);
+                entity.pet().recordGripRelease(beat.clipTicks());
                 if (beat.boltAway()) entity.pet().stepAwayFrom(hand, 4.5, 1.15, 70);
             } else {
                 // Non-owned young sobs as it drops from the hand (the cry its parent hears, Cue.RELEASED_CRY).

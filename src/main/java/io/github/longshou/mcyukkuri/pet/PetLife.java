@@ -691,8 +691,21 @@ public final class PetLife {
     private long chaseUntil;
     private OwnerHandReaction.Beat abandonBeat;
     private UUID abandonFormer;
+    private long gripReleaseUntil;
 
     void stepAway(Vec3 stand, double speed, long until) { stepStand = stand; stepSpeed = speed; stepUntil = until; }
+
+    /** Records how long the pet's own release-after-grip reaction holds so a parent's comfort waits to follow it. */
+    public void recordGripRelease(int ticks) {
+        if (ticks > 0) gripReleaseUntil = Math.max(gripReleaseUntil, now() + ticks);
+    }
+
+    /** True while the pet is still playing its release-after-grip reaction or bolting away from the hand. */
+    public boolean recoveringFromGrip() { return now() < gripReleaseUntil || steppingAway(); }
+
+    boolean steppingAway() {
+        return stepStand != null && now() < stepUntil && animal.hurtTime == 0 && !animal.isPanicking();
+    }
 
     public void stepAwayFrom(LivingEntity from, double distance, double speed, int ticks) {
         if (animal.level().isClientSide || from == null) return;
@@ -729,8 +742,7 @@ public final class PetLife {
         }
 
         private boolean pendingStep() {
-            var pet = animal.pet();
-            return pet.stepStand != null && animal.level().getGameTime() < pet.stepUntil && animal.hurtTime == 0 && !animal.isPanicking();
+            return animal.pet().steppingAway();
         }
 
         private Player chasingTarget() {

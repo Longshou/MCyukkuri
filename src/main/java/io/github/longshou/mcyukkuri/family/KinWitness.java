@@ -349,7 +349,9 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         // or the reason there is none, then home together.
         // Begun again at most every second, and only with the young in sight and in the session's reach.
         if (resume && now < nextBeat) return;
-        if (!kin.onGround() || kin.operations().active()
+        // Let the young finish its own release-after-grip reaction (and any bolt away) before comfort begins;
+        // the parent follows beside it meanwhile instead of cutting the reaction off.
+        if (!kin.onGround() || kin.operations().active() || (!resume && kin.pet().recoveringFromGrip())
                 || resume && (!Senses.sees(body, kin) || body.distanceToSqr(kin) > RANGE * RANGE)) {
             if (resume || now - since < REUNION_TICKS) {
                 walkBeside(kin, (kin.getBbWidth() + body.getBbWidth()) / 2 + .2, 1.15);
