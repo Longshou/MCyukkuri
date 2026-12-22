@@ -1626,7 +1626,8 @@ add('frail_gait', 'body', '重伤爬着去吃，饿虚弱的够不到高处', '�
         yk('reimu', -10, 0, 'weak', label='生命3·爬行', nutrition=40, energy=95, uuid=_FG['weak'], lead=True),
         yk('reimu', -10, 14, 'gap', label='营养5·虚弱', nutrition=5, energy=95, uuid=_FG['gap'], yaw=-90),
         block(-5, 0, 14, 'minecraft:stone'), block(-5, 1, 14, 'minecraft:stone'), item('minecraft:apple', 1, -5, 14, 'gap_food', dy=2.05),
-        # In sight ahead of the frail one, and far from the hurt one, which would otherwise finish its own apple and take this one too.
+        # A low wall parts the two lanes: otherwise whichever finishes first walks over and takes the other one's apple.
+        box(-19, 0, 7, 2, 0, 7, 'minecraft:stone'),
         item('minecraft:apple', 1, -8, 12, 'gap_ground'),],
     # The apple is put down once it is hurt, or it walks over and eats it before there is anything to crawl for.
     late=[set_status('weak', 'health.health', 3), item('minecraft:apple', 1, -5, 0, 'weak_food')],

@@ -2228,7 +2228,8 @@ public final class YukkuriLife {
                     if (++cropLook >= 20 && !Grazing.biteCrop(entity, targetBlock)) stopGoal();
                 } else {
                     cropLook = 0;
-                    if (!walkTo(targetBlock, 1, () -> Grazing.reachesCrop(entity, targetBlock), 200 - pursuitTicks)) stopGoal();
+                    BlockPos crop = targetBlock; // the walk may ask again while the goal is being torn down
+                    if (!walkTo(crop, 1, () -> Grazing.reachesCrop(entity, crop), 200 - pursuitTicks)) stopGoal();
                 }
             }
             case TEMPERATURE -> {
@@ -2485,9 +2486,10 @@ public final class YukkuriLife {
     private boolean pitBankReady() {
         boolean resident = entity.settlement().duties().pit().slave();
         if (!resident && targetBlock.getY() <= toiletPitCell.getY()) { stopGoal(); return false; }
-        BooleanSupplier onBank = () -> entity.onGround() && entity.position().subtract(Vec3.atBottomCenterOf(targetBlock)).horizontalDistanceSqr() <= 1.0;
+        BlockPos bank = targetBlock; // the walk asks again as it stops, when the trip may already have dropped its cell
+        BooleanSupplier onBank = () -> entity.onGround() && entity.position().subtract(Vec3.atBottomCenterOf(bank)).horizontalDistanceSqr() <= 1.0;
         if (!onBank.getAsBoolean()) {
-            if (!walkTo(targetBlock, 1, onBank, PIT_TRIP_TICKS - pursuitTicks)) { GroupPits.refuse(entity, "no_path", targetBlock); stopGoal(); }
+            if (!walkTo(bank, 1, onBank, PIT_TRIP_TICKS - pursuitTicks)) { GroupPits.refuse(entity, "no_path", bank); stopGoal(); }
             return false;
         }
         boolean onStand = targetBlock.equals(entity.blockPosition());
