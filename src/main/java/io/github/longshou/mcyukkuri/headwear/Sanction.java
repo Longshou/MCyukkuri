@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
@@ -94,11 +95,13 @@ public final class Sanction {
     /** Ticks between acts; acts per executor before it drives the accused off; give up after; executors at most; chase range. */
     public static final int ACT_INTERVAL = 30, ACTS = 5, GIVE_UP_TICKS = 2400, MAX_EXECUTORS = 3, CHASE_RANGE = 24;
     public static final int RESPITE_TICKS = 6000;
+    /** How long the anger lasts while there is no way to the accused. */
+    private static final int OUT_OF_REACH_TICKS = 100;
 
     private final YukkuriEntity entity;
     private YukkuriEntity target;
     private String reason = "";
-    private int ticks, actWait, declareTicks, scanWait, acts;
+    private int ticks, actWait, declareTicks, scanWait, acts, outOfReach;
     private final GoTo.Travel chaseWalk = new GoTo.Travel();
     private boolean declared, snatched;
     /** The case this body carried out last (its accused and the case's start): it does not take the same case up again. */
@@ -190,7 +193,7 @@ public final class Sanction {
     static boolean executor(YukkuriEntity e, YukkuriEntity target, String reason) {
         if (e == target || !e.isAlive() || e.inert() || !e.family().adult() || !YukkuriStatus.identity(e).free() || e.profile().dangerToYukkuri()
                 || e.profile().houseBody() || e.isPanicking() || e.life().isSleeping() || e.body().dying() || e.body().weak()
-                || e.operations().active() || e.mind().nonYukkuri() || e.isPassenger() || e.body().healthRatio() < .6f
+                || e.operations().active() || e.mind().nonYukkuri() || e.isPassenger() || e.body().healthRatio() < .6f || BodyAbility.frail(e)
                 || e.sanction().target != null && e.sanction().target != target) return false;
         if (!e.life().personality().temperament().is(Gate.HARSH)) return false;
         // A slave kept by the group is no stranger to it: the group's own harshness toward it is the pit mockery, not a beating.
@@ -220,7 +223,7 @@ public final class Sanction {
         if (!(entity.level() instanceof ServerLevel level) || !(level.getEntity(open.target()) instanceof YukkuriEntity accused)
                 || executorsOf(accused) >= MAX_EXECUTORS) return false;
         // The peek already read that it would not rather hunt the accused; only the hunt's own start is committed here.
-        target = accused; reason = open.reason(); ticks = 0; actWait = 0; acts = 0; declared = false; declareTicks = 0; snatched = false;
+        target = accused; reason = open.reason(); ticks = 0; actWait = 0; acts = 0; outOfReach = 0; declared = false; declareTicks = 0; snatched = false;
         return true;
     }
     /** The case this body would carry out now, or null: an open case against someone in sight that it is willing and fit to carry out. Reads only. */
@@ -322,11 +325,11 @@ public final class Sanction {
         actWait = ACT_INTERVAL;
         act((ServerLevel) entity.level());
     }
-    /** Walks toward the accused's stand until {@code near} holds; a stand with no route (until something about it changes) is left standing. */
+    /** Walks toward the accused's stand until {@code near} holds; with no way to it for a while the case is dropped. */
     private void chase(double speed, BooleanSupplier near) {
         var stand = target.position();
-        if (chaseWalk.admits(entity, stand)) chaseWalk.tick("sanction_chase", entity, stand, speed, entity.level().getGameTime() + 200, near);
-        else chaseWalk.stop();
+        if (chaseWalk.admits(entity, stand)) { chaseWalk.tick("sanction_chase", entity, stand, speed, entity.level().getGameTime() + 200, near); outOfReach = 0; }
+        else { chaseWalk.stop(); if (++outOfReach >= OUT_OF_REACH_TICKS) finish(false); }
     }
     /** One act of bullying; the last one tries to drive the accused away. */
     private void act(ServerLevel level) {
