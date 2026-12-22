@@ -11,7 +11,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "e02fe95368a510721273d7acd934850f349d0b6b",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "3656c223adb622ca9b22869fa700f919646c4346",
     "src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java": "a2e75fecb1f7aeba2c7ecdee8bec797c0594a466",
-    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "5e747bfff5bea727c4e07ee50a341533aabc73af",
+    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "e6607f266762d70b787a75b7d3952d2237478262",
     "standards/yukkuri-library/body-standard/features/deibu-mature/author.py": "9a52956c4b4368c2ceb189cb9ede86ab198c2848",
     "standards/yukkuri-library/drafts/body-marks/cavity.cjs": "a7c34199e860a4ab6ce539dd43b739a6188483eb",
     "standards/yukkuri-library/drafts/body-marks/export_wounds.py": "a599d13ebbca17a18d067c07f0f004cfbe58c37f",
@@ -81,7 +81,7 @@
   "reads": {
     "buckets": {
       "scripts/": "3d9046cc3a7bd22141f6a0d1a3ad7871b3ace465d793f1ca4056f3b5f64ae00b",
-      "src/main/java/io/github/longshou/": "93d8f85cc1aaed5e1f490231f6062cd59e689534ce480d2ea07a85238876d797",
+      "src/main/java/io/github/longshou/": "77765e49fe109c6bc037f18cf64fe4c69dd264286bd13caa4400e532e81b2656",
       "wiki/art-references/ehentai/images/EH16/": "c7d56a790cd4253535ef4708bc866988bfd20bb11241ee6511fe4105d3de626d"
     }
   },
@@ -95,8 +95,8 @@
   "producers": {
     "alice-appearance": "ed36eeba875979f5",
     "ecology-expressions": "06d9a5dff7009f03",
-    "motion-corrections": "b68b84a4e39a0912",
-    "placement-fit": "88a25bc94a98688d",
+    "motion-corrections": "4a532806cf6d4841",
+    "placement-fit": "925da30d03c6e2f8",
     "predator-assets": "d82f1cfa93a1639c",
     "rare-forms": "fe54e8a3cfe08fa5",
     "subspecies": "be52e4df724f9513"
@@ -107,8 +107,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "c0ef311d113407ef76b38c3c23a3dc6c283cf45c",
-    "inputs_digest": "ee402ab4a24b8dab050bef6c2532e13e2fd53b1852ca92205a8b9bdef4e50e59",
+    "blob": "7656b7f4da416cb3e2c051b7a82134b320770f6b",
+    "inputs_digest": "d1819a09376399b2b663213c4b46c78474ce861941f7af674ddc8d92f0f72cbf",
     "outputs_digest": "dcf967bde78946e2f3d5b5b6659554cf5b4479184e710cf4eebcf09df7cb7dcb"
   }
 }
