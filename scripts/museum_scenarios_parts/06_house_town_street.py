@@ -2701,8 +2701,9 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             (1440, f'yukkuri scenario care_click {sel("dc_bold")} wheel_take_accessory'),
             *_dc_stand(1479, 'dc_bold'),
             (1480, f'yukkuri scenario care_click {sel("dc_bold")} flick'),
-            *_dc_stand(1529, 'dc_bold', 3.0),
-            (1530, f'yukkuri scenario care_click {sel("dc_bold")} cmd_nest'),
+            # Wait past the 104-tick panic bolt (if she wandered > 16 blocks from her nest) before calling her back to face the wall.
+            *_dc_stand(1609, 'dc_bold', 3.0),
+            (1610, f'yukkuri scenario care_click {sel("dc_bold")} cmd_nest'),
             # The clingy one is stroked into a happy mood, then scolded out of it (before the bold one's flick: a pet that sees a
             # blow starts a fright course of its own and would not be happy to begin with).
             *_dc_stand(1040, 'dc_clingy'),
