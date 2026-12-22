@@ -83,7 +83,7 @@
 
 - 对饲主专属害怕（`discipline_course`、`pet_sandbox_yard`）：已接入待试玩（wp-pet-discipline-1222）。11-29：「对于饲主的害怕相关反应似乎没有经过优化，有时候就像陌生人一样……宠物油作为相对独立的存在，有很多地方都要特别设计」。修法（f210e9479）：`SocialDisposition` 共读主人恐惧依恋，抱/打不触发领地；本包补全 `OwnerFear` 连续关系（亲昵／矛盾想近不敢近／疏离／崩坏），并将迎接、轻抚、抱起、退避、牵绳、教学、目击工具、护崽统一接到 `OwnerFear` 畏惧度，补 `owner_welcome_torn`／`gentle_owner_torn`／`gentle_owner_flinch` 台词配音。
 
-- 12-01 新演出台词：复测失败（随 F18）。未做：各种族口吻专版。修法（65497b20f）：补 34 事件 154 句通用台词与配音。
+- 12-01 新演出台词：部分接入（随 F18 待验收）。已完成第一批（wp-pet-voices-1222）：37 个非家规事件（含轮盘应答／等待、叫醒、管教／安抚与 15 个水生魔理沙事件）补齐 869 句分种族分年龄台词与 AquesTalk1 配音（含 `pet_praised` 4 档、`invite_refuse` 9 档，捕食种无噗咕）；旧 `65497b20f` 的 154 句通用台词留作回退。未做：第二轮家规／盘问事件（待 `wp-pet-rules-1222`／`wp-pet-discipline-1222` 合入）、其余高重复／共享宠物事件（迎接、抱起放下、吃醋、道歉、亲子安慰、牵绳、讨食、指令等）及非家规捕食种噗咕清理。
 
 - 共用目击与感知（HS-04 `pet_water`、HS-07 `pet_water_away`、HS-08 `pet_food_walled`、HS-09 `pet_food_empty`）：已接入待试玩（11-24 [8b5466941](https://github.com/Longshou/MCyukkuri/commit/8b5466941)）。11-24：「这个目击才有相应反应的设定，能不能写一个共用的逻辑，避免到处写特判代码。」（听见等同看见）。修法（042a1c58c）：`Senses.witnesses(..., initiator)`、`Senses.sees` 人类观察者、删护崽/窝被袭/哀伤/偷窃私有视线。
 
