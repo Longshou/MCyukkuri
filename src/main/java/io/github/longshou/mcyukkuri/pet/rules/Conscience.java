@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
+import io.github.longshou.mcyukkuri.registry.ModSounds;
 import io.github.longshou.mcyukkuri.social.ProtectivePuff;
 import io.github.longshou.mcyukkuri.social.RumpDancer;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
@@ -28,9 +29,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalLong;
 import java.util.UUID;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -58,6 +63,7 @@ public final class Conscience {
     private static final int DAY = 24000;
     private UUID lastOwnerId;
     private net.minecraft.world.phys.Vec3 lastOwnerPos;
+    private long lastHumAt = -100;
     private long catchAt = -1;
     /** How the pending catch is staged: by sight, owned up or slipped under questioning, or a denial broken (see {@link Penance.Entrance}). */
     private Penance.Entrance catchEntrance = Penance.Entrance.CAUGHT;
@@ -637,7 +643,24 @@ public final class Conscience {
             if (Senses.seesInCone(pet, owner)) caught("sight");
             else if (stepping && Senses.hears(pet, owner.position(), null, Cue.OWNER_STEP, stepHearingScale(guilt))) caught("heard_steps");
             else noted(OwnerEvidence.SAW_SECRET_ACT, owner);
-        } else if (cue != null && Senses.perceives(owner, pet, cue) != null) noted(OwnerEvidence.HEARD_ACT, owner);
+        } else if (cue != null && Senses.perceives(owner, pet, cue) != null) {
+            noted(OwnerEvidence.HEARD_ACT, owner);
+            if (cue == Cue.FORBIDDEN_SING && owner instanceof ServerPlayer listener) emitMuffledHum(listener);
+        }
+    }
+
+    /** Single place where an owner hears a muffled forbidden hum (Option A: low sound + vanilla subtitle, no UI spoiler). */
+    private void emitMuffledHum(ServerPlayer listener) {
+        long t = now();
+        if (t - lastHumAt < 40) return;
+        lastHumAt = t;
+        boolean clear = listener.hasLineOfSight(pet);
+        float volume = clear ? .32f : .22f;
+        float pitch = clear ? .92f : .82f;
+        listener.connection.send(new ClientboundSoundPacket(
+                BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.event("ecology.song.muffled")),
+                SoundSource.NEUTRAL, pet.getX(), pet.getY(), pet.getZ(), volume, pitch, pet.getRandom().nextLong()));
+        GameplayLog.event(pet, "rules", "muffled hum heard rule={} owner={} through_wall={}", guilt.key(), listener.getUUID(), !clear);
     }
 
     private void noted(OwnerEvidence found, LivingEntity owner) {
@@ -820,7 +843,9 @@ public final class Conscience {
         return switch (catchEntrance) {
             case ACCUSED -> Penance.accused(pet, owner, guilt.key(), guilt, catchSlip);
             case CAUGHT_LIE -> Penance.caughtLie(pet, owner, guilt.key(), guilt);
-            default -> Penance.caught(pet, owner, guilt.key(), guilt);
+            default -> guilt != HouseRule.NO_SUKKIRI && Penance.naiveJustifies(pet, owner)
+                    ? Penance.boast(pet, owner, null, guilt.key(), guilt, () -> {})
+                    : Penance.caught(pet, owner, guilt.key(), guilt);
         };
     }
 
@@ -842,8 +867,8 @@ public final class Conscience {
             // Step one of a guilty pet: the nervy one stammers that all is well, the bold clever one changes the subject.
             case STAMMER -> new Reply("stammer", YukkuriAction.TREMBLE, "teary_frown", "ask_stammer", 60);
             case DEFLECT -> new Reply("deflect", YukkuriAction.TURN, "closed_smile", "ask_deflect", 60);
-            case DENY -> threatens ? new Reply("deny", YukkuriAction.PUFF, "puff", "question_deny", 60)
-                    : new Reply("deny", YukkuriAction.SULK, "down_angry", "question_deny", 60);
+            case DENY -> threatens ? new Reply("deny", YukkuriAction.PUFF, "puff", "question_deny_puff", 60)
+                    : new Reply("deny", YukkuriAction.SULK, "annoyed", "question_deny", 60);
             case LIE -> new Reply("excuse", YukkuriAction.TURN, "confused_small", "question_lie", 60);
             default -> throw new IllegalArgumentException(outcome.name());
         };
@@ -924,7 +949,7 @@ public final class Conscience {
 
     /** A guilty or innocent pet's visible answer to a question that does not decide the matter. */
     private void answer(Player owner, Interrogation.Outcome outcome) {
-        reply(owner, replyOf(outcome, pet.pet().lowQuality()), ++replySeq);
+        reply(owner, replyOf(outcome, !pet.getVariant().isPredator() && pet.pet().lowQuality()), ++replySeq);
     }
 
     /**

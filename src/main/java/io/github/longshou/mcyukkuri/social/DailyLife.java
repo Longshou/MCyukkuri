@@ -1008,6 +1008,14 @@ public final class DailyLife {
             }
             if (current.rule != null && leader.pet().ownedBy(current.ruleOwner) && !leader.pet().conscience().breach(current.rule))
                 current.ruleOwner = null;
+            if (current.rule != null && (current.kind == Kind.SING || current.kind == Kind.DANCE)
+                    && leader.life().personality().intelligence() >= 50
+                    && !io.github.longshou.mcyukkuri.pet.rules.HumanSight.watching(leader)) {
+                var owner = leader.pet().presentOwner();
+                var away = leader.position().scale(2).subtract(owner != null ? owner.position() : leader.position().add(1, 0, 0));
+                leader.getLookControl().setLookAt(away.x, leader.getEyeY(), away.z);
+                GameplayLog.event(leader, "rules", "sneak peek rule={} intel={}", current.rule.key(), leader.life().personality().intelligence());
+            }
         }
         if (current.kind == Kind.SING && current.contact % 20 == 1)
             level().sendParticles(ParticleTypes.NOTE, entity.getX(), entity.getEyeY()+.2, entity.getZ(), 1, .15, .05, .15, 0);

@@ -1216,6 +1216,7 @@
   "operation.mcyukkuri.help.exercise": "Young participants gain temporary bowel relief on completion; adults keep time. Water is still needed.",
   "notebook.mcyukkuri.emotional_needs": "Daily needs\nAffection: %s / 100\nBoredom: %s / 100\nNuzzles: %s\nSongs/listening: %s\nExercises: %s\n\nCompany and completed interactions help.",
   "subtitles.mcyukkuri.ecology_song": "Yukkuri hums",
+  "subtitles.mcyukkuri.muffled_hum": "Muffled humming",
   "activity.mcyukkuri.seek_affection": "Seeking company",
   "activity.mcyukkuri.nuzzle": "Nuzzling",
   "activity.mcyukkuri.sing": "Singing",

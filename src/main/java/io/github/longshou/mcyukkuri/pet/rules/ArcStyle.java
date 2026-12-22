@@ -11,10 +11,15 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 public enum ArcStyle {
     NAIVE, CONFESS, BOAST, LIE, HIDE;
 
+    /** Bold, selfish, low-obedience temperament that honestly assumes the owner will approve (naive self-justification). */
+    public static boolean boasts(Temperament traits, int obedience) {
+        return traits.is(Gate.BOLD) && traits.is(Gate.SELFISH) && obedience < 40;
+    }
+
     public static ArcStyle choose(Temperament traits, int obedience) {
         if (traits.clever() < Temperament.LOW35) return NAIVE;
         if (traits.is(Gate.CLEVER) && (traits.is(Gate.ATTACHED) || obedience >= 60)) return CONFESS;
-        if (traits.is(Gate.BOLD) && traits.is(Gate.SELFISH) && obedience < 40) return BOAST;
+        if (boasts(traits, obedience)) return BOAST;
         if (traits.is(Gate.CLEVER) && traits.is(Gate.HARSH)) return LIE;
         return HIDE;
     }

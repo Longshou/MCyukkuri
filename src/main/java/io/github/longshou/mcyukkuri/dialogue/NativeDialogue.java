@@ -163,7 +163,7 @@ public final class NativeDialogue {
             case "family_alarm_call", "family_alarm_answer", "braid_rescue_offer" -> 4;
             case "wounded", "wounded_owner", "hurt_flee", "hurt_defy", "hurt_freeze", "hurt_endure", "hurt_tame_plea",
                     "hurt_plea", "plea_spare", "plea_spare_owner", "afraid", "afraid_owner", "watch_startle", "family_alarm_flee", "lost_accessory", "family_died", "lost_parent", "birth", "non_yukkuri", "renamed_upset",
-                    "dying_kin", "kin_dying", "sacrifice", "protect_taunt",
+                    "dying_kin", "kin_dying", "sacrifice", "protect_taunt", "protect_shield", "protect_threat",
                     "offer_ask", "offer_insist", "offer_give", "offer_refuse", "offer_eat", "offer_grief", "offer_spared",
                     "offer_hesitate", "offer_refuse_corpse", "offer_witness_plea",
                     "boat_rock_startle", "water_help", "hull_feels_heavy_warm", "hull_feels_heavy_cold",
@@ -226,10 +226,11 @@ public final class NativeDialogue {
                  "rule_thanks", "rule_accept", "rule_withdraw", "rule_confess", "rule_guilty_shy",
                  "ask_good_proud", "ask_good_sweat", "ask_good_bluff", "ask_stammer", "ask_deflect",
                  "question_confused", "question_wronged", "question_scared",
-                 "question_deny", "question_lie", "question_slip",
+                 "question_deny", "question_deny_puff", "question_lie", "question_slip",
                  "question_confess", "lie_broken", "question_relief",
                  "confess", "confess_mate", "sukkiri_hide", "sukkiri_lie", "sukkiri_naive",
                  "sukkiri_boast", "sukkiri_boast_ask", "sukkiri_boast_wait", "sukkiri_boast_praised", "sukkiri_boast_shock",
+                 "rule_boast", "rule_boast_ask", "rule_boast_wait", "rule_boast_praised", "rule_boast_shock",
                  "partner_blame",
                  // The owner's voice commands: each answers the call just given.
                  "cmd_come", "cmd_come_hesitate", "cmd_follow_distracted", "cmd_follow_hurry", "cmd_stay_fidget", "cmd_nest_sulk", "cmd_lost",

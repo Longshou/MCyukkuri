@@ -133,15 +133,28 @@ public final class Penance {
         return penance;
     }
 
+    /** Whether a pet caught breaking a non-brood rule honestly thinks it was fine (never low-quality/puffing or fearful). */
+    static boolean naiveJustifies(YukkuriEntity pet, LivingEntity owner) {
+        var personality = pet.life().personality();
+        return !pet.pet().lowQuality()
+                && ArcStyle.boasts(personality.temperament(), pet.pet().obedience())
+                && personality.fear(owner.getUUID()) < 25;
+    }
+
+    /** Brood boasts keep their brood-specific lines; every other house rule uses generic naive self-justification lines. */
+    private String boastLine(String suffix) {
+        return (houseRule == HouseRule.NO_SUKKIRI ? "sukkiri_boast" : "rule_boast") + suffix;
+    }
+
     /**
-     * Self-centred, naive parent that does not realize its secret brood broke a rule (replaces defiant talk-back): shows off its
-     * babies proudly, asks the owner to be "yukkuri" and understand, expects praise, then resolves on pat / scold / hit / ignore.
+     * Self-centred, naive pet that does not realize its breach broke a rule (replaces defiant talk-back): shows off what it did
+     * (or its babies), asks the owner to be "yukkuri" and understand, expects praise, then resolves differently on pat / scold / flick / ignore.
      */
     static Penance boast(YukkuriEntity pet, LivingEntity owner, YukkuriEntity broodChild, String rule, HouseRule houseRule, Runnable onResolved) {
         var penance = new Penance(pet, owner, Entrance.BOAST, rule, houseRule, broodChild, onResolved);
         boolean bold = pet.life().personality().boldness() >= 70;
         penance.enter(Phase.BOAST_SHOW, "boast_show", bold ? YukkuriAction.PROUD : YukkuriAction.GREET,
-                bold ? "smug" : "open_smile", "sukkiri_boast", 55);
+                bold ? "smug" : "open_smile", penance.boastLine(""), 55);
         return penance;
     }
 
@@ -276,10 +289,10 @@ public final class Penance {
         return phase == Phase.RESOLVE && verdict == Verdict.FORGIVEN ? child : owner;
     }
 
-    /** Second beat of a boasting parent: glances proudly toward its baby, then back to the owner asking them to understand. */
+    /** Second beat of a boasting pet: glances proudly toward its baby (if any), then back to the owner asking them to understand. */
     private void boastExpect() {
         boolean bold = pet.life().personality().boldness() >= 70;
-        enter(Phase.BOAST_EXPECT, "boast_expect", YukkuriAction.SWAY, bold ? "open_smile" : "flushed_smile", "sukkiri_boast_ask", 60);
+        enter(Phase.BOAST_EXPECT, "boast_expect", YukkuriAction.SWAY, bold ? "open_smile" : "flushed_smile", boastLine("_ask"), 60);
     }
 
     /** The child died or went away under the answer: no struggle for it (grief is the body's own), the parent takes what is left of the ending. */
@@ -324,7 +337,7 @@ public final class Penance {
         else if (verdict == Verdict.PUNISHED && entrance == Entrance.BOAST) {
             pet.interruptSpeech();
             fearful = true;
-            enter(Phase.AFRAID, "afraid", YukkuriAction.TREMBLE, blow ? "horrified" : "surprise", "sukkiri_boast_shock", BOAST_SHOCK_TICKS);
+            enter(Phase.AFRAID, "afraid", YukkuriAction.TREMBLE, blow ? "horrified" : "surprise", boastLine("_shock"), BOAST_SHOCK_TICKS);
         } else if (verdict == Verdict.PUNISHED && mutters && !fearful) {
             pet.interruptSpeech();
             fearful = true;
@@ -363,11 +376,12 @@ public final class Penance {
         settledAt = -1;
         switch (struggle) {
             case SHIELD -> {
-                // A puff at its own owner is a threat (M1): a very low-quality pet, or an arrogant one with its young at stake, puffs
-                // through its tears; any other parent braces in front of the child, still torn.
-                boolean threatens = pet.pet().lowQuality() || pet.life().personality().temperament().is(Gate.PROTESTS_EXILE);
+                // A puff at its own owner is a threat (M1): only a low-quality or arrogant non-predator puffs through its tears;
+                // predators and ordinary parents brace in front of the child, still torn (E10).
+                boolean threatens = !pet.getVariant().isPredator()
+                        && (pet.pet().lowQuality() || pet.life().personality().temperament().is(Gate.PROTESTS_EXILE));
                 enter(Phase.ACT, "shield", threatens ? YukkuriAction.PUFF : YukkuriAction.BRACE, threatens ? "puff_teary" : TORN_FACE,
-                        "protect_taunt", ACT_TICKS);
+                        threatens ? "protect_threat" : "protect_shield", ACT_TICKS);
                 if (inFront(pet.position()) && pet.distanceToSqr(child) <= 2.25) settledAt = now();
                 else if ((stand = shieldStand()) == null) settledAt = now();
                 GameplayLog.event(pet, "rules", "penance step toward=child stand={} child={}", stand != null, child.getUUID());
@@ -437,7 +451,7 @@ public final class Penance {
                 enter(Phase.WAIT, "boast_wait", YukkuriAction.SWAY, "open_smile", "", (int) Math.min(50, left));
             } else if (seg == 1) {
                 asked = true;
-                enter(Phase.WAIT, "boast_puzzle", YukkuriAction.THINK, "confused_small", "sukkiri_boast_wait", (int) Math.min(55, left));
+                enter(Phase.WAIT, "boast_puzzle", YukkuriAction.THINK, "confused_small", boastLine("_wait"), (int) Math.min(55, left));
             } else if (seg % 2 == 0) {
                 String face = pet.life().personality().temperament().attached() >= .5 ? "side_teary" : "confused_small";
                 enter(Phase.WAIT, "boast_uneasy", YukkuriAction.SHY, face, "", (int) Math.min(50, left));
@@ -447,7 +461,9 @@ public final class Penance {
             return;
         }
         if (mutters && !fearful) {
-            enter(Phase.WAIT, "stiff", YukkuriAction.BRACE, "down_angry", "", (int) Math.min(60, left));
+            // Rotate between bracing with a frown and stealing an annoyed glance aside so defiant waiting stays alive, never frozen.
+            if (segment++ % 2 == 0) enter(Phase.WAIT, "stiff", YukkuriAction.BRACE, "down_angry", "", (int) Math.min(60, left));
+            else enter(Phase.WAIT, "glare_away", YukkuriAction.THINK, "annoyed", "", (int) Math.min(50, left));
             return;
         }
         double fright = Temperament.ramp(pet.life().personality().fear(owner.getUUID()), 15, 50);
@@ -502,7 +518,7 @@ public final class Penance {
         } else if (verdict == Verdict.FORGIVEN) {
             outcome = "forgiven";
             if (entrance == Entrance.BOAST) {
-                declare("forgiven", !pet.body().weak() ? YukkuriAction.JOY_JUMP : YukkuriAction.BOW, "happy", "sukkiri_boast_praised");
+                declare("forgiven", !pet.body().weak() ? YukkuriAction.JOY_JUMP : YukkuriAction.BOW, "happy", boastLine("_praised"));
             } else {
                 declare("forgiven", fear < .5 && !pet.body().weak() ? YukkuriAction.JOY_JUMP : YukkuriAction.BOW, "teary_smile", "rule_thanks");
                 // Owning up and being forgiven leaves a cautious teary-smile tail, not a leap into joy.

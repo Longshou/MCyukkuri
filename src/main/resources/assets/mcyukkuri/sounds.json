@@ -17,6 +17,19 @@
       }
     ]
   },
+  "ecology.song.muffled": {
+    "subtitle": "subtitles.mcyukkuri.muffled_hum",
+    "sounds": [
+      {
+        "name": "mcyukkuri:ecology/reimu_song",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "mcyukkuri:ecology/marisa_song",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.native112.alice.adult.o_rapem_hunt": {
     "subtitle": "dialogue.mcyukkuri.native112.alice.adult.o_rapem_hunt",
     "sounds": [

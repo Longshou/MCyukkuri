@@ -1216,6 +1216,7 @@
   "operation.mcyukkuri.help.exercise": "幼体完整做完可暂时缓解排便困难；成体跟拍。不能替代饮水。",
   "notebook.mcyukkuri.emotional_needs": "日常心情\n想要亲近：%s / 100\n无聊：%s / 100\n完成擦脸：%s 次\n唱歌／听歌：%s 次\n完成体操：%s 次\n\n熟人陪伴与真实互动会缓解需求。",
   "subtitles.mcyukkuri.ecology_song": "油库里哼唱",
+  "subtitles.mcyukkuri.muffled_hum": "压低的哼唱声",
   "activity.mcyukkuri.seek_affection": "寻找亲近对象",
   "activity.mcyukkuri.nuzzle": "擦擦脸",
   "activity.mcyukkuri.sing": "唱油库里之歌",
