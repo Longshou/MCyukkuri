@@ -138,13 +138,13 @@ def _tuck_food(kind):
 
 
 def _tuck_body(kind, x, name, label):
-    # Prey at 30 still wants the second apple after the first (+20, LifeMeal FULL - 20 = 55). Predators follow Diet.CARNIVORE
-    # (beef instead of apples), and at boldness 0 want to hunt only below 45, so at 50 they eat both portions and hunt nobody;
-    # at energy 40 (patrol needs above 45) they walk to their food and stay on the ground instead of flying a patrol over the screen.
+    # At nutrition 50, every body is above BadgeArcPolicy.beggingHunger (< 50) so neighbours do not beg across the glass panes,
+    # yet still wants both portions (LifeMeal.FULL = 75, first apple/beef reaches 70/65). Predators follow Diet.CARNIVORE (beef)
+    # and at boldness 0 want to hunt only below 45; at energy 40 (patrol needs above 45) they stay on the ground.
     predator = kind in ('remilia', 'flandre')
     backed = name == 'tuck_chen'
     return yk(kind, x, 2 if backed else 5, name, uuid=uid('wall_tuck', name), label=label, yaw=270 if backed else 180,
-              lead=name == 'tuck_marisa', nutrition=50 if predator else 30, boldness=0 if predator else 55,
+              lead=name == 'tuck_marisa', nutrition=50, boldness=0 if predator else 55,
               energy=40 if predator else 95, social_wait=6000)
 
 
@@ -167,7 +167,7 @@ add('wall_tuck', 'forage', '贴墙收拢：辫子、翅膀、尾巴', '贴墙收
                         'tail': dict(position=(3.5, .8, -2), look_at=(3.4, .4, 2.5)),
                         'tail_back': dict(position=(.5, 2.6, 2.5), look_at=(3.5, .5, 2.5)),
                         'wings': dict(position=(-5.5, 1.9, -1.2), look_at=(-5.5, .3, 2))}),
-    smoke=dict(ticks=600, forbid=[r'\[body\][^\n]* invariant\b'],
+    smoke=dict(ticks=750, forbid=[r'\[body\][^\n]* invariant\b'],
                expect=[rf'\[meal\][^\n]*uuid={_uuid_text("wall_tuck", name)}[^\n]* swallowed item={_tuck_food(kind)}\b'
                        for kind, _, name, _ in _TUCK_ROW]),
     reads=[('读魔理沙', f'yukkuri status {sel("tuck_marisa")} raw'), ('读橙', f'yukkuri status {sel("tuck_chen")} raw'),

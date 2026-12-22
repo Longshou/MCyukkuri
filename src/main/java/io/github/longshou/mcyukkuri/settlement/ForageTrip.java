@@ -705,18 +705,22 @@ public final class ForageTrip extends DriveGoal {
             contact.reset();
             if (level().getGameTime() >= deadline) { giveUp("late"); return; }
             var stand = Vec3.atBottomCenterOf(pile.standCell());
+            IntentRunner.Result result = null;
             if (pileTravel.admits(entity, stand)) {
-                var result = pileTravel.tick("forage_pile", entity, stand, pace, deadline, () -> contact.near(pile));
+                result = pileTravel.tick("forage_pile", entity, stand, pace, deadline, () -> contact.near(pile));
                 if (result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST) {
                     doorWait = 0;
-                    if (result == IntentRunner.Result.DONE) failures = 0;
+                    if (result == IntentRunner.Result.DONE) { failures = 0; lastFailTick = -TravelRetry.ROUTE_RECHECK_TICKS; }
                     return;
                 }
             }
             pileTravel.stop();
-            if (entity.habitat().doorway().begin(home)) { clearingDoor = true; doorWait = 0; return; }
+            if (entity.habitat().doorway().begin(home)) { clearingDoor = true; doorWait = 0; lastFailTick = -TravelRetry.ROUTE_RECHECK_TICKS; return; }
             if (heldAtDoor(pile.standCell())) return;
-            if (++failures >= 4) { failures = 0; giveUp("no_route_home"); }
+            if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST || ticks - lastFailTick >= TravelRetry.ROUTE_RECHECK_TICKS) {
+                lastFailTick = ticks;
+                if (++failures >= 4) { failures = 0; giveUp("no_route_home"); }
+            }
             return;
         }
         pileTravel.stop();
