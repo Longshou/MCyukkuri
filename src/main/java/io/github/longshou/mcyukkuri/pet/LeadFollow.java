@@ -194,8 +194,7 @@ public final class LeadFollow extends DriveGoal {
             if (now < retryAt) return null;
             if (!snapped) return Mode.SNAP_ON;
             if (BodyAbility.frail(animal)) return struggled && !spentSaid ? Mode.SPENT : null;
-            // It strains once it has finished what it was saying to the holder.
-            return armed && now >= nextBout && !ownLineSounding() && free() && animal.distanceTo(player) <= BOUT_ABORT_DISTANCE ? Mode.STRAIN : null;
+            return armed && now >= nextBout && free() && animal.distanceTo(player) <= BOUT_ABORT_DISTANCE ? Mode.STRAIN : null;
         }
         var owner = ownerHolder();
         if (owner == null) return null;
@@ -422,7 +421,8 @@ public final class LeadFollow extends DriveGoal {
         double resist = LeadPace.resist(personality.friendliness());
         int ticks = LeadPace.boutTicks(reserve);
         animal.ownerAction();
-        if (!animal.showWithDeferredLine(YukkuriAction.STRUGGLE, ticks, face, line, FaceRules.Tier.MEDIUM, 2, style,
+        // The first bout starts inside the snap-on answer: its cry comes when those words are over.
+        if (!animal.showWithDeferredLine(YukkuriAction.STRUGGLE, ticks, face, line, FaceRules.Tier.MEDIUM, 2, style, ownLineSounding() ? animal.speechEnd() : 0,
                 result -> ends("lead_struggle").accept(result.spoken()))) { retryAt = now + RETRY; return false; }
         animal.beat("lead_struggle", line);
         double elastic = LeadPace.ELASTIC;
