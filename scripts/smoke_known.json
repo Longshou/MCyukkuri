@@ -19,14 +19,6 @@
       "unverified": false
     },
     {
-      "id": "11",
-      "scene": "rule_song_sneak",
-      "signature": "Bystander beat bystander_gulp was never spoken",
-      "todo": "rule_song_sneak：主线也失败，旁观者抓包时的 bystander_gulp 在被抓宠物 rule_gasp 播放时被丢弃。",
-      "since": null,
-      "unverified": true
-    },
-    {
       "id": "18",
       "scene": "greet_close",
       "signature": "missing /.*greet",
