@@ -139,6 +139,9 @@ public final class YukkuriSocial implements MotorOwner {
     private UUID recalled;
     private long recalledUntil;
     private static final int ACCESSORY_RESUME = 20, ACCESSORY_GIVE_UP = 200, HAT_SCAN = 10, RECALL = 1200;
+    /** How far she notices her own loose accessory and still goes for it: the reach of her placed hat, so a hat a stream carried on
+     *  stays hers to fetch. The search and the walk share it, or an errand starts that ends on its next tick. */
+    private static final double ACCESSORY_REACH = 16;
     public int greetClicks() { return greetClicks; }
     public boolean greeting() { return entity.level().getGameTime() < greetUntil; }
     // ==== greeting ====
@@ -609,8 +612,9 @@ public final class YukkuriSocial implements MotorOwner {
                 entity.getBoundingBox().inflate(16),
                 placed -> placed.ownerYukkuri() == null && Senses.sees(entity, placed) && placed.recognisedBy(entity)).isEmpty())
             return true;
-        return !entity.level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(8),
-                item -> item.isAlive() && AccessoryItem.matches(entity, item.getItem())
+        return !entity.level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(ACCESSORY_REACH),
+                item -> item.isAlive() && entity.distanceToSqr(item) < ACCESSORY_REACH * ACCESSORY_REACH
+                        && AccessoryItem.matches(entity, item.getItem())
                         && AccessoryItem.isMine(entity, item.getItem()) && Senses.sees(entity, item)).isEmpty();
     }
 
@@ -834,8 +838,8 @@ public final class YukkuriSocial implements MotorOwner {
         // Its own hat lying loose, seen (a hat nobody lost is anyone's): a high errand, not blocked by rain it would keep dry of.
         surveyingOwnHat = true;
         try {
-            target=entity.level().getEntitiesOfClass(ItemEntity.class,entity.getBoundingBox().inflate(8),item->{
-                if(!item.isAlive()||!AccessoryItem.matches(entity,item.getItem())||!AccessoryItem.isMine(entity,item.getItem())
+            target=entity.level().getEntitiesOfClass(ItemEntity.class,entity.getBoundingBox().inflate(ACCESSORY_REACH),item->{
+                if(!item.isAlive()||entity.distanceToSqr(item)>=ACCESSORY_REACH*ACCESSORY_REACH||!AccessoryItem.matches(entity,item.getItem())||!AccessoryItem.isMine(entity,item.getItem())
                         ||!Senses.sees(entity,item))return false;
                 boolean reachable=ContactGeometry.inMouthReach(entity,item)||SurfaceApproach.swimApproach(entity,item,Set.of())!=null
                         ||!item.isInWater()&&!entity.isInWaterOrBubble()&&SurfaceApproach.canApproach(entity,ItemContact.approach(entity,item.position()));
@@ -881,7 +885,8 @@ public final class YukkuriSocial implements MotorOwner {
         return task != Task.NONE && target != null && target.isAlive() && target.level() == entity.level()
                 && !attachedTo(target)
                 && (task == Task.ACCESSORY || walkingUpToHuman() || entity.hasLineOfSight(target)) && (peerTask() || !entity.dailyLife().active()) && !entity.life().isSleeping()
-                && entity.distanceToSqr(target) < (peerTask() ? 100 : 64) && !entity.isPanicking() && !urgent()
+                && entity.distanceToSqr(target) < (task == Task.ACCESSORY ? ACCESSORY_REACH * ACCESSORY_REACH : peerTask() ? 100 : 64)
+                && !entity.isPanicking() && !urgent()
                 && entity.life().mealTicks() == 0 && !entity.isCommandPlaying()
                 && (replyUntil > 0 ? entity.level().getGameTime() < replyUntil : elapsed < duration || holdingPeerGreeting())
                 && (!humanContact() || !entity.isPassenger() && !entity.life().hasUrgentNeed() && !entity.operations().active()
