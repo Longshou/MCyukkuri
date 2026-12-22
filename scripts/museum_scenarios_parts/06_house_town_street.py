@@ -4035,6 +4035,7 @@ _oh_cmds = [
     *_owner_assign(*_OH_PETS),
     (20, f'yukkuri status relate {sel("oh_clingy")} {_oh_op} 45'),
     (21, f'yukkuri status fear {sel("oh_fearful")} {_oh_op} 36'),
+    (26, f'yukkuri status relate {sel("oh_fearful")} {_oh_op} 22'),
     (22, f'yukkuri status relate {sel("oh_ab_chase")} {_oh_op} 45'),
     (23, f'yukkuri status fear {sel("oh_ab_beg")} {_oh_op} 38'),
     (24, f'yukkuri status relate {sel("oh_ab_hostile")} {_oh_op} -20'),

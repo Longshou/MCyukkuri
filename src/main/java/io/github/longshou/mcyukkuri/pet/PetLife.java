@@ -721,7 +721,7 @@ public final class PetLife {
             }
             var target = chasingTarget();
             if (target == null) return List.of();
-            return List.of(Desire.offer("pet", "abandon_chase", target.blockPosition(), 48, 0, Tier.ORDINARY,
+            return List.of(Desire.offer("pet", "abandon_chase", target.blockPosition(), 68, 0, Tier.ORDINARY,
                     () -> List.of(pet.chaseUntil), () -> "owner=" + target.getUUID()));
         }
 

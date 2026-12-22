@@ -332,7 +332,7 @@ public final class WildEvents {
     public static boolean abandon(YukkuriEntity e, Player player) {
         var level=(ServerLevel)e.level();
         var data=WildEventData.get(level);
-        Scene scene=data.start(Kind.ABANDONMENT,"abandonment",GlobalPos.of(level.dimension(),e.blockPosition()),List.of(e.getUUID()),player.getUUID(),level.getGameTime());
+        Scene scene=data.startForMember(Kind.ABANDONMENT,"abandonment",GlobalPos.of(level.dimension(),e.blockPosition()),List.of(e.getUUID()),player.getUUID());
         if(scene==null)return false;
         var beat=OwnerHandReaction.decide(OwnerHandReaction.Moment.ABANDONED, OperationLife.ownerHandSubject(e, player.getUUID(), false));
         e.pet().recordAbandonBeat(player.getUUID(), beat);

@@ -87,6 +87,18 @@ public final class WildEventData extends SavedData {
     private static boolean near(GlobalPos a, GlobalPos b) {
         return RegionKey.within(a,b,32);
     }
+    /** Player-initiated scene (e.g. abandoning multiple pets in one yard): only requires the member itself to be free. */
+    public Scene startForMember(Kind kind, String card, GlobalPos origin, List<UUID> members, UUID player) {
+        if (members.isEmpty() || !membersFree(members)) return null;
+        var level = server.getLevel(origin.dimension());
+        Scene scene = new Scene(ModRandom.identity(ModRandom.world(level)), kind, card, origin, members);
+        scene.player = player;
+        scenes.put(scene.id, scene);
+        setDirty();
+        log(scene, "started", "direct");
+        return scene;
+    }
+
     public Scene start(Kind kind, String card, GlobalPos origin, List<UUID> members, UUID player, long now) {
         return start(kind,card,origin,members,player,now,() -> true);
     }
