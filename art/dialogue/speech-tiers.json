@@ -520501,7 +520501,7 @@
     "beg_ask"
    ],
    "japanese": "ゆっ、 まりさ の めきき に まちがい は ない ぜ。 その うまそう な やつ、 ひとくち だけ ためさせて くれよな！",
-   "chinese": "油，魔理沙的眼光从来没错过贼。那口超香的好东西，让本大爷尝一口呗！",
+   "chinese": "油，魔理沙的眼光从来没错过贼。那口超香的好东西，让我尝一口呗！",
    "english": "Yu, Marisa's eye for loot never misses, ze. Let me test just one bite of that tasty stuff!",
    "origin": "project-original",
    "basis": "project-original; wp-pet-lines2-1223 beg_ask species/age/temper lines"
@@ -522654,7 +522654,7 @@
    "events": [
     "beg_ask"
    ],
-   "japanese": "みょん…… おなか ぺこ、……",
+   "japanese": "みょん…… おなか ぺこ……",
    "chinese": "咪呦……彭彭空空……",
    "english": "Myon... tummy empty, myon...",
    "origin": "project-original",
@@ -523194,7 +523194,7 @@
    "events": [
     "beg_ask"
    ],
-   "japanese": "ちーんぽ…… おなか ぺこ、……",
+   "japanese": "ちーんぽ…… おなか ぺこ……",
    "chinese": "金寶……彭彭空空……",
    "english": "Chiinpo... tummy empty, chiinpo...",
    "origin": "project-original",
@@ -530016,8 +530016,8 @@
    "events": [
     "beg_chase"
    ],
-   "japanese": "こらー、 どろぼうゆ！ おれの ごはんさん かえす のじぇ！",
-   "chinese": "喂，小偷油！把本大爷的饭先生还回来惹杰！",
+   "japanese": "こらー、 どろぼうゆ！ まりさの ごはんさん かえす のじぇ！",
+   "chinese": "喂，小偷油！把魔理沙的饭先生还回来惹杰！",
    "english": "Hey, thief! Give my food back!",
    "origin": "project-original",
    "basis": "project-original; wp-pet-lines2-1223 beg_chase species/age/temper lines"
