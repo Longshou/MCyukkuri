@@ -60,7 +60,7 @@ final class CareWheelTest {
     }
 
     @Test void onlyThePetsOwnStateLeavesAButtonClickable() {
-        for (String own : List.of("fear", "occupied", "leisure", "throttle", "unheard")) assertTrue(CareWheel.petState(own), own);
+        for (String own : List.of("fear", "panic", "occupied", "leisure", "throttle", "unheard")) assertTrue(CareWheel.petState(own), own);
         for (String world : List.of("reach", "sight", "water", "hat", "carried", "stiff", "space", "command", "busy", "adopt", "custody"))
             assertFalse(CareWheel.petState(world), world);
     }

@@ -147,11 +147,17 @@ public record AnswerBeat(String face, String variant, String event, String inter
         return new AnswerBeat(escalated ? "confused_small" : harsh ? "surprise" : "neutral", "attend", "", "", tier);
     }
 
-    /** The answer to a refusal from the pet's own state ({@code fear}, {@code occupied}, {@code leisure}); {@code invite} for sing, exercise, lie down, show rump. */
+    /** The answer to a refusal from the pet's own state ({@code fear}, {@code panic}, {@code occupied}, {@code leisure}); {@code invite} for sing, exercise, lie down, show rump. */
     public static AnswerBeat refusal(String reason, boolean invite, Stats s, boolean escalated) {
         var tier = escalated ? FaceRules.Tier.MEDIUM : FaceRules.Tier.SHORT;
         String event = invite ? "invite_refuse" : reason.equals("fear") ? "afraid" : "busy";
         String interim = invite ? (reason.equals("fear") ? "afraid" : reason.equals("leisure") ? "refuse" : "busy") : event;
+        if (reason.equals("panic")) {
+            // Asked while bolting: no answer and never defiance, only a start the owner can see.
+            boolean pleads = s.dread() >= OwnerFear.PLEAD_DREAD || s.obedience() >= PLIABLE_OBEDIENCE;
+            return new AnswerBeat(pleads ? "teary_frown" : "surprise", pleads ? "tremble_apology" : "flinch", "afraid", "afraid",
+                    FaceRules.Tier.MEDIUM);
+        }
         if (reason.equals("fear")) {
             if (s.dread() >= OwnerFear.PLEAD_DREAD || s.obedience() >= PLIABLE_OBEDIENCE)
                 return new AnswerBeat("teary_frown", "tremble_apology", event, interim, tier);

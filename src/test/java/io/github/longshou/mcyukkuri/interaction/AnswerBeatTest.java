@@ -59,6 +59,13 @@ class AnswerBeatTest {
         assertEquals(FaceRules.Tier.MEDIUM, AnswerBeat.refusal("occupied", false, stats(0, 20, 50, 20, 50, false, false), true).tier());
     }
 
+    @Test void anAskInPanicStartlesAndNeverDefies() {
+        var bold = AnswerBeat.refusal("panic", false, stats(0, 20, 50, 80, 50, false, false), false);
+        assertEquals("flinch", bold.variant());
+        assertEquals("afraid", bold.event());
+        assertEquals("tremble_apology", AnswerBeat.refusal("panic", false, stats(.9, 20, 50, 20, 50, true, true), false).variant());
+    }
+
     @Test void praiseIsPetPraisedWithAFaceAndClipByTheNumbers() {
         var relieved = AnswerBeat.praised(stats(.4, 50, 50, 50, 50, false, false));
         assertEquals("relieved", relieved.variant());

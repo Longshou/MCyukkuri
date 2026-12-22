@@ -83,6 +83,7 @@ final class WheelAnswers {
      */
     private static void turnTo(Player owner, YukkuriEntity pet, CareAction action) {
         pet.getLookControl().setLookAt(owner, 30, 30);
+        if (pet.isPanicking()) pet.heed();
         if (!INVITE.contains(action) && pet.dailyLife().active()) {
             String activity = pet.dailyLife().activity();
             pet.dailyLife().stop();

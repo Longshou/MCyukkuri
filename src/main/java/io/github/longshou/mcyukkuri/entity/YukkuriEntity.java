@@ -1417,6 +1417,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 getUUID().hashCode());
         if (motor().flinch(span)) GameplayLog.event(this, "presentation", "flinch span={} action={}", span, motor().current().id());
     }
+    private long heedUntil;
+    /** Spoken to by its owner while bolting: it cannot stop to answer, so the flight shows a startle for a moment (PresentationArbiter). */
+    public void heed() {
+        heedUntil = level().getGameTime() + YukkuriAction.STARTLE.durationTicks();
+        GameplayLog.event(this, "presentation", "heeds owner while panicking until={}", heedUntil);
+    }
+    public boolean heeding() { return level().getGameTime() < heedUntil; }
     /** A very good meal pulls the mood up for a while and speeds its climb out of a low (mind/MindMood#relish). */
     public void relish(float cause) { mind.mood().relish(cause); }
     /** The lead-in a beat opening on {@code face} needs before it starts ("": it opens as authored; PresentationArbiter#lead). */

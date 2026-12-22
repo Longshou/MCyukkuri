@@ -285,6 +285,8 @@ public final class InteractionDispatch {
     public static final String STIFF="stiff";
     /** The pet's own state keeps it from answering now (asleep, eating, urgent need, a spoiled mood): never a greyed button, the pet answers visibly. */
     public static final String OCCUPIED="occupied";
+    /** Bolting in panic when asked or questioned: it cannot answer, but flinches and looks at its owner (never a greyed button or a message). */
+    public static final String PANIC="panic";
     /** The call did not reach the pet's ears (too far, a wall, asleep): never a greyed button, the pet just gives no sign. */
     public static final String UNHEARD="unheard";
     /** How far the owner's voice carries to a pet it calls (the call cue's open-air reach; the pet's own ears still decide). */
@@ -348,8 +350,9 @@ public final class InteractionDispatch {
             case CUT_ACCESSORY -> life.hasAccessory()||target.headwear().reassembling()?null:"accessory";
             case CMD_COME, CMD_FOLLOW, CMD_STAY, CMD_NEST -> null;
             case CMD_FREE -> target.pet().care().commands().active()?null:"no_command";
-            case ASK -> target.pet().care().canAsk()?null:OCCUPIED;
-            case ASK_GOOD, QUESTION -> target.pet().care().canAsk()||target.pet().conscience().secretActBy(player)?null:OCCUPIED;
+            case ASK -> target.pet().care().canAsk()?null:target.isPanicking()?PANIC:OCCUPIED;
+            case ASK_GOOD, QUESTION -> target.pet().care().canAsk()||target.pet().conscience().secretActBy(player)?null
+                    :target.isPanicking()?PANIC:OCCUPIED;
             case ADOPT -> !target.status().identity().free()?"identity":!WildEvents.canAdoptHere(target,player)?"adopt":null;
             case ABANDON -> WildEvents.canAbandon(target,player)?null:"busy";
             case DECLINE_EVENT -> target.social().canDismissFoodRequest(player) || WildEvents.canDecline(target,player) ? null : "request";
@@ -388,7 +391,8 @@ public final class InteractionDispatch {
         }
         if(reason.equals("cut_too_early")||reason.equals("cut_birth_started"))
             Performances.play(target, "fear.cut_too_early", Facts.of(""));
-        refuse(player,target,action.key(),reason);
+        if(reason.equals(PANIC))WheelService.answer(player,target,action,reason);
+        else refuse(player,target,action.key(),reason);
         return false;
     }
 }

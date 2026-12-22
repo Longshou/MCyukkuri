@@ -814,7 +814,7 @@ public final class PresentationArbiter {
                 state.animation(pose != null ? pose.action()
                         : water ? waterStruggle(e)
                         : e.onGround() && e.species().catchingBreath() && e.getDeltaMovement().horizontalDistanceSqr() <= 0.000001
-                        ? EcologyPresentation.catchBreath(e) : panicTicks > 100 ? YukkuriAction.STARTLE
+                        ? EcologyPresentation.catchBreath(e) : panicTicks > 100 || e.heeding() ? YukkuriAction.STARTLE
                         : e.isCrawling() && (e.body().weak() || e.body().footBurned()) ? YukkuriAction.WEAK_CRAWL
                         : BodyAbility.frail(e) ? YukkuriAction.FRAIL_WALK
                         : e.runningGait(Behaviors.FLEE) ? YukkuriAction.RUN : YukkuriAction.WADDLE);

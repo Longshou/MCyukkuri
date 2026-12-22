@@ -54,7 +54,7 @@ public final class CareWheel {
     public record Group(String key, List<String> actions) {}
 
     /** The pet's own state, never the world: these refusals leave the button clickable and the pet answers on screen. */
-    private static final Set<String> PET_STATE = Set.of("fear", "occupied", "leisure", "throttle", "unheard");
+    private static final Set<String> PET_STATE = Set.of("fear", "panic", "occupied", "leisure", "throttle", "unheard");
 
     private static final List<Group> PET = List.of(
             new Group("warm", List.of("rub", "praise", "lift")),
