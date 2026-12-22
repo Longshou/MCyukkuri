@@ -1352,14 +1352,14 @@ for _sid, _title, _watch, _toggles, _beats, _witnesses, _rule, _change in (
         ('rule_change_other', '改其他家规：每只独立反应与旁观',
          '依次为每只宠物勾选「不准唱歌」、「不准擅自吃东西」，再取消「不准唱歌」（同一只间隔十秒以上）。改动只对被点的那只生效，其余看得见或听得见的同伴只作旁观反应；每只按渴望、胆量、服从和恐惧演出不同表情与台词。',
          [(40, 'hot_bold', 3), (60, 'hot_shy', 3), (80, 'wise_tied', 3), (100, 'cool', 3),
-          (480, 'hot_bold', 11), (500, 'hot_shy', 11), (520, 'wise_tied', 11), (540, 'cool', 11),
-          (920, 'hot_bold', 9), (940, 'hot_shy', 9), (960, 'wise_tied', 9), (980, 'cool', 9)],
+          (720, 'hot_bold', 11), (740, 'hot_shy', 11), (760, 'wise_tied', 11), (780, 'cool', 11),
+          (1400, 'hot_bold', 9), (1420, 'hot_shy', 9), (1440, 'wise_tied', 9), (1460, 'cool', 9)],
          None, None, None, None)):
     _breed_commands = [(1, 'execute positioned ~0.5 ~ ~2.5 run yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset')]
     _breed_commands += [(8 + i, f'data modify entity {sel(_name)} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..16] UUID')
                         for i, (_name, *_rest) in enumerate(_BREED_CAST)]
     _breed_commands += [(_tick, f'yukkuri scenario house_rules {sel(_target)} {_mask}') for _tick, _target, _mask in _toggles]
-    _ticks = 640 if _beats else 1400
+    _ticks = 640 if _beats else 2100
     _breed_commands.append((_ticks - 1, 'yukkuri scenario tool_operator leave'))
     add(_sid, 'town', _title, _title, _watch, '约一分钟' if _beats else '约一分半钟', [
         box(-6, -1, -4, 6, -1, 4, 'minecraft:grass_block'), box(-6, 0, -4, 6, 3, 4, 'minecraft:air'),
