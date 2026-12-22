@@ -2372,6 +2372,8 @@ _dance_loose_a = _uuid_text('rump_dance_loose', 'rule_pet')
 # The owner enters, then stays away until the care click brings it up to the pet (a pet that finds a stranger at its door fights it).
 _DANCE_OWNER = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
                 (13, f'yukkuri scenario owner_at {_rule_pet} away')]
+# The dancer waits in the middle of the yard until just before the click: beside the fence it has no room to dance.
+_DANCE_STAY = [(14, f'yukkuri scenario hold {_rule_pet} on'), (130, f'yukkuri scenario hold {_rule_pet} off')]
 
 add('rump_dance', 'town', '展示臀部：愿意的宠物摇臀舞', '展示臀部：愿意的宠物摇臀舞',
     '对信任你的宠物用互动轮盘「展示臀部」：开朗、自制低的灵梦先转身把屁股对着你，稍前倾左甩甩右甩甩地摇臀舞，舞完转回来面向你；起舞时旁边相识的魔理沙看着、露出笑脸；舞完灵梦压力降低，魔理沙对它多一点好感。',
@@ -2384,7 +2386,7 @@ add('rump_dance', 'town', '展示臀部：愿意的宠物摇臀舞', '展示臀�
         home('dance_watch', 3, 1)],
     env=DAY, vantage=(0, 4),
     late=[f'yukkuri scenario bond {sel("rule_pet")} {sel("dance_watch")}'],
-    smoke=dict(ticks=700, commands=[*_DANCE_OWNER,
+    smoke=dict(ticks=700, commands=[*_DANCE_OWNER, *_DANCE_STAY,
         (140, f'yukkuri scenario care_click {_rule_pet} show_rump'),
         (600, 'yukkuri scenario tool_operator leave')],
         expect=[rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*session reserved kind=DANCE',
@@ -2425,7 +2427,7 @@ add('rump_dance_loose', 'town', '摇臀舞：自制低的憋不住拉大便', '�
            bladder=66, skills={'wait': 5}, extra=_DANCE_DAILY),
         *own('rule_pet'), home('rule_pet', 0, -4)],
     env=DAY, vantage=(0, 4),
-    smoke=dict(ticks=600, commands=[*_DANCE_OWNER,
+    smoke=dict(ticks=600, commands=[*_DANCE_OWNER, *_DANCE_STAY,
         (140, f'yukkuri scenario care_click {_rule_pet} show_rump'),
         (500, 'yukkuri scenario tool_operator leave')],
         expect=[rf'\[daily\][^\n]*uuid={_dance_loose_a} [^\n]*rump dance loosened [^\n]*bowel=\d+ -> \d+',

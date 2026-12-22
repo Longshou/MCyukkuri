@@ -297,6 +297,11 @@ public final class PetCare {
     public boolean canAsk() {
         return !animal.life().isSleeping() && !animal.isPanicking() && animal.life().mealTicks()==0;
     }
+    /** A stroll stops for the answer: a walking body would show its gait over the answer's clip. */
+    private void standToAnswer() {
+        if (animal.roaming() != null) animal.roaming().stop();
+        SurfaceApproach.halt(animal);
+    }
     public boolean ask(Player player) {
         var pet = animal.pet(); var life = animal.life(); var daily = animal.dailyLife();
         var personality = life.personality(); var temperament = personality.temperament();
@@ -315,8 +320,7 @@ public final class PetCare {
             // One outcome per ask: the clip is part of the reaction, so a face the body refuses shows no clip either (adds 0 unease).
             boolean shown = animal.showReaction(repeat.clip(), repeat.face(), line, repeat.clip().durationTicks(), FaceRules.Tier.MEDIUM);
             if (shown) {
-                if (animal.roaming() != null) animal.roaming().stop();
-                SurfaceApproach.halt(animal);
+                standToAnswer();
                 animal.beat("ask_repeat_" + repeat.kind().name().toLowerCase(Locale.ROOT), line);
             }
             GameplayLog.event(animal, "care", "ask_repeat kind={} heavy={} clip={} face={} line={} h={} f={} worry={} fear={} unease={} shown={} player={}",
@@ -335,8 +339,7 @@ public final class PetCare {
                 : animal.showReaction(clip, face, "mood_" + mood, clip.durationTicks(), FaceRules.Tier.MEDIUM);
         if (shown && good) animal.mind().perform(clip.id(), clip.durationTicks());
         if (shown) {
-            if (animal.roaming() != null) animal.roaming().stop();
-            SurfaceApproach.halt(animal);
+            standToAnswer();
             animal.beat("ask_plain", "mood_" + mood);
         }
         GameplayLog.event(animal, "care", "ask_plain mood={} clip={} face={} h={} f={} unease={} shown={} player={}",

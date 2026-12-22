@@ -748,7 +748,11 @@ public final class DailyLife {
         if (!permitsPerformance(session.leader, waiting ? null : session.companion, session.kind)) return false;
         if (!available(session.leader, true, session.kind == Kind.EXERCISE, session.playerInvited) || !session.hasTime()) return false;
         // A lost ornament, a wound, a load in the mouth or on the back, or a dark mood ends the dance where it is.
-        if (session.kind == Kind.DANCE && RumpDancer.facts(session.leader, session.preemptedSumo).never()) return false;
+        if (session.kind == Kind.DANCE) {
+            if (RumpDancer.facts(session.leader, session.preemptedSumo).never()) return false;
+            // The bout it was called away from leaves its face for a moment; once the dance's own face gets through, the usual rule holds.
+            if (session.preemptedSumo && RumpDancer.faceFree(session.leader)) session.preemptedSumo = false;
+        }
         if (session.kind != Kind.SING && session.leader.isPassenger()) return false;
         // An unanswered leisure invitation resolves on the leader's tick, including when its audience disappears.
         if (waiting) return session.leader == entity && (session.kind != Kind.NUZZLE || session.invitationOpen());

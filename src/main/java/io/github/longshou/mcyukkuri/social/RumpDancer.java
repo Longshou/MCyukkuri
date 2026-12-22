@@ -25,6 +25,9 @@ public final class RumpDancer {
         return RumpDance.eagerness(p.friendliness(), p.selfControl(), p.boldness());
     }
 
+    /** Whether the face it dances with would be let through now. */
+    static boolean faceFree(YukkuriEntity e) { return e.canShowFace(danceFace()); }
+
     public static RumpDance.Facts facts(YukkuriEntity e) { return facts(e, false); }
 
     public static RumpDance.Facts facts(YukkuriEntity e, boolean ignoreFace) {
@@ -32,7 +35,7 @@ public final class RumpDancer {
         var condition = e.body().condition();
         return new RumpDance.Facts(!life.hasAccessory() && !life.accessoryCustodied(), (e.body().hairLoss() & BALD) == BALD,
                 condition.hasSkinOrBurnDamage(), e.body().weak() || e.body().dying() || BodyAbility.frail(e), e.body().footBurned(),
-                e.mind().feeling().subdued(), !ignoreFace && !e.canShowFace(danceFace()) || PresentationArbiter.comfortBlocked(e), condition.mold() > 0 || life.hygiene() < FILTHY,
+                e.mind().feeling().subdued(), !ignoreFace && !faceFree(e) || PresentationArbiter.comfortBlocked(e), condition.mold() > 0 || life.hygiene() < FILTHY,
                 !life.mouth().isEmpty() || !e.component(YukkuriComponents.MOUTH).freeForExternalWork(),
                 !e.getPassengers().isEmpty() || e.family().carryingOrLifting(), !e.childhood().canExercise(),
                 life.energy() < TIRED_ENERGY || life.nutrition() < HUNGRY);

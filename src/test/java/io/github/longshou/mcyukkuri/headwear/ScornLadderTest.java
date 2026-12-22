@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.headwear.ScornLadder.TargetKind;
 import io.github.longshou.mcyukkuri.headwear.ScornLadder.TargetProfile;
 import io.github.longshou.mcyukkuri.headwear.ScornLadder.TaunterProfile;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 final class ScornLadderTest {
@@ -16,7 +17,7 @@ final class ScornLadderTest {
 
     @Test
     void firstSightUsesHatlessScornWhenNotParroting() {
-        var taunt = ScornLadder.choose(1, HARSH_MARISA, true, 0.1, "", "");
+        var taunt = ScornLadder.choose(1, HARSH_MARISA, true, 0.1, Set.of(), "");
         assertEquals("hatless_scorn", taunt.event());
         assertEquals("angry_stare", taunt.face());
         assertNull(taunt.clip());
@@ -24,24 +25,24 @@ final class ScornLadderTest {
         assertFalse(taunt.bored());
         assertEquals(1, taunt.cooldownMultiplier());
 
-        var proud = ScornLadder.choose(1, PROUD_ALICE, true, 0.1, "", "");
+        var proud = ScornLadder.choose(1, PROUD_ALICE, true, 0.1, Set.of(), "");
         assertEquals("hatless_scorn", proud.event());
         assertEquals("sneer", proud.face());
     }
 
     @Test
     void secondObserverDoesNotParrotFirstSightEvent() {
-        var taunt = ScornLadder.choose(1, HARSH_MARISA, true, 0.1, "hatless_scorn", "");
+        var taunt = ScornLadder.choose(1, HARSH_MARISA, true, 0.1, Set.of("hatless_scorn"), "");
         assertEquals("hatless_jeer", taunt.event());
         assertEquals("angry_stare", taunt.face());
         assertEquals(YukkuriAction.PUFF, taunt.clip());
 
-        var proud = ScornLadder.choose(1, PROUD_ALICE, true, 0.1, "hatless_scorn", "");
+        var proud = ScornLadder.choose(1, PROUD_ALICE, true, 0.1, Set.of("hatless_scorn"), "");
         assertEquals("hatless_shoo", proud.event());
         assertEquals("pursed", proud.face());
         assertEquals(YukkuriAction.TURN, proud.clip());
 
-        var friendly = ScornLadder.choose(1, FRIENDLY_REIMU, true, 0.1, "hatless_scorn", "");
+        var friendly = ScornLadder.choose(1, FRIENDLY_REIMU, true, 0.1, Set.of("hatless_scorn"), "");
         assertEquals("hatless_whisper", friendly.event());
         assertEquals("pursed", friendly.face());
         assertNull(friendly.clip());
@@ -49,19 +50,19 @@ final class ScornLadderTest {
 
     @Test
     void roundsTwoAndThreeDifferByProfileAndNeverRepeat() {
-        var harshR2 = ScornLadder.choose(2, HARSH_MARISA, true, 0.0, "hatless_scorn", "hatless_scorn");
+        var harshR2 = ScornLadder.choose(2, HARSH_MARISA, true, 0.0, Set.of("hatless_scorn"), "hatless_scorn");
         assertEquals("hatless_jeer", harshR2.event());
         assertEquals("angry_stare", harshR2.face());
         assertEquals(YukkuriAction.PUFF, harshR2.clip());
 
         // Same pair on round 3 must not repeat hatless_jeer.
-        var harshR3 = ScornLadder.choose(3, HARSH_MARISA, true, 0.0, "hatless_jeer", "hatless_jeer");
+        var harshR3 = ScornLadder.choose(3, HARSH_MARISA, true, 0.0, Set.of("hatless_jeer"), "hatless_jeer");
         assertNotEquals("hatless_jeer", harshR3.event());
         assertEquals("hatless_shoo", harshR3.event());
         assertEquals("angry_stare", harshR3.face());
         assertEquals(YukkuriAction.TURN, harshR3.clip());
 
-        var proudR2 = ScornLadder.choose(2, PROUD_ALICE, true, 0.0, "hatless_scorn", "hatless_scorn");
+        var proudR2 = ScornLadder.choose(2, PROUD_ALICE, true, 0.0, Set.of("hatless_scorn"), "hatless_scorn");
         assertEquals("hatless_shoo", proudR2.event());
         assertEquals("pursed", proudR2.face());
         assertEquals(YukkuriAction.TURN, proudR2.clip());
@@ -69,11 +70,11 @@ final class ScornLadderTest {
 
     @Test
     void whisperRequiresThirdPartyWitness() {
-        var withWitness = ScornLadder.choose(2, TIMID_CHEN, true, 0.0, "hatless_scorn", "hatless_scorn");
+        var withWitness = ScornLadder.choose(2, TIMID_CHEN, true, 0.0, Set.of("hatless_scorn"), "hatless_scorn");
         assertEquals("hatless_whisper", withWitness.event());
         assertFalse(withWitness.quietSnub());
 
-        var alone = ScornLadder.choose(2, TIMID_CHEN, false, 0.0, "hatless_scorn", "hatless_scorn");
+        var alone = ScornLadder.choose(2, TIMID_CHEN, false, 0.0, Set.of("hatless_scorn"), "hatless_scorn");
         assertEquals("", alone.event());
         assertEquals("pursed", alone.face());
         assertTrue(alone.quietSnub());
@@ -83,7 +84,7 @@ final class ScornLadderTest {
     void quietSnubWhenRollExceedsSpeakChance() {
         double chance = ScornLadder.speakChance(2, FRIENDLY_REIMU);
         assertTrue(chance > 0.15 && chance < 0.6);
-        var snub = ScornLadder.choose(2, FRIENDLY_REIMU, true, 0.99, "hatless_scorn", "hatless_scorn");
+        var snub = ScornLadder.choose(2, FRIENDLY_REIMU, true, 0.99, Set.of("hatless_scorn"), "hatless_scorn");
         assertTrue(snub.quietSnub());
         assertFalse(snub.bored());
         assertEquals("", snub.event());
@@ -92,14 +93,14 @@ final class ScornLadderTest {
 
     @Test
     void roundFourPlusBoredomDoublesCooldownAndEscalatesOnlyHarshNonKin() {
-        var boredFriendly = ScornLadder.choose(4, FRIENDLY_REIMU, true, 0.0, "hatless_whisper", "hatless_whisper");
+        var boredFriendly = ScornLadder.choose(4, FRIENDLY_REIMU, true, 0.0, Set.of("hatless_whisper"), "hatless_whisper");
         assertTrue(boredFriendly.bored());
         assertTrue(boredFriendly.quietSnub());
         assertEquals("", boredFriendly.event());
         assertEquals("dull", boredFriendly.face());
         assertEquals(2, boredFriendly.cooldownMultiplier());
 
-        var boredHarsh = ScornLadder.choose(5, HARSH_MARISA, true, 0.0, "hatless_jeer", "hatless_jeer");
+        var boredHarsh = ScornLadder.choose(5, HARSH_MARISA, true, 0.0, Set.of("hatless_jeer"), "hatless_jeer");
         assertTrue(boredHarsh.bored());
         assertEquals("down_angry", boredHarsh.face());
         assertEquals(2, boredHarsh.cooldownMultiplier());

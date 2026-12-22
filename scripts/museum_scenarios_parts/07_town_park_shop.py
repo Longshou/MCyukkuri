@@ -322,21 +322,23 @@ add(_doll_carry, 'park', '无聊的魔理沙把布偶叼回窝边', '无聊的�
 
 _doll_interrupt = 'doll_carry_interrupt'
 add(_doll_interrupt, 'park', '叼布偶途中受惊与饥饿时原地放下', '叼布偶途中受惊与饥饿时原地放下',
-    '公园凉亭南侧草坪上两只无聊的魔理沙各自叼起布偶回窝。左边一只途中遇到路过的捕食种受惊，立即原地放下布偶逃开；右边一只途中变饿（营养低于 50）原地放下布偶，吃下身旁苹果恢复后再次叼起布偶带回窝边。',
+    '公园凉亭南侧草坪上，树篱两边各有一只无聊的魔理沙叼起布偶回窝。左边一只途中遇到路过的捕食种受惊，立即原地放下布偶逃开；右边一只途中变饿（营养低于 50）原地放下布偶，吃下身旁苹果恢复后再次叼起布偶带回窝边。',
     '约 1 分钟', [
-        *shed(-2, 5, half=1),
-        *shed(4, 26, half=1),
-        doll('mcyukkuri:marisa_doll', 3, 5, 'doll_fright'),
-        doll('mcyukkuri:marisa_doll', 9, 26, 'doll_hungry'),
-        item('minecraft:apple', 1, 10, 26, 'snack_apple'),
-        street_trial(_doll_interrupt, 'marisa', 6, 5, 'int_fright', boldness=90, attachment=85, friendliness=60,
+        *shed(-5, 5, half=1),
+        *shed(12, 4, half=1),
+        # The hedge keeps the predator that passes on the west side out of the hungry one's sight.
+        box(5, 0, 2, 5, 1, 11, 'minecraft:oak_leaves[persistent=true]'),
+        doll('mcyukkuri:marisa_doll', 0, 5, 'doll_fright'),
+        doll('mcyukkuri:marisa_doll', 7, 8, 'doll_hungry'),
+        item('minecraft:apple', 1, 8, 6, 'snack_apple'),
+        street_trial(_doll_interrupt, 'marisa', 3, 5, 'int_fright', boldness=90, attachment=85, friendliness=60,
                      nutrition=95, energy=95, yaw=90, lead=True, label='受惊的魔理沙',
                      extra='YukkuriDailyLife:{Boredom:44}'),
-        street_trial(_doll_interrupt, 'marisa', 12, 26, 'int_hungry', boldness=90, attachment=85, friendliness=60,
+        street_trial(_doll_interrupt, 'marisa', 10, 8, 'int_hungry', boldness=90, attachment=85, friendliness=60,
                      nutrition=95, energy=95, yaw=90, label='变饿的魔理沙',
                      extra='YukkuriDailyLife:{Boredom:44}'),
-    ], at_spawn=[home('int_fright', -2, 5), home('int_hungry', 4, 26)],
-    env=DAY, spot='pavilion', vantage=(5, 28, 180, 28),
+    ], at_spawn=[home('int_fright', -5, 5), home('int_hungry', 12, 4)],
+    env=DAY, spot='pavilion', vantage=(5, 15, 180, 22),
     reads=[('读受惊魔理沙', f'yukkuri status {sel("int_fright")} raw'),
            ('读变饿魔理沙', f'yukkuri status {sel("int_hungry")} raw')])
 

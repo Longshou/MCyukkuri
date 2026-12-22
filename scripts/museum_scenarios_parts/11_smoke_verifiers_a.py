@@ -404,7 +404,7 @@ next(s for s in S if s.id == _doll_interrupt).smoke.update(
     verify=_verify_doll_interrupt,
     commands=[
         (90, f'execute as {sel("int_hungry")} run yukkuri status set @s needs.nutrition 35'),
-        (100, yk('remilia', 0, 9, 'tmp_pred', yaw=180, nutrition=100, energy=100)),
+        (100, yk('remilia', -3, 9, 'tmp_pred', yaw=180, nutrition=100, energy=100)),
         (115, f'data merge entity {sel("tmp_pred")} {{NoAI:1b}}'),
         (116, f'tp {sel("tmp_pred")} ~ ~50 ~'),
     ])
