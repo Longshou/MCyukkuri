@@ -656,15 +656,16 @@ public final class ScenarioCommands {
         if (claim && !pet.pet().owned(owner)) Custody.assign(pet, owner.getUUID(), Custody.OwnerKind.PLAYER, Custody.Role.COMPANION);
         var forward = Vec3.directionFromRotation(0, pet.getYHeadRot() + turn);
         boolean direct = turn == 0 && facing && distance <= 4;
-        double[] rings = direct ? new double[]{distance, Math.min(distance, 1.5)} : new double[]{distance};
+        double[] rings = direct ? new double[]{distance, Math.min(distance, 1.5)}
+                : facing ? new double[]{distance} : new double[]{distance, distance * .7, distance * .5};
         // Try straight ahead (side=0) at every distance before falling back to the pet's sides or back.
         for (int side = 0; side < (turn == 0 ? 4 : 1); side++) {
             for (double ring : rings) {
                 var ahead = forward.scale(ring);
                 owner.setPos(pet.position().add(ahead.yRot(side * (float) Math.PI / 2)));
                 owner.lookAt(EntityAnchorArgument.Anchor.EYES, facing ? pet.getEyePosition() : owner.getEyePosition().add(ahead));
-                boolean sees = direct ? owner.hasLineOfSight(pet) && HumanSight.sees(owner, pet)
-                        : HumanSight.sees(owner, pet) == facing;
+                // One who turns away to listen needs the clear line as well: every wall between them halves the sound.
+                boolean sees = HumanSight.sees(owner, pet) == facing && (facing && !direct || owner.hasLineOfSight(pet));
                 if (distance > 16 && facing || level.noCollision(owner) && sees) return 1;
             }
         }
