@@ -982,9 +982,22 @@ public final class YukkuriLife {
     private String needWakeCause() {
         if (thirstUrgent()) return "thirst";
         if (toiletUrgent()) return "toilet";
-        // A hungry hunter too spent to pounce has nothing to get up for: it sleeps the sleep out (PredatorLife#spent).
-        if (nutrition < HungerDrive.wakeLevel(personality.boldness()) && canEat() && !entity.predator().spent()) return "hunger";
+        if (hungerCalls()) return "hunger";
         return entity.family().hasChildAwaitingFeed() ? "child_hungry" : null;
+    }
+    /** Hungry enough to get up for food, with the strength to go for it. */
+    private boolean hungerCalls() { return hungryAwake() && !spentHungry(); }
+    private boolean hungryAwake() { return nutrition < HungerDrive.wakeLevel(personality.boldness()) && canEat(); }
+    /** Energy at which a worn-out hungry body that has lain down gets up again for food. */
+    private static final float FOOD_TRIP_ENERGY = 50;
+    /**
+     * Hungry, but too worn out to go for food (it neither hops a step nor keeps a pace): it has nothing to get up for, sleeps first where
+     * it is, and once lying goes on until it has the strength for the way. A hunter goes by its own rest line (PredatorLife#spent); a
+     * young one is fed by its parents and stays awake to call them.
+     */
+    private boolean spentHungry() {
+        if (EcologyRoutines.predator(entity)) return entity.predator().spent();
+        return hungryAwake() && !entity.childhood().shouldStayWithParents() && energy < (isSleeping() ? FOOD_TRIP_ENERGY : BodyAbility.TIRED_ENERGY);
     }
     public boolean isSleeping() { return fatigueActive() || (task == Task.SLEEP || foundCover.sleeping()) && sleepTicks >= 20 && wakeAt == 0 || entity.house().sleeping(); }
     /** Lying down to sleep or already asleep (the settling steps of the sleep task count). */
@@ -1298,7 +1311,7 @@ public final class YukkuriLife {
         }
     }
     public boolean beginCarriedMeal(MouthOccupancy.Purpose source) { return meal.beginCarriedMeal(source); }
-    public boolean canBeginCarriedMeal(ItemStack serving) { return meal.canBeginCarriedMeal(serving); }
+
     /** A player can offer an already prepared serving, but a dependent child still cannot pick it up alone. */
     public boolean beginPreparedMeal(ItemStack prepared, UUID fromPlayer){ return meal.beginPreparedMeal(prepared, fromPlayer); }
     public boolean beginStaffMeal(ItemStack portion, UUID staff){ return meal.beginStaffMeal(portion, staff); }
@@ -1602,7 +1615,7 @@ public final class YukkuriLife {
                 if (winterTarget != null) want(out, Want.WINTER_MEAL, hunger + 2, "winter_stock", band(nutrition), winterTarget);
             }
             boolean maySeek = maySeekFood();
-            boolean planned = maySeek && mealPlan() != null;
+            boolean planned = maySeek && (meal.ownLoadFeeds() || mealPlan() != null);
             if (maySeek && (planned
                     || EventHooks.canEntityGrief(level(), entity) && !refusedServingAtReach().isEmpty())) want(out, Want.MEAL, hunger, "nutrition=" + Math.round(nutrition), band(nutrition), planned);
         }
@@ -1794,6 +1807,7 @@ public final class YukkuriLife {
     }
 
     private boolean startMeal() {
+        if (meal.eatOwnLoad()) return true;
         var plan = mealPlan();
         targetFood = null;
         if (plan == null) {
@@ -1873,7 +1887,7 @@ public final class YukkuriLife {
         if (bedRefused) targetBlock = null;
         if (targetBlock != null && !restsHere && ( (shared ? !atPlace : entity.distanceToSqr(Vec3.atBottomCenterOf(targetBlock)) > .16) || !restable(entity.blockPosition())
                 || nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED)) {
-            if (spentHunterHere(entity.blockPosition())) targetBlock = null;
+            if (spentHere(entity.blockPosition())) targetBlock = null;
             else if (yieldsToComfort()) return false;
             else { task = Task.HOME; pursuitTicks = 0; return true; }
         }
@@ -1889,9 +1903,7 @@ public final class YukkuriLife {
         }
         boolean shelteredPerch = homeProvider() == HomeProvider.PREDATOR && targetBlock == null && canFatigueRest();
         if (!quietSite(entity.blockPosition())) return false;
-        // A hungry hunter too spent to pounce lies down on dry open ground, no roof or home needed (PredatorLife#spent).
-        boolean spentHunter = spentHunterHere(entity.blockPosition());
-        if (targetBlock != null || energy <= 10 || penSleep || restShort || spentHunter || (shelteredPerch || entity.family().needsMash() && entity.childhood().landed())
+        if (targetBlock != null || energy <= 10 || penSleep || restShort || spentHere(entity.blockPosition()) || (shelteredPerch || entity.family().needsMash() && entity.childhood().landed())
                 && dryStand(entity.blockPosition()) && restable(entity.blockPosition())) { task = Task.SLEEP; resetSleep(); return true; }
         return false;
     }
@@ -1965,10 +1977,11 @@ public final class YukkuriLife {
         return wantsOrdinarySleep() && homeProvider().ordinaryRestAllowed(this)
                 && (!temperature.unsafeSleep() || coldPaperSleepAllowed())
                 && quietSite(here) && !level().isRainingAt(here)
-                && (energy <= 10 || spentHunterHere(here));
+                && (energy <= 10 || spentHere(here));
     }
-    private boolean spentHunterHere(BlockPos here) {
-        return entity.predator().spent() && dryStand(here) && !level().isRainingAt(here);
+    /** Too spent to go for food, on dry open ground: it lies down there, no roof or home needed. */
+    private boolean spentHere(BlockPos here) {
+        return spentHungry() && dryStand(here) && !level().isRainingAt(here);
     }
     private boolean wantsOrdinarySleep() {
         return !entity.family().stemFoodUrgent() && restWait == 0 && drowsy() && !entity.family().mealAwaits() && needWakeCause() == null;
@@ -2226,7 +2239,7 @@ public final class YukkuriLife {
                     var care = FamilyNest.care(entity);
                     var spotCell = BlockPos.containing(overflowSpot);
                     if (targetBlock == null || care == null || !care.getBlockPos().equals(targetBlock) || !care.largeNest() || care.canopyNest()
-                            || nutrition < 30 && !passing || pursuitTicks > 400 && !passing
+                            || hungerCalls() && !passing || pursuitTicks > 400 && !passing
                             || level().isRainingAt(spotCell) || !quietSite(spotCell)) {
                         stopGoal(); homeWait = 0; return;
                     }
@@ -2250,7 +2263,7 @@ public final class YukkuriLife {
                         return;
                     }
                 }
-                if (targetBlock == null || !restable(targetBlock) || nutrition < 30 && !passing) { stopGoal(); homeWait = 0; return; }
+                if (targetBlock == null || !restable(targetBlock) || hungerCalls() && !passing) { stopGoal(); homeWait = 0; return; }
                 var nestOccupancy = FamilyNest.bedOccupancy(entity, targetBlock);
                 boolean inside = nestOccupancy == null || nestOccupancy == Occupancy.INSIDE_SUPPORTED;
                 // Inside the bed, a body whose walk to its own seat is given up (someone holds the only way in, e.g. between two parents)

@@ -268,6 +268,21 @@ public final class MouthOccupancy {
         return true;
     }
 
+    /** Puts all but one portion of a load down, so that the one left can be chewed or handed over. */
+    public boolean leaveOne(Purpose purpose) {
+        while (items(purpose).size() > 1) if (releaseFirst(purpose, 60) == null) return false;
+        if (items(purpose).isEmpty()) return false;
+        var stack = stack(purpose);
+        if (stack.getCount() == 1) return true;
+        var surplus = stack.copyWithCount(stack.getCount() - 1);
+        var dropped = ItemContact.releaseSupported(owner, surplus, 60);
+        if (dropped == null) return false;
+        stack.setCount(1);
+        GameplayLog.event(owner, "body", "mouth drop item={} count={} purpose={} kept=1 drop={}", surplus.getItem(),
+                surplus.getCount(), purpose, dropped.getUUID());
+        return true;
+    }
+
     /** The first real held stack put on the ground, or null when there is none or the world refuses it. */
     public ItemEntity releaseFirst(Purpose purpose, int delay) {
         if (items(purpose).isEmpty()) return null;

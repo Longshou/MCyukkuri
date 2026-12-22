@@ -264,11 +264,7 @@ public final class SettlementLife {
             }
         } else arrive(group);
         if (arrivalHomeSearch != null && entity.life().homeStand() != null) homeEstablished();
-        if (entity.tickCount % 100 == 0) {
-            if (CommunityRules.ruled(group)) patrol(group);
-            // On the march a hungry migrant eats from the mouthful it carries rather than drop it.
-            if (Migration.underway(entity) && entity.life().nutrition() < 30) entity.habitat().eatCarried();
-        }
+        if (entity.tickCount % 100 == 0 && CommunityRules.ruled(group)) patrol(group);
     }
 
     private void patrol(SettlementData.Group group) {

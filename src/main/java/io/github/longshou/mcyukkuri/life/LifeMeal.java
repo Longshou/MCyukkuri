@@ -477,8 +477,23 @@ final class LifeMeal {
         return beginCarriedMeal(source, null, false);
     }
 
-    boolean canBeginCarriedMeal(ItemStack serving) {
-        return tuftMeal == null && canEatSolid() && seeksFood(serving);
+    /** A hungry body has the nearest food there is in its own mouth: a load it carried for the household, the store or the way. */
+    boolean ownLoadFeeds() {
+        var purpose = occupancy().purpose();
+        if (purpose == null || !purpose.yieldsToMeal(o.nutrition())) return false;
+        var stack = occupancy().stack(purpose);
+        return tuftMeal == null && canEatSolid() && !stack.isEmpty() && seeksFood(stack)
+                && (stack.getCount() == 1 && occupancy().items(purpose).size() == 1 || occupancy().canReleaseHere());
+    }
+
+    /** Chews one portion of its own load after putting the rest down. */
+    boolean eatOwnLoad() {
+        var purpose = occupancy().purpose();
+        if (!ownLoadFeeds()) return false;
+        var item = occupancy().stack(purpose).getItem();
+        if (!occupancy().leaveOne(purpose) || !beginCarriedMeal(purpose)) return false;
+        GameplayLog.event(o.entity(), "meal", "carried meal item={} purpose={} nutrition={}", item, purpose, o.nutrition());
+        return true;
     }
 
     boolean beginCarriedMeal(Purpose source, UUID giver, boolean shared) {

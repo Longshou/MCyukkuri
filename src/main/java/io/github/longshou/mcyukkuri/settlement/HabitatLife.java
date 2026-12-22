@@ -31,6 +31,7 @@ import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.UUID;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -47,6 +48,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
+import io.github.longshou.mcyukkuri.life.HungerDrive;
+import io.github.longshou.mcyukkuri.life.NeedDesire;
 import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -174,7 +177,7 @@ public final class HabitatLife {
         return carryingMoveFood() && (carrying().getCount() == 1 || ItemContact.hasReleaseSupport(entity, MouthPlacement.position(entity)));
     }
     public ItemStack takeMoveFoodFor(YukkuriEntity child) {
-        if (!leaveOneMovePortion()) return ItemStack.EMPTY;
+        if (!oral().leaveOne(HABITAT)) return ItemStack.EMPTY;
         var portion = oral().takeOne(HABITAT);
         moveLoad = false;
         GameplayLog.event(entity, "habitat", "migration food reserved for child={} item={}", child.getUUID(), portion);
@@ -193,26 +196,7 @@ public final class HabitatLife {
         GameplayLog.event(entity,"habitat","pack store={} item={} moved={} stock={}",pile.getBlockPos(),first.getItem(),first.getCount(),pile.food());
         return first.getCount();
     }
-    /** A hungry migrant chews one carried portion after setting any surplus down. */
-    public boolean eatCarried() {
-        var bite = carrying();
-        if (!carryingMoveFood() || !entity.life().canBeginCarriedMeal(bite) || !leaveOneMovePortion()
-                || !entity.life().beginCarriedMeal(HABITAT)) return false;
-        moveLoad = false;
-        GameplayLog.event(entity, "habitat", "carried meal item={} moved=1 carried=0", bite.getItem());
-        return true;
-    }
-    private boolean leaveOneMovePortion() {
-        var stack = carrying();
-        if (stack.getCount() == 1) return true;
-        var surplus = stack.copyWithCount(stack.getCount() - 1);
-        var drop = ItemContact.releaseSupported(entity, surplus, 60);
-        if (drop == null) return false;
-        stack.setCount(1);
-        GameplayLog.event(entity, "habitat", "set down migration surplus item={} count={} drop={}",
-                surplus.getItem(), surplus.getCount(), drop.getUUID());
-        return true;
-    }
+
     public boolean active() { return task!=Task.NONE; }
     public CompoundTag debug(){var tag=plants.debug();tag.putString("Task",task.name());homes.debug(tag);tag.putString("Residence",residence().name());tag.putInt("Wait",wait);
             tag.putInt("Ticks",ticks);if(targetBlock!=null)tag.putString("Target",targetBlock.toShortString());return tag;}
@@ -490,9 +474,19 @@ public final class HabitatLife {
         float energy=entity.life().energy();
         boolean nightOrRain=level().isNight()||level().isRaining();
         double timid=entity.life().personality().temperament().timid();
-        for(int i=0;i<all.size();i++)
-            out.add(offer(all.get(i).id(),all.get(i).target(),homeWant(i<urgent[0],energy,nightOrRain,timid),i));
+        for(int i=0;i<all.size();i++) {
+            var plan=all.get(i);
+            double want=homeWant(i<urgent[0],energy,nightOrRain,timid);
+            if(MEALS.contains(plan.id())&&entity.life().nutrition()<HungerDrive.URGENT)want=Math.max(want,NeedDesire.errand(entity.life().nutrition()));
+            out.add(offer(plan.id(),plan.target(),want,i));
+        }
         return out;
+    }
+    /** The household's food, which a hungry body wants as much as any other food it knows of. */
+    private static final Set<String> MEALS=Set.of("food","granary_take");
+    /** Whether there is a way to the pile's feeding side, as far as this body knows: one it could not get to stays out until something about the way changes. */
+    private boolean wayOpen(ForagePileBlockEntity pile) {
+        return pile==null||!travel.failed()||contact.near(pile)||travel.admits(entity,Vec3.atBottomCenterOf(pile.standCell()));
     }
     private Desire offer(String id,Object target,double desire,int rank) {
         long generation=lookGeneration;
@@ -567,15 +561,15 @@ public final class HabitatLife {
         boolean outing=entity.independence().householdOuting();
         if(hungryAndEmpty()) {
             if(value.hasFoodFor(entity)) {
-                if(!entity.wintering().usesWinterStores()) {
+                if(!entity.wintering().usesWinterStores()&&wayOpen(value.pile())) {
                     var bed=value.bed(entity.getUUID());
-                    out.add(plan("food",bed,()->hungryAndEmpty()&&value.hasFoodFor(entity)&&!entity.wintering().usesWinterStores(),
+                    out.add(plan("food",bed,()->hungryAndEmpty()&&value.hasFoodFor(entity)&&!entity.wintering().usesWinterStores()&&wayOpen(value.pile()),
                             ()->{task=Task.FOOD;targetBlock=bed;ticks=0;return true;}));
                 }
             } else if(!outing) {
                 var meal=peekGranaryTake();
-                if(meal!=null)out.add(plan("granary_take",meal.pile().getBlockPos(),
-                        ()->hungryAndEmpty()&&!value.hasFoodFor(entity)&&!meal.pile().isRemoved(),()->{
+                if(meal!=null&&wayOpen(meal.pile()))out.add(plan("granary_take",meal.pile().getBlockPos(),
+                        ()->hungryAndEmpty()&&!value.hasFoodFor(entity)&&!meal.pile().isRemoved()&&wayOpen(meal.pile()),()->{
                     if(!beginGranary(Task.GRAIN_TAKE,meal.pile()))return false;
                     stealing=meal.stealing();return true;}));
             }
