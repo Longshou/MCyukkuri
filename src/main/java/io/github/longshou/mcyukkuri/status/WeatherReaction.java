@@ -216,7 +216,8 @@ public final class WeatherReaction {
     Stage wouldStart() {
         long now = y.level().getGameTime();
         if (!Reactions.free(y) || y.isPanicking()) return Stage.NONE;
-        if (approachingWater(3) != null) return Stage.FLOOD;
+        // A swimmer wading in for her own hat is going to the water on purpose.
+        if (!y.social().ownsBodyInWater() && approachingWater(3) != null) return Stage.FLOOD;
         if (y.life().leavingFoundShelter()) return Stage.NONE;
         if (bothered()) return pressing() ? Stage.NONE : Stage.RUN;
         if (BehaviorContinuity.emergency(y) || y.life().isSleeping() || !y.onGround()) return Stage.NONE;
