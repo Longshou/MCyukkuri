@@ -45,7 +45,7 @@ body.inbox { font: 16px/1.6 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif
 .inbox .card video.thumb { width: 100%; border-radius: 6px; background: #15171a; }
 .inbox .card img.thumb { width: 100%; max-height: 11rem; object-fit: contain; background: #15171a; border-radius: 6px; }
 .inbox .card h3 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
-.inbox .card .decision { margin: 0; color: #c8c8cc; overflow-wrap: anywhere; }
+.inbox .card .decision { margin: 0; color: #c8c8cc; overflow-wrap: anywhere; white-space: pre-line; }
 .inbox .card .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .inbox .badge { padding: 0 .6rem; border-radius: 999px; font-size: .85rem; background: #4a4020; color: #f3dd9a; }
 .inbox .card[data-status="pass"] .badge { background: #1f4a37; color: #a8e6c8; }
