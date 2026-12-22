@@ -1082,8 +1082,13 @@ def _left_ashore_sever(window):
                 return f'{parent}: a kind attached parent played a severance'
             if not re.search(fam + r'overload left ashore AGAIN child=' + big, window):
                 return f'{parent}: no heavier look back at a child left again'
-            if len(lefts) > 1:
-                return f'{parent}: a parent who never severs set out again for the same refusal ({len(lefts)} departures)'
+            # Hungry with nothing to eat ashore she still crosses to look for food (dd4c5cd46a); any other later departure is the fault.
+            starts = [(m.start(), int(m[1]), m[2]) for m in re.finditer(
+                r'\[intent\][^\n]*uuid=' + owner + r' [^\n]*start id=set_out [^\n]*?hunger=(\d+) land_food=(\w+)', window)]
+            for at, _count, _limit in lefts[1:]:
+                errand = [s for s in starts if s[0] < at]
+                if not errand or errand[-1][1] == 0 or errand[-1][2] == 'true':
+                    return f'{parent}: a parent who never severs set out again for the same refusal ({len(lefts)} departures)'
             if not re.search(fam + r'overload beat start child=' + big + r' verdict=KEEP ferry=true', window):
                 return f'{parent}: left the big child ashore without looking back at it'
             continue
