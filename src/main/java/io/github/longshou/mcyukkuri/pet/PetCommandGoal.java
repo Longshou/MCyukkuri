@@ -55,10 +55,10 @@ public final class PetCommandGoal extends DriveGoal {
     private Command command;
     private Arrival arrival;
     private long begun, startedAt, commandBegan, lureAt, lookingUntil, yawnUntil;
-    private int wait, dwell, lookbacks;
+    private int wait, dwell, lookbacks, comeRing;
     private boolean trailing, distracted, fidgeted, restless, hopOk, scolded, settled, facingWall, bedtime;
     private Entity lure;
-    private Vec3 anchor;
+    private Vec3 anchor, comeOwnerAt;
     /** The farthest a staying pet has been pushed from where it was told to stay. */
     private double drift;
 
@@ -120,6 +120,8 @@ public final class PetCommandGoal extends DriveGoal {
         commandBegan = commands().issued();
         trailing = distracted = fidgeted = settled = facingWall = bedtime = false;
         lookbacks = 0;
+        comeRing = 0;
+        comeOwnerAt = owner.position();
         lookingUntil = yawnUntil = 0;
         lure = null;
         lureAt = begun + CommandMath.LURE_ROLL;
@@ -194,17 +196,29 @@ public final class PetCommandGoal extends DriveGoal {
             pet.getLookControl().setLookAt(owner, 30, 30);
             return;
         }
-        if (pet.distanceToSqr(owner) <= BESIDE * BESIDE) {
+        double arriveDist = comeRing == 0 ? BESIDE : 2.6;
+        if (pet.distanceToSqr(owner) <= arriveDist * arriveDist && (comeRing == 0 || Senses.sees(pet, owner))) {
             arrive();
             return;
         }
-        var stand = SurfaceApproach.beside(pet, owner, 1, 1, 1.5);
-        double speed = hopOk || arrival.speed < 1.15 ? arrival.speed : 1;
-        if (stand == null || SurfaceApproach.walkResult(pet, stand, owner, speed) == SurfaceApproach.Result.BLOCKED) {
-            lost("unreachable");
-            return;
+        if (comeOwnerAt == null || owner.position().distanceToSqr(comeOwnerAt) > 1.0) {
+            comeOwnerAt = owner.position();
+            comeRing = 0;
         }
-        pet.getLookControl().setLookAt(owner, 30, 30);
+        double speed = hopOk || arrival.speed < 1.15 ? arrival.speed : 1;
+        while (comeRing <= 1) {
+            double dist = comeRing == 0 ? 1.0 : 1.8;
+            double maxH = comeRing == 0 ? 1.0 : 1.2;
+            double maxD = comeRing == 0 ? 1.5 : 2.5;
+            var stand = SurfaceApproach.beside(pet, owner, dist, maxH, maxD);
+            if (stand != null && SurfaceApproach.walkResult(pet, stand, owner, speed) != SurfaceApproach.Result.BLOCKED) {
+                pet.getLookControl().setLookAt(owner, 30, 30);
+                return;
+            }
+            // Crowding around the owner (another pet arriving at the same instant) falls back to the wider ring before giving up.
+            comeRing++;
+        }
+        lost("unreachable");
     }
 
     private void arrive() {

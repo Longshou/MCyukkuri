@@ -135,7 +135,7 @@ public final class WheelWait {
             return;
         }
         if (phase == Phase.CLOSING) return;
-        if (("closed".equals(reason) || "profile".equals(reason)) && attended) {
+        if (("closed".equals(reason) || "profile".equals(reason) || "yard".equals(reason)) && attended) {
             beginClosing(reason);
             return;
         }
@@ -149,7 +149,13 @@ public final class WheelWait {
 
     /** Urgent needs end the wait rather than hold the body: the reason names the visible behaviour that takes over. */
     public void yieldTo(String why) {
-        if (phase != Phase.NONE) end("yielded_" + why);
+        if (phase == Phase.NONE) return;
+        // Starvation or urgent bodily needs give the player a visible sign why the pet broke off waiting (danger/pain show their own panic).
+        if ("need".equals(why) && attended) {
+            var p = player();
+            body.showReaction("teary", "", FaceRules.Tier.SHORT, p);
+        }
+        end("yielded_" + why);
     }
 
     /**
@@ -167,12 +173,19 @@ public final class WheelWait {
             return;
         }
         boolean own = isOwnPet(p);
-        if (!withinReach(p, own)) { end("player_left"); return; }
+        if (!withinReach(p, own)) {
+            if (attended) beginClosing("player_left");
+            else end("player_left");
+            return;
+        }
         if (perceivedWhileWaiting(p, own)) {
             unseenSince = -1;
         } else {
             if (unseenSince < 0) unseenSince = now;
-            if (now - unseenSince >= WheelWaitMath.OCCLUSION_GRACE) end("out_of_sight");
+            if (now - unseenSince >= WheelWaitMath.OCCLUSION_GRACE) {
+                if (attended) beginClosing("out_of_sight");
+                else end("out_of_sight");
+            }
         }
     }
 
@@ -187,13 +200,18 @@ public final class WheelWait {
         return null;
     }
 
-    /** Called by {@code WheelWaitGoal.start()}: the body is now held; a command pose is dropped so it can look up. */
+    /** Called by {@code WheelWaitGoal.start()}: the body is now held; leisure activities and command poses stop so it can look up. */
     public void goalStarted() {
         if (phase != Phase.ATTENDING || attended) return;
         attended = true;
         long now = body.level().getGameTime();
+        if (body.dailyLife().active()) {
+            String activity = body.dailyLife().activity();
+            body.dailyLife().stop();
+            GameplayLog.event(body, "interaction", "wheel_wait interrupted activity={} player={}", activity, playerId);
+        }
         if (body.isCommandPlaying()) body.playAction("idle");
-        String face = WheelWaitMath.openingFace(subject);
+        String face = AnswerBeat.closedIfMouthFull(WheelWaitMath.openingFace(subject), WheelAnswers.mouthOccupied(body));
         if (!face.isEmpty()) body.showReaction(face, "", FaceRules.Tier.SHORT);
         GameplayLog.event(body, "interaction", "wheel_wait attending after={} deferred={} player={}",
                 now - beganAt, deferred.isEmpty() ? "none" : deferred, playerId);
@@ -284,7 +302,9 @@ public final class WheelWait {
             return;
         }
         if (departureStand == null) {
-            end("wandered_off");
+            // Nowhere clear to walk off to: finish with the visible closing beat instead of cutting silently.
+            phase = Phase.QUESTIONED;
+            beginClosing("wandered_off");
             return;
         }
         if (!departureStarted) {
@@ -303,7 +323,7 @@ public final class WheelWait {
             end("wandered_off");
             return;
         }
-        if (now >= leavingDeadline) {
+        if (result == SurfaceApproach.Result.BLOCKED || now >= leavingDeadline) {
             SurfaceApproach.halt(body);
             GameplayLog.event(body, "interaction", "wheel_wait left reason={} ticks={} player={}",
                     result == SurfaceApproach.Result.BLOCKED ? "blocked" : "timeout",
@@ -363,6 +383,8 @@ public final class WheelWait {
         if (body.pet().busy()) return "session";
         if (body.pet().care().walk().towed()) return "towed";
         if (BehaviorContinuity.danger(body)) return "danger";
+        var control = BehaviorContinuity.control(body);
+        if (control != null) return control.name().toLowerCase(java.util.Locale.ROOT);
         if (body.life().hasUrgentNeed()) return "need";
         return null;
     }
