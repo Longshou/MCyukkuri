@@ -19,7 +19,7 @@ class RuleReactionTest {
     private static final Temperament SHARP_CLINGING = new Temperament(85, 70, 30, 85, 60);
     private static final String GLAD = "permit_glad";
     /** Blank or uncanny faces banned from the redesigned house-rule performances. */
-    private static final Set<String> BANNED_FACES = Set.of("look_down", "pursed", "endure");
+    private static final Set<String> BANNED_FACES = Set.of("look_down", "pursed", "endure", "puff", "puff_open", "puff_teary");
 
     private static List<String> names(List<RuleReaction.Beat> beats) { return beats.stream().map(RuleReaction.Beat::name).toList(); }
 
@@ -42,7 +42,7 @@ class RuleReactionTest {
         assertEquals("shy_peek", choose(true, .45, 17, 0, BOLD, GLAD).get(0).face());
         var fearful = choose(true, .7, 92, 40, TIMID, GLAD);
         assertEquals(List.of("loosen_shy", "loosen_thanks"), names(fearful));
-        assertEquals("teary_smile", fearful.get(1).face());
+        assertEquals("relieved", fearful.get(1).face());
     }
 
     @Test void loosenedWithNoUrgeUsesCalmRuleLoosenLine() {
@@ -52,11 +52,11 @@ class RuleReactionTest {
         assertFalse(beats.get(0).toward());
     }
 
-    @Test void tightenedPressingDisobedientPuffsProtestsThenYieldsAshamed() {
+    @Test void tightenedPressingDisobedientSulksThenYieldsAshamed() {
         var beats = choose(false, .9, 17, 0, BOLD, GLAD);
-        assertEquals(List.of("tighten_puff", "tighten_yield"), names(beats));
+        assertEquals(List.of("tighten_sulk", "tighten_yield"), names(beats));
         assertEquals(YukkuriAction.SULK, beats.get(0).action(), "a sulk at its owner's rule is no puff (M1)");
-        assertEquals("puff_open", beats.get(0).face());
+        assertEquals("annoyed", beats.get(0).face());
         assertEquals("rule_sulk", beats.get(0).event());
         assertEquals(YukkuriAction.DROOP, beats.get(1).action());
         assertEquals("ashamed", beats.get(1).face());
@@ -111,7 +111,7 @@ class RuleReactionTest {
 
         var sympathy = witness(false, true, .8, 30, 0, SHARP_CLINGING);
         assertEquals(List.of("witness_sympathy"), names(sympathy));
-        assertEquals("confused_small", sympathy.get(0).face());
+        assertEquals("concerned", sympathy.get(0).face());
         assertTrue(sympathy.get(0).toward());
     }
 

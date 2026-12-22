@@ -60,6 +60,8 @@ public enum Cue {
     OWNER_SCOLD(28, null, true),
     /** The owner strokes one pet: seen by housemates facing it, heard only as a murmur at arm's length, never wakes a sleeper. */
     OWNER_ATTENDS(8, null, false),
+    /** An owner walking (not sneaking) close behind a pet: mild footsteps scaled by how absorbed the pet is, never wakes a sleeper. */
+    OWNER_STEP(4.5, null, false),
     /** A gate, door or trapdoor swinging open, or a block broken out: a hungry body that searched its ground out tries it again (settlement/ForageGoal). */
     WAY_OPENED(8, null, false),
     /** A broken (非油症) body screaming while it trembles: heard within 8 blocks, halved through walls; it only unsettles a calm listener (mind/MindLife#heard). */

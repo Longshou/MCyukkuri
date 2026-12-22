@@ -61,7 +61,7 @@ public final class RuleReaction {
         }
         var shy = new Beat("loosen_shy", YukkuriAction.SHY, drive >= FLUSHED ? "flushed_smile" : "shy_peek", glad, HELD, true);
         if (fear >= AFRAID) {
-            return List.of(shy, new Beat("loosen_thanks", YukkuriAction.BOW, "teary_smile", "rule_grateful", SHORT, false));
+            return List.of(shy, new Beat("loosen_thanks", YukkuriAction.BOW, "relieved", "rule_grateful", SHORT, false));
         }
         return List.of(shy);
     }
@@ -72,8 +72,8 @@ public final class RuleReaction {
         }
         if (drive >= PRESSING && obedience < OBEDIENT) {
             return List.of(
-                    // A sulk at its own owner's rule is a sulky twist, not a puff: the puff is a threat (M1).
-                    new Beat("tighten_puff", YukkuriAction.SULK, "puff_open", "rule_sulk", SHORT, false),
+                    // A sulk at its own owner's rule is an annoyed pout, never a puff: the puff is a threat (M1).
+                    new Beat("tighten_sulk", YukkuriAction.SULK, "annoyed", "rule_sulk", SHORT, false),
                     new Beat("tighten_yield", YukkuriAction.DROOP, "ashamed", "rule_yield", HELD, false));
         }
         if (drive < NOTICES) {
@@ -111,7 +111,7 @@ public final class RuleReaction {
         // a stake. An attached one with a stake looks at the housemate with sympathy, the rest glance up at the owner.
         boolean stake = witnessHasRule && drive >= .5;
         if (stake && temper.attached() >= .5)
-            return List.of(new Beat("witness_sympathy", YukkuriAction.DROOP, "confused_small", "rule_witness_wary", SHORT, true));
+            return List.of(new Beat("witness_sympathy", YukkuriAction.DROOP, "concerned", "rule_witness_wary", SHORT, true));
         if (fear >= WARY_FEAR || stake && temper.timid() >= .65)
             return List.of(new Beat("witness_wary", YukkuriAction.SHY, "confused_small", "rule_witness_wary", SHORT, false));
         return List.of();
@@ -129,7 +129,7 @@ public final class RuleReaction {
             default -> "rule_hold";
         };
         if (fear >= WARY_FEAR || (temper.timid() >= .65 && pressure >= .5)) {
-            return new Beat("hold_wary", YukkuriAction.SHY, fear >= AFRAID ? "afraid" : "confused_small", event, HOLD_TICKS, false);
+            return new Beat("hold_wary", YukkuriAction.SHY, fear >= AFRAID ? "afraid" : "anxious_wait", event, HOLD_TICKS, false);
         }
         if (pressure >= .6 && obedience < OBEDIENT) {
             return new Beat("hold_reluctant", YukkuriAction.DROOP, "down_angry", event, HOLD_TICKS, false);

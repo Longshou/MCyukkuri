@@ -19,7 +19,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -69,6 +68,21 @@ public final class Senses {
 
     public static boolean sees(YukkuriEntity body, Entity target, Cue.Need need) {
         return sight(body, target, need) != Sight.Line.HIDDEN;
+    }
+
+    /** An entity seen strictly inside the forward view cone (no all-round {@link Sight#NEAR} shortcut, so a sneaking figure right behind goes unseen). */
+    public static boolean seesInCone(YukkuriEntity body, Entity target) {
+        if (body.level() != target.level() || !awake(body)) return false;
+        var personality = body.life().personality();
+        double facing = body.getViewVector(1).dot(target.getBoundingBox().getCenter().subtract(body.getEyePosition()).normalize());
+        boolean ahead = Sight.watching(body.component(YukkuriComponents.VIGILANCE).active(), personality.boldness(), facing);
+        double range = Sight.range(personality.intelligence(), false, personality.boldness(), ahead);
+        double coneCos = Sight.coneCos(personality.boldness(), body.isPanicking());
+        if (body.distanceToSqr(target.getBoundingBox().getCenter()) > range * range || facing < coneCos - 1e-9) return false;
+        var eye = body.getEyePosition();
+        var end = target.getEyePosition();
+        var hit = body.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body));
+        return hit.getType() == HitResult.Type.MISS || GlassSight.glassHit(body, eye, end, hit) != null;
     }
 
     /** The same entity sight used by {@link #sees}, with the intervening glass distinguished from a clear ray. */
@@ -174,15 +188,20 @@ public final class Senses {
      * hard of hearing, or behind glass, does not hear). The one hearing check for a sound that must be heard to be answered.
      */
     public static boolean hears(YukkuriEntity body, Vec3 at, BlockPos accept, Cue cue) {
-        if (!body.isAlive() || body.body().dying()) return false;
+        return hears(body, at, accept, cue, 1.0);
+    }
+
+    /** As {@link #hears(YukkuriEntity, Vec3, BlockPos, Cue)}, scaling carry by {@code scale} (e.g. how absorbed the listener is). */
+    public static boolean hears(YukkuriEntity body, Vec3 at, BlockPos accept, Cue cue, double scale) {
+        if (!body.isAlive() || body.body().dying() || scale <= 0) return false;
         boolean asleep = !awake(body);
         if (asleep && !cue.loud) return false; // a mild sound does not wake a sleeper, so it cannot be answered in its sleep
         var personality = body.life().personality();
         boolean salient = felt(body, cue.need), panicking = body.isPanicking();
         double distance = body.distanceToSqr(at);
-        if (!Hearing.audible(Hearing.radius(cue.loudness, personality.boldness(), salient, asleep, panicking, 0), distance)) return false;
+        if (!Hearing.audible(Hearing.radius(cue.loudness * scale, personality.boldness(), salient, asleep, panicking, 0), distance)) return false;
         int layers = layers(body.level(), at, accept, body);
-        return Hearing.audible(Hearing.radius(cue.loudness, personality.boldness(), salient, asleep, panicking, layers), distance);
+        return Hearing.audible(Hearing.radius(cue.loudness * scale, personality.boldness(), salient, asleep, panicking, layers), distance);
     }
 
     /** Every yukkuri within the longest carry of the cue (any ear), for the caller to ask {@link #hears} of each. */
@@ -236,7 +255,6 @@ public final class Senses {
     private static boolean wall(Level level, BlockPos pos) {
         var state = level.getBlockState(pos);
         if (state.is(BlockTags.LEAVES)) return false; // foliage lets a voice through
-        return state.isCollisionShapeFullBlock(level, pos) || state.is(Tags.Blocks.GLASS_PANES) || state.getBlock() instanceof DoorBlock && !state.getValue(DoorBlock.OPEN)
-                || state.getBlock() instanceof FenceGateBlock && !state.getValue(FenceGateBlock.OPEN);
+        return state.isCollisionShapeFullBlock(level, pos) || state.is(Tags.Blocks.GLASS_PANES) || state.getBlock() instanceof DoorBlock && !state.getValue(DoorBlock.OPEN);
     }
 }

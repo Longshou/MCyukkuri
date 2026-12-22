@@ -54,10 +54,10 @@ public final class Conscience {
     private static final int ANSWER_DEBOUNCE = 16;
     /** A secret act this fresh (ten seconds) is still being committed: the owner's voice or hand on the pet stops it and is the catch. */
     private static final int ACTIVE_BREACH = 200;
-    /** Closer than this (four blocks) the pet cannot fail to notice an owner who sees it, whichever way it faces. */
-    private static final double CLOSE_SQ = 16;
     /** A catch is remembered as unresolved for a day. */
     private static final int DAY = 24000;
+    private UUID lastOwnerId;
+    private net.minecraft.world.phys.Vec3 lastOwnerPos;
     private long catchAt = -1;
     /** How the pending catch is staged: by sight, owned up or slipped under questioning, or a denial broken (see {@link Penance.Entrance}). */
     private Penance.Entrance catchEntrance = Penance.Entrance.CAUGHT;
@@ -309,51 +309,25 @@ public final class Conscience {
     private void showRuleBeat(Answer answer, int index, int delay) {
         long since = now();
         holdRuleAnswer(answer.owner(), delay + RETRY_TICKS);
-        PetScenes.await(pet, since + delay, since + delay + NEXT_PATIENCE, expired -> tryRuleBeat(answer, index, since, expired));
-    }
-
-    /** True when the beat is settled (shown, given up, or stale), false while it still waits. */
-    private boolean tryRuleBeat(Answer answer, int index, long since, boolean expired) {
-        var owner = answer.owner();
-        if (!pet.isAlive() || !pet.pet().calm() || !pet.pet().ownedBy(owner.getUUID()) || policy.version() != answer.version()) {
-            clearAnswerHold();
-            return true;
-        }
         var beat = answer.beats().get(index);
-        if (!expired && pet.nextSpeech(2) > now()) {
-            holdRuleAnswer(owner, RETRY_TICKS);
-            return false;
-        }
-        long waited = now() - since;
-        String line = BadgeSocial.reactionLine(pet, beat.event(), owner);
-        holdRuleAnswer(owner, beat.ticks() + 20);
-        pet.getLookControl().setLookAt(owner, 30, 30);
-        var lineDone = new boolean[1];
-        boolean shown = pet.showWithDeferredLine(beat.action(), beat.ticks(), beat.face(), line,
-                FaceRules.Tier.ofTicks(beat.ticks()), 2, said -> {
-                    lineDone[0] = true;
-                    GameplayLog.event(pet, "rules", "rule reaction speech beat={} event={} tick={} holdEnd={} spoken={}",
-                            beat.name(), line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken());
-                });
-        if (!shown) {
-            if (!expired) {
-                holdRuleAnswer(owner, RETRY_TICKS);
-                return false;
-            }
-            clearAnswerHold();
-            GameplayLog.event(pet, "rules", "rule reaction rule={} change={} beat={} face={} line={} shown=false waited={}",
-                    answer.rule().key(), answer.change(), beat.name(), beat.face(), beat.event(), waited);
-            return true;
-        }
-        pet.pet().expectBeat("rule_" + beat.name(), beat.event(), beat.name());
-        GameplayLog.event(pet, "rules", "rule reaction rule={} change={} beat={} face={} line={} shown=true waited={}",
-                answer.rule().key(), answer.change(), beat.name(), beat.face(), beat.event(), waited);
-        var glance = answer.partner();
-        if (beat.toward() && glance != null) {
-            PetScenes.later(pet, beat.ticks(), () -> { if (pet.isAlive() && glance.isAlive()) pet.pet().glanceAt(glance, 40); });
-        }
-        if (index + 1 < answer.beats().size()) nextRuleBeat(answer, index + 1, lineDone, beat.ticks() + BEAT_GAP);
-        return true;
+        long deadline = since + delay + NEXT_PATIENCE;
+        PetScenes.await(pet, since + delay, deadline, expired -> tryBeat(
+                beat, answer.owner(), answer.owner(),
+                () -> pet.isAlive() && pet.pet().calm() && pet.pet().ownedBy(answer.owner().getUUID()) && policy.version() == answer.version(),
+                expired, deadline, since,
+                (said, spoken) -> GameplayLog.event(pet, "rules",
+                        "rule reaction speech beat={} event={} tick={} holdEnd={} spoken={}",
+                        beat.name(), said.line(), said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), spoken),
+                (shown, waited) -> GameplayLog.event(pet, "rules",
+                        "rule reaction rule={} change={} beat={} face={} line={} shown={} waited={}",
+                        answer.rule().key(), answer.change(), beat.name(), beat.face(), beat.event(), shown, waited),
+                lineDone -> {
+                    var glance = answer.partner();
+                    if (beat.toward() && glance != null) {
+                        PetScenes.later(pet, beat.ticks(), () -> { if (pet.isAlive() && glance.isAlive()) pet.pet().glanceAt(glance, 40); });
+                    }
+                    if (index + 1 < answer.beats().size()) nextRuleBeat(answer, index + 1, lineDone, beat.ticks() + BEAT_GAP);
+                }));
     }
 
     /** The next beat starts once the one before it has said its line and the shared speech clock is free, so its own line is heard. */
@@ -369,6 +343,66 @@ public final class Conscience {
             showRuleBeat(answer, index, 0);
             return true;
         });
+    }
+
+    private record BeatLine(String line, long tick, long holdEnd) {}
+
+    /**
+     * Unified runner for rule-change, witness, and bystander beats: gates on {@code nextSpeech(2)}, holds at least
+     * {@link FaceRules.Tier#MEDIUM} so deferred speech always fits, and retries or drops the beat together with its line
+     * if the line could not be spoken (never leaving a half-played silent beat).
+     */
+    private boolean tryBeat(RuleReaction.Beat beat, Player lineOwner, LivingEntity focus,
+                            java.util.function.BooleanSupplier valid, boolean expired, long deadline, long since,
+                            java.util.function.BiConsumer<BeatLine, Boolean> logSpeech,
+                            java.util.function.BiConsumer<Boolean, Long> logShown,
+                            java.util.function.Consumer<boolean[]> onStarted) {
+        if (!valid.getAsBoolean()) {
+            clearAnswerHold();
+            return true;
+        }
+        if (!expired && pet.nextSpeech(2) > now()) {
+            holdRuleAnswer(focus, RETRY_TICKS);
+            return false;
+        }
+        long waited = now() - since;
+        String line = BadgeSocial.reactionLine(pet, beat.event(), lineOwner);
+        holdRuleAnswer(focus, beat.ticks() + 20);
+        pet.getLookControl().setLookAt(focus, 30, 30);
+        var tier = beat.ticks() >= 160 ? FaceRules.Tier.LONG : FaceRules.Tier.MEDIUM;
+        var lineDone = new boolean[1];
+        boolean shown = pet.showWithDeferredLine(beat.action(), beat.ticks(), beat.face(), line, tier, 2, said -> {
+            logSpeech.accept(new BeatLine(line, said.tick(), said.holdEnd()), said.spoken());
+            if (said.spoken()) {
+                lineDone[0] = true;
+                logShown.accept(true, waited);
+                onStarted.accept(lineDone);
+                return;
+            }
+            // Drop the half-played pose together with its unspoken line, then retry if within the deadline.
+            if (!pet.isPanicking() && !inPenance() && !catchPending() && pet.reactionAction() == beat.action()) {
+                pet.cancelReaction();
+            }
+            if (now() < deadline && valid.getAsBoolean()) {
+                holdRuleAnswer(focus, RETRY_TICKS);
+                PetScenes.await(pet, now() + RETRY_TICKS, deadline,
+                        exp -> tryBeat(beat, lineOwner, focus, valid, exp, deadline, since, logSpeech, logShown, onStarted));
+            } else {
+                clearAnswerHold();
+                logShown.accept(false, waited);
+            }
+        });
+        if (!shown) {
+            if (!expired) {
+                holdRuleAnswer(focus, RETRY_TICKS);
+                return false;
+            }
+            clearAnswerHold();
+            logShown.accept(false, waited);
+            return true;
+        }
+        pet.pet().expectBeat("rule_" + beat.name(), beat.event(), beat.name());
+        return true;
     }
 
     /**
@@ -389,52 +423,25 @@ public final class Conscience {
             return;
         }
         if (!PetScenes.ready(pet, "rule_witness", 200)) return;
-        showWitnessBeat(owner, target, rule, change, targetVersion, beats.get(0));
-    }
-
-    private void showWitnessBeat(Player owner, YukkuriEntity target, HouseRule rule, String change, int targetVersion,
-                                 RuleReaction.Beat beat) {
-        long since = now();
-        PetScenes.await(pet, since, since + NEXT_PATIENCE, expired -> tryWitnessBeat(owner, target, rule, change, targetVersion, beat, expired));
-    }
-
-    /** True when the beat is settled (shown, given up, or stale), false while it waits for the speech clock or a free face. */
-    private boolean tryWitnessBeat(Player owner, YukkuriEntity target, HouseRule rule, String change, int targetVersion,
-                                   RuleReaction.Beat beat, boolean expired) {
-        if (!pet.isAlive() || !pet.pet().calm() || !pet.pet().ownedBy(owner.getUUID()) || !target.isAlive()
-                || target.pet().conscience().ruleVersion() != targetVersion) {
-            clearAnswerHold();
-            return true;
-        }
-        if (!pet.quiet() && !expired) {
-            holdRuleAnswer(beat.toward() ? target : owner, RETRY_TICKS);
-            return false;
-        }
+        var beat = beats.get(0);
         LivingEntity focus = beat.toward() ? target : owner;
-        String line = BadgeSocial.reactionLine(pet, beat.event(), owner);
-        holdRuleAnswer(focus, beat.ticks() + 15);
-        pet.getLookControl().setLookAt(focus, 30, 30);
-        boolean shown = pet.showWithDeferredLine(beat.action(), beat.ticks(), beat.face(), line,
-                FaceRules.Tier.ofTicks(beat.ticks()), 2, said -> GameplayLog.event(pet, "rules",
+        long since = now(), deadline = since + NEXT_PATIENCE;
+        PetScenes.await(pet, since, deadline, expired -> tryBeat(
+                beat, owner, focus,
+                () -> pet.isAlive() && pet.pet().calm() && pet.pet().ownedBy(owner.getUUID())
+                        && target.isAlive() && target.pet().conscience().ruleVersion() == targetVersion,
+                expired, deadline, since,
+                (said, spoken) -> GameplayLog.event(pet, "rules",
                         "rule witness speech beat={} event={} tick={} holdEnd={} spoken={} target={}",
-                        beat.name(), line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken(), target.getUUID()));
-        if (!shown) {
-            if (!expired) {
-                holdRuleAnswer(focus, RETRY_TICKS);
-                return false;
-            }
-            clearAnswerHold();
-            GameplayLog.event(pet, "rules", "rule witness rule={} change={} beat={} face={} line={} shown=false target={}",
-                    rule.key(), change, beat.name(), beat.face(), beat.event(), target.getUUID());
-            return true;
-        }
-        pet.pet().expectBeat("rule_" + beat.name(), beat.event(), beat.name());
-        GameplayLog.event(pet, "rules", "rule witness rule={} change={} beat={} face={} line={} shown=true target={}",
-                rule.key(), change, beat.name(), beat.face(), beat.event(), target.getUUID());
-        if (beat.toward()) {
-            PetScenes.later(pet, beat.ticks() / 2, () -> { if (pet.isAlive() && owner.isAlive()) pet.getLookControl().setLookAt(owner, 30, 30); });
-        }
-        return true;
+                        beat.name(), said.line(), said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), spoken, target.getUUID()),
+                (shown, waited) -> GameplayLog.event(pet, "rules",
+                        "rule witness rule={} change={} beat={} face={} line={} shown={} target={}",
+                        rule.key(), change, beat.name(), beat.face(), beat.event(), shown, target.getUUID()),
+                ignored -> {
+                    if (beat.toward()) {
+                        PetScenes.later(pet, beat.ticks() / 2, () -> { if (pet.isAlive() && owner.isAlive()) pet.getLookControl().setLookAt(owner, 30, 30); });
+                    }
+                }));
     }
 
     /**
@@ -508,59 +515,38 @@ public final class Conscience {
     }
 
     private void bystanderReact(LivingEntity owner, YukkuriEntity target, HouseRule rule, String eventName, boolean punished, boolean blow) {
-        if (!pet.isAlive() || !pet.pet().calm() || !pet.pet().ownedBy(owner.getUUID()) || taking(owner)) return;
+        if (!pet.isAlive() || !pet.pet().calm() || !pet.pet().ownedBy(owner.getUUID()) || taking(owner)) {
+            String reason = !pet.isAlive() ? "dead" : !pet.pet().calm() ? "not_calm"
+                    : !pet.pet().ownedBy(owner.getUUID()) ? "owner_changed" : "taking";
+            GameplayLog.event(pet, "rules", "bystander skipped event={} rule={} reason={} target={}",
+                    eventName, rule == null ? "-" : rule.key(), reason, target.getUUID());
+            return;
+        }
         var beat = RuleReaction.bystander(punished, blow, pet.pet().obedience(),
                 pet.life().personality().fear(owner.getUUID()), pet.life().personality().temperament());
-        showBystanderBeat(owner, target, rule, eventName, beat);
-    }
-
-    private void showBystanderBeat(LivingEntity owner, YukkuriEntity target, HouseRule rule, String eventName,
-                                   RuleReaction.Beat beat) {
-        long since = now();
-        PetScenes.await(pet, since, since + NEXT_PATIENCE, expired -> tryBystanderBeat(owner, target, rule, eventName, beat, expired));
-    }
-
-    /** True when the beat is settled (shown, given up, or stale), false while it waits for the speech clock or a free face. */
-    private boolean tryBystanderBeat(LivingEntity owner, YukkuriEntity target, HouseRule rule, String eventName,
-                                     RuleReaction.Beat beat, boolean expired) {
-        if (!pet.isAlive() || !pet.pet().calm() || !pet.pet().ownedBy(owner.getUUID()) || taking(owner)) {
-            clearAnswerHold();
-            return true;
-        }
         LivingEntity firstFocus = target.isAlive() ? target : owner;
-        if (!expired && pet.nextSpeech(2) > now()) {
-            holdRuleAnswer(firstFocus, RETRY_TICKS);
-            return false;
-        }
-        String line = BadgeSocial.reactionLine(pet, beat.event(), owner);
-        holdRuleAnswer(firstFocus, beat.ticks() + 15);
-        pet.getLookControl().setLookAt(firstFocus, 30, 30);
-        boolean shown = pet.showWithDeferredLine(beat.action(), beat.ticks(), beat.face(), line,
-                FaceRules.Tier.ofTicks(beat.ticks()), 2, said -> GameplayLog.event(pet, "rules",
+        Player lineOwner = owner instanceof Player player ? player : null;
+        long since = now(), deadline = since + NEXT_PATIENCE;
+        PetScenes.await(pet, since, deadline, expired -> tryBeat(
+                beat, lineOwner, firstFocus,
+                () -> pet.isAlive() && pet.pet().calm() && pet.pet().ownedBy(owner.getUUID()) && !taking(owner),
+                expired, deadline, since,
+                (said, spoken) -> GameplayLog.event(pet, "rules",
                         "bystander speech event={} beat={} line={} tick={} holdEnd={} spoken={} target={}",
-                        eventName, beat.name(), line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken(), target.getUUID()));
-        if (!shown) {
-            if (!expired) {
-                holdRuleAnswer(firstFocus, RETRY_TICKS);
-                return false;
-            }
-            clearAnswerHold();
-            GameplayLog.event(pet, "rules", "bystander reaction event={} rule={} beat={} face={} line={} shown=false target={}",
-                    eventName, rule == null ? "-" : rule.key(), beat.name(), beat.face(), beat.event(), target.getUUID());
-            return true;
-        }
-        pet.pet().expectBeat("rule_" + beat.name(), beat.event(), beat.name());
-        GameplayLog.event(pet, "rules", "bystander reaction event={} rule={} beat={} face={} line={} shown=true target={}",
-                eventName, rule == null ? "-" : rule.key(), beat.name(), beat.face(), beat.event(), target.getUUID());
-        if (beat.toward() && firstFocus != owner) {
-            PetScenes.later(pet, beat.ticks() / 2, () -> {
-                if (pet.isAlive() && owner.isAlive()) {
-                    answerFocus = owner;
-                    pet.getLookControl().setLookAt(owner, 30, 30);
-                }
-            });
-        }
-        return true;
+                        eventName, beat.name(), said.line(), said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), spoken, target.getUUID()),
+                (shown, waited) -> GameplayLog.event(pet, "rules",
+                        "bystander reaction event={} rule={} beat={} face={} line={} shown={} target={}",
+                        eventName, rule == null ? "-" : rule.key(), beat.name(), beat.face(), beat.event(), shown, target.getUUID()),
+                ignored -> {
+                    if (beat.toward() && firstFocus != owner) {
+                        PetScenes.later(pet, beat.ticks() / 2, () -> {
+                            if (pet.isAlive() && owner.isAlive()) {
+                                answerFocus = owner;
+                                pet.getLookControl().setLookAt(owner, 30, 30);
+                            }
+                        });
+                    }
+                }));
     }
 
     public Choice tempted(HouseRule rule, double pressure, double restraint) {
@@ -612,16 +598,44 @@ public final class Conscience {
         catchSlip = false;
     }
 
+    /** How clearly a pet hears footsteps behind her back while absorbed in a secret act, 0-1. */
+    static double stepHearingScale(HouseRule rule) {
+        if (rule == null) return 1.0;
+        return switch (rule) {
+            case NO_SINGING -> .55;
+            case NO_TUB_WHEN_HEALTHY, NO_TUB_WHEN_HURT -> .60;
+            case NO_EATING_UNASKED -> .65;
+            case NO_DANCING -> .70;
+            case NO_BULLYING -> .75;
+            case NO_LEAVING_YARD, NO_SUKKIRI, GIVE_WAY -> .90;
+        };
+    }
+
+    /** True when the owner walked (neither stationary, nor sneaking, nor teleported) since the last check. */
+    private boolean ownerStepping(LivingEntity owner) {
+        var pos = owner.position();
+        boolean sameOwner = owner.getUUID().equals(lastOwnerId);
+        var prev = lastOwnerPos;
+        lastOwnerId = owner.getUUID();
+        lastOwnerPos = pos;
+        if (!sameOwner || prev == null || owner.isShiftKeyDown()) return false;
+        double dx = pos.x - prev.x, dz = pos.z - prev.z;
+        double moveSq = dx * dx + dz * dz;
+        return moveSq > 1e-4 && moveSq < 9.0;
+    }
+
     /**
-     * The owner's own senses on a secret act under way. Only a mutual sight is a catch: the owner sees the pet and the pet sees the
-     * owner (or they are so close it cannot miss them). What the owner sees or hears behind the pet's back is only the owner's
-     * evidence; the pet knows nothing of it and carries on.
+     * The owner's own senses on a secret act under way. Only what the pet actually saw or heard counts as a catch: she notices
+     * an owner inside her sight (a sneaking owner behind her back avoids the close blind-spot sense) or footsteps close behind
+     * when not sneaking. What the owner sees or hears behind the pet's back is only the owner's evidence; the pet carries on.
      */
     private void ownerPerceives(Cue cue) {
         var owner = pet.pet().presentOwner();
         if (owner == null || secret.state(now()) != GuiltState.SECRET) return;
+        boolean stepping = ownerStepping(owner);
         if (HumanSight.sees(owner, pet)) {
-            if (pet.distanceToSqr(owner) <= CLOSE_SQ || Senses.sees(pet, owner)) caught("sight");
+            if (Senses.seesInCone(pet, owner)) caught("sight");
+            else if (stepping && Senses.hears(pet, owner.position(), null, Cue.OWNER_STEP, stepHearingScale(guilt))) caught("heard_steps");
             else noted(OwnerEvidence.SAW_SECRET_ACT, owner);
         } else if (cue != null && Senses.perceives(owner, pet, cue) != null) noted(OwnerEvidence.HEARD_ACT, owner);
     }
@@ -743,14 +757,19 @@ public final class Conscience {
         reacted();
         // The pet does not know it is found out: it shies and mutters to itself, and whatever the owner sees or hears of that is only evidence.
         if (HumanSight.sees(owner, pet)) noted(OwnerEvidence.SAW_AFTERMATH, owner);
-        if (Senses.perceives(owner, pet, Cue.GUILTY_MUTTER) != null) noted(OwnerEvidence.HEARD_MUTTER, owner);
+        String line = BadgeSocial.reactionLine(pet, "rule_guilty_shy", owner);
+        boolean shown;
         if (pet.pet().obedience() < 40 && pet.life().personality().temperament().is(Gate.BOLD)) {
             var away = pet.position().scale(2).subtract(owner.position());
             pet.getLookControl().setLookAt(away.x, pet.getEyeY(), away.z);
-            PetScenes.act(pet, YukkuriAction.TURN, "down_angry", "rule_guilty_shy", 50);
+            shown = pet.showReaction(YukkuriAction.TURN, "down_angry", "", 50, FaceRules.Tier.ofTicks(50));
         } else {
-            PetScenes.act(pet, YukkuriAction.TREMBLE, "afraid", "rule_guilty_shy", 50, owner);
+            pet.getLookControl().setLookAt(owner, 30, 30);
+            shown = pet.showReaction(YukkuriAction.TREMBLE, "afraid", "", 50, FaceRules.Tier.ofTicks(50));
         }
+        if (shown) pet.speakCueThen(line, null, () -> {
+            if (owner.isAlive() && Senses.perceives(owner, pet, Cue.GUILTY_MUTTER) != null) noted(OwnerEvidence.HEARD_MUTTER, owner);
+        });
     }
 
     public Component memory(Player reader) {
@@ -786,6 +805,8 @@ public final class Conscience {
             catchAt = now();
             early = null;
             earlyChild = null;
+            // Stop forbidden singing or dancing on tick 0 so the pet never keeps performing after gasping.
+            if (guilt == HouseRule.NO_SINGING || guilt == HouseRule.NO_DANCING) pet.dailyLife().stop();
             // The face is the pet's from this very tick (the song's or the chewing's face is cut); the goal takes over once the pet is free.
             Performances.play(pet, "fear.caught_rule", Facts.of(""));
             witnessDiscipline(guiltyOwner(), guilt, denied, false);
@@ -1095,6 +1116,8 @@ public final class Conscience {
         early = null;
         earlyChild = null;
         awaitingAnswer = null;
+        lastOwnerId = null;
+        lastOwnerPos = null;
         resetCatch();
     }
 
