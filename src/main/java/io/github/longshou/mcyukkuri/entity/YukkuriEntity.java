@@ -2268,7 +2268,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     void clearRequestedAction() { requestedAction = null; }
-    /** A hit does not cut a supine knock-down clip short: the body is still down and keeps getting up. */
+    /** A hit does not cut a supine knock-down clip short: the body is still down and keeps getting up. BodyRoll itself ends the hat straightening that follows. */
     void clearRequestedActionOnHurt() { if (requestedAction == null || !requestedAction.knockdown()) requestedAction = null; }
     void resetDeathPresentation() { sync().resetDeathPresentation(); }
 

@@ -332,7 +332,9 @@ public final class BodyRoll {
                 }
             }
             case STRAIGHTEN -> {
-                if (supineTicks >= ClipMarkers.of(YukkuriAction.HAT_STRAIGHTEN.id()).length()) stop("recovered");
+                // She is upright again: a hit is felt at once, and the braid does not go on pulling at a hat that is gone.
+                if (!hatPushedBack() || entity.hurtTime > 0) stop("interrupted");
+                else if (supineTicks >= ClipMarkers.of(YukkuriAction.HAT_STRAIGHTEN.id()).length()) stop("recovered");
             }
         }
     }
