@@ -1013,9 +1013,9 @@ public final class DailyLife {
             if (current.rule != null && (current.kind == Kind.SING || current.kind == Kind.DANCE)
                     && leader.life().personality().intelligence() >= 50
                     && !io.github.longshou.mcyukkuri.pet.rules.HumanSight.watching(leader)) {
-                var owner = leader.pet().presentOwner();
-                var away = leader.position().scale(2).subtract(owner != null ? owner.position() : leader.position().add(1, 0, 0));
-                leader.getLookControl().setLookAt(away.x, leader.getEyeY(), away.z);
+                // She does not know where her owner is: a quick glance over either shoulder.
+                double glance = Math.toRadians(leader.yBodyRot + (leader.getRandom().nextBoolean() ? 75 : -75));
+                leader.getLookControl().setLookAt(leader.getX() - Math.sin(glance) * 4, leader.getEyeY(), leader.getZ() + Math.cos(glance) * 4);
                 GameplayLog.event(leader, "rules", "sneak peek rule={} intel={}", current.rule.key(), leader.life().personality().intelligence());
             }
         }
