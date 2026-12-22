@@ -122,9 +122,9 @@ class Chain:
         """Joints at the segment lengths along a dense polyline from its start, or None when the polyline runs out first."""
         J, k = [curve[0]], 0
         for s in self.seg:
-            c = J[-1]
-            while k < len(curve)-1 and np.linalg.norm(curve[k+1]-c) < s: k += 1
-            if k >= len(curve)-1: return None
+            c = J[-1]; away = curve[k+1:]-c; reached = np.sqrt((away*away).sum(1)) >= s
+            if not reached.any(): return None
+            k += int(np.argmax(reached))
             a, d = curve[k], curve[k+1]-curve[k]; f = a-c
             A, B, C = d@d, 2*f@d, f@f-s*s; J.append(a+d*(-B+math.sqrt(max(B*B-4*A*C, 0)))/(2*A))
         return np.array(J)

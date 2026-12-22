@@ -94,6 +94,7 @@ def catalog():
     for event in sounds:
         if event.startswith('ecology.song.'):
             species = event.removeprefix('ecology.song.')
+            if species not in songs: continue  # the hum behind a wall plays these same songs
             path = sound_path(event)
             audio.append(dict(id=event,species=species,age='song',events=['song'],origin='project-original',
                 zh='生态原创哼唱',ja='',url=url(path),duration=songs[species]['duration_seconds'],hash=hashlib.sha256(path.read_bytes()).hexdigest()))

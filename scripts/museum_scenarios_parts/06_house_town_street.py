@@ -3241,7 +3241,7 @@ def _kin_comfort_check(window):
 add('kin_comfort', 'meadow', '受罚后的亲子相依：幼体贴过来安慰低落的亲油', '受罚后的亲子相依安慰',
     '六家自家魔理沙。主人依次训斥其中五只亲油（一只被摘下帽子，一只训斥后被罚回窝），另一只没有孩子的亲油作对照。'
     '亲油挨骂后垂着头发抖，看得见她的自家小油按自己的依恋、胆量和成长来决定要不要凑过去、多久凑过去：依恋高又胆大的很快贴过来，'
-    '胆小但依恋的拖很久才敢过来，不黏人的小油干脆不过来。贴上去后小油贴在亲油身侧，亲油按种族用辫子、鬓发、颊发或翅膀把孩子拢向脸颊（无可用附肢的只靠脸颊和身体相依），情绪平复得比没有孩子的对照亲油快得多'
+    '胆小但依恋的拖很久才敢过来，不黏人的小油干脆不过来。小油贴到亲油身侧，亲油歪身靠过来，用辫子绕过小油把它拢在脸边，两只一起缓缓呼吸，再轻轻松开，之后亲油不再落回哭脸；情绪平复得比没有孩子的对照亲油快得多'
     '（日志 `comfort notice`、`comfort approach`、`embrace`、`eased_by_kin`）。',
     '约 2 分半', [
         *_call_court, *shed(-7, 8),
@@ -3268,7 +3268,7 @@ add('kin_comfort', 'meadow', '受罚后的亲子相依：幼体贴过来安慰�
     # the command ticks: the scold is near 140; the young comes within about 300 ticks of it.
     capture=dict(shots=(150,), sequences=((140, 200, 10), (200, 700, 20)), observe=False,
                  views={'': dict(position=(-3.8, 1.5, -9.5), look_at=(-7, .5, -8),
-                                 criteria='近机位看左上角这一家：主人训斥亲油后她垂着头发抖，不远处的小油看见后走过来贴脸，亲油垂着头靠着孩子。')}),
+                                 criteria='近机位看左上角这一家：主人训斥亲油后她垂着头发抖，不远处的小油看见后走到她身侧贴上，亲油用辫子把它拢在脸边。')}),
     smoke=dict(ticks=3200, commands=_kc_cmds, verify=_kin_comfort_check,
                expect=[r'\[kin\][^\n]*comfort notice child=\d+ parent=\d+ eager=\S+ delay=\d+ ',
                        r'\[kin\][^\n]*comfort notice child=\d+ parent=\d+ eager=\S+ delay=never ',

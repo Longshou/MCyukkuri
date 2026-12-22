@@ -277,6 +277,7 @@ public final class YukkuriSocial implements MotorOwner {
     }
     private void rememberQuarrel(YukkuriEntity peer) {
         quarrelPeer = peer.getUUID();
+        instigated = null; // the jealous one that started this one is named right after (crowdContact)
         quarrelUntil = entity.level().getGameTime() + QUARREL_MEMORY;
         entity.drive().urgent();
         GameplayLog.event(entity, "social", "quarrel recorded peer={} until={}", peer.getUUID(), quarrelUntil);

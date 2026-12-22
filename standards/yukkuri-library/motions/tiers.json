@@ -281,7 +281,9 @@
     "marisa_braid": {"name": ["魔理沙辫子", "有可用辫子的魔理沙"]},
     "chen_tailed": {"name": ["有尾橙", "带尾巴的橙"]},
     "braid_feeders": {"name": ["辫子递食", "能用辫梢送食的形态"]},
-    "patchouli": {"name": ["帕秋莉专属", "只有帕秋莉"]}
+    "patchouli": {"name": ["帕秋莉专属", "只有帕秋莉"]},
+    "hug_limb": {"name": ["右侧能拢抱", "右侧有辫子、侧发、颊发或翅膀能绕过孩子的形态"]},
+    "hug_limb_left": {"name": ["左侧能拢抱", "左侧有侧发、颊发或翅膀能绕过孩子的形态"]}
   },
   "runtime_clips": {
     "first_toilet_stimulated": {"name": ["受激首便", "新生儿被刺激后第一次排便"], "source": "interactions/toilet-contact"},

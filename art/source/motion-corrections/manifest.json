@@ -6,13 +6,13 @@
   "recipe": "standards/yukkuri-library/motions/variants/contact-safe/recipe.json",
   "recipe_sha256": "47650b4358bd3f51d074c014bb90bb3cf786a37f6b5fac698dcada65b6fe946c",
   "author": "standards/yukkuri-library/motions/variants/contact-safe/author.py",
-  "author_sha256": "d7f07df4c8bd4bf4eeab9a7cb8fc34deac818a23bbf94b8f277e0b74094dd3fa",
+  "author_sha256": "d627dacd4a74371a9bda640644f926acf8299e60db3d515031092d927d179a9e",
   "braid_chain": "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py",
   "braid_chain_sha256": "f38b7be6913f7e07f0e36321c5ebe73c3e0c16bf8e426b05990baac7c8c0d80e",
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
-  "lore_recipe_sha256": "eb02dcc5dfe8366e5741dff461610deabfacc492a8d36fd2e89a81544624f25e",
+  "lore_recipe_sha256": "d47f1f191d34fbf25554e1b99c5e2b6ff3accc363fd4783ad975bf8440fc5acf",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
-  "lore_author_sha256": "89171fd6cd92eb3cb5557d8e1676a650b281d1779c4f52162a66b351de8bdbfe",
+  "lore_author_sha256": "1364a8fa9c429711c4a1dad7ac00269ba48e91451a3d19e5b7be73d68e3af8f4",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
   "lore_hat_sha256": "b5bd53e6b0a56f5feda159b1a0acfdfc2028030fe8bd6bda6c0123b4a658950b",
   "hat_vessel": "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
@@ -32,7 +32,7 @@
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "34feb25ec1d9106b5e26f99200e26bfa2dda7b5a5bb7372e031cb657a6cce067",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "0bcb1300287334747bcc62949aeec4d10de3c7da56feaba74f63ebed62cc1b8b",
+  "runtime_sha256": "5141c94c9e2c91d916ad6ca51e60d07054f8ffea60328e1c080afceb0782a792",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
@@ -158,5 +158,5 @@
   "birth_pose": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json",
   "birth_pose_sha256": "ee1635b4ceb6537aa6f6d4a5cf0f11788392c44cf3bb8404ccaeabbe3a62f83a",
   "side_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
-  "side_profile_sha256": "135ac93bfea061eb3a4f61f40c752122119bb9653bfc51219bffa22396ab76ac"
+  "side_profile_sha256": "cfa05c90978138a3e89232725331b41e14285ddcc0f2e5d258c455e461f37a21"
 }

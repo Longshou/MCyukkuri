@@ -22,6 +22,7 @@ EMBRACE_HEIGHT_BAND = .5  # model units; a small young's hat meets the parent's 
 EMBRACE_GIVE = .6  # model units each soft cheek gives in the embrace (project design)
 LIMBS = ('hand_left', 'hand_right', 'predator_wing_left', 'predator_wing_right')  # the side locks, the braid and the wings
 SAMPLE = .05       # seconds between posed samples of the loop
+HOLD_SAMPLE = .2   # the same over the embrace's hold, where the two only breathe
 GRID = 64          # cells of the working grid in height and depth (the depth centred on 0)
 SKIP = ('face_', 'puff_', 'mamu', 'peni')
 STEP = BAND*.4     # surface sample spacing (model units), under half a cell; poses stretch the rest mesh only a little
@@ -65,8 +66,9 @@ def profiles(carry, action, height_band, hold=None, give=0.):
             clip = action+'_'+side
             grid = np.full((int(GRID / height_band), GRID), -np.inf)   # [height][depth + GRID/2]
             start, end = hold or (0, body.raw[clip]['duration'])
-            for i in range(int(round((end-start)/SAMPLE))+1):
-                posed = body.posed(body.palette([(body.clips[clip], start+i*SAMPLE)]))
+            step = HOLD_SAMPLE if hold else SAMPLE
+            for i in range(int(round((end-start)/step))+1):
+                posed = body.posed(body.palette([(body.clips[clip], start+i*step)]))
                 P = np.concatenate([np.einsum('kc,tcd->tkd', w, posed[t]).reshape(-1, 3) for t, w in groups])
                 ys, zs = np.floor(P[:, 1]/height_band).astype(int), np.floor(P[:, 2]/BAND).astype(int)+GRID//2
                 np.maximum.at(grid, (np.clip(ys, 0, grid.shape[0]-1), zs), P[:, 0]*sign)
