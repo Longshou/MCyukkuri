@@ -2228,8 +2228,7 @@ public final class YukkuriLife {
                     if (++cropLook >= 20 && !Grazing.biteCrop(entity, targetBlock)) stopGoal();
                 } else {
                     cropLook = 0;
-                    BlockPos crop = targetBlock; // the walk may ask again while the goal is being torn down
-                    if (!walkTo(crop, 1, () -> Grazing.reachesCrop(entity, crop), 200 - pursuitTicks)) stopGoal();
+                    if (!walkTo(targetBlock, 1, () -> Grazing.reachesCrop(entity, targetBlock), 200 - pursuitTicks)) stopGoal();
                 }
             }
             case TEMPERATURE -> {
@@ -2486,10 +2485,9 @@ public final class YukkuriLife {
     private boolean pitBankReady() {
         boolean resident = entity.settlement().duties().pit().slave();
         if (!resident && targetBlock.getY() <= toiletPitCell.getY()) { stopGoal(); return false; }
-        BlockPos bank = targetBlock; // the walk asks again as it stops, when the trip may already have dropped its cell
-        BooleanSupplier onBank = () -> entity.onGround() && entity.position().subtract(Vec3.atBottomCenterOf(bank)).horizontalDistanceSqr() <= 1.0;
+        BooleanSupplier onBank = () -> entity.onGround() && entity.position().subtract(Vec3.atBottomCenterOf(targetBlock)).horizontalDistanceSqr() <= 1.0;
         if (!onBank.getAsBoolean()) {
-            if (!walkTo(bank, 1, onBank, PIT_TRIP_TICKS - pursuitTicks)) { GroupPits.refuse(entity, "no_path", bank); stopGoal(); }
+            if (!walkTo(targetBlock, 1, onBank, PIT_TRIP_TICKS - pursuitTicks)) { GroupPits.refuse(entity, "no_path", targetBlock); stopGoal(); }
             return false;
         }
         boolean onStand = targetBlock.equals(entity.blockPosition());
@@ -3754,7 +3752,10 @@ public final class YukkuriLife {
         return walkTo(Vec3.atBottomCenterOf(cell), speed, arrived, ticksLeft);
     }
     private boolean walkTo(Vec3 stand, double speed, BooleanSupplier arrived, int ticksLeft) {
-        var result = walk.tick("life_walk", entity, stand, speed, level().getGameTime() + Math.max(1, ticksLeft), arrived);
+        // The walk asks once more as it stops, and the step may have dropped its cell by then: most arrival tests read that cell.
+        boolean aimed = targetBlock != null;
+        var result = walk.tick("life_walk", entity, stand, speed, level().getGameTime() + Math.max(1, ticksLeft),
+                () -> (!aimed || targetBlock != null) && arrived.getAsBoolean());
         boolean routed = result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST;
         if (!routed) walkFailed = true;
         return routed;
