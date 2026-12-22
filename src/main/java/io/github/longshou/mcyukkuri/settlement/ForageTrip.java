@@ -101,7 +101,8 @@ public final class ForageTrip extends DriveGoal {
     private ServerLevel level() { return (ServerLevel) entity.level(); }
 
     // ---- observation (read by the status module and the museum) ----
-    public boolean outing() { return phase != Phase.NONE; }
+    /** A trip a migration suspended is no outing: nothing of it can go on, and it must not keep the parent from the young the march lifts. */
+    public boolean outing() { return phase != Phase.NONE && migrationAllowsForage(); }
     /** The trip survives interruption: the arbiter must also require the actual running Goal. */
     @Nullable public String activity() {
         if (phase == Phase.NONE) return null;

@@ -1299,6 +1299,8 @@ add('colony_mold_exile', 'colony', '聚落驱逐油霉成员', '聚落驱逐油�
     '看附近成员发现油霉后鼓脸施压，患病成员含泪转身、回头道别，离开聚落的日常活动范围后回来央求一次，再次受拒。',
     '约 1–2 分钟', [
         *_mold_outer_den,
+        # The two residents live beside the plaza: a village whose members have homes keeps someone there to turn the sick one away again.
+        *shed(-6, -3), *shed(6, -3),
         box(-8, 0, 8, 8, 0, 25, 'minecraft:short_grass', 'keep'),
         yk('patchouli', -2, 0, 'leader', label='族长', also=('mold_colony_member',), **pair_ready()),
         yk('chen', 0, 1, 'witness', yaw=0, label='近处成员', also=('mold_colony_member',),
@@ -1308,6 +1310,7 @@ add('colony_mold_exile', 'colony', '聚落驱逐油霉成员', '聚落驱逐油�
         f'yukkuri scenario community {sel("leader")} {sel_all("mold_colony_member")}',
         *[f'yukkuri scenario bond {sel(n)} {sel("molded")}' for n in ('leader', 'witness')],
         set_status('molded', 'health.mold', 5)],
+    late=[f'yukkuri scenario home {sel("leader")} ~-6 ~ ~-3', f'yukkuri scenario home {sel("witness")} ~6 ~ ~-3'],
     give=['mcyukkuri:mold_remover'], env=DAY, spot='colony', vantage=(0, 28),
     note='等成员回头被拒后，可用去霉药，再看认识它的成员是否友好接纳。',
     reads=[('读成员名册', 'yukkuri settlement info'),
