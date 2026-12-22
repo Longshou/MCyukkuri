@@ -705,16 +705,23 @@ add('rule_ask_innocent', 'town', '盘问清白的宠物', '盘问清白的宠物
                expect=[r'\[rules\][^\n]*questioned kind=ASK_GOOD state=NONE', r'\[rules\][^\n]*questioned kind=QUESTION state=NONE'],
                forbid=[r'penance begin', r'\[rules\][^\n]*caught rule=', r'disqualified cause=']))
 
+_rule_lie_court = [
+    box(-6, -1, -8, 6, -1, 6, 'minecraft:grass_block'),
+    box(-6, 0, -8, 6, 3, 6, 'minecraft:air'),
+    *(box(-3, 0, z, 3, 0, z, 'minecraft:oak_fence[east=true,west=true]') for z in (-2, 5)),
+    *(box(x, 0, -1, x, 0, 4, 'minecraft:oak_fence[north=true,south=true]') for x in (-3, 3)),
+    # Solid oak wall between the singing yard (z=-1..2) and the owner listening south of it (z=4.5): max eye distance <= 6.2 < 7.0.
+    box(-3, 0, 3, 3, 2, 3, 'minecraft:oak_planks'),
+    block(0, 0, 0, 'mcyukkuri:yukkuri_nest'),
+]
 _rule_lie = _rule_owner(3) + [(12, f'yukkuri scenario owner_at {_rule_pet} watch'), (13, f'yukkuri scenario owner_at {_rule_pet} away'),
                               (13, 'scoreboard players set #ql_heard museum 0'), (13, 'scoreboard players set #ql_done museum 0')]
-# The observer stands behind the pet, facing away, near enough to hear the song (the pet never sees them). Once the song has long been over
-# (15 steps of 20 ticks) they turn up in front of the pet (it greets them first); 160 ticks later they question it twice, 40 ticks apart,
-# scold the one whose lie was broken 200 ticks after the second, still in front of it, and leave once its penance has settled (about 580
-# ticks after that).
+# The observer stands behind the solid south wall (z=4.5, facing away), always within halved through-wall song reach (7.0).
+# Once the song has long been over (17 steps of 20 ticks) they return in front of the pet, question it twice, scold, and leave.
 for _tick in range(100, 6400, 20):
     _rule_lie += [
         (_tick, f'execute if score #ql_heard museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
-        (_tick, f'execute if score #ql_heard museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #ql_heard museum run yukkuri scenario owner_at {_rule_pet} hear'),
+        (_tick, f'execute if score #ql_heard museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #ql_heard museum run tp @p[name=MuseumOperator] ~0.5 ~ ~4.5 0 0'),
         (_tick + 1, 'execute if score #ql_heard museum matches 1.. run scoreboard players add #ql_heard museum 1'),
         (_tick + 2, f'execute if score #ql_heard museum matches 17 run yukkuri scenario owner_at {_rule_pet} watch'),
         (_tick + 3, f'execute if score #ql_heard museum matches 25 run yukkuri scenario care_click {_rule_pet} question'),
@@ -724,11 +731,11 @@ for _tick in range(100, 6400, 20):
 _rule_lie.append((6450, 'yukkuri scenario tool_operator leave'))
 
 add('rule_question_lie', 'town', '禁止唱歌：听见了歌，盘问拆穿谎话', '禁止唱歌：听见了歌，盘问拆穿谎话',
-    '勾选「不准唱歌」，离开院子。在灵梦背后听完它偷唱的歌，等歌唱完后回到它面前，点「严厉盘问」：胆大机灵的灵梦多半编借口否认（偶尔直接招供，认错后再问只会缩），轮盘变成「继续逼问／训斥／弹额头／算了放过」；再点「继续逼问」，你确实听见了歌，当场拆穿，它崩溃认错，等你发落。',
+    '勾选「不准唱歌」，离开院子。绕到南侧实木墙外背对院内听完它偷唱的歌（听见压低的哼唱声、字幕和墙边极淡音符，不透漏原歌或名字），等歌唱完后回到它面前，点「严厉盘问」：胆大机灵的灵梦多半编借口否认（偶尔直接招供，认错后再问只会缩），轮盘变成「继续逼问／训斥／弹额头／算了放过」；再点「继续逼问」，你确实听见了歌，当场拆穿，它崩溃认错，等你发落。',
     '约 2～4 分钟', [
-        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=100, self_control=25, boldness=100, attachment=25,
-                          extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
-        *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 4),
+        *_rule_lie_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=100, self_control=25, boldness=100, attachment=25,
+                             extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
+        *own('rule_pet'), home('rule_pet', 0, 0)], env=DAY, vantage=(0, 5),
     smoke=dict(ticks=6500, commands=_rule_lie, verify=_question_lie, verify_trace=True,
                forbid=[r'penance abandoned', r'secret act interrupted', r'caught rule=no_singing evidence=(?:sight|scold|blow)'],
                expect=[r'\[rules\][^\n]*owner evidence kind=HEARD_ACT rule=no_singing', r'\[rules\][^\n]*questioned kind=QUESTION state=SECRET evidence=true',
