@@ -2007,8 +2007,7 @@ add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '走散判定�
         box(36, 0, -7, 36, 0, 10, 'minecraft:oak_fence'),
         # Earth ridges from alternating sides: the only way east goes round one's south end, the next one's north end, and so on.
         box(-5, 0, -7, -5, 2, 4, 'minecraft:dirt'), box(-5, 3, -7, -5, 3, 4, 'minecraft:grass_block'),
-        box(1, 0, -1, 1, 2, 10, 'minecraft:dirt'), box(1, 3, -1, 1, 3, 10, 'minecraft:grass_block'),
-        box(7, 0, -7, 7, 2, 4, 'minecraft:dirt'), box(7, 3, -7, 7, 3, 4, 'minecraft:grass_block')],
+        box(1, 0, -1, 1, 2, 10, 'minecraft:dirt'), box(1, 3, -1, 1, 3, 10, 'minecraft:grass_block')],
     at_spawn=[home('parent', -18, -1), home('captain', -18, -1), home('scout', -18, -1),
               f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("captain")} {sel("parent")} 15',
@@ -2063,7 +2062,9 @@ add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '目击同伴�
         box(23, 0, -2, 23, 3, 21, 'minecraft:dirt'), box(12, 0, 21, 23, 3, 21, 'minecraft:dirt'),
         box(-15, 0, -2, 22, 0, -2, 'minecraft:oak_fence'),
         box(-15, 0, -2, -15, 0, 2, 'minecraft:oak_fence'),
-        yk('remilia', 17, 16, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=180, nutrition=11.5, energy=95)],
+        # Low leaves at the trail head: whoever gets back under them is out of the hunter's reach.
+        box(-14, 2, -1, -10, 2, 2, 'minecraft:oak_leaves[persistent=true]'),
+        yk('remilia', 17, 16, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=180, nutrition=25, energy=95)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("captain")} 15'],
     env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),
