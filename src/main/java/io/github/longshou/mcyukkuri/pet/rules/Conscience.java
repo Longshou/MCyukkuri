@@ -970,7 +970,8 @@ public final class Conscience {
         holdRuleAnswer(owner, reply.ticks() + 20);
         pet.getLookControl().setLookAt(owner, 30, 30);
         String line = BadgeSocial.reactionLine(pet, reply.event(), owner);
-        boolean shown = pet.showWithDeferredLine(reply.clip(), reply.ticks(), reply.face(), line, FaceRules.Tier.ofTicks(reply.ticks()), 2,
+        var tier = reply.ticks() >= 160 ? FaceRules.Tier.LONG : FaceRules.Tier.MEDIUM;
+        boolean shown = pet.showWithDeferredLine(reply.clip(), reply.ticks(), reply.face(), line, tier, 2,
                 said -> GameplayLog.event(pet, "rules", "question speech beat={} event={} tick={} holdEnd={} spoken={}",
                         reply.name(), line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken()));
         if (!shown && !expired) return false;
