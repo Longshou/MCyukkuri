@@ -345,7 +345,7 @@ final class HumanStreet {
             var level = npc.level();
             for (var stand : BlockPos.withinManhattan(shoo.stand(), 1, 0, 1)) {
                 if (stand.equals(npc.blockPosition()) || !npc.isWithinRestriction(stand) || !level.getFluidState(stand).isEmpty()
-                        || !level.getBlockState(stand.below()).isFaceSturdy(level, stand.below(), Direction.UP)) continue;
+                        || !GarbageBinBlock.sturdyFloor(level, stand.below())) continue;
                 var path = nav.createPath(stand, 0);
                 if (path != null && path.canReach() && path.getNodeCount() <= 4 && nav.moveTo(path, .85)) {
                     cropShooPath = path;
@@ -1362,7 +1362,7 @@ final class HumanStreet {
             var level = npc.level();
             double height = level.getBlockState(cell).getCollisionShape(level, cell).max(Direction.Axis.Y);
             if (Math.abs(height - SeatPose.BOARD) > 1e-3 || !level.getFluidState(cell).isEmpty()
-                    || !level.getBlockState(cell.below()).isFaceSturdy(level, cell.below(), Direction.UP)) return null;
+                    || !GarbageBinBlock.sturdyFloor(level, cell.below())) return null;
             var top = new Vec3(cell.getX() + .5, cell.getY() + height, cell.getZ() + .5);
             double along = (core.x - top.x) * front.getStepX() + (core.z - top.z) * front.getStepZ();
             var facing = ParkSeats.facesFirstNormal(along) ? front : front.getOpposite();
@@ -1477,7 +1477,7 @@ final class HumanStreet {
 
         private boolean dryFooting(BlockPos pos) {
             var level = npc.level();
-            return level.getFluidState(pos).isEmpty() && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
+            return level.getFluidState(pos).isEmpty() && GarbageBinBlock.sturdyFloor(level, pos.below());
         }
 
         private boolean readyForHalf(YukkuriEntity pet) {
@@ -1717,7 +1717,7 @@ final class HumanStreet {
             for (var pos : BlockPos.withinManhattan(npc.blockPosition(), 5, 1, 5)) {
                 if (!npc.isWithinRestriction(pos) || !npc.level().hasChunkAt(pos) || npc.level().canSeeSky(pos)
                         || !npc.level().getFluidState(pos).isEmpty()
-                        || !npc.level().getBlockState(pos.below()).isFaceSturdy(npc.level(), pos.below(), Direction.UP)) continue;
+                        || !GarbageBinBlock.sturdyFloor(npc.level(), pos.below())) continue;
                 var stand = Vec3.atBottomCenterOf(pos);
                 if (!npc.level().noCollision(npc, npc.getBoundingBox().move(stand.subtract(npc.position())))) continue;
                 if (route(stand)) return true;
@@ -2238,7 +2238,7 @@ final class HumanStreet {
 
         private boolean trySide(Vec3 side) {
             var stand = BlockPos.containing(npc.position().add(side.scale(1.5)));
-            if (!npc.isWithinRestriction(stand) || !npc.level().getBlockState(stand.below()).isFaceSturdy(npc.level(), stand.below(), Direction.UP)) return false;
+            if (!npc.isWithinRestriction(stand) || !GarbageBinBlock.sturdyFloor(npc.level(), stand.below())) return false;
             return route(Vec3.atBottomCenterOf(stand));
         }
 
