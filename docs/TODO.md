@@ -83,7 +83,7 @@
 
 - 对饲主专属害怕（`discipline_course`、`pet_sandbox_yard`）：已接入待试玩（wp-pet-discipline-1222）。11-29：「对于饲主的害怕相关反应似乎没有经过优化，有时候就像陌生人一样……宠物油作为相对独立的存在，有很多地方都要特别设计」。修法（f210e9479）：`SocialDisposition` 共读主人恐惧依恋，抱/打不触发领地；本包补全 `OwnerFear` 连续关系（亲昵／矛盾想近不敢近／疏离／崩坏），并将迎接、轻抚、抱起、退避、牵绳、教学、目击工具、护崽统一接到 `OwnerFear` 畏惧度，补 `owner_welcome_torn`／`gentle_owner_torn`／`gentle_owner_flinch` 台词配音。
 
-- 12-01 新演出台词（`pet_sandbox_yard`、`discipline_course`）：已接入待试玩（wp-pet-voices-1222）。12-04：「需要有大量互动 还有多样化的语音台词」。修法（a96843884a）：宠物对饲主的日常、照料、家规、盘问、护短、迎接与怕主事件按种族、年龄、性格各写台词并全部配音。未做：`beg_*`、`elope_*`、`badge_plaza_*` 仍只有各种族共用台词。
+- 12-01 新演出台词（`pet_sandbox_yard`、`discipline_course`）：已接入待试玩（wp-pet-voices-1222、wp-pet-lines2-1223）。12-04：「需要有大量互动 还有多样化的语音台词」。修法：宠物日常、照料、家规、盘问、护短、迎接、怕主、讨食（`beg_*`）、私奔（`elope_*`）、徽章广场（`badge_plaza_*`）、向路人讨食（`human_food_*`）与小便尿急（`need_toilet_urine`）均已按种族、年龄、性格各写台词并全部配音。
 
 - 共用目击与感知（HS-04 `pet_water`、HS-07 `pet_water_away`、HS-08 `pet_food_walled`、HS-09 `pet_food_empty`）：已接入待试玩（11-24 [8b5466941](https://github.com/Longshou/MCyukkuri/commit/8b5466941)）。11-24：「这个目击才有相应反应的设定，能不能写一个共用的逻辑，避免到处写特判代码。」（听见等同看见）。修法（042a1c58c）：`Senses.witnesses(..., initiator)`、`Senses.sees` 人类观察者、删护崽/窝被袭/哀伤/偷窃私有视线。
 
