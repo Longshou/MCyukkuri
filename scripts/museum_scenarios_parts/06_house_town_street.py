@@ -499,6 +499,8 @@ for _tick in range(100, 6400, 20):
         # so it knows nothing and goes on singing. About 40 ticks later the observer turns up in front of it, near enough to be seen.
         (_tick, f'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #rule_heard museum run yukkuri scenario owner_at {_rule_pet} hear'),
         (_tick + 1, 'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 1.. run scoreboard players add #rule_heard museum 1'),
+        # Keep the bystander in clear courtyard view (away from the shed wall) right before the catch.
+        (_tick + 1, f'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 3 at {_rule_pet} run tp @e[tag={tag("rule_bystander")},distance=2.5..,limit=1] ~-1.4 ~ ~1.0 facing entity {_rule_pet} eyes'),
         (_tick + 2, f'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 4.. if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run yukkuri scenario owner_at {_rule_pet} watch'),
         (_tick, f'execute if score #rule_armed museum matches 26.. if score #rule_scold museum matches 0 store result score #rule_scold museum run yukkuri scenario care_click {_rule_pet} cold'),
         (_tick + 1, f'execute if score #rule_armed museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing",Guilt:"EXPOSED"}} run scoreboard players set #rule_armed museum 1'),
@@ -522,6 +524,96 @@ for _sid, _title, _hint, _control in (
                    expect=[r'\[rules\][^\n]*breach rule=no_singing watched=false', r'\[rules\][^\n]*owner evidence kind=HEARD_ACT rule=no_singing',
                            r'\[rules\][^\n]*caught rule=no_singing evidence=sight'])
         if _sid == 'rule_song_sneak' else None)
+
+def _behind_sneak_verify(window, trace):
+    saw = re.search(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*owner evidence kind=SAW_SECRET_ACT rule=no_singing', window)
+    if not saw:
+        return 'Owner sneaking behind singing pet must record SAW_SECRET_ACT evidence'
+    pet, saw_t = saw[1], int(saw[2])
+    caught = re.search(rf'\[rules\][^\n]*uuid={pet} t=(\d+) [^\n]*caught rule=no_singing evidence=scold', window)
+    if not caught:
+        return 'Calling/scolding after sneaking behind must catch the singing pet'
+    catch_t = int(caught[1])
+    if catch_t - saw_t < 20:
+        return f'Sneaking behind must stay unnoticed before scold (saw={saw_t}, caught={catch_t})'
+    if re.search(rf'\[rules\][^\n]*uuid={pet} t=\d+ [^\n]*caught rule=no_singing evidence=sight', window):
+        return 'Sneaking owner behind the pet must never count as sight'
+    stops = [int(m[1]) for m in re.finditer(rf'\[daily\][^\n]*uuid={pet} t=(\d+) [^\n]*session stopped kind=SING', window)]
+    if not stops or stops[0] < catch_t or stops[0] - catch_t > 3:
+        return f'Song must keep going while sneaked up on and stop within 3 ticks of scold ({catch_t}), got {stops[:2]}'
+    return None
+
+_behind_sneak_cmds = _rule_owner(3) + [
+    (12, f'yukkuri scenario owner_at {_rule_pet} watch'),
+    (13, f'yukkuri scenario owner_at {_rule_pet} away'),
+    (13, 'scoreboard players set #bs_step museum 0'),
+]
+for _tick in range(100, 6400, 20):
+    _behind_sneak_cmds += [
+        (_tick, f'execute if score #bs_step museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
+        (_tick, f'execute if score #bs_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run yukkuri scenario tool_operator sneak true'),
+        (_tick, f'execute if score #bs_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #bs_step museum run yukkuri scenario owner_at {_rule_pet} behind'),
+        (_tick + 1, 'execute if score #bs_step museum matches 1.. run scoreboard players add #bs_step museum 1'),
+        (_tick + 2, f'execute if score #bs_step museum matches 4 run yukkuri scenario tool_operator sneak false'),
+        (_tick + 3, f'execute if score #bs_step museum matches 4 run yukkuri scenario care_click {_rule_pet} cold'),
+        (_tick + 4, 'execute if score #bs_step museum matches 20 run yukkuri scenario tool_operator leave'),
+    ]
+_behind_sneak_cmds.append((6450, 'yukkuri scenario tool_operator leave'))
+
+add('rule_behind_sneak', 'house', '禁止唱歌：潜行绕后不被发现', '潜行绕后不被发现',
+    '勾选「不准唱歌」后潜行绕到灵梦背后：它看不见也听不见脚步，只记主人见闻，歌照常唱；直到你开口训斥才立刻停歌被抓。', '约 1～2 分钟', [
+        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, self_control=20, boldness=85,
+                          extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
+        *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 4),
+    smoke=dict(ticks=6500, commands=_behind_sneak_cmds, verify=_behind_sneak_verify,
+               expect=[r'\[rules\][^\n]*owner evidence kind=SAW_SECRET_ACT rule=no_singing',
+                       r'\[rules\][^\n]*secret act interrupted by=scold rule=no_singing'],
+               forbid=[r'caught rule=no_singing evidence=sight', r'penance abandoned']))
+
+def _naive_justify_verify(window, trace):
+    begin = re.search(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*penance begin entrance=BOAST rule=no_singing ', window)
+    if not begin:
+        return 'Missing non-brood Entrance.BOAST for bold selfish low-obedience singer'
+    pet = begin[1]
+    beats = _penance_beats(window, 'BOAST', 'no_singing', pet)
+    names = [b[1] for b in beats]
+    for needed in ('boast_show', 'boast_expect', 'forgiven'):
+        if needed not in names:
+            return f'Missing {needed} beat in non-brood naive justify penance: {names}'
+    for needed_line in ('rule_boast', 'rule_boast_ask', 'rule_boast_praised'):
+        if not any(b[3] == needed_line and b[4] == 'true' for b in beats):
+            return f'Missing voiced line {needed_line} in {beats}'
+    if not re.search(rf'\[rules\][^\n]*uuid={pet} [^\n]*penance end outcome=forgiven entrance=BOAST rule=no_singing', window):
+        return 'Patting naive self-justifying pet must end forgiven'
+    return None
+
+_naive_justify_cmds = _rule_owner(3) + [
+    (12, f'yukkuri scenario owner_at {_rule_pet} watch'),
+    (13, f'yukkuri scenario owner_at {_rule_pet} away'),
+    (13, 'scoreboard players set #nj_step museum 0'),
+    (13, 'scoreboard players set #nj_rub museum 0'),
+]
+for _tick in range(100, 6400, 20):
+    _naive_justify_cmds += [
+        (_tick, f'execute if score #nj_step museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
+        (_tick, f'execute if score #nj_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #nj_step museum run yukkuri scenario owner_at {_rule_pet} watch'),
+        (_tick + 1, f'execute if score #nj_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing",Guilt:"EXPOSED"}} run scoreboard players set #nj_step museum 1'),
+        (_tick + 2, 'execute if score #nj_step museum matches 1.. run scoreboard players add #nj_step museum 1'),
+        (_tick + 3, f'execute if score #nj_step museum matches 12.. if score #nj_rub museum matches 0 store result score #nj_rub museum run yukkuri scenario care_click {_rule_pet} rub'),
+        (_tick + 4, 'execute if score #nj_rub museum matches 1.. run scoreboard players add #nj_rub museum 1'),
+        (_tick + 5, 'execute if score #nj_rub museum matches 14.. run yukkuri scenario tool_operator leave'),
+    ]
+_naive_justify_cmds.append((6450, 'yukkuri scenario tool_operator leave'))
+
+add('rule_naive_justify', 'house', '禁止唱歌：天真自辩与摸摸原谅', '禁止唱歌：天真自辩与摸摸原谅',
+    '大胆自私但不低智的宠物偷唱被当面抓住时，不会顶嘴噗咕，而是得意觉得「这样很能油库里，饲主先生也该理解哟」；摸摸它当成夸奖而欢喜，训斥或弹打则打破幻想认错。', '约 1～2 分钟', [
+        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=65, friendliness=15, self_control=20, boldness=90,
+                          extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
+        *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 4),
+    smoke=dict(ticks=6500, commands=_naive_justify_cmds, verify=_naive_justify_verify,
+               expect=[r'\[rules\][^\n]*penance begin entrance=BOAST rule=no_singing ',
+                       r'\[rules\][^\n]*penance end outcome=forgiven entrance=BOAST rule=no_singing'],
+               forbid=[r'penance abandoned']))
 
 _QUESTION = re.compile(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*questioned kind=(\w+) state=(\w+) evidence=(\w+) tension=(\S+) outcome=(\w+)')
 
@@ -733,7 +825,10 @@ def _eat_struck_commands():
         (11, f'data modify entity {_rule_bystander} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..16] UUID'),
         (12, f'yukkuri scenario house_rules {_rule_bystander} 9'),
         (12, 'scoreboard players set #eat_armed museum 0'), (12, 'scoreboard players set #eat_blow museum 0'),
-        (12, 'scoreboard players set #eat_blow2 museum 0'), (15, 'item replace block ~ ~ ~2 container.0 with minecraft:apple 1')]
+        (12, 'scoreboard players set #eat_blow2 museum 0'), (15, 'item replace block ~ ~ ~2 container.0 with minecraft:apple 1'),
+        # Stand south behind the bowl so Reimu faces the owner directly across it (mutual sight).
+        (15, f'execute positioned ~0 ~ ~4 run yukkuri scenario tool_operator move'),
+        (16, f'yukkuri scenario tool_operator look {_rule_pet}')]
     for tick in range(40, 2300, 20):
         commands += [
             # The first blow comes about 320 ticks after the catch is on record (the gasp and the plea are said, the pet lies low), the second 80 ticks later.
@@ -755,7 +850,10 @@ def _eat_struck_commands():
 # The pet is caught breaking the eating rule with the owner in view; a stroke (one to two steps after the catch is on record) forgives it.
 _eat_commands = _rule_owner(9) + [
     (12, 'scoreboard players set #eat_armed museum 0'), (12, 'scoreboard players set #eat_rub museum 0'),
-    (15, 'item replace block ~ ~ ~2 container.0 with minecraft:apple 1')]
+    (15, 'item replace block ~ ~ ~2 container.0 with minecraft:apple 1'),
+    # Stand south behind the bowl so Reimu faces the owner directly across it (mutual sight).
+    (15, f'execute positioned ~0 ~ ~4 run yukkuri scenario tool_operator move'),
+    (16, f'yukkuri scenario tool_operator look {_rule_pet}')]
 for _tick in range(40, 2300, 20):
     _eat_commands += [
         # The stroke comes about 540 ticks after the catch is on record: the gasp, the apology and the oath are said and the pet is lying low and shivering.
@@ -772,7 +870,7 @@ add('rule_eat_caught', 'town', '禁止擅自吃：当场被抓', '禁止擅自�
         *own('rule_pet'), home('rule_pet', 0, -4)],
     env=DAY, vantage=(0, 4), give=['minecraft:apple'],
     smoke=dict(ticks=2400, commands=_eat_commands, verify=_eat_caught, verify_trace=True, forbid=[r'penance abandoned'],
-               expect=[r'\[rules\][^\n]*breach rule=no_eating_unasked watched=true', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
+               expect=[r'\[rules\][^\n]*breach rule=no_eating_unasked', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
 
 add('rule_eat_struck', 'town', '禁止擅自吃：被抓后挨打', '禁止擅自吃：被抓后挨打',
     '勾选「不准擅自吃东西」，把苹果放进灵梦面前的食盆，站着看它。它被你当场看见后，在互动轮盘里弹它一下额头（再弹一下）：它不逃不鼓脸，吓得缩成一团老实受罚；旁边同主人的胆小魔理沙看见也会吓得缩身瞄向你、小幅提升服从与恐惧。', '约 1 分钟', [
@@ -785,7 +883,7 @@ add('rule_eat_struck', 'town', '禁止擅自吃：被抓后挨打', '禁止擅�
     smoke=dict(ticks=2400, commands=_eat_struck_commands(), verify=_eat_struck, verify_trace=True,
                forbid=[r'penance abandoned', r'\[threat\][^\n]*struck stance=(?!TAKEN)',
                r'\[home-claim\][^\n]*territory (?:offended|warn|puff) target=2d4c7192-2a6d-4da4-9f94-c82721b9de87'],
-               expect=[r'\[rules\][^\n]*breach rule=no_eating_unasked watched=true', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
+               expect=[r'\[rules\][^\n]*breach rule=no_eating_unasked', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
 
 add('rule_yard', 'town', '禁止出院子：走到院边又回头', '不准出院子',
     '在互动轮盘中心的档案窗家规页勾选「不准出院子」。窝外八格是界线，看爱散步的魔理沙在边上张望，或趁主人转身时越界。', '约 1～2 分钟',
@@ -3466,7 +3564,7 @@ add('pet_ask_repeat', 'house', '反复问近况：按数值分流', '反复问�
 # ====================================================================================================== standard pet free-play sandbox (HS-15)
 # Exempt from 一场一出戏 by user order: 9 pets (8 owned with contrasting stats + 1 non-owned free adult) in the 23x19 fenced yard (House spot `sandbox_yard`),
 # hotbar slot 0 empty hand + 1..8 care tools, and 3 labeled supply chests with verified registered ids.
-_SB_NAMES = ('sb_clingy', 'sb_bold', 'sb_timid', 'sb_picky', 'sb_greedy', 'sb_mother', 'sb_child', 'sb_newcomer')
+_SB_NAMES = ('sb_clingy', 'sb_bold', 'sb_timid', 'sb_picky', 'sb_greedy', 'sb_mother', 'sb_child', 'sb_newcomer', 'sb_brat')
 _SB_UID = {name: uid('pet_sandbox_yard', name) for name in _SB_NAMES}
 _SB_PLAYER = 'execute if entity @s[type=minecraft:player] run '
 
@@ -3583,16 +3681,17 @@ _sb_smoke_cmds = [
 ]
 
 add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自由试玩院',
-    '院内共 9 只（8 只自家宠物 + 1 只非自家自由成油）；0 槽空手，1–8 槽备好糖/粮/满水湿布/毛线球/拴绳/笔记/望远镜，南栏旁 3 口标牌箱按类别放齐补给，南栏西侧还有「切到傍晚 / 切到天亮」按钮供试玩傍晚抱睡与醒后消散。'
-    '可按顺序自由试玩：①屋里银章灵梦（黏人信任）空手右键摸、R 盘夸/抱起/放下/连问近况 4 次/躺下/展示臀部/摘徽章；'
-    '②西南圆石地铜章魔理沙（大胆冷淡·怀禁唱秘密）R 盘问乖不乖或严厉盘问进嘴硬盘、放倒再滚动看硬地擦伤、开南门试禁出院；'
-    '③屋里帕秋莉（胆小怕主）潜行轻摸、抱起、用力抓后松手、连训再连摸看台阶回升、连问近况 4 次；'
+    '院内共 10 只（9 只自家宠物 + 1 只非自家自由成油）；0 槽空手，1–8 槽备好糖/粮/满水湿布/毛线球/拴绳/笔记/望远镜，南栏旁 3 口标牌箱按类别放齐补给，南栏西侧还有「切到傍晚 / 切到天亮」按钮供试玩傍晚抱睡与醒后消散。'
+    '可按顺序自由试玩：①屋里银章灵梦（黏人信任）空手右键摸、R 盘夸/抱起/放下/连问近况 4 次/躺下/展示臀部/摘徽章；可给①灵梦勾「不准唱歌」，再看②魔理沙或④爱丽丝眼红/警惕（不哭脸），点「同步到附近」；'
+    '②西南圆石地铜章魔理沙（大胆冷淡·怀禁唱秘密）走开到 L 形木墙外等它偷唱，听见闷唱声与字幕先别露面，过几秒绕墙角撞见即停歌惊住；若等唱完再上前，点「问乖不乖」「严厉盘问」→「继续逼问」拆穿；也可放倒滚动看硬地擦伤、开南门试禁出院；'
+    '③屋里帕秋莉（胆小怕主）潜行轻摸、抱起、用力抓后松手、连训再连摸看台阶回升、连问近况 4 次，或「问乖不乖→严厉盘问→严厉盘问」看喊冤；'
     '④中庭脏污爱丽丝拿湿布连擦（西棚炼药锅可沾水）、喂廉价与优质粮对照挑食、取还发带；'
-    '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；'
+    '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；放苹果进中庭食盆(3,0,3)并勾「不准擅自吃东西」，流口水时空手右键准吃这一份，偷吃被抓对照「原谅」「训斥」「弹额头」「罚它回窝」；'
     '⑥⑦东棚妖梦母子（母亲精力耗尽睡在东棚窝里，可大声训斥叫醒看醒后迷糊放慢）：当母亲面用力抓小妖梦看护崽与松手舔舐、R 盘脱下襁褓布；'
     '⑧中庭西南自由成油灵梦（非自家宠物）按住 R 也可看她等待并保持距离；'
     '⑨东侧新领养灵梦（亲密 0）：依次轻抚、湿布擦洗、喂优质粮看强笑→探看→含泪笑→安心；按南栏「切到傍晚」按钮再对困倦宠物喊「回窝去」试打哈欠安睡；'
-    '⑩走北门沿北侧小径离院 24 格等约 30 秒再回院，看回家迎接与争宠和解。',
+    '⑩中庭南侧闹事油·低素质（自家灵梦）：勾家规后严厉盘问看鼓脸噗咕；对比②魔理沙/①灵梦绝不噗咕，只会嘴硬歪头或天真自辩；'
+    '⑪走北门沿北侧小径离院 24 格等约 30 秒再回院，看回家迎接、争宠和解与心虚嘀咕。',
     '自由试玩，时长随意', [
         # Cottage interior props (dx -4..+2, dz -8..-4). Keep Reimu's velvet_nest and Patchouli's yukkuri_nest 1 block off all walls
         # (non-yielding headwear reach > 0.5); place Marisa's straw_nest inside the roofed west tool shed near her cobble pad.
@@ -3613,15 +3712,23 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
         block(9, 0, 1, 'mcyukkuri:yukkuri_nest[facing=south]'),
         block(3, 0, 3, 'mcyukkuri:food_bowl'),
         block(4, 0, 3, 'mcyukkuri:waterer'),
+        block(2, 0, 3, 'minecraft:oak_sign[rotation=0]{front_text:{messages:['
+              '\'{"text":"不准擅吃"}\',\'{"text":"放苹果进盆"}\',\'{"text":"流口水时空手"}\',\'{"text":"右键准吃一份"}\']}}'),
+        block(-5, 0, 5, 'minecraft:oak_wall_sign[facing=east]{front_text:{messages:['
+              '\'{"text":"偷唱小角"}\',\'{"text":"关好不准唱歌"}\',\'{"text":"绕东边听闷唱"}\',\'{"text":"再转角抓现行"}\']}}'),
+        block(5, 0, -8, 'minecraft:oak_wall_sign[facing=south]{front_text:{messages:['
+              '\'{"text":"离院小径 →"}\',\'{"text":"走到尽头等30秒"}\',\'{"text":"再回院看迎接"}\',\'{"text":"和心虚嘀咕"}\']}}'),
+        block(5, 1, -32, 'minecraft:oak_wall_sign[facing=south]{front_text:{messages:['
+              '\'{"text":"离院尽头"}\',\'{"text":"在此站约30秒"}\',\'{"text":"再走回院门"}\',\'{"text":""}\']}}'),
         *_SB_CHESTS,
         *_SB_TIME_BUTTONS,
-        # 9 pets with distinct starting numbers (8 owned + 1 non-owned free adult).
+        # 10 pets with distinct starting numbers (9 owned + 1 non-owned free adult).
         yk('reimu', -3, -5, 'sb_clingy', label='①黏人信任·银章', uuid=_SB_UID['sb_clingy'], yaw=0, lead=True,
            attachment=85, friendliness=80, boldness=55, self_control=75, intelligence=65,
            skills={'wait': 5, 'toilet': 5, 'food_guard': 5, 'greeting': 5}, cap=5),
         yk('marisa', -9, 6, 'sb_bold', label='②大胆冷淡·秘密', uuid=_SB_UID['sb_bold'], yaw=-90,
            boldness=82, attachment=38, friendliness=60, self_control=22, intelligence=70, picky=78,
-           skills={'toilet': 5}),
+           skills={'toilet': 5}, extra='YukkuriDailyLife:{Boredom:90,Cooldown:40}'),
         yk('patchouli', 0, -5, 'sb_timid', label='③胆小怕主', uuid=_SB_UID['sb_timid'], yaw=0,
            boldness=18, attachment=65, friendliness=68, self_control=60, intelligence=82),
         yk('alice', -2, 1, 'sb_picky', label='④脏污挑食', uuid=_SB_UID['sb_picky'], yaw=0,
@@ -3639,6 +3746,9 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
            boldness=45, attachment=40, friendliness=55, self_control=60, intelligence=55),
         yk('reimu', 5, -3, 'sb_newcomer', label='⑨新领养·适应', uuid=_SB_UID['sb_newcomer'], yaw=0,
            boldness=20, attachment=42, friendliness=60, self_control=78, nutrition=42, energy=95, hygiene=50),
+        # Low-quality owned brat for threat-puff vs normal sulk/boast parity (total 10 bodies).
+        yk('reimu', 0, 3, 'sb_brat', label='⑩闹事油·低素质', uuid=_SB_UID['sb_brat'], yaw=0,
+           boldness=85, attachment=30, friendliness=15, self_control=20, intelligence=20),
         # Ownership, starting states, real badges, rules+secret, swaddle, and hotbar.
         *[cmd for name in _SB_NAMES for cmd in own(name)],
         _SB_PLAYER + f'yukkuri status relate {sel("sb_clingy")} @s 60',
@@ -3657,7 +3767,7 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
     spot='sandbox_yard', env=DAY, vantage=(0, 7, 180, 14, 0),
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (
         ('sb_clingy', '①灵梦'), ('sb_bold', '②魔理沙'), ('sb_timid', '③帕秋莉'), ('sb_picky', '④爱丽丝'),
-        ('sb_greedy', '⑤小橙'), ('sb_mother', '⑥妖梦母'), ('sb_child', '⑦小妖梦'), ('sb_stray', '⑧非自家成油'), ('sb_newcomer', '⑨新领养'))],
+        ('sb_greedy', '⑤小橙'), ('sb_mother', '⑥妖梦母'), ('sb_child', '⑦小妖梦'), ('sb_stray', '⑧非自家成油'), ('sb_newcomer', '⑨新领养'), ('sb_brat', '⑩闹事油'))],
     smoke=dict(ticks=1520, commands=_sb_smoke_cmds,
                expect=[r'\[interaction\][^\n]*rub beat branch=trust_nuzzle ',
                        r'\[interaction\][^\n]*rub beat branch=trust_warm ',

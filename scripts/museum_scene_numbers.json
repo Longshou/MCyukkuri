@@ -474,6 +474,8 @@
     "perf_crowd_60": "FG-27",
     "perf_crowd_100": "FG-28",
     "marisa_explore_lost": "WT-33",
-    "marisa_explore_loss": "WT-34"
+    "marisa_explore_loss": "WT-34",
+    "rule_behind_sneak": "HS-18",
+    "rule_naive_justify": "HS-19"
   }
 }

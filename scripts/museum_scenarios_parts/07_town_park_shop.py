@@ -1348,7 +1348,7 @@ for _sid, _title, _watch, _toggles, _beats, _witnesses, _rule, _change in (
          '家规对每只宠物独立生效。在任一宠物的家规页先取消勾选「不准繁殖（素鸡立）」再立刻重新勾选（一秒内，只演拒绝）：不服又憋得慌的鼓脸抗议再羞愧服软，听话的含泪垂头，聪明黏人的羞愧应下，没心思的礼貌点头；旁边胆小的同伴也会紧张张望。',
          [(40, 'hot_bold', 0), (46, 'hot_bold', 1), (220, 'hot_shy', 0), (226, 'hot_shy', 1),
           (300, 'wise_tied', 0), (306, 'wise_tied', 1), (380, 'cool', 0), (386, 'cool', 1)],
-         ('tighten_puff', 'tighten_yield', 'tighten_droop', 'tighten_accept', 'tighten_nod'), ('witness_wary',), 'no_sukkiri', 'tightened'),
+         ('tighten_sulk', 'tighten_yield', 'tighten_droop', 'tighten_accept', 'tighten_nod'), ('witness_wary',), 'no_sukkiri', 'tightened'),
         ('rule_change_other', '改其他家规：每只独立反应与旁观',
          '依次为每只宠物勾选「不准唱歌」、「不准擅自吃东西」，再取消「不准唱歌」（同一只间隔十秒以上）。改动只对被点的那只生效，其余看得见或听得见的同伴只作旁观反应；每只按渴望、胆量、服从和恐惧演出不同表情与台词。',
          [(40, 'hot_bold', 3), (60, 'hot_shy', 3), (80, 'wise_tied', 3), (100, 'cool', 3),
