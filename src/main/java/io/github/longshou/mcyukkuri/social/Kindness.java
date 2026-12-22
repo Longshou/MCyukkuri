@@ -173,6 +173,13 @@ public final class Kindness {
                 && relations().affinity(giver.getUUID(), target.getUUID()) >= BondLevels.AFFINITY_NEUTRAL;
     }
 
+    /** While chewing the donor's own handed bite, low pre-swallow nutrition must not reject that donor's company. */
+    private boolean busyWithUrgentNeed(YukkuriEntity visitor) {
+        return giver.life().hasUrgentNeed()
+                && !(giver.life().mealTicks() > 0 && visitor.getUUID().equals(mealDonor)
+                        && !giver.family().stemFoodUrgent() && !giver.life().hasUrgentNonFoodNeed());
+    }
+
     private boolean hungry(YukkuriEntity target) {
         return target.life().nutrition() < 30 && of(target).received == 0 && target.life().mealTicks() == 0
                 && target.life().canReceiveCareFood();
@@ -183,7 +190,7 @@ public final class Kindness {
         if (!available(giver, true) || relations().fear(giver.getUUID(), visitor.getUUID()) >= (request == Act.ADOPT ? 30 : 25))
             return false;
         return switch (request) {
-            case COMPANY -> visited == 0 && !bandMarching(giver) && !giver.life().hasUrgentNeed() && !giver.family().active();
+            case COMPANY -> visited == 0 && !bandMarching(giver) && !busyWithUrgentNeed(visitor) && !giver.family().active();
             case ADOPT -> prefersFoster(visitor);
             case BITE -> hungry(giver);
             case RECEIVE -> false;

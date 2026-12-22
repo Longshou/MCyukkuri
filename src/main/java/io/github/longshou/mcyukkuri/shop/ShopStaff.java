@@ -307,7 +307,12 @@ public final class ShopStaff {
         var trash = level.getBlockEntity(shop.trash()) instanceof Container box ? box : null;
         int slot = trash == null ? -1 : scrapSlot(trash);
         var portion = looseScrap != null ? looseScrap.getItem() : slot < 0 ? ItemStack.EMPTY : trash.getItem(slot);
-        if (portion.isEmpty() || streetBin(level, shop, portion) == null) return;
+        if (portion.isEmpty() || streetBin(level, shop, portion) == null) {
+            if (!portion.isEmpty()) GameplayLog.limited(staff, "shop", "street_scrap_no_bin", 200,
+                    "action=street_scrap result=skipped reason=no_bin item={} trash={} bounds={}",
+                    portion.getItem(), shop.trash(), shop.bounds().inflate(4, 1, 4));
+            return;
+        }
         var job = new Job(staff.getUUID(), shop.id, Kind.STREET_SCRAP);
         job.target = shop.trash();
         job.loose = looseScrap;

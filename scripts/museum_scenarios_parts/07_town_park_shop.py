@@ -209,11 +209,16 @@ add('park_trampoline_contrast', 'park', '蹦床对照：轻巧胆大与沉重胆
         street_trial('park_trampoline_contrast', 'marisa', -3, -3, 'tramp_bold', boldness=95, intelligence=10,
                      self_control=95, adult_scale=.85, nutrition=95, energy=100, yaw=-45, label='轻巧胆大魔理沙',
                      extra='YukkuriDailyLife:{Boredom:98,Affection:20}'),
-        street_trial('park_trampoline_contrast', 'reimu', -4, -1, 'tramp_timid', boldness=10, intelligence=15,
-                     friendliness=40, self_control=95, adult_scale=1.2, nutrition=95, energy=55, yaw=-75, label='沉重胆小灵梦',
-                     extra='YukkuriDailyLife:{Boredom:95,Affection:20}'),
-        home('tramp_bold', -5, -5), home('tramp_timid', -6, -2),
+        home('tramp_bold', -5, -5),
     ], env=DAY, spot='trampoline', vantage=(-1, 5, -165, 14),
+    # Spawn tramp_timid after tramp_bold has claimed the trampoline so she waits beside it instead of contesting
+    # on tick 1 (a WARY contest loser skips the station under PlayLife.giveUpActive / LOSS_COOLDOWN).
+    late=[
+        Retry(street_trial('park_trampoline_contrast', 'reimu', -4, -1, 'tramp_timid', boldness=10, intelligence=15,
+                           friendliness=40, self_control=95, adult_scale=1.2, nutrition=95, energy=55, yaw=-75, label='沉重胆小灵梦',
+                           extra='YukkuriDailyLife:{Boredom:95,Affection:20}'), sel('tramp_bold'), tries=1, first=180),
+        Retry(home('tramp_timid', -6, -2), sel('tramp_timid'), tries=1, first=1),
+    ],
     reads=[('读魔理沙', f'yukkuri status {sel("tramp_bold")} raw'),
            ('读灵梦', f'yukkuri status {sel("tramp_timid")} raw')])
 

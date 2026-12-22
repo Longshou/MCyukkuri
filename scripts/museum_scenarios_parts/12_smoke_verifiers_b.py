@@ -845,8 +845,8 @@ def _confiscate_fates(window, trace):
             if face == want:
                 continue
             t1 = hits[i + 1][1] if i + 1 < len(hits) else t0 + 80
-            shown = [row['st']['expression'] for row in frames
-                     if row['k'] == 'st' and row['u'] == actor and t0 <= row['t'] < t1 and 'expression' in row['st']]
+            shown = [row['st']['face'] for row in frames
+                     if row['k'] == 'st' and row['u'] == actor and t0 <= row['t'] < t1 and 'face' in row['st']]
             if want not in shown:
                 return f'{name} {beat} showed face={face} (expected {want}; trace={shown})'
 
