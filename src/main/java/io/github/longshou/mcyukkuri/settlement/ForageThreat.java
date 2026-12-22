@@ -28,7 +28,7 @@ public final class ForageThreat {
     private static boolean threatZone(YukkuriEntity forager, BlockPos site, BlockPos sighting, int strength) {
         if (sighting == null || !PlantSites.threatened(strength,
                 (double)site.getX() - sighting.getX(), (double)site.getZ() - sighting.getZ())) return false;
-        int suppressed = GameplayLog.admit(forager, "forage", "threat_zone", 200);
+        int suppressed = GameplayLog.admit(forager, "forage", "threat_zone_" + site.asLong(), 200);
         if (suppressed >= 0) GameplayLog.limitedEvent(forager, "forage", suppressed,
                 "forage skipped reason=threat_zone site={} sighting={} threat={}", site, sighting, strength);
         return true;
