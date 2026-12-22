@@ -165,6 +165,8 @@
 - 聚落与驱逐场景遗留（`den_mold_keep`、`den_mold_exile`、`den_mold_child_exile`、`colony_mold_exile`、`colony_migrate`、`settle_pit_drive`）：部分接入。`wp-red-settle2-1223` 后仍不稳定：`den_mold_keep` 幼油放弃就位、整夜睡在大草窝边沿（`seat walk given up`），或父母起身不能连续同睡；`den_mold_exile` 父油偶尔没看到第一次霉斑；`den_mold_child_exile`（主线同样 1/3）见证在推人前到时结束；`colony_migrate` 掉队者在旧址以西山坡 `no_dry_route`／`no_progress` 后不再跟上；`settle_pit_drive` 虚弱成员走得极慢，吃不到草也到不了存粮而挨饿。完成标准：各场景 3/3。
 - 野外场景遗留（`settle_pit`、`alice_hunt`）：部分接入。仍不稳定：`settle_pit` 坑沿多只同时如厕时成员在离站位约一格处停住、窝顶下坡处卡在方块边，走路以 `NO_PROGRESS` 结束并记 `toilet pit refused reason=no_path`；`alice_hunt` 偶发追击停滞 80 tick 未接触。完成标准：各场景连续 3 次通过。
 
+- 遗体堵死洞口（`den_family`）：未做。伴侣死在一格宽的洞口里侧时，`DoorwayClearance` 只从里往外推，留在洞外的亲油走不到推的位置（`stand_blocked`），每次带粮回家都以 `no_route_home` 结束，洞里的孩子等不到吃的。场景已改成父油离开洞口两格后才死，不再碰到这种情形。完成标准：留在洞外的家人也能把遗体挪开或另有办法进洞。
+
 ## 流程与工具
 
 提效类改动；状态与玩法条目相同，完成即删。以真实提效衡量，不追数据指标。

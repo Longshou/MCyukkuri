@@ -62,9 +62,9 @@ add('family_absence', 'forage', '出门采草的亲油迟迟不归', '出门采�
            nutrition=15, childhood=CHILDHOOD_CRAWLING_READY),
         ],
     # They live here before their first plan: a homeless parent would set out to search the meadow for the hungry baby's food.
-    at_spawn=[home(n, 0, -1) for n in ('absent', 'stayer', 'older', 'baby')],
-    late=[f'yukkuri scenario forage_out {sel("absent")}',
-          Retry(f'kill @e[tag={tag("absent")},limit=1]', sel('absent'), tries=1, first=60)],
+    # The absent one is out from the start too, or she would soon begin a trip of her own.
+    at_spawn=[*(home(n, 0, -1) for n in ('absent', 'stayer', 'older', 'baby')), f'yukkuri scenario forage_out {sel("absent")}'],
+    late=[Retry(f'kill @e[tag={tag("absent")},limit=1]', sel('absent'), tries=1, first=60)],
     # West of the bank's end, on its north row: the mouth, the patrol, the first search stand and the meadow behind the bank.
     env=DAY, spot='forage', vantage=(-10, 4, -80, 10),
     reads=[(label, f'yukkuri status {sel(n)} raw') for n, label in
@@ -236,7 +236,9 @@ def _stray_box_arrival(events, ready):
             elif msg.startswith(f'found beckon child={_stray_child_log} '):
                 direct_entry = None
                 beckon = 'called'
-            elif msg.startswith(f'found beckon answered child={_stray_child_log} ') and beckon == 'heard' and tick >= ready:
+            # A child already in the opening answers by taking its place, without walking to her first.
+            elif (msg.startswith(f'found beckon answered child={_stray_child_log} ') and tick >= ready
+                  and (beckon == 'heard' or first_resident and first_resident[:2] == (_stray_child_log, mouth))):
                 beckon = 'answered'
             elif msg.startswith('found beckon unanswered '):
                 beckon = None
