@@ -40,9 +40,9 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
         return AbilityMath.compute(inputs(body, load), AbilityTable.current(), AbilityModifier.of(body));
     }
 
-    /** Character and present mood: boldness sets the usual pace, a grieving body drags itself along (mind/EmotionCourse). */
+    /** Character and present mood: boldness sets the usual pace, a grieving or groggy body drags itself along. */
     public static double temperament(YukkuriEntity body) {
-        return Gait.temperament(body.life().personality().boldness()) * body.mind().feeling().pace();
+        return Gait.temperament(body.life().personality().boldness()) * body.mind().feeling().pace() * body.life().groggySpeed();
     }
 
     public static double growthPace(YukkuriEntity body) {

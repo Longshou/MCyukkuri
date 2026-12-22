@@ -63,6 +63,32 @@ public final class CommandMath {
         return .5 * (1 - Sight.ramp(boldness, 30, 70)) + .5 * Math.clamp(dread, 0, 1) + (young ? .25 : 0) >= .35;
     }
 
+    /**
+     * Groggy window after a scold or loud call wakes a sleeper: {@code ticks} before the scold lands and {@code speedScale}
+     * applied through {@code BodyAbility.temperament} while groggy. Low energy, mid-sleep depth, youth, timidity and low
+     * intelligence lengthen and deepen grogginess; a bold or light sleeper snaps awake ({@code ticks == 0}, {@code speedScale == 1.0}).
+     */
+    public record WakeGroggy(int ticks, double speedScale) {
+        public boolean snapped() { return ticks <= 0; }
+    }
+
+    public static WakeGroggy wakeGroggy(float energyBefore, int sleptTicks, int sleepLength, int boldness, int intelligence, boolean young) {
+        double fatigue = 1.0 - Math.clamp(energyBefore / 100.0, 0.0, 1.0);
+        double depth = sleepLength <= 0 ? 0.5 : Math.clamp(sleptTicks / (double) sleepLength, 0.0, 1.0);
+        double deepWeight = depth < 0.20 ? depth / 0.20 * 0.4
+                : depth > 0.85 ? (1.0 - depth) / 0.15 * 0.5
+                : 0.7 + 0.3 * Math.sin(depth * Math.PI);
+        double boldEase = Sight.ramp(boldness, 40, 90);
+        double smartEase = Sight.ramp(intelligence, 40, 85);
+        double youngAdd = young ? 0.18 : 0.0;
+        double raw = 0.35 * fatigue + 0.40 * deepWeight + youngAdd - 0.62 * boldEase - 0.18 * smartEase;
+        if (raw < 0.20) return new WakeGroggy(0, 1.0);
+        double grog = Math.clamp(raw, 0.0, 1.0);
+        int ticks = Math.clamp((int) Math.round(16 + grog * 44), 16, 60);
+        double speed = Math.clamp(1.0 - 0.52 * grog, 0.45, 0.88);
+        return new WakeGroggy(ticks, speed);
+    }
+
     // come
 
     /**

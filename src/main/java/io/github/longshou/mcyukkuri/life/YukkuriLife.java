@@ -1,8 +1,11 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.play.JuiceTub;
+import io.github.longshou.mcyukkuri.pet.CommandMath;
 import io.github.longshou.mcyukkuri.pet.PetAftermath;
 import io.github.longshou.mcyukkuri.pet.WashProgression;
+import io.github.longshou.mcyukkuri.family.KinWitness;
+import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
@@ -452,23 +455,98 @@ public final class YukkuriLife {
     }
 
     private long scoldWokeAt = -100;
+    private long groggyUntil = -100;
+    private double groggySpeed = 1.0;
+    private UUID groggyPlayer;
+    private int groggyDuration;
+    private boolean groggyScoldPending, groggyRefocused;
     /** It was woken by its owner's scold this very moment: the wake face stands in for the scold's own first reaction. */
     public boolean justWoken() { return entity.level().getGameTime() - scoldWokeAt < 2; }
+    /** True while still unfocused and slowed after being woken by a loud scold. */
+    public boolean groggy() { return entity.level().getGameTime() < groggyUntil; }
+    /** Movement pace multiplier while groggy (1.0 when clear). */
+    public double groggySpeed() { return groggy() ? groggySpeed : 1.0; }
+    public boolean groggyScoldPending() { return groggyScoldPending; }
+    /** Clears any queued post-groggy scold (for example when scolded again while still clearing her head). */
+    public void cancelGroggyScold() {
+        groggyScoldPending = false;
+        groggyPlayer = null;
+        groggyRefocused = false;
+    }
     /** Whether a loud word can wake it now: asleep, and not in a drugged sleep. */
     public boolean wakeableByVoice() { return isSleeping() && drugSleep() <= 0; }
-    /** The owner's scold woke it: it comes out of sleep with its own face (startled and afraid, or grumpy and groggy), with the energy a danger wake leaves. */
-    public void wakeForScold(boolean startled) {
-        if (!wakeableByVoice()) return;
+    /**
+     * The owner's scold woke it: comes out with its own face (startled and afraid, or grumpy). A tired, deep-sleeping, timid or
+     * young sleeper stays groggy and slowed for a while before the scold lands (returns true when the scold is deferred).
+     */
+    public boolean wakeForScold(Player scolder, boolean startled) {
+        if (!wakeableByVoice()) return false;
         float before = energy;
+        int sleptTicks = fatigueActive() ? fatigueTicks : Math.max(sleepTicks, 0);
+        int sleepLen = fatigueActive() ? fatigueLength : sleepDuration();
+        var grog = CommandMath.wakeGroggy(before, sleptTicks, sleepLen, personality.boldness(), personality.intelligence(),
+                !entity.family().adult());
         energy = Math.max(50, energy);
         String face = startled ? "startle" : "grumpy";
-        GameplayLog.event(entity, "sleep", "woke by=owner_scold wake_face={} sleepiness={} -> {}", face, 100 - before, 100 - energy);
+        double depth = sleepLen <= 0 ? 0 : Math.round(sleptTicks * 100.0 / sleepLen) / 100.0;
+        GameplayLog.event(entity, "sleep",
+                "woke by=owner_scold wake_face={} groggy_ticks={} groggy_speed={} sleep_depth={} sleepiness={} -> {}",
+                face, grog.ticks(), Math.round(grog.speedScale() * 100) / 100.0, depth, 100 - before, 100 - energy);
         stopFatigueRest();
         interrupt();
         if (entity.house().sleeping()) entity.house().stop();
-        scoldWokeAt = entity.level().getGameTime();
+        long now = entity.level().getGameTime();
+        scoldWokeAt = now;
         if (startled) Performances.play(entity, "fear.scold_woken", Facts.of("wake_startle"));
         else Performances.play(entity, "anger.wake_grumpy", Facts.of("wake_grumpy"));
+        if (grog.snapped() || scolder == null) {
+            groggyUntil = -100;
+            groggySpeed = 1.0;
+            cancelGroggyScold();
+            return false;
+        }
+        groggyUntil = now + grog.ticks();
+        groggyDuration = grog.ticks();
+        groggySpeed = grog.speedScale();
+        groggyPlayer = scolder.getUUID();
+        groggyScoldPending = true;
+        groggyRefocused = false;
+        return true;
+    }
+    private void tickGroggy() {
+        if (!groggyScoldPending) return;
+        long now = entity.level().getGameTime();
+        if (now < groggyUntil) {
+            // Halfway through clearing her head she slowly turns to locate who shouted.
+            if (!groggyRefocused && now >= groggyUntil - groggyDuration / 2) {
+                groggyRefocused = true;
+                var p = groggyPlayer == null ? null : level().getPlayerByUUID(groggyPlayer);
+                if (p != null && p.isAlive() && !p.isSpectator() && p.level() == level()) {
+                    entity.getLookControl().setLookAt(p, 12, 12);
+                }
+                entity.showReaction("waking", "", FaceRules.Tier.SHORT);
+            }
+            return;
+        }
+        UUID pid = groggyPlayer;
+        int waited = groggyDuration;
+        groggyUntil = -100;
+        groggySpeed = 1.0;
+        cancelGroggyScold();
+        var p = pid == null ? null : level().getPlayerByUUID(pid);
+        if (p == null || !p.isAlive() || p.isRemoved() || p.isSpectator() || p.level() != level() || entity.isPanicking()) {
+            GameplayLog.event(entity, "sleep", "groggy ended scold_cancelled after={} player={}", waited, pid);
+            return;
+        }
+        entity.getLookControl().setLookAt(p, 30, 30);
+        GameplayLog.event(entity, "sleep", "groggy ended scold_landed after={} player={}", waited, pid);
+        var talked = entity.social().talk(p, false);
+        if (talked == YukkuriSocial.Talked.APPLIED) {
+            entity.pet().lessons().reprimand(p, CareAction.COLD);
+            entity.pet().care().reprimand(p, CareAction.COLD);
+            entity.mind().spike(ExcitedLeak.Stimulus.SCOLD);
+        }
+        if (talked.answered()) KinWitness.seen(entity, p, KinWitness.Act.SCOLD);
     }
 
     /** Until this tick a peer-woken body does not lie down again, and whom it answered by keeping its place (not saved: a reload forgets both). */
@@ -1110,6 +1188,7 @@ public final class YukkuriLife {
             }
         }
         if (!entity.isAlive()) return;
+        tickGroggy();
         accessory.tick();
         denRaid.look();
         foundCover.look();

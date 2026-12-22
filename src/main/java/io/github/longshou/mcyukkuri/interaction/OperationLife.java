@@ -44,6 +44,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.social.DailyLife;
+import io.github.longshou.mcyukkuri.social.OwnerFear;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.OwnerAttention;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality;
@@ -80,6 +81,8 @@ public final class OperationLife {
     private static final int BOX_BEAT = 80, ROTOR_PLEA = 100;
     /** The hand lifting the hat off (or setting it back), the length of the old free-body hat pose. */
     private static final int HAT_TICKS = 21;
+    /** Staged accessory removal: while gripped, approach (shrink/struggle) then lift off, totalling HAT_TICKS; unheld lifts immediately. */
+    private static final int TAKE_APPROACH_TICKS = 7, TAKE_LIFT_GRIP_TICKS = HAT_TICKS - TAKE_APPROACH_TICKS, TAKE_LIFT_FREE_TICKS = 16;
     /** The one heavy blow (the old slap 1 and punch 2 merged); a flick is 0.5. */
     private static final float STRIKE_DAMAGE = 1.5f;
     /** An own pet's gladness at a stroke: the strength of play (EmotionEvent.PLAYED .2), a little under praise (.25). */
@@ -105,6 +108,12 @@ public final class OperationLife {
     /** The hat in the hand: which way it goes and the ticks left (not saved: a reload finds it where the custody put it). */
     private String hatMotion="";
     private int hatTicks;
+    /** Runtime-only staged accessory take-off: the ornament stays on the head until the exact commit tick (never in two places). */
+    private UUID takeOperator;
+    private boolean takeDiscipline;
+    private String takeReaction = "";
+    private int takeElapsed, takeApproach, takeLift;
+    public boolean takingAccessory() { return takeOperator != null; }
     /** Transient E01 rub state: pending post-warning beat during Pose.RUB, 200t warmed-lift window, and once-per-round melt award. */
     private static final int WARM_LIFT_TICKS = 200, WARM_LIFT_SURPRISE_TICKS = 8;
     private AnswerBeat.RubBeat rubFollow;
@@ -339,10 +348,18 @@ public final class OperationLife {
                 entity.pet().conscience().interrupted(player,"scold");
                 // A follower that wandered off its owner's heel snaps back at the scold.
                 entity.pet().care().commands().scolded(player);
-                // A scold loud enough to wake a sleeper wakes it with its own face (afraid for the light sleeper, timid, young or fearful one, grumpy for the rest).
+                // A scold loud enough to wake a sleeper wakes it with its own face; a tired, deep, timid or young sleeper stays groggy before the scold lands.
                 var life = entity.life();
-                if (life.wakeableByVoice()) life.wakeForScold(CommandMath.wakesStartled(life.personality().boldness(),
-                        SocialDisposition.ownerDread(entity, player.getUUID()), !entity.family().adult()));
+                if (life.wakeableByVoice()) {
+                    boolean startled = CommandMath.wakesStartled(life.personality().boldness(),
+                            SocialDisposition.ownerDread(entity, player.getUUID()), !entity.family().adult());
+                    if (life.wakeForScold(player, startled)) {
+                        statApplied = false;
+                        yield true;
+                    }
+                } else {
+                    life.cancelGroggyScold();
+                }
                 var talked = entity.social().talk(player,false);
                 statApplied = talked == YukkuriSocial.Talked.APPLIED;
                 yield talked.answered();
@@ -482,9 +499,9 @@ public final class OperationLife {
                 entity.speak("kin_grip_cry");
                 KinWitness.seen(entity,player,KinWitness.Act.GRIP);
             }
-            case COLD -> KinWitness.seen(entity,player,KinWitness.Act.SCOLD);
+            case COLD -> { if (!entity.life().groggyScoldPending()) KinWitness.seen(entity,player,KinWitness.Act.SCOLD); }
             case FLICK -> KinWitness.seen(entity,player,KinWitness.Act.FLICK);
-            case TAKE_ACCESSORY -> KinWitness.seen(entity,player,KinWitness.Act.TAKE_ACCESSORY);
+            case TAKE_ACCESSORY -> { if (!takingAccessory()) KinWitness.seen(entity,player,KinWitness.Act.TAKE_ACCESSORY); }
             default -> {}
         }
         logResult(player,action,done);
@@ -644,7 +661,7 @@ public final class OperationLife {
     public void tick(){
         if(!(entity.level() instanceof ServerLevel level))return;
         if(cooldown>0)cooldown--;
-        if(hatTicks>0){hatTicks--;entity.syncHatMotion(hatTicks==0?"":hatMotion,(HAT_TICKS-hatTicks)/20f);}
+        if(takeOperator==null&&hatTicks>0){hatTicks--;entity.syncHatMotion(hatTicks==0?"":hatMotion,(HAT_TICKS-hatTicks)/20f);}
         if(table!=null){
             var surface=RestraintTableBlock.surface(table);
             var state=level.getBlockState(table);
@@ -665,6 +682,11 @@ public final class OperationLife {
             // Truly carried away (piston, teleport, vehicle push): the pin tears free instead of snapping the body back.
             if(table==null&&entity.position().distanceToSqr(anchor)>9){end("displaced");return;}
             elapsed++;
+            if (takeOperator != null) {
+                if (loadedOperator() instanceof Player p && InteractionDispatch.reachRefusal(p, entity, InteractionDispatch.TOOL_REACH) == null)
+                    tickTakeOff(p);
+                else cancelTake("operator_unreachable");
+            }
             if(table==null)moveTo(anchor);
             return;
         }
@@ -681,6 +703,11 @@ public final class OperationLife {
             return;
         }
         elapsed++;
+        if (takeOperator != null) {
+            if (actor instanceof Player p) tickTakeOff(p);
+            else cancelTake("operator_changed");
+            if (pose == Pose.NONE) return;
+        }
         if (pose == Pose.BOX && elapsed % BOX_BEAT == 0) {
             boolean calm = calmInBox();
             if (!calm) entity.mind().felt(EmotionEvent.FRIGHTENED);
@@ -844,6 +871,7 @@ public final class OperationLife {
     private boolean end(String reason){return end(reason,null);}
 
     private boolean end(String reason,Player extractor){
+        cancelTake(reason);
         if(pinned()&&!detachPin(extractor))return false;
         boolean recover = switch (pose) { case WRAPPED, HOOK, BOX, VIBRATE -> true; case PIN -> !"released".equals(reason); default -> false; };
         // A grip let go (by the hand, by time or by the hand moving off): the young is set down where its parent can come to it.
@@ -876,9 +904,12 @@ public final class OperationLife {
     }
     /**
      * One removal of the worn accessory. Under discipline (an own pet paying a penance to this owner, or scolded a moment ago) it is the
-     * owner's formal punishment; otherwise an ordinary removal. The same hands, the same {@link Pose#HAT_REMOVE}.
+     * owner's formal punishment; otherwise an ordinary removal. While gripped, the pet first sees the hand come and shrinks or struggles
+     * by its stats, then the ornament lifts off and commits to the owner's inventory on the exact tick it leaves the head (always in one
+     * place). Unheld removals lift over {@link #TAKE_LIFT_FREE_TICKS} ticks and commit on the same exit tick.
      */
     private boolean takeAccessory(Player player){
+        if (takingAccessory()) return false;
         var custody = entity.life().custody();
         boolean discipline = entity.pet().owned(player)
                 && (entity.pet().conscience().payingTo(player) || entity.life().personality().recentlyScolded(player.getUUID()));
@@ -895,16 +926,109 @@ public final class OperationLife {
                     returned ? "player" : "ground", ModItems.JUNK_HEADWEAR.get());
             return true;
         }
-        var stack=new ItemStack(ModItems.accessoryFor(entity));
-        AccessoryItem.markSource(stack,entity);
-        var token=entity.life().takeAccessory(player.getUUID());if(token==null)return false;
-        // The hat really came off: its children come down through the motor's interrupt bridge, where they are.
-        if(entity.isVehicle())entity.motor().interrupt("hat_taken");
-        if(discipline){
-            entity.life().personality().confiscated(player.getUUID());
-            entity.pet().disciplined(player.getUUID(),false,0);
+        if (!entity.life().hasAccessory() && !entity.headwear().reassembling()) return false;
+        if (HatGeometry.worn(entity.assetId()) == null) return commitTakeAccessory(player, discipline, "");
+        if (pose == Pose.GRIP) {
+            var p = entity.life().personality();
+            double dread = SocialDisposition.ownerDread(entity, player.getUUID());
+            String reaction, face;
+            YukkuriAction clip;
+            if (dread >= OwnerFear.SHRINK_DREAD || p.boldness() < 45) {
+                reaction = "shrink";
+                clip = YukkuriAction.SHY;
+                face = dread >= OwnerFear.PLEAD_DREAD ? "teary_frown" : "afraid";
+            } else if (p.boldness() >= 65 && entity.pet().obedience() < 50 && dread < OwnerFear.SHRINK_DREAD) {
+                reaction = "struggle";
+                clip = YukkuriAction.STRUGGLE;
+                face = "puff_open";
+            } else {
+                reaction = "startle";
+                clip = YukkuriAction.STARTLE;
+                face = "surprise";
+            }
+            takeOperator = player.getUUID();
+            takeDiscipline = discipline;
+            takeReaction = reaction;
+            takeElapsed = 0;
+            takeApproach = TAKE_APPROACH_TICKS;
+            takeLift = TAKE_LIFT_GRIP_TICKS;
+            if (remaining < takeApproach + takeLift + 5) remaining = takeApproach + takeLift + 5;
+            entity.showReaction(clip, face, "", takeApproach + takeLift, FaceRules.Tier.MEDIUM, player);
+            GameplayLog.event(entity, "headwear", "hat take start stage=approach reaction={} approach={} lift={} hold={} player={}",
+                    reaction, takeApproach, takeLift, pose(), player.getUUID());
+            return true;
         }
-        if(!player.getInventory().add(stack))player.drop(stack,false);animateHat(player,false);return true;
+        if (pose == Pose.HAT_REMOVE || pose == Pose.HAT_RETURN) end();
+        takeOperator = player.getUUID();
+        takeDiscipline = discipline;
+        takeReaction = "";
+        takeElapsed = 0;
+        takeApproach = 0;
+        takeLift = TAKE_LIFT_FREE_TICKS;
+        hatMotion = "HAT_REMOVE";
+        hatTicks = takeLift;
+        entity.syncHatMotion(hatMotion, 0);
+        if (!active()) begin(player, Pose.HAT_REMOVE, takeLift + 2, null);
+        else if (remaining < takeLift + 2) remaining = takeLift + 2;
+        GameplayLog.event(entity, "headwear", "hat motion={} player={} hold={} stage=lift", hatMotion, player.getUUID(), pose());
+        return true;
+    }
+    private void tickTakeOff(Player player) {
+        if (!player.getUUID().equals(takeOperator)) { cancelTake("operator_changed"); return; }
+        if (!entity.life().hasAccessory() && !entity.headwear().reassembling()) { cancelTake("already_gone"); return; }
+        takeElapsed++;
+        if (takeElapsed < takeApproach) return;
+        if (takeElapsed == takeApproach) {
+            hatMotion = "HAT_REMOVE";
+            hatTicks = takeLift;
+            entity.syncHatMotion(hatMotion, 0);
+            GameplayLog.event(entity, "headwear", "hat motion={} player={} hold={} stage=lift", hatMotion, takeOperator, pose());
+            return;
+        }
+        int lifted = takeElapsed - takeApproach;
+        if (lifted < takeLift) {
+            entity.syncHatMotion("HAT_REMOVE", (float) lifted / takeLift);
+            return;
+        }
+        boolean discipline = takeDiscipline;
+        String reaction = takeReaction;
+        clearTakeState();
+        commitTakeAccessory(player, discipline, reaction);
+        if (pose == Pose.HAT_REMOVE) end("taken");
+    }
+    private boolean commitTakeAccessory(Player player, boolean discipline, String reaction) {
+        var stack = new ItemStack(ModItems.accessoryFor(entity));
+        AccessoryItem.markSource(stack, entity);
+        var token = entity.life().takeAccessory(player.getUUID());
+        if (token == null) return false;
+        // The hat really came off: its children come down through the motor's interrupt bridge, where they are.
+        if (entity.isVehicle()) entity.motor().interrupt("hat_taken");
+        if (discipline) {
+            entity.life().personality().confiscated(player.getUUID());
+            entity.pet().disciplined(player.getUUID(), false, 0);
+        }
+        if (!(player.getInventory().add(stack) && stack.isEmpty())) player.drop(stack, false);
+        KinWitness.seen(entity, player, KinWitness.Act.TAKE_ACCESSORY);
+        GameplayLog.event(entity, "headwear", "hat take committed reaction={} hold={} player={}",
+                reaction.isEmpty() ? "direct" : reaction, pose(), player.getUUID());
+        return true;
+    }
+    private void cancelTake(String reason) {
+        if (takeOperator == null) return;
+        GameplayLog.event(entity, "headwear", "hat take cancelled reason={} elapsed={} hold={} player={}",
+                reason, takeElapsed, pose(), takeOperator);
+        clearTakeState();
+    }
+    private void clearTakeState() {
+        takeOperator = null;
+        takeDiscipline = false;
+        takeReaction = "";
+        takeElapsed = takeApproach = takeLift = 0;
+        if ("HAT_REMOVE".equals(hatMotion)) {
+            hatMotion = "";
+            hatTicks = 0;
+            entity.syncHatMotion("", 0);
+        }
     }
     /**
      * The hand takes the hat off (or sets it back) where the body is: a free one is held still for it, one already held in the hand
@@ -930,6 +1054,7 @@ public final class OperationLife {
         if(!inserted.isEmpty())tag.put("PendingReturn",inserted.save(entity.registryAccess()));return tag;
     }
     public void load(CompoundTag tag){
+        clearTakeState();
         pose=Pose.NONE;operator=null;ceiling=null;attachedWound=null;remaining=elapsed=0;rubFollow=null;liftWarmed=false;warmedUntil=0;warmedBy=null;meltAwarded=false;cooldown=Math.clamp(tag.getInt("Cooldown"),0,200);
         inserted=tag.contains("PendingReturn")?ItemStack.parseOptional(entity.registryAccess(),tag.getCompound("PendingReturn")):ItemStack.EMPTY;
         table=tag.contains("Table")?BlockPos.of(tag.getLong("Table")):null;
