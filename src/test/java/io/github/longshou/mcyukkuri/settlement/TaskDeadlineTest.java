@@ -16,6 +16,14 @@ class TaskDeadlineTest {
     }
 
     @Test
+    void aBudgetThatRanOutDuringAnInterruptionIsNotTakenUpAgain() {
+        var holder = new TaskDeadline<String>();
+        assertEquals(500, holder.take("task-a", 100, 400));
+        assertEquals(500, holder.take("task-a", 499, 400));
+        assertEquals(900, holder.take("task-a", 500, 400));
+    }
+
+    @Test
     void supportsNullKeysConsistently() {
         var holder = new TaskDeadline<String>();
         assertEquals(410, holder.take(null, 10, 400));

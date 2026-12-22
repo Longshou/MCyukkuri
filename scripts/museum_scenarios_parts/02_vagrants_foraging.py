@@ -678,7 +678,9 @@ def _roam_beats(window, trace):
         states = frames[name]
         if any(st['home'] is not None for st in states.values()):
             return f'{name} took a home'
-        follow = re.search(rf'uuid={who} t=(\d+)[^\n]*band follows camp to={tx}, \d+, {tz}\b', window)
+        # Walking to the new camp: with the band's own march, or strolling after it when a mate is in the way of the march for a moment.
+        follow = re.search(rf'uuid={who} t=(\d+)[^\n]*(?:band follows camp to={tx}, \d+, {tz}\b'
+                           rf'|drive evaluated [^\n]* to=\w+:camp@BlockPos\{{x={tx}, y=\d+, z={tz}\}})', window)
         settled = re.search(rf'uuid={who} t=(\d+)[^\n]*wind cover settled', window)
         if not follow or not settled or not moved <= int(follow[1]) < rain <= int(settled[1]) < clear:
             return f'{name} did not follow the new camp before rain and settle in rain ({moved}, {rain}, {clear})'

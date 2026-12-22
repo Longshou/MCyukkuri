@@ -725,6 +725,8 @@ public final class ExpeditionDrive extends DriveGoal {
 
     private void blocked() {
         if (homeward == null) turn("blocked");
+        // Kin fill the mouth of her den and she cannot get back out to where she set out: she is home where she stands.
+        else if (body.family().atHome()) arrive();
         else finish("home_blocked");
     }
 

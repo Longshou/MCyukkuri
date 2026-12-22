@@ -1991,12 +1991,12 @@ def _explore_lost_trace(window, trace):
 
 _lost = 'marisa_explore_lost'
 add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '停下来吃东西的队员与粗心的队长',
-    '两只小子油魔理沙结伴离开洞口向东走。肚子饿的妹妹绕过第一道土埂，看见南边掉着瓜果，便离队去吃；粗心的队长没有回头，绕过第二道土埂走远了。'
+    '两只小子油魔理沙结伴离开洞口向东走，亲油在家等着。肚子饿的妹妹绕过第一道土埂，看见埂后掉着瓜果，便停下来吃；粗心的队长没有回头，绕过后面两道土埂走远了。'
     '妹妹吃完回到最后看见队长的地方，四面张望仍不见她，知道自己走散了，哭喊着独自回家。',
     '约两分钟', [
         *_trip_den,
-        # The mother sleeps in the den: nobody calls the young back while they set out.
-        yk('reimu', -18, -3, 'parent', label='亲油', uuid=uid(_lost, 'parent'), yaw=0, boldness=18, attachment=95, energy=8, rest_wait=0),
+        # The mother keeps house, sated and rested: she sees them off and waits for them at the den.
+        yk('reimu', -18, -3, 'parent', label='亲油', uuid=uid(_lost, 'parent'), yaw=0, boldness=18, attachment=95, nutrition=98, energy=100),
         # A bold captain who minds others little (low attachment, friendliness and wits): she hardly looks back.
         yk('marisa', -18, 2, 'captain', uuid=uid(_lost, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
            boldness=85, intelligence=35, friendliness=40, attachment=15, self_control=60, kin=kin_of(Mother=uid(_lost, 'parent')),
@@ -2004,23 +2004,24 @@ add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '停下来吃�
         yk('marisa', -17, 2, 'scout', uuid=uid(_lost, 'scout'), label='走散的魔理沙', yaw=90, stage='child',
            boldness=60, intelligence=60, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')), nutrition=39, energy=100,
            extra='YukkuriDailyLife:{Boredom:60,Affection:10}'),
-        # Windfall south of the way, in view from the first ridge's end: the hungry follower goes for it while the sated captain walks on north.
-        item('minecraft:melon_slice', 1, -8, 12, 'melon_a'), item('minecraft:melon_slice', 1, -7, 11, 'melon_b'),
-        item('minecraft:melon_slice', 1, -6, 12, 'melon_c'), item('minecraft:apple', 1, -7, 12, 'apple_d'),
-        box(-27, 0, -7, 36, 0, -7, 'minecraft:oak_fence'),
+        # Windfall behind the first ridge, out of sight from the den: the hungry follower stops for it, the sated captain walks on past.
+        item('minecraft:melon_slice', 1, -8, 1, 'melon_a'), item('minecraft:melon_slice', 1, -7, 0, 'melon_b'),
+        item('minecraft:melon_slice', 1, -8, -1, 'melon_c'), item('minecraft:apple', 1, -7, 2, 'apple_d'),
+        box(-27, 0, -7, 14, 0, -7, 'minecraft:oak_fence'),
         box(-27, 0, -7, -27, 0, 14, 'minecraft:oak_fence'),
-        box(-27, 0, 14, 36, 0, 14, 'minecraft:oak_fence'),
-        box(36, 0, -7, 36, 0, 14, 'minecraft:oak_fence'),
-        # Two earth ridges: the way east goes round the first one's south end and the second one's north end.
-        box(-9, 0, -7, -9, 2, 4, 'minecraft:dirt'), box(-9, 3, -7, -9, 3, 4, 'minecraft:grass_block'),
-        box(-4, 0, -2, -4, 2, 14, 'minecraft:dirt'), box(-4, 3, -2, -4, 3, 14, 'minecraft:grass_block')],
+        box(-27, 0, 14, 14, 0, 14, 'minecraft:oak_fence'),
+        box(14, 0, -7, 14, 0, 14, 'minecraft:oak_fence'),
+        # Three earth ridges: the way east goes round the south end of the first, the north end of the second and the south end of the third.
+        box(-10, 0, -7, -10, 2, 6, 'minecraft:dirt'), box(-10, 3, -7, -10, 3, 6, 'minecraft:grass_block'),
+        box(-4, 0, -2, -4, 2, 14, 'minecraft:dirt'), box(-4, 3, -2, -4, 3, 14, 'minecraft:grass_block'),
+        box(0, 0, -7, 0, 2, 2, 'minecraft:dirt'), box(0, 3, -7, 0, 3, 2, 'minecraft:grass_block')],
     at_spawn=[home('parent', -18, -1), home('captain', -18, -1), home('scout', -18, -1),
               f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("captain")} {sel("parent")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("parent")} 15'],
     env=DAY, spot='roaming', vantage=(-8, -9, 24, 10), protagonists=('scout', 'captain'),
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读走散妹妹', f'yukkuri status {sel("scout")} raw')],
-    smoke=dict(ticks=3200, verify=_explore_lost_trace, verify_trace=True,
+    smoke=dict(ticks=3600, verify=_explore_lost_trace, verify_trace=True,
                expect=[r'\[explore\] marisa [^\n]*decision=join',
                        r'\[explore\] marisa [^\n]*turn reason=lost_captain',
                        r'\[family\] marisa [^\n]*child separation lost=true',
@@ -2055,25 +2056,25 @@ def _explore_loss_trace(window, trace):
 
 _loss = 'marisa_explore_loss'
 add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '同伴死亡后的哀悼与折返',
-    '两只非亲属的小子油魔理沙朋友绕过两道树篱向东走，拐出来才撞见饿着的蕾米，转身就逃。'
+    '两只非亲属的小子油魔理沙朋友绕过树篱向东走，走到开阔处才发现远处饿着的蕾米已经盯上它们，转身就逃。'
     '其中一只被咬死，另一只在逃跑中看见或听见了，脱险后为同伴难过，独自折返回家。',
     '约两分钟', [
         yk('marisa', -12, 1, 'captain', uuid=uid(_loss, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
            boldness=85, intelligence=75, self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10},Health:3.4f', **pair_ready()),
         yk('marisa', -13, 0, 'scout', uuid=uid(_loss, 'scout'), label='队友', yaw=-90, stage='child',
            boldness=75, intelligence=80, self_control=92, extra='YukkuriDailyLife:{Boredom:40,Affection:10},Health:3.4f', **pair_ready()),
-        # Hedges hide the hunter until the party has come round the second one; voices carry through leaves.
-        box(-6, 0, -7, -6, 3, 4, 'minecraft:oak_leaves[persistent=true]'),
-        box(1, 0, -1, 1, 3, 10, 'minecraft:oak_leaves[persistent=true]'),
+        # A hedge hides the party from the hunter until it has come round into the open; voices carry through leaves.
+        box(-6, 0, -7, -6, 3, 5, 'minecraft:oak_leaves[persistent=true]'),
         box(-16, 0, -7, 36, 0, -7, 'minecraft:oak_fence'), box(-16, 0, 10, 36, 0, 10, 'minecraft:oak_fence'),
         box(-16, 0, -7, -16, 0, 10, 'minecraft:oak_fence'), box(36, 0, -7, 36, 0, 10, 'minecraft:oak_fence'),
-        # Starved past playing with its prey, and with wings for one hunt: it kills in two bites, eats and rests.
-        yk('remilia', 16, 2, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, nutrition=11, energy=46)],
+        # Too hungry and impatient to play with its prey; the one it catches fills it, so it leaves the other alone.
+        yk('remilia', 24, 2, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, boldness=40, friendliness=10,
+           self_control=20, nutrition=22, energy=70)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("captain")} 15'],
     env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读队友', f'yukkuri status {sel("scout")} raw')],
-    smoke=dict(ticks=3600, verify=_explore_loss_trace, verify_trace=True,
+    smoke=dict(ticks=3000, verify=_explore_loss_trace, verify_trace=True,
                expect=[r'\[explore\] marisa [^\n]*decision=join',
                        r'\[explore\] marisa [^\n]*turn reason=(?:friend_dead|member_dead)\b'],
                forbid=_trip_forbid,

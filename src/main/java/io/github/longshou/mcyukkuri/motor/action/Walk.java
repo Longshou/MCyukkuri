@@ -64,6 +64,9 @@ public final class Walk implements Action {
     /** Offset between the direct approach's first samples and the first installed route's longer distance. */
     private double groundRouteOffset;
     private boolean measuredGroundRoute;
+    /** The ground walk's last progress metric, and whether an encounter has moved the body aside since it was measured. */
+    private double metric;
+    private boolean steppedAside;
     /** The host route's waypoints (hat units, the target last) and the one being walked to. */
     private List<double[]> route = List.of();
     private int leg;
@@ -190,8 +193,10 @@ public final class Walk implements Action {
     private Progress groundTick(YukkuriEntity body) {
         // A negotiated detour owns the feet until the keeper passes. It has its own failure and deadline.
         // Do not steer back into the keeper or count movement to the side as a stalled approach.
-        if (body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.yielding())
-            return new Running(remaining(body) - groundRouteOffset, TravelMode.PASS, true);
+        if (body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.yielding()) {
+            steppedAside = measuredGroundRoute;
+            return new Running(steppedAside ? metric : remaining(body), TravelMode.PASS, true);
+        }
         // Already at the stand, or within STAND_ARRIVED of it: a walk with that tolerance is done there; one without closes the last
         // centimetres with a straight step (the route planner makes no progress on three). It must not end BLOCKED or stall at its goal.
         var stand = goal != null ? goal : target;
@@ -218,6 +223,11 @@ public final class Walk implements Action {
         if (!measuredGroundRoute && !navDone) {
             groundRouteOffset = Math.max(0, left - beforeRoute);
             measuredGroundRoute = true;
+        } else if (steppedAside && !navDone) {
+            // Stepping aside for the keeper is a detour too: the walk goes on from the metric it had, not from its best before it gave way.
+            groundRouteOffset = left - metric;
+            best = left;
+            steppedAside = false;
         }
         if (arrived || arrive > 0 && flat <= arrive) {
             if (!arrived) SurfaceApproach.halt(body);
@@ -234,7 +244,8 @@ public final class Walk implements Action {
         boolean fresh = seen != replans && resets < REPLAN_RESETS;
         if (fresh) resets++;
         replans = seen;
-        return new Running(left - groundRouteOffset, TravelMode.PASS, fresh);
+        metric = left - groundRouteOffset;
+        return new Running(metric, TravelMode.PASS, fresh);
     }
 
     /** A walk held up on its line asks the idle bodies there to step aside, as shop staff and park pets do ({@code giveWay}); a body
