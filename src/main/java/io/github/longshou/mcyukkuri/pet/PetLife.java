@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -134,8 +135,8 @@ public final class PetLife {
     }
 
     /**
-     * Whether she takes {@code peer} for one she lives with: she has seen it here with her own keeper (remembered while the keeper
-     * stays the same), or sees that now. Territory is never guarded against a housemate; a pet she has not yet seen so is a stranger.
+     * Whether she takes {@code peer} for one she lives with: she has seen or heard it here while seeing their keeper (remembered
+     * while the keeper stays the same), or does now. Territory is never guarded against a housemate; any other pet is a stranger.
      */
     public boolean housemate(YukkuriEntity peer) {
         if (!isPet() || owner() == null) return false;
@@ -143,7 +144,7 @@ public final class PetLife {
     }
     private boolean seesKept(LivingEntity keeper, YukkuriEntity peer) {
         return keeper != null && seesReturningOwner(keeper) && peer.pet().isPet() && peer.pet().nearReturningOwner(keeper)
-                && Senses.sees(animal, peer);
+                && Senses.perceives(animal, peer.getEyePosition(), null, Cue.HOUSEMATE_VOICE) != null;
     }
     private void noteHousemates(LivingEntity keeper) {
         if (!keeper.getUUID().equals(housematesKeeper)) {
