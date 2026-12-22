@@ -263,6 +263,7 @@ public final class BodyLife {
         moldContact=0;
         if(mold<=MOLD_CURABLE){
             mold=moldExposure=moldSpread=noticedMoldTier=0;
+            entity.moldExile().kept();
             entity.skills().practise(Ability.MOLD_LORE, SkillMath.pointsForGrade(1, Ability.MOLD_LORE.graded), "cured");
             entity.mind().felt(EmotionEvent.TREATED); Performances.play(entity, "joy.healed_light", Facts.of("treated").to(healer));
         }
@@ -606,6 +607,7 @@ public final class BodyLife {
             // A slow danger weighs half as much as a blow from a non-predator (.6).
             if (knows) entity.mind().feeling().begin(EmotionCourse.Kind.TERROR, .3f, null, entity.blockPosition());
             noticedMoldTier = tier;
+            entity.moldExile().cried();
         });
     }
 

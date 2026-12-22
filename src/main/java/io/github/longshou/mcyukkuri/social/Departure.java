@@ -21,6 +21,10 @@ import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.social.SeveranceVerdict.Verdict;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Deque;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -79,7 +83,10 @@ public final class Departure {
     private final GoTo.Travel retreatWalk = new GoTo.Travel();
     private Terms terms;
     private Vec3 destination, outward, turnPos;
-    private int ticks, nextExit, extra, shockTicks, answerTicks, lookBacks, lookBackTicks, atDriver, turnedAt = -TURN_SHOW;
+    /** The dry stands beyond the range not tried yet, the shortest way first, and where they were surveyed from. */
+    private final Deque<Vec3> exits = new ArrayDeque<>();
+    private Vec3 surveyedAt;
+    private int ticks, extra, shockTicks, answerTicks, lookBacks, lookBackTicks, atDriver, turnedAt = -TURN_SHOW;
     private long turnExpiresAt, intercedeUntil, approachDeadline, walkDeadline;
     private boolean resists, pleads, turned, rebuffed, listened, muttered, approachGaveUp;
     private Answer answer;
@@ -93,7 +100,8 @@ public final class Departure {
     public void begin(Terms terms) {
         this.terms = terms;
         var t = entity.life().personality().temperament();
-        ticks = nextExit = extra = lookBackTicks = atDriver = 0;
+        ticks = extra = lookBackTicks = atDriver = 0;
+        forgetExits();
         turnExpiresAt = intercedeUntil = approachDeadline = walkDeadline = 0;
         approachWalk.stop();
         retreatWalk.stop();
@@ -127,8 +135,8 @@ public final class Departure {
         turnedAt = -TURN_SHOW;
         turnExpiresAt = intercedeUntil = approachDeadline = walkDeadline = 0;
         listened = approachGaveUp = false;
-        nextExit = lookBackTicks = atDriver = 0;
-        destination = null;
+        lookBackTicks = atDriver = 0;
+        forgetExits();
         approachWalk.stop();
         retreatWalk.stop();
         aim();
@@ -167,8 +175,7 @@ public final class Departure {
     /** It is not out yet: walks on for {@code blocks} more beyond the range. */
     public void extend(int blocks) {
         extra += blocks;
-        destination = null;
-        nextExit = 0;
+        forgetExits();
         retreatWalk.stop();
     }
 
@@ -277,7 +284,6 @@ public final class Departure {
         if (outcome == IntentRunner.Result.DONE) destination = null;
         else if (outcome == IntentRunner.Result.EXHAUSTED || outcome == IntentRunner.Result.LOST) {
             destination = null;
-            if (nextExit >= EXIT_ANGLES.length) return fail("stalled");
         }
         return Status.RUNNING;
     }
@@ -459,20 +465,35 @@ public final class Departure {
         stays.beat("parting_begins", "");
     }
 
-    private boolean nextRetreat() {
-        while (nextExit < EXIT_ANGLES.length) {
-            float turn = (float) Math.toRadians(EXIT_ANGLES[nextExit++]);
-            var aim = terms.centre().add(outward.yRot(turn).scale(clearRange() + 1));
-            if (!entity.level().hasChunkAt(BlockPos.containing(aim))) continue;
-            var stand = SurfaceApproach.floor(entity, aim);
-            int clear = clearRange();
-            if (stand == null || stand.subtract(terms.centre()).horizontalDistanceSqr() < clear * clear
-                    || !SurfaceApproach.hasDryBankBuffer(entity, stand, entity.getMaxFallDistance())
-                    || !SurfaceApproach.canApproach(entity, stand)) continue;
-            destination = stand;
-            return true;
-        }
-        return false;
+    private void forgetExits() {
+        destination = null;
+        exits.clear();
+        surveyedAt = null;
     }
 
+    /** The next stand to try. Once all are used up they are surveyed again from another place, never twice from the same one. */
+    private boolean nextRetreat() {
+        if (exits.isEmpty() && (surveyedAt == null || surveyedAt.distanceToSqr(entity.position()) >= 1)) surveyExits();
+        destination = exits.poll();
+        return destination != null;
+    }
+
+    /** By the road there, not by the crow: from inside a den the way out is its door, not the ground behind its back wall. */
+    private void surveyExits() {
+        surveyedAt = entity.position();
+        int clear = clearRange();
+        record Exit(Vec3 stand, double road) {}
+        var open = new ArrayList<Exit>();
+        for (int angle : EXIT_ANGLES) {
+            var aim = terms.centre().add(outward.yRot((float) Math.toRadians(angle)).scale(clear + 1));
+            if (!entity.level().hasChunkAt(BlockPos.containing(aim))) continue;
+            var stand = SurfaceApproach.floor(entity, aim);
+            if (stand == null || stand.subtract(terms.centre()).horizontalDistanceSqr() < clear * clear
+                    || !SurfaceApproach.hasDryBankBuffer(entity, stand, entity.getMaxFallDistance())) continue;
+            double road = SurfaceApproach.routeLength(entity, stand, null);
+            if (Double.isFinite(road)) open.add(new Exit(stand, road));
+        }
+        open.sort(Comparator.comparingDouble(Exit::road));
+        for (var exit : open) exits.add(exit.stand());
+    }
 }

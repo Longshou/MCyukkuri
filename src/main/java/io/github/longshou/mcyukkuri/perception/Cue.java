@@ -77,8 +77,8 @@ public enum Cue {
     /** A body shouting a sleeper awake as it rams it on the spot (entity/PeerWake): loud, so it reaches a sleeper at arm's length. */
     WAKE_SHOUT(12, null, true),
     THUNDER(96, null, true),
-    /** A sick exile asking at its old home to be let back. */
-    MOLD_PLEA(10, null, false);
+    /** Talk of mould that concerns the whole home: the sick one's cry or plea, a resident's answer to it. */
+    MOLD_CRY(10, null, false);
 
     public enum Need { WATER, FOOD, PLAY }
 

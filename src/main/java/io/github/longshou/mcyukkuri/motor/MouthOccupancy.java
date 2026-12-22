@@ -118,6 +118,7 @@ public final class MouthOccupancy {
         int count = 0;
         for (var stack : items()) count += stack.getCount();
         interruptWork(reason);
+        if (purpose != null && purpose.isFieldCargo()) releaseItems(purpose, 20);
         boolean freed = !mufflesSpeech();
         GameplayLog.event(owner, "body", "mouth spit reason={} purpose={} count={} dropped={}", reason, purpose, count, freed);
         return freed;
