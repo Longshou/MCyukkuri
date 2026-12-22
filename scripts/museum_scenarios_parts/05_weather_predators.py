@@ -1987,27 +1987,28 @@ def _explore_lost_trace(window, trace):
 
 _lost = 'marisa_explore_lost'
 add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '走散判定、哭喊求救与独自折返',
-    '两只小子油魔理沙结伴离开洞口向东走，落后的妹妹在路边停下吃瓜，队长没回头，绕过土埂拐角走远了。'
+    '两只小子油魔理沙结伴离开洞口向东走，落后的妹妹绕过第一道土埂看见掉着的瓜果停下来吃，队长没回头，绕过后面的土埂走远了。'
     '妹妹超过记忆时间没再看见队长，便判为走散，哭喊着找亲油并独自折返回家。',
     '约两分钟', [
         *_trip_den,
-        yk('reimu', -18, -2, 'parent', label='亲油', uuid=uid(_lost, 'parent'), yaw=0, boldness=18, attachment=95,
-           social_wait=24000),
+        # The mother sleeps in the den: nobody calls the young back while they set out.
+        yk('reimu', -18, -3, 'parent', label='亲油', uuid=uid(_lost, 'parent'), yaw=0, boldness=18, attachment=95, energy=8, rest_wait=0),
         yk('marisa', -18, 2, 'captain', uuid=uid(_lost, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
            boldness=85, intelligence=75, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')),
            extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
         yk('marisa', -17, 2, 'scout', uuid=uid(_lost, 'scout'), label='走散的魔理沙', yaw=90, stage='child',
            boldness=75, intelligence=80, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')), nutrition=38, energy=100),
-        # Fruit beside the trail: the hungry follower stops for it while the sated captain walks on.
-        item('minecraft:melon_slice', 1, -10, 3, 'melon_a'), item('minecraft:apple', 1, -9, 3, 'apple_b'),
-        item('minecraft:melon_slice', 1, -9, 2, 'melon_c'),
+        # Fruit behind the first ridge: the hungry follower comes on it round the corner and stops while the sated captain walks on.
+        item('minecraft:melon_slice', 1, -4, 3, 'melon_a'), item('minecraft:apple', 1, -4, 2, 'apple_b'),
+        item('minecraft:melon_slice', 1, -3, 3, 'melon_c'),
         box(-27, 0, -7, 36, 0, -7, 'minecraft:oak_fence'),
         box(-27, 0, -7, -27, 0, 10, 'minecraft:oak_fence'),
         box(-27, 0, 10, 36, 0, 10, 'minecraft:oak_fence'),
         box(36, 0, -7, 36, 0, 10, 'minecraft:oak_fence'),
-        # Two earth ridges from opposite sides: the only way east goes round the first one's south end and the second one's north end.
+        # Earth ridges from alternating sides: the only way east goes round one's south end, the next one's north end, and so on.
         box(-5, 0, -7, -5, 2, 4, 'minecraft:dirt'), box(-5, 3, -7, -5, 3, 4, 'minecraft:grass_block'),
-        box(1, 0, -1, 1, 2, 10, 'minecraft:dirt'), box(1, 3, -1, 1, 3, 10, 'minecraft:grass_block')],
+        box(1, 0, -1, 1, 2, 10, 'minecraft:dirt'), box(1, 3, -1, 1, 3, 10, 'minecraft:grass_block'),
+        box(7, 0, -7, 7, 2, 4, 'minecraft:dirt'), box(7, 3, -7, 7, 3, 4, 'minecraft:grass_block')],
     at_spawn=[home('parent', -18, -1), home('captain', -18, -1), home('scout', -18, -1),
               f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("captain")} {sel("parent")} 15',
@@ -2049,7 +2050,7 @@ def _explore_loss_trace(window, trace):
 
 _loss = 'marisa_explore_loss'
 add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '目击同伴死亡后的哀悼与折返',
-    '两只非亲属的小子油魔理沙朋友沿土崖夹道向东走，崖壁凹口里藏着饿着的蕾米，走到凹口前才互相看见。'
+    '两只非亲属的小子油魔理沙朋友沿土崖下的小路向东走，拐过崖角才撞见饿着的蕾米。'
     '同伴遇害后，幸存的一只哀悼同伴（sad.explore_member_dead）并折返回家。',
     '约两分钟', [
         yk('marisa', -12, 1, 'captain', uuid=uid(_loss, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
@@ -2057,15 +2058,12 @@ add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '目击同伴�
            nutrition=55, energy=85),
         yk('marisa', -13, 0, 'scout', uuid=uid(_loss, 'scout'), label='队友', yaw=-90, stage='child',
            boldness=75, intelligence=80, self_control=92, extra='Health:5.0f', **pair_ready()),
-        # An earth bank runs along the south of the trail; its one notch hides the hunter until the pair stands in front of it.
-        box(-15, 0, 3, 36, 2, 12, 'minecraft:dirt'), box(-15, 3, 3, 36, 3, 12, 'minecraft:grass_block'),
-        box(10, 0, 3, 13, 3, 6, 'minecraft:air'), box(8, 0, 7, 15, 3, 11, 'minecraft:air'),
-        # A low rail keeps the prowling hunter in her notch; in a hunt she flies over it.
-        box(10, 0, 3, 13, 0, 3, 'minecraft:oak_fence'),
-        box(-15, 0, -2, 36, 0, -2, 'minecraft:oak_fence'),
+        # The trail runs under an earth bank and bends south round its end; the hunter waits down that bend, out of sight of the start.
+        box(-15, 0, 3, 11, 2, 21, 'minecraft:dirt'), box(-15, 3, 3, 11, 3, 21, 'minecraft:grass_block'),
+        box(23, 0, -2, 23, 3, 21, 'minecraft:dirt'), box(12, 0, 21, 23, 3, 21, 'minecraft:dirt'),
+        box(-15, 0, -2, 22, 0, -2, 'minecraft:oak_fence'),
         box(-15, 0, -2, -15, 0, 2, 'minecraft:oak_fence'),
-        box(36, 0, -2, 36, 0, 2, 'minecraft:oak_fence'),
-        yk('remilia', 11, 9, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=180, nutrition=11.5, energy=95)],
+        yk('remilia', 17, 16, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=180, nutrition=11.5, energy=95)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("captain")} 15'],
     env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),
