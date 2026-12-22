@@ -131,7 +131,8 @@ public final class LeadFollow extends DriveGoal {
         double comfort = LeadPace.comfort(BodyAbility.growthPace(animal), personality.attachment(), personality.boldness());
         // The exit that never depends on where vanilla's follow happens to stop: a body that has stood still has caught up as far as the lead lets it.
         var at = animal.position();
-        stillTicks = lastAt != null && at.distanceToSqr(lastAt) < 1e-4 ? stillTicks + 1 : 0;
+        if (lastAt == null || at.distanceToSqr(lastAt) >= 1e-4) stillTicks = 0;
+        else if (trailing) stillTicks++; // waiting beside its owner is not standing still behind it
         lastAt = at;
         trailing = unoccupied() && !LeadPace.settled(stillTicks) && LeadPace.trailing(trailing, animal.distanceTo(owner), comfort);
         hopping = trailing && !BodyAbility.cannotSpring(animal) && animal.childhood().canJump();
@@ -147,10 +148,10 @@ public final class LeadFollow extends DriveGoal {
         boolean scared = traits.is(Gate.TIMID) || fear >= 50;
         boolean bold = personality.friendliness() < 60 && traits.is(Gate.BOLDISH);
         leave = scared ? 1 : bold ? 2 : 3;
-        leaveAnswered = false;
         leaveTarget = leave == 3 ? null : awayStand();
         leaveUntil = animal.level().getGameTime() + LEAVE_TICKS;
         stand = null;
+        leaveAnswered = leaveAnswer(); // said as the lead comes off: one that flees from the holder never gets to the walk
     }
 
     /** The owner turned at {@code direction}: an owner's pet at its side may answer it (the passive clock only records the turn). */

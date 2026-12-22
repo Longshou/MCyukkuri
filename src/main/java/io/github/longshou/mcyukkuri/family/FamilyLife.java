@@ -1705,7 +1705,8 @@ public final class FamilyLife {
             if(centre==null){centre=welcomeAttendance.pick();kind="welcome";}
             if(centre!=null)return List.of(familyOffer("attend_"+kind,95,"attend"));
         }
-        if(denialResponse()!=null)return List.of(familyOffer("answer_denial",80,"denial_call"));
+        // Its mother just denied it to a person: strong enough to turn it away from its own talk with that person (YukkuriSocial.humanWant, up to 84).
+        if(denialResponse()!=null)return List.of(familyOffer("answer_denial",97,"denial_call"));
         var heard = adult() ? null : call.heard();
         var pregnancy=brood();
         // Early pregnancy: home to tend the brood; the last APPROACH_LEAD ticks belong to pre-labour site prep and birth.

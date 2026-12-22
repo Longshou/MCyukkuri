@@ -323,7 +323,7 @@ public final class Conscience {
         var beat = answer.beats().get(index);
         long deadline = since + delay + NEXT_PATIENCE;
         PetScenes.await(pet, since + delay, deadline, expired -> tryBeat(
-                beat, answer.owner(), answer.owner(),
+                beat, answer.owner(), answer.owner(), answer.owner(),
                 () -> pet.isAlive() && pet.pet().calm() && pet.pet().ownedBy(answer.owner().getUUID()) && policy.version() == answer.version(),
                 expired, deadline, since,
                 (said, spoken) -> GameplayLog.event(pet, "rules",
@@ -359,11 +359,11 @@ public final class Conscience {
     private record BeatLine(String line, long tick, long holdEnd) {}
 
     /**
-     * Unified runner for rule-change, witness, and bystander beats: gates on {@code nextSpeech(2)}, holds at least
+     * Unified runner for rule-change, witness, and bystander beats: gates on {@code nextSpeech(2)} ({@code listener}: the owner a pet answers, null for an onlooker's remark), holds at least
      * {@link FaceRules.Tier#MEDIUM} so deferred speech always fits, and retries or drops the beat together with its line
      * if the line could not be spoken (never leaving a half-played silent beat).
      */
-    private boolean tryBeat(RuleReaction.Beat beat, Player lineOwner, LivingEntity focus,
+    private boolean tryBeat(RuleReaction.Beat beat, Player lineOwner, LivingEntity focus, LivingEntity listener,
                             java.util.function.BooleanSupplier valid, boolean expired, long deadline, long since,
                             java.util.function.BiConsumer<BeatLine, Boolean> logSpeech,
                             java.util.function.BiConsumer<Boolean, Long> logShown,
@@ -372,7 +372,7 @@ public final class Conscience {
             clearAnswerHold();
             return true;
         }
-        if (!expired && (pet.nextSpeech(2) > now() || pet.hasWaitingLine())) {
+        if (!expired && (pet.nextSpeech(2, listener) > now() || pet.hasWaitingLine())) {
             holdRuleAnswer(focus, RETRY_TICKS);
             return false;
         }
@@ -382,7 +382,7 @@ public final class Conscience {
         pet.getLookControl().setLookAt(focus, 30, 30);
         var tier = beat.ticks() >= 160 ? FaceRules.Tier.LONG : FaceRules.Tier.MEDIUM;
         var lineDone = new boolean[1];
-        boolean shown = pet.showWithDeferredLine(beat.action(), beat.ticks(), beat.face(), line, tier, 2, said -> {
+        boolean shown = pet.showWithDeferredLine(beat.action(), beat.ticks(), beat.face(), line, tier, 2, null, listener, said -> {
             logSpeech.accept(new BeatLine(line, said.tick(), said.holdEnd()), said.spoken());
             if (said.spoken()) {
                 lineDone[0] = true;
@@ -397,7 +397,7 @@ public final class Conscience {
             if (now() < deadline && valid.getAsBoolean()) {
                 holdRuleAnswer(focus, RETRY_TICKS);
                 PetScenes.await(pet, now() + RETRY_TICKS, deadline,
-                        exp -> tryBeat(beat, lineOwner, focus, valid, exp, deadline, since, logSpeech, logShown, onStarted));
+                        exp -> tryBeat(beat, lineOwner, focus, listener, valid, exp, deadline, since, logSpeech, logShown, onStarted));
             } else {
                 clearAnswerHold();
                 logShown.accept(false, waited);
@@ -438,7 +438,7 @@ public final class Conscience {
         LivingEntity focus = beat.toward() ? target : owner;
         long since = now(), deadline = since + NEXT_PATIENCE;
         PetScenes.await(pet, since, deadline, expired -> tryBeat(
-                beat, owner, focus,
+                beat, owner, focus, null,
                 () -> pet.isAlive() && pet.pet().calm() && pet.pet().ownedBy(owner.getUUID())
                         && target.isAlive() && target.pet().conscience().ruleVersion() == targetVersion,
                 expired, deadline, since,
@@ -539,7 +539,7 @@ public final class Conscience {
         Player lineOwner = owner instanceof Player player ? player : null;
         long since = now(), deadline = since + NEXT_PATIENCE;
         PetScenes.await(pet, since, deadline, expired -> tryBeat(
-                beat, lineOwner, firstFocus,
+                beat, lineOwner, firstFocus, null,
                 () -> pet.isAlive() && pet.pet().calm() && pet.pet().ownedBy(owner.getUUID()) && !taking(owner),
                 expired, deadline, since,
                 (said, spoken) -> GameplayLog.event(pet, "rules",

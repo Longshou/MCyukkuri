@@ -271,7 +271,7 @@ public final class PlayLife {
         }
         if (!refusedAt.isEmpty()) refusedAt.values().removeIf(at -> entity.dailyLife().boredom() > at + 10);
         if (wonStation != null && wonStation() == null) wonStation = null;
-        if (cooldown > 0) cooldown--;
+        if (cooldown > 0 && !(wonStation != null && entity.hasWaitingLine())) cooldown--; // a contest winner claims its station first
         if (!active() && !waiting() && cooldown == 0 && !entity.outing().onOuting() && !entity.walkingToPlayground()) {
             refreshScan(entity.level().isDay());
         }
@@ -428,11 +428,11 @@ public final class PlayLife {
      * station's first face would paint over the smug beat at once.
      */
     public void contested(PlayBlockEntity target, boolean won, UUID rival) {
-        cooldown = won ? Contest.gloat(entity) : LOSS_COOLDOWN;
+        cooldown = won ? Contest.GLOAT_TICKS : LOSS_COOLDOWN;
         if (!won) rememberGiveUp(target.getBlockPos(), LOSS_COOLDOWN);
         if (won) {
             wonStation = target;
-            wonUntil = StationWin.until(entity.level().getGameTime(), cooldown);
+            wonUntil = StationWin.until(entity.level().getGameTime(), Contest.GLOAT_TICKS);
         }
         GameplayLog.event(entity, "play", "contested station {} kind={} at={} rival={} boredom={}", won ? "won" : "yielded",
                 target.kind(), target.getBlockPos(), rival, entity.dailyLife().boredom());

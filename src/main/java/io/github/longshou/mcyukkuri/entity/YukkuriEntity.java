@@ -1270,8 +1270,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private boolean showWithDeferredLine(YukkuriAction clip, int clipTicks, String face, String line, FaceRules.Tier tier, int priorityFloor,
                                          String style, long notBefore, Entity listener, java.util.function.Consumer<DeferredLine> ended) {
         if (level().isClientSide) return false;
-        long now = level().getGameTime(), due = Math.max(notBefore, nextSpeech(priorityFloor, listener)) + 2;
         int hold = personalHold(tier, face);
+        long now = level().getGameTime(), due = Math.max(notBefore, nextSpeech(priorityFloor, listener, now + hold - 2)) + 2;
         boolean fits = due <= now + hold;
         if (!displaces(tier, urgent(line), clip != null, fits)) return false;
         // The clip owns the reaction ticks, the face its whole hold. Only a timed beat keeps its event over the clip.
@@ -1894,19 +1894,19 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** A line of its own still waits to be said. */
     public boolean hasWaitingLine() { return waitingLine != null; }
 
-    /** The tick its waiting line comes due (0 when none waits). */
-    public long waitingLineAt() { return waitingLine == null ? 0 : waitingLine.due(); }
-
     /** The tick this body may next say a line of the given priority: a beat that must be heard defers to it instead of losing the line. */
     public long nextSpeech(int priority) { return nextSpeech(priority, null); }
 
     /** As above for a line said to {@code listener}: an answer to a person does not wait for what the neighbours say among themselves. */
-    public long nextSpeech(int priority, Entity listener) {
+    public long nextSpeech(int priority, Entity listener) { return nextSpeech(priority, listener, Long.MAX_VALUE); }
+
+    private long nextSpeech(int priority, Entity listener, long deadline) {
         var rank = SpeechTurn.Rank.of(priority, priority >= 3, ownerLine(), humanRelation(listener) != null);
-        return nextSpeech(priority, rank, ownerLine(), Long.MAX_VALUE);
+        return nextSpeech(priority, rank, ownerLine(), Long.MAX_VALUE, deadline);
     }
 
-    private long nextSpeech(int priority, SpeechTurn.Rank rank, boolean owner, long number) {
+    /** A beat whose moment would be over by its turn ({@code deadline}) is said over the neighbours' talk, though never over an answer to a person. */
+    private long nextSpeech(int priority, SpeechTurn.Rank rank, boolean owner, long number, long deadline) {
         long now = level().getGameTime();
         if (owner && rank == SpeechTurn.Rank.ADDRESSED) return speechTiming.ownerStart(now, ownerDwell());
         long own = speechTiming.nextStart(now, priority);
@@ -1914,7 +1914,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             long busy = nearbyBusyUntil(now, NEARBY_RADIUS, NEARBY_QUIET_TICKS);
             return busy > 0 ? Math.max(own, busy + NEARBY_QUIET_TICKS) : own;
         }
-        return priority == 2 ? Math.max(own, SpeechTurn.nextSlot(now, turnHeldUntil(rank, number))) : own;
+        if (priority > 2) return own;
+        long turn = Math.max(own, SpeechTurn.nextSlot(now, turnHeldUntil(rank, number)));
+        return turn > deadline && rank == SpeechTurn.Rank.BEAT ? nextSpeech(priority, SpeechTurn.Rank.ADDRESSED, owner, number, deadline) : turn;
     }
 
     /** The owner or whoever holds its lead has just acted on this body (a click, a stroke, a question, a pull): the line it begins this tick is the answer to that, so it
@@ -2076,7 +2078,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (!choices.isEmpty() && !event.equals("mouth_muffle") && muffledRunning(now)) cutSpeech();
         boolean waits = !synchronizedBeat && (rank == SpeechTurn.Rank.BEAT || rank == SpeechTurn.Rank.ADDRESSED)
                 && (asked.owner() || asked.floor() < 2 || asked.outcome() != null || mode == SpeechMode.DEFERRED);
-        long at = waits ? nextSpeech(priority, rank, asked.owner(), asked.number()) : admitSpeech(now, priority, urgent, mode) ? now : Long.MAX_VALUE;
+        long at = waits ? nextSpeech(priority, rank, asked.owner(), asked.number(), mode == SpeechMode.DEFERRED ? deadline : Long.MAX_VALUE) : admitSpeech(now, priority, urgent, mode) ? now : Long.MAX_VALUE;
         if (at > Math.max(now, waits ? deadline : 0)) return lost(asked, rank, mode == SpeechMode.DEFERRED ? "expired" : "gap");
         var line = babbles ? null : NativeDialogue.select(choices,
                 DialogueStyle.forRelation(asked.style() == null ? speechStyleOrder() : List.of(asked.style(), "plain"), asked.relation()),
