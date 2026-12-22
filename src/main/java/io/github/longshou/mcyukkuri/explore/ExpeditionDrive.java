@@ -52,8 +52,8 @@ public final class ExpeditionDrive extends DriveGoal {
     /** Bounds of walking toward a seen/remembered companion before the rally call (ticks and blocks). */
     private static final int APPROACH_TICKS = 300;
     private static final double APPROACH_DISTANCE = 16;
-    /** The shared speech admission keeps an ordinary line off nearby voices for this long (YukkuriEntity NEARBY_QUIET_TICKS). */
-    private static final int NEARBY_QUIET = 80;
+    /** The rally is a call to someone, ahead of ambient chatter ({@link Facts#priority}). */
+    private static final int CALL_PRIORITY = 2;
     /** Joins accepts a caller within 10 blocks; the call carries at least 9 blocks in the open to any ear. */
     private static final double JOIN_REACH = 10;
     /** How long after the rally a party still counts as setting out, for kin who were busy when it was called. */
@@ -515,15 +515,8 @@ public final class ExpeditionDrive extends DriveGoal {
         return peer != null && beginApproach(peer);
     }
 
-    /** The rally line will actually be admitted now: her own clock is idle and no nearby voice holds the shared speech floor. */
-    private boolean clearToCall() {
-        if (!body.quiet()) return false;
-        long current = now();
-        for (var other : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(16),
-                o -> o != body && o.isAlive() && o.speechBusyUntil() != 0 && o.distanceToSqr(body) <= 256
-                        && current < o.speechBusyUntil() + NEARBY_QUIET)) return false;
-        return true;
-    }
+    /** The rally must be heard: it waits for the first tick the shared speech clock admits a line of its rank. */
+    private boolean clearToCall() { return body.nextSpeech(CALL_PRIORITY) <= now(); }
 
     private void approachTick() {
         if (approachId == null) {
@@ -567,7 +560,7 @@ public final class ExpeditionDrive extends DriveGoal {
 
     private void rally() {
         opening = Opening.CALL;
-        if (!Performances.play(body, "joy.explore_rally", Facts.of("explore_rally").whenSpoken(this::recruit)))
+        if (!Performances.play(body, "joy.explore_rally", Facts.of("explore_rally").priority(CALL_PRIORITY).whenSpoken(this::recruit)))
             finish("interrupted_call");
     }
 
@@ -635,8 +628,8 @@ public final class ExpeditionDrive extends DriveGoal {
         if (sees && gap <= 9) {
             SurfaceApproach.stopWalking(body);
             Motor.face(body, SurfaceApproach.yaw(body.position(), anchor));
-        } else if (SurfaceApproach.walkResult(body, anchor, null, catchingUp || !sees ? 1.25 : 1) == SurfaceApproach.Result.BLOCKED && !sees)
-            loseCaptain();
+        } else if (SurfaceApproach.walkResult(body, anchor, null, catchingUp || !sees ? 1.25 : 1) == SurfaceApproach.Result.BLOCKED
+                && now() - lastSeen > SIGHT_MEMORY) loseCaptain();
     }
 
     /** She is not where this body last saw her and not in sight from there: it is on its own and goes home. */

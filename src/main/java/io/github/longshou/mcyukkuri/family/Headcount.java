@@ -180,6 +180,8 @@ public final class Headcount {
         boolean aboard = body().isPassenger() && roster.stream().allMatch(id ->
                 account(id) == Account.HOME || account(id) == Account.LEFT_FINAL || assess(id).contact());
         for (var id : roster) {
+            // A young she sees walking out with its party is on its way exploring, whether or not she took in the call.
+            if (family.level().getEntity(id) instanceof YukkuriEntity child && child.expedition().seeking() && assess(id).visible()) sawOut(child);
             var episode = episodes.get(id);
             if (episode == null) continue;
             var e = m.entry(id);
