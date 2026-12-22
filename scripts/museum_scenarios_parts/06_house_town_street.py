@@ -722,7 +722,8 @@ _rule_lie = _rule_owner(3) + [(12, f'yukkuri scenario owner_at {_rule_pet} watch
 for _tick in range(100, 6400, 20):
     _rule_lie += [
         (_tick, f'execute if score #ql_heard museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
-        (_tick, f'execute if score #ql_heard museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #ql_heard museum run tp @p[name=MuseumOperator] ~0.5 ~ ~4.5 0 0'),
+        # `tp` leaves a fake player where it is (its connection ignores teleports), so the observer is placed by the scenario command.
+        (_tick, f'execute if score #ql_heard museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} positioned ~0.5 ~ ~4.5 store success score #ql_heard museum run yukkuri scenario tool_operator move'),
         (_tick + 1, 'execute if score #ql_heard museum matches 1.. run scoreboard players add #ql_heard museum 1'),
         (_tick + 2, f'execute if score #ql_heard museum matches 17 run yukkuri scenario owner_at {_rule_pet} watch'),
         (_tick + 3, f'execute if score #ql_heard museum matches 25 run yukkuri scenario care_click {_rule_pet} question'),
