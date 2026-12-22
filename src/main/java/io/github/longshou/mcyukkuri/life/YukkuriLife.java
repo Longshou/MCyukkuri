@@ -514,8 +514,16 @@ public final class YukkuriLife {
         return true;
     }
     private void tickGroggy() {
-        if (!groggyScoldPending) return;
         long now = entity.level().getGameTime();
+        // Real danger clears her head at once: a groggy pace never slows an escape.
+        if (groggy() && (entity.hurtTime > 0 || entity.isPanicking() || entity.fallDistance > 1
+                || BehaviorContinuity.hazard(entity, groggyPlayer))) {
+            GameplayLog.event(entity, "sleep", "groggy ended scold_cancelled reason=alarm player={}", groggyPlayer);
+            groggyUntil = -100;
+            groggySpeed = 1.0;
+            cancelGroggyScold();
+        }
+        if (!groggyScoldPending) return;
         if (now < groggyUntil) {
             // Halfway through clearing her head she slowly turns to locate who shouted.
             if (!groggyRefocused && now >= groggyUntil - groggyDuration / 2) {
@@ -535,7 +543,7 @@ public final class YukkuriLife {
         cancelGroggyScold();
         var p = pid == null ? null : level().getPlayerByUUID(pid);
         if (p == null || !p.isAlive() || p.isRemoved() || p.isSpectator() || p.level() != level() || entity.isPanicking()) {
-            GameplayLog.event(entity, "sleep", "groggy ended scold_cancelled after={} player={}", waited, pid);
+            GameplayLog.event(entity, "sleep", "groggy ended scold_cancelled reason=player_gone_or_panic after={} player={}", waited, pid);
             return;
         }
         entity.getLookControl().setLookAt(p, 30, 30);

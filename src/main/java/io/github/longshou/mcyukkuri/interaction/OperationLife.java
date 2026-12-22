@@ -662,6 +662,8 @@ public final class OperationLife {
         if(!(entity.level() instanceof ServerLevel level))return;
         if(cooldown>0)cooldown--;
         if(takeOperator==null&&hatTicks>0){hatTicks--;entity.syncHatMotion(hatTicks==0?"":hatMotion,(HAT_TICKS-hatTicks)/20f);}
+        // The take-off has its own hand: it runs over any hold (a strap with no tool, another player's pin or grip).
+        if(takeOperator!=null)tickTakeOff(level);
         if(table!=null){
             var surface=RestraintTableBlock.surface(table);
             var state=level.getBlockState(table);
@@ -682,11 +684,6 @@ public final class OperationLife {
             // Truly carried away (piston, teleport, vehicle push): the pin tears free instead of snapping the body back.
             if(table==null&&entity.position().distanceToSqr(anchor)>9){end("displaced");return;}
             elapsed++;
-            if (takeOperator != null) {
-                if (loadedOperator() instanceof Player p && InteractionDispatch.reachRefusal(p, entity, InteractionDispatch.TOOL_REACH) == null)
-                    tickTakeOff(p);
-                else cancelTake("operator_unreachable");
-            }
             if(table==null)moveTo(anchor);
             return;
         }
@@ -703,11 +700,6 @@ public final class OperationLife {
             return;
         }
         elapsed++;
-        if (takeOperator != null) {
-            if (actor instanceof Player p) tickTakeOff(p);
-            else cancelTake("operator_changed");
-            if (pose == Pose.NONE) return;
-        }
         if (pose == Pose.BOX && elapsed % BOX_BEAT == 0) {
             boolean calm = calmInBox();
             if (!calm) entity.mind().felt(EmotionEvent.FRIGHTENED);
@@ -939,7 +931,8 @@ public final class OperationLife {
             } else if (p.boldness() >= 65 && entity.pet().obedience() < 50 && dread < OwnerFear.SHRINK_DREAD) {
                 reaction = "struggle";
                 clip = YukkuriAction.STRUGGLE;
-                face = "puff_open";
+                // A puff at the owner is a threat (M1): only the low-quality or arrogant pet makes it.
+                face = entity.pet().lowQuality() || p.temperament().is(Gate.PROTESTS_EXILE) ? "puff_open" : "angry_stare";
             } else {
                 reaction = "startle";
                 clip = YukkuriAction.STARTLE;
@@ -973,8 +966,14 @@ public final class OperationLife {
         GameplayLog.event(entity, "headwear", "hat motion={} player={} hold={} stage=lift", hatMotion, player.getUUID(), pose());
         return true;
     }
-    private void tickTakeOff(Player player) {
-        if (!player.getUUID().equals(takeOperator)) { cancelTake("operator_changed"); return; }
+    private void tickTakeOff(ServerLevel level) {
+        var player = level.getPlayerByUUID(takeOperator);
+        if (player == null || !player.isAlive()
+                || InteractionDispatch.reachRefusal(player, entity, InteractionDispatch.TOOL_REACH) != null) {
+            cancelTake("operator_unreachable");
+            return;
+        }
+        if (entity.isInWaterOrBubble() || entity.isOnFire()) { cancelTake("danger"); return; }
         if (!entity.life().hasAccessory() && !entity.headwear().reassembling()) { cancelTake("already_gone"); return; }
         takeElapsed++;
         if (takeElapsed < takeApproach) return;
@@ -1007,7 +1006,8 @@ public final class OperationLife {
             entity.life().personality().confiscated(player.getUUID());
             entity.pet().disciplined(player.getUUID(), false, 0);
         }
-        if (!(player.getInventory().add(stack) && stack.isEmpty())) player.drop(stack, false);
+        // With no free slot Inventory.add destroys the stack of a creative player, so it goes to the ground instead.
+        if (player.getInventory().getFreeSlot() < 0 || !player.getInventory().add(stack)) player.drop(stack, false);
         KinWitness.seen(entity, player, KinWitness.Act.TAKE_ACCESSORY);
         GameplayLog.event(entity, "headwear", "hat take committed reaction={} hold={} player={}",
                 reaction.isEmpty() ? "direct" : reaction, pose(), player.getUUID());
