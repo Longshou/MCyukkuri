@@ -61817,7 +61817,7 @@
    "events": [
     "rule_loosen"
    ],
-   "japanese": "ふぃー、おっぴらに あちょべゅじぇ！ さいこうなのじぇ！",
+   "japanese": "ふぃー、おっぴらに あちょべるじぇ！ さいこうなのじぇ！",
    "chinese": "呼——可以大大方方玩惹杰！最棒惹杰！",
    "english": "Whew—I can play out in the open again, je! Best feeling ever, je!",
    "origin": "project-original",
@@ -62349,7 +62349,7 @@
    "events": [
     "rule_hold_song"
    ],
-   "japanese": "ひぇっ、いま ふっって もりかけたじぇ……あぶなかったじぇ……",
+   "japanese": "ひぇっ、いま ふって もりかけたじぇ……あぶなかったじぇ……",
    "chinese": "呀，刚才差点漏出一句调惹杰……好险嗒杰……",
    "english": "Hye, a note nearly leaked, je... close one, je...",
    "origin": "project-original",
@@ -65697,7 +65697,7 @@
    "events": [
     "rule_loosen"
    ],
-   "japanese": "まぁ、やっと とかいはらしく ふるまえゅわ！ ありちゅ うれちいわ♪",
+   "japanese": "まぁ、やっと とかいはらしく ふるまえるわ！ ありちゅ うれちいわ♪",
    "chinese": "哎呀，终于能优雅地活动惹哇！爱丽丝好开心惹哇♪",
    "english": "My, I can finally carry myself like a city-slicker again! Alice is delighted, wa♪",
    "origin": "project-original",
@@ -65711,7 +65711,7 @@
    "events": [
     "rule_loosen"
    ],
-   "japanese": "あら……ほんとに ゆるちて くれゅの？ ありちゅ あんしんちたわ。",
+   "japanese": "あら……ほんとに ゆるちて くれるの？ ありちゅ あんしんちたわ。",
    "chinese": "咦……真的放宽惹嘛？爱丽丝放心多惹哇。",
    "english": "Oh... you really loosened it? Alice feels so much safer, wa.",
    "origin": "project-original",
@@ -73527,7 +73527,7 @@
    "events": [
     "rule_loosen"
    ],
-   "japanese": "むきゅ……ほんとに ゆるめゅの？ むねの どきどき さがったわ……",
+   "japanese": "むきゅ……ほんとに ゆるめるの？ むねの どきどき さがったわ……",
    "chinese": "姆啾……真的放松惹嘛？胸口扑通声慢下来惹哇……",
    "english": "Mukyu... really easing up? My heartbeat calmed right down, wa...",
    "origin": "project-original",
@@ -74689,7 +74689,7 @@
    "events": [
     "rule_witness_envy"
    ],
-   "japanese": "むきゅ、ふこうへいねわ。ぱちゅの ほうが しずかに あつかえゅのにわ。",
+   "japanese": "むきゅ、ふこうへいねわ。ぱちゅの ほうが しずかに あつかえるのにわ。",
    "chinese": "姆啾，太不公平惹哇。明明帕秋莉更能文静地守好惹哇。",
    "english": "Mukyu, unfair, wa. Patchy can keep it much calmer and quieter, wa.",
    "origin": "project-original",
@@ -77435,7 +77435,7 @@
    "events": [
     "rule_loosen"
    ],
-   "japanese": "うー……ほんちょに ゆるちて くれゅ？ れみりゃ、ちょっと うれちいのら……",
+   "japanese": "うー……ほんちょに ゆるちて くれる？ れみりゃ、ちょっと うれちいのら……",
    "chinese": "呜——真的肯放开嘛？蕾米莉亚……稍微有点开心咚……",
    "english": "Uu... really letting go? Remilia's... a little glad, don...",
    "origin": "project-original",
@@ -78569,7 +78569,7 @@
    "events": [
     "rule_witness_envy"
    ],
-   "japanese": "うー……あのこだけ ゆるされゅの？ れみりゃ むすーって してるのら。",
+   "japanese": "うー……あのこだけ ゆるされるの？ れみりゃ むすーって してるのら。",
    "chinese": "呜——只让那边玩嘛？蕾米莉亚正在悄悄拉长脸咚。",
    "english": "Uu... only letting them play? Remilia's quietly glaring, don.",
    "origin": "project-original",
@@ -165213,7 +165213,7 @@
    "events": [
     "rule_bystander_gulp"
    ],
-   "japanese": "むきゅ、ごくん……やっぱ ばれゅのねわ。",
+   "japanese": "むきゅ、ごくん……やっぱ ばれるのねわ。",
    "chinese": "姆啾，咕嘟……果然藏不住惹哇。",
    "english": "Mukyu, gulp... impossible to hide, wa.",
    "origin": "project-original",
@@ -185949,9 +185949,9 @@
    "events": [
     "question_slip"
    ],
-   "japanese": "ぼうけんか は ちょっと ぐらい るーる やぶる もん…… ひっ！ やってない じぇ！",
-   "chinese": "探险家偶尔钻一下空子也没啥……呀！才没干惹杰！",
-   "english": "Explorers bend rules a tiny bit—hii! Didn't do it though!",
+   "japanese": "ぼうけんか は たまに おやくそく を わすれる もん…… あっ、ちがう のじぇ。",
+   "chinese": "探险家偶尔忘了约定也没啥……啊、不对惹杰。",
+   "english": "Adventurers forget a rule now and then... ah, wait, no, je.",
    "origin": "project-original",
    "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
    "variant": "proud"
