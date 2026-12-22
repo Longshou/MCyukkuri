@@ -79,7 +79,7 @@
 
 - 隔空喊话（TN-91～94）：复测失败（随 F18）。修法：`PetCommands`/`PetCommandGoal` 16 格与全院盘经感知执行（需手测）。
 
-- 家规盘问（TN-83～86）：已接入待试玩（wp-pet-rules-1222：非捕食种低素质才噗咕 `question_deny_puff`、全规则支持天真自辩 `rule_boast*`、`HEARD_MUTTER` 仅在说出后记录、潜行绕后不被察觉，待试玩验收）。修法（c39f5953e、057b1260b）：`Conscience`/`Interrogation` 按感知与证据分认错/嘴硬/撒谎。
+- 家规盘问（TN-83～86 `rule_question_lie`、`rule_ask_innocent`、`rule_behind_sneak`、`rule_naive_justify`）：已接入待试玩（wp-pet-rules-1222：非捕食种低素质才噗咕 `question_deny_puff`、全规则支持天真自辩 `rule_boast*`、`HEARD_MUTTER` 仅在说出后记录、潜行绕后不被察觉，待试玩验收）。修法（c39f5953e、057b1260b）：`Conscience`/`Interrogation` 按感知与证据分认错/嘴硬/撒谎。
 
 - 对饲主专属害怕：复测失败（随 F18）。11-29：「对于饲主的害怕相关反应似乎没有经过优化，有时候就像陌生人一样……宠物油作为相对独立的存在，有很多地方都要特别设计」。修法（f210e9479）：`SocialDisposition` 共读主人恐惧依恋，抱/打不触发领地。
 
