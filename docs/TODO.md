@@ -167,6 +167,8 @@
 
 - 台词仲裁（`lead_walk`、`arc_lie`、`rule_song_sneak` 偶发）：未做。暂停分支 `wp-arb-a1-speech`：每句台词只有一个明确结局、被拒或推迟都留日志；设计在本机 `.local/refactor/designs/arbitration-1215.md`。挡住当前模块时再接。
 
+- 聚落与驱逐场景遗留（`den_mold_keep`、`den_mold_exile`、`den_mold_child_exile`、`colony_mold_exile`、`colony_migrate`、`settle_pit_drive`）：部分接入。`wp-red-settle2-1223` 后仍不稳定：`den_mold_keep` 幼油放弃就位、整夜睡在大草窝边沿（`seat walk given up`），或父母起身不能连续同睡；`den_mold_exile` 父油偶尔没看到第一次霉斑；`den_mold_child_exile`（主线同样 1/3）见证在推人前到时结束；`colony_migrate` 掉队者在旧址以西山坡 `no_dry_route`／`no_progress` 后不再跟上；`settle_pit_drive` 虚弱成员走得极慢，吃不到草也到不了存粮而挨饿。完成标准：各场景 3/3。
+
 ## 流程与工具
 
 提效类改动；状态与玩法条目相同，完成即删。以真实提效衡量，不追数据指标。
