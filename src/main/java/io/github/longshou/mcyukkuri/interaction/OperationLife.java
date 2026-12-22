@@ -1059,6 +1059,7 @@ public final class OperationLife {
         if (discipline) {
             entity.life().personality().confiscated(player.getUUID());
             entity.pet().disciplined(player.getUUID(), false, 0);
+            entity.mind().feeling().disciplined(player, EmotionCourse.Discipline.ORNAMENT, EmotionCourse.Discipline.ORNAMENT.power);
         }
         // With no free slot Inventory.add destroys the stack of a creative player, so it goes to the ground instead.
         if (player.getInventory().getFreeSlot() < 0 || !player.getInventory().add(stack)) player.drop(stack, false);

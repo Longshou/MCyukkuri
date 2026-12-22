@@ -72,7 +72,7 @@ public final class EmotionCourse {
 
     /** What its owner did to it (the usual strength of the aftermath); a blow's own strength comes from the hurt ({@link #blow}). */
     public enum Discipline {
-        SCOLD(.35f), SLIGHT(.3f), BLOW(.5f), PENANCE(.4f);
+        SCOLD(.35f), SLIGHT(.3f), BLOW(.5f), ORNAMENT(.7f), PENANCE(.4f);
         public final float power;
         Discipline(float power) { this.power = power; }
         /** A flick (half a heart, .5) is the lighter blow, a strike (1.5) the heavier: .5 to .8. */
@@ -652,7 +652,8 @@ public final class EmotionCourse {
         boolean contrast = !cowed && now != Stage.FADING && kind == Kind.JOY || disciplined() && rung >= 3;
         // The fright this same blow or slight just raised (its onset, about nobody else) is this aftermath's own beginning.
         boolean ownFright = kind == Kind.TERROR && elapsed == 0 && !disciplined() && (about == null || about.equals(by.getUUID()));
-        if (kind != null && now != Stage.FADING && !cowed && !contrast && !ownFright && !disciplined()) {
+        boolean ownAccessoryLoss = origin == EmotionEvent.ACCESSORY_LOST && elapsed == 0 && !disciplined();
+        if (kind != null && now != Stage.FADING && !cowed && !contrast && !ownFright && !ownAccessoryLoss && !disciplined()) {
             GameplayLog.event(entity, "course", "disciplined kept={} act={} by={}", kind.name().toLowerCase(Locale.ROOT), act, by.getUUID());
             return;
         }
@@ -660,16 +661,17 @@ public final class EmotionCourse {
         double dread = SocialDisposition.ownerDread(entity, by.getUUID());
         boolean shrinks = Chastening.shrinks(p.boldness(), dread);
         boolean blow = act == Discipline.BLOW;
+        boolean ornament = act == Discipline.ORNAMENT;
         int next = cowed ? Math.min(3, beat + 1) : 1;
         Kind feeling = cowed ? kind : shrinks ? Kind.TERROR : Kind.GRIEF;
-        // The onset shown now: the penance has its own, so has a first blow (its struck stance), and a scold that woke it its waking.
+        // The onset shown now: the penance has its own, so has a first blow (its struck stance), a taken ornament (fear.accessory_lost), and a scold that woke it its waking.
         String face = null, step = String.valueOf(next);
         // The beat's own words replace the scold's generic answer said this same tick (they rank above it); a slight keeps its own
         // startled cry, and the wail of a blow replaces the struck cry of the same blow.
         String line = "";
         boolean scold = act == Discipline.SCOLD;
         YukkuriAction clip = null;
-        if (contrast) {
+        if (contrast && !ornament) {
             boolean understands = Chastening.understands(p.intelligence());
             face = CourseFaces.contrast(understands); clip = YukkuriAction.STARTLE; step = "contrast";
             if (scold) line = understands ? "scold_contrast_ashamed" : "scold_contrast_dazed";
@@ -678,14 +680,24 @@ public final class EmotionCourse {
         } else if (blow && cowed) {
             face = CourseFaces.CRY_OUT; clip = YukkuriAction.BEG; step = "cry_out";
             line = "flick_cry_out";
-        } else if (!blow && act != Discipline.PENANCE) {
+        } else if (!blow && !ornament && act != Discipline.PENANCE) {
             face = CourseFaces.scolded(next, shrinks);
             clip = next == 1 ? shrinks ? YukkuriAction.DROOP : YukkuriAction.BRACE : next == 2 ? YukkuriAction.HIDE_FACE : YukkuriAction.COWER;
             if (scold) line = next == 1 ? shrinks ? "scold_shrink" : "scold_endure" : next == 2 ? "scold_break" : "scold_crushed";
         }
-        int entry = contrast || act == Discipline.PENANCE ? 1 : Chastening.entry(next, blow, shrinks, lean(Kind.GRIEF));
-        int before = rung;
+        int entry = contrast && !ornament || act == Discipline.PENANCE ? 1 : Chastening.entry(next, blow || ornament, shrinks, lean(Kind.GRIEF));
+        int before = rung, prevElapsed = elapsed, prevLength = length;
         if (!start(feeling, cowed ? Chastening.escalate(strength, power) : power, by.getUUID(), entity.blockPosition(), EmotionEvent.DISCIPLINED)) return;
+        // Taking an ornament during a running aftermath carries on from the stage she is in instead of restarting at onset.
+        if (ornament && cowed) {
+            length = Math.max(length, prevLength);
+            if (prevElapsed >= ONSET_TICKS && prevLength > ONSET_TICKS) {
+                double frac = (prevElapsed - ONSET_TICKS) / (double) (prevLength - ONSET_TICKS);
+                elapsed = (int) Math.clamp(ONSET_TICKS + Math.round(frac * (length - ONSET_TICKS)), prevElapsed, length - 1);
+            } else {
+                elapsed = Math.min(prevElapsed, length - 1);
+            }
+        }
         beat = next;
         rung = cowed ? Math.min(before, entry) : entry;
         rungSince = entity.level().getGameTime();
@@ -693,10 +705,10 @@ public final class EmotionCourse {
             entity.forceReaction(clip, face, line, FaceRules.Tier.MEDIUM);
             if (contrast) contrastAt = entity.level().getGameTime();
         }
-        GameplayLog.event(entity, "course", "disciplined beat={} act={} face={} kind={} rung={} strength={} length={} shrink={} dread={} by={}",
-                step, act, face == null ? "none" : face, kind.name().toLowerCase(Locale.ROOT), CourseFaces.LADDER.get(rung),
-                Math.round(strength * 100) / 100f, length, Math.round(Chastening.shrink(p.boldness(), dread) * 100) / 100f,
-                Math.round(dread * 100) / 100.0, by.getUUID());
+        GameplayLog.event(entity, "course", "disciplined beat={} act={} face={} kind={} stage={} rung={} strength={} length={} elapsed={} shrink={} dread={} by={}",
+                step, act, face == null ? "none" : face, kind.name().toLowerCase(Locale.ROOT), stage().name().toLowerCase(Locale.ROOT),
+                CourseFaces.LADDER.get(rung), Math.round(strength * 100) / 100f, length, elapsed,
+                Math.round(Chastening.shrink(p.boldness(), dread) * 100) / 100f, Math.round(dread * 100) / 100.0, by.getUUID());
     }
 
     /**
@@ -947,7 +959,7 @@ public final class EmotionCourse {
             // Its recovery ladder is its way back to joy: no joy cuts in, whatever stage it is at.
             if (next == Kind.JOY) return false;
             // The fright or anger its owner's own hand raises (a blow's fright, the owner as its cause) is this aftermath already.
-            if (now != Stage.FADING && (cause == null ? source != null && next == Kind.TERROR : cause.equals(about))) return false;
+            if (now != Stage.FADING && (cause == null ? source != null && (next == Kind.TERROR || source == EmotionEvent.ACCESSORY_LOST) : cause.equals(about))) return false;
         }
         boolean renewal = next == kind && now != Stage.FADING;
         power = Math.min(1, power);
