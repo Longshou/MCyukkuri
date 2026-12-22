@@ -152,9 +152,9 @@
 
 - 争抢后的物品与游玩（`doll_contest`、`toy_contest`）：已接入待试玩。叼取和放下布偶、宝物时，普通分心等动作结束，危险和急需仍可打断，家规抓包仍可打断布偶动作。水中放不下的宝物仍留在嘴里，移到新的干地后再放下。叼布偶途中不开始游玩。游具进场受阻时请挡路的非游玩同伴让行，等重新寻路，持续受阻则放弃。`toy_contest` 配带顶窝棚，避免流浪搭窝挡路。验证器核对两名胜者叼起各自争到的布偶并在床边实际落位，以及滑梯胜者在赢得的首场游玩中滑完一轮。
 
-- 长语音与短争抢的衔接：未做。静态审查发现，部分种族的长语音在两轮噗咕中可能占满取食前的时间，或使抱怨句超过动作时长。需用最长语音验证，不为说话拖延正常进食。
+- 长语音与短争抢的衔接：部分接入。已按 `catalog.json` 全量实测（wp-red-keep-1223）：`contest_puff` 最长 128 刻、`contest_puff_raid` 150 刻（均超过 84 刻噗咕窗口），`contest_yield_complain` 最长 118 刻（窗口 56 刻），`contest_yield_polite` 最长 135 刻（窗口 34 刻），`contest_won_food` 最长 158 刻；`Contest.ending()` 立即结算，`YukkuriLife.foodVerdict()` 固定等待 `GLOAT_TICKS=30` 刻进食，确认不会为语音拖延进食（`food_contest` 冒烟 3/3 实测 `until` 超出 `pause=30` 仍按时开吃）。仅语音与动作窗口重叠待后续按需收紧。
 
-- 争抢后挖窝（`food_contest`）：部分接入。`3307a4c71` 两只都转入挖窝后，胜者曾连续六次停步、再起步。检查施工与碰撞时的走位，和争食期间的让行分开处理。
+- 争抢后挖窝（`food_contest`）：部分接入。`3307a4c71` 原始日志已清理，未能在现网复现；`food_contest` 在 `wp-red-keep-1223` 冒烟 3/3 通过且未见挖窝停起重复（`HabitatHomes.tickDig` 仅在 `SHELTER_DIG` 下检查 `Encounter.standingOccupant`）。若后续复现再抓现场日志排查。
 
 - 出航清点（`hat_headcount`）：已接入待试玩。`542b69ddb` 第三家的亲油与两只幼油已上船并划走，却因未感知的远处幼油仍被计入等待而超时。修法（`wp-headcount-perceived`）：`Headcount` 区分此刻感知（`perceivesNow`/`perceivedNow`）与记忆位置（`awareNear`/`perceivedNear`/`stayingHere`），`Count` 缺位置改放弃、`SetOut` 岸上集合与装船只用此刻感知、清点与搜寻交接未完不结算完成，登船等待改为有界完成并给正在登船的感知幼油一次宽限，三家均按感知清点且恰好结算一次出航（已删 `smoke_known.json` #49）。
 
@@ -162,7 +162,7 @@
 
 - 大窝门口折返（`family_tether`）：已接入待试玩。`542b69ddb` 第 40122–40574 刻在门边来回移动约 0.025 格，附近无同伴挡路。修法（`wp-nest-doorstep-fix`）：`NestApproach.onDoorstep`／`NestDoorway.doorstep` 将门沿退出区收紧到外壳与路线排除箱外沿以内（且严格早于 `stand` 到达容差），保留垫内与低门沿过门辅助，一旦走出外壳即释放，不再把已出门的个体重新拉回对中。
 
-- 主线冒烟偶发：未做。`treasure_bully` 2/3；`afloat_family_ashore`；均为主线既有，待查（`arc_lie` 已由 `wp-arc-lie-fix` 3/3 修复并删已知 #46；`pred_tease_pin` 主线含历史种子 4/4 通过已删已知 #45）。
+- 主线冒烟偶发：未做。`afloat_family_ashore` 待查（`treasure_bully` 已由 `wp-red-keep-1223` 将 `_TREASURE_PEN` 内径从 3×3 扩为 5×5 后 3/3 通过；`arc_lie` 已由 `wp-arc-lie-fix` 3/3 修复并删已知 #46；`pred_tease_pin` 主线含历史种子 4/4 通过已删已知 #45）。
 
 - 选脸遗留（`hat_sever_cold`、`hat_sever_freeze`）：已接入待试玩。`doll_snatch`、`family_flight_*`、`need_tell` 已修；此前 `hat_sever_cold` 与 `hat_sever_freeze` 反复出现求情手足仍留在母油头顶（`driven out sibling stepin skipped reason=aboard`），根因是母油上岸走位 `waddle` 时头顶落座瞬间压低到静态碰撞箱顶（`64.582 < 64.60`），`ParentCarry.clearHeadLowering` 放人轨迹未抬离 `BODY_HIGH` 导致全部落点 `lowering_route_blocked`、`come_ashore` 耗尽。修法（wp-head-release-lift）：`CarryGeometry.transferHeight` 对头顶放人（`braid_head_take`／`FromHold=HEAD`）抬离载体顶面，放人轨迹清离碰撞箱、手足顺利落岸求情。
 
