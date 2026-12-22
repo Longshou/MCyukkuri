@@ -339,8 +339,8 @@ public final class EmotionCourse {
 
     /** The face it wears over ordinary behaviour, or null; meals keep their chewing faces, its own goal its presentation row. */
     public String face() {
-        // A cowed pet eats with tears at the side of its eyes instead of the chewing faces (F 6.1 余波里吃普通粮).
-        if (entity.life().mealTicks() > 0) return chastened() && rung <= 1 ? CourseFaces.LADDER.get(1) : null;
+        // A cowed pet eats with wet eyes instead of the chewing faces (F 6.1 余波里吃普通粮).
+        if (entity.life().mealTicks() > 0) return chastened() && rung <= 2 ? CourseFaces.LADDER.get(Math.max(rung, 1)) : null;
         if (kind == null || running && goalStage() != null && kind != Kind.RAGE && !disciplined()) return null;
         if (entity.life().isSleeping()) return grieving() && stage() != Stage.ONSET ? "teary_sleep" : null;
         return stageFace();

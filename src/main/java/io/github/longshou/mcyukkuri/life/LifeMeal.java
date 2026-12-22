@@ -403,7 +403,7 @@ final class LifeMeal {
         sharedMeal = true;
         preparedMeal = false;
         content = false; gloating = false; meltFace = meltTail = finishFace = null;
-        mealTicks = 1;
+        mealTicks = 1; chewExtra = 0;
         o.beginConsumption();
         o.entity().getNavigation().stop();
         o.entity().setPersistenceRequired();
@@ -531,6 +531,9 @@ final class LifeMeal {
         return true;
     }
 
+    /** Sweets and premium grain lift a cowed pet's meal a step instead of dragging it out in tears (design §6.1). */
+    private static boolean uplifting(ItemStack food) { return Sweets.is(food) || Sweets.premium(food); }
+
     private void startItemMeal(ItemStack transferred, UUID fromPlayer, boolean alreadyShared, Verdict verdict) {
         mealVerdict = verdict;
         o.temperature().stop();
@@ -541,8 +544,8 @@ final class LifeMeal {
         offeredForDemand = Sweets.is(transferred) && o.entity().pet().ownedBy(fromPlayer)
                 && o.entity().pet().care().requests().pending() == PetRequests.Kind.SNACK;
         meltFace = meltTail = finishFace = null; mealTicks = 1;
-        chewExtra = Sweets.is(transferred) || transferred.is(ModItems.GRAIN_PREMIUM.get()) ? 0 : o.entity().mind().feeling().chewDrag();
-        if (chewExtra > 0) GameplayLog.event(o.entity(), "meal", "chew slowed extra={} item={} course={}", chewExtra, transferred.getItem(),
+        chewExtra = uplifting(transferred) ? 0 : o.entity().mind().feeling().chewDrag();
+        if (chewExtra > 0) GameplayLog.event(o.entity(), "meal", "chew slowed extra={} item={} slow=true course={}", chewExtra, transferred.getItem(),
                 o.entity().mind().feeling().describe());
         o.entity().social().mealStarted();
         o.beginConsumption(); o.entity().getNavigation().stop(); o.entity().setPersistenceRequired();
@@ -551,8 +554,8 @@ final class LifeMeal {
             case SAVOUR, PLAIN -> {
                 // The claim already announced this meal. Its real first bite now owns the authored chewing faces.
                 if (o.entity().releaseReaction("contest_won_food")) o.entity().beat("take_food", "");
-                // A raider eating stolen food keeps the chewing faces and gloats when it swallows, never the soft gladness of a fed pet.
-                else if (o.raidDen() == null) Performances.play(o.entity(), "joy.food_received", Facts.of("take_food"));
+                // A cowed pet eating plain food keeps its lowered, wet eyes instead of a glad take-food beat.
+                else if (chewExtra == 0 && o.raidDen() == null) Performances.play(o.entity(), "joy.food_received", Facts.of("take_food"));
             }
             case REFUSE, GRUMBLE -> Performances.play(o.entity(), "task.meal_grudging", Facts.of(""));
             case RELUCTANT -> Performances.play(o.entity(), "sad.food_reluctant", Facts.of(""));
@@ -746,7 +749,7 @@ final class LifeMeal {
                 boolean chastened = feeling.chastened() && pleasant && !unhappy;
                 String chastenedFace = null;
                 if (chastened) {
-                    boolean fine = sweet || premium;
+                    boolean fine = uplifting(swallowed);
                     boolean teaseSweet = sweet && feeling.teaseMiss();
                     if (teaseSweet) {
                         chastenedFace = feeling.soothed(EmotionCourse.Kindness.TREAT);
@@ -860,11 +863,9 @@ final class LifeMeal {
     }
 
     String chewActivity() {
-        return switch (mealVerdict) {
-            case GRUMBLE -> Behaviors.CHEW_GRUDGE;
-            case RELUCTANT -> Behaviors.CHEW_RELUCTANT;
-            case null, default -> Behaviors.CHEW;
-        };
+        if (mealVerdict == Verdict.GRUMBLE) return Behaviors.CHEW_GRUDGE;
+        if (mealVerdict == Verdict.RELUCTANT || chewExtra > 0) return Behaviors.CHEW_RELUCTANT;
+        return Behaviors.CHEW;
     }
 
     String afterActivity() {
@@ -962,7 +963,7 @@ final class LifeMeal {
         o.temperature().stop();
         syncBodyFood();
         mealVerdict = Verdict.PLAIN;
-        feeder=player;sharedMeal=true;content=false; meltFace = meltTail = finishFace = null; o.doses().returnBottle(returnBottle);mealTicks=1;
+        feeder=player;sharedMeal=true;content=false; meltFace = meltTail = finishFace = null; o.doses().returnBottle(returnBottle);mealTicks=1;chewExtra=0;
         return true;
     }
     private boolean spit(ItemStack item) {
