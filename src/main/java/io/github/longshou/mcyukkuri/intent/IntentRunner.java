@@ -40,6 +40,9 @@ public final class IntentRunner implements MotorOwner {
     private Supplier<Target> target;
     private Result result = Result.RUNNING;
     private boolean active;
+    /** The last tick its errand drove it, and how long (ticks) one that is still wanted can go without: goals tick at most every other tick. */
+    private long tickedAt;
+    private static final int DROPPED_AFTER = 4;
     private Method method;
     private Step step;
     private Action currentAction;
@@ -78,6 +81,7 @@ public final class IntentRunner implements MotorOwner {
     public void start(String why) {
         if (active) return;
         active = true;
+        tickedAt = now();
         result = Result.RUNNING;
         GameplayLog.event(body, "intent", "start id={} deadline=+{} commitment={} {}", intent.id(), intent.deadline() - now(),
                 intent.commitment(), why);
@@ -87,6 +91,7 @@ public final class IntentRunner implements MotorOwner {
     public void tick() {
         if (!active) return;
         long now = now();
+        tickedAt = now;
         if (driver().current() != null && !driver().current().interruptible()) return;
         if (intent.satisfied()) {
             end(Result.DONE);
@@ -116,6 +121,8 @@ public final class IntentRunner implements MotorOwner {
     @Override public String ownerId() { return ownerId; }
 
     @Override public boolean active() { return active; }
+
+    @Override public boolean dropped() { return now() - tickedAt > DROPPED_AFTER; }
 
     public Intent intent() { return intent; }
 

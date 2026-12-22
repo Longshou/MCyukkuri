@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
 import io.github.longshou.mcyukkuri.motor.action.Release;
+import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.geom.Buoyancy;
 import io.github.longshou.mcyukkuri.motor.geom.DrivenStride;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
@@ -221,6 +222,10 @@ public final class BodyDriver {
         Action action = current;
         if ((owner == null || !owner.active()) && action.interruptible()) {
             abortNow("owner_inactive");
+            return TravelMode.PASS;
+        }
+        if (action instanceof Walk && owner.dropped()) {
+            abortNow("owner_dropped");
             return TravelMode.PASS;
         }
         if (action == flinched) {
