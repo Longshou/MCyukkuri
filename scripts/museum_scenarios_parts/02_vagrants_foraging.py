@@ -22,7 +22,7 @@ add('forage', 'forage', '野生：一方外出觅食，一方照看孩子', '野
            boldness=60, friendliness=100, attachment=95),
         yk('reimu', 0, -2, 'mother', uuid=_fm, yaw=0, kin=f'Partner:{uuid_nbt(_ff)}', nutrition=100, energy=100,
            boldness=20, friendliness=100, attachment=35, affection=0),
-        yk('reimu', 1, -3, 'child', stage='baby', uuid=_fc, yaw=0, nutrition=74, self_control=96,
+        yk('reimu', 1, -3, 'child', stage='baby', uuid=_fc, yaw=0, nutrition=50, self_control=96,
            childhood=CHILDHOOD_CRAWLING_READY,
            kin=f'Mother:{uuid_nbt(_fm)},Father:{uuid_nbt(_ff)}'),
         ],
@@ -159,7 +159,8 @@ add('wall_tuck', 'forage', '贴墙收拢：辫子、翅膀、尾巴', '贴墙收
         *[_tuck_body(*entry) for entry in _TUCK_ROW],
         # Chen eats from where it stands: its apple lies just ahead (east), so it keeps its back against the west pane.
         *[item(_tuck_food(kind), 1, x + .3 if name == 'tuck_chen' else x, 2 if name == 'tuck_chen' else 1, f'{name}_inner') for kind, x, name, _ in _TUCK_ROW],
-        *[item(_tuck_food(kind), 1, x, 10, f'{name}_outer') for kind, x, name, _ in _TUCK_ROW]],
+        # Outer food sits at z=8 (7 blocks from z=1), inside LifeMeal's 8-block loose-food scan so every body walks straight out to its own portion.
+        *[item(_tuck_food(kind), 1, x, 8, f'{name}_outer') for kind, x, name, _ in _TUCK_ROW]],
     env=DAY, spot='wall_tuck', vantage=(1, -3, 0, 12), note='待验证：新场景，尚未在游戏里实测。',
     capture=dict(shots=(1, 500), sequences=((2, 360, 4),), observe=False,
                  views={'': {}, 'locks': dict(position=(5.5, 1.9, -1.2), look_at=(5.5, .3, 2)),
