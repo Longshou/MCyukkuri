@@ -107,6 +107,8 @@ public final class WoundComfort implements CareGoal.Work {
         final EnumSet<KinEmbrace.Side> tried = EnumSet.noneOf(KinEmbrace.Side.class);
         float yaw;
         long contactSince;
+        /** The discipline beats both bodies had taken when they began to touch. */
+        int scoldings;
         int elapsed, contact, apart, calm, waited, retries;
         boolean ended;
         /** The meeting's result, written once when it ends and read by each body on its own tick. */
@@ -292,7 +294,7 @@ public final class WoundComfort implements CareGoal.Work {
             entity.mind().soothe(1, "pet");
         }
         s.easedSteps = steps;
-        if (s.kin && s.contact >= HELD_TICKS) entity.mind().feeling().heldByKin();
+        if (s.kin && s.contact >= HELD_TICKS && scoldings(s) == s.scoldings) entity.mind().feeling().heldByKin();
     }
 
     /** This body lets go of its own part of a session that ended (the other side does the same on its own tick). */
@@ -630,11 +632,15 @@ public final class WoundComfort implements CareGoal.Work {
         if (busy != null) return "victim_" + busy;
         if (victim.woundComfort().session != null && victim.woundComfort().session != s && !victim.woundComfort().session.ended) return "victim_taken";
         if (s.kin && ownErrand(victim)) return "victim_command";
+        // A new scold, blow or taken ornament on either breaks the embrace: it cries again, and the young comes anew.
+        if (s.kin && s.contact > 0 && scoldings(s) != s.scoldings) return "scolded";
         // A young that has come to its cowed parent stays pressed to her while her course still runs, even into its fading tail
         // (a late, timid young must not touch her and leave at once); the session's own contact length still ends it.
         if (licker.woundComfort().needReason(victim) == null && !(s.kin && victim.mind().feeling().kind() != null)) return "healed";
         return null;
     }
+
+    private static int scoldings(Session s) { return s.licker.mind().feeling().scoldings() + s.victim.mind().feeling().scoldings(); }
 
     private boolean touching(Session s) {
         if (!s.licker.onGround() || !s.victim.onGround()) return false;
@@ -698,6 +704,7 @@ public final class WoundComfort implements CareGoal.Work {
         s.apart = 0;
         if(s.contact==0){
             s.contactSince = level().getGameTime();
+            s.scoldings = scoldings(s);
             GameplayLog.event(entity,"comfort","mouth contact started; victim={} elapsed={}",victim.getUUID(),s.elapsed);
         }
         // The young presses its cheek beside its parent and she gathers it in with her species' hair, braid, wing or body (MD-35).

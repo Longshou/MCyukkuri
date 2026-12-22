@@ -175,6 +175,8 @@ public final class EmotionCourse {
     private int length, elapsed;
     /** Course ticks its own young's embrace has saved this body since it was loaded (read for the session's before and after; not saved). */
     private int kinEased;
+    /** Discipline beats taken since it was loaded: a comfort session compares it, so a new one breaks the embrace (not saved). */
+    private int scoldings;
     /** Whom or what it is about, and where it happened; both optional. */
     private UUID about;
     private BlockPos where;
@@ -226,6 +228,7 @@ public final class EmotionCourse {
     /** The whole length of the running course in ticks (0 when none runs). */
     public int courseLength() { return length; }
     public int easedByKin() { return kinEased; }
+    public int scoldings() { return scoldings; }
     public BlockPos where() { return where; }
     /** The slot this body is walking to round the one it mourns (family tableau), or null. */
     public Vec3 tableauStand() { return griefFocus == null ? null : griefFocus.stand; }
@@ -698,6 +701,7 @@ public final class EmotionCourse {
             }
         }
         beat = next;
+        scoldings++;
         rung = cowed ? Math.min(before, entry) : entry;
         rungSince = entity.level().getGameTime();
         if (face != null && !entity.life().justWoken()) {
@@ -1226,7 +1230,8 @@ public final class EmotionCourse {
     private boolean voice(Stage stage) {
         // An aftermath of discipline sobs at its peak and sniffles as it eases, on the face of the rung it is on; fading, it is quiet.
         if (disciplined()) {
-            if (stage != Stage.PEAK && stage != Stage.EASING) return true;
+            // From the small teary smile up it sobs no more (held by its young, the rung rises while the stage still runs).
+            if (rung >= 2 || stage != Stage.PEAK && stage != Stage.EASING) return true;
             if (!calm() || entity.woundComfort().embraceClip() != null) return false; // held by its young it does not sob over the embrace
             return entity.showReaction(stageFace(), stage == Stage.PEAK ? "chastened_sob" : "chastened_sniff", FaceRules.Tier.MEDIUM);
         }
