@@ -108,9 +108,9 @@
 
 - 坑奴场景（BM-10 `settle_pit_slave`、`settle_pit_famine`）：已接入待试玩（11-23 [2b5622357](https://github.com/Longshou/MCyukkuri/commit/2b5622357)（CI 45051306198）；坑链内 8 局零饿伤；链外 3 败另开包：窝丘顶抱幼 `NO_PATH`/`NO_ROOM`、forage 受阻（携带货物）、塘边落水）。修法（49b93ebf4、0d3984d45）：排泄物 +40 营养、两成体留坑奴、去坑自控降 20、坑空吃 14 格内地面粪堆、坑奴舌肥取 0。
 
-- 魔理沙探险队遗留（`marisa_explore_lost`、`marisa_explore_loss`）：未做（`marisa_explore` 已通过），两场仍是可选冒烟（opt_in），2026-12-23 各 0/3。走散：队员比队长快，拐角本身甩不掉它，多数轮次跟上或在洞口几格内跟丢、离家太近不触发走散哭喊；需要能让子油离家足够远后才掉队的起因。目击：捕食者飞近时两只先各自惊逃，常常没看见同伴死亡，有时招呼无人应答或两只都死；需要让捕食者在两只走在一起时突然得手的布景。
+- 魔理沙探险队走散与丧友（`marisa_explore`、`marisa_explore_danger`、`marisa_explore_lost`、`marisa_explore_loss`）：已接入待试玩。修法（wp-marisa-party2-1223）：饿的队员路上停下吃东西；队长按依恋、关怀、聪明回头看、原地等、走回去找；招呼听见一次就算听见；临死惨叫传 24 格；给别人让路时不再站进它要过的门洞，也不因让路被判走不动；远路搜索的余量改为直线距离再加 64 格，走得出去就走得回来 → 四场冒烟各 3/3，不再是可选。
 
-- 流浪匪帮遗留：未做。被打断搬运（`den_raid_struck`）与读档（`den_raid_reload`）已布景并通过。未稳定（opt_in）：`bandit_melon`——进食念头优先级不够高于结队赶路时，边走边离开视线，瓜片要过一阵才吃；`bandit_night`——老大偶尔因棚口被同伙挡住（`entry_blocked`）进不去、整夜不睡，`bandit_roam` 雨中歇脚疑似同一原因，需要匪帮在棚口被占时改落同棚空位。
+- 流浪匪帮歇脚与路上吃东西（`bandit_night`、`bandit_roam`、`bandit_melon`）：已接入待试玩。修法（wp-marisa-party2-1223）：棚口被占时改落同棚空位，走不到空位的就地歇；走进棚的时限按路程算；结队赶路时看见比赶路更要紧的吃的就停下来吃；被雨打断的旧时限不再沿用 → 三场冒烟各 3/3，不再是可选。被打断搬运（`den_raid_struck`）与读档（`den_raid_reload`）已布景并通过。
 
 - 魔理沙帽檐穿插（贴墙转身穿自己的头发、挨近时穿同伴的蝴蝶结；`marisa_explore`、`bandit_roam`、`grip_kin`）：已接入待试玩。修法（`wp-art-tail-1223`）：硬帽子不再被墙压歪，只画到墙面为止，隔着玻璃看切口也是封住的（`client/WallCut`）；挨近同伴的一侧整顶翘起、帽檐搭在对方头发或蝴蝶结上（`BrimTip`，最多约 16°）→ 待看 `art-tail-brim-wall`、`art-tail-brim-neighbour`。遗留：两只魔理沙并肩时两顶帽檐仍相交；小魔理沙紧贴大人时高差过大，帽子不翘；贴着同伴鞠躬时帽檐会短暂压进对方刘海。
 
