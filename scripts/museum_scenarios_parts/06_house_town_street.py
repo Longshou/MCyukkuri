@@ -499,8 +499,8 @@ for _tick in range(100, 6400, 20):
         # so it knows nothing and goes on singing. About 40 ticks later the observer turns up in front of it, near enough to be seen.
         (_tick, f'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #rule_heard museum run yukkuri scenario owner_at {_rule_pet} hear'),
         (_tick + 1, 'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 1.. run scoreboard players add #rule_heard museum 1'),
-        # Keep the bystander in clear courtyard view (away from the shed wall) right before the catch.
-        (_tick + 1, f'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 3 at {_rule_pet} run tp @e[tag={tag("rule_bystander")},distance=2.5..,limit=1] ~-1.4 ~ ~1.0 facing entity {_rule_pet} eyes'),
+        # Keep the bystander in clear courtyard view (outside Reimu's personal guard radius) right before the catch.
+        (_tick + 1, f'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 3 at {_rule_pet} run tp @e[tag={tag("rule_bystander")},distance=3.0..,limit=1] ~-2.2 ~ ~1.5 facing entity {_rule_pet} eyes'),
         (_tick + 2, f'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 4.. if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run yukkuri scenario owner_at {_rule_pet} watch'),
         (_tick, f'execute if score #rule_armed museum matches 26.. if score #rule_scold museum matches 0 store result score #rule_scold museum run yukkuri scenario care_click {_rule_pet} cold'),
         (_tick + 1, f'execute if score #rule_armed museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing",Guilt:"EXPOSED"}} run scoreboard players set #rule_armed museum 1'),
@@ -525,7 +525,7 @@ for _sid, _title, _hint, _control in (
                            r'\[rules\][^\n]*caught rule=no_singing evidence=sight'])
         if _sid == 'rule_song_sneak' else None)
 
-def _behind_sneak_verify(window, trace):
+def _behind_sneak_verify(window):
     saw = re.search(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*owner evidence kind=SAW_SECRET_ACT rule=no_singing', window)
     if not saw:
         return 'Owner sneaking behind singing pet must record SAW_SECRET_ACT evidence'
@@ -570,7 +570,7 @@ add('rule_behind_sneak', 'house', '禁止唱歌：潜行绕后不被发现', '�
                        r'\[rules\][^\n]*secret act interrupted by=scold rule=no_singing'],
                forbid=[r'caught rule=no_singing evidence=sight', r'penance abandoned']))
 
-def _naive_justify_verify(window, trace):
+def _naive_justify_verify(window):
     begin = re.search(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*penance begin entrance=BOAST rule=no_singing ', window)
     if not begin:
         return 'Missing non-brood Entrance.BOAST for bold selfish low-obedience singer'

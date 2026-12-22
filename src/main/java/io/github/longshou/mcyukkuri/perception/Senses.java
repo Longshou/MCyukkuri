@@ -74,7 +74,8 @@ public final class Senses {
     public static boolean seesInCone(YukkuriEntity body, Entity target) {
         if (body.level() != target.level() || !awake(body)) return false;
         var personality = body.life().personality();
-        double facing = body.getViewVector(1).dot(target.getBoundingBox().getCenter().subtract(body.getEyePosition()).normalize());
+        double facing = Vec3.directionFromRotation(body.getXRot(), body.getYHeadRot())
+                .dot(target.getBoundingBox().getCenter().subtract(body.getEyePosition()).normalize());
         boolean ahead = Sight.watching(body.component(YukkuriComponents.VIGILANCE).active(), personality.boldness(), facing);
         double range = Sight.range(personality.intelligence(), false, personality.boldness(), ahead);
         double coneCos = Sight.coneCos(personality.boldness(), body.isPanicking());

@@ -828,14 +828,16 @@ public final class Conscience {
             catchAt = now();
             early = null;
             earlyChild = null;
-            // Stop forbidden singing or dancing on tick 0 so the pet never keeps performing after gasping.
+            GameplayLog.event(pet, "rules", "caught rule={} evidence={} owner={} entrance={}", guilt.key(), evidence, guiltOwner, catchEntrance);
+            // Stop forbidden singing or dancing on tick 0 so the pet never keeps performing after gasping (logged after caught).
             if (guilt == HouseRule.NO_SINGING || guilt == HouseRule.NO_DANCING) pet.dailyLife().stop();
             // The face is the pet's from this very tick (the song's or the chewing's face is cut); the goal takes over once the pet is free.
             Performances.play(pet, "fear.caught_rule", Facts.of(""));
             witnessDiscipline(guiltyOwner(), guilt, denied, false);
             pet.drive().urgent();
+        } else {
+            GameplayLog.event(pet, "rules", "caught rule={} evidence={} owner={} entrance={}", guilt.key(), evidence, guiltOwner, catchEntrance);
         }
-        GameplayLog.event(pet, "rules", "caught rule={} evidence={} owner={} entrance={}", guilt.key(), evidence, guiltOwner, catchEntrance);
     }
 
     /** The performance a pending catch opens with, by how the pet was found out; its staging is spent with it. */
