@@ -389,8 +389,10 @@ add('family_search_glass', 'family', '走散亲子：隔着玻璃贴脸，等不
         yk('reimu', 0, -2, 'glass_child', uuid=_fsg['child'], stage='child', label='被围住的子油', boldness=0,
            kin=f'Mother:{uuid_nbt(_fsg["mother"])}', **pair_ready())],
     env=DAY, spot='hurt_kin', vantage=(5, 5, 130),
-    # Each view stands beyond the glass from the body it follows, so its face is seen through the pane with the other one before it.
-    protagonists=('glass_mother', 'glass_child'), demo_offset=(-1.7, .85, 1.9),
+    # Each view stands close behind the other one's shoulder: the followed face comes up to the pane with the other in the foreground.
+    protagonists=('glass_mother', 'glass_child'),
+    demo_tracks=(((0, (.75, .6, -2.4), (-.25, .3, -.67)),), ((0, (-.95, .75, 2.5), (.2, .25, .86)),)),
+    demo_stop=(rf'\[family\] \S+ #\d+ uuid={_uuid_of(_fsg["mother"])} t=(\d+) [^\n]*glass farewell child=', 130),
     reads=[('读蹲守与寻亲记忆', f'yukkuri status {sel("glass_mother")} raw'), ('读被围子油不安', f'yukkuri status {sel("glass_child")} raw')])
 
 add('family_search_pane', 'family', '走散亲子：撞碎玻璃板后重逢', '走散亲子：撞碎玻璃板后重逢',
