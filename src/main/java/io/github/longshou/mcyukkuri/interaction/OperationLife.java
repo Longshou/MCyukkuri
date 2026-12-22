@@ -52,7 +52,9 @@ import io.github.longshou.mcyukkuri.social.YukkuriSocial;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
+import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.pet.CommandMath;
+import io.github.longshou.mcyukkuri.pet.OwnerHandReaction;
 import io.github.longshou.mcyukkuri.pet.rules.Interrogation;
 import io.github.longshou.mcyukkuri.pet.rules.Penance;
 import java.util.UUID;
@@ -401,8 +403,16 @@ public final class OperationLife {
                 liftWarmed = entity.pet().ownedBy(player.getUUID())
                         && player.getUUID().equals(warmedBy)
                         && entity.level().getGameTime() <= warmedUntil;
-                // The sudden lift is a short surprise; after a recent rub warm-up/melt the surprise shortens to 8t and leak chance halves.
-                Performances.play(entity, "fear.lifted", Facts.of(""));
+                // An owned pet (past newcomer settling) reacts from its own stats and relation; wild/stray keep the sudden-lift surprise.
+                if (entity.pet().ownedBy(player.getUUID()) && entity.pet().isPet()) {
+                    if (!entity.pet().care().activeNewcomer(player.getUUID())) {
+                        var beat = OwnerHandReaction.decide(OwnerHandReaction.Moment.PICKED_UP,
+                                ownerHandSubject(entity, player.getUUID(), liftWarmed));
+                        playOwnerHand(entity, beat, player);
+                    }
+                } else {
+                    Performances.play(entity, "fear.lifted", Facts.of(""));
+                }
                 HomeClaim.displaced(entity,player);
                 yield true;
             }
@@ -860,14 +870,39 @@ public final class OperationLife {
         return true;
     }
 
+    /** Builds the shared F16 owner-hand stats snapshot for a pet (still owned by {@code owner}). */
+    public static OwnerHandReaction.Subject ownerHandSubject(YukkuriEntity pet, UUID owner, boolean warmed) {
+        var p = pet.life().personality();
+        int fear = p.fear(owner);
+        int closeness = p.trust(owner);
+        double dread = SocialDisposition.ownerDread(pet, owner);
+        var relation = SpeechAddress.relation(true, fear, closeness, dread, false);
+        long seed = pet.getUUID().getMostSignificantBits() ^ pet.getUUID().getLeastSignificantBits();
+        return new OwnerHandReaction.Subject(relation, dread, p.attachment(), pet.pet().obedience(),
+                p.boldness(), p.friendliness(), p.selfControl(), closeness, warmed, pet.family().adult(), seed);
+    }
+
+    /** Plays and logs one owner-hand beat (clip, face, variant-matched voiced line). */
+    public static OwnerHandReaction.Beat playOwnerHand(YukkuriEntity pet, OwnerHandReaction.Beat beat, Player listener) {
+        pet.showReaction(beat.clip(), beat.face(), "", beat.clipTicks(), FaceRules.Tier.MEDIUM, listener);
+        pet.speakCueTo(beat.event(), beat.variant(), listener);
+        GameplayLog.event(pet, "interaction", "owner_hand moment={} variant={} face={} clip={} bolt={} chase={} player={}",
+                beat.moment().id(), beat.variant(), beat.face(), beat.clip().id(), beat.boltAway(), beat.chaseOwner(),
+                listener == null ? "none" : listener.getUUID());
+        return beat;
+    }
+
     private boolean end(String reason){return end(reason,null);}
 
     private boolean end(String reason,Player extractor){
         cancelTake(reason);
         if(pinned()&&!detachPin(extractor))return false;
         boolean recover = switch (pose) { case WRAPPED, HOOK, BOX, VIBRATE -> true; case PIN -> !"released".equals(reason); default -> false; };
-        // A grip let go (by the hand, by time or by the hand moving off): the young is set down where its parent can come to it.
-        var holder = pose == Pose.GRIP && entity.isAlive() ? loadedOperator() : null;
+        boolean wasLift = pose == Pose.LIFT;
+        boolean wasGrip = pose == Pose.GRIP;
+        boolean wasWarmed = liftWarmed;
+        // A gentle put-down or grip release needs the hand actor before fields are cleared.
+        var holder = (wasLift || wasGrip) && entity.isAlive() ? loadedOperator() : null;
         boolean wasRolling = pose == Pose.ROLL;
         if(pose!=Pose.NONE)GameplayLog.event(entity,"interaction","operation ended; actor={} pose={} elapsed={} remaining={} reason={}",
                 operator,pose,elapsed,remaining,reason);
@@ -887,9 +922,24 @@ public final class OperationLife {
         entity.getNavigation().stop();
         if (recover && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire() && !entity.isPanicking() && entity.hurtTime == 0)
             Performances.play(entity, "sad.released_from_hand", Facts.of(""));
-        if (holder instanceof LivingEntity hand) {
-            // It sobs as it drops from the hand (the cry its parent hears, Cue.RELEASED_CRY).
-            entity.speak("kin_released_sob");
+        if (wasLift && holder instanceof Player owner && entity.pet().ownedBy(owner.getUUID()) && entity.pet().isPet()
+                && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire()
+                && !entity.life().isSleeping() && !entity.isPanicking()) {
+            var beat = OwnerHandReaction.decide(OwnerHandReaction.Moment.PUT_DOWN,
+                    ownerHandSubject(entity, owner.getUUID(), wasWarmed));
+            playOwnerHand(entity, beat, owner);
+        }
+        if (wasGrip && holder instanceof LivingEntity hand) {
+            if (hand instanceof Player owner && entity.pet().ownedBy(owner.getUUID()) && entity.pet().isPet()
+                    && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire()) {
+                var beat = OwnerHandReaction.decide(OwnerHandReaction.Moment.GRIP_RELEASE,
+                        ownerHandSubject(entity, owner.getUUID(), false));
+                playOwnerHand(entity, beat, owner);
+                if (beat.boltAway()) entity.pet().stepAwayFrom(hand, 4.5, 1.15, 70);
+            } else {
+                // Non-owned young sobs as it drops from the hand (the cry its parent hears, Cue.RELEASED_CRY).
+                entity.speak("kin_released_sob");
+            }
             KinWitness.seen(entity, hand, KinWitness.Act.RELEASE);
         }
         return returnInserted();

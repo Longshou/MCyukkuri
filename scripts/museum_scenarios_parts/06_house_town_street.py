@@ -3466,7 +3466,7 @@ add('pet_ask_repeat', 'house', '反复问近况：按数值分流', '反复问�
 # ====================================================================================================== standard pet free-play sandbox (HS-15)
 # Exempt from 一场一出戏 by user order: 7 pets with contrasting stats in the 23x19 fenced yard (House spot `sandbox_yard`),
 # hotbar slot 0 empty hand + 1..8 care tools, and 3 labeled supply chests with verified registered ids.
-_SB_NAMES = ('sb_clingy', 'sb_bold', 'sb_timid', 'sb_picky', 'sb_greedy', 'sb_mother', 'sb_child')
+_SB_NAMES = ('sb_clingy', 'sb_bold', 'sb_timid', 'sb_picky', 'sb_greedy', 'sb_mother', 'sb_child', 'sb_newcomer')
 _SB_UID = {name: uid('pet_sandbox_yard', name) for name in _SB_NAMES}
 _SB_PLAYER = 'execute if entity @s[type=minecraft:player] run '
 
@@ -3497,6 +3497,23 @@ _SB_CHESTS = [
         ('mcyukkuri:pin_tool', 4), ('mcyukkuri:care_awl', 1), ('mcyukkuri:wrap_sling', 1), ('mcyukkuri:hanging_hook', 1),
         ('mcyukkuri:care_vibrator', 1), ('mcyukkuri:iron_enclosure', 1), ('minecraft:campfire', 1),
     ]),
+]
+
+
+def _sb_time_button(dx, dz, command, line1, line2):
+    q = lambda value: "'" + value.replace('\\', '\\\\').replace("'", "\\'") + "'"
+    sign_lines = ','.join(q(json.dumps({'text': line}, ensure_ascii=False, separators=(',', ':'))) for line in ('', line1, line2, ''))
+    return [
+        block(dx, 0, dz, f'minecraft:command_block[facing=north]{{Command:{q(command)}}}'),
+        block(dx, 0, dz - 1, 'minecraft:oak_button[face=wall,facing=north]'),
+        block(dx, 1, dz, 'minecraft:oak_planks'),
+        block(dx, 1, dz - 1, f'minecraft:oak_wall_sign[facing=north]{{front_text:{{messages:[{sign_lines}]}}}}'),
+    ]
+
+
+_SB_TIME_BUTTONS = [
+    *_sb_time_button(-4, 7, 'time set 12200', '切到傍晚', '12200·安睡'),
+    *_sb_time_button(-6, 7, 'time set day', '切到天亮', '醒来消散'),
 ]
 _SB_HOTBAR = [
     _SB_PLAYER + 'item replace entity @s hotbar.0 with minecraft:air',
@@ -3566,33 +3583,36 @@ _sb_smoke_cmds = [
 ]
 
 add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自由试玩院',
-    '院内 7 只均为你的自家宠物；0 槽空手，1–8 槽备好糖/粮/满水湿布/毛线球/拴绳/笔记/望远镜，南栏旁 3 口标牌箱按类别放齐补给。'
-    '可按顺序自由试玩：①屋里银章灵梦（黏人信任）空手右键摸、R 盘夸/抱起/连问近况 4 次/躺下/展示臀部/摘徽章；'
+    '院内共 9 只（8 只自家宠物 + 1 只非自家自由成油）；0 槽空手，1–8 槽备好糖/粮/满水湿布/毛线球/拴绳/笔记/望远镜，南栏旁 3 口标牌箱按类别放齐补给，南栏西侧还有「切到傍晚 / 切到天亮」按钮供试玩傍晚抱睡与醒后消散。'
+    '可按顺序自由试玩：①屋里银章灵梦（黏人信任）空手右键摸、R 盘夸/抱起/放下/连问近况 4 次/躺下/展示臀部/摘徽章；'
     '②西南圆石地铜章魔理沙（大胆冷淡·怀禁唱秘密）R 盘问乖不乖或严厉盘问进嘴硬盘、放倒再滚动看硬地擦伤、开南门试禁出院；'
-    '③屋里帕秋莉（胆小怕主）潜行轻摸、抱起、连训再连摸看台阶回升、连问近况 4 次；'
+    '③屋里帕秋莉（胆小怕主）潜行轻摸、抱起、用力抓后松手、连训再连摸看台阶回升、连问近况 4 次；'
     '④中庭脏污爱丽丝拿湿布连擦（西棚炼药锅可沾水）、喂廉价与优质粮对照挑食、取还发带；'
     '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；'
     '⑥⑦东棚妖梦母子（母亲精力耗尽睡在东棚窝里，可大声训斥叫醒看醒后迷糊放慢）：当母亲面用力抓小妖梦看护崽与松手舔舐、R 盘脱下襁褓布；'
     '⑧中庭西南自由成油灵梦（非自家宠物）按住 R 也可看她等待并保持距离；'
-    '⑨走北门沿北侧小径离院 24 格等约 30 秒再回院，看回家迎接与争宠和解。',
+    '⑨东侧新领养灵梦（亲密 0）：依次轻抚、湿布擦洗、喂优质粮看强笑→探看→含泪笑→安心；按南栏「切到傍晚」按钮再对困倦宠物喊「回窝去」试打哈欠安睡；'
+    '⑩走北门沿北侧小径离院 24 格等约 30 秒再回院，看回家迎接与争宠和解。',
     '自由试玩，时长随意', [
         # Cottage interior props (dx -4..+2, dz -8..-4). Keep Reimu's velvet_nest and Patchouli's yukkuri_nest 1 block off all walls
         # (non-yielding headwear reach > 0.5); place Marisa's straw_nest inside the roofed west tool shed near her cobble pad.
         block(-3, 0, -7, 'mcyukkuri:velvet_nest[facing=south]'),
         block(0, 0, -7, 'mcyukkuri:yukkuri_nest[facing=south]'),
         block(-8, 0, -1, 'mcyukkuri:straw_nest[facing=south]'),
+        block(5, 0, -5, 'mcyukkuri:straw_nest[facing=south]'),
         block(2, 0, -8, 'mcyukkuri:yukkuri_toilet'),
         block(-4, 0, -4, 'mcyukkuri:food_bowl{Items:[{Slot:0b,id:"mcyukkuri:oil_grain_regular",count:8}]}'),
         block(-2, 0, -4, 'mcyukkuri:waterer{Water:4}'),
         doll('mcyukkuri:marisa_doll', 2, -4, 'sb_doll', yaw=180),
-        # West tool-shed restraint table, east canopy 2x2 family nest + child nest, courtyard empty bowl & waterer, 3 supply chests.
+        # West tool-shed restraint table, east canopy 2x2 family nest + child nest, courtyard empty bowl & waterer, 3 supply chests + 2 time buttons.
         block(-9, 0, 1, 'mcyukkuri:restraint_frame[occupied=false]'),
         *large_nest(7, -1, 'mcyukkuri:large_yukkuri_nest'),
         block(9, 0, 1, 'mcyukkuri:yukkuri_nest[facing=south]'),
         block(3, 0, 3, 'mcyukkuri:food_bowl'),
         block(4, 0, 3, 'mcyukkuri:waterer'),
         *_SB_CHESTS,
-        # 7 pets with distinct starting numbers (<= 8 bodies).
+        *_SB_TIME_BUTTONS,
+        # 9 pets with distinct starting numbers (8 owned + 1 non-owned free adult).
         yk('reimu', -3, -5, 'sb_clingy', label='①黏人信任·银章', uuid=_SB_UID['sb_clingy'], yaw=0, lead=True,
            attachment=85, friendliness=80, boldness=55, self_control=75, intelligence=65,
            skills={'wait': 5, 'toilet': 5, 'food_guard': 5, 'greeting': 5}, cap=5),
@@ -3611,9 +3631,11 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
         yk('myon', 9, 2.2, 'sb_child', stage='child', label='⑦襁褓幼体', uuid=_SB_UID['sb_child'], yaw=90,
            boldness=35, attachment=85, friendliness=75, self_control=40, intelligence=45,
            kin=kin_of(Mother=_SB_UID['sb_mother'])),
-        # Non-owned free adult for testing wheel wait on another/unowned yukkuri (total 8 bodies).
+        # Non-owned free adult for testing wheel wait on another/unowned yukkuri.
         yk('reimu', -5, 3, 'sb_stray', label='⑧非自家成油', uuid=uid('pet_sandbox_yard', 'stray'), yaw=0,
            boldness=45, attachment=40, friendliness=55, self_control=60, intelligence=55),
+        yk('reimu', 5, -3, 'sb_newcomer', label='⑨新领养·适应', uuid=_SB_UID['sb_newcomer'], yaw=0,
+           boldness=20, attachment=42, friendliness=60, self_control=78, nutrition=42, energy=95, hygiene=50),
         # Ownership, starting states, real badges, rules+secret, swaddle, and hotbar.
         *[cmd for name in _SB_NAMES for cmd in own(name)],
         _SB_PLAYER + f'yukkuri status relate {sel("sb_clingy")} @s 60',
@@ -3628,11 +3650,11 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
         f'data modify entity {sel("sb_child")} YukkuriPet.Care merge value {{Swaddle:1b,SwaddleStyle:"knit"}}',
         _SB_PLAYER + f'data modify entity {sel("sb_child")} YukkuriPet.Care.WearOwner set from entity @s UUID',
         *_SB_HOTBAR],
-    at_spawn=[home('sb_clingy', -3, -7), home('sb_timid', 0, -7), home('sb_bold', -8, -1), home('sb_mother', 7, -1), home('sb_child', 9, 1)],
+    at_spawn=[home('sb_clingy', -3, -7), home('sb_timid', 0, -7), home('sb_bold', -8, -1), home('sb_mother', 7, -1), home('sb_child', 9, 1), home('sb_newcomer', 5, -5)],
     spot='sandbox_yard', env=DAY, vantage=(0, 7, 180, 14, 0),
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (
         ('sb_clingy', '①灵梦'), ('sb_bold', '②魔理沙'), ('sb_timid', '③帕秋莉'), ('sb_picky', '④爱丽丝'),
-        ('sb_greedy', '⑤小橙'), ('sb_mother', '⑥妖梦母'), ('sb_child', '⑦小妖梦'), ('sb_stray', '⑧非自家成油'))],
+        ('sb_greedy', '⑤小橙'), ('sb_mother', '⑥妖梦母'), ('sb_child', '⑦小妖梦'), ('sb_stray', '⑧非自家成油'), ('sb_newcomer', '⑨新领养'))],
     smoke=dict(ticks=1520, commands=_sb_smoke_cmds,
                expect=[r'\[interaction\][^\n]*rub beat branch=trust_nuzzle ',
                        r'\[interaction\][^\n]*rub beat branch=trust_warm ',
@@ -3999,4 +4021,100 @@ add('pet_newcomer', 'house', '新领养宠物适应：强笑→探看→含泪�
                        r'\[newcomer\][^\n]*stage=teary_smile',
                        r'\[newcomer\][^\n]*stage=sleep_ok',
                        r'\[newcomer\][^\n]*positive=false regressed=true'],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
+
+# ====================================================================================================== owner hand reactions (F16)
+_OH_PETS = ('oh_clingy', 'oh_fearful', 'oh_bold', 'oh_ab_chase', 'oh_ab_beg', 'oh_ab_confused', 'oh_ab_hostile')
+_oh_ids = {slot: _uuid_text('pet_owner_hand', slot) for slot in _OH_PETS}
+_oh_op = '@p[name=MuseumOperator,distance=..64]'
+_oh_cmds = [
+    (1, 'yukkuri scenario tool_operator enter'),
+    *_owner_assign(*_OH_PETS),
+    (20, f'yukkuri status relate {sel("oh_clingy")} {_oh_op} 45'),
+    (21, f'yukkuri status fear {sel("oh_fearful")} {_oh_op} 45'),
+    (22, f'yukkuri status relate {sel("oh_ab_chase")} {_oh_op} 45'),
+    (23, f'yukkuri status fear {sel("oh_ab_beg")} {_oh_op} 38'),
+    (24, f'yukkuri status relate {sel("oh_ab_hostile")} {_oh_op} -20'),
+    (25, f'yukkuri status fear {sel("oh_ab_hostile")} {_oh_op} 70'),
+    # 1. Gentle pick-up + put-down: clingy melts -> asks for more; fearful stiffens -> relieved.
+    (40, f'yukkuri scenario owner_at {sel("oh_clingy")} watch'),
+    (41, f'yukkuri scenario care_click {sel("oh_clingy")} lift'),
+    (75, f'yukkuri scenario care_click {sel("oh_clingy")} release'),
+    (115, f'yukkuri scenario owner_at {sel("oh_fearful")} watch'),
+    (116, f'yukkuri scenario care_click {sel("oh_fearful")} lift'),
+    (150, f'yukkuri scenario care_click {sel("oh_fearful")} release'),
+    # 2. Grip + release: fearful trembles; bold runs away.
+    (190, f'yukkuri scenario care_click {sel("oh_fearful")} grip'),
+    (225, f'yukkuri scenario care_click {sel("oh_fearful")} release'),
+    (265, f'yukkuri scenario owner_at {sel("oh_bold")} watch'),
+    (266, f'yukkuri scenario care_click {sel("oh_bold")} grip'),
+    (300, f'yukkuri scenario care_click {sel("oh_bold")} release'),
+    # 3. Abandonment: chase, beg, confused, hostile (glad).
+    (340, f'yukkuri scenario owner_at {sel("oh_ab_chase")} watch'),
+    (341, f'yukkuri scenario care_click {sel("oh_ab_chase")} abandon'),
+    (343, 'execute positioned ~0 ~ ~3.5 run yukkuri scenario tool_operator move'),
+    (380, f'yukkuri scenario owner_at {sel("oh_ab_beg")} watch'),
+    (381, f'yukkuri scenario care_click {sel("oh_ab_beg")} abandon'),
+    (420, f'yukkuri scenario owner_at {sel("oh_ab_confused")} watch'),
+    (421, f'yukkuri scenario care_click {sel("oh_ab_confused")} abandon'),
+    (460, f'yukkuri scenario owner_at {sel("oh_ab_hostile")} watch'),
+    (461, f'yukkuri scenario care_click {sel("oh_ab_hostile")} abandon'),
+    (680, 'yukkuri scenario tool_operator leave'),
+]
+
+
+def _owner_hand_check(window):
+    checks = [
+        ('oh_clingy', 'picked_up', 'melt'),
+        ('oh_clingy', 'put_down', 'more'),
+        ('oh_fearful', 'picked_up', 'stiff'),
+        ('oh_fearful', 'put_down', 'relieved'),
+        ('oh_fearful', 'grip_release', 'tremble'),
+        ('oh_bold', 'grip_release', 'run'),
+        ('oh_ab_chase', 'abandoned', 'chase'),
+        ('oh_ab_beg', 'abandoned', 'beg'),
+        ('oh_ab_confused', 'abandoned', 'confused'),
+        ('oh_ab_hostile', 'abandoned', 'hostile'),
+    ]
+    for pet, moment, variant in checks:
+        uid_s = _oh_ids[pet]
+        if not re.search(rf'\[interaction\][^\n]*uuid={uid_s}[^\n]* owner_hand moment={moment} variant={variant} ', window):
+            return f'{pet} expected owner_hand moment={moment} variant={variant}'
+    return None
+
+
+add('pet_owner_hand', 'house', '抱起、放下、松手与弃养：按关系与数值反应', '抱起放下松手弃养',
+    '七只宠物演示四个主人手部时刻：①黏人灵梦被抱起融化、轻放下讨再抱；②怕主帕秋莉被抱起僵住、轻放下抖身松口气，被用力抓松手后缩着发抖；'
+    '③大胆魔理沙被用力抓松手后惊逃开；④四只被弃养的宠物分别追主人、哀求别丢下、困惑张望、以及敌对魔理沙高兴甩开。',
+    '约 35 秒', [
+        *_call_court,
+        yk('reimu', -6, -3, 'oh_clingy', uuid=_oh_ids['oh_clingy'], lead=True, yaw=0,
+           boldness=55, attachment=85, friendliness=80, self_control=60, extra=_LAD_CALM),
+        yk('patchouli', -2, -3, 'oh_fearful', uuid=_oh_ids['oh_fearful'], yaw=0,
+           boldness=20, attachment=55, friendliness=60, self_control=65, extra=_LAD_CALM),
+        yk('marisa', 2, -3, 'oh_bold', uuid=_oh_ids['oh_bold'], yaw=0,
+           boldness=80, attachment=40, friendliness=50, self_control=35, extra=_LAD_CALM),
+        yk('reimu', -6, 3, 'oh_ab_chase', uuid=_oh_ids['oh_ab_chase'], yaw=0,
+           boldness=60, attachment=88, friendliness=75, self_control=55, extra=_LAD_CALM),
+        yk('reimu', -2, 3, 'oh_ab_beg', uuid=_oh_ids['oh_ab_beg'], yaw=0,
+           boldness=25, attachment=55, friendliness=60, self_control=75, extra=_LAD_CALM),
+        yk('alice', 2, 3, 'oh_ab_confused', uuid=_oh_ids['oh_ab_confused'], yaw=0,
+           boldness=50, attachment=30, friendliness=50, self_control=50, extra=_LAD_CALM),
+        yk('marisa', 6, 3, 'oh_ab_hostile', uuid=_oh_ids['oh_ab_hostile'], yaw=0,
+           boldness=75, attachment=20, friendliness=20, self_control=25, extra=_LAD_CALM),
+        *(cmd for n in _OH_PETS for cmd in own(n))], env=DAY, vantage=(0, 10),
+    reads=[('读黏人灵梦', f'yukkuri status {sel("oh_clingy")} raw'),
+           ('读怕主帕秋莉', f'yukkuri status {sel("oh_fearful")} raw'),
+           ('读敌对弃养魔理沙', f'yukkuri status {sel("oh_ab_hostile")} raw')],
+    smoke=dict(ticks=720, commands=_oh_cmds, verify=_owner_hand_check,
+               expect=[r'\[interaction\][^\n]*owner_hand moment=picked_up variant=melt ',
+                       r'\[interaction\][^\n]*owner_hand moment=put_down variant=more ',
+                       r'\[interaction\][^\n]*owner_hand moment=picked_up variant=stiff ',
+                       r'\[interaction\][^\n]*owner_hand moment=put_down variant=relieved ',
+                       r'\[interaction\][^\n]*owner_hand moment=grip_release variant=tremble ',
+                       r'\[interaction\][^\n]*owner_hand moment=grip_release variant=run ',
+                       r'\[interaction\][^\n]*owner_hand moment=abandoned variant=chase ',
+                       r'\[interaction\][^\n]*owner_hand moment=abandoned variant=beg ',
+                       r'\[interaction\][^\n]*owner_hand moment=abandoned variant=confused ',
+                       r'\[interaction\][^\n]*owner_hand moment=abandoned variant=hostile '],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))

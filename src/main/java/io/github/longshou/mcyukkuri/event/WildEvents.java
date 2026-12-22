@@ -33,6 +33,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
+import io.github.longshou.mcyukkuri.interaction.OperationLife;
+import io.github.longshou.mcyukkuri.pet.OwnerHandReaction;
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
 import java.util.Locale;
 import java.util.stream.StreamSupport;
@@ -225,10 +228,24 @@ public final class WildEvents {
         }
         if(s.kind==Kind.CARD){GroupCards.advance(level,s,loaded);return;}
         if(s.kind==Kind.ABANDONMENT) {
-            var e=loaded.getFirst();boolean attached=e.life().personality().trust(s.player)>=BondLevels.TRUST_FAMILIAR;
-            if(s.phaseTicks==1){ if(attached) Performances.play(e, "fear.former_owner_notice", Facts.of("search_family")); else Performances.play(e, "joy.wild_greeting", Facts.of("hello")); }
-            if(s.phaseTicks==80)Performances.play(e, "sad.former_owner_lament", Facts.of(attached?"search_family":"shy").band(attached?"attached":"left"));
-            if(s.phaseTicks>=200)finish(level,s,Phase.COMPLETE,attached?"former_owner_lament":"left_former_owner");
+            var e=loaded.getFirst();
+            Player former=level.getPlayerByUUID(s.player);
+            var beat=e.pet().abandonBeat(s.player);
+            if(beat==null){
+                beat=OwnerHandReaction.decide(OwnerHandReaction.Moment.ABANDONED, OperationLife.ownerHandSubject(e, s.player, false));
+                e.pet().recordAbandonBeat(s.player, beat);
+            }
+            boolean hostile="hostile".equals(beat.variant());
+            boolean attached="chase".equals(beat.variant())||"beg".equals(beat.variant());
+            if(s.phaseTicks==1){
+                OperationLife.playOwnerHand(e, beat, former);
+                if(beat.chaseOwner())e.pet().chaseFormerOwner(s.player, level.getGameTime()+140);
+            }
+            if(s.phaseTicks==80){
+                if(hostile)e.showReaction(YukkuriAction.PROUD, "smug", "", 30, FaceRules.Tier.MEDIUM, former);
+                else Performances.play(e, "sad.former_owner_lament", Facts.of("").band(attached?"attached":"left"));
+            }
+            if(s.phaseTicks>=200)finish(level,s,Phase.COMPLETE,"abandon_"+beat.variant());
             return;
         }
         Player player=level.getPlayerByUUID(s.player);
@@ -317,6 +334,8 @@ public final class WildEvents {
         var data=WildEventData.get(level);
         Scene scene=data.start(Kind.ABANDONMENT,"abandonment",GlobalPos.of(level.dimension(),e.blockPosition()),List.of(e.getUUID()),player.getUUID(),level.getGameTime());
         if(scene==null)return false;
+        var beat=OwnerHandReaction.decide(OwnerHandReaction.Moment.ABANDONED, OperationLife.ownerHandSubject(e, player.getUUID(), false));
+        e.pet().recordAbandonBeat(player.getUUID(), beat);
         Custody.release(e, Custody.ReleaseReason.ABANDON, player.getUUID());
         data.phase(scene,Phase.WAITING);return true;
     }

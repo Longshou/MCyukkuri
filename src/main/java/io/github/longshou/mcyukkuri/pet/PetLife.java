@@ -651,13 +651,41 @@ public final class PetLife {
         }
     }
 
-    /** Where a stray steps away to after its badge was taken (a fact set by the scene; the walk is {@link StepAwayGoal}'s). */
+    /** Where a stray steps away to after its badge was taken, or a pet bolts after a grip release, or chases a departing former owner. */
     private Vec3 stepStand;
     private double stepSpeed;
     private long stepUntil;
+    private UUID chaseOwner;
+    private long chaseUntil;
+    private OwnerHandReaction.Beat abandonBeat;
+    private UUID abandonFormer;
+
     void stepAway(Vec3 stand, double speed, long until) { stepStand = stand; stepSpeed = speed; stepUntil = until; }
 
-    /** The stray's step away from the one who took its badge, walked in the body's own deciding pass. */
+    public void stepAwayFrom(LivingEntity from, double distance, double speed, int ticks) {
+        if (animal.level().isClientSide || from == null) return;
+        Vec3 away = animal.position().subtract(from.position()).multiply(1, 0, 1);
+        if (away.lengthSqr() < 1e-4) away = new Vec3(animal.getRandom().nextDouble() - 0.5, 0, animal.getRandom().nextDouble() - 0.5);
+        Vec3 target = animal.position().add(away.normalize().scale(distance));
+        stepAway(target, speed, animal.level().getGameTime() + ticks);
+    }
+
+    public void recordAbandonBeat(UUID former, OwnerHandReaction.Beat beat) {
+        abandonFormer = former;
+        abandonBeat = beat;
+    }
+
+    public OwnerHandReaction.Beat abandonBeat(UUID former) {
+        return former != null && former.equals(abandonFormer) ? abandonBeat : null;
+    }
+
+    public void chaseFormerOwner(UUID owner, long until) {
+        if (animal.level().isClientSide || owner == null) return;
+        chaseOwner = owner;
+        chaseUntil = until;
+    }
+
+    /** The stray's step away (or a grip-released pet's bolt, or an abandoned pet's chase), walked in the body's own deciding pass. */
     public static final class StepAwayGoal extends DriveGoal {
         private final YukkuriEntity animal;
         private final GoTo.Travel travel = new GoTo.Travel();
@@ -668,33 +696,64 @@ public final class PetLife {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
 
-        private boolean pending() {
+        private boolean pendingStep() {
             var pet = animal.pet();
             return pet.stepStand != null && animal.level().getGameTime() < pet.stepUntil && animal.hurtTime == 0 && !animal.isPanicking();
         }
 
-        @Override protected boolean eligible() { return pending(); }
-
-        @Override protected List<Desire> wants() {
-            var stand = animal.pet().stepStand;
-            if (stand == null) return List.of();
-            return List.of(Desire.offer("pet", "step_away", BlockPos.containing(stand), 45, 0, Tier.ORDINARY,
-                    () -> List.of(animal.pet().stepUntil), () -> "stand=" + stand));
+        private Player chasingTarget() {
+            var pet = animal.pet();
+            if (pet.chaseOwner == null || animal.level().getGameTime() >= pet.chaseUntil || animal.hurtTime > 0 || animal.isPanicking()) return null;
+            var player = animal.level().getPlayerByUUID(pet.chaseOwner);
+            if (player == null || !player.isAlive() || player.isSpectator()) return null;
+            double distSq = animal.distanceToSqr(player);
+            return distSq > 1.8 * 1.8 && distSq < 18 * 18 ? player : null;
         }
 
-        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return pending() && travel.admits(animal, animal.pet().stepStand); }
+        @Override protected boolean eligible() { return pendingStep() || chasingTarget() != null; }
+
+        @Override protected List<Desire> wants() {
+            var pet = animal.pet();
+            if (pendingStep()) {
+                var stand = pet.stepStand;
+                return List.of(Desire.offer("pet", "step_away", BlockPos.containing(stand), 45, 0, Tier.ORDINARY,
+                        () -> List.of(pet.stepUntil), () -> "stand=" + stand));
+            }
+            var target = chasingTarget();
+            if (target == null) return List.of();
+            return List.of(Desire.offer("pet", "abandon_chase", target.blockPosition(), 48, 0, Tier.ORDINARY,
+                    () -> List.of(pet.chaseUntil), () -> "owner=" + target.getUUID()));
+        }
+
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+            if (pendingStep()) return travel.admits(animal, animal.pet().stepStand);
+            var target = chasingTarget();
+            return target != null && travel.admits(animal, target.position());
+        }
 
         @Override public ExecutorGate.Step advance() {
             var pet = animal.pet();
-            if (!pending()) return ExecutorGate.Step.DONE;
-            var stand = pet.stepStand;
-            var result = travel.tick("pet_step_away", animal, stand, pet.stepSpeed, pet.stepUntil, () -> SurfaceApproach.arrived(animal, stand));
+            if (pendingStep()) {
+                var stand = pet.stepStand;
+                var result = travel.tick("pet_step_away", animal, stand, pet.stepSpeed, pet.stepUntil, () -> SurfaceApproach.arrived(animal, stand));
+                return result == IntentRunner.Result.RUNNING ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
+            }
+            var target = chasingTarget();
+            if (target == null) return ExecutorGate.Step.DONE;
+            Vec3 pos = target.position();
+            var result = travel.tick("pet_abandon_chase", animal, pos, 0.9, pet.chaseUntil,
+                    () -> animal.distanceToSqr(target) <= 1.8 * 1.8 || animal.distanceToSqr(target) >= 18 * 18);
             return result == IntentRunner.Result.RUNNING ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
         }
 
         @Override public void end(String reason) {
             travel.stop();
-            animal.pet().stepStand = null;
+            var pet = animal.pet();
+            pet.stepStand = null;
+            if (animal.level().getGameTime() >= pet.chaseUntil || chasingTarget() == null) {
+                pet.chaseOwner = null;
+                pet.chaseUntil = 0;
+            }
         }
     }
 

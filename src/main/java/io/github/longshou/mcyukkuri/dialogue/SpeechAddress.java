@@ -94,7 +94,8 @@ public final class SpeechAddress {
         if (event == null) return false;
         return switch (event) {
             case "afraid_owner", "plea_spare_owner", "tool_appease_owner", "treated_owner",
-                 "wounded_owner", "pet_report_calm_owner", "pet_report_hurt_owner", "badge_show_kind_owner" -> true;
+                 "wounded_owner", "pet_report_calm_owner", "pet_report_hurt_owner", "badge_show_kind_owner",
+                 "owner_picked_up", "owner_put_down", "owner_grip_release", "owner_abandoned" -> true;
             default -> false;
         };
     }

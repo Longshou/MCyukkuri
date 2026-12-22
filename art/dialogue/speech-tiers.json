@@ -391524,6 +391524,4726 @@
    "origin": "project-original",
    "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "plain"
+  },
+  {
+   "id": "reimu.adult.f16_owner_picked_up_melt_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、かいぬしさん の おてて、 あったかい よ…… れいむ、 とろけちゃう よ。",
+   "chinese": "油，饲主先生的手好暖和哟……灵梦要化在里面啦哟。",
+   "english": "Yu, Owner's hand is so warm, yo... Reimu is melting, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "reimu.adult.f16_owner_picked_up_stiff_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、ひぃっ…… かいぬしさん、 こわい よ…… からだ が かたまる よ……",
+   "chinese": "油，呀……饲主先生，好可怕哟……灵梦浑身都僵住啦哟……",
+   "english": "Yu, Eek... Owner, scary, yo... Reimu is stiffening up, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "reimu.adult.f16_owner_picked_up_shy_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、わっ、 かいぬしさん、 きゅう に もちあげて びっくり した よ……",
+   "chinese": "油，哇，饲主先生突然抱起来，吓了灵梦一跳哟……",
+   "english": "Yu, Whoa, Owner, lifting suddenly surprised Reimu, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "reimu.adult.f16_owner_picked_up_hostile_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、むっ！ さわるな、 この やつ！ れいむ を すぐ おろす よ！",
+   "chinese": "油，唔！别碰灵梦，你这个家伙！快把灵梦放下来哟！",
+   "english": "Yu, Hmph! Let go, you jerk! Put Reimu down right now, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "reimu.adult.f16_owner_picked_up_plain_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、かいぬしさん、 だっこ して くれる のか よ？ おちつく よ。",
+   "chinese": "油，饲主先生要抱灵梦起来吗哟？这样还挺安稳的哟。",
+   "english": "Yu, Owner, giving Reimu a lift, yo? Feels calm, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.young.f16_owner_picked_up_melt_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、かいぬししゃん の おてて、 ぽかぽか ぢゃよ♪ ふにゃふにゃ に なる ぢゃよ。",
+   "chinese": "油，饲主先森的手暖乎乎的惹哟♪ 灵梦都变得软绵绵啦惹哟。",
+   "english": "Yu, Owner's hand is so cozy, dya yo! Reimu is getting all squishy, dya yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "reimu.young.f16_owner_picked_up_stiff_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、ゆぴっ…… かいぬししゃん、 たたく の やめて…… れいむ かちこち ぢゃよ……",
+   "chinese": "油，油呜……饲主先森别打……灵梦吓得都不敢动啦惹哟……",
+   "english": "Yu, Yuu... Owner, please don't hit... Reimu is frozen stiff, dya yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "reimu.young.f16_owner_picked_up_shy_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、わわっ！ そら とぶ みたい で どきどき する ぢゃよ、 かいぬししゃん……",
+   "chinese": "油，哇哇！像飞起来一样心扑通扑通跳惹哟，饲主先森……",
+   "english": "Yu, Wah! Feels like flying, heart's pounding, dya yo, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "reimu.young.f16_owner_picked_up_hostile_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、はなして よ、 わるい やつ！ れいむ は だっこ なんて いや ぢゃよ！",
+   "chinese": "油，放开啦，坏家伙！灵梦才不要你抱惹哟！",
+   "english": "Yu, Let go, mean jerk! Reimu hates being held by you, dya yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "reimu.young.f16_owner_picked_up_plain_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、かいぬししゃん、 たかい たかい ぢゃよ？ れいむ いいこ で まつ ぢゃよ。",
+   "chinese": "油，饲主先森是要举高高吗惹哟？灵梦会乖乖待着惹哟。",
+   "english": "Yu, Owner, up high, dya yo? Reimu will be a good pet, dya yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.adult.f16_owner_put_down_more_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、もう おろす のか よ？ かいぬしさん、 もっと だっこ して ほしい よ……",
+   "chinese": "油，这就放下啦吗哟？饲主先生，灵梦还想再被抱一会儿哟……",
+   "english": "Yu, Putting Reimu down already, yo? Owner, hold me a bit more, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "reimu.adult.f16_owner_put_down_relieved_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ふぅ…… ぶるぶる、 やっと じめん さん に ついた よ、 かいぬしさん……",
+   "chinese": "油，呼……甩甩身子，总算回到地面先生上了哟，松口气啦饲主先生……",
+   "english": "Yu, Phew... *shake* finally back on Mr. Ground, yo, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "reimu.adult.f16_owner_put_down_polite_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、そっと おろして くれて ありがとう、 かいぬしさん よ。",
+   "chinese": "油，谢谢饲主先生轻轻放下灵梦哟。",
+   "english": "Yu, Thank you for setting Reimu down gently, Owner, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "reimu.adult.f16_owner_put_down_hostile_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ふん、 かって に もちあげて かって に おろす な、 この やつ よ！",
+   "chinese": "油，哼，别随便抱起来又随便放下，你这个家伙哟！",
+   "english": "Yu, Hmph, don't just grab and dump me whenever you want, you jerk, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "reimu.adult.f16_owner_put_down_plain_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、すっと おりられた よ。 かいぬしさん の おてて、 やさしかった よ。",
+   "chinese": "油，稳稳落下来了哟。饲主先生的手好温柔哟。",
+   "english": "Yu, Landed nicely, yo. Owner's hand was gentle, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.young.f16_owner_put_down_more_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、えー、 もう おしまい ぢゃよ？ かいぬししゃん、 もう いっかい だっこ ぢゃよ！",
+   "chinese": "油，诶——这么快就结束啦惹哟？饲主先森，再来一次抱抱嘛惹哟！",
+   "english": "Yu, Aww, over already, dya yo? Owner, one more lift, dya yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "reimu.young.f16_owner_put_down_relieved_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ぶるっ…… ゆー、 じめん しゃん に もどって あんしん した ぢゃよ、 かいぬししゃん……",
+   "chinese": "油，抖抖……油呜，回到地面先森上安心多啦惹哟，饲主先森……",
+   "english": "Yu, *shake*... Yuu, safe back on Mr. Ground, dya yo, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "reimu.young.f16_owner_put_down_polite_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ぺこり！ かいぬししゃん、 やさしく おろして くれて ありがと ぢゃよ。",
+   "chinese": "油，鞠躬！谢谢饲主先森轻轻放灵梦下来惹哟。",
+   "english": "Yu, *bow*! Thanks for setting Reimu down gently, Owner, dya yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "reimu.young.f16_owner_put_down_hostile_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ぷいっ！ わるい やつ の おてて なんか もう いや ぢゃよ！",
+   "chinese": "油，哼！才不要再待在坏家伙的手里呢惹哟！",
+   "english": "Yu, Hmph! Never want to be in a mean jerk's hand again, dya yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "reimu.young.f16_owner_put_down_plain_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ぽふん！ おりられた ぢゃよ。 かいぬししゃん、 ありがと ぢゃよ。",
+   "chinese": "油，咚！稳稳落地啦惹哟。谢谢饲主先森惹哟。",
+   "english": "Yu, Plop! Landed safe, dya yo. Thanks, Owner, dya yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "reimu.adult.f16_owner_grip_release_run_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、ひぃっ！ はなれた！ かいぬしさん から はやく にげる よ！",
+   "chinese": "油，呀！松手了！快从饲主先生身边逃开哟！",
+   "english": "Yu, Eek! Let go! Run away from Owner fast, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "reimu.adult.f16_owner_grip_release_tremble_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、うぅ…… いたかった よ…… かいぬしさん、 もう ぎゅって しない で よ……",
+   "chinese": "油，呜……好疼哟……饲主先生，别再那么用力抓灵梦了哟……",
+   "english": "Yu, Uuu... that hurt, yo... Owner, please don't squeeze so hard, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "reimu.adult.f16_owner_grip_release_hostile_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、いてっ！ おぼえて いろ、 この やつ！ れいむ を つかむ な よ！",
+   "chinese": "油，疼死了！给灵梦记着，你这个家伙！别乱抓灵梦哟！",
+   "english": "Yu, Ow! Remember this, you jerk! Don't grab Reimu, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "reimu.adult.f16_owner_grip_release_shaken_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、はぁ、 はぁ…… びっくり した よ…… かいぬしさん、 こわかった よ……",
+   "chinese": "油，呼、呼……吓死灵梦了哟……饲主先生刚才好可怕哟……",
+   "english": "Yu, Haa, haa... so startled, yo... Owner, that was scary, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "reimu.young.f16_owner_grip_release_run_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、ぴゃあっ！ こわい よぅ！ にげて かくれる ぢゃよ、 かいぬししゃん……",
+   "chinese": "油，呀啊！好可怕哟！灵梦要逃走躲起来惹哟，饲主先森……",
+   "english": "Yu, Eyaa! Scary! Running away to hide, dya yo, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "reimu.young.f16_owner_grip_release_tremble_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、ふぇぇ…… おなか ぎゅって されて こわかった ぢゃよ…… かいぬししゃん、 ごめんなさい……",
+   "chinese": "油，呜哇哇……彭彭被抓得好疼好可怕惹哟……饲主先森对不起……",
+   "english": "Yu, Uwaa... squeezed so hard, scared, dya yo... Owner, sorry...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "reimu.young.f16_owner_grip_release_hostile_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、うぅーっ！ わるい やつ！ もう ちかよらない で ぢゃよ！",
+   "chinese": "油，呜——！坏家伙！不准再靠近灵梦了惹哟！",
+   "english": "Yu, Uuu! Mean jerk! Stay away from Reimu, dya yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "reimu.young.f16_owner_grip_release_shaken_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、ゆぅ…… がくがく しちゃう ぢゃよ…… かいぬししゃん、 おこって る の ぢゃよ？",
+   "chinese": "油，油呜……腿都吓软发抖啦惹哟……饲主先森还在生气吗惹哟？",
+   "english": "Yu, Yuu... shaking all over, dya yo... Owner, are you still mad, dya yo?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "reimu.adult.f16_owner_abandoned_confused_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、え……？ かいぬしさん、 どこ へ いく よ？ れいむ は ここに おいて かれる の よ？",
+   "chinese": "油，诶……？饲主先生要去哪里哟？是要把灵梦留在这里吗哟？",
+   "english": "Yu, Huh...? Owner, where are you going, yo? Leaving Reimu here, yo?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "reimu.adult.f16_owner_abandoned_beg_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、まって、 かいぬしさん！ すてない で よ！ れいむ、 もっと いいこ に する から よ！",
+   "chinese": "油，等等，饲主先生！不要丢掉灵梦哟！灵梦会变得更乖更听话的哟！",
+   "english": "Yu, Wait, Owner! Don't throw Reimu away, yo! Reimu will be a better pet, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "reimu.adult.f16_owner_abandoned_chase_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、かいぬしさん、 まって くれ！ おいて いかないで、 れいむ も いっしょ に いく よ！",
+   "chinese": "油，饲主先生等等！别丢下灵梦，灵梦也要一起走哟！",
+   "english": "Yu, Owner, wait up! Don't leave Reimu behind, Reimu is coming too, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "reimu.adult.f16_owner_abandoned_hostile_1",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、やっと せいせい した よ！ そんな やつ なし でも、 れいむ は ゆっくり できる よ！",
+   "chinese": "油，总算清净啦哟！没有那种家伙，灵梦反而更能好好油库里哟！",
+   "english": "Yu, Finally free, yo! Without a jerk like that, Reimu can take it easy, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "reimu.young.f16_owner_abandoned_confused_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、あれ……？ かいぬししゃん、 おうち に かえらない の ぢゃよ？ ひとり に しちゃう の ぢゃよ？",
+   "chinese": "油，咦……？饲主先森不带灵梦回家了吗惹哟？要把灵梦一只油留在这里吗惹哟？",
+   "english": "Yu, Huh...? Owner, not taking Reimu home, dya yo? Leaving Reimu all alone, dya yo?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "reimu.young.f16_owner_abandoned_beg_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、いやぁ！ かいぬししゃん、 れいむ を おいて いかないで ぢゃよ！ いいこ に する よぅ！",
+   "chinese": "油，不要嘛！饲主先森别丢下灵梦惹哟！灵梦会当好宝宝的哟！",
+   "english": "Yu, No! Owner, don't leave Reimu, dya yo! Reimu will be super good!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "reimu.young.f16_owner_abandoned_chase_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、まってぇ、 かいぬししゃん！ れいむ も おうちに かえる ぢゃよ！ いそいで おいかける ぢゃよ！",
+   "chinese": "油，等等呀，饲主先森！灵梦也要跟回家惹哟！快点追上去惹哟！",
+   "english": "Yu, Wait, Owner! Reimu wants to go home too, dya yo! Chasing right behind, dya yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "reimu.young.f16_owner_abandoned_hostile_1",
+   "species": "reimu",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、やったぁ！ いじわる な やつ と バイバイ ぢゃよ！ これ から じゆう ぢゃよ！",
+   "chinese": "油，太好啦！跟坏家伙拜拜啦惹哟！从今以后灵梦自由啦惹哟！",
+   "english": "Yu, Yay! Bye-bye to the mean jerk, dya yo! Reimu is free now, dya yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "marisa.adult.f16_owner_picked_up_melt_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、かいぬしさん の おてて、 あったかい ぜ…… まりさ、 とろけちゃう ぜ。",
+   "chinese": "油，饲主先生的手好暖和贼……魔理沙要化在里面啦贼。",
+   "english": "Yu, Owner's hand is so warm, ze... Marisa is melting, ze.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "marisa.adult.f16_owner_picked_up_stiff_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、ひぃっ…… かいぬしさん、 こわい ぜ…… からだ が かたまる ぜ……",
+   "chinese": "油，呀……饲主先生，好可怕贼……魔理沙浑身都僵住啦贼……",
+   "english": "Yu, Eek... Owner, scary, ze... Marisa is stiffening up, ze...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "marisa.adult.f16_owner_picked_up_shy_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、わっ、 かいぬしさん、 きゅう に もちあげて びっくり した ぜ……",
+   "chinese": "油，哇，饲主先生突然抱起来，吓了魔理沙一跳贼……",
+   "english": "Yu, Whoa, Owner, lifting suddenly surprised Marisa, ze...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "marisa.adult.f16_owner_picked_up_hostile_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、むっ！ さわるな、 この やつ！ まりさ を すぐ おろす ぜ！",
+   "chinese": "油，唔！别碰魔理沙，你这个家伙！快把魔理沙放下来贼！",
+   "english": "Yu, Hmph! Let go, you jerk! Put Marisa down right now, ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "marisa.adult.f16_owner_picked_up_plain_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、かいぬしさん、 だっこ して くれる のか ぜ？ おちつく ぜ。",
+   "chinese": "油，饲主先生要抱魔理沙起来吗贼？这样还挺安稳的贼。",
+   "english": "Yu, Owner, giving Marisa a lift, ze? Feels calm, ze.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.f16_owner_picked_up_melt_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、かいぬししゃん の おてて、 ぽかぽか だぜ♪ ふにゃふにゃ に なる だぜ。",
+   "chinese": "油，饲主先森的手暖乎乎的嗒杰♪ 魔理沙都变得软绵绵啦嗒杰。",
+   "english": "Yu, Owner's hand is so cozy, da ze! Marisa is getting all squishy, da ze.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "marisa.young.f16_owner_picked_up_stiff_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、ゆぴっ…… かいぬししゃん、 たたく の やめて…… まりさ かちこち だぜ……",
+   "chinese": "油，油呜……饲主先森别打……魔理沙吓得都不敢动啦嗒杰……",
+   "english": "Yu, Yuu... Owner, please don't hit... Marisa is frozen stiff, da ze...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "marisa.young.f16_owner_picked_up_shy_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、わわっ！ そら とぶ みたい で どきどき する だぜ、 かいぬししゃん……",
+   "chinese": "油，哇哇！像飞起来一样心扑通扑通跳嗒杰，饲主先森……",
+   "english": "Yu, Wah! Feels like flying, heart's pounding, da ze, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "marisa.young.f16_owner_picked_up_hostile_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、はなして よ、 わるい やつ！ まりさ は だっこ なんて いや だぜ！",
+   "chinese": "油，放开啦，坏家伙！魔理沙才不要你抱嗒杰！",
+   "english": "Yu, Let go, mean jerk! Marisa hates being held by you, da ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "marisa.young.f16_owner_picked_up_plain_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、かいぬししゃん、 たかい たかい だぜ？ まりさ いいこ で まつ だぜ。",
+   "chinese": "油，饲主先森是要举高高吗嗒杰？魔理沙会乖乖待着嗒杰。",
+   "english": "Yu, Owner, up high, da ze? Marisa will be a good pet, da ze.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.f16_owner_put_down_more_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、もう おろす のか ぜ？ かいぬしさん、 もっと だっこ して ほしい ぜ……",
+   "chinese": "油，这就放下啦吗贼？饲主先生，魔理沙还想再被抱一会儿贼……",
+   "english": "Yu, Putting Marisa down already, ze? Owner, hold me a bit more, ze...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "marisa.adult.f16_owner_put_down_relieved_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ふぅ…… ぶるぶる、 やっと じめん さん に ついた ぜ、 かいぬしさん……",
+   "chinese": "油，呼……甩甩身子，总算回到地面先生上了贼，松口气啦饲主先生……",
+   "english": "Yu, Phew... *shake* finally back on Mr. Ground, ze, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "marisa.adult.f16_owner_put_down_polite_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、そっと おろして くれて ありがとう、 かいぬしさん ぜ。",
+   "chinese": "油，谢谢饲主先生轻轻放下魔理沙贼。",
+   "english": "Yu, Thank you for setting Marisa down gently, Owner, ze.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.adult.f16_owner_put_down_hostile_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ふん、 かって に もちあげて かって に おろす な、 この やつ ぜ！",
+   "chinese": "油，哼，别随便抱起来又随便放下，你这个家伙贼！",
+   "english": "Yu, Hmph, don't just grab and dump me whenever you want, you jerk, ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "marisa.adult.f16_owner_put_down_plain_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、すっと おりられた ぜ。 かいぬしさん の おてて、 やさしかった ぜ。",
+   "chinese": "油，稳稳落下来了贼。饲主先生的手好温柔贼。",
+   "english": "Yu, Landed nicely, ze. Owner's hand was gentle, ze.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.young.f16_owner_put_down_more_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、えー、 もう おしまい だぜ？ かいぬししゃん、 もう いっかい だっこ だぜ！",
+   "chinese": "油，诶——这么快就结束啦嗒杰？饲主先森，再来一次抱抱嘛嗒杰！",
+   "english": "Yu, Aww, over already, da ze? Owner, one more lift, da ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "marisa.young.f16_owner_put_down_relieved_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ぶるっ…… ゆー、 じめん しゃん に もどって あんしん した だぜ、 かいぬししゃん……",
+   "chinese": "油，抖抖……油呜，回到地面先森上安心多啦嗒杰，饲主先森……",
+   "english": "Yu, *shake*... Yuu, safe back on Mr. Ground, da ze, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "marisa.young.f16_owner_put_down_polite_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ぺこり！ かいぬししゃん、 やさしく おろして くれて ありがと だぜ。",
+   "chinese": "油，鞠躬！谢谢饲主先森轻轻放魔理沙下来嗒杰。",
+   "english": "Yu, *bow*! Thanks for setting Marisa down gently, Owner, da ze.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "marisa.young.f16_owner_put_down_hostile_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ぷいっ！ わるい やつ の おてて なんか もう いや だぜ！",
+   "chinese": "油，哼！才不要再待在坏家伙的手里呢嗒杰！",
+   "english": "Yu, Hmph! Never want to be in a mean jerk's hand again, da ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "marisa.young.f16_owner_put_down_plain_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ぽふん！ おりられた だぜ。 かいぬししゃん、 ありがと だぜ。",
+   "chinese": "油，咚！稳稳落地啦嗒杰。谢谢饲主先森嗒杰。",
+   "english": "Yu, Plop! Landed safe, da ze. Thanks, Owner, da ze.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "marisa.adult.f16_owner_grip_release_run_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、ひぃっ！ はなれた！ かいぬしさん から はやく にげる ぜ！",
+   "chinese": "油，呀！松手了！快从饲主先生身边逃开贼！",
+   "english": "Yu, Eek! Let go! Run away from Owner fast, ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "marisa.adult.f16_owner_grip_release_tremble_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、うぅ…… いたかった ぜ…… かいぬしさん、 もう ぎゅって しない で ぜ……",
+   "chinese": "油，呜……好疼贼……饲主先生，别再那么用力抓魔理沙了贼……",
+   "english": "Yu, Uuu... that hurt, ze... Owner, please don't squeeze so hard, ze...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "marisa.adult.f16_owner_grip_release_hostile_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、いてっ！ おぼえて いろ、 この やつ！ まりさ を つかむ な ぜ！",
+   "chinese": "油，疼死了！给魔理沙记着，你这个家伙！别乱抓魔理沙贼！",
+   "english": "Yu, Ow! Remember this, you jerk! Don't grab Marisa, ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "marisa.adult.f16_owner_grip_release_shaken_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、はぁ、 はぁ…… びっくり した ぜ…… かいぬしさん、 こわかった ぜ……",
+   "chinese": "油，呼、呼……吓死魔理沙了贼……饲主先生刚才好可怕贼……",
+   "english": "Yu, Haa, haa... so startled, ze... Owner, that was scary, ze...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "marisa.young.f16_owner_grip_release_run_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、ぴゃあっ！ こわい よぅ！ にげて かくれる だぜ、 かいぬししゃん……",
+   "chinese": "油，呀啊！好可怕哟！魔理沙要逃走躲起来嗒杰，饲主先森……",
+   "english": "Yu, Eyaa! Scary! Running away to hide, da ze, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "marisa.young.f16_owner_grip_release_tremble_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、ふぇぇ…… おなか ぎゅって されて こわかった だぜ…… かいぬししゃん、 ごめんなさい……",
+   "chinese": "油，呜哇哇……彭彭被抓得好疼好可怕嗒杰……饲主先森对不起……",
+   "english": "Yu, Uwaa... squeezed so hard, scared, da ze... Owner, sorry...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "marisa.young.f16_owner_grip_release_hostile_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、うぅーっ！ わるい やつ！ もう ちかよらない で だぜ！",
+   "chinese": "油，呜——！坏家伙！不准再靠近魔理沙了嗒杰！",
+   "english": "Yu, Uuu! Mean jerk! Stay away from Marisa, da ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "marisa.young.f16_owner_grip_release_shaken_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、ゆぅ…… がくがく しちゃう だぜ…… かいぬししゃん、 おこって る の だぜ？",
+   "chinese": "油，油呜……腿都吓软发抖啦嗒杰……饲主先森还在生气吗嗒杰？",
+   "english": "Yu, Yuu... shaking all over, da ze... Owner, are you still mad, da ze?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "marisa.adult.f16_owner_abandoned_confused_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、え……？ かいぬしさん、 どこ へ いく ぜ？ まりさ は ここに おいて かれる の ぜ？",
+   "chinese": "油，诶……？饲主先生要去哪里贼？是要把魔理沙留在这里吗贼？",
+   "english": "Yu, Huh...? Owner, where are you going, ze? Leaving Marisa here, ze?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "marisa.adult.f16_owner_abandoned_beg_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、まって、 かいぬしさん！ すてない で ぜ！ まりさ、 もっと いいこ に する から ぜ！",
+   "chinese": "油，等等，饲主先生！不要丢掉魔理沙贼！魔理沙会变得更乖更听话的贼！",
+   "english": "Yu, Wait, Owner! Don't throw Marisa away, ze! Marisa will be a better pet, ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "marisa.adult.f16_owner_abandoned_chase_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、かいぬしさん、 まって くれ！ おいて いかないで、 まりさ も いっしょ に いく ぜ！",
+   "chinese": "油，饲主先生等等！别丢下魔理沙，魔理沙也要一起走贼！",
+   "english": "Yu, Owner, wait up! Don't leave Marisa behind, Marisa is coming too, ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "marisa.adult.f16_owner_abandoned_hostile_1",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、やっと せいせい した ぜ！ そんな やつ なし でも、 まりさ は ゆっくり できる ぜ！",
+   "chinese": "油，总算清净啦贼！没有那种家伙，魔理沙反而更能好好油库里贼！",
+   "english": "Yu, Finally free, ze! Without a jerk like that, Marisa can take it easy, ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "marisa.young.f16_owner_abandoned_confused_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、あれ……？ かいぬししゃん、 おうち に かえらない の だぜ？ ひとり に しちゃう の だぜ？",
+   "chinese": "油，咦……？饲主先森不带魔理沙回家了吗嗒杰？要把魔理沙一只油留在这里吗嗒杰？",
+   "english": "Yu, Huh...? Owner, not taking Marisa home, da ze? Leaving Marisa all alone, da ze?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "marisa.young.f16_owner_abandoned_beg_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、いやぁ！ かいぬししゃん、 まりさ を おいて いかないで だぜ！ いいこ に する よぅ！",
+   "chinese": "油，不要嘛！饲主先森别丢下魔理沙嗒杰！魔理沙会当好宝宝的哟！",
+   "english": "Yu, No! Owner, don't leave Marisa, da ze! Marisa will be super good!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "marisa.young.f16_owner_abandoned_chase_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、まってぇ、 かいぬししゃん！ まりさ も おうちに かえる だぜ！ いそいで おいかける だぜ！",
+   "chinese": "油，等等呀，饲主先森！魔理沙也要跟回家嗒杰！快点追上去嗒杰！",
+   "english": "Yu, Wait, Owner! Marisa wants to go home too, da ze! Chasing right behind, da ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "marisa.young.f16_owner_abandoned_hostile_1",
+   "species": "marisa",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、やったぁ！ いじわる な やつ と バイバイ だぜ！ これ から じゆう だぜ！",
+   "chinese": "油，太好啦！跟坏家伙拜拜啦嗒杰！从今以后魔理沙自由啦嗒杰！",
+   "english": "Yu, Yay! Bye-bye to the mean jerk, da ze! Marisa is free now, da ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "alice.adult.f16_owner_picked_up_melt_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、かいぬしさん の おてて、 あったかい わ…… ありす、 とろけちゃう わ。",
+   "chinese": "油，饲主先生的手好暖和哇……爱丽丝要化在里面啦哇。",
+   "english": "Yu, Owner's hand is so warm, wa... Alice is melting, wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "alice.adult.f16_owner_picked_up_stiff_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、ひぃっ…… かいぬしさん、 こわい わ…… からだ が かたまる わ……",
+   "chinese": "油，呀……饲主先生，好可怕哇……爱丽丝浑身都僵住啦哇……",
+   "english": "Yu, Eek... Owner, scary, wa... Alice is stiffening up, wa...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "alice.adult.f16_owner_picked_up_shy_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、わっ、 かいぬしさん、 きゅう に もちあげて びっくり した わ……",
+   "chinese": "油，哇，饲主先生突然抱起来，吓了爱丽丝一跳哇……",
+   "english": "Yu, Whoa, Owner, lifting suddenly surprised Alice, wa...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "alice.adult.f16_owner_picked_up_hostile_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、むっ！ さわるな、 この やつ！ ありす を すぐ おろす わ！",
+   "chinese": "油，唔！别碰爱丽丝，你这个家伙！快把爱丽丝放下来哇！",
+   "english": "Yu, Hmph! Let go, you jerk! Put Alice down right now, wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "alice.adult.f16_owner_picked_up_plain_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、かいぬしさん、 だっこ して くれる のか わ？ おちつく わ。",
+   "chinese": "油，饲主先生要抱爱丽丝起来吗哇？这样还挺安稳的哇。",
+   "english": "Yu, Owner, giving Alice a lift, wa? Feels calm, wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.young.f16_owner_picked_up_melt_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、かいぬししゃん の おてて、 ぽかぽか だわ♪ ふにゃふにゃ に なる だわ。",
+   "chinese": "油，饲主先森的手暖乎乎的惹哇♪ 爱丽丝都变得软绵绵啦惹哇。",
+   "english": "Yu, Owner's hand is so cozy, da wa! Alice is getting all squishy, da wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "alice.young.f16_owner_picked_up_stiff_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、ゆぴっ…… かいぬししゃん、 たたく の やめて…… ありす かちこち だわ……",
+   "chinese": "油，油呜……饲主先森别打……爱丽丝吓得都不敢动啦惹哇……",
+   "english": "Yu, Yuu... Owner, please don't hit... Alice is frozen stiff, da wa...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "alice.young.f16_owner_picked_up_shy_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、わわっ！ そら とぶ みたい で どきどき する だわ、 かいぬししゃん……",
+   "chinese": "油，哇哇！像飞起来一样心扑通扑通跳惹哇，饲主先森……",
+   "english": "Yu, Wah! Feels like flying, heart's pounding, da wa, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "alice.young.f16_owner_picked_up_hostile_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、はなして よ、 わるい やつ！ ありす は だっこ なんて いや だわ！",
+   "chinese": "油，放开啦，坏家伙！爱丽丝才不要你抱惹哇！",
+   "english": "Yu, Let go, mean jerk! Alice hates being held by you, da wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "alice.young.f16_owner_picked_up_plain_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、かいぬししゃん、 たかい たかい だわ？ ありす いいこ で まつ だわ。",
+   "chinese": "油，饲主先森是要举高高吗惹哇？爱丽丝会乖乖待着惹哇。",
+   "english": "Yu, Owner, up high, da wa? Alice will be a good pet, da wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.adult.f16_owner_put_down_more_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、もう おろす のか わ？ かいぬしさん、 もっと だっこ して ほしい わ……",
+   "chinese": "油，这就放下啦吗哇？饲主先生，爱丽丝还想再被抱一会儿哇……",
+   "english": "Yu, Putting Alice down already, wa? Owner, hold me a bit more, wa...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "alice.adult.f16_owner_put_down_relieved_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ふぅ…… ぶるぶる、 やっと じめん さん に ついた わ、 かいぬしさん……",
+   "chinese": "油，呼……甩甩身子，总算回到地面先生上了哇，松口气啦饲主先生……",
+   "english": "Yu, Phew... *shake* finally back on Mr. Ground, wa, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "alice.adult.f16_owner_put_down_polite_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、そっと おろして くれて ありがとう、 かいぬしさん わ。",
+   "chinese": "油，谢谢饲主先生轻轻放下爱丽丝哇。",
+   "english": "Yu, Thank you for setting Alice down gently, Owner, wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "alice.adult.f16_owner_put_down_hostile_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ふん、 かって に もちあげて かって に おろす な、 この やつ わ！",
+   "chinese": "油，哼，别随便抱起来又随便放下，你这个家伙哇！",
+   "english": "Yu, Hmph, don't just grab and dump me whenever you want, you jerk, wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "alice.adult.f16_owner_put_down_plain_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、すっと おりられた わ。 かいぬしさん の おてて、 やさしかった わ。",
+   "chinese": "油，稳稳落下来了哇。饲主先生的手好温柔哇。",
+   "english": "Yu, Landed nicely, wa. Owner's hand was gentle, wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.young.f16_owner_put_down_more_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、えー、 もう おしまい だわ？ かいぬししゃん、 もう いっかい だっこ だわ！",
+   "chinese": "油，诶——这么快就结束啦惹哇？饲主先森，再来一次抱抱嘛惹哇！",
+   "english": "Yu, Aww, over already, da wa? Owner, one more lift, da wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "alice.young.f16_owner_put_down_relieved_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ぶるっ…… ゆー、 じめん しゃん に もどって あんしん した だわ、 かいぬししゃん……",
+   "chinese": "油，抖抖……油呜，回到地面先森上安心多啦惹哇，饲主先森……",
+   "english": "Yu, *shake*... Yuu, safe back on Mr. Ground, da wa, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "alice.young.f16_owner_put_down_polite_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ぺこり！ かいぬししゃん、 やさしく おろして くれて ありがと だわ。",
+   "chinese": "油，鞠躬！谢谢饲主先森轻轻放爱丽丝下来惹哇。",
+   "english": "Yu, *bow*! Thanks for setting Alice down gently, Owner, da wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "alice.young.f16_owner_put_down_hostile_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ぷいっ！ わるい やつ の おてて なんか もう いや だわ！",
+   "chinese": "油，哼！才不要再待在坏家伙的手里呢惹哇！",
+   "english": "Yu, Hmph! Never want to be in a mean jerk's hand again, da wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "alice.young.f16_owner_put_down_plain_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、ぽふん！ おりられた だわ。 かいぬししゃん、 ありがと だわ。",
+   "chinese": "油，咚！稳稳落地啦惹哇。谢谢饲主先森惹哇。",
+   "english": "Yu, Plop! Landed safe, da wa. Thanks, Owner, da wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "alice.adult.f16_owner_grip_release_run_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、ひぃっ！ はなれた！ かいぬしさん から はやく にげる わ！",
+   "chinese": "油，呀！松手了！快从饲主先生身边逃开哇！",
+   "english": "Yu, Eek! Let go! Run away from Owner fast, wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "alice.adult.f16_owner_grip_release_tremble_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、うぅ…… いたかった わ…… かいぬしさん、 もう ぎゅって しない で わ……",
+   "chinese": "油，呜……好疼哇……饲主先生，别再那么用力抓爱丽丝了哇……",
+   "english": "Yu, Uuu... that hurt, wa... Owner, please don't squeeze so hard, wa...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "alice.adult.f16_owner_grip_release_hostile_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、いてっ！ おぼえて いろ、 この やつ！ ありす を つかむ な わ！",
+   "chinese": "油，疼死了！给爱丽丝记着，你这个家伙！别乱抓爱丽丝哇！",
+   "english": "Yu, Ow! Remember this, you jerk! Don't grab Alice, wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "alice.adult.f16_owner_grip_release_shaken_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、はぁ、 はぁ…… びっくり した わ…… かいぬしさん、 こわかった わ……",
+   "chinese": "油，呼、呼……吓死爱丽丝了哇……饲主先生刚才好可怕哇……",
+   "english": "Yu, Haa, haa... so startled, wa... Owner, that was scary, wa...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "alice.young.f16_owner_grip_release_run_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、ぴゃあっ！ こわい よぅ！ にげて かくれる だわ、 かいぬししゃん……",
+   "chinese": "油，呀啊！好可怕哟！爱丽丝要逃走躲起来惹哇，饲主先森……",
+   "english": "Yu, Eyaa! Scary! Running away to hide, da wa, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "alice.young.f16_owner_grip_release_tremble_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、ふぇぇ…… おなか ぎゅって されて こわかった だわ…… かいぬししゃん、 ごめんなさい……",
+   "chinese": "油，呜哇哇……彭彭被抓得好疼好可怕惹哇……饲主先森对不起……",
+   "english": "Yu, Uwaa... squeezed so hard, scared, da wa... Owner, sorry...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "alice.young.f16_owner_grip_release_hostile_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、うぅーっ！ わるい やつ！ もう ちかよらない で だわ！",
+   "chinese": "油，呜——！坏家伙！不准再靠近爱丽丝了惹哇！",
+   "english": "Yu, Uuu! Mean jerk! Stay away from Alice, da wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "alice.young.f16_owner_grip_release_shaken_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、ゆぅ…… がくがく しちゃう だわ…… かいぬししゃん、 おこって る の だわ？",
+   "chinese": "油，油呜……腿都吓软发抖啦惹哇……饲主先森还在生气吗惹哇？",
+   "english": "Yu, Yuu... shaking all over, da wa... Owner, are you still mad, da wa?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "alice.adult.f16_owner_abandoned_confused_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、え……？ かいぬしさん、 どこ へ いく わ？ ありす は ここに おいて かれる の わ？",
+   "chinese": "油，诶……？饲主先生要去哪里哇？是要把爱丽丝留在这里吗哇？",
+   "english": "Yu, Huh...? Owner, where are you going, wa? Leaving Alice here, wa?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "alice.adult.f16_owner_abandoned_beg_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、まって、 かいぬしさん！ すてない で わ！ ありす、 もっと いいこ に する から わ！",
+   "chinese": "油，等等，饲主先生！不要丢掉爱丽丝哇！爱丽丝会变得更乖更听话的哇！",
+   "english": "Yu, Wait, Owner! Don't throw Alice away, wa! Alice will be a better pet, wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "alice.adult.f16_owner_abandoned_chase_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、かいぬしさん、 まって くれ！ おいて いかないで、 ありす も いっしょ に いく わ！",
+   "chinese": "油，饲主先生等等！别丢下爱丽丝，爱丽丝也要一起走哇！",
+   "english": "Yu, Owner, wait up! Don't leave Alice behind, Alice is coming too, wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "alice.adult.f16_owner_abandoned_hostile_1",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、やっと せいせい した わ！ そんな やつ なし でも、 ありす は ゆっくり できる わ！",
+   "chinese": "油，总算清净啦哇！没有那种家伙，爱丽丝反而更能好好油库里哇！",
+   "english": "Yu, Finally free, wa! Without a jerk like that, Alice can take it easy, wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "alice.young.f16_owner_abandoned_confused_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、あれ……？ かいぬししゃん、 おうち に かえらない の だわ？ ひとり に しちゃう の だわ？",
+   "chinese": "油，咦……？饲主先森不带爱丽丝回家了吗惹哇？要把爱丽丝一只油留在这里吗惹哇？",
+   "english": "Yu, Huh...? Owner, not taking Alice home, da wa? Leaving Alice all alone, da wa?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "alice.young.f16_owner_abandoned_beg_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、いやぁ！ かいぬししゃん、 ありす を おいて いかないで だわ！ いいこ に する よぅ！",
+   "chinese": "油，不要嘛！饲主先森别丢下爱丽丝惹哇！爱丽丝会当好宝宝的哟！",
+   "english": "Yu, No! Owner, don't leave Alice, da wa! Alice will be super good!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "alice.young.f16_owner_abandoned_chase_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、まってぇ、 かいぬししゃん！ ありす も おうちに かえる だわ！ いそいで おいかける だわ！",
+   "chinese": "油，等等呀，饲主先森！爱丽丝也要跟回家惹哇！快点追上去惹哇！",
+   "english": "Yu, Wait, Owner! Alice wants to go home too, da wa! Chasing right behind, da wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "alice.young.f16_owner_abandoned_hostile_1",
+   "species": "alice",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、やったぁ！ いじわる な やつ と バイバイ だわ！ これ から じゆう だわ！",
+   "chinese": "油，太好啦！跟坏家伙拜拜啦惹哇！从今以后爱丽丝自由啦惹哇！",
+   "english": "Yu, Yay! Bye-bye to the mean jerk, da wa! Alice is free now, da wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_picked_up_melt_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "むきゅ、かいぬしさん の おてて、 あったかい わ…… ぱちゅりー、 とろけちゃう わ。",
+   "chinese": "姆啾，饲主先生的手好暖和哇……帕秋莉要化在里面啦哇。",
+   "english": "Mukyu, Owner's hand is so warm, wa... Patchouli is melting, wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_picked_up_stiff_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "むきゅ、ひぃっ…… かいぬしさん、 こわい わ…… からだ が かたまる わ……",
+   "chinese": "姆啾，呀……饲主先生，好可怕哇……帕秋莉浑身都僵住啦哇……",
+   "english": "Mukyu, Eek... Owner, scary, wa... Patchouli is stiffening up, wa...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_picked_up_shy_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "むきゅ、わっ、 かいぬしさん、 きゅう に もちあげて びっくり した わ……",
+   "chinese": "姆啾，哇，饲主先生突然抱起来，吓了帕秋莉一跳哇……",
+   "english": "Mukyu, Whoa, Owner, lifting suddenly surprised Patchouli, wa...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_picked_up_hostile_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "むきゅ、むっ！ さわるな、 この やつ！ ぱちゅりー を すぐ おろす わ！",
+   "chinese": "姆啾，唔！别碰帕秋莉，你这个家伙！快把帕秋莉放下来哇！",
+   "english": "Mukyu, Hmph! Let go, you jerk! Put Patchouli down right now, wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_picked_up_plain_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "むきゅ、かいぬしさん、 だっこ して くれる のか わ？ おちつく わ。",
+   "chinese": "姆啾，饲主先生要抱帕秋莉起来吗哇？这样还挺安稳的哇。",
+   "english": "Mukyu, Owner, giving Patchouli a lift, wa? Feels calm, wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.young.f16_owner_picked_up_melt_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "むきゅ、かいぬししゃん の おてて、 ぽかぽか だわ♪ ふにゃふにゃ に なる だわ。",
+   "chinese": "姆啾，饲主先森的手暖乎乎的惹哇♪ 帕秋莉都变得软绵绵啦惹哇。",
+   "english": "Mukyu, Owner's hand is so cozy, da wa! Patchouli is getting all squishy, da wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "patchouli.young.f16_owner_picked_up_stiff_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "むきゅ、ゆぴっ…… かいぬししゃん、 たたく の やめて…… ぱちゅりー かちこち だわ……",
+   "chinese": "姆啾，油呜……饲主先森别打……帕秋莉吓得都不敢动啦惹哇……",
+   "english": "Mukyu, Yuu... Owner, please don't hit... Patchouli is frozen stiff, da wa...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "patchouli.young.f16_owner_picked_up_shy_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "むきゅ、わわっ！ そら とぶ みたい で どきどき する だわ、 かいぬししゃん……",
+   "chinese": "姆啾，哇哇！像飞起来一样心扑通扑通跳惹哇，饲主先森……",
+   "english": "Mukyu, Wah! Feels like flying, heart's pounding, da wa, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "patchouli.young.f16_owner_picked_up_hostile_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "むきゅ、はなして よ、 わるい やつ！ ぱちゅりー は だっこ なんて いや だわ！",
+   "chinese": "姆啾，放开啦，坏家伙！帕秋莉才不要你抱惹哇！",
+   "english": "Mukyu, Let go, mean jerk! Patchouli hates being held by you, da wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "patchouli.young.f16_owner_picked_up_plain_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "むきゅ、かいぬししゃん、 たかい たかい だわ？ ぱちゅりー いいこ で まつ だわ。",
+   "chinese": "姆啾，饲主先森是要举高高吗惹哇？帕秋莉会乖乖待着惹哇。",
+   "english": "Mukyu, Owner, up high, da wa? Patchouli will be a good pet, da wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_put_down_more_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "むきゅ、もう おろす のか わ？ かいぬしさん、 もっと だっこ して ほしい わ……",
+   "chinese": "姆啾，这就放下啦吗哇？饲主先生，帕秋莉还想再被抱一会儿哇……",
+   "english": "Mukyu, Putting Patchouli down already, wa? Owner, hold me a bit more, wa...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_put_down_relieved_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "むきゅ、ふぅ…… ぶるぶる、 やっと じめん さん に ついた わ、 かいぬしさん……",
+   "chinese": "姆啾，呼……甩甩身子，总算回到地面先生上了哇，松口气啦饲主先生……",
+   "english": "Mukyu, Phew... *shake* finally back on Mr. Ground, wa, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_put_down_polite_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "むきゅ、そっと おろして くれて ありがとう、 かいぬしさん わ。",
+   "chinese": "姆啾，谢谢饲主先生轻轻放下帕秋莉哇。",
+   "english": "Mukyu, Thank you for setting Patchouli down gently, Owner, wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_put_down_hostile_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "むきゅ、ふん、 かって に もちあげて かって に おろす な、 この やつ わ！",
+   "chinese": "姆啾，哼，别随便抱起来又随便放下，你这个家伙哇！",
+   "english": "Mukyu, Hmph, don't just grab and dump me whenever you want, you jerk, wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_put_down_plain_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "むきゅ、すっと おりられた わ。 かいぬしさん の おてて、 やさしかった わ。",
+   "chinese": "姆啾，稳稳落下来了哇。饲主先生的手好温柔哇。",
+   "english": "Mukyu, Landed nicely, wa. Owner's hand was gentle, wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.young.f16_owner_put_down_more_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "むきゅ、えー、 もう おしまい だわ？ かいぬししゃん、 もう いっかい だっこ だわ！",
+   "chinese": "姆啾，诶——这么快就结束啦惹哇？饲主先森，再来一次抱抱嘛惹哇！",
+   "english": "Mukyu, Aww, over already, da wa? Owner, one more lift, da wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "patchouli.young.f16_owner_put_down_relieved_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "むきゅ、ぶるっ…… ゆー、 じめん しゃん に もどって あんしん した だわ、 かいぬししゃん……",
+   "chinese": "姆啾，抖抖……油呜，回到地面先森上安心多啦惹哇，饲主先森……",
+   "english": "Mukyu, *shake*... Yuu, safe back on Mr. Ground, da wa, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "patchouli.young.f16_owner_put_down_polite_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "むきゅ、ぺこり！ かいぬししゃん、 やさしく おろして くれて ありがと だわ。",
+   "chinese": "姆啾，鞠躬！谢谢饲主先森轻轻放帕秋莉下来惹哇。",
+   "english": "Mukyu, *bow*! Thanks for setting Patchouli down gently, Owner, da wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "patchouli.young.f16_owner_put_down_hostile_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "むきゅ、ぷいっ！ わるい やつ の おてて なんか もう いや だわ！",
+   "chinese": "姆啾，哼！才不要再待在坏家伙的手里呢惹哇！",
+   "english": "Mukyu, Hmph! Never want to be in a mean jerk's hand again, da wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "patchouli.young.f16_owner_put_down_plain_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "むきゅ、ぽふん！ おりられた だわ。 かいぬししゃん、 ありがと だわ。",
+   "chinese": "姆啾，咚！稳稳落地啦惹哇。谢谢饲主先森惹哇。",
+   "english": "Mukyu, Plop! Landed safe, da wa. Thanks, Owner, da wa.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_grip_release_run_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "むきゅ、ひぃっ！ はなれた！ かいぬしさん から はやく にげる わ！",
+   "chinese": "姆啾，呀！松手了！快从饲主先生身边逃开哇！",
+   "english": "Mukyu, Eek! Let go! Run away from Owner fast, wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_grip_release_tremble_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "むきゅ、うぅ…… いたかった わ…… かいぬしさん、 もう ぎゅって しない で わ……",
+   "chinese": "姆啾，呜……好疼哇……饲主先生，别再那么用力抓帕秋莉了哇……",
+   "english": "Mukyu, Uuu... that hurt, wa... Owner, please don't squeeze so hard, wa...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_grip_release_hostile_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "むきゅ、いてっ！ おぼえて いろ、 この やつ！ ぱちゅりー を つかむ な わ！",
+   "chinese": "姆啾，疼死了！给帕秋莉记着，你这个家伙！别乱抓帕秋莉哇！",
+   "english": "Mukyu, Ow! Remember this, you jerk! Don't grab Patchouli, wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_grip_release_shaken_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "むきゅ、はぁ、 はぁ…… びっくり した わ…… かいぬしさん、 こわかった わ……",
+   "chinese": "姆啾，呼、呼……吓死帕秋莉了哇……饲主先生刚才好可怕哇……",
+   "english": "Mukyu, Haa, haa... so startled, wa... Owner, that was scary, wa...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "patchouli.young.f16_owner_grip_release_run_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "むきゅ、ぴゃあっ！ こわい よぅ！ にげて かくれる だわ、 かいぬししゃん……",
+   "chinese": "姆啾，呀啊！好可怕哟！帕秋莉要逃走躲起来惹哇，饲主先森……",
+   "english": "Mukyu, Eyaa! Scary! Running away to hide, da wa, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "patchouli.young.f16_owner_grip_release_tremble_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "むきゅ、ふぇぇ…… おなか ぎゅって されて こわかった だわ…… かいぬししゃん、 ごめんなさい……",
+   "chinese": "姆啾，呜哇哇……彭彭被抓得好疼好可怕惹哇……饲主先森对不起……",
+   "english": "Mukyu, Uwaa... squeezed so hard, scared, da wa... Owner, sorry...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "patchouli.young.f16_owner_grip_release_hostile_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "むきゅ、うぅーっ！ わるい やつ！ もう ちかよらない で だわ！",
+   "chinese": "姆啾，呜——！坏家伙！不准再靠近帕秋莉了惹哇！",
+   "english": "Mukyu, Uuu! Mean jerk! Stay away from Patchouli, da wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "patchouli.young.f16_owner_grip_release_shaken_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "むきゅ、ゆぅ…… がくがく しちゃう だわ…… かいぬししゃん、 おこって る の だわ？",
+   "chinese": "姆啾，油呜……腿都吓软发抖啦惹哇……饲主先森还在生气吗惹哇？",
+   "english": "Mukyu, Yuu... shaking all over, da wa... Owner, are you still mad, da wa?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_abandoned_confused_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "むきゅ、え……？ かいぬしさん、 どこ へ いく わ？ ぱちゅりー は ここに おいて かれる の わ？",
+   "chinese": "姆啾，诶……？饲主先生要去哪里哇？是要把帕秋莉留在这里吗哇？",
+   "english": "Mukyu, Huh...? Owner, where are you going, wa? Leaving Patchouli here, wa?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_abandoned_beg_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "むきゅ、まって、 かいぬしさん！ すてない で わ！ ぱちゅりー、 もっと いいこ に する から わ！",
+   "chinese": "姆啾，等等，饲主先生！不要丢掉帕秋莉哇！帕秋莉会变得更乖更听话的哇！",
+   "english": "Mukyu, Wait, Owner! Don't throw Patchouli away, wa! Patchouli will be a better pet, wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_abandoned_chase_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "むきゅ、かいぬしさん、 まって くれ！ おいて いかないで、 ぱちゅりー も いっしょ に いく わ！",
+   "chinese": "姆啾，饲主先生等等！别丢下帕秋莉，帕秋莉也要一起走哇！",
+   "english": "Mukyu, Owner, wait up! Don't leave Patchouli behind, Patchouli is coming too, wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "patchouli.adult.f16_owner_abandoned_hostile_1",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "むきゅ、やっと せいせい した わ！ そんな やつ なし でも、 ぱちゅりー は ゆっくり できる わ！",
+   "chinese": "姆啾，总算清净啦哇！没有那种家伙，帕秋莉反而更能好好油库里哇！",
+   "english": "Mukyu, Finally free, wa! Without a jerk like that, Patchouli can take it easy, wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "patchouli.young.f16_owner_abandoned_confused_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "むきゅ、あれ……？ かいぬししゃん、 おうち に かえらない の だわ？ ひとり に しちゃう の だわ？",
+   "chinese": "姆啾，咦……？饲主先森不带帕秋莉回家了吗惹哇？要把帕秋莉一只油留在这里吗惹哇？",
+   "english": "Mukyu, Huh...? Owner, not taking Patchouli home, da wa? Leaving Patchouli all alone, da wa?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "patchouli.young.f16_owner_abandoned_beg_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "むきゅ、いやぁ！ かいぬししゃん、 ぱちゅりー を おいて いかないで だわ！ いいこ に する よぅ！",
+   "chinese": "姆啾，不要嘛！饲主先森别丢下帕秋莉惹哇！帕秋莉会当好宝宝的哟！",
+   "english": "Mukyu, No! Owner, don't leave Patchouli, da wa! Patchouli will be super good!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "patchouli.young.f16_owner_abandoned_chase_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "むきゅ、まってぇ、 かいぬししゃん！ ぱちゅりー も おうちに かえる だわ！ いそいで おいかける だわ！",
+   "chinese": "姆啾，等等呀，饲主先森！帕秋莉也要跟回家惹哇！快点追上去惹哇！",
+   "english": "Mukyu, Wait, Owner! Patchouli wants to go home too, da wa! Chasing right behind, da wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "patchouli.young.f16_owner_abandoned_hostile_1",
+   "species": "patchouli",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "むきゅ、やったぁ！ いじわる な やつ と バイバイ だわ！ これ から じゆう だわ！",
+   "chinese": "姆啾，太好啦！跟坏家伙拜拜啦惹哇！从今以后帕秋莉自由啦惹哇！",
+   "english": "Mukyu, Yay! Bye-bye to the mean jerk, da wa! Patchouli is free now, da wa!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "chen.adult.f16_owner_picked_up_melt_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、みゃ、かいぬしさん の おてて、 あったかい よー…… ちぇん、 とろけちゃう よー。",
+   "chinese": "油，喵，饲主先生的手好暖和哟——……橙要化在里面啦哟——。",
+   "english": "Yu, mya, Owner's hand is so warm, yoo... Chen is melting, yoo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "chen.adult.f16_owner_picked_up_stiff_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、みゃ、ひぃっ…… かいぬしさん、 こわい よー…… からだ が かたまる よー……",
+   "chinese": "油，喵，呀……饲主先生，好可怕哟——……橙浑身都僵住啦哟——……",
+   "english": "Yu, mya, Eek... Owner, scary, yoo... Chen is stiffening up, yoo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "chen.adult.f16_owner_picked_up_shy_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、みゃ、わっ、 かいぬしさん、 きゅう に もちあげて びっくり した よー……",
+   "chinese": "油，喵，哇，饲主先生突然抱起来，吓了橙一跳哟——……",
+   "english": "Yu, mya, Whoa, Owner, lifting suddenly surprised Chen, yoo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "chen.adult.f16_owner_picked_up_hostile_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、みゃ、むっ！ さわるな、 この やつ！ ちぇん を すぐ おろす よー！",
+   "chinese": "油，喵，唔！别碰橙，你这个家伙！快把橙放下来哟——！",
+   "english": "Yu, mya, Hmph! Let go, you jerk! Put Chen down right now, yoo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "chen.adult.f16_owner_picked_up_plain_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、みゃ、かいぬしさん、 だっこ して くれる のか よー？ おちつく よー。",
+   "chinese": "油，喵，饲主先生要抱橙起来吗哟——？这样还挺安稳的哟——。",
+   "english": "Yu, mya, Owner, giving Chen a lift, yoo? Feels calm, yoo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.young.f16_owner_picked_up_melt_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、みゃ、かいぬししゃん の おてて、 ぽかぽか よー♪ ふにゃふにゃ に なる よー。",
+   "chinese": "油，喵，饲主先森的手暖乎乎的哟——♪ 橙都变得软绵绵啦哟——。",
+   "english": "Yu, mya, Owner's hand is so cozy, yoo! Chen is getting all squishy, yoo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "chen.young.f16_owner_picked_up_stiff_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、みゃ、ゆぴっ…… かいぬししゃん、 たたく の やめて…… ちぇん かちこち よー……",
+   "chinese": "油，喵，油呜……饲主先森别打……橙吓得都不敢动啦哟——……",
+   "english": "Yu, mya, Yuu... Owner, please don't hit... Chen is frozen stiff, yoo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "chen.young.f16_owner_picked_up_shy_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、みゃ、わわっ！ そら とぶ みたい で どきどき する よー、 かいぬししゃん……",
+   "chinese": "油，喵，哇哇！像飞起来一样心扑通扑通跳哟——，饲主先森……",
+   "english": "Yu, mya, Wah! Feels like flying, heart's pounding, yoo, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "chen.young.f16_owner_picked_up_hostile_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、みゃ、はなして よ、 わるい やつ！ ちぇん は だっこ なんて いや よー！",
+   "chinese": "油，喵，放开啦，坏家伙！橙才不要你抱哟——！",
+   "english": "Yu, mya, Let go, mean jerk! Chen hates being held by you, yoo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "chen.young.f16_owner_picked_up_plain_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、みゃ、かいぬししゃん、 たかい たかい よー？ ちぇん いいこ で まつ よー。",
+   "chinese": "油，喵，饲主先森是要举高高吗哟——？橙会乖乖待着哟——。",
+   "english": "Yu, mya, Owner, up high, yoo? Chen will be a good pet, yoo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.adult.f16_owner_put_down_more_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、みゃ、もう おろす のか よー？ かいぬしさん、 もっと だっこ して ほしい よー……",
+   "chinese": "油，喵，这就放下啦吗哟——？饲主先生，橙还想再被抱一会儿哟——……",
+   "english": "Yu, mya, Putting Chen down already, yoo? Owner, hold me a bit more, yoo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "chen.adult.f16_owner_put_down_relieved_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、みゃ、ふぅ…… ぶるぶる、 やっと じめん さん に ついた よー、 かいぬしさん……",
+   "chinese": "油，喵，呼……甩甩身子，总算回到地面先生上了哟——，松口气啦饲主先生……",
+   "english": "Yu, mya, Phew... *shake* finally back on Mr. Ground, yoo, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "chen.adult.f16_owner_put_down_polite_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、みゃ、そっと おろして くれて ありがとう、 かいぬしさん よー。",
+   "chinese": "油，喵，谢谢饲主先生轻轻放下橙哟——。",
+   "english": "Yu, mya, Thank you for setting Chen down gently, Owner, yoo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "chen.adult.f16_owner_put_down_hostile_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、みゃ、ふん、 かって に もちあげて かって に おろす な、 この やつ よー！",
+   "chinese": "油，喵，哼，别随便抱起来又随便放下，你这个家伙哟——！",
+   "english": "Yu, mya, Hmph, don't just grab and dump me whenever you want, you jerk, yoo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "chen.adult.f16_owner_put_down_plain_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、みゃ、すっと おりられた よー。 かいぬしさん の おてて、 やさしかった よー。",
+   "chinese": "油，喵，稳稳落下来了哟——。饲主先生的手好温柔哟——。",
+   "english": "Yu, mya, Landed nicely, yoo. Owner's hand was gentle, yoo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.young.f16_owner_put_down_more_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、みゃ、えー、 もう おしまい よー？ かいぬししゃん、 もう いっかい だっこ よー！",
+   "chinese": "油，喵，诶——这么快就结束啦哟——？饲主先森，再来一次抱抱嘛哟——！",
+   "english": "Yu, mya, Aww, over already, yoo? Owner, one more lift, yoo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "chen.young.f16_owner_put_down_relieved_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、みゃ、ぶるっ…… ゆー、 じめん しゃん に もどって あんしん した よー、 かいぬししゃん……",
+   "chinese": "油，喵，抖抖……油呜，回到地面先森上安心多啦哟——，饲主先森……",
+   "english": "Yu, mya, *shake*... Yuu, safe back on Mr. Ground, yoo, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "chen.young.f16_owner_put_down_polite_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、みゃ、ぺこり！ かいぬししゃん、 やさしく おろして くれて ありがと よー。",
+   "chinese": "油，喵，鞠躬！谢谢饲主先森轻轻放橙下来哟——。",
+   "english": "Yu, mya, *bow*! Thanks for setting Chen down gently, Owner, yoo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "chen.young.f16_owner_put_down_hostile_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、みゃ、ぷいっ！ わるい やつ の おてて なんか もう いや よー！",
+   "chinese": "油，喵，哼！才不要再待在坏家伙的手里呢哟——！",
+   "english": "Yu, mya, Hmph! Never want to be in a mean jerk's hand again, yoo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "chen.young.f16_owner_put_down_plain_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆ、みゃ、ぽふん！ おりられた よー。 かいぬししゃん、 ありがと よー。",
+   "chinese": "油，喵，咚！稳稳落地啦哟——。谢谢饲主先森哟——。",
+   "english": "Yu, mya, Plop! Landed safe, yoo. Thanks, Owner, yoo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "chen.adult.f16_owner_grip_release_run_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、みゃ、ひぃっ！ はなれた！ かいぬしさん から はやく にげる よー！",
+   "chinese": "油，喵，呀！松手了！快从饲主先生身边逃开哟——！",
+   "english": "Yu, mya, Eek! Let go! Run away from Owner fast, yoo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "chen.adult.f16_owner_grip_release_tremble_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、みゃ、うぅ…… いたかった よー…… かいぬしさん、 もう ぎゅって しない で よー……",
+   "chinese": "油，喵，呜……好疼哟——……饲主先生，别再那么用力抓橙了哟——……",
+   "english": "Yu, mya, Uuu... that hurt, yoo... Owner, please don't squeeze so hard, yoo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "chen.adult.f16_owner_grip_release_hostile_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、みゃ、いてっ！ おぼえて いろ、 この やつ！ ちぇん を つかむ な よー！",
+   "chinese": "油，喵，疼死了！给橙记着，你这个家伙！别乱抓橙哟——！",
+   "english": "Yu, mya, Ow! Remember this, you jerk! Don't grab Chen, yoo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "chen.adult.f16_owner_grip_release_shaken_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、みゃ、はぁ、 はぁ…… びっくり した よー…… かいぬしさん、 こわかった よー……",
+   "chinese": "油，喵，呼、呼……吓死橙了哟——……饲主先生刚才好可怕哟——……",
+   "english": "Yu, mya, Haa, haa... so startled, yoo... Owner, that was scary, yoo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "chen.young.f16_owner_grip_release_run_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、みゃ、ぴゃあっ！ こわい よぅ！ にげて かくれる よー、 かいぬししゃん……",
+   "chinese": "油，喵，呀啊！好可怕哟！橙要逃走躲起来哟——，饲主先森……",
+   "english": "Yu, mya, Eyaa! Scary! Running away to hide, yoo, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "chen.young.f16_owner_grip_release_tremble_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、みゃ、ふぇぇ…… おなか ぎゅって されて こわかった よー…… かいぬししゃん、 ごめんなさい……",
+   "chinese": "油，喵，呜哇哇……彭彭被抓得好疼好可怕哟——……饲主先森对不起……",
+   "english": "Yu, mya, Uwaa... squeezed so hard, scared, yoo... Owner, sorry...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "chen.young.f16_owner_grip_release_hostile_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、みゃ、うぅーっ！ わるい やつ！ もう ちかよらない で よー！",
+   "chinese": "油，喵，呜——！坏家伙！不准再靠近橙了哟——！",
+   "english": "Yu, mya, Uuu! Mean jerk! Stay away from Chen, yoo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "chen.young.f16_owner_grip_release_shaken_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆ、みゃ、ゆぅ…… がくがく しちゃう よー…… かいぬししゃん、 おこって る の よー？",
+   "chinese": "油，喵，油呜……腿都吓软发抖啦哟——……饲主先森还在生气吗哟——？",
+   "english": "Yu, mya, Yuu... shaking all over, yoo... Owner, are you still mad, yoo?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "chen.adult.f16_owner_abandoned_confused_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、みゃ、え……？ かいぬしさん、 どこ へ いく よー？ ちぇん は ここに おいて かれる の よー？",
+   "chinese": "油，喵，诶……？饲主先生要去哪里哟——？是要把橙留在这里吗哟——？",
+   "english": "Yu, mya, Huh...? Owner, where are you going, yoo? Leaving Chen here, yoo?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "chen.adult.f16_owner_abandoned_beg_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、みゃ、まって、 かいぬしさん！ すてない で よー！ ちぇん、 もっと いいこ に する から よー！",
+   "chinese": "油，喵，等等，饲主先生！不要丢掉橙哟——！橙会变得更乖更听话的哟——！",
+   "english": "Yu, mya, Wait, Owner! Don't throw Chen away, yoo! Chen will be a better pet, yoo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "chen.adult.f16_owner_abandoned_chase_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、みゃ、かいぬしさん、 まって くれ！ おいて いかないで、 ちぇん も いっしょ に いく よー！",
+   "chinese": "油，喵，饲主先生等等！别丢下橙，橙也要一起走哟——！",
+   "english": "Yu, mya, Owner, wait up! Don't leave Chen behind, Chen is coming too, yoo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "chen.adult.f16_owner_abandoned_hostile_1",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、みゃ、やっと せいせい した よー！ そんな やつ なし でも、 ちぇん は ゆっくり できる よー！",
+   "chinese": "油，喵，总算清净啦哟——！没有那种家伙，橙反而更能好好油库里哟——！",
+   "english": "Yu, mya, Finally free, yoo! Without a jerk like that, Chen can take it easy, yoo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "chen.young.f16_owner_abandoned_confused_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、みゃ、あれ……？ かいぬししゃん、 おうち に かえらない の よー？ ひとり に しちゃう の よー？",
+   "chinese": "油，喵，咦……？饲主先森不带橙回家了吗哟——？要把橙一只油留在这里吗哟——？",
+   "english": "Yu, mya, Huh...? Owner, not taking Chen home, yoo? Leaving Chen all alone, yoo?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "chen.young.f16_owner_abandoned_beg_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、みゃ、いやぁ！ かいぬししゃん、 ちぇん を おいて いかないで よー！ いいこ に する よぅ！",
+   "chinese": "油，喵，不要嘛！饲主先森别丢下橙哟——！橙会当好宝宝的哟！",
+   "english": "Yu, mya, No! Owner, don't leave Chen, yoo! Chen will be super good!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "chen.young.f16_owner_abandoned_chase_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、みゃ、まってぇ、 かいぬししゃん！ ちぇん も おうちに かえる よー！ いそいで おいかける よー！",
+   "chinese": "油，喵，等等呀，饲主先森！橙也要跟回家哟——！快点追上去哟——！",
+   "english": "Yu, mya, Wait, Owner! Chen wants to go home too, yoo! Chasing right behind, yoo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "chen.young.f16_owner_abandoned_hostile_1",
+   "species": "chen",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、みゃ、やったぁ！ いじわる な やつ と バイバイ よー！ これ から じゆう よー！",
+   "chinese": "油，喵，太好啦！跟坏家伙拜拜啦哟——！从今以后橙自由啦哟——！",
+   "english": "Yu, mya, Yay! Bye-bye to the mean jerk, yoo! Chen is free now, yoo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_picked_up_melt_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "みょん！ かいぬしさん の おてて、 あったかい みょ…… みょん、 とろけちゃう みょ。",
+   "chinese": "咪呦！饲主先生的手好暖和妙……妖梦要化在里面啦妙。",
+   "english": "Miyo! Owner's hand is so warm, myo... Myon is melting, myo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_picked_up_stiff_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "みょん！ ひぃっ…… かいぬしさん、 こわい みょ…… からだ が かたまる みょ……",
+   "chinese": "咪呦！呀……饲主先生，好可怕妙……妖梦浑身都僵住啦妙……",
+   "english": "Miyo! Eek... Owner, scary, myo... Myon is stiffening up, myo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_picked_up_shy_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "みょん！ わっ、 かいぬしさん、 きゅう に もちあげて びっくり した みょ……",
+   "chinese": "咪呦！哇，饲主先生突然抱起来，吓了妖梦一跳妙……",
+   "english": "Miyo! Whoa, Owner, lifting suddenly surprised Myon, myo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_picked_up_hostile_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "みょん！ むっ！ さわるな、 この やつ！ みょん を すぐ おろす みょ！",
+   "chinese": "咪呦！唔！别碰妖梦，你这个家伙！快把妖梦放下来妙！",
+   "english": "Miyo! Hmph! Let go, you jerk! Put Myon down right now, myo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_picked_up_plain_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "みょん！ かいぬしさん、 だっこ して くれる のか みょ？ おちつく みょ。",
+   "chinese": "咪呦！饲主先生要抱妖梦起来吗妙？这样还挺安稳的妙。",
+   "english": "Miyo! Owner, giving Myon a lift, myo? Feels calm, myo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_picked_up_melt_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "みょん！ かいぬししゃん の おてて、 ぽかぽか みょん♪ ふにゃふにゃ に なる みょん。",
+   "chinese": "咪呦！饲主先森的手暖乎乎的咪呦♪ 妖梦都变得软绵绵啦咪呦。",
+   "english": "Miyo! Owner's hand is so cozy, myon! Myon is getting all squishy, myon.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_picked_up_stiff_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "みょん！ ゆぴっ…… かいぬししゃん、 たたく の やめて…… みょん かちこち みょん……",
+   "chinese": "咪呦！油呜……饲主先森别打……妖梦吓得都不敢动啦咪呦……",
+   "english": "Miyo! Yuu... Owner, please don't hit... Myon is frozen stiff, myon...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_picked_up_shy_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "みょん！ わわっ！ そら とぶ みたい で どきどき する みょん、 かいぬししゃん……",
+   "chinese": "咪呦！哇哇！像飞起来一样心扑通扑通跳咪呦，饲主先森……",
+   "english": "Miyo! Wah! Feels like flying, heart's pounding, myon, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_picked_up_hostile_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "みょん！ はなして よ、 わるい やつ！ みょん は だっこ なんて いや みょん！",
+   "chinese": "咪呦！放开啦，坏家伙！妖梦才不要你抱咪呦！",
+   "english": "Miyo! Let go, mean jerk! Myon hates being held by you, myon!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_picked_up_plain_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "みょん！ かいぬししゃん、 たかい たかい みょん？ みょん いいこ で まつ みょん。",
+   "chinese": "咪呦！饲主先森是要举高高吗咪呦？妖梦会乖乖待着咪呦。",
+   "english": "Miyo! Owner, up high, myon? Myon will be a good pet, myon.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_put_down_more_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "みょん！ もう おろす のか みょ？ かいぬしさん、 もっと だっこ して ほしい みょ……",
+   "chinese": "咪呦！这就放下啦吗妙？饲主先生，妖梦还想再被抱一会儿妙……",
+   "english": "Miyo! Putting Myon down already, myo? Owner, hold me a bit more, myo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_put_down_relieved_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "みょん！ ふぅ…… ぶるぶる、 やっと じめん さん に ついた みょ、 かいぬしさん……",
+   "chinese": "咪呦！呼……甩甩身子，总算回到地面先生上了妙，松口气啦饲主先生……",
+   "english": "Miyo! Phew... *shake* finally back on Mr. Ground, myo, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_put_down_polite_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "みょん！ そっと おろして くれて ありがとう、 かいぬしさん みょ。",
+   "chinese": "咪呦！谢谢饲主先生轻轻放下妖梦妙。",
+   "english": "Miyo! Thank you for setting Myon down gently, Owner, myo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_put_down_hostile_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "みょん！ ふん、 かって に もちあげて かって に おろす な、 この やつ みょ！",
+   "chinese": "咪呦！哼，别随便抱起来又随便放下，你这个家伙妙！",
+   "english": "Miyo! Hmph, don't just grab and dump me whenever you want, you jerk, myo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_put_down_plain_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "みょん！ すっと おりられた みょ。 かいぬしさん の おてて、 やさしかった みょ。",
+   "chinese": "咪呦！稳稳落下来了妙。饲主先生的手好温柔妙。",
+   "english": "Miyo! Landed nicely, myo. Owner's hand was gentle, myo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_put_down_more_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "みょん！ えー、 もう おしまい みょん？ かいぬししゃん、 もう いっかい だっこ みょん！",
+   "chinese": "咪呦！诶——这么快就结束啦咪呦？饲主先森，再来一次抱抱嘛咪呦！",
+   "english": "Miyo! Aww, over already, myon? Owner, one more lift, myon!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_put_down_relieved_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "みょん！ ぶるっ…… ゆー、 じめん しゃん に もどって あんしん した みょん、 かいぬししゃん……",
+   "chinese": "咪呦！抖抖……油呜，回到地面先森上安心多啦咪呦，饲主先森……",
+   "english": "Miyo! *shake*... Yuu, safe back on Mr. Ground, myon, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_put_down_polite_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "みょん！ ぺこり！ かいぬししゃん、 やさしく おろして くれて ありがと みょん。",
+   "chinese": "咪呦！鞠躬！谢谢饲主先森轻轻放妖梦下来咪呦。",
+   "english": "Miyo! *bow*! Thanks for setting Myon down gently, Owner, myon.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_put_down_hostile_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "みょん！ ぷいっ！ わるい やつ の おてて なんか もう いや みょん！",
+   "chinese": "咪呦！哼！才不要再待在坏家伙的手里呢咪呦！",
+   "english": "Miyo! Hmph! Never want to be in a mean jerk's hand again, myon!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_put_down_plain_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "みょん！ ぽふん！ おりられた みょん。 かいぬししゃん、 ありがと みょん。",
+   "chinese": "咪呦！咚！稳稳落地啦咪呦。谢谢饲主先森咪呦。",
+   "english": "Miyo! Plop! Landed safe, myon. Thanks, Owner, myon.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_grip_release_run_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "みょん！ ひぃっ！ はなれた！ かいぬしさん から はやく にげる みょ！",
+   "chinese": "咪呦！呀！松手了！快从饲主先生身边逃开妙！",
+   "english": "Miyo! Eek! Let go! Run away from Owner fast, myo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_grip_release_tremble_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "みょん！ うぅ…… いたかった みょ…… かいぬしさん、 もう ぎゅって しない で みょ……",
+   "chinese": "咪呦！呜……好疼妙……饲主先生，别再那么用力抓妖梦了妙……",
+   "english": "Miyo! Uuu... that hurt, myo... Owner, please don't squeeze so hard, myo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_grip_release_hostile_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "みょん！ いてっ！ おぼえて いろ、 この やつ！ みょん を つかむ な みょ！",
+   "chinese": "咪呦！疼死了！给妖梦记着，你这个家伙！别乱抓妖梦妙！",
+   "english": "Miyo! Ow! Remember this, you jerk! Don't grab Myon, myo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_grip_release_shaken_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "みょん！ はぁ、 はぁ…… びっくり した みょ…… かいぬしさん、 こわかった みょ……",
+   "chinese": "咪呦！呼、呼……吓死妖梦了妙……饲主先生刚才好可怕妙……",
+   "english": "Miyo! Haa, haa... so startled, myo... Owner, that was scary, myo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_grip_release_run_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "みょん！ ぴゃあっ！ こわい よぅ！ にげて かくれる みょん、 かいぬししゃん……",
+   "chinese": "咪呦！呀啊！好可怕哟！妖梦要逃走躲起来咪呦，饲主先森……",
+   "english": "Miyo! Eyaa! Scary! Running away to hide, myon, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_grip_release_tremble_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "みょん！ ふぇぇ…… おなか ぎゅって されて こわかった みょん…… かいぬししゃん、 ごめんなさい……",
+   "chinese": "咪呦！呜哇哇……彭彭被抓得好疼好可怕咪呦……饲主先森对不起……",
+   "english": "Miyo! Uwaa... squeezed so hard, scared, myon... Owner, sorry...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_grip_release_hostile_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "みょん！ うぅーっ！ わるい やつ！ もう ちかよらない で みょん！",
+   "chinese": "咪呦！呜——！坏家伙！不准再靠近妖梦了咪呦！",
+   "english": "Miyo! Uuu! Mean jerk! Stay away from Myon, myon!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_grip_release_shaken_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "みょん！ ゆぅ…… がくがく しちゃう みょん…… かいぬししゃん、 おこって る の みょん？",
+   "chinese": "咪呦！油呜……腿都吓软发抖啦咪呦……饲主先森还在生气吗咪呦？",
+   "english": "Miyo! Yuu... shaking all over, myon... Owner, are you still mad, myon?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_abandoned_confused_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "みょん！ え……？ かいぬしさん、 どこ へ いく みょ？ みょん は ここに おいて かれる の みょ？",
+   "chinese": "咪呦！诶……？饲主先生要去哪里妙？是要把妖梦留在这里吗妙？",
+   "english": "Miyo! Huh...? Owner, where are you going, myo? Leaving Myon here, myo?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_abandoned_beg_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "みょん！ まって、 かいぬしさん！ すてない で みょ！ みょん、 もっと いいこ に する から みょ！",
+   "chinese": "咪呦！等等，饲主先生！不要丢掉妖梦妙！妖梦会变得更乖更听话的妙！",
+   "english": "Miyo! Wait, Owner! Don't throw Myon away, myo! Myon will be a better pet, myo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_abandoned_chase_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "みょん！ かいぬしさん、 まって くれ！ おいて いかないで、 みょん も いっしょ に いく みょ！",
+   "chinese": "咪呦！饲主先生等等！别丢下妖梦，妖梦也要一起走妙！",
+   "english": "Miyo! Owner, wait up! Don't leave Myon behind, Myon is coming too, myo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "myon.miyo.adult.f16_owner_abandoned_hostile_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "みょん！ やっと せいせい した みょ！ そんな やつ なし でも、 みょん は ゆっくり できる みょ！",
+   "chinese": "咪呦！总算清净啦妙！没有那种家伙，妖梦反而更能好好油库里妙！",
+   "english": "Miyo! Finally free, myo! Without a jerk like that, Myon can take it easy, myo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_abandoned_confused_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "みょん！ あれ……？ かいぬししゃん、 おうち に かえらない の みょん？ ひとり に しちゃう の みょん？",
+   "chinese": "咪呦！咦……？饲主先森不带妖梦回家了吗咪呦？要把妖梦一只油留在这里吗咪呦？",
+   "english": "Miyo! Huh...? Owner, not taking Myon home, myon? Leaving Myon all alone, myon?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_abandoned_beg_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "みょん！ いやぁ！ かいぬししゃん、 みょん を おいて いかないで みょん！ いいこ に する よぅ！",
+   "chinese": "咪呦！不要嘛！饲主先森别丢下妖梦咪呦！妖梦会当好宝宝的哟！",
+   "english": "Miyo! No! Owner, don't leave Myon, myon! Myon will be super good!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_abandoned_chase_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "みょん！ まってぇ、 かいぬししゃん！ みょん も おうちに かえる みょん！ いそいで おいかける みょん！",
+   "chinese": "咪呦！等等呀，饲主先森！妖梦也要跟回家咪呦！快点追上去咪呦！",
+   "english": "Miyo! Wait, Owner! Myon wants to go home too, myon! Chasing right behind, myon!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "myon.miyo.young.f16_owner_abandoned_hostile_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "miyo",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "みょん！ やったぁ！ いじわる な やつ と バイバイ みょん！ これ から じゆう みょん！",
+   "chinese": "咪呦！太好啦！跟坏家伙拜拜啦咪呦！从今以后妖梦自由啦咪呦！",
+   "english": "Miyo! Yay! Bye-bye to the mean jerk, myon! Myon is free now, myon!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_picked_up_melt_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "きんぱお！ かいぬしさん の おてて、 あったかい よ…… みょん、 とろけちゃう よ。",
+   "chinese": "金寶！饲主先生的手好暖和哦……妖梦要化在里面啦哦。",
+   "english": "Kinbao! Owner's hand is so warm, yo... Myon is melting, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_picked_up_stiff_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "きんぱお！ ひぃっ…… かいぬしさん、 こわい よ…… からだ が かたまる よ……",
+   "chinese": "金寶！呀……饲主先生，好可怕哦……妖梦浑身都僵住啦哦……",
+   "english": "Kinbao! Eek... Owner, scary, yo... Myon is stiffening up, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_picked_up_shy_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "きんぱお！ わっ、 かいぬしさん、 きゅう に もちあげて びっくり した よ……",
+   "chinese": "金寶！哇，饲主先生突然抱起来，吓了妖梦一跳哦……",
+   "english": "Kinbao! Whoa, Owner, lifting suddenly surprised Myon, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_picked_up_hostile_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "きんぱお！ むっ！ さわるな、 この やつ！ みょん を すぐ おろす よ！",
+   "chinese": "金寶！唔！别碰妖梦，你这个家伙！快把妖梦放下来哦！",
+   "english": "Kinbao! Hmph! Let go, you jerk! Put Myon down right now, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_picked_up_plain_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "きんぱお！ かいぬしさん、 だっこ して くれる のか よ？ おちつく よ。",
+   "chinese": "金寶！饲主先生要抱妖梦起来吗哦？这样还挺安稳的哦。",
+   "english": "Kinbao! Owner, giving Myon a lift, yo? Feels calm, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_picked_up_melt_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "きんぱお！ かいぬししゃん の おてて、 ぽかぽか よ♪ ふにゃふにゃ に なる よ。",
+   "chinese": "金寶！饲主先森的手暖乎乎的哦♪ 妖梦都变得软绵绵啦哦。",
+   "english": "Kinbao! Owner's hand is so cozy, yo! Myon is getting all squishy, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_picked_up_stiff_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "きんぱお！ ゆぴっ…… かいぬししゃん、 たたく の やめて…… みょん かちこち よ……",
+   "chinese": "金寶！油呜……饲主先森别打……妖梦吓得都不敢动啦哦……",
+   "english": "Kinbao! Yuu... Owner, please don't hit... Myon is frozen stiff, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_picked_up_shy_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "きんぱお！ わわっ！ そら とぶ みたい で どきどき する よ、 かいぬししゃん……",
+   "chinese": "金寶！哇哇！像飞起来一样心扑通扑通跳哦，饲主先森……",
+   "english": "Kinbao! Wah! Feels like flying, heart's pounding, yo, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_picked_up_hostile_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "きんぱお！ はなして よ、 わるい やつ！ みょん は だっこ なんて いや よ！",
+   "chinese": "金寶！放开啦，坏家伙！妖梦才不要你抱哦！",
+   "english": "Kinbao! Let go, mean jerk! Myon hates being held by you, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_picked_up_plain_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "きんぱお！ かいぬししゃん、 たかい たかい よ？ みょん いいこ で まつ よ。",
+   "chinese": "金寶！饲主先森是要举高高吗哦？妖梦会乖乖待着哦。",
+   "english": "Kinbao! Owner, up high, yo? Myon will be a good pet, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_put_down_more_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "きんぱお！ もう おろす のか よ？ かいぬしさん、 もっと だっこ して ほしい よ……",
+   "chinese": "金寶！这就放下啦吗哦？饲主先生，妖梦还想再被抱一会儿哦……",
+   "english": "Kinbao! Putting Myon down already, yo? Owner, hold me a bit more, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_put_down_relieved_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "きんぱお！ ふぅ…… ぶるぶる、 やっと じめん さん に ついた よ、 かいぬしさん……",
+   "chinese": "金寶！呼……甩甩身子，总算回到地面先生上了哦，松口气啦饲主先生……",
+   "english": "Kinbao! Phew... *shake* finally back on Mr. Ground, yo, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_put_down_polite_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "きんぱお！ そっと おろして くれて ありがとう、 かいぬしさん よ。",
+   "chinese": "金寶！谢谢饲主先生轻轻放下妖梦哦。",
+   "english": "Kinbao! Thank you for setting Myon down gently, Owner, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_put_down_hostile_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "きんぱお！ ふん、 かって に もちあげて かって に おろす な、 この やつ よ！",
+   "chinese": "金寶！哼，别随便抱起来又随便放下，你这个家伙哦！",
+   "english": "Kinbao! Hmph, don't just grab and dump me whenever you want, you jerk, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_put_down_plain_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "きんぱお！ すっと おりられた よ。 かいぬしさん の おてて、 やさしかった よ。",
+   "chinese": "金寶！稳稳落下来了哦。饲主先生的手好温柔哦。",
+   "english": "Kinbao! Landed nicely, yo. Owner's hand was gentle, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_put_down_more_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "きんぱお！ えー、 もう おしまい よ？ かいぬししゃん、 もう いっかい だっこ よ！",
+   "chinese": "金寶！诶——这么快就结束啦哦？饲主先森，再来一次抱抱嘛哦！",
+   "english": "Kinbao! Aww, over already, yo? Owner, one more lift, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_put_down_relieved_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "きんぱお！ ぶるっ…… ゆー、 じめん しゃん に もどって あんしん した よ、 かいぬししゃん……",
+   "chinese": "金寶！抖抖……油呜，回到地面先森上安心多啦哦，饲主先森……",
+   "english": "Kinbao! *shake*... Yuu, safe back on Mr. Ground, yo, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_put_down_polite_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "きんぱお！ ぺこり！ かいぬししゃん、 やさしく おろして くれて ありがと よ。",
+   "chinese": "金寶！鞠躬！谢谢饲主先森轻轻放妖梦下来哦。",
+   "english": "Kinbao! *bow*! Thanks for setting Myon down gently, Owner, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_put_down_hostile_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "きんぱお！ ぷいっ！ わるい やつ の おてて なんか もう いや よ！",
+   "chinese": "金寶！哼！才不要再待在坏家伙的手里呢哦！",
+   "english": "Kinbao! Hmph! Never want to be in a mean jerk's hand again, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_put_down_plain_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "きんぱお！ ぽふん！ おりられた よ。 かいぬししゃん、 ありがと よ。",
+   "chinese": "金寶！咚！稳稳落地啦哦。谢谢饲主先森哦。",
+   "english": "Kinbao! Plop! Landed safe, yo. Thanks, Owner, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_grip_release_run_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "きんぱお！ ひぃっ！ はなれた！ かいぬしさん から はやく にげる よ！",
+   "chinese": "金寶！呀！松手了！快从饲主先生身边逃开哦！",
+   "english": "Kinbao! Eek! Let go! Run away from Owner fast, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_grip_release_tremble_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "きんぱお！ うぅ…… いたかった よ…… かいぬしさん、 もう ぎゅって しない で よ……",
+   "chinese": "金寶！呜……好疼哦……饲主先生，别再那么用力抓妖梦了哦……",
+   "english": "Kinbao! Uuu... that hurt, yo... Owner, please don't squeeze so hard, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_grip_release_hostile_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "きんぱお！ いてっ！ おぼえて いろ、 この やつ！ みょん を つかむ な よ！",
+   "chinese": "金寶！疼死了！给妖梦记着，你这个家伙！别乱抓妖梦哦！",
+   "english": "Kinbao! Ow! Remember this, you jerk! Don't grab Myon, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_grip_release_shaken_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "きんぱお！ はぁ、 はぁ…… びっくり した よ…… かいぬしさん、 こわかった よ……",
+   "chinese": "金寶！呼、呼……吓死妖梦了哦……饲主先生刚才好可怕哦……",
+   "english": "Kinbao! Haa, haa... so startled, yo... Owner, that was scary, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_grip_release_run_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "きんぱお！ ぴゃあっ！ こわい よぅ！ にげて かくれる よ、 かいぬししゃん……",
+   "chinese": "金寶！呀啊！好可怕哟！妖梦要逃走躲起来哦，饲主先森……",
+   "english": "Kinbao! Eyaa! Scary! Running away to hide, yo, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_grip_release_tremble_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "きんぱお！ ふぇぇ…… おなか ぎゅって されて こわかった よ…… かいぬししゃん、 ごめんなさい……",
+   "chinese": "金寶！呜哇哇……彭彭被抓得好疼好可怕哦……饲主先森对不起……",
+   "english": "Kinbao! Uwaa... squeezed so hard, scared, yo... Owner, sorry...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_grip_release_hostile_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "きんぱお！ うぅーっ！ わるい やつ！ もう ちかよらない で よ！",
+   "chinese": "金寶！呜——！坏家伙！不准再靠近妖梦了哦！",
+   "english": "Kinbao! Uuu! Mean jerk! Stay away from Myon, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_grip_release_shaken_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "きんぱお！ ゆぅ…… がくがく しちゃう よ…… かいぬししゃん、 おこって る の よ？",
+   "chinese": "金寶！油呜……腿都吓软发抖啦哦……饲主先森还在生气吗哦？",
+   "english": "Kinbao! Yuu... shaking all over, yo... Owner, are you still mad, yo?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_abandoned_confused_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "きんぱお！ え……？ かいぬしさん、 どこ へ いく よ？ みょん は ここに おいて かれる の よ？",
+   "chinese": "金寶！诶……？饲主先生要去哪里哦？是要把妖梦留在这里吗哦？",
+   "english": "Kinbao! Huh...? Owner, where are you going, yo? Leaving Myon here, yo?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_abandoned_beg_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "きんぱお！ まって、 かいぬしさん！ すてない で よ！ みょん、 もっと いいこ に する から よ！",
+   "chinese": "金寶！等等，饲主先生！不要丢掉妖梦哦！妖梦会变得更乖更听话的哦！",
+   "english": "Kinbao! Wait, Owner! Don't throw Myon away, yo! Myon will be a better pet, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_abandoned_chase_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "きんぱお！ かいぬしさん、 まって くれ！ おいて いかないで、 みょん も いっしょ に いく よ！",
+   "chinese": "金寶！饲主先生等等！别丢下妖梦，妖梦也要一起走哦！",
+   "english": "Kinbao! Owner, wait up! Don't leave Myon behind, Myon is coming too, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "myon.kinbao.adult.f16_owner_abandoned_hostile_1",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "きんぱお！ やっと せいせい した よ！ そんな やつ なし でも、 みょん は ゆっくり できる よ！",
+   "chinese": "金寶！总算清净啦哦！没有那种家伙，妖梦反而更能好好油库里哦！",
+   "english": "Kinbao! Finally free, yo! Without a jerk like that, Myon can take it easy, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_abandoned_confused_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "きんぱお！ あれ……？ かいぬししゃん、 おうち に かえらない の よ？ ひとり に しちゃう の よ？",
+   "chinese": "金寶！咦……？饲主先森不带妖梦回家了吗哦？要把妖梦一只油留在这里吗哦？",
+   "english": "Kinbao! Huh...? Owner, not taking Myon home, yo? Leaving Myon all alone, yo?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_abandoned_beg_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "きんぱお！ いやぁ！ かいぬししゃん、 みょん を おいて いかないで よ！ いいこ に する よぅ！",
+   "chinese": "金寶！不要嘛！饲主先森别丢下妖梦哦！妖梦会当好宝宝的哟！",
+   "english": "Kinbao! No! Owner, don't leave Myon, yo! Myon will be super good!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_abandoned_chase_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "きんぱお！ まってぇ、 かいぬししゃん！ みょん も おうちに かえる よ！ いそいで おいかける よ！",
+   "chinese": "金寶！等等呀，饲主先森！妖梦也要跟回家哦！快点追上去哦！",
+   "english": "Kinbao! Wait, Owner! Myon wants to go home too, yo! Chasing right behind, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "myon.kinbao.young.f16_owner_abandoned_hostile_1",
+   "species": "myon",
+   "age": "young",
+   "quirk": "kinbao",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "きんぱお！ やったぁ！ いじわる な やつ と バイバイ よ！ これ から じゆう よ！",
+   "chinese": "金寶！太好啦！跟坏家伙拜拜啦哦！从今以后妖梦自由啦哦！",
+   "english": "Kinbao! Yay! Bye-bye to the mean jerk, yo! Myon is free now, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "remilia.adult.f16_owner_picked_up_melt_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、かいぬしさん の おてて、 あったかい のだ…… れみりあ、 とろけちゃう のだ。",
+   "chinese": "呜——，饲主先生的手好暖和咚……蕾米莉亚要化在里面啦咚。",
+   "english": "Uu, Owner's hand is so warm, noda... Remilia is melting, noda.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "remilia.adult.f16_owner_picked_up_stiff_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、ひぃっ…… かいぬしさん、 こわい のだ…… からだ が かたまる のだ……",
+   "chinese": "呜——，呀……饲主先生，好可怕咚……蕾米莉亚浑身都僵住啦咚……",
+   "english": "Uu, Eek... Owner, scary, noda... Remilia is stiffening up, noda...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "remilia.adult.f16_owner_picked_up_shy_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、わっ、 かいぬしさん、 きゅう に もちあげて びっくり した のだ……",
+   "chinese": "呜——，哇，饲主先生突然抱起来，吓了蕾米莉亚一跳咚……",
+   "english": "Uu, Whoa, Owner, lifting suddenly surprised Remilia, noda...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "remilia.adult.f16_owner_picked_up_hostile_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、むっ！ さわるな、 この やつ！ れみりあ を すぐ おろす のだ！",
+   "chinese": "呜——，唔！别碰蕾米莉亚，你这个家伙！快把蕾米莉亚放下来咚！",
+   "english": "Uu, Hmph! Let go, you jerk! Put Remilia down right now, noda!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "remilia.adult.f16_owner_picked_up_plain_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、かいぬしさん、 だっこ して くれる のか のだ？ おちつく のだ。",
+   "chinese": "呜——，饲主先生要抱蕾米莉亚起来吗咚？这样还挺安稳的咚。",
+   "english": "Uu, Owner, giving Remilia a lift, noda? Feels calm, noda.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.young.f16_owner_picked_up_melt_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、かいぬししゃん の おてて、 ぽかぽか のだ♪ ふにゃふにゃ に なる のだ。",
+   "chinese": "呜——，饲主先森的手暖乎乎的咚♪ 蕾米莉亚都变得软绵绵啦咚。",
+   "english": "Uu, Owner's hand is so cozy, noda! Remilia is getting all squishy, noda.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "remilia.young.f16_owner_picked_up_stiff_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、ゆぴっ…… かいぬししゃん、 たたく の やめて…… れみりあ かちこち のだ……",
+   "chinese": "呜——，油呜……饲主先森别打……蕾米莉亚吓得都不敢动啦咚……",
+   "english": "Uu, Yuu... Owner, please don't hit... Remilia is frozen stiff, noda...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "remilia.young.f16_owner_picked_up_shy_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、わわっ！ そら とぶ みたい で どきどき する のだ、 かいぬししゃん……",
+   "chinese": "呜——，哇哇！像飞起来一样心扑通扑通跳咚，饲主先森……",
+   "english": "Uu, Wah! Feels like flying, heart's pounding, noda, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "remilia.young.f16_owner_picked_up_hostile_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、はなして よ、 わるい やつ！ れみりあ は だっこ なんて いや のだ！",
+   "chinese": "呜——，放开啦，坏家伙！蕾米莉亚才不要你抱咚！",
+   "english": "Uu, Let go, mean jerk! Remilia hates being held by you, noda!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "remilia.young.f16_owner_picked_up_plain_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、かいぬししゃん、 たかい たかい のだ？ れみりあ いいこ で まつ のだ。",
+   "chinese": "呜——，饲主先森是要举高高吗咚？蕾米莉亚会乖乖待着咚。",
+   "english": "Uu, Owner, up high, noda? Remilia will be a good pet, noda.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.adult.f16_owner_put_down_more_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、もう おろす のか のだ？ かいぬしさん、 もっと だっこ して ほしい のだ……",
+   "chinese": "呜——，这就放下啦吗咚？饲主先生，蕾米莉亚还想再被抱一会儿咚……",
+   "english": "Uu, Putting Remilia down already, noda? Owner, hold me a bit more, noda...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "remilia.adult.f16_owner_put_down_relieved_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、ふぅ…… ぶるぶる、 やっと じめん さん に ついた のだ、 かいぬしさん……",
+   "chinese": "呜——，呼……甩甩身子，总算回到地面先生上了咚，松口气啦饲主先生……",
+   "english": "Uu, Phew... *shake* finally back on Mr. Ground, noda, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "remilia.adult.f16_owner_put_down_polite_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、そっと おろして くれて ありがとう、 かいぬしさん のだ。",
+   "chinese": "呜——，谢谢饲主先生轻轻放下蕾米莉亚咚。",
+   "english": "Uu, Thank you for setting Remilia down gently, Owner, noda.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "remilia.adult.f16_owner_put_down_hostile_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、ふん、 かって に もちあげて かって に おろす な、 この やつ のだ！",
+   "chinese": "呜——，哼，别随便抱起来又随便放下，你这个家伙咚！",
+   "english": "Uu, Hmph, don't just grab and dump me whenever you want, you jerk, noda!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "remilia.adult.f16_owner_put_down_plain_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、すっと おりられた のだ。 かいぬしさん の おてて、 やさしかった のだ。",
+   "chinese": "呜——，稳稳落下来了咚。饲主先生的手好温柔咚。",
+   "english": "Uu, Landed nicely, noda. Owner's hand was gentle, noda.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.young.f16_owner_put_down_more_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、えー、 もう おしまい のだ？ かいぬししゃん、 もう いっかい だっこ のだ！",
+   "chinese": "呜——，诶——这么快就结束啦咚？饲主先森，再来一次抱抱嘛咚！",
+   "english": "Uu, Aww, over already, noda? Owner, one more lift, noda!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "remilia.young.f16_owner_put_down_relieved_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、ぶるっ…… ゆー、 じめん しゃん に もどって あんしん した のだ、 かいぬししゃん……",
+   "chinese": "呜——，抖抖……油呜，回到地面先森上安心多啦咚，饲主先森……",
+   "english": "Uu, *shake*... Yuu, safe back on Mr. Ground, noda, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "remilia.young.f16_owner_put_down_polite_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、ぺこり！ かいぬししゃん、 やさしく おろして くれて ありがと のだ。",
+   "chinese": "呜——，鞠躬！谢谢饲主先森轻轻放蕾米莉亚下来咚。",
+   "english": "Uu, *bow*! Thanks for setting Remilia down gently, Owner, noda.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "remilia.young.f16_owner_put_down_hostile_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、ぷいっ！ わるい やつ の おてて なんか もう いや のだ！",
+   "chinese": "呜——，哼！才不要再待在坏家伙的手里呢咚！",
+   "english": "Uu, Hmph! Never want to be in a mean jerk's hand again, noda!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "remilia.young.f16_owner_put_down_plain_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、ぽふん！ おりられた のだ。 かいぬししゃん、 ありがと のだ。",
+   "chinese": "呜——，咚！稳稳落地啦咚。谢谢饲主先森咚。",
+   "english": "Uu, Plop! Landed safe, noda. Thanks, Owner, noda.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "remilia.adult.f16_owner_grip_release_run_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、ひぃっ！ はなれた！ かいぬしさん から はやく にげる のだ！",
+   "chinese": "呜——，呀！松手了！快从饲主先生身边逃开咚！",
+   "english": "Uu, Eek! Let go! Run away from Owner fast, noda!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "remilia.adult.f16_owner_grip_release_tremble_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、うぅ…… いたかった のだ…… かいぬしさん、 もう ぎゅって しない で のだ……",
+   "chinese": "呜——，呜……好疼咚……饲主先生，别再那么用力抓蕾米莉亚了咚……",
+   "english": "Uu, Uuu... that hurt, noda... Owner, please don't squeeze so hard, noda...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "remilia.adult.f16_owner_grip_release_hostile_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、いてっ！ おぼえて いろ、 この やつ！ れみりあ を つかむ な のだ！",
+   "chinese": "呜——，疼死了！给蕾米莉亚记着，你这个家伙！别乱抓蕾米莉亚咚！",
+   "english": "Uu, Ow! Remember this, you jerk! Don't grab Remilia, noda!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "remilia.adult.f16_owner_grip_release_shaken_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、はぁ、 はぁ…… びっくり した のだ…… かいぬしさん、 こわかった のだ……",
+   "chinese": "呜——，呼、呼……吓死蕾米莉亚了咚……饲主先生刚才好可怕咚……",
+   "english": "Uu, Haa, haa... so startled, noda... Owner, that was scary, noda...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "remilia.young.f16_owner_grip_release_run_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、ぴゃあっ！ こわい よぅ！ にげて かくれる のだ、 かいぬししゃん……",
+   "chinese": "呜——，呀啊！好可怕哟！蕾米莉亚要逃走躲起来咚，饲主先森……",
+   "english": "Uu, Eyaa! Scary! Running away to hide, noda, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "remilia.young.f16_owner_grip_release_tremble_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、ふぇぇ…… おなか ぎゅって されて こわかった のだ…… かいぬししゃん、 ごめんなさい……",
+   "chinese": "呜——，呜哇哇……彭彭被抓得好疼好可怕咚……饲主先森对不起……",
+   "english": "Uu, Uwaa... squeezed so hard, scared, noda... Owner, sorry...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "remilia.young.f16_owner_grip_release_hostile_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、うぅーっ！ わるい やつ！ もう ちかよらない で のだ！",
+   "chinese": "呜——，呜——！坏家伙！不准再靠近蕾米莉亚了咚！",
+   "english": "Uu, Uuu! Mean jerk! Stay away from Remilia, noda!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "remilia.young.f16_owner_grip_release_shaken_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、ゆぅ…… がくがく しちゃう のだ…… かいぬししゃん、 おこって る の のだ？",
+   "chinese": "呜——，油呜……腿都吓软发抖啦咚……饲主先森还在生气吗咚？",
+   "english": "Uu, Yuu... shaking all over, noda... Owner, are you still mad, noda?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "remilia.adult.f16_owner_abandoned_confused_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、え……？ かいぬしさん、 どこ へ いく のだ？ れみりあ は ここに おいて かれる の のだ？",
+   "chinese": "呜——，诶……？饲主先生要去哪里咚？是要把蕾米莉亚留在这里吗咚？",
+   "english": "Uu, Huh...? Owner, where are you going, noda? Leaving Remilia here, noda?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "remilia.adult.f16_owner_abandoned_beg_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、まって、 かいぬしさん！ すてない で のだ！ れみりあ、 もっと いいこ に する から のだ！",
+   "chinese": "呜——，等等，饲主先生！不要丢掉蕾米莉亚咚！蕾米莉亚会变得更乖更听话的咚！",
+   "english": "Uu, Wait, Owner! Don't throw Remilia away, noda! Remilia will be a better pet, noda!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "remilia.adult.f16_owner_abandoned_chase_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、かいぬしさん、 まって くれ！ おいて いかないで、 れみりあ も いっしょ に いく のだ！",
+   "chinese": "呜——，饲主先生等等！别丢下蕾米莉亚，蕾米莉亚也要一起走咚！",
+   "english": "Uu, Owner, wait up! Don't leave Remilia behind, Remilia is coming too, noda!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "remilia.adult.f16_owner_abandoned_hostile_1",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、やっと せいせい した のだ！ そんな やつ なし でも、 れみりあ は ゆっくり できる のだ！",
+   "chinese": "呜——，总算清净啦咚！没有那种家伙，蕾米莉亚反而更能好好油库里咚！",
+   "english": "Uu, Finally free, noda! Without a jerk like that, Remilia can take it easy, noda!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "remilia.young.f16_owner_abandoned_confused_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、あれ……？ かいぬししゃん、 おうち に かえらない の のだ？ ひとり に しちゃう の のだ？",
+   "chinese": "呜——，咦……？饲主先森不带蕾米莉亚回家了吗咚？要把蕾米莉亚一只油留在这里吗咚？",
+   "english": "Uu, Huh...? Owner, not taking Remilia home, noda? Leaving Remilia all alone, noda?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "remilia.young.f16_owner_abandoned_beg_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、いやぁ！ かいぬししゃん、 れみりあ を おいて いかないで のだ！ いいこ に する よぅ！",
+   "chinese": "呜——，不要嘛！饲主先森别丢下蕾米莉亚咚！蕾米莉亚会当好宝宝的哟！",
+   "english": "Uu, No! Owner, don't leave Remilia, noda! Remilia will be super good!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "remilia.young.f16_owner_abandoned_chase_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、まってぇ、 かいぬししゃん！ れみりあ も おうちに かえる のだ！ いそいで おいかける のだ！",
+   "chinese": "呜——，等等呀，饲主先森！蕾米莉亚也要跟回家咚！快点追上去咚！",
+   "english": "Uu, Wait, Owner! Remilia wants to go home too, noda! Chasing right behind, noda!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "remilia.young.f16_owner_abandoned_hostile_1",
+   "species": "remilia",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、やったぁ！ いじわる な やつ と バイバイ のだ！ これ から じゆう のだ！",
+   "chinese": "呜——，太好啦！跟坏家伙拜拜啦咚！从今以后蕾米莉亚自由啦咚！",
+   "english": "Uu, Yay! Bye-bye to the mean jerk, noda! Remilia is free now, noda!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "flandre.adult.f16_owner_picked_up_melt_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、かいぬしさん の おてて、 あったかい よ…… ふらん、 とろけちゃう よ。",
+   "chinese": "呜——，饲主先生的手好暖和哦……芙兰要化在里面啦哦。",
+   "english": "Uu, Owner's hand is so warm, yo... Flandre is melting, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "flandre.adult.f16_owner_picked_up_stiff_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、ひぃっ…… かいぬしさん、 こわい よ…… からだ が かたまる よ……",
+   "chinese": "呜——，呀……饲主先生，好可怕哦……芙兰浑身都僵住啦哦……",
+   "english": "Uu, Eek... Owner, scary, yo... Flandre is stiffening up, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "flandre.adult.f16_owner_picked_up_shy_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、わっ、 かいぬしさん、 きゅう に もちあげて びっくり した よ……",
+   "chinese": "呜——，哇，饲主先生突然抱起来，吓了芙兰一跳哦……",
+   "english": "Uu, Whoa, Owner, lifting suddenly surprised Flandre, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "flandre.adult.f16_owner_picked_up_hostile_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、むっ！ さわるな、 この やつ！ ふらん を すぐ おろす よ！",
+   "chinese": "呜——，唔！别碰芙兰，你这个家伙！快把芙兰放下来哦！",
+   "english": "Uu, Hmph! Let go, you jerk! Put Flandre down right now, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "flandre.adult.f16_owner_picked_up_plain_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、かいぬしさん、 だっこ して くれる のか よ？ おちつく よ。",
+   "chinese": "呜——，饲主先生要抱芙兰起来吗哦？这样还挺安稳的哦。",
+   "english": "Uu, Owner, giving Flandre a lift, yo? Feels calm, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.young.f16_owner_picked_up_melt_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、かいぬししゃん の おてて、 ぽかぽか にぇ♪ ふにゃふにゃ に なる にぇ。",
+   "chinese": "呜——，饲主先森的手暖乎乎的捏♪ 芙兰都变得软绵绵啦捏。",
+   "english": "Uu, Owner's hand is so cozy, nye! Flandre is getting all squishy, nye.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "flandre.young.f16_owner_picked_up_stiff_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、ゆぴっ…… かいぬししゃん、 たたく の やめて…… ふらん かちこち にぇ……",
+   "chinese": "呜——，油呜……饲主先森别打……芙兰吓得都不敢动啦捏……",
+   "english": "Uu, Yuu... Owner, please don't hit... Flandre is frozen stiff, nye...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "stiff"
+  },
+  {
+   "id": "flandre.young.f16_owner_picked_up_shy_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、わわっ！ そら とぶ みたい で どきどき する にぇ、 かいぬししゃん……",
+   "chinese": "呜——，哇哇！像飞起来一样心扑通扑通跳捏，饲主先森……",
+   "english": "Uu, Wah! Feels like flying, heart's pounding, nye, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shy"
+  },
+  {
+   "id": "flandre.young.f16_owner_picked_up_hostile_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、はなして よ、 わるい やつ！ ふらん は だっこ なんて いや にぇ！",
+   "chinese": "呜——，放开啦，坏家伙！芙兰才不要你抱捏！",
+   "english": "Uu, Let go, mean jerk! Flandre hates being held by you, nye!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "flandre.young.f16_owner_picked_up_plain_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "うー、かいぬししゃん、 たかい たかい にぇ？ ふらん いいこ で まつ にぇ。",
+   "chinese": "呜——，饲主先森是要举高高吗捏？芙兰会乖乖待着捏。",
+   "english": "Uu, Owner, up high, nye? Flandre will be a good pet, nye.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.adult.f16_owner_put_down_more_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、もう おろす のか よ？ かいぬしさん、 もっと だっこ して ほしい よ……",
+   "chinese": "呜——，这就放下啦吗哦？饲主先生，芙兰还想再被抱一会儿哦……",
+   "english": "Uu, Putting Flandre down already, yo? Owner, hold me a bit more, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "flandre.adult.f16_owner_put_down_relieved_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、ふぅ…… ぶるぶる、 やっと じめん さん に ついた よ、 かいぬしさん……",
+   "chinese": "呜——，呼……甩甩身子，总算回到地面先生上了哦，松口气啦饲主先生……",
+   "english": "Uu, Phew... *shake* finally back on Mr. Ground, yo, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "flandre.adult.f16_owner_put_down_polite_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、そっと おろして くれて ありがとう、 かいぬしさん よ。",
+   "chinese": "呜——，谢谢饲主先生轻轻放下芙兰哦。",
+   "english": "Uu, Thank you for setting Flandre down gently, Owner, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "flandre.adult.f16_owner_put_down_hostile_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、ふん、 かって に もちあげて かって に おろす な、 この やつ よ！",
+   "chinese": "呜——，哼，别随便抱起来又随便放下，你这个家伙哦！",
+   "english": "Uu, Hmph, don't just grab and dump me whenever you want, you jerk, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "flandre.adult.f16_owner_put_down_plain_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、すっと おりられた よ。 かいぬしさん の おてて、 やさしかった よ。",
+   "chinese": "呜——，稳稳落下来了哦。饲主先生的手好温柔哦。",
+   "english": "Uu, Landed nicely, yo. Owner's hand was gentle, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.young.f16_owner_put_down_more_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、えー、 もう おしまい にぇ？ かいぬししゃん、 もう いっかい だっこ にぇ！",
+   "chinese": "呜——，诶——这么快就结束啦捏？饲主先森，再来一次抱抱嘛捏！",
+   "english": "Uu, Aww, over already, nye? Owner, one more lift, nye!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "flandre.young.f16_owner_put_down_relieved_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、ぶるっ…… ゆー、 じめん しゃん に もどって あんしん した にぇ、 かいぬししゃん……",
+   "chinese": "呜——，抖抖……油呜，回到地面先森上安心多啦捏，饲主先森……",
+   "english": "Uu, *shake*... Yuu, safe back on Mr. Ground, nye, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "relieved"
+  },
+  {
+   "id": "flandre.young.f16_owner_put_down_polite_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、ぺこり！ かいぬししゃん、 やさしく おろして くれて ありがと にぇ。",
+   "chinese": "呜——，鞠躬！谢谢饲主先森轻轻放芙兰下来捏。",
+   "english": "Uu, *bow*! Thanks for setting Flandre down gently, Owner, nye.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "polite"
+  },
+  {
+   "id": "flandre.young.f16_owner_put_down_hostile_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、ぷいっ！ わるい やつ の おてて なんか もう いや にぇ！",
+   "chinese": "呜——，哼！才不要再待在坏家伙的手里呢捏！",
+   "english": "Uu, Hmph! Never want to be in a mean jerk's hand again, nye!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "flandre.young.f16_owner_put_down_plain_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "うー、ぽふん！ おりられた にぇ。 かいぬししゃん、 ありがと にぇ。",
+   "chinese": "呜——，咚！稳稳落地啦捏。谢谢饲主先森捏。",
+   "english": "Uu, Plop! Landed safe, nye. Thanks, Owner, nye.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "plain"
+  },
+  {
+   "id": "flandre.adult.f16_owner_grip_release_run_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、ひぃっ！ はなれた！ かいぬしさん から はやく にげる よ！",
+   "chinese": "呜——，呀！松手了！快从饲主先生身边逃开哦！",
+   "english": "Uu, Eek! Let go! Run away from Owner fast, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "flandre.adult.f16_owner_grip_release_tremble_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、うぅ…… いたかった よ…… かいぬしさん、 もう ぎゅって しない で よ……",
+   "chinese": "呜——，呜……好疼哦……饲主先生，别再那么用力抓芙兰了哦……",
+   "english": "Uu, Uuu... that hurt, yo... Owner, please don't squeeze so hard, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "flandre.adult.f16_owner_grip_release_hostile_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、いてっ！ おぼえて いろ、 この やつ！ ふらん を つかむ な よ！",
+   "chinese": "呜——，疼死了！给芙兰记着，你这个家伙！别乱抓芙兰哦！",
+   "english": "Uu, Ow! Remember this, you jerk! Don't grab Flandre, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "flandre.adult.f16_owner_grip_release_shaken_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、はぁ、 はぁ…… びっくり した よ…… かいぬしさん、 こわかった よ……",
+   "chinese": "呜——，呼、呼……吓死芙兰了哦……饲主先生刚才好可怕哦……",
+   "english": "Uu, Haa, haa... so startled, yo... Owner, that was scary, yo...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "flandre.young.f16_owner_grip_release_run_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、ぴゃあっ！ こわい よぅ！ にげて かくれる にぇ、 かいぬししゃん……",
+   "chinese": "呜——，呀啊！好可怕哟！芙兰要逃走躲起来捏，饲主先森……",
+   "english": "Uu, Eyaa! Scary! Running away to hide, nye, Owner...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "flandre.young.f16_owner_grip_release_tremble_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、ふぇぇ…… おなか ぎゅって されて こわかった にぇ…… かいぬししゃん、 ごめんなさい……",
+   "chinese": "呜——，呜哇哇……彭彭被抓得好疼好可怕捏……饲主先森对不起……",
+   "english": "Uu, Uwaa... squeezed so hard, scared, nye... Owner, sorry...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "flandre.young.f16_owner_grip_release_hostile_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、うぅーっ！ わるい やつ！ もう ちかよらない で にぇ！",
+   "chinese": "呜——，呜——！坏家伙！不准再靠近芙兰了捏！",
+   "english": "Uu, Uuu! Mean jerk! Stay away from Flandre, nye!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "flandre.young.f16_owner_grip_release_shaken_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "うー、ゆぅ…… がくがく しちゃう にぇ…… かいぬししゃん、 おこって る の にぇ？",
+   "chinese": "呜——，油呜……腿都吓软发抖啦捏……饲主先森还在生气吗捏？",
+   "english": "Uu, Yuu... shaking all over, nye... Owner, are you still mad, nye?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "shaken"
+  },
+  {
+   "id": "flandre.adult.f16_owner_abandoned_confused_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、え……？ かいぬしさん、 どこ へ いく よ？ ふらん は ここに おいて かれる の よ？",
+   "chinese": "呜——，诶……？饲主先生要去哪里哦？是要把芙兰留在这里吗哦？",
+   "english": "Uu, Huh...? Owner, where are you going, yo? Leaving Flandre here, yo?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "flandre.adult.f16_owner_abandoned_beg_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、まって、 かいぬしさん！ すてない で よ！ ふらん、 もっと いいこ に する から よ！",
+   "chinese": "呜——，等等，饲主先生！不要丢掉芙兰哦！芙兰会变得更乖更听话的哦！",
+   "english": "Uu, Wait, Owner! Don't throw Flandre away, yo! Flandre will be a better pet, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "flandre.adult.f16_owner_abandoned_chase_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、かいぬしさん、 まって くれ！ おいて いかないで、 ふらん も いっしょ に いく よ！",
+   "chinese": "呜——，饲主先生等等！别丢下芙兰，芙兰也要一起走哦！",
+   "english": "Uu, Owner, wait up! Don't leave Flandre behind, Flandre is coming too, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "flandre.adult.f16_owner_abandoned_hostile_1",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、やっと せいせい した よ！ そんな やつ なし でも、 ふらん は ゆっくり できる よ！",
+   "chinese": "呜——，总算清净啦哦！没有那种家伙，芙兰反而更能好好油库里哦！",
+   "english": "Uu, Finally free, yo! Without a jerk like that, Flandre can take it easy, yo!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "flandre.young.f16_owner_abandoned_confused_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、あれ……？ かいぬししゃん、 おうち に かえらない の にぇ？ ひとり に しちゃう の にぇ？",
+   "chinese": "呜——，咦……？饲主先森不带芙兰回家了吗捏？要把芙兰一只油留在这里吗捏？",
+   "english": "Uu, Huh...? Owner, not taking Flandre home, nye? Leaving Flandre all alone, nye?",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "confused"
+  },
+  {
+   "id": "flandre.young.f16_owner_abandoned_beg_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、いやぁ！ かいぬししゃん、 ふらん を おいて いかないで にぇ！ いいこ に する よぅ！",
+   "chinese": "呜——，不要嘛！饲主先森别丢下芙兰捏！芙兰会当好宝宝的哟！",
+   "english": "Uu, No! Owner, don't leave Flandre, nye! Flandre will be super good!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "beg"
+  },
+  {
+   "id": "flandre.young.f16_owner_abandoned_chase_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、まってぇ、 かいぬししゃん！ ふらん も おうちに かえる にぇ！ いそいで おいかける にぇ！",
+   "chinese": "呜——，等等呀，饲主先森！芙兰也要跟回家捏！快点追上去捏！",
+   "english": "Uu, Wait, Owner! Flandre wants to go home too, nye! Chasing right behind, nye!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "flandre.young.f16_owner_abandoned_hostile_1",
+   "species": "flandre",
+   "age": "young",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "うー、やったぁ！ いじわる な やつ と バイバイ にぇ！ これ から じゆう にぇ！",
+   "chinese": "呜——，太好啦！跟坏家伙拜拜啦捏！从今以后芙兰自由啦捏！",
+   "english": "Uu, Yay! Bye-bye to the mean jerk, nye! Flandre is free now, nye!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
+   "variant": "hostile"
+  },
+  {
+   "id": "reimu.adult.f16_owner_picked_up_melt_2",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆぅ、 かいぬしさん に だっこ される と、 ゆっくり できる よ。",
+   "chinese": "油呜，被饲主先生抱着的时候，灵梦最能油库里啦哟。",
+   "english": "Yuu, being held by Owner lets Reimu really take it easy, yo.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 extra variant for common species; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "reimu.adult.f16_owner_put_down_more_2",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆー…… まだ あまえたかった のに、 かいぬしさん。",
+   "chinese": "油呜……灵梦还想再撒一会儿娇呢，饲主先生。",
+   "english": "Yuu... Reimu still wanted to be spoiled a bit longer, Owner.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 extra variant for common species; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "reimu.adult.f16_owner_grip_release_tremble_2",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆぴぃ…… かいぬしさん、 れいむ は わるい こ なの？ ぶるぶる……",
+   "chinese": "油呜……饲主先生，灵梦是坏油吗？一直在发抖哟……",
+   "english": "Yuu... Owner, was Reimu bad? Still trembling...",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 extra variant for common species; project-original",
+   "variant": "tremble"
+  },
+  {
+   "id": "reimu.adult.f16_owner_abandoned_chase_2",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ゆ、 ゆっ！ かいぬしさん、 まって！ れいむ の おうち は かいぬしさん の ところ だよ！",
+   "chinese": "油、油！饲主先生等等！灵梦的家就是饲主先生身边哟！",
+   "english": "Yu, yu! Owner, wait! Reimu's home is right beside Owner!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 extra variant for common species; project-original",
+   "variant": "chase"
+  },
+  {
+   "id": "marisa.adult.f16_owner_picked_up_melt_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_picked_up"
+   ],
+   "japanese": "ゆ、 かいぬしさん の て は おちつく ぜ。 この まま で いい ぜ。",
+   "chinese": "油，饲主先生的手好安稳贼。就这样抱着也挺好贼。",
+   "english": "Yu, Owner's hand feels really steady, ze. Just stay like this, ze.",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 extra variant for common species; project-original",
+   "variant": "melt"
+  },
+  {
+   "id": "marisa.adult.f16_owner_put_down_more_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_put_down"
+   ],
+   "japanese": "ゆっ、 もっと たかく もって くれて も いい んだ ぜ、 かいぬしさん！",
+   "chinese": "油，再抱高一点一会儿也没关系贼，饲主先生！",
+   "english": "Yu, you can lift Marisa a bit longer if you want, Owner, ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 extra variant for common species; project-original",
+   "variant": "more"
+  },
+  {
+   "id": "marisa.adult.f16_owner_grip_release_run_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_grip_release"
+   ],
+   "japanese": "ゆっ、 いま の は なし だ ぜ！ いそいで にげる ぜ！",
+   "chinese": "油，刚才那下不算数贼！魔理沙先溜为敬贼！",
+   "english": "Yu, that was unfair, ze! Marisa's bolting out of here, ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 extra variant for common species; project-original",
+   "variant": "run"
+  },
+  {
+   "id": "marisa.adult.f16_owner_abandoned_hostile_2",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "owner_abandoned"
+   ],
+   "japanese": "ふん、 こっち から ねがいさげ だ ぜ、 そんな やつ！ まりさ は ひとり で だいじょうぶ ぜ！",
+   "chinese": "哼，这种家伙魔理沙还不稀罕呢贼！魔理沙一只油也能过得好好的贼！",
+   "english": "Hmph, good riddance to a jerk like that, ze! Marisa does fine alone, ze!",
+   "origin": "project-original",
+   "basis": "wp-pet-care-1222: F16 extra variant for common species; project-original",
+   "variant": "hostile"
   }
  ]
 }

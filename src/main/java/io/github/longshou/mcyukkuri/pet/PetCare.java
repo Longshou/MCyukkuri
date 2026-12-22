@@ -224,6 +224,11 @@ public final class PetCare {
                 assessment.stage().face, assessment.stage().clip.id(), owner);
     }
 
+    public boolean activeNewcomer(UUID owner) {
+        return !animal.level().isClientSide && animal.pet().ownedBy(owner) && animal.pet().isPet()
+                && (assessNewcomer(owner).stillNewcomer() || lastNewcomerStage != null);
+    }
+
     private void showNewcomerBeat(Player player, String kind) {
         if (animal.level().isClientSide || !animal.pet().owned(player) || !animal.pet().isPet()) return;
         var assessment = assessNewcomer(player.getUUID());

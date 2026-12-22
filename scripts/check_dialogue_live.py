@@ -65,6 +65,17 @@ def routed_owner_map():
     return dict(ROUTED_CASE.findall(block))
 
 
+def direct_owner_events():
+    """Parse owner-only event ids from SpeechAddress.isOwnerEvent."""
+    text = SPEECH_ADDRESS.read_text(encoding='utf-8')
+    start = text.find('isOwnerEvent(')
+    if start < 0:
+        return set()
+    end = text.find('default ->', start)
+    block = text[start:end if end > start else len(text)]
+    return set(LITERAL.findall(block))
+
+
 def catalog_events(catalog_path=CATALOG):
     events = set()
     for entry in json.loads(catalog_path.read_text(encoding='utf-8')):
@@ -107,7 +118,7 @@ def owner_address_errors(catalog_path=CATALOG, zh_path=ZH_CN):
     if not routing:
         return ['SpeechAddress.ownerEvent routing table could not be parsed']
     routed_shared = set(routing.keys())
-    owner_events = set(routing.values())
+    owner_events = set(routing.values()) | direct_owner_events()
 
     catalog = json.loads(catalog_path.read_text(encoding='utf-8'))
     zh = json.loads(zh_path.read_text(encoding='utf-8'))

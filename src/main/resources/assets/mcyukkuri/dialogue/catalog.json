@@ -386022,6 +386022,4394 @@
     "variant": "plain"
   },
   {
+    "id": "reimu.adult.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.reimu.adult.f16_owner_picked_up_melt_1",
+    "variant": "melt"
+  },
+  {
+    "id": "reimu.adult.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.reimu.adult.f16_owner_picked_up_stiff_1",
+    "variant": "stiff"
+  },
+  {
+    "id": "reimu.adult.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.reimu.adult.f16_owner_picked_up_shy_1",
+    "variant": "shy"
+  },
+  {
+    "id": "reimu.adult.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.reimu.adult.f16_owner_picked_up_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "reimu.adult.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.reimu.adult.f16_owner_picked_up_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.young.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.reimu.young.f16_owner_picked_up_melt_1",
+    "variant": "melt"
+  },
+  {
+    "id": "reimu.young.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.reimu.young.f16_owner_picked_up_stiff_1",
+    "variant": "stiff"
+  },
+  {
+    "id": "reimu.young.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.reimu.young.f16_owner_picked_up_shy_1",
+    "variant": "shy"
+  },
+  {
+    "id": "reimu.young.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.reimu.young.f16_owner_picked_up_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "reimu.young.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 90,
+    "sound": "voice.original.reimu.young.f16_owner_picked_up_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.adult.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.reimu.adult.f16_owner_put_down_more_1",
+    "variant": "more"
+  },
+  {
+    "id": "reimu.adult.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.reimu.adult.f16_owner_put_down_relieved_1",
+    "variant": "relieved"
+  },
+  {
+    "id": "reimu.adult.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.reimu.adult.f16_owner_put_down_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "reimu.adult.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.reimu.adult.f16_owner_put_down_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "reimu.adult.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 115,
+    "sound": "voice.original.reimu.adult.f16_owner_put_down_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.young.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.reimu.young.f16_owner_put_down_more_1",
+    "variant": "more"
+  },
+  {
+    "id": "reimu.young.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.reimu.young.f16_owner_put_down_relieved_1",
+    "variant": "relieved"
+  },
+  {
+    "id": "reimu.young.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.reimu.young.f16_owner_put_down_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "reimu.young.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.reimu.young.f16_owner_put_down_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "reimu.young.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.reimu.young.f16_owner_put_down_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "reimu.adult.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.reimu.adult.f16_owner_grip_release_run_1",
+    "variant": "run"
+  },
+  {
+    "id": "reimu.adult.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 115,
+    "sound": "voice.original.reimu.adult.f16_owner_grip_release_tremble_1",
+    "variant": "tremble"
+  },
+  {
+    "id": "reimu.adult.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.reimu.adult.f16_owner_grip_release_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "reimu.adult.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 113,
+    "sound": "voice.original.reimu.adult.f16_owner_grip_release_shaken_1",
+    "variant": "shaken"
+  },
+  {
+    "id": "reimu.young.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.reimu.young.f16_owner_grip_release_run_1",
+    "variant": "run"
+  },
+  {
+    "id": "reimu.young.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 114,
+    "sound": "voice.original.reimu.young.f16_owner_grip_release_tremble_1",
+    "variant": "tremble"
+  },
+  {
+    "id": "reimu.young.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.reimu.young.f16_owner_grip_release_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "reimu.young.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.reimu.young.f16_owner_grip_release_shaken_1",
+    "variant": "shaken"
+  },
+  {
+    "id": "reimu.adult.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.reimu.adult.f16_owner_abandoned_confused_1",
+    "variant": "confused"
+  },
+  {
+    "id": "reimu.adult.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 133,
+    "sound": "voice.original.reimu.adult.f16_owner_abandoned_beg_1",
+    "variant": "beg"
+  },
+  {
+    "id": "reimu.adult.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 123,
+    "sound": "voice.original.reimu.adult.f16_owner_abandoned_chase_1",
+    "variant": "chase"
+  },
+  {
+    "id": "reimu.adult.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 131,
+    "sound": "voice.original.reimu.adult.f16_owner_abandoned_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "reimu.young.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.reimu.young.f16_owner_abandoned_confused_1",
+    "variant": "confused"
+  },
+  {
+    "id": "reimu.young.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 111,
+    "sound": "voice.original.reimu.young.f16_owner_abandoned_beg_1",
+    "variant": "beg"
+  },
+  {
+    "id": "reimu.young.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 114,
+    "sound": "voice.original.reimu.young.f16_owner_abandoned_chase_1",
+    "variant": "chase"
+  },
+  {
+    "id": "reimu.young.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.reimu.young.f16_owner_abandoned_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "marisa.adult.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 114,
+    "sound": "voice.original.marisa.adult.f16_owner_picked_up_melt_1",
+    "variant": "melt"
+  },
+  {
+    "id": "marisa.adult.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 109,
+    "sound": "voice.original.marisa.adult.f16_owner_picked_up_stiff_1",
+    "variant": "stiff"
+  },
+  {
+    "id": "marisa.adult.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.marisa.adult.f16_owner_picked_up_shy_1",
+    "variant": "shy"
+  },
+  {
+    "id": "marisa.adult.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.marisa.adult.f16_owner_picked_up_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "marisa.adult.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.marisa.adult.f16_owner_picked_up_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.young.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.marisa.young.f16_owner_picked_up_melt_1",
+    "variant": "melt"
+  },
+  {
+    "id": "marisa.young.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.marisa.young.f16_owner_picked_up_stiff_1",
+    "variant": "stiff"
+  },
+  {
+    "id": "marisa.young.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.marisa.young.f16_owner_picked_up_shy_1",
+    "variant": "shy"
+  },
+  {
+    "id": "marisa.young.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.marisa.young.f16_owner_picked_up_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "marisa.young.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 91,
+    "sound": "voice.original.marisa.young.f16_owner_picked_up_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.adult.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.marisa.adult.f16_owner_put_down_more_1",
+    "variant": "more"
+  },
+  {
+    "id": "marisa.adult.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.marisa.adult.f16_owner_put_down_relieved_1",
+    "variant": "relieved"
+  },
+  {
+    "id": "marisa.adult.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.marisa.adult.f16_owner_put_down_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "marisa.adult.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.marisa.adult.f16_owner_put_down_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "marisa.adult.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.marisa.adult.f16_owner_put_down_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.young.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.marisa.young.f16_owner_put_down_more_1",
+    "variant": "more"
+  },
+  {
+    "id": "marisa.young.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.marisa.young.f16_owner_put_down_relieved_1",
+    "variant": "relieved"
+  },
+  {
+    "id": "marisa.young.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.marisa.young.f16_owner_put_down_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "marisa.young.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.marisa.young.f16_owner_put_down_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "marisa.young.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.marisa.young.f16_owner_put_down_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.adult.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.marisa.adult.f16_owner_grip_release_run_1",
+    "variant": "run"
+  },
+  {
+    "id": "marisa.adult.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.marisa.adult.f16_owner_grip_release_tremble_1",
+    "variant": "tremble"
+  },
+  {
+    "id": "marisa.adult.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.marisa.adult.f16_owner_grip_release_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "marisa.adult.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 114,
+    "sound": "voice.original.marisa.adult.f16_owner_grip_release_shaken_1",
+    "variant": "shaken"
+  },
+  {
+    "id": "marisa.young.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.marisa.young.f16_owner_grip_release_run_1",
+    "variant": "run"
+  },
+  {
+    "id": "marisa.young.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 115,
+    "sound": "voice.original.marisa.young.f16_owner_grip_release_tremble_1",
+    "variant": "tremble"
+  },
+  {
+    "id": "marisa.young.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.marisa.young.f16_owner_grip_release_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "marisa.young.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.marisa.young.f16_owner_grip_release_shaken_1",
+    "variant": "shaken"
+  },
+  {
+    "id": "marisa.adult.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 120,
+    "sound": "voice.original.marisa.adult.f16_owner_abandoned_confused_1",
+    "variant": "confused"
+  },
+  {
+    "id": "marisa.adult.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.marisa.adult.f16_owner_abandoned_beg_1",
+    "variant": "beg"
+  },
+  {
+    "id": "marisa.adult.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 125,
+    "sound": "voice.original.marisa.adult.f16_owner_abandoned_chase_1",
+    "variant": "chase"
+  },
+  {
+    "id": "marisa.adult.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 133,
+    "sound": "voice.original.marisa.adult.f16_owner_abandoned_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "marisa.young.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.marisa.young.f16_owner_abandoned_confused_1",
+    "variant": "confused"
+  },
+  {
+    "id": "marisa.young.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.marisa.young.f16_owner_abandoned_beg_1",
+    "variant": "beg"
+  },
+  {
+    "id": "marisa.young.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.marisa.young.f16_owner_abandoned_chase_1",
+    "variant": "chase"
+  },
+  {
+    "id": "marisa.young.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.marisa.young.f16_owner_abandoned_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "alice.adult.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.alice.adult.f16_owner_picked_up_melt_1",
+    "variant": "melt"
+  },
+  {
+    "id": "alice.adult.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.alice.adult.f16_owner_picked_up_stiff_1",
+    "variant": "stiff"
+  },
+  {
+    "id": "alice.adult.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.alice.adult.f16_owner_picked_up_shy_1",
+    "variant": "shy"
+  },
+  {
+    "id": "alice.adult.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.alice.adult.f16_owner_picked_up_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "alice.adult.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.alice.adult.f16_owner_picked_up_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.young.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.alice.young.f16_owner_picked_up_melt_1",
+    "variant": "melt"
+  },
+  {
+    "id": "alice.young.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.alice.young.f16_owner_picked_up_stiff_1",
+    "variant": "stiff"
+  },
+  {
+    "id": "alice.young.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.alice.young.f16_owner_picked_up_shy_1",
+    "variant": "shy"
+  },
+  {
+    "id": "alice.young.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.alice.young.f16_owner_picked_up_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "alice.young.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.alice.young.f16_owner_picked_up_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.adult.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.alice.adult.f16_owner_put_down_more_1",
+    "variant": "more"
+  },
+  {
+    "id": "alice.adult.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.alice.adult.f16_owner_put_down_relieved_1",
+    "variant": "relieved"
+  },
+  {
+    "id": "alice.adult.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 90,
+    "sound": "voice.original.alice.adult.f16_owner_put_down_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "alice.adult.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.alice.adult.f16_owner_put_down_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "alice.adult.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.alice.adult.f16_owner_put_down_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.young.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.alice.young.f16_owner_put_down_more_1",
+    "variant": "more"
+  },
+  {
+    "id": "alice.young.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.alice.young.f16_owner_put_down_relieved_1",
+    "variant": "relieved"
+  },
+  {
+    "id": "alice.young.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.alice.young.f16_owner_put_down_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "alice.young.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.alice.young.f16_owner_put_down_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "alice.young.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.alice.young.f16_owner_put_down_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "alice.adult.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 100,
+    "sound": "voice.original.alice.adult.f16_owner_grip_release_run_1",
+    "variant": "run"
+  },
+  {
+    "id": "alice.adult.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.alice.adult.f16_owner_grip_release_tremble_1",
+    "variant": "tremble"
+  },
+  {
+    "id": "alice.adult.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.alice.adult.f16_owner_grip_release_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "alice.adult.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 114,
+    "sound": "voice.original.alice.adult.f16_owner_grip_release_shaken_1",
+    "variant": "shaken"
+  },
+  {
+    "id": "alice.young.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.alice.young.f16_owner_grip_release_run_1",
+    "variant": "run"
+  },
+  {
+    "id": "alice.young.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.alice.young.f16_owner_grip_release_tremble_1",
+    "variant": "tremble"
+  },
+  {
+    "id": "alice.young.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.alice.young.f16_owner_grip_release_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "alice.young.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.alice.young.f16_owner_grip_release_shaken_1",
+    "variant": "shaken"
+  },
+  {
+    "id": "alice.adult.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.alice.adult.f16_owner_abandoned_confused_1",
+    "variant": "confused"
+  },
+  {
+    "id": "alice.adult.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 135,
+    "sound": "voice.original.alice.adult.f16_owner_abandoned_beg_1",
+    "variant": "beg"
+  },
+  {
+    "id": "alice.adult.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 126,
+    "sound": "voice.original.alice.adult.f16_owner_abandoned_chase_1",
+    "variant": "chase"
+  },
+  {
+    "id": "alice.adult.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.alice.adult.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.alice.adult.f16_owner_abandoned_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "alice.young.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.alice.young.f16_owner_abandoned_confused_1",
+    "variant": "confused"
+  },
+  {
+    "id": "alice.young.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.alice.young.f16_owner_abandoned_beg_1",
+    "variant": "beg"
+  },
+  {
+    "id": "alice.young.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.alice.young.f16_owner_abandoned_chase_1",
+    "variant": "chase"
+  },
+  {
+    "id": "alice.young.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.alice.young.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.alice.young.f16_owner_abandoned_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.patchouli.adult.f16_owner_picked_up_melt_1",
+    "variant": "melt"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.patchouli.adult.f16_owner_picked_up_stiff_1",
+    "variant": "stiff"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.patchouli.adult.f16_owner_picked_up_shy_1",
+    "variant": "shy"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.patchouli.adult.f16_owner_picked_up_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.patchouli.adult.f16_owner_picked_up_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.young.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.patchouli.young.f16_owner_picked_up_melt_1",
+    "variant": "melt"
+  },
+  {
+    "id": "patchouli.young.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.patchouli.young.f16_owner_picked_up_stiff_1",
+    "variant": "stiff"
+  },
+  {
+    "id": "patchouli.young.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.patchouli.young.f16_owner_picked_up_shy_1",
+    "variant": "shy"
+  },
+  {
+    "id": "patchouli.young.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 93,
+    "sound": "voice.original.patchouli.young.f16_owner_picked_up_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "patchouli.young.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.patchouli.young.f16_owner_picked_up_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.patchouli.adult.f16_owner_put_down_more_1",
+    "variant": "more"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.patchouli.adult.f16_owner_put_down_relieved_1",
+    "variant": "relieved"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 92,
+    "sound": "voice.original.patchouli.adult.f16_owner_put_down_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.patchouli.adult.f16_owner_put_down_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.patchouli.adult.f16_owner_put_down_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.young.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.patchouli.young.f16_owner_put_down_more_1",
+    "variant": "more"
+  },
+  {
+    "id": "patchouli.young.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.patchouli.young.f16_owner_put_down_relieved_1",
+    "variant": "relieved"
+  },
+  {
+    "id": "patchouli.young.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 100,
+    "sound": "voice.original.patchouli.young.f16_owner_put_down_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "patchouli.young.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.patchouli.young.f16_owner_put_down_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "patchouli.young.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.patchouli.young.f16_owner_put_down_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.patchouli.adult.f16_owner_grip_release_run_1",
+    "variant": "run"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.patchouli.adult.f16_owner_grip_release_tremble_1",
+    "variant": "tremble"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 111,
+    "sound": "voice.original.patchouli.adult.f16_owner_grip_release_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.patchouli.adult.f16_owner_grip_release_shaken_1",
+    "variant": "shaken"
+  },
+  {
+    "id": "patchouli.young.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.patchouli.young.f16_owner_grip_release_run_1",
+    "variant": "run"
+  },
+  {
+    "id": "patchouli.young.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.patchouli.young.f16_owner_grip_release_tremble_1",
+    "variant": "tremble"
+  },
+  {
+    "id": "patchouli.young.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.patchouli.young.f16_owner_grip_release_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "patchouli.young.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 97,
+    "sound": "voice.original.patchouli.young.f16_owner_grip_release_shaken_1",
+    "variant": "shaken"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 122,
+    "sound": "voice.original.patchouli.adult.f16_owner_abandoned_confused_1",
+    "variant": "confused"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 140,
+    "sound": "voice.original.patchouli.adult.f16_owner_abandoned_beg_1",
+    "variant": "beg"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 131,
+    "sound": "voice.original.patchouli.adult.f16_owner_abandoned_chase_1",
+    "variant": "chase"
+  },
+  {
+    "id": "patchouli.adult.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 135,
+    "sound": "voice.original.patchouli.adult.f16_owner_abandoned_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "patchouli.young.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 109,
+    "sound": "voice.original.patchouli.young.f16_owner_abandoned_confused_1",
+    "variant": "confused"
+  },
+  {
+    "id": "patchouli.young.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 121,
+    "sound": "voice.original.patchouli.young.f16_owner_abandoned_beg_1",
+    "variant": "beg"
+  },
+  {
+    "id": "patchouli.young.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 122,
+    "sound": "voice.original.patchouli.young.f16_owner_abandoned_chase_1",
+    "variant": "chase"
+  },
+  {
+    "id": "patchouli.young.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.patchouli.young.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.patchouli.young.f16_owner_abandoned_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "chen.adult.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.chen.adult.f16_owner_picked_up_melt_1",
+    "variant": "melt"
+  },
+  {
+    "id": "chen.adult.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.chen.adult.f16_owner_picked_up_stiff_1",
+    "variant": "stiff"
+  },
+  {
+    "id": "chen.adult.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.chen.adult.f16_owner_picked_up_shy_1",
+    "variant": "shy"
+  },
+  {
+    "id": "chen.adult.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 92,
+    "sound": "voice.original.chen.adult.f16_owner_picked_up_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "chen.adult.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.chen.adult.f16_owner_picked_up_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.young.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.chen.young.f16_owner_picked_up_melt_1",
+    "variant": "melt"
+  },
+  {
+    "id": "chen.young.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.chen.young.f16_owner_picked_up_stiff_1",
+    "variant": "stiff"
+  },
+  {
+    "id": "chen.young.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.chen.young.f16_owner_picked_up_shy_1",
+    "variant": "shy"
+  },
+  {
+    "id": "chen.young.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.chen.young.f16_owner_picked_up_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "chen.young.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.chen.young.f16_owner_picked_up_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.adult.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.chen.adult.f16_owner_put_down_more_1",
+    "variant": "more"
+  },
+  {
+    "id": "chen.adult.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 94,
+    "sound": "voice.original.chen.adult.f16_owner_put_down_relieved_1",
+    "variant": "relieved"
+  },
+  {
+    "id": "chen.adult.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.chen.adult.f16_owner_put_down_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "chen.adult.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.chen.adult.f16_owner_put_down_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "chen.adult.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.chen.adult.f16_owner_put_down_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.young.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.chen.young.f16_owner_put_down_more_1",
+    "variant": "more"
+  },
+  {
+    "id": "chen.young.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.chen.young.f16_owner_put_down_relieved_1",
+    "variant": "relieved"
+  },
+  {
+    "id": "chen.young.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.chen.young.f16_owner_put_down_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "chen.young.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 67,
+    "sound": "voice.original.chen.young.f16_owner_put_down_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "chen.young.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.chen.young.f16_owner_put_down_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "chen.adult.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 92,
+    "sound": "voice.original.chen.adult.f16_owner_grip_release_run_1",
+    "variant": "run"
+  },
+  {
+    "id": "chen.adult.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.chen.adult.f16_owner_grip_release_tremble_1",
+    "variant": "tremble"
+  },
+  {
+    "id": "chen.adult.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 94,
+    "sound": "voice.original.chen.adult.f16_owner_grip_release_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "chen.adult.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.chen.adult.f16_owner_grip_release_shaken_1",
+    "variant": "shaken"
+  },
+  {
+    "id": "chen.young.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.chen.young.f16_owner_grip_release_run_1",
+    "variant": "run"
+  },
+  {
+    "id": "chen.young.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.chen.young.f16_owner_grip_release_tremble_1",
+    "variant": "tremble"
+  },
+  {
+    "id": "chen.young.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 70,
+    "sound": "voice.original.chen.young.f16_owner_grip_release_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "chen.young.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.chen.young.f16_owner_grip_release_shaken_1",
+    "variant": "shaken"
+  },
+  {
+    "id": "chen.adult.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.chen.adult.f16_owner_abandoned_confused_1",
+    "variant": "confused"
+  },
+  {
+    "id": "chen.adult.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.chen.adult.f16_owner_abandoned_beg_1",
+    "variant": "beg"
+  },
+  {
+    "id": "chen.adult.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.chen.adult.f16_owner_abandoned_chase_1",
+    "variant": "chase"
+  },
+  {
+    "id": "chen.adult.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.chen.adult.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 113,
+    "sound": "voice.original.chen.adult.f16_owner_abandoned_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "chen.young.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.chen.young.f16_owner_abandoned_confused_1",
+    "variant": "confused"
+  },
+  {
+    "id": "chen.young.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.chen.young.f16_owner_abandoned_beg_1",
+    "variant": "beg"
+  },
+  {
+    "id": "chen.young.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.chen.young.f16_owner_abandoned_chase_1",
+    "variant": "chase"
+  },
+  {
+    "id": "chen.young.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.chen.young.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.chen.young.f16_owner_abandoned_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_picked_up_melt_1",
+    "quirk": "miyo",
+    "variant": "melt"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_picked_up_stiff_1",
+    "quirk": "miyo",
+    "variant": "stiff"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_picked_up_shy_1",
+    "quirk": "miyo",
+    "variant": "shy"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_picked_up_hostile_1",
+    "quirk": "miyo",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_picked_up_plain_1",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 100,
+    "sound": "voice.original.myon.miyo.young.f16_owner_picked_up_melt_1",
+    "quirk": "miyo",
+    "variant": "melt"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 109,
+    "sound": "voice.original.myon.miyo.young.f16_owner_picked_up_stiff_1",
+    "quirk": "miyo",
+    "variant": "stiff"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 94,
+    "sound": "voice.original.myon.miyo.young.f16_owner_picked_up_shy_1",
+    "quirk": "miyo",
+    "variant": "shy"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.myon.miyo.young.f16_owner_picked_up_hostile_1",
+    "quirk": "miyo",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.myon.miyo.young.f16_owner_picked_up_plain_1",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 131,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_put_down_more_1",
+    "quirk": "miyo",
+    "variant": "more"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 121,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_put_down_relieved_1",
+    "quirk": "miyo",
+    "variant": "relieved"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_put_down_polite_1",
+    "quirk": "miyo",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 125,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_put_down_hostile_1",
+    "quirk": "miyo",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 131,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_put_down_plain_1",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 121,
+    "sound": "voice.original.myon.miyo.young.f16_owner_put_down_more_1",
+    "quirk": "miyo",
+    "variant": "more"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.myon.miyo.young.f16_owner_put_down_relieved_1",
+    "quirk": "miyo",
+    "variant": "relieved"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.myon.miyo.young.f16_owner_put_down_polite_1",
+    "quirk": "miyo",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.myon.miyo.young.f16_owner_put_down_hostile_1",
+    "quirk": "miyo",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.myon.miyo.young.f16_owner_put_down_plain_1",
+    "quirk": "miyo",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_grip_release_run_1",
+    "quirk": "miyo",
+    "variant": "run"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_grip_release_tremble_1",
+    "quirk": "miyo",
+    "variant": "tremble"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_grip_release_hostile_1",
+    "quirk": "miyo",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_grip_release_shaken_1",
+    "quirk": "miyo",
+    "variant": "shaken"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.myon.miyo.young.f16_owner_grip_release_run_1",
+    "quirk": "miyo",
+    "variant": "run"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 128,
+    "sound": "voice.original.myon.miyo.young.f16_owner_grip_release_tremble_1",
+    "quirk": "miyo",
+    "variant": "tremble"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 91,
+    "sound": "voice.original.myon.miyo.young.f16_owner_grip_release_hostile_1",
+    "quirk": "miyo",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.myon.miyo.young.f16_owner_grip_release_shaken_1",
+    "quirk": "miyo",
+    "variant": "shaken"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 128,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_abandoned_confused_1",
+    "quirk": "miyo",
+    "variant": "confused"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 157,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_abandoned_beg_1",
+    "quirk": "miyo",
+    "variant": "beg"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 148,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_abandoned_chase_1",
+    "quirk": "miyo",
+    "variant": "chase"
+  },
+  {
+    "id": "myon.miyo.adult.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 145,
+    "sound": "voice.original.myon.miyo.adult.f16_owner_abandoned_hostile_1",
+    "quirk": "miyo",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.myon.miyo.young.f16_owner_abandoned_confused_1",
+    "quirk": "miyo",
+    "variant": "confused"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 127,
+    "sound": "voice.original.myon.miyo.young.f16_owner_abandoned_beg_1",
+    "quirk": "miyo",
+    "variant": "beg"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.myon.miyo.young.f16_owner_abandoned_chase_1",
+    "quirk": "miyo",
+    "variant": "chase"
+  },
+  {
+    "id": "myon.miyo.young.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.young.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 114,
+    "sound": "voice.original.myon.miyo.young.f16_owner_abandoned_hostile_1",
+    "quirk": "miyo",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 137,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_picked_up_melt_1",
+    "quirk": "kinbao",
+    "variant": "melt"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 124,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_picked_up_stiff_1",
+    "quirk": "kinbao",
+    "variant": "stiff"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_picked_up_shy_1",
+    "quirk": "kinbao",
+    "variant": "shy"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_picked_up_hostile_1",
+    "quirk": "kinbao",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 121,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_picked_up_plain_1",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_picked_up_melt_1",
+    "quirk": "kinbao",
+    "variant": "melt"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_picked_up_stiff_1",
+    "quirk": "kinbao",
+    "variant": "stiff"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_picked_up_shy_1",
+    "quirk": "kinbao",
+    "variant": "shy"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_picked_up_hostile_1",
+    "quirk": "kinbao",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_picked_up_plain_1",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_put_down_more_1",
+    "quirk": "kinbao",
+    "variant": "more"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 125,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_put_down_relieved_1",
+    "quirk": "kinbao",
+    "variant": "relieved"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 115,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_put_down_polite_1",
+    "quirk": "kinbao",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_put_down_hostile_1",
+    "quirk": "kinbao",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_put_down_plain_1",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 120,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_put_down_more_1",
+    "quirk": "kinbao",
+    "variant": "more"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_put_down_relieved_1",
+    "quirk": "kinbao",
+    "variant": "relieved"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 110,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_put_down_polite_1",
+    "quirk": "kinbao",
+    "variant": "polite"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_put_down_hostile_1",
+    "quirk": "kinbao",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_put_down_plain_1",
+    "quirk": "kinbao",
+    "variant": "plain"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_grip_release_run_1",
+    "quirk": "kinbao",
+    "variant": "run"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 137,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_grip_release_tremble_1",
+    "quirk": "kinbao",
+    "variant": "tremble"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 121,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_grip_release_hostile_1",
+    "quirk": "kinbao",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 141,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_grip_release_shaken_1",
+    "quirk": "kinbao",
+    "variant": "shaken"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_grip_release_run_1",
+    "quirk": "kinbao",
+    "variant": "run"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 130,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_grip_release_tremble_1",
+    "quirk": "kinbao",
+    "variant": "tremble"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 93,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_grip_release_hostile_1",
+    "quirk": "kinbao",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_grip_release_shaken_1",
+    "quirk": "kinbao",
+    "variant": "shaken"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 133,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_abandoned_confused_1",
+    "quirk": "kinbao",
+    "variant": "confused"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 162,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_abandoned_beg_1",
+    "quirk": "kinbao",
+    "variant": "beg"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 153,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_abandoned_chase_1",
+    "quirk": "kinbao",
+    "variant": "chase"
+  },
+  {
+    "id": "myon.kinbao.adult.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 150,
+    "sound": "voice.original.myon.kinbao.adult.f16_owner_abandoned_hostile_1",
+    "quirk": "kinbao",
+    "variant": "hostile"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 116,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_abandoned_confused_1",
+    "quirk": "kinbao",
+    "variant": "confused"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 129,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_abandoned_beg_1",
+    "quirk": "kinbao",
+    "variant": "beg"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 135,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_abandoned_chase_1",
+    "quirk": "kinbao",
+    "variant": "chase"
+  },
+  {
+    "id": "myon.kinbao.young.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.young.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 113,
+    "sound": "voice.original.myon.kinbao.young.f16_owner_abandoned_hostile_1",
+    "quirk": "kinbao",
+    "variant": "hostile"
+  },
+  {
+    "id": "remilia.adult.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 151,
+    "sound": "voice.original.remilia.adult.f16_owner_picked_up_melt_1",
+    "variant": "melt"
+  },
+  {
+    "id": "remilia.adult.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 142,
+    "sound": "voice.original.remilia.adult.f16_owner_picked_up_stiff_1",
+    "variant": "stiff"
+  },
+  {
+    "id": "remilia.adult.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 111,
+    "sound": "voice.original.remilia.adult.f16_owner_picked_up_shy_1",
+    "variant": "shy"
+  },
+  {
+    "id": "remilia.adult.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 135,
+    "sound": "voice.original.remilia.adult.f16_owner_picked_up_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "remilia.adult.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.remilia.adult.f16_owner_picked_up_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.young.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 107,
+    "sound": "voice.original.remilia.young.f16_owner_picked_up_melt_1",
+    "variant": "melt"
+  },
+  {
+    "id": "remilia.young.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 128,
+    "sound": "voice.original.remilia.young.f16_owner_picked_up_stiff_1",
+    "variant": "stiff"
+  },
+  {
+    "id": "remilia.young.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 105,
+    "sound": "voice.original.remilia.young.f16_owner_picked_up_shy_1",
+    "variant": "shy"
+  },
+  {
+    "id": "remilia.young.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.remilia.young.f16_owner_picked_up_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "remilia.young.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 112,
+    "sound": "voice.original.remilia.young.f16_owner_picked_up_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.adult.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 155,
+    "sound": "voice.original.remilia.adult.f16_owner_put_down_more_1",
+    "variant": "more"
+  },
+  {
+    "id": "remilia.adult.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.remilia.adult.f16_owner_put_down_relieved_1",
+    "variant": "relieved"
+  },
+  {
+    "id": "remilia.adult.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.remilia.adult.f16_owner_put_down_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "remilia.adult.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 129,
+    "sound": "voice.original.remilia.adult.f16_owner_put_down_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "remilia.adult.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 154,
+    "sound": "voice.original.remilia.adult.f16_owner_put_down_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.young.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.remilia.young.f16_owner_put_down_more_1",
+    "variant": "more"
+  },
+  {
+    "id": "remilia.young.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 117,
+    "sound": "voice.original.remilia.young.f16_owner_put_down_relieved_1",
+    "variant": "relieved"
+  },
+  {
+    "id": "remilia.young.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.remilia.young.f16_owner_put_down_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "remilia.young.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 92,
+    "sound": "voice.original.remilia.young.f16_owner_put_down_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "remilia.young.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 113,
+    "sound": "voice.original.remilia.young.f16_owner_put_down_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "remilia.adult.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 132,
+    "sound": "voice.original.remilia.adult.f16_owner_grip_release_run_1",
+    "variant": "run"
+  },
+  {
+    "id": "remilia.adult.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 152,
+    "sound": "voice.original.remilia.adult.f16_owner_grip_release_tremble_1",
+    "variant": "tremble"
+  },
+  {
+    "id": "remilia.adult.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 139,
+    "sound": "voice.original.remilia.adult.f16_owner_grip_release_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "remilia.adult.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 149,
+    "sound": "voice.original.remilia.adult.f16_owner_grip_release_shaken_1",
+    "variant": "shaken"
+  },
+  {
+    "id": "remilia.young.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 114,
+    "sound": "voice.original.remilia.young.f16_owner_grip_release_run_1",
+    "variant": "run"
+  },
+  {
+    "id": "remilia.young.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 138,
+    "sound": "voice.original.remilia.young.f16_owner_grip_release_tremble_1",
+    "variant": "tremble"
+  },
+  {
+    "id": "remilia.young.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.remilia.young.f16_owner_grip_release_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "remilia.young.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 111,
+    "sound": "voice.original.remilia.young.f16_owner_grip_release_shaken_1",
+    "variant": "shaken"
+  },
+  {
+    "id": "remilia.adult.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 156,
+    "sound": "voice.original.remilia.adult.f16_owner_abandoned_confused_1",
+    "variant": "confused"
+  },
+  {
+    "id": "remilia.adult.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 179,
+    "sound": "voice.original.remilia.adult.f16_owner_abandoned_beg_1",
+    "variant": "beg"
+  },
+  {
+    "id": "remilia.adult.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 163,
+    "sound": "voice.original.remilia.adult.f16_owner_abandoned_chase_1",
+    "variant": "chase"
+  },
+  {
+    "id": "remilia.adult.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 178,
+    "sound": "voice.original.remilia.adult.f16_owner_abandoned_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "remilia.young.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 126,
+    "sound": "voice.original.remilia.young.f16_owner_abandoned_confused_1",
+    "variant": "confused"
+  },
+  {
+    "id": "remilia.young.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 136,
+    "sound": "voice.original.remilia.young.f16_owner_abandoned_beg_1",
+    "variant": "beg"
+  },
+  {
+    "id": "remilia.young.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 142,
+    "sound": "voice.original.remilia.young.f16_owner_abandoned_chase_1",
+    "variant": "chase"
+  },
+  {
+    "id": "remilia.young.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.remilia.young.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 119,
+    "sound": "voice.original.remilia.young.f16_owner_abandoned_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "flandre.adult.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.flandre.adult.f16_owner_picked_up_melt_1",
+    "variant": "melt"
+  },
+  {
+    "id": "flandre.adult.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 94,
+    "sound": "voice.original.flandre.adult.f16_owner_picked_up_stiff_1",
+    "variant": "stiff"
+  },
+  {
+    "id": "flandre.adult.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.flandre.adult.f16_owner_picked_up_shy_1",
+    "variant": "shy"
+  },
+  {
+    "id": "flandre.adult.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 91,
+    "sound": "voice.original.flandre.adult.f16_owner_picked_up_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "flandre.adult.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.flandre.adult.f16_owner_picked_up_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.young.f16_owner_picked_up_melt_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_picked_up_melt_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 70,
+    "sound": "voice.original.flandre.young.f16_owner_picked_up_melt_1",
+    "variant": "melt"
+  },
+  {
+    "id": "flandre.young.f16_owner_picked_up_stiff_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_picked_up_stiff_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.flandre.young.f16_owner_picked_up_stiff_1",
+    "variant": "stiff"
+  },
+  {
+    "id": "flandre.young.f16_owner_picked_up_shy_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_picked_up_shy_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.flandre.young.f16_owner_picked_up_shy_1",
+    "variant": "shy"
+  },
+  {
+    "id": "flandre.young.f16_owner_picked_up_hostile_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_picked_up_hostile_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.flandre.young.f16_owner_picked_up_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "flandre.young.f16_owner_picked_up_plain_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_picked_up_plain_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.flandre.young.f16_owner_picked_up_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.adult.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 101,
+    "sound": "voice.original.flandre.adult.f16_owner_put_down_more_1",
+    "variant": "more"
+  },
+  {
+    "id": "flandre.adult.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 95,
+    "sound": "voice.original.flandre.adult.f16_owner_put_down_relieved_1",
+    "variant": "relieved"
+  },
+  {
+    "id": "flandre.adult.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.flandre.adult.f16_owner_put_down_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "flandre.adult.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.flandre.adult.f16_owner_put_down_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "flandre.adult.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 101,
+    "sound": "voice.original.flandre.adult.f16_owner_put_down_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.young.f16_owner_put_down_more_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_put_down_more_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.flandre.young.f16_owner_put_down_more_1",
+    "variant": "more"
+  },
+  {
+    "id": "flandre.young.f16_owner_put_down_relieved_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_put_down_relieved_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.flandre.young.f16_owner_put_down_relieved_1",
+    "variant": "relieved"
+  },
+  {
+    "id": "flandre.young.f16_owner_put_down_polite_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_put_down_polite_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 85,
+    "sound": "voice.original.flandre.young.f16_owner_put_down_polite_1",
+    "variant": "polite"
+  },
+  {
+    "id": "flandre.young.f16_owner_put_down_hostile_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_put_down_hostile_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 68,
+    "sound": "voice.original.flandre.young.f16_owner_put_down_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "flandre.young.f16_owner_put_down_plain_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_put_down_plain_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.flandre.young.f16_owner_put_down_plain_1",
+    "variant": "plain"
+  },
+  {
+    "id": "flandre.adult.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.flandre.adult.f16_owner_grip_release_run_1",
+    "variant": "run"
+  },
+  {
+    "id": "flandre.adult.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.flandre.adult.f16_owner_grip_release_tremble_1",
+    "variant": "tremble"
+  },
+  {
+    "id": "flandre.adult.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 94,
+    "sound": "voice.original.flandre.adult.f16_owner_grip_release_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "flandre.adult.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 100,
+    "sound": "voice.original.flandre.adult.f16_owner_grip_release_shaken_1",
+    "variant": "shaken"
+  },
+  {
+    "id": "flandre.young.f16_owner_grip_release_run_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_grip_release_run_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.flandre.young.f16_owner_grip_release_run_1",
+    "variant": "run"
+  },
+  {
+    "id": "flandre.young.f16_owner_grip_release_tremble_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_grip_release_tremble_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 101,
+    "sound": "voice.original.flandre.young.f16_owner_grip_release_tremble_1",
+    "variant": "tremble"
+  },
+  {
+    "id": "flandre.young.f16_owner_grip_release_hostile_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_grip_release_hostile_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.flandre.young.f16_owner_grip_release_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "flandre.young.f16_owner_grip_release_shaken_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_grip_release_shaken_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.flandre.young.f16_owner_grip_release_shaken_1",
+    "variant": "shaken"
+  },
+  {
+    "id": "flandre.adult.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.flandre.adult.f16_owner_abandoned_confused_1",
+    "variant": "confused"
+  },
+  {
+    "id": "flandre.adult.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.flandre.adult.f16_owner_abandoned_beg_1",
+    "variant": "beg"
+  },
+  {
+    "id": "flandre.adult.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 109,
+    "sound": "voice.original.flandre.adult.f16_owner_abandoned_chase_1",
+    "variant": "chase"
+  },
+  {
+    "id": "flandre.adult.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 113,
+    "sound": "voice.original.flandre.adult.f16_owner_abandoned_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "flandre.young.f16_owner_abandoned_confused_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_abandoned_confused_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 92,
+    "sound": "voice.original.flandre.young.f16_owner_abandoned_confused_1",
+    "variant": "confused"
+  },
+  {
+    "id": "flandre.young.f16_owner_abandoned_beg_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_abandoned_beg_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.flandre.young.f16_owner_abandoned_beg_1",
+    "variant": "beg"
+  },
+  {
+    "id": "flandre.young.f16_owner_abandoned_chase_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_abandoned_chase_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 101,
+    "sound": "voice.original.flandre.young.f16_owner_abandoned_chase_1",
+    "variant": "chase"
+  },
+  {
+    "id": "flandre.young.f16_owner_abandoned_hostile_1",
+    "key": "dialogue.mcyukkuri.original.flandre.young.f16_owner_abandoned_hostile_1",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "young",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.flandre.young.f16_owner_abandoned_hostile_1",
+    "variant": "hostile"
+  },
+  {
+    "id": "reimu.adult.f16_owner_picked_up_melt_2",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_picked_up_melt_2",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 92,
+    "sound": "voice.original.reimu.adult.f16_owner_picked_up_melt_2",
+    "variant": "melt"
+  },
+  {
+    "id": "reimu.adult.f16_owner_put_down_more_2",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_put_down_more_2",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.reimu.adult.f16_owner_put_down_more_2",
+    "variant": "more"
+  },
+  {
+    "id": "reimu.adult.f16_owner_grip_release_tremble_2",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_grip_release_tremble_2",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.reimu.adult.f16_owner_grip_release_tremble_2",
+    "variant": "tremble"
+  },
+  {
+    "id": "reimu.adult.f16_owner_abandoned_chase_2",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.f16_owner_abandoned_chase_2",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 134,
+    "sound": "voice.original.reimu.adult.f16_owner_abandoned_chase_2",
+    "variant": "chase"
+  },
+  {
+    "id": "marisa.adult.f16_owner_picked_up_melt_2",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_picked_up_melt_2",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_picked_up"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.marisa.adult.f16_owner_picked_up_melt_2",
+    "variant": "melt"
+  },
+  {
+    "id": "marisa.adult.f16_owner_put_down_more_2",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_put_down_more_2",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_put_down"
+    ],
+    "ticks": 96,
+    "sound": "voice.original.marisa.adult.f16_owner_put_down_more_2",
+    "variant": "more"
+  },
+  {
+    "id": "marisa.adult.f16_owner_grip_release_run_2",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_grip_release_run_2",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_grip_release"
+    ],
+    "ticks": 82,
+    "sound": "voice.original.marisa.adult.f16_owner_grip_release_run_2",
+    "variant": "run"
+  },
+  {
+    "id": "marisa.adult.f16_owner_abandoned_hostile_2",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.f16_owner_abandoned_hostile_2",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "owner_abandoned"
+    ],
+    "ticks": 126,
+    "sound": "voice.original.marisa.adult.f16_owner_abandoned_hostile_2",
+    "variant": "hostile"
+  },
+  {
     "id": "cold.seek_warmth",
     "key": "dialogue.mcyukkuri.original.cold.seek_warmth",
     "origin": "project-original",
