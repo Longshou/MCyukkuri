@@ -250,7 +250,10 @@ def _face_rows(trace, actor):
 def _dance_face_problem(trace, actor):
     """E11: from its first to its last tick the dance clip shows the happy face, never pursed, chewing or a plain one. The printed
     line is the per-face tick count of the whole dance."""
-    dance = [row for row in _face_rows(trace, actor) if row[2] in _DANCE_CLIPS]
+    rows = _face_rows(trace, actor)
+    # The clip changes one tick after the behaviour: on that hand-off tick the dance is already over and the face is the next one's.
+    dance = [row for row, after in zip(rows, rows[1:] + [(0, '', '', '')])
+             if row[2] in _DANCE_CLIPS and not (row[1] == 'idle' and after[2] not in _DANCE_CLIPS)]
     counts = {}
     for row in dance:
         counts[row[3]] = counts.get(row[3], 0) + 1
