@@ -708,11 +708,12 @@ add('rule_ask_innocent', 'town', '盘问清白的宠物', '盘问清白的宠物
 _rule_lie_court = [
     box(-6, -1, -8, 6, -1, 6, 'minecraft:grass_block'),
     box(-6, 0, -8, 6, 3, 6, 'minecraft:air'),
-    *(box(-3, 0, z, 3, 0, z, 'minecraft:oak_fence[east=true,west=true]') for z in (-2, 5)),
-    *(box(x, 0, -1, x, 0, 4, 'minecraft:oak_fence[north=true,south=true]') for x in (-3, 3)),
-    # Solid oak wall between the singing yard (z=-1..2) and the owner listening south of it (z=4.5): max eye distance <= 6.2 < 7.0.
+    *(box(-3, 0, z, 3, 0, z, 'minecraft:oak_fence[east=true,west=true]') for z in (-3, 6)),
+    *(box(x, 0, -2, x, 0, 5, 'minecraft:oak_fence[north=true,south=true]') for x in (-3, 3)),
+    # Solid oak wall between the singing yard (z=-2..2) and the owner listening south of it (z=4.5): max eye distance <= 6.2 < 7.0.
     box(-3, 0, 3, 3, 2, 3, 'minecraft:oak_planks'),
-    block(0, 0, 0, 'mcyukkuri:yukkuri_nest'),
+    # Place the overhanging nest two blocks north of rule_pet (0, 1) so spawn is clear on all sides.
+    block(0, 0, -1, 'mcyukkuri:yukkuri_nest'),
 ]
 _rule_lie = _rule_owner(3) + [(12, f'yukkuri scenario owner_at {_rule_pet} watch'), (13, f'yukkuri scenario owner_at {_rule_pet} away'),
                               (13, 'scoreboard players set #ql_heard museum 0'), (13, 'scoreboard players set #ql_done museum 0')]
@@ -735,7 +736,7 @@ add('rule_question_lie', 'town', '禁止唱歌：听见了歌，盘问拆穿谎�
     '约 2～4 分钟', [
         *_rule_lie_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=100, self_control=25, boldness=100, attachment=25,
                              extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
-        *own('rule_pet'), home('rule_pet', 0, 0)], env=DAY, vantage=(0, 5),
+        *own('rule_pet'), home('rule_pet', 0, -1)], env=DAY, vantage=(0, 5),
     smoke=dict(ticks=6500, commands=_rule_lie, verify=_question_lie, verify_trace=True,
                forbid=[r'penance abandoned', r'secret act interrupted', r'caught rule=no_singing evidence=(?:sight|scold|blow)'],
                expect=[r'\[rules\][^\n]*owner evidence kind=HEARD_ACT rule=no_singing', r'\[rules\][^\n]*questioned kind=QUESTION state=SECRET evidence=true',
