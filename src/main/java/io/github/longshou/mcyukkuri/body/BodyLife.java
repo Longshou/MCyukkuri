@@ -597,13 +597,16 @@ public final class BodyLife {
         int tier = BodySigns.moldTier(mold);
         boolean knows = entity.skills().knows(Ability.MOLD_LORE);
         if (tier == noticedMoldTier && (knows || ticks % 2400 != 0)) return;
-        if (entity.hasReaction() || entity.life().isSleeping() || entity.isPanicking() || entity.life().mealTicks() > 0) return;
+        if (entity.hasReaction() || entity.life().isSleeping() || entity.isPanicking() || entity.life().mealTicks() > 0
+                || entity.hasDelayedLine() || entity.level().getGameTime() < entity.nextSpeech(0)) return;
         if (knows) Performances.play(entity, "fear.own_mold_known", Facts.of(""));
         else Performances.play(entity, "sad.mold_itch", Facts.of(""));
-        entity.speakCue(knows ? "mold_self_aware" : "mold_itch");
-        // A slow danger weighs half as much as a blow from a non-predator (.6).
-        if (knows) entity.mind().feeling().begin(EmotionCourse.Kind.TERROR, .3f, null, entity.blockPosition());
-        noticedMoldTier = tier;
+        // The tier counts as noticed only once it has been said: a line lost to the others' talk is noticed again.
+        entity.speakCueThen(knows ? "mold_self_aware" : "mold_itch", null, () -> {
+            // A slow danger weighs half as much as a blow from a non-predator (.6).
+            if (knows) entity.mind().feeling().begin(EmotionCourse.Kind.TERROR, .3f, null, entity.blockPosition());
+            noticedMoldTier = tier;
+        });
     }
 
     private static boolean atDen(YukkuriEntity resident, ShelterBlockEntity den) {

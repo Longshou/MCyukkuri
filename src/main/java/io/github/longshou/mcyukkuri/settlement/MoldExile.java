@@ -15,6 +15,7 @@ import io.github.longshou.mcyukkuri.body.BodySigns;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -98,13 +99,17 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             this.appeal = appeal;
         }
     }
-    private enum Task { WITNESS, LEAVE, APPEAL, VISIT }
+    private enum Task { HEED, WITNESS, LEAVE, APPEAL, VISIT }
     /** A first departure cut short by a higher need (comfort, a fright): the one who drove it. */
     private record Interrupted(Home home, UUID driver, long until) {}
     /** How long an interrupted departure stays owed: the same span a keeping parent remembers a sight. */
     private static final int RESUME_WINDOW = 2400;
 
+    /** An exile's plea heard without seeing who made it: where it came from and the home it was made at. */
+    private record Heard(UUID pleader, Vec3 at, Home home, long until) {}
+
     private final YukkuriEntity entity;
+    private Heard heard;
     private Exile exile;
     private Interrupted interrupted;
     private Task task;
@@ -137,6 +142,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     public String activity() {
         if (task == null) return null;
         return switch (task) {
+            case HEED -> null;
             case WITNESS -> ticks < noticeEnd ? Behaviors.MOLD_NOTICE : fond || childVerdict == Verdict.DRIVE_TEARFUL ? Behaviors.MOLD_SORROW
                     : !driving ? null : harsh && ticks >= noticeEnd + SCORN_AFTER ? Behaviors.MOLD_SCORN : Behaviors.MOLD_WARN;
             case LEAVE -> departure.activity();
@@ -247,11 +253,11 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
                 && !WildEvents.reserved(entity);
     }
 
-    private YukkuriEntity healthyParent(YukkuriEntity child, Home address) {
+    private YukkuriEntity healthyParent(YukkuriEntity child, Home address, YukkuriEntity driver) {
         var id = entity.getUUID().equals(child.family().mother()) ? child.family().father() : child.family().mother();
         if (id != null && level().getEntity(id) instanceof YukkuriEntity other && other.isAlive() && !other.body().dying()
                 && other.body().mold() == 0 && resident(other, address) && Bonds.parentOf(other, child)
-                && child.distanceToSqr(other) <= 12 * 12 && Senses.sees(entity, other) && (child.getVehicle() == other || !child.isPassenger())) return other;
+                && child.distanceToSqr(other) <= 12 * 12 && (other == driver || Senses.sees(entity, other)) && (child.getVehicle() == other || !child.isPassenger())) return other;
         return null;
     }
 
@@ -299,7 +305,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
 
     private boolean canLeave(Home address, YukkuriEntity by) {
         String reason = null;
-        if (entity.isVehicle() || dependants().stream().anyMatch(child -> healthyParent(child, address) == null))
+        if (entity.isVehicle() || dependants().stream().anyMatch(child -> healthyParent(child, address, by) == null))
             reason = "dependent_or_carry";
         else {
             var parents = guardians(address);
@@ -321,7 +327,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
                     && SeveranceVerdict.decide(verdictInputs(entity, child, departing.home)) != Verdict.KEEP;
         }
         var address = exile != null ? exile.home : task == Task.LEAVE ? home : null;
-        return address != null && local(address) && child.childhood().shouldStayWithParents() && healthyParent(child, address) != null;
+        return address != null && local(address) && child.childhood().shouldStayWithParents() && healthyParent(child, address, peer) != null;
     }
 
     /** Pure admission check: never mutates task, peer, home, or expired records. */
@@ -349,6 +355,13 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
                 return Desire.offer("settlement", "mold_witness", observed.getUUID(), urgent ? 93 : 60, 0,
                         urgent ? Tier.URGENT : Tier.ORDINARY,
                         () -> List.of(entity.blockPosition()), () -> "witness");
+            }
+            var pleader = heardPleader();
+            if (pleader != null) {
+                boolean urgent = aversion(entity, pleader) > 0;
+                return Desire.offer("settlement", "mold_witness", pleader.getUUID(), urgent ? 93 : 60, 0,
+                        urgent ? Tier.URGENT : Tier.ORDINARY,
+                        () -> List.of(entity.blockPosition()), () -> "heard_plea");
             }
         }
         return peekExileTask();
@@ -415,6 +428,14 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
                 beginTask();
                 return true;
             }
+            var pleader = heardPleader();
+            if (pleader != null) {
+                task = Task.HEED;
+                peer = pleader;
+                home = heard.home();
+                beginTask();
+                return true;
+            }
         }
         if (!beginExileTask()) return false;
         beginTask();
@@ -466,6 +487,43 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         if (kept != null && tier <= kept.tier() && now < kept.until()) return false;
         if (kept == null && now < nextWitness && subject.getUUID().equals(lastWitnessed)) return false;
         return guardian(entity, subject, address) || aversion(entity, subject) > 0 || tier >= 2 && Bonds.careOrMate(entity, subject);
+    }
+
+    /** A plea at a home reaches whoever hears it: a resident who cannot see the pleader remembers where it came from. */
+    private void callResidents(Home address) {
+        for (var witness : Senses.witnesses(level(), entity.getEyePosition(), null, Cue.MOLD_PLEA, entity)) {
+            var listener = witness.body();
+            if (listener.family().adult() && listener.body().mold() == 0 && resident(listener, address) && !sees(listener, entity))
+                listener.moldExile().heard = new Heard(entity.getUUID(), entity.position(), address, level().getGameTime() + WALK_LIMIT);
+        }
+    }
+
+    private YukkuriEntity heardPleader() {
+        if (heard == null || level().getGameTime() >= heard.until() || !resident(entity, heard.home())) return null;
+        return level().getEntity(heard.pleader()) instanceof YukkuriEntity y && y.isAlive() && y.body().mold() > 0 ? y : null;
+    }
+
+    /** Whether this body is on its way to answer {@code pleader}: going to look, or taking in the sight. */
+    private boolean answering(YukkuriEntity pleader) {
+        return peer == pleader && (task == Task.HEED || task == Task.WITNESS && ticks <= noticeEnd);
+    }
+
+    /** Goes to where the plea came from until it sees who made it, then answers the sight as any witness. */
+    private void heed() {
+        entity.getLookControl().setLookAt(heard.at().x, heard.at().y + peer.getBbHeight() * .5, heard.at().z, 30, 30);
+        if (canNotice(peer)) {
+            heard = null;
+            SurfaceApproach.stopWalking(entity);
+            task = Task.WITNESS;
+            home = encounterHome(peer);
+            beginTask();
+            return;
+        }
+        var outcome = SurfaceApproach.walkResult(entity, destination, peer, 1);
+        if (outcome == SurfaceApproach.Result.BLOCKED || outcome == SurfaceApproach.Result.ARRIVED && ticks > NOTICE) {
+            heard = null;
+            end();
+        }
     }
 
     private YukkuriEntity driverForDeparture(Home address) {
@@ -534,7 +592,6 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
                         peer.getUUID(), childVerdict, SeveranceVerdict.resolve(inputs), tier, entity.skills().knows(Ability.MOLD_LORE), inputs.bond(), inputs.siblings());
                 fond = childVerdict == Verdict.KEEP;
                 driving = harsh = !fond;
-                if (fond) keptChildren.put(lastWitnessed, new Kept(tier, level().getGameTime() + 2400));
             }
             GameplayLog.event(entity, "settlement", "mold witnessed subject={} stage={} distance={} aversion={} response={} fond={} harsh={}",
                     peer.getUUID(), peer.body().mold(), entity.distanceTo(peer), Math.round(aversion(entity, peer)), driving ? "drive" : "stay", fond, harsh);
@@ -551,6 +608,10 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             if (peer != null) GameplayLog.event(entity, "settlement", "mold exile {} witness={} stage={} group={} den={} answer={} lookBacks={}",
                     exile == null ? "protest" : "refused return", peer.getUUID(), entity.body().mold(), home.group(), home.den(),
                     departure.resists() ? "resist" : departure.pleads() ? "plead" : "silent", departure.lookBacks());
+        } else if (task == Task.HEED) {
+            var beside = SurfaceApproach.restingFloor(entity, heard.at());
+            destination = beside == null ? heard.at() : beside;
+            GameplayLog.event(entity, "settlement", "mold exile plea heard from={} at={}", peer.getUUID(), GameplayLog.at(heard.at()));
         } else if (task == Task.VISIT || exile.appeal != Appeal.AWAITING_REPLY) {
             destination = homeStand();
         }
@@ -582,6 +643,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private boolean continues() {
         if (task == null || !available()) return false;
         return switch (task) {
+            case HEED -> ticks < WALK_LIMIT && heard != null && peer.isAlive() && peer.body().mold() > 0;
             case WITNESS -> ticks < noticeEnd + (harsh ? SCORN_HOLD : WARN_HOLD) + (driveOffRunning() ? WALK_LIMIT : 0) && peer.isAlive()
                     && peer.body().mold() > 0 && sees(entity, peer);
             case LEAVE -> entity.body().mold() > 0 && (exile != null || home.equals(currentHome()));
@@ -605,6 +667,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         if (!continues()) return;
         ticks++;
         switch (task) {
+            case HEED -> heed();
             case WITNESS -> watch();
             case LEAVE -> leave();
             case APPEAL -> appeal();
@@ -656,6 +719,9 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     /** The witness's answer to what it saw: a fond kin's sobbed apology, a driver's warning, or a wary watch. */
     private void answer() {
         if (childVerdict == Verdict.KEEP || childVerdict == Verdict.DRIVE_TEARFUL) {
+            // A kept child is settled only once the guardian has answered: one called away before that looks at it again.
+            if (childVerdict == Verdict.KEEP)
+                keptChildren.put(peer.getUUID(), new Kept(BodySigns.moldTier(peer.body().mold()), level().getGameTime() + 2400));
             if (Performances.play(entity, "sad.exile_watch_fond", Facts.of("")))
                 entity.speakCue(childVerdict == Verdict.KEEP ? "keep_child" : "drive_child_tearful");
         } else if (fond) {
@@ -724,7 +790,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         UUID witness = first ? peer.getUUID() : exile.refusedBy;
         if (first) {
             for (var child : dependants()) {
-                var parent = healthyParent(child, home);
+                var parent = healthyParent(child, home, peer);
                 GameplayLog.event(entity, "family", "mold exile child stays child={} healthy_parent={} child_home={}",
                         child.getUUID(), parent.getUUID(), child.life().homeStand());
             }
@@ -792,11 +858,18 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             if (peer == null && !arrivedAtHome()) return;
             exile.appeal = Appeal.AWAITING_REPLY;
             exile.replyTicks = REACTION;
-            boolean spoken = Performances.play(entity, "sad.exile_return_plea", Facts.of("")) && entity.speakCue("mold_plea");
-            GameplayLog.event(entity, "settlement", "mold exile return plea spoken={}", spoken);
+            var address = home;
+            if (!Performances.play(entity, "sad.exile_return_plea", Facts.of("")))
+                GameplayLog.event(entity, "settlement", "mold exile return plea spoken={}", false);
+            else entity.speakResolved("mold_plea", spoken -> {
+                GameplayLog.event(entity, "settlement", "mold exile return plea spoken={}", spoken);
+                if (spoken) callResidents(address);
+            });
         }
         if (peer == null && exile.replyTicks > 0) {
-            exile.replyTicks--;
+            // It waits for as long as someone who heard it is still coming to look.
+            if (level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(Cue.MOLD_PLEA.loudness * 2),
+                    y -> y != entity && y.isAlive() && y.moldExile().answering(entity)).isEmpty()) exile.replyTicks--;
             return;
         }
         exile.appeal = Appeal.WITHDRAWING;

@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import io.github.longshou.mcyukkuri.motor.surface.BedContainer;
 import io.github.longshou.mcyukkuri.motor.geom.Detour;
 import io.github.longshou.mcyukkuri.motor.geom.NestApproach;
 import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
@@ -616,16 +617,19 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 && walker.getVehicle() != e && !(Math.abs(e.getY() - y) >= 1);
     }
 
-    /** A sleeping nest-mate is soft only while the walker walks into its own cared bed spot from inside that bed's floor. */
+    /** A sleeping nest-mate is soft only while the walker walks into its own bed spot (a cared nest's or a home's) from inside that
+     *  bed's floor. */
     private static boolean passesSleepingMate(YukkuriEntity walker, Entity e, Vec3 end) {
-        if (end == null || !(e instanceof YukkuriEntity peer) || peer == walker) return false;
+        if (end == null || !(e instanceof YukkuriEntity peer) || peer == walker || !peer.life().isSleeping()
+                || !FamilyNest.sameNest(walker, peer)) return false;
         var care = FamilyNest.care(walker);
-        if (care == null) return false;
-        var spot = FamilyNest.restPosition(walker, care);
+        var bed = care != null ? care.getBlockPos() : walker.habitat().shelter().bed(walker.getUUID());
+        var container = BedContainer.of(walker, bed);
+        if (container == null) return false;
+        var spot = FamilyNest.restPosition(walker, bed);
         if (spot == null) return false;
-        var offset = walker.position().subtract(care.centre());
-        return NestApproach.passesSleepingMate(FamilyNest.sameNest(walker, peer), peer.life().isSleeping(), care.bed().floor(),
-                offset.x, offset.z, Math.hypot(end.x - spot.x, end.z - spot.z));
+        var offset = container.toPlane(walker.position());
+        return NestApproach.passesSleepingMate(true, true, container.floor(), offset.x, offset.z, Math.hypot(end.x - spot.x, end.z - spot.z));
     }
 
     /** Placed hats, remains on the ground and, unless {@code solidOnly}, other free bodies in {@code area}. */

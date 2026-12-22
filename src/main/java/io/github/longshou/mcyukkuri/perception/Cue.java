@@ -74,7 +74,9 @@ public enum Cue {
     CARRION_ATTEMPT(6, null, false),
     /** A body shouting a sleeper awake as it rams it on the spot (entity/PeerWake): loud, so it reaches a sleeper at arm's length. */
     WAKE_SHOUT(12, null, true),
-    THUNDER(96, null, true);
+    THUNDER(96, null, true),
+    /** A sick exile asking at its old home to be let back. */
+    MOLD_PLEA(10, null, false);
 
     public enum Need { WATER, FOOD, PLAY }
 

@@ -1557,9 +1557,11 @@ public final class ParentCarry {
     /** Why this child should be carried now: during a family march, or home after straying out of the nest. */
     Purpose purposeFor(YukkuriEntity child) {
         if (!dependentYoung(child) || child.isPassenger() || child.settlement().canCatchUpOnFoot() || blocked(child)) return null;
-        if (child.family().familyTravelling() && (carrier.settlement().familyMarching()
-                || carrier.settlement().migrating() && child.settlement().returningToSettledParent(carrier))
-                && (needsCarry(child) || fallsBehind(child, GATHER_RANGE))) return Purpose.MIGRATE;
+        boolean marching = carrier.settlement().familyMarching();
+        boolean moves = child.family().familyTravelling()
+                && (marching || carrier.settlement().migrating() && child.settlement().returningToSettledParent(carrier))
+                || marching && child.settlement().strayedFromNewGround(carrier);
+        if (moves && (needsCarry(child) || fallsBehind(child, GATHER_RANGE))) return Purpose.MIGRATE;
         if (needsCarry(child) && FamilyNest.rimNest(child) != null) return Purpose.NEST_RIM;
         // During a march the old den is not where anyone is going: a lift back to it would undo the march (the MIGRATE purpose above is the carry).
         var home = carrier.settlement().migrating() ? null : destination(child);

@@ -247,6 +247,15 @@ public final class SettlementLife {
                 : !settledAt(group.center)&&parent.settlement().settledAt(group.center);
     }
 
+    /** A young already counted at the new ground that is off it again, seen from a parent of the same group: a parent still on
+     *  the way there takes it along, for the young itself no longer marches. */
+    public boolean strayedFromNewGround(YukkuriEntity parent) {
+        var group = group();
+        if (group == null || !group.id.equals(parent.settlement().groupId())) return false;
+        var site = Migration.moving(group) ? group.migrateTo : group.center;
+        return settledAt(site) && !onSiteGround(entity, site);
+    }
+
     public void tick() {
         if (entity.level().isClientSide || entity.inert()) return;
         if (wait > 0) wait--;
