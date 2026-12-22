@@ -3019,7 +3019,10 @@ _gk_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('gk_pa',
             (220, f'execute at {sel("gk_cb")} positioned ~8 ~ ~ run yukkuri scenario tool_operator move'),
             # The contrast on the two families of the south row, after both grips: a young lifted gently and set down before its mother.
             # A young set down away from its nest is one its mother rightly fetches home in her mouth, so the gripped young of the north
-            # row are never lifted: nothing in the family's own life can take them out of the hand's reach first.
+            # row are never lifted. Both families wait where they were set until their turn: a mother free to stroll loses sight of her young,
+            # goes searching for it and has it in her mouth when the hand comes (the lift refused: reason=carried).
+            *((t, f'yukkuri scenario hold {sel(tag)} {state}') for tags, off in ((('gk_pc', 'gk_cc'), 230), (('gk_pd', 'gk_cd'), 266))
+              for tag in tags for t, state in ((20, 'on'), (off, 'off'))),
             (232, f'yukkuri scenario care_click {sel("gk_cc")} lift'), (265, f'yukkuri scenario care_click {sel("gk_cc")} release'),
             (268, f'yukkuri scenario care_click {sel("gk_cd")} lift'), (301, f'yukkuri scenario care_click {sel("gk_cd")} release'),
             (1500, 'yukkuri scenario tool_operator leave')]
