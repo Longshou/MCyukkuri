@@ -13,12 +13,12 @@
 ## 派活
 
 - 生命周期与合入统一走 `<py> scripts/pkg.py start|land|status|runtime`；门禁统一跑 `<py> scripts/gates.py --changed origin/main`；改脸部部件前跑 `scripts/face_part_impact.py`。
-- **模型分工**（每次显式指定模型与推理强度；Gemini 默认用 Helium `gemini-helium-*`，用户 12-20：「gemini以后默认用这个模型吧」；不用 DeepSeek，Claude 与 Gemini 交替作者与审查，用户 12-21：「之后不用deepseek了 claude和gemini交替吧」）：
+- **模型分工**（每次显式指定模型与推理强度；Gemini 默认用 Helium `gemini-helium-*`，用户 12-20：「gemini以后默认用这个模型吧」；不用 DeepSeek，用户 12-21：「之后不用deepseek了 claude和gemini交替吧」；12-22：「主力 heliu 节省 Claude 额度」「审查可以用 Sonnet」，以 Helium 为默认作者、Sonnet 做异模型审查，Opus 只留给最难根因）：
 
   | 类型 | 首选 | 备选 | 推理强度 |
   | --- | --- | --- | --- |
-  | 核心玩法、修复与共用层 | Sonnet 或 Gemini Helium（交替） | Opus（极难根因/架构） | high |
-  | 建模、美术、动作与共用层审查 | GPT 6.3 Astra | Gemini Helium / Opus / Sonnet（与作者不同模型） | high（难则 xhigh） |
+  | 核心玩法、修复与共用层 | Gemini Helium | Sonnet；Opus（极难根因/架构） | high |
+  | 建模、美术、动作与共用层审查 | Sonnet（异模型审查）；建模美术 GPT 6.3 Astra | Gemini Helium / Opus（与作者不同模型） | high（难则 xhigh） |
   | 台词与配音 | Gemini hydrogen | Gemini Helium（见[台词写作](../DIALOGUE_WRITING.md)） | high |
   | 文档、脚本与机械活 | Gemini Helium | Sonnet | low / medium |
 

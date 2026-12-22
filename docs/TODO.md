@@ -8,13 +8,10 @@
 
 | 优先级 | 分类 | 条目 |
 | --- | --- | --- |
-| P0 | 嘴型连贯（E13） | 「嘴型连贯」条目；`pred_tease_swat` 依赖 |
-| 当前模块 | 情绪管理 | 「情绪管理」条目（模块 2：P3 进食时的心情，`wp-emotion-meal`） |
-| P1 | 探险队与匪帮 | `marisa_explore`、`bandit_roam`、`den_raid_stand` |
-| P1 | 拍打滑行 | `pred_tease_swat` |
-| P1 | 雏鸟初飞、躲草隐蔽 | `pred_fledging`、`sacrifice_hide` |
+| P0 | 嘴型连贯（E13） | 「嘴型连贯」条目 |
+| 当前模块 | 宠物互动 | F16/F18、G10/G11；12-05：「宠物油库里相关互动需要完善」 |
+| 等待验收 | 情绪管理 | 「情绪管理」条目（等用户试玩卡 `pt-birth-family-ring`） |
 | P2 | 加工所 | 加工所重做 |
-| P2 | 宠物 | F16/F18、G10/G11；12-05：「宠物油库里相关互动需要完善」 |
 | 暂缓 | 宠物家规与唱歌 | TN-48 `rule_song_sneak` |
 
 ## 玩法待办
@@ -45,9 +42,7 @@
 
 - 栖枝选址不算帽子净空（`pred_family_night`、`pred_build_nest`）：已接入待试玩。12-16 审查发现：选址 `CanopySite.java:52–53` 只按身体高度找空间，最终占用 `BedContainer.java:98` 连帽子一起算，树冠低一格盖满巢台时，捕食种选中的栖枝会被拒（`no_supported_body_space`）。场景已留出净空，自然世界仍可能发生；修法应让选址与占用用同一高度。修法（wp-pred-nest-care，521b2c2944）：`CanopySite.inspect` 与 `clearBody` 改用与 `BedContainer` 同源的 `HeadTop.height(body)`（经 `CanopySite.headroomBox`），选址、初生清叶与净空检查均计入帽子高度。
 
-- 戏弄猎物（WT-19 `pred_play_contrast`、WT-20 `pred_tease_moves`、WT-23 `pred_tease_swat`、WT-21 `pred_tease_drop`、WT-24 `pred_tease_pin`、`pred_tease_nip`）：已接入待试玩（12-20 重做后的录像 `demo-pred_tease_swat` 通过；12-18 录像 `demo-pred_tease_swat`：「本身没有问题 但是我发现末尾捕食种咬住猎物后面 猎物疯狂挣扎这个动作里 捕鼠种和猎物之间有相当大的空隙 这个相对位置演出需要调整 可能要考虑油库里身体大小？」；此前 12-18 `demo-pred_tease_swat`：「捕食种不该傻傻等待吧」；12-15 录像 `demo-pred_tease_swat`：「躺在地上为什么还能位移的 遵循基本物理啊」，捕食种模块；`pred_tease_drop`、`pred_tease_pin` 已于 12-11 通过，`pred_tease_pin` 偶发按住落空为主线既有已知 45）。12-11：「翻滚或者受冲击在地面上仰躺着滑行，挣扎站起 这些要做出来。现在的效果是空翻后又站直了，很不合理」（M9）。12-07 H1、H3（见「捕食种戏弄猎物」）：「WT19演示里两只的行为没区别啊 没看到玩弄」「WT20 首先表现上来说没有看到像描述一样的演出。另外共性问题，捕食种俯冲攻击后都是立马一百八十度回头转身飞起来再回头继续俯冲，不像生物。这个立马回头拉升不符合常识。叼起来再故意摔下去也应该有摔伤吧我也没看到。这几个捕食种场景的试玩安排有问题吧，要么你每个动作和反应单独设一个场景吧，我感觉这区分很混乱啊。」。12-02：「捕食种在不是很饿的时候会玩耍戏弄猎物 增加甜度 提高营养摄入」「不是为了摄取更多营养 而是甜的更喜欢吃 这是正常需求」「同类观测不到甜度」；12-06：「也要加新动作的戏弄方式」「猎物时可以弄死的 刚好吃掉」「捕食者戏弄不要一边嘴翘起那个表情predator_tease_swat，太丑了。并且你的表情绘制没有虎牙。需要突出天真的残忍。predator_tease_pin的动态表现上头发 帽子和身体穿模不能接受。」「不该用星星眼 过犹不及」。12-08：「看不出和普通攻击区别，独特性太低」「感觉也没什么特点。和普通攻击差别太小」。修法（6508ced5f）：起飞定玩耍全程笑脸，轻咬斜前啄（1.25 伤），拍打侧掠横扫（1.5 钝伤 `BLOW`、`Motor.toss`），芙兰偏轻咬/叼摔、蕾米偏拍打/按住。修法（wp-supine-physics）：拍倒后仰躺（`BodyRoll` 翻滚→`supine_slide`→按数值挣扎→起身）期间清掉残留行走输入（`BodyRoll.lying()`、`YukkuriEntity.travel`），只剩拍击冲量按摩擦减速滑约 1.5 格 → `pred_tease_swat` 仰躺后水平位移 0。修法（wp-swat-physics-watch）：删除 `PredatorPlay` 的拍后悬停等待，拍完顺原航线拉高接宽弧退开再扑；拍击击倒改为体型×力量比区间判定（`BodyRollMath.swatKnockdownChance`／`BodyAbility.swatKnocksDown`），同体型只推挤不倒地。修法（wp-pred-pin-spacing）：`Pin` 与 `Pin.Held` 经共享 `motionSource` 同步双方实体 ID，`ReproductionPresentation` 为接地按住接入共享体型间距收合（按双方实时 `growthScale × getScale` 与姿势皮肤深度投影消去方盒对角线空隙）。12-13 `supine-knockdown` 不通过：「我不喜欢这两种嘴巴，白方框的看起来感受不到疼痛，几个像素点拼接的我更是觉得不是嘴，要替换。除此之外你放到这里我几乎没法看太卡了」（嘴见「嘴型连贯」）；12-13 录像卡 `supine-knockdown-video` 通过。 <!-- long-ok: 戏弄猎物 15 条用户原话 -->
-
-- 警报亲子呼应（WT-26 `sacrifice_carry`、WT-27 `sacrifice_hide`）：已接入待试玩（`sacrifice_carry` 12-11、`sacrifice_hide` 12-18 录像通过）。完成标准：亲油喊警、孩子应声同逃、躲草隐蔽可见、脱险安定。12-18 `demo-sacrifice_hide`：「非翅膀拍击不会击倒吧。而且这个跟体型相关 体型差距大才会击倒。这个演示明显不正常。捕食种还在等着猎物起来呢」。12-11：「躲草丛根据体型大小 可能更不容易被发现这个机制做了没有」（含 12-10 体型×草高躲扑要求）；12-08：「没有表现出多种情形。比如带着赤油转移」。修法（wp-hide-search）：满隐蔽下按草高与体高余量（`PreySight.margin`／`PreyEyes.margin`）收紧发现距离，无大人在旁的草丛幼体更久保持低伏（`ThreatReaction`）；捕食种目击猎物被叼走或钻草后按自身胆量、饥饿与体力在最后目击处搜寻并在搜不到时放弃远离（`PredatorLife`、`PerchScore.searchTicks`）。修法（wp-swat-physics-watch）：翅膀拍击改按体型×力量比击倒（同体型不倒地）、删拍后悬停等待；`sacrifice_hide` 改为蕾米莉亚 15 格即在亲油视野内、蕨丛位于 `x=-19..-3`，并加 `demo_ticks=1400` 与 `family alarm settled` 截停。
+- 戏弄猎物（WT-19 `pred_play_contrast`、WT-20 `pred_tease_moves`、`pred_tease_nip`）：部分接入（`pred_tease_swat`、`pred_tease_drop`、`pred_tease_pin` 已通过；余三场待试玩）。12-07：「WT19演示里两只的行为没区别啊 没看到玩弄」「WT20 首先表现上来说没有看到像描述一样的演出……每个动作和反应单独设一个场景吧」。
 
 ### 社会与争抢
 
@@ -68,7 +63,7 @@
 
 - 按住交互键等待（G10 HS-11 `pet_answers`）：已接入待试玩（12-13 录像通过；亲手试玩卡 `hs11-pet-answers` 待测）。12-04：「宠物油库里在被按住交互键时应该看着玩家等待与玩家的交互。这是基本礼貌，铜章应该具备。等久了会有疑问，根据数值 亲密度决定是否擅自离开。不是自己的宠物油也会等待。」；12-06：「偶尔不停，且走开的表现也不完整。如果是正常结束需要有更明显的结束行为让玩家感知到」；12-08：「主角切换是不是不对。后面根据台词推测灵梦是主角，但是镜头跟着魔理沙。魔理沙撅着嘴唱歌，情绪表达不对，如果担心主人应该是担心神色，如果是不高兴那不应该唱歌。被叫住应该打断当前行为」。11-29 点轮盘回应一拍「听见了」。修法（daca6d16a、2bf401f33）：呼唤打断歌舞、旁观错开注意。
 
-- 管教余波与主人称呼（G11 MD-31 `discipline_course`）：复测失败（随 F18）。12-03：「宠物油台词还是出现了“可怕的家伙” 对主人不应该称呼为家伙，除非一直态度恶劣。所以一些台词称呼需要单独做不能用公共的」。未做：取饰不算拍、余波不慢嚼、挨打不逃窝、新台词。修法（d32f07ed0、13d3f9133）：按关系选称呼＋8 组主人专用台词，仅敌对用“家伙”。
+- 管教余波（G11 `discipline_course`）：部分接入（用户通过「现在可以了，通过」）。待补：取饰不算拍、余波不慢嚼、挨打不逃窝。
 
 - 亲子相依（MD-35 `kin_comfort`）：复测失败（随 F18）。未做：侧发拢抱素材。修法（26dd5d212、72577d713）：幼体目击贴脸安慰并补 `kin_comfort_*`。
 
@@ -114,9 +109,9 @@
 
 - 坑奴场景（BM-10 `settle_pit_slave`、`settle_pit_famine`）：已接入待试玩（11-23 [2b5622357](https://github.com/Longshou/MCyukkuri/commit/2b5622357)（CI 45051306198）；坑链内 8 局零饿伤；链外 3 败另开包：窝丘顶抱幼 `NO_PATH`/`NO_ROOM`、forage 受阻（携带货物）、塘边落水）。修法（49b93ebf4、0d3984d45）：排泄物 +40 营养、两成体留坑奴、去坑自控降 20、坑空吃 14 格内地面粪堆、坑奴舌肥取 0。
 
-- 魔理沙探险队（WT-12 `marisa_explore`、`marisa_explore_danger`、`marisa_explore_lost`、`marisa_explore_loss`）：已接入待试玩（12-17 用户看 `demo-marisa_explore`：「行动没问题 但我希望探险队限制到子油阶段发生 你给的演示的油库里看着都太大了 不用录视频了算通过」——行动算通过，余下是限制到子油阶段）。现状：只收子油魔理沙，亚成体与成体不再发起或加入，也不再有 48–84 格异群系远征；队员途中长过子油照常走完；宝物带回窝里床边放下成平贴地面的 `placed_treasure`（右键或打一下弹给玩家）；亲油看到或听到孩子出门探险后记为 `Account.OUT`（按依恋／自控／胆量／不安度等待 1800–5600 tick，逾期或听到哭喊恢复正常搜寻）；走散哭喊（`marisa_explore_lost` `fear.explore_lost`）与目击同伴死亡（`marisa_explore_loss` `sad.explore_member_dead`）两场景各有过实跑通过，但因盲角分离与捕食者追猎时机不稳，只作可选冒烟（opt_in），未达稳定通过。修法：`ExpeditionDrive` 的出发与入队判定排除亚成体、删去远征分支与配置 `biomeExpeditionOneIn`、两个场景改用小子油（`wp-explore-juvenile`）；`Headcount` 新增 `Account.OUT`、`HeadcountMath.exploreWaitTicks`，`ExpeditionDrive.seeOff`/`noteDeparture` 登记出门探险；`TreasureLife.expeditionFind()` 与 `ExpeditionDrive.busyReason()` 让探险队看到宝物立刻交出、`TreasureLife.spot()` 优先选无人占用的床边站位；`ExpeditionDrive` 响应召集按听者自身特质（好奇／胆量／无聊／亲近度／召集新鲜度）给 10–80 的加入意愿，仍为普通档；`marisa_explore_danger` 加矮木栅栏引导路线经蕾米玻璃房旁；新增 `marisa_explore_lost`（WT-33）、`marisa_explore_loss`（WT-34）→ 冒烟见报告。缺口：贴墙转身帽檐穿发（美术）。
+- 魔理沙探险队遗留（`marisa_explore_lost`、`marisa_explore_loss`）：未做（`marisa_explore` 已通过）。走散哭喊与目击同伴死亡两场因盲角分离与捕食者追猎时机不稳，仅作可选冒烟（opt_in），未达稳定通过；美术缺口：贴墙转身帽檐穿发。
 
-- 流浪匪帮（WT-32 `bandit_roam`、DN-15 `den_raid_stand`）：复测失败（`den_raid` 12-16、`den_raid_stand` 12-18 录像通过；`bandit_roam` 待用户重判）。12-13：「匪帮需要有一些独特的特征区分 符合匪帮气质」；`bandit_roam`：「跟班哭脸 不符合匪帮」「跟班不应该是固定哭泣脸，不符合匪帮形象。匪帮要做新的比较凶悍的表情」；12-14 `den_raid_stand`：「匪帮的数值应该能支持他们的抢劫行为吧 我看演示怎么都那么轻易被吓到 也没有成功」。修法（wp-bandit-look、wp-bandit-r2、0e312d6879、wp-contest-r5）：外观 C（拾荒流寇派，老大保真破头饰、跟班垃圾头饰与泥尘旧疤）；按身份与处境用凶脸（老大 `crooked_sneer`、行进或威慑的胆大 `snarl`、胆小 `braced_glare`，安全时放松为 `smug`/`hmph`）；自由匪帮成体重抽为胆大不友善、胆小跟班留营；小偷只凭此刻看得见的同伙撑腰（每只 8、至多 3 只），住户只在守卫者噗咕更大或数得清的窝内守卫者更多时才逼退；对峙时小偷先把叼着的口粮真实放下、走统一噗咕膨胀顺序、赢后同 tick 取回（不再空手离开、冲洞不 `open_drool`、胜后不冒爱心），住户胜则叼回；抢粮与噗咕用匪帮专用台词；离营超过 12 格不继续作伴；步态停滞 4 刻改站姿、移动中至少保持 10 刻。缺口：掉落甜瓜短暂挡拾取；帽檐穿邻伴蝴蝶结（美术）；夜间、读档中途逃跑、被打断搬运未单独布景。12-16 录像 `demo-bandit_roam`：「情绪波动太大 出现从笑脸到无神」修法（`wp-face-one-table` aa38637ca）：匪帮平静休息脸由无神 `dull` 改为 `thinking`，笑脸转空白脸先经平常脸过渡 。12-16 重录 `demo-bandit_roam`：「我这块数值是正常驱动吗 没有写死逻辑吧 只是匪帮平常部分表情被覆盖为凶狠脸」（12-16 已答：行为照常由需求与数值驱动，匪帮身份只在没有别的脸时按胆量、凶狠、自大、是否老大与处境选底色脸，`BanditLook.faceCondition`；待用户重判）。 <!-- long-ok: 流浪匪帮含多轮用户原话与重录说明 -->
+- 流浪匪帮遗留：未做（`bandit_roam`、`den_raid_stand` 已通过）。缺口：掉落甜瓜短暂挡拾取；帽檐穿邻伴蝴蝶结（美术）；夜间、读档中途逃跑、被打断搬运未单独布景。
 
 - 抿嘴兜底（E3、T1）：已接入待试玩。惊吓逃跑中喘气时 `breathless` 把恐惧的脸画成 `pursed`（`pred_range_watch` 灵梦 t=7266、9950）；脸闸 `FaceRules` 最低档在情绪低谷后把 `closed_smile` 等压成 `pursed`（`rump_dance_boat` t=7251、7312、7390）。修法（944ba1ce3、420fbf92b）：演出层 `PresentationArbiter.breathless` 惊慌时保留 `panicFace`、有情绪过程时保留该阶段脸，平静才用 `teary_pant`（注册表 `exhausted` 标签）；`gate_upper` 最低一级改 `neutral`，低谷后的笑容落 `neutral`／`satisfied`／族最低档（`side_teary`、`hmph`、`confused_small`）；新演出行片段自成新拍，舞脸首刻即 `happy` → `pred_range_watch` 1/1（逃跑 887 刻无 `pursed`）、`rump_dance_boat` 1/1（舞 91/91 `happy`，脸闸 6 次替换均无 `pursed`）。
 
