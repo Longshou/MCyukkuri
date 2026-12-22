@@ -96,7 +96,10 @@ def _mold_family(sid, keep):
         # The burrow renderer uses the catalog's large_wild_nest on this supported 3×3 floor.
         nest = cell(0, -3)
         floor = [nest] + [cell(dx, dz) for dx in range(-1, 2) for dz in range(-4, -1) if (dx, dz) != (0, -3)]
-        lines.insert(0, block(0, 0, -1, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,LargeBeds:[L;{nest}],'
+        # Stocked and lined: an empty store or a thin nest sends the family out foraging instead of staying in to sleep.
+        grass = ','.join(f'{{Slot:{slot}b,id:"minecraft:short_grass",count:32}}' for slot in range(3))
+        lines.insert(0, block(-2, 0, -4, f'mcyukkuri:forage_pile{{Items:[{grass}]}}'))
+        lines.insert(0, block(0, 0, -1, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,Lining:4,Branches:3,LargeBeds:[L;{nest}],'
                               f'BedMaterials:[{{Pos:{nest},Materials:[{{id:"minecraft:oak_leaves",count:1}},{{id:"minecraft:short_grass",count:1}}]}}],'
                               f'NaturalBeds:[L;{",".join(floor)}],NaturalPile:{cell(-2, -4)},NaturalPileStand:{cell(-1, -4)}}}'))
         watch = '两位亲油舍不得赶走有斑点的赤油。留在洞内，看四口在野生大草窝各自的睡位躺好，白天醒来，入夜再睡。到第二夜结束时，全家会因接触陆续染病。醒来后，认得油霉的母油会惊叫，不认得的只喊痒。途中可用去霉药中断传染。'
@@ -451,7 +454,9 @@ add('den_barrier_predator', 'den', '会封洞的灵梦躲避捕食种', '会封�
                 _den_guard('wise', 'indep'), tries=20, every=20, first=1)],
     env=DAY, spot='indep', vantage=(4, 12),
     reads=[('读灵梦', f'yukkuri status {sel("wise")} raw'), ('读捕食种', f'yukkuri status {sel("hunter")} raw')],
-    smoke=dict(ticks=1800, expect=[r'\[home\][^\n]* den seal completed [^\n]* danger=[0-9a-f-]{36} absent=\[\]',
+    # The hunter keeps prowling and perching near the mound for a while; the screen rightly stands until it has gone (below the
+    # 4800-tick decay, which would not show the calm opening).
+    smoke=dict(ticks=3600, expect=[r'\[home\][^\n]* den seal completed [^\n]* danger=[0-9a-f-]{36} absent=\[\]',
                                    r'den barrier removed [^\n]* reason=danger_passed [^\n]*twig_returned=true'],
                forbid=[r'\[body\][^\n]* invariant\b']))
 

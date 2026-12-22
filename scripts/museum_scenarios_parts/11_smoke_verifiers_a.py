@@ -1041,8 +1041,9 @@ next(s for s in S if s.id == 'pred_range').smoke.update(
                      why='the far hunt in this scene ends with the prey killed by the predator\'s bite or the wound it left, then eaten')])
 _smoke('colony_hunt', 2400, [r'\[settlement\][^\n]* event=hunt_call [^\n]*detail=party \d+ dest '])
 for _exile_scene, _scope in (('colony_mold_exile', 'colony'), ('den_mold_exile', 'family')):
-    # The exile mourns its lost home (a grief course) before it comes back to ask: the refusal comes later than before.
-    _smoke(_exile_scene, 4800, [
+    # The exile mourns its lost home (a grief course) before it comes back to ask: the refusal comes later than before,
+    # and the walk out after it has to finish inside the window too.
+    _smoke(_exile_scene, 6000, [
         r'\[settlement\][^\n]* mold witnessed [^\n]* response=drive',
         rf'\[settlement\][^\n]* mold exile departed scope={_scope}\b',
         r'\[settlement\][^\n]* mold exile refused return\b',

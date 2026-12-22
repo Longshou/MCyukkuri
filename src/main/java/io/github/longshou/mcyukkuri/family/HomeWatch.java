@@ -61,6 +61,7 @@ final class HomeWatch {
     private String endReason(UUID awaited) {
         var e = body();
         if (!FamilyLife.ordinaryLandFree(e)) return "unavailable";
+        if (family.familyTravelling()) return "moving_home"; // there is no home to keep while the family moves
         if (e.forageTrip().outing()) return "out_for_food";
         if (e.life().isSleeping()) return "asleep";
         if (e.life().nutrition() < FamilyDutyMath.hungerBreak(e.life().personality().selfControl()) + (hungry ? 15 : 0)) return "hungry";
