@@ -26,12 +26,12 @@
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundMotion.java": "6bca79685c0d83eab277e51c549729acba953cb2",
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundProfiles.java": "79e914df40ba0892552540ffa03e1232193b1af1",
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundShape.java": "863ff83b4fbe0333f9b7fbfa027a0ca40f164150",
-    "src/main/java/io/github/longshou/mcyukkuri/body/WoundSurface.java": "a538d4a65227befd8c708c10617deb7d53958bb2",
+    "src/main/java/io/github/longshou/mcyukkuri/body/WoundSurface.java": "ec63974b01af0774b3baf5a8057ce56790bf3a7a",
     "src/main/java/io/github/longshou/mcyukkuri/dialogue/VoicePitch.java": "2492caf8d3922a60945fb3fe8cc27b1315928e7f",
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriVariant.java": "70e5aa7f1ae5a2c6abd8d9ba824cdb5bd6a95701",
     "src/main/java/io/github/longshou/mcyukkuri/family/PregnancyAttachments.java": "4e588ca4d9e56a9bbbbebb46f0a15381316d4e2a",
     "src/main/java/io/github/longshou/mcyukkuri/headwear/HatDamageGeometry.java": "f981c899327fed75c5a5db82ec366c18d8469012",
-    "src/main/java/io/github/longshou/mcyukkuri/headwear/WornHatGeometry.java": "871ac14b9b6e3e57eb9e9739612b0d2d2df7de7f",
+    "src/main/java/io/github/longshou/mcyukkuri/headwear/WornHatGeometry.java": "fc8ad591ed515c4df59292e511a027fa75f69f8b",
     "src/main/java/io/github/longshou/mcyukkuri/mind/ExcitedLeak.java": "92722d8ff3ff673007c2c1aa8b3d35c446cf6c90",
     "src/main/java/io/github/longshou/mcyukkuri/mind/LeakProfile.java": "2975e27000d7722fa40d48607144a3488ce17824",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/BraidChain.java": "46c58a6db70b331ebf30a6c782b5bb4b8c530569",
@@ -82,7 +82,7 @@
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "f42d90af9d6f0868d9617e76d45442def099c5bc",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "4e6cf97279d8dae97eae5eb3cf0933b0de269608",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "9e3fdb4b48f20605a20216d5569901e660171923",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "8089765b9e80149bf476491f29c7730afc4efed2",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
@@ -204,7 +204,7 @@
     "placement-fit": "88a25bc94a98688d"
   },
   "input_slices": {
-    "lore_recipe_slice": "0504ef131edbbf04c5cf7546b048fe9f2f9da2103d12fb3686867a9849afea05",
+    "lore_recipe_slice": "39d4521397d409a2a0d0821099350f328c74409c21f8968b651faf19931a03b6",
     "texture_names": "55d20089ca6206ac3a1b9e27c6fec2d8711b5e56c77e7b3e00614d87f70a14d5"
   },
   "output_slices": {
