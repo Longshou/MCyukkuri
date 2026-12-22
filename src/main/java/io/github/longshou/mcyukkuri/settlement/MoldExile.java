@@ -609,7 +609,9 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
                     exile == null ? "protest" : "refused return", peer.getUUID(), entity.body().mold(), home.group(), home.den(),
                     departure.resists() ? "resist" : departure.pleads() ? "plead" : "silent", departure.lookBacks());
         } else if (task == Task.HEED) {
-            var beside = SurfaceApproach.restingFloor(entity, heard.at());
+            // The pleader's own spot is taken by its body: head for a stand beside it.
+            var beside = SurfaceApproach.beside(entity, peer, (entity.getBbWidth() + peer.getBbWidth()) * .5 + .1,
+                    ContactGeometry.GRAB_HEIGHT, Double.POSITIVE_INFINITY);
             destination = beside == null ? heard.at() : beside;
             GameplayLog.event(entity, "settlement", "mold exile plea heard from={} at={}", peer.getUUID(), GameplayLog.at(heard.at()));
         } else if (task == Task.VISIT || exile.appeal != Appeal.AWAITING_REPLY) {

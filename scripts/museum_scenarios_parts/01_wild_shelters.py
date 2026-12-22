@@ -130,6 +130,7 @@ def _mold_family(sid, keep):
             family = {who: {} for who in (mother, father, child, baby)}
             slept = {who: set() for who in family}
             positions = {}
+            apart = {who: {} for who in family}  # tick -> why that sample does not count, for the failure message
             woke = set()
             setup = None
             for line in trace:
@@ -148,6 +149,9 @@ def _mold_family(sid, keep):
                         if max(abs(x-px), abs(z-pz)) < (width + state['sleepWidth']) / 2 or math.hypot(x-px,z-pz) < reach + state['sleepReach']:
                             return f'Overlapping sleepers in DN-12 at +{tick}'
                     positions[tick].append((x,z,state['sleepWidth'],state['sleepReach']))
+                else:
+                    apart[who][tick] = (f"sleeping={state.get('sleeping')} nest={state.get('nest')} "
+                                        f"home={state.get('home')} at={[round(v, 1) for v in state.get('p', ())]}")
                 if first_dawn < tick < second_night and state.get('sleeping') is False:
                     woke.add(who)
             if setup is None:
@@ -161,7 +165,17 @@ def _mold_family(sid, keep):
                     if streak >= required:
                         break
                 else:
-                    return f'Before dawn +{dawn}: missing {required} consecutive ticks asleep together in the shared nest'
+                    seen = []
+                    for who, name in zip(family, ('mother', 'father', 'child', 'baby')):
+                        counts = {}
+                        for tick, why in apart[who].items():
+                            if start <= tick < dawn:
+                                counts[why] = counts.get(why, 0) + 1
+                        asleep = sum(start <= tick < dawn for tick in slept[who])
+                        top = max(counts, key=counts.get, default='')
+                        seen.append(f'{name} in={asleep} mostly[{counts.get(top, 0)} {top}]')
+                    return (f'Before dawn +{dawn}: missing {required} consecutive ticks asleep together in the shared nest; '
+                            + '; '.join(seen))
             if woke != family.keys():
                 return 'A family member never woke between the two nights'
             infected = {child}

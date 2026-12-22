@@ -121,7 +121,11 @@ public final class CommonsCommands {
         var leader = leader(level, group);
         if (leader == null) return fail(source, "the leader is not loaded");
         String why = CommonHunt.call(leader, group, true);
-        if (why != null) return fail(source, "hunt not called: " + why);
+        if (why != null) {
+            // Scenes and datapacks issue this without anyone reading the reply.
+            io.github.longshou.mcyukkuri.status.GameplayLog.event(leader, "settlement", "hunt not called reason={}", why);
+            return fail(source, "hunt not called: " + why);
+        }
         return ok(source, "hunt called: party " + group.commons.hunt.party.size() + " dest " + group.commons.hunt.dest.toShortString());
     }
 
