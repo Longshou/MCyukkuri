@@ -44,6 +44,11 @@ final class WallCut {
             planes.add(new Plane(1, box[4], false));
             return new Wall(planes, surfaces);
         }
+        /** Whether some corner lies past every one of the planes; asked for each quad of a hat, so without a stream. */
+        boolean entered(float[] vertices, int count) {
+            for (var plane : planes) if (plane.deepest(vertices, count) <= 0) return false;
+            return true;
+        }
     }
 
     private final List<float[]> boxes = new ArrayList<>();
@@ -83,7 +88,7 @@ final class WallCut {
     private void cut(float[] polygon, int count, int index, Sink sink) {
         for (; index < walls.size(); index++) {
             var wall = walls.get(index);
-            if (wall.planes.stream().anyMatch(plane -> plane.deepest(polygon, count) <= 0)) continue;
+            if (!wall.entered(polygon, count)) continue;
             var rest = polygon;
             int left = count;
             for (var plane : wall.planes) {
