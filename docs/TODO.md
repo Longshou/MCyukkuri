@@ -81,7 +81,7 @@
 
 - 家规盘问（TN-83～86 `rule_question_lie`、`rule_ask_innocent`、`rule_behind_sneak`、`rule_naive_justify`）：已接入待试玩（wp-pet-rules-1222：非捕食种低素质才噗咕 `question_deny_puff`、全规则支持天真自辩 `rule_boast*`、`HEARD_MUTTER` 仅在说出后记录、潜行绕后不被察觉，待试玩验收）。修法（c39f5953e、057b1260b）：`Conscience`/`Interrogation` 按感知与证据分认错/嘴硬/撒谎。
 
-- 对饲主专属害怕：已接入待试玩（wp-pet-discipline-1222）。11-29：「对于饲主的害怕相关反应似乎没有经过优化，有时候就像陌生人一样……宠物油作为相对独立的存在，有很多地方都要特别设计」。修法（f210e9479）：`SocialDisposition` 共读主人恐惧依恋，抱/打不触发领地；本包补全 `OwnerFear` 连续关系（亲昵／矛盾想近不敢近／疏离／崩坏），并将迎接、轻抚、抱起、退避、牵绳、教学、目击工具、护崽统一接到 `OwnerFear` 畏惧度，补 `owner_welcome_torn`／`gentle_owner_torn`／`gentle_owner_flinch` 台词配音。
+- 对饲主专属害怕（`discipline_course`、`pet_sandbox_yard`）：已接入待试玩（wp-pet-discipline-1222）。11-29：「对于饲主的害怕相关反应似乎没有经过优化，有时候就像陌生人一样……宠物油作为相对独立的存在，有很多地方都要特别设计」。修法（f210e9479）：`SocialDisposition` 共读主人恐惧依恋，抱/打不触发领地；本包补全 `OwnerFear` 连续关系（亲昵／矛盾想近不敢近／疏离／崩坏），并将迎接、轻抚、抱起、退避、牵绳、教学、目击工具、护崽统一接到 `OwnerFear` 畏惧度，补 `owner_welcome_torn`／`gentle_owner_torn`／`gentle_owner_flinch` 台词配音。
 
 - 12-01 新演出台词：复测失败（随 F18）。未做：各种族口吻专版。修法（65497b20f）：补 34 事件 154 句通用台词与配音。
 
