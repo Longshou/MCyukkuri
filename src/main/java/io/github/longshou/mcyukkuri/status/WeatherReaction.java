@@ -188,10 +188,11 @@ public final class WeatherReaction {
         if (!sky.wet()) return false;
         return y.life().wetPastTolerance();
     }
-    /** Body needs are the life goal's business; this goal does not hold a hungry individual under a roof. */
+    /** Body needs are the life goal's business, and one out in the rain for its own hat went there on purpose ({@link #keepDry}): this
+     *  goal neither holds a hungry individual under a roof nor turns back one fetching its hat. */
     private boolean pressing() {
         var life = y.life();
-        return life.nutrition() < DRY_NUTRITION || life.toiletPressure() >= 90 || life.energy() < 10;
+        return life.nutrition() < DRY_NUTRITION || life.toiletPressure() >= 90 || life.energy() < 10 || y.social().fetchingOwnHat();
     }
     /** Something it is already doing comes first: a meal or other life task, its family, company, play, comfort; null when idle. */
     private static String busy(YukkuriEntity e) {
@@ -411,7 +412,8 @@ public final class WeatherReaction {
         }
     }
 
-    /** Water at foot level flowing toward this dry stand. Still pools and water below a bank do not start a flight. */
+    /** Water at foot level that runs toward this dry stand and has the height left to reach it (it loses one a block). Still pools,
+     *  water below a bank and the edge of a stream that already lies as far as it runs do not start a flight. */
     private BlockPos approachingWater(int range) {
         var origin = y.blockPosition();
         var level = y.level();
@@ -419,7 +421,7 @@ public final class WeatherReaction {
             for (var direction : Direction.Plane.HORIZONTAL) {
                 var at = origin.relative(direction, distance);
                 var fluid = level.getFluidState(at);
-                if (!fluid.is(FluidTags.WATER)) continue;
+                if (!fluid.is(FluidTags.WATER) || fluid.getAmount() <= distance) continue;
                 var flow = fluid.getFlow(level, at);
                 if (flow.x * direction.getStepX() + flow.z * direction.getStepZ() < 0) return at;
             }

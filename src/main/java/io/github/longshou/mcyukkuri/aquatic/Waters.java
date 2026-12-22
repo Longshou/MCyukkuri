@@ -180,6 +180,11 @@ final class Waters {
     /** Every bank edge in the box around {@code at} (horizontal {@code range}, two up and down) for {@code body}, nearest first;
      *  {@code roomy} also wants the cells beside and beyond the water calm, room for a hull set down there. */
     static List<Edge> edges(YukkuriEntity body, Vec3 at, int range, boolean roomy) {
+        return edges(body, at, range, roomy, p -> calm(body.level(), p));
+    }
+
+    /** {@link #edges(YukkuriEntity, Vec3, int, boolean)} along the water {@code wet} admits. */
+    static List<Edge> edges(YukkuriEntity body, Vec3 at, int range, boolean roomy, Predicate<BlockPos> wet) {
         var level = body.level();
         var out = new ArrayList<Edge>();
         var centre = BlockPos.containing(at);
@@ -187,10 +192,10 @@ final class Waters {
             if (!level.hasChunkAt(p) || !body.life().dryStand(p)) continue;
             for (var d : Direction.Plane.HORIZONTAL) {
                 var front = p.relative(d);
-                var water = calm(level, front) ? front : calm(level, front.below()) ? front.below() : null;
+                var water = wet.test(front) ? front : wet.test(front.below()) ? front.below() : null;
                 if (water == null || !level.getBlockState(front).getCollisionShape(level, front).isEmpty()) continue;
-                if (roomy && !(calm(level, water.relative(d)) && calm(level, water.relative(d.getClockWise()))
-                        && calm(level, water.relative(d.getCounterClockWise())))) continue;
+                if (roomy && !(wet.test(water.relative(d)) && wet.test(water.relative(d.getClockWise()))
+                        && wet.test(water.relative(d.getCounterClockWise())))) continue;
                 var n = new Vec3(d.getStepX(), 0, d.getStepZ());
                 out.add(new Edge(p.immutable(), Vec3.atBottomCenterOf(p).add(n.scale(.5)), n, water.immutable()));
             }

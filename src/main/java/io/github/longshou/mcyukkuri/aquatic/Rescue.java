@@ -33,6 +33,7 @@ import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -71,9 +72,15 @@ final class Rescue implements Intent {
     static String refusal(YukkuriEntity parent, YukkuriEntity child) {
         if (child.childhood().canSail() && AquaticLife.selfReliant(child)) return "can_sail";
         var hat = AquaticLife.hat(parent);
-        if (hat == null && !parent.life().custody().worn()) return "no_hat";
         if (hat != null && AquaticLife.aboard(parent, hat) && hat.directLoadRead(parent, child).perceived() > 1) return "sinks_hull";
         return null;
+    }
+
+    /** Whether she has anything to reach the faller with: a hull of hers, or a bank stand it lies in reach of. Without either there is
+     *  nothing to decide yet: the young may drift in to the bank, or she may get her lost hat back. */
+    static boolean hasMeans(YukkuriEntity helper, YukkuriEntity faller) {
+        return AquaticLife.hat(helper) != null || helper.life().custody().worn()
+                || AquaticLife.ashore(helper) && bankStand(helper, faller, false) != null;
     }
 
     /** What a run's reach was read from: whether she sits in her hull or stands on the bank, where that is and where the faller is (four
@@ -126,7 +133,7 @@ final class Rescue implements Intent {
         if (!AquaticLife.aboard(helper, hat)) {
             // On the bank with the faller in a hold's reach of a bank stand (the Grab's own reach): she leans over and takes it out
             // there. Only one out of that reach sends her out on her hull to chase it.
-            var stand = AquaticLife.ashore(helper) ? bankStand(false) : null;
+            var stand = AquaticLife.ashore(helper) ? bankStand(helper, faller, false) : null;
             if (stand != null) return List.of(() -> SurfaceApproach.arrived(helper, stand) ? null : new Step.Do(Walk.stand(stand, 1)),
                     () -> new Step.Do(helper.family().carry().pickup(faller, null)));
             // An upside-down hull is righted first, then she boards and lifts from it.
@@ -146,11 +153,11 @@ final class Rescue implements Intent {
         // sink the hull under both of them. Where a bank stand reaches it she goes ashore and takes it out from there.
         // Once per rescue: a bank she then could not reach from sends her back to the hull's lift, not round again.
         var read = hat.directLoadRead(helper, faller);
-        if (!fromBank && !read.accepts() && bankStand(true) != null) {
+        if (!fromBank && !read.accepts() && bankStand(helper, faller, true) != null) {
             fromBank = true;
             GameplayLog.event(helper, "aquatic", "rescue from bank faller={} incident={} reason=hull_full", faller.getUUID(), incident);
             return List.of(Ferry.hopAshore(helper), () -> {
-                        var stand = bankStand(false);
+                        var stand = bankStand(helper, faller, false);
                         return stand == null || SurfaceApproach.arrived(helper, stand) ? null : new Step.Do(Walk.stand(stand, 1));
                     }, () -> new Step.Do(helper.family().carry().pickup(faller, null)));
         }
@@ -164,10 +171,10 @@ final class Rescue implements Intent {
         return Ferry.rescuePickup(helper, hat, faller);
     }
 
-    /** A dry bank stand beside the faller's water she can walk to, from which a hold she has for it reaches it where it is now (the
+    /** A dry bank stand beside the faller's water (still or running) she can walk to, from which a hold she has for it reaches it where it is now (the
      *  reach the Grab admits: her braid upright or leaning low, else her mouth), nearest first; null when no bank stand reaches it.
      *  From her hull ({@code fromHull}) the walk there starts only after she hops ashore, so its route is read then. */
-    private Vec3 bankStand(boolean fromHull) {
+    private static Vec3 bankStand(YukkuriEntity helper, YukkuriEntity faller, boolean fromHull) {
         var holds = ParentCarry.holdsFor(helper, faller);
         boolean braid = holds.stream().anyMatch(h -> h.reach() == ContactGeometry.Reach.BRAID);
         boolean mouth = holds.stream().anyMatch(h -> h.reach() == ContactGeometry.Reach.MOUTH);
@@ -175,7 +182,7 @@ final class Rescue implements Intent {
         var fallerVec = Floor.vec(faller.position());
         int edges = 0;
         double best = Double.POSITIVE_INFINITY;
-        for (var edge : Waters.edges(helper, faller.position(), 2, false)) {
+        for (var edge : Waters.edges(helper, faller.position(), 2, false, p -> helper.level().getFluidState(p).is(FluidTags.WATER))) {
             var centre = edge.brink(radius);
             var normal = Floor.vec(edge.normal());
             var aligned = Floor.point(BankStand.alongFace(Floor.vec(centre), normal, fallerVec));

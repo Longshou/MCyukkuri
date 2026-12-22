@@ -955,15 +955,19 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
      * knows it; anyone else sees a hat. False when nothing changed.
      */
     public boolean recognisedBy(YukkuriEntity y) {
-        if (level().isClientSide || isRemoved() || ownerYukkuri() != null || state() == State.RESCUED || !getPassengers().isEmpty()
-                || !y.getUUID().equals(AccessoryItem.ownerOf(accessory)) || !AccessoryItem.matchesRecipient(y, accessory)
-                || y.headwear().state() != Headwear.State.OFF) return false;
+        if (level().isClientSide || !recognisableBy(y)) return false;
         var token = y.life().redeployAccessory(getUUID());
         if (token == null) return false;
         accessoryToken = token;
         syncOwner(Optional.of(y.getUUID()));
         GameplayLog.event(y, "hat", "recognised own placed hat hat={} at={} token={}", getUUID(), GameplayLog.at(position()), token);
         return true;
+    }
+    /** Pure: an empty hull without an owner that this hatless individual would know for its own on seeing it. */
+    public boolean recognisableBy(YukkuriEntity y) {
+        return !isRemoved() && ownerYukkuri() == null && state() != State.RESCUED && getPassengers().isEmpty()
+                && y.getUUID().equals(AccessoryItem.ownerOf(accessory)) && AccessoryItem.matchesRecipient(y, accessory)
+                && y.headwear().state() == Headwear.State.OFF;
     }
     /** Why this Marisa cannot take her hat off and set it down from where she is, or null: held in another body's arms, riding
      *  something that is not a steady hull (a guest standing on a steady hull may), or in the air. */

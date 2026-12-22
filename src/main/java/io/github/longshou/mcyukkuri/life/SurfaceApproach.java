@@ -83,6 +83,8 @@ public final class SurfaceApproach {
     /** Standing-turn ticks without any gain in heading before the approach walks on while it turns. */
     private static final int TURN_STUCK = 5;
     private static final double SAME_STAND_SQR = .0025;
+    /** How far from a remembered point it cannot stand beside (over a bank, across a ditch) a body still goes to look at it (blocks). */
+    private static final int LOOK_FROM = 4;
     public static final double BODY_CLEARANCE = .015;
     /** How far past the probe a collision query reaches so a top exactly on the probe's edge is returned. */
     private static final double TOP_TOUCH = .001;
@@ -706,10 +708,23 @@ public final class SurfaceApproach {
 
     /**
      * Where a body goes to look at a remembered point: the point itself when it can stand and route there, else (beside a nest's rim or a
-     * wall it is supported yet inside the route exclusion, or no spot at all) a stand next to it; null when there is none.
+     * wall it is supported yet inside the route exclusion, or no spot at all) a stand next to it, else (the point lies in water or under
+     * a bank) the first dry stand on its way from which its eye reaches the point; null when there is none.
      */
     public static Vec3 lookStand(YukkuriEntity actor, Vec3 at) {
-        return supported(actor, at) && canApproach(actor, at) ? at : beside(actor, at, actor.getBbWidth() + .3, stand -> true);
+        if (supported(actor, at) && canApproach(actor, at)) return at;
+        var beside = beside(actor, at, actor.getBbWidth() + .3, stand -> true);
+        if (beside != null) return beside;
+        var overlooking = new HashSet<BlockPos>();
+        var centre = BlockPos.containing(at);
+        for (var p : BlockPos.betweenClosed(centre.offset(-LOOK_FROM, -1, -LOOK_FROM), centre.offset(LOOK_FROM, 2, LOOK_FROM))) {
+            if (!actor.life().dryStand(p)) continue;
+            var eye = Vec3.atBottomCenterOf(p).add(0, actor.getEyeHeight(), 0);
+            var end = actor.level().clip(new ClipContext(eye, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, actor)).getLocation();
+            if (end.distanceToSqr(at) < SAME_STAND_SQR) overlooking.add(p.immutable());
+        }
+        var path = overlooking.isEmpty() ? null : actor.life().dryTravelPath(overlooking);
+        return path == null ? null : Vec3.atBottomCenterOf(path.getTarget());
     }
 
     /** A supported, reachable stand around a fixed contact point, admitted by the caller's shared contact ability. */

@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.item.AccessoryItem;
 import io.github.longshou.mcyukkuri.item.OperationToolItem;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.pet.rules.Penance;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -62,6 +63,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -133,9 +135,14 @@ public final class YukkuriSocial implements MotorOwner {
     private String returnClip;
     private ContactPhase welcomePhase = ContactPhase.APPROACH;
     /** A stopped retrieval is not restarted on the next goal evaluation: one that failed (no way to the hat) waits, one cut short by
-     *  something else (a flight, a wound) resumes as soon as the body is free; the placed-hat scan is paced. */
-    private long accessoryRetry, hatScan;
+     *  something else (a flight, a wound) resumes as soon as the body is free. */
+    private long accessoryRetry;
     private boolean accessoryFailed, surveyingOwnHat;
+    /** Where it last saw its own accessory (its set-down hat-boat, or the lost thing lying loose): kept while that is out of its sight,
+     *  dropped once it went there, looked and found nothing. */
+    private Vec3 ownHatAt;
+    /** The way back to that place and the look there; null when it goes for a hat it sees. */
+    private IntentRunner hatLook;
     private UUID recalled;
     private long recalledUntil;
     private static final int ACCESSORY_RESUME = 20, ACCESSORY_GIVE_UP = 200, HAT_SCAN = 10, RECALL = 1200;
@@ -343,6 +350,13 @@ public final class YukkuriSocial implements MotorOwner {
             if (entity.level().isDay() && day != morningDay) { morningPending = true; morningDay = day; }
         }
         if (active() && (entity.isPanicking() || urgent() || entity.isCommandPlaying())) stop();
+        if (entity.life().hasAccessory()) ownHatAt = null;
+        else if (entity.tickCount % HAT_SCAN == 0) {
+            var boat = entity.life().custody().boat();
+            var hull = boat == null ? null : ((ServerLevel) entity.level()).getEntity(boat);
+            var seen = hull != null && (entity.getVehicle() == hull || Senses.sees(entity, hull)) ? hull : ownHatInSight();
+            if (seen != null) ownHatAt = seen.position();
+        }
     }
     public void save(CompoundTag tag) {
         if (lastFoodRequest >= 0) tag.putFloat("LastFoodRequestNutrition", lastFoodRequest);
@@ -591,31 +605,42 @@ public final class YukkuriSocial implements MotorOwner {
                         && !seenTools.contains(other) && entity.distanceToSqr(other) <= 16 && Senses.sees(entity, other)).isEmpty();
     }
 
-    /** Pure priority-free strength for retrieving the body's own lost accessory or recalled hat. */
-    public static double accessoryWant(double attached, double cocky, float nutrition, boolean recalling) {
-        double fed = Math.clamp((nutrition - 25) / 55.0, 0, 1);
-        return (recalling ? 68 : 60) + 12 * attached + 8 * cocky + 8 * fed;
+    /** Pure priority-free strength for retrieving the body's own lost accessory or recalled hat, the stronger the nearer it lies: one a
+     *  few steps away is taken up before a search or an errand, one across the meadow waits for them. */
+    public static double accessoryWant(double attached, double cocky, float nutrition, boolean recalling, double distance) {
+        double fed = Math.clamp((nutrition - 25) / 55.0, 0, 1), near = Math.max(0, 1 - distance / (ACCESSORY_REACH / 2));
+        return (recalling ? 68 : 60) + 12 * attached + 8 * cocky + 8 * fed + 30 * near;
     }
 
     public double accessoryWant() {
         var t = personality().temperament();
-        return accessoryWant(t.attached(), t.cocky(), entity.life().nutrition(), recallingOwnHat());
+        return accessoryWant(t.attached(), t.cocky(), entity.life().nutrition(), recallingOwnHat(),
+                entity.position().distanceTo(task == Task.ACCESSORY && target != null ? target.position() : ownHatAt));
     }
 
-    /** Read-only peek for Drive offer collection: whether a loose own accessory or recalled hat is visible. */
-    public boolean canOfferAccessory() {
-        if (task != Task.NONE || entity.tickCount < accessoryRetry || entity.life().hasAccessory() || entity.life().accessoryCustodied()
-                || !entity.childhood().canLearn() || entity.isPanicking() || entity.life().isSleeping()
-                || entity.life().hasUrgentNeed() || entity.waterDistress().active() || entity.life().mealTicks() > 0
-                || entity.isCommandPlaying() || entity.operations().active()) return false;
-        if (entity.tickCount >= hatScan && !entity.level().getEntitiesOfClass(PlacedHatEntity.class,
-                entity.getBoundingBox().inflate(16),
-                placed -> placed.ownerYukkuri() == null && Senses.sees(entity, placed) && placed.recognisedBy(entity)).isEmpty())
-            return true;
-        return !entity.level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(ACCESSORY_REACH),
+    /** Read-only peek for Drive offer collection: whether it is free to go for its own lost accessory and knows where it lies. */
+    public boolean canOfferAccessory() { return ownHatAt != null && freeForAccessory(); }
+
+    private boolean freeForAccessory() {
+        return task == Task.NONE && entity.tickCount >= accessoryRetry && !entity.life().hasAccessory() && !entity.life().accessoryCustodied()
+                && entity.childhood().canLearn() && !entity.isPanicking() && !entity.life().isSleeping()
+                && !entity.life().hasUrgentNeedBesidesWet() && entity.life().mealTicks() == 0
+                && (!entity.waterDistress().active() || entity.waterDistress().phase() == WaterDistress.Phase.RECOVER)
+                && !entity.isCommandPlaying() && !entity.operations().active();
+    }
+
+    /** The nearest accessory of its own that it sees now, loose or set down on the water by a player; null when it sees none. */
+    private Entity ownHatInSight() {
+        return Stream.concat(looseHats().stream(), placedHats().stream()).min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+    }
+    private List<ItemEntity> looseHats() {
+        return entity.level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(ACCESSORY_REACH),
                 item -> item.isAlive() && entity.distanceToSqr(item) < ACCESSORY_REACH * ACCESSORY_REACH
-                        && AccessoryItem.matches(entity, item.getItem())
-                        && AccessoryItem.isMine(entity, item.getItem()) && Senses.sees(entity, item)).isEmpty();
+                        && AccessoryItem.matches(entity, item.getItem()) && AccessoryItem.isMine(entity, item.getItem()) && Senses.sees(entity, item));
+    }
+    private List<PlacedHatEntity> placedHats() {
+        return entity.level().getEntitiesOfClass(PlacedHatEntity.class, entity.getBoundingBox().inflate(ACCESSORY_REACH),
+                hat -> hat.recognisableBy(entity) && Senses.sees(entity, hat));
     }
 
     // ==== human goal ====
@@ -819,28 +844,44 @@ public final class YukkuriSocial implements MotorOwner {
     }
 
     public boolean startAccessory() {
-        if (task != Task.NONE || entity.tickCount < accessoryRetry || entity.life().hasAccessory() || entity.life().accessoryCustodied()
-                || !entity.childhood().canLearn() || entity.isPanicking() || entity.life().isSleeping()
-                || entity.life().hasUrgentNeed() || entity.waterDistress().active() || entity.life().mealTicks() > 0
-                || entity.isCommandPlaying() || entity.operations().active()) return false;
+        if (!canOfferAccessory()) return false;
         // Its own hat set down on the water by a player: seeing it, it knows it, and the ordinary reclaim of its set-down hat runs.
-        if (entity.tickCount >= hatScan) {
-            hatScan = entity.tickCount + HAT_SCAN;
-            for (var hat : entity.level().getEntitiesOfClass(PlacedHatEntity.class, entity.getBoundingBox().inflate(16),
-                    placed -> placed.ownerYukkuri() == null && Senses.sees(entity, placed)))
-                if (hat.recognisedBy(entity)) {
-                    recalled = hat.getUUID();
-                    recalledUntil = entity.tickCount + RECALL;
-                    Performances.play(entity, "fear.hat_recalled", Facts.of(""));
-                    return false;
-                }
+        for (var hat : placedHats()) if (hat.recognisedBy(entity)) {
+            recalled = hat.getUUID();
+            recalledUntil = entity.tickCount + RECALL;
+            Performances.play(entity, "fear.hat_recalled", Facts.of(""));
+            return false;
         }
+        if (ownHatInSight() != null) return goForHat();
+        // Out of its sight (its back is to it, a bank's edge hides it, it was called away): it goes back to where it lay and looks.
+        var stand = SurfaceApproach.lookStand(entity, ownHatAt);
+        var from = stand == null ? entity.position() : stand;
+        hatLook = new IntentRunner(entity, new GoTo("look_for_hat", entity, from, entity.level().getGameTime() + ACCESSORY)
+                .facing(SurfaceApproach.yaw(from, ownHatAt)).until(() -> ownHatInSight() != null), ownerId());
+        hatLook.start();
+        task = Task.ACCESSORY; duration = ACCESSORY; elapsed = 0;
+        return true;
+    }
+
+    /** On its way back to where its hat lay: it goes for it as soon as it sees it, and puts it out of its mind when it looked there in vain. */
+    private void lookForHat() {
+        hatLook.tick();
+        if (hatLook.active()) return;
+        var result = hatLook.result();
+        hatLook = null;
+        GameplayLog.event(entity, "headwear", "looked for own accessory where it lay at={} result={}", GameplayLog.at(ownHatAt), result);
+        if (result == IntentRunner.Result.DONE && goForHat()) return;
+        if (result == IntentRunner.Result.EXHAUSTED) ownHatAt = null;
+        accessoryFailed = result == IntentRunner.Result.DONE;
+        stop();
+    }
+
+    /** Picks the nearest loose hat of its own that it sees and has a way to; false when there is none. */
+    private boolean goForHat() {
         // Its own hat lying loose, seen (a hat nobody lost is anyone's): a high errand, not blocked by rain it would keep dry of.
         surveyingOwnHat = true;
         try {
-            target=entity.level().getEntitiesOfClass(ItemEntity.class,entity.getBoundingBox().inflate(ACCESSORY_REACH),item->{
-                if(!item.isAlive()||entity.distanceToSqr(item)>=ACCESSORY_REACH*ACCESSORY_REACH||!AccessoryItem.matches(entity,item.getItem())||!AccessoryItem.isMine(entity,item.getItem())
-                        ||!Senses.sees(entity,item))return false;
+            target=looseHats().stream().filter(item->{
                 boolean reachable=ContactGeometry.inMouthReach(entity,item)||SurfaceApproach.swimApproach(entity,item,Set.of())!=null
                         ||!item.isInWater()&&!entity.isInWaterOrBubble()&&SurfaceApproach.canApproach(entity,ItemContact.approach(entity,item.position()));
                 if (!reachable) {
@@ -853,7 +894,7 @@ public final class YukkuriSocial implements MotorOwner {
                     }
                 }
                 return reachable;
-            }).stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+            }).min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
         } finally { surveyingOwnHat = false; }
         if(target==null)return false;
         task=Task.ACCESSORY;duration=ACCESSORY;elapsed=0;triedStands.clear();
@@ -868,6 +909,8 @@ public final class YukkuriSocial implements MotorOwner {
     public boolean canContinue() {
         if (WildEvents.reserved(entity)) return false;
         if (task == Task.STUDY) return elapsed < duration && freeForSocial() && !entity.pet().busy();
+        if (hatLook != null) return !entity.life().isSleeping() && !entity.isPanicking() && !urgent()
+                && entity.life().mealTicks() == 0 && !entity.isCommandPlaying();
         if (task == Task.OWNER_RETURN) return entity.pet().canWelcomeOwner() && target.isAlive()
                 && target.level() == entity.level() && entity.pet().nearReturningOwner((LivingEntity) target)
                 && !(target instanceof Player player && player.isSpectator()) && !urgent();
@@ -902,6 +945,7 @@ public final class YukkuriSocial implements MotorOwner {
             stop();
             return;
         }
+        if (hatLook != null) { lookForHat(); return; }
         // The visible tool chooses the contact even before landing. The reaction needs footing.
         if (task == Task.TOOL && !entity.onGround()) return;
         var phase = contactPhase();
@@ -1629,5 +1673,6 @@ public final class YukkuriSocial implements MotorOwner {
         toyPushWait = toyUnreachable = toyOutOfSight = 0;
         triedStands.clear();
         itemTravel.stop();
+        if (hatLook != null) { hatLook.stop("social_ended"); hatLook = null; }
     }
 }
