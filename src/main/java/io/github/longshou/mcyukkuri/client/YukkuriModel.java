@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.motor.geom.BodyRollMath;
 import io.github.longshou.mcyukkuri.pose.Intensity;
 import io.github.longshou.mcyukkuri.pose.ClipBlend;
 import io.github.longshou.mcyukkuri.pose.BraidClearance;
+import io.github.longshou.mcyukkuri.pose.BrimTip;
 import io.github.longshou.mcyukkuri.pose.ContactBounds;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.pose.Overlays;
@@ -70,6 +71,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -164,17 +167,38 @@ public final class YukkuriModel {
         return looseBounds;
     }
 
+    private BrimTip brim;
+    private boolean brimChecked;
+    /** The worn hat's wide brim, null for a head without one. */
+    BrimTip brim(){
+        if(!brimChecked){brimChecked=true;brim=BrimTip.of(restVertices,ranges(part->part.name.startsWith("brim_")));}
+        return brim;
+    }
+    private final float[][] crowns=new float[2][];
+    /** The top of the hair with or without its ornament, seen by a neighbour's brim. A hat of its own never lies under another. */
+    float[] crown(boolean ornament){
+        int k=ornament?1:0;
+        if(crowns[k]==null){
+            int hat=hatFollowBone();
+            crowns[k]=BrimTip.crown(restVertices,ranges(part->WallYield.loose(part.name)&&part.anatomy.isEmpty()
+                    &&(accessoryPart(part)?ornament&&(hat<0||!descends(bindings[part.start].first(),hat)):true)));
+        }
+        return crowns[k];
+    }
+    private int[] ranges(Predicate<Part> chosen){
+        return parts.stream().filter(chosen).flatMapToInt(part->IntStream.of(part.start,part.count)).toArray();
+    }
+
     VertexConsumer evidenceBuffer(String part, VertexConsumer buffer) {
         if(drawEvidence==null&&wallClearance==null)return buffer;
-        if(buffer instanceof WallClearance.Tuck tuck)buffer=tuck.source();
+        buffer=WallClearance.source(buffer);
         if(drawEvidence!=null){
             String group=evidenceGroup(part);
             buffer=part.equals("braid_lock_root")||part.equals("braid_lock_root_outer")
                 ? drawEvidence.buffer(group,buffer,"root_ring") : drawEvidence.buffer(group,buffer);
         }
-        // The worn hat is rigid: a wall presses it aside, another yukkuri's body never deforms its brim.
         return wallClearance!=null&&WallYield.loose(part)
-                ? (evidenceGroup(part).equals("hat")?wallClearance.tuckWalls(buffer):wallClearance.tuck(buffer)):buffer;
+                ? (evidenceGroup(part).equals("hat")?wallClearance.cutAtWalls(buffer):wallClearance.tuck(buffer)):buffer;
     }
     private String evidenceGroup(String part) {
         for(var p:parts)if(p.name.equals(part)&&accessoryPart(p))return "hat";
@@ -183,7 +207,7 @@ public final class YukkuriModel {
     MultiBufferSource evidenceBuffers(String group, MultiBufferSource buffers) {
         var observed=drawEvidence==null?buffers:drawEvidence.buffers(group,buffers);
         var clearance=wallClearance;
-        return clearance!=null&&group.equals("hat")?type->clearance.tuckWalls(observed.getBuffer(type)):observed;
+        return clearance!=null&&group.equals("hat")?type->clearance.cutAtWalls(observed.getBuffer(type)):observed;
     }
 
     void poseFingerprint(String value) { poseFingerprint = value; }
@@ -325,6 +349,7 @@ public final class YukkuriModel {
     private Vector3f[] gripPoints;
     private boolean gripping,carrying,mouthHolding;
     private final Matrix4f mouthAttachment=new Matrix4f();
+    private float mouthFit=1;
     private final DishFit dishFit = new DishFit();
     private Vector3f dishTarget;
     private float dishRimWidth;
@@ -660,6 +685,8 @@ public final class YukkuriModel {
     public Matrix4f rootPose() { return new Matrix4f(world[rootBone()]); }
     /** Captured from the rendered lip surface before its expression patch is restored. */
     public Matrix4f mouthAttachmentPose() { return new Matrix4f(mouthAttachment); }
+    /** Size of her lips against a standard adult's (LipGrip.fit). */
+    float mouthFit() { return mouthFit; }
 
     Vector3f braidMealTip() {
         var root = java.util.Arrays.stream(bones).filter(bone -> bone.name().equals("hand_right")).findFirst().orElseThrow();
@@ -689,6 +716,7 @@ public final class YukkuriModel {
         Vector3f center=(found?grip.point():mouthPoint()).div(16);
         // A rigid object turns with the mouth, but lip closing must not squash that object.
         mouthAttachment.translationRotate(center,grip.rotation());
+        mouthFit=found?grip.fit():1;
     }
     /** Idle face distance from the root, measured from the selected mesh in blocks. */
     public float faceDepth() {
@@ -1391,7 +1419,6 @@ public final class YukkuriModel {
         if(Float.isFinite(boardingPitch)){
             Overlays.boarding(pose[rootBone()],boardingPitch,boardingRoll,boardingSquash,boardingYaw);
         }
-        if(accessory&&hatProp!=null)Overlays.basinHop(sampledClip,sampledTime,pose[rootBone()]);
         composeWorld();
         if(careContact){
             Overlays.care(contact,pose,world,rootBone(),!ToiletPresentation.rearCare(behavior),careAtRim,
@@ -1704,11 +1731,18 @@ public final class YukkuriModel {
         hairDrawn=track.state;
     }
 
+    private final float[] wornPose=new float[9];
     private void composeWorld(){
         int hat=hatFollowBone();
         var anchor=hatScale!=1&&hat>=0?HatGeometry.anchor():null;
+        boolean tips=wallClearance!=null&&hat>=0&&hatProp==null&&brim()!=null;
+        if(tips){
+            System.arraycopy(pose[hat],0,wornPose,0,9);
+            wallClearance.tipHat(brim,pose[hat],pose[rootBone()],1-hatInBraid);
+        }
         composer.world(pose,world,hat,hatScale,anchor,selfHatPose);
-        if(hatProp!=null)Overlays.basinHat(sampledClip,sampledTime,pose[rootBone()][3],world[bones[hat].parent],world[hat],hatScale,anchor);
+        if(tips)System.arraycopy(wornPose,0,pose[hat],0,9);
+        if(hatProp!=null)Overlays.basinHat(sampledClip,pose[rootBone()][3],world[bones[hat].parent],world[hat],hatScale,anchor);
     }
 
     /** Minimum y of the true body skin after the current root pose, in model units. */

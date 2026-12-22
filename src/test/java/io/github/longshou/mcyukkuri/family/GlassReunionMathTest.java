@@ -24,7 +24,7 @@ class GlassReunionMathTest {
 
     @Test
     void farChildPullsItsMotherAtOnce() {
-        // family_search south (att 60, fri 65, sc 20), child 8 blocks off behind a glass cube
+        // family_search_glass (att 60, fri 65, sc 20), child 8 blocks off behind a glass wall
         assertEquals(.56, calm(8.0, 0, 60, 65, 20), .01);
         assertTrue(GlassReunionMath.due(calm(8.0, 0, 60, 65, 20)));
         // family_search_pane (att 60, fri 70, sc 70), child 7 blocks off

@@ -34,7 +34,7 @@ import net.neoforged.neoforge.common.Tags;
 /** The land family search's one stop at a visible barrier. The motor owns the press and the ram; each stretch of body work is one
  *  {@link Leg} run by an {@link IntentRunner}, whose result is how the vigil learns it ended. */
 final class GlassVigil {
-    private enum Phase { APPROACH, PRESS, WAIT, RAM, CROSS, FAREWELL }
+    private enum Phase { APPROACH, PRESS, WAIT, MEET, RAM, CROSS, FAREWELL }
 
     /** One stretch of body actions run in order; the runner reports how it ended (DONE only when every action finished). */
     private static final class Leg implements Intent {
@@ -66,17 +66,22 @@ final class GlassVigil {
     private IntentRunner leg;
     private long deadline, ramAt;
     private int childSettledTicks;
+    private boolean childPressing;
     private String farewellReason;
     private static final int WEARY_TICKS=200;
 
     GlassVigil(FamilyLife family) { this.family=family; parent=family.entity(); }
     boolean active() { return child!=null; }
     boolean tracks(java.util.UUID id) { return child != null && child.getUUID().equals(id); }
-    boolean callingTo(YukkuriEntity target) { return child==target && phase==Phase.WAIT; }
+    boolean callingTo(YukkuriEntity target) { return child==target && (phase==Phase.WAIT || phase==Phase.MEET); }
     boolean finishing() { return active() && (phase==Phase.RAM || phase==Phase.CROSS || phase==Phase.FAREWELL); }
     String activity() {
-        if (phase==Phase.FAREWELL) return Behaviors.GLASS_FAREWELL;
-        return phase==Phase.WAIT ? watch() : Behaviors.SEARCH_FAMILY;
+        return switch (phase) {
+            case FAREWELL -> Behaviors.GLASS_FAREWELL;
+            case PRESS -> Behaviors.GLASS_WATCH;
+            case WAIT, MEET -> watch();
+            case APPROACH, RAM, CROSS -> Behaviors.SEARCH_FAMILY;
+        };
     }
 
     /** The watch shown between calls; it droops over the last seconds before the parent gives up. */
@@ -142,6 +147,7 @@ final class GlassVigil {
             return false;
         }
         if (ended) {
+            if (phase==Phase.MEET) { phase=Phase.WAIT; return true; }
             if (!done) {
                 if (phase==Phase.RAM) decline();
                 else if (phase==Phase.CROSS) { release(); return false; }
@@ -174,6 +180,10 @@ final class GlassVigil {
             // Let the last call of the vigil finish its line and gap before the goodbye is said.
             if (now>=deadline && !parent.quiet()) return true;
             farewell(now>=deadline?"vigil_elapsed":"night");
+        } else if (childCameToGlass()) {
+            // The child's face comes to the glass from its side: the parent leans in, and the two press cheek to cheek with the pane between.
+            var press=GlassPress.toward(parent,child);
+            if (press!=null) run(Phase.MEET,press);
         } else if (opening!=null && now>=ramAt) {
             // Let the child finish answering, reach its side of the pane and complete its glass press before breaking through.
             if (now<ramAt+120 && !childAtStand()) return true;
@@ -191,11 +201,19 @@ final class GlassVigil {
         int duration=400+3*p.attachment()+3*p.friendliness()+2*p.selfControl()+parent.getRandom().nextInt(201);
         deadline=now+duration;
         childSettledTicks=0;
+        childPressing=false;
         // Leave a speaking turn and an approach for the child. Boldness moves the decision between 10 and 30 seconds.
         ramAt=now+200+4*(100-p.boldness());
         GameplayLog.event(parent,"family","glass vigil started child={} block={} duration={} attachment={} friendliness={} selfControl={}",
                 child.getUUID(),glass,duration,p.attachment(),p.friendliness(),p.selfControl());
         family.call().beginGlass(child);
+    }
+
+    /** True on the tick the parent sees the child start pressing its face on the glass. */
+    private boolean childCameToGlass() {
+        boolean before=childPressing;
+        childPressing=child.motor().current() instanceof GlassPress;
+        return childPressing && !before;
     }
 
     private boolean panePresent() {

@@ -10,8 +10,10 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.function.Predicate;
 import java.util.zip.*;
 import org.joml.Matrix4f;
+import org.joml.Vector2f;
 import org.joml.Vector3f;
 
 /** Preview transport: core splice, clips, composition, care and skin; triangle normals for the software rasterizer. */
@@ -45,6 +47,10 @@ final class RenderPose implements Overlays.Contact {
     /** Limbs that give way to the request's "wall" (faces around the body axis in blocks, after its yaw), built on first use. */
     private WallYield wallYield;
     private boolean wallYieldBuilt;
+    /** The brim, the top of the hair, and how far neighbours standing "beside" this actor tip the hat this frame. */
+    private final BrimTip brim;
+    private final float[] crown;
+    private final Vector2f tip=new Vector2f();
     private SnugglePose snuggle;
     private LeashRing leashRing;
     private final IceShell iceShell = new IceShell();
@@ -90,10 +96,28 @@ final class RenderPose implements Overlays.Contact {
         var partList=data.getAsJsonArray("parts");int partCount=partList.size();
         var partNames=new String[partCount];var partStarts=new int[partCount];var partCounts=new int[partCount];
         for(int i=0;i<partCount;i++){var p=partList.get(i).getAsJsonObject();partNames[i]=p.get("name").getAsString();partStarts[i]=start(p);partCounts[i]=count(p);}
+        brim=BrimTip.of(rest,ranges(name->name.startsWith("brim_")));
+        crown=BrimTip.crown(rest,ranges(name->WallYield.loose(name)&&(brim==null||!OfflineModel.group(name).equals("hat"))));
         hair=HairReplay.of(data.get("id").getAsString(),bones,defaults,rest,bindings,partNames,partStarts,partCounts);
         blendFrom=new float[bones.length*9];
         clipBlend=new ClipBlend(bones,bindings,partList);
         retain=(index,point)->Skin.deformRetention(point,retention,body,overSkin.get(index));
+    }
+    private int[] ranges(Predicate<String> chosen){
+        var out=new ArrayList<Integer>();
+        for(var raw:data.getAsJsonArray("parts")){var p=raw.getAsJsonObject();
+            if((!p.has("anatomy")||p.get("anatomy").getAsString().isEmpty())&&chosen.test(p.get("name").getAsString())){out.add(start(p));out.add(count(p));}}
+        return out.stream().mapToInt(Integer::intValue).toArray();
+    }
+    /** Neighbours standing upright and turned the same way, each at an offset in model units from this actor. */
+    private void beside(JsonObject request) throws IOException {
+        tip.zero();
+        if(brim==null||!request.has("beside"))return;
+        float scale=request.get("scale").getAsFloat();
+        for(var raw:request.getAsJsonArray("beside")){
+            var peer=raw.getAsJsonObject();var at=Rig.floats(peer.getAsJsonArray("offset"));
+            brim.meet(registered(peer.get("id").getAsString()).crown,at[0]/scale,at[1]/scale,at[2]/scale,0,peer.get("scale").getAsFloat()/scale,tip);
+        }
     }
     private static int start(JsonObject p){return p.get("start").getAsInt();}
     private static int count(JsonObject p){return p.get("count").getAsInt();}
@@ -101,14 +125,14 @@ final class RenderPose implements Overlays.Contact {
         for (int i = 0; i < bones.length; i++) if (bones[i].name.equals(name)) return i;
         throw new IllegalArgumentException("Unknown attachment bone: " + name);
     }
-    private Matrix4f mouthAttachment(String mouthBone) {
+    private Matrix4f mouthAttachment(String mouthBone, boolean closed) {
         var grip = new LipGrip(world[bone(mouthBone)]);
         for (var raw : data.getAsJsonArray("parts")) {
             var part = raw.getAsJsonObject();
             if (part.get("name").getAsString().equals("face_mouth"))
                 for (int i = start(part); i < start(part) + count(part); i++) grip.include(skin(i));
         }
-        return new Matrix4f().translationRotate(grip.point(), grip.rotation());
+        return new Matrix4f().translationRotate(grip.point(), grip.rotation()).scale(closed ? grip.fit() : 1);
     }
     private Clips.Track itemTrack(JsonObject clip) {
         var item = clip.getAsJsonObject("props").getAsJsonObject("item");
@@ -179,9 +203,10 @@ final class RenderPose implements Overlays.Contact {
         } else {
             hatScale = 1;
         }
-        if(hatScale!=1)Overlays.basinHop(action,t,pose[root]);
+        if(request.has("held")&&request.getAsJsonObject("held").has("closed"))pose[bone(request.getAsJsonObject("held").get("mouthBone").getAsString())][7]*=LipGrip.HELD_HEIGHT;
+        if(brim!=null&&worn==null)brim.apply(pose[bone("hat_follow")],pose[root],1,tip);
         compose();
-        if(hatScale!=1)Overlays.basinHat(action,t,pose[root][3],world[bones[hat].parent],world[hat],hatScale,hatAnchor);
+        if(hatScale!=1)Overlays.basinHat(action,pose[root][3],world[bones[hat].parent],world[hat],hatScale,hatAnchor);
         if(hair!=null){hair.advance(clips.get(action),t,clock,motion);hair.apply(world,motion,clock==null?0:clock);updateFeatures();}
         var rear=anatomy!=null&&anatomy.rear()!=null?anatomy.rear().transform(world[root]):null;
         if(request.has("care")){
@@ -231,6 +256,8 @@ final class RenderPose implements Overlays.Contact {
             boolean isAcc=wantPaper&&accPrefixes.stream().anyMatch(origName::startsWith);
             boolean skipTent=origName.startsWith("face_")||origName.contains("puff");
             if (worn != null && replaced.stream().anyMatch(origName::startsWith)) continue;
+            // The wall itself hides what the game cuts off a rigid hat (WallCut).
+            boolean pressed=loose&&!OfflineModel.group(origName).equals("hat");
             for(int i=start;i<end;i++){var p=skin(i);if(yield&&wallYield!=null)wallYield.apply(i,p);
                 if(layered&&rear!=null)rear.transformPosition(p);
                 p.mul(scale);
@@ -242,7 +269,7 @@ final class RenderPose implements Overlays.Contact {
                     else{pMesh.add(tp.x);pMesh.add(tp.y);pMesh.add(tp.z);}
                 }
                 if(turn!=null)turn.transformPosition(p);
-                if(loose){float keep=WallYield.press(faces,p.x/16,p.y/16,p.z/16);p.x*=keep;p.z*=keep;}
+                if(pressed){float keep=WallYield.press(faces,p.x/16,p.y/16,p.z/16);p.x*=keep;p.z*=keep;}
                 int k=i*8;output[k]=p.x;output[k+1]=p.y;output[k+2]=p.z;output[k+3]=source[k+3];output[k+4]=source[k+4];}
             float layer=Skin.faceLayerLift(origName)*scale;
             if(layer>0){
@@ -292,7 +319,7 @@ final class RenderPose implements Overlays.Contact {
         if (request.has("held")) {
             var held = request.getAsJsonObject("held");
             Matrix4f matrix = switch (held.get("joint").getAsString()) {
-                case "mouth" -> mouthAttachment(held.get("mouthBone").getAsString());
+                case "mouth" -> mouthAttachment(held.get("mouthBone").getAsString(), held.has("closed"));
                 case "item" -> new Matrix4f().scale(16).mul(Overlays.item(bones, world, itemTrack(clip),
                         null, clips.get(action).time(t), 0)).scale(1 / 16f);
                 default -> throw new IllegalArgumentException("Unknown held prop joint");
@@ -486,6 +513,7 @@ final class RenderPose implements Overlays.Contact {
         if(request.get("op").getAsString().equals("release")){MODELS.remove(id);SOURCES.remove(id);return new JsonObject();}
         var model = registered(id);
         var partner = request.getAsJsonObject("partner");
+        model.beside(request);
         if (partner == null) return model.frame(request, null);
         if (request.has("vertexFormat")) partner.add("vertexFormat", request.get("vertexFormat"));
         var peer = registered(partner.get("id").getAsString());

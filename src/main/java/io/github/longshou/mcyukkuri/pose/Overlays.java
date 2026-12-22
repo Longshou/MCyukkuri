@@ -91,33 +91,22 @@ public final class Overlays {
         float forward=Math.max(0,(q-.4f)/.6f);forward=forward*forward*(3-2*forward);
         root[1]+=lift*rise;root[2]+=depth*forward;
     }
-    // After the roll's landing recoil, give the basin a full Marisa hop over nine ticks.
-    private static final float BASIN_TAKEOFF=1.35f, BASIN_FLIGHT=.45f;
-    public static void basinHop(String clip,float time,float[] root){
-        if(!clip.equals("supine_getup"))return;
-        float hop=Math.clamp((time-BASIN_TAKEOFF)/BASIN_FLIGHT,0,1);
-        root[1]+=3.6f*4*hop*(1-hop);
-    }
-    /** Roll the worn basin around the crown. Its rear rim slides on the ground until the head lifts it clear. */
-    public static void basinHat(String clip,float time,float pitch,Matrix4f head,Matrix4f hat,float scale,Vector3f anchor){
-        boolean rising=clip.equals("supine_getup");
-        if(!rising&&!clip.equals("supine_slide")&&!clip.equals("supine_struggle"))return;
-        // Follow the hop a tick late and reach the normal scaled seat two ticks after touchdown.
-        float settle=rising?Clips.smooth((time-BASIN_TAKEOFF-.05f)/(BASIN_FLIGHT+.05f)):0;
-        if(settle==1)return;
+    /**
+     * Roll the worn basin around the crown while its wearer lies on her back and rolls over. Its rear rim slides on the ground until
+     * the head lifts it clear. It is left pushed back over the crown: the braid pulls it straight afterwards ({@code hat_straighten}).
+     */
+    public static void basinHat(String clip,float pitch,Matrix4f head,Matrix4f hat,float scale,Vector3f anchor){
+        if(!clip.equals("supine_getup")&&!clip.equals("supine_slide")&&!clip.equals("supine_struggle"))return;
         // Keep the front clear of the eyes, letting the head turn under the basin as it rocks.
-        float angle=(31-.71f*pitch)*(1-settle)*Compose.DEGREES;
-        float seat=8.8f+(anchor.y+(9-anchor.y)*scale-8.8f)*settle;
+        float angle=(31-.71f*pitch)*Compose.DEGREES,seat=8.8f;
         hat.set(head).rotateX(angle);
         float back=(float)(anchor.z*Math.cos(angle)-9*Math.sin(angle));
         // The basin lip has 24 corners at y=8.1, .9 below the inner ring. Find the lowest corner after roll.
-        if(settle==0){
-            double step=Math.PI/12;
-            double low=Math.rint(Math.atan2(-hat.m01(),-hat.m21())/step)*step;
-            float drop=10.13f*scale*(float)(hat.m01()*Math.sin(low)+hat.m21()*Math.cos(low));
-            float floor=(hat.m31()+hat.m11()*(seat-.9f*scale)+drop-.001f)/-hat.m21();
-            back=Math.min(back,floor);
-        }
+        double step=Math.PI/12;
+        double low=Math.rint(Math.atan2(-hat.m01(),-hat.m21())/step)*step;
+        float drop=10.13f*scale*(float)(hat.m01()*Math.sin(low)+hat.m21()*Math.cos(low));
+        float floor=(hat.m31()+hat.m11()*(seat-.9f*scale)+drop-.001f)/-hat.m21();
+        back=Math.min(back,floor);
         hat.translate(0,seat,back).scale(scale).translate(0,-9,-anchor.z);
     }
     /** Per-rig scratch: the extracted call boundary must not add escaping per-frame quaternions. */

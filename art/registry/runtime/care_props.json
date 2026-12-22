@@ -40,7 +40,10 @@
     "cardboard_shelter",
     "forest_burrow",
     "personal_leaf_nest",
-    "bedding_bundle"
+    "bedding_bundle",
+    "mouth_grass",
+    "mouth_leaves",
+    "mouth_wheat"
   ],
   "removed": [
     "food_bowl_garbage"

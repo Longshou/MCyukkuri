@@ -4396,7 +4396,7 @@
       ]
     },
     "behavior_glass_watch": {
-      "name": ["隔着玻璃守望", "蹲着隔玻璃看，时而含泪困惑"],
+      "name": ["隔着玻璃守望", "蹲着隔玻璃含泪看着对面，应答后一起把脸贴上去"],
       "loop": true,
       "steps": [
         {
@@ -4406,7 +4406,7 @@
           "faces": [
             [
               0,
-              "confused_small"
+              "teary"
             ]
           ]
         }

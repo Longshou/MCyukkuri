@@ -64,8 +64,8 @@ final class ChildCall {
     private boolean hopped;
     private YukkuriEntity glassParent;
     private Walk glassApproach;
-    /** Its glass approach just arrived: the next answer tick presses its face on the pane once. */
-    private boolean atStand;
+    /** It reached its side of the pane, and it has pressed its face on it since its last answer. */
+    private boolean atStand, pressed;
     /** The turn and the answering hop belong to the call while a phase runs. */
     private final MotorOwner body = new MotorOwner() {
         @Override public String ownerId() { return "family_call"; }
@@ -427,6 +427,7 @@ final class ChildCall {
         }
         phase = Phase.ANSWER;
         ticks = 0;
+        pressed = false;
         if (glassParent == null || glassParent != previous) hopped = false;
         if (glassApproach == null || e.motor().current() != glassApproach) {
             SurfaceApproach.halt(e);
@@ -460,9 +461,9 @@ final class ChildCall {
             if (!hopped) {
                 hopped=true;
                 if (glassApproach!=null) e.motor().run(body,glassApproach);
-            } else if (atStand) {
-                // At its side of the pane with the parent just beyond: it squashes its face on the glass once.
-                atStand=false;
+            } else if (atStand && !pressed) {
+                // At its side of the pane with the parent just beyond: after each answer it squashes its face on the glass once.
+                pressed=true;
                 var press=GlassPress.toward(e,glassParent);
                 if (press!=null) e.motor().run(body,press);
             }

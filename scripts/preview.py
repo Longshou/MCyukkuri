@@ -399,12 +399,15 @@ def render_strip(args, stage, times, before=False, unyielded=False):
                 images = [(src_assets/'textures/entity'/model/(face+'.png'),None,[0,0],[1,1]) for face in names]
         a['slots'] = list(range(len(textures), len(textures)+len(images)))
         textures.extend(images)
-        # The main actor's worn prop hat (--hat-prop, at its --hat-form size) or the hull it sits in (--hull): prop meshes posed by
-        # the render job, each part on its own atlas slot. A --before side wears and sits in its own checkout's props.
+        # The main actor's worn prop hat (--hat-prop, at its --hat-form size), the prop between its lips (--mouth-prop) or the hull it
+        # sits in (--hull): prop meshes posed by the render job, each part on its own atlas slot. A --before side wears and sits in
+        # its own checkout's props.
         if index == 0 and not prop:
             props = []
             if getattr(args, 'hat_prop', None):
                 props.append(('hat', args.hat_prop, dict(mesh=args.hat_prop, form=args.hat_form)))
+            if getattr(args, 'mouth_prop', None):
+                props.append(('held', args.mouth_prop, {}))
             if getattr(args, 'hull', None):
                 presentation = source_root/'src/main/resources/assets/mcyukkuri/yukkuri_presentation'
                 bounds = read(presentation/f'hull_bounds/{args.hull}.json')
@@ -1918,6 +1921,7 @@ def parser():
             p.add_argument('--ice-shell', action='store_true', help='wrap the live-fitted bevelled cold-stiff ice shell around each model')
             p.add_argument('--ice-crack', type=int, default=0, choices=(0, 1, 2, 3), help='chisel crack stage 0..3 on --ice-shell')
             p.add_argument('--ice-growth', type=float, default=1.0, help='ice shell growth fraction 0..1 on --ice-shell')
+            p.add_argument('--mouth-prop', help='prop mesh held between the lips, mouth closed on it (e.g. mouth_grass)')
             p.add_argument('--hat-prop', help='worn prop hat drawn on hat_follow in place of the model hat (e.g. aquatic_basin_hat)')
             p.add_argument('--hat-form', default='aquatic_marisa', help='hat_vessel.json scale form of --hat-prop')
             p.add_argument('--hull', help='seat the model on the captain seat of this hull_bounds form (e.g. aquatic_basin_hat_turned), own hat hidden')
@@ -2044,6 +2048,7 @@ def parser():
     vd.add_argument('--ice-shell', action='store_true', help='wrap the live-fitted bevelled cold-stiff ice shell around each model')
     vd.add_argument('--ice-crack', type=int, default=0, choices=(0, 1, 2, 3), help='chisel crack stage 0..3 on --ice-shell')
     vd.add_argument('--ice-growth', type=float, default=1.0, help='ice shell growth fraction 0..1 on --ice-shell')
+    vd.add_argument('--mouth-prop', help='prop mesh held between the lips, mouth closed on it (e.g. mouth_grass)')
     vd.add_argument('--hat-prop', help='worn prop hat drawn on hat_follow in place of the model hat (e.g. aquatic_basin_hat)')
     vd.add_argument('--hat-form', default='aquatic_marisa', help='hat_vessel.json scale form of --hat-prop')
     vd.add_argument('--hull', help='seat the model on the captain seat of this hull_bounds form (e.g. aquatic_basin_hat_turned), own hat hidden')

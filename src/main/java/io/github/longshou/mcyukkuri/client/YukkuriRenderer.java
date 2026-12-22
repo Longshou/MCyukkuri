@@ -41,11 +41,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -454,9 +452,10 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                     PropModels.center(houseProp,pose,false);
                     PropModels.render(houseProp,8,pose,buffers,packedLight,overlay);pose.popPose();continue;
                 }
-                if(heldIndex==1&&(held.is(ItemTags.LEAVES)||held.is(Items.SHORT_GRASS)||held.is(Items.WHEAT))){
-                    HeldItemPresentation.bedding(pose);
-                    PropModels.render("bedding_bundle",0,pose,buffers,packedLight,overlay);pose.popPose();continue;
+                String mouthful=HeldItemPresentation.mouthful(held);
+                if(mouthful!=null){
+                    float fit=model.mouthFit();pose.scale(fit,fit,fit);
+                    PropModels.render(mouthful,0,pose,buffers,packedLight,overlay);pose.popPose();continue;
                 }
                 if(heldIndex==0&&Consumables.oral(held)){
                     String serving=Consumables.water(held)?"water_serving":switch(Consumables.kind(held)){

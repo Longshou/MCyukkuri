@@ -5,10 +5,13 @@ import io.github.longshou.mcyukkuri.body.PaperCeiling;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
+import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
 import io.github.longshou.mcyukkuri.human.GarbageBinBlock;
+import io.github.longshou.mcyukkuri.pose.BrimTip;
 import io.github.longshou.mcyukkuri.pose.SnugglePose;
+import io.github.longshou.mcyukkuri.pose.WallCut;
 import io.github.longshou.mcyukkuri.pose.WallYield;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,10 +26,12 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import org.joml.Matrix4f;
+import org.joml.Vector2f;
 import org.joml.Vector3f;
 
-/** The block collision faces beside a body, measured each frame: its headwear and loose parts are drawn on their free side
- *  ({@link WallYield}), while the body keeps its own collision box. */
+/** The block collision faces beside a body, measured each frame: its loose parts are drawn on their free side ({@link WallYield}),
+ *  its rigid headwear ends at a wall ({@link WallCut}) and tips up over a neighbour's head ({@link BrimTip}), while the body
+ *  keeps its own collision box. */
 final class WallClearance {
     private double[] boxes = new double[48];
     private int boxCount;
@@ -38,7 +43,11 @@ final class WallClearance {
     private double paperCeiling;
     private float originX, originY, originZ;
     private float low, high;
-    private final Tuck tuck = new Tuck(false), wallTuck = new Tuck(true);
+    private final Tuck tuck = new Tuck();
+    private final WallCut walls = new WallCut();
+    private final Cut cut = new Cut();
+    private BrimTip brim;
+    private final Vector2f tip = new Vector2f();
 
     static WallYield.Bounds bounds(YukkuriView entity, YukkuriModel model) {
         double scale = entity.getScale() * entity.growthScale();
@@ -86,6 +95,7 @@ final class WallClearance {
         var collisions = new BlockCollisions<>(entity.level(), source, sweep, false, collectShape);
         while (collisions.hasNext()) collisions.next();
         faces.clear();
+        walls.clear();
         low = Float.POSITIVE_INFINITY;
         high = Float.NEGATIVE_INFINITY;
         for (int i = 0; i < boxCount; i += 6) {
@@ -101,18 +111,24 @@ final class WallClearance {
             if (distance >= reach || minY >= bodyTop && !wallBelow(px, pz, bodyTop)) continue;
             add(new WallYield.Face((float)(x / distance), (float)(z / distance), (float)Math.max(0, distance - 1.0 / 1024),
                     (float)(minY - feetY), (float)(maxY - feetY)));
+            walls.add((float)(minX - feetX), (float)(minY - feetY), (float)(minZ - feetZ),
+                    (float)(maxX - feetX), (float)(maxY - feetY), (float)(maxZ - feetZ));
         }
+        tip.zero();
         if (projection != null) {
+            brim = Headwear.visualJunk(entity.visibleHeadwear()) == null && ParentCarry.riders(entity, ParentCarry.Hold.BRIM).isEmpty()
+                    ? model.brim() : null;
             int partner = entity.nuzzlePartnerId();
             if (partner < 0) partner = projection.lastPartner;
             var peer = partner < 0 ? null : entity.yukkuriView(partner);
             if (peer != null && PoseNeighbors.projection(peer) != null) partnerFace(entity, peer, mover, partial, bounds);
             if (entity.usesCrowdSpacing()) PoseNeighbors.crowdFaces(source, partial, bounds, this, partner);
+            projection.tipHat(tip, entity.level().getGameTime() + (double)partial);
         }
         originX = origin.m30();
         originY = origin.m31();
         originZ = origin.m32();
-        return faces.isEmpty() && !Double.isFinite(paperCeiling) ? null : this;
+        return faces.isEmpty() && !Double.isFinite(paperCeiling) && tip.x == 0 && tip.y == 0 ? null : this;
     }
 
     private Boolean collectShape(BlockPos pos, VoxelShape shape) {
@@ -200,7 +216,16 @@ final class WallClearance {
         double own = bodyReach(entity, partial, toward.x, toward.z) * (entity.growthScale() * entity.getScale());
         double theirs = bodyReach(peer, partial, -toward.x, -toward.z) * (peer.growthScale() * peer.getScale());
         var face = WallYield.passingFace(delta.x, delta.y, delta.z, own, theirs, ownBounds, peerBounds);
-        if (face != null) add(face);
+        if (face == null) return;
+        add(face);
+        if (brim == null) return;
+        // The neighbour in the wearer's frame, in the wearer's model units.
+        double yaw = Math.toRadians(Mth.rotLerp(partial, entity.previousBodyYaw(), entity.bodyYaw()) - 180);
+        double peerYaw = Math.toRadians(Mth.rotLerp(partial, peer.previousBodyYaw(), peer.bodyYaw()) - 180);
+        double scale = entity.growthScale() * entity.getScale(), units = 16 / scale, cos = Math.cos(yaw), sin = Math.sin(yaw);
+        brim.meet(YukkuriModel.get(peer.assetId()).crown(peer.hasVisibleAccessory()),
+                (float)((delta.x * cos + delta.z * sin) * units), (float)(delta.y * units), (float)((delta.z * cos - delta.x * sin) * units),
+                (float)(peerYaw - yaw), (float)(peer.growthScale() * peer.getScale() / scale), tip);
     }
 
     private static double bodyReach(YukkuriView entity, float partial, double x, double z) {
@@ -229,26 +254,29 @@ final class WallClearance {
         return tuck;
     }
 
-    /** Rigid headwear yields to block walls only, never to the body of another yukkuri: it keeps its shape and its texture
-     *  where flesh would give way. */
-    VertexConsumer tuckWalls(VertexConsumer source) {
-        wallTuck.source = source;
-        return wallTuck;
+    /** Rigid headwear keeps its shape: it ends at a block wall, and never gives way to the body of another yukkuri. */
+    VertexConsumer cutAtWalls(VertexConsumer source) {
+        if (walls.isEmpty()) return source;
+        cut.source = source;
+        return cut;
     }
 
-    void finishDraw() { tuck.source = null; wallTuck.source = null; }
+    /** Degrees the brim tips up toward x and z of the wearer's own frame, over the neighbours it meets. */
+    void tipHat(BrimTip brim, float[] hat, float[] body, float share) { brim.apply(hat, body, share, tip); }
 
-    final class Tuck implements VertexConsumer {
-        private final boolean wallsOnly;
+    /** The buffer below any of this class's own wrappers. */
+    static VertexConsumer source(VertexConsumer buffer) {
+        return buffer instanceof Tuck tuck ? tuck.source : buffer instanceof Cut cut ? cut.source : buffer;
+    }
+
+    void finishDraw() { tuck.source = null; cut.source = null; }
+
+    private final class Tuck implements VertexConsumer {
         private VertexConsumer source;
-
-        Tuck(boolean wallsOnly) { this.wallsOnly = wallsOnly; }
-
-        VertexConsumer source() { return source; }
 
         @Override public VertexConsumer addVertex(float x, float y, float z) {
             float side = x - originX, front = z - originZ, height = y - originY;
-            float fraction = height < low || height > high ? 1 : WallYield.press(faces, side, height, front, wallsOnly);
+            float fraction = height < low || height > high ? 1 : WallYield.press(faces, side, height, front);
             source.addVertex(originX + side * fraction, y, originZ + front * fraction);
             return this;
         }
@@ -258,5 +286,56 @@ final class WallClearance {
         @Override public VertexConsumer setUv1(int u, int v) { source.setUv1(u, v); return this; }
         @Override public VertexConsumer setUv2(int u, int v) { source.setUv2(u, v); return this; }
         @Override public VertexConsumer setNormal(float x, float y, float z) { source.setNormal(x, y, z); return this; }
+    }
+
+    /** Collects each quad (its normal comes last) and passes on what is left of it in front of the walls. */
+    private final class Cut implements VertexConsumer {
+        private final float[] quad = new float[4 * WallCut.STRIDE];
+        private final WallCut.Sink sink = this::emit;
+        private VertexConsumer source;
+        private int corner, r, g, b, a, overlayU, overlayV, lightU, lightV;
+
+        @Override public VertexConsumer addVertex(float x, float y, float z) {
+            int k = corner * WallCut.STRIDE;
+            quad[k] = x - originX;
+            quad[k + 1] = y - originY;
+            quad[k + 2] = z - originZ;
+            return this;
+        }
+
+        @Override public VertexConsumer setColor(int r, int g, int b, int a) { this.r = r; this.g = g; this.b = b; this.a = a; return this; }
+        @Override public VertexConsumer setUv(float u, float v) {
+            quad[corner * WallCut.STRIDE + 3] = u;
+            quad[corner * WallCut.STRIDE + 4] = v;
+            return this;
+        }
+        @Override public VertexConsumer setUv1(int u, int v) { overlayU = u; overlayV = v; return this; }
+        @Override public VertexConsumer setUv2(int u, int v) { lightU = u; lightV = v; return this; }
+        @Override public VertexConsumer setNormal(float x, float y, float z) {
+            int k = corner * WallCut.STRIDE;
+            quad[k + 5] = x;
+            quad[k + 6] = y;
+            quad[k + 7] = z;
+            if (++corner == 4) {
+                corner = 0;
+                walls.cut(quad, 4, sink);
+            }
+            return this;
+        }
+
+        /** A convex polygon as quads; the last one repeats a corner where the count is odd. */
+        private void emit(float[] vertices, int count) {
+            for (int first = 1; first + 1 < count; first += 2) {
+                corner(vertices, 0);
+                corner(vertices, first);
+                corner(vertices, first + 1);
+                corner(vertices, Math.min(first + 2, count - 1));
+            }
+        }
+        private void corner(float[] v, int index) {
+            int k = index * WallCut.STRIDE;
+            source.addVertex(originX + v[k], originY + v[k + 1], originZ + v[k + 2]).setColor(r, g, b, a).setUv(v[k + 3], v[k + 4])
+                    .setUv1(overlayU, overlayV).setUv2(lightU, lightV).setNormal(v[k + 5], v[k + 6], v[k + 7]);
+        }
     }
 }

@@ -117,6 +117,7 @@ write(RUN/'data/mcyukkuri/shelters/forest_burrow.json',{'units_per_block':16,'ou
 # Self-built nests (wild yukkuri) are authored in the care-props kit with vanilla texture references (wild.py).
 
 import wild as care_wild
+import mouthfuls as care_mouthfuls   # the same plants bitten off and held between the lips (client/HeldItemPresentation.mouthful)
 KIT_NESTS=('forest_burrow','personal_leaf_nest','bedding_bundle')
 def export_kit(prop):
     name=prop.name;mesh=prop.mesh();texture=prop.png()
@@ -143,6 +144,7 @@ def export_carton(level):
     return mesh
 for _level,_name in enumerate(('cardboard_shelter','cardboard_shelter_damp','cardboard_shelter_soaked')):exports[_name]=export_carton(_level)
 for _name in KIT_NESTS:exports[_name]=export_kit(care_wild.WILD[_name]())
+for _name,_author in care_mouthfuls.MOUTHFULS.items():exports[_name]=export_kit(_author())
 write(RUN/'assets/mcyukkuri/yukkuri_props/shelters-index.json',{name:{} for name in exports})
 manifest={'status':'pending_user_confirmation','authoring':'build.py','coordinate_system':'16 units/block, +Z entrance, origin center floor','sources':[{'url':'http://blog.livedoor.jp/yukkuri_anko/archives/29803869.html','observed':'Battered cardboard shelter with an opening; original new mesh and texture.'},{'source':'User ecological correction, 2026-09-13','observed':'Existing cave or pit; only loose leaves and a few thin entrance twigs. No constructed earth walls, roof, arch or bindings. Previous mound interpretation rejected.'}],'exports':{name:{'mesh_sha256':sha(OUT/(name+'.json')),'editable_sha256':sha(OUT/(name+'.bbmodel')),'texture_sha256':sha(OUT/(name+'.png'))} for name in exports}}
 previous=json.loads((HERE/'manifest.json').read_text(encoding='utf-8')) if (HERE/'manifest.json').exists() else {}

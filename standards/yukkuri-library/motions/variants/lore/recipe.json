@@ -24,7 +24,7 @@
     "offering": {"clips": ["offer_plea", "offer_split"], "braid_follow": true},
     "predator-pin": {"clips": ["pinned_struggle"], "braid_follow": true},
     "brim-huddle": {"clips": ["kid_brim_huddle"], "braid_follow": true},
-    "knockdown": {"clips": ["supine_slide", "supine_struggle", "supine_getup"]},
+    "knockdown": {"clips": ["supine_slide", "supine_struggle", "supine_getup", "hat_straighten"]},
     "aquatic": {"clip_source": "aquatic_tools.py", "clip_field": "EXPORT_CLIPS"}
   },
   "status": "pending_user_review",
@@ -9059,6 +9059,28 @@
         "after supine_slide, getting back up (future wiring package; first caller pred_tease_swat)"
       ]
     },
+    "hat_straighten": {
+      "label": "辫子扶正帽子",
+      "duration": 2.2,
+      "loop": false,
+      "requires": ["aquatic_marisa"],
+      "hat": {
+        "variant": "aquatic", "role": "straighten",
+        "pitch": 31, "seat": 8.8,
+        "pitch_keys": [[0, 31], [0.62, 31], [0.72, 32.5], [1.02, 13], [1.12, 15.5], [1.22, 15.5], [1.46, -3], [1.58, 1], [1.66, 0]],
+        "roll_keys": [[0, 0], [0.7, 0], [1.02, -6], [1.22, -4.5], [1.46, 1], [1.6, 0]],
+        "grip_angle": 30, "grip": [14.9, 7.3], "leave": [1.0, 3.0], "arrive": [-0.8, 2.6], "lag": 0.14,
+        "tuft_keys": [[0.05, -90], [0.5, 40], [0.68, 128], [1.66, 128], [1.8, 40], [2.12, -90]]
+      },
+      "phases": {"reach": [0.02, 0.62], "pull": [0.72, 1.16], "pull_again": [1.2, 1.62], "back": [1.7, 2.18]},
+      "bow": -6,
+      "side_lean": -3,
+      "dip": 0.03,
+      "faces": [[0, 2.2, "teary"]],
+      "markers": {"grip": 0.68, "straight": 1.46, "release": 1.7, "braid_busy": 0.2, "braid_free": 1.7},
+      "lore": "Project design (user 12-20 on the get-up of the aquatic Marisa: 需要有辫子把帽子扶正的过程没展示): she is up again, her big hat still pushed back the way she lay on it. Her braid swings out under the raised brim, folds its tuft over the edge and pulls it down in two tugs, bowing into each; the hat moves only while the braid holds it. Teary throughout: she has just been knocked over.",
+      "triggers": ["after supine_getup, when the hat she wears was pushed back"]
+    },
     "turn_away_tearful": {
       "label": "背身回望",
       "duration": 6.0,
@@ -9369,6 +9391,7 @@
       "hat_on_aq",
       "hat_off_self_aq",
       "hat_on_self_aq",
+      "hat_straighten",
       "aquatic_hat_care",
       "bank_beckon",
       "water_beckon",

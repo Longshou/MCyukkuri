@@ -1855,10 +1855,11 @@ next(s for s in S if s.id == 'aftermath_depletion').smoke['gating_checks'] = ('E
 _smoke('growth', 200, [r'\[growth\][^\n]* stage=BABY -> JUVENILE', r'\[growth\][^\n]* age boundary [^\n]*subadult=true',
                        r'\[growth\][^\n]* stage=JUVENILE -> ADULT', r'\[growth\][^\n]* age boundary [^\n]*elder=true',
                        r'\[growth\][^\n]* lifespan reached'])
-_smoke('family_search', 7200, [r'\[family\][^\n]* child search reunited', r'\[family\][^\n]* parent dismissed ',
-                               r'\[family\][^\n]* child call started ', r'\[family\][^\n]* child heard parent call ',
-                               r'\[family\][^\n]* glass vigil started ', r'\[family\][^\n]* glass farewell '])
+_smoke('family_search', 7200, [r'\[family\][^\n]* child search reunited', r'\[family\][^\n]* child call started '])
 next(s for s in S if s.id == 'family_search').smoke['verify'] = _family_call_verify
+_smoke('family_search_glass', 2400, [r'\[family\][^\n]* glass vigil started ', r'\[family\][^\n]* glass farewell ',
+                                     r'\[family\][^\n]* parent dismissed '])
+next(s for s in S if s.id == 'family_search_glass').smoke['verify'] = _family_glass_verify
 _smoke('family_search_pane', 2400, [r'\[family\][^\n]* glass vigil started ', r'\[action\][^\n]* break id=bash ',
                                     r'\[family\][^\n]* child search reunited '])  # glass crossed is optional (the ordered check keeps its place)
 next(s for s in S if s.id == 'family_search_pane').smoke['verify'] = _family_pane_verify

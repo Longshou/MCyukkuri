@@ -113,7 +113,7 @@
 - 程序弯辫只剩 `BraidPose.reach`：救援取幼（`BraidFetch` 的 `REACH`／`HOLD`）、低位俯身、`braid_head_take` 与辫子夹着的幼油。解算是 `motor/geom/BraidChain`：圆弧、各节保长、相邻两节转角不超过 40°，过近继续折叠、过远伸直，弯向模型前方并略向下；权重按片段 `contact` 标记缓入。
 - 帽子在辫梢上只在片段 `grip`～`release` 之间（`setHatInBraid`），两端停在片段给的位置，不同时出现在两处。
 - 持物：`braid_item_hold` 是陆上持物叠加姿态（船上用 `boat_paddle` 首帧）；配方 `braid_use` 列出辫子自己在干活的片段，这些片段不叠持物，物品若片段没有自己的 `props.item` 就收在帽里不画；一次性片段用 `braid_busy`／`braid_free` 标记与持物姿态交接。没有持物片段的形态把物品画在嘴上（`braidKeepsStack`）。
-- 避墙：`WallYield` 让空闲的辫子绕辫根转到贴脸颊为止；正在干活（夹取、够取、持物、托帽、`braid_use` 片段）的辫子只被压平，不改姿势。
+- 避墙：`WallYield` 让空闲的辫子绕辫根转到贴脸颊为止（硬帽子不参与，见 `WallCut`、`BrimTip`）；正在干活（夹取、够取、持物、托帽、`braid_use` 片段）的辫子只被压平，不改姿势。
 - 身体朝向用服务端同步的 `BODY_YAW`，辫侧放下点才画在真实的辫侧。
 
 ## 4. 接触与入水
@@ -131,7 +131,8 @@
 ## 5. 种族适配
 
 - 仰面滑行、挣扎与起身（`supine_slide`、`supine_struggle`、`supine_getup`）时世界向下对应身体局部 `+Z`。魔理沙单辫由 `lore/author.py:supine_braid` 沿头侧向后垂，转动中段让发梢贴地拖行，按实际蒙皮最低点限制辫根后移；被炉形的辫子被围裙前缘挡住，只能小幅后弯。挣扎每圈首尾都用滑行末帧的俯仰和压缩量，使辫根与发梢在换段时保持原位。翻身时让上段沿脸颊外弧收回，直线收回会切进脸颊。灵梦鬓发与帕秋莉长颊发仍随发束物理解算，单骨侧发随身体转动。
-- 水生魔理沙共用魔理沙的身体和辫子片段。核对仰面动作时用 `--model marisa --hat-prop aquatic_basin_hat --hat-form aquatic_marisa`，低机位正面看泪脸，侧面看辫根与帽檐的间隙。游戏与离线预览共用 `Overlays.basinHop` 和 `basinHat`，仰躺时后檐贴地，起身后轻跳一下，帽檐跟着回正，收尾与待机帽位一致。
+- 水生魔理沙共用魔理沙的身体和辫子片段。核对仰面动作时用 `--model marisa --hat-prop aquatic_basin_hat --hat-form aquatic_marisa`，低机位正面看泪脸，侧面看辫根与帽檐的间隙。游戏与离线预览共用 `Overlays.basinHat`，仰躺时后檐贴地，起身后帽子仍被推在脑后。
+- 辫子扶帽（`hat_straighten`，`lore/hat.py:compile_straighten`）：帽子只在辫梢扣住帽檐期间移动，辫梢每个采样都钉在帽檐同一点上，看上去才是辫子推的。帽檐是大平板，够到帽檐上方时走弧线求解会从板中穿过；辫链改沿贝塞尔曲线从檐下绕过檐边，发梢折在檐上。伸长靠把各节分开（`position` 轨道，最多 1.30 倍），发束大小不变。歪帽的起始姿态与 `basinHat` 的收尾同一公式，换段不跳。
 
 - 按用户 2026-11-27 验收口径，**翻垃圾桶与水中扑腾的发束／尾部适配严格按种族分工**：
   - **魔理沙**（`marisa`、`marisa_face`、`marisa_tsumuri`；`house_marisa` 仅水中扑腾）：7 骨单辫链（`braid_chain`），`bin_nose_in` 用 `braid_keys`（`root_weight` + `tip_curl`），`water_flail`／`water_struggle` 用 `hair_chain_keys`。被炉／稀发／豆形魔理沙留在嘴／纯身体路线。

@@ -20,8 +20,9 @@ import net.minecraft.world.phys.Vec3;
  * <p>Serves both player-driven rolling ({@link io.github.longshou.mcyukkuri.interaction.OperationLife.Pose#ROLL}) and
  * external knock-downs (e.g. {@link io.github.longshou.mcyukkuri.predator.PredatorPlay} wing swats):
  * axis-aligned rolling along the true world travel heading; for a knock-down, an airborne tumble aimed at the supine pose at
- * relative yaw 180 (face up, base toward the body's facing), a grounded settle onto that pose, then the authored three-step
- * sequence (supine slide, N-1 failed struggle cycles chosen from the body's stats, and the successful get-up). A player-driven
+ * relative yaw 180 (face up, base toward the body's facing), a grounded settle onto that pose, then the authored
+ * sequence (supine slide, N-1 failed struggle cycles chosen from the body's stats, the successful get-up, and the braid
+ * straightening a wide hat the lying body pushed back). A player-driven
  * roll still settles to the nearest upright multiple of 360°.
  */
 public final class BodyRoll {
@@ -29,7 +30,7 @@ public final class BodyRoll {
     public static final SyncSlot<CompoundTag> STATE = new SyncSlot<>(EntityDataSerializers.COMPOUND_TAG, CompoundTag::new);
 
     private enum Mode { NONE, OPERATION, KNOCK_TUMBLE, KNOCK_SETTLE, SETTLING, SUPINE }
-    private enum Supine { SLIDE, STRUGGLE, GETUP }
+    private enum Supine { SLIDE, STRUGGLE, GETUP, STRAIGHTEN }
 
     /** Supine slide speed decay per tick (the server owns the ground travel; the clip rests by 0.90 s). */
     private static final double SLIDE_FRICTION = 0.80;
@@ -325,7 +326,13 @@ public final class BodyRoll {
                 if (supineTicks >= struggleTicks) beginGetup();
             }
             case GETUP -> {
-                if (supineTicks >= ClipMarkers.of(YukkuriAction.SUPINE_GETUP.id()).length()) stop("recovered");
+                if (supineTicks >= ClipMarkers.of(YukkuriAction.SUPINE_GETUP.id()).length()) {
+                    if (hatPushedBack()) beginStraighten();
+                    else stop("recovered");
+                }
+            }
+            case STRAIGHTEN -> {
+                if (supineTicks >= ClipMarkers.of(YukkuriAction.HAT_STRAIGHTEN.id()).length()) stop("recovered");
             }
         }
     }
@@ -364,6 +371,16 @@ public final class BodyRoll {
         entity.holdKnockdown(YukkuriAction.SUPINE_GETUP);
         GameplayLog.event(entity, "motor", "body supine getup start cause={} attempts={} failed={}",
                 cause, attempts, attempts - 1);
+    }
+
+    /** The wide prop hat is rolled back over the crown while its wearer lies on it (pose/Overlays.basinHat); a fitted hat stays put. */
+    private boolean hatPushedBack() { return entity.life().custody().worn() && entity.subspeciesKind().hatProp() != null; }
+
+    private void beginStraighten() {
+        supine = Supine.STRAIGHTEN;
+        supineTicks = 0;
+        entity.holdKnockdown(YukkuriAction.HAT_STRAIGHTEN);
+        GameplayLog.event(entity, "motor", "body hat straighten start cause={}", cause);
     }
 
     private void tickSettle() {

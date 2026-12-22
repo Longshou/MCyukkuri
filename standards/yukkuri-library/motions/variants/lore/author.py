@@ -3172,7 +3172,8 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
                 out[name] = saved
                 continue
         if 'hat' in c:  # the braid works the hat (hat.py): its own root, hat and braid tracks
-            tracks, worst = (hat['compile_hold'](model, cfg, root, ground, height, c) if 'phases' not in c or not c['phases']
+            tracks, worst = (hat['compile_straighten'](model, cfg, root, ground, height, c) if c['hat']['role'] == 'straighten'
+                             else hat['compile_hold'](model, cfg, root, ground, height, c) if 'phases' not in c or not c['phases']
                              else hat['compile_hat'](model, cfg, root, ground, height, name, c))
             if isinstance(worst, dict) and 'ground' in worst:
                 print(f"  {name} ({ident}): hat lowest {worst['ground']:.2f} above her feet while it swings (carry phase)", flush=True)

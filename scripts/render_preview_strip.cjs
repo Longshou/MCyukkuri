@@ -20,7 +20,7 @@ const revised=(id,model)=>{
 const facePath=path.join(assets,'yukkuri_presentation/face_library.json');
 const faces=fs.existsSync(facePath)?read(facePath):null;
 const livingPath=path.join(assets,'yukkuri_presentation/living.json');
-const living=fs.existsSync(livingPath)?read(livingPath).variants:{};
+const livingFile=fs.existsSync(livingPath)?read(livingPath):{variants:{}},living=livingFile.variants;
 const actors=job.actors.map(a=>{
  const model=read(a.path);
  if(!a.prop&&faces)model.expression_patches={...model.expression_patches,...faces.models[a.id].expression_patches};
@@ -33,6 +33,8 @@ const actors=job.actors.map(a=>{
   pose.wornHat={scale:fit.scale,anchor:fit.anchor,accessories:living[a.id].accessory_prefixes};
   a.hat.model=read(a.hat.path);
  }
+ // Held between the lips: the mouth closes on it as in the game (YukkuriModel.setMouthHolding).
+ if(pose&&a.held){pose.heldProp={joint:'mouth',mouthBone:livingFile.mouth_bone,closed:true};a.held.model=read(a.held.path);}
  // Seated in a hull (the hat boat): the hull prop at its hull_bounds scale, the rider's feet on the captain seat (aquatic_paddle_preview).
  if(pose&&a.hull){
   const bounds=read(path.join(assets,'yukkuri_presentation/hull_bounds',a.hull.form+'.json'));
@@ -60,6 +62,8 @@ const frames=job.times.map((t,frame)=>{
   const firstVertex=vertices.length,firstTranslucent=translucent.length;
   // Each actor stands beside its own copy of the walls: it turns by this frame's yaw and, with yield, gives way as in the game.
   if(a.pose&&job.wall)a.pose.wall={yaw:job.wall.yaws[frame],faces:job.wall.faces,yield:job.wall.yield};
+  // Actors standing together see each other as neighbours in the game do: a brim tips up over the other's hair and bow.
+  if(a.pose&&!job.wall)a.pose.beside=actors.filter(b=>b!==a&&b.pose).map(b=>({id:b.pose.id,scale:b.scale,offset:b.offset.map((v,i)=>v-a.offset[i])}));
   if(a.pose&&job.clocks)a.pose.clock=job.clocks[frame];
   if(a.pose)a.pose.paperCover=a.paperSlots?(living[a.id]?.accessory_prefixes||[]):null;
   if(a.pose)a.pose.leashLoop=a.leashSlot!=null?true:null;
@@ -108,6 +112,7 @@ const frames=job.times.map((t,frame)=>{
    }
   });
   if(a.pose&&a.hat)placed(a.hat.model,a.hat.slots,a.pose.hatRows);
+  if(a.pose&&a.held)placed(a.held.model,a.held.slots,a.pose.heldRows);
   if(a.pose&&a.hull){const k=a.hull.scale*a.scale,o=a.hull.seat.map(x=>-x*a.scale);placed(a.hull.model,a.hull.slots,[[k,0,0,o[0]],[0,k,0,o[1]],[0,0,k,o[2]]]);}
   if(a.pose&&a.paperSlots){
    for(const [sheet,slotIdx] of [[a.pose.paperTop,a.paperSlots[0]],[a.pose.paperUnder,a.paperSlots[1]]])if(sheet){
@@ -155,9 +160,9 @@ const frames=job.times.map((t,frame)=>{
    }
   }
  }
- // Each wall face as a quarter-block-thick slab: a checkered sheet of quarter-block tiles toward the body, then its top and ends.
+ // Each wall face as a slab thick enough to hide the brim corner the game cuts off: a checkered sheet of quarter-block tiles toward the body, then its top and ends.
  for(const a of actors)for(const [nx,nz,distance,low,high] of a.pose&&job.wall?job.wall.faces:[]){
-  const o=a.offset,span=16,tile=4;
+  const o=a.offset,span=16,tile=4,thick=6;
   const corner=(along,up,out)=>[o[0]+nx*(distance*16+out)-nz*along,o[1]+up,o[2]+nz*(distance*16+out)+nx*along];
   const quad=(q,colour)=>{
    const a=q[1].map((v,k)=>v-q[0][k]),b=q[2].map((v,k)=>v-q[0][k]);
@@ -167,10 +172,10 @@ const frames=job.times.map((t,frame)=>{
   for(let s=-span;s<span;s+=tile){
    for(let h=low*16;h<high*16-1e-6;h+=tile)
     quad([corner(s,h,0),corner(s+tile,h,0),corner(s+tile,h+tile,0),corner(s,h+tile,0)],-1-((Math.round(s/tile)+Math.round(h/tile))&1));
-   quad([corner(s,high*16,0),corner(s+tile,high*16,0),corner(s+tile,high*16,tile),corner(s,high*16,tile)],-3);
+   quad([corner(s,high*16,0),corner(s+tile,high*16,0),corner(s+tile,high*16,thick),corner(s,high*16,thick)],-3);
   }
-  quad([corner(-span,low*16,tile),corner(-span,low*16,0),corner(-span,high*16,0),corner(-span,high*16,tile)],-3);
-  quad([corner(span,low*16,0),corner(span,low*16,tile),corner(span,high*16,tile),corner(span,high*16,0)],-3);
+  quad([corner(-span,low*16,thick),corner(-span,low*16,0),corner(-span,high*16,0),corner(-span,high*16,thick)],-3);
+  quad([corner(span,low*16,0),corner(span,low*16,thick),corner(span,high*16,thick),corner(span,high*16,0)],-3);
  }
  return {vertices,translucent};
 });

@@ -255,7 +255,8 @@ add('family_distance', 'family', '胆大子油跑得远，普通的早回来', '
     env=DAY, spot='hurt_kin', vantage=(-6, 14),
     reads=[('读普通子油', f'yukkuri status {sel("child_near")} raw'), ('读大胆子油', f'yukkuri status {sel("child_bold")} raw')])
 
-_fs = {k: uid('family_search', k) for k in ('parent', 'child', 'lost_mother', 'lost_child')}
+_fs = {k: uid('family_search', k) for k in ('parent', 'child')}
+_fsg = {k: uid('family_search_glass', k) for k in ('mother', 'child')}
 _fsp = {k: uid('family_search_pane', k) for k in ('parent', 'child')}
 _fs_x, _fs_z = BY_ID['family'].spots['hurt_kin']
 # The north mother saw her child around the south end of the wall before the child turned behind it.
@@ -290,7 +291,6 @@ def _family_search_order(log, steps, once=(), absent=()):
 
 
 def _family_call_verify(log):
-    full = _fs['lost_mother']
     parent, child = _fs['parent'], _fs['child']
     mother_id, child_id = _uuid_of(parent), _uuid_of(child)
     seen = re.escape(f'({_fs_seen_x + .5:.2f},{FEET:.2f},{_fs_seen_z + .5:.2f})')
@@ -308,15 +308,26 @@ def _family_call_verify(log):
                  (parent, rf'child call unanswered child={child_id} round=1/'),
                  (parent, rf'headcount settled child={child_id} how=reunited '),
                  (parent, rf'child search reunited child={child_id} .*via=SIGHT')]
-    return _family_search_order(search, steps) or _family_search_order(log, [
-        (full, 'glass approach'),
-        (full, 'glass vigil started'),
-        (full, 'glass call .*spoken=true'),
-        (_fs['lost_child'], 'glass answer .*spoken=true'),
-        (_fs['lost_child'], 'glass child at stand'),
-        (full, 'glass farewell .*reason=vigil_elapsed spoken=true'),
-        (full, 'parent dismissed .*reason=vigil_elapsed'),
-    ], [(full, 'glass vigil started'), (full, 'glass farewell')], [(full, 'child search reunited'), (full, 'start id=bash'), (full, 'child search clock started')])
+    return _family_search_order(search, steps)
+
+
+def _family_glass_verify(log):
+    mother, child = _fsg['mother'], _fsg['child']
+    return _family_search_order(log, [
+        (mother, 'glass approach'),
+        (mother, 'start id=glass_press'),
+        (mother, 'glass vigil started'),
+        (mother, 'glass call .*spoken=true'),
+        (child, 'glass answer .*spoken=true'),
+        (child, 'glass child at stand'),
+        # Both faces on the glass at once: she answers the child's press with her own.
+        (child, 'start id=glass_press'),
+        (mother, 'start id=glass_press'),
+        (mother, 'end id=glass_press outcome=DONE'),
+        (mother, 'glass farewell .*reason=vigil_elapsed spoken=true'),
+        (mother, 'parent dismissed .*reason=vigil_elapsed'),
+    ], [(mother, 'glass vigil started'), (mother, 'glass farewell')],
+        [(mother, 'child search reunited'), (mother, 'start id=bash'), (mother, 'child search clock started')])
 
 
 def _family_pane_verify(log):
@@ -334,20 +345,21 @@ def _family_pane_verify(log):
         (parent, 'glass call .*spoken=true'),
         (child, 'glass answer .*spoken=true'),
         (child, 'glass child at stand'),
+        # A bold parent may break through before the two have pressed their faces to the pane together.
+        (child, 'start id=glass_press', True),
+        (parent, 'start id=glass_press', True),
         (parent, 'glass pane choice .*chosen=true'),
         (parent, 'hit id=bash'),
         (parent, 'break id=bash'),
         # The child may step into the broken opening and block the parent's walk beyond it; she still reunites after the break.
         (parent, 'glass crossed', True),
         (parent, 'child search reunited'),
-    ], [(parent, 'start id=glass_press'), (parent, 'glass vigil started'), (parent, 'break id=bash')], [(parent, 'parent dismissed')])
+    ], [(parent, 'glass vigil started'), (parent, 'break id=bash')], [(parent, 'parent dismissed')])
 
 
-add('family_search', 'family', '走散亲子：绕墙重逢，隔整块玻璃道别', '走散亲子：绕墙重逢，隔整块玻璃道别',
-    '北边的亲油上次在石墙南端看见子油。子油走到墙后，亲油朝记得的位置呼唤；隔墙听不见时，亲油也能绕过去看见孩子，走近重逢后恢复自由活动。'
-    '南边亲油隔一层整块玻璃看见子油，来到玻璃前呼唤；孩子回应，贴近玻璃内侧。亲油等候到期后道别离开。'
-    '可在道别后手动拆玻璃，让亲油看见实际通路再寻亲。',
-    '约 30–70 秒', [
+add('family_search', 'family', '走散亲子：绕墙重逢', '走散亲子：绕墙重逢',
+    '亲油上次在石墙南端看见子油。子油走到墙后，亲油朝记得的位置呼唤；隔墙听不见时，亲油也能绕过去看见孩子，走近重逢后恢复自由活动。',
+    '约 20–60 秒', [
         yk('reimu', -15, -4, 'search_parent', uuid=_fs['parent'], label='寻子亲油·友善95', friendliness=95, lead=True,
            extra=_fs_sighting, **pair_ready()),
         yk('reimu', 4, -5, 'search_child', uuid=_fs['child'], stage='child', label='走散子油', boldness=40,
@@ -355,18 +367,31 @@ add('family_search', 'family', '走散亲子：绕墙重逢，隔整块玻璃道
         box(0, 0, -12, 0, 1, 5, 'minecraft:stone_bricks'),
         box(1, 0, -12, 6, 1, -12, 'minecraft:stone_bricks'),
         box(6, 0, -11, 6, 1, 5, 'minecraft:stone_bricks'),
-        box(3, 0, 5, 5, 1, 5, 'minecraft:stone_bricks'),
-        box(13, -1, 3, 17, 3, 7, 'minecraft:glass', 'hollow'),
-        yk('reimu', 7, 5, 'lost_mother', uuid=_fs['lost_mother'], label='隔玻璃的亲油', friendliness=65, self_control=20, boldness=0, **pair_ready()),
-        yk('reimu', 15, 5, 'lost_child', uuid=_fs['lost_child'], stage='child', label='被围住的子油', boldness=0,
-           kin=f'Mother:{uuid_nbt(_fs["lost_mother"])}', **pair_ready())],
+        box(3, 0, 5, 5, 1, 5, 'minecraft:stone_bricks')],
     env=DAY, spot='hurt_kin', vantage=(0, 14),
     # The calls: once following the warm parent (in front of her face while she calls), once following the north child.
     capture=dict(shots=(1, 40, 600), sequences=((100, 340, 3),), observe=False,
-                 views={'parent': dict(follow=f'@e[tag={tag("search_parent")},limit=1]', offset=(0, .9, 2.4), criteria='北边亲油的呼唤、伸长身体和左右张望能看清；不要求这一机位同时看见远处孩子或南边玻璃围栏。'),
-                        'child': dict(follow=f'@e[tag={tag("search_child")},limit=1]', offset=(0, .5, 1.5), criteria='北边孩子转向、回应和接近亲油的动作能看清；只判断当前时刻已经发生的动作，不要求早期画面已经重逢。')}),
-    reads=[('读亲油最后目击点', f'yukkuri status {sel("search_parent")} raw'), ('读寻亲子油', f'yukkuri status {sel("search_child")} raw'),
-           ('读蹲守与寻亲记忆', f'yukkuri status {sel("lost_mother")} raw'), ('读被围子油不安', f'yukkuri status {sel("lost_child")} raw')])
+                 views={'parent': dict(follow=f'@e[tag={tag("search_parent")},limit=1]', offset=(0, .9, 2.4), criteria='亲油的呼唤、伸长身体和左右张望能看清；不要求这一机位同时看见远处孩子。'),
+                        'child': dict(follow=f'@e[tag={tag("search_child")},limit=1]', offset=(0, .5, 1.5), criteria='孩子转向、回应和接近亲油的动作能看清；只判断当前时刻已经发生的动作，不要求早期画面已经重逢。')}),
+    reads=[('读亲油最后目击点', f'yukkuri status {sel("search_parent")} raw'), ('读寻亲子油', f'yukkuri status {sel("search_child")} raw')])
+
+add('family_search_glass', 'family', '走散亲子：隔着玻璃贴脸，等不到再道别', '走散亲子：隔着玻璃贴脸，等不到再道别',
+    '子油被关在一面整块玻璃后面。亲油看见它，走到玻璃前把脸贴上去，再呼唤。孩子回应，跑到玻璃另一侧，两只隔着玻璃一起把脸挤上去；'
+    '之后每次呼唤和回应都再贴一次，中间蹲着隔玻璃含泪对望。亲油等候到期后道别离开。'
+    '可在道别后手动拆玻璃，让亲油看见实际通路再寻亲。',
+    '约 30–70 秒', [
+        box(-4, 0, -5, 4, 2, -5, 'minecraft:stone_bricks'),
+        box(-4, 0, -4, -4, 2, 1, 'minecraft:stone_bricks'),
+        box(4, 0, -4, 4, 2, 1, 'minecraft:stone_bricks'),
+        box(-3, 0, 1, 3, 2, 1, 'minecraft:glass'),
+        yk('reimu', 0, 7, 'glass_mother', uuid=_fsg['mother'], label='隔玻璃的亲油', yaw=180, friendliness=65, self_control=20,
+           boldness=0, lead=True, **pair_ready()),
+        yk('reimu', 0, -2, 'glass_child', uuid=_fsg['child'], stage='child', label='被围住的子油', boldness=0,
+           kin=f'Mother:{uuid_nbt(_fsg["mother"])}', **pair_ready())],
+    env=DAY, spot='hurt_kin', vantage=(5, 5, 130),
+    # Each view stands beyond the glass from the body it follows, so its face is seen through the pane with the other one before it.
+    protagonists=('glass_mother', 'glass_child'), demo_offset=(-1.7, .85, 1.9),
+    reads=[('读蹲守与寻亲记忆', f'yukkuri status {sel("glass_mother")} raw'), ('读被围子油不安', f'yukkuri status {sel("glass_child")} raw')])
 
 add('family_search_pane', 'family', '走散亲子：撞碎玻璃板后重逢', '走散亲子：撞碎玻璃板后重逢',
     '成年魔理沙隔着玻璃板看见子油，走到窗边挤脸后呼唤。孩子回应并贴近内侧。亲油退到撞板站位，撞开玻璃后穿过开口重逢。',

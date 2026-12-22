@@ -18,9 +18,11 @@ import io.github.longshou.mcyukkuri.motor.Held.Place;
 import io.github.longshou.mcyukkuri.motor.surface.HostFrame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -219,10 +221,9 @@ final class HeldItemPresentation {
 
     private static float smooth(float x){x=Math.clamp(x,0,1);return x*x*(3-2*x);}
 
-    static void bedding(PoseStack pose) {
-        // The source bundle is authored lying on the ground. Put its middle between
-        // the lips instead of placing its ground origin above/in front of the mouth.
-        PropModels.center("bedding_bundle",pose,false);
+    /** The bitten-off plant drawn between her lips for this stack (care-props mouthfuls.py, authored round the lips), or null when it is no plant. */
+    static String mouthful(ItemStack stack) {
+        return stack.is(ItemTags.LEAVES)?"mouth_leaves":stack.is(Items.SHORT_GRASS)?"mouth_grass":stack.is(Items.WHEAT)?"mouth_wheat":null;
     }
 
     private HeldItemPresentation() {}

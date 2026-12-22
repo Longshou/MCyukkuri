@@ -8,6 +8,8 @@ import org.joml.Vector3f;
 /** Rigid grip at the centre of the posed mouth's outer lip plane, in model units. */
 public final class LipGrip {
     public static final float HELD_HEIGHT = .45f;
+    /** Mouth width of a standard adult, which the mouthful props are authored for. */
+    private static final float STANDARD_WIDTH = 3.57f;
 
     private final Quaternionf rotation;
     private final Quaternionf inverse;
@@ -32,6 +34,9 @@ public final class LipGrip {
     }
 
     public Quaternionf rotation() { return rotation; }
+
+    /** Size of these lips against a standard adult's: a small face bites off a small mouthful. */
+    public float fit() { return (high.x - low.x) / STANDARD_WIDTH; }
 
     /** Half a model unit accommodates the final driven step and the sheet's lip-side edge. */
     public static boolean reaches(double distance, double scale) { return distance <= scale / 32; }

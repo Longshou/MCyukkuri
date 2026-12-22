@@ -7,6 +7,7 @@
 | `forest_burrow` | `assets/mcyukkuri/yukkuri_props/forest_burrow.json` | 相邻共巢睡位连成的连续落叶垫；堆压的散干草、细枝和草茎只在整片外缘叠成围沿，无土墙或屋顶 |
 | `personal_leaf_nest` | `assets/mcyukkuri/yukkuri_props/personal_leaf_nest.json` | 后期子体在原睡位完成的较小、碗形个人草窝（散叶 → 低草圈 → 草束小窝）；不产生新住所外壳或物理睡位 |
 | `bedding_bundle` | `assets/mcyukkuri/yukkuri_props/bedding_bundle.json` | 施工中放在睡位上的一份垫料：叼来的一小撮松散干草，夹着一片叶，草茎四散 |
+| `mouth_grass`、`mouth_leaves`、`mouth_wheat` | `assets/mcyukkuri/yukkuri_props/mouth_*.json` | 咬下草、叶或麦后叼在两唇之间的几根草叶、一小枝叶子、几根麦穗：都从嘴的一侧垂出，按各形态的嘴宽缩放（`HeldItemPresentation.mouthful`） |
 | `nest_boundary` | `assets/mcyukkuri/yukkuri_props/nest_boundary.json` | 洞口至多三根细枝，靠向现有侧壁，无承重或防御碰撞 |
 | `cardboard_shelter` | `assets/mcyukkuri/yukkuri_props/cardboard_shelter.json` | 侧放开口纸板箱，带像素纸板、胶带和运输标签 |
 | `cardboard_shelter_damp` | `assets/mcyukkuri/yukkuri_props/cardboard_shelter_damp.json` | 受潮后水渍从顶边往下洇 |

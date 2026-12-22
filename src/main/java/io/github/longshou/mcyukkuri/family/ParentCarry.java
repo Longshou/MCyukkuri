@@ -401,7 +401,7 @@ public final class ParentCarry {
         return carrier.level().getEntity(id) instanceof SurfaceHost host ? host : null;
     }
     /** The riders in one hold, in boarding order. */
-    static List<YukkuriView> riders(YukkuriView carrier, Hold hold) {
+    public static List<YukkuriView> riders(YukkuriView carrier, Hold hold) {
         var out = new ArrayList<YukkuriView>();
         for (var rider : carrier.passengerViews()) if (hold(carrier, rider) == hold) out.add(rider);
         return out;
