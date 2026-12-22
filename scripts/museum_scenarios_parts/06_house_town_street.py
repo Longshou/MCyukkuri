@@ -367,12 +367,12 @@ _PLEASED_OR_POUTING = {'happy', 'open_smile', 'satisfied', 'smug', 'closed_smile
 # it lands the events are silent, so a beat with one of them is not required to have been voiced (set True once the lines exist).
 _INTERROGATE_LINES = {'lie_broken', 'question_slip', 'question_confess'}
 _INTERROGATE_VOICED = True
-_PENANCE_LINES = {'startle': '-|rule_gasp|lie_broken|question_slip', 'bow': 'confess|confess_mate|rule_confess|question_confess', 'mutter': 'rule_mutter', 'afraid': '-|sukkiri_boast_shock', 'plea': 'rule_beg', 'apology': 'caught_guilty',
+_PENANCE_LINES = {'startle': '-|rule_gasp|lie_broken|question_slip', 'bow': 'confess|confess_mate|rule_confess|question_confess', 'mutter': 'rule_mutter', 'afraid': '-|sukkiri_boast_shock|rule_boast_shock', 'plea': 'rule_beg', 'apology': 'caught_guilty',
                   'excuse': 'rule_excuse', 'vow': 'rule_vow', 'settle': '-|rule_accept|rule_withdraw',
-                  'prostrate': '-', 'shiver': '-|rule_wait', 'peek': '-', 'hope': '-', 'stiff': '-', 'punished': 'scolded|hurt_plea', 'forgiven': 'rule_thanks|sukkiri_boast_praised', 'withdraw': '-',
-                  'boast_show': 'sukkiri_boast', 'boast_expect': 'sukkiri_boast_ask', 'boast_wait': '-', 'boast_puzzle': '-|sukkiri_boast_wait', 'boast_uneasy': '-',
+                  'prostrate': '-', 'shiver': '-|rule_wait', 'peek': '-', 'hope': '-', 'stiff': '-', 'glare_away': '-', 'punished': 'scolded|hurt_plea', 'forgiven': 'rule_thanks|sukkiri_boast_praised|rule_boast_praised', 'withdraw': '-',
+                  'boast_show': 'sukkiri_boast|rule_boast', 'boast_expect': 'sukkiri_boast_ask|rule_boast_ask', 'boast_wait': '-', 'boast_puzzle': '-|sukkiri_boast_wait|rule_boast_wait', 'boast_uneasy': '-',
                   # The answer came through the child: the struggle, how it ends, and the silent ache that follows.
-                  'torn': '-', 'shield': 'protect_taunt', 'plead': 'plea_spare', 'submit': '-', 'flee': '-', 'ache': '-'}
+                  'torn': '-', 'shield': 'protect_taunt|protect_shield|protect_threat', 'plead': 'plea_spare', 'submit': '-', 'flee': '-', 'ache': '-'}
 
 
 def _penance_beats(window, entrance, rule, pet=None):
@@ -556,7 +556,7 @@ for _tick in range(100, 6400, 20):
         (_tick + 1, 'execute if score #bs_step museum matches 1.. run scoreboard players add #bs_step museum 1'),
         (_tick + 2, f'execute if score #bs_step museum matches 4 run yukkuri scenario tool_operator sneak false'),
         (_tick + 3, f'execute if score #bs_step museum matches 4 run yukkuri scenario care_click {_rule_pet} cold'),
-        (_tick + 4, 'execute if score #bs_step museum matches 20 run yukkuri scenario tool_operator leave'),
+        (_tick + 4, 'execute if score #bs_step museum matches 40 run yukkuri scenario tool_operator leave'),
     ]
 _behind_sneak_cmds.append((6450, 'yukkuri scenario tool_operator leave'))
 
@@ -596,10 +596,10 @@ _naive_justify_cmds = _rule_owner(3) + [
 for _tick in range(100, 6400, 20):
     _naive_justify_cmds += [
         (_tick, f'execute if score #nj_step museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
-        (_tick, f'execute if score #nj_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #nj_step museum run yukkuri scenario owner_at {_rule_pet} watch'),
+        (_tick, f'execute if score #nj_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run yukkuri scenario owner_at {_rule_pet} watch'),
         (_tick + 1, f'execute if score #nj_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing",Guilt:"EXPOSED"}} run scoreboard players set #nj_step museum 1'),
         (_tick + 2, 'execute if score #nj_step museum matches 1.. run scoreboard players add #nj_step museum 1'),
-        (_tick + 3, f'execute if score #nj_step museum matches 12.. if score #nj_rub museum matches 0 store result score #nj_rub museum run yukkuri scenario care_click {_rule_pet} rub'),
+        (_tick + 3, f'execute if score #nj_step museum matches 18.. if score #nj_rub museum matches 0 store result score #nj_rub museum run yukkuri scenario care_click {_rule_pet} rub'),
         (_tick + 4, 'execute if score #nj_rub museum matches 1.. run scoreboard players add #nj_rub museum 1'),
         (_tick + 5, 'execute if score #nj_rub museum matches 14.. run yukkuri scenario tool_operator leave'),
     ]

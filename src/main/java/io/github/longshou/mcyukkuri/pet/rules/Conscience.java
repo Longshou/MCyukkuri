@@ -250,7 +250,7 @@ public final class Conscience {
     /** How far from the owner's rule change a partner still counts as one this pet could turn to. */
     private static final int PARTNER_RANGE = 12;
     /** The pause between the two beats of one answer; how long the witness and bystander beats and the gap between beats wait for a held face or the previous line; the retry step. */
-    private static final int BEAT_GAP = 6, NEXT_PATIENCE = 300, RETRY_TICKS = 20;
+    private static final int BEAT_GAP = 6, NEXT_PATIENCE = 500, RETRY_TICKS = 20;
     /** How long a click's answer waits for a held face before it gives up (the acknowledgement of the click covers the wait): never a long block. */
     private static final int ANSWER_PATIENCE = 40;
 
