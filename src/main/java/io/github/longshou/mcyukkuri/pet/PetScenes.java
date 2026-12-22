@@ -166,7 +166,8 @@ public final class PetScenes {
             }
         }
         // Beat 1 (Cause): brief startle on the moment the badge is taken. The three beats are the answer to the player's act, so they
-        // hold at MEDIUM like the other owner-facing answers (ask, praise, treat) and displace a lingering yield or fright hold.
+        // interrupt lingering ambient chatter (e.g. plaza boast/humble) and hold at MEDIUM like the other owner-facing answers.
+        y.interruptSpeech();
         act(y, "startle", "surprise", "", 14, actor, FaceRules.Tier.MEDIUM);
         y.pet().expectBeat("confiscate_cause", "none", style);
         final String finalStyle = style;
@@ -183,7 +184,7 @@ public final class PetScenes {
         });
         // Beat 3 (Ending): sulk / droop / cower, or turn round and walk/run away for a stray.
         // Wait for Beat 2's reaction line (possibly deferred by SpeechTurn) to finish so rule 4 never drops the closing face.
-        long endFrom = y.level().getGameTime() + 57, endDeadline = y.level().getGameTime() + 140;
+        long endFrom = y.level().getGameTime() + 57, endDeadline = y.level().getGameTime() + 240;
         await(y, endFrom, endDeadline, expired -> {
             if (!y.isAlive() || y.isRemoved() || y.hurtTime > 0 || y.isPanicking()) return true;
             if (!expired && (!y.quiet() || y.hasDelayedLine())) return false;

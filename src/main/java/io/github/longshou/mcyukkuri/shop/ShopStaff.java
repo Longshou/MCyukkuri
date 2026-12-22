@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.human.Custody;
+import io.github.longshou.mcyukkuri.human.GarbageBinBlock;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.human.VillageBin;
@@ -933,7 +934,7 @@ public final class ShopStaff {
             if (!level.hasChunkAt(cell)) continue;
             var stand = Vec3.atBottomCenterOf(cell);
             if (job.tried.contains(cell) && !(detourToSameStand && cell.equals(previous))
-                    || !level.getBlockState(cell.below()).isFaceSturdy(level, cell.below(), Direction.UP)) continue;
+                    || !GarbageBinBlock.sturdyFloor(level, cell.below())) continue;
             var box = staff.getBoundingBox().move(stand.subtract(staff.position()));
             if (level.getBlockCollisions(staff, box).iterator().hasNext()) continue;
             if (!standAt.test(stand)) continue;

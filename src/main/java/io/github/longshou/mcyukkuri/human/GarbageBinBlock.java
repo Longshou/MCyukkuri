@@ -113,7 +113,7 @@ public final class GarbageBinBlock extends Block implements EntityBlock {
     }
 
     /** Dirt paths are recessed by 1/16 so vanilla {@code isFaceSturdy} rejects them; treat them like any other walkable street floor. */
-    static boolean sturdyFloor(Level level, BlockPos floor) {
+    public static boolean sturdyFloor(Level level, BlockPos floor) {
         var state = level.getBlockState(floor);
         return state.is(Blocks.DIRT_PATH) || state.isFaceSturdy(level, floor, Direction.UP);
     }

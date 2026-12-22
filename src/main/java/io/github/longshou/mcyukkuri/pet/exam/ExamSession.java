@@ -249,7 +249,8 @@ public final class ExamSession {
                     interrupt("disqualified");
                     return;
                 }
-                if (!introduced && phaseTicks >= 20 && (candidate.quiet() || phaseTicks >= 100)) {
+                if (!introduced && phaseTicks >= 20
+                        && (candidate.quiet() && candidate.nextSpeech(2) <= level.getGameTime() || phaseTicks >= 120)) {
                     introduce();
                     introduced = true;
                     introducedAt = phaseTicks;
