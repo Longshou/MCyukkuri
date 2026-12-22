@@ -1279,7 +1279,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         reactionAction = clip;
         var asked = asked(line, style, priorityFloor, listener,
                 spoken -> ended.accept(new DeferredLine(fits ? level().getGameTime() : -1, now + hold, spoken)));
-        if (fits) waitingLine = new WaitingLine(asked, rank(asked), due, now + hold, due + SpeechTurn.LINE_TICKS);
+        if (fits) waitingLine = new WaitingLine(asked, rank(asked), due, Math.min(now + hold, due + SpeechTurn.MAX_WAIT), due + SpeechTurn.LINE_TICKS);
         else lost(asked, rank(asked), "hold");
         return true;
     }

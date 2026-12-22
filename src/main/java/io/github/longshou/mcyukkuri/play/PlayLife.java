@@ -271,7 +271,7 @@ public final class PlayLife {
         }
         if (!refusedAt.isEmpty()) refusedAt.values().removeIf(at -> entity.dailyLife().boredom() > at + 10);
         if (wonStation != null && wonStation() == null) wonStation = null;
-        if (cooldown > 0 && !(wonStation != null && entity.hasDelayedLine())) cooldown--; // a contest winner claims its station first
+        if (cooldown > (wonStation != null && entity.hasDelayedLine() ? 1 : 0)) cooldown--; // a contest winner claims its station first
         if (!active() && !waiting() && cooldown == 0 && !entity.outing().onOuting() && !entity.walkingToPlayground()) {
             refreshScan(entity.level().isDay());
         }
