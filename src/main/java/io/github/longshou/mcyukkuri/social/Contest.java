@@ -31,7 +31,6 @@ public final class Contest {
     /** A winner's smug beat is seen for this long before it reaches for the prize (the low end of a short face hold), so the prize's own first face cannot paint over it.
      *  The wait stands still while the claim itself waits for the loser's words. */
     public static final int GLOAT_TICKS = 30;
-
     private static final int SHOVE_ENERGY = 2;
     /** The polite bow and the winner's thanks, then the prize is taken. */
     private static final int POLITE_BOW = 30, POLITE_THANKS = 64, POLITE_END = 96;

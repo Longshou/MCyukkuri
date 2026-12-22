@@ -1351,7 +1351,8 @@ def _rule_changes(log):
 for _sid, _title, _watch, _toggles, _beats, _witnesses, _rule, _change in (
         ('rule_breed_allowed', '家规放开繁殖：每只独立生效与旁观眼红',
          '家规对每只宠物独立生效。先在第一只宠物的家规页取消勾选「不准繁殖（素鸡立）」：只有它自己欢跳道谢，旁边仍被禁止且憋得慌的同伴会眼红嘟囔或含泪张望；再依次取消其余几只的禁令，看它们各自按性格害羞或点头道谢。',
-         [(40, 'hot_bold', 0), (200, 'hot_shy', 0), (260, 'wise_tied', 0), (320, 'cool', 0)],
+         # The still forbidden ones have said their envy before their own ban is lifted (it lapses with it).
+         [(40, 'hot_bold', 0), (400, 'hot_shy', 0), (460, 'wise_tied', 0), (520, 'cool', 0)],
          ('loosen_joy', 'loosen_thanks', 'loosen_shy', 'loosen_shy', 'loosen_nod'), ('witness_envy', 'glance'), 'no_sukkiri', 'loosened'),
         ('rule_breed_denied', '家规禁止繁殖：每只独立生效与各自反应',
          '家规对每只宠物独立生效。在任一宠物的家规页先取消勾选「不准繁殖（素鸡立）」再立刻重新勾选（一秒内，只演拒绝）：不服又憋得慌的鼓脸抗议再羞愧服软，听话的含泪垂头，聪明黏人的羞愧应下，没心思的礼貌点头；旁边胆小的同伴也会紧张张望。',
@@ -1368,7 +1369,7 @@ for _sid, _title, _watch, _toggles, _beats, _witnesses, _rule, _change in (
     _breed_commands += [(8 + i, f'data modify entity {sel(_name)} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..16] UUID')
                         for i, (_name, *_rest) in enumerate(_BREED_CAST)]
     _breed_commands += [(_tick, f'yukkuri scenario house_rules {sel(_target)} {_mask}') for _tick, _target, _mask in _toggles]
-    _ticks = 900 if _beats else 2100  # the last change plus the 500 ticks a pet waits for its turn to answer
+    _ticks = _toggles[-1][0] + 640  # the 500 ticks a pet waits for its turn to answer, and the answer
     _breed_commands.append((_ticks - 1, 'yukkuri scenario tool_operator leave'))
     add(_sid, 'town', _title, _title, _watch, '约一分钟' if _beats else '约一分半钟', [
         box(-6, -1, -4, 6, -1, 4, 'minecraft:grass_block'), box(-6, 0, -4, 6, 3, 4, 'minecraft:air'),

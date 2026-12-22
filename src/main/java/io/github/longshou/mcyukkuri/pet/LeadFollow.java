@@ -248,7 +248,9 @@ public final class LeadFollow extends DriveGoal {
     @Override public ExecutorGate.Step advance() {
         long now = animal.level().getGameTime();
         boolean done = switch (mode) {
-            case PET_ON, SNAP_ON, SPENT -> true;
+            case PET_ON, SNAP_ON -> true;
+            // The plea is said to its end before the worn-out body may doze off over it.
+            case SPENT -> !strayOnLead() || !animal.hasWaitingLine() && !ownLineSounding();
             case HURRY -> hurryStep(now);
             case TURN -> turnStep(now);
             case STRAIN -> boutStep(now);
