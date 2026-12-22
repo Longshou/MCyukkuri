@@ -42,7 +42,7 @@
       "standards/yukkuri-library/interactions/marisa-hat-vessel/README.md": "313c886c8d8f273568845064b55901dec1ce99f7",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/check_cabin.py": "2f17991ea978759458c4a7364dd7b518a468f727",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json": "f78eba9d1de94d188e9171bc45fb18b6b4043dac",
-      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3"
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "42a7f7503c681828514b004a46d94edafa068745"
     }
   },
   "outputs": {
@@ -63,7 +63,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json": "e5bee6cddc51c557db2c7647911a9d122a6eea8e",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json": "8abad30b23b1c12a916809c050311fea4762fcdc",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json": "f78eba9d1de94d188e9171bc45fb18b6b4043dac",
-      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3"
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "42a7f7503c681828514b004a46d94edafa068745"
     }
   },
   "listed": {

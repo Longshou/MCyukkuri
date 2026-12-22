@@ -26,7 +26,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriVariant.java": "70e5aa7f1ae5a2c6abd8d9ba824cdb5bd6a95701",
     "src/main/java/io/github/longshou/mcyukkuri/family/PregnancyAttachments.java": "4e588ca4d9e56a9bbbbebb46f0a15381316d4e2a",
     "src/main/java/io/github/longshou/mcyukkuri/headwear/HatDamageGeometry.java": "f981c899327fed75c5a5db82ec366c18d8469012",
-    "src/main/java/io/github/longshou/mcyukkuri/headwear/WornHatGeometry.java": "fc8ad591ed515c4df59292e511a027fa75f69f8b",
+    "src/main/java/io/github/longshou/mcyukkuri/headwear/WornHatGeometry.java": "2dffd6ca37504c6565efbf8fe92a4e51344172cf",
     "src/main/java/io/github/longshou/mcyukkuri/mind/ExcitedLeak.java": "92722d8ff3ff673007c2c1aa8b3d35c446cf6c90",
     "src/main/java/io/github/longshou/mcyukkuri/mind/LeakProfile.java": "2975e27000d7722fa40d48607144a3488ce17824",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/BraidChain.java": "46c58a6db70b331ebf30a6c782b5bb4b8c530569",
@@ -79,17 +79,17 @@
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/preview.py": "7f8dc30d1a4bcb3ffaeae2bfd04c1d10318576b3",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/scene.py": "9189c240bcddd020bcba4976ee0757b084fca495",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "4e6cf97279d8dae97eae5eb3cf0933b0de269608",
-    "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
+    "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "6247eb7de45afe10e9af42d00e16baab7313a62c",
     "standards/yukkuri-library/motions/variants/lore/preview.py": "0db2baf59b689bae59897b489f6ba36e1d999e6d"
   },
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "334dccfb2459d073e6eb97caeb4773338a50d54b",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "3bbe6d92fbd065c3fd494a69c4e5d5d1fdaa8f39",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/README.md": "07ac716effef0dd71fc69173e7d65be5707973e2",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/geometry.json": "cbca03fcf9613062618d7fda58c6146abce06a8c",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1f4b7b475cb252df57c785a7716e15849cdd3526",
-      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3"
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "42a7f7503c681828514b004a46d94edafa068745"
     }
   },
   "outputs": {
@@ -108,9 +108,9 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json": "860a81265219c9eaed4e11056f9def99cb2e1bfe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json": "e5bee6cddc51c557db2c7647911a9d122a6eea8e",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "334dccfb2459d073e6eb97caeb4773338a50d54b",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "3bbe6d92fbd065c3fd494a69c4e5d5d1fdaa8f39",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1f4b7b475cb252df57c785a7716e15849cdd3526",
-      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3"
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "42a7f7503c681828514b004a46d94edafa068745"
     }
   },
   "listed": {},
@@ -118,8 +118,8 @@
   "ledger": {
     "path": "art/source/aquatic-basin-hat/manifest.json",
     "kind": "provenance",
-    "blob": "b39c5b8e1c11c0294cf2a9bea3216137f938ffd0",
-    "inputs_digest": "44294021cd6b13f9c91afbedc3f31477678104035df5fcd7e5fbbefe7691455b",
+    "blob": "5f13b5321a52c2957b64727f3a08050eafc799aa",
+    "inputs_digest": "b4b5361ed36284415a20fc072b20a263c36c03905d9b1775609f4d256a7079eb",
     "outputs_digest": "e59203e8db2d5169614a147d5fd18fede6df6adac5ead2b7b32ee7dbfd6b9991"
   }
 }

@@ -10,7 +10,7 @@
   "braid_chain": "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py",
   "braid_chain_sha256": "f38b7be6913f7e07f0e36321c5ebe73c3e0c16bf8e426b05990baac7c8c0d80e",
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
-  "lore_recipe_sha256": "d47f1f191d34fbf25554e1b99c5e2b6ff3accc363fd4783ad975bf8440fc5acf",
+  "lore_recipe_sha256": "f2678d44c35fe72e3ebea3dcc59f65f4c74f6cb1ef6a0a966c5c02d5ce8a0360",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
   "lore_author_sha256": "1364a8fa9c429711c4a1dad7ac00269ba48e91451a3d19e5b7be73d68e3af8f4",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
