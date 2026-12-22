@@ -3226,6 +3226,14 @@ def _kin_comfort_check(window):
         if approach[0][0] > embrace[0][0] or sum(int(_field(m, 'gained')) for _, m in shown) < (1 if late else 200):
             return f'The embrace of {parent} must follow the approach and ease the course (by at least 200 ticks unless late), got {shown}'
         eased[parent] = sum(int(_field(m, 'gained')) for _, m in shown)
+        # She waits for the one that comes to her: it goes round her to her side instead of making her dodge it.
+        dodged = [(t, m) for t, m in _kc_lines(window, 'move', 'action=give_way ', parent)
+                  if _field(m, 'walker') == _KC[child] and approach[0][0] <= t <= embrace[0][0]]
+        if dodged:
+            return f'{parent} must keep her place while her young comes to her, got {dodged}'
+        # On open ground the eager families meet side by side, where she can gather it in.
+        if not late and _field(embrace[0][1], 'side') == 'front':
+            return f'The young of {parent} must press to her side, got {embrace[0]}'
     if not _rows(window, 'given kind=NEST'):
         return 'The fifth parent must be sent to her nest'
     control, bare, held = _kc_course(window, 'pc'), _kc_course(window, 'pb'), _kc_course(window, 'pa')

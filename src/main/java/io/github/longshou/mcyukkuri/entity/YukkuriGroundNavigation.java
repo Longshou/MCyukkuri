@@ -1096,6 +1096,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 && !body.life().protectsStep() && !body.pairedContact() && body.motor().current() == null;
     }
 
+    /** A kin on its way to comfort a body walks to it, not past it: that body keeps its place and the kin goes round it. */
+    private static boolean comesTo(Entity walker, YukkuriEntity body) {
+        return walker instanceof YukkuriEntity kin && kin.woundComfort().helping(body);
+    }
+
     /** Staff can also ask for a sidestep when a body is blocking their next waypoint. */
     public static boolean giveWay(YukkuriEntity blocker, Entity walker, Vec3 toward) {
         var line = toward.subtract(walker.position()).multiply(1, 0, 1);
@@ -1124,7 +1129,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private static boolean giveWay(YukkuriEntity blocker, Entity walker, Vec3 heading, double walkerPace,
                                    boolean mayInterruptWalk, double walkerHalfWidth) {
         if (!(blocker.directNavigation() instanceof YukkuriGroundNavigation nav) || !(blocker.level() instanceof ServerLevel)
-                || !canGiveWay(blocker)) return false;
+                || !canGiveWay(blocker) || comesTo(walker, blocker)) return false;
         if (nav.passage != null) {
             // A step in progress is the walker's alone; a finished one (or one that found no room) is not asked again for
             // REASK_TICKS, so one pass gets one sidestep and no walker can repeat an ask another walker already made.
@@ -1277,7 +1282,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** An idle, awake blocker moves out of the way; sleeping, busy or boarded ones keep their place, as does one that just answered this walker's wake by keeping it. */
     private boolean yieldRequest(YukkuriEntity animal, YukkuriEntity blocker, Vec3 heading) {
         if (!blocker.getNavigation().isDone() || blocker.isCommandPlaying() || blocker.operations().active()
-                || blocker.life().isSleeping() || blocker.pairedContact() || !blocker.nudgeable() || blocker.life().holdsPlaceAgainst(animal)) return false;
+                || blocker.life().isSleeping() || blocker.pairedContact() || !blocker.nudgeable() || blocker.life().holdsPlaceAgainst(animal)
+                || comesTo(animal, blocker)) return false;
         return stepAside(blocker, animal, heading);
     }
 }

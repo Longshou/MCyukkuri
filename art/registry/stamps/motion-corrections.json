@@ -24,12 +24,12 @@
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundMotion.java": "6bca79685c0d83eab277e51c549729acba953cb2",
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundProfiles.java": "79e914df40ba0892552540ffa03e1232193b1af1",
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundShape.java": "863ff83b4fbe0333f9b7fbfa027a0ca40f164150",
-    "src/main/java/io/github/longshou/mcyukkuri/body/WoundSurface.java": "a538d4a65227befd8c708c10617deb7d53958bb2",
+    "src/main/java/io/github/longshou/mcyukkuri/body/WoundSurface.java": "ec63974b01af0774b3baf5a8057ce56790bf3a7a",
     "src/main/java/io/github/longshou/mcyukkuri/dialogue/VoicePitch.java": "2492caf8d3922a60945fb3fe8cc27b1315928e7f",
     "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriVariant.java": "70e5aa7f1ae5a2c6abd8d9ba824cdb5bd6a95701",
     "src/main/java/io/github/longshou/mcyukkuri/family/PregnancyAttachments.java": "4e588ca4d9e56a9bbbbebb46f0a15381316d4e2a",
     "src/main/java/io/github/longshou/mcyukkuri/headwear/HatDamageGeometry.java": "f981c899327fed75c5a5db82ec366c18d8469012",
-    "src/main/java/io/github/longshou/mcyukkuri/headwear/WornHatGeometry.java": "871ac14b9b6e3e57eb9e9739612b0d2d2df7de7f",
+    "src/main/java/io/github/longshou/mcyukkuri/headwear/WornHatGeometry.java": "2dffd6ca37504c6565efbf8fe92a4e51344172cf",
     "src/main/java/io/github/longshou/mcyukkuri/mind/ExcitedLeak.java": "92722d8ff3ff673007c2c1aa8b3d35c446cf6c90",
     "src/main/java/io/github/longshou/mcyukkuri/mind/LeakProfile.java": "2975e27000d7722fa40d48607144a3488ce17824",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/BraidChain.java": "46c58a6db70b331ebf30a6c782b5bb4b8c530569",
@@ -78,14 +78,14 @@
     "standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py": "f82c85418875a03bb3692ba45d5138bdfe52212e",
     "standards/yukkuri-library/interactions/braid-water-rescue/author.py": "8c75d72815692d574414af8bfe7bad8ff6735268",
     "standards/yukkuri-library/motion_library.py": "60f799ab41b1774cee19214b17e5ec09d9dc51bf",
-    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "f42d90af9d6f0868d9617e76d45442def099c5bc",
+    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "c58914e81d4bf42df6c4f449c0a9f39c2a796a81",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "4e6cf97279d8dae97eae5eb3cf0933b0de269608",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "9e3fdb4b48f20605a20216d5569901e660171923",
-    "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e0ed040203b9906177838e1e7d89234a02b3b4c2",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "6a25cb55b53c7d64d9794ffd1416712dda394298",
+    "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "6247eb7de45afe10e9af42d00e16baab7313a62c",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
     "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
-    "standards/yukkuri-library/motions/variants/lore/side_profile.py": "531ab104ea6af6dfbc1af81f4a8f94c5126a7cea"
+    "standards/yukkuri-library/motions/variants/lore/side_profile.py": "eb969b6584c8e5bfdcbb8e50f93593be7f4deac2"
   },
   "inputs": {
     "files": {
@@ -133,7 +133,7 @@
       "standards/yukkuri-library/motions/procedural/index.json": "be2788b10529f4fb049e5fe4a5b9782ccedbfe71",
       "standards/yukkuri-library/motions/procedural/packages/18efffb79da7c8b1c311.zip": "4348bc1602503786cf2b8ce69051f916571701e3",
       "standards/yukkuri-library/motions/procedural/packages/7a393afd9041c10d410f.zip": "76b698efff263e09ee0b85d12a1a3200ac9d94ac",
-      "standards/yukkuri-library/motions/tiers.json": "9f8410bcf52bb76a44187010bf06951e27318272",
+      "standards/yukkuri-library/motions/tiers.json": "11061699656b540f1742c516b9bd8fcf27e62325",
       "standards/yukkuri-library/motions/variants/contact-safe/README.md": "b2c8af720e8d11b3ba6f827e76a09cfc3785f2be",
       "standards/yukkuri-library/motions/variants/lore/README.md": "13ffb3597bf45a2d7b56cf4fef1a9d550e8366de",
       "standards/yukkuri-library/motions/variants/lore/aquatic_family_preview.py": "cc92e0fecd1219310cf4f76761e0c347391ae428",
@@ -162,7 +162,6 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json",
-    "standards/yukkuri-library/expressions/registry.json",
     "standards/yukkuri-library/interactions/toilet-contact/recipe.json"
   ],
   "reads": {
@@ -171,32 +170,25 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "79cd86563971d12084fe05928934ab823684e1b2",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json": "c5fdf6a0b35b6ede006839958fa2811ef8dfdc7e",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "479beba19dc8e6900787af37cfee7cf9b4c1b86b",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "ac50b923834ea11a3dc58de889506ec75a1cdd3a",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
-      "standards/yukkuri-library/expressions/registry.json": "ad5bd569099ce96ccba6b10929ebfc1b79fd24fb",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "de3f3d8d692defd53e8b96d4829d540de6908d64"
     }
   },
   "listed": {
-    "src/main/java/io/github/longshou/mcyukkuri/pose": "242f75351638",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
-    "placement-fit": "88a25bc94a98688d",
+    "placement-fit": "925da30d03c6e2f8",
     "source:standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "875d8cb9594fe07e",
     "source:standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "de5a23499b1ed8f9"
   },
-  "untraced": [
-    "java"
-  ],
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "c8dfae9b175e97b1bb0d260e32f978fa6ea07b38",
-    "inputs_digest": "7738b65bcc826f12cb0cc306c9f765f966b29526a061b4fe22e9ab6036b6d986",
-    "outputs_digest": "eb43c4d9e0973a391376d59066fea44a37a1a25c77371628c55fd17863bb65dc"
+    "blob": "a734282f0bcbd2b34242a541ec84c2cab4b13449",
+    "inputs_digest": "f25a3e513f99449a05b2114580a965b6150c477dbe5bd2d39a7257e284cbf9ce",
+    "outputs_digest": "efbe3c7ee6cbabd71c8cecf8d04635093506f7a6cb5bbaebbebb33982296ae5f"
   },
   "input_slices": {
     "texture_names": "55d20089ca6206ac3a1b9e27c6fec2d8711b5e56c77e7b3e00614d87f70a14d5"
