@@ -6,7 +6,9 @@ import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 
@@ -14,11 +16,14 @@ import net.minecraft.core.BlockPos;
  * Out on the water (水上生活): one stretch of the afloat routine. With a stick or braid and the energy for it
  * she paddles ({@code Paddle}, paying energy each stroke) to calm open water a few blocks off over the loaded calm surface, then
  * drifts and rests ({@code boat_drift}); without the energy she only drifts. She does not set off while a young of hers is out on
- * the brim relieving itself ({@link BoatToilet#overboard}). Done when the rest is over; the drive then weighs her wants again.
+ * the brim relieving itself ({@link BoatToilet#overboard}), and stops for a young she sees falling behind on its own hat
+ * ({@link Convoy#straggler}), once for each time it falls behind. Done when the rest is over; the drive then weighs her wants again.
  */
 final class Cruise implements Intent {
     /** One stretch at most; one rest (ticks); the least energy she paddles on; the open water she heads for (blocks off). */
     private static final int DEADLINE = 900, REST = 200, MIN = 4, MAX = 10;
+    /** The longest she drifts for one young that has fallen behind. */
+    private static final int WAIT_BEHIND = 200;
     private static final double ENERGY = 30, ARRIVE = .8;
 
     private final YukkuriEntity owner;
@@ -26,6 +31,7 @@ final class Cruise implements Intent {
     private BlockPos goal;
     private boolean planned;
     private long restEnd;
+    private YukkuriEntity waitedFor;
 
     Cruise(YukkuriEntity owner) {
         this.owner = owner;
@@ -52,6 +58,16 @@ final class Cruise implements Intent {
             // A young of hers relieving itself over the rim is not paddled into its own stool: she drifts until it is back in the hollow.
             if (BoatToilet.overboard(owner, hat))
                 return List.of(() -> new Step.Wait(() -> !BoatToilet.overboard(owner, hat), REST, Behaviors.BOAT_DRIFT));
+            var behind = Convoy.straggler(owner, hat);
+            if (behind != null && behind != waitedFor) {
+                waitedFor = behind;
+                GameplayLog.event(owner, "aquatic", "convoy wait child={} distance={}", behind.getUUID(),
+                        String.format(Locale.ROOT, "%.1f", AquaticLife.hat(behind).distanceTo(hat)));
+                long end = owner.level().getGameTime() + WAIT_BEHIND;
+                return List.of(() -> new Step.Wait(() -> !Convoy.behind(waitedFor, hat) || owner.level().getGameTime() >= end,
+                        WAIT_BEHIND + 20, Behaviors.BOAT_DRIFT));
+            }
+            if (behind == null) waitedFor = null;
             var route = Waters.route(hat, goal);
             Waters.log(hat, owner, goal, route, "cruise");
             if (!route.isEmpty()) return List.of(() -> new Step.Do(new Paddle(Waters.leg(route), ARRIVE)));

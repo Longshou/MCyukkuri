@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.GoTo;
@@ -808,6 +809,8 @@ public final class WeatherReaction {
                     null, stage == Stage.FLOOD ? 95 : stage == Stage.RUN ? 70 : stage == Stage.SHAKE ? 30 : 35, 0, urgent ? Tier.URGENT : Tier.ORDINARY,
                     () -> List.of(y.blockPosition(), stage), () -> "weather " + stage.name().toLowerCase(Locale.ROOT)));
         }
+        // A body settled into its huddle is not drawn off by a calmer errand (a vagrant's house-hunting); it ends itself.
+        @Override public Commitment commitment() { return weather().stage == Stage.HUDDLE ? Commitment.SOFT : Commitment.NONE; }
         @Override public boolean stillValid() { return weather().keeps(); }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
             if (!weather().commitPlan()) return false;

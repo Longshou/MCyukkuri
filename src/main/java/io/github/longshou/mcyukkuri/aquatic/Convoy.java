@@ -104,6 +104,18 @@ final class Convoy implements Intent {
         return AquaticLife.afloat(parentHat) && AquaticLife.aboard(parent, parentHat) && picked(young, parentHat) == ConvoyChoice.Choice.CONVOY && able(young);
     }
 
+    /** A young of hers she can see paddling its own hat that has fallen behind the furthest leash, or null. */
+    static YukkuriEntity straggler(YukkuriEntity parent, PlacedHatEntity parentHat) {
+        for (var child : parent.family().headcount().perceivedNow())
+            if (alongside(child, parentHat) && behind(child, parentHat)) return child;
+        return null;
+    }
+
+    static boolean behind(YukkuriEntity young, PlacedHatEntity parentHat) {
+        var own = AquaticLife.hat(young);
+        return own != null && own.distanceTo(parentHat) > ConvoyChoice.LEASH_MIN + ConvoyChoice.LEASH_SPAN + 1;
+    }
+
     /** What the parent sees: the young riding its own hat afloat alongside her (never reads its private pick). */
     static boolean alongside(YukkuriEntity young, PlacedHatEntity parentHat) {
         var own = AquaticLife.hat(young);
