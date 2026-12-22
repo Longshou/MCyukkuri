@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.life.NeedDesire;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
+import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
@@ -119,6 +120,9 @@ public final class ForageGoal extends DriveGoal {
     private boolean yieldsToMarch() {
         return entity.life().nutrition() >= 30 && entity.settlement().familyMarching();
     }
+    private boolean yieldsToBadgeBeg() {
+        return BadgeArcs.running(entity) && BadgeArcs.handlesFoodHunger(entity);
+    }
     private boolean baseEligible() {
         return !entity.pet().care().walk().towed()
                 && (committed() || !entity.duty().claimed())
@@ -128,7 +132,7 @@ public final class ForageGoal extends DriveGoal {
                 && !entity.settlement().duties().pit().penned() && EventHooks.canEntityGrief(level(), entity)
                 && grazes() && entity.life().canEat()
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !yieldsToMarch()
-                && !entity.forageTrip().provisioningFirst();
+                && !yieldsToBadgeBeg() && !entity.forageTrip().provisioningFirst();
     }
 
     @Override protected boolean eligible() {
@@ -358,7 +362,7 @@ public final class ForageGoal extends DriveGoal {
         GameplayLog.limited(entity,"forage","start",1200,"food search started target={} nutrition={}",target,entity.life().nutrition());
     }
     @Override public boolean stillValid() {
-        if (yieldsToMarch() || entity.groupInteraction().active() || entity.life().raidDen() != null) return false;
+        if (yieldsToMarch() || yieldsToBadgeBeg() || entity.groupInteraction().active() || entity.life().raidDen() != null) return false;
         return running && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.family().awaitingLanding() && entity.life().canEat()
                 && (target != null || entity.life().nutrition() < 30 && !searchedOut())
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !entity.forageTrip().provisioningFirst()
@@ -431,6 +435,17 @@ public final class ForageGoal extends DriveGoal {
                 }
             }
             return;
+        }
+        if (elapsed % 10 == 3) {
+            var items = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(TravelRange.search(entity, 8)),
+                    item -> item.isAlive() && !item.hasPickUpDelay() && entity.life().seeksFood(item.getItem()) && !entity.life().foodRejected(item));
+            if (!items.isEmpty()) {
+                entity.life().replanNow();
+                GameplayLog.limited(entity, "forage", "item_food", 400, "search saw loose food item={} count={} handoff=life nutrition={}", () -> new Object[]{
+                        items.get(0).getItem().getHoverName().getString(), items.size(), entity.life().nutrition()});
+                stop();
+                return;
+            }
         }
         if (entity.distanceToSqr(Vec3.atBottomCenterOf(target)) < 1) {
             // One bite takes the plant back one growth stage (Grazing); it grows again on game time, so the meadow lasts.

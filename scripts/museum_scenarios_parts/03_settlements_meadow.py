@@ -1043,9 +1043,7 @@ _choice_scene(
     '左右两头各有一只叼着苹果的灵梦和一只很饿的魔理沙。左边胆大不友善的凑上去讨，被拒绝后把苹果抢走；右边友善的讨不到便走开。'
     '站在八格以外看，人在近旁时魔理沙不敢抢。',
     # The two pairs stay 30 blocks apart: nearer, only one of the two beggars approaches.
-    # Clear grass around the lane so a hungry beggar does not start grazing before the beg_bite scene begins.
-    [box(-24, 0, -5, 24, 1, 5, 'minecraft:air', 'replace minecraft:short_grass'),
-     *(line for x, name, step, traits in ((-19, 'food_snatch', 4, _pushy), (19, 'food_polite', -4, _considerate))
+    [*(line for x, name, step, traits in ((-19, 'food_snatch', 4, _pushy), (19, 'food_polite', -4, _considerate))
        for line in (_choice_actor(name, x, 0, yaw=-90 if step > 0 else 90, nutrition=18, lead=step > 0, **traits),
                     yk('reimu', x + step, 0, 'serving_' + name, uuid=uid(_ugly, 'serving_' + name),
                        yaw=90 if step > 0 else -90, nutrition=52, boldness=70, friendliness=10, picky=0,

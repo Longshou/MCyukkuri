@@ -27,8 +27,10 @@ import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
+import io.github.longshou.mcyukkuri.intent.TravelRetry;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -77,7 +79,7 @@ public final class ForageTrip extends DriveGoal {
     private BlockPos home, dest;
     private int radius;
     private long startedAt, deadline, lastTrip = Long.MIN_VALUE / 2;
-    private int scanAfter, ticks, failures, barren, watchdog, far, doorWait;
+    private int scanAfter, ticks, failures, barren, watchdog, far, doorWait, lastFailTick = -TravelRetry.ROUTE_RECHECK_TICKS;
     private double pace;
     private double watchBest = Double.MAX_VALUE;
     private String reason = "";
@@ -455,7 +457,7 @@ public final class ForageTrip extends DriveGoal {
         this.role = who; this.dest = target; this.radius = r; this.home = home == null ? entity.blockPosition() : home.getBlockPos();
         this.phase = Phase.OUT; this.reason = why; this.startedAt = level().getGameTime();
         this.deadline = startedAt + MAX_TRIP_TICKS;
-        this.ticks = failures = barren = watchdog = far = doorWait = 0; this.watchBest = Double.MAX_VALUE; trips++;
+        this.ticks = failures = barren = watchdog = far = doorWait = 0; this.lastFailTick = -TravelRetry.ROUTE_RECHECK_TICKS; this.watchBest = Double.MAX_VALUE; trips++;
         this.levy = -1; this.gathered = 0; this.storeAim = null;
         GameplayLog.event(entity,"forage","begin role={} phase={} reason={} home={} destination={} radius={} deadline={}",role,phase,reason,this.home,dest,radius,deadline);
     }
@@ -476,7 +478,7 @@ public final class ForageTrip extends DriveGoal {
         this.phase = hunt.phase == Commons.HuntPhase.MUSTER ? Phase.MUSTER : Phase.OUT;
         this.startedAt = level().getGameTime();
         this.deadline = Math.max(hunt.deadline, startedAt + CommonHunt.HUNT_TICKS);
-        this.ticks = failures = barren = watchdog = far = doorWait = 0; this.watchBest = Double.MAX_VALUE; trips++;
+        this.ticks = failures = barren = watchdog = far = doorWait = 0; this.lastFailTick = -TravelRetry.ROUTE_RECHECK_TICKS; this.watchBest = Double.MAX_VALUE; trips++;
         this.levy = -1; this.gathered = 0; this.storeAim = null;
         GameplayLog.event(entity,"forage","begin role={} phase={} reason={} muster={} destination={} deadline={}",role,phase,reason,this.home,dest,deadline);
     }
@@ -590,7 +592,7 @@ public final class ForageTrip extends DriveGoal {
             case OUT -> {
                 if (!hunting && ForageThreat.threatZone(entity, dest)) { recall("threat_zone"); return; }
                 // From inside the burrow the straight line to the meadow runs through the hill: walk out of the mouth first.
-                if (!hunting && leavingHome(home)) { travel(outside(home)); watchdog(outside(home)); return; }
+                if (!hunting && leavingHome(home)) { travel(outside(home), () -> !leavingHome(home)); watchdog(outside(home)); return; }
                 if (horizontal(dest) < 6) {
                     travelWalk.stop();
                     phase = Phase.GATHER; ticks = 0; watchdog = 0; barren = 0; plants.stop();
@@ -629,22 +631,31 @@ public final class ForageTrip extends DriveGoal {
     }
     /** Stepwise travel through the shared dry-leg walker, with door clearing and failure handling kept at the boundary. */
     private void travel(BlockPos goal) {
+        travel(goal, () -> horizontal(goal) <= 2.5);
+    }
+    private void travel(BlockPos goal, BooleanSupplier reached) {
         pileTravel.stop();
         var stand = Vec3.atBottomCenterOf(goal);
+        IntentRunner.Result move = null;
         if (travelWalk.admits(entity, stand)) {
-            var move = travelWalk.tick("forage_trip", entity, stand, pace, level().getGameTime() + 400, () -> horizontal(goal) <= 2.5);
+            move = travelWalk.tick("forage_trip", entity, stand, pace, level().getGameTime() + 400, reached);
             if (move == IntentRunner.Result.RUNNING || move == IntentRunner.Result.DONE) {
-                if (move == IntentRunner.Result.DONE) failures = doorWait = 0;
+                if (move == IntentRunner.Result.DONE) { failures = doorWait = 0; lastFailTick = -TravelRetry.ROUTE_RECHECK_TICKS; }
                 return;
             }
         }
         travelWalk.stop();
         if (!hunting && (phase == Phase.BACK && storeAim == null || phase == Phase.OUT && shelter() != null && leavingHome(shelter()))) {
             var own = shelter();
-            if (own != null && entity.habitat().doorway().begin(own)) { clearingDoor = true; failures = doorWait = 0; return; }
+            if (own != null && entity.habitat().doorway().begin(own)) { clearingDoor = true; failures = doorWait = 0; lastFailTick = -TravelRetry.ROUTE_RECHECK_TICKS; return; }
         }
         if (phase == Phase.BACK && storeAim == null && heldAtDoor(goal)) return;
-        if (++failures >= 4) { failures = 0; if (phase == Phase.OUT) recall("no_route"); else if (storeAim != null) skipLevy("levy_no_route"); else giveUp("no_route_home"); }
+        // Count at most one failure per TravelRetry recheck window while admits() is cooling down, so a momentary doorway jostle
+        // does not burn all four failures in four ticks.
+        if (move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST || ticks - lastFailTick >= TravelRetry.ROUTE_RECHECK_TICKS) {
+            lastFailTick = ticks;
+            if (++failures >= 4) { failures = 0; if (phase == Phase.OUT) recall("no_route"); else if (storeAim != null) skipLevy("levy_no_route"); else giveUp("no_route_home"); }
+        }
     }
     private void gather(ShelterBlockEntity home) {
         if (!canCarryForage()) return;
