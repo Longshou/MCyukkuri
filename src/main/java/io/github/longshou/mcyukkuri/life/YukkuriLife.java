@@ -2395,7 +2395,7 @@ public final class YukkuriLife {
                     if (toiletTicks >= ToiletContact.RELEASE_TICKS) stopGoal();
                 } else {
                     toiletTicks=0;
-                    if(!walkTo(targetBlock,1,this::atGroundStand,(toiletPit?PIT_TRIP_TICKS:GROUND_TRIP_TICKS)-pursuitTicks)){ if(toiletPit)GroupPits.refuse(entity,"no_path",targetBlock); stopGoal(); }
+                    if(!walkTo(targetBlock,1,this::atGroundStand,(toiletPit?PIT_TRIP_TICKS:GROUND_TRIP_TICKS)-pursuitTicks)){ if(toiletPit)pitWalkFailed(); stopGoal(); }
                 }
             }
             case SLEEP -> {
@@ -2481,6 +2481,10 @@ public final class YukkuriLife {
         return !penned() && !ParentCarry.awaitsCarrier(entity) && !entity.family().active()
                 && !thirstUrgent() && !toiletUrgent() && !foundCover.seekingStreetRoof();
     }
+    /** A walk stopped by someone on the stand only picks another next time; any other failure gives the pit up for a while. */
+    private void pitWalkFailed() {
+        if (!GroupPits.taken(entity, targetBlock)) GroupPits.refuse(entity, "no_path", targetBlock);
+    }
     /**
      * The pit trip's last steps: reach the bank cell, step to its brink and turn the back to the pit. False while still on the way
      * (the caller waits); after 60 ticks without reaching the brink the member lets go where it stands on the bank.
@@ -2490,7 +2494,7 @@ public final class YukkuriLife {
         if (!resident && targetBlock.getY() <= toiletPitCell.getY()) { stopGoal(); return false; }
         BooleanSupplier onBank = () -> entity.onGround() && entity.position().subtract(Vec3.atBottomCenterOf(targetBlock)).horizontalDistanceSqr() <= 1.0;
         if (!onBank.getAsBoolean()) {
-            if (!walkTo(targetBlock, 1, onBank, PIT_TRIP_TICKS - pursuitTicks)) { GroupPits.refuse(entity, "no_path", targetBlock); stopGoal(); }
+            if (!walkTo(targetBlock, 1, onBank, PIT_TRIP_TICKS - pursuitTicks)) { pitWalkFailed(); stopGoal(); }
             return false;
         }
         boolean onStand = targetBlock.equals(entity.blockPosition());

@@ -396,13 +396,15 @@ def _range_pursuit(window, trace):
         return bound_failure
     episode = window[lock.end():]
     flee = re.search(rf'\[threat\] reimu #\d+ uuid={prey} t=(\d+) [^\n]* flight away [^\n]* danger={hunter}\b', episode)
-    bite = re.search(rf'\[predator\] flandre #\d+ uuid={hunter} t=(\d+) [^\n]* prey bite target=#\d+ uuid={prey}[^\n]* accepted=true', episode)
-    if not flee or not bite:
+    bites = [int(t) for t in re.findall(
+        rf'\[predator\] flandre #\d+ uuid={hunter} t=(\d+) [^\n]* prey bite target=#\d+ uuid={prey}[^\n]* accepted=true', episode)]
+    if not flee or not bites:
         return 'Selected Reimu must flee this Flandre and be bitten by it'
     start = None
     for line in trace:
         row = json.loads(line.split('[trace] ', 1)[1])
-        if row['k'] == 'st' and row['u'] == prey and int(flee[1]) <= row['t'] < int(bite[1]):
+        # Up to the last bite: one that has turned her back only notices the dive at contact and runs after the first bite.
+        if row['k'] == 'st' and row['u'] == prey and int(flee[1]) <= row['t'] < bites[-1]:
             state = row['st']
             if state['behavior'] in ('flee', 'threat_retreat'):
                 x, _, z = state['p']
@@ -410,7 +412,7 @@ def _range_pursuit(window, trace):
                     start = x, z
                 elif math.dist(start, (x, z)) > 1:
                     return
-    return 'Prey did not run a block before the bite'
+    return 'Prey did not run a block while it was being bitten down'
 
 
 add('pred_range', 'weather', '饥饿芙兰远远飞来追猎灵梦', '饥饿芙兰远远飞来追猎灵梦',
@@ -1561,7 +1563,8 @@ add(_grove_forage, 'grove', '林间采草：绕开目击捕食种的地方', '�
            kin=kin_of(Partner=_grove_mate), also=('grass_family',)),
         yk('marisa', 8, 15, 'grass_mate', yaw=180, nutrition=78, uuid=_grove_mate,
            kin=kin_of(Partner=_grove_forager), also=('grass_family',)),
-        f'yukkuri scenario community {sel("grass_mate")} {sel_all("grass_family")}',
+        # The community is centred where the command runs: at the family's own den, or "home" would pull them there from everywhere.
+        f'execute positioned ~12 ~ ~17 run yukkuri scenario community {sel("grass_mate")} {sel_all("grass_family")}',
         *[f'yukkuri scenario home {sel(name)} ~12 ~ ~17' for name in ('grass_forager', 'grass_mate')],
     ],
     # The family samples sightings every 100 ticks; the late function starts at tick 40.

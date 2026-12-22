@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.settlement;
 import io.github.longshou.mcyukkuri.body.DetachedItems;
 
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -157,11 +158,17 @@ public final class GroupPits {
             var stand = resident ? entity.life().dryStand(cell) ? cell : null : bank(level, entity, cells, cell);
             if (stand == null) continue;
             anyEdge = true;
+            if (taken(entity, stand)) continue;
             if (stand.distSqr(here) > NEAR * NEAR || entity.life().reachable(stand, false)) return new Spot(cell, stand);
             if (++tried >= 4) break;
         }
         refuse(entity, !anyEdge ? "no_edge" : "unreachable", nearest);
         return null;
+    }
+
+    /** Another body is standing on that bank cell. */
+    public static boolean taken(YukkuriEntity entity, BlockPos stand) {
+        return Encounter.standingOccupant(entity, Vec3.atBottomCenterOf(stand)) != null;
     }
 
     /** Closest dry rim cell above and beside {@code pit}, outside the dip footprint. */
