@@ -652,8 +652,7 @@ public final class EmotionCourse {
         boolean contrast = !cowed && now != Stage.FADING && kind == Kind.JOY || disciplined() && rung >= 3;
         // The fright this same blow or slight just raised (its onset, about nobody else) is this aftermath's own beginning.
         boolean ownFright = kind == Kind.TERROR && elapsed == 0 && !disciplined() && (about == null || about.equals(by.getUUID()));
-        boolean ownAccessoryLoss = origin == EmotionEvent.ACCESSORY_LOST && elapsed == 0 && !disciplined();
-        if (kind != null && now != Stage.FADING && !cowed && !contrast && !ownFright && !ownAccessoryLoss && !disciplined()) {
+        if (kind != null && now != Stage.FADING && !cowed && !contrast && !ownFright && !disciplined()) {
             GameplayLog.event(entity, "course", "disciplined kept={} act={} by={}", kind.name().toLowerCase(Locale.ROOT), act, by.getUUID());
             return;
         }
@@ -917,7 +916,10 @@ public final class EmotionCourse {
     public boolean begin(Kind next, float power, UUID cause, BlockPos at) { return start(next, power, cause, at, null); }
 
     /** The course an event sets off ({@link EmotionEvent#course}); its kind may be the temperament's own ({@link #wronged}). */
-    boolean begin(EmotionEvent event) {
+    boolean begin(EmotionEvent event, UUID actor) {
+        // Its owner's own hand taking the ornament during the aftermath is part of it (the ORNAMENT beat), not a new grief. Losing it
+        // any other way (fire, breaking, another body's mouth) is still mourned.
+        if (event == EmotionEvent.ACCESSORY_LOST && actor != null && chastened() && entity.pet().ownedBy(actor)) return false;
         var course = event.course;
         Kind next = course.kind() == null ? wrongedKind() : course.kind();
         return start(next, course.kind() == null && next == Kind.GRIEF ? course.power() * .5f : course.power(), null, null, event);
@@ -959,7 +961,7 @@ public final class EmotionCourse {
             // Its recovery ladder is its way back to joy: no joy cuts in, whatever stage it is at.
             if (next == Kind.JOY) return false;
             // The fright or anger its owner's own hand raises (a blow's fright, the owner as its cause) is this aftermath already.
-            if (now != Stage.FADING && (cause == null ? source != null && (next == Kind.TERROR || source == EmotionEvent.ACCESSORY_LOST) : cause.equals(about))) return false;
+            if (now != Stage.FADING && (cause == null ? source != null && next == Kind.TERROR : cause.equals(about))) return false;
         }
         boolean renewal = next == kind && now != Stage.FADING;
         power = Math.min(1, power);

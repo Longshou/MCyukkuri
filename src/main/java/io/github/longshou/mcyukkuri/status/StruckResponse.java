@@ -300,7 +300,7 @@ final class StruckResponse implements MotorOwner {
         var flight = body.status().reactions().threat().flight();
         if (flight.nestRoute(danger.position(), HOME_REACH, 0) == null) {
             GameplayLog.event(body, "threat", "struck retreat nest unavailable reason={} onGround={} holder={}",
-                    flight.nestRouteBlock(danger.position(), HOME_REACH, 0), body.onGround(), danger.getUUID());
+                    flight.nestBlock(), body.onGround(), danger.getUUID());
             return false;
         }
         homeFrom = danger;

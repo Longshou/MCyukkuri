@@ -300,7 +300,7 @@ public final class MindLife {
         var eventCourse = event.course;
         if (eventCourse != null && !entity.life().isSleeping() && factor > 0) {
             if (eventCourse.kind() == EmotionCourse.Kind.JOY) math.joy(now, eventCourse.power() * factor, actor);
-            feeling.begin(event);
+            feeling.begin(event, actor);
         }
         if (event.marker()) return;
         if (event.delta < 0) easeScaled(Math.abs(event.delta), factor, event.bucket, actor);
@@ -339,7 +339,7 @@ public final class MindLife {
         if (eventCourse != null && !entity.life().isSleeping()) {
             if (eventCourse.kind() == EmotionCourse.Kind.JOY) math.joy(now, eventCourse.power(), actor);
             if (fightBack && eventCourse.kind() == EmotionCourse.Kind.TERROR) feeling.fightBack(entity.fightingOpponent());
-            else feeling.begin(event);
+            else feeling.begin(event, actor);
         }
         if (event.marker()) return;
         if (event.delta < 0) ease(mag, event.bucket, actor, event.tau());

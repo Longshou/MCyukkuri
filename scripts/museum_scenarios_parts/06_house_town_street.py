@@ -2852,8 +2852,8 @@ def _discipline_check(window):
     if not torn_welcomes or any(k != 'torn' for _, k in torn_welcomes) or any(b[0] - a[0] < 600 for a, b in zip(torn_welcomes, torn_welcomes[1:])):
         return f'The torn pet (attached yet afraid) must welcome with kind=torn (at most once per 600t absence), got {torn_welcomes}'
     torn_stop = [m for u, _, m in _dc_rows(window, 'pet', 'owner return torn ') if u == _dc_torn]
-    if not torn_stop:
-        return f'The torn pet must stop short and hesitate on return (`owner return torn`), got {torn_welcomes}'
+    if not torn_stop or any(float(_field(m, 'distance')) > 3.6 for m in torn_stop):
+        return f'The torn pet must come forward and stop short on return (`owner return torn`), got {torn_stop}'
     return None
 
 

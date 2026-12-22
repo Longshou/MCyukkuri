@@ -186,40 +186,37 @@ public final class FlightPlanner {
         return dx * dx + dz * dz;
     }
 
+    private String nestBlock;
+
     /**
      * A route to the body's own nest (a sealed den's doorway, else its home stand) when that is within {@code reach} blocks, no
      * closer than {@code minimum} and the way there keeps clear of {@code danger}; null otherwise (no nest, too far or too near, or
      * the danger stands in the way), when the caller keeps its ordinary short bolt.
      */
-    /** Diagnostic reason why {@link #nestRoute} returned null, for retreat logging. */
-    String nestRouteBlock(Vec3 danger, double reach, double minimum) {
-        var stand = refugeStand(true);
-        if (stand == null) return "no_nest";
-        double distance = Math.hypot(stand.x - body.getX(), stand.z - body.getZ());
-        if (distance < minimum) return "too_close";
-        if (distance > reach) return "too_far";
-        if (FlightCourse.passesNearThreat(body.getX(), body.getZ(), stand.x, stand.z, danger.x, danger.z, CLEARANCE)) return "owner_in_way";
-        var path = body.getNavigation().createPath(BlockPos.containing(stand), 1);
-        if (path == null || path.getNodeCount() == 0
-                || path.getNodeCount() < 2 && body.position().distanceTo(stand) >= 2.6
-                || Vec3.atBottomCenterOf(path.getNodePos(path.getNodeCount() - 1)).distanceTo(stand) > 1.6)
-            return "no_path";
-        return safeOrDirect(path, danger) == null ? "path_near_owner" : "ok";
-    }
-
     public Path nestRoute(Vec3 danger, double reach, double minimum) {
         var stand = refugeStand(true);
-        if (stand == null) return null;
+        if (stand == null) return noNestRoute("no_nest");
         double distance = Math.hypot(stand.x - body.getX(), stand.z - body.getZ());
-        if (distance < minimum || distance > reach
-                || FlightCourse.passesNearThreat(body.getX(), body.getZ(), stand.x, stand.z, danger.x, danger.z, CLEARANCE)) return null;
+        if (distance < minimum) return noNestRoute("too_close");
+        if (distance > reach) return noNestRoute("too_far");
+        if (FlightCourse.passesNearThreat(body.getX(), body.getZ(), stand.x, stand.z, danger.x, danger.z, CLEARANCE))
+            return noNestRoute("owner_in_way");
         // A nest cell is no walk node: the route may end beside it, which is as near as the walk needs.
         var path = body.getNavigation().createPath(BlockPos.containing(stand), 1);
         if (path == null || path.getNodeCount() == 0
                 || path.getNodeCount() < 2 && body.position().distanceTo(stand) >= 2.6
                 || Vec3.atBottomCenterOf(path.getNodePos(path.getNodeCount() - 1)).distanceTo(stand) > 1.6)
-            return null;
-        return safeOrDirect(path, danger);
+            return noNestRoute("no_path");
+        var safe = safeOrDirect(path, danger);
+        return safe != null ? safe : noNestRoute("path_near_owner");
+    }
+
+    /** Why the latest {@link #nestRoute} call returned null, for the retreat logs. */
+    String nestBlock() { return nestBlock; }
+
+    private Path noNestRoute(String why) {
+        nestBlock = why;
+        return null;
     }
 
     public void retreatToward(Vec3 danger, Vec3 anchor) {

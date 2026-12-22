@@ -250,7 +250,7 @@ public final class LearnedFear {
                     GameplayLog.event(body,"threat","{} retreat to nest stand={} distance={} holder={}",cause(),route.getTarget(),Math.round(body.position().distanceTo(Vec3.atBottomCenterOf(route.getTarget()))),holder.getUUID());}
                 // The way home closed while it waited to move: log the real block reason and fall back to the ordinary struck bolt.
                 else if(struck){
-                    String reason = toOwnerNest ? (route == null ? flight.nestRouteBlock(danger, reach(), 0) : "start_refused") : "not_owner";
+                    String reason = toOwnerNest ? (route == null ? flight.nestBlock() : "start_refused") : "not_owner";
                     GameplayLog.event(body, "threat", "struck retreat nest blocked reason={} onGround={} holder={}", reason, body.onGround(), holder == null ? null : holder.getUUID());
                     finish("blocked");body.status().reactions().threat().boltFrom(holder);return;
                 }
@@ -275,7 +275,7 @@ public final class LearnedFear {
                     var flight = body.status().reactions().threat().flight();
                     route=replans++<3?flight.nestRoute(danger,reach(),0):null;
                     if(route==null||!SurfaceApproach.startRetreat(body,route,struck?1.4:1.2)){
-                        String reason = replans > 3 ? "replans" : route == null ? flight.nestRouteBlock(danger, reach(), 0) : "start_refused";
+                        String reason = replans > 3 ? "replans" : route == null ? flight.nestBlock() : "start_refused";
                         GameplayLog.event(body, "threat", "{} retreat nest blocked reason={} replans={} onGround={} holder={}",
                                 cause(), reason, replans, body.onGround(), holder == null ? null : holder.getUUID());
                         finish("blocked");

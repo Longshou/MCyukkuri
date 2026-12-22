@@ -94,6 +94,8 @@ public final class YukkuriSocial implements MotorOwner {
     // ==== state ====
     private static final double HUMAN_CONTACT = 1.5, FOOD_HANDOFF = 2.5;
     private static final int CONTACT_APPROACH = 200;
+    /** Where a torn pet stops short of its returning owner. */
+    private static final double TORN_STOP = 3.5;
     private static final float ASK_NUTRITION_MIN = 30, ASK_NUTRITION_MAX = 50, FED_NUTRITION = 55;
     /** COWER: a scolded pet that dreads its owner shrinks in place instead of walking up to its face (see {@link SocialDisposition#ownerDread}). */
     private enum Task { NONE, PLAYER, OWNER_RETURN, TOOL, PEER, TOY, ACCESSORY, ANSWER, STUDY, COWER }
@@ -1116,9 +1118,8 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         if (task == Task.OWNER_RETURN && "shy_torn".equals(returnClip)) {
-            if (!approachHuman(3.5) && elapsed < 35) return;
-            EcologyMovement.halt(entity);
-            faceContact(target);
+            // Comes forward and stops short of contact; the travel budget ends an approach to an owner who keeps moving off.
+            if (!approachHuman(TORN_STOP)) return;
             double tornDread = SocialDisposition.ownerDread(entity, target.getUUID());
             entity.showReaction(YukkuriAction.SHY, "shy_peek", "owner_welcome_torn", 50, FaceRules.Tier.MEDIUM, target);
             GameplayLog.event(entity, "pet", "owner return torn owner={} dread={} torn={} distance={}",
@@ -1169,18 +1170,6 @@ public final class YukkuriSocial implements MotorOwner {
 
     private void tickOwnerWelcome(double wariness) {
         if (!atHumanContact(target)) { stop(); return; }
-        if (task == Task.OWNER_RETURN && "shy_torn".equals(returnClip)) {
-            if (!approachHuman(3.5) && elapsed < 35) return;
-            EcologyMovement.halt(entity);
-            faceContact(target);
-            double tornDread = SocialDisposition.ownerDread(entity, target.getUUID());
-            entity.showReaction(YukkuriAction.SHY, "shy_peek", "owner_welcome_torn", 50, FaceRules.Tier.MEDIUM, target);
-            GameplayLog.event(entity, "pet", "owner return torn owner={} dread={} torn={} distance={}",
-                    target.getUUID(), Math.round(tornDread * 100) / 100.0,
-                    Math.round(SocialDisposition.ownerTorn(entity, target.getUUID()) * 100) / 100.0, entity.distanceTo(target));
-            stop();
-            return;
-        }
         if (wariness > .50) { hesitateAtOwner(wariness); return; }
         if (welcomePhase == ContactPhase.NUZZLE && !ContactGeometry.inMouthReach(entity, target)) { stop(); return; }
         if (greeting()) return;

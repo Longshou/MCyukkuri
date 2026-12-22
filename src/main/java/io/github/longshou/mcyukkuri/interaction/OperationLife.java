@@ -958,7 +958,8 @@ public final class OperationLife {
         if (takingAccessory()) return false;
         var custody = entity.life().custody();
         boolean discipline = entity.pet().owned(player)
-                && (entity.pet().conscience().payingTo(player) || entity.life().personality().recentlyScolded(player.getUUID()));
+                && (entity.pet().conscience().payingTo(player) || entity.life().personality().recentlyScolded(player.getUUID())
+                        || entity.mind().feeling().chastened());
         if (!discipline && custody.junk() != null) {
             var contact = SocialDisposition.contact(entity, player);
             boolean returned = custody.releaseJunk(variant -> {
@@ -1052,6 +1053,8 @@ public final class OperationLife {
     private boolean commitTakeAccessory(Player player, boolean discipline, String reaction) {
         var stack = new ItemStack(ModItems.accessoryFor(entity));
         AccessoryItem.markSource(stack, entity);
+        // The beat comes before the loss, so the loss that follows belongs to the aftermath it starts or deepens.
+        if (discipline) entity.mind().feeling().disciplined(player, EmotionCourse.Discipline.ORNAMENT, EmotionCourse.Discipline.ORNAMENT.power);
         var token = entity.life().takeAccessory(player.getUUID());
         if (token == null) return false;
         // The hat really came off: its children come down through the motor's interrupt bridge, where they are.
@@ -1059,7 +1062,6 @@ public final class OperationLife {
         if (discipline) {
             entity.life().personality().confiscated(player.getUUID());
             entity.pet().disciplined(player.getUUID(), false, 0);
-            entity.mind().feeling().disciplined(player, EmotionCourse.Discipline.ORNAMENT, EmotionCourse.Discipline.ORNAMENT.power);
         }
         // With no free slot Inventory.add destroys the stack of a creative player, so it goes to the ground instead.
         if (player.getInventory().getFreeSlot() < 0 || !player.getInventory().add(stack)) player.drop(stack, false);
