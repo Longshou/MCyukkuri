@@ -2053,7 +2053,7 @@ add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '目击同伴�
     '同伴遇害后，幸存的一只哀悼同伴（sad.explore_member_dead）并折返回家。',
     '约两分钟', [
         yk('marisa', -12, 1, 'captain', uuid=uid(_loss, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
-           boldness=92, intelligence=75, self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10},Health:5.0f',
+           boldness=92, intelligence=75, self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10},Health:2.5f',
            nutrition=55, energy=85),
         yk('marisa', -13, 0, 'scout', uuid=uid(_loss, 'scout'), label='队友', yaw=-90, stage='child',
            boldness=75, intelligence=80, self_control=92, extra='Health:5.0f', **pair_ready()),
