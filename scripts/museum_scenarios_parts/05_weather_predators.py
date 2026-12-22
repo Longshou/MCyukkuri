@@ -1868,8 +1868,12 @@ def _explore_trace(window, trace):
         captain_at = min(samples['captain'], key=lambda ts: abs(ts[0] - arrival), default=None) if arrival else None
         close = parent_at and captain_at and abs(parent_at[0] - arrival) <= 40 and abs(captain_at[0] - arrival) <= 40 and \
             (parent_at[1]['p'][0] - captain_at[1]['p'][0]) ** 2 + (parent_at[1]['p'][2] - captain_at[1]['p'][2]) ** 2 <= 25
-        parent_greeted = any(actor == 'parent' and tick >= deposit for actor, sem, tick in greetings)
-        if close and (not parent_greeted or not event('parent', 'explore', r'welcome captain=')):
+        parent_greeted = any(actor == 'parent' and tick >= deposit for actor, sem, tick in greetings) \
+            and event('parent', 'explore', r'welcome captain=')
+        # A parent already beside her says hello face to face (and may rub cheeks) instead of taking a place in the ring.
+        hello = any(int(t) >= deposit for t in re.findall(
+            rf'\[social\] \S+ #\d+ uuid={_uuid_text(scene, "parent")} t=(\d+) [^\n]* greet from=\S+ to={captain_id} why=reunion\b', window))
+        if close and not parent_greeted and not hello:
             return f'the parent stood within 5 blocks of the captain at her arrival {arrival} but gave no welcome'
         # The scout waits outside while the captain is inside her den, out of sight: she either greets the return (still with the captain)
         # or, after her sight memory ran out, goes home alone (lost_captain) -- never stays out.
@@ -2065,11 +2069,12 @@ add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '同伴死亡�
            boldness=75, intelligence=80, self_control=92, extra='YukkuriDailyLife:{Boredom:40,Affection:10},Health:3.4f', **pair_ready()),
         # A hedge, too low to perch on, hides the party from the hunter until it has come round into the open; voices carry through leaves.
         box(-6, 0, -7, -6, 2, 5, 'minecraft:oak_leaves[persistent=true]'),
-        box(-16, 0, -7, 36, 0, -7, 'minecraft:oak_fence'), box(-16, 0, 10, 36, 0, 10, 'minecraft:oak_fence'),
-        box(-16, 0, -7, -16, 0, 10, 'minecraft:oak_fence'), box(36, 0, -7, 36, 0, 10, 'minecraft:oak_fence'),
+        # Room to run behind the start: a survivor caught in a corner beside the fed hunter would cower there and never mourn.
+        box(-32, 0, -7, 36, 0, -7, 'minecraft:oak_fence'), box(-32, 0, 10, 36, 0, 10, 'minecraft:oak_fence'),
+        box(-32, 0, -7, -32, 0, 10, 'minecraft:oak_fence'), box(36, 0, -7, 36, 0, 10, 'minecraft:oak_fence'),
         # Too hungry and impatient to play with its prey, too tired to patrol; the one it catches fills it and it sleeps where it ate.
         yk('remilia', 24, 2, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, boldness=40, friendliness=10,
-           self_control=20, nutrition=22, energy=37)],
+           self_control=20, nutrition=22, energy=41)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("captain")} 15'],
     env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),
