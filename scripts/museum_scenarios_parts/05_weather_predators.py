@@ -1676,7 +1676,7 @@ def _explorers(scene):
                boldness=85, intelligence=75, kin=mother,
                self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
             yk('marisa', cx + 1 if scene == 'marisa_explore' else cx + 1, 2 if scene == 'marisa_explore' else 0, 'scout', kin=mother, uuid=uid(scene, 'scout'), label='好奇的魔理沙', yaw=90, stage=stage,
-               boldness=75, intelligence=80, self_control=92, **pair_ready())]
+               boldness=75, intelligence=80, self_control=92, extra='YukkuriDailyLife:{Boredom:40,Affection:10}', **pair_ready())]
 
 
 def _explore_trace(window, trace):
@@ -1973,51 +1973,54 @@ def _explore_lost_trace(window, trace):
                 return t
         return None
     joined = event(scout_id, 'explore', rf'decision=join caller={captain_id}\b')
-    lost_cap = event(scout_id, 'explore', r'turn reason=lost_captain\b', after=joined or 0)
+    ate = event(scout_id, 'explore', rf'stops for food captain={captain_id}\b', after=joined or 0)
+    lost_cap = event(scout_id, 'explore', r'turn reason=lost_captain\b', after=ate or 0)
     sep_lost = event(scout_id, 'family', r'child separation lost=true\b', after=lost_cap or 0)
     cry = event(scout_id, 'family', r'lost cry cue=LOST_CRY\b', after=lost_cap or 0)
     home = event(scout_id, 'explore', r'ended reason=home [^\n]*homeward=lost_captain\b', after=lost_cap or 0)
-    if None in (joined, lost_cap, sep_lost, cry, home):
-        return f'expected join/lost_captain/sep_lost/cry/home, saw {joined}, {lost_cap}, {sep_lost}, {cry}, {home}'
-    if not joined < lost_cap <= sep_lost <= home:
+    if None in (joined, ate, lost_cap, sep_lost, cry, home):
+        return f'expected join/stop for food/lost_captain/sep_lost/cry/home, saw {joined}, {ate}, {lost_cap}, {sep_lost}, {cry}, {home}'
+    if not lost_cap <= sep_lost <= home:
         return f'out of order join={joined} lost_captain={lost_cap} sep_lost={sep_lost} home={home}'
     shown = [row['t'] for line in trace for row in (json.loads(line.split('[trace] ', 1)[1]),)
              if row['k'] == 'pf' and row.get('u') == scout_id and row['sem'] == 'fear.explore_lost' and row['shown'] and row['t'] >= lost_cap]
     if not shown:
         return 'scout never showed fear.explore_lost'
-    print(f'scout joined={joined} lost_captain={lost_cap} sep_lost={sep_lost} cry={cry} shown={shown[0]} home={home}')
+    print(f'scout joined={joined} stopped={ate} lost_captain={lost_cap} sep_lost={sep_lost} cry={cry} shown={shown[0]} home={home}')
 
 
 _lost = 'marisa_explore_lost'
-add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '走散判定、哭喊求救与独自折返',
-    '两只小子油魔理沙结伴离开洞口向东走，落后的妹妹绕过第一道土埂看见掉着的瓜果停下来吃，队长没回头，绕过后面的土埂走远了。'
-    '妹妹超过记忆时间没再看见队长，便判为走散，哭喊着找亲油并独自折返回家。',
+add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '停下来吃东西的队员与粗心的队长',
+    '两只小子油魔理沙结伴离开洞口向东走。肚子饿的妹妹绕过第一道土埂，看见南边掉着瓜果，便离队去吃；粗心的队长没有回头，绕过第二道土埂走远了。'
+    '妹妹吃完回到最后看见队长的地方，四面张望仍不见她，知道自己走散了，哭喊着独自回家。',
     '约两分钟', [
         *_trip_den,
         # The mother sleeps in the den: nobody calls the young back while they set out.
         yk('reimu', -18, -3, 'parent', label='亲油', uuid=uid(_lost, 'parent'), yaw=0, boldness=18, attachment=95, energy=8, rest_wait=0),
+        # A bold captain who minds others little (low attachment, friendliness and wits): she hardly looks back.
         yk('marisa', -18, 2, 'captain', uuid=uid(_lost, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
-           boldness=85, intelligence=75, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')),
+           boldness=85, intelligence=35, friendliness=40, attachment=15, self_control=60, kin=kin_of(Mother=uid(_lost, 'parent')),
            extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
         yk('marisa', -17, 2, 'scout', uuid=uid(_lost, 'scout'), label='走散的魔理沙', yaw=90, stage='child',
-           boldness=75, intelligence=80, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')), nutrition=38, energy=100),
-        # Fruit behind the first ridge: the hungry follower comes on it round the corner and stops while the sated captain walks on.
-        item('minecraft:melon_slice', 1, -4, 3, 'melon_a'), item('minecraft:apple', 1, -4, 2, 'apple_b'),
-        item('minecraft:melon_slice', 1, -3, 3, 'melon_c'),
+           boldness=60, intelligence=60, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')), nutrition=39, energy=100,
+           extra='YukkuriDailyLife:{Boredom:60,Affection:10}'),
+        # Windfall south of the way, in view from the first ridge's end: the hungry follower goes for it while the sated captain walks on north.
+        item('minecraft:melon_slice', 1, -8, 12, 'melon_a'), item('minecraft:melon_slice', 1, -7, 11, 'melon_b'),
+        item('minecraft:melon_slice', 1, -6, 12, 'melon_c'), item('minecraft:apple', 1, -7, 12, 'apple_d'),
         box(-27, 0, -7, 36, 0, -7, 'minecraft:oak_fence'),
-        box(-27, 0, -7, -27, 0, 10, 'minecraft:oak_fence'),
-        box(-27, 0, 10, 36, 0, 10, 'minecraft:oak_fence'),
-        box(36, 0, -7, 36, 0, 10, 'minecraft:oak_fence'),
-        # Earth ridges from alternating sides: the only way east goes round one's south end, the next one's north end, and so on.
-        box(-5, 0, -7, -5, 2, 4, 'minecraft:dirt'), box(-5, 3, -7, -5, 3, 4, 'minecraft:grass_block'),
-        box(1, 0, -1, 1, 2, 10, 'minecraft:dirt'), box(1, 3, -1, 1, 3, 10, 'minecraft:grass_block')],
+        box(-27, 0, -7, -27, 0, 14, 'minecraft:oak_fence'),
+        box(-27, 0, 14, 36, 0, 14, 'minecraft:oak_fence'),
+        box(36, 0, -7, 36, 0, 14, 'minecraft:oak_fence'),
+        # Two earth ridges: the way east goes round the first one's south end and the second one's north end.
+        box(-9, 0, -7, -9, 2, 4, 'minecraft:dirt'), box(-9, 3, -7, -9, 3, 4, 'minecraft:grass_block'),
+        box(-4, 0, -2, -4, 2, 14, 'minecraft:dirt'), box(-4, 3, -2, -4, 3, 14, 'minecraft:grass_block')],
     at_spawn=[home('parent', -18, -1), home('captain', -18, -1), home('scout', -18, -1),
               f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("captain")} {sel("parent")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("parent")} 15'],
     env=DAY, spot='roaming', vantage=(-8, -9, 24, 10), protagonists=('scout', 'captain'),
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读走散妹妹', f'yukkuri status {sel("scout")} raw')],
-    smoke=dict(ticks=2800, opt_in=True, verify=_explore_lost_trace, verify_trace=True,
+    smoke=dict(ticks=3200, verify=_explore_lost_trace, verify_trace=True,
                expect=[r'\[explore\] marisa [^\n]*decision=join',
                        r'\[explore\] marisa [^\n]*turn reason=lost_captain',
                        r'\[family\] marisa [^\n]*child separation lost=true',
@@ -2051,28 +2054,26 @@ def _explore_loss_trace(window, trace):
 
 
 _loss = 'marisa_explore_loss'
-add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '目击同伴死亡后的哀悼与折返',
-    '两只非亲属的小子油魔理沙朋友沿土崖下的小路向东走，拐过崖角才撞见饿着的蕾米。'
-    '同伴遇害后，幸存的一只哀悼同伴（sad.explore_member_dead）并折返回家。',
+add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '同伴死亡后的哀悼与折返',
+    '两只非亲属的小子油魔理沙朋友绕过两道树篱向东走，拐出来才撞见饿着的蕾米，转身就逃。'
+    '其中一只被咬死，另一只在逃跑中看见或听见了，脱险后为同伴难过，独自折返回家。',
     '约两分钟', [
         yk('marisa', -12, 1, 'captain', uuid=uid(_loss, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
-           boldness=92, intelligence=75, self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10},Health:2.5f',
-           nutrition=55, energy=85),
+           boldness=85, intelligence=75, self_control=92, extra='YukkuriDailyLife:{Boredom:98,Affection:10},Health:3.4f', **pair_ready()),
         yk('marisa', -13, 0, 'scout', uuid=uid(_loss, 'scout'), label='队友', yaw=-90, stage='child',
-           boldness=75, intelligence=80, self_control=92, extra='Health:5.0f', **pair_ready()),
-        # The trail runs under an earth bank and bends south round its end; the hunter waits down that bend, out of sight of the start.
-        box(-15, 0, 3, 11, 2, 21, 'minecraft:dirt'), box(-15, 3, 3, 11, 3, 21, 'minecraft:grass_block'),
-        box(23, 0, -2, 23, 3, 21, 'minecraft:dirt'), box(12, 0, 21, 23, 3, 21, 'minecraft:dirt'),
-        box(-15, 0, -2, 22, 0, -2, 'minecraft:oak_fence'),
-        box(-15, 0, -2, -15, 0, 2, 'minecraft:oak_fence'),
-        # Low leaves at the trail head: whoever gets back under them is out of the hunter's reach.
-        box(-14, 2, -1, -10, 2, 2, 'minecraft:oak_leaves[persistent=true]'),
-        yk('remilia', 17, 16, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=180, nutrition=25, energy=95)],
+           boldness=75, intelligence=80, self_control=92, extra='YukkuriDailyLife:{Boredom:40,Affection:10},Health:3.4f', **pair_ready()),
+        # Hedges hide the hunter until the party has come round the second one; voices carry through leaves.
+        box(-6, 0, -7, -6, 3, 4, 'minecraft:oak_leaves[persistent=true]'),
+        box(1, 0, -1, 1, 3, 10, 'minecraft:oak_leaves[persistent=true]'),
+        box(-16, 0, -7, 36, 0, -7, 'minecraft:oak_fence'), box(-16, 0, 10, 36, 0, 10, 'minecraft:oak_fence'),
+        box(-16, 0, -7, -16, 0, 10, 'minecraft:oak_fence'), box(36, 0, -7, 36, 0, 10, 'minecraft:oak_fence'),
+        # Starved past playing with its prey, and with wings for one hunt: it kills in two bites, eats and rests.
+        yk('remilia', 16, 2, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, nutrition=11, energy=46)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("captain")} 15'],
     env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读队友', f'yukkuri status {sel("scout")} raw')],
-    smoke=dict(ticks=3600, opt_in=True, verify=_explore_loss_trace, verify_trace=True,
+    smoke=dict(ticks=3600, verify=_explore_loss_trace, verify_trace=True,
                expect=[r'\[explore\] marisa [^\n]*decision=join',
                        r'\[explore\] marisa [^\n]*turn reason=(?:friend_dead|member_dead)\b'],
                forbid=_trip_forbid,

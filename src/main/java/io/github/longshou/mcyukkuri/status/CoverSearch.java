@@ -32,7 +32,12 @@ public final class CoverSearch {
      * No claim table or reservation. The weather goal and flight/outing paths share it.
      */
     public static BlockPos findCover(YukkuriEntity y, Vec3 danger, int offset) {
-        var choice = chooseCover(y, danger, offset, pos -> true, true);
+        return findCover(y, danger, offset, pos -> true);
+    }
+
+    /** As above, over the stands {@code allowed} lets through (a caller leaves out those it was just refused). */
+    public static BlockPos findCover(YukkuriEntity y, Vec3 danger, int offset, Predicate<BlockPos> allowed) {
+        var choice = chooseCover(y, danger, offset, allowed, true);
         return choice == null ? null : choice.pos();
     }
 

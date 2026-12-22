@@ -708,9 +708,12 @@ add('bandit_roam', 'weather', '匪帮结伴换营，雨中借石棚歇脚', '结
     '约一分钟', [
         # Open the camera side of the rain shelter. Keep the back supports and the entire roof.
         *(box(x, 0, 4, x, 1, 4, 'minecraft:air') for x in (-4, 4)),
-        *(yk(kind, x, -4, name, uuid=uid('bandit_roam', name), label='匪帮', nutrition=98, energy=100, yaw=0,
-             lead=name == 'front', also=('band',), **_BAND_STATS[name]) for name, kind, x in zip(_BAND, ('marisa', 'reimu', 'chen'), (10, 8, 12))),
-        f'execute positioned ~10 ~ ~-4 run yukkuri scenario community {sel("front")} {sel_all("band")} bandits',
+        # The scout picks the new camp the way she is facing; her mates stand south of her, so she looks and leads that way, and every
+        # camp there lies farther from the shelter than the band strolls: after the rain it has to walk on.
+        *(yk(kind, x, z, name, uuid=uid('bandit_roam', name), label='匪帮', nutrition=98, energy=100, yaw=0,
+             lead=name == 'front', also=('band',), **_BAND_STATS[name])
+          for name, kind, x, z in zip(_BAND, ('marisa', 'reimu', 'chen'), (12, 11, 13), (-6, -3, -3))),
+        f'execute positioned ~12 ~ ~-6 run yukkuri scenario community {sel("front")} {sel_all("band")} bandits',
         f'schedule function mcylab:util/weather_rain {_RAIN}t replace',
         f'schedule function mcylab:util/weather_clear {_CLEAR}t replace',
     ], env=DAY, spot='roof', vantage=(6, 15, 165, 12), protagonists=('front', 'right'), demo_ticks=1120,
@@ -740,7 +743,7 @@ add('bandit_night', 'weather', '匪帮赶路时天黑', '赶路的匪帮天黑�
      f'schedule function mcylab:util/time_night {_NIGHT}t replace'],
     env=DAY, spot='roof', vantage=(6, 15, 165, 12), protagonists=('front', 'right'), demo_ticks=1120,
     reads=[('读匪帮去向和住所', f'yukkuri status {sel("front")} raw')],
-    smoke=dict(ticks=1800, opt_in=True, expect=[r'band camp moved '], verify_trace=True, verify=_night_beats,
+    smoke=dict(ticks=1800, expect=[r'band camp moved '], verify_trace=True, verify=_night_beats,
                forbid=[r'home chosen|assigned kind=roof|migration reached|found settled', r'\[body\][^\n]* invariant\b']))
 
 
@@ -942,8 +945,8 @@ add('bandit_melon', 'den', '匪帮吃刚打碎的西瓜', '饿着的匪帮会马
     at_spawn=[f'yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
     env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('raider',), demo_ticks=600,
     reads=[('读匪帮魔理沙', f'yukkuri status {sel("raider")} raw')],
-    # Broken while the bandit still faces it: a body only goes for food it has seen.
-    smoke=dict(ticks=800, opt_in=True, commands=[(20, 'setblock ~ ~ ~3 minecraft:air destroy')], verify_trace=True, verify=_melon_beats,
+    # Broken while the bandit still faces it: a body only goes for food it has seen, and a hungry one starts its search at once.
+    smoke=dict(ticks=800, commands=[(1, 'setblock ~ ~ ~3 minecraft:air destroy')], verify_trace=True, verify=_melon_beats,
                expect=[r'pickup item=minecraft:melon_slice count=1 '], forbid=_CARRY_FORBID))
 
 # A selfish, tired owner and its sister fill a two-bed burrow. The owner (friendliness 5, self control 10: top selfish gate; energy 45 < 50)

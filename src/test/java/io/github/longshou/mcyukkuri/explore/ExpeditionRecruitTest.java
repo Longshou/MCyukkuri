@@ -77,6 +77,24 @@ class ExpeditionRecruitTest {
     }
 
     @Test
+    void aHeedfulCaptainLooksBackSoonerAndGoesFartherBack() {
+        double heedful = ExpeditionRecruit.heed(new Temperament(75, 80, 60, 85, 60));
+        double ordinary = ExpeditionRecruit.heed(new Temperament(50, 50, 50, 50, 50));
+        double heedless = ExpeditionRecruit.heed(new Temperament(30, 15, 85, 15, 40));
+        assertTrue(heedless < ordinary && ordinary < heedful && heedless >= 0 && heedful <= 1);
+        assertTrue(ExpeditionRecruit.glanceEvery(heedful) < ExpeditionRecruit.glanceEvery(ordinary)
+                && ExpeditionRecruit.glanceEvery(ordinary) < ExpeditionRecruit.glanceEvery(heedless));
+        assertTrue(ExpeditionRecruit.searchReach(heedless) < 3, "one who does not care does not walk back");
+        assertTrue(ExpeditionRecruit.searchReach(heedful) > 30, "one who does walks back most of a leg");
+    }
+
+    @Test
+    void aPatientCaptainWaitsLonger() {
+        assertTrue(ExpeditionRecruit.waitsFor(new Temperament(50, 50, 50, 50, 90))
+                > ExpeditionRecruit.waitsFor(new Temperament(50, 50, 50, 50, 20)));
+    }
+
+    @Test
     void joinWantFollowsTraitsBoredomClosenessAndFreshness() {
         double eagerFresh = ExpeditionRecruit.joinWant(0, 75, 1.0, 15, 0, 200);
         double eagerMid = ExpeditionRecruit.joinWant(0, 75, 1.0, 15, 100, 200);

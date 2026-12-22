@@ -2711,7 +2711,8 @@ public final class FamilyLife {
         gestation=null;spentStemCount=0;endBreedingPeriod();stop();birth.stop("mother_died");entity.syncFamily();
         var witnesses = new LinkedHashSet<YukkuriEntity>();
         if (entity.expedition().active()) {
-            for (var witness : Senses.witnesses(level(), entity.getEyePosition(), null, Cue.DYING_CRY, entity)) {
+            var lastCry = source.getEntity() instanceof LivingEntity ? Cue.DEATH_SCREAM : Cue.DYING_CRY;
+            for (var witness : Senses.witnesses(level(), entity.getEyePosition(), null, lastCry, entity)) {
                 var other = witness.body();
                 if (other.component(YukkuriComponents.COMPANION_MEMORY).together(entity) && Senses.awake(other) && other.life().canRecognize(entity))
                     witnesses.add(other);

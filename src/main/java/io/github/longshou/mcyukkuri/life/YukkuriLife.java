@@ -106,6 +106,7 @@ import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -2543,9 +2544,7 @@ public final class YukkuriLife {
         return Double.isFinite(remaining) && remaining + .5 < previousBest;
     }
 
-    private int walkTicks(double distance, double request) {
-        return (int) Math.ceil(distance / Math.max(.005, BodyAbility.groundTravel(entity, request)));
-    }
+    private int walkTicks(double distance, double request) { return BodyAbility.walkTicks(entity, distance, request); }
 
     // ==== drink and dish guard ====
     private void beginDrinkAt(BlockPos water) {
@@ -3062,6 +3061,13 @@ public final class YukkuriLife {
         if (!seesLooseFoodNow()) return false;
         var plan = mealPlan();
         return plan != null && plan.food() != null;
+    }
+
+    /** The chooser already ranks such a portion above the walk this body is on. The walk stops for it at once: kept up through the
+     *  usual sustain, it would carry the body past the food and turn its back on it. */
+    public boolean looseMealOutranksWalk() {
+        var seen = entity.drive().snapshot();
+        return seen != null && seen.top() != null && seen.top().key().equals(new DriveMath.Key(DOMAIN, Want.MEAL.id(), null)) && looseMealWaits();
     }
 
     private void tickFoodBeg() {

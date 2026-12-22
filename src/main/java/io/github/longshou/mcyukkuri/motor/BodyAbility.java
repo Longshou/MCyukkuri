@@ -101,6 +101,11 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
         return attribute == 0 ? 0 : Gait.travel(attribute * request, groundPaceFactor(body));
     }
 
+    /** Ticks this body needs for {@code distance} blocks of open dry ground at {@code request}: the part of a walk's budget that grows with the way. */
+    public static int walkTicks(YukkuriEntity body, double distance, double request) {
+        return (int) Math.ceil(distance / Math.max(.005, groundTravel(body, request)));
+    }
+
     public static double flightPace(YukkuriEntity body, double request) {
         if (frail(body)) request = Math.min(request, 1);
         return Gait.flight(body.getAttributeValue(Attributes.FLYING_SPEED), request, growthPace(body), temperament(body))

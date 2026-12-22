@@ -58,6 +58,8 @@ public final class ExpeditionDrive extends DriveGoal {
     private static final double JOIN_REACH = 10;
     /** How long after the rally a party still counts as setting out, for kin who were busy when it was called. */
     private static final int SEE_OFF_TICKS = 240;
+    /** One look to a side: long enough to turn there and take in what is in view. */
+    private static final int LOOK_TICKS = 20;
     private static final double CALL_REACH = Hearing.radius(Cue.COMPANION_CALL.loudness, 100, false, false, false, 0);
     private static final class Recall {
         Vec3 at;
@@ -90,6 +92,13 @@ public final class ExpeditionDrive extends DriveGoal {
     private enum Opening { LOOK, HOP, PROUD, APPROACH, CALL }
     private Opening opening;
     private String homeward;
+    private long turnedAt;
+    /** What a captain is doing about one who is not behind her: standing and looking back, walking back, looking round where she last saw her. */
+    private enum Search { WAIT, BACK, ROUND }
+    private Search search;
+    private long searchSince, nextGlance;
+    /** Since when this body stands where it last saw the other and looks round for her (-1: it is not there). */
+    private long roundSince = -1;
 
     public ExpeditionDrive(YukkuriEntity body) {
         super(body);
@@ -294,6 +303,7 @@ public final class ExpeditionDrive extends DriveGoal {
         arrived = false;
         companions().leaveParty();
         opening = null;
+        search = null;
         origin = waypoint = null;
         route.stop();
         anchor = null;
@@ -305,7 +315,9 @@ public final class ExpeditionDrive extends DriveGoal {
     /** The clock only ages this body's intention and sight memory, including while another goal owns movement. */
     public void clock() {
         if (!active() || arrived) return;
-        if (now() >= deadline || !explorer() || body.settlement().underway() || body.isPassenger() || body.life().isSleeping()) {
+        // Lifted off by a predator she is still one of the party: her companions lose her, not the trip.
+        boolean taken = body.getVehicle() instanceof YukkuriEntity lifter && lifter.profile().dangerToYukkuri();
+        if (now() >= deadline || !explorer() || body.settlement().underway() || body.isPassenger() && !taken || body.life().isSleeping()) {
             finish(now() >= deadline ? "timeout" : "unavailable");
             return;
         }
@@ -317,11 +329,8 @@ public final class ExpeditionDrive extends DriveGoal {
                     anchor = peer.position();
                     lastSeen = now();
                     var trip = peer.expedition();
-                    // Seeing her home is greeted by the own goal's tick; only losing her is decided here.
+                    // Seeing her home is greeted by the own goal's tick; losing her is decided where she was last seen (follow).
                     if (!(trip.homeAt >= 0 && now() - trip.homeAt <= 100) && !trip.leading()) turn("dispersed");
-                } else if (now() - lastSeen > SIGHT_MEMORY) {
-                    companions().leaveParty();
-                    turn("lost_captain");
                 }
             }
         }
@@ -329,6 +338,7 @@ public final class ExpeditionDrive extends DriveGoal {
 
     private void turn(String reason) {
         homeward = reason;
+        turnedAt = now();
         opening = null;
         route.stop();
         GameplayLog.event(body, "explore", "turn reason={} origin={} nutrition={} energy={}", reason, origin,
@@ -617,11 +627,101 @@ public final class ExpeditionDrive extends DriveGoal {
         var leader = level().getEntity(captain()) instanceof YukkuriEntity peer && peer.isAlive() ? peer : null;
         boolean sees = leader != null && Senses.sees(body, leader);
         catchingUp = gap >= 49 || catchingUp && gap > 25;
-        if (gap <= 9 && (sees || gap <= 1)) {
+        if (!sees && gap <= 1) {
+            if (lookedRound() && now() - lastSeen > SIGHT_MEMORY) loseCaptain();
+            return;
+        }
+        roundSince = -1;
+        if (sees && gap <= 9) {
             SurfaceApproach.stopWalking(body);
             Motor.face(body, SurfaceApproach.yaw(body.position(), anchor));
-        } else if (SurfaceApproach.walkResult(body, anchor, null, catchingUp || !sees ? 1.25 : 1) == SurfaceApproach.Result.BLOCKED)
-            finish("follow_blocked");
+        } else if (SurfaceApproach.walkResult(body, anchor, null, catchingUp || !sees ? 1.25 : 1) == SurfaceApproach.Result.BLOCKED && !sees)
+            loseCaptain();
+    }
+
+    /** She is not where this body last saw her and not in sight from there: it is on its own and goes home. */
+    private void loseCaptain() {
+        companions().leaveParty();
+        turn("lost_captain");
+    }
+
+    /** Stands and turns to each quarter in turn; true once every side has had its look. */
+    private boolean lookedRound() {
+        SurfaceApproach.stopWalking(body);
+        if (roundSince < 0) roundSince = now();
+        long looked = now() - roundSince;
+        Motor.face(body, looked / LOOK_TICKS % 4 * 90);
+        return looked >= 4 * LOOK_TICKS;
+    }
+
+    /**
+     * A captain keeps in mind who set out with her. Every so often she stops and looks back; for one who is not close behind she waits,
+     * then walks back to where she last saw her, as far as she minds, and goes home when she is not there either. True while it holds her walk.
+     */
+    private boolean mindsParty() {
+        for (var member : sightings.entrySet())
+            if (level().getEntity(member.getKey()) instanceof YukkuriEntity peer && peer.isAlive() && Senses.sees(body, peer)) {
+                member.getValue().at = peer.position();
+                member.getValue().seenAt = now();
+                if (search != null && peer.expedition().separated()) {
+                    turn("member_found"); // she had given up and is on her way home crying: the captain goes home with her
+                    return true;
+                }
+            }
+        double heed = ExpeditionRecruit.heed(traits());
+        if (search == null) {
+            if (sightings.isEmpty() || now() < nextGlance) return false;
+            route.stop();
+            search(Search.WAIT);
+        }
+        var behind = sightings.entrySet().stream()
+                .filter(m -> m.getValue().seenAt < searchSince || body.distanceToSqr(m.getValue().at) > 49).findFirst().orElse(null);
+        if (behind == null) return goesOn(heed);
+        var last = behind.getValue();
+        boolean seen = last.seenAt == now();
+        long since = now() - searchSince;
+        switch (search) {
+            case WAIT -> {
+                SurfaceApproach.stopWalking(body);
+                Motor.face(body, SurfaceApproach.yaw(body.position(), last.at));
+                if (since == LOOK_TICKS && !seen) Performances.play(body, "fear.explore_regroup", Facts.of("wait_family"));
+                if (since < ExpeditionRecruit.waitsFor(traits())) return true;
+                if (seen) return goesOn(heed);
+                if (body.position().distanceTo(last.at) > ExpeditionRecruit.searchReach(heed)) {
+                    GameplayLog.event(body, "explore", "goes on without member={} heed={} distance={}", behind.getKey(), heed,
+                            body.position().distanceTo(last.at));
+                    sightings.remove(behind.getKey());
+                    return goesOn(heed);
+                }
+                search(Search.BACK);
+                GameplayLog.event(body, "explore", "goes back for member={} heed={} distance={}", behind.getKey(), heed,
+                        body.position().distanceTo(last.at));
+            }
+            case BACK -> {
+                if (seen) search(Search.WAIT);
+                else if (body.distanceToSqr(last.at) <= 1
+                        || SurfaceApproach.walkResult(body, last.at, null, 1) == SurfaceApproach.Result.BLOCKED) {
+                    roundSince = -1;
+                    search(Search.ROUND);
+                }
+            }
+            case ROUND -> {
+                if (seen) search(Search.WAIT);
+                else if (lookedRound()) turn("member_missing");
+            }
+        }
+        return true;
+    }
+
+    private void search(Search next) {
+        search = next;
+        searchSince = now();
+    }
+
+    private boolean goesOn(double heed) {
+        search = null;
+        nextGlance = now() + ExpeditionRecruit.glanceEvery(heed);
+        return false;
     }
 
     private void walk(BlockPos target, int reach) {
@@ -636,6 +736,12 @@ public final class ExpeditionDrive extends DriveGoal {
     }
 
     @Override public Step advance() {
+        // On the way out food in sight stops a hungry member at once; the others notice, or do not.
+        if (seeking() && now() % DriveMath.EVALUATE_EVERY == 0 && body.life().looseMealOutranksWalk()) {
+            GameplayLog.event(body, "explore", "stops for food captain={} nutrition={}", captain(), body.life().nutrition());
+            body.life().replanNow();
+            return Step.DONE;
+        }
         stepBody();
         return active() && free() ? Step.RUNNING : Step.DONE;
     }
@@ -665,11 +771,14 @@ public final class ExpeditionDrive extends DriveGoal {
                 // window bounds that), then her company is whoever set out with her.
                 var near = level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(JOIN_REACH), c -> c != body && c.isAlive());
                 if (near.stream().anyMatch(c -> !c.expedition().active() && c.expedition().heardCall() != null)) return;
-                if (near.stream().noneMatch(c -> c.expedition().active() && companions().together(c)) && !traits().is(Gate.BOLDISH)) {
+                sightings.clear();
+                for (var c : near) if (c.expedition().active() && companions().together(c)) sightings.put(c.getUUID(), new Recall(c.position(), now()));
+                if (sightings.isEmpty() && !traits().is(Gate.BOLDISH)) {
                     finish("no_company");
                     return;
                 }
                 opening = null;
+                goesOn(ExpeditionRecruit.heed(traits()));
                 // The call clip has finished. Its longer face hold must not reject the shorter departure.
                 if (body.reactionEntry().startsWith("joy.explore_rally")) body.cancelReaction();
                 Performances.play(body, "joy.explore_depart", answer().whenSpoken(this::noteDeparture));
@@ -690,8 +799,8 @@ public final class ExpeditionDrive extends DriveGoal {
             }
             return;
         }
-        // Separation starts on the first tick past sight memory. The family check can precede it on that tick.
-        if (separated() && body.family().stage() == Stage.JUVENILE && now() - lastSeen <= SIGHT_MEMORY + 1 + 20
+        // Alone now: she stands a moment, and the family's own separation check takes up the cry.
+        if (separated() && now() - turnedAt <= LOOK_TICKS
                 || body.hasReaction() && (body.reactionEntry().startsWith("joy.treasure_found")
                 || body.reactionEntry().startsWith("fear.explore_regroup") || body.reactionEntry().startsWith("fear.explore_lost")
                 || body.reactionEntry().startsWith("sad.explore_member_dead"))) {
@@ -710,6 +819,8 @@ public final class ExpeditionDrive extends DriveGoal {
             Performances.play(body, "fear.explore_regroup", Facts.of("wait_family")
                     .band(traits().is(Gate.TIMID) ? "scared" : ""));
             turn("shaken");
+        } else if (leading() && (homeward == null || "waypoint".equals(homeward)) && mindsParty()) {
+            return;
         } else if (homeward != null) {
             if (body.blockPosition().distSqr(origin) <= 9) arrive();
             else walk(origin, 9);

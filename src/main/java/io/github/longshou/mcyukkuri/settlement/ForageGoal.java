@@ -295,8 +295,9 @@ public final class ForageGoal extends DriveGoal {
             entity.life().replanNow();
             return false;
         }
+        // Food that only just fell counts too: it lies in its short drop delay, and the search would have turned away by the end of it.
         var items = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(TravelRange.search(entity, 8)),
-                item -> item.isAlive() && !item.hasPickUpDelay() && entity.life().seeksFood(item.getItem()) && !entity.life().foodRejected(item));
+                item -> item.isAlive() && (!item.hasPickUpDelay() || item.getAge() < 40) && entity.life().seeksFood(item.getItem()) && !entity.life().foodRejected(item));
         var seen = items.stream().filter(item -> Senses.sees(entity, item, Cue.Need.FOOD))
                 .min(java.util.Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
         if (seen != null) {
