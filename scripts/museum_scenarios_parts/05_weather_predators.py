@@ -1995,14 +1995,14 @@ add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '停下来吃�
     '妹妹吃完回到最后看见队长的地方，四面张望仍不见她，知道自己走散了，哭喊着独自回家。',
     '约两分钟', [
         *_trip_den,
-        # The mother keeps house, sated but too weary to fetch food for the hungry one: she sees them off and waits for them at the den.
-        yk('reimu', -18, -3, 'parent', label='亲油', uuid=uid(_lost, 'parent'), yaw=0, boldness=18, attachment=95, nutrition=98, energy=32),
+        # The mother keeps house, rested and hardly fuller than her hungry child (she would fetch it food): she sees them off and waits.
+        yk('reimu', -18, -3, 'parent', label='亲油', uuid=uid(_lost, 'parent'), yaw=0, boldness=18, attachment=95, nutrition=56, energy=100),
         # A bold captain who minds others little (low attachment, friendliness and wits): she hardly looks back.
         yk('marisa', -18, 2, 'captain', uuid=uid(_lost, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
-           boldness=85, intelligence=35, friendliness=40, attachment=15, self_control=60, kin=kin_of(Mother=uid(_lost, 'parent')),
+           boldness=95, intelligence=38, friendliness=40, attachment=15, self_control=60, kin=kin_of(Mother=uid(_lost, 'parent')),
            extra='YukkuriDailyLife:{Boredom:98,Affection:10}', **pair_ready()),
         yk('marisa', -17, 2, 'scout', uuid=uid(_lost, 'scout'), label='走散的魔理沙', yaw=90, stage='child',
-           boldness=60, intelligence=60, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')), nutrition=39, energy=100,
+           boldness=60, intelligence=60, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')), nutrition=49, energy=100,
            extra='YukkuriDailyLife:{Boredom:60,Affection:10}'),
         # Windfall behind the first ridge, out of sight from the den: the hungry follower stops for it, the sated captain walks on past.
         item('minecraft:melon_slice', 1, -8, 1, 'melon_a'), item('minecraft:melon_slice', 1, -7, 0, 'melon_b'),
