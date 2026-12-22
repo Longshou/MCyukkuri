@@ -264,6 +264,7 @@ def cmd_start(args):
             '## Hard gates\n\n- (TODO: FLOOR / deaths / loops / conservation)\n\n'
             '## Scenes\n\n- (TODO: scene IDs)\n', encoding='utf-8', newline='\n')
         print(f'brief skeleton: {brief}')
+    entries = load_registry()  # the checkout takes a minute, and a landing may have taken its package off meanwhile
     entries[name] = {'title': args.title, 'files': args.files, 'started': time.strftime('%Y-%m-%dT%H:%M'),
                      'kind': 'docs' if args.docs else 'code' if args.code else 'art' if args.art else 'full'}
     save_registry(entries)
