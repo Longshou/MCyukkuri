@@ -147,6 +147,9 @@ public final class GoTo implements Intent {
             return (didProbe[0] ? probed[0] : firstLeg(body, stand)) != null;
         }
 
+        /** Whether a walk has failed that nothing has reopened yet: only then is {@link #admits} worth its probe. */
+        public boolean failed() { return retry.active(); }
+
         public IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, long deadline,
                                         BooleanSupplier reached) {
             return tick(id, body, stand, speed, deadline, reached, null);

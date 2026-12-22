@@ -3,9 +3,6 @@ package io.github.longshou.mcyukkuri.settlement;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import static io.github.longshou.mcyukkuri.world.SearchBudget.generation;
-
-import io.github.longshou.mcyukkuri.world.SearchBudget.Purpose;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -44,8 +41,6 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 /** Membership is independent of kinship, personality and accessory recognition. */
 public final class SettlementLife {
     static final int FAMILY_HOME_RANGE = 7, COLONY_HOME_RANGE = 14;
-    /** A loaded adult at about one block/s needs 96 seconds for a long march leg, plus room for detours. */
-    public static final int MARCH_TRAVEL_TICKS = 2400;
     private final YukkuriEntity entity;
     private final SettlementSociety society;
     private final SettlementDuties duties;
@@ -56,25 +51,14 @@ public final class SettlementLife {
     private BlockPos arrivalHomeSearch;
     private boolean arrivalHomeStarted;
     private boolean pendingNatural;
-    private BlockPos target;
     private final GoTo.Travel travel = new GoTo.Travel();
     private static final long WALK_TICKS = 400;
     private record IntentKey(String intent, BlockPos destination) {}
     private final TaskDeadline<IntentKey> budget = new TaskDeadline<>();
     private long startedAt, deadline;
     private int wait;
-    private BlockPos searchDestination;
-    private long navigationGeneration;
     private long greeted = -1;
-    /** Walking to a migration site lifts the ordinary 48-block return leash. */
-    private boolean marching;
-    private Vec3 marchStand;
-    private BlockPos marchStart;
-    private boolean marchDetour;
-    private record MarchRefusal(BlockPos from, BlockPos destination, long legAt, boolean detour, String reason) {}
-    private MarchRefusal marchRefusal;
-    /** The ordinary settlement Goal is attending a selected local succession meeting. */
-    private boolean successionMeeting;
+    private final March march;
     /** The centre from which this member actually began the current march; retained until it has a settled outcome. */
     private GlobalPos migrationDeparture;
     /** The move (its start time) this member has already heard out at the gathering, and packed its mouthful for. */
@@ -82,6 +66,7 @@ public final class SettlementLife {
 
     public SettlementLife(YukkuriEntity entity) {
         this.entity = entity;
+        march = new March(entity);
         wait = entity.getRandom().nextInt(80);
         society = new SettlementSociety(entity);
         duties = new SettlementDuties(entity);
@@ -159,7 +144,8 @@ public final class SettlementLife {
         var group = group();
         return group == null ? (groupId == null ? "wanderer" : "away") : group.kind.name().toLowerCase(Locale.ROOT);
     }
-    public boolean active() { return target != null; }
+    public boolean active() { return running != null && !running.act(); }
+    March march() { return march; }
     public String activity() { return Behaviors.SETTLEMENT_RETURN; }
     /** Read-only migration diagnosis for the status command; the destination is committed only after {@code FOUND}. */
     public String settlementDetail() {
@@ -168,7 +154,7 @@ public final class SettlementLife {
         var member = group == null ? null : SettlementData.get(level()).existingMember(group, entity.getUUID());
         return "origin=" + position(origin) + " phase=" + phase + " reason=" + (group == null ? "none" : Migration.reason(group))
                 + " vanguard=" + (group != null && Migration.isVanguard(entity, group)) + " migration_care=" + entity.family().migrationCareActive()
-                + " succession_meeting=" + successionMeeting
+                + " succession_meeting=" + meeting()
                 + " leader_loss_known=" + (group != null && group.leaderDied && member != null && member.knownLeaderLoss >= group.leaderLossAt);
     }
     private static String position(GlobalPos value) {
@@ -215,7 +201,7 @@ public final class SettlementLife {
                 || ParentCarry.needsCarry(entity) || !entity.status().identity().wild()
                 || group.role(entity.getUUID()) != SettlementData.Role.MEMBER) return false;
         var destination = Migration.walkTarget(group);
-        if (destination == null || sameMarchGround(group, destination) && marchRefusal.detour()) return false;
+        if (destination == null) return false;
         for (var id : new UUID[]{entity.family().mother(), entity.family().father()})
             if (id != null && level().getEntity(id) instanceof YukkuriEntity parent
                     && group.id.equals(parent.settlement().groupId()) && Migration.joins(parent, group)
@@ -233,8 +219,7 @@ public final class SettlementLife {
     void logMarchDelay(SettlementData.Group group) {
         GameplayLog.limited(entity, "settlement", "march.due", 600,
                 "migration member still due group={} destination={} goals={} target={} refusal={} passenger={} nutrition={} energy={}", () -> new Object[]{
-                    groupId, group.migrateTo, entity.runningGoalIds(), target,
-                    marchRefusal == null ? null : marchRefusal.reason(), entity.isPassenger(),
+                    groupId, group.migrateTo, entity.runningGoalIds(), running == null ? null : running.destination, march.refusal(), entity.isPassenger(),
                     entity.life().nutrition(), entity.life().energy()});
     }
     /** Plain tiredness does not stop a marching carrier from holding its child; every other urgent need does. */
@@ -337,14 +322,20 @@ public final class SettlementLife {
 
     /** What this member would do about its settlement now: the intent, where, and until when the look stays fresh. */
     private record Plan(String intent, BlockPos destination, long until) {
+        /** Done in place on the first step: greet, hear out, pack. */
         boolean act() { return intent.equals("hello") || intent.equals("discuss") || intent.equals("pack"); }
+        /** Following the community's move: this walk has no 48-block return leash. */
+        boolean march() { return intent.equals("march") || intent.equals("regroup"); }
+        double reach() { return march() ? 8 : 1.5; }
         boolean same(Plan other) { return other != null && intent.equals(other.intent) && Objects.equals(destination, other.destination); }
     }
     private static final int LOOK_TICKS = 80;
     private static final double MIGRATION_WANT = 72, RETURN_WANT = 50;
+    /** What the clock last saw it could do, and the one thing it is doing now. */
     private Plan plan, running;
-    /** The committed work is an in-place act (greet, hear out, pack) that ends on its first step. */
-    private boolean acting;
+    private boolean marching() { return running != null && running.march(); }
+    /** Attending a selected local succession meeting. */
+    private boolean meeting() { return running != null && running.intent.equals("meeting"); }
 
     /** Why the settlement walk is off for this body now, or null; reads only. */
     private String blockedReason() {
@@ -356,7 +347,7 @@ public final class SettlementLife {
     }
 
     private boolean standing() {
-        return entity.status().identity().wild() && !(staysInFamilyNest() && !Migration.underway(entity)) && !yieldsToMigrationCare();
+        return entity.status().identity().wild() && !(staysInFamilyNest() && !Migration.underway(entity)) && !ParentCarry.awaitsCarrier(entity);
     }
 
     /** The band is off to a new camp: each member looks at once, so that they set out together. */
@@ -380,7 +371,7 @@ public final class SettlementLife {
                 GameplayLog.limited(entity, "settlement", "migration.blocked." + blocked, 1200,
                         "settlement goal refused in migration context reason={} group={} origin={} destination={} marching={} nutrition={} energy={} dryness={} bladder={} carried={}",
                         blocked, groupId, origin, group.migrateTo == null ? group.center : group.migrateTo,
-                        marching, entity.life().nutrition(), entity.life().energy(), entity.life().dryness(),
+                        marching(), entity.life().nutrition(), entity.life().energy(), entity.life().dryness(),
                         entity.life().bowel(), entity.habitat().carrying().getCount());
             return;
         }
@@ -459,13 +450,8 @@ public final class SettlementLife {
 
     private Plan regroupPlan(SettlementData.Group group, double distance, long now) {
         if (distance <= 8 * 8) return null; // tick() records ground arrival.
-        if (distance > 96 * 96 && !returnEligible() || !marchPossible(group, group.center)) return null;
+        if (distance > 96 * 96 && !returnEligible() || !march.possible()) return null;
         return plan("regroup", group.center, now);
-    }
-
-    /** Whether a march to {@code destination} may be tried from here: the body can plan, and this ground has not just refused. */
-    private boolean marchPossible(SettlementData.Group group, BlockPos destination) {
-        return Migration.readyToPlan(entity) && !(sameMarchGround(group, destination) && marchRefusal.detour());
     }
 
     /**
@@ -506,7 +492,7 @@ public final class SettlementLife {
         if (scout != null && scout != entity
                 && now < Migration.marchAt(group) + Migration.VANGUARD_HEAD_START
                 && entity.distanceToSqr(Vec3.atBottomCenterOf(group.center)) <= 14 * 14) return null;
-        return marchPossible(group, destination) ? plan("march", destination, now) : null;
+        return march.possible() ? plan("march", destination, now) : null;
     }
 
     public List<Desire> offers() {
@@ -548,21 +534,13 @@ public final class SettlementLife {
                 }
             }
             case "march", "regroup" -> {
-                if (!march(group, seen.destination)) { wait = 20; return false; }
-                if (!travel.admits(entity, marchStand)) {
-                    marchBlocked(group, seen.destination, "no_dry_route");
-                    wait = 20;
-                    return false;
-                }
+                if (!march.begin(group, seen.destination)) { wait = 20; return false; }
                 if (seen.intent.equals("march")) migrationDeparture = GlobalPos.of(entity.level().dimension(), group.center);
                 GameplayLog.limited(entity, "settlement", seen.intent, 1200,
                         "{} route accepted group={} origin={} destination={} nutrition={} carried={}",
-                        seen.intent, groupId, origin, target, entity.life().nutrition(), entity.habitat().carrying().getCount());
+                        seen.intent, groupId, origin, seen.destination, entity.life().nutrition(), entity.habitat().carrying().getCount());
             }
-            case "meeting" -> {
-                target = seen.destination;
-                successionMeeting = true;
-            }
+            case "meeting" -> { }
             default -> {
                 var stand = Vec3.atBottomCenterOf(seen.destination);
                 if (!travel.admits(entity, stand)) {
@@ -570,22 +548,13 @@ public final class SettlementLife {
                     wait = 20;
                     return false;
                 }
-                target = seen.destination;
-                if (seen.intent.equals("camp")) GameplayLog.event(entity, "settlement", "band follows camp to={}", target.toShortString());
+                if (seen.intent.equals("camp")) GameplayLog.event(entity, "settlement", "band follows camp to={}", seen.destination.toShortString());
             }
         }
-        long window = seen.intent.equals("march") || seen.intent.equals("regroup") ? MARCH_TRAVEL_TICKS : WALK_TICKS;
         startedAt = now;
-        deadline = budget.take(new IntentKey(seen.intent, seen.destination), now, window);
-        acting = seen.act();
+        deadline = seen.march() ? Long.MAX_VALUE : budget.take(new IntentKey(seen.intent, seen.destination), now, WALK_TICKS);
         running = seen;
         return true;
-    }
-
-    /** A parent yields MOVE to the existing family feeding/search action while its dependent catches up. */
-    private boolean yieldsToMigrationCare() {
-        return ParentCarry.awaitsCarrier(entity) || familyMarching()
-                && (entity.family().migrationCareActive() || entity.family().migrationCareDue());
     }
 
     /**
@@ -626,41 +595,6 @@ public final class SettlementLife {
     private void clearCompletedDeparture(SettlementData.Group group) {
         if (migrationDeparture != null && group != null && !Migration.moving(group) && settledAt(group.center)
                 && !migrationDeparture.pos().equals(group.center)) migrationDeparture = null;
-    }
-
-    private boolean march(SettlementData.Group group, BlockPos destination) {
-        wait = 20;
-        if (!Migration.readyToPlan(entity)) return false;
-        boolean sameGround = sameMarchGround(group, destination);
-        if (sameGround && marchRefusal.detour()) return false;
-        marchDetour = sameGround || group.migrateLeg == Migration.Leg.DETOUR;
-        if (searchDestination == null) navigationGeneration = generation();
-        searchDestination = destination;
-        var lease = SearchBudget.request(level(), entity, Purpose.NAVIGATE, navigationGeneration, SearchBudget.NAVIGATE);
-        if (lease == null) return false;
-        try (lease; var scope = lease.bind(entity)) {
-            SearchBudget.path(entity);
-            var route = entity.life().dryTravelPath(Migration.approaches(entity, destination, marchDetour));
-            if (route == null) {
-                marchBlocked(group, destination, "no_dry_route");
-                return false;
-            }
-            marchStand = Vec3.atBottomCenterOf(route.getTarget());
-        }
-        target = destination;
-        marchStart = entity.blockPosition();
-        marching = true;
-        return true;
-    }
-
-    private boolean sameMarchGround(SettlementData.Group group, BlockPos destination) {
-        return marchRefusal != null && destination.equals(marchRefusal.destination())
-                && group.migrateLegAt == marchRefusal.legAt() && entity.blockPosition().equals(marchRefusal.from());
-    }
-    private void marchBlocked(SettlementData.Group group, BlockPos destination, String reason) {
-        marchRefusal = new MarchRefusal(entity.blockPosition(), destination, group.migrateLegAt, marchDetour, reason);
-        GameplayLog.limited(entity, "settlement", "march." + reason, 1200,
-                "march route blocked group={} destination={} leg={} reason={}", groupId, destination, group.migrateLeg, reason);
     }
 
     private void arrive(SettlementData.Group group) {
@@ -732,25 +666,23 @@ public final class SettlementLife {
         CommunityRules.attacked(entity, source, fatal);
     }
 
-    private void cancelNavigation() {
-        if(entity.level() instanceof ServerLevel level)SearchBudget.cancel(level,entity,Purpose.NAVIGATE,navigationGeneration);
-        searchDestination=null;
-    }
     public boolean canContinue() {
         if (!entity.status().identity().wild()) return false;
-        if (successionMeeting) return target != null && target.equals(LeaderSuccession.meetingTarget(entity));
+        if (running == null) return false;
+        var target = running.destination;
+        if (meeting()) return target.equals(LeaderSuccession.meetingTarget(entity));
         if (staysInFamilyNest() && !Migration.underway(entity)) return false;
         var group = group();
-        if (yieldsToMigrationCare()) return false;
-        if (group != null && group.kind == SettlementData.Kind.BANDITS && (!group.center.equals(target)
+        if (ParentCarry.awaitsCarrier(entity)) return false;
+        if (!running.act() && group != null && group.kind == SettlementData.Kind.BANDITS && (!group.center.equals(target)
                 || level().isRaining() || level().isNight() || entity.blockPosition().distSqr(target) <= 6 * 6)) return false;
-        if (marching && (group == null || !(Migration.moving(group) ? target.equals(Migration.walkTarget(group)) && needsMarch(group)
+        if (marching() && (group == null || !(Migration.moving(group) ? target.equals(Migration.walkTarget(group)) && needsMarch(group)
                 : straggler(group) && target.equals(group.center)))) return false;
-        return active() && !entity.independence().householdOuting() && !entity.wintering().active() && society.role() != SettlementData.Role.OUTCAST
+        return !entity.independence().householdOuting() && !entity.wintering().active() && society.role() != SettlementData.Role.OUTCAST
                 && !entity.isPanicking() && !SettlementSeasons.confined(entity) && !entity.isCommandPlaying()
                 && !urgentBlocks() && entity.life().mealTicks() == 0
-                && (marching || entity.distanceToSqr(Vec3.atBottomCenterOf(target)) <= 48 * 48)
-                && entity.distanceToSqr(Vec3.atBottomCenterOf(target)) > (marching ? 8 * 8 : 2.25);
+                && (running.act() || (marching() || entity.distanceToSqr(Vec3.atBottomCenterOf(target)) <= 48 * 48)
+                && entity.distanceToSqr(Vec3.atBottomCenterOf(target)) > running.reach() * running.reach());
     }
 
     private boolean staysInFamilyNest() {
@@ -758,25 +690,13 @@ public final class SettlementLife {
     }
     /** One step of committed work. An act ends at once; a march ends when its route is spent; a walk re-asks for its route. */
     public ExecutorGate.Step advance() {
-        if (acting) { budget.clear(); return ExecutorGate.Step.DONE; }
+        if (running.act()) { budget.clear(); return ExecutorGate.Step.DONE; }
+        if (marching()) return march.advance(group());
+        var target = running.destination;
         if (level().getGameTime() >= deadline) {
-            if (marching) marchBlocked(group(), target, "timeout");
-            else GameplayLog.limited(entity, "settlement", "route_timeout", 200, "route timeout group={} destination={}", groupId, target);
+            GameplayLog.limited(entity, "settlement", "route_timeout", 200, "route timeout group={} destination={}", groupId, target);
             budget.clear();
             return ExecutorGate.Step.FAILED;
-        }
-        if (marching) {
-            var stand = marchStand != null ? marchStand : Vec3.atBottomCenterOf(target);
-            double arriveSq = target.equals(BlockPos.containing(stand)) ? 8 * 8 : 2.25;
-            var result = travel.tick("settlement_march", entity, stand, 1.0, deadline,
-                    () -> entity.distanceToSqr(stand) <= arriveSq);
-            if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) {
-                marchBlocked(group(), target, "no_progress");
-                budget.clear();
-                return ExecutorGate.Step.FAILED;
-            }
-            if (result == IntentRunner.Result.DONE) { budget.clear(); return ExecutorGate.Step.DONE; }
-            return ExecutorGate.Step.RUNNING;
         }
         if (level().getGameTime() % DriveMath.EVALUATE_EVERY == 0 && entity.life().looseMealOutranksWalk()) {
             GameplayLog.event(entity, "settlement", "walk left for loose food destination={} nutrition={}", target, entity.life().nutrition());
@@ -784,7 +704,7 @@ public final class SettlementLife {
             return ExecutorGate.Step.DONE;
         }
         var stand = Vec3.atBottomCenterOf(target);
-        if (successionMeeting && entity.distanceToSqr(stand) <= 2.25) {
+        if (meeting() && entity.distanceToSqr(stand) <= 2.25) {
             travel.stop();
             entity.getNavigation().stop();
             return ExecutorGate.Step.RUNNING;
@@ -792,7 +712,7 @@ public final class SettlementLife {
         var result = travel.tick("settlement_walk", entity, stand, 1.0, deadline,
                 () -> entity.distanceToSqr(stand) <= 2.25);
         if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) {
-            GameplayLog.limited(entity, "settlement", "route_failed", 200, "route failed group={} destination={} marching={}", groupId, target, marching);
+            GameplayLog.limited(entity, "settlement", "route_failed", 200, "route failed group={} destination={}", groupId, target);
             budget.clear();
             return ExecutorGate.Step.FAILED;
         }
@@ -802,22 +722,18 @@ public final class SettlementLife {
 
 
     public void stop() {
-        if (marching && target != null) GameplayLog.limited(entity, "settlement", "march.stop", 1200,
+        boolean marched = marching();
+        if (marched) GameplayLog.limited(entity, "settlement", "march.stop", 1200,
                 "march stopped group={} target={} origin={} elapsed={} distanceSqr={} nutrition={} energy={} panic={} mealTicks={}", () -> new Object[]{
-                    groupId, target, origin, level().getGameTime() - startedAt, entity.distanceToSqr(Vec3.atBottomCenterOf(target)),
+                    groupId, running.destination, origin, level().getGameTime() - startedAt, entity.distanceToSqr(Vec3.atBottomCenterOf(running.destination)),
                     entity.life().nutrition(), entity.life().energy(), entity.isPanicking(), entity.life().mealTicks()});
-        if (target != null && entity.distanceToSqr(Vec3.atBottomCenterOf(target)) <= (marching ? 8 * 8 : 2.25)) budget.clear();
-        cancelNavigation();
+        if (running != null && running.destination != null
+                && entity.distanceToSqr(Vec3.atBottomCenterOf(running.destination)) <= running.reach() * running.reach()) budget.clear();
+        march.stop();
         travel.stop();
-        boolean wasMarching = marching;
-        target = null;
-        marching = false;
-        marchStand = null;
-        successionMeeting = false;
         running = null;
-        acting = false;
         startedAt = deadline = 0;
-        wait = wasMarching ? 20 : 100;
+        wait = marched ? 20 : 100;
         entity.getNavigation().stop();
     }
 
@@ -843,9 +759,7 @@ public final class SettlementLife {
         if (origin == null) groupId = null;
         migrationDeparture = FamilyData.position(tag, "MigrationDeparture");
         pendingNatural = tag.getBoolean("PendingNatural") && groupId == null;
-        target = null;
-        marching = false;
-        successionMeeting = false;
+        running = null;
         wait = 0;
         budget.clear();
         startedAt = deadline = 0;

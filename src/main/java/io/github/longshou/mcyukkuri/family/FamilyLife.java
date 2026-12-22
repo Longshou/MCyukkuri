@@ -617,18 +617,6 @@ public final class FamilyLife {
                         other -> other != entity && other.family().caresFor(entity)
                                 && other.family().hasFeedingOpportunity(entity)).isEmpty();
     }
-    /** Pure: a marching parent has the family's own care to do (feeding or fetching a young), which its own errands offer; the
-     *  march then yields its move to them. */
-    public boolean migrationCareDue() {
-        if(!adult()||!ordinaryLandFree(entity)||!entity.settlement().familyMarching())return false;
-        if(migrationCareActive())return canContinue();
-        // A standing watch over the home gives way to a baby the march has to lift (canContinue ends it); keep this peek pure.
-        if(task==Task.WATCH_HOME)return scanChildSearch(true)!=null;
-        // Only for the moment: a parent busy eating or resting does not leave a baby she has to lift behind; the march waits for her.
-        if(task!=Task.NONE||wait>0||entity.life().hasUrgentNeed()||entity.life().mealTicks()>0
-                ||entity.life().isSleeping()||entity.dailyLife().active())return task==Task.NONE&&scanChildSearch(true)!=null;
-        return feeding.canCare()||searchDue();
-    }
     /** Pure: the bedtime walk yields to the same search that normally fetches a dependent home. */
     public boolean homeCarryDue() {
         if(!adult()||!ordinaryLandFree(entity)||entity.dailyLife().active()||urgentNeed())return false;
@@ -2188,6 +2176,7 @@ public final class FamilyLife {
             var at = separation.lastSeen(id);
             if (at == null) continue;
             var a = headcount().assess(id);
+            if (!a.visible() && route.failed() && !route.admits(entity, SurfaceApproach.lookStand(entity, at) instanceof Vec3 stand ? stand : at)) continue;
             boolean clear = a.sight() == Sight.Line.CLEAR;
             if (a.visible() && child.family().exploring() && !child.life().hasUrgentNeed()) continue;
             boolean pickup = clear && carry.pickupWanted(child);
@@ -2634,12 +2623,16 @@ public final class FamilyLife {
             sightStandFor=searchAt;
             sightStand=SurfaceApproach.lookStand(entity,searchAt);
         }
-        var result=SurfaceApproach.walkResult(entity,sightStand==null?searchAt:sightStand,null,1.1);
-        if(result==SurfaceApproach.Result.ARRIVED||result==SurfaceApproach.Result.BLOCKED) {
-            GameplayLog.event(entity,"family","child search checked last sight child={} at={} outcome={}",
-                    searchChild,GameplayLog.at(searchAt),result);
+        var stand=sightStand==null?searchAt:sightStand;
+        var result=route.tick("child_search",entity,stand,1.1,level().getGameTime()+Math.max(1,1200-taskTicks),()->SurfaceApproach.arrived(entity,stand));
+        boolean stopped=result==IntentRunner.Result.EXHAUSTED||result==IntentRunner.Result.LOST;
+        if(result==IntentRunner.Result.DONE||stopped&&entity.distanceToSqr(searchAt)<=36&&Senses.sees(entity,searchAt.add(0,.3,0),BlockPos.containing(searchAt),null)) {
+            GameplayLog.event(entity,"family","child search checked last sight child={} at={} outcome={}",searchChild,GameplayLog.at(searchAt),result);
             separation.searchedLastSight(searchChild);
             endChildSearch(End.FAILED,"checked_last_sight");
+        } else if(stopped) {
+            // Neighbours in the lane say nothing about the child: she still knows where she saw it, and goes again once the way changed.
+            endChildSearch(End.FAILED,"no_way_to_last_sight");
         }
     }
     private void endChildSearch(End end, String reason) {
