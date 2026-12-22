@@ -40,6 +40,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/Vec.java": "932ed4681385a850d27d4ce522b594546ef16d19",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BodyEffectLook.java": "55f26d46758119cbf5c78a0744c0669161ccd942",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BraidClearance.java": "72d6cfc3520ac75c7ea61787266d0fdbc58120be",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/BrimTip.java": "30209bdb49d769cf9c844de3557b4207c51bf143",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ClipBlend.java": "4134957580ef1c1e9d91267c97445098d5bf6a91",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Clips.java": "86dccd58acaf8b8bfc91843f60e2cdb9cb1257bd",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Compose.java": "3388238621f50eb35dcd21f69a9d6fb03fbf2a93",
@@ -51,8 +52,8 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/IceShell.java": "cbe6e6337fa368814087c409f0893541af57228f",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Intensity.java": "ae9bea310c5491a2cc8457f59e834b9349bf98a2",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LeashRing.java": "f24bf0ebe970905bf226b2c4a9945fc887a50587",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/LipGrip.java": "719a701fa19b227407587aab8b1309f9602d8724",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "1aac0cb68d5dd119fa018abf250997bfb7c72c84",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/LipGrip.java": "5442f11efd2a94998ff31bcb37d82f7aa98fa7b6",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "da891458c7a330e1bf27c0d11804dd4c237cb70d",
     "src/main/java/io/github/longshou/mcyukkuri/pose/PaperTent.java": "4457333f6ddbbcfbe0d111561b8297f208759349",
     "src/main/java/io/github/longshou/mcyukkuri/pose/PresentationModels.java": "e1bda5bf8827639e21090ce9f215f08efe79effe",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ReproductionPose.java": "c101233a0d49e1341c51c8de258014d2f825f77a",
@@ -62,7 +63,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/SnugglePose.java": "c325463eff1995e1ecd3f8a18d08b87e4b4d00d4",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Splice.java": "54c4a1032abff18b69670434a0bd8631246362a0",
     "src/main/java/io/github/longshou/mcyukkuri/pose/SplitMesh.java": "3b0304fd5eaeb1fc35633fc5105816eb9ce27225",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/WallYield.java": "b2bfb36395ae2196e9c6994088f10349aaeff834",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/WallYield.java": "6bf477614d095a2974519cdc50041e4a03fca10a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check/Geometry.java": "18f74ad8c360be01944d02bfe636ea769a75f926",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check/PoseChecks.java": "d7ff372bfe4ef3a5f7d8ccfc249fd544ecbd72e6",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check/PoseGeometry.java": "554d5cf697dcb644a259adf66925b81be9bff729",
@@ -71,7 +72,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/OfflineModel.java": "c36f699f72faa2b5caf354121e39e6e97f737d11",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PoseCli.java": "e917bfb5f88dec7b46c2b19a5069f4edd033effc",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PreviewMotion.java": "4114819cc530f98d9b122d4270ec8c7e48cc740e",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "3ca85789814fd1cebb83a48b45e9283afab593b1",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "3ca0e37e115ad11732e6fb6a81fffba282c723cf",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewActor.java": "31b21a96fbb397661a0bfca72521e1a6c1a2c167",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewEffects.java": "7b50cbe42a796464667070b82ea73f1157059a35",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewMarks.java": "a540d24a539fd03cd0d02c59e2a42b29d38edb0f",
@@ -82,15 +83,15 @@
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "c58914e81d4bf42df6c4f449c0a9f39c2a796a81",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
     "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "4e6cf97279d8dae97eae5eb3cf0933b0de269608",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "6a25cb55b53c7d64d9794ffd1416712dda394298",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "c88bbd4e1a51ce235fc2afc4901b52f92a2b68a7",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "6247eb7de45afe10e9af42d00e16baab7313a62c",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
-    "standards/yukkuri-library/motions/variants/lore/hat.py": "8743db01ac57aeac076d35fc79b491912e964f48",
+    "standards/yukkuri-library/motions/variants/lore/hat.py": "5e20260af763d5d4aa7e4314d834bb391dd0ff87",
     "standards/yukkuri-library/motions/variants/lore/side_profile.py": "eb969b6584c8e5bfdcbb8e50f93593be7f4deac2"
   },
   "inputs": {
     "files": {
-      "standards/yukkuri-library/motions/variants/lore/README.md": "13ffb3597bf45a2d7b56cf4fef1a9d550e8366de",
+      "standards/yukkuri-library/motions/variants/lore/README.md": "debfee03bb55bd502837d811c49ae39f458ff1d9",
       "standards/yukkuri-library/motions/variants/lore/aquatic_family_preview.py": "cc92e0fecd1219310cf4f76761e0c347391ae428",
       "standards/yukkuri-library/motions/variants/lore/aquatic_paddle_preview.py": "a7e649f7e4bca107d307c888a26aa98720eca6a7",
       "standards/yukkuri-library/motions/variants/lore/aquatic_strokes_preview.py": "a19a079a3221ba1bae56aa5004427290bcdfc21c",
@@ -238,7 +239,7 @@
     "placement-fit": "925da30d03c6e2f8"
   },
   "input_slices": {
-    "lore_recipe_slice": "e8b4675e5b4bf0dd5f9f8bf57764b69c49053f7160b9f769e0ffebd09679870f",
+    "lore_recipe_slice": "a79925a7470d108d54453d2496437db63a527a90735820d065ff296122435905",
     "texture_names": "55d20089ca6206ac3a1b9e27c6fec2d8711b5e56c77e7b3e00614d87f70a14d5"
   },
   "output_slices": {

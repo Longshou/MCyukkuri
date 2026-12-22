@@ -14,7 +14,7 @@
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
   "lore_author_sha256": "5834c6c3732bd252a7c5263c72f8ea0e1c2c2b28eb18be7b96cc547ec897d7f1",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
-  "lore_hat_sha256": "b5bd53e6b0a56f5feda159b1a0acfdfc2028030fe8bd6bda6c0123b4a658950b",
+  "lore_hat_sha256": "c1bfb2206fca7911285c6eb6c7a945af27e40a2e3fbe7b8cf844471101d7a9fb",
   "hat_vessel": "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
   "hat_vessel_sha256": "d38194b0dd432ae7cebb738718f421f87368842989c028a3922f29fca05ffb1c",
   "aquatic_hull_bounds": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json",
@@ -32,7 +32,7 @@
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "7547353f84e21bf0fde8ba1ba199eedf4efae31be61bf9f7d9e4e598039439de",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "e678f79c04403bdda52af837cbb047ed506dd06311bff3ed5b2ae09464e7b42e",
+  "runtime_sha256": "ae9a2c577f94e46b4b036d14c381385fd4df9d7bfe7498a866e8010630aae2ad",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",

@@ -51,13 +51,16 @@ class Mouthful(Prop):
         root, along, face = ([-v[0], v[1], v[2]] for v in (root, unit(along), face))
         side = unit(cross(along, face))
         up = cross(side, along)
+        thin = mul(up, -.08)       # the underside lies this far below the upper side
         ox, oy = LEAVES[key]
         foot, tip = (15, 2) if key == 'broad' else (13, 3)
         for x0, x1 in ((3 if key == 'broad' else 4, 7.5), (7.5, 12)):
             quad = [(x0, foot), (x1, foot), (x1, tip), (x0, tip)]
             pts = [add(root, add(mul(side, (px - 7.5) * scale), add(mul(along, (foot - py) * scale), mul(up, abs(px - 7.5) * scale * .3))))
                    for px, py in quad]
-            self.quad(part, pts, None, double=True, uvs=[(ox + px, oy + py) for px, py in quad])
+            uvs = [(ox + px, oy + py) for px, py in quad]
+            self.quad(part, pts, None, uvs=uvs)
+            self.quad(part, [add(q, thin) for q in reversed(pts)], None, uvs=uvs[::-1])
 
 
 def mouth_grass():
