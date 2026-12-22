@@ -69,7 +69,7 @@
 
 - 迎接、吃醋与道歉（MD-32 `return_jealousy`）：已接入待试玩（`wp-pet-kin-1222` 修：争宠惹事者在饲主发落前不再立刻自行和好、道歉脸改 `side_teary` 不再 `smug`、修正验证器 `reconcile answered` 方向）。修法（72577d713）：补 `owner_welcome_*`/`jealous_*`/`quarrel_apology*`。
 
-- 当着亲油抓孩子（MD-33、MD-34）：已接入待试玩（`wp-pet-kin-1222` 补全 24 形态统一非帽饰抬离/戴回路径 `WornHatGeometry.ornament`/`applyMotion`，蝴蝶结向后上方揭离、帽/发带向前上方抬离；预览待登记）。12-01：亲见摘饰仍认得，「不是亲眼看见的不认得」；修法（33188b2df、72577d713）：补求情/冲撞/重逢与台词。
+- 当着亲油抓孩子（MD-33 `grip_kin`、MD-34 `grip_kin_wild`）：已接入待试玩（`wp-pet-kin-1222` 补全 24 形态统一非帽饰抬离/戴回路径 `WornHatGeometry.ornament`/`applyMotion`，蝴蝶结向后上方揭离、帽/发带向前上方抬离；预览待登记）。12-01：亲见摘饰仍认得，「不是亲眼看见的不认得」；修法（33188b2df、72577d713）：补求情/冲撞/重逢与台词。
 
 - 三问施压（HS-12／HS-13 `pet_ladder`、`pet_ladder_innocent`）：已接入待试玩（wp-pet-rules-1222 复测并拆出 `question_deny_puff`、修正 `question_deny` 不噗咕，待用户自由试玩院验收）。修法（4f444f531、a2bbc9179）：经 `MindLife.unease` 压低抗压并补 `ask_stammer`/`ask_deflect`。
 
