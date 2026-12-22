@@ -1295,6 +1295,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private boolean armedReactionDelayed(YukkuriAction action, String expression, String event, int ticks, int speechDelayTicks,
                                          YukkuriAction follow, String style, java.util.function.Consumer<Boolean> spoken, boolean waitsForTurn) {
         if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(ticks), urgent(event), action != null, waitsForTurn)) return false;
+        var dropped = pendingSpeech;
+        pendingSpeech = null;
+        pendingSpeechTicks = pendingSpeechFloor = 0;
+        if (dropped != null) said(dropped.result(), false);
         startReaction(expression, event, ticks);
         reactionAction = action;
         reactionAfter = follow;
@@ -1354,6 +1358,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         }
         return shown;
     }
+
+    /** True when a reaction has a deferred line waiting to be spoken on a coming tick. */
+    public boolean hasPendingSpeech() { return pendingSpeech != null; }
 
     /** Yield only this beat's look to a new activity, without cutting its voice or an intervening reaction. */
     public boolean releaseReaction(String event) {

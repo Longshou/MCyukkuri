@@ -367,7 +367,7 @@ public final class Conscience {
             clearAnswerHold();
             return true;
         }
-        if (!expired && pet.nextSpeech(2) > now()) {
+        if (!expired && (pet.nextSpeech(2) > now() || pet.hasPendingSpeech())) {
             holdRuleAnswer(focus, RETRY_TICKS);
             return false;
         }
