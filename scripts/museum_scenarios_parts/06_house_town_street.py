@@ -2712,9 +2712,10 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             (1260, f'yukkuri scenario care_click {sel("dc_clingy")} cold'),
             # After 600+ ticks out of sight behind the east screen, the owner steps into view of the torn pet:
             # attached yet afraid, she tries to come, stops short, and peeks tearfully (`welcome kind=torn`).
-            (1790, f'yukkuri scenario hold {sel("dc_torn")} off'),
             (1798, box(15, 0, -2, 15, 2, 5, 'minecraft:air')),
             (1800, _owner_to(13, 1)),
+            # Released with the owner already in view, so it has not wandered off on an errand before it can greet.
+            (1801, f'yukkuri scenario hold {sel("dc_torn")} off'),
             # Long after, the owner steps up to the timid one that fears it: it may walk back to its own nest (`learned retreat to nest`, not required: it depends on its footing) instead of a few steps aside.
             (2090, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
             *_dc_stand(2100, 'dc_timid'),
@@ -2742,10 +2743,10 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             *(c for i in range(12) for n, base in (('dc_mid', 3460), ('dc_nervy', 3510))
               for c in (*_dc_stand(base + i * 100 - 1, n),
                         (base + i * 100, f'yukkuri scenario care_click {sel(n)} question'))),
-            # An ornament broken during an aftermath by something other than her owner's hand is still mourned.
-            *_dc_stand(4639, 'dc_bold'),
-            (4640, f'yukkuri scenario care_click {sel("dc_bold")} cold'),
-            (4670, f'yukkuri status set {sel("dc_bold")} accessory.state shatter'),
+            # An ornament broken during an aftermath by something other than her owner's hand is still mourned (the torn pet still wears hers).
+            *_dc_stand(4639, 'dc_torn'),
+            (4640, f'yukkuri scenario care_click {sel("dc_torn")} cold'),
+            (4670, f'yukkuri status set {sel("dc_torn")} accessory.state shatter'),
             (4700, 'yukkuri scenario tool_operator leave')]
 
 
@@ -2852,10 +2853,11 @@ def _discipline_check(window):
             return f'12 stern questions from unease 37 must not break the {name} pet'
     if q_shocks[_dc_m][-1][2] >= q_shocks[_dc_n][-1][2]:
         return f'The timid pet must end higher than the middling one, got mid={q_shocks[_dc_m][-1][2]} timid={q_shocks[_dc_n][-1][2]}'
-    scolded = [t for u, t, _ in _dc_rows(window, 'course', 'disciplined beat=') if u == _dc_b and t - start >= 4600]
-    mourned = [t for u, t, m in _dc_rows(window, 'emotion', 'course ') if u == _dc_b and t - start >= 4670 and ' kind=grief ' in m]
-    if not scolded or not mourned:
-        return f'An ornament broken during an aftermath must still be mourned (grief course), got scold={scolded} grief={mourned}'
+    scolded = [t for u, t, _ in _dc_rows(window, 'course', 'disciplined beat=') if u == _dc_torn and t - start >= 4600]
+    broken = [t for u, t, _ in _dc_rows(window, 'headwear', 'accessory destroyed ') if u == _dc_torn]
+    mourned = [t for u, t, m in _dc_rows(window, 'emotion', 'course ') if u == _dc_torn and broken and t >= broken[0] and ' kind=grief ' in m]
+    if not scolded or not broken or not mourned:
+        return f'An ornament broken during an aftermath must still be mourned (grief course), got scold={scolded} broken={broken} grief={mourned}'
     torn_welcomes = [(t, _field(m, 'kind')) for u, t, m in _dc_rows(window, 'greet', 'welcome owner=') if u == _dc_torn]
     if not torn_welcomes or any(k != 'torn' for _, k in torn_welcomes) or any(b[0] - a[0] < 600 for a, b in zip(torn_welcomes, torn_welcomes[1:])):
         return f'The torn pet (attached yet afraid) must welcome with kind=torn (at most once per 600t absence), got {torn_welcomes}'
