@@ -477,7 +477,7 @@ public final class Headcount {
     /** A child her hull refused is not left behind for again at once (the same refusal after she lands the family is not a reason to set
      *  out): she waits with the family until the child has grown. Only a parent whose patience with it can run out ({@code wearsOut}) sets out
      *  again for the same refusal, {@link #RETRY} ticks after she left it (each try is counted, see {@link #lefts}, and ends at her limit);
-     *  one who would never sever it just waits. She reads the child's size as she would to load it. */
+     *  one who would never sever it just waits, whether or not she has it in sight just now. She reads the child's size as she last saw it. */
     public boolean noRoomHeld(Predicate<YukkuriEntity> wearsOut, Predicate<List<YukkuriEntity>> hullTakes) {
         // Having just gone back for a child, with the family together again and her hull unable to take them all, she does not set out
         // again to leave one (the other, this time) ashore: nothing changed since the refusal that sent her back, so the outing has
@@ -487,7 +487,7 @@ public final class Headcount {
             var kid = entry.getValue();
             if (kid.fullSize > 0 && (kid.account == Account.NONE || kid.account == Account.LEFT_RETURN) && !away(entry.getKey(), kid)
                     && family.level().getEntity(entry.getKey()) instanceof YukkuriEntity child
-                    && memory().current(entry.getKey()) && memory().entry(entry.getKey()).observation().size() < kid.fullSize * 1.1f
+                    && memory().local(memory().entry(entry.getKey())) && memory().entry(entry.getKey()).observation().size() < kid.fullSize * 1.1f
                     && (now() - kid.leftAt < RETRY || !wearsOut.test(child))) {
                 // what the hull refused is the child with the children who are with her now: it refuses the same family again only if it
                 // still cannot take them all (the siblings she left across the water are no reason to leave this one again)
