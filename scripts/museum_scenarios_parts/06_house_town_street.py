@@ -712,7 +712,8 @@ _rule_lie_court = [
     *(box(x, 0, -2, x, 0, 5, 'minecraft:oak_fence[north=true,south=true]') for x in (-3, 3)),
     # Solid oak wall between the singing yard (z=-2..2) and the owner listening south of it (z=4.5): max eye distance <= 6.2 < 7.0.
     box(-3, 0, 3, 3, 2, 3, 'minecraft:oak_planks'),
-    # Place the overhanging nest two blocks north of rule_pet (0, 1) so spawn is clear on all sides.
+    # Place the overhanging nest two blocks north of rule_pet (0, 1) under a roof (matching shed()) so Residence/bed_claim succeeds.
+    box(-2, 3, -3, 2, 3, 1, 'minecraft:oak_planks'),
     block(0, 0, -1, 'mcyukkuri:yukkuri_nest'),
 ]
 _rule_lie = _rule_owner(3) + [(12, f'yukkuri scenario owner_at {_rule_pet} watch'), (13, f'yukkuri scenario owner_at {_rule_pet} away'),
