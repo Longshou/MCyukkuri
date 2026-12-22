@@ -309,8 +309,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private List<FaceRules.Lead> reactionLead = List.of();
     /** Whether it was asleep or dying on the last tick: a hold ends when either begins. */
     private boolean faceQuiet;
+    /** Lines asked for so far, in every body: neighbours whose lines wait say them in the order of asking. */
+    private static long linesAsked;
     /** A line as it was asked for: {@code owner} when it answers what the owner did that very tick, {@code relation} to the person it is said to (or null). */
-    private record Utterance(String event, String tier, String style, int floor, boolean owner, SpeechAddress.HumanRelation relation,
+    private record Utterance(long number, String event, String tier, String style, int floor, boolean owner, SpeechAddress.HumanRelation relation,
                              java.util.function.Consumer<Boolean> outcome) {}
     /** The body's one line that is not said yet: its clip has not reached it, or the gap or somebody's turn is still on. It belongs to the reaction it came with. */
     private record WaitingLine(Utterance line, SpeechTurn.Rank rank, long due, long deadline, long plannedEnd) {}
@@ -735,20 +737,25 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             return;
         }
         interrupt(Interrupt.FRIGHT);
-        // A body that bolts stops the ordinary line it was saying (T4); a cry it just raised (rank 3 and up) stays.
-        if (speechTiming.ordinaryRunning(level().getGameTime())) interruptSpeech();
+        dropOrdinaryLines();
         setLastHurtByMob(threat);panicTicks=100;
         mind.feeling().fledFrom(threat);
         if (threat instanceof YukkuriEntity peer) cannibalism.fledFrom(peer);
         life.involuntaryRelease("fright", false);
     }
+    /** A body that bolts stops the ordinary line it was saying or had waiting (T4); a cry it just raised (rank 3 and up) stays. */
+    private void dropOrdinaryLines() {
+        if (waitingLine != null && waitingLine.rank() != SpeechTurn.Rank.URGENT) endWaiting("muted");
+        if (speechTiming.ordinaryRunning(level().getGameTime())) cutSpeech();
+    }
+
     /** Retreat from the body's perceived threat fix (its live entity only while perceived, else the remembered point). */
     public void fleeFrom(ThreatEvidence.Fix fix) {
         if (level().isClientSide || !isAlive() || mind.nonYukkuri()) return;
         boolean held = Pin.predatorHeld(this) != null || ParentCarry.predatorHeld(this) != null;
         if (!held) {
             interrupt(Interrupt.FRIGHT);
-            if (speechTiming.ordinaryRunning(level().getGameTime())) interruptSpeech();
+            dropOrdinaryLines();
         }
         setLastHurtByMob(fix == null ? null : fix.live());
         panicTicks = held ? Math.max(panicTicks, 100) : 100;
@@ -1140,8 +1147,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (waitingLine != null && level().getGameTime() >= waitingLine.due()) {
             var due = waitingLine;
             waitingLine = null;
-            // Only a cry comes out of a body that has fallen asleep, broken down or bolted meanwhile.
-            if (due.rank() != SpeechTurn.Rank.URGENT && (life().isSleeping() || body().dying() || isPanicking())) lost(due.line(), due.rank(), "muted");
+            // Only a cry comes out of a body that has fallen asleep or broken down meanwhile.
+            if (due.rank() != SpeechTurn.Rank.URGENT && (life().isSleeping() || body().dying())) lost(due.line(), due.rank(), "muted");
             else say(due.line(), SpeechMode.DEFERRED, due.deadline());
         }
         if (level().getGameTime() >= speechEnd()) sync().dialogue("");
@@ -1272,7 +1279,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         reactionAction = clip;
         var asked = asked(line, style, priorityFloor, listener,
                 spoken -> ended.accept(new DeferredLine(fits ? level().getGameTime() : -1, now + hold, spoken)));
-        if (fits) waitingLine = new WaitingLine(asked, rank(asked), due, now + hold, 0);
+        if (fits) waitingLine = new WaitingLine(asked, rank(asked), due, now + hold, due + SpeechTurn.LINE_TICKS);
         else lost(asked, rank(asked), "hold");
         return true;
     }
@@ -1868,7 +1875,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** Say a line of this event in the given voice tier (its fallback chain as {@link NativeDialogue#select}). */
     public boolean speak(String event, String tier) {
-        return sayNow(new Utterance(event, tier, null, 0, ownerLine(), null, null));
+        return sayNow(new Utterance(++linesAsked, event, tier, null, 0, ownerLine(), null, null));
     }
 
     /** Say a line through ordinary turn-taking and report its real outcome once: said now, said after waiting for its turn, or not said. */
@@ -1896,10 +1903,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** As above for a line said to {@code listener}: an answer to a person does not wait for what the neighbours say among themselves. */
     public long nextSpeech(int priority, Entity listener) {
         var rank = SpeechTurn.Rank.of(priority, priority >= 3, ownerLine(), humanRelation(listener) != null);
-        return nextSpeech(priority, rank, ownerLine(), level().getGameTime() + SpeechTurn.MAX_WAIT);
+        return nextSpeech(priority, rank, ownerLine(), Long.MAX_VALUE);
     }
 
-    private long nextSpeech(int priority, SpeechTurn.Rank rank, boolean owner, long deadline) {
+    private long nextSpeech(int priority, SpeechTurn.Rank rank, boolean owner, long number) {
         long now = level().getGameTime();
         if (owner && rank == SpeechTurn.Rank.ADDRESSED) return speechTiming.ownerStart(now, ownerDwell());
         long own = speechTiming.nextStart(now, priority);
@@ -1907,10 +1914,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             long busy = nearbyBusyUntil(now, NEARBY_RADIUS, NEARBY_QUIET_TICKS);
             return busy > 0 ? Math.max(own, busy + NEARBY_QUIET_TICKS) : own;
         }
-        return priority == 2 ? Math.max(own, SpeechTurn.nextSlot(now, turnHeldUntil(rank, deadline))) : own;
+        return priority == 2 ? Math.max(own, SpeechTurn.nextSlot(now, turnHeldUntil(rank, number))) : own;
     }
 
-    /** The owner has just acted on this body (a click, a stroke, a question): the line it begins this tick is the answer to that, so it
+    /** The owner or whoever holds its lead has just acted on this body (a click, a stroke, a question, a pull): the line it begins this tick is the answer to that, so it
      *  is not dropped for a gap, a neighbour's quiet or turn, and may cut a running line below the urgent rank after its minimum dwell. */
     public void ownerAction() { ownerActionTick = level().getGameTime(); }
 
@@ -1922,24 +1929,24 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** One shared speech-turn check using {@link SpeechTurn} (SPEAK_NOW, DEFER or DROP). */
     public SpeechTurn.Decision speechTurn(long expiresAt) {
         long now = level().getGameTime();
-        return SpeechTurn.evaluate(now, turnHeldUntil(SpeechTurn.Rank.BEAT, expiresAt), expiresAt);
+        return SpeechTurn.evaluate(now, turnHeldUntil(SpeechTurn.Rank.BEAT, Long.MAX_VALUE), expiresAt);
     }
 
-    /** Until when the neighbours have the turn before a line of {@code rank} this body would say now. */
-    private long turnHeldUntil(SpeechTurn.Rank rank, long deadline) {
+    /** Until when the neighbours have the turn before a line of {@code rank} this body would say now ({@code number}: its place in the order of asking). */
+    private long turnHeldUntil(SpeechTurn.Rank rank, long number) {
         long held = 0;
-        for (var other : speakersWithin(SpeechTurn.TURN_RADIUS)) held = Math.max(held, other.holdsTurn(rank, deadline, getId()));
+        for (var other : speakersWithin(SpeechTurn.TURN_RADIUS)) held = Math.max(held, other.holdsTurn(rank, number));
         return held;
     }
 
     /** Until when this body has the turn before another body's line: while it speaks, and for its own waiting line when that comes first.
      *  An answer to a person yields only to another such answer. */
-    private long holdsTurn(SpeechTurn.Rank asking, long deadline, int asker) {
+    private long holdsTurn(SpeechTurn.Rank asking, long number) {
         boolean answer = asking == SpeechTurn.Rank.ADDRESSED;
         long spoken = answer && !speechTiming.addressed() ? 0 : speechEnd();
         var next = waitingLine;
         boolean first = next != null && (!answer || next.rank() == asking)
-                && SpeechTurn.goesFirst(level().getGameTime(), next.due(), next.deadline(), getId(), deadline, asker);
+                && SpeechTurn.goesFirst(level().getGameTime(), next.due(), next.line().number(), number);
         return first ? Math.max(spoken, next.plannedEnd()) : spoken;
     }
 
@@ -1974,7 +1981,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** A line of this body asked for now. */
     private Utterance asked(String event, String style, int floor, Entity listener, java.util.function.Consumer<Boolean> outcome) {
-        return new Utterance(event, speechTier(), style, floor, ownerLine(), humanRelation(listener), outcome);
+        return new Utterance(++linesAsked, event, speechTier(), style, floor, ownerLine(), humanRelation(listener), outcome);
     }
 
     private static SpeechTurn.Rank rank(Utterance line) {
@@ -2021,7 +2028,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (waitingLine != null) return "own:" + waitingLine.line().event();
         if (now < speechEnd()) return "own:" + spokenEvent();
         for (var other : speakersWithin(SpeechTurn.TURN_RADIUS))
-            if (now < other.holdsTurn(rank, now + SpeechTurn.MAX_WAIT, getId())) return "#" + other.getId() + ":" + other.spokenEvent();
+            if (now < other.holdsTurn(rank, Long.MAX_VALUE)) return "#" + other.getId() + ":" + other.spokenEvent();
         return "none";
     }
 
@@ -2069,7 +2076,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (!choices.isEmpty() && !event.equals("mouth_muffle") && muffledRunning(now)) cutSpeech();
         boolean waits = !synchronizedBeat && (rank == SpeechTurn.Rank.BEAT || rank == SpeechTurn.Rank.ADDRESSED)
                 && (asked.owner() || asked.floor() < 2 || asked.outcome() != null || mode == SpeechMode.DEFERRED);
-        long at = waits ? nextSpeech(priority, rank, asked.owner(), deadline) : admitSpeech(now, priority, urgent, mode) ? now : Long.MAX_VALUE;
+        long at = waits ? nextSpeech(priority, rank, asked.owner(), asked.number()) : admitSpeech(now, priority, urgent, mode) ? now : Long.MAX_VALUE;
         if (at > Math.max(now, waits ? deadline : 0)) return lost(asked, rank, mode == SpeechMode.DEFERRED ? "expired" : "gap");
         var line = babbles ? null : NativeDialogue.select(choices,
                 DialogueStyle.forRelation(asked.style() == null ? speechStyleOrder() : List.of(asked.style(), "plain"), asked.relation()),

@@ -326,7 +326,8 @@ public final class ConscienceGoal extends DriveGoal {
             if (!pet.pet().ownedBy(owner.getUUID())) return "owner_changed";
             if (!owner.isAlive() || owner.level() != pet.level()) return "owner_gone";
             if (pet.distanceToSqr(owner) > 256) return "owner_away";
-            if (style != ArcStyle.HIDE && !watched()) return "owner_not_looking";
+            // One that hides or lies turns away from the owner of its own accord: not seeing them then ends nothing.
+            if (style != ArcStyle.HIDE && style != ArcStyle.LIE && !watched()) return "owner_not_looking";
             if (child != null && (!child.isAlive() || child.level() != pet.level())) return "child_gone";
             if (child != null && (style != ArcStyle.HIDE && child.life().nutrition() < 30 || child.isPanicking())) return "child_in_need";
             return null;
@@ -499,6 +500,7 @@ public final class ConscienceGoal extends DriveGoal {
                     caughtStart ? "caught" : brood == null ? "confess" : style, owner == null ? null : owner.getUUID());
             if (penance != null) penance.abandon(why);
             if (brood != null) conscience.approachEnded(brood);
+            if (lieSpoken) conscience.reacted(); // the denial has been said, only the step away was cut short
         }
         if (brood != null) pet.pet().discovery().endApproach(pet);
         conscience.endedPenance();

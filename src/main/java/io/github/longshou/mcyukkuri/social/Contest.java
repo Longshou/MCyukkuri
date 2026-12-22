@@ -706,15 +706,15 @@ public final class Contest {
         deferredBeat(winner, YukkuriAction.PROUD, "contest_won", face, prize.winLine(), FaceRules.Tier.LONG, style, notBefore);
     }
 
-    /** The contest push-out end: resource-claim and yield lines matching the prize and the loser's real pushed face. */
+    /** The contest push-out end: a yield line that matches the loser's real pushed face, then the claim that matches the prize. */
     private void sumoEnd() {
         var lp = loser.life().personality();
         String endFace = ContestOdds.sumoPushedFace(lp.boldness(), lp.selfControl(), lastPushedFace, loser.getRandom().nextDouble());
         lastPushedFace = endFace;
         String winStyle = winner.life().personality().boldness() >= 50 ? "proud" : "plain";
-        deferredBeat(winner, YukkuriAction.SUMO_WIN, "sumo_win", "smug", prize.winLine(), FaceRules.Tier.MEDIUM, winStyle);
         deferredBeat(loser, YukkuriAction.SUMO_PUSH_OUT, "sumo_push_out", endFace, "contest_yield_complain", FaceRules.Tier.MEDIUM,
                 FaceRules.Mood.lineStyle(endFace));
+        deferredBeat(winner, YukkuriAction.SUMO_WIN, "sumo_win", "smug", prize.winLine(), FaceRules.Tier.LONG, winStyle);
         GameplayLog.event(winner, "social", "sumo completed prize={} winner={} loser={} winnerHealth={} loserHealth={} loserFace={}",
                 prize.kind(), winner.getUUID(), loser.getUUID(), winner.getHealth(), loser.getHealth(), endFace);
     }
