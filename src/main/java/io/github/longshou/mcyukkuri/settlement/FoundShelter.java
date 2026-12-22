@@ -1533,8 +1533,10 @@ public final class FoundShelter implements MotorOwner {
         return Step.ACTIVE;
     }
 
+    private boolean settled(YukkuriEntity young) { return shelter.owns(young.getUUID()); }
+
     private Step beckonOrInspect() {
-        if (shelter == null || !beckon.begin(shelter::contains)) {
+        if (shelter == null || !beckon.begin(this::settled)) {
             GameplayLog.event(body, "habitat", "found no beckon shelter={}", target());
             return inspect();
         }
@@ -1546,7 +1548,7 @@ public final class FoundShelter implements MotorOwner {
 
     private Step tickBeckon() {
         var child = beckon.child();
-        var state = beckon.tick(shelter::contains);
+        var state = beckon.tick(this::settled, shelter::cartonTouches);
         if (state == Beckoning.State.CALLING) return Step.ACTIVE;
         if (state == Beckoning.State.ANSWERED)
             GameplayLog.event(body, "habitat", "found beckon answered child={} after={}", child.getUUID(), now() - beckon.began());

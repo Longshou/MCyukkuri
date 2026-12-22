@@ -133,7 +133,8 @@ public final class FamilyLife {
     public boolean watchingHome() { return task == Task.WATCH_HOME; }
     /** A feed errand still looking for food holds nothing in the mouth: it is cheap to give up for a stronger errand. */
     public boolean searchingFood() { return task == Task.FEED_CHILD && feeding.carrying().isEmpty(); }
-    /** The held errand's strength now: a feed that has found no food yet weighs less than one with the meal in hand. */
+    /** The held errand's strength now: a feed that has found no food yet weighs less than one with the meal in hand
+     *  (a newborn's first meal keeps its own: her ordinary appetite does not call her off it). */
     public Desire heldDesire(Desire held) {
         // The climax is the one irreversible stretch of a courtship: it is held as an urgent want, so only a stronger urgent one
         // (an emergency) breaks it and a corpse's smell, a bed or a meal does not.
@@ -142,7 +143,7 @@ public final class FamilyLife {
         // Both sides chose to enter this meeting: each holds it by its own decision against lesser wants while yielding to feeding, search, home watch and danger.
         if (courtship.inMeeting())
             return familyOffer(held.intentId(), COURT_MEETING_DESIRE, "court_meeting");
-        return searchingFood() ? familyOffer(held.intentId(), 45, "feed_search") : held;
+        return searchingFood() && !"first_meal".equals(held.intentId()) ? familyOffer(held.intentId(), 45, "feed_search") : held;
     }
     /** Above a corpse's avoidance for any ordinary stench, below a young's protection (85): a child in danger still breaks it. */
     private static final double COURT_CLIMAX_DESIRE = 80;
@@ -334,11 +335,11 @@ public final class FamilyLife {
         return false;
     }
 
-    public YukkuriEntity childToBeckon(Predicate<BlockPos> inside) {
+    public YukkuriEntity childToBeckon(Predicate<YukkuriEntity> settled) {
         if (!adult()) return null;
         return headcount().withinCall().stream()
                 .filter(child -> !child.isPassenger() && entity.distanceToSqr(child) <= ChildCall.EARSHOT * ChildCall.EARSHOT
-                        && !inside.test(child.blockPosition()))
+                        && !settled.test(child))
                 .min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
     }
 

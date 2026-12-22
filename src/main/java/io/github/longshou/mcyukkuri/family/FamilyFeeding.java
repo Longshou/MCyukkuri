@@ -193,7 +193,11 @@ final class FamilyFeeding {
     boolean canCare() { return careReady() && hungriestOwnChild() != null; }
 
     /** Read-only: whether {@link #startFirstMealCare()} would begin an adjacent newborn's first meal right now. */
-    boolean canFirstMealCare() { return careReady() && hungriestUnfedNewborn() != null; }
+    boolean canFirstMealCare() { return firstMealReady() && hungriestUnfedNewborn() != null; }
+
+    /** The first meal is the urgent part of a birth: she gives it on the reserve a meal already begun goes on with. With the ordinary
+     *  reserve a hungry mother could neither feed her newborn nor leave it to look for food of her own. */
+    private boolean firstMealReady() { return careReady() || careContinuationReady(); }
 
     boolean stockedMealDue() {
         if(!careReady())return false;
@@ -212,7 +216,7 @@ final class FamilyFeeding {
 
     /** Start feeding an adjacent perceived unfed newborn ahead of routine child searches. */
     boolean startFirstMealCare() {
-        if (!careReady()) return false;
+        if (!firstMealReady()) return false;
         var newborn = hungriestUnfedNewborn();
         return newborn != null && startCare(newborn);
     }

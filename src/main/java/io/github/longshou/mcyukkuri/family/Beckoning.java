@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import java.util.function.Predicate;
-import net.minecraft.core.BlockPos;
 
 /**
  * A parent on land calls one of its young to a place (a shelter it has found) with the shared family call, and waits as long as its own
@@ -20,11 +19,11 @@ public final class Beckoning {
 
     public Beckoning(YukkuriEntity parent) { this.parent = parent; }
 
-    /** Starts the call to the young one that stands outside; false when there is none (nothing is left behind). */
-    public boolean begin(Predicate<BlockPos> inside) {
+    /** Starts the call to the young one that has no place there yet; false when there is none (nothing is left behind). */
+    public boolean begin(Predicate<YukkuriEntity> settled) {
         if (spent) return false;
         var family = parent.family();
-        var young = family.childToBeckon(inside);
+        var young = family.childToBeckon(settled);
         if (young == null) return false;
         child = young;
         spent = true;
@@ -40,12 +39,14 @@ public final class Beckoning {
 
     public long began() { return began; }
 
-    /** One tick of the wait: the parent faces where it last saw the young one and calls on the shared round clock. */
-    public State tick(Predicate<BlockPos> inside) {
+    /** One tick of the wait: the parent faces where it last saw the young one and calls on the shared round clock. A young one that
+     *  is {@code entering} still stands in the opening, in the parent's way: it has answered once it has its place. */
+    public State tick(Predicate<YukkuriEntity> settled, Predicate<YukkuriEntity> entering) {
         var family = parent.family();
         var known = family.headcount().memory().entry(child.getUUID());
         if (known == null || !child.isAlive() || child.level() != parent.level() || !parent.life().canRecognize(child)) return State.GONE;
-        if (inside.test(child.blockPosition()) || family.beckonAnswered(child.getUUID()) && parent.distanceToSqr(child) <= 2.5 * 2.5)
+        if (settled.test(child)
+                || !entering.test(child) && family.beckonAnswered(child.getUUID()) && parent.distanceToSqr(child) <= 2.5 * 2.5)
             return State.ANSWERED;
         if (parent.level().getGameTime() >= deadline) return State.UNANSWERED;
         SurfaceApproach.face(parent, SurfaceApproach.yaw(parent.position(), known.lastPos()));
