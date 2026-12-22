@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.settlement;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -114,7 +116,7 @@ public final class CommonsCommands {
 
     private static YukkuriEntity leader(ServerLevel level, SettlementData.Group group) { return CommunityRules.leader(level, group); }
 
-    private static int hunt(CommandSourceStack source) {
+    private static int hunt(CommandSourceStack source) throws CommandSyntaxException {
         var level = source.getLevel();
         var group = nearest(source);
         if (group == null) return fail(source, "no community with rules nearby");
@@ -124,7 +126,8 @@ public final class CommonsCommands {
         if (why != null) {
             // Scenes and datapacks issue this without anyone reading the reply.
             io.github.longshou.mcyukkuri.status.GameplayLog.event(leader, "settlement", "hunt not called reason={}", why);
-            return fail(source, "hunt not called: " + why);
+            // Thrown like a vanilla refusal: a returned 0 still counts as success to "execute store success".
+            throw new SimpleCommandExceptionType(Component.literal("hunt not called: " + why)).create();
         }
         return ok(source, "hunt called: party " + group.commons.hunt.party.size() + " dest " + group.commons.hunt.dest.toShortString());
     }

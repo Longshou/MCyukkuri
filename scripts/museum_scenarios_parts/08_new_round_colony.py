@@ -1370,7 +1370,8 @@ def _colony_meadow():
 
 colony('colony_hunt', '族长召集狩猎，猎物上缴公仓', '族长召集狩猎，猎物上缴公仓',
        '有族长（帕琪）的村落：2 秒后族长召集公共狩猎，集合→出发→每只割 6 株草→返回；收获一部分上缴公仓（狩猎 1/3、家庭觅食 1/5）',
-       '约 2–3 分钟', [Retry('yukkuri settlement rules hunt', COLONY_LEAD)],
+       '约 2–3 分钟', # The leader may be out on her own household trip when first asked (up to about 1200 ticks).
+       [Retry('yukkuri settlement rules hunt', COLONY_LEAD, tries=40)],
        lines=_colony_meadow(),
        reads=[('读族规与公仓', 'yukkuri settlement rules')], leader_loss=True)
 colony('colony_ration', '黄昏族长给缺粮户分粮', '黄昏族长给缺粮户分粮',
