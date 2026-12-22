@@ -103,15 +103,17 @@
 
 - 情绪管理（CL-06，FM-32 `birth_family_ring`、FM-33 `birth_family_ring_near`）：已接入待试玩（数值通过；用户在游戏里看 `birth_family_ring`，场景长不录像；12-17 `cross_showcase`、`meal_mood_showcase` 通过）。12-17 `demo-birth_family_ring`：「本身场景没问题 就是这个表情我觉得可以细化 加入期待 焦急等待 担心等情绪 你让 neon 做下」；同日：「可以 swarm neon 做更多表情？ 丰富下组件库可选项 再让 gemini 自己审查归入 在这之前可以先放待我查看让我判断下 每个表情给我看的时候给个预期场景」。修法（wp-face-filing）：十张通过的脸入库，分娩围圈里等宝宝时亲属按自己的数值与亲疏显出期待闪亮眼 `sparkle`、焦急等待 `anxious_wait` 或担心 `concerned`，新生儿落地后好奇的打量 `curious`；`lead_relief` 用松一口气 `relieved`、`wait_impatient` 用等得不耐烦 `impatient`、探险队长归来按个体用自豪地笑 `proud_beam`、稳重成体吃饱用淡淡的满足 `quiet_content`、家人目送用担心／不舍地微笑 `fond_look`、拒绝照料用不乐意 `annoyed`、被骂醒用起床气 `grumpy_wake`。修法（wp-emotion-meal，3a81f5d822）：每个个体存好受与激动程度（`MindMood`），演出开始前按上一张脸与心情选导出的引入变体，低落时吃到好吃的按心情降级为小笑或含泪小笑 → 两段放映通过。
 
-- 走散寻亲（`family_search`）：复测失败（12-16 录像 `demo-family_search`：「根本没有与玻璃的交互。除此之外 这个咬草后嘴里的模型是什么 怎么看起来这么奇怪」，归家族模块，叼草模型另看美术；`family_search_pane` 12-16 通过）。亲油按自己的目击与记忆决定寻找（有目击宽限，幼体在别家照看下不算走失）、玻璃前轮流呼唤与应答、撞碎玻璃板后团聚。修法：寻亲判断改走共享感知层的玻璃视线与亲油自己的记忆（`FamilySearchPolicy`、`GlassVigil`），安慰接触即算团聚（`wp-family-search-r5`）→ 冒烟 `family_search` 3/3。
+- 走散寻亲（绕墙重逢 `family_search`、隔玻璃 `family_search_glass`）：已接入待试玩。12-16 录像 `demo-family_search`：「根本没有与玻璃的交互。除此之外 这个咬草后嘴里的模型是什么 怎么看起来这么奇怪」；`family_search_pane` 12-16 通过。亲油按自己的目击与记忆决定寻找（有目击宽限，幼体在别家照看下不算走失）。修法（`wp-art-tail-1223`）：玻璃一段拆成独立场景，子油每次应答后把脸贴上玻璃，亲油看见就从自己这边贴上来，平时含泪蹲望（`GlassVigil`、`ChildCall`）；咬下的草、叶、麦改成夹在两唇之间的几根（`mouthfuls.py`）→ 三场冒烟通过，待看 `art-tail-glass`、`art-tail-mouth-grass`。
 
 - 严寒低温僵直与复温（FG-22 `cold_stiff_negative`、FG-23 `cold_stiff_mined`、FG-24 `cold_stiff_witness`）：已接入待试玩（11-27 裁决[设定差异](../wiki/hakkei-reference/lore/conflicts.md#用户已裁决的边界2026-11-27) R5；设计 `.local/refactor/designs/cold-stiff.md`）。严寒致死前短时方块化僵直（挖碎无遗体，拾起温暖复温）。12-08：「缺乏过度，衔接突兀。明明有受冻的表情和发抖动作等不使用。从挨冻到冻僵冰封中间应该有递进关系，跳跃过大。」「没看出伴侣悲痛的演出，直接逃跑了。」「没看出来暖处不冻僵在哪 演示没有看出」。修法（ea7544824）：受冻递进、目击先悲痛再逃；`ColdStiffness` 并入 `inert()`、冰壳与三段片段（84b2d26cf、e7674be43、74f20ea26）。
 
 - 坑奴场景（BM-10 `settle_pit_slave`、`settle_pit_famine`）：已接入待试玩（11-23 [2b5622357](https://github.com/Longshou/MCyukkuri/commit/2b5622357)（CI 45051306198）；坑链内 8 局零饿伤；链外 3 败另开包：窝丘顶抱幼 `NO_PATH`/`NO_ROOM`、forage 受阻（携带货物）、塘边落水）。修法（49b93ebf4、0d3984d45）：排泄物 +40 营养、两成体留坑奴、去坑自控降 20、坑空吃 14 格内地面粪堆、坑奴舌肥取 0。
 
-- 魔理沙探险队遗留（`marisa_explore_lost`、`marisa_explore_loss`）：未做（`marisa_explore` 已通过），两场仍是可选冒烟（opt_in），2026-12-23 各 0/3。走散：队员比队长快，拐角本身甩不掉它，多数轮次跟上或在洞口几格内跟丢、离家太近不触发走散哭喊；需要能让子油离家足够远后才掉队的起因。目击：捕食者飞近时两只先各自惊逃，常常没看见同伴死亡，有时招呼无人应答或两只都死；需要让捕食者在两只走在一起时突然得手的布景。美术缺口：贴墙转身帽檐穿发。
+- 魔理沙探险队遗留（`marisa_explore_lost`、`marisa_explore_loss`）：未做（`marisa_explore` 已通过），两场仍是可选冒烟（opt_in），2026-12-23 各 0/3。走散：队员比队长快，拐角本身甩不掉它，多数轮次跟上或在洞口几格内跟丢、离家太近不触发走散哭喊；需要能让子油离家足够远后才掉队的起因。目击：捕食者飞近时两只先各自惊逃，常常没看见同伴死亡，有时招呼无人应答或两只都死；需要让捕食者在两只走在一起时突然得手的布景。
 
-- 流浪匪帮遗留：未做。被打断搬运（`den_raid_struck`）与读档（`den_raid_reload`）已布景并通过。未稳定（opt_in）：`bandit_melon`——进食念头优先级不够高于结队赶路时，边走边离开视线，瓜片要过一阵才吃；`bandit_night`——老大偶尔因棚口被同伙挡住（`entry_blocked`）进不去、整夜不睡，`bandit_roam` 雨中歇脚疑似同一原因，需要匪帮在棚口被占时改落同棚空位。美术缺口：帽檐穿邻伴蝴蝶结。
+- 流浪匪帮遗留：未做。被打断搬运（`den_raid_struck`）与读档（`den_raid_reload`）已布景并通过。未稳定（opt_in）：`bandit_melon`——进食念头优先级不够高于结队赶路时，边走边离开视线，瓜片要过一阵才吃；`bandit_night`——老大偶尔因棚口被同伙挡住（`entry_blocked`）进不去、整夜不睡，`bandit_roam` 雨中歇脚疑似同一原因，需要匪帮在棚口被占时改落同棚空位。
+
+- 魔理沙帽檐穿插（贴墙转身穿自己的头发、挨近时穿同伴的蝴蝶结；`marisa_explore`、`bandit_roam`、`grip_kin`）：已接入待试玩。修法（`wp-art-tail-1223`）：硬帽子不再被墙压歪，只画到墙面为止（`WallCut`）；挨近同伴的一侧整顶翘起、帽檐搭在对方头发或蝴蝶结上（`BrimTip`，最多约 16°）→ 待看 `art-tail-brim-wall`、`art-tail-brim-neighbour`。遗留：两只魔理沙并肩时两顶帽檐仍相交；小魔理沙紧贴大人时高差过大，帽子不翘。
 
 - 抿嘴兜底（E3、T1）：已接入待试玩。惊吓逃跑中喘气时 `breathless` 把恐惧的脸画成 `pursed`（`pred_range_watch` 灵梦 t=7266、9950）；脸闸 `FaceRules` 最低档在情绪低谷后把 `closed_smile` 等压成 `pursed`（`rump_dance_boat` t=7251、7312、7390）。修法（944ba1ce3、420fbf92b）：演出层 `PresentationArbiter.breathless` 惊慌时保留 `panicFace`、有情绪过程时保留该阶段脸，平静才用 `teary_pant`（注册表 `exhausted` 标签）；`gate_upper` 最低一级改 `neutral`，低谷后的笑容落 `neutral`／`satisfied`／族最低档（`side_teary`、`hmph`、`confused_small`）；新演出行片段自成新拍，舞脸首刻即 `happy` → `pred_range_watch` 1/1（逃跑 887 刻无 `pursed`）、`rump_dance_boat` 1/1（舞 91/91 `happy`，脸闸 6 次替换均无 `pursed`）。
 
@@ -134,11 +136,10 @@
 - 嘴型连贯（E13，`supine-knockdown`）：部分接入。12-16 第六轮裁决（`face-mouths-r6`）：睁眼抿嘴、焦急含食、害羞偷看通过（`wp-art-e13-r7` 已铺开 24 形态）；受惊瞬间「以后除了这两之外再加个捕食种的吧 主要是看虎牙拆分」，灵梦、魔理沙与蕾米莉亚对比 `face-afraid-r7` 12-16 通过，`wp-art-afraid-rollout` 已铺开 24 形态（蕾米莉亚、芙兰带虎牙；闭嘴 B 帧不变）。噗咕恢复整体膨胀（`cheek-off`）12-16 通过；鼓腮由用户另行探索，「方块鼓腮不需要了」，等用户给出成果后再列后续。12-14 第三轮逐脸裁决：睁眼噗咕、羞愧、咀嚼闭嘴、难吃闭嘴、嫌难吃摇头、生气、低头困惑、含泪噗咕、挤眼哭丧泪帧和伤心通过。抿嘴差异太小，鼓腮憋气与睁眼噗咕、含食与咀嚼闭嘴重复，固定台可用已有脸。害怕张嘴只宜一瞬，嘴里缺细节和虎牙；焦急含食的眼睛不协调，冻死太夸张，偷看眼睛偏小，挤眼哭丧可搭配张嘴。
   修法（`wp-art-e13-r6` 6629bfcf8，灵梦魔理沙试点）：抿嘴改双折短缝，受惊改单块阶梯舌贴下唇，焦急含食复用含食嘴，害羞偷看保留常规眼轮廓与侧向眼白。鼓腮历次：铺开版「像蚊子叮咬的包」、r2 棱面、r3「太圆润」、r6 阶梯「脱离身体」。
   12-13 逐脸裁决（卡片 `art-mouths-continuous`）：1 闭眼噗咕「不好看改回来，且捕食种噗咕动作的牙齿太丑了」「捕食种没有噗咕动作」；2 睁眼噗咕「这个更像是普通的不满 噗咕因为是鼓起腮帮，所以还是抿嘴好」；3 睁眼抿嘴「这个更像是不满嘴不是抿嘴，而且这版抿嘴的嘴巴说实话我也不太满意，后续再调整」；4 cheek_puff「这个不就是噗咕吗 腮红没必要不一样吧 要么移除掉」；5 afraid「换嘴巴，依然不太好看。且捕食种虎牙完全不搭」；6、7 受击挤眼（含泪）「改后更好，但眼睛和嘴巴其实我觉得都要分别优化 后续等我命令 先用着改后的」；8 寒冷发颤「用改前的 捕食种这种不张嘴场景不用画虎牙很奇怪」；9 冻僵、10 白眼忍耐、11 羞愧、13 咀嚼闭嘴：用原来的，且捕食种不要虎牙；12 被压遮挡「用改后的，且捕食种不要虎牙」；13「这个可以和14合并」；14 含食鼓腮：捕食种不要虎牙；15 焦急含食「这个和14根本看不出来区别啊 改前更好」。
-  仰面起身（`supine-rollout-video` 第 3 项）「起身后帽子没戴好 要么加个自己调整戴好的动作呢」。修法（`hat-reseat-video`）：在姿态叠加层让戴圆盆帽的水生魔理沙起身后含泪轻跳，帽檐随之回正，落稳后与待机帽位一致。12-20（模型评测卡 `eval-helium-hat-reseat` 不通过）：「需要有辫子把帽子扶正的过程没展示」——正帽要演出用辫子把帽子扶正，调整这段演出时按此做。
+  仰面起身（`supine-rollout-video` 第 3 项）「起身后帽子没戴好 要么加个自己调整戴好的动作呢」。12-20（`eval-helium-hat-reseat` 不通过）：「需要有辫子把帽子扶正的过程没展示」。修法（`wp-art-tail-1223`）：起身后帽子仍歪在脑后，水生魔理沙接着播 `hat_straighten`，辫梢扣住帽檐分两下拉正再松开 → 待看 `art-tail-hat`。
 
 - 岸上淋雨奔跑含泪（`rain_shelter`）：已接入待试玩。12-16 审查发现 `behavior_rain_run` 写死 `teary`，雨中奔跑未必伤心；修法（11b8bc38b7）：`behavior_rain_run` 改为 `pursed`（平静基线），淋湿超耐受后由 `PresentationArbiter` 经淋雨档位（胆大硬撑 `endure`、普通担心 `confused_small`、寒颤 `cold`、幼小胆小害怕 `afraid`）覆盖，与船上一致。
 
-- 表情登记与识别（J9，45 张，decision-face-reads-as）：未做。12-08：「重画的在待我查看给出对比让我选择」「有些表情明显识别有问题 如果表情是一个系列 需要联系上下文给出判断 否则容易误判 比如 yawn。还有些看起来可以表达多种情绪的 比如 puff 这种看看当前使用地方的表达说不说的过去，说的过去可以划为当前情绪族」。修法（2fd9c74a1）：注册表标 `verdict`/`why`（29 series、12 acceptable、2 redraw），撞击改生气 3、落地改难过 2、受击含泪加委屈；噗咕与打哈欠按用户定则保留，不重画。
 
 ### 暂缓
 
