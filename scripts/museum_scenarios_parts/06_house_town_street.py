@@ -3158,11 +3158,15 @@ add('grip_kin_wild', 'meadow', '当着野生亲油的面用力抓孩子：胆大
 # ====================================================================================================== a cowed parent comforted by its young
 # social/WoundComfort (the young as licker) + family/KinComfort: after the owner scolds a parent, takes its hat or sends it to its nest, its
 # own young that sees it comes by its own numbers (clinging, nerve, growth; a parent's dread of the owner and a harder blow draw it sooner),
-# presses its face to it, and the embrace runs the parent's course faster by how close the pair is (EmotionCourse.tick).
-_KC = {n: _uuid_text('kin_comfort', n) for n in ('pa', 'pb', 'pc', 'pd', 'pe', 'pg', 'ca', 'cb', 'cd', 'ce', 'cg')}
+# presses its face to it, and the embrace runs the parent's course faster by how close the pair is (EmotionCourse.tick). Two more families:
+# one whose young is moved behind a screen, out of sight of its parent, before its hesitation ends (it goes to where it last saw her, then comforts her), and one scolded
+# again while its young is pressed to it (the embrace breaks, it cries again, the young comes back).
+_KC = {n: _uuid_text('kin_comfort', n) for n in
+       ('pa', 'pb', 'pc', 'pd', 'pe', 'pg', 'pw', 'ps', 'ca', 'cb', 'cd', 'ce', 'cg', 'cw', 'cs')}
 _KC_PARENT = dict(boldness=50, attachment=80, intelligence=60, self_control=50, extra=_CALM)
 _kc_cmds = [(1, 'yukkuri scenario tool_operator enter'),
-            *_owner_assign('kc_pa', 'kc_ca', 'kc_pb', 'kc_cb', 'kc_pc', 'kc_pd', 'kc_cd', 'kc_pe', 'kc_ce', 'kc_pg', 'kc_cg'),
+            *_owner_assign('kc_pa', 'kc_ca', 'kc_pb', 'kc_cb', 'kc_pc', 'kc_pd', 'kc_cd', 'kc_pe', 'kc_ce', 'kc_pg', 'kc_cg', 'kc_pw', 'kc_cw',
+                           'kc_ps', 'kc_cs'),
             # One scold at each parent in turn (the owner steps up first, then back to the middle of the court): the same blow at the
             # eager family, the family whose young does not cling, the family with no young (the control) and the timid-but-clinging one.
             (59, f'yukkuri scenario owner_at {sel("kc_pa")} watch'), (60, f'yukkuri scenario care_click {sel("kc_pa")} cold'), (80, _owner_to(0, 0)),
@@ -3174,7 +3178,24 @@ _kc_cmds = [(1, 'yukkuri scenario tool_operator enter'),
             (299, f'yukkuri scenario owner_at {sel("kc_pe")} watch'), (300, f'yukkuri scenario care_click {sel("kc_pe")} cold'),
             (330, f'yukkuri scenario care_click {sel("kc_pe")} cmd_nest'), (350, _owner_to(0, 0)),
             (419, f'yukkuri scenario owner_at {sel("kc_pg")} watch'), (420, f'yukkuri scenario care_click {sel("kc_pg")} cold'), (440, _owner_to(0, 0)),
+            # The sixth parent is scolded and, once its slow young has seen it, the young is put beyond the screen to its south: it cannot see its
+            # parent from there. Both are held on their spots up to the scold (a held body is taken for a frightened one and not gone to), and the
+            # parent, cowed, then stays by itself.
+            (2, f'yukkuri scenario hold {sel("kc_pw")} on'), (2, f'yukkuri scenario hold {sel("kc_cw")} on'),
+            (476, f'yukkuri scenario hold {sel("kc_pw")} off'), (476, f'yukkuri scenario hold {sel("kc_cw")} off'),
+            (479, f'yukkuri scenario owner_at {sel("kc_pw")} watch'), (480, f'yukkuri scenario care_click {sel("kc_pw")} cold'), (500, _owner_to(0, 0)),
+            # Its wait runs out after some 500 ticks; a young that follows its parent about would be back beside her long before, so both are held
+            # where they are until then.
+            (600, f'yukkuri scenario hold {sel("kc_pw")} on'), (600, f'yukkuri scenario hold {sel("kc_cw")} on'),
+            (630, f'tp {sel("kc_cw")} ~0 ~ ~-2'),
+            (1080, f'yukkuri scenario hold {sel("kc_cw")} off'),
+            # The parent stays until her young is back, or she would set out herself to look for it and carry it home first.
+            (1250, f'yukkuri scenario hold {sel("kc_pw")} off'),
+            # The seventh is scolded, then scolded again while its young is pressed to it.
+            (559, f'yukkuri scenario owner_at {sel("kc_ps")} watch'), (560, f'yukkuri scenario care_click {sel("kc_ps")} cold'), (580, _owner_to(0, 0)),
+            (929, f'yukkuri scenario owner_at {sel("kc_ps")} watch'), (930, f'yukkuri scenario care_click {sel("kc_ps")} cold'), (950, _owner_to(0, 0)),
             (3100, 'yukkuri scenario tool_operator leave')]
+_kc_cmds.sort(key=lambda command: command[0])
 
 
 def _kc_lines(window, category, prefix, who):
@@ -3190,7 +3211,23 @@ def _kc_course(window, parent):
     return int(_field(first[0][1], 'length')), [t for t in ended if t > first[0][0]][0] - first[0][0]
 
 
+def _kc_hidden_and_rescolded(window):
+    seek = _kc_lines(window, 'kin', 'comfort seek child=', 'cw')
+    found = _kc_lines(window, 'kin', 'comfort seek found ', 'cw')
+    pressed = _kc_lines(window, 'kin', 'embrace ', 'cw')
+    if not (seek and found and pressed and seek[0][0] < found[0][0] <= pressed[0][0]):
+        return f'The young of the walled-off parent goes to where it last saw her, finds her and presses to her, got {seek} / {found} / {pressed}'
+    broken = [(t, m) for t, m in _kc_lines(window, 'comfort', 'interrupted; ', 'cs') if ' condition=scolded ' in m]
+    pressed = _kc_lines(window, 'kin', 'embrace ', 'cs')
+    if not (broken and len(pressed) >= 2 and pressed[0][0] < broken[0][0] < pressed[-1][0]):
+        return f'A new scold breaks the embrace and the young comes back later, got embraces={pressed} broken={broken}'
+    return None
+
+
 def _kin_comfort_check(window):
+    lost = _kc_hidden_and_rescolded(window)
+    if lost:
+        return lost
     pairs = {'pa': 'ca', 'pb': 'cb', 'pd': 'cd', 'pe': 'ce', 'pg': 'cg'}
     comes = {}
     for parent, child in pairs.items():
@@ -3250,10 +3287,11 @@ def _kin_comfort_check(window):
 
 
 add('kin_comfort', 'meadow', '受罚后的亲子相依：幼体贴过来安慰低落的亲油', '受罚后的亲子相依安慰',
-    '六家自家魔理沙。主人依次训斥其中五只亲油（一只被摘下帽子，一只训斥后被罚回窝），另一只没有孩子的亲油作对照。'
+    '八家自家魔理沙。主人依次训斥其中七只亲油（一只被摘下帽子，一只训斥后被罚回窝，一只挨骂后它的小油被挪到木板屏后面看不见它，一只在小油贴着它时又挨一次骂），另一只没有孩子的亲油作对照。'
     '亲油挨骂后垂着头发抖，看得见她的自家小油按自己的依恋、胆量和成长来决定要不要凑过去、多久凑过去：依恋高又胆大的很快贴过来，'
     '胆小但依恋的拖很久才敢过来，不黏人的小油干脆不过来。小油贴到亲油身侧，亲油歪身靠过来，用辫子绕过小油把它拢在脸边，两只一起缓缓呼吸，再轻轻松开，之后亲油不再落回哭脸；情绪平复得比没有孩子的对照亲油快得多'
-    '（日志 `comfort notice`、`comfort approach`、`embrace`、`eased_by_kin`）。',
+    '犹豫完了却看不见亲油的小油，会走到最后看见它的地方东张西望地找，找到了照样贴过去，找不到就含着泪放弃；贴着的时候亲油又挨骂，两只分开、亲油重新哭起来，过一会儿小油再过来'
+    '（日志 `comfort notice`、`comfort seek`、`comfort approach`、`embrace`、`eased_by_kin`）。',
     '约 2 分半', [
         *_call_court, *shed(-7, 8),
         yk('marisa', -7, -9, 'kc_pa', uuid=uid('kin_comfort', 'pa'), lead=True, yaw=180, **_KC_PARENT),
@@ -3272,7 +3310,15 @@ add('kin_comfort', 'meadow', '受罚后的亲子相依：幼体贴过来安慰�
         yk('marisa', 7, 7, 'kc_pg', uuid=uid('kin_comfort', 'pg'), yaw=180, **_KC_PARENT),
         yk('marisa', 7, 9, 'kc_cg', uuid=uid('kin_comfort', 'cg'), stage='child', boldness=15, attachment=90, intelligence=80, yaw=0,
            kin=kin_of(Mother=uid('kin_comfort', 'pg')), extra=_CALM),
-        *(c for n in ('kc_pa', 'kc_ca', 'kc_pb', 'kc_cb', 'kc_pc', 'kc_pd', 'kc_cd', 'kc_pe', 'kc_ce', 'kc_pg', 'kc_cg') for c in own(n))],
+        box(-2, 0, -5, 2, 1, -5, 'minecraft:oak_planks'),
+        yk('marisa', 0, -9, 'kc_pw', uuid=uid('kin_comfort', 'pw'), yaw=180, **_KC_PARENT),
+        yk('marisa', 0, -7, 'kc_cw', uuid=uid('kin_comfort', 'cw'), stage='child', boldness=15, attachment=90, intelligence=80, yaw=180,
+           kin=kin_of(Mother=uid('kin_comfort', 'pw')), extra=_CALM),
+        yk('marisa', 0, 7, 'kc_ps', uuid=uid('kin_comfort', 'ps'), yaw=180, **_KC_PARENT),
+        yk('marisa', 0, 9, 'kc_cs', uuid=uid('kin_comfort', 'cs'), stage='child', boldness=60, attachment=95, intelligence=80, yaw=0,
+           kin=kin_of(Mother=uid('kin_comfort', 'ps')), extra=_CALM),
+        *(c for n in ('kc_pa', 'kc_ca', 'kc_pb', 'kc_cb', 'kc_pc', 'kc_pd', 'kc_cd', 'kc_pe', 'kc_ce', 'kc_pg', 'kc_cg', 'kc_pw', 'kc_cw',
+                      'kc_ps', 'kc_cs') for c in own(n))],
     at_spawn=[home('kc_pe', -7, 8)],
     env=DAY, vantage=(0, -14, 0, 25),
     # Near the eager family's pair: the scold, the parent drooping, the young coming over and pressing to her. Capture ticks run 80 ahead of
