@@ -1295,6 +1295,9 @@ def _struck_speech(window):
         return 'Missing struck stance and spoken line'
     for actor, tick, stance, loss, identity, key in strikes:
         lines = re.findall(rf'\[speech\][^\n]* uuid={actor} t={tick} [^\n]* line event=(\S+) (?:line=\S+ )?key=(\S+)', window)
+        # A blow on a pet still cowed by its owner wails over the struck line (the discipline aftermath, 564bd65ef).
+        if lines and lines[-1][0] == 'flick_cry_out':
+            lines = lines[:-1]
         matching = [(event, line) for event, line in lines if any(event in group for group in events.values()) or event == 'afraid']
         allowed = events[stance]
         if stance == 'PLEAD':
@@ -2046,15 +2049,22 @@ def _verify_punishment(window):
     pet = _uuid_text(_punishment_scene, 'a3_plead')
     learning = re.findall(r'\[rules\][^\n]* uuid=(\S+) [^\n]* obedience reason=hurt owner=(\S+) shift=(-?\d+) -> (-?\d+)'
                           r' value=\d+ -> \d+ closeness=(-?\d+) fear=\d+', window)
-    if learning != [(pet, _fear_holder, '0', '4', '0'), (pet, _fear_holder, '4', '8', '0')]:
-        return f'Only the owned pet learns from the two accepted blows and keeps its closeness: {learning}'
-    for victim, first in (('a3_freeze', 'FREEZE'), ('a3_plead', 'PLEAD'), ('a3_defy', 'DEFIANT')):
+    # The first blow teaches in full (4); the same hand's next one soon after is felt less (care damping), yet still teaches.
+    if (len(learning) != 2 or learning[0] != (pet, _fear_holder, '0', '4', '0')
+            or learning[1][:3] != (pet, _fear_holder, '4') or not 4 < int(learning[1][3]) < 8 or learning[1][4] != '0'):
+        return f'Only the owned pet learns from the two accepted blows, the second less, and keeps its closeness: {learning}'
+    # The timid one with no failure behind it tries to run first (one stance for movement, face and line since 028895dc4); walled in, it
+    # finds no way, and the next blow finds it frozen.
+    for victim, first in (('a3_freeze', 'ESCAPE'), ('a3_plead', 'PLEAD'), ('a3_defy', 'DEFIANT')):
         hits = re.findall(_punishment_victim.format(uuid=_uuid_text(_punishment_scene, victim), actor=_fear_holder)
                           + r'(\w+) fear=(\d+) -> (\d+)', window)
         if len(hits) != 2 or int(hits[0][2]) == 0 or int(hits[1][1]) != int(hits[0][2]) or int(hits[1][2]) <= int(hits[1][1]):
             return f'{victim} must remember exactly two accepted blows from the same player: {hits}'
         if hits[0][0] != first:
             return f'{victim} must begin with {first}: {hits}'
+        if victim == 'a3_freeze' and (hits[1][0] != 'FREEZE'
+                or not re.search(rf'uuid={_uuid_text(_punishment_scene, victim)} [^\n]* flight cornered ', window)):
+            return f'{victim}, finding no way out, must be frozen by the second blow: {hits}'
         # TN-08: the nerve a body keeps scales with its boldness, so a bold one is not frozen by the second blow.
         if victim == 'a3_defy' and hits[1][0] != 'DEFIANT':
             return f'{victim} must stay defiant through the second blow: {hits}'
