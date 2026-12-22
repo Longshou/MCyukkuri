@@ -33,7 +33,7 @@ class SpeechTimingTest {
         var timing = new SpeechTiming();
         for (int tick : new int[] {0, 30, 52, 70}) {
             assertTrue(SpeechMode.SYNCHRONIZED.canSpeak(timing, tick, 2, false));
-            timing.begin(tick, 45, 2);
+            timing.begin(tick, 45, 2, false);
         }
         assertFalse(SpeechMode.NORMAL.canSpeak(timing, 100, 2, false));
         assertFalse(SpeechMode.DEFERRED.canSpeak(timing, 115, 2, false));
@@ -67,28 +67,28 @@ class SpeechTimingTest {
 
     @Test void aReplyToTheOwnerCutsARunningLineAfterItsDwellAndIgnoresTheGap() {
         var timing = new SpeechTiming();
-        timing.begin(100, 84, 2);
+        timing.begin(100, 84, 2, false);
         assertEquals(100 + 20, timing.ownerStart(105, 20), "a click inside the dwell waits for it instead of being dropped");
         assertEquals(130, timing.ownerStart(130, 20), "after the dwell the running line is cut");
         assertEquals(190, timing.ownerStart(190, 20), "inside the gap after the line the reply goes at once");
         var chatter = new SpeechTiming();
-        chatter.begin(0, 10, 0);
+        chatter.begin(0, 10, 0, false);
         assertEquals(500, chatter.ownerStart(500, 30), "an idle speaker answers now, whatever quiet chatter left");
         var shortLine = new SpeechTiming();
-        shortLine.begin(0, 12, 1);
+        shortLine.begin(0, 12, 1, false);
         assertEquals(12, shortLine.ownerStart(4, 30), "a line shorter than the dwell is waited out only to its end");
     }
 
     @Test void aReplyToTheOwnerWaitsOutAnUrgentCry() {
         var timing = new SpeechTiming();
-        timing.begin(0, 90, 3);
+        timing.begin(0, 90, 3, false);
         assertEquals(90, timing.ownerStart(40, 15), "a rank 3 cry is not cut by a reply, which follows it at its end");
         assertEquals(90, timing.ownerStart(0, 15));
     }
 
     @Test void idleIsTheEndOfTheGap() {
         var timing = new SpeechTiming();
-        timing.begin(0, 100, 2);
+        timing.begin(0, 100, 2, false);
         assertFalse(timing.idle(100));
         assertFalse(timing.idle(179));
         assertTrue(timing.idle(180));

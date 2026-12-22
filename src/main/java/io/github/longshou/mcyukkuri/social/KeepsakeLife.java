@@ -504,7 +504,7 @@ public final class KeepsakeLife implements MotorOwner {
 
     /** Whether the winner's claim line is still waiting to start or still sounding. */
     private boolean claimSpeaking() {
-        return entity.hasDelayedLine() || entity.speechBusyUntil() > entity.level().getGameTime();
+        return entity.hasWaitingLine() || entity.speechBusyUntil() > entity.level().getGameTime();
     }
 
     /** Sets out for a doll already chosen by a contest, the walk and pick being the ordinary fetch after the gloat beat. */
@@ -759,7 +759,7 @@ public final class KeepsakeLife implements MotorOwner {
                 return;
             }
             // The mouth takes the doll only once the line it is to speak (a contest winner's claim) has been said.
-            if (entity.hasDelayedLine() || entity.speechBusyUntil() > entity.level().getGameTime()) return;
+            if (entity.hasWaitingLine() || entity.speechBusyUntil() > entity.level().getGameTime()) return;
             boolean started = entity.motor().run(this, new Pick(dollSource(target), one -> {
                 if (!mouth().canHold(Purpose.KEEPSAKE)) return false;
                 mouth().set(Purpose.KEEPSAKE, one);

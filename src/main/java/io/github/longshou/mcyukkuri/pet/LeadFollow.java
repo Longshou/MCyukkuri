@@ -26,6 +26,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * The body's own answers to a lead (docs/features/care-and-life.md), one executor of its chooser. The lead itself stays vanilla's: the
@@ -291,7 +292,7 @@ public final class LeadFollow extends DriveGoal {
                 if (distance <= LeadPace.CAUGHT_UP) {
                     if (++reliefWaited > RELIEF_HARD_CAP) return true;
                     // Wait for this body's own queued or active hurry/alarm line before relieving, instead of cutting it off or losing relief to speakingFace().
-                    if (animal.hasDelayedLine() || ownLineSounding()) return false;
+                    if (animal.hasWaitingLine() || ownLineSounding()) return false;
                     return relief(owner, distance) || ++reliefTries > RELIEF_PATIENCE;
                 }
                 if (LeadPace.settled(stillTicks)) GameplayLog.event(animal, "lead", "hop ended reason=stuck distance={} still={}", String.format("%.2f", distance), stillTicks);
@@ -380,10 +381,8 @@ public final class LeadFollow extends DriveGoal {
         boolean bold = !friendly && traits.is(Gate.BOLDISH);
         String line = "lead_stranger_on";
         var facts = Facts.of(line).band(scared ? "scared" : bold ? "bold" : "plain");
-        int said = animal.speechSequence();
         // A refused answer (a held reaction) is asked again a few ticks on.
-        if (!Performances.play(animal, "anger.stranger_lead_on", facts)) { retryAt = now + RETRY; return false; }
-        noteOwnLine(said);
+        if (!Performances.play(animal, "anger.stranger_lead_on", facts.whenSpoken(ends("stranger_leashed")))) { retryAt = now + RETRY; return false; }
         String face = Performances.face("anger.stranger_lead_on", facts);
         animal.beat("stranger_leashed", line);
         GameplayLog.event(animal, "lead", "beat=stranger_leashed face={} line={} fear={} timid={} bold={} friendly={} holder={}",
@@ -420,12 +419,11 @@ public final class LeadFollow extends DriveGoal {
         String style = winded ? (bold ? "plain" : "timid") : scared ? "timid" : bold ? "proud" : "timid";
         double resist = LeadPace.resist(personality.friendliness());
         int ticks = LeadPace.boutTicks(reserve);
-        int said = animal.speechSequence();
         // Only once its own earlier leash line has finished and rested: the first bout starts inside the snap-on answer, which it
         // must not cut.
         if (now >= animal.speechEnd() + 20) clearOwnLine();
-        if (!animal.showReaction(YukkuriAction.STRUGGLE, face, line, ticks, FaceRules.Tier.MEDIUM, null, style)) { retryAt = now + RETRY; return false; }
-        noteOwnLine(said);
+        if (!animal.showWithDeferredLine(YukkuriAction.STRUGGLE, ticks, face, line, FaceRules.Tier.MEDIUM, 2, style,
+                result -> ends("lead_struggle").accept(result.spoken()))) { retryAt = now + RETRY; return false; }
         animal.beat("lead_struggle", line);
         double elastic = LeadPace.ELASTIC;
         // Always a visible pull outward from where it stands, still short of the elastic start.
@@ -436,8 +434,8 @@ public final class LeadFollow extends DriveGoal {
         boutEnd = now + ticks;
         boutFrom = boutNow = distance;
         struggled = true;
-        GameplayLog.event(animal, "lead", "beat=lead_struggle face={} line={} spoken={} distance={} reach={} ticks={} energy={} resist={} walk_out={}",
-                face, line, animal.speechSequence() != said, String.format("%.2f", distance), String.format("%.2f", reach), ticks, animal.life().energy(),
+        GameplayLog.event(animal, "lead", "beat=lead_struggle face={} line={} distance={} reach={} ticks={} energy={} resist={} walk_out={}",
+                face, line, String.format("%.2f", distance), String.format("%.2f", reach), ticks, animal.life().energy(),
                 String.format("%.2f", resist), stand != null);
         return true;
     }
@@ -502,10 +500,8 @@ public final class LeadFollow extends DriveGoal {
     private boolean leaveAnswer() {
         String line = "lead_stranger_off";
         var facts = Facts.of(line).band(leave == 1 ? "fled" : leave == 2 ? "flick" : "linger");
-        int said = animal.speechSequence();
         clearOwnLine();
-        if (!Performances.play(animal, "anger.stranger_lead_off", facts)) return false;
-        noteOwnLine(said);
+        if (!Performances.play(animal, "anger.stranger_lead_off", facts.whenSpoken(ends("stranger_released")))) return false;
         String face = Performances.face("anger.stranger_lead_off", facts);
         animal.beat("stranger_released", line);
         GameplayLog.event(animal, "lead", "beat=stranger_released face={} line={} leave={}", face, line, leave);
@@ -550,31 +546,38 @@ public final class LeadFollow extends DriveGoal {
     private boolean ownLineSounding() {
         return ownLine == animal.speechSequence() && animal.level().getGameTime() < animal.speechEnd();
     }
-    private void noteOwnLine(int before) {
-        if (animal.speechSequence() != before) {
-            ownLine = animal.speechSequence();
-            ownLineAt = animal.level().getGameTime();
-        }
+    /** How the line of a beat ended; one that was said is the leash line a later beat may cut. */
+    private Consumer<Boolean> ends(String beat) {
+        return spoken -> {
+            if (spoken) {
+                ownLine = animal.speechSequence();
+                ownLineAt = animal.level().getGameTime();
+            }
+            GameplayLog.event(animal, "lead", "beat_line={} spoken={}", beat, spoken);
+        };
     }
+
+    /** What a pet says to its owner's pull answers an act of the owner: the strays beside it never talk it down. */
+    private void answerOwner() { if (ownerHolder() instanceof Player) animal.ownerAction(); }
 
     /** A lead beat whose face the row paints; the closed set of leash beats resolves here, so every id stays literal. A beat that would replace the
      *  body's own pending line is not begun. */
     private boolean beat(String name, String performance, String line, double distance, double comfort) {
-        if (animal.hasDelayedLine()) return false;
+        if (animal.hasWaitingLine()) return false;
         clearOwnLine();
-        int said = animal.speechSequence();
+        answerOwner();
+        var facts = Facts.of(line).whenSpoken(ends(name));
         boolean ok = switch (performance) {
-            case "joy.lead_pet_on_leap" -> Performances.play(animal, "joy.lead_pet_on_leap", Facts.of(line));
-            case "joy.lead_pet_on" -> Performances.play(animal, "joy.lead_pet_on", Facts.of(line));
-            case "joy.lead_pet_on_bond" -> Performances.play(animal, "joy.lead_pet_on_bond", Facts.of(line));
-            case "joy.lead_relief" -> Performances.play(animal, "joy.lead_relief", Facts.of(line));
+            case "joy.lead_pet_on_leap" -> Performances.play(animal, "joy.lead_pet_on_leap", facts);
+            case "joy.lead_pet_on" -> Performances.play(animal, "joy.lead_pet_on", facts);
+            case "joy.lead_pet_on_bond" -> Performances.play(animal, "joy.lead_pet_on_bond", facts);
+            case "joy.lead_relief" -> Performances.play(animal, "joy.lead_relief", facts);
             default -> throw new IllegalArgumentException(performance);
         };
         if (!ok) return false;
-        noteOwnLine(said);
-        String face = Performances.face(performance, Facts.of(line));
+        String face = Performances.face(performance, facts);
         animal.beat(name, line);
-        GameplayLog.event(animal, "lead", "beat={} face={} line={} spoken={} distance={} comfort={} energy={} hop={}", name, face, line, animal.speechSequence() != said,
+        GameplayLog.event(animal, "lead", "beat={} face={} line={} distance={} comfort={} energy={} hop={}", name, face, line,
                 String.format("%.2f", distance), String.format("%.2f", comfort), animal.life().energy(), hopping);
         return true;
     }
@@ -582,18 +585,13 @@ public final class LeadFollow extends DriveGoal {
     private boolean beat(String name, YukkuriAction clip, String face, String line, FaceRules.Tier tier, double distance, double comfort) {
         // A leash beat is a call the owner should hear: its line waits for the first gap of the body's own speech clock, a later beat waits for
         // that line rather than replacing it unsaid, and when the gap would come after the hold the face is shown alone (the owner still sees it).
-        if (animal.hasDelayedLine()) return false;
+        if (animal.hasWaitingLine()) return false;
         clearOwnLine();
-        int said = animal.speechSequence();
-        boolean ok = animal.showWithDeferredLine(clip, clip == null ? 0 : clip.durationTicks(), face, line, tier, 2, null, result -> {
-            if (result.spoken()) noteOwnLine(said);
-            if (result.tick() >= 0)
-                GameplayLog.event(animal, "lead", "beat_line={} spoken={} tick={}", name, result.spoken(), result.tick());
-        });
-        if (!ok) return false;
-        noteOwnLine(said);
+        answerOwner();
+        if (!animal.showWithDeferredLine(clip, clip == null ? 0 : clip.durationTicks(), face, line, tier, 2, null,
+                result -> ends(name).accept(result.spoken()))) return false;
         animal.beat(name, line);
-        GameplayLog.event(animal, "lead", "beat={} face={} line={} spoken={} distance={} comfort={} energy={} hop={}", name, face, line, animal.speechSequence() != said,
+        GameplayLog.event(animal, "lead", "beat={} face={} line={} distance={} comfort={} energy={} hop={}", name, face, line,
                 String.format("%.2f", distance), String.format("%.2f", comfort), animal.life().energy(), hopping);
         return true;
     }

@@ -309,16 +309,14 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private List<FaceRules.Lead> reactionLead = List.of();
     /** Whether it was asleep or dying on the last tick: a hold ends when either begins. */
     private boolean faceQuiet;
-    private record DelayedCue(String event, YukkuriAction action, String style, java.util.function.Consumer<Boolean> result, boolean owner) {}
-    private DelayedCue pendingSpeech;
-    private int pendingSpeechTicks, pendingSpeechFloor;
-    private record TurnSpeech(String event, String tier, String style, long dueTick, long expiresAt, long plannedEnd,
-                              java.util.function.Consumer<Boolean> result, boolean owner, SpeechAddress.HumanRelation relation) {}
-    private TurnSpeech turnSpeech;
+    /** A line as it was asked for: {@code owner} when it answers what the owner did that very tick, {@code relation} to the person it is said to (or null). */
+    private record Utterance(String event, String tier, String style, int floor, boolean owner, SpeechAddress.HumanRelation relation,
+                             java.util.function.Consumer<Boolean> outcome) {}
+    /** The body's one line that is not said yet: its clip has not reached it, or the gap or somebody's turn is still on. It belongs to the reaction it came with. */
+    private record WaitingLine(Utterance line, SpeechTurn.Rank rank, long due, long deadline, long plannedEnd) {}
+    private WaitingLine waitingLine;
     /** The tick the owner last acted on this body (a click, a stroke): a line begun that same tick answers it. Never saved. */
     private long ownerActionTick = -1;
-    /** Set while a line that answers the owner is spoken after a wait (a delayed cue, a queued line). */
-    private boolean ownerSpeaking;
     // The bridge reads nothing during construction; component instances keep their original timing.
     private final PresentationArbiter presentation = new PresentationArbiter(new PresentationState());
 
@@ -674,7 +672,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public String getDialogueKey() { return sync().getDialogueKey(); }
     public long speechStart() { return sync().speechStart(); }
     public long speechEnd() { return sync().speechEnd(); }
-    public long speechBusyUntil() { return Math.max(speechEnd(), turnSpeech == null ? 0L : turnSpeech.plannedEnd()); }
+    public long speechBusyUntil() { return Math.max(speechEnd(), waitingLine == null ? 0L : waitingLine.plannedEnd()); }
     public int speechSequence() { return sync().speechSequence(); }
     public String speechVoiceTier() { return sync().speechVoiceTier(); }
     public ItemStack getMouthItem() { return sync().getMouthItem(); }
@@ -1139,45 +1137,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             reactionEvent = event;
             faceBound = true;
         }
-        if (!firstReactionTick && pendingSpeechTicks > 0 && --pendingSpeechTicks == 0) {
-            var cue = pendingSpeech;
-            pendingSpeech = null;
-            int floor = pendingSpeechFloor;
-            pendingSpeechFloor = 0;
-            if (cue.action() == null && !cue.event().equals(reactionEvent) && !reactionEvent.isEmpty())
-                GameplayLog.event(this, "arbiter", "speech outlived event={} reaction={}", cue.event(), reactionEvent);
-            ownerSpeaking = cue.owner();
-            // A newborn's first words: its kind's childish hello when it has one, else its newborn line (FamilyLife.firstWords).
-            if (cue.action() == null) {
-                boolean first = cue.event().equals("newborn");
-                String words = first ? family.firstWords() : cue.event();
-                boolean said = speak(words, first && words.equals("hello") ? "young" : speechTier(), null, floor);
-                if (said && first) BirthStaging.greeting(this);
-                if (cue.result() != null) cue.result().accept(said);
-            } else if (reactionAction() == cue.action()) speakCueResolved(cue.event(), cue.style(), cue.result());
-            else lostCue(cue, floor, "reaction_replaced");
-            ownerSpeaking = false;
-        }
-        if (turnSpeech != null && level().getGameTime() >= turnSpeech.dueTick()) {
-            var queued = turnSpeech;
-            turnSpeech = null;
-            if (!isPanicking() && !life().isSleeping() && !body().dying() && !coldStiff()) {
-                long now = level().getGameTime();
-                // A reply to the owner's act waited only for the line it may not cut (its minimum dwell), never for a neighbour's turn.
-                var decision = queued.owner() ? SpeechTurn.evaluate(now, 0, now) : SpeechTurn.evaluate(now, nearbyTurnBusyUntil(now), queued.expiresAt());
-                if (decision.speakNow()) {
-                    ownerSpeaking = queued.owner();
-                    boolean said = speakInternal(queued.event(), queued.tier(), queued.style(), 0, SpeechMode.DEFERRED, null, queued.relation());
-                    ownerSpeaking = false;
-                    if (queued.result() != null) queued.result().accept(said);
-                } else if (decision.defer()) {
-                    var resolved = NativeDialogue.resolve(variant.dialogueSpecies(), queued.tier(), myon.quirk(), queued.event(), queued.relation());
-                    int dur = resolved.choices().isEmpty() ? 60 : resolved.choices().getFirst().ticksFor(variant.dialogueSpecies(), queued.tier());
-                    turnSpeech = new TurnSpeech(queued.event(), queued.tier(), queued.style(),
-                            decision.dueTick(), queued.expiresAt(), decision.dueTick() + dur, queued.result(), false, queued.relation());
-                    extendHoldForTurn(now, decision.dueTick());
-                } else { lost(queued.event(), 2, queued.owner(), "expired"); said(queued.result(), false); } // the wait outlived the line
-            } else { lost(queued.event(), 2, queued.owner(), "muted"); said(queued.result(), false); }
+        if (waitingLine != null && level().getGameTime() >= waitingLine.due()) {
+            var due = waitingLine;
+            waitingLine = null;
+            // Only a cry comes out of a body that has fallen asleep, broken down or bolted meanwhile.
+            if (due.rank() != SpeechTurn.Rank.URGENT && (life().isSleeping() || body().dying() || isPanicking())) lost(due.line(), due.rank(), "muted");
+            else say(due.line(), SpeechMode.DEFERRED, due.deadline());
         }
         if (level().getGameTime() >= speechEnd()) sync().dialogue("");
         components.tick(ComponentSpec.TickPhase.BEFORE_ALIVE_CHECK);
@@ -1232,7 +1197,6 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         float jitter = EmotionCourse.GriefBand.jitter(getUUID(), lost);
         var band = EmotionCourse.GriefBand.classify(closeness, jitter);
         if (band == EmotionCourse.GriefBand.COLD) {
-            pendingSpeech = null; pendingSpeechTicks = 0;
             var cold = Facts.of("kin_died_cold").band(life.personality().friendliness() + jitter * 10f < 15f ? "sour" : "plain");
             Performances.play(this, "anger.kin_died_cold", cold);
             GameplayLog.event(this, "emotion", "bereave band=cold closeness={} face={} lost={}",
@@ -1240,7 +1204,6 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             return;
         }
         if (band == EmotionCourse.GriefBand.BRIEF) {
-            pendingSpeech = null; pendingSpeechTicks = 0;
             Performances.play(this, "sad.kin_died_brief", Facts.of("kin_died_brief"));
             float mag = mind.deathMag(lost, lostPartner);
             if (mag > 0) mind.felt(loss, mag, lost == null ? null : GriefMath.kinLossId(lost));
@@ -1253,69 +1216,15 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         faceBound = true;
         float mag = mind.deathMag(lost, lostPartner);
         if (mag > 0) mind.felt(loss, mag, lost == null ? null : GriefMath.kinLossId(lost));
-        pendingSpeech = new DelayedCue("family_died", null, null, null, false); pendingSpeechTicks = 32;
+        sayAfter(asked("family_died", null, 0, null, null), 32);
         mind.feeling().mourn(lost, where);
     }
 
-    /** A reaction whose line is spoken after a delay, when the clip reaches its face (the newborn's first
-     *  greeting waits for the first_wake clip to open its eyes and smile; project original timing). */
+    /** A reaction whose line is spoken after a delay. */
     public void showReactionDelayed(String expression, String event, int ticks, int speechDelayTicks) {
-        showReactionDelayed(null, expression, event, ticks, speechDelayTicks, null, null);
-    }
-
-    /** As above, with a priority floor for the delayed line, so a beat that must be heard is not swallowed by a competing cue. */
-    public void showReactionDelayed(String expression, String event, int ticks, int speechDelayTicks, int priorityFloor) {
-        showReactionDelayed(expression, event, ticks, speechDelayTicks, priorityFloor, null);
-    }
-
-    /** As above, told whether the delayed line was spoken when it comes due; returns whether the reaction and its cue were armed. */
-    public boolean showReactionDelayed(String expression, String event, int ticks, int speechDelayTicks, int priorityFloor,
-                                       java.util.function.Consumer<Boolean> spoken) {
-        return showReactionDelayed(expression, event, ticks, speechDelayTicks, priorityFloor, null, spoken);
-    }
-
-    /** As above, picking the line in {@code style} when non-null so the words match the face. */
-    public boolean showReactionDelayed(String expression, String event, int ticks, int speechDelayTicks, int priorityFloor, String style,
-                                       java.util.function.Consumer<Boolean> spoken) {
-        return showReactionDelayed(expression, event, ticks, speechDelayTicks, priorityFloor, style, spoken, false);
-    }
-
-    /** As above; {@code waitsForTurn}: the line waits for its own gap in the speech clock (a deferred beat), so a line already sounding does not turn it away. */
-    private boolean showReactionDelayed(String expression, String event, int ticks, int speechDelayTicks, int priorityFloor, String style,
-                                        java.util.function.Consumer<Boolean> spoken, boolean waitsForTurn) {
-        boolean armed = armedReactionDelayed(null, expression, event, ticks, speechDelayTicks, null, style, spoken, waitsForTurn);
-        if (armed) pendingSpeechFloor = priorityFloor;
-        return armed;
-    }
-
-    public boolean showReactionDelayed(YukkuriAction action, String expression, String event, int ticks, int speechDelayTicks,
-                                       YukkuriAction follow, java.util.function.Consumer<Boolean> spoken) {
-        return armedReactionDelayed(action, expression, event, ticks, speechDelayTicks, follow, null, spoken, false);
-    }
-
-    public boolean showReactionDelayed(YukkuriAction action, String expression, String event, int ticks, int speechDelayTicks,
-                                       YukkuriAction follow, String style, java.util.function.Consumer<Boolean> spoken) {
-        return armedReactionDelayed(action, expression, event, ticks, speechDelayTicks, follow, style, spoken, false);
-    }
-
-    private boolean armedReactionDelayed(YukkuriAction action, String expression, String event, int ticks, int speechDelayTicks,
-                                         YukkuriAction follow, String style, java.util.function.Consumer<Boolean> spoken, boolean waitsForTurn) {
-        if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(ticks), urgent(event), action != null, waitsForTurn)) return false;
-        var dropped = pendingSpeech;
-        pendingSpeech = null;
-        pendingSpeechTicks = pendingSpeechFloor = 0;
-        if (dropped != null) { lostCue(dropped, 2, "reaction_replaced"); said(dropped.result(), false); }
+        if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(ticks), urgent(event))) return;
         startReaction(expression, event, ticks);
-        reactionAction = action;
-        reactionAfter = follow;
-        faceBound = action != null;
-        pendingSpeech = new DelayedCue(reactionEvent, action, style, spoken, ownerLine()); pendingSpeechTicks = Math.max(1, speechDelayTicks);
-        pendingSpeechFloor = 0;
-        if (action != null) {
-            reactionStartedAt = level().getGameTime();
-            setAnimation(action, true);
-        }
-        return true;
+        sayAfter(asked(event, null, 0, null, null), speechDelayTicks);
     }
 
     /** How a deferred line ended: the tick it was spoken ({@code -1} when the face's hold ended before the speech gap opened), the face
@@ -1339,45 +1248,40 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return showWithDeferredLine(clip, clipTicks, face, line, tier, priorityFloor, style, 0, ended);
     }
 
+    /** As above, for a line said to {@code listener}. */
+    public boolean showWithDeferredLine(YukkuriAction clip, int clipTicks, String face, String line, FaceRules.Tier tier,
+                                        int priorityFloor, String style, Entity listener, java.util.function.Consumer<DeferredLine> ended) {
+        return showWithDeferredLine(clip, clipTicks, face, line, tier, priorityFloor, style, 0, listener, ended);
+    }
+
     /** A timed exchange may leave room for a transition or another speaker before its own line. */
     public boolean showWithDeferredLine(YukkuriAction clip, int clipTicks, String face, String line, FaceRules.Tier tier,
                                         int priorityFloor, String style, long notBefore, java.util.function.Consumer<DeferredLine> ended) {
-        long now = level().getGameTime(), speechAt = Math.max(notBefore, nextSpeech(priorityFloor));
-        int hold = personalHold(tier, face);
-        // The delayed cue comes due a tick after its delay (aiStep): two ticks of margin keep the line inside the hold.
-        if (speechAt + 2 > now + hold) {
-            boolean shown = clip == null ? showReaction(face, "", tier) : showReaction(clip, face, "", clipTicks, tier);
-            if (shown) { lost(line, priorityFloor, ownerLine(), "hold"); ended.accept(new DeferredLine(-1, now + hold, false)); }
-            return shown;
-        }
-        boolean shown = showReactionDelayed(face, line, hold, (int) (speechAt - now) + 2, priorityFloor, style,
-                spoken -> ended.accept(new DeferredLine(level().getGameTime(), now + hold, spoken)), true);
-        // The clip plays over the armed look: it must not bind the whole hold as an action-bearing delayed cue would, nor speak for the
-        // face-only cue's line.
-        if (shown && clip != null) {
-            if (notBefore == 0) showReaction(clip, face, "", clipTicks, tier);
-            else {
-                // The timed beat keeps its event through the hold, even after the clip finishes.
-                reactionAction = clip;
-                reactionTicks = clipTicks;
-            }
-        }
-        return shown;
+        return showWithDeferredLine(clip, clipTicks, face, line, tier, priorityFloor, style, notBefore, null, ended);
     }
 
-    /** True when a reaction has a deferred line waiting to be spoken on a coming tick. */
-    public boolean hasPendingSpeech() { return pendingSpeech != null; }
+    private boolean showWithDeferredLine(YukkuriAction clip, int clipTicks, String face, String line, FaceRules.Tier tier, int priorityFloor,
+                                         String style, long notBefore, Entity listener, java.util.function.Consumer<DeferredLine> ended) {
+        if (level().isClientSide) return false;
+        long now = level().getGameTime(), due = Math.max(notBefore, nextSpeech(priorityFloor, listener)) + 2;
+        int hold = personalHold(tier, face);
+        boolean fits = due <= now + hold;
+        if (!displaces(tier, urgent(line), clip != null, fits)) return false;
+        // The clip owns the reaction ticks, the face its whole hold. Only a timed beat keeps its event over the clip.
+        startReaction(face, fits && (clip == null || notBefore != 0) ? line : "", clip == null ? hold : clipTicks, tier, hold, presentation.lead(face));
+        reactionAction = clip;
+        var asked = asked(line, style, priorityFloor, listener,
+                spoken -> ended.accept(new DeferredLine(fits ? level().getGameTime() : -1, now + hold, spoken)));
+        if (fits) waitingLine = new WaitingLine(asked, rank(asked), due, now + hold, 0);
+        else lost(asked, rank(asked), "hold");
+        return true;
+    }
 
     /** Yield only this beat's look to a new activity, without cutting its voice or an intervening reaction. */
     public boolean releaseReaction(String event) {
         if (!faceHeld() || !reactionEvent.equals(event)) return false;
         // A line that never got its opening is stale now. A line already being heard keeps playing.
-        if (pendingSpeech != null && event.equals(pendingSpeech.event())) {
-            var cue = pendingSpeech;
-            pendingSpeech = null;
-            pendingSpeechTicks = pendingSpeechFloor = 0;
-            said(cue.result(), false);
-        }
+        if (waitsToSay(event)) endWaiting("released");
         reactionTicks = 0;
         endFaceHold();
         return true;
@@ -1514,19 +1418,18 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return onsetHandover(leadFace(holdFace));
     }
 
+    private boolean waitsToSay(String event) { return waitingLine != null && waitingLine.line().event().equals(event); }
+
     /** A new walk or a successful arrival ends any complaint still waiting for a gap in speech. */
     public void resumeTrip() {
-        if (pendingSpeech == null || !pendingSpeech.event().equals("lane_giveup")) return;
-        var complaint = pendingSpeech;
-        pendingSpeech = null;
-        pendingSpeechTicks = 0;
-        complaint.result().accept(false);
+        if (!waitsToSay("lane_giveup")) return;
+        endWaiting("trip_resumed");
         if (reactionAction == YukkuriAction.SULK || reactionAction == YukkuriAction.DROOP || reactionAction == YukkuriAction.MOOD_FLICK)
             cancelReaction();
     }
 
     public void cancelReaction() {
-        dropTurnSpeech();
+        endWaiting("reaction_ended");
         reactionTicks = 0;
         reactionMoment = "";
         reactionEntry = "";
@@ -1581,7 +1484,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean showReaction(YukkuriAction action, String expression, String dialogue, int clipTicks, FaceRules.Tier tier, Entity listener, String style) {
         if (level().isClientSide || !displaces(tier, urgent(dialogue), true)) return false;
         startReaction(expression, dialogue, clipTicks, tier, personalHold(tier, expression), presentation.lead(expression));
-        speakInternal(reactionEvent, speechTier(), style, 0, SpeechMode.NORMAL, null, humanRelation(listener));
+        sayNow(asked(reactionEvent, style, 0, listener, null));
         reactionAction = action;
         return true;
     }
@@ -1669,7 +1572,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (level().isClientSide) return;
         int hold = personalHold(tier, expression);
         startReaction(expression, dialogue, hold, tier, hold, presentation.lead(expression));
-        speakInternal(reactionEvent, speechTier(), style, 0, SpeechMode.NORMAL, null, humanRelation(listener));
+        sayNow(asked(reactionEvent, style, 0, listener, null));
     }
     /** A selected presentation row: a looped clip stays for the individual's hold, a one-shot clip plays its length and the face holds
      *  the row's tier; the line is the separate dialogue event and the row is the authority the arbiter shows. A row already admitted
@@ -1701,13 +1604,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         }
         faceBound = Moments.bound(moment);
         int delay = Math.max(Moments.delay(moment), speechDelay);
-        if (Moments.cue(moment)) speakCueResolved(dialogue, null, onSpoken);
-        else if (delay > 0) {
-            if (pendingSpeech != null) lostCue(pendingSpeech, pendingSpeechFloor, "reaction_replaced");
-            pendingSpeech = new DelayedCue(dialogue, reactionAction, null, onSpoken, ownerLine());
-            pendingSpeechTicks = delay;
-            pendingSpeechFloor = priorityFloor;
-        } else speakInternal(reactionEvent, speechTier(), null, priorityFloor, SpeechMode.NORMAL, onSpoken, humanRelation(listener));
+        var line = asked(reactionEvent, null, priorityFloor, listener, onSpoken);
+        if (delay > 0) sayAfter(line, delay); else sayNow(line);
         if (decorative) decorate();
         return true;
     }
@@ -1724,11 +1622,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** Stop the speech already projected to clients, including a recording longer than its subtitle. */
     public void interruptSpeech() {
+        endWaiting("interrupted");
+        cutSpeech();
+    }
+
+    /** Stop the line being said; one that waits for its turn stays. */
+    private void cutSpeech() {
         traceSpeechCut(level().getGameTime());
-        dropTurnSpeech();
-        if (pendingSpeech != null) lostCue(pendingSpeech, pendingSpeechFloor, "interrupted");
-        pendingSpeech = null;
-        pendingSpeechTicks = 0;
         speechTiming.interrupt();
         sync().dialogue("");
         sync().speechEnd(0);
@@ -1742,7 +1642,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public void struckReaction(YukkuriAction action, String face, String line, int ticks, Entity attacker) {
         reactionStartedAt = level().getGameTime();
         startReaction(face, line, ticks, FaceRules.Tier.ofTicks(ticks), ticks, List.of());
-        speakInternal(line, speechTier(), null, NativeDialogue.priority("wounded"), SpeechMode.NORMAL, null, humanRelation(attacker));
+        sayNow(asked(line, null, NativeDialogue.priority("wounded"), attacker, null));
         reactionAction = action;
         faceBound = true;
         setAnimation(action, true);
@@ -1765,7 +1665,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     private void startReaction(String expression, String dialogue, int ticks, FaceRules.Tier tier, int hold, List<FaceRules.Lead> lead) {
-        dropTurnSpeech();
+        endWaiting("reaction_replaced");
         reactionStartedAt = level().getGameTime();
         reactionAction = reactionAfter = null;
         reactionMoment = "";
@@ -1921,7 +1821,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** Speak an event addressed to {@code listener}, routing shared events to owner events when {@code listener} is the owner. */
     public boolean speakTo(String event, Entity listener) {
-        return speakInternal(event, speechTier(), null, 0, SpeechMode.NORMAL, null, humanRelation(listener));
+        return sayNow(asked(event, null, 0, listener, null));
     }
 
     /** A timed presentation line cannot consume the random stream of the behavior it accompanies. */
@@ -1939,7 +1839,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** Runs the effect only when this cue is spoken, including after a deferred speech turn. */
     public void speakCueThen(String event, String style, Runnable effect) {
-        speakCueResolved(event, style, spoken -> {
+        speakCueTo(event, style, 0, null, spoken -> {
             if (!spoken) return;
             var line = NativeDialogue.byKey(sync().getDialogueKey());
             if (line != null && line.events().contains(event)) effect.run();
@@ -1951,23 +1851,24 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     public boolean speakCueTo(String event, String style, int priorityFloor, Entity listener) {
-        return speakCueTo(event, style, priorityFloor, listener, SpeechMode.NORMAL);
+        return speakCueTo(event, style, priorityFloor, listener, null);
     }
 
-    /** Clip markers shared by simultaneous speakers. A missed beat is never queued behind a cry. */
-    public boolean speakSynchronizedCue(String event) {
-        return speakCueTo(event, null, 2, null, SpeechMode.SYNCHRONIZED);
-    }
-
-    private boolean speakCueTo(String event, String style, int priorityFloor, Entity listener, SpeechMode mode) {
-        boolean spoken = speakInternal(event, speechTier(), style, priorityFloor, mode, null, humanRelation(listener));
+    /** As above; {@code outcome} hears once how the line ended, now or after the turn it waited for. Returns whether it is said now. */
+    public boolean speakCueTo(String event, String style, int priorityFloor, Entity listener, java.util.function.Consumer<Boolean> outcome) {
+        boolean spoken = sayNow(asked(event, style, priorityFloor, listener, outcome));
         if (StatusEvents.trace()) GameplayLog.event(this, "speech", "cue event={} spoken={}", event, spoken);
         return spoken;
     }
 
+    /** Clip markers shared by simultaneous speakers. A missed beat is never queued behind a cry. */
+    public boolean speakSynchronizedCue(String event) {
+        return say(asked(event, null, 2, null, null), SpeechMode.SYNCHRONIZED, 0);
+    }
+
     /** Say a line of this event in the given voice tier (its fallback chain as {@link NativeDialogue#select}). */
     public boolean speak(String event, String tier) {
-        return speak(event, tier, null, 0);
+        return sayNow(new Utterance(event, tier, null, 0, ownerLine(), null, null));
     }
 
     /** Say a line through ordinary turn-taking and report its real outcome once: said now, said after waiting for its turn, or not said. */
@@ -1977,35 +1878,40 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** A performance that already waited for nextSpeech uses the same priority when it takes its turn. */
     public void speakResolved(String event, int priorityFloor, java.util.function.Consumer<Boolean> result) {
-        speakInternal(event, speechTier(), null, priorityFloor, SpeechMode.NORMAL, result, null);
+        sayNow(asked(event, null, priorityFloor, null, result));
     }
 
     /** Whether it is between lines: none running and the gap after the last one over (a beat that must be heard waits for this). */
     public boolean quiet() { return speechTiming.idle(level().getGameTime()); }
 
-    /** A delayed line still due in aiStep. A clip-bound cue dies with its action. */
-    public boolean hasDelayedLine() {
-        return pendingSpeechTicks > 0 && !pendingSpeech.event().isEmpty()
-                && (pendingSpeech.action() == null || pendingSpeech.action() == reactionAction());
-    }
+    /** A line of its own still waits to be said. */
+    public boolean hasWaitingLine() { return waitingLine != null; }
 
     /** The tick this body may next say a line of the given priority: a beat that must be heard defers to it instead of losing the line. */
-    public long nextSpeech(int priority) {
+    public long nextSpeech(int priority) { return nextSpeech(priority, null); }
+
+    /** As above for a line said to {@code listener}: an answer to a person does not wait for what the neighbours say among themselves. */
+    public long nextSpeech(int priority, Entity listener) {
+        var rank = SpeechTurn.Rank.of(priority, priority >= 3, ownerLine(), humanRelation(listener) != null);
+        return nextSpeech(priority, rank, ownerLine(), level().getGameTime() + SpeechTurn.MAX_WAIT);
+    }
+
+    private long nextSpeech(int priority, SpeechTurn.Rank rank, boolean owner, long deadline) {
         long now = level().getGameTime();
-        if (ownerLine() && priority < 3) return speechTiming.ownerStart(now, ownerDwell());
+        if (owner && rank == SpeechTurn.Rank.ADDRESSED) return speechTiming.ownerStart(now, ownerDwell());
         long own = speechTiming.nextStart(now, priority);
         if (priority < 2) {
             long busy = nearbyBusyUntil(now, NEARBY_RADIUS, NEARBY_QUIET_TICKS);
             return busy > 0 ? Math.max(own, busy + NEARBY_QUIET_TICKS) : own;
         }
-        return priority == 2 ? Math.max(own, SpeechTurn.nextSlot(now, nearbyTurnBusyUntil(now))) : own;
+        return priority == 2 ? Math.max(own, SpeechTurn.nextSlot(now, turnHeldUntil(rank, deadline))) : own;
     }
 
     /** The owner has just acted on this body (a click, a stroke, a question): the line it begins this tick is the answer to that, so it
      *  is not dropped for a gap, a neighbour's quiet or turn, and may cut a running line below the urgent rank after its minimum dwell. */
     public void ownerAction() { ownerActionTick = level().getGameTime(); }
 
-    private boolean ownerLine() { return ownerSpeaking || ownerActionTick == level().getGameTime(); }
+    private boolean ownerLine() { return ownerActionTick == level().getGameTime(); }
 
     /** How long a running line is heard before an owner's reply may cut it, 15-30 ticks: a patient body finishes more of it. */
     private int ownerDwell() { return 15 + (int) Math.round(15 * life().personality().temperament().patient()); }
@@ -2013,17 +1919,35 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** One shared speech-turn check using {@link SpeechTurn} (SPEAK_NOW, DEFER or DROP). */
     public SpeechTurn.Decision speechTurn(long expiresAt) {
         long now = level().getGameTime();
-        return SpeechTurn.evaluate(now, nearbyTurnBusyUntil(now), expiresAt);
+        return SpeechTurn.evaluate(now, turnHeldUntil(SpeechTurn.Rank.BEAT, expiresAt), expiresAt);
     }
 
-    private long nearbyTurnBusyUntil(long now) {
-        return nearbyBusyUntil(now, SpeechTurn.TURN_RADIUS, SpeechTurn.TURN_BREATH);
+    /** Until when the neighbours have the turn before a line of {@code rank} this body would say now. */
+    private long turnHeldUntil(SpeechTurn.Rank rank, long deadline) {
+        long held = 0;
+        for (var other : speakersWithin(SpeechTurn.TURN_RADIUS)) held = Math.max(held, other.holdsTurn(rank, deadline, getId()));
+        return held;
+    }
+
+    /** Until when this body has the turn before another body's line: while it speaks, and for its own waiting line when that comes first.
+     *  An answer to a person yields only to another such answer. */
+    private long holdsTurn(SpeechTurn.Rank asking, long deadline, int asker) {
+        boolean answer = asking == SpeechTurn.Rank.ADDRESSED;
+        long spoken = answer && !speechTiming.addressed() ? 0 : speechEnd();
+        var next = waitingLine;
+        boolean first = next != null && (!answer || next.rank() == asking)
+                && SpeechTurn.goesFirst(level().getGameTime(), next.due(), next.deadline(), getId(), deadline, asker);
+        return first ? Math.max(spoken, next.plannedEnd()) : spoken;
+    }
+
+    private List<YukkuriEntity> speakersWithin(double radius) {
+        return level().getEntitiesOfClass(YukkuriEntity.class, getBoundingBox().inflate(radius),
+                other -> other != this && other.isAlive() && distanceToSqr(other) <= radius * radius);
     }
 
     private long nearbyBusyUntil(long now, double radius, int gap) {
         long busy = 0;
-        for (YukkuriEntity other : level().getEntitiesOfClass(YukkuriEntity.class,
-                getBoundingBox().inflate(radius), other -> other != this && other.isAlive() && distanceToSqr(other) <= radius * radius)) {
+        for (var other : speakersWithin(radius)) {
             long until = other.speechBusyUntil();
             if (until > 0 && now < until + gap && until > busy) busy = until;
         }
@@ -2045,121 +1969,122 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return true;
     }
 
-    private boolean speak(String event, String tier, String style, int priorityFloor) {
-        return speakInternal(event, tier, style, priorityFloor, SpeechMode.NORMAL, null, null);
+    /** A line of this body asked for now. */
+    private Utterance asked(String event, String style, int floor, Entity listener, java.util.function.Consumer<Boolean> outcome) {
+        return new Utterance(event, speechTier(), style, floor, ownerLine(), humanRelation(listener), outcome);
     }
 
-    /** Say a cue line, tracing it and reporting its real outcome once: said now, said after the turn it waited for, or not said. */
-    private void speakCueResolved(String event, String style, java.util.function.Consumer<Boolean> result) {
-        speakInternal(event, speechTier(), style, 0, SpeechMode.NORMAL, spoken -> {
-            if (StatusEvents.trace()) GameplayLog.event(this, "speech", "cue event={} spoken={}", event, spoken);
-            if (result != null) result.accept(spoken);
-        }, null);
+    private static SpeechTurn.Rank rank(Utterance line) {
+        int natural = NativeDialogue.priority(line.event());
+        return SpeechTurn.Rank.of(Math.max(line.floor(), natural), natural >= 3, line.owner(), line.relation() != null);
     }
 
-    /** Report a line's outcome to the beat waiting for it ({@link #speakCueResolved(String, java.util.function.Consumer)}). */
-    private static boolean said(java.util.function.Consumer<Boolean> outcome, boolean spoken) {
-        if (outcome != null) outcome.accept(spoken);
+    private boolean sayNow(Utterance line) { return say(line, SpeechMode.NORMAL, level().getGameTime() + SpeechTurn.MAX_WAIT); }
+
+    /** The line comes when the reaction just begun has run for {@code delay} ticks, from then on in turn. */
+    private void sayAfter(Utterance line, int delay) {
+        long due = level().getGameTime() + delay;
+        keepWaiting(new WaitingLine(line, rank(line), due, due + SpeechTurn.MAX_WAIT, 0), "superseded");
+    }
+
+    /** The one place a line starts to wait; the line it replaces is not said any more. */
+    private void keepWaiting(WaitingLine next, String reason) {
+        var ended = waitingLine;
+        waitingLine = next;
+        if (ended != null) lost(ended.line(), ended.rank(), reason);
+    }
+
+    private void endWaiting(String reason) { keepWaiting(null, reason); }
+
+    /** The line ends unsaid: whoever asked for it is told, and the log says why (chatter that finds no room is nothing to report). */
+    private boolean lost(Utterance line, SpeechTurn.Rank rank, String reason) {
+        logSpeech("lost", line, rank, reason);
+        return said(line, false);
+    }
+
+    private static boolean said(Utterance line, boolean spoken) {
+        if (line.outcome() != null) line.outcome().accept(spoken);
         return spoken;
     }
 
-    /** A queued line whose mouth another line takes is not said. */
-    private void dropTurnSpeech() {
-        var queued = turnSpeech;
-        turnSpeech = null;
-        if (queued != null) {
-            lost(queued.event(), 2, queued.owner(), "dropped");
-            said(queued.result(), false);
-        }
+    private void logSpeech(String end, Utterance line, SpeechTurn.Rank rank, String reason) {
+        if (rank != SpeechTurn.Rank.CHATTER && !line.event().isEmpty()) GameplayLog.limited(this, "arbiter", "speech:" + reason + ":" + line.event(), 200,
+                "speech {} event={} class={} by={} reason={}", () -> new Object[] {end, line.event(), rank, speechHeldBy(rank), reason});
     }
 
-    private void lostCue(DelayedCue cue, int floor, String reason) { lost(cue.event(), floor, cue.owner(), reason); }
-
-    /** A line that ends unsaid (rate-limited; refused chatter is no loss). */
-    private void lost(String event, int floor, boolean addressed, String reason) {
-        int natural = event.isEmpty() ? 0 : NativeDialogue.priority(event);
-        String rank = natural >= 3 ? "URGENT" : addressed ? "ADDRESSED" : Math.max(floor, natural) >= 2 ? "BEAT" : "CHATTER";
-        if (event.isEmpty() || rank.equals("CHATTER") || level().isClientSide) return;
-        var own = level().getGameTime() < speechEnd() ? NativeDialogue.byKey(getDialogueKey()) : null;
-        GameplayLog.limited(this, "arbiter", "speech:" + reason + ":" + event, 200, "speech lost event={} class={} by={} reason={}",
-                event, rank, own == null ? "-" : "own:" + own.events().getFirst(), reason);
+    /** Who has the mouth or the turn, for the log. */
+    private String speechHeldBy(SpeechTurn.Rank rank) {
+        long now = level().getGameTime();
+        if (waitingLine != null) return "own:" + waitingLine.line().event();
+        if (now < speechEnd()) return "own:" + spokenEvent();
+        for (var other : speakersWithin(SpeechTurn.TURN_RADIUS))
+            if (now < other.holdsTurn(rank, now + SpeechTurn.MAX_WAIT, getId())) return "#" + other.getId() + ":" + other.spokenEvent();
+        return "none";
     }
 
-    private boolean speakInternal(String event, String tier, String style, int priorityFloor, SpeechMode mode,
-                                  java.util.function.Consumer<Boolean> outcome, SpeechAddress.HumanRelation relation) {
+    private String spokenEvent() {
+        var line = NativeDialogue.byKey(getDialogueKey());
+        return line == null ? "none" : line.events().getFirst();
+    }
+
+    /**
+     * The one way a line is said: now, later from {@link #waitingLine}, or not at all. Whoever asked hears the end exactly once; true only when it is said now.
+     * A cry (rank 3 and up) breaks in or is lost, chatter needs a free moment. A beat waits for this body's own gap and its neighbours' turn, an answer
+     * to a person only for its own gap and another such answer, one to the owner's act only until the running line has been heard for a moment. None waits past
+     * {@code deadline}; one whose asker reads the answer at once and gave a floor has chosen its moment itself and does not wait at all.
+     */
+    private boolean say(Utterance asked, SpeechMode mode, long deadline) {
         // An empty event is "no line": a reaction that shows only its face says nothing at all, in every voice
         // (a deficient yukkuri's babble is a line for a real event, not for a missing one).
+        if (level().isClientSide || asked.event().isEmpty()) return said(asked, false);
         // A body frozen stiff says nothing, whatever layer asks (its last words come before the freeze).
         // A broken body is also mute while its limbs are locked (MindLife#muted), congenital babble included.
-        boolean toPerson = ownerLine() || priorityFloor >= 2 && relation != null;
-        if (level().isClientSide || !isAlive() || event.isEmpty() || coldStiff() || mind.muted()) {
-            lost(event, priorityFloor, toPerson, "muted");
-            return said(outcome, false);
-        }
+        if (!isAlive() || coldStiff() || mind.muted()) return lost(asked, rank(asked), "muted");
         long now = level().getGameTime();
-        // Keep delayed reactions intact. Record a cut only once a replacement has actually been selected.
-        boolean beat = mode == SpeechMode.SYNCHRONIZED;
-        if (subspecies.congenital() != SubspeciesLife.Congenital.NORMAL) {
-            int priority = Math.max(priorityFloor, NativeDialogue.priority(event));
-            if (!admitSpeech(now, priority, NativeDialogue.priority(event) >= 3, mode)) return said(outcome, false);
-            if (beat) traceSpeechCut(now);
-            dropTurnSpeech();
-            speechTiming.begin(now, 40, priority);
-            showSpeech(event, "dialogue.mcyukkuri.deficient.babble", tier, now);
-            return said(outcome, true);
-        }
-        event = mind.voice(event); // a broken mind can only scream
-        var resolved = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), event, relation);
-        String actualEvent = resolved.event();
+        boolean babbles = subspecies.congenital() != SubspeciesLife.Congenital.NORMAL;
+        // A newborn's first words: its kind's childish hello when it has one, else its newborn line (FamilyLife.firstWords).
+        boolean first = asked.event().equals("newborn") && family.firstWords().equals("hello");
+        String tier = first ? "young" : asked.tier();
+        var resolved = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(),
+                mind.voice(first ? "hello" : asked.event()), asked.relation()); // a broken mind can only scream
+        String event = resolved.event();
         var choices = resolved.choices();
-        int basePriority = NativeDialogue.priority(actualEvent);
-        boolean urgent = basePriority >= 3;
-        if (component(YukkuriComponents.MOUTH).mufflesSpeech()) {
+        int natural = NativeDialogue.priority(event);
+        boolean urgent = natural >= 3;
+        if (!babbles && component(YukkuriComponents.MOUTH).mufflesSpeech()) {
             // Mouth occupied (cheeks full or lips gripping an item): chatter stays silent and every other line comes out as a muffled interjection.
-            actualEvent = ReactionSpeech.mouthMuffled(basePriority);
-            if (actualEvent.isEmpty()) return said(outcome, false);
-            choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), actualEvent, relation).choices();
-            basePriority = NativeDialogue.priority(actualEvent);
+            event = ReactionSpeech.mouthMuffled(natural);
+            if (event.isEmpty()) return said(asked, false);
+            choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), event, asked.relation()).choices();
+            natural = NativeDialogue.priority(event);
         }
-        int priority = Math.max(priorityFloor, basePriority);
-        boolean owner = !beat && ownerLine() && !urgent;
+        int priority = Math.max(asked.floor(), natural);
+        boolean synchronizedBeat = mode == SpeechMode.SYNCHRONIZED;
+        var rank = SpeechTurn.Rank.of(priority, urgent, asked.owner(), asked.relation() != null);
+        if (waitingLine != null && !synchronizedBeat && !rank.replaces(waitingLine.rank())) return lost(asked, rank, "slot");
         // The grunt of a full mouth is over once the mouth is empty: the line that was waiting for it (the relish after a swallow) takes over.
-        if (!choices.isEmpty() && !actualEvent.equals("mouth_muffle") && muffledRunning(now)) interruptSpeech();
-        if (choices.isEmpty() || !owner && !admitSpeech(now, priority, urgent, mode)) {
-            lost(event, priorityFloor, toPerson, choices.isEmpty() ? "no_line" : "gap");
-            return said(outcome, false);
+        if (!choices.isEmpty() && !event.equals("mouth_muffle") && muffledRunning(now)) cutSpeech();
+        boolean waits = !synchronizedBeat && (rank == SpeechTurn.Rank.BEAT || rank == SpeechTurn.Rank.ADDRESSED)
+                && (asked.owner() || asked.floor() < 2 || asked.outcome() != null || mode == SpeechMode.DEFERRED);
+        long at = waits ? nextSpeech(priority, rank, asked.owner(), deadline) : admitSpeech(now, priority, urgent, mode) ? now : Long.MAX_VALUE;
+        if (at > Math.max(now, waits ? deadline : 0)) return lost(asked, rank, mode == SpeechMode.DEFERRED ? "expired" : "gap");
+        var line = babbles ? null : NativeDialogue.select(choices,
+                DialogueStyle.forRelation(asked.style() == null ? speechStyleOrder() : List.of(asked.style(), "plain"), asked.relation()),
+                recentSpeech, nearbySpeech(now), RandomSource.create(getUUID().getLeastSignificantBits() ^ now ^ event.hashCode()));
+        if (line == null && !babbles) return lost(asked, rank, "no_line");
+        int duration = babbles ? 40 : line.ticksFor(variant.dialogueSpecies(), tier);
+        if (at > now) {
+            logSpeech("queued", asked, rank, "turn");
+            extendHoldForTurn(now, at);
+            keepWaiting(new WaitingLine(asked, rank, at, deadline, at + duration), "superseded");
+            return false; // the outcome comes with the turn
         }
-        List<String> order = DialogueStyle.forRelation(style == null ? speechStyleOrder() : List.of(style, "plain"), relation);
-        var line = NativeDialogue.select(
-                choices, order, recentSpeech, nearbySpeech(now),
-                RandomSource.create(getUUID().getLeastSignificantBits() ^ now ^ actualEvent.hashCode()));
-        if (line == null) return said(outcome, false);
-        int duration = line.ticksFor(variant.dialogueSpecies(), tier);
-        if (owner) {
-            long at = speechTiming.ownerStart(now, ownerDwell());
-            if (at > now) { // the running line is heard its minimum dwell first (or is a cry): the reply waits for that, it is not dropped
-                dropTurnSpeech();
-                turnSpeech = new TurnSpeech(event, tier, style, at, at, at + duration, outcome, true, relation);
-                extendHoldForTurn(now, at);
-                return false; // the outcome comes with the turn
-            }
-        }
-        if (mode == SpeechMode.NORMAL && priority == 2 && !urgent && priorityFloor < 2 && !owner) {
-            var decision = SpeechTurn.evaluate(now, nearbyTurnBusyUntil(now), now + SpeechTurn.MAX_WAIT);
-            if (decision.defer()) {
-                dropTurnSpeech();
-                turnSpeech = new TurnSpeech(event, tier, style, decision.dueTick(), now + SpeechTurn.MAX_WAIT,
-                        decision.dueTick() + duration, outcome, false, relation);
-                extendHoldForTurn(now, decision.dueTick());
-                return false; // the outcome comes with the turn
-            }
-            if (decision.drop()) { lost(event, priorityFloor, toPerson, "no_turn"); return said(outcome, false); }
-        }
-        if (beat) traceSpeechCut(now);
-        dropTurnSpeech();
-        speechTiming.begin(now, duration, priority);
-        showSpeech(actualEvent, line.key(), tier, now);
-        return said(outcome, true);
+        if (synchronizedBeat) traceSpeechCut(now);
+        speechTiming.begin(now, duration, priority, rank == SpeechTurn.Rank.ADDRESSED);
+        endWaiting("superseded");
+        showSpeech(event, babbles ? "dialogue.mcyukkuri.deficient.babble" : line.key(), tier, now);
+        if (asked.event().equals("newborn")) BirthStaging.greeting(this);
+        return said(asked, true);
     }
 
     private boolean muffledRunning(long now) {
@@ -2168,7 +2093,6 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     private void showSpeech(String event, String key, String tier, long now) {
-        dropTurnSpeech();
         // A beat's face holds at least until the line spoken over it has finished and its tail (LINGER rank).
         if (!reactionDecorative && !holdFace.isEmpty() && (level().getGameTime() < holdEnd || reactionTicks > 0))
             holdEnd = Math.max(holdEnd, speechTiming.end() + faceTier.tail());
@@ -2220,7 +2144,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     @Override
     public void onRemovedFromLevel() {
-        dropTurnSpeech();
+        endWaiting("removed");
         recentSpeech.clear();
         super.onRemovedFromLevel();
     }

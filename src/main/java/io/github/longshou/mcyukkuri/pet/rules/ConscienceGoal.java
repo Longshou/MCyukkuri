@@ -379,7 +379,7 @@ public final class ConscienceGoal extends DriveGoal {
             SurfaceApproach.halt(pet);
             var away = pet.position().scale(2).subtract((child != null ? child : owner).position());
             pet.getLookControl().setLookAt(away.x, pet.getEyeY(), away.z);
-            long free = pet.nextSpeech(2);
+            long free = pet.nextSpeech(2, owner);
             if (free > pet.level().getGameTime()) {
                 GameplayLog.limited(pet, "rules", "arc_wait.speech_gap", 100, "arc waiting reason=speech_gap until={} owner={}", free, owner.getUUID());
                 return;
@@ -419,7 +419,7 @@ public final class ConscienceGoal extends DriveGoal {
                 SurfaceApproach.halt(pet);
                 // The opening line must be sayable now: a mother that spoke a moment ago (greeting the owner on the way) stands
                 // facing them until the speech gap is over, instead of giving the exchange up. The goal's own lapse rules still end it.
-                long free = pet.nextSpeech(2);
+                long free = pet.nextSpeech(2, owner);
                 if (free > pet.level().getGameTime()) {
                     if (style != ArcStyle.NAIVE) conscience.awaitAnswer(owner);
                     pet.getLookControl().setLookAt(owner, 30, 30);
@@ -454,7 +454,7 @@ public final class ConscienceGoal extends DriveGoal {
     }
 
     private boolean say(YukkuriAction action, String face, String event, LivingEntity look) {
-        if (!PetScenes.say(pet, action, face, event, look)) return false;
+        if (!PetScenes.say(pet, action, face, event, look, owner)) return false;
         spoke(event);
         return true;
     }

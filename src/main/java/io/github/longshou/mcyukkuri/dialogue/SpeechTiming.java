@@ -4,6 +4,7 @@ package io.github.longshou.mcyukkuri.dialogue;
 public final class SpeechTiming {
     private long start, end, next, quiet;
     private int priority = -1;
+    private boolean addressed;
 
     /**
      * No line starts while one runs, and none starts inside the gap after it, except an urgent one (wounds, fright, loss: its own
@@ -16,7 +17,7 @@ public final class SpeechTiming {
     }
 
     /** Whether a line may start now (the body's own turn among its neighbours is checked beside this, in {@code YukkuriEntity}).
-     *  A refused beat line is dropped, not queued (it would come stale). */
+     *  Whether a refused line waits or ends is decided there too. */
     public boolean canSpeak(long now, int incomingPriority, boolean urgent) {
         return available(now, incomingPriority, urgent);
     }
@@ -46,12 +47,14 @@ public final class SpeechTiming {
 
     public boolean admit(long now, int duration, int incomingPriority, boolean urgent) {
         if (!available(now, incomingPriority, urgent)) return false;
-        begin(now, duration, incomingPriority);
+        begin(now, duration, incomingPriority, false);
         return true;
     }
 
-    public void begin(long now, int duration, int incomingPriority) {
+    /** {@code toPerson}: the line is an answer to a person, which another such answer does not talk over. */
+    public void begin(long now, int duration, int incomingPriority, boolean toPerson) {
         priority = incomingPriority;
+        addressed = toPerson;
         start = now;
         end = now + duration;
         next = end + 30 + duration / 2;
@@ -63,6 +66,8 @@ public final class SpeechTiming {
         return priority == 0 ? 200 : priority == 1 ? 120 : 30 + duration / 2;
     }
     public long end() { return end; }
+    /** Whether the last line begun was an answer to a person. */
+    public boolean addressed() { return addressed; }
     /** Whether an ordinary line (below the urgent rank of cries, 3) is still being said. */
     public boolean ordinaryRunning(long now) { return now < end && priority < 3; }
     public void interrupt() { start = end = next = quiet = 0; priority = -1; }

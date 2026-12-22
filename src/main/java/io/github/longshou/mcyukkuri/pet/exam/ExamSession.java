@@ -68,7 +68,8 @@ public final class ExamSession {
     private int phaseTicks;
     private BlockPos approachTarget;
     private UUID sayCard, nameCard;
-    private boolean passed, introduced;
+    private boolean passed;
+    /** The tick of the look at which the candidate's introduction ended (0 until then). */
     private int introducedAt;
 
     private ExamSession(HumanNpc examiner, Player owner, YukkuriEntity candidate, TownMarkers.BadgeCounter counter) {
@@ -249,14 +250,9 @@ public final class ExamSession {
                     interrupt("disqualified");
                     return;
                 }
-                if (!introduced && phaseTicks >= 20
-                        && (candidate.quiet() && candidate.nextSpeech(2) <= level.getGameTime() || phaseTicks >= 120)) {
-                    introduce();
-                    introduced = true;
-                    introducedAt = phaseTicks;
-                }
+                if (phaseTicks == 20) introduce();
                 if (phaseTicks == 40) examiner.swing(InteractionHand.MAIN_HAND);
-                if (introduced && phaseTicks >= Math.max(LOOK_TICKS, introducedAt + 40)) {
+                if (introducedAt > 0 && phaseTicks >= Math.max(LOOK_TICKS, introducedAt + 40)) {
                     if (candidate.pet().talent() >= BadgeRequirements.TALENT) say(owner, "exam.mcyukkuri.say.talent");
                     next(Phase.VERDICT);
                 }
@@ -336,8 +332,13 @@ public final class ExamSession {
         String given = Naming.ownName(candidate, custom) ? custom : candidate.mind().givenName();
         var name = given.isBlank() ? candidate.getType().getDescription() : Component.literal(given);
         Performances.play(candidate, "joy.exam_greeting", Facts.of("").band(shy ? "shy" : ""));
-        int sequence = candidate.speechSequence();
-        boolean spoken = candidate.speakCue("introduced", null, 2) && candidate.speechSequence() != sequence;
+        candidate.speakCueTo("introduced", null, 2, examiner, spoken -> introduced(name, deficient, spoken));
+    }
+
+    /** The name card comes with the words, or alone when they could not be said. */
+    private void introduced(Component name, boolean deficient, boolean spoken) {
+        if (ACTIVE.get(examiner.getUUID()) != this) return;
+        introducedAt = phaseTicks;
         var line = NativeDialogue.byKey(candidate.getDialogueKey());
         boolean voice = spoken && (deficient ? candidate.getDialogueKey().equals("dialogue.mcyukkuri.deficient.babble")
                 : line != null && line.events().contains("introduced"));

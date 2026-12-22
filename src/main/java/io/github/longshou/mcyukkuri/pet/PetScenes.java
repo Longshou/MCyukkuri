@@ -52,15 +52,20 @@ public final class PetScenes {
 
     /** Report only intelligible words actually delivered, including when a speaker can only babble. */
     public static boolean say(YukkuriEntity y, YukkuriAction action, String face, String event, Entity look) {
+        return say(y, action, face, event, look, look);
+    }
+
+    /** As above for a line said to {@code listener} while the eyes are elsewhere (on the child shown, or away from the one lied to). */
+    public static boolean say(YukkuriEntity y, YukkuriAction action, String face, String event, Entity look, Entity listener) {
         if (look != null) y.getLookControl().setLookAt(look, 30, 30);
-        if (y.nextSpeech(2) > y.level().getGameTime()) return false;
+        if (y.nextSpeech(2, listener) > y.level().getGameTime()) return false;
         var clipTier = FaceRules.Tier.ofTicks(action.durationTicks());
         var tier = clipTier.compareTo(FaceRules.Tier.MEDIUM) < 0 ? FaceRules.Tier.MEDIUM : clipTier;
         if (!y.showReaction(action, face, "", action.durationTicks(), tier)
-                || !y.speakCueTo(BadgeSocial.reactionLine(y, event, look), null, 2, look)) return false;
+                || !y.speakCueTo(BadgeSocial.reactionLine(y, event, look), null, 2, listener)) return false;
         var line = NativeDialogue.byKey(y.getDialogueKey());
         return line != null && (line.events().contains(event)
-                || line.events().contains(SpeechAddress.toward(event, y.humanRelation(look))));
+                || line.events().contains(SpeechAddress.toward(event, y.humanRelation(listener))));
     }
 
     /** Action + face + line in one go; a looping action is ended after ticks, and the animal keeps glancing at look (may be null) meanwhile. */
@@ -187,7 +192,7 @@ public final class PetScenes {
         long endFrom = y.level().getGameTime() + 57, endDeadline = y.level().getGameTime() + 240;
         await(y, endFrom, endDeadline, expired -> {
             if (!y.isAlive() || y.isRemoved() || y.hurtTime > 0 || y.isPanicking()) return true;
-            if (!expired && (!y.quiet() || y.hasDelayedLine())) return false;
+            if (!expired && (!y.quiet() || y.hasWaitingLine())) return false;
             act(y, fEndAction, fEndFace, fEndLine, 40, fStepAway ? null : actor, FaceRules.Tier.MEDIUM);
             y.pet().expectBeat("confiscate_end", fEndLine, finalStyle);
             if (fStepAway && actor != null && actor.isAlive() && y.distanceToSqr(actor) <= 144) {

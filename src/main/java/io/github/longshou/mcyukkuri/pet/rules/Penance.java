@@ -33,8 +33,6 @@ public final class Penance {
     private static final int STARTLE_TICKS = 24, MUTTER_TICKS = 50, AFRAID_TICKS = 24, BOAST_SHOCK_TICKS = 50, RESOLVE_TICKS = 80, CONTACT_PATIENCE = 60;
     /** The posture a pet settles into once the owner has answered: held long enough for its last line to be heard. */
     private static final int SETTLE_TICKS = 80;
-    /** A line waits for the shared speech clock (the beat before it may still be speaking) for at most this long, then is dropped and logged. */
-    private static final int SPEECH_PATIENCE = 300;
     /** The struggle looks from the child to the owner and back every second. */
     private static final int GLANCE_TICKS = 20;
     /** Stepping in front of the child or running off gives up after four seconds; the beat after the arrival holds one and a half. */
@@ -76,10 +74,8 @@ public final class Penance {
     private String outcome = "";
     // The beat on show: its clip, face and line, and when it started.
     private String beat = "", face = "", line = "";
-    // The line of the beat on show, waiting for the shared speech clock (empty once spoken or dropped), and when the beat's line started.
-    private String pending = "";
-    /** The absolute tick the line's wait on the speech clock ends: it is dropped then, never retried. */
-    private long pendingUntil;
+    // The line of the beat on show is asked for and has not ended yet (said, or lost in the body's own speech slot).
+    private boolean awaited;
     private YukkuriAction clip = YukkuriAction.IDLE;
     private long beatAt, holdUntil;
     private int beatTicks;
@@ -245,8 +241,7 @@ public final class Penance {
             SurfaceApproach.halt(pet);
             SurfaceApproach.face(pet, SurfaceApproach.yaw(pet.position(), focus.position()));
         }
-        speakPending(now);
-        if (!reported && pending.isEmpty() && now - beatAt >= 2) report();
+        if (!reported && !awaited && now - beatAt >= 2) report();
         long age = now - beatAt;
         // The startle is not a choice, and a struggle plays out once begun: neither takes another answer (nor does the settling after the verdict).
         // A confession's opening bow also finishes its line before an answer already given takes effect.
@@ -272,7 +267,7 @@ public final class Penance {
             case SETTLE -> { if (spent(now, age)) end(now); }
             default -> {}
         }
-        if (phase == Phase.STARTLE && age == STARTLE_TICKS && clip == YukkuriAction.STARTLE) {
+        if (phase == Phase.STARTLE && age >= STARTLE_TICKS && !awaited && clip == YukkuriAction.STARTLE) {
             clip = YukkuriAction.BRACE;
             show(false);
         }
@@ -327,7 +322,7 @@ public final class Penance {
 
     /** Whether the beat on show has run its time and its line (if any) has been said: only then the next beat may start. */
     private boolean spent(long now, long age) {
-        return age >= beatTicks && pending.isEmpty() && now >= pet.speechEnd();
+        return age >= beatTicks && !awaited && now >= pet.speechEnd();
     }
 
     /** The owner answered: a scold or blow shatters a boasting pet's naive illusion or a mutterer's bravado before resolving. */
@@ -498,7 +493,6 @@ public final class Penance {
         shown = false;
         // The ending is only reported once the owner's hand has let go and it is really on show (see resolving).
         reported = true;
-        pending = "";
         beatAt = now();
         pet.interruptSpeech();
         onResolved.run();
@@ -546,7 +540,7 @@ public final class Penance {
             show(true);
             return;
         }
-        if (age >= RESOLVE_TICKS && pending.isEmpty() && now >= pet.speechEnd()) {
+        if (age >= RESOLVE_TICKS && !awaited && now >= pet.speechEnd()) {
             if (outcome.startsWith("punished_child")) end(now); else settle();
         } else if (!pet.hasReaction() || now >= holdUntil - 4) show(false);
     }
@@ -583,10 +577,6 @@ public final class Penance {
     }
 
     private void enter(Phase next, String name, YukkuriAction action, String expression, String event, int ticks) {
-        if (!pending.isEmpty()) {
-            GameplayLog.event(pet, "rules", "penance line dropped beat={} line={} waited={}", beat, line, now() - (pendingUntil - SPEECH_PATIENCE));
-            pending = "";
-        }
         phase = next;
         declare(name, action, expression, event);
         beatAt = now();
@@ -602,26 +592,17 @@ public final class Penance {
         holdUntil = now() + ticks;
         pet.holdReaction(clip, face, "", ticks);
         if (!speak) return;
-        // The pose comes first; its line is said as soon as the shared speech clock lets this pet speak (the beat before it may still be
-        // talking), and the beat is not over until it has been said (spent).
+        // The pose comes first; its line is an answer to the owner and waits only for the gap after the beat before it. The beat is not over
+        // until the line has ended (spent).
         voiced = false;
-        pending = line.isEmpty() ? "" : BadgeSocial.reactionLine(pet, line, owner);
-        pendingUntil = now() + SPEECH_PATIENCE;
-        speakPending(now());
-    }
-
-    private void speakPending(long now) {
-        if (pending.isEmpty()) return;
-        if (pet.quiet()) {
-            boolean said = pet.speakCueTo(pending, null, 2, owner);
+        if (line.isEmpty()) return;
+        awaited = true;
+        pet.speakCueTo(BadgeSocial.reactionLine(pet, line, owner), null, 2, owner, said -> {
+            awaited = false;
             var heard = NativeDialogue.byKey(pet.getDialogueKey());
             voiced = said && heard != null && (heard.events().contains(line)
                     || heard.events().contains(SpeechAddress.toward(line, pet.humanRelation(owner))));
-            pending = "";
-        } else if (now >= pendingUntil) {
-            GameplayLog.event(pet, "rules", "penance line dropped beat={} line={} waited={}", beat, line, SPEECH_PATIENCE);
-            pending = "";
-        }
+        });
     }
 
     /** One line per beat with the face and clip really shown a moment after it began, and the clip the beat asked for. */
