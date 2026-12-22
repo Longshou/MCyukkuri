@@ -18,8 +18,8 @@ import org.joml.Vector2i;
 
 public final class CareScreen extends AbstractContainerScreen<CareMenu> {
     final ShopInfoPanel shopInfo = new ShopInfoPanel();
-    private static final int MARGIN = 6, GAP = 5, CARD_PAD = 4, SECTION_HEAD = 15, FOOT_HEIGHT = 16;
-    private static final int TAB_HEIGHT = 19;
+    private static final int MARGIN = 6, GAP = 4, CARD_PAD = 4, SECTION_HEAD = 15, FOOT_HEIGHT = 16;
+    private static final int TAB_HEIGHT = 18, RULES_HEAD = 16, RULES_COLS = 2;
     /** SHOP is the shop card (the only page with action buttons); the rest is the profile window, drawn in the wheel's palette. */
     private enum Page { SHOP, OBSERVE, LINEAGE, RULES }
     private boolean rulesPage;
@@ -94,8 +94,12 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
         rowPitch = Math.min(19, Math.max(10, rowSpace / Math.max(1, longest)));
         int sectionsHeight = longest == 0 ? 22 : sectionHeight(longest);
         contentHeight = StatusStrip.CARD_HEIGHT + GAP + sectionsHeight;
-        if (hasTabs) contentHeight = Math.max(contentHeight, Math.min(126, height - contentTop - footer - 2 * MARGIN));
-        if (page == Page.RULES) contentHeight = Math.max(contentHeight, 15 + HouseRule.values().length * 18); // one full-height button per rule
+        if (hasTabs) contentHeight = Math.max(contentHeight, Math.min(148, height - contentTop - footer - MARGIN));
+        if (page == Page.RULES) {
+            int ruleRows = (HouseRule.values().length + RULES_COLS - 1) / RULES_COLS;
+            int rulesNeed = RULES_HEAD + GAP + 2 * 3 + ruleRows * 18;
+            contentHeight = Math.min(Math.max(contentHeight, rulesNeed), Math.max(80, height - contentTop - footer - MARGIN));
+        }
         imageHeight = contentTop + contentHeight + footer;
         leftPos = (width - imageWidth) / 2;
         topPos = (height - imageHeight) / 2;
@@ -107,13 +111,23 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
         }
         if (page == Page.SHOP) actionButtons(contentWidth);
         if (page == Page.RULES) {
-            int pitch = Math.min(20, (contentHeight - 15) / HouseRule.values().length);
-            for (var rule : HouseRule.values()) {
+            var all = HouseRule.values();
+            int ruleRows = (all.length + RULES_COLS - 1) / RULES_COLS;
+            int gridTop = topPos + contentTop + RULES_HEAD + GAP;
+            int gridH = contentHeight - RULES_HEAD - GAP;
+            int pitch = Math.min(19, Math.max(12, (gridH - 6) / ruleRows));
+            int pad = 3, colGap = 4;
+            int colW = (imageWidth - 2 * MARGIN - 2 * pad - (RULES_COLS - 1) * colGap) / RULES_COLS;
+            int startX = leftPos + MARGIN + pad;
+            int startY = gridTop + Math.max(3, (gridH - ruleRows * pitch) / 2);
+            for (var rule : all) {
+                int i = rule.ordinal();
+                int col = i % RULES_COLS, row = i / RULES_COLS;
+                boolean on = (rulesMask & rule.bit()) != 0;
                 var name = Component.translatable("rules.mcyukkuri." + rule.key());
-                var label = Component.translatable((rulesMask & rule.bit()) != 0 ? "options.on.composed" : "options.off.composed", name);
-                var toggle = Button.builder(label, b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, CareMenu.RULE_BUTTON + rule.ordinal()))
-                        .bounds(leftPos + MARGIN, topPos + contentTop + 15 + pitch * rule.ordinal(), imageWidth - 2 * MARGIN, pitch - 1)
-                        .build(button());
+                var label = Component.translatable(on ? "options.on.composed" : "options.off.composed", name);
+                var toggle = new WheelPalette.RuleToggle(startX + col * (colW + colGap), startY + row * pitch, colW, pitch - 1, label, on,
+                        b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, CareMenu.RULE_BUTTON + i));
                 toggle.active = !menu.readonly(); // read from afar: the rules are shown, never changed
                 addRenderableWidget(toggle);
             }
@@ -174,14 +188,12 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
     }
 
     @Override public void renderTransparentBackground(GuiGraphics g) {
-        if (page != Page.OBSERVE) super.renderTransparentBackground(g);
+        super.renderTransparentBackground(g);
     }
 
     @Override protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
-        if (page != Page.OBSERVE) {
-            if (menu.shop()) GuiKit.panel(g, leftPos, topPos, imageWidth, imageHeight);
-            else WheelPalette.panel(g, leftPos, topPos, imageWidth, imageHeight);
-        }
+        if (menu.shop()) GuiKit.panel(g, leftPos, topPos, imageWidth, imageHeight);
+        else WheelPalette.panel(g, leftPos, topPos, imageWidth, imageHeight);
         int x = leftPos + MARGIN, y = topPos + contentTop, w = imageWidth - 2 * MARGIN;
         if (page == Page.OBSERVE) {
             inspection.renderObserve(g, font, x, y, w, contentHeight);
@@ -191,7 +203,11 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
             inspection.renderLineage(g, font, x, y, w, contentHeight);
             return;
         }
-        if (page == Page.RULES) return;
+        if (page == Page.RULES) {
+            WheelPalette.card(g, x, y, w, RULES_HEAD);
+            WheelPalette.card(g, x, y + RULES_HEAD + GAP, w, contentHeight - RULES_HEAD - GAP);
+            return;
+        }
         for (int group = 0; group < rows.length; group++) {
             if (rows[group] > 0) {
                 GuiKit.card(g, leftPos + sectionX[group], topPos + sectionsTop, columnWidth, sectionHeight(rows[group]), false);
@@ -201,9 +217,21 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
 
     @Override protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         if (page == Page.RULES) {
-            var state = Component.translatable(menu.told() ? "rules.mcyukkuri.told" : "rules.mcyukkuri.untold");
-            g.drawString(font, state.append(" · ").append(Component.translatable("rules.mcyukkuri.obedience." + menu.obedienceBand())),
-                    MARGIN + 2, contentTop + 2, WheelPalette.TEXT, false);
+            int cardW = imageWidth - 2 * MARGIN;
+            int tx = MARGIN + 5, ty = contentTop + (RULES_HEAD - 8) / 2;
+            var toldText = Component.translatable(menu.told() ? "rules.mcyukkuri.told" : "rules.mcyukkuri.untold");
+            g.drawString(font, toldText, tx, ty, menu.told() ? WheelPalette.NAME : WheelPalette.TEXT_GREY, false);
+            tx += font.width(toldText);
+            var sep = Component.literal(" · ");
+            g.drawString(font, sep, tx, ty, WheelPalette.CAPTION, false);
+            tx += font.width(sep);
+            var obey = Component.translatable("rules.mcyukkuri.obedience." + menu.obedienceBand());
+            g.drawString(font, obey, tx, ty, WheelPalette.TEXT, false);
+            if (menu.readonly()) {
+                var ro = Component.translatable("rules.mcyukkuri.readonly");
+                g.drawString(font, ro, MARGIN + cardW - 5 - font.width(ro), ty, WheelPalette.TEXT_GREY, false);
+            }
+            return;
         }
         if (page != Page.SHOP) return;
         int headerWidth = imageWidth - 2 * MARGIN;

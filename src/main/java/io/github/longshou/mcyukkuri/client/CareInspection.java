@@ -20,7 +20,7 @@ import net.minecraft.util.Mth;
 import org.lwjgl.opengl.GL11;
 
 final class CareInspection {
-    private static final int PAD = 7, GAP = 5;
+    private static final int PAD = 6, GAP = 4;
     private static final float INITIAL_YAW = 18, INITIAL_PITCH = 12;
     private final CareMenu menu;
     private float yaw, pitch, zoom;
@@ -74,45 +74,55 @@ final class CareInspection {
 
     void renderObserve(GuiGraphics g, Font font, int x, int y, int w, int h) {
         int viewW = previewWidth(w);
+        WheelPalette.card(g, x, y, viewW, h);
         var hint = font.split(text("orbit"), viewW - 2 * PAD);
-        int hintY = y + h - PAD - hint.size() * font.lineHeight;
+        int stripH = hint.size() * font.lineHeight + 6;
+        int stripY = y + h - stripH - 1;
         var entity = menu.target();
         if (entity != null) {
-            drawModel(g, entity, x + 3, y + 3, viewW - 6, hintY - y - 6, yaw, pitch, zoom);
+            drawModel(g, entity, x + 3, y + 3, viewW - 6, Math.max(12, stripY - y - 4), yaw, pitch, zoom);
             // Keep the text and controls in front when the model extends beyond its preview area.
             RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         }
+        g.fill(x + 1, stripY, x + viewW - 1, y + h - 1, WheelPalette.STRIP);
+        int hintY = stripY + 3;
         for (var line : hint) {
-            g.drawString(font, line, x + PAD, hintY, 0xFFFFFF, true);
+            g.drawString(font, line, x + (viewW - font.width(line)) / 2, hintY, WheelPalette.CAPTION, false);
             hintY += font.lineHeight;
         }
         int readoutX = x + viewW + GAP;
         int readoutW = w - viewW - GAP;
-        int used = drawLines(g, font, readoutX, y, readoutW, h, identity(), true);
+        WheelPalette.card(g, readoutX, y, readoutW, h);
+        int used = drawLines(g, font, readoutX, y, readoutW, h, identity());
         drawScrollbar(g, readoutX + readoutW, y, h, used);
     }
 
     void renderLineage(GuiGraphics g, Font font, int x, int y, int w, int h) {
-        WheelPalette.card(g, x, y, w, h);
         int subjectW = w / 3;
-        int leftW = (w - subjectW) / 2;
-        int subjectX = x + leftW;
-        int rightX = subjectX + subjectW;
+        int leftW = (w - subjectW - 2 * GAP) / 2;
+        int subjectX = x + leftW + GAP;
+        int rightX = subjectX + subjectW + GAP;
+        int rightW = x + w - rightX;
+        WheelPalette.card(g, x, y, leftW, h);
+        WheelPalette.card(g, subjectX, y, subjectW, h);
+        WheelPalette.card(g, rightX, y, rightW, h);
         var ancestors = new ArrayList<Line>();
         var relations = new ArrayList<Line>();
         relationships(ancestors, relations);
-        int used = Math.max(drawLines(g, font, x, y, leftW, h, ancestors, false),
-                drawLines(g, font, rightX, y, x + w - rightX, h, relations, false));
-        drawScrollbar(g, x + w, y, h, used);
+        int used = Math.max(drawLines(g, font, x, y, leftW, h, ancestors),
+                drawLines(g, font, rightX, y, rightW, h, relations));
+        drawScrollbar(g, rightX + rightW, y, h, used);
 
         var subject = menu.target();
         Component name = subject == null ? text("unavailable") : Component.literal(subject.getDisplayName().getString());
-        int portraitHeight = h / 2;
-        int portraitY = y + (h - portraitHeight - font.lineHeight) / 2;
-        if (subject != null) drawModel(g, subject, subjectX, portraitY, subjectW, portraitHeight, INITIAL_YAW, INITIAL_PITCH, 1);
+        int portraitHeight = Math.max(12, h / 2);
+        int portraitY = y + (h - portraitHeight - font.lineHeight - 6) / 2;
+        if (subject != null) drawModel(g, subject, subjectX + 3, portraitY, subjectW - 6, portraitHeight, INITIAL_YAW, INITIAL_PITCH, 1);
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+        int labelY = portraitY + portraitHeight + 4;
+        WheelPalette.divider(g, subjectX + PAD, labelY - 3, subjectW - 2 * PAD);
         var label = GuiKit.ellipsize(font, name, subjectW - 2 * PAD);
-        g.drawString(font, label, subjectX + (subjectW - font.width(label)) / 2,
-                portraitY + portraitHeight, WheelPalette.NAME, false);
+        g.drawString(font, label, subjectX + (subjectW - font.width(label)) / 2, labelY, WheelPalette.NAME, false);
     }
 
     /** The real individual's live model fitted into a box (also the shop's live-row portraits). */
@@ -195,19 +205,27 @@ final class CareInspection {
         if (left.isEmpty() && right.isEmpty()) right.add(new Line(text("no_relations"), false));
     }
 
-    private int drawLines(GuiGraphics g, Font font, int x, int y, int w, int h, List<Line> lines, boolean transparent) {
+    private int drawLines(GuiGraphics g, Font font, int x, int y, int w, int h, List<Line> lines) {
         int inner = h - 2 * PAD;
         int offset = 0;
         g.enableScissor(x + PAD, y + PAD, x + w - PAD, y + h - PAD);
         for (var line : lines) {
-            if (line.heading() && offset > 0) offset += 5;
-            for (var part : font.split(line.text(), w - 2 * PAD - 5)) {
+            if (line.heading() && offset > 0) offset += 4;
+            var parts = font.split(line.text(), Math.max(16, w - 2 * PAD - 5));
+            for (var part : parts) {
                 int top = offset - scroll;
                 if (top >= -font.lineHeight && top < inner) {
-                    int color = transparent ? 0xFFFFFF : line.heading() ? WheelPalette.NAME : WheelPalette.TEXT;
-                    g.drawString(font, part, x + PAD, y + PAD + top, color, transparent);
+                    int color = line.heading() ? WheelPalette.NAME : WheelPalette.TEXT;
+                    g.drawString(font, part, x + PAD, y + PAD + top, color, false);
                 }
                 offset += font.lineHeight + 2;
+            }
+            if (line.heading()) {
+                int ruleY = y + PAD + offset - scroll - 1;
+                if (ruleY >= y + PAD && ruleY < y + h - PAD) {
+                    WheelPalette.divider(g, x + PAD, ruleY, Math.max(8, w - 2 * PAD - 5));
+                }
+                offset += 2;
             }
         }
         g.disableScissor();
