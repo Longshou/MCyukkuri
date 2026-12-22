@@ -556,11 +556,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 wanted = aim;
             }
             // A route's nodes are dry, but the straight step to one can still cross a corner of water: the step stops at the land.
-            var dry = SurfaceApproach.dryAim(walker, wanted);
-            // A body perched on a brink (a drinker at the bank) may find every direct step toward the node putting more of it over
-            // the water: it first centres on its own cell, which only lessens the water under it, and then goes on along the shore.
-            if (dry != wanted && dry.distanceToSqr(walker.position()) < 1.0E-8)
-                dry = SurfaceApproach.dryAim(walker, new Vec3(walker.getBlockX() + .5, walker.getY(), walker.getBlockZ() + .5));
+            var dry = SurfaceApproach.shoreAim(walker, wanted);
             if (dry.distanceToSqr(wanted) > 1.0E-8) control.setWantedPosition(dry.x, dry.y, dry.z, control.getSpeedModifier());
             else if (align && (doorStep != null || SurfaceApproach.clearLastStep(walker, wanted)))
                 step(wanted, control.getSpeedModifier());

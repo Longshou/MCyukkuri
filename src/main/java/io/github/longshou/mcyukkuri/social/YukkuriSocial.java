@@ -33,10 +33,10 @@ import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.GreetingStance;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
-import io.github.longshou.mcyukkuri.motor.Outcome;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.NudgeToy;
 import io.github.longshou.mcyukkuri.motor.action.StepIn;
+import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
@@ -143,6 +143,8 @@ public final class YukkuriSocial implements MotorOwner {
     private Vec3 ownHatAt;
     /** The way back to that place and the look there; null when it goes for a hat it sees. */
     private IntentRunner hatLook;
+    /** Its walk to the bank stand it means to swim out from. */
+    private Walk hatWalk;
     private UUID recalled;
     private long recalledUntil;
     private static final int ACCESSORY_RESUME = 20, ACCESSORY_GIVE_UP = 200, HAT_SCAN = 10, RECALL = 1200;
@@ -1008,11 +1010,11 @@ public final class YukkuriSocial implements MotorOwner {
             }
             // A body that swims (by its ability) strikes out from the nearest bank stand; the stroke itself is one motor action.
             var motor=entity.motor();
-            if(motor.owner()==this){
-                if(motor.current()!=null)return;
-                if(!(motor.last() instanceof Outcome.Done)){accessoryFailed=true;stop();return;}
-            }
+            if(motor.owner()==this&&motor.current()!=null)return;
+            // A walk that ended short of its bank stand is not walked again: the next nearest stand is.
+            if(hatWalk!=null&&!SurfaceApproach.arrived(entity,hatWalk.target()))triedStands.add(BlockPos.containing(hatWalk.target()));
             var move=SurfaceApproach.swimApproach(entity,item,triedStands);
+            hatWalk=move instanceof Walk walk?walk:null;
             if(move instanceof StepIn)triedStands.add(entity.blockPosition().immutable());
             if(move==null||!motor.run(this,move)){
                 GameplayLog.limited(entity,"headwear","accessory_no_way",200,"loose accessory retrieval ended item={} stands={} reason={}",
@@ -1674,5 +1676,6 @@ public final class YukkuriSocial implements MotorOwner {
         triedStands.clear();
         itemTravel.stop();
         if (hatLook != null) { hatLook.stop("social_ended"); hatLook = null; }
+        hatWalk = null;
     }
 }

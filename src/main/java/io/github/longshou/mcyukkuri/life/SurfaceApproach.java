@@ -430,6 +430,15 @@ public final class SurfaceApproach {
     /** Where a walker may aim on its way to {@code to}: as far as the way there never puts more of its footprint over water than where it stands. A dry body therefore never steps onto water, while a body already standing on a shore level with the pond walks along it and out to the land — cutting the step at the water itself left it frozen where it stood until it starved. */
     public static Vec3 dryAim(YukkuriEntity actor, Vec3 to) { return dryAim(actor, actor.position(), to); }
 
+    /** Where the legs head on the way to {@code to}: its dry part. A body perched on a brink (its edge grazing the water) may find
+     *  every straight step that way cut at once: when the way is dry from the middle of its own cell it first steps back there. */
+    public static Vec3 shoreAim(YukkuriEntity actor, Vec3 to) {
+        var dry = dryAim(actor, to);
+        if (dry == to || dry.distanceToSqr(actor.position()) > 1.0E-8) return dry;
+        var middle = new Vec3(actor.getBlockX() + .5, actor.getY(), actor.getBlockZ() + .5);
+        return dryAim(actor, middle, to) == to ? dryAim(actor, middle) : dry;
+    }
+
     private static Vec3 dryAim(YukkuriEntity actor, Vec3 from, Vec3 to) {
         double start = wetArea(actor, from, true);
         int samples = Math.max(1, (int)Math.ceil(from.distanceTo(to) / .1));
@@ -990,8 +999,8 @@ public final class SurfaceApproach {
         if (actor.isInWaterOrBubble()) return Swim.to(item::position, 0);
         var level = actor.level();
         var centre = item.blockPosition();
-        Vec3 stand = null, entry = null;
-        double best = Double.POSITIVE_INFINITY;
+        record Bank(Vec3 stand, Vec3 water) {}
+        var banks = new ArrayList<Bank>();
         for (var p : BlockPos.betweenClosed(centre.offset(-8, -1, -8), centre.offset(8, 2, 8))) {
             if (!level.hasChunkAt(p) || avoid.contains(p) || !actor.life().dryStand(p)) continue;
             var at = Vec3.atBottomCenterOf(p);
@@ -1000,13 +1009,14 @@ public final class SurfaceApproach {
                 var fluid = level.getFluidState(wet);
                 if (!fluid.is(FluidTags.WATER) || !level.getBlockState(wet.above()).getCollisionShape(level, wet.above()).isEmpty()) continue;
                 var water = new Vec3(wet.getX() + .5, wet.getY() + fluid.getHeight(level, wet), wet.getZ() + .5);
-                double distance = at.distanceToSqr(item.position());
-                if (distance >= best || !canApproach(actor, at)
-                        || level.clip(new ClipContext(water, item.position(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, actor)).getType() != HitResult.Type.MISS) continue;
-                best = distance; stand = at; entry = water;
+                if (level.clip(new ClipContext(water, item.position(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, actor)).getType() == HitResult.Type.MISS)
+                    banks.add(new Bank(at, water));
             }
         }
-        return stand == null ? null : arrived(actor, stand) ? new StepIn(entry) : new Walk(stand);
+        // Nearest the item first: only as many ways are planned as it takes to find one.
+        banks.sort(Comparator.comparingDouble(bank -> bank.stand().distanceToSqr(item.position())));
+        for (var bank : banks) if (canApproach(actor, bank.stand())) return arrived(actor, bank.stand()) ? new StepIn(bank.water()) : new Walk(bank.stand());
+        return null;
     }
 
     private static Vec3 nearestReachable(YukkuriEntity actor,List<Vec3> candidates,AABB obstacle){

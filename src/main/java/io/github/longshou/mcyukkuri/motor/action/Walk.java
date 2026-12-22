@@ -132,6 +132,9 @@ public final class Walk implements Action {
 
     @Override public String id() { return ID; }
 
+    /** The world point this walk goes to, or null on a host. */
+    public Vec3 target() { return target; }
+
     /** The body whose side this walk goes to, or null. */
     public Entity partner() { return avoid; }
 

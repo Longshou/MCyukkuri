@@ -40,6 +40,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -364,7 +365,7 @@ final class SetOut implements Intent {
             if (edge == null) {
                 heading = nextFarShore(owner, shores, heading);
                 if (heading != null) {
-                    var carriable = carriable();
+                    var carriable = carriable(y -> true);
                     return carriable != null ? lift(carriable, heading) : toShore(heading);
                 }
             }
@@ -385,14 +386,14 @@ final class SetOut implements Intent {
             }
             if (edge != null && gatherUntil != 0) {
                 if (!gatherOver()) return gatherCall(this::gatherOver, () -> dependentAshore(AquaticLife.hat(owner)));
+                // One that has not come, or that she went to and that would not keep up with her back to the berth, is carried there.
+                double back = owner.position().distanceTo(Waters.boardingStand(edge, owner));
+                var carriable = carriable(y -> !gathered(y) || owner.family().carry().fallsBehind(y, back));
+                if (carriable != null) return lift(carriable, edge);
                 boolean ready = gathered();
-                if (!ready) {
-                    var carriable = carriable();
-                    if (carriable != null) return lift(carriable, edge);
-                    for (var y : fetch) if (!gathered(y) && !BraidFetch.withinReach(owner, y)) {
-                        attempts.put(y.getUUID(), "did_not_gather");
-                        GameplayLog.event(owner, "aquatic", "set_out gather missed child={} at={} reason=did_not_gather", y.getUUID(), GameplayLog.at(y.position()));
-                    }
+                for (var y : fetch) if (!gathered(y) && !BraidFetch.withinReach(owner, y)) {
+                    attempts.put(y.getUUID(), "did_not_gather");
+                    GameplayLog.event(owner, "aquatic", "set_out gather missed child={} at={} reason=did_not_gather", y.getUUID(), GameplayLog.at(y.position()));
                 }
                 gatherUntil = 0;
                 gatherDone = true;
@@ -624,9 +625,10 @@ final class SetOut implements Intent {
         return steps;
     }
 
-    /** Her nearest young ashore that cannot get to the water by itself and that her holds can carry now, or null. */
-    private YukkuriEntity carriable() {
-        return dependentAshore(null).stream().filter(y -> !asked.contains(y.getUUID()) && ParentCarry.capacityProblem(owner, y) == null)
+    /** Of her young ashore that cannot get to the water by themselves, one of {@code those} that her holds can carry now, or null. */
+    private YukkuriEntity carriable(Predicate<YukkuriEntity> those) {
+        return dependentAshore(null).stream().filter(those)
+                .filter(y -> !asked.contains(y.getUUID()) && ParentCarry.capacityProblem(owner, y) == null)
                 .findFirst().orElse(null);
     }
 

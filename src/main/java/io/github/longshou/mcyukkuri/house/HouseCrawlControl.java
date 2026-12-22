@@ -25,7 +25,7 @@ public final class HouseCrawlControl extends MoveControl {
     @Override public void tick() {
         // Direct goal movement uses this control too, after navigation has finished its last node.
         if (operation == Operation.MOVE_TO && entity.onGround() && !entity.isInWaterOrBubble()) {
-            var dry = SurfaceApproach.dryAim(entity, new Vec3(wantedX, entity.getY(), wantedZ));
+            var dry = SurfaceApproach.shoreAim(entity, new Vec3(wantedX, entity.getY(), wantedZ));
             wantedX = dry.x;
             wantedZ = dry.z;
         }
