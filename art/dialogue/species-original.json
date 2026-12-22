@@ -2272,14 +2272,14 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー、 ぴかぴか なのだ。 れみりゃ、 かっこいい のだ！",
-      "chinese": "呜——亮晶晶咚。蕾米呀最帅气咚！",
+      "chinese": "呜——亮晶晶咚。蕾米莉亚最帅气咚！",
       "events": [
         "toilet_done",
         "washed"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu, all shiny! Wemiya looks super cool!"
+      "english": "Uu, sparkling clean, don. Remilia looks awesome, don!"
     },
     {
       "id": "remilia.young.o_sleep",
@@ -2471,13 +2471,13 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー、 れみりゃ、 いま だいじ な ようじ なのだ。 まってて ね。",
-      "chinese": "呜——蕾米呀正忙大事呢咚。先等着咚。",
+      "chinese": "呜——蕾米莉亚正忙大事呢咚。先等着咚。",
       "events": [
         "busy"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu, Wemiya has important stuff right now. Wait for me."
+      "english": "Uu, Remilia's busy with big stuff, don. Wait there, don."
     },
     {
       "id": "remilia.young.o_heard",
@@ -2617,13 +2617,13 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー！ ふんっ、 こわい かお で にらむ のだ！ ゆるさない のだ！",
-      "chinese": "呜——！哼，蕾米呀要用凶凶眼神瞪你咚！才不原谅咚！",
+      "chinese": "呜——！哼，蕾米莉亚要用凶凶眼神瞪你咚！才不原谅咚！",
       "events": [
         "puff"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu! Hmph, I'm giving you my fiercest glare! No forgiving!"
+      "english": "Uu! Hmph, Remilia's glaring fiercely, don! Not forgiving you, don!"
     },
     {
       "id": "flandre.adult.o_hello",
@@ -9488,8 +9488,8 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー！ れみりゃ、 かっこいい おねえちゃん みたく まもって やる のだ！",
-      "chinese": "呜——！蕾米呀要像威风的大姐姐一样护着小贝比酱咚！",
-      "english": "Uu! Wemiya will guard the little ones like a cool big sister!",
+      "chinese": "呜——！蕾米莉亚要像威风的大姐姐一样护着小贝比酱咚！",
+      "english": "Uu! Remilia'll guard the little one like a cool big sis, don!",
       "events": [
         "permit_glad"
       ],
@@ -13980,9 +13980,9 @@
       "id": "marisa.young.o_mood_good",
       "species": "marisa",
       "age": "young",
-      "japanese": "びゅーん！ きょう は まりしゃ が いちばん げんき のじぇ！",
+      "japanese": "びゅーん！ きょう は まりちゃ が いちばん げんき のじぇ！",
       "chinese": "嗖——！今天魔理沙最有精神惹杰！",
-      "english": "Zoom! Marisa's got the most pep today!",
+      "english": "Whoosh! Marisa's the liveliest today, je!",
       "events": [
         "mood_good"
       ],
@@ -15515,8 +15515,8 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー、 えらい のだ！ れみりゃ、 まんぞく なのだ！",
-      "chinese": "呜——算你乖咚！蕾米呀很满意咚！",
-      "english": "Uu, good job! Wemiya approves!",
+      "chinese": "呜——算你乖咚！蕾米莉亚很满意咚！",
+      "english": "Uu, good job, don! Remilia's pleased, don!",
       "events": [
         "request_thanks"
       ],
@@ -15528,8 +15528,8 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー！ ふんっ、 しらない のだ！ そっぽ むく のだ！",
-      "chinese": "呜——！哼，不理你了咚！蕾米呀扭过头去咚！",
-      "english": "Uu! Hmph, ignoring you! Turning my face away!",
+      "chinese": "呜——！哼，不理你了咚！蕾米莉亚扭过头去咚！",
+      "english": "Uu! Hmph, don't care, don! Remilia's looking away, don!",
       "events": [
         "request_sulk"
       ],
@@ -15541,8 +15541,8 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー、 きょう の れみりゃ は いちばん げんき なのだ！",
-      "chinese": "呜——今天的蕾米呀最有威风咚！",
-      "english": "Uu, Wemiya is the mightiest today!",
+      "chinese": "呜——今天的蕾米莉亚最有威风咚！",
+      "english": "Uu, today Remilia's the mightiest, don!",
       "events": [
         "mood_good"
       ],
@@ -15593,8 +15593,8 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー、 まえ を あるく の は れみりゃ の やく なのだ！",
-      "chinese": "呜——走在最前面巡逻归蕾米呀咚！",
-      "english": "Uu, walking in front is Wemiya's spot!",
+      "chinese": "呜——走在最前面巡逻归蕾米莉亚咚！",
+      "english": "Uu, walking out front on patrol is Remilia's job, don!",
       "events": [
         "walk_enjoy"
       ],
