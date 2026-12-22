@@ -1056,16 +1056,17 @@ public final class OperationLife {
         AccessoryItem.markSource(stack, entity);
         // The beat comes before the loss, so the loss that follows belongs to the aftermath it starts or deepens.
         if (discipline) entity.mind().feeling().disciplined(player, EmotionCourse.Discipline.ORNAMENT, EmotionCourse.Discipline.ORNAMENT.power);
-        var token = entity.life().takeAccessory(player.getUUID());
-        if (token == null) return false;
+        if (entity.life().takeAccessory(player.getUUID()) == null) return false;
         // The hat really came off: its children come down through the motor's interrupt bridge, where they are.
         if (entity.isVehicle()) entity.motor().interrupt("hat_taken");
         if (discipline) {
             entity.life().personality().confiscated(player.getUUID());
             entity.pet().disciplined(player.getUUID(), false, 0);
         }
-        // With no free slot Inventory.add destroys the stack of a creative player, so it goes to the ground instead.
-        if (player.getInventory().getFreeSlot() < 0 || !player.getInventory().add(stack)) player.drop(stack, false);
+        // An empty hand that lifted it off holds it from this tick on. With no free slot Inventory.add destroys the stack of a creative
+        // player, so it goes to the ground instead.
+        if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        else if (player.getInventory().getFreeSlot() < 0 || !player.getInventory().add(stack)) player.drop(stack, false);
         KinWitness.seen(entity, player, KinWitness.Act.TAKE_ACCESSORY);
         GameplayLog.event(entity, "headwear", "hat take committed reaction={} hold={} player={}",
                 reaction.isEmpty() ? "direct" : reaction, pose(), player.getUUID());

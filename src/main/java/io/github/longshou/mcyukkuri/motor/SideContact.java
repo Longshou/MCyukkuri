@@ -18,7 +18,14 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class SideContact {
     private record Sides(SideProfile right, SideProfile left) {}
-    private static final Map<String, Sides> HUDDLE = load();
+    private static final Map<String, Sides> HUDDLE, HUG, NESTLE;
+    static {
+        var json = GeometryJson.read("yukkuri_presentation/side_profile.json");
+        double depthBand = json.number("band"), heightBand = json.number("embrace.height_band");
+        HUDDLE = load(json, "models", depthBand, depthBand, json.number("z0"));
+        HUG = load(json, "embrace.parent.models", heightBand, depthBand, json.number("embrace.parent.z0"));
+        NESTLE = load(json, "embrace.young.models", heightBand, depthBand, json.number("embrace.young.z0"));
+    }
     /** Offsets in front of or behind the partner tried for the stand (blocks): up to a quarter block, so bows and hair can pass. */
     private static final double[] BEHIND = {-.25, -.1875, -.125, -.0625, 0, .0625, .125, .1875, .25};
 
@@ -39,6 +46,18 @@ public final class SideContact {
             across = stand.across() + SurfaceApproach.ARRIVAL; behind = stand.behind();
         }
         return offset(partner.position(), yaw, right, across, behind);
+    }
+
+    /**
+     * The feet of {@code young} squeezed against {@code parent}'s right side ({@code right}) or left side in the embrace (kin_hug and
+     * kin_nestle), both facing {@code yaw}: level with her, as deep into both cheeks as they give.
+     */
+    public static Vec3 embrace(YukkuriEntity young, YukkuriEntity parent, float yaw, boolean right) {
+        var hers = HUG.get(parent.subspecies().assetId());
+        var its = NESTLE.get(young.subspecies().assetId());
+        double across = hers == null || its == null ? (young.getBbWidth() + parent.getBbWidth()) * .5
+                : SideProfile.touching(right ? hers.right() : hers.left(), scale(parent), right ? its.left() : its.right(), scale(young), 0, 0);
+        return offset(parent.position(), yaw, right, across, 0);
     }
 
     /** The opening cheek contact with both sets of feet on the partner's floor. */
@@ -74,12 +93,6 @@ public final class SideContact {
 
     /** Blocks per model unit of this body as drawn (growth and scale). */
     private static double scale(YukkuriEntity body) { return body.growthScale() * body.getScale() / 16; }
-
-    private static Map<String, Sides> load() {
-        var json = GeometryJson.read("yukkuri_presentation/side_profile.json");
-        double depthBand = json.number("band");
-        return load(json, "models", depthBand, depthBand, json.number("z0"));
-    }
 
     private static Map<String, Sides> load(GeometryJson json, String field, double heightBand, double depthBand, double z0) {
         var out = new HashMap<String, Sides>();

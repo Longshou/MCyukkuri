@@ -920,6 +920,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public float contactTurn(){ return sync().contactTurn(); }
     public String hatMotion(){ return sync().hatMotion(); }
     public float hatPhase(){ return sync().hatPhase(); }
+    public float hatPhase(float partial){ return sync().hatPhase(partial); }
     public void syncHatMotion(String motion,float phase){ sync().syncHatMotion(motion, phase); }
     public int visibleHairLoss(){ return sync().visibleHairLoss(); }
     public void syncOperation(String pose,float turn){ sync().syncOperation(pose, turn); }
@@ -1080,7 +1081,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (!level().isClientSide) {
             sync().syncBodyYaw(yBodyRot);
             sync().syncColdStiff();
-        }
+        } else sync().tickHatPhase();
         HumanCommerce.tickAnimal(this);
     }
 

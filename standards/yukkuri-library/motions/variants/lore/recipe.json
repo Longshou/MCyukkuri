@@ -4,7 +4,7 @@
   "export_families": {
     "weather": {"clips": ["rain_huddle_right", "rain_huddle_left", "cower", "cover_hide", "sunbathe"], "braid_follow": true, "side_profile": true},
     "life": {"clips": ["call_child", "wake", "meal_content", "puff_teary", "sneeze_c"], "braid_follow": true},
-    "comfort": {"clips": ["comfort_lick", "nuzzle", "kin_hug_right", "kin_hug_left"], "braid_follow": true},
+    "comfort": {"clips": ["comfort_lick", "nuzzle", "kin_hug_right", "kin_hug_right_small", "kin_hug_right_big", "kin_hug_left", "kin_hug_left_small", "kin_hug_left_big", "kin_nestle_left", "kin_nestle_right"], "braid_follow": true, "side_profile": true},
     "bin-rummage": {"clips": ["bin_sniff", "bin_nose_in", "bin_nose_in_tail"], "braid_follow": true},
     "brim-carry": {"clips": ["braid_brim_lift", "braid_brim_lower"]},
     "carry": {"clips": ["boat_carry_young", "boat_be_carried", "boat_prepare_carry", "boat_release_carry", "mouth_release"]},
@@ -187,7 +187,9 @@
       "marisa_face",
       "marisa_tsumuri"
     ],
-    "patchouli": ["patchouli"]
+    "patchouli": ["patchouli"],
+    "hug_limb": ["marisa", "marisa_face", "marisa_tsumuri", "marisa_sparse", "marisa_kotatsu", "reimu", "reimu_face", "reimu_deibu", "patchouli", "remilia", "flandre"],
+    "hug_limb_left": ["reimu", "reimu_face", "reimu_deibu", "patchouli", "remilia", "flandre"]
   },
   "clips": {
     "hat_stumble": {
@@ -2423,100 +2425,184 @@
     },
     "kin_hug_right": {
       "label": "侧发拢抱（子油在右）",
-      "duration": 5.0,
-      "loop": true,
+      "duration": 10.0,
+      "sample_seconds": 0.08,
+      "loop": false,
       "requires": ["all"],
       "side": 1,
-      "gather": 0.9,
-      "release": 1.3,
-      "squash": 0.035,
-      "widen": 0.025,
-      "slide": 0.025,
-      "roll": 5.0,
-      "lean": 2.0,
-      "breath": 0.012,
-      "sway_roll": 1.0,
-      "sway_shift": 0.008,
-      "markers": {"lean_in": 0.0, "hold": 0.9, "release": 3.7},
-      "faces": [[0.0, 0.9, "teary_frown"], [0.9, 3.7, "teary_smile"], [3.7, 5.0, "side_teary"]],
+      "partner": "normal",
+      "height_keys": [[0, 1], [0.6, 1.0], [1.3, 1.03], [2.5, 0.96], [3.1, 0.975], [8.3, 0.975], [9.1, 1.015], [10, 1]],
+      "breaths": [[3.1, 5.4, 0.028], [5.5, 7.8, 0.028]],
+      "pitch_keys": [[0, 0], [0.7, -2], [1.3, 1], [2.5, -2.5], [8.2, -2.5], [9.4, 0], [10, 0]],
+      "yaw_keys": [[0, 0], [0.25, 0], [0.9, -15], [2.5, -9], [8.2, -9], [8.9, -14], [10, 0]],
+      "roll_keys": [[0, 0], [0.7, -1.5], [1.3, 1.5], [2.5, -9], [4.2, -7.8], [5.9, -9.3], [7.4, -8], [8.2, -8.6], [9.4, 0], [10, 0]],
+      "sway_keys": [[0, 0], [1.3, 0], [2.5, 0.015], [4.2, 0.01], [5.9, 0.02], [7.4, 0.012], [8.2, 0.015], [9.5, 0]],
+      "markers": {"reach": 0.6, "hold": 2.5, "release": 8.2},
+      "faces": [[0, 1.3, "side_teary"], [1.3, 3.4, "teary_smile"], [3.4, 10, "closed_smile"]],
       "variants": {
         "marisa": {
-          "match": ["marisa", "marisa_face", "marisa_tsumuri"],
-          "hair_chain_keys": {
-            "hand_right": {
-              "group": "braid_chain",
-              "weights": [0.05, 0.16, 0.24, 0.24, 0.16, 0.10, 0.05],
-              "lag": 0.025,
-              "sag": [0.0, 0.4, 1.0, 2.0, 3.2, 4.4, 5.8],
-              "root_keys": [[0.0, [0, 0, 0]], [0.45, [4, 0, 12]], [0.9, [8, 0, 10]], [2.3, [10, 0, 9]], [3.7, [8, 0, 10]], [4.4, [3, 0, 8]], [5.0, [0, 0, 0]]],
-              "drive_keys": [[0.0, [0, 0, 0]], [0.45, [12, 4, 28]], [0.9, [42, -10, 16]], [2.3, [46, -12, 14]], [3.7, [42, -10, 16]], [4.4, [12, 2, 14]], [5.0, [0, 0, 0]]],
-              "tip_keys": [[0.0, [0, 0, 0]], [0.45, [6, 0, 6]], [0.9, [14, -8, -10]], [2.3, [16, -8, -12]], [3.7, [14, -8, -10]], [4.4, [4, 0, -4]], [5.0, [0, 0, 0]]],
-              "tip_shares": [0.4, 0.6]
-            }
-          }
-        },
-        "reimu": {
-          "match": ["reimu", "reimu_face", "reimu_deibu"],
-          "hair_chain_keys": {
-            "hand_right": {"group": "sideburn", "guide": {"sag": 0.35, "droop": 0.42, "keys": [[0.0, [0, 0]], [0.45, [22, 10]], [0.9, [10, 34]], [2.3, [11, 38]], [3.7, [10, 34]], [4.4, [14, 14]], [5.0, [0, 0]]]}}
+          "match": ["marisa", "marisa_face", "marisa_tsumuri", "marisa_sparse", "marisa_kotatsu"],
+          "hat_tip": {"hinge": 0.6, "keys": [[0, 0], [0.5, 0], [0.9, 8.5], [1.5, 9.5], [1.95, 13.5], [2.5, 13.5], [4.2, 12.5], [5.9, 14], [8.2, 13.5], [9.6, 9], [10, 0]], "gain": {"marisa_kotatsu": 1.4}},
+          "wrap_keys": {
+            "group": "braid_chain",
+            "keys": [
+              [0, "rest"],
+              [0.6, "rest", "stop"],
+              [1.55, {"tip": [13.4, 7.4, -7.3], "root": [0.63, 0, -0.78], "arrive": [-0.85, -0.5, 0.18]}, "turn", "swap_lead", "stop"],
+              [2.6, {"small": {"tip": [14.8, 1.7, -2.5], "root": [0.85, -0.08, -0.52], "arrive": [-0.79, -0.46, 0.4]},
+               "normal": {"tip": [16.1, 3.2, -4.3], "root": [0.8, 0.33, -0.5], "arrive": [-0.55, -0.77, 0.33]},
+               "big": {"tip": [17.5, 7.6, -5.5], "root": [0.55, 0.65, -0.52], "arrive": [0.13, -0.98, -0.14]}}, "turn", "stop"],
+              [8.2, {"small": {"tip": [14.8, 1.7, -2.5], "root": [0.85, -0.08, -0.52], "arrive": [-0.79, -0.46, 0.4]},
+               "normal": {"tip": [16.1, 3.2, -4.3], "root": [0.8, 0.33, -0.5], "arrive": [-0.55, -0.77, 0.33]},
+               "big": {"tip": [17.5, 7.6, -5.5], "root": [0.55, 0.65, -0.52], "arrive": [0.13, -0.98, -0.14]}}, "stop"],
+              [8.95, {"tip": [14.0, 7.1, -7.9], "root": [0.73, 0.12, -0.68], "arrive": [-0.65, -0.74, 0.21]}, "turn", "stop"],
+              [10, "rest", "turn", "swap_lead", "stop"]
+            ]
           }
         },
         "patchouli": {
           "match": ["patchouli"],
-          "hair_chain_keys": {
-            "hand_right": {"group": "cheek_lock", "guide": {"sag": 0.50, "droop": 0.50, "keys": [[0.0, [0, 0]], [0.45, [3, 12]], [0.9, [4, 26]], [2.3, [4, 30]], [3.7, [4, 26]], [4.4, [2, 10]], [5.0, [0, 0]]]}}
+          "hat_tip": {"bone": "patchouli_bonnet", "hinge": 0.6, "keys": [[0, 0], [0.5, 0], [0.95, 4], [2.5, 4.5], [4.2, 4], [5.9, 5], [8.2, 4.5], [9.5, 4.5], [10, 0]]},
+          "wrap_keys": {
+            "group": "cheek_lock",
+            "keys": [
+              [0, "rest"],
+              [0.6, "rest", "stop"],
+              [1.55, {"tip": [15.4, 8.1, -7.6], "root": [0.72, 0.04, -0.7], "arrive": [-0.28, -0.81, 0.51]}, "turn", "swap_lead", "stop"],
+              [2.6, {"small": {"tip": [15.3, 1.8, 0.1], "root": [-0.23, 0.41, -0.88], "arrive": [-0.51, 0.03, 0.86]},
+               "normal": {"tip": [17.0, 2.7, -4.2], "root": [-0.2, 0.61, -0.76], "arrive": [-0.21, -0.7, 0.68]},
+               "big": {"tip": [19.1, 7.2, -5.3], "root": [0.37, 0.53, -0.76], "arrive": [0.38, -0.9, 0.2]}}, "turn", "stop"],
+              [8.2, {"small": {"tip": [15.3, 1.8, 0.1], "root": [-0.23, 0.41, -0.88], "arrive": [-0.51, 0.03, 0.86]},
+               "normal": {"tip": [17.0, 2.7, -4.2], "root": [-0.2, 0.61, -0.76], "arrive": [-0.21, -0.7, 0.68]},
+               "big": {"tip": [19.1, 7.2, -5.3], "root": [0.37, 0.53, -0.76], "arrive": [0.38, -0.9, 0.2]}}, "stop"],
+              [8.95, {"tip": [15.8, 7.4, -8.3], "root": [0.82, 0.1, -0.53], "arrive": [-0.18, -0.93, 0.33]}, "turn", "stop"],
+              [10, "rest", "turn", "swap_lead", "stop"]
+            ]
           }
         },
         "predator": {
           "match": ["remilia", "flandre"],
+          "yaw_keys": [[0, 0], [0.25, 0], [0.9, -14], [2.5, 6], [8.2, 6], [8.9, -8], [10, 0]],
           "predator_wings": {
-            "gather_yaw": 48.0,
-            "gather_roll": 8.0,
-            "gather_pitch": -4.0,
-            "breath_yaw": 3.0,
-            "breath_roll": 2.0,
-            "relax_yaw": 4.0,
-            "relax_roll": 2.0,
-            "crystal_lag": 0.14
+            "crystal_lag": 0.14,
+            "embrace_keys": {
+              "small": [[0, [0, 0, 0]], [0.6, [0, 0, 0]], [0.95, [0, -9, 6]], [1.6, [0, 24.0, 30]], [2.05, [0, 40, 28]], [2.6, [0, 40, 8]], [4.2, [0, 38, 10]], [5.9, [0, 41, 7]], [8.2, [0, 39, 8]], [8.8, [0, 28.0, 24]], [10, [0, 0, 0]]],
+              "normal": [[0, [0, 0, 0]], [0.6, [0, 0, 0]], [0.95, [0, -9, 6]], [1.6, [0, 25.2, 55]], [2.05, [0, 42, 53]], [2.6, [0, 42, 33]], [4.2, [0, 40, 35]], [5.9, [0, 43, 32]], [8.2, [0, 41, 33]], [8.8, [0, 29.4, 49]], [10, [0, 0, 0]]],
+              "big": [[0, [0, 0, 0]], [0.6, [0, 0, 0]], [0.95, [0, -9, 6]], [1.6, [0, 25.2, 70]], [2.05, [0, 42, 68]], [2.6, [0, 42, 48]], [4.2, [0, 40, 50]], [5.9, [0, 43, 47]], [8.2, [0, 41, 48]], [8.8, [0, 29.4, 64]], [10, [0, 0, 0]]]
+            },
+            "far_keys": [[0, [0, 0, 0]], [1.4, [0, 5, 8]], [2.6, [0, 0, -3]], [8.2, [0, 0, -3]], [10, [0, 0, 0]]]
+          }
+        },
+        "reimu": {
+          "match": ["reimu", "reimu_face"],
+          "wrap_keys": {
+            "group": "sideburn",
+            "keys": [
+              [0, "rest"],
+              [0.6, "rest", "stop"],
+              [1.55, {"tip": [13.5, 10.7, -6.8], "root": [0.96, 0.03, -0.29], "arrive": [0.02, -0.99, 0.14]}, "turn", "swap_lead", "stop"],
+              [2.6, {"small": {"tip": [13.3, 1.4, -2.8], "root": [-0.37, 0.93, 0.04], "arrive": [-0.12, -0.83, 0.54]},
+               "normal": {"tip": [15.6, 3.1, -4.1], "root": [0.73, -0.67, -0.15], "arrive": [-0.07, -0.8, 0.59]},
+               "big": {"tip": [16.5, 6.6, -4.5], "root": [0.05, -0.37, -0.93], "arrive": [-0.79, -0.38, -0.48]}}, "turn", "stop"],
+              [8.2, {"small": {"tip": [13.3, 1.4, -2.8], "root": [-0.37, 0.93, 0.04], "arrive": [-0.12, -0.83, 0.54]},
+               "normal": {"tip": [15.6, 3.1, -4.1], "root": [0.73, -0.67, -0.15], "arrive": [-0.07, -0.8, 0.59]},
+               "big": {"tip": [16.5, 6.6, -4.5], "root": [0.05, -0.37, -0.93], "arrive": [-0.79, -0.38, -0.48]}}, "stop"],
+              [8.95, {"tip": [14.0, 8.6, -7.0], "root": [0.83, -0.25, -0.5], "arrive": [-0.25, -0.97, -0.03]}, "turn", "stop"],
+              [10, "rest", "turn", "swap_lead", "stop"]
+            ]
+          }
+        },
+        "reimu_deibu": {
+          "match": ["reimu_deibu"],
+          "wrap_keys": {
+            "group": "sideburn",
+            "keys": [
+              [0, "rest"],
+              [0.6, "rest", "stop"],
+              [1.55, {"tip": [12.6, 10.3, -6.6], "root": [0.96, 0.03, -0.29], "arrive": [0.02, -0.99, 0.14]}, "turn", "swap_lead", "stop"],
+              [2.6, {"small": {"tip": [12.8, 2.0, -2.9], "root": [-0.44, 0.89, 0.11], "arrive": [0.18, -0.75, 0.64]},
+               "normal": {"tip": [14.7, 3.7, -4.0], "root": [0.95, -0.24, -0.22], "arrive": [0.3, -0.81, 0.5]},
+               "big": {"tip": [15.7, 7.4, -5.1], "root": [0.47, -0.12, -0.87], "arrive": [0.77, -0.53, 0.37]}}, "turn", "stop"],
+              [8.2, {"small": {"tip": [12.8, 2.0, -2.9], "root": [-0.44, 0.89, 0.11], "arrive": [0.18, -0.75, 0.64]},
+               "normal": {"tip": [14.7, 3.7, -4.0], "root": [0.95, -0.24, -0.22], "arrive": [0.3, -0.81, 0.5]},
+               "big": {"tip": [15.7, 7.4, -5.1], "root": [0.47, -0.12, -0.87], "arrive": [0.77, -0.53, 0.37]}}, "stop"],
+              [8.95, {"tip": [13.1, 8.4, -6.8], "root": [0.83, -0.25, -0.5], "arrive": [-0.25, -0.97, -0.03]}, "turn", "stop"],
+              [10, "rest", "turn", "swap_lead", "stop"]
+            ]
           }
         }
       },
-      "lore": "Project design (MD-35 侧发拢抱): when a cowed pet's own young comes to comfort her on her right side (+X), she leans in, gathers it against her cheek with her species' appendage (Marisa 7-bone braid, Reimu 6-bone cuffed sideburn, Patchouli 6-bone cheek lock, Remilia/Flandre wing), holds with slow calm breathing, and releases gently. Forms without articulated hair/wings lean with cheek and body only. Pitch + roll <= 8 deg.",
-      "triggers": ["kin comfort receive, young on parent's right (+X)"]
+      "lore": "Project design (MD-35, user 2026-12-21): a cowed parent holds her own young while it presses to her (kin_nestle). One slow arc over the ten seconds of the embrace (WoundComfort.CONTACT_TICKS), never repeated: she turns to the young at her side, draws up a little to make room, reaches out the limb of that side in front of herself (Marisa's braid, Reimu's sideburn, Patchouli's cheek lock, the predators' wing from behind), brings it down round the front and far side of the young's head as she leans in and both bodies give, breathes twice with it, then lets go the way she reached. The limb goes in front of the young's head, so it crosses no hat or bonnet whatever species the young is; a hat of her own is tipped up by the young under its brim. A form without such a limb on that side leans in with cheek and body. The body, wing or lock poses that depend on the young's size are keyed for small, normal and big (clips *_small, *_big; family/KinEmbrace picks).",
+      "triggers": ["a cowed parent held by its own young on its right (+X), WoundComfort RIGHT"]
+    },
+    "kin_hug_right_small": {
+      "base": "kin_hug_right",
+      "label": "侧发拢抱（幼小子油在右）",
+      "requires": ["hug_limb"],
+      "partner": "small",
+      "lore": "kin_hug_right round a young under about 0.38 of her size.",
+      "triggers": ["kin_hug_right, small young"]
+    },
+    "kin_hug_right_big": {
+      "base": "kin_hug_right",
+      "label": "侧发拢抱（大子油在右）",
+      "requires": ["hug_limb"],
+      "partner": "big",
+      "lore": "kin_hug_right round a young over about 0.58 of her size: the limb lies across the front of its head.",
+      "triggers": ["kin_hug_right, big young"]
     },
     "kin_hug_left": {
       "base": "kin_hug_right",
       "label": "侧发拢抱（子油在左）",
       "side": -1,
+      "lore": "Mirror of kin_hug_right for a young on her left (-X). Marisa has no braid there and holds it with cheek and body.",
+      "triggers": ["a cowed parent held by its own young on its left (-X), WoundComfort LEFT"]
+    },
+    "kin_hug_left_small": {
+      "base": "kin_hug_right_small",
+      "label": "侧发拢抱（幼小子油在左）",
+      "requires": ["hug_limb_left"],
+      "side": -1,
+      "lore": "Mirror of kin_hug_right_small.",
+      "triggers": ["kin_hug_left, small young"]
+    },
+    "kin_hug_left_big": {
+      "base": "kin_hug_right_big",
+      "label": "侧发拢抱（大子油在左）",
+      "requires": ["hug_limb_left"],
+      "side": -1,
+      "lore": "Mirror of kin_hug_right_big.",
+      "triggers": ["kin_hug_left, big young"]
+    },
+    "kin_nestle_left": {
+      "label": "贴进怀里（亲油在左）",
+      "duration": 10.0,
+      "sample_seconds": 0.08,
+      "loop": false,
+      "requires": ["all"],
+      "side": -1,
+      "height_keys": [[0, 1], [0.4, 0.97], [0.8, 1.03], [1.6, 0.99], [2.5, 0.93], [3.1, 0.95], [8.3, 0.95], [9.1, 1.02], [10, 1]],
+      "breaths": [[3.1, 5.4, 0.025], [5.5, 7.8, 0.025]],
+      "pitch_keys": [[0, 0], [0.7, 3], [1.6, 2], [2.5, -1], [8.2, -1], [9.0, 4], [10, 3]],
+      "yaw_keys": [[0, 0], [0.7, -18], [2.5, -12], [4.4, -12], [4.8, -6], [5.2, -14], [5.6, -7], [6.1, -12], [8.2, -12], [9.0, -20], [10, -14]],
+      "roll_keys": [[0, 0], [0.7, -4], [2.5, -8], [4.2, -9.2], [5.9, -7.5], [7.4, -9], [8.2, -8], [9.4, -2], [10, 0]],
+      "sway_keys": [[0, 0], [0.7, 0.06], [1.3, 0.05], [2.5, 0.1], [8.2, 0.1], [9.6, 0]],
+      "faces": [[0, 2.4, "teary"], [2.4, 10, "closed_smile"]],
       "variants": {
-        "reimu": {
-          "match": ["reimu", "reimu_face", "reimu_deibu"],
-          "hair_chain_keys": {
-            "hand_left": {"group": "sideburn", "guide": {"sag": 0.35, "droop": 0.42, "keys": [[0.0, [0, 0]], [0.45, [22, 10]], [0.9, [10, 34]], [2.3, [11, 38]], [3.7, [10, 34]], [4.4, [14, 14]], [5.0, [0, 0]]]}}
-          }
-        },
-        "patchouli": {
-          "match": ["patchouli"],
-          "hair_chain_keys": {
-            "hand_left": {"group": "cheek_lock", "guide": {"sag": 0.50, "droop": 0.50, "keys": [[0.0, [0, 0]], [0.45, [3, 12]], [0.9, [4, 26]], [2.3, [4, 30]], [3.7, [4, 26]], [4.4, [2, 10]], [5.0, [0, 0]]]}}
-          }
-        },
-        "predator": {
-          "match": ["remilia", "flandre"],
-          "predator_wings": {
-            "gather_yaw": 48.0,
-            "gather_roll": 8.0,
-            "gather_pitch": -4.0,
-            "breath_yaw": 3.0,
-            "breath_roll": 2.0,
-            "relax_yaw": 4.0,
-            "relax_roll": 2.0,
-            "crystal_lag": 0.14
-          }
+        "marisa": {
+          "match": ["marisa", "marisa_face", "marisa_tsumuri", "marisa_sparse", "marisa_kotatsu"],
+          "hat_tip": {"hinge": 0.6, "keys": [[0, 0], [0.7, 5], [1.6, 6], [2.5, 9], [4.2, 10], [5.9, 8], [8.2, 9], [9.6, 0]]}
         }
       },
-      "lore": "Mirror of kin_hug_right for a young on the parent's left (-X). Marisa has no braid on her left side so she uses her cheek and body only (no fake second braid).",
-      "triggers": ["kin comfort receive, young on parent's left (-X)"]
+      "lore": "Project design (MD-35): the young's side of kin_hug on the same clock: it squeezes in under its parent's cheek, is pressed low as the limb comes down round it, rubs its cheek against her once, breathes with her and looks up at her when she lets go. side -1: the parent is toward its own left.",
+      "triggers": ["a young pressed to its cowed parent, the parent on its left (WoundComfort RIGHT)"]
+    },
+    "kin_nestle_right": {
+      "base": "kin_nestle_left",
+      "label": "贴进怀里（亲油在右）",
+      "side": 1,
+      "lore": "Mirror of kin_nestle_left for a parent toward its right.",
+      "triggers": ["a young pressed to its cowed parent, the parent on its right (WoundComfort LEFT)"]
     },
     "comfort_lick": {
       "label": "担心地舔舐安抚",
@@ -9215,7 +9301,13 @@
     "offer_bite",
     "comfort_lick",
     "kin_hug_right",
+    "kin_hug_right_small",
+    "kin_hug_right_big",
     "kin_hug_left",
+    "kin_hug_left_small",
+    "kin_hug_left_big",
+    "kin_nestle_left",
+    "kin_nestle_right",
     "hop_leg",
     "rain_huddle_left",
     "rain_huddle_right",

@@ -1246,27 +1246,15 @@ def clip_shake(action, t, c, height):
     return s, r, lift, shift
 
 
-@clip('kin_hug_left', 'kin_hug_right')
+@clip('kin_hug_right', 'kin_nestle_left')
 def clip_kin_hug(action, t, c, height):
-    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
-    d, side = c['duration'], c['side']
-    g, rel = c['gather'], c['release']
-    # Project design (MD-35): cowed parent leans gently toward her comforting child on `side` (+1: +X right, -1: -X left),
-    # holds pressed with slow calm breathing and one tiny comforting sway, then eases smoothly back to upright rest.
-    if t < g:
-        press = smooth(t / g)
-    elif t <= d - rel:
-        press = 1.0
-    else:
-        press = 1.0 - smooth((t - (d - rel)) / rel)
-    hold_q = min(1., max(0., (t - g) / max(1e-6, d - g - rel)))
-    breath = math.sin(math.pi * hold_q) ** 2 * press
-    sway = math.sin(2 * math.pi * hold_q) * bump(hold_q)
-    k, wide = c['squash'] * press, c['widen'] * press
-    s = [1 + wide, 1 - k + c['breath'] * breath, 1 + .4 * wide]
-    r = [c['lean'] * press, 0., -side * (c['roll'] * press + c['sway_roll'] * sway)]
-    shift[0] = side * (c['slide'] * height * press + c['sway_shift'] * height * sway)
-    return s, r, lift, shift
+    # Project design (MD-35): a cowed parent holds her own young against her cheek, and the young pressing to her (kin_nestle). The body
+    # is authored by the keyed channels for a partner on model +X and mirrored for a partner on -X; `breaths` are slow swells
+    # [start, end, share of the height] that both bodies of a pair keep on one clock. The limb that goes round the young is `wrap_keys`.
+    s, r, lift, shift = height_keys(action, t, c, height)
+    for a, b, amount in c.get('breaths', []):
+        q = amount*bump((t-a)/(b-a)); s = [s[0]*(1+.4*q), s[1]*(1+q), s[2]*(1+.4*q)]
+    return s, [r[0], c['side']*r[1], c['side']*r[2]], lift, [c['side']*shift[0], shift[1]]
 
 
 @clip('rain_huddle_left', 'rain_huddle_right')
@@ -2215,7 +2203,7 @@ def _braid_keys_used(c, name, cfg):
     """The compiled payload reads braid_keys.py: its authored keys, a hair chain, a mood display, a lock
     flourish, or (for a front-lock model) a hand-rooted gesture the lock arc gate measures."""
     flourish = cfg['flourishes']
-    return (BRAID_KEYS['authored'](c) or 'hair_chain_keys' in c or 'appendage_keys' in c or 'display' in c
+    return (BRAID_KEYS['authored'](c) or 'hair_chain_keys' in c or 'wrap_keys' in c or 'appendage_keys' in c or 'display' in c
             or any(name in flourish[k]['clips'] for k in ('braid_wave', 'sideburn_piko', 'lock_arc', 'lock_tremble'))
             or name in ('boat_gather', 'boat_drink'))
 
@@ -2423,6 +2411,26 @@ def hair_chain_tracks(model, samples, c, cfg):
         for b in chain:
             tracks.append({'bone': b, 'channel': 'rotation', 'keys': rows[b]})
     return tracks
+
+
+def wrap_chain(model, c):
+    """The chain that goes round the partner of a `wrap_keys` clip: (root bone name, its spec), or None when this body has no
+    such limb on the partner's side (Marisa's only braid is on her right)."""
+    if 'wrap_keys' not in c: return None
+    bone = 'hand_right' if c['side'] > 0 else 'hand_left'; spec = c['wrap_keys']
+    return (bone, spec) if appendage_group(model, bone)[1] == spec['group'] else None
+
+
+def wrap_tracks(model, name, samples, root_tracks, c):
+    """The limb of a `wrap_keys` clip laid round its partner by key poses (braid_keys.tracks), authored on +X in the model
+    frame, where the partner stands still, and mirrored for a partner on -X. A key pose that depends on the size of the partner
+    is authored for each size ({"small", "normal", "big"}); the clip's `partner` names its own."""
+    wrap = wrap_chain(model, c)
+    if wrap is None: return []
+    bone, spec = wrap; keys = [[k[0], k[1] if k[1] == 'rest' else k[1].get(c['partner'], k[1]), *k[2:]] for k in spec['keys']]
+    if c['side'] < 0: keys = BRAID_KEYS['mirrored'](keys)
+    return BRAID_KEYS['tracks'](model, name, {'rest_frame': 'head', 'braid_keys': keys}, samples,
+                                root_tracks, TOOLS['palette'], None if spec['group'] == 'braid_chain' else bone)
 
 
 def appendage_tracks(model, samples, c):
@@ -2888,6 +2896,19 @@ def headwear_press_tracks(model, samples, c):
     return tracks
 
 
+def hat_tip_tracks(model, samples, c, height):
+    """`hat_tip`: the worn hat tipped up on the side of the partner by the partner's own head and hat under its brim. `keys` are
+    degrees (times a form's own `gain`, for a lower hanging hat), `hinge` the half width of the crown it sits on (share of the body
+    height): it tips over the far edge of the crown, which keeps the far brim off her hair and face."""
+    if 'hat_tip' not in c: return []
+    bone = next(i for i, b in enumerate(model['bones']) if b['name'] == c['hat_tip'].get('bone', 'hat_follow')); hinge = c['hat_tip']['hinge']*height
+    gain = c['hat_tip'].get('gain', {}).get(model['id'], 1.)
+    turn = [(round(t, 8), gain*keyed(t, c['hat_tip']['keys'])) for t in samples]
+    return [{'bone': bone, 'channel': 'rotation', 'keys': [[t, 0., 0., round(c['side']*a, 5)] for t, a in turn]},
+            {'bone': bone, 'channel': 'position', 'keys': [[t, round(-c['side']*hinge*(1-math.cos(math.radians(a))), 5),
+                                                            round(hinge*math.sin(math.radians(a)), 5), 0.] for t, a in turn]}]
+
+
 def predator_wing_tracks(model, action, samples, c, height=9.6):
     """Articulated wing and crystal tracks for predator species (Remilia/Flandre) when declared by `predator_wings`."""
     pw = c.get('predator_wings')
@@ -3004,26 +3025,10 @@ def predator_wing_tracks(model, action, samples, c, height=9.6):
                 pitch = base_pitch + (pitch_k - fold_p0)
                 return [pitch, sign * yaw, sign * roll]
             return [pitch_k, sign * (yaw_k - open_delta), sign * (roll_k + roll_delta)]
-        if action in ('kin_hug_left', 'kin_hug_right'):
-            d_h, g, rel, side = c['duration'], c['gather'], c['release'], c['side']
-            tm = t % d_h if loop else t
-            if tm < g:
-                sweep = smooth(tm / g)
-            elif tm <= d_h - rel:
-                sweep = 1.0
-            else:
-                sweep = 1.0 - smooth((tm - (d_h - rel)) / rel)
-            hold_q = min(1., max(0., (tm - g) / max(1e-6, d_h - g - rel)))
-            breath = math.sin(math.pi * hold_q) ** 2 * sweep
-            if sign == side:
-                yaw_rel = base_yaw + (pw['gather_yaw'] + pw.get('breath_yaw', 0.0) * breath) * sweep
-                roll = base_roll + (pw['gather_roll'] + pw.get('breath_roll', 0.0) * breath) * sweep
-                pitch = base_pitch + pw['gather_pitch'] * sweep
-            else:
-                yaw_rel = base_yaw + pw.get('relax_yaw', 0.0) * sweep
-                roll = base_roll + pw.get('relax_roll', 0.0) * sweep
-                pitch = base_pitch
-            return [pitch, sign * yaw_rel, sign * roll]
+        if 'embrace_keys' in pw:  # degrees off the resting wings: the wing on the partner's side covers it (by its size), the other only eases
+            keys = pw['embrace_keys'][c['partner']] if sign == c['side'] else pw['far_keys']
+            turn = [keyed(t, [(k, v[axis]) for k, v in keys]) for axis in range(3)]
+            return [base_pitch+turn[0], sign*(base_yaw+turn[1]), sign*(base_roll+turn[2])]
         if action == 'rump_dance':
             asym = dance_sway(t, c)
             beat = abs(asym)
@@ -3182,7 +3187,8 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
             continue
         carry_pose=name in ('boat_carry_young','boat_be_carried','boat_prepare_carry','boat_release_carry')
         # Contact preparation uses exact server-tick samples; extra keys also bound sub-tick floor drift.
-        d = c['duration']; n = math.ceil(d/(min(.01,cfg['sample_seconds']) if carry_pose else cfg['sample_seconds'])); samples = [d*i/n for i in range(n+1)]
+        d = c['duration']; step = c.get('sample_seconds', cfg['sample_seconds'])  # a long slow clip may be sampled wider
+        n = math.ceil(d/(min(.01, step) if carry_pose else step)); samples = [d*i/n for i in range(n+1)]
         carry_floor=min(model['vertices'][(p['start']+i)*8+1] for p in model['parts'] if not p.get('anatomy') and not p['name'].startswith('puff_') for i in range(p['count'])) if carry_pose else 0
         folded = []
         support_height = ground
@@ -3212,14 +3218,16 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
             supine_braid(model, name, samples, tracks, c, height)
         tracks += flourish_tracks(model, name, samples, cfg, c)+family_braid_tracks(model, name, samples, keys, root, hat, c)
         tracks += predator_wing_tracks(model, name, samples, c, height)
-        tracks += headwear_press_tracks(model, samples, c)
+        tracks += headwear_press_tracks(model, samples, c)+hat_tip_tracks(model, samples, c, height)
         tracks += rump_dance_tracks(model, samples, c, height)
         if c.get('rump_dance'): lift_to_posed_skin(model, samples, tracks, keys)
         tracks += push_tracks(model, c, height)
         tracks += appendage_tracks(model, samples, c)
         tracks += hair_chain_tracks(model, samples, c, cfg)
+        tracks += wrap_tracks(model, name, samples, tracks, c)
         apply_rump_braid_follow(model, samples, tracks, c, height)
-        lock_arc_gate(model, name, samples, tracks, c)
+        wrap = wrap_chain(model, c)
+        if wrap is None: lock_arc_gate(model, name, samples, tracks, c)  # a lock laid round a partner rests on it, it does not hang
         if 'body_hull_gate' in c: body_hull_gate(model, name, samples, tracks, c)
         fields = {}
         if BRAID_KEYS['authored'](c):
@@ -3236,7 +3244,10 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
             tip = BRAID_KEYS['tip_track'](model, samples, tracks, TOOLS['palette'])
             BRAID_KEYS['continuity'](model, name, tracks)
             fields['tip'] = tip
-        if 'appendage_keys' in c or 'hair_chain_keys' in c:
+        if wrap is not None:
+            if wrap[1]['group'] == 'braid_chain': fields['tip'] = BRAID_KEYS['tip_track'](model, samples, tracks, TOOLS['palette'])
+            appendage_gate(model, name, samples, tracks, {**c, 'hair_chain_keys': dict([wrap])}, height, TOOLS['palette'])
+        elif 'appendage_keys' in c or 'hair_chain_keys' in c:
             appendage_gate(model, name, samples, tracks, c, height, TOOLS['palette'])
         out[name] = {'duration': d, 'loop': c['loop'], 'tracks': tracks,
                      'expression_spans': faces(cfg, c, ident), 'expression_yield': cfg['expression_yield'], **fields}
@@ -3315,7 +3326,8 @@ def export_family(family, prune_only=False, check=False):
             # A clip whose braid this model lays by key poses keeps them; the follow would replace its chain root.
             follow=dict(contact_cfg['braid_follow'],actions=[name for name in cfg['braid_follow'] if name in names and name in authored
                                                              and not BRAID_KEYS['authored'](variant(cfg['clips'][name],ident))
-                                                             and 'hair_chain_keys' not in variant(cfg['clips'][name],ident)])
+                                                             and 'hair_chain_keys' not in variant(cfg['clips'][name],ident)
+                                                             and wrap_chain(model, variant(cfg['clips'][name],ident)) is None])
             authored.update(contact_author['braid_follow'](model,dict(contact_cfg,braid_follow=follow),authored))
         authored=contact_author['finish_chain'](model,contact_cfg,authored,set(TOOLS['EXPORT_CLIPS']))
         if include_birth:

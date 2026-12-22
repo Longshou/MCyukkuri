@@ -9,11 +9,13 @@ import io.github.longshou.mcyukkuri.family.BirthStaging;
 import io.github.longshou.mcyukkuri.family.FamilyFeedingContact;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.KinComfort;
+import io.github.longshou.mcyukkuri.family.KinEmbrace;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.MouthGates;
 import io.github.longshou.mcyukkuri.motor.SideContact;
+import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.settlement.SettlementSeasons;
@@ -25,12 +27,16 @@ import io.github.longshou.mcyukkuri.family.CareScan;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.ExpressionClips;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
@@ -81,7 +87,10 @@ public final class WoundComfort implements CareGoal.Work {
     /** A lick broken off by a fresh fright starts over once the hurt one settles, this many times. */
     private static final int RETRIES = 2;
 
-    private enum KinSide { RIGHT, LEFT, FRONT }
+    /** Pressed to its parent's side, the young may be nudged this far (blocks) off its stand before it steps back to it. */
+    private static final double NUDGED = .1;
+    /** Contact ticks after which the held parent's tears give way for good: her limb is round the young and she has breathed out. */
+    private static final int HELD_TICKS = 80;
 
     private static final class Session {
         final YukkuriEntity licker, victim;
@@ -90,11 +99,14 @@ public final class WoundComfort implements CareGoal.Work {
         final boolean kin;
         final float warmth;
         final int easedAtOpen, lengthAtOpen;
-        /** For a child comforting its cowed parent (MD-35): which side of the parent it presses against (falling back to FRONT in a corner), its latched facing, tried sides, and when contact began. */
-        KinSide kinSide = KinSide.RIGHT;
-        int triedSides;
-        final float kinYaw;
-        long contactStartTick;
+        /**
+         * The young of a cowed parent presses to her side (MD-35): which one, those already tried (FRONT, the lick to her face, is always
+         * left), the way the two face, hers when she takes it in, and the tick the pressing began.
+         */
+        KinEmbrace.Side side = KinEmbrace.Side.FRONT;
+        final EnumSet<KinEmbrace.Side> tried = EnumSet.noneOf(KinEmbrace.Side.class);
+        float yaw;
+        long contactSince;
         int elapsed, contact, apart, calm, waited, retries;
         boolean ended;
         /** The meeting's result, written once when it ends and read by each body on its own tick. */
@@ -114,11 +126,8 @@ public final class WoundComfort implements CareGoal.Work {
             warmth = kin ? KinComfort.warmth(licker.life().personality().attachment(), victim.life().personality().attachment()) : 0;
             easedAtOpen = victim.mind().feeling().easedByKin();
             lengthAtOpen = victim.mind().feeling().courseLength();
-            kinYaw = kin ? victim.yBodyRot : 0f;
-            if (kin) {
-                kinSide = pickKinSide(licker, victim, kinYaw, 0);
-                triedSides = 1 << kinSide.ordinal();
-            }
+            yaw = victim.yBodyRot;
+            if (kin) side = pickSide(this);
         }
     }
 
@@ -148,62 +157,41 @@ public final class WoundComfort implements CareGoal.Work {
 
     /** While its own young presses to it after the owner's discipline: how close the pair is (0 otherwise); the course runs faster by it. */
     public float kinWarmth() { return receiving() && session.kin && inContact() ? session.warmth : 0; }
-    /** Side-hair hug clip for the cowed parent while held by her own young on either side, or null otherwise (MD-35). */
-    public String kinHugClip() {
-        if (!receiving() || !session.kin || !inContact() || session.kinSide == KinSide.FRONT) return null;
-        return session.kinSide == KinSide.RIGHT ? "kin_hug_right" : "kin_hug_left";
+    /** The clip of the side embrace this body plays while the two are pressed together (MD-35): the parent holding, the young held. Null otherwise. */
+    public String embraceClip() {
+        if (!active() || !session.kin || session.contact == 0) return null;
+        return licking() ? KinEmbrace.nestle(session.side) : KinEmbrace.hug(session.side, size(session), clipsOf(entity));
     }
-    /** Server tick when the active comfort contact started. */
-    public long contactStartTick() { return active() ? session.contactStartTick : 0; }
-    private static KinSide pickKinSide(YukkuriEntity child, YukkuriEntity parent, float yaw, int tried) {
-        String id = parent.subspecies().assetId();
-        boolean preferRight;
-        if (id.equals("marisa") || id.equals("marisa_face") || id.equals("marisa_tsumuri")) {
-            // Marisa's single braid hangs on her +X (right) side: prefer it, falling back to left then front.
-            preferRight = true;
-        } else {
-            Vec3 r = SideContact.beside(child, parent, yaw, true);
-            Vec3 l = SideContact.beside(child, parent, yaw, false);
-            preferRight = child.distanceToSqr(r) <= child.distanceToSqr(l);
+    /** The tick the two bodies of the session began to touch; both play the embrace on it. */
+    public long contactSince() { return active() ? session.contactSince : 0; }
+
+    private static double size(Session s) {
+        return (double) s.licker.growthScale() * s.licker.getScale() / (s.victim.growthScale() * s.victim.getScale());
+    }
+    private static Predicate<String> clipsOf(YukkuriEntity body) { return clip -> ExpressionClips.hasClip(body.assetId(), clip); }
+
+    /** The next side with level floor the young can walk to: first the one where her braid, lock or wing reaches round it, else the nearer one. */
+    private static KinEmbrace.Side pickSide(Session s) {
+        boolean right = KinEmbrace.gathers(KinEmbrace.Side.RIGHT, clipsOf(s.victim)), left = KinEmbrace.gathers(KinEmbrace.Side.LEFT, clipsOf(s.victim));
+        if (right == left) right = s.licker.distanceToSqr(stand(s, KinEmbrace.Side.RIGHT)) <= s.licker.distanceToSqr(stand(s, KinEmbrace.Side.LEFT));
+        for (var side : right ? List.of(KinEmbrace.Side.RIGHT, KinEmbrace.Side.LEFT) : List.of(KinEmbrace.Side.LEFT, KinEmbrace.Side.RIGHT)) {
+            if (!s.tried.add(side)) continue;
+            var stand = stand(s, side);
+            if (Math.abs(stand.y - s.victim.getY()) < .1 && SurfaceApproach.supported(s.licker, stand) && SurfaceApproach.canApproach(s.licker, stand))
+                return side;
         }
-        KinSide[] order = preferRight
-                ? new KinSide[]{KinSide.RIGHT, KinSide.LEFT}
-                : new KinSide[]{KinSide.LEFT, KinSide.RIGHT};
-        for (KinSide side : order) {
-            if ((tried & (1 << side.ordinal())) != 0) continue;
-            Vec3 spot = sideSpot(child, parent, yaw, side == KinSide.RIGHT);
-            if (SurfaceApproach.supported(child, spot) && SurfaceApproach.canApproach(child, spot)) return side;
-        }
-        return KinSide.FRONT;
+        return KinEmbrace.Side.FRONT;
     }
-    private static boolean switchKinSide(Session s) {
-        if (s.kinSide == KinSide.FRONT) return false;
-        KinSide next = pickKinSide(s.licker, s.victim, s.kinYaw, s.triedSides);
-        if ((s.triedSides & (1 << next.ordinal())) != 0) return false;
-        s.kinSide = next;
-        s.triedSides |= 1 << next.ordinal();
-        GameplayLog.event(s.licker, "kin", "comfort side fallback child={} parent={} side={}",
-                s.licker.getId(), s.victim.getId(), next.name().toLowerCase(Locale.ROOT));
-        return true;
+    /** That side cannot be reached after all: the other one, then her face. */
+    private void nextSide(Session s) {
+        approach.stop();
+        s.side = pickSide(s);
+        GameplayLog.event(s.licker, "kin", "comfort side fallback child={} parent={} side={}", s.licker.getId(), s.victim.getId(), s.side.id);
     }
-    private static String hairWrapKind(YukkuriEntity parent, KinSide side) {
-        if (side == KinSide.FRONT) return "front";
-        return switch (parent.subspecies().assetId()) {
-            case "marisa", "marisa_face", "marisa_tsumuri" -> side == KinSide.RIGHT ? "braid" : "body";
-            case "reimu", "reimu_face", "reimu_deibu" -> "sideburn";
-            case "patchouli" -> "cheek_lock";
-            case "remilia", "flandre" -> "wing";
-            default -> "body";
-        };
-    }
-    private static Vec3 sideSpot(YukkuriEntity child, YukkuriEntity parent, float yaw, boolean right) {
-        Vec3 raw = SideContact.beside(child, parent, yaw, right);
-        Vec3 floored = SurfaceApproach.floor(child, raw);
-        return floored != null ? floored : raw;
-    }
-    private static Vec3 kinSpot(Session s) {
-        if (s.kinSide == KinSide.FRONT) return FamilyFeedingContact.approachSpot(s.licker, s.victim);
-        return sideSpot(s.licker, s.victim, s.kinYaw, s.kinSide == KinSide.RIGHT);
+    private static Vec3 stand(Session s, KinEmbrace.Side side) {
+        Vec3 raw = SideContact.embrace(s.licker, s.victim, s.yaw, side == KinEmbrace.Side.RIGHT);
+        Vec3 floor = SurfaceApproach.floor(s.licker, raw);
+        return floor != null ? floor : raw;
     }
 
     public boolean active() { return session != null && !session.ended; }
@@ -281,6 +269,7 @@ public final class WoundComfort implements CareGoal.Work {
         var licker = s.licker;
         if (!s.victimJoined) {
             s.victimJoined = true;
+            s.yaw = entity.yBodyRot;
             entity.life().personality().protectRelation(licker.getUUID());
             entity.social().stop();
             if (entity.family().yieldsToComfort()) entity.family().stopGoal();
@@ -303,6 +292,7 @@ public final class WoundComfort implements CareGoal.Work {
             entity.mind().soothe(1, "pet");
         }
         s.easedSteps = steps;
+        if (s.kin && s.contact >= HELD_TICKS) entity.mind().feeling().heldByKin();
     }
 
     /** This body lets go of its own part of a session that ended (the other side does the same on its own tick). */
@@ -648,9 +638,11 @@ public final class WoundComfort implements CareGoal.Work {
 
     private boolean touching(Session s) {
         if (!s.licker.onGround() || !s.victim.onGround()) return false;
-        if (s.kin && s.kinSide != KinSide.FRONT) {
-            var spot = kinSpot(s);
-            return s.licker.position().subtract(spot).horizontalDistance() <= 0.45;
+        if (s.side != KinEmbrace.Side.FRONT) {
+            var stand = stand(s, s.side);
+            if (s.contact > 0) return s.licker.position().subtract(stand).horizontalDistance() <= NUDGED;
+            // They come together once: on the stand itself, the parent holding still for it, both turned the same way.
+            return s.victimJoined && GoTo.at(s.licker, stand, s.yaw) && Math.abs(Mth.wrapDegrees(s.yaw - s.victim.yBodyRot)) <= Face.FACE_ARRIVED;
         }
         return FamilyFeedingContact.mouthsMeet(s.licker, s.victim);
     }
@@ -660,7 +652,8 @@ public final class WoundComfort implements CareGoal.Work {
         if (!licking() || !valid()) { stop(); return; }
         var s = session;
         var victim = s.victim;
-        if (!s.kin || s.kinSide == KinSide.FRONT || s.contact == 0) entity.getLookControl().setLookAt(victim, 30, 30);
+        boolean beside = s.side != KinEmbrace.Side.FRONT;
+        if (!beside) entity.getLookControl().setLookAt(victim, 30, 30);
         if (frightened(victim)) {
             approach.stop();
             // It shrinks away: the kin is not one more thing to flee from. It waits where it can see it, and a lick it broke off starts
@@ -681,52 +674,71 @@ public final class WoundComfort implements CareGoal.Work {
         s.elapsed++;
         if (s.contact == 0 && (s.calm < s.settle || !touching(s))) {
             if (s.elapsed > APPROACH_LIMIT) { failed("approach_timeout stalled=" + s.stall); return; }
-            var spot = s.kin ? kinSpot(s) : FamilyFeedingContact.approachSpot(entity, victim);
-            if (spot == null) {
-                if (s.kin && switchKinSide(s)) { approach.stop(); return; }
-                failed("no_reachable_meeting");
-                return;
-            }
+            if (beside) { walkToSide(s); return; }
+            var spot = FamilyFeedingContact.approachSpot(entity, victim);
+            if (spot == null) { failed("no_reachable_meeting"); return; }
             var route = approach.tick("comfort", entity, spot, .9, level().getGameTime() + APPROACH_LIMIT - s.elapsed,
                     () -> SurfaceApproach.arrived(entity, spot), victim);
-            if (route == IntentRunner.Result.DONE) {
-                if (s.kin && s.kinSide != KinSide.FRONT) SurfaceApproach.face(entity, s.kinYaw);
-                else FamilyFeedingContact.faceEachOther(entity, victim);
-            } else if (route != IntentRunner.Result.RUNNING) {
-                if (s.kin && switchKinSide(s)) { approach.stop(); return; }
-                failed("no_reachable_meeting");
-                return;
-            }
+            if (route == IntentRunner.Result.DONE) FamilyFeedingContact.faceEachOther(entity, victim);
+            else if (route != IntentRunner.Result.RUNNING) { failed("no_reachable_meeting"); return; }
             stalled(s, route == IntentRunner.Result.DONE ? SurfaceApproach.Result.ARRIVED : SurfaceApproach.Result.MOVING);
             return;
         }
         approach.stop();
-        SurfaceApproach.halt(entity);
-        if (s.kin && s.kinSide != KinSide.FRONT) SurfaceApproach.face(entity, s.kinYaw);
-        else FamilyFeedingContact.faceEachOther(entity, victim);
-        if (!touching(s)) {
+        boolean touching = touching(s);
+        // Nudged off her side it steps straight back to it; she goes on holding it meanwhile.
+        if (beside && !touching) SurfaceApproach.walkAgainst(entity, stand(s, s.side), victim, .9);
+        else SurfaceApproach.halt(entity);
+        if (!beside) FamilyFeedingContact.faceEachOther(entity, victim);
+        else if (touching) SurfaceApproach.face(entity, s.yaw);
+        if (!touching) {
             if (++s.apart > LOST_CONTACT) failed("contact_lost");
             return;
         }
         s.apart = 0;
         if(s.contact==0){
-            s.contactStartTick = level().getGameTime();
+            s.contactSince = level().getGameTime();
             GameplayLog.event(entity,"comfort","mouth contact started; victim={} elapsed={}",victim.getUUID(),s.elapsed);
         }
         // The young presses its cheek beside its parent and she gathers it in with her species' hair, braid, wing or body (MD-35).
         if (s.kin && s.contact == 0) {
             // Pressed to her, the young stays; she takes it in, still shaken (priority 2: the two take turns).
             entity.speak("kin_comfort_pressed");
-            String wrap = hairWrapKind(victim, s.kinSide);
-            String parentClip = s.kinSide == KinSide.FRONT ? "none" : (s.kinSide == KinSide.RIGHT ? "kin_hug_right" : "kin_hug_left");
-            GameplayLog.event(entity, "kin", "embrace child={} parent={} warmth={} rate={} child_clip={} parent_clip={} side={} hair_wrap={}", entity.getId(),
-                    victim.getId(), Math.round(s.warmth * 100) / 100.0, KinComfort.rate(s.warmth), Behaviors.COMFORT_LICK, parentClip,
-                    s.kinSide.name().toLowerCase(Locale.ROOT), wrap);
+            GameplayLog.event(entity, "kin", "embrace child={} parent={} warmth={} rate={} side={} child_clip={} parent_clip={}", entity.getId(),
+                    victim.getId(), Math.round(s.warmth * 100) / 100.0, KinComfort.rate(s.warmth), s.side.id,
+                    beside ? KinEmbrace.nestle(s.side) : Behaviors.COMFORT_LICK,
+                    beside ? KinEmbrace.hug(s.side, size(s), clipsOf(victim)) : Behaviors.COMFORT_RECEIVE);
         }
         s.contact++;
-        if (s.contact % 30 == 1) BirthStaging.tears(entity);
+        // Held, it soon stops crying too.
+        if (s.contact % 30 == 1 && (!beside || s.contact < HELD_TICKS)) BirthStaging.tears(entity);
         if (s.contact % EASE_INTERVAL == 0) ease(victim);
         if (s.contact >= CONTACT_TICKS) complete();
+    }
+
+    /**
+     * To the parent's side: the stand lies against her body, so only her middle is kept off the route, and the last steps end on it
+     * exactly; there the young turns the way she faces and waits for her to hold still. A side it cannot reach gives way to the next.
+     */
+    private void walkToSide(Session s) {
+        var stand = stand(s, s.side);
+        double left = entity.position().subtract(stand).horizontalDistance();
+        SurfaceApproach.Result walked;
+        if (left > GoTo.CONTACT_ARRIVED) {
+            entity.getLookControl().setLookAt(s.victim, 30, 30);
+            var route = approach.tickAgainst("comfort", entity, stand, .9, level().getGameTime() + APPROACH_LIMIT - s.elapsed,
+                    () -> entity.position().subtract(stand).horizontalDistance() <= GoTo.CONTACT_ARRIVED, s.victim);
+            walked = route == IntentRunner.Result.RUNNING || route == IntentRunner.Result.DONE ? SurfaceApproach.Result.MOVING : SurfaceApproach.Result.BLOCKED;
+        } else {
+            approach.stop();
+            walked = SurfaceApproach.walkAgainst(entity, stand, s.victim, .9);
+            if (walked == SurfaceApproach.Result.ARRIVED) {
+                SurfaceApproach.halt(entity);
+                SurfaceApproach.face(entity, s.yaw);
+            }
+        }
+        if (walked == SurfaceApproach.Result.BLOCKED) nextSide(s);
+        else s.stall = s.calm < s.settle ? "unsettled" : walked == SurfaceApproach.Result.ARRIVED ? "parent_turning" : "walk_" + walked;
     }
 
     /**
@@ -763,10 +775,9 @@ public final class WoundComfort implements CareGoal.Work {
         if (!receiving() || frightened(entity)) return;
         var licker = session.licker;
         SurfaceApproach.halt(entity);
-        if (session.kin && session.kinSide != KinSide.FRONT) {
-            // Hold body and head yaw at the session's latched facing: setLookAt turns yHeadRot,
-            // and Motor.bodyTurn pulls a stationary body's yBodyRot with it, orbiting kinSpot.
-            SurfaceApproach.face(entity, session.kinYaw);
+        if (session.side != KinEmbrace.Side.FRONT) {
+            // Its young comes to her side: she keeps facing as she did, head and body (a look at it would turn both and move the stand away).
+            SurfaceApproach.face(entity, session.yaw);
             return;
         }
         SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), licker.position()));
@@ -791,13 +802,15 @@ public final class WoundComfort implements CareGoal.Work {
         var victim = s.victim;
         var licker = s.licker;
         float beforeHealth=victim.getHealth(),beforeNutrition=licker.life().nutrition();
-        boolean mended = YukkuriConfig.LICK_HEALS.get() && victim.body().canLickMend() && victim.body().lickMend();
+        // Pressed to its parent's side the young licked nothing, and it leaves her content instead of dwelling on her wound.
+        boolean licked = s.side == KinEmbrace.Side.FRONT;
+        boolean mended = licked && YukkuriConfig.LICK_HEALS.get() && victim.body().canLickMend() && victim.body().lickMend();
         if (mended) licker.life().spendNutrition(3);
         // Mild wounds still open after a good lick are licked again soon; deep ones only wait the full comfort cooldown.
         s.victimRelief = mended && victim.body().canLickMend() ? RELIEF_SHORT : RELIEF_COOLDOWN;
         s.completed = true;
         licker.dailyLife().comfort(10);
-        Performances.play(licker, "sad.wound_licked", Facts.of(""));
+        if (licked) Performances.play(licker, "sad.wound_licked", Facts.of(""));
         BirthStaging.affection(licker);
         var relations = YukkuriWorldData.get(level());
         relations.relate(licker.getUUID(), victim.getUUID(), 1);

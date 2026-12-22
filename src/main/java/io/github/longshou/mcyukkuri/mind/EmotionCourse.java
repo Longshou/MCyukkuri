@@ -911,6 +911,19 @@ public final class EmotionCourse {
         return to;
     }
 
+    /**
+     * Its own young has held it a while (the kin embrace): the tears of the aftermath give way to the small teary smile and do not come
+     * back, however long the rest of it still runs.
+     */
+    public void heldByKin() {
+        if (!disciplined() || rung >= 2) return;
+        long now = entity.level().getGameTime();
+        GameplayLog.event(entity, "course", "face_step from={} to={} by=kin held={} min=0 kind={}", CourseFaces.LADDER.get(rung),
+                CourseFaces.LADDER.get(2), now - rungSince, kind.name().toLowerCase(Locale.ROOT));
+        rung = 2;
+        rungSince = now;
+    }
+
     /** {@link FaceRules#recovery} of this individual now. */
     private float recovery() {
         var p = entity.life().personality();
@@ -1214,7 +1227,7 @@ public final class EmotionCourse {
         // An aftermath of discipline sobs at its peak and sniffles as it eases, on the face of the rung it is on; fading, it is quiet.
         if (disciplined()) {
             if (stage != Stage.PEAK && stage != Stage.EASING) return true;
-            if (!calm()) return false;
+            if (!calm() || entity.woundComfort().embraceClip() != null) return false; // held by its young it does not sob over the embrace
             return entity.showReaction(stageFace(), stage == Stage.PEAK ? "chastened_sob" : "chastened_sniff", FaceRules.Tier.MEDIUM);
         }
         if (stage != Stage.PEAK && (stage != Stage.EASING || kind == Kind.PARTING)) return true;

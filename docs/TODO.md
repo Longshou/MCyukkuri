@@ -65,11 +65,11 @@
 
 - 管教余波（G11 `discipline_course`）：已接入待试玩（用户通过「现在可以了，通过」；本包补齐取饰顺延升级且保阶段、全餐路慢嚼含泪与挨打回窝等落稳／近门寻路与阻塞诊断）。
 
-- 亲子相依（MD-35 `kin_comfort`）：已接入待试玩（`wp-pet-kin-1222` 补齐 `kin_hug_right/kin_hug_left` 侧发/辫/颊发/翅膀/身体拢抱与 `SideContact.beside` 贴靠，训斥即时 `noticeNow()` 且被抱走时不重置犹豫计时；预览待登记）。修法（26dd5d212、72577d713）：幼体目击贴脸安慰并补 `kin_comfort_*`。
+- 亲子相依（MD-35 `kin_comfort`）：已接入待试玩（`wp-pet-kin-1222`：小油贴到亲油身侧同放一段 10 秒的 `kin_hug_*`／`kin_nestle_*`，亲油用侧发、辫子、颊发或翅膀绕过小油把它拢在脸边，没有这类部位的一侧用脸和身体倚住；两侧都站不下才回到正面舔脸；训斥即时 `noticeNow()` 且被抱走时不重置犹豫计时）。修法（26dd5d212、72577d713）：幼体目击贴脸安慰并补 `kin_comfort_*`。
 
 - 迎接、吃醋与道歉（MD-32 `return_jealousy`）：已接入待试玩（`wp-pet-kin-1222` 修：争宠惹事者在饲主发落前不再立刻自行和好、道歉脸改 `side_teary` 不再 `smug`、修正验证器 `reconcile answered` 方向）。修法（72577d713）：补 `owner_welcome_*`/`jealous_*`/`quarrel_apology*`。
 
-- 当着亲油抓孩子（MD-33 `grip_kin`、MD-34 `grip_kin_wild`）：已接入待试玩（`wp-pet-kin-1222` 补全 24 形态统一非帽饰抬离/戴回路径 `WornHatGeometry.ornament`/`applyMotion`，蝴蝶结向后上方揭离、帽/发带向前上方抬离；预览待登记）。12-01：亲见摘饰仍认得，「不是亲眼看见的不认得」；修法（33188b2df、72577d713）：补求情/冲撞/重逢与台词。
+- 当着亲油抓孩子（MD-33 `grip_kin`、MD-34 `grip_kin_wild`）：已接入待试玩（`wp-pet-kin-1222`：24 种形态的头饰都有摘下／戴回动作，`WornHatGeometry.applyMotion`；蝴蝶结先松开再抽出头发，完全离开头顶后到主人手里）。12-01：亲见摘饰仍认得，「不是亲眼看见的不认得」；修法（33188b2df、72577d713）：补求情/冲撞/重逢与台词。
 
 - 三问施压（HS-12／HS-13 `pet_ladder`、`pet_ladder_innocent`）：已接入待试玩（wp-pet-rules-1222 复测并拆出 `question_deny_puff`、修正 `question_deny` 不噗咕，待用户自由试玩院验收）。修法（4f444f531、a2bbc9179）：经 `MindLife.unease` 压低抗压并补 `ask_stammer`/`ask_deflect`。
 

@@ -50,14 +50,57 @@ def head_top(m,unit):
     return {'supports':[[k[0]*HEAD_CELL,k[1]*HEAD_CELL,(k[0]+1)*HEAD_CELL,(k[1]+1)*HEAD_CELL,round(top[k],4)] for k in cells],
             'peak':round(peak,4),'bone':max(carriers,key=carriers.get),'margin':.10*unit,'obstacles':[],
             'note':'hat off only (worn crown and tip are no seat); riders stand on the highest support under their foot on the posed bone, footprints and worn-headwear discs apart; they may turn, not walk, and do no water actions'}
+# Authored lift-off of the ornaments that are not a hat, on the game meshes from the front and the owner's eye height:
+# [phase, rise as a share of the clearing height, back, pitch (negative swings the lower edge out backwards, positive
+# raises the front edge), droop of a bow's two wings].
+# Lengths are model units of an adult; the put-back plays the same keys backwards.
+TIED = {
+    # A tied bow loosens first (wings sag, the knot gives), its tails swing out of the hair, then it goes up over the head.
+    'bow_': ([[0, 0, 0, 0, 0], [.2, -.03, .9, -4, 13], [.45, .13, 3.4, -28, 10], [.75, .74, 4.6, -32, -3], [1, 1, 3.4, -14, 0]], 1.9),
+    # A headband tips off the fringe front edge first and goes up over the crown.
+    'headband': ([[0, 0, 0, 0, 0], [.2, .05, -.3, 8, 0], [.5, .4, .1, 15, 0], [.8, .9, 1.2, 7, 0], [1, 1, 1.5, 2, 0]], 5.5),
+}
+TRACK_STEPS = 20  # the track is stored densely, so the game only interpolates between neighbours
+def eased(keys, q):
+    """Monotone cubic through the keys: no stop at an inner key and no overshoot."""
+    x = [k[0] for k in keys]
+    i = next((i for i in range(len(x)-1) if q <= x[i+1]), len(x)-2)
+    out = []
+    for y in list(zip(*keys))[1:]:
+        d = [(y[j+1]-y[j])/(x[j+1]-x[j]) for j in range(len(x)-1)]
+        slope = [0] + [0 if a*b <= 0 else 2*a*b/(a+b) for a, b in zip(d, d[1:])] + [0]
+        h = x[i+1]-x[i]; t = (q-x[i])/h
+        out.append((2*t**3-3*t*t+1)*y[i] + (t**3-2*t*t+t)*h*slope[i] + (3*t*t-2*t**3)*y[i+1] + (t**3-t*t)*h*slope[i+1])
+    return out
+def tied_track(m, bones, keys, rise, scale):
+    """[phase step][bone] = [x, y, z, rx, ry, rz]: one rigid pitch about the ornament's middle, plus the droop of each bow wing."""
+    pivots = [m['bones'][b]['pivot'] for b in bones]
+    middle = [sum(p[k] for p in pivots)/len(pivots) for k in range(3)]
+    rows = []
+    for step in range(TRACK_STEPS+1):
+        up, back, pitch, droop = eased(keys, step/TRACK_STEPS)
+        a = math.radians(pitch); row = []
+        for b, p in zip(bones, pivots):
+            r = math.radians(droop*{'bow_left': 1, 'bow_right': -1}.get(m['bones'][b]['name'], 0))
+            y, z = p[1]-middle[1], p[2]-middle[2]
+            # Pitch after droop, as the runtime's Z-Y-X bone angles.
+            matrix = [[math.cos(r), -math.sin(r), 0], [math.cos(a)*math.sin(r), math.cos(a)*math.cos(r), -math.sin(a)],
+                      [math.sin(a)*math.sin(r), math.sin(a)*math.cos(r), math.cos(a)]]
+            turn = (math.atan2(matrix[2][1], matrix[2][2]), -math.asin(matrix[2][0]), math.atan2(matrix[1][0], matrix[0][0]))
+            row.append([round(v, 4)+0. for v in (0, up*rise+math.cos(a)*y-math.sin(a)*z-y, back*scale+math.sin(a)*y+math.cos(a)*z-z,
+                                                *map(math.degrees, turn))])
+        rows.append(row)
+    return rows
 def ornament_motion(m, ident, prefixes, skin_w):
-    """Authored lift-off motion (bones, lift, forward) for any species' removable accessory."""
+    """Authored lift-off motion of any species' removable accessory: the worn-hat curve (lift, forward), or a baked track for the tied ones.
+    Every ornament rises until its lowest point is over the bare head, so none leaves for the hand with a part still in the hair."""
     bnames = [b['name'] for b in m['bones']]
-    used, pts = set(), []
+    used, pts, bare = set(), [], -1e9
     for pt in m['parts']:
         if pt.get('anatomy') or pt['name'].startswith('face_'):
             continue
         if not any(pt['name'].startswith(pr) for pr in prefixes):
+            bare = max(bare, bounds(m, pt)[4])
             continue
         v = m['vertices'][pt['start']*8:(pt['start']+pt['count'])*8]
         pts += [v[i:i+3] for i in range(0, len(v), 8)]
@@ -82,11 +125,13 @@ def ornament_motion(m, ident, prefixes, skin_w):
     if not used:
         return None
     scale = skin_w / 12.8
-    cz = 0.5 * (min(p[2] for p in pts) + max(p[2] for p in pts))
-    # Back-mounted ornaments (bows tied at the back of the head, shells) peel up and back; top/front hats and headbands lift up and forward.
-    forward = 3.0 * scale if cz > 2.5 * scale else -3.0 * scale
+    clearing = bare - min(p[1] for p in pts)
     bones = sorted(used)
-    return {'bones': bones, 'bone_names': [bnames[i] for i in bones], 'lift': 3.0 * scale, 'forward': forward}
+    motion = {'bones': bones, 'bone_names': [bnames[i] for i in bones]}
+    tied = next((v for k, v in TIED.items() if k in bnames[bones[0]]), None)
+    if tied:
+        return motion | {'track': tied_track(m, bones, tied[0], clearing + tied[1]*scale, scale)}
+    return motion | {'lift': max(3.0*scale, clearing + .5*scale), 'forward': -3.0*scale}
 
 def main():
     result={'version':1,'variants':{},'ornaments':{},'children':{}}
@@ -141,7 +186,7 @@ def main():
     target.write_text(json.dumps(result,separators=(',',':'))+'\n',encoding='utf-8',newline='\n')
     OUT.mkdir(parents=True,exist_ok=True)
     (OUT/'recipe.json').write_text(json.dumps({'status':'pending_user_confirmation','scope':IDS,'ornament_scope':sorted(result['ornaments']),
-        'motion':'Raise every removable ornament (hats, caps, bonnets, headbands, bows, shells) independently along its bone(s) and return by reversing the same motion. Hair stays on the body.',
+        'motion':'Hats, caps, bonnets and shells rise until they are clear of the bare head and slide towards the hand; tied bows and headbands loosen, peel out of the hair and then rise clear. The put-back reverses the same motion. Hair stays on the body.',
         'carry':'Young entities around the brim ring (front, then sides, then back), facing outward; feet on the real brim top, whole bodies apart and clear of the hat and bow.',
         'head':'Hat off: young on the flat top of the bare head (hair top within the head band of its peak, per cell), feet on the real hair top, footprints and worn-headwear discs apart; they follow the bone that carries the hair top (project design, user 2026-11-04).',
         'exporter':'scripts/export_hat_interactions.py','exporter_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),

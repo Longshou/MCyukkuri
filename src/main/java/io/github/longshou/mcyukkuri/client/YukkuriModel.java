@@ -1762,7 +1762,7 @@ public final class YukkuriModel {
             float health=entity.getMaxHealth()<=0?1:Math.clamp(entity.getHealth()/entity.getMaxHealth(),0,1);
             adultStatePose=adultPose;
             hatMotion=entity.hatMotion();
-            hatPhase=entity.hatPhase();
+            hatPhase=entity.hatPhase(partial);
             hatScale=HatScale.factor(entity.subspeciesFlags());
             hatProp=entity.subspeciesKind().hatProp();
             int headwear=entity.visibleHeadwear();

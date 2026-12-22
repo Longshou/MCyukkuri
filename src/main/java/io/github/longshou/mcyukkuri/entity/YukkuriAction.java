@@ -42,7 +42,13 @@ public enum YukkuriAction {
     NUZZLE("nuzzle"),
     COMFORT_LICK("comfort_lick"),
     KIN_HUG_RIGHT("kin_hug_right"),
+    KIN_HUG_RIGHT_SMALL("kin_hug_right_small"),
+    KIN_HUG_RIGHT_BIG("kin_hug_right_big"),
     KIN_HUG_LEFT("kin_hug_left"),
+    KIN_HUG_LEFT_SMALL("kin_hug_left_small"),
+    KIN_HUG_LEFT_BIG("kin_hug_left_big"),
+    KIN_NESTLE_LEFT("kin_nestle_left"),
+    KIN_NESTLE_RIGHT("kin_nestle_right"),
     SING("sing"),
     SWAY("sway"),
     /** The upright rump-shake dance (lore recipe base-motions, all standard forms): the 4-cycle loop has the same length as sway so a listener can swap without a phase pop. */

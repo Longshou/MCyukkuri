@@ -11,7 +11,7 @@
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "deb26d5cd620f19fa7950e92db344995099b9d8c",
       "standards/yukkuri-library/presentation/placement-fit/README.md": "2dbf786a292d614b46738e42c7e6ca89f8179c6b",
-      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3",
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "42a7f7503c681828514b004a46d94edafa068745",
       "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "f079c4da7ff8bd6465a7f3c2ebbd0880a2379a0c"
     }
   },
@@ -29,7 +29,7 @@
   ],
   "reads": {
     "files": {
-      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "f03de3ebefb9e89a5e1ca5b3fcff535f94f6b6e3",
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "42a7f7503c681828514b004a46d94edafa068745",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/derived.json": "937c7a1f6be2fa632f360111b69d3067e5b8d719",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/derived.json": "7f3f7c2e910767d4d8937c2e5813eea20c817c9a",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/derived.json": "acf337f57833590f006fc55d4ad7d8de2ad8ddb0",
@@ -48,8 +48,8 @@
   "ledger": {
     "path": "art/source/placement-fit/manifest.json",
     "kind": "placement_fit",
-    "blob": "303b43c86e6ecebd54942560cf87d32fc0a3770b",
+    "blob": "1ba9c858f84b77fa735910f2c4079bd74d9653f9",
     "inputs_digest": "677550f5d5eeeb4a8d76fde8c2467359e95cad50d52ca360e4ebb61d28545872",
-    "outputs_digest": "7f8305cea3a4e3f2c026dd7cde730f88d7daaedbc4deef7905579d5e8388c3fd"
+    "outputs_digest": "b330dd60f86c27bae2d85423fe735b6e9cc6e5110c96a4d578fc98c536d82776"
   }
 }

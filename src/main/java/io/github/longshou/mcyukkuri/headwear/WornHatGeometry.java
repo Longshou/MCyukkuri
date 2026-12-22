@@ -12,21 +12,30 @@ public final class WornHatGeometry {
         return DATA.getAsJsonObject("variants").getAsJsonObject(assetId);
     }
 
-    /** Any removable ornament (hats, caps, bonnets, headbands, bows, shells) with authored lift-off bone(s) and travel. */
+    /** Any removable ornament (hats, caps, bonnets, headbands, bows, shells) with its lift-off bone(s) and authored motion. */
     public static JsonObject ornament(String assetId) {
-        var ornaments = DATA.getAsJsonObject("ornaments");
-        return ornaments != null ? ornaments.getAsJsonObject(assetId) : worn(assetId);
+        return DATA.getAsJsonObject("ornaments").getAsJsonObject(assetId);
     }
 
-    /** Apply the shared lift-off or put-back curve ({@link Overlays#hat}) to every bone carrying this form's ornament. */
+    /** Pose this form's ornament at a lift-off phase: hats on the shared curve ({@link Overlays#hat}), tied ornaments on their baked track.
+     *  The put-back plays the same motion backwards. */
     public static void applyMotion(float[][] pose, String assetId, float phase, boolean returning) {
         var orn = ornament(assetId);
         if (orn == null) return;
-        float lift = orn.get("lift").getAsFloat(), forward = orn.get("forward").getAsFloat();
-        if (orn.has("bones")) {
-            for (var el : orn.getAsJsonArray("bones")) Overlays.hat(pose[el.getAsInt()], phase, returning, lift, forward);
-        } else {
-            Overlays.hat(pose[orn.get("bone").getAsInt()], phase, returning, lift, forward);
+        var bones = orn.getAsJsonArray("bones");
+        if (!orn.has("track")) {
+            float lift = orn.get("lift").getAsFloat(), forward = orn.get("forward").getAsFloat();
+            for (var bone : bones) Overlays.hat(pose[bone.getAsInt()], phase, returning, lift, forward);
+            return;
+        }
+        var track = orn.getAsJsonArray("track");
+        float at = Math.clamp(returning ? 1 - phase : phase, 0, 1) * (track.size() - 1);
+        int from = Math.min((int) at, track.size() - 2);
+        for (int i = 0; i < bones.size(); i++) {
+            var a = track.get(from).getAsJsonArray().get(i).getAsJsonArray();
+            var b = track.get(from + 1).getAsJsonArray().get(i).getAsJsonArray();
+            float[] bone = pose[bones.get(i).getAsInt()];
+            for (int k = 0; k < 6; k++) bone[k] += a.get(k).getAsFloat() + (at - from) * (b.get(k).getAsFloat() - a.get(k).getAsFloat());
         }
     }
 

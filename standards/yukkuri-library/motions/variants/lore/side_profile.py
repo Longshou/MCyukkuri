@@ -7,7 +7,9 @@ fills every cell it spans, not only the cells of its corners; rain_huddle_left g
 decals do not. The server adds two such reaches cell by cell (motor/geom/SideProfile) to stand two bodies side by side, the
 second a little in front or behind when that lets their bows and hair pass each other: at the nestle they just meet and nothing
 passes through. The snuggle uses finer height cells to resolve the brims of hats at different support heights.
-Called after a weather or base-motions export; writes yukkuri_presentation/side_profile.json.
+The embrace (kin_hug, the parent's side, and kin_nestle, the young's) is taken over its hold alone, without the limb that goes round
+the young, and lies EMBRACE_GIVE deeper on each body: the two press into each other there instead of only touching.
+Called after a weather, base-motions or comfort export; writes yukkuri_presentation/side_profile.json.
 """
 from pathlib import Path
 import json, runpy
@@ -16,6 +18,9 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 BAND = 1.          # model units per cell, in height and in depth
 SNUGGLE_HEIGHT_BAND = .25  # model units; a 1/8-block step can put two thin brims in different bands
+EMBRACE_HEIGHT_BAND = .5  # model units; a small young's hat meets the parent's cheek within one unit
+EMBRACE_GIVE = .6  # model units each soft cheek gives in the embrace (project design)
+LIMBS = ('hand_left', 'hand_right', 'predator_wing_left', 'predator_wing_right')  # the side locks, the braid and the wings
 SAMPLE = .05       # seconds between posed samples of the loop
 GRID = 64          # cells of the working grid in height and depth (the depth centred on 0)
 SKIP = ('face_', 'puff_', 'mamu', 'peni')
@@ -36,23 +41,36 @@ def surface(V, keep):
     return groups
 
 
-def profiles(carry, action, height_band):
+def limb_vertices(model):
+    """The vertices carried by the side locks, the braid and the wings (LIMBS and every bone under them)."""
+    on = set()
+    for i, bone in enumerate(model['bones']):  # parents come before their children
+        if bone['name'] in LIMBS or bone['parent'] in on: on.add(i)
+    return {i for i, w in enumerate(model['weights']) if int(w[0]) in on}
+
+
+def profiles(carry, action, height_band, hold=None, give=0.):
+    """Reach per model and side over the whole clip, or (`hold`, seconds) over that part of it without the limbs, `give` less."""
     reach, z0 = {}, 0
     for ident, revision in sorted(carry['MOTION'].items()):
         if action+'_right' not in revision['clips']: continue
         body = carry['Body'](ident)
         keep = np.concatenate([np.arange(p['start'], p['start']+p['count']) for p in body.m['parts']
                                if not p.get('anatomy') and not p['name'].startswith(SKIP)])
+        if hold:
+            limb = limb_vertices(body.m)
+            keep = np.array([t for t in keep.reshape(-1, 3) if not limb.intersection(t)]).ravel()
         groups = surface(body.V, keep)
         for side, sign in (('right', 1), ('left', -1)):
             clip = action+'_'+side
             grid = np.full((int(GRID / height_band), GRID), -np.inf)   # [height][depth + GRID/2]
-            for i in range(int(round(body.raw[clip]['duration']/SAMPLE))+1):
-                posed = body.posed(body.palette([(body.clips[clip], i*SAMPLE)]))
+            start, end = hold or (0, body.raw[clip]['duration'])
+            for i in range(int(round((end-start)/SAMPLE))+1):
+                posed = body.posed(body.palette([(body.clips[clip], start+i*SAMPLE)]))
                 P = np.concatenate([np.einsum('kc,tcd->tkd', w, posed[t]).reshape(-1, 3) for t, w in groups])
                 ys, zs = np.floor(P[:, 1]/height_band).astype(int), np.floor(P[:, 2]/BAND).astype(int)+GRID//2
                 np.maximum.at(grid, (np.clip(ys, 0, grid.shape[0]-1), zs), P[:, 0]*sign)
-            cells = {(int(y), int(z)-GRID//2): float(grid[y, z]) for y, z in zip(*np.nonzero(np.isfinite(grid)))}
+            cells = {(int(y), int(z)-GRID//2): float(grid[y, z])-give for y, z in zip(*np.nonzero(np.isfinite(grid)))}
             reach[ident, side] = cells
             z0 = min(z0, min(z for _, z in cells))
     models = {}
@@ -66,6 +84,12 @@ def build():
     carry = runpy.run_path(str(HERE/'carry_hold_preview.py'))
     huddle, huddle_z0 = profiles(carry, 'rain_huddle', BAND)
     snuggle, snuggle_z0 = profiles(carry, 'snuggle', SNUGGLE_HEIGHT_BAND)
+    recipe = json.loads((HERE/'recipe.json').read_text(encoding='utf-8'))
+    hold = [recipe['clips']['kin_hug_right']['markers'][k] for k in ('hold', 'release')]
+    embrace = {}
+    for part, action in (('parent', 'kin_hug'), ('young', 'kin_nestle')):
+        models, z0 = profiles(carry, action, EMBRACE_HEIGHT_BAND, hold, EMBRACE_GIVE)
+        embrace[part] = {'z0': z0, 'models': models}
     compact = dict(ensure_ascii=False, separators=(',', ':'))
     header = json.dumps({'format': 1, 'units_per_block': 16, 'band': BAND, 'z0': huddle_z0,
                          'clips': ['rain_huddle_right', 'rain_huddle_left'],
@@ -73,7 +97,12 @@ def build():
                                  'Zero where the pose has no surface.', 'models': huddle}, **compact)
     snuggle_header = json.dumps({'height_band': SNUGGLE_HEIGHT_BAND, 'z0': snuggle_z0}, **compact)
     lines = [json.dumps(name)+':'+json.dumps(model, **compact) for name, model in snuggle.items()]
-    return header[:-1]+',\n"snuggle":'+snuggle_header[:-1]+',"models":{\n'+',\n'.join(lines)+'\n}}}\n'
+    embrace_header = json.dumps({'height_band': EMBRACE_HEIGHT_BAND, 'give': EMBRACE_GIVE, 'hold': hold}, **compact)
+    parts = [json.dumps(part)+':{"z0":'+json.dumps(data['z0'])+',"models":{\n'
+             + ',\n'.join(json.dumps(name)+':'+json.dumps(model, **compact) for name, model in data['models'].items())+'\n}}'
+             for part, data in embrace.items()]
+    return (header[:-1]+',\n"snuggle":'+snuggle_header[:-1]+',"models":{\n'+',\n'.join(lines)+'\n}},\n"embrace":'
+            + embrace_header[:-1]+',\n'+',\n'.join(parts)+'}}\n')
 
 
 if __name__ == '__main__':

@@ -260,12 +260,6 @@
      ],
      "gap": 0.05,
      "refine": 0.03
-    },
-    {
-     "op": "bind",
-     "note": "bow tails squash with the scalp they lie on",
-     "parts": "bow_tail_(top|mid|end|hem)_-?1",
-     "family": "soft_head_slice"
     }
    ]
   },

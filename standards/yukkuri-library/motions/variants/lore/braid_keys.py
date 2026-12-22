@@ -28,7 +28,7 @@ and hat while it rides, and `continuity` the chain's turn between samples. Run w
 clips (`continuity` on every Marisa braid_* clip).
 """
 from pathlib import Path
-import json, math, sys
+import bisect, json, math, sys
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
@@ -207,14 +207,20 @@ def hermite(times, values, stops, t):
     return ((2*s**3-3*s**2+1)*values[i]+(s**3-2*s**2+s)*h*tangent(i)+(-2*s**3+3*s**2)*values[i+1]+(s**3-s**2)*h*tangent(i+1))
 
 
-def tracks(model, name, c, samples, root_tracks, palette):
+def mirrored(keys):
+    """Key poses authored for a chain on the body's right (+X), for the same chain on its left."""
+    return [[k[0], k[1] if k[1] == 'rest' else {f: [-v[0], *v[1:]] for f, v in k[1].items()}, *k[2:]] for k in keys]
+
+
+def tracks(model, name, c, samples, root_tracks, palette, root_bone=None):
     """Rotation tracks of the chain bones for clip `name` (its own keys, or its mirror source's played through the time map, the
     source's keys posed on this clip's root tracks read back through the same map). Every sample lays the chain on a guide whose
     tip, root and arrival directions follow C1 cubics through the keys', so the braid between keys is itself a guide-laid curve
     and the tip runs one smooth path; a "rest" key is the rest braid's own guide, its small difference from the exact rest pose
     easing out over the next key's span. A key marked "turn" is reached by turning every chain bone from the key before's laid
-    pose to its own (shortest arc, each bone eased over its share of the span, the tuft first off rest, the root first back)."""
-    chain = Chain(model); of, c, at, back = source(name, c)
+    pose to its own (shortest arc, each bone eased over its share of the span, the tuft first off rest, the root first back).
+    `root_bone` names another chain than Marisa's braid (Reimu's sideburn, Patchouli's cheek lock)."""
+    chain = Chain(model, root_bone); of, c, at, back = source(name, c)
     own = [{'bone': tr['bone'], 'channel': tr['channel'], 'keys': [[k[0], *sample_root(tr['keys'], back(k[0]))] for k in tr['keys']]}
            for tr in root_tracks] if of != name else root_tracks
     parent = model['bones'][chain.bones[0]]['parent']
@@ -224,6 +230,7 @@ def tracks(model, name, c, samples, root_tracks, palette):
              'tip_curl': np.asarray(k[1].get('tip_curl', [0., 0., 0.]), float)} for k in keys]
     has_curl = any(np.linalg.norm(s['tip_curl']) > 1e-6 for s in specs)
     root_weight = float(c.get('root_weight', 1.0))
+    hangs = c.get('rest_frame') == 'head'  # a rest key is the chain hanging as authored on the head, wherever the body has turned
     body = c.get('braid_frame') == 'body'  # keys in the body's own rest frame, turning and leaning with the root
     root = next(i for i, b in enumerate(model['bones']) if b['name'] == 'root')
     def lay(spec, t, frame):
@@ -234,6 +241,8 @@ def tracks(model, name, c, samples, root_tracks, palette):
     # The rest guide is laid in the chain's own rest frame; its offset from the true rest eases out away from each rest key.
     offset = -lay(rest, 0, False)
     def laid(u):
+        if hangs and all(keys[j][1] == 'rest' for j in {max(0, bisect.bisect_right(times, u)-1), min(len(keys)-1, bisect.bisect_left(times, u))}):
+            return np.zeros((len(chain.bones), 3))
         v = lay({f: hermite(times, [s[f] for s in specs], stops, u) for f in ('tip', 'root', 'arrive')}, u, True)
         for j, k in enumerate(keys):
             if k[1] != 'rest': continue

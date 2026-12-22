@@ -33,13 +33,13 @@
     "reimu_wasa_deibu",
     "remilia"
   ],
-  "motion": "Raise every removable ornament (hats, caps, bonnets, headbands, bows, shells) independently along its bone(s) and return by reversing the same motion. Hair stays on the body.",
+  "motion": "Hats, caps, bonnets and shells rise until they are clear of the bare head and slide towards the hand; tied bows and headbands loosen, peel out of the hair and then rise clear. The put-back reverses the same motion. Hair stays on the body.",
   "carry": "Young entities around the brim ring (front, then sides, then back), facing outward; feet on the real brim top, whole bodies apart and clear of the hat and bow.",
   "head": "Hat off: young on the flat top of the bare head (hair top within the head band of its peak, per cell), feet on the real hair top, footprints and worn-headwear discs apart; they follow the bone that carries the hair top (project design, user 2026-11-04).",
   "exporter": "scripts/export_hat_interactions.py",
-  "exporter_sha256": "46f165c88a456389293a2ee1430d1c9ea7b3f8eb4461621ec35e0bdec28ec976",
+  "exporter_sha256": "2f6acb28b23973d2487f24f5eed4ad391bf94085d7c281661cea8826d8bf7830",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_interactions.json",
-  "runtime_sha256": "310bb596e253152d8a680576f95d4af1b924fc377c26d35d231e551952171ab9",
+  "runtime_sha256": "6ef9311fbe3607a688d67d06ef757fe2a5d85145df5c4bb3d731cfdde2cb16c3",
   "sources": {
     "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "ed910f0dda1f36271f1395335a1300e275c28095d189795e390c9236543d2331",
     "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "6551a28236b6f49b2d6f2f808b2d28625883f568638b9d4bf3ff4abcc5f7c97c",
@@ -67,5 +67,5 @@
     "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "6244f69be76fe1c850316a48090487ab0b6784765f894e11f23a09ceeed8be50"
   },
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
-  "placement_fit_sha256": "34feb25ec1d9106b5e26f99200e26bfa2dda7b5a5bb7372e031cb657a6cce067"
+  "placement_fit_sha256": "7547353f84e21bf0fde8ba1ba199eedf4efae31be61bf9f7d9e4e598039439de"
 }

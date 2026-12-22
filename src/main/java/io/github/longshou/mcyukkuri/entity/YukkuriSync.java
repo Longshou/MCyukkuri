@@ -256,6 +256,10 @@ final class YukkuriSync {
     void syncOperationAnchor(BlockPos anchor){owner.getEntityData().set(CONTACT_ANCHOR,Optional.ofNullable(anchor));}
     String hatMotion(){return owner.getEntityData().get(HAT_MOTION);}
     float hatPhase(){return owner.getEntityData().get(HAT_PHASE);}
+    private float hatPhaseBefore,hatPhaseNow;
+    void tickHatPhase(){hatPhaseBefore=hatPhaseNow;hatPhaseNow=hatPhase();}
+    /** Client: the phase between the last two ticks, never past the synced one, so a motion that starts over starts at its own beginning. */
+    float hatPhase(float partial){return Math.min(Mth.lerp(partial,hatPhaseBefore,hatPhaseNow),hatPhase());}
     void syncHatMotion(String motion,float phase){owner.getEntityData().set(HAT_MOTION,motion);owner.getEntityData().set(HAT_PHASE,phase);}
     BlockPos contactAnchor(){return owner.getEntityData().get(CONTACT_ANCHOR).orElse(null);}
     void syncOperationWound(UUID wound){owner.getEntityData().set(CONTACT_WOUND,Optional.ofNullable(wound));}

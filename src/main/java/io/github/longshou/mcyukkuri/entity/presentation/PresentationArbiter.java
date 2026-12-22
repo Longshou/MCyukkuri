@@ -388,7 +388,7 @@ public final class PresentationArbiter {
 
     /**
      * The one order in which the sources of a face compete, top to bottom; the first source with a face wins: a physical operation or
-     * hold, a hit, the authored faces of a playing clip, a running reaction, dying, a leak, pain, a lingering reaction face, water
+     * hold, a hit, the authored faces of a playing clip, a running reaction, dying, a leak, pain, an embrace, a lingering reaction face, water
      * distress, the emotion course or mind, what the body is doing (an activity), an aftermath, weakness, the resting face. A decorative
      * reaction (an ambient flourish) offers its face only while no activity face is declared (YukkuriEntity#showAmbient).
      */
@@ -486,6 +486,8 @@ public final class PresentationArbiter {
         if(e.life().spicyTicks()>0)return physical("spicy");
         // A body chilled through shivers in its face from the second half of its exposure on, until it curls and freezes (T2).
         if(e.life().temperature().shivering())return physical("chilled");
+        // Parent and young held together: the embrace leads both from their tears to rest as drawn, over the low they are still in.
+        if(clip.equals(e.woundComfort().embraceClip()))return comfort(e,physicalFace(clipFace(clip,start)));
         String linger=state.lingerFace();
         if(!linger.isEmpty()&&!angerOnFlight(e,linger))return comfort(e,from("linger",state.reactionEvent(),linger));
         if (source.equals("water_distress")) {
@@ -975,10 +977,10 @@ public final class PresentationArbiter {
                 state.animationId(e.social().greetingClip());
                 state.animationStart(e.social().greetStart());
             }
-            String hugClip = e.woundComfort().kinHugClip();
-            if (hugClip != null && behavior.equals(Behaviors.COMFORT_RECEIVE)) {
-                state.animationId(hugClip);
-                state.animationStart(e.woundComfort().contactStartTick());
+            String embrace = e.woundComfort().embraceClip();
+            if (embrace != null && (behavior.equals(Behaviors.COMFORT_RECEIVE) || behavior.equals(Behaviors.COMFORT_LICK))) {
+                state.animationId(embrace);
+                state.animationStart(e.woundComfort().contactSince());
             }
         }
         // EcologyPresentation.expression reads this new behavior/start; keep fallback evaluation here.

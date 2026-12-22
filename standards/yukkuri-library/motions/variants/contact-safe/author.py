@@ -262,7 +262,8 @@ def compile_revision(model, cfg, cache=None):
         # A lore clip whose braid this model lays by key poses (braid_keys.py) keeps them: the follow replaces the chain root.
         keyed = lambda a: a in lore_cfg['clips'] and (
             lore['BRAID_KEYS']['authored'](lore['variant'](lore['resolve'](lore_cfg['clips'], a), model['id']))
-            or 'hair_chain_keys' in lore['variant'](lore['resolve'](lore_cfg['clips'], a), model['id']))
+            or 'hair_chain_keys' in lore['variant'](lore['resolve'](lore_cfg['clips'], a), model['id'])
+            or lore['wrap_chain'](model, lore['variant'](lore['resolve'](lore_cfg['clips'], a), model['id'])) is not None)
         cfg = dict(cfg, braid_follow=dict(cfg['braid_follow'], actions=[a for a in cfg['braid_follow']['actions']+lore_cfg['braid_follow'] if a not in owned and not keyed(a)]))
     rest = {(t['bone'], t['channel']): t['keys'][0][1:] for t in model['clips']['idle']['tracks']}
     for name, recipe in cfg['sequences'].items():

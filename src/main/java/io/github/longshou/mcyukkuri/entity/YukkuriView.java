@@ -185,6 +185,8 @@ public interface YukkuriView {
     /** The hand taking the hat off or putting it back ("HAT_REMOVE", "HAT_RETURN" or "") and its progress 0-1, whatever holds the body. */
     String hatMotion();
     float hatPhase();
+    /** The phase to draw between two client ticks. */
+    float hatPhase(float partial);
     BlockPos contactAnchor();
     UUID contactWound();
     String tableTool();
