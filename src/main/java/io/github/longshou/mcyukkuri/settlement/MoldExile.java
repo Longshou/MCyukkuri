@@ -722,13 +722,19 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
 
     /** One spoken beat: it waits for its turn, and is done once played; one refused for the whole wait is let go. */
     private void act(BooleanSupplier play, Beat next, int pause) {
+        if (!inTurn(play)) return;
+        current.beat = next;
+        hold = pause;
+    }
+
+    /** Plays a spoken beat once nobody else is talking; true when it is played, or was refused for the whole wait. */
+    private boolean inTurn(BooleanSupplier play) {
         long now = level().getGameTime();
         if (turnExpiresAt == 0) turnExpiresAt = now + SpeechTurn.MAX_WAIT;
         boolean late = now >= turnExpiresAt;
-        if (!late && (!entity.quiet() || entity.speechTurn(turnExpiresAt).defer()) || !play.getAsBoolean() && !late) return;
+        if (!late && (!entity.quiet() || entity.speechTurn(turnExpiresAt).defer()) || !play.getAsBoolean() && !late) return false;
         turnExpiresAt = 0;
-        current.beat = next;
-        hold = pause;
+        return true;
     }
 
     /** The start at the sight. What it carried drops out of its mouth. */
@@ -936,16 +942,9 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             GameplayLog.event(entity, "settlement", "mold exile appeals group={} den={} stage={}", home.group(), home.den(), entity.body().mold());
         }
         if (exile.stage == Stage.RETURNING) {
-            if (exile.driver == null && !arrivedAtHome()) return;
+            if (exile.driver == null && !arrivedAtHome() || !inTurn(this::pleadToReturn)) return;
             exile.stage = Stage.AWAITING_REPLY;
             exile.replyTicks = REACTION;
-            var address = home;
-            if (!Performances.play(entity, "sad.exile_return_plea", Facts.of("")))
-                GameplayLog.event(entity, "settlement", "mold exile return plea spoken={}", false);
-            else entity.speakResolved("mold_plea", spoken -> {
-                GameplayLog.event(entity, "settlement", "mold exile return plea spoken={}", spoken);
-                if (spoken) spread(entity, address);
-            });
         }
         if (exile.driver == null && exile.replyTicks > 0) {
             // It waits for as long as someone who heard it is still coming to look.
@@ -957,6 +956,16 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         peer = driver();
         SurfaceApproach.stopWalking(entity);
         beginTask(Task.LEAVE, home);
+    }
+
+    private boolean pleadToReturn() {
+        if (!Performances.play(entity, "sad.exile_return_plea", Facts.of(""))) return false;
+        var address = home;
+        entity.speakResolved("mold_plea", spoken -> {
+            GameplayLog.event(entity, "settlement", "mold exile return plea spoken={}", spoken);
+            if (spoken) spread(entity, address);
+        });
+        return true;
     }
 
     private void fail(String reason) {

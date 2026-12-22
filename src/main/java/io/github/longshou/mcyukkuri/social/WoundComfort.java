@@ -387,6 +387,7 @@ public final class WoundComfort implements CareGoal.Work {
         if (e.habitat().active()) return "habitat";
         if (e.independence().active()) return "independence";
         if (e.settlement().active() || e.settlement().duties().active()) return "settlement";
+        if (e.moldExile().active()) return "mold_exile";
         if (e.groupInteraction().active()) return "group";
         if (e.playLife().active()) return "play";
         if (e.pet().busy()) return "pet";
