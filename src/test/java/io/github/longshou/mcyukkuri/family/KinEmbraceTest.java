@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.family.KinEmbrace.Side;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,13 @@ class KinEmbraceTest {
     @Test void theYoungLeansTowardTheParentItStandsBeside() {
         assertEquals("kin_nestle_left", KinEmbrace.nestle(Side.RIGHT));
         assertEquals("kin_nestle_right", KinEmbrace.nestle(Side.LEFT));
+    }
+
+    @Test void everyEmbraceClipHasTheFaceItEndsOn() {
+        for (var side : new Side[] {Side.RIGHT, Side.LEFT}) {
+            assertEquals("closed_smile", StateOverrides.clipFace(KinEmbrace.nestle(side)));
+            for (double size : new double[] {.28, .48, .75}) assertEquals("closed_smile", StateOverrides.clipFace(KinEmbrace.hug(side, size, clip -> true)));
+        }
     }
 
     @Test void inFrontNobodyIsHeld() {

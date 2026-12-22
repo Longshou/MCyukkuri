@@ -72,7 +72,15 @@
     "home_declare": "smug",
     "home_declare_timid": "smug",
     "proud": "smug",
-    "boat_cargo_fetch": "pursed"
+    "boat_cargo_fetch": "pursed",
+    "kin_hug_right": "closed_smile",
+    "kin_hug_right_small": "closed_smile",
+    "kin_hug_right_big": "closed_smile",
+    "kin_hug_left": "closed_smile",
+    "kin_hug_left_small": "closed_smile",
+    "kin_hug_left_big": "closed_smile",
+    "kin_nestle_left": "closed_smile",
+    "kin_nestle_right": "closed_smile"
   },
   "activities": {
     "hunt.tease": {"forms": "predator", "rows": [{"face": "open_smile"}]},
