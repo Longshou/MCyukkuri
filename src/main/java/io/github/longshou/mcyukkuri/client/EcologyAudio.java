@@ -12,6 +12,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /** Starts once at the synchronized singing phase; stops on interruption or loss of tracking. */
@@ -19,6 +21,11 @@ public final class EcologyAudio {
     private static ClientLevel previous;
     private static final Map<UUID,Long> SEEN=new HashMap<>();
     private static final Map<UUID,Song> ACTIVE=new HashMap<>();
+    /** True when the viewer is the owner behind a wall during a forbidden secret song (holds back real song/voice/bubble/notes). */
+    public static boolean songHidden(YukkuriView e, Player viewer) {
+        if (viewer == null || !e.getBehaviorId().equals(Behaviors.SING) || e.silencedOwnerId() != viewer.getId()) return false;
+        return !(e instanceof Entity raw) || !viewer.hasLineOfSight(raw);
+    }
     public static void tick(ClientTickEvent.Post event) {
         var mc=Minecraft.getInstance();
         if(mc.level!=previous){ACTIVE.values().forEach(mc.getSoundManager()::stop);ACTIVE.clear();SEEN.clear();previous=mc.level;}
@@ -27,7 +34,11 @@ public final class EcologyAudio {
         for(var visible:mc.level.entitiesForRendering())if(visible instanceof YukkuriEntity source){
             YukkuriView e=source;
             present.add(e.getUUID());
-            if(!e.getBehaviorId().equals(Behaviors.SING))continue;
+            if(!e.getBehaviorId().equals(Behaviors.SING)||songHidden(e,mc.player)){
+                var prior=ACTIVE.remove(e.getUUID());
+                if(prior!=null)mc.getSoundManager().stop(prior);
+                continue;
+            }
             Long old=SEEN.put(e.getUUID(),e.getBehaviorStartTick());
             if(old!=null&&old==e.getBehaviorStartTick())continue;
             long age=e.level().getGameTime()-e.getBehaviorStartTick();

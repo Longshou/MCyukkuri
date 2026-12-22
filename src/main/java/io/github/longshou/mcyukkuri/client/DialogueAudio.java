@@ -28,6 +28,11 @@ public final class DialogueAudio {
             if (!(entity instanceof YukkuriEntity source)) continue;
             YukkuriView y=source;
             UUID id = y.getUUID(); present.add(id);
+            if (EcologyAudio.songHidden(y, mc.player)) {
+                Voice old = ACTIVE.remove(id);
+                if (old != null) mc.getSoundManager().stop(old);
+                continue;
+            }
             Integer prior = SEEN.put(id, y.speechSequence());
             if (prior != null && prior == y.speechSequence()) continue;
             Voice old = ACTIVE.remove(id);

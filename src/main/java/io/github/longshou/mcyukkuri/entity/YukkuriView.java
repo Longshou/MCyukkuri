@@ -123,6 +123,8 @@ public interface YukkuriView {
                 && (Behaviors.crowdSpacing(getBehaviorId()) || getAnimationId().equals("idle") && motorAction().isEmpty());
     }
     long getBehaviorStartTick();
+    /** Entity id of the owner from whom the real forbidden song is held back behind a wall, or {@code -1}. */
+    default int silencedOwnerId() { return -1; }
     String getDialogueKey();
     long speechStart();
     long speechEnd();

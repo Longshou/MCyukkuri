@@ -54,6 +54,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import io.github.longshou.mcyukkuri.life.PlacedDollEntity;
@@ -999,6 +1000,9 @@ public final class DailyLife {
         var leader = current.leader;
         if (!peerNuzzle) current.contact++;
         if (current.contactTicks() == 1) {
+            // Breach before speaking so SILENCED_OWNER_ID is set before the song's dialogue key syncs to a walled-off owner.
+            if (current.rule != null && leader.pet().ownedBy(current.ruleOwner) && !leader.pet().conscience().breach(current.rule))
+                current.ruleOwner = null;
             // The dance is silent: its own faces, and the watchers' answers, carry it. Stay silent if distressed/subdued (S1).
             if (current.kind != Kind.DANCE && calmForLeisureSpeech(leader))
                 leader.speak(current.kind == Kind.NUZZLE ? "nuzzle" : current.kind == Kind.SING ? "song" : "exercise");
@@ -1006,8 +1010,6 @@ public final class DailyLife {
                 Performances.play(leader, "joy.quiet_sit", Facts.of(""));
                 leader.keepsake().emitExternalBeat("rub", "nuzzle", "ground", false, "");
             }
-            if (current.rule != null && leader.pet().ownedBy(current.ruleOwner) && !leader.pet().conscience().breach(current.rule))
-                current.ruleOwner = null;
             if (current.rule != null && (current.kind == Kind.SING || current.kind == Kind.DANCE)
                     && leader.life().personality().intelligence() >= 50
                     && !io.github.longshou.mcyukkuri.pet.rules.HumanSight.watching(leader)) {
@@ -1018,13 +1020,13 @@ public final class DailyLife {
             }
         }
         if (current.kind == Kind.SING && current.contact % 20 == 1)
-            level().sendParticles(ParticleTypes.NOTE, entity.getX(), entity.getEyeY()+.2, entity.getZ(), 1, .15, .05, .15, 0);
+            sendSongNote(current, entity.getX(), entity.getEyeY() + .2, entity.getZ(), .15, .05, .15);
         // The audience answers the singer by how well it knows it: a happy face if acquainted, a neutral one if not.
         if (current.kind == Kind.SING && current.contact % 40 == 1 && current.companion instanceof YukkuriEntity listener) {
             boolean known = YukkuriWorldData.get(level()).affinity(listener.getUUID(), entity.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED;
             if(known)Performances.play(listener,"joy.meet_peer",Facts.of("known_peer"));
             else Performances.play(listener,"neutral.peer_answer",Facts.of("known_peer"));
-            level().sendParticles(ParticleTypes.NOTE, listener.getX(), listener.getEyeY() + .1, listener.getZ(), 1, .05, .05, .05, 0);
+            sendSongNote(current, listener.getX(), listener.getEyeY() + .1, listener.getZ(), .05, .05, .05);
         }
         if (current.kind == Kind.DANCE) {
             if (current.contact == 1) current.show = new RumpShow(leader, current.companion);
@@ -1101,11 +1103,26 @@ public final class DailyLife {
         String face = e.getExpressionId();
         return FaceRules.valence(face) >= 0 && !"pursed".equals(face);
     }
+    /** Sends the normal singer/audience NOTE particle to everyone except the owner currently kept behind a wall during a forbidden song. */
+    private void sendSongNote(Session current, double x, double y, double z, double ox, double oy, double oz) {
+        var serverLevel = level();
+        if (current.rule != HouseRule.NO_SINGING) {
+            serverLevel.sendParticles(ParticleTypes.NOTE, x, y, z, 1, ox, oy, oz, 0);
+            return;
+        }
+        var conscience = current.leader.pet().conscience();
+        for (ServerPlayer player : serverLevel.players()) {
+            if (conscience.hidesSongFrom(player)) continue;
+            serverLevel.sendParticles(player, ParticleTypes.NOTE, false, x, y, z, 1, ox, oy, oz, 0);
+        }
+    }
+
     public void stop() { stop(true); }
     private void stop(boolean log) {
         var current = session;
         if (current == null || current.ended) return;
         current.ended = true;
+        if (current.kind == Kind.SING) current.leader.setSilencedOwner(-1);
         interruptedDoll = null;
         int shown = current.pair == null ? current.contact : current.pair.release();
         if(log)GameplayLog.limited(current.leader,"daily","stopped."+current.kind,1200,

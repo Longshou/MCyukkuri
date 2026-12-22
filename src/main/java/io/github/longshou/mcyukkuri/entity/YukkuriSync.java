@@ -115,6 +115,8 @@ final class YukkuriSync {
     /** Packed cold-stiff display state (bit 0 stiff, bits 1-2 crack 0..3, bit 3 rewarming) and freeze start tick. */
     private static final EntityDataAccessor<Integer> COLD_STIFF = YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> COLD_STIFF_START = YukkuriEntity.defineSyncedValue(EntityDataSerializers.LONG);
+    /** Entity id of the owner currently hearing this pet's forbidden song behind a wall (client hides real song/bubble/voice from them), or -1. */
+    private static final EntityDataAccessor<Integer> SILENCED_OWNER_ID = YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
     private Held heldSnapshot = Held.NONE;
     private final LastSent<Held> sentHeld = new LastSent<>();
     private YukkuriSyncState.Agitation agitationSnapshot;
@@ -289,6 +291,8 @@ final class YukkuriSync {
     int visibleSigns(){return owner.getEntityData().get(BODY_SIGNS);}
     int visibleColdStiff(){return owner.getEntityData().get(COLD_STIFF);}
     long coldStiffStartTick(){return owner.getEntityData().get(COLD_STIFF_START);}
+    int silencedOwnerId() { return owner.getEntityData().get(SILENCED_OWNER_ID); }
+    void silencedOwnerId(int id) { setChanged(SILENCED_OWNER_ID, id); }
     void syncColdStiff(){
         if(owner.life()==null||owner.level().isClientSide)return;
         var temp=owner.life().temperature();
@@ -545,6 +549,7 @@ final class YukkuriSync {
         builder.define(TABLE_TOOL,"NONE");
         builder.define(COLD_STIFF,0);
         builder.define(COLD_STIFF_START,0L);
+        builder.define(SILENCED_OWNER_ID, -1);
     }
     void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         if (EXPRESSION.equals(key)) expressionStartTick = owner.level().getGameTime();

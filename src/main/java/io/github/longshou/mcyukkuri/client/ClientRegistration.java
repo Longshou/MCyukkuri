@@ -14,6 +14,8 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import io.github.longshou.mcyukkuri.registry.ModParticles;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -88,6 +90,8 @@ public final class ClientRegistration {
         modBus.addListener(EventPriority.NORMAL, false, FMLClientSetupEvent.class, ClientEvents::registerItemProperties);
 
         modBus.addListener(EventPriority.NORMAL, false, RegisterGuiLayersEvent.class, MagnifierClient::registerHud);
+        modBus.addListener(EventPriority.NORMAL, false, RegisterParticleProvidersEvent.class,
+                event -> event.registerSpriteSet(ModParticles.MUFFLED_NOTE.get(), MuffledNoteParticle.Provider::new));
 
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ClientTickEvent.Post.class, DialogueAudio::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ClientTickEvent.Post.class, EcologyAudio::tick);

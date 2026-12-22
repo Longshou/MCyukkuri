@@ -565,9 +565,10 @@ class House(Field):
         c.box(11, 1, -8, 11, 1, 8, c.FENCE)
         c.box(-10, 1, 9, -3, 1, 9, c.FENCE)
         c.box(2, 1, 9, 10, 1, 9, c.FENCE)
-        # Southwest privacy corner around sb_bold's cobble pad (-10..-8, 5..7) for wall-muffled secret singing (Option A).
+        # Southwest privacy corner around sb_bold's cobble pad (-10..-8, 5..7) for wall-muffled secret singing (Option B).
+        # Leave (-6, 6) open so sb_bold has a clear 3-block east entry and owner_at/player approach never hit a dead-end wall.
         c.box(-10, 1, 4, -7, 3, 4, planks)
-        c.box(-6, 1, 5, -6, 3, 6, planks)
+        c.box(-6, 1, 5, -6, 3, 5, planks)
         # North departure-path lamps (24 blocks north of the yard) and south outer-lawn corner lamps.
         for z in (-17, -25, -33):
             for x in (5, 8):

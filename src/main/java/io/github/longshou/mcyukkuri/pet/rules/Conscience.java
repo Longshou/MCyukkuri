@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
+import io.github.longshou.mcyukkuri.registry.ModParticles;
 import io.github.longshou.mcyukkuri.registry.ModSounds;
 import io.github.longshou.mcyukkuri.social.ProtectivePuff;
 import io.github.longshou.mcyukkuri.social.RumpDancer;
@@ -38,6 +39,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 public final class Conscience {
     private final YukkuriEntity pet;
@@ -64,6 +68,7 @@ public final class Conscience {
     private UUID lastOwnerId;
     private net.minecraft.world.phys.Vec3 lastOwnerPos;
     private long lastHumAt = -100;
+    private long nextHumNoteAt = -1;
     private long catchAt = -1;
     /** How the pending catch is staged: by sight, owned up or slipped under questioning, or a denial broken (see {@link Penance.Entrance}). */
     private Penance.Entrance catchEntrance = Penance.Entrance.CAUGHT;
@@ -602,6 +607,8 @@ public final class Conscience {
     private void resetCatch() {
         catchEntrance = Penance.Entrance.CAUGHT;
         catchSlip = false;
+        nextHumNoteAt = -1;
+        pet.setSilencedOwner(-1);
     }
 
     /** How clearly a pet hears footsteps behind her back while absorbed in a secret act, 0-1. */
@@ -630,6 +637,11 @@ public final class Conscience {
         return moveSq > 1e-4 && moveSq < 9.0;
     }
 
+    /** True when the real forbidden song (audio, voice, bubble, singer note) must be held back from {@code player} behind a wall. */
+    public boolean hidesSongFrom(Player player) {
+        return player != null && pet.silencedOwnerId() == player.getId() && !HumanSight.sees(player, pet);
+    }
+
     /**
      * The owner's own senses on a secret act under way. Only what the pet actually saw or heard counts as a catch: she notices
      * an owner inside her sight (a sneaking owner behind her back avoids the close blind-spot sense) or footsteps close behind
@@ -637,30 +649,59 @@ public final class Conscience {
      */
     private void ownerPerceives(Cue cue) {
         var owner = pet.pet().presentOwner();
-        if (owner == null || secret.state(now()) != GuiltState.SECRET) return;
+        if (owner == null || secret.state(now()) != GuiltState.SECRET) {
+            pet.setSilencedOwner(-1);
+            return;
+        }
         boolean stepping = ownerStepping(owner);
         if (HumanSight.sees(owner, pet)) {
+            pet.setSilencedOwner(-1);
             if (Senses.seesInCone(pet, owner)) caught("sight");
             else if (stepping && Senses.hears(pet, owner.position(), null, Cue.OWNER_STEP, stepHearingScale(guilt))) caught("heard_steps");
             else noted(OwnerEvidence.SAW_SECRET_ACT, owner);
         } else if (cue != null && Senses.perceives(owner, pet, cue) != null) {
             noted(OwnerEvidence.HEARD_ACT, owner);
-            if (cue == Cue.FORBIDDEN_SING && owner instanceof ServerPlayer listener) emitMuffledHum(listener);
+            if (cue == Cue.FORBIDDEN_SING && owner instanceof ServerPlayer listener) {
+                pet.setSilencedOwner(listener.getId());
+                emitMuffledHum(listener);
+            }
+        } else {
+            pet.setSilencedOwner(-1);
         }
     }
 
-    /** Single place where an owner hears a muffled forbidden hum (Option A: low sound + vanilla subtitle, no UI spoiler). */
+    /**
+     * Single place where an owner hears a muffled forbidden hum (Option A: low sound + vanilla subtitle) and, through a wall,
+     * sees a faint translucent note on their own side of the wall in the direction of the sound (Option B).
+     */
     private void emitMuffledHum(ServerPlayer listener) {
         long t = now();
-        if (t - lastHumAt < 40) return;
-        lastHumAt = t;
         boolean clear = listener.hasLineOfSight(pet);
-        float volume = clear ? .32f : .22f;
-        float pitch = clear ? .92f : .82f;
-        listener.connection.send(new ClientboundSoundPacket(
-                BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.event("ecology.song.muffled")),
-                SoundSource.NEUTRAL, pet.getX(), pet.getY(), pet.getZ(), volume, pitch, pet.getRandom().nextLong()));
-        GameplayLog.event(pet, "rules", "muffled hum heard rule={} owner={} through_wall={}", guilt.key(), listener.getUUID(), !clear);
+        if (t - lastHumAt >= 40) {
+            lastHumAt = t;
+            float volume = clear ? .32f : .22f;
+            float pitch = clear ? .92f : .82f;
+            listener.connection.send(new ClientboundSoundPacket(
+                    BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.event("ecology.song.muffled")),
+                    SoundSource.NEUTRAL, pet.getX(), pet.getY(), pet.getZ(), volume, pitch, pet.getRandom().nextLong()));
+            GameplayLog.event(pet, "rules", "muffled hum heard rule={} owner={} through_wall={}", guilt.key(), listener.getUUID(), !clear);
+        }
+        if (!clear && t >= nextHumNoteAt && listener.level() instanceof ServerLevel serverLevel) {
+            Vec3 eye = listener.getEyePosition();
+            Vec3 target = pet.getEyePosition();
+            Vec3 delta = target.subtract(eye);
+            if (delta.lengthSqr() > 1e-4) {
+                Vec3 dir = delta.normalize();
+                var hit = serverLevel.clip(new ClipContext(eye, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, listener));
+                if (hit.getType() == HitResult.Type.BLOCK) {
+                    double step = Math.min(0.35, hit.getLocation().distanceTo(eye) * 0.4);
+                    Vec3 pos = hit.getLocation().subtract(dir.scale(step));
+                    serverLevel.sendParticles(listener, ModParticles.MUFFLED_NOTE.get(), false, pos.x, pos.y, pos.z, 1, .05, .03, .05, 0);
+                    nextHumNoteAt = t + 28 + pet.getRandom().nextInt(33);
+                    GameplayLog.event(pet, "rules", "muffled note sent rule={} owner={} through_wall=true", guilt.key(), listener.getUUID());
+                }
+            }
+        }
     }
 
     private void noted(OwnerEvidence found, LivingEntity owner) {
@@ -700,8 +741,12 @@ public final class Conscience {
     public void tickAct() {
         expireCatch();
         departure.perceive();
-        if (guilt != null && pet.pet().ownedBy(guiltOwner) && now() - at <= ACTIVE_BREACH && secret.state(now()) == GuiltState.SECRET)
+        if (guilt != null && pet.pet().ownedBy(guiltOwner) && now() - at <= ACTIVE_BREACH && secret.state(now()) == GuiltState.SECRET
+                && (guilt != HouseRule.NO_SINGING || pet.dailyLife().active())) {
             ownerPerceives(cueOf(guilt));
+        } else if (pet.silencedOwnerId() != -1) {
+            pet.setSilencedOwner(-1);
+        }
     }
 
     void witnessedYard(long crossing) {
@@ -818,6 +863,8 @@ public final class Conscience {
         boolean denied = secret.state(now()) == GuiltState.SUSPECTED;
         if (denied && catchEntrance == Penance.Entrance.CAUGHT) catchEntrance = Penance.Entrance.CAUGHT_LIE;
         secret.expose();
+        pet.setSilencedOwner(-1);
+        nextHumNoteAt = -1;
         replySeq++;
         clearAnswerHold();
         if (learns) {

@@ -356,7 +356,7 @@ public final class YukkuriSocial implements MotorOwner {
     public boolean busyForTalk() { return busyForTalk(false); }
     /** {@code waking}: the talk is a scold that has just woken it, so being asleep is no longer a reason to refuse. */
     public boolean busyForTalk(boolean waking) {
-        return entity.isPanicking() || entity.dailyLife().active() || !waking && entity.life().isSleeping()
+        return entity.isPanicking() || !waking && entity.life().isSleeping()
                 || entity.life().hasUrgentNeed() || entity.life().mealTicks() > 0;
     }
     /** What a talk did: refused (the pet is busy), echoed (answered on screen inside its cooldown, no lasting change), or applied. */
@@ -378,9 +378,10 @@ public final class YukkuriSocial implements MotorOwner {
             entity.pet().contact(player.getUUID(), false);
             return Talked.APPLIED;
         }
-        if (busyForTalk(entity.life().justWoken())) {
+        if (gentle && busyForTalk(entity.life().justWoken())) {
             Performances.play(entity, "fear.talk_busy", Facts.of("busy")); return Talked.REFUSED;
         }
+        if (entity.dailyLife().active()) entity.dailyLife().stop();
         float factor = personality().talk(player.getUUID(), gentle);
         boolean applied = factor > 0;
         if(gentle&&applied)entity.dailyLife().comfort(Math.round(5 * factor));

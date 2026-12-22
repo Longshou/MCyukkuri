@@ -32,6 +32,7 @@ public final class SpeechBubble {
         var mc = Minecraft.getInstance();
         double left = entity.speechEnd() - entity.level().getGameTime() - partialTick;
         if (mc.options.hideGui || mc.player == null || !entity.isAlive() || entity.isInvisible()
+                || EcologyAudio.songHidden(entity, mc.player)
                 || entity.getDialogueKey().isEmpty() || left <= 0 || mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(entity.position()) > 256) return;
         Layout layout=layout(mc.font,entity);
         int count=layout.count;

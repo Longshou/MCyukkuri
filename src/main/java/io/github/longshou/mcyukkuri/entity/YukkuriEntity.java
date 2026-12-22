@@ -540,6 +540,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return pose == PairContact.Pose.NONE ? sync().getBehaviorId() : pose.behavior();
     }
     public long getBehaviorStartTick() { return pairedContact() ? sync().pairStart() : sync().getBehaviorStartTick(); }
+    @Override public int silencedOwnerId() { return sync().silencedOwnerId(); }
+    public void setSilencedOwner(int id) { if (!level().isClientSide) sync().silencedOwnerId(id); }
     public int nuzzlePartnerId() { return sync().nuzzlePartnerId(); }
     public int peerRubTick() { return sync().peerRubTick(); }
     public boolean pairedContact() { return sync().pairedPose() != PairContact.Pose.NONE; }

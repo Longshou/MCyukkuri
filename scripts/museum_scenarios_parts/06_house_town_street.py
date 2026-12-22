@@ -441,6 +441,11 @@ def _song_discipline(window, trace):
     heard = re.search(rf'\[rules\][^\n]*uuid={victim_id} t=(\d+) [^\n]*owner evidence kind=HEARD_ACT rule=no_singing', window)
     if not heard or catch_tick - int(heard[1]) < 30:
         return f'The song heard from behind must be on record well before the catch ({catch_tick}), got {heard and heard[1]}'
+    # Option B: no muffled note before heard (out of earshot) or once caught in sight.
+    notes = [int(m[1]) for m in re.finditer(rf'\[rules\][^\n]*uuid={victim_id} t=(\d+) [^\n]*muffled note sent rule=no_singing ', window)]
+    bad_notes = [t for t in notes if t < int(heard[1]) or t >= catch_tick]
+    if bad_notes:
+        return f'Muffled note must not be sent while out of earshot or once seen (heard={heard[1]}, catch={catch_tick}), got {bad_notes}'
     for early in re.finditer(rf'\[daily\][^\n]*uuid={victim_id} t=(\d+) [^\n]*session stopped kind=SING', window):
         if int(early[1]) < catch_tick:
             return f'The pet stopped singing at {early[1]}, before it perceived the catch at {catch_tick}: it must not know what the owner heard'
@@ -661,6 +666,13 @@ def _question_lie(window, trace):
         return f'Expected an excuse then the lie broken by the evidence, or owning up at once then a flinch, got {rows}'
     if int(rows[0][0]) - int(heard[2]) < 200 or re.search(r'secret act interrupted', window):
         return 'The questions must come after the song is over (the act is no longer fresh), not interrupt it'
+    heard_t, first_q_t = int(heard[2]), int(rows[0][0])
+    notes = [int(m[1]) for m in re.finditer(rf'\[rules\][^\n]*uuid={pet} t=(\d+) [^\n]*muffled note sent rule=no_singing owner=\S+ through_wall=true', window)]
+    if not any(heard_t <= t < first_q_t for t in notes):
+        return f'Expected a muffled note sent through the wall while heard (heard={heard_t}, first_q={first_q_t}), got {notes}'
+    bad_notes = [t for t in notes if t < heard_t or t >= first_q_t]
+    if bad_notes:
+        return f'Muffled note sent outside wall-heard window (heard={heard_t}, first_q={first_q_t}): {bad_notes}'
     entrance, first, learn = ('CAUGHT_LIE', ['startle'], 'lie_exposed') if lied else ('ACCUSED', ['bow'], 'caught')
     if lied:
         problem = _answers_shown(window, ('excuse',))
@@ -3683,7 +3695,7 @@ _sb_smoke_cmds = [
 add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自由试玩院',
     '院内共 10 只（9 只自家宠物 + 1 只非自家自由成油）；0 槽空手，1–8 槽备好糖/粮/满水湿布/毛线球/拴绳/笔记/望远镜，南栏旁 3 口标牌箱按类别放齐补给，南栏西侧还有「切到傍晚 / 切到天亮」按钮供试玩傍晚抱睡与醒后消散。'
     '可按顺序自由试玩：①屋里银章灵梦（黏人信任）空手右键摸、R 盘夸/抱起/放下/连问近况 4 次/躺下/展示臀部/摘徽章；可给①灵梦勾「不准唱歌」，再看②魔理沙或④爱丽丝眼红/警惕（不哭脸），点「同步到附近」；'
-    '②西南圆石地铜章魔理沙（大胆冷淡·怀禁唱秘密）走开到 L 形木墙外等它偷唱，听见闷唱声与字幕先别露面，过几秒绕墙角撞见即停歌惊住；若等唱完再上前，点「问乖不乖」「严厉盘问」→「继续逼问」拆穿；也可放倒滚动看硬地擦伤、开南门试禁出院；'
+    '②西南圆石地铜章魔理沙（大胆冷淡·怀禁唱秘密）走开到 L 形木墙外等它偷唱，听见闷唱声、字幕与墙边极淡音符先别露面（不透漏名字与原歌），过几秒绕墙角撞见即停歌惊住并恢复正常表现；若等唱完再上前，点「问乖不乖」「严厉盘问」→「继续逼问」拆穿；也可放倒滚动看硬地擦伤、开南门试禁出院；'
     '③屋里帕秋莉（胆小怕主）潜行轻摸、抱起、用力抓后松手、连训再连摸看台阶回升、连问近况 4 次，或「问乖不乖→严厉盘问→严厉盘问」看喊冤；'
     '④中庭脏污爱丽丝拿湿布连擦（西棚炼药锅可沾水）、喂廉价与优质粮对照挑食、取还发带；'
     '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；放苹果进中庭食盆(3,0,3)并勾「不准擅自吃东西」，流口水时空手右键准吃这一份，偷吃被抓对照「原谅」「训斥」「弹额头」「罚它回窝」；'

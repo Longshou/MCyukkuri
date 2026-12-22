@@ -27,6 +27,7 @@ import io.github.longshou.mcyukkuri.life.Consumables;
 import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.play.Playgrounds;
 import io.github.longshou.mcyukkuri.registry.ModMenus;
+import io.github.longshou.mcyukkuri.registry.ModParticles;
 import io.github.longshou.mcyukkuri.settlement.site.SiteWorld;
 import io.github.longshou.mcyukkuri.social.GriefLife;
 import net.minecraft.world.level.block.ComposterBlock;
@@ -52,6 +53,7 @@ public final class MCYukkuri {
         ModItems.ITEMS.register(modBus);
         EmptyFineBasketIngredient.register(modBus);
         ModSounds.SOUND_EVENTS.register(modBus);
+        ModParticles.PARTICLE_TYPES.register(modBus);
         ModMenus.MENUS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         CommonRegistration.register(modBus, this::commonSetup);

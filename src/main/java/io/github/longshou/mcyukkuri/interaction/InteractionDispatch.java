@@ -335,8 +335,8 @@ public final class InteractionDispatch {
             case RUB -> target.isPanicking()||!gentleOwnerContact(player,target)
                     ||!target.pet().owned(player)&&personality.fear(player.getUUID())>=BondLevels.AFFECTION_FEAR_LIMIT?"fear"
                     : life.hasUrgentNeed()||life.isSleeping()||life.mealTicks()>0?OCCUPIED:null;
-            // A pet at its secret act is never too busy to be caught: the scold or the question is the catch.
-            case COLD -> target.social().busyForTalk(sleeper)&&!target.pet().conscience().secretActBy(player)?OCCUPIED:null;
+            // A scold always gets through and breaks off leisure, sleep or eating (physical holds are checked above).
+            case COLD -> null;
             case PRAISE -> target.social().busyForTalk()&&!target.pet().care().habitWindow()?OCCUPIED:null;
             // A body held on its back where it was laid (the roll's handover) is pinned to that ground spot, not free-standing on it.
             case ROLL, LAY_DOWN -> (target.onGround()||handover)&&operation.hasRoom()?null:"space";
