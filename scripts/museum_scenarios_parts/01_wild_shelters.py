@@ -23,8 +23,9 @@ add('den_family', 'den', '一家三口住进土丘洞', '一家三口住进土�
     '入住约半分钟到一分钟，之后再看数分钟（可五倍速）', [
         yk('reimu', 0, 3, 'mother', uuid=_dm, yaw=180, lead=True, kin=f'Partner:{uuid_nbt(_df)}', **pair_ready()),
         yk('marisa', 2, 3, 'father', uuid=_df, yaw=180, kin=f'Partner:{uuid_nbt(_dm)}', **pair_ready()),
-        # Starts above appetite so the child's first demand develops during the handoff.
-        yk('reimu', 1, 4, 'child', stage='child', uuid=_dc, yaw=180, nutrition=80, kin=f'Mother:{uuid_nbt(_dm)},Father:{uuid_nbt(_df)}'),
+        # Peckish from the start: the grief takes the appetite away, and it is back when the father's smell is still no bother
+        # (EmotionCourse.appetiteLoss), so the child eats what the mother brings before the smell drives it from the store.
+        yk('reimu', 1, 4, 'child', stage='child', uuid=_dc, yaw=180, nutrition=55, kin=f'Mother:{uuid_nbt(_dm)},Father:{uuid_nbt(_df)}'),
         box(-7, 0, 1, 7, 1, 8, 'minecraft:air', 'replace minecraft:short_grass')],
     env=DAY, spot='family', vantage=(0, 12),
     late=list(_den_family_death()),

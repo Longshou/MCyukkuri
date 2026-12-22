@@ -1216,7 +1216,8 @@ _smoke('den_family', 9000, [r'\[habitat\] reimu [^\n]* home chosen', r'\[habitat
                             rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* course stage kind=grief stage=easing\b',
                             rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* mourn focus target=remains[^\n]* approach=true\b',
                             rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* grief vow event=vow_partner_young [^\n]*spoken=true\b',
-                            rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "child")} [^\n]* grief vow event=(?:vow_to_father|vow_blame_parent) [^\n]*lost=FATHER spoken=true\b'],
+                            # The spoken line itself: a vow that waited for its turn is logged as not said yet when it is asked for.
+                            rf'\[speech\][^\n]*uuid={_uuid_text("den_family", "child")} [^\n]* line event=(?:vow_to_father|vow_blame_parent) '],
        readout=[f'yukkuri status {sel("mother")} raw'])
 
 
@@ -1535,10 +1536,10 @@ for _sid, _at, _dx, _dz in (('home_greedy', 360, 7.7, 4.6), ('den_family', 6000,
     _target = rf'target={_uuid_text(_sid, "territory_intruder")}\b'
     if _sid == 'den_family':
         # The widow answers by her own nerve (docs/features/wild-ecology.md): still bold enough she warns (and chases, see the verify),
-        # frightened by the loss she gives way and shields the child.
-        _mother, _child = (_uuid_text('den_family', n) for n in ('mother', 'child'))
+        # frightened by the loss she gives way, shielding the child or drawing back into the nest.
+        _mother = _uuid_text('den_family', 'mother')
         _spec['expect'].append(AnyOf(rf'\[home-claim\][^\n]*uuid={_mother} [^\n]* territory warn {_target}',
-                                     rf'\[home-claim\][^\n]*uuid={_mother} [^\n]* territory yield {_target} child={_child}\b'))
+                                     rf'\[home-claim\][^\n]*uuid={_mother} [^\n]* territory yield {_target}'))
     if _sid == 'home_greedy':
         _spec['expect'] += [rf'\[home-claim\][^\n]* territory {beat} {_target}' for beat in ('warn', 'chase')]
         _spec['ticks'] = 1510

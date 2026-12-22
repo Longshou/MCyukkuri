@@ -459,8 +459,9 @@ public final class FlightPlanner {
                 return;
             }
         }
-        // Knockback can leave a grounded runner airborne between deciding to flee and starting the goal.
-        if (navigation instanceof YukkuriGroundNavigation ground && !ground.canPlanApproach()) return;
+        // Knockback can leave a grounded runner airborne between deciding to flee and starting the goal, or lift it off this very tick:
+        // it runs once it has landed, instead of spending its sprint in the air on a way out it is thrown off.
+        if (navigation instanceof YukkuriGroundNavigation ground && (!ground.canPlanApproach() || body.getDeltaMovement().y > 0)) return;
         failed.clear();
         if (changed || heading.dot(away) < .25) heading = away;
         var stalled = !changed && route != null && navigation.isStuck() ? route.getTarget() : null;

@@ -33,6 +33,7 @@ import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.intent.Rendezvous;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.intent.WorldSignature;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -212,7 +213,8 @@ public final class FamilyLife {
     private WorldSignature birthSiteFailed, catchBirthFailed;
     private LiveBirth.SiteTarget birthSiteTarget;
     private Vec3 catchStand, catchAnchor;
-    private float catchYaw = Float.NaN;
+    /** The meeting place the waiting catcher walked to: the birth uses it as it is, a fresh search would send him off it. */
+    private Rendezvous.Site catchSite;
     private boolean catchWaiting;
     /** A hurt newborn's fall (bump), a parent's comfort of it, and the hat errand of an orphaned catch hat; all transient. */
     private boolean bumped;
@@ -334,10 +336,10 @@ public final class FamilyLife {
 
     public YukkuriEntity childToBeckon(Predicate<BlockPos> inside) {
         if (!adult()) return null;
-        return headcount().perceivedNow().stream()
+        return headcount().withinCall().stream()
                 .filter(child -> !child.isPassenger() && entity.distanceToSqr(child) <= ChildCall.EARSHOT * ChildCall.EARSHOT
                         && !inside.test(child.blockPosition()))
-                .findFirst().orElse(null);
+                .min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
     }
 
     /** How far a call carries (blocks): the shared call's own earshot. */
@@ -776,6 +778,8 @@ public final class FamilyLife {
     boolean readyToCatch(YukkuriEntity mother) {
         return task==Task.CATCH_BIRTH&&target==mother&&catchWaiting&&entity.onGround()&&ordinaryLandFree(entity)&&HatProp.usable(entity);
     }
+    /** Where this catcher already waits for {@code mother}, or null when he is still on his way. */
+    Rendezvous.Site catchSite(YukkuriEntity mother) { return readyToCatch(mother)?catchSite:null; }
     /** The birth role this body plays in the current beat (BirthGoal.canUse); when the goal yields, the beat's deadline decides the cost.
      *  Danger or a hunger emergency can displace a catcher. Ordinary comfort waits while the catch is under way. */
     public Conductor.Role birthRole() {
@@ -1888,7 +1892,7 @@ public final class FamilyLife {
     private boolean beginCatchBirth(){
         var mom=findCatchMother();
         if(mom==null)return false;
-        target=mom;catchStand=null;catchAnchor=null;catchYaw=Float.NaN;catchWaiting=false;
+        target=mom;catchStand=null;catchAnchor=null;catchSite=null;catchWaiting=false;
         task=Task.CATCH_BIRTH;taskTicks=0;
         Performances.play(entity,"fear.labour_noticed",Facts.of(""));
         BirthStaging.caption(entity,"父油察觉母油临产，走向她面前的出口");
@@ -2555,12 +2559,9 @@ public final class FamilyLife {
             catchAnchor=mom.position();
             catchWaiting=false;
             route.stop();
-            var site=LiveBirth.findMeetingSite(mom,entity,b,live,true);
-            if(site!=null){catchStand=site.b();catchYaw=site.yawB();}
-            else{
-                catchStand=SurfaceApproach.beside(entity,mom.position(),Math.max(1.8,mom.getBbWidth()+entity.getBbWidth()),at->true);
-                catchYaw=catchStand==null?Float.NaN:SurfaceApproach.yaw(catchStand,mom.position());
-            }
+            catchSite=LiveBirth.findMeetingSite(mom,entity,b,live,true);
+            catchStand=catchSite!=null?catchSite.b()
+                    :SurfaceApproach.beside(entity,mom.position(),Math.max(1.8,mom.getBbWidth()+entity.getBbWidth()),at->true);
         }
         if(catchStand==null){catchBirthFailed=WorldSignature.of(entity.position(),mom.position(),Set.of());stop();return;}
         entity.getLookControl().setLookAt(mom.getX(),mom.getY()+mom.getBbHeight()*.4,mom.getZ(),20,20);
@@ -2569,14 +2570,7 @@ public final class FamilyLife {
             if(entity.position().subtract(catchStand).horizontalDistance()>.8)catchWaiting=false;
             return;
         }
-        var stand=catchStand;var yaw=catchYaw;
-        if(SurfaceApproach.arrived(entity,stand)){
-            SurfaceApproach.halt(entity);
-            if(!Float.isNaN(yaw)&&!GoTo.at(entity,stand,yaw)){face(yaw);return;}
-            catchWaiting=true;catchBirthFailed=null;
-            BirthStaging.caption(entity,"接生者守在母油身旁看着她，快生了才摘帽");
-            return;
-        }
+        var stand=catchStand;
         var result=route.tick("catch_approach",entity,stand,1.0,level().getGameTime()+600,
                 ()->SurfaceApproach.arrived(entity,stand),mom);
         if(result==IntentRunner.Result.RUNNING)return;
@@ -2703,7 +2697,7 @@ public final class FamilyLife {
         choreHat=null;
         if(task==Task.COMFORT)comfortNear=0;
         if(task==Task.BIRTH_SITE){birthSiteTarget=null;SurfaceApproach.halt(entity);}
-        if(task==Task.CATCH_BIRTH){catchStand=null;catchAnchor=null;catchYaw=Float.NaN;catchWaiting=false;SurfaceApproach.halt(entity);}
+        if(task==Task.CATCH_BIRTH){catchStand=null;catchAnchor=null;catchSite=null;catchWaiting=false;SurfaceApproach.halt(entity);}
         if(task==Task.ATTEND&&activeAttendee!=null){activeAttendee.stop();activeAttendee=null;}
         if(task!=Task.NONE&&task!=Task.FOLLOW&&task!=Task.STAY_HOME&&task!=Task.WAIT_CHILD)GameplayLog.limited(entity,"family","task.stop."+task,200,
                 "task stopped task={} target={} ticks={} carriedFood={}",

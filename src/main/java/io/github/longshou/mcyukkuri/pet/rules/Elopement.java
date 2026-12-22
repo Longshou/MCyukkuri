@@ -127,7 +127,8 @@ final class Elopement {
         var pets = body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(32),
                 p -> p.status().identity() == Identity.PET && p.life().homeStand() != null
                         && Custody.view(p).ownerKind() == Custody.OwnerKind.PLAYER
-                        && flat(p.position(), Vec3.atBottomCenterOf(p.life().homeStand())) <= 64
+                        // At home or strayed out of its yard: either way the call from the yard's edge still reaches it.
+                        && flat(p.position(), Vec3.atBottomCenterOf(p.life().homeStand())) <= 20*20
                         && of(p).visit == null && now >= of(p).nextCheck && of(p).available() && !p.holdsExclusiveControl() && of(p).caller() == null
                         && body.hasLineOfSight(p) && !watched(p, body) && body.family().compatibleWith(p)
                         && FamilyData.get(level(body)).canPair(body, p, true)

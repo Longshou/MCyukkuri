@@ -372,6 +372,11 @@ public final class Headcount {
         return loaded(id -> memory().current(id) || assess(id).near());
     }
 
+    /** The young she calls in to her: in view now, or still remembered near (trailing behind her back, past a wall). */
+    List<YukkuriEntity> withinCall() {
+        return loaded(id -> memory().current(id) || assess(id).protectedNear());
+    }
+
     public void tellStay(UUID id, BlockPos at) {
         if (searchingAllowed(id)) episode(id).toldStayAt = at;
     }

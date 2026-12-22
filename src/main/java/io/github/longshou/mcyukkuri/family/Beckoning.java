@@ -40,14 +40,15 @@ public final class Beckoning {
 
     public long began() { return began; }
 
-    /** One tick of the wait: the parent faces the young one and calls on the shared round clock. */
+    /** One tick of the wait: the parent faces where it last saw the young one and calls on the shared round clock. */
     public State tick(Predicate<BlockPos> inside) {
         var family = parent.family();
-        if (!child.isAlive() || child.level() != parent.level() || !parent.life().canRecognize(child)) return State.GONE;
+        var known = family.headcount().memory().entry(child.getUUID());
+        if (known == null || !child.isAlive() || child.level() != parent.level() || !parent.life().canRecognize(child)) return State.GONE;
         if (inside.test(child.blockPosition()) || family.beckonAnswered(child.getUUID()) && parent.distanceToSqr(child) <= 2.5 * 2.5)
             return State.ANSWERED;
         if (parent.level().getGameTime() >= deadline) return State.UNANSWERED;
-        SurfaceApproach.face(parent, SurfaceApproach.yaw(parent.position(), child.position()));
+        SurfaceApproach.face(parent, SurfaceApproach.yaw(parent.position(), known.lastPos()));
         family.beckon(child.getUUID());
         return State.CALLING;
     }

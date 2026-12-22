@@ -120,8 +120,10 @@ final class LiveBirth extends Choreography {
             var hat=PlacedHatEntity.find(catcher);boolean boat=hat!=null&&!hat.catches();
             if(!boat){
                 birth.bind(CATCHER,catcher.getUUID());
-                if("place".equals(startBeat)&&catcher!=o.entity())
-                    birth.placeSite=findMeetingSite(o.entity(),catcher,brood,live,true);
+                if("place".equals(startBeat)&&catcher!=o.entity()){
+                    birth.placeSite=catcher.family().catchSite(o.entity());
+                    if(birth.placeSite==null)birth.placeSite=findMeetingSite(o.entity(),catcher,brood,live,true);
+                }
             }
         }
         return birth;
