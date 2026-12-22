@@ -79,7 +79,8 @@ public final class ForageTrip extends DriveGoal {
     private BlockPos home, dest;
     private int radius;
     private long startedAt, deadline, lastTrip = Long.MIN_VALUE / 2;
-    private int scanAfter, ticks, failures, barren, watchdog, far, doorWait, lastFailTick = -TravelRetry.ROUTE_RECHECK_TICKS;
+    private int scanAfter, ticks, failures, barren, watchdog, far, doorWait;
+    private long failedAt;
     private double pace;
     private double watchBest = Double.MAX_VALUE;
     private String reason = "";
@@ -457,7 +458,7 @@ public final class ForageTrip extends DriveGoal {
         this.role = who; this.dest = target; this.radius = r; this.home = home == null ? entity.blockPosition() : home.getBlockPos();
         this.phase = Phase.OUT; this.reason = why; this.startedAt = level().getGameTime();
         this.deadline = startedAt + MAX_TRIP_TICKS;
-        this.ticks = failures = barren = watchdog = far = doorWait = 0; this.lastFailTick = -TravelRetry.ROUTE_RECHECK_TICKS; this.watchBest = Double.MAX_VALUE; trips++;
+        this.ticks = failures = barren = watchdog = far = doorWait = 0; this.watchBest = Double.MAX_VALUE; trips++;
         this.levy = -1; this.gathered = 0; this.storeAim = null;
         GameplayLog.event(entity,"forage","begin role={} phase={} reason={} home={} destination={} radius={} deadline={}",role,phase,reason,this.home,dest,radius,deadline);
     }
@@ -478,7 +479,7 @@ public final class ForageTrip extends DriveGoal {
         this.phase = hunt.phase == Commons.HuntPhase.MUSTER ? Phase.MUSTER : Phase.OUT;
         this.startedAt = level().getGameTime();
         this.deadline = Math.max(hunt.deadline, startedAt + CommonHunt.HUNT_TICKS);
-        this.ticks = failures = barren = watchdog = far = doorWait = 0; this.lastFailTick = -TravelRetry.ROUTE_RECHECK_TICKS; this.watchBest = Double.MAX_VALUE; trips++;
+        this.ticks = failures = barren = watchdog = far = doorWait = 0; this.watchBest = Double.MAX_VALUE; trips++;
         this.levy = -1; this.gathered = 0; this.storeAim = null;
         GameplayLog.event(entity,"forage","begin role={} phase={} reason={} muster={} destination={} deadline={}",role,phase,reason,this.home,dest,deadline);
     }
@@ -640,22 +641,27 @@ public final class ForageTrip extends DriveGoal {
         if (travelWalk.admits(entity, stand)) {
             move = travelWalk.tick("forage_trip", entity, stand, pace, level().getGameTime() + 400, reached);
             if (move == IntentRunner.Result.RUNNING || move == IntentRunner.Result.DONE) {
-                if (move == IntentRunner.Result.DONE) { failures = doorWait = 0; lastFailTick = -TravelRetry.ROUTE_RECHECK_TICKS; }
+                if (move == IntentRunner.Result.DONE) failures = doorWait = 0;
                 return;
             }
         }
         travelWalk.stop();
         if (!hunting && (phase == Phase.BACK && storeAim == null || phase == Phase.OUT && shelter() != null && leavingHome(shelter()))) {
             var own = shelter();
-            if (own != null && entity.habitat().doorway().begin(own)) { clearingDoor = true; failures = doorWait = 0; lastFailTick = -TravelRetry.ROUTE_RECHECK_TICKS; return; }
+            if (own != null && entity.habitat().doorway().begin(own)) { clearingDoor = true; failures = doorWait = 0; return; }
         }
         if (phase == Phase.BACK && storeAim == null && heldAtDoor(goal)) return;
-        // Count at most one failure per TravelRetry recheck window while admits() is cooling down, so a momentary doorway jostle
-        // does not burn all four failures in four ticks.
-        if (move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST || ticks - lastFailTick >= TravelRetry.ROUTE_RECHECK_TICKS) {
-            lastFailTick = ticks;
-            if (++failures >= 4) { failures = 0; if (phase == Phase.OUT) recall("no_route"); else if (storeAim != null) skipLevy("levy_no_route"); else giveUp("no_route_home"); }
-        }
+        if (routeLost(move)) { if (phase == Phase.OUT) recall("no_route"); else if (storeAim != null) skipLevy("levy_no_route"); else giveUp("no_route_home"); }
+    }
+    /** One more failed way; true at the fourth. While the retry gate stays closed ({@code walked} null) only each recheck counts,
+     *  or a moment's jostle in the doorway would use up all four in four ticks. */
+    private boolean routeLost(@Nullable IntentRunner.Result walked) {
+        long now = level().getGameTime();
+        if (walked == null && now - failedAt < TravelRetry.ROUTE_RECHECK_TICKS) return false;
+        failedAt = now;
+        if (++failures < 4) return false;
+        failures = 0;
+        return true;
     }
     private void gather(ShelterBlockEntity home) {
         if (!canCarryForage()) return;
@@ -710,17 +716,14 @@ public final class ForageTrip extends DriveGoal {
                 result = pileTravel.tick("forage_pile", entity, stand, pace, deadline, () -> contact.near(pile));
                 if (result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST) {
                     doorWait = 0;
-                    if (result == IntentRunner.Result.DONE) { failures = 0; lastFailTick = -TravelRetry.ROUTE_RECHECK_TICKS; }
+                    if (result == IntentRunner.Result.DONE) failures = 0;
                     return;
                 }
             }
             pileTravel.stop();
-            if (entity.habitat().doorway().begin(home)) { clearingDoor = true; doorWait = 0; lastFailTick = -TravelRetry.ROUTE_RECHECK_TICKS; return; }
+            if (entity.habitat().doorway().begin(home)) { clearingDoor = true; doorWait = 0; return; }
             if (heldAtDoor(pile.standCell())) return;
-            if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST || ticks - lastFailTick >= TravelRetry.ROUTE_RECHECK_TICKS) {
-                lastFailTick = ticks;
-                if (++failures >= 4) { failures = 0; giveUp("no_route_home"); }
-            }
+            if (routeLost(result)) giveUp("no_route_home");
             return;
         }
         pileTravel.stop();

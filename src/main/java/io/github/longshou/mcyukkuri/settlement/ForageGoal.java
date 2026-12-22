@@ -436,16 +436,11 @@ public final class ForageGoal extends DriveGoal {
             }
             return;
         }
-        if (elapsed % 10 == 3) {
-            var items = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(TravelRange.search(entity, 8)),
-                    item -> item.isAlive() && !item.hasPickUpDelay() && entity.life().seeksFood(item.getItem()) && !entity.life().foodRejected(item));
-            if (!items.isEmpty()) {
-                entity.life().replanNow();
-                GameplayLog.limited(entity, "forage", "item_food", 400, "search saw loose food item={} count={} handoff=life nutrition={}", () -> new Object[]{
-                        items.get(0).getItem().getHoverName().getString(), items.size(), entity.life().nutrition()});
-                stop();
-                return;
-            }
+        if (elapsed % 10 == 3 && entity.life().looseMealWaits()) {
+            entity.life().replanNow();
+            GameplayLog.limited(entity, "forage", "item_food", 400, "grazing left for loose food handoff=life nutrition={}", () -> new Object[]{entity.life().nutrition()});
+            stop();
+            return;
         }
         if (entity.distanceToSqr(Vec3.atBottomCenterOf(target)) < 1) {
             // One bite takes the plant back one growth stage (Grazing); it grows again on game time, so the meadow lasts.

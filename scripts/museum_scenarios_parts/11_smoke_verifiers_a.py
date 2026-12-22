@@ -1596,6 +1596,8 @@ def _forage_watch(log):
     if not deposit:
         return 'the father must leave on a family trip and bring food home'
     release_pattern = re.compile(rf'\[duty\]{actor}released kind=WATCH\b[^\n]*')
+    # A father seen for a moment on his way out ends the watch; taken up again at once it is still the same round of stands.
+    stations, released_at = [], None
     for claim in re.finditer(rf'\[duty\]{actor}claimed kind=WATCH\b', log[:deposit.start()]):
         release = release_pattern.search(log, claim.end())
         if not release:
@@ -1603,11 +1605,14 @@ def _forage_watch(log):
         watched = log[claim.end():release.start()]
         if re.search(rf'\[habitat\]{actor}gathered item=|\[forage\]{actor}(?:food search started|begin role=)', watched):
             return 'the mother started foraging during her home watch'
+        if released_at is None or int(re.search(r' t=(\d+)', claim[0])[1]) - released_at > 40:
+            stations = []
+        released_at = int(re.search(r' t=(\d+)', release[0])[1])
+        stations += re.findall(rf'\[family\]{actor}home watch station [^\n]* at=(\S+) mouthDistance=([\d.]+) result=ARRIVED', watched)
         if release.start() < outing.start():
             continue
         if not re.search(rf'\[family\]{actor}home watch started kin={_forage_father} stance=PATROL\b', watched) or 'end=DONE why=kin_returned' not in release[0]:
             return 'the mother must patrol for the foraging father and finish when he returns'
-        stations = re.findall(rf'\[family\]{actor}home watch station [^\n]* at=(\S+) mouthDistance=([\d.]+) result=ARRIVED', watched)
         if len({at for at, _ in stations}) < 2 or any(float(distance) < 2 for _, distance in stations):
             return f'the mother must visit at least two patrol stands two or more blocks from the mouth, saw {stations}'
         return None

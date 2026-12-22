@@ -3046,6 +3046,13 @@ public final class YukkuriLife {
                         && !foodRejected(item) && Senses.sees(entity, item, Cue.Need.FOOD)).isEmpty();
     }
 
+    /** The meal search would go to a loose portion right now: one it sees and can walk to. */
+    public boolean looseMealWaits() {
+        if (!seesLooseFoodNow()) return false;
+        var plan = mealPlan();
+        return plan != null && plan.food() != null;
+    }
+
     private void tickFoodBeg() {
         if (!eligibleForFoodBeg()) {
             endFoodBeg(false);
