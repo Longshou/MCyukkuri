@@ -2637,6 +2637,14 @@ def _dc_shed(dx, dz):
     return [*shed(dx, dz), block(dx, 0, dz, 'mcyukkuri:yukkuri_nest[facing=south]')]
 
 
+# The torn pet's blind: a lone screen leaks sight past its ends, and one glimpse restarts her owner-absence clock. (x1, z1, x2, z2)
+_DC_SCREEN = ((15, -4, 15, 6), (16, -4, 22, -4), (16, 6, 21, 6), (22, -3, 22, 6))
+
+
+def _dc_screen(material):
+    return [box(x1, 0, z1, x2, 2, z2, material) for x1, z1, x2, z2 in _DC_SCREEN]
+
+
 def _dc_air_box(r):
     """Relative `positioned` walk checking all four corners of a `2r x 2r` square at the current Y are `minecraft:air`, returning to centre."""
     d = 2 * r
@@ -2674,7 +2682,7 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             (14, f'yukkuri scenario hold {sel("dc_wary")} on'),
             (14, f'yukkuri scenario hold {sel("dc_mid")} on'),
             (14, f'yukkuri scenario hold {sel("dc_nervy")} on'),
-            # The torn pet (high attachment, moderate fear) waits behind the east privacy screen until the owner steps into view at t=1800.
+            # The torn pet (high attachment, moderate fear) waits inside the east blind until the owner steps into view at t=1800.
             (18, f'yukkuri status fear {sel("dc_torn")} 2d4c7192-2a6d-4da4-9f94-c82721b9de87 36'),
             (19, f'yukkuri scenario hold {sel("dc_torn")} on'),
             # The timid one has learned to dread its owner (fear 50, as after a few blows).
@@ -2710,12 +2718,11 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             *((t, f'yukkuri scenario care_click {sel("dc_clingy")} rub') for t in (1060, 1140, 1220)),
             *_dc_stand(1259, 'dc_clingy'),
             (1260, f'yukkuri scenario care_click {sel("dc_clingy")} cold'),
-            # After 600+ ticks out of sight behind the east screen, the owner steps into view of the torn pet:
+            # After 600+ ticks out of sight in the east blind, the owner steps into view of the torn pet:
             # attached yet afraid, she tries to come, stops short, and peeks tearfully (`welcome kind=torn`).
-            (1798, box(15, 0, -2, 15, 2, 5, 'minecraft:air')),
+            (1790, f'yukkuri scenario hold {sel("dc_torn")} off'),
+            *((1798, c) for c in _dc_screen('minecraft:air')),
             (1800, _owner_to(13, 1)),
-            # Released with the owner already in view, so it has not wandered off on an errand before it can greet.
-            (1801, f'yukkuri scenario hold {sel("dc_torn")} off'),
             # Long after, the owner steps up to the timid one that fears it: it may walk back to its own nest (`learned retreat to nest`, not required: it depends on its footing) instead of a few steps aside.
             (2090, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
             *_dc_stand(2100, 'dc_timid'),
@@ -2870,8 +2877,8 @@ def _discipline_check(window):
 add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝面壁与台阶回暖', '管教余波：连训、弹额头、回窝面壁与台阶回暖',
     '本场要你自己操作：对准头顶有标签的宠物按住 R 开轮盘。① 对前排「胆小」「胆大」「黏人」各训斥三次（每次隔几秒）：第一句缩身含泪或压眉忍着，第二句捂脸大哭，第三句压扁抽泣；② 再各摸两下、夸三句：一级级缓过来（痛哭→侧泪→含泪小笑→闭眼笑→开心）；③ 对「胆大」训斥后弹额头，再选「回窝去」：它一步三回头，进窝背对你面壁；④ 弹一下最左「极胆小」的额头：它逃回自己窝门口缩着不出来；⑤ 对「黏人」连训连弹各六次：反应逐次变弱；⑥ 对后排「普通」「胆小敏感」一分钟内连问十二次：越来越不安但不崩溃。背包里的普通粮、高级粮可在训完「胆小」后喂它看吃相。',
     '手动随点随看（自动录像全程约 4 分钟：约 1 分 15 秒胆大回窝面壁、约 2 分钟极胆小逃回窝门口）', [
-        *_call_court, box(11, -1, -3, 21, -1, 6, 'minecraft:grass_block'), box(11, 0, -3, 21, 4, 6, 'minecraft:air'),
-        box(15, 0, -2, 15, 2, 5, 'minecraft:stone_bricks'),
+        *_call_court, box(11, -1, -4, 22, -1, 6, 'minecraft:grass_block'), box(11, 0, -4, 22, 4, 6, 'minecraft:air'),
+        *_dc_screen('minecraft:stone_bricks'),
         *(b for nx, nz in _DC_NESTS.values() for b in _dc_shed(nx, nz)),
         # Six roofed south-facing nests for six pets, all claimed via at_spawn before the start hold ends so no pet hunts for an unclaimed bed.
         # Front row (z=5, left to right): wary, timid, bold, clingy; back row (z=-6): mid, nervy; the bold one has the far center shed (0, -6).
