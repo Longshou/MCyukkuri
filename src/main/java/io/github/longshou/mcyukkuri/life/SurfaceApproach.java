@@ -534,6 +534,8 @@ public final class SurfaceApproach {
     }
 
     // ==== arrival and reach ====
+    /** A wall the body only touches is not under its sole. */
+    private static final double SOLE_TOUCH = 1.0E-6;
     /** A step may begin with the body partly over the edge it just climbed onto. */
     private static boolean supportedStep(YukkuriEntity actor, Vec3 feet, double wet) {
         return supportedStep(actor, feet, wet, true, false);
@@ -544,12 +546,13 @@ public final class SurfaceApproach {
         if (!WeatherReaction.allowsStep(actor, blockPos)) return false;
         if (!level.hasChunkAt(blockPos)) return false;
         if (checkFluid && wetArea(actor, feet, false) > wet + 1.0E-8) return false;
-        AABB body = actor.getBoundingBox().move(feet.subtract(actor.position())).deflate(.005);
-        if (!hullClear && !level.noCollision(actor, body)) return false;
+        AABB body = actor.getBoundingBox().move(feet.subtract(actor.position()));
+        if (!hullClear && !level.noCollision(actor, body.deflate(.005))) return false;
         // Match the physical feet: vanilla can land while only part of the bounding box touches
         // the bank. Requiring all four inner corners here prevents walking further onto that bank.
         // Every sample still needs actual support, and the final standing place needs all corners.
-        var sole = new AABB(body.minX, feet.y-.08, body.minZ, body.maxX, feet.y+.005, body.maxZ);
+        // The whole box counts, as in vanilla: a body held up by the last hair of an edge would otherwise find no way from where it stands.
+        var sole = new AABB(body.minX+SOLE_TOUCH, feet.y-.08, body.minZ+SOLE_TOUCH, body.maxX-SOLE_TOUCH, feet.y+.005, body.maxZ-SOLE_TOUCH);
         return level.getBlockCollisions(actor, sole).iterator().hasNext();
     }
 
