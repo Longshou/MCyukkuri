@@ -581,7 +581,7 @@ add('yard_stray_scold', 'town', '宠物院子：流浪认窝，院主喝斥驱�
            ('读流浪魔理沙状态', f'yukkuri status {sel("yard_stray")} raw')])
 
 add('street_crops', 'town', '田边：居民赶走偷吃作物的灵梦', '田边：居民赶走偷吃作物的灵梦',
-    '灵梦在田边，正对成熟胡萝卜，右边的居民看得见它。开场几秒内灵梦咬下一口，作物退一阶。居民挥手喝斥、往田边上前几步，'
+    '灵梦在田边，正对成熟胡萝卜，右边站着一位居民。开场几秒内灵梦咬下一口，作物退一阶。居民看见或听见了，挥手喝斥、往田边上前几步，'
     '胆小的灵梦丢下这一口胡萝卜，转身逃出去躲起来。旁边的幼苗不会被咬。', '约半分钟', [
         box(-3, -1, -3, 5, -1, 3, 'minecraft:polished_andesite'),
         block(1, -1, 0, 'minecraft:farmland[moisture=7]'),
@@ -590,11 +590,7 @@ add('street_crops', 'town', '田边：居民赶走偷吃作物的灵梦', '田�
         block(2, 0, 0, 'minecraft:carrots[age=0]'),
         street_trial('street_crops', 'reimu', 0, 0, 'crop_eater', nutrition=25, yaw=-90, lead=True,
                      boldness=25, friendliness=75, self_control=75),
-        # He stands watching the field until the bite: a resident with nothing to do strolls off the moment the start hold ends.
-        human('caretaker_brother', 3, -1, 'crop_witness', 0, attitude=2, yaw=65, label='看得见田的居民')[:-1] + ',NoAI:1b}',
-    ], late=[
-        Retry(f'execute if block ~1 ~ ~ minecraft:carrots[age=6] run data merge entity {sel("crop_witness")} {{NoAI:0b}}',
-              sel('crop_witness'), tries=40, every=5, first=1),
+        human('caretaker_brother', 3, -1, 'crop_witness', 0, attitude=2, yaw=65, label='田边的居民'),
     ], env=DAY, vantage=(0, 8), reads=[('读血量', f'data get entity {sel("crop_eater")} Health')])
 
 _stall_x, _stall_z = BY_ID['town'].anchor

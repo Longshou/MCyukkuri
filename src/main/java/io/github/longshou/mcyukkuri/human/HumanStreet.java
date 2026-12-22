@@ -315,7 +315,8 @@ final class HumanStreet {
     static void witnessedCropTheft(YukkuriEntity y, BlockPos crop) {
         var witness = y.level().getEntitiesOfClass(HumanNpc.class, y.getBoundingBox().inflate(Sight.HUMAN_RANGE), npc ->
                 npc.streetActive() && !npc.level().isRaining() && npc.street.observable() && !npc.walking()
-                        && npc.isWithinRestriction(crop) && Senses.sees(npc, y) && Senses.sees(npc, crop.getCenter(), crop, CELL))
+                        && npc.isWithinRestriction(crop) && (Senses.sees(npc, y) && Senses.sees(npc, crop.getCenter(), crop, CELL)
+                                || Senses.perceives(npc, y, Cue.CROP_BITE) != null))
                 .stream().min(Comparator.comparingDouble(y::distanceToSqr)).orElse(null);
         if (witness == null) return;
         witness.street.warn(y, "crop");
