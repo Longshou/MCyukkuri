@@ -689,14 +689,17 @@ def push_smooth(log):
     return None
 
 
+_TIRED_CAPTAIN = {**pair_ready(), 'energy': 28}
+
 pond('hat_push', '木船轻碰只推开，猛撞才翻', '木船轻碰只推开，猛撞才翻',
      '两顶载人的帽船旁各有一艘真实木船：近处木船低速碰帽，只推开或碰停；远处木船快速撞帽，帽子先猛烈摇摆再翻覆。正常划船撞岸或碰另一顶帽不会翻覆',
      '约 30 秒',
-     [captain(dx=bank_dx(0)), yk('marisa', bank_dx(5), 5, 'fast', aquatic=True, yaw=-90, label='猛撞边界', **pair_ready()),
+     # Both captains are too tired to paddle (energy under the cruise line): the hulls only drift, so the contact is the boat's own.
+     [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, **_TIRED_CAPTAIN), yk('marisa', bank_dx(5), 5, 'fast', aquatic=True, yaw=-90, label='猛撞边界', **_TIRED_CAPTAIN),
       afloat_now('a', water_at(0, 3)), afloat_now('fast', water_at(5, 3))],
      late=[f'execute as {sel("a")} on vehicle at @s run summon minecraft:boat ~1.8 ~ ~ {{Type:"oak",Tags:["scn_prop","low_push"]}}',
            f'execute as {sel("fast")} on vehicle at @s run summon minecraft:boat ~2 ~ ~ {{Type:"oak",Tags:["scn_prop","fast_push"]}}',
-           Retry('data merge entity @e[tag=low_push,limit=1] {Motion:[-0.08d,0d,0d]}', sel('a'), tries=1, first=40),
+           Retry('data merge entity @e[tag=low_push,limit=1] {Motion:[-0.12d,0d,0d]}', sel('a'), tries=1, first=40),
            Retry('data merge entity @e[tag=fast_push,limit=1] {Motion:[-0.65d,0d,0d]}', sel('fast'), tries=1, first=40)],
      note='木船只在初态给速度，之后按真实碰撞运动；读 trigger=impact、value 与 capsizes。近处帽船 capsizes=0，远处帽船只记一次猛撞翻覆。',
      reads=_HULL_READS + [('读猛撞船主', f'yukkuri status {sel("fast")} raw')],

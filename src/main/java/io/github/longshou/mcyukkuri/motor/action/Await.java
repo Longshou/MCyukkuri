@@ -22,6 +22,7 @@ public final class Await implements Action {
     private long startTick;
     private int ticks;
     private int holdTick = Integer.MAX_VALUE;
+    private int cycle = Integer.MAX_VALUE;
     private BooleanSupplier paused = () -> false;
 
     /** Hold an authored pose frame while the same bounded wait continues. */
@@ -29,6 +30,13 @@ public final class Await implements Action {
         var wait = new Await(condition, maxTicks, clip);
         wait.holdTick = holdTick;
         wait.paused = paused;
+        return wait;
+    }
+
+    /** Replay a one-shot clip every {@code cycle} ticks within one bounded wait, so no tick between two plays is left without it. */
+    public static Await repeating(BooleanSupplier condition, int maxTicks, String clip, int cycle) {
+        var wait = new Await(condition, maxTicks, clip);
+        wait.cycle = cycle;
         return wait;
     }
 
@@ -66,7 +74,7 @@ public final class Await implements Action {
         return new Running(maxTicks - ticks, TravelMode.PASS);
     }
 
-    @Override public MotionPose pose() { return new MotionPose(clip, startTick + Math.max(0, ticks - 1 - holdTick), true); }
+    @Override public MotionPose pose() { return new MotionPose(clip, startTick + Math.max(0, ticks - 1) / cycle * cycle + Math.max(0, ticks - 1 - holdTick), true); }
 
     @Override public int progressWindow() { return Integer.MAX_VALUE; }
 }

@@ -94,11 +94,12 @@ final class BoatDance implements Intent {
         return Math.abs(Mth.wrapDegrees(yaw - body.yBodyRot)) <= Face.FACE_ARRIVED ? null : new Step.Do(new Face(yaw));
     }
 
-    /** One play of the clip, shaking every tick (the audience, the rule, the loosening roll): it ends early for a setting fact. */
+    /** Her shows back to back, shaking every tick (the audience, the rule, the loosening roll): they end early for a setting fact.
+     *  One wait holds them all, so her dancing face never drops between two plays. */
     private Step dance() {
         int length = YukkuriAction.BOAT_RUMP_DANCE.durationTicks();
         int[] tick = {0};
-        return new Step.Do(new Await(() -> {
+        return new Step.Do(Await.repeating(() -> {
             tick[0]++;
             String stop = RumpDancer.facts(body).reason();
             if (stop == null && !hat.steady()) stop = "hull_unsteady";
@@ -113,14 +114,14 @@ final class BoatDance implements Intent {
                             Math.round(show.loosenChance() * 1000) / 1000.0, show.shakes());
                 }
             }
-            if (tick[0] < length) return false;
+            if (tick[0] % length != 0) return false;
             if (loosening) ended = "loosened";
             else if (++shown >= shows) {
                 show.finished();
                 ended = "done";
             }
-            return true;
-        }, length + 10, Behaviors.BOAT_RUMP_DANCE));
+            return ended != null;
+        }, length * shows + 10, Behaviors.BOAT_RUMP_DANCE, length));
     }
 
     @Override public void ended(IntentRunner.Result result) {
