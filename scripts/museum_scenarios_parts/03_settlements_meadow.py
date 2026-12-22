@@ -166,7 +166,10 @@ add('settle_pit', 'biomes', '成员走到嗯嗯坑沿排泄', '成员走到嗯�
     '不在洞口或空地上排。读数看坑内各格体积；日志 [needs] toilet pit trip start → toilet pit edge reached → poop placed → relieved source=pit',
     '约 1–3 分钟', ['yukkuri settlement spawn band ~ ~ ~', LEAD_ANY],
     env=DAY, spot='forest', vantage=(0, 16, 180), retry='先“清空本场地”再按一次', note='待验证：新场景，尚未在游戏里实测。',
-    late=[Retry(f'execute as {_PIT_ADULTS} run yukkuri status set @s needs.bladder 90', _PIT_ADULTS, tries=1, first=200),
+    # A full bladder far from the pit is let go on the spot by a member without the self-control to hold it (designed), so the
+    # ones that are to be seen walking start with a lot of it.
+    late=[Retry(f'execute as {_PIT_ADULTS} run yukkuri status set @s personality.self_control 80', _PIT_ADULTS, tries=1, first=190),
+          Retry(f'execute as {_PIT_ADULTS} run yukkuri status set @s needs.bladder 90', _PIT_ADULTS, tries=1, first=200),
           Retry(f'execute as {_PIT_ADULTS} run yukkuri status set @s needs.bladder 90', _PIT_ADULTS, tries=1, first=1600)],
     reads=[*_PIT_READS, ('读一只成员的便意', 'yukkuri status @e[tag=scn_lead,limit=1,distance=..40] raw')],
     capture=dict(shots=(1, 40, 200, 600, 1600, 2000), sequences=((240, 440, 2), (1640, 1740, 2))),
