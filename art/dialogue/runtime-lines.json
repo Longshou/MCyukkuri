@@ -4297,7 +4297,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.adult.o_happy"
       },
-      "source_sha256": "2b79739db0e5793c8fd215c637dbaa114106f5eb016833acbc409cebb0164636",
+      "source_sha256": "a732bf918118c289a1091f51d365e4960aadf7eb9997c4b883a74a57194fd2d3",
       "english": "Nice and warm. So happy!"
     },
     {
@@ -4332,7 +4332,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.adult.o_clean"
       },
-      "source_sha256": "c8c20aaf365704f841db9f786e18a7cbc16e137a5d34cd8d1c4e7f102df3cc7b",
+      "source_sha256": "a3eb24f1871abb662f5f8d0f37fcac5bc74dd668b7eedf24d459b4be6a60cdff",
       "english": "I feel much better!"
     },
     {
@@ -4522,7 +4522,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.adult.o_puff"
       },
-      "source_sha256": "99f839dea82dd51ebb9fb5fd570d32d7cca61010b3c7d3a1570bf0f3b752474d",
+      "source_sha256": "56d02c9077edf69647c6428b2b8db06232b53b38b19727622a778951bdc3067b",
       "english": "Puff! I don't want to!"
     },
     {
@@ -4662,7 +4662,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.young.o_happy"
       },
-      "source_sha256": "9262ba0880e98a49c65a50319a9bfa8dfab6bc579fc9d472f697be8e8af7805f",
+      "source_sha256": "40db22942d2e665c3505e9316eb7768c8e24a8f4752d761af438d7cbaf40f747",
       "english": "Nice and warm. Sho happy!"
     },
     {
@@ -4697,7 +4697,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.young.o_clean"
       },
-      "source_sha256": "b25b190bc2f7d7f84b80708f1193eec2cfa628a6d07b648ce8bb6f7bec38c4a6",
+      "source_sha256": "4616a1996b6bdf8112407ea1167ed73507a7767615763641b625dbe3e09c4501",
       "english": "All bettah!"
     },
     {
@@ -4887,7 +4887,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.young.o_puff"
       },
-      "source_sha256": "f6157d8e206650f7f8d5b7ed101caf36a1fdff7f1713abe6a97ea8e662860574",
+      "source_sha256": "4abee322620cc67f314e9804f1aec3e243cd46f3bcdecef090941c779e735a1a",
       "english": "Puff! I don't wanna!"
     },
     {
@@ -5027,7 +5027,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.adult.o_happy"
       },
-      "source_sha256": "4cee4bf76042fb7356beadfe93cc6dfc596bf80066a98cac4663882b7f45e2db",
+      "source_sha256": "df7b0402aef32cc75ad11fcf4946cccb1fb02a0a28071a269e01b1f9d44dc29f",
       "english": "Mukyu. So happy."
     },
     {
@@ -5062,7 +5062,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.adult.o_clean"
       },
-      "source_sha256": "0cebbc01c8bb92030e57384597701747730dd6a606c0b6423c2f69c9ca69b2ad",
+      "source_sha256": "ffd2b60c34f72b111bc848ba000f050ba18c0a9f0f2f553db8a54c0325edfa22",
       "english": "Mukyu. What a relief."
     },
     {
@@ -5252,7 +5252,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.adult.o_puff"
       },
-      "source_sha256": "f68945a052d7b3f11effce1bc6eb4b9eea0cc9824f2b923839cc6e311461cf4e",
+      "source_sha256": "7b52846b723c8e369f95adb793f1a8fd59406c6fd702fa7e81757ec92a86271d",
       "english": "Mukyu. Puff!"
     },
     {
@@ -5392,7 +5392,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.young.o_happy"
       },
-      "source_sha256": "5e968bdd55be5d906e783bba18916cebda9f33ca0c72f712a590e8f58da47ddc",
+      "source_sha256": "e7842271b790cdcf6e24a25a27ef85f15d713a8d1b9c60136ca324b6c2a7e028",
       "english": "Mukyu. Sho happy."
     },
     {
@@ -5427,7 +5427,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.young.o_clean"
       },
-      "source_sha256": "182c282bf73c840cc8b6b543879b410d25d63436465e9da518e13ec8bda08c8f",
+      "source_sha256": "56b79994088becc91a60c859fc22d83595909812ce505182c7df19d2e5e5ddd4",
       "english": "Mukyu. All bettah."
     },
     {
@@ -5617,7 +5617,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.young.o_puff"
       },
-      "source_sha256": "30835a44dda0b6cdd8ab3fb72507368bd04c9c56541ccdb75ee99ea020ec6aa1",
+      "source_sha256": "9f9e32d8a14bc5527ca2238993e6bc382f6a74fe18bf4a3007630915056fd990",
       "english": "Mukyu. Puff!"
     },
     {
@@ -6727,7 +6727,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.adult.o_clean"
       },
-      "source_sha256": "58d086f4734d5c3a09d091828b0a4557959eb7ab3e60c37b70455e283571874d",
+      "source_sha256": "52b29b0e7fc206119a6f9ef2ccf9756235ce1664afc556eba44322f8374870a2",
       "english": "What a relief. That feels good."
     },
     {
@@ -6778,7 +6778,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.adult.o_gentle"
       },
-      "source_sha256": "ea69e090cac74314080b351d3afd4bddf2cad4c45a228403308a11ed52133b5e",
+      "source_sha256": "ec4224da9da2390231e0fe447af622e5d5bf62d2740b02cbba55be6c67245148",
       "english": "Uu... stay a bit longer... I want to be close to you..."
     },
     {
@@ -6984,7 +6984,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.adult.o_busy"
       },
-      "source_sha256": "ce74bdcbd622ca954829076defa00fa1528c232f6a6a62821619dd359c1d525a",
+      "source_sha256": "b4625383c505ff6671c1abd47ad169d56239ee6c3b609c1302b01d47ae754a6d",
       "english": "Uu... I'm busy now. Later, okay?"
     },
     {
@@ -7001,7 +7001,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.adult.o_heard"
       },
-      "source_sha256": "198bf5af34dea4157ce203e44ac82068b6720401dfe2763b04f8983b0f150178",
+      "source_sha256": "0e7e058dc6a42464786236cc865c0fcadd9816690d15a86cc06d41ef8b252d32",
       "english": "Uu... I heard you."
     },
     {
@@ -7157,7 +7157,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.adult.o_content"
       },
-      "source_sha256": "a7e8cd01cae89f942ef569aa101810a6faf3939240fc477a71aaf53e2346caa1",
+      "source_sha256": "227cdaebfd13025ccf3b69f3f1b88f07ab75a1500080f8e0e5e486e1495ffae5",
       "english": "Uu... phew... I can take it easy..."
     },
     {
@@ -7174,7 +7174,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.adult.o_puff"
       },
-      "source_sha256": "283b8dfdb3bb00dd5b04faf6fbe9a98144414b04f81a574e3d85ceed63464b90",
+      "source_sha256": "1f361107f298a813ffe007db2d954caa643fbb63334fb49ffdfebba65b302636",
       "english": "Uu! Remilia can puff too!"
     },
     {
@@ -7366,7 +7366,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.young.o_clean"
       },
-      "source_sha256": "3fdef2c69957b8d0e281d65e11287554c049cab94eb5740a104b87da51c9836c",
+      "source_sha256": "43fcc3d4d6ee4296a1bb02f57da65d6e7428c79b1498541389c9e7905e79d8a7",
       "english": "Clean, clean. Feels nice!"
     },
     {
@@ -7418,7 +7418,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.young.o_gentle"
       },
-      "source_sha256": "13eac90713ffeaf472f8b3d1fae48669a4782cbc8d00997c809f7b6d9106fb95",
+      "source_sha256": "4707a2d31390c45ce688cd2a8c4907b2b1abc07c5b9dcde7c9b7bdb68b717a66",
       "english": "Uu... stay a little longer... I wanna be close..."
     },
     {
@@ -7624,7 +7624,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.young.o_busy"
       },
-      "source_sha256": "37fb49927f6fc5eefd38e86c7d8a412e5eeaa25845f9bdf869229c38fcf418d4",
+      "source_sha256": "1b83763896b002859acf5d034f16f86d2c3f3b308fd340c60254abdee9a4fd06",
       "english": "Uu... I'm busy wight now..."
     },
     {
@@ -7641,7 +7641,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.young.o_heard"
       },
-      "source_sha256": "19b713a6442a3b69f5acbebfe0512d3b44711b704c9b3852da6b07683cfdf8d9",
+      "source_sha256": "6c7645d741fb5604f00f13ff5eaed9a864973301cd9237f584639d1e59c7c217",
       "english": "Uu... I heard you!"
     },
     {
@@ -7797,7 +7797,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.young.o_content"
       },
-      "source_sha256": "b961b821998ea4eacc9c11993f6ceba958eaca54ebee61d6c5e679aad5b056b8",
+      "source_sha256": "e91990b0f0beddba2c7509caa5b62f883f87329d6bc00288159b57e3199860a8",
       "english": "Uu... phew... I can chake it eashy..."
     },
     {
@@ -7814,7 +7814,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.young.o_puff"
       },
-      "source_sha256": "5a643128ad0cbba9a929983324a7f979b3a469ff9c07c9c0d76c4ba2a5af1fcb",
+      "source_sha256": "7fcb266d15ca4c62e807f8555ad34d46fd34347f3274c529bc4e29616193c40e",
       "english": "Uu! Wemi can puff too!"
     },
     {
@@ -8006,7 +8006,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.adult.o_clean"
       },
-      "source_sha256": "dc25ade151b4f3aad7f2e624b9c01f4d73ca4ff7f43fb96608413cb01cd0d530",
+      "source_sha256": "1c2916b36a8ea5dea3093ffbf4d9674a29e9b8d9fc407cca3192ec1351d8af6d",
       "english": "That feels better. Am I still dirty?"
     },
     {
@@ -8057,7 +8057,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.adult.o_gentle"
       },
-      "source_sha256": "f263163ff6e2561c06f86308fc530153784568215838562235f344eee050e27a",
+      "source_sha256": "fa98a26bbb3f2f38b612d035798d39fb94dd52bce4015b6f94d370034e851e16",
       "english": "Uu... stay close a bit longer... I want to snuggle..."
     },
     {
@@ -8264,7 +8264,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.adult.o_busy"
       },
-      "source_sha256": "1447db71cabab9747b1b56b0058937c04b5fb6b2b4c8afb58af428214013fa8b",
+      "source_sha256": "b4875b088d81126b48828fa2813cfec90b408d8714aaad11444a51d6a7de6c3b",
       "english": "Uu... I'm busy right now. Later, okay?"
     },
     {
@@ -8281,7 +8281,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.adult.o_heard"
       },
-      "source_sha256": "038dbb5363626ac3cf879650c30b81419edca0284db73906b4e9826e7bd15173",
+      "source_sha256": "46d3c5c9668c1d7063ca099a475338927d1c529333acc9954150ea52c749a239",
       "english": "Uu... I heard you just fine."
     },
     {
@@ -8437,7 +8437,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.adult.o_content"
       },
-      "source_sha256": "48ffd0e71500bdeb3e32de2a6571b82ac278725fdb64087534b8699a61af5206",
+      "source_sha256": "ef0658fbaa5f712c79438177c09e6dace6db1a7c9759ec9d9827e943f2b78614",
       "english": "Uu... phew... I can take it easy..."
     },
     {
@@ -8454,7 +8454,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.adult.o_puff"
       },
-      "source_sha256": "2b056535ee5c04fe84150d27d2782aebc2b7538decaa96593dd146c04f34622c",
+      "source_sha256": "edaffa7d0193971ee4f623690e7c831e499ea14d23b98f945aebffc5b08e58c3",
       "english": "Uu! Flandre can puff too!"
     },
     {
@@ -8646,7 +8646,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.young.o_clean"
       },
-      "source_sha256": "0fb3d0a2c8d1bc60e2249be878320a4359d3fedcfcbb2ec10e6bc481db91ddef",
+      "source_sha256": "f78bfba7293f66f7daa14bc525aaab9647df586cfe02de13c2300fe231e2fdf8",
       "english": "Am I clean now? Look, look!"
     },
     {
@@ -8698,7 +8698,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.young.o_gentle"
       },
-      "source_sha256": "119990a2583307786e87096a6365bff3d86e6bc9bfa2d0a4e48eed9b234a85af",
+      "source_sha256": "b98a3d664e22de74a1b6dc9e8e37668d918593ece50f6a4fa62779019939a401",
       "english": "Uu... stay close a little longer... I wanna snuggle..."
     },
     {
@@ -8905,7 +8905,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.young.o_busy"
       },
-      "source_sha256": "43b7624c7907aca3b9e8afcae3e78804ef09cf6e63b035206bacfc11c2e37ce7",
+      "source_sha256": "94f55a53a5b32798ab3956fb683f96ceaa967cc815a5bdacd3d1ae9f7459b6ec",
       "english": "Uu... I'm busy wight now..."
     },
     {
@@ -8922,7 +8922,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.young.o_heard"
       },
-      "source_sha256": "562892e790b766f7a5c91029c7b4181870fd820eb8248438c38e286278809e50",
+      "source_sha256": "384afab4e941bca24ccb3e84b2a667f34902114c1c80a5798c6f8f19be707f4f",
       "english": "Uu... I heard you."
     },
     {
@@ -9078,7 +9078,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.young.o_content"
       },
-      "source_sha256": "0eefc161bc39e04c5c411ef82757e51b9982196658864136db4b5d4ab8162214",
+      "source_sha256": "41e7dc0c864e501c0db5db8281068a66b3952ef9b0edb791fa56de28c2b08279",
       "english": "Uu... phew... I can chake it eashy..."
     },
     {
@@ -9095,7 +9095,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.young.o_puff"
       },
-      "source_sha256": "123f538120d2567bfde3257b32d46eba2a864eec6fa39b756e337d8811154da5",
+      "source_sha256": "22afd41b5d7d9ac054df9db030fae9234c9505e89bb5fc9cadf8bc04487f2dc6",
       "english": "Uu! Fwan can puff too!"
     },
     {
@@ -14111,7 +14111,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "reimu.adult.o_permit_glad"
       },
-      "source_sha256": "9a872d76eae33d659bedd65aa5385f4e125dd460a7c8cdaffcc63c686ba7772a"
+      "source_sha256": "be62c8626e72d55189d6f5fe094f57c126db18276136b92464c73a5c09ab2e37"
     },
     {
       "id": "reimu.adult.o_courtship_held",
@@ -14351,7 +14351,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "reimu.young.o_permit_glad"
       },
-      "source_sha256": "adbdadab6cba061b6d42ad07913f242cb9e4b4207743f7a0c51ed94965459cc1"
+      "source_sha256": "72a828bd760c50ee2bfdf287ac73d759ba9b47ee00c32f59ebc81827c9224233"
     },
     {
       "id": "reimu.young.o_courtship_held",
@@ -14591,7 +14591,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "marisa.adult.o_permit_glad"
       },
-      "source_sha256": "a720b4b493eeb96814703623564c632ee259792a95ed678f6adc24bb164c06d3"
+      "source_sha256": "f82d4f09ad7713469be2dd3374c2b55138f07a5ded84bedc1ff7936983609270"
     },
     {
       "id": "marisa.adult.o_courtship_held",
@@ -14831,7 +14831,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "marisa.young.o_permit_glad"
       },
-      "source_sha256": "57957b71899664aa3a7e1597b2f39cd77db69d35c3bfb7ef1a4e264c71325be8"
+      "source_sha256": "78dc6efed01dd448ed521659980a88b3b2287023cc5c52cba4213f7cb9688f4d"
     },
     {
       "id": "marisa.young.o_courtship_held",
@@ -15071,7 +15071,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "alice.adult.o_permit_glad"
       },
-      "source_sha256": "f16d6c4e40150fa5620b3fdc66ec384e3993da07f72585861a58dd2d5cfcd2c9"
+      "source_sha256": "e0ee43ef2de011a7bb8f3e6456c2ad2b114afd3db7b4ff64ab7d49eaa562b401"
     },
     {
       "id": "alice.adult.o_courtship_held",
@@ -15311,7 +15311,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "alice.young.o_permit_glad"
       },
-      "source_sha256": "bbcbd2f8304f409810bdb3266ada0700a1272b48da1c81a17aae5298b3d424a2"
+      "source_sha256": "e7668252efb3dcf56879c13640cfb9e9a68dfc5169232ff63b3c414d4550924b"
     },
     {
       "id": "alice.young.o_courtship_held",
@@ -15551,7 +15551,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.adult.o_permit_glad"
       },
-      "source_sha256": "fbcfaf3755092258e896a803ff84fef825ee25c0b9af243d99a3dca75f2a8e66"
+      "source_sha256": "42561ee8b11668a65e9514c8622d54f660fc55efad68b6b24c165a0c913f48ce"
     },
     {
       "id": "chen.adult.o_courtship_held",
@@ -15791,7 +15791,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.young.o_permit_glad"
       },
-      "source_sha256": "9bdc567941492773620f8ef7b604374a3a0230afcc3e0649b1dc2b6107dfa5ce"
+      "source_sha256": "f74ec53360105abac2dfb3cc8d4b3f12fb466abb6f33b6ff4537df677b06e19e"
     },
     {
       "id": "chen.young.o_courtship_held",
@@ -16031,7 +16031,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.adult.o_permit_glad"
       },
-      "source_sha256": "b0763c490673705fa20b363f9008fec5cf915650ff3c26b71f49be4099b448a2"
+      "source_sha256": "a5c4311163334bc6d191162e028d2a99e0664bde246cb713bd40a10a1575ccc2"
     },
     {
       "id": "patchouli.adult.o_courtship_held",
@@ -16271,7 +16271,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.young.o_permit_glad"
       },
-      "source_sha256": "fa83df7c9ee8240cd209b3563e88ed4f3530a154ed7ff3ee813eff603d604985"
+      "source_sha256": "16685a990bdba42952f3f62d2cea62ba44cb2781806db569de760ec035450355"
     },
     {
       "id": "patchouli.young.o_courtship_held",
@@ -16511,7 +16511,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.adult.o_permit_glad"
       },
-      "source_sha256": "59704ec5ec10c18d813f018875ea9a957e2f7a71e9697d76b4819ad1d2a82e4f"
+      "source_sha256": "13560c267c0ff0289190fc495a96698e7fce582b0c560f5450e45bf17c39369d"
     },
     {
       "id": "remilia.adult.o_courtship_held",
@@ -16802,7 +16802,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.young.o_permit_glad"
       },
-      "source_sha256": "d1b42d7f5bc557bd5e54cc8c34cbf875725b239f65cf34532b29eb45e57c2cd8"
+      "source_sha256": "81a3af94acffc4e8cfdee6e29156ea71ea94484be77d00f3c9a7e31a9f7d3357"
     },
     {
       "id": "remilia.young.o_courtship_held",
@@ -17093,7 +17093,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.adult.o_permit_glad"
       },
-      "source_sha256": "012f9d00b6e96ffe52c372966ce3841453b234a428c34833815299a176a15d3a"
+      "source_sha256": "b0bc0a2371a6752add15fe4daf77fdee3d1c68b9c7c4095fbb2ee78b786b96b3"
     },
     {
       "id": "flandre.adult.o_courtship_held",
@@ -17384,7 +17384,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.young.o_permit_glad"
       },
-      "source_sha256": "cdde5a30cf145987d544a95c688b04a561bc1e04293e65eec158de616f70ca5f"
+      "source_sha256": "ca934e5896f690c8a0d4634b0d8a5525b816400e8e4214c65649c14f00bba02a"
     },
     {
       "id": "flandre.young.o_courtship_held",
@@ -21942,7 +21942,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "reimu.adult.o_request_thanks"
       },
-      "source_sha256": "2c44520e233fe04b38f73d3552125997d63910a73a9688c98ff68d6d83f63e12"
+      "source_sha256": "c8bb87e0f1693127ec583193340fdf864ceb294f982eb7a41fad7ba9ce38d4f2"
     },
     {
       "id": "reimu.adult.o_request_sulk",
@@ -21959,7 +21959,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "reimu.adult.o_request_sulk"
       },
-      "source_sha256": "4cb506b49cc975ed04b94a3b454978f32f30c692a7736fc2170e99c94eb24a7b"
+      "source_sha256": "e17b61505c39bd9b54783d4824cd439356c86798e298ad4726575ae6083be4fe"
     },
     {
       "id": "reimu.adult.o_mood_good",
@@ -21976,7 +21976,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "reimu.adult.o_mood_good"
       },
-      "source_sha256": "4e5e6afd9d933ca89a640bdc1557ab43ddfb8972be9d50a97031e157a36692ee"
+      "source_sha256": "e4c32bf23b9bcc589fc4d99d81f665d483eb17fd886ed7637234394f088e3df5"
     },
     {
       "id": "reimu.adult.o_mood_ok",
@@ -22044,7 +22044,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "reimu.adult.o_walk_enjoy"
       },
-      "source_sha256": "3e953a4e2509cabf378e5101353b71122b2ed23f130e43b443361ce95b9d08de"
+      "source_sha256": "116679a56e75f2e05adb07e916a05ccee0a418d8f40e0113c1951a1a4a090347"
     },
     {
       "id": "reimu.adult.o_swaddle_on",
@@ -22061,7 +22061,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "reimu.adult.o_swaddle_on"
       },
-      "source_sha256": "69aba61b8f734a33bfad8207e425182aa13c08925c886f6093c138e585c473da"
+      "source_sha256": "f00c3af832ee637ff4c2ef5a395b2362862b9cf1c84357efe6577eb6e9246248"
     },
     {
       "id": "reimu.young.o_snack_eat",
@@ -22197,7 +22197,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "reimu.young.o_request_thanks"
       },
-      "source_sha256": "5d2fcd4adc5e1bcc3e4ef76815d87308e5180d4380d223b67ee7489ee89566fe"
+      "source_sha256": "bc7ecd18d36f147e8ed0c0c40951e3dcae5498e8f83f6632c7b059dc573015d3"
     },
     {
       "id": "reimu.young.o_request_sulk",
@@ -22214,7 +22214,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "reimu.young.o_request_sulk"
       },
-      "source_sha256": "46c11c5578af1969b0b34d73aaa3abc59e091021f34c4cea8e37a4e92e4e973f"
+      "source_sha256": "19635a89b3cdd793c500117d4daf3395fa3da91a7b4192a917a3d81f0cffdd42"
     },
     {
       "id": "reimu.young.o_mood_good",
@@ -22231,7 +22231,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "reimu.young.o_mood_good"
       },
-      "source_sha256": "e3f40cff2a82e262625d08f8ee5e9a5e3201d0cbc4d16faaf6582aa9857cf083"
+      "source_sha256": "593f356edaadb89f7c0d421f094b9949172d1cc30c401d652ba7af4a629a0003"
     },
     {
       "id": "reimu.young.o_mood_ok",
@@ -22299,7 +22299,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "reimu.young.o_walk_enjoy"
       },
-      "source_sha256": "a4f5db7b571809ae6c95648111040c9b664a824aee19223d9882911fc8898a73"
+      "source_sha256": "2f683f482cadc06fa91b2fb6b1817a4598e37eeb55ecb3323cb8ec1b61634cc1"
     },
     {
       "id": "reimu.young.o_swaddle_on",
@@ -22316,7 +22316,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "reimu.young.o_swaddle_on"
       },
-      "source_sha256": "baa8f57c3a4af802c44a84cd8f5a2d2325bb2dba5d6fe173845271e353f46877"
+      "source_sha256": "3c5dbf1e9e5358532f06bea38e5410a61256c89902101f7dcd514aaa78b5d961"
     },
     {
       "id": "marisa.adult.o_snack_eat",
@@ -22452,7 +22452,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "marisa.adult.o_request_thanks"
       },
-      "source_sha256": "0bf7301a385cee3ed74c958c766921227c670762d62c1da3e8b34b68579a1cb1"
+      "source_sha256": "4de0c78a2696349f291be662680eb058390be74c3664eddd34e6565feae3a7a7"
     },
     {
       "id": "marisa.adult.o_request_sulk",
@@ -22469,7 +22469,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "marisa.adult.o_request_sulk"
       },
-      "source_sha256": "4cb506b49cc975ed04b94a3b454978f32f30c692a7736fc2170e99c94eb24a7b"
+      "source_sha256": "ad725a18a6704ba9ba4fd4b7157abd9f324e4602457d8424aac9376327c5b0ad"
     },
     {
       "id": "marisa.adult.o_mood_good",
@@ -22486,7 +22486,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "marisa.adult.o_mood_good"
       },
-      "source_sha256": "405ec3803c1ae78ac5d94cc48c34f21526c3cb19ac03df7fafed5369b8a62c36"
+      "source_sha256": "1ec3a5dbe1577f01100d5399e555684e440c2c0304510c8b476df8f5db763195"
     },
     {
       "id": "marisa.adult.o_mood_ok",
@@ -22554,7 +22554,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "marisa.adult.o_walk_enjoy"
       },
-      "source_sha256": "2a662b62be9a9e1f19ec566b482365f25ef2662407236a6898c192ac0ce0640f"
+      "source_sha256": "fa3c9a1fce9150cd95e85aa2abcfdf966b6ab5b7cdf1dac30b71f89af4e8d6ee"
     },
     {
       "id": "marisa.adult.o_swaddle_on",
@@ -22571,7 +22571,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "marisa.adult.o_swaddle_on"
       },
-      "source_sha256": "69aba61b8f734a33bfad8207e425182aa13c08925c886f6093c138e585c473da"
+      "source_sha256": "557190e4dc5213882ed7d07a2cae66222501fa959ca0b3511e55da1fd4d30145"
     },
     {
       "id": "marisa.young.o_snack_eat",
@@ -22707,7 +22707,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "marisa.young.o_request_thanks"
       },
-      "source_sha256": "ec2b2b63836d2b9526319f27e072ae9d066a1c03f420e756bc12eba61584f84f"
+      "source_sha256": "4d340f938d19e4edfe21979d35702c92faa5e6f903e083f57c1413bcf1ace69e"
     },
     {
       "id": "marisa.young.o_request_sulk",
@@ -22724,7 +22724,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "marisa.young.o_request_sulk"
       },
-      "source_sha256": "46c11c5578af1969b0b34d73aaa3abc59e091021f34c4cea8e37a4e92e4e973f"
+      "source_sha256": "8f2e66a5c94595a037cff80e1bd9bbb13e0037304c4cbc102cc030e68647b9be"
     },
     {
       "id": "marisa.young.o_mood_good",
@@ -22741,7 +22741,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "marisa.young.o_mood_good"
       },
-      "source_sha256": "6f5cba21d4f7bb99ef412ecd53faffb84e72a80278aa573b82d0dc13c859be78"
+      "source_sha256": "aa81278522d45f3ac51bebf32a9eaca1270d69748a167060ec73e69fd2ba50ba"
     },
     {
       "id": "marisa.young.o_mood_ok",
@@ -22809,7 +22809,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "marisa.young.o_walk_enjoy"
       },
-      "source_sha256": "101d0682e90e3d0aaba9ff2a296644d0a0d2c84e5147e631396f3caa9de547ad"
+      "source_sha256": "3657988d9403d2d76393cc6626da2da8a747a932db00953b5af77bfaddeee38e"
     },
     {
       "id": "marisa.young.o_swaddle_on",
@@ -22826,7 +22826,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "marisa.young.o_swaddle_on"
       },
-      "source_sha256": "baa8f57c3a4af802c44a84cd8f5a2d2325bb2dba5d6fe173845271e353f46877"
+      "source_sha256": "e741cfae43650c798ca7b6e25adfd02cad310012eb38d44f6482f24e7000f1a5"
     },
     {
       "id": "alice.adult.o_snack_eat",
@@ -22962,7 +22962,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "alice.adult.o_request_thanks"
       },
-      "source_sha256": "8f995c11fb2be83dc759faa115e65af47714876a6be84790d67e2577ed6b500b"
+      "source_sha256": "9da535855e4374f3cf48491ca585b4519a417383750e5845d77fa17c64f00e05"
     },
     {
       "id": "alice.adult.o_request_sulk",
@@ -22979,7 +22979,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "alice.adult.o_request_sulk"
       },
-      "source_sha256": "4cb506b49cc975ed04b94a3b454978f32f30c692a7736fc2170e99c94eb24a7b"
+      "source_sha256": "c56a5a0a3b1837a604c0345c378c07759ca3ee88a5d2763da6ce9b02b4662a2c"
     },
     {
       "id": "alice.adult.o_mood_good",
@@ -22996,7 +22996,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "alice.adult.o_mood_good"
       },
-      "source_sha256": "950f395bbe33a360fc9e15f0d77ece51af08ccea72862d75361f65253576553a"
+      "source_sha256": "485a24614eb6256accc54e3f5c93094e3916063a57a01937936ac4e749bd2a2c"
     },
     {
       "id": "alice.adult.o_mood_ok",
@@ -23064,7 +23064,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "alice.adult.o_walk_enjoy"
       },
-      "source_sha256": "b98d52770bb1873774add856d52877eec4f17dc79fa353282647ea148a3c2b5b"
+      "source_sha256": "089d3140ae663047e64db1b4207e8cd1c3d9e4a6b57663d635fd72dcb9e9ff19"
     },
     {
       "id": "alice.adult.o_swaddle_on",
@@ -23081,7 +23081,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "alice.adult.o_swaddle_on"
       },
-      "source_sha256": "69aba61b8f734a33bfad8207e425182aa13c08925c886f6093c138e585c473da"
+      "source_sha256": "dc52cf380d3c38b10729f7ea641af7f154478b511f8e1df23fc9d70f6b1d3c05"
     },
     {
       "id": "alice.young.o_snack_eat",
@@ -23217,7 +23217,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "alice.young.o_request_thanks"
       },
-      "source_sha256": "8f2420dc834e2f915ffcbb683489e6463d5a88debd5a4177c847ecfab3e7131e"
+      "source_sha256": "bb13c9dc39242dee76eb80c54e16ba71fd4fbd6bc8ae854b60d45825cdf5e1aa"
     },
     {
       "id": "alice.young.o_request_sulk",
@@ -23234,7 +23234,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "alice.young.o_request_sulk"
       },
-      "source_sha256": "46c11c5578af1969b0b34d73aaa3abc59e091021f34c4cea8e37a4e92e4e973f"
+      "source_sha256": "bf1f8cb016a52110c4714d26045ca464f97e4748067c469ec33dc28893e9c8c5"
     },
     {
       "id": "alice.young.o_mood_good",
@@ -23251,7 +23251,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "alice.young.o_mood_good"
       },
-      "source_sha256": "0dd60009d8ed05f87a2eefea08ce49e2ad51cf35438d13b0d1624f6db3da2143"
+      "source_sha256": "2ccb5a047b99fa4f2f6dd719c3cd148556b4ae01715dd14e5c95512bab04ff24"
     },
     {
       "id": "alice.young.o_mood_ok",
@@ -23319,7 +23319,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "alice.young.o_walk_enjoy"
       },
-      "source_sha256": "f4e6fc6e7e0f2d086cc756d3e9211ac2ecba1feeba2dc3d8eb659763a0e596bb"
+      "source_sha256": "0e3c4b52399709340a96be7fbfe79d62143fadd2f0baa103aed6e3a2a5fcf3ba"
     },
     {
       "id": "alice.young.o_swaddle_on",
@@ -23336,7 +23336,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "alice.young.o_swaddle_on"
       },
-      "source_sha256": "baa8f57c3a4af802c44a84cd8f5a2d2325bb2dba5d6fe173845271e353f46877"
+      "source_sha256": "6e657fadf2f6558fdc83f21faf3853d60957a719812fd9c86710224ee920fae2"
     },
     {
       "id": "chen.adult.o_snack_eat",
@@ -23472,7 +23472,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.adult.o_request_thanks"
       },
-      "source_sha256": "c218109e186ff81d2d7f25862f35ae5fd99f7b5cbe39193009ad67ca0e8ba99a"
+      "source_sha256": "4b8a218118c398d7a33fee3f00193baaf6c73e240fb1957101911ddeb9ae7076"
     },
     {
       "id": "chen.adult.o_request_sulk",
@@ -23489,7 +23489,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.adult.o_request_sulk"
       },
-      "source_sha256": "4cb506b49cc975ed04b94a3b454978f32f30c692a7736fc2170e99c94eb24a7b"
+      "source_sha256": "319922df66f5ee9d2f80a4073da586bd8e21777cfa08f7d6911d9d365058f083"
     },
     {
       "id": "chen.adult.o_mood_good",
@@ -23506,7 +23506,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.adult.o_mood_good"
       },
-      "source_sha256": "c8dcdefaad89c2038ab06f030cfda0e2af6a8d5ab400a985842da812ec25d3de"
+      "source_sha256": "9cf4c1e482fb007fe57cb124e3cc8edc4bd9c160577c5b204c439a3e7cd280f7"
     },
     {
       "id": "chen.adult.o_mood_ok",
@@ -23574,7 +23574,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.adult.o_walk_enjoy"
       },
-      "source_sha256": "f8f20b9330ec45dd2e41f93390264fb741e6590d7042c2a69162f1ceb664b992"
+      "source_sha256": "8a63473aeab295b906ebd1ccf22e8177229e4304cf11aea3f8719b10e38f8701"
     },
     {
       "id": "chen.adult.o_swaddle_on",
@@ -23591,7 +23591,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.adult.o_swaddle_on"
       },
-      "source_sha256": "69aba61b8f734a33bfad8207e425182aa13c08925c886f6093c138e585c473da"
+      "source_sha256": "14035d41e5f4cf8b6412d6480e5f3701ea17eccd510463abb8120ea614d3d381"
     },
     {
       "id": "chen.young.o_snack_eat",
@@ -23727,7 +23727,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.young.o_request_thanks"
       },
-      "source_sha256": "c6730cbb73d6c7f9146477b3325a2a332b9dc83c4640b5c8887f8496ecb6a81b"
+      "source_sha256": "0e353ad81770b2c2d3e6367d6158fa41f71358bcc526b71c978b0a78a51e4a28"
     },
     {
       "id": "chen.young.o_request_sulk",
@@ -23744,7 +23744,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.young.o_request_sulk"
       },
-      "source_sha256": "46c11c5578af1969b0b34d73aaa3abc59e091021f34c4cea8e37a4e92e4e973f"
+      "source_sha256": "e9439bc1a58afa10f08a8804286d0a59de17cbfae45956cd123c64dc9ab9158f"
     },
     {
       "id": "chen.young.o_mood_good",
@@ -23761,7 +23761,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.young.o_mood_good"
       },
-      "source_sha256": "60263d3efff05c753d32512e6019c65a832c69aba7d0d0aaff0abdbd1f7fb05c"
+      "source_sha256": "690ea3a68ac80ef234f60538245927ce6d1a085ab88d7c90610140c22ce1611a"
     },
     {
       "id": "chen.young.o_mood_ok",
@@ -23829,7 +23829,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.young.o_walk_enjoy"
       },
-      "source_sha256": "100c9c1b0ccfc15264251a2922098bd9356742430da80cb361b6f0137f5b39b5"
+      "source_sha256": "63eff277a8efa17cba9063cb4e773b203acd80926b1d1a6cdbc8e8e6472b536c"
     },
     {
       "id": "chen.young.o_swaddle_on",
@@ -23846,7 +23846,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.young.o_swaddle_on"
       },
-      "source_sha256": "baa8f57c3a4af802c44a84cd8f5a2d2325bb2dba5d6fe173845271e353f46877"
+      "source_sha256": "511713ba5620b9a2d2e9df943fb17649d57e722ccb57737fec2e1feb33f985eb"
     },
     {
       "id": "patchouli.adult.o_snack_eat",
@@ -23982,7 +23982,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.adult.o_request_thanks"
       },
-      "source_sha256": "d5ef31f10f31a4fbb00787653dfdd793b1a551da7ce5cea18dff085fbb4a5ac2"
+      "source_sha256": "e2a0e3a18baf99bb1506500b7339086ddc31f218d1cd3ae64b28cdc4e2893d73"
     },
     {
       "id": "patchouli.adult.o_request_sulk",
@@ -23999,7 +23999,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.adult.o_request_sulk"
       },
-      "source_sha256": "4998454d7c900786bdeb41cd8516a1c5efcafe48ca2636c5c23d52b5fa133572"
+      "source_sha256": "0f175bbfdd43ae77b52a6a6026be73f614d7b44e05f1e15393d4783215b4c808"
     },
     {
       "id": "patchouli.adult.o_mood_good",
@@ -24016,7 +24016,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.adult.o_mood_good"
       },
-      "source_sha256": "30bd7dc5b0dbe923694bed0b67d57e25615619c2d93cee56f402b70b5319356a"
+      "source_sha256": "39dcceb9fa2484cdcc28e20f9a299d7a6d543acf208ec5b4a9b7d551d63708e1"
     },
     {
       "id": "patchouli.adult.o_mood_ok",
@@ -24084,7 +24084,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.adult.o_walk_enjoy"
       },
-      "source_sha256": "709a929216daaf5eef35b66963636081a1f11b5a9a67f2a2e1cb280edee4514a"
+      "source_sha256": "e2cd23402f85fd7033d48aa6bc2e4242cd27962750ad2f1e3cd0ca04eb5b6d58"
     },
     {
       "id": "patchouli.adult.o_swaddle_on",
@@ -24101,7 +24101,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.adult.o_swaddle_on"
       },
-      "source_sha256": "8d0a09a2ceb4b50b5787c4cbf807298280cdff4514a86288fd863832928572fb"
+      "source_sha256": "a4c03fe5db1046a6f6ab16bba301e99b3b568a5fb127906503948f7b051fdf26"
     },
     {
       "id": "patchouli.young.o_snack_eat",
@@ -24237,7 +24237,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.young.o_request_thanks"
       },
-      "source_sha256": "9a94d1bca9dc6f6278c7a31ce2fb3f9546cd20a95994631ab0204c75ae0768d4"
+      "source_sha256": "2edc49161b57183373ef1a069630a1c8dfc1ca9b7694bd98ebc5b1ea81d8ff24"
     },
     {
       "id": "patchouli.young.o_request_sulk",
@@ -24254,7 +24254,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.young.o_request_sulk"
       },
-      "source_sha256": "9973bb67edd5f9e521076c7332548c80fdc70d5352a859c29ef5a8606cb4aa43"
+      "source_sha256": "8e7c22c6a9fdd0593e31533912d679879e6106e18fa3b4a649701834aa0a8402"
     },
     {
       "id": "patchouli.young.o_mood_good",
@@ -24271,7 +24271,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.young.o_mood_good"
       },
-      "source_sha256": "f5add7df96bd4bc97c0be546be9c695a39399833cba0eece48520711f9746dde"
+      "source_sha256": "b086f0b8c8107a7c3e84ea7a110942b89f900e32994b3e5ddab265e63ccfc338"
     },
     {
       "id": "patchouli.young.o_mood_ok",
@@ -24339,7 +24339,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.young.o_walk_enjoy"
       },
-      "source_sha256": "8591511b28b7b6b0a65637574235d0ca6870f860ff60de932e4c25a1aaf1c622"
+      "source_sha256": "284a6ad9bbdbcb294e0efb7e67f85907991bb16b347091a951102349b8fd520b"
     },
     {
       "id": "patchouli.young.o_swaddle_on",
@@ -24356,7 +24356,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.young.o_swaddle_on"
       },
-      "source_sha256": "c83b0c056cef51c4a51897e4e5395dc2a1a38d41ce3ff92cd18de2fcea70a1b3"
+      "source_sha256": "709f739fd3cd79c28d91bcf4315b5266be0f3103193b208267adf118fdbfbf88"
     },
     {
       "id": "remilia.adult.o_snack_eat",
@@ -24492,7 +24492,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.adult.o_request_thanks"
       },
-      "source_sha256": "ffa41f2ee3f8cf40c1cd7100940543d4090f527dc898ae0baf62513f51884fc1"
+      "source_sha256": "b9239688396ad264a2f3ff0a7cf4e732aa4a4e56a81b4cc44bf18f260a53af72"
     },
     {
       "id": "remilia.adult.o_request_sulk",
@@ -24509,7 +24509,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.adult.o_request_sulk"
       },
-      "source_sha256": "b3335e454ab50cf8906613c3131522a1ffd6b6d1bdb73aa47cb38552ec9254f2"
+      "source_sha256": "29249d27f7e186e78887243f5cd492e7cc73c4c8d856f1cf3615d58c984a7582"
     },
     {
       "id": "remilia.adult.o_mood_good",
@@ -24526,7 +24526,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.adult.o_mood_good"
       },
-      "source_sha256": "a6bdfd5b73ab9be369b00fb39fcf0ece7dbb95297f493453edb1ebf03c94d237"
+      "source_sha256": "243d59ce65e8bfd648e43b72f11fa4ada9540f1147ac64b23593bd51d213ab9f"
     },
     {
       "id": "remilia.adult.o_mood_ok",
@@ -24594,7 +24594,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.adult.o_walk_enjoy"
       },
-      "source_sha256": "482668b63864c9ac7ccd4da654a4c10a621f5ac389a2e74a40b0492be204892b"
+      "source_sha256": "784f990164589ee10acf3a1b6d642f600b549070434faa1abb8959991b72cb39"
     },
     {
       "id": "remilia.adult.o_swaddle_on",
@@ -24611,7 +24611,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.adult.o_swaddle_on"
       },
-      "source_sha256": "523d8452f2ebffb9fdf4f7d6d5d5d56a8064b7b819f65afe05552bfa93a3e771"
+      "source_sha256": "e2f8cf037677e6d76f60de02cc4f557f651e9e7a7f1ae4b318148265ad04ccc3"
     },
     {
       "id": "remilia.young.o_snack_eat",
@@ -24747,7 +24747,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.young.o_request_thanks"
       },
-      "source_sha256": "99fe08b0d349c4a83c81e5ab664f72a076817567b25c95fc183142191297b2f5"
+      "source_sha256": "fb7619a76f50ea43e824cdc1a8d3be5ab1a3e83258f1f79b1c1177901b61042e"
     },
     {
       "id": "remilia.young.o_request_sulk",
@@ -24764,7 +24764,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.young.o_request_sulk"
       },
-      "source_sha256": "ca5136dfd3457d528f494b89023fcf11470b391bd49d1606bc2b21e85d55cf10"
+      "source_sha256": "ff8263b3f53883a3b61ce6853e813c06e342175e7802a2a61a91f8619c2b67c0"
     },
     {
       "id": "remilia.young.o_mood_good",
@@ -24781,7 +24781,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.young.o_mood_good"
       },
-      "source_sha256": "250c23a1733b7628b2cfd2e98c2f6956c8834b583a64ebb5772d2c2858000a21"
+      "source_sha256": "02b9b3b8e45231ea7e702987237fa8371a15a5a7064c3b98710da2e0a970ebcd"
     },
     {
       "id": "remilia.young.o_mood_ok",
@@ -24849,7 +24849,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.young.o_walk_enjoy"
       },
-      "source_sha256": "4c69daf92a09528d029547e548a7b2a3dca3c02de2fdfe4483d0c0c9c5f497c4"
+      "source_sha256": "5c625293c02c9ed0ef13ceccbb257bde74d1f484c28641322600d6438e091a03"
     },
     {
       "id": "remilia.young.o_swaddle_on",
@@ -24866,7 +24866,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.young.o_swaddle_on"
       },
-      "source_sha256": "7ec79afedf346f3d3b9916070313ce994f1c85abec4f9984b73f240eca38cb20"
+      "source_sha256": "9f7972d8b814c80ff7c48a0c1f745454a93425abe80c1a1e66bbe623c81f2f2b"
     },
     {
       "id": "flandre.adult.o_snack_eat",
@@ -25002,7 +25002,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.adult.o_request_thanks"
       },
-      "source_sha256": "9297694bac283557228d130b8f6b2991238c0e614a22c859d60886893be1cb44"
+      "source_sha256": "5e83bde13dffe61af5f3b1e1e31dd4bdd1d8ed7e30809373609a94f6d926cb9c"
     },
     {
       "id": "flandre.adult.o_request_sulk",
@@ -25019,7 +25019,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.adult.o_request_sulk"
       },
-      "source_sha256": "b3335e454ab50cf8906613c3131522a1ffd6b6d1bdb73aa47cb38552ec9254f2"
+      "source_sha256": "0023d771fed9071fcf1a20849e92ab25c2c7b8e29226601954bf889e62c74187"
     },
     {
       "id": "flandre.adult.o_mood_good",
@@ -25036,7 +25036,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.adult.o_mood_good"
       },
-      "source_sha256": "9311679c2fdb558350f2880dc746f5a1e823d867eb8804e49dd6969616988996"
+      "source_sha256": "07fbb4fd81d497a8d0825e8fb2ab4f57f556cf3e8cb1d6623f613ba59ac1c6f6"
     },
     {
       "id": "flandre.adult.o_mood_ok",
@@ -25104,7 +25104,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.adult.o_walk_enjoy"
       },
-      "source_sha256": "bfa12bc884ba43433dedd57b56f731e178abbf68a06845aa16d5d252126127ee"
+      "source_sha256": "89a0be27c95c5fcfcb926b98c16eb522c77ff3ebf5aedfe54c0f33fc2baec1cf"
     },
     {
       "id": "flandre.adult.o_swaddle_on",
@@ -25121,7 +25121,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.adult.o_swaddle_on"
       },
-      "source_sha256": "523d8452f2ebffb9fdf4f7d6d5d5d56a8064b7b819f65afe05552bfa93a3e771"
+      "source_sha256": "025616fde9dc92ff9862a8bfc1443cf18a5037beb84effadc14ae31f6029ef04"
     },
     {
       "id": "flandre.young.o_snack_eat",
@@ -25257,7 +25257,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.young.o_request_thanks"
       },
-      "source_sha256": "f8b7a2b1b010009b5c78b96341b41d23f4b66c00540926e10ec0f0de8121d743"
+      "source_sha256": "f42f340146d982f4b86a31c39b5a87c1572c1f1973bd4c3d4f34ac72842752b3"
     },
     {
       "id": "flandre.young.o_request_sulk",
@@ -25274,7 +25274,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.young.o_request_sulk"
       },
-      "source_sha256": "ca5136dfd3457d528f494b89023fcf11470b391bd49d1606bc2b21e85d55cf10"
+      "source_sha256": "89071520f904ff32d0a9338f4244acb86d98326cb1232ce5374dcf42132e1e1a"
     },
     {
       "id": "flandre.young.o_mood_good",
@@ -25291,7 +25291,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.young.o_mood_good"
       },
-      "source_sha256": "68ecd99369980d5a56bbedcace9bf5bb562063cecb761bdbef469265dd379aba"
+      "source_sha256": "8ba51c37483e386db690b21eaefc7448f87a991586b92e227fa38b3441441284"
     },
     {
       "id": "flandre.young.o_mood_ok",
@@ -25359,7 +25359,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.young.o_walk_enjoy"
       },
-      "source_sha256": "693704c72dfb21fdd72c56edeb7081977066f79802f20a1ed7466035e3634ea4"
+      "source_sha256": "6594a646fdcfc9e44cdce02e4e097e3e7dccb111f0553a0c257f57c963ea5f24"
     },
     {
       "id": "flandre.young.o_swaddle_on",
@@ -25376,7 +25376,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.young.o_swaddle_on"
       },
-      "source_sha256": "7ec79afedf346f3d3b9916070313ce994f1c85abec4f9984b73f240eca38cb20"
+      "source_sha256": "6772d94c4b17ae75c6c5f71f3522aceb1cac0d361e7ed20870aa09f6056f884e"
     },
     {
       "id": "reimu.adult.l3566",

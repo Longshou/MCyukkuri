@@ -43,8 +43,8 @@
       "id": "chen.adult.o_happy",
       "species": "chen",
       "age": "adult",
-      "japanese": "ぽかぽか しあわせだよー。",
-      "chinese": "暖乎乎，好幸福哟——。",
+      "japanese": "にゃっ、 おひさま が ぽかぽか で おしっぽ まで ぴょんぴょん だよー！",
+      "chinese": "喵，太阳先森暖乎乎的，尾巴都跟着一蹦一蹦哟——！",
       "events": [
         "fed",
         "gentle",
@@ -52,7 +52,7 @@
         "leisure_done"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
-      "english": "Nice and warm. So happy!"
+      "english": "Nya, the sun is so warm even my tail is bouncing!"
     },
     {
       "id": "chen.adult.o_toilet",
@@ -70,14 +70,14 @@
       "id": "chen.adult.o_clean",
       "species": "chen",
       "age": "adult",
-      "japanese": "すっきり したよー。",
-      "chinese": "舒畅了哟——。",
+      "japanese": "にゃっ、 さらさら で かるく なったよー！ はしりだせそう だよー！",
+      "chinese": "喵，干干爽爽一身轻哟——！感觉又能蹦起来跑哟——！",
       "events": [
         "toilet_done",
         "washed"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
-      "english": "I feel much better!"
+      "english": "Nya, I'm so fresh and light! I feel like dashing around!"
     },
     {
       "id": "chen.adult.o_sleep",
@@ -204,15 +204,15 @@
       "id": "chen.adult.o_puff",
       "species": "chen",
       "age": "adult",
-      "japanese": "ぷくー。やだよー。",
-      "chinese": "噗咕——，不要哟——！",
+      "japanese": "にゃーっ！ ぷくーっ、 おみみ が ぴーんって おこってる よー！",
+      "chinese": "喵——！噗咕——，耳朵都气得竖起来哟——！",
       "events": [
         "puff",
         "mine",
         "lesson_refused"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
-      "english": "Puff! I don't want to!"
+      "english": "Nyaa! Puff, my ears are standing straight up because I'm mad!"
     },
     {
       "id": "chen.adult.o_confused",
@@ -303,8 +303,8 @@
       "id": "chen.young.o_happy",
       "species": "chen",
       "age": "young",
-      "japanese": "ぽかぽか しあわちぇだよー。",
-      "chinese": "暖乎乎，好幸胡哟——。",
+      "japanese": "にゃっ♪ おしっぽ ふりふり、 げんき いっぱい だよー！",
+      "chinese": "喵♪ 尾巴晃晃，元气满满哟——！",
       "events": [
         "fed",
         "gentle",
@@ -312,7 +312,7 @@
         "leisure_done"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
-      "english": "Nice and warm. Sho happy!"
+      "english": "Nya! Tail wagging, full of energy!"
     },
     {
       "id": "chen.young.o_toilet",
@@ -330,14 +330,14 @@
       "id": "chen.young.o_clean",
       "species": "chen",
       "age": "young",
-      "japanese": "ちゅっきり ちたよー。",
-      "chinese": "苏畅惹哟——。",
+      "japanese": "にゃっ、 ふわふわ ぴょーん！ ちゅっきり ちたよー！",
+      "chinese": "喵，软蓬蓬蹦一下！清爽起来惹哟——！",
       "events": [
         "toilet_done",
         "washed"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
-      "english": "All bettah!"
+      "english": "Nya, fluffy bounce! All fresh now!"
     },
     {
       "id": "chen.young.o_sleep",
@@ -464,15 +464,15 @@
       "id": "chen.young.o_puff",
       "species": "chen",
       "age": "young",
-      "japanese": "ぷきゅー。やだよー。",
-      "chinese": "噗啾——，不要哟——！",
+      "japanese": "にゃーっ！ ぷきゅーっ、 しっぽ ばたん って しちゃう よー！",
+      "chinese": "喵——！噗啾——，尾巴气得啪嗒啪嗒拍地哟——！",
       "events": [
         "puff",
         "mine",
         "lesson_refused"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
-      "english": "Puff! I don't wanna!"
+      "english": "Nyaa! Puff, my tail is thumping mad!"
     },
     {
       "id": "chen.young.o_confused",
@@ -563,8 +563,8 @@
       "id": "patchouli.adult.o_happy",
       "species": "patchouli",
       "age": "adult",
-      "japanese": "むきゅ。しあわせだわ。",
-      "chinese": "姆啾，好幸福哇。",
+      "japanese": "むきゅ。 いき も おだやか で、 こころ が しずか に あたたかい わ。",
+      "chinese": "姆啾。喘气也顺顺的，心里安安静静暖乎乎哇。",
       "events": [
         "fed",
         "gentle",
@@ -572,7 +572,7 @@
         "leisure_done"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
-      "english": "Mukyu. So happy."
+      "english": "Mukyu. My breathing is steady, and I feel quietly warm inside."
     },
     {
       "id": "patchouli.adult.o_toilet",
@@ -590,14 +590,14 @@
       "id": "patchouli.adult.o_clean",
       "species": "patchouli",
       "age": "adult",
-      "japanese": "むきゅ。すっきりだわ。",
-      "chinese": "姆啾，好舒畅哇。",
+      "japanese": "むきゅ。 べたつき が とれて、 からだ が すこし かるく なった わ。",
+      "chinese": "姆啾。黏黏的都擦干净了，身子轻快了不少哇。",
       "events": [
         "toilet_done",
         "washed"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
-      "english": "Mukyu. What a relief."
+      "english": "Mukyu. No more stickiness—my body feels a little lighter."
     },
     {
       "id": "patchouli.adult.o_sleep",
@@ -724,15 +724,15 @@
       "id": "patchouli.adult.o_puff",
       "species": "patchouli",
       "age": "adult",
-      "japanese": "むきゅ。ぷくー。",
-      "chinese": "姆啾，噗咕——！",
+      "japanese": "むきゅ…… ぷくーっ。 むり を いわれる と、 いき が くるしく なる わ。",
+      "chinese": "姆啾……噗咕——。非要硬来的话，喘气会很难受哇。",
       "events": [
         "puff",
         "mine",
         "lesson_refused"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
-      "english": "Mukyu. Puff!"
+      "english": "Mukyu... puff. Pushing me like that makes it hard to breathe."
     },
     {
       "id": "patchouli.adult.o_confused",
@@ -823,8 +823,8 @@
       "id": "patchouli.young.o_happy",
       "species": "patchouli",
       "age": "young",
-      "japanese": "むきゅ。しあわちぇだわ。",
-      "chinese": "姆啾，好幸胡哇。",
+      "japanese": "むきゅ。 しずか で ぽかぽか…… おひるね しちゃおう かな わ。",
+      "chinese": "姆啾。安安静静暖乎乎……想打个小盹惹哇。",
       "events": [
         "fed",
         "gentle",
@@ -832,7 +832,7 @@
         "leisure_done"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
-      "english": "Mukyu. Sho happy."
+      "english": "Mukyu. Quiet and warm... maybe I'll take a little nap."
     },
     {
       "id": "patchouli.young.o_toilet",
@@ -850,14 +850,14 @@
       "id": "patchouli.young.o_clean",
       "species": "patchouli",
       "age": "young",
-      "japanese": "むきゅ。ちゅっきりだわ。",
-      "chinese": "姆啾，好苏畅哇。",
+      "japanese": "むきゅ。 きちんと ふいて もらって、 ほっと した わ。",
+      "chinese": "姆啾。好好擦干干啦，终于松了口气惹哇。",
       "events": [
         "toilet_done",
         "washed"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
-      "english": "Mukyu. All bettah."
+      "english": "Mukyu. All nicely wiped clean. What a relief."
     },
     {
       "id": "patchouli.young.o_sleep",
@@ -984,15 +984,15 @@
       "id": "patchouli.young.o_puff",
       "species": "patchouli",
       "age": "young",
-      "japanese": "むきゅ。ぷきゅー。",
-      "chinese": "姆啾，噗啾——！",
+      "japanese": "むきゅ。 ぷきゅー…… まだ つかれてる のに、 いや だわ。",
+      "chinese": "姆啾。噗啾——……窝还累着呢，不要惹哇。",
       "events": [
         "puff",
         "mine",
         "lesson_refused"
       ],
       "basis": "该种原生短表缺此事件；沿用已核读的种族口吻另写，非原版引文。",
-      "english": "Mukyu. Puff!"
+      "english": "Mukyu. Puff... I'm still tired, I don't wanna."
     },
     {
       "id": "patchouli.young.o_confused",
@@ -1780,15 +1780,15 @@
       "id": "remilia.adult.o_clean",
       "species": "remilia",
       "age": "adult",
-      "japanese": "すっきりしたのだ。気持ちいいね。",
-      "chinese": "清清爽爽了咚。真舒服呢。",
+      "japanese": "うー、 さっぱり した のだ。 これ なら みばえ も ばっちり なのだ。",
+      "chinese": "呜——清爽多了咚。这样一来才够体面威风咚。",
       "events": [
         "toilet_done",
         "washed"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "What a relief. That feels good."
+      "english": "Uu, nice and clean. Now I look properly dignified."
     },
     {
       "id": "remilia.adult.o_sleep",
@@ -1820,14 +1820,14 @@
       "id": "remilia.adult.o_gentle",
       "species": "remilia",
       "age": "adult",
-      "japanese": "うー、もうちょっと そばに いてのだ……くっついて いたい……",
-      "chinese": "呜——再陪蕾米莉亚一会儿咚……蕾米莉亚想挨着你……",
+      "japanese": "うー、 もう すこし だけ そば に いて いい のだ…… しかたない から ね。",
+      "chinese": "呜——准你再陪蕾米莉亚一会儿咚……才不是特意黏着你呢咚。",
       "events": [
         "gentle"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... stay a bit longer... I want to be close to you..."
+      "english": "Uu, I'll let you stay beside me a bit longer... just because."
     },
     {
       "id": "remilia.adult.o_shy",
@@ -1978,27 +1978,27 @@
       "id": "remilia.adult.o_busy",
       "species": "remilia",
       "age": "adult",
-      "japanese": "うー、いま いそがしいのだ。あとでね。",
-      "chinese": "呜——正忙咚。等一下咚。",
+      "japanese": "うー、 いま は みまわり で いそがしい のだ。 あと で あいて して やる のだ。",
+      "chinese": "呜——现在正忙着巡视地盘咚。等会儿再搭理你咚。",
       "events": [
         "busy"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... I'm busy now. Later, okay?"
+      "english": "Uu, I'm busy patrolling right now. I'll deal with you later."
     },
     {
       "id": "remilia.adult.o_heard",
       "species": "remilia",
       "age": "adult",
-      "japanese": "うー、聞こえたのだ。",
-      "chinese": "呜——已经听见了咚。",
+      "japanese": "うー、 ちゃんと きこえて いる のだ。 にど も よぶ な のだ。",
+      "chinese": "呜——已经听得清清楚楚了咚。不用喊第二遍咚。",
       "events": [
         "heard"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... I heard you."
+      "english": "Uu, I heard you clearly. No need to call twice."
     },
     {
       "id": "remilia.adult.o_newborn",
@@ -2110,28 +2110,28 @@
       "id": "remilia.adult.o_content",
       "species": "remilia",
       "age": "adult",
-      "japanese": "うー、ふぅ……ゆっくり できるのだ……",
-      "chinese": "呜——呼……能油库里了咚……",
+      "japanese": "うー、 ふぅ…… ここ なら おちついて ゆっくり できる のだ。",
+      "chinese": "呜——呼……这里还算安稳，能好好油库里咚。",
       "events": [
         "nuzzle_done",
         "leisure_done"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... phew... I can take it easy..."
+      "english": "Uu, phew... this spot is calm enough to truly take it easy."
     },
     {
       "id": "remilia.adult.o_puff",
       "species": "remilia",
       "age": "adult",
-      "japanese": "うー！ れみりあも ぷくーって できるのだ！",
-      "chinese": "呜——！蕾米莉亚也会噗咕咚！",
+      "japanese": "うー！ ふんっ、 れみりあ を なめる な のだ！ まなざし だけ で だまらせる のだ！",
+      "chinese": "呜——！哼，别小瞧蕾米莉亚咚！瞪一眼就让你老实咚！",
       "events": [
         "puff"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu! Remilia can puff too!"
+      "english": "Uu! Hmph, don't underestimate Remilia! One sharp glare is enough!"
     },
     {
       "id": "remilia.young.o_hello",
@@ -2271,15 +2271,15 @@
       "id": "remilia.young.o_clean",
       "species": "remilia",
       "age": "young",
-      "japanese": "きれいきれい。きもちいいのだ。",
-      "chinese": "干净干净。舒服咚。",
+      "japanese": "うー、 ぴかぴか なのだ。 れみりゃ、 かっこいい のだ！",
+      "chinese": "呜——亮晶晶咚。蕾米呀最帅气咚！",
       "events": [
         "toilet_done",
         "washed"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Clean, clean. Feels nice!"
+      "english": "Uu, all shiny! Wemiya looks super cool!"
     },
     {
       "id": "remilia.young.o_sleep",
@@ -2311,15 +2311,15 @@
       "id": "remilia.young.o_gentle",
       "species": "remilia",
       "age": "young",
-      "japanese": "うー、もうちょっと そばに いちぇのだ……くっちゅいて いたい……",
-      "chinese": "呜——陪窝一会儿咚……窝想挨着你……",
+      "japanese": "うー、 いま だけ そば に いて いい のだ…… ぎゅっ、 って ね。",
+      "chinese": "呜——就这一次准你挨着窝咚……轻轻靠着呢咚。",
       "events": [
         "gentle",
         "caregiver"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... stay a little longer... I wanna be close..."
+      "english": "Uu, just this once you can stay close... nice and snug."
     },
     {
       "id": "remilia.young.o_shy",
@@ -2470,27 +2470,27 @@
       "id": "remilia.young.o_busy",
       "species": "remilia",
       "age": "young",
-      "japanese": "うー、いま いしょがちいのだ……",
-      "chinese": "呜——窝忙着咚……",
+      "japanese": "うー、 れみりゃ、 いま だいじ な ようじ なのだ。 まってて ね。",
+      "chinese": "呜——蕾米呀正忙大事呢咚。先等着咚。",
       "events": [
         "busy"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... I'm busy wight now..."
+      "english": "Uu, Wemiya has important stuff right now. Wait for me."
     },
     {
       "id": "remilia.young.o_heard",
       "species": "remilia",
       "age": "young",
-      "japanese": "うー、きこえたのだ。",
-      "chinese": "呜——听见啦。",
+      "japanese": "うー、 おみみ ぴーん、 きこえた のだ！",
+      "chinese": "呜——听得真真儿的咚！",
       "events": [
         "heard"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... I heard you!"
+      "english": "Uu, I heard you right away!"
     },
     {
       "id": "remilia.young.o_newborn",
@@ -2602,28 +2602,28 @@
       "id": "remilia.young.o_content",
       "species": "remilia",
       "age": "young",
-      "japanese": "うー、ふぅ……ゆっくち できりゅのだ……",
-      "chinese": "呜——呼……能油库气惹咚……",
+      "japanese": "うー、 ふぅ…… ここ が いちばん あんしん なのだ。",
+      "chinese": "呜——呼……还是这里最踏实咚。",
       "events": [
         "nuzzle_done",
         "leisure_done"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... phew... I can chake it eashy..."
+      "english": "Uu, phew... this is the safest spot of all."
     },
     {
       "id": "remilia.young.o_puff",
       "species": "remilia",
       "age": "young",
-      "japanese": "うー！ れみりゃも ぷきゅーって できるのだ！",
-      "chinese": "呜——！蕾米呀也会噗啾咚！",
+      "japanese": "うー！ ふんっ、 こわい かお で にらむ のだ！ ゆるさない のだ！",
+      "chinese": "呜——！哼，蕾米呀要用凶凶眼神瞪你咚！才不原谅咚！",
       "events": [
         "puff"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu! Wemi can puff too!"
+      "english": "Uu! Hmph, I'm giving you my fiercest glare! No forgiving!"
     },
     {
       "id": "flandre.adult.o_hello",
@@ -2763,15 +2763,15 @@
       "id": "flandre.adult.o_clean",
       "species": "flandre",
       "age": "adult",
-      "japanese": "さっぱりしたね。もう汚れてない？",
-      "chinese": "清爽啦。还有脏脏吗？",
+      "japanese": "うー、 さっぱり した よ！ ぴかぴか で きもちいい ね！",
+      "chinese": "呜——清爽啦哦！亮晶晶的好舒服呢！",
       "events": [
         "toilet_done",
         "washed"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "That feels better. Am I still dirty?"
+      "english": "Uu, all fresh! Shiny and comfy!"
     },
     {
       "id": "flandre.adult.o_sleep",
@@ -2803,14 +2803,14 @@
       "id": "flandre.adult.o_gentle",
       "species": "flandre",
       "age": "adult",
-      "japanese": "うー、もうちょっと そばに いてよ……くっついて いたい……",
-      "chinese": "呜——再陪芙兰一会儿哦……芙兰想挨着你……",
+      "japanese": "うー、 もう ちょっと そば で あそんで よ…… くっつく の、 たのしい ね。",
+      "chinese": "呜——再陪芙兰挨着玩一会儿嘛哦……靠在一起真有趣呢。",
       "events": [
         "gentle"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... stay close a bit longer... I want to snuggle..."
+      "english": "Uu, stay close and play a bit longer... snuggling is fun!"
     },
     {
       "id": "flandre.adult.o_shy",
@@ -2962,27 +2962,27 @@
       "id": "flandre.adult.o_busy",
       "species": "flandre",
       "age": "adult",
-      "japanese": "うー、いま いそがしいよ。あとでね。",
-      "chinese": "呜——正忙哦。等一下呀。",
+      "japanese": "うー、 いま おもしろい こと みつけた よ！ あと で まぜて あげる ね。",
+      "chinese": "呜——现在发现好玩的东西啦哦！等会儿再带你一起玩呢。",
       "events": [
         "busy"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... I'm busy right now. Later, okay?"
+      "english": "Uu, I just spotted something fun! I'll let you join later!"
     },
     {
       "id": "flandre.adult.o_heard",
       "species": "flandre",
       "age": "adult",
-      "japanese": "うー、ちゃんと聞こえたよ。",
-      "chinese": "呜——好好听见了哟。",
+      "japanese": "うー、 ちゃんと きこえた よ！ なに して あそぶ の？",
+      "chinese": "呜——好好听见啦哦！要玩什么好玩的？",
       "events": [
         "heard"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... I heard you just fine."
+      "english": "Uu, I heard you! What game are we playing?"
     },
     {
       "id": "flandre.adult.o_newborn",
@@ -3094,28 +3094,28 @@
       "id": "flandre.adult.o_content",
       "species": "flandre",
       "age": "adult",
-      "japanese": "うー、ふぅ……ゆっくり できるよ……",
-      "chinese": "呜——呼……能油库里了哦……",
+      "japanese": "うー、 ふわふわ で たのしい ね…… ここ なら ずっと ゆっくり できる よ。",
+      "chinese": "呜——软乎乎的好开心呢……在这里一直能油库里哦。",
       "events": [
         "nuzzle_done",
         "leisure_done"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... phew... I can take it easy..."
+      "english": "Uu, soft and fun... I could lounge right here forever."
     },
     {
       "id": "flandre.adult.o_puff",
       "species": "flandre",
       "age": "adult",
-      "japanese": "うー！ ふらんも ぷくーって できるよ！",
-      "chinese": "呜——！芙兰也会噗咕哟！",
+      "japanese": "うー！ がおっ、 ふらん は いま ほんき で おこってる よ！ じろっ て にらむ ね！",
+      "chinese": "呜——！嗷呜，芙兰这回是真生气啦哦！瞪得你发慌呢！",
       "events": [
         "puff"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu! Flandre can puff too!"
+      "english": "Uu! Grrr, Flandre is seriously mad! Take my sharpest glare!"
     },
     {
       "id": "flandre.young.o_hello",
@@ -3255,15 +3255,15 @@
       "id": "flandre.young.o_clean",
       "species": "flandre",
       "age": "young",
-      "japanese": "きれいになった？ みてみて。",
-      "chinese": "干净了吗？看看嘛。",
+      "japanese": "うー、 みて みて！ ぴかぴか に なった よぅ！",
+      "chinese": "呜——快看快看！变亮晶晶啦哦！",
       "events": [
         "toilet_done",
         "washed"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Am I clean now? Look, look!"
+      "english": "Uu, look, look! I'm all shiny now!"
     },
     {
       "id": "flandre.young.o_sleep",
@@ -3295,15 +3295,15 @@
       "id": "flandre.young.o_gentle",
       "species": "flandre",
       "age": "young",
-      "japanese": "うー、もうちょっと そばに いちぇよぅ……くっちゅいて いたい……",
-      "chinese": "呜——陪窝一会儿哟……窝想挨着你……",
+      "japanese": "うー、 おはなし しながら ぎゅー って しよぅ ね。",
+      "chinese": "呜——边聊边靠紧紧嘛哦。",
       "events": [
         "gentle",
         "caregiver"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... stay close a little longer... I wanna snuggle..."
+      "english": "Uu, let's chat and snuggle real close!"
     },
     {
       "id": "flandre.young.o_shy",
@@ -3455,27 +3455,27 @@
       "id": "flandre.young.o_busy",
       "species": "flandre",
       "age": "young",
-      "japanese": "うー、いま いしょがちいよぅ……",
-      "chinese": "呜——窝忙着哟……",
+      "japanese": "うー、 いま あそび の とちゅう よぅ！ ちょっと まってて ね。",
+      "chinese": "呜——正玩到一半呢哦！稍微等一下呢。",
       "events": [
         "busy"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... I'm busy wight now..."
+      "english": "Uu, I'm right in the middle of playing! Hang on!"
     },
     {
       "id": "flandre.young.o_heard",
       "species": "flandre",
       "age": "young",
-      "japanese": "うー、きこえたよ。",
-      "chinese": "呜——听见啦。",
+      "japanese": "うー、 きこえた よぅ！ ぴょんっ！",
+      "chinese": "呜——听见啦哦！蹦一下！",
       "events": [
         "heard"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... I heard you."
+      "english": "Uu, heard you! Boing!"
     },
     {
       "id": "flandre.young.o_newborn",
@@ -3587,28 +3587,28 @@
       "id": "flandre.young.o_content",
       "species": "flandre",
       "age": "young",
-      "japanese": "うー、ふぅ……ゆっくち できりゅよぅ……",
-      "chinese": "呜——呼……能油库气惹哟……",
+      "japanese": "うー、 ここ ぽかぽか で ごろごろ できる よぅ！",
+      "chinese": "呜——这里暖烘烘的，能打滚油库气啦哦！",
       "events": [
         "nuzzle_done",
         "leisure_done"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu... phew... I can chake it eashy..."
+      "english": "Uu, it's so warm here I can roll around happily!"
     },
     {
       "id": "flandre.young.o_puff",
       "species": "flandre",
       "age": "young",
-      "japanese": "うー！ ふりゃんも ぷきゅーって できるよ！",
-      "chinese": "呜——！芙呀也会噗啾哟！",
+      "japanese": "うー！ がおっ、 ふりゃん の ほう が こわい おかお できる よぅ！",
+      "chinese": "呜——！嗷呜，芙兰能摆出更凶凶的眼神呢哦！",
       "events": [
         "puff"
       ],
       "basis": "项目原创；E03《观察游戏》页面仅参考该版本的うー短鸣与日常语气，EH02-004仅参考个体日常反应；非原文引句。年龄依MCyukkuri FamilyLife.youngVoice()，幼语逐句另写；已按对应角色与成长阶段配音。",
       "audio_status": "unvoiced",
-      "english": "Uu! Fwan can puff too!"
+      "english": "Uu! Grrr, Fwan can make an even scarier face!"
     },
     {
       "id": "reimu.adult.o_house_listen",
@@ -7424,9 +7424,9 @@
       "id": "reimu.adult.o_permit_glad",
       "species": "reimu",
       "age": "adult",
-      "japanese": "おちびちゃん、いいよ？ やったよ！",
-      "chinese": "可以有小贝比酱哟？好耶哟！",
-      "english": "We can have little ones? Hooray!",
+      "japanese": "わあ、 おちびちゃん と いっしょ に ぽかぽか おひるね できる の ね！ うれしい よ！",
+      "chinese": "哇，能跟小贝比酱挤在一起暖暖睡午觉呢！好开心哟！",
+      "english": "Ooh, I get to pile up and take warm naps with little ones! So happy!",
       "events": [
         "permit_glad"
       ],
@@ -7608,9 +7608,9 @@
       "id": "reimu.young.o_permit_glad",
       "species": "reimu",
       "age": "young",
-      "japanese": "おちびちゃん、いいよぉ？ やっちゃ！",
-      "chinese": "可以有小贝比酱哟？成惹！",
-      "english": "We can have little ones? Hooray!",
+      "japanese": "わぁ、 おちびちゃん と うたって おひるね できる にぇ！ やった じょ！",
+      "chinese": "哇，能跟小贝比酱唱歌睡午觉捏！好耶！",
+      "english": "Yay, we can sing and nap with little ones!",
       "events": [
         "permit_glad"
       ],
@@ -7792,9 +7792,9 @@
       "id": "marisa.adult.o_permit_glad",
       "species": "marisa",
       "age": "adult",
-      "japanese": "おちびちゃん、いいのぜ？ やったのぜ！",
-      "chinese": "可以有小贝比酱贼？好耶贼！",
-      "english": "We can have little ones? Hooray!",
+      "japanese": "おおっ、 まりさ が でっかい ぼうけんたい の たいちょう に なる のぜ！ さいこう のぜ！",
+      "chinese": "噢噢，魔理沙要当大冒险队的队长贼！太棒贼！",
+      "english": "Whoa, Marisa gets to lead a whole bold crew on adventures! Awesome!",
       "events": [
         "permit_glad"
       ],
@@ -7976,9 +7976,9 @@
       "id": "marisa.young.o_permit_glad",
       "species": "marisa",
       "age": "young",
-      "japanese": "おちびちゃん、いいのじぇ？ やっちゃ！",
-      "chinese": "可以有小贝比酱惹杰？成惹！",
-      "english": "We can have little ones? Hooray!",
+      "japanese": "やった のじぇ！ かっこいい おちびちゃん と そと へ いく のじぇ！",
+      "chinese": "好耶惹杰！要带帅气的小贝比酱出去闯荡惹杰！",
+      "english": "Hooray! Gonna take cool little ones out exploring!",
       "events": [
         "permit_glad"
       ],
@@ -8160,9 +8160,9 @@
       "id": "alice.adult.o_permit_glad",
       "species": "alice",
       "age": "adult",
-      "japanese": "おちびちゃん、いいわ？ やったわ！",
-      "chinese": "可以有小贝比酱哇？好耶！",
-      "english": "We can have little ones? Hooray!",
+      "japanese": "うふふ、 おそろい の りぼん で きれい に ならぶ の ね。 とかいは の まま に なる わ！",
+      "chinese": "呵呵，能系着漂漂亮亮的丝带排排站呢。我要当都会派妈妈哇！",
+      "english": "Heehee, all lined up neatly in matching ribbons. I'll be a chic city-style mama!",
       "events": [
         "permit_glad"
       ],
@@ -8344,9 +8344,9 @@
       "id": "alice.young.o_permit_glad",
       "species": "alice",
       "age": "young",
-      "japanese": "おちびちゃん、いいわ？ やっちゃ！",
-      "chinese": "可以有小贝比酱哇？成惹！",
-      "english": "We can have little ones? Hooray!",
+      "japanese": "わぁ、 りぼん を ぴしっと むすんで あげる わ！ かわいい おちびちゃん たち わ！",
+      "chinese": "哇，要给小贝比酱把丝带系得整整齐齐哇！好期待哇！",
+      "english": "Ooh, I'll tie their ribbons super neatly! Such cute little ones!",
       "events": [
         "permit_glad"
       ],
@@ -8528,9 +8528,9 @@
       "id": "chen.adult.o_permit_glad",
       "species": "chen",
       "age": "adult",
-      "japanese": "おちびちゃん、いいよー？ やったよー！",
-      "chinese": "可以有小贝比酱哟——？好耶哟——！",
-      "english": "We can have little ones? Hooray!",
+      "japanese": "にゃーっ！ おちびちゃん と かけっこ できる よー！ しっぽ が とまらない よー！",
+      "chinese": "喵——！能跟小贝比酱赛跑追尾巴哟——！开心得尾巴停不下来哟——！",
+      "english": "Nyaa! I get to race around with little ones! My tail won't stop wagging!",
       "events": [
         "permit_glad"
       ],
@@ -8712,9 +8712,9 @@
       "id": "chen.young.o_permit_glad",
       "species": "chen",
       "age": "young",
-      "japanese": "おちびちゃん、いいよぅ？ やっちゃ！",
-      "chinese": "可以有小贝比酱哟——？成惹！",
-      "english": "We can have little ones? Hooray!",
+      "japanese": "にゃっ、 にゃっ！ ぴょんぴょん なかま が ふえる よー！ うれしい よー！",
+      "chinese": "喵、喵！一起蹦蹦跳跳的小伙伴要变多哟——！好开心哟——！",
+      "english": "Nya, nya! More bouncy buddies to hop with! Yay!",
       "events": [
         "permit_glad"
       ],
@@ -8896,9 +8896,9 @@
       "id": "patchouli.adult.o_permit_glad",
       "species": "patchouli",
       "age": "adult",
-      "japanese": "むきゅ。おちびちゃん、いいわ？ やったわ！",
-      "chinese": "姆啾。可以有小贝比酱哇？好耶！",
-      "english": "Mukyu. We can have little ones? Hooray!",
+      "japanese": "むきゅ…… おゆるし いただける の ですね。 しずか な すみっこ で、 たいせつ に そだてます わ。",
+      "chinese": "姆啾……谢谢您愿意答应呢哇。我会在安安静静的角落，把小贝比酱好好带大哇。",
+      "english": "Mukyu... thank you for saying yes. I'll raise them gently in a quiet cozy corner.",
       "events": [
         "permit_glad"
       ],
@@ -9080,9 +9080,9 @@
       "id": "patchouli.young.o_permit_glad",
       "species": "patchouli",
       "age": "young",
-      "japanese": "むきゅ。おちびちゃん、いいわ？ やっちゃ！",
-      "chinese": "姆啾。可以有小贝比酱哇？成惹！",
-      "english": "Mukyu. We can have little ones? Hooray!",
+      "japanese": "むきゅ、 ごはん も たっぷり わけて あげる わ。 やさしく おせわ する わ！",
+      "chinese": "姆啾，零食也会多多分给小贝比酱哇。我会轻轻照顾好哇！",
+      "english": "Mukyu, I'll share plenty of snacks and care for them gently!",
       "events": [
         "permit_glad"
       ],
@@ -9264,9 +9264,9 @@
       "id": "remilia.adult.o_permit_glad",
       "species": "remilia",
       "age": "adult",
-      "japanese": "うー、おちびちゃん、いいのだ？ やったのだ！",
-      "chinese": "呜——可以有小贝比酱咚？好耶咚！",
-      "english": "Uu... We can have little ones? Hooray!",
+      "japanese": "うー、 さすが に わかる じゃない か のだ。 りっぱ な おちびちゃん を ひきいる のだ！",
+      "chinese": "呜——算你懂事咚。蕾米莉亚要带着威风的小贝比酱啦咚！",
+      "english": "Uu, glad you see sense. Remilia will lead a proud little brood!",
       "events": [
         "permit_glad"
       ],
@@ -9487,9 +9487,9 @@
       "id": "remilia.young.o_permit_glad",
       "species": "remilia",
       "age": "young",
-      "japanese": "うー、おちびちゃん、いいのだ？ やっちゃ！",
-      "chinese": "呜——可以有小贝比酱咚？成惹！",
-      "english": "Uu... We can have little ones? Hooray!",
+      "japanese": "うー！ れみりゃ、 かっこいい おねえちゃん みたく まもって やる のだ！",
+      "chinese": "呜——！蕾米呀要像威风的大姐姐一样护着小贝比酱咚！",
+      "english": "Uu! Wemiya will guard the little ones like a cool big sister!",
       "events": [
         "permit_glad"
       ],
@@ -9710,9 +9710,9 @@
       "id": "flandre.adult.o_permit_glad",
       "species": "flandre",
       "age": "adult",
-      "japanese": "うー、おちびちゃん、いいよ？ やったよ！",
-      "chinese": "呜——可以有小贝比酱哦？好耶哦！",
-      "english": "Uu... We can have little ones? Hooray!",
+      "japanese": "うー、 やった よ！ あたらしい あそびなかま が ふえる の ね、 たのしみ よ！",
+      "chinese": "呜——好耶哦！又有新玩伴陪芙兰玩游戏啦呢，好期待哦！",
+      "english": "Uu, yay! Brand-new playmates to play games with—I can't wait!",
       "events": [
         "permit_glad"
       ],
@@ -9933,9 +9933,9 @@
       "id": "flandre.young.o_permit_glad",
       "species": "flandre",
       "age": "young",
-      "japanese": "うー、おちびちゃん、いいよぅ？ やっちゃ！",
-      "chinese": "呜——可以有小贝比酱哟？成惹！",
-      "english": "Uu... We can have little ones? Hooray!",
+      "japanese": "うー！ ちっちゃい おちびちゃん と かくれんぼ したい よぅ！",
+      "chinese": "呜——！想跟小小的小贝比酱玩捉迷藏哦！",
+      "english": "Uu! Wanna play hide-and-seek with tiny little ones!",
       "events": [
         "permit_glad"
       ],
@@ -13369,9 +13369,9 @@
       "id": "reimu.adult.o_request_thanks",
       "species": "reimu",
       "age": "adult",
-      "japanese": "ありがとよ！ ゆっくり できるよ！",
-      "chinese": "谢谢哟！能油库里啦哟！",
-      "english": "Thank you! I can take it easy!",
+      "japanese": "ありがと よ！ おかげ で ぽかぽか ゆっくり できる ね。",
+      "chinese": "谢谢哟！托你的福又能暖暖地油库里呢。",
+      "english": "Thank you! Now I can relax all warm and cozy.",
       "events": [
         "request_thanks"
       ],
@@ -13382,9 +13382,9 @@
       "id": "reimu.adult.o_request_sulk",
       "species": "reimu",
       "age": "adult",
-      "japanese": "ふんっ！ ぷくーっ！",
-      "chinese": "哼！噗咕——哟！",
-      "english": "Hmph! Puff!",
+      "japanese": "むぅ…… ほんと は かまって ほしかった のに、 しょんぼり よ。",
+      "chinese": "唔……本来想让你再陪陪的哟，心里空落落的。",
+      "english": "Mmm... I really wanted a little attention. Now I'm sulking.",
       "events": [
         "request_sulk"
       ],
@@ -13395,9 +13395,9 @@
       "id": "reimu.adult.o_mood_good",
       "species": "reimu",
       "age": "adult",
-      "japanese": "ゆっ、ゆっ♪ きょうは ゆっくり できるよ！",
-      "chinese": "油、油♪ 今天好能油库里哟！",
-      "english": "Yu, yu! I can really take it easy today!",
+      "japanese": "ふんふーん♪ きょう は うた でも うたいたい きぶん よ。",
+      "chinese": "哼哼♪ 今天暖洋洋的，心情好得想哼小歌哟。",
+      "english": "Hmm-hmm! Today feels just right for humming a happy tune.",
       "events": [
         "mood_good"
       ],
@@ -13447,9 +13447,9 @@
       "id": "reimu.adult.o_walk_enjoy",
       "species": "reimu",
       "age": "adult",
-      "japanese": "おそと、ゆっくり できるよ！",
-      "chinese": "外面好能油库里哟！",
-      "english": "I can take it easy out here!",
+      "japanese": "かぜ が やさしい ね。 この まま のんびり おさんぽ しよぅ よ。",
+      "chinese": "风先森软乎乎的呢。就这么慢悠悠散散步哟。",
+      "english": "The breeze is so gentle. Let's stroll nice and slow.",
       "events": [
         "walk_enjoy"
       ],
@@ -13460,9 +13460,9 @@
       "id": "reimu.adult.o_swaddle_on",
       "species": "reimu",
       "age": "adult",
-      "japanese": "ほかほか……ゆっくり できる……",
-      "chinese": "暖乎乎哟……能油库里……",
-      "english": "So warm... I can take it easy...",
+      "japanese": "ほかほか で くるまれる と、 とろとろ ねむく なっちゃう よ……",
+      "chinese": "被暖烘烘地裹着，软绵绵的都要睡着啦哟……",
+      "english": "Wrapped up this warm, I'm melting straight into a nap...",
       "events": [
         "swaddle_on"
       ],
@@ -13564,9 +13564,9 @@
       "id": "reimu.young.o_request_thanks",
       "species": "reimu",
       "age": "young",
-      "japanese": "ありがちょよぉ！ ゆっくち できりゅ！",
-      "chinese": "蟹蟹哟！能油库气惹！",
-      "english": "Fank you! I can take it easy!",
+      "japanese": "わぁ、 ありがと にぇ！ すき に なっちゃう よ！",
+      "chinese": "哇，谢谢捏！最喜欢你惹哟！",
+      "english": "Ooh, thanks! I like you so much!",
       "events": [
         "request_thanks"
       ],
@@ -13577,9 +13577,9 @@
       "id": "reimu.young.o_request_sulk",
       "species": "reimu",
       "age": "young",
-      "japanese": "ふんっ！ ぷきゅーっ！",
-      "chinese": "哼！噗咕——哟！",
-      "english": "Hmph! Puff!",
+      "japanese": "むぅ、 だめ なの……？ ぷくー、 ねぇってば。",
+      "chinese": "唔，不行嘛……？噗咕，理理窝捏。",
+      "english": "Mmm, no...? Puff, pay attention to me.",
       "events": [
         "request_sulk"
       ],
@@ -13590,9 +13590,9 @@
       "id": "reimu.young.o_mood_good",
       "species": "reimu",
       "age": "young",
-      "japanese": "ゆっ、ゆっ♪ ゆっくち できりゅよぉ！",
-      "chinese": "油、油♪ 好能油库气哟！",
-      "english": "Yu, yu! I can take it easy!",
+      "japanese": "ぽかぽか で ごろごろ♪ しあわせ いっぱい にぇ！",
+      "chinese": "暖乎乎软趴趴♪ 好幸福捏！",
+      "english": "Warm and cozy! Feeling super happy!",
       "events": [
         "mood_good"
       ],
@@ -13642,9 +13642,9 @@
       "id": "reimu.young.o_walk_enjoy",
       "species": "reimu",
       "age": "young",
-      "japanese": "おしょと、ゆっくち できりゅよぉ！",
-      "chinese": "外面好能油库气哟！",
-      "english": "I can take it easy out here!",
+      "japanese": "おひさま あったかい にぇ！ おはな を みて いこぅ よ。",
+      "chinese": "太阳先森暖暖的捏！我们去看看花先森哟。",
+      "english": "The sun feels so warm! Let's look at the flowers.",
       "events": [
         "walk_enjoy"
       ],
@@ -13655,9 +13655,9 @@
       "id": "reimu.young.o_swaddle_on",
       "species": "reimu",
       "age": "young",
-      "japanese": "ほかほか……ゆっくち……",
-      "chinese": "暖乎乎哟……油库气……",
-      "english": "So warm... I can take it easy...",
+      "japanese": "おふとん みたい に ふわふわ…… ねんね しちゃう にぇ……",
+      "chinese": "像小被窝一样软乎乎……窝要睡睡捏……",
+      "english": "Fluffy like a blanket... getting so sleepy...",
       "events": [
         "swaddle_on"
       ],
@@ -13759,9 +13759,9 @@
       "id": "marisa.adult.o_request_thanks",
       "species": "marisa",
       "age": "adult",
-      "japanese": "ありがとのぜ！ ゆっくり できるのぜ！",
-      "chinese": "谢谢贼！能油库里啦贼！",
-      "english": "Thank you! I can take it easy!",
+      "japanese": "さんきゅ な のぜ！ さすが は わかり の いい あいぼう のぜ！",
+      "chinese": "谢啦贼！不愧是最懂魔理沙的好搭档贼！",
+      "english": "Thanks a bunch! Knew I could count on you, partner!",
       "events": [
         "request_thanks"
       ],
@@ -13772,9 +13772,9 @@
       "id": "marisa.adult.o_request_sulk",
       "species": "marisa",
       "age": "adult",
-      "japanese": "ふんっ！ ぷくーっ！",
-      "chinese": "哼！噗咕——贼！",
-      "english": "Hmph! Puff!",
+      "japanese": "ふんっ、 けちくさい のぜ！ こんかい は ぷくーっ だのぜ。",
+      "chinese": "哼，真小气贼！这回非得噗咕生气贼。",
+      "english": "Hmph, how stingy! I'm puffing up at you this time.",
       "events": [
         "request_sulk"
       ],
@@ -13785,9 +13785,9 @@
       "id": "marisa.adult.o_mood_good",
       "species": "marisa",
       "age": "adult",
-      "japanese": "ゆっ、ゆっ♪ きょうは ゆっくり できるのぜ！",
-      "chinese": "油、油♪ 今天好能油库里贼！",
-      "english": "Yu, yu! I can really take it easy today!",
+      "japanese": "おおっ、 げんき もりもり のぜ！ なんか おたから が みつかりそう のぜ！",
+      "chinese": "噢噢，干劲满满贼！感觉今天能找到大宝物贼！",
+      "english": "Whoa, full of energy! Bet I'll spot some great treasure today!",
       "events": [
         "mood_good"
       ],
@@ -13837,9 +13837,9 @@
       "id": "marisa.adult.o_walk_enjoy",
       "species": "marisa",
       "age": "adult",
-      "japanese": "おそと、ゆっくり できるのぜ！",
-      "chinese": "外面好能油库里贼！",
-      "english": "I can take it easy out here!",
+      "japanese": "おそと は いい きぶん のぜ！ まりさ が せんとう で あんない する のぜ！",
+      "chinese": "外面痛快极了贼！魔理沙走在最前面带路贼！",
+      "english": "Feels great out here! Marisa's leading the way up front!",
       "events": [
         "walk_enjoy"
       ],
@@ -13850,9 +13850,9 @@
       "id": "marisa.adult.o_swaddle_on",
       "species": "marisa",
       "age": "adult",
-      "japanese": "ほかほか……ゆっくり できる……",
-      "chinese": "暖乎乎贼……能油库里……",
-      "english": "So warm... I can take it easy...",
+      "japanese": "ちょっ、 きゅうくつ だ が…… まあ、 あったかい から ゆるして やる のぜ。",
+      "chinese": "喂，是有点裹紧啦……不过挺暖和，就勉强原谅你贼。",
+      "english": "Hey, a bit snug... fine, it's warm so I'll allow it.",
       "events": [
         "swaddle_on"
       ],
@@ -13954,9 +13954,9 @@
       "id": "marisa.young.o_request_thanks",
       "species": "marisa",
       "age": "young",
-      "japanese": "ありがちょのじぇ！ ゆっくち できりゅ！",
-      "chinese": "蟹蟹惹杰！能油库气惹！",
-      "english": "Fank you! I can take it easy!",
+      "japanese": "やった のじぇ！ ありがと な のじぇ、 さすが のじぇ！",
+      "chinese": "好耶惹杰！谢谢啦，你真够意思惹杰！",
+      "english": "Awesome! Thanks a ton, you're the best!",
       "events": [
         "request_thanks"
       ],
@@ -13967,9 +13967,9 @@
       "id": "marisa.young.o_request_sulk",
       "species": "marisa",
       "age": "young",
-      "japanese": "ふんっ！ ぷきゅーっ！",
-      "chinese": "哼！噗咕——惹杰！",
-      "english": "Hmph! Puff!",
+      "japanese": "ちぇっ、 つまんない のじぇ！ ぷきゅー、 じぶん で さがす のじぇ！",
+      "chinese": "切，没劲惹杰！噗啾，窝自己去找惹杰！",
+      "english": "Aw, no fun! Puff, I'll go find it myself!",
       "events": [
         "request_sulk"
       ],
@@ -13980,9 +13980,9 @@
       "id": "marisa.young.o_mood_good",
       "species": "marisa",
       "age": "young",
-      "japanese": "ゆっ、ゆっ♪ ゆっくち できりゅのじぇ！",
-      "chinese": "油、油♪ 好能油库气惹杰！",
-      "english": "Yu, yu! I can take it easy!",
+      "japanese": "びゅーん！ きょう は まりしゃ が いちばん げんき のじぇ！",
+      "chinese": "嗖——！今天魔理沙最有精神惹杰！",
+      "english": "Zoom! Marisa's got the most pep today!",
       "events": [
         "mood_good"
       ],
@@ -14032,9 +14032,9 @@
       "id": "marisa.young.o_walk_enjoy",
       "species": "marisa",
       "age": "young",
-      "japanese": "おしょと、ゆっくち できりゅのじぇ！",
-      "chinese": "外面好能油库气惹杰！",
-      "english": "I can take it easy out here!",
+      "japanese": "ぴょんぴょん ぼうけん のじぇ！ おもしろい もの みつける じぇ！",
+      "chinese": "蹦蹦去探险惹杰！要找好多好玩的东西惹杰！",
+      "english": "Hopping on an adventure! Gonna find cool stuff!",
       "events": [
         "walk_enjoy"
       ],
@@ -14045,9 +14045,9 @@
       "id": "marisa.young.o_swaddle_on",
       "species": "marisa",
       "age": "young",
-      "japanese": "ほかほか……ゆっくち……",
-      "chinese": "暖乎乎惹杰……油库气……",
-      "english": "So warm... I can take it easy...",
+      "japanese": "ぐるぐる ちょっと へんな かんじ…… でも ほかほか のじぇ……",
+      "chinese": "裹圆圆有点怪怪的……不过暖烘烘惹杰……",
+      "english": "All bundled up feels silly... but super warm...",
       "events": [
         "swaddle_on"
       ],
@@ -14149,9 +14149,9 @@
       "id": "alice.adult.o_request_thanks",
       "species": "alice",
       "age": "adult",
-      "japanese": "ありがとわ！ ゆっくり できるわ！",
-      "chinese": "谢谢哇！能油库里啦哇！",
-      "english": "Thank you! I can take it easy!",
+      "japanese": "ありがとう わ。 きちんと して もらえて うれしい わ！",
+      "chinese": "谢谢哇。能被这样妥帖照顾真开心哇！",
+      "english": "Thank you. I appreciate how neatly you look after me!",
       "events": [
         "request_thanks"
       ],
@@ -14162,9 +14162,9 @@
       "id": "alice.adult.o_request_sulk",
       "species": "alice",
       "age": "adult",
-      "japanese": "ふんっ！ ぷくーっ！",
-      "chinese": "哼！噗咕——哇！",
-      "english": "Hmph! Puff!",
+      "japanese": "もう、 すこし がっかり わ…… ぷくーっ、 ほっておかないで ね。",
+      "chinese": "真是的，有点失望哇……噗咕，别把窝晾在一边嘛呢。",
+      "english": "Honestly, I'm a little let down... puff, don't just leave me hanging.",
       "events": [
         "request_sulk"
       ],
@@ -14175,9 +14175,9 @@
       "id": "alice.adult.o_mood_good",
       "species": "alice",
       "age": "adult",
-      "japanese": "ゆっ、ゆっ♪ きょうは ゆっくり できるわ！",
-      "chinese": "油、油♪ 今天好能油库里哇！",
-      "english": "Yu, yu! I can really take it easy today!",
+      "japanese": "りぼん も ぴしっと きまって、 きょう は とっても とかいは な きぶん わ！",
+      "chinese": "丝带系得整整齐齐，今天真是满满都会派的好心情哇！",
+      "english": "My ribbon sits perfectly—I feel wonderfully chic today!",
       "events": [
         "mood_good"
       ],
@@ -14227,9 +14227,9 @@
       "id": "alice.adult.o_walk_enjoy",
       "species": "alice",
       "age": "adult",
-      "japanese": "おそと、ゆっくり できるわ！",
-      "chinese": "外面好能油库里哇！",
-      "english": "I can take it easy out here!",
+      "japanese": "おすまし して あるく の も いい わ ね。 どろ が はねない よう に きをつける わ。",
+      "chinese": "仪态满满地散步也不错呢。小心别溅到泥点子哇。",
+      "english": "A graceful little stroll is lovely. I'll mind my ribbon around puddles.",
       "events": [
         "walk_enjoy"
       ],
@@ -14240,9 +14240,9 @@
       "id": "alice.adult.o_swaddle_on",
       "species": "alice",
       "age": "adult",
-      "japanese": "ほかほか……ゆっくり できる……",
-      "chinese": "暖乎乎哇……能油库里……",
-      "english": "So warm... I can take it easy...",
+      "japanese": "きれい に たたんで くるんで くれて…… とかいは で あんしん わ。",
+      "chinese": "折得整整齐齐裹在身上……真有都会派的体面又安心哇。",
+      "english": "Folded so neatly around me... refined and cozy.",
       "events": [
         "swaddle_on"
       ],
@@ -14344,9 +14344,9 @@
       "id": "alice.young.o_request_thanks",
       "species": "alice",
       "age": "young",
-      "japanese": "ありがちょわ！ ゆっくち できりゅ！",
-      "chinese": "蟹蟹哇！能油库气惹！",
-      "english": "Fank you! I can take it easy!",
+      "japanese": "ありがと わ！ うれしくて りぼん が ゆれちゃう わ！",
+      "chinese": "谢谢哇！开心得丝带都晃起来啦哇！",
+      "english": "Thank you! I'm so happy my ribbon's bouncing!",
       "events": [
         "request_thanks"
       ],
@@ -14357,9 +14357,9 @@
       "id": "alice.young.o_request_sulk",
       "species": "alice",
       "age": "young",
-      "japanese": "ふんっ！ ぷきゅーっ！",
-      "chinese": "哼！噗咕——哇！",
-      "english": "Hmph! Puff!",
+      "japanese": "むぅ…… ぷきゅー、 ありす の はなし も きいて わ。",
+      "chinese": "唔……噗啾，也听听爱丽丝说嘛哇。",
+      "english": "Mmm... puff, listen to Alice too.",
       "events": [
         "request_sulk"
       ],
@@ -14370,9 +14370,9 @@
       "id": "alice.young.o_mood_good",
       "species": "alice",
       "age": "young",
-      "japanese": "ゆっ、ゆっ♪ ゆっくち できりゅわ！",
-      "chinese": "油、油♪ 好能油库气哇！",
-      "english": "Yu, yu! I can take it easy!",
+      "japanese": "きらきら おすまし わ！ きょう は きれい で げんき わ！",
+      "chinese": "整整齐齐亮闪闪哇！今天漂漂亮亮又精神哇！",
+      "english": "Neat and shiny! Feeling pretty and peppy today!",
       "events": [
         "mood_good"
       ],
@@ -14422,9 +14422,9 @@
       "id": "alice.young.o_walk_enjoy",
       "species": "alice",
       "age": "young",
-      "japanese": "おしょと、ゆっくち できりゅわ！",
-      "chinese": "外面好能油库气哇！",
-      "english": "I can take it easy out here!",
+      "japanese": "とんとん じょうず に あるく わ！ とかいは に みえる かな？",
+      "chinese": "嗒嗒走得稳稳当当哇！看起来够都会派吗？",
+      "english": "Walking so nicely! Do I look proper and city-style?",
       "events": [
         "walk_enjoy"
       ],
@@ -14435,9 +14435,9 @@
       "id": "alice.young.o_swaddle_on",
       "species": "alice",
       "age": "young",
-      "japanese": "ほかほか……ゆっくち……",
-      "chinese": "暖乎乎哇……油库气……",
-      "english": "So warm... I can take it easy...",
+      "japanese": "ふわふわ で きれい わ…… きちんと くるまって ねむい わ……",
+      "chinese": "软蓬蓬好干净哇……规规矩矩裹着有点困哇……",
+      "english": "Clean and fluffy... neatly tucked in and sleepy...",
       "events": [
         "swaddle_on"
       ],
@@ -14539,9 +14539,9 @@
       "id": "chen.adult.o_request_thanks",
       "species": "chen",
       "age": "adult",
-      "japanese": "ありがとよー！ ゆっくり できるよー！",
-      "chinese": "谢谢哟——！能油库里啦哟——！",
-      "english": "Thank you! I can take it easy!",
+      "japanese": "にゃっ、 ありがとよー！ ぴょんぴょん したい くらい うれしい よー！",
+      "chinese": "喵，谢谢哟——！开心得都想连蹦好几下哟——！",
+      "english": "Nya, thanks! I'm happy enough to bounce straight up!",
       "events": [
         "request_thanks"
       ],
@@ -14552,9 +14552,9 @@
       "id": "chen.adult.o_request_sulk",
       "species": "chen",
       "age": "adult",
-      "japanese": "ふんっ！ ぷくーっ！",
-      "chinese": "哼！噗咕——哟——！",
-      "english": "Hmph! Puff!",
+      "japanese": "にゃぅ…… ぷくーっ、 どうして だめ なの？ わからないよー……",
+      "chinese": "喵呜……噗咕——，为什么不行嘛？瓦卡拉奈哟——……",
+      "english": "Nyau... puff, why not? I don't get it...",
       "events": [
         "request_sulk"
       ],
@@ -14565,9 +14565,9 @@
       "id": "chen.adult.o_mood_good",
       "species": "chen",
       "age": "adult",
-      "japanese": "ゆっ、ゆっ♪ きょうは ゆっくり できるよー！",
-      "chinese": "油、油♪ 今天好能油库里哟——！",
-      "english": "Yu, yu! I can really take it easy today!",
+      "japanese": "にゃっ、 おみみ ぴーん！ きょう は どこ まで も はしれそう だよー！",
+      "chinese": "喵，耳朵竖得直直的！今天感觉能跑好远好远哟——！",
+      "english": "Nya, ears perked! I feel like I could run anywhere today!",
       "events": [
         "mood_good"
       ],
@@ -14617,9 +14617,9 @@
       "id": "chen.adult.o_walk_enjoy",
       "species": "chen",
       "age": "adult",
-      "japanese": "おそと、ゆっくり できるよー！",
-      "chinese": "外面好能油库里哟——！",
-      "english": "I can take it easy out here!",
+      "japanese": "くさむら が さやさや してる よー！ おいかけっこ しよぅ よー！",
+      "chinese": "草丛沙沙响哟——！我们玩追逐游戏哟——！",
+      "english": "The grass is rustling! Let's play chase!",
       "events": [
         "walk_enjoy"
       ],
@@ -14630,9 +14630,9 @@
       "id": "chen.adult.o_swaddle_on",
       "species": "chen",
       "age": "adult",
-      "japanese": "ほかほか……ゆっくり できる……",
-      "chinese": "暖乎乎哟——……能油库里……",
-      "english": "So warm... I can take it easy...",
+      "japanese": "もぞもぞ…… ちょっと うごきにくい けど、 ぽかぽか で ごろごろ する よー。",
+      "chinese": "拱呀拱……有点动不开啦，不过暖烘烘想咕噜咕噜哟——。",
+      "english": "Wiggle wiggle... tight to move, but nice and purry warm.",
       "events": [
         "swaddle_on"
       ],
@@ -14734,9 +14734,9 @@
       "id": "chen.young.o_request_thanks",
       "species": "chen",
       "age": "young",
-      "japanese": "ありがちょよぅ！ ゆっくち できりゅ！",
-      "chinese": "蟹蟹哟——！能油库气惹！",
-      "english": "Fank you! I can take it easy!",
+      "japanese": "にゃっ、 ありがとよー！ おしっぽ ぶんぶん だよー！",
+      "chinese": "喵，谢谢哟——！尾巴呼呼甩起来哟——！",
+      "english": "Nya, thanks! Tail going swish-swish!",
       "events": [
         "request_thanks"
       ],
@@ -14747,9 +14747,9 @@
       "id": "chen.young.o_request_sulk",
       "species": "chen",
       "age": "young",
-      "japanese": "ふんっ！ ぷきゅーっ！",
-      "chinese": "哼！噗咕——哟——！",
-      "english": "Hmph! Puff!",
+      "japanese": "にゃぅ…… ぷきゅー、 どうして なの？ わからないよー。",
+      "chinese": "喵呜……噗啾，为什么嘛？瓦卡呐奈哟——。",
+      "english": "Nyau... puff, why? I don't get it.",
       "events": [
         "request_sulk"
       ],
@@ -14760,9 +14760,9 @@
       "id": "chen.young.o_mood_good",
       "species": "chen",
       "age": "young",
-      "japanese": "ゆっ、ゆっ♪ ゆっくち できりゅよぅ！",
-      "chinese": "油、油♪ 好能油库气哟——！",
-      "english": "Yu, yu! I can take it easy!",
+      "japanese": "ぴょんっ、 ぴょーんっ！ きょう は いっぱい あそびたい よー！",
+      "chinese": "蹦一下，再蹦一下！今天想玩个痛快哟——！",
+      "english": "Hop, hop! Wanna play tons today!",
       "events": [
         "mood_good"
       ],
@@ -14812,9 +14812,9 @@
       "id": "chen.young.o_walk_enjoy",
       "species": "chen",
       "age": "young",
-      "japanese": "おしょと、ゆっくち できりゅよぅ！",
-      "chinese": "外面好能油库气哟——！",
-      "english": "I can take it easy out here!",
+      "japanese": "あっち に なに が ある の？ みつけ に いく よー！",
+      "chinese": "那边有什么呀？蹦去看看哟——！",
+      "english": "What's over there? Let's go see!",
       "events": [
         "walk_enjoy"
       ],
@@ -14825,9 +14825,9 @@
       "id": "chen.young.o_swaddle_on",
       "species": "chen",
       "age": "young",
-      "japanese": "ほかほか……ゆっくち……",
-      "chinese": "暖乎乎哟——……油库气……",
-      "english": "So warm... I can take it easy...",
+      "japanese": "くるくる あったかい よー…… すやすや にゃ……",
+      "chinese": "卷起来暖乎乎哟——……呼噜呼噜喵……",
+      "english": "Rolled up so warm... sleepy nya...",
       "events": [
         "swaddle_on"
       ],
@@ -14929,9 +14929,9 @@
       "id": "patchouli.adult.o_request_thanks",
       "species": "patchouli",
       "age": "adult",
-      "japanese": "むきゅ。ありがとわ！ ゆっくり できるわ！",
-      "chinese": "姆啾。谢谢哇！能油库里啦哇！",
-      "english": "Mukyu. Thank you! I can take it easy!",
+      "japanese": "むきゅ…… おこころづかい、 ありがとう ございます わ。 むね が ほっと します わ。",
+      "chinese": "姆啾……谢谢您这么惦记着我哇。心里一下子踏实下来了哇。",
+      "english": "Mukyu... thank you for your kindness. My chest feels nicely settled.",
       "events": [
         "request_thanks"
       ],
@@ -14942,9 +14942,9 @@
       "id": "patchouli.adult.o_request_sulk",
       "species": "patchouli",
       "age": "adult",
-      "japanese": "むきゅ。ふんっ！ ぷくーっ！",
-      "chinese": "姆啾。哼！噗咕——哇！",
-      "english": "Mukyu. Hmph! Puff!",
+      "japanese": "むきゅ…… すこし ざんねん です わ。 むり は いいません から、 また あと で……",
+      "chinese": "姆啾……稍微有点失落呢哇。我不强求您，等会儿再说吧……",
+      "english": "Mukyu... that's a little disappointing. I won't push—maybe later...",
       "events": [
         "request_sulk"
       ],
@@ -14955,9 +14955,9 @@
       "id": "patchouli.adult.o_mood_good",
       "species": "patchouli",
       "age": "adult",
-      "japanese": "むきゅ。ゆっ、ゆっ♪ きょうは ゆっくり できるわ！",
-      "chinese": "姆啾。油、油♪ 今天好能油库里哇！",
-      "english": "Mukyu. Yu, yu! I can really take it easy today!",
+      "japanese": "むきゅ。 きょう は くうき が すんでいて、 いき も おだやか です わ。",
+      "chinese": "姆啾。今天空气清清爽爽，喘气也顺畅极了哇。",
+      "english": "Mukyu. The air feels clear today, and breathing comes easy.",
       "events": [
         "mood_good"
       ],
@@ -15007,9 +15007,9 @@
       "id": "patchouli.adult.o_walk_enjoy",
       "species": "patchouli",
       "age": "adult",
-      "japanese": "むきゅ。おそと、ゆっくり できるわ！",
-      "chinese": "姆啾。外面好能油库里哇！",
-      "english": "Mukyu. I can take it easy out here!",
+      "japanese": "むきゅ。 しずか な みち なら、 あなた の そば を ゆっくり あるけます わ。",
+      "chinese": "姆啾。要是走安安静静的小路，我就能在您身边慢慢散步哇。",
+      "english": "Mukyu. Along a quiet path, I can happily stroll beside you.",
       "events": [
         "walk_enjoy"
       ],
@@ -15020,9 +15020,9 @@
       "id": "patchouli.adult.o_swaddle_on",
       "species": "patchouli",
       "age": "adult",
-      "japanese": "むきゅ。ほかほか……ゆっくり できる……",
-      "chinese": "姆啾。暖乎乎哇……能油库里……",
-      "english": "Mukyu. So warm... I can take it easy...",
+      "japanese": "むきゅ…… さむさ を しのげて ほっと します わ。 おかげ で おちつきます わ。",
+      "chinese": "姆啾……不怕着凉了，谢谢您哇。浑身都安稳下来了哇。",
+      "english": "Mukyu... safe from the chill at last. That makes me feel so calm.",
       "events": [
         "swaddle_on"
       ],
@@ -15124,9 +15124,9 @@
       "id": "patchouli.young.o_request_thanks",
       "species": "patchouli",
       "age": "young",
-      "japanese": "むきゅ。ありがちょわ！ ゆっくち できりゅ！",
-      "chinese": "姆啾。蟹蟹哇！能油库气惹！",
-      "english": "Mukyu. Fank you! I can take it easy!",
+      "japanese": "むきゅ、 ありがと わ。 やさしい と あんしん する わ。",
+      "chinese": "姆啾，谢谢哇。你这么温柔窝好安心哇。",
+      "english": "Mukyu, thanks. When you're gentle I feel safe.",
       "events": [
         "request_thanks"
       ],
@@ -15137,9 +15137,9 @@
       "id": "patchouli.young.o_request_sulk",
       "species": "patchouli",
       "age": "young",
-      "japanese": "むきゅ。ふんっ！ ぷきゅーっ！",
-      "chinese": "姆啾。哼！噗咕——哇！",
-      "english": "Mukyu. Hmph! Puff!",
+      "japanese": "むきゅ…… ぷきゅー、 ちょっと しょんぼり わ。",
+      "chinese": "姆啾……噗啾，窝有点蔫蔫的哇。",
+      "english": "Mukyu... puff, I'm a little bummed out.",
       "events": [
         "request_sulk"
       ],
@@ -15150,9 +15150,9 @@
       "id": "patchouli.young.o_mood_good",
       "species": "patchouli",
       "age": "young",
-      "japanese": "むきゅ。ゆっ、ゆっ♪ ゆっくち できりゅわ！",
-      "chinese": "姆啾。油、油♪ 好能油库气哇！",
-      "english": "Mukyu. Yu, yu! I can take it easy!",
+      "japanese": "むきゅ。 ごはん も たりてて、 きょう は らくちん わ。",
+      "chinese": "姆啾。存粮也够够的，今天好轻轻松松哇。",
+      "english": "Mukyu. Plenty of snacks saved up—today feels nice and easy.",
       "events": [
         "mood_good"
       ],
@@ -15202,9 +15202,9 @@
       "id": "patchouli.young.o_walk_enjoy",
       "species": "patchouli",
       "age": "young",
-      "japanese": "むきゅ。おしょと、ゆっくち できりゅわ！",
-      "chinese": "姆啾。外面好能油库气哇！",
-      "english": "Mukyu. I can take it easy out here!",
+      "japanese": "むきゅ。 おそと は ひろい わ ね。 ゆっくり あるこぅ わ。",
+      "chinese": "姆啾。外面好宽敞哇呢。我们慢点走哇。",
+      "english": "Mukyu. Outside is so wide. Let's walk slowly.",
       "events": [
         "walk_enjoy"
       ],
@@ -15215,9 +15215,9 @@
       "id": "patchouli.young.o_swaddle_on",
       "species": "patchouli",
       "age": "young",
-      "japanese": "むきゅ。ほかほか……ゆっくち……",
-      "chinese": "姆啾。暖乎乎哇……油库气……",
-      "english": "Mukyu. So warm... I can take it easy...",
+      "japanese": "むきゅ…… あたたかくて いき が らく わ……",
+      "chinese": "姆啾……暖乎乎的，喘气轻松多了哇……",
+      "english": "Mukyu... nice and warm, breathing feels easier...",
       "events": [
         "swaddle_on"
       ],
@@ -15319,9 +15319,9 @@
       "id": "remilia.adult.o_request_thanks",
       "species": "remilia",
       "age": "adult",
-      "japanese": "うー、ありがとのだ！ ゆっくり できるのだ！",
-      "chinese": "呜——谢谢咚！能油库里了咚！",
-      "english": "Uu... Thank you! I can take it easy!",
+      "japanese": "うー、 なかなか き が きく じゃない か のだ。 うけとって やる のだ。",
+      "chinese": "呜——还算挺会来事咚。蕾米莉亚就勉为其难收下啦咚。",
+      "english": "Uu, fairly thoughtful of you. Remilia accepts.",
       "events": [
         "request_thanks"
       ],
@@ -15332,9 +15332,9 @@
       "id": "remilia.adult.o_request_sulk",
       "species": "remilia",
       "age": "adult",
-      "japanese": "うー、ふんっ！ ぷくーっ！",
-      "chinese": "呜——哼！噗咕——咚！",
-      "english": "Uu... Hmph! Puff!",
+      "japanese": "うー！ ふんっ、 れみりあ の たのみ を ことわる なんて、 いいどきょう なのだ！",
+      "chinese": "呜——！哼，竟然拒绝蕾米莉亚的要求，好大的胆子咚！",
+      "english": "Uu! Hmph, bold of you to turn down Remilia!",
       "events": [
         "request_sulk"
       ],
@@ -15345,9 +15345,9 @@
       "id": "remilia.adult.o_mood_good",
       "species": "remilia",
       "age": "adult",
-      "japanese": "うー、ゆっ、ゆっ♪ きょうは ゆっくり できるのだ！",
-      "chinese": "呜——油、油♪ 今天好能油库里咚！",
-      "english": "Uu... Yu, yu! I can really take it easy today!",
+      "japanese": "うー、 きょう の れみりあ は きげん が いい のだ。 ほめて やって も いい のだ！",
+      "chinese": "呜——今天蕾米莉亚心情好极了咚。夸你两句也不是不行咚！",
+      "english": "Uu, Remilia's in a grand mood today. I might even praise you!",
       "events": [
         "mood_good"
       ],
@@ -15397,9 +15397,9 @@
       "id": "remilia.adult.o_walk_enjoy",
       "species": "remilia",
       "age": "adult",
-      "japanese": "うー、おそと、ゆっくり できるのだ！",
-      "chinese": "呜——外面好能油库里咚！",
-      "english": "Uu... I can take it easy out here!",
+      "japanese": "うー、 みはらし の いい おさんぽ なのだ。 ここ も れみりあ の ばしょ に する のだ！",
+      "chinese": "呜——这趟散步视野真不错咚。这边也划归蕾米莉亚的地盘咚！",
+      "english": "Uu, lovely view for a stroll. I'll claim this turf as mine too!",
       "events": [
         "walk_enjoy"
       ],
@@ -15410,9 +15410,9 @@
       "id": "remilia.adult.o_swaddle_on",
       "species": "remilia",
       "age": "adult",
-      "japanese": "うー、ほかほか……ゆっくり できる……",
-      "chinese": "呜——暖乎乎咚……能油库里……",
-      "english": "Uu... So warm... I can take it easy...",
+      "japanese": "うー、 こんな ふう に くるむ なんて…… まあ、 あたたかい から おとなしく して やる のだ。",
+      "chinese": "呜——竟然把蕾米莉亚这么裹着……算了，够暖和就配合一下咚。",
+      "english": "Uu, wrapping me up like this... fine, it's warm, so I'll tolerate it.",
       "events": [
         "swaddle_on"
       ],
@@ -15514,9 +15514,9 @@
       "id": "remilia.young.o_request_thanks",
       "species": "remilia",
       "age": "young",
-      "japanese": "うー、ありがちょのだ！ ゆっくち できりゅ！",
-      "chinese": "呜——蟹蟹咚！能油库气惹！",
-      "english": "Uu... Fank you! I can take it easy!",
+      "japanese": "うー、 えらい のだ！ れみりゃ、 まんぞく なのだ！",
+      "chinese": "呜——算你乖咚！蕾米呀很满意咚！",
+      "english": "Uu, good job! Wemiya approves!",
       "events": [
         "request_thanks"
       ],
@@ -15527,9 +15527,9 @@
       "id": "remilia.young.o_request_sulk",
       "species": "remilia",
       "age": "young",
-      "japanese": "うー、ふんっ！ ぷきゅーっ！",
-      "chinese": "呜——哼！噗咕——咚！",
-      "english": "Uu... Hmph! Puff!",
+      "japanese": "うー！ ふんっ、 しらない のだ！ そっぽ むく のだ！",
+      "chinese": "呜——！哼，不理你了咚！蕾米呀扭过头去咚！",
+      "english": "Uu! Hmph, ignoring you! Turning my face away!",
       "events": [
         "request_sulk"
       ],
@@ -15540,9 +15540,9 @@
       "id": "remilia.young.o_mood_good",
       "species": "remilia",
       "age": "young",
-      "japanese": "うー、ゆっ、ゆっ♪ ゆっくち できりゅのだ！",
-      "chinese": "呜——油、油♪ 好能油库气咚！",
-      "english": "Uu... Yu, yu! I can take it easy!",
+      "japanese": "うー、 きょう の れみりゃ は いちばん げんき なのだ！",
+      "chinese": "呜——今天的蕾米呀最有威风咚！",
+      "english": "Uu, Wemiya is the mightiest today!",
       "events": [
         "mood_good"
       ],
@@ -15592,9 +15592,9 @@
       "id": "remilia.young.o_walk_enjoy",
       "species": "remilia",
       "age": "young",
-      "japanese": "うー、おしょと、ゆっくち できりゅのだ！",
-      "chinese": "呜——外面好能油库气咚！",
-      "english": "Uu... I can take it easy out here!",
+      "japanese": "うー、 まえ を あるく の は れみりゃ の やく なのだ！",
+      "chinese": "呜——走在最前面巡逻归蕾米呀咚！",
+      "english": "Uu, walking in front is Wemiya's spot!",
       "events": [
         "walk_enjoy"
       ],
@@ -15605,9 +15605,9 @@
       "id": "remilia.young.o_swaddle_on",
       "species": "remilia",
       "age": "young",
-      "japanese": "うー、ほかほか……ゆっくち……",
-      "chinese": "呜——暖乎乎咚……油库气……",
-      "english": "Uu... So warm... I can take it easy...",
+      "japanese": "うー、 ぽかぽか…… おおきい まま で いたい けど、 きもちいい のだ……",
+      "chinese": "呜——暖乎乎……虽然想摆大架子，不过真舒服咚……",
+      "english": "Uu, so warm... I'm still dignified, just cozy...",
       "events": [
         "swaddle_on"
       ],
@@ -15709,9 +15709,9 @@
       "id": "flandre.adult.o_request_thanks",
       "species": "flandre",
       "age": "adult",
-      "japanese": "うー、ありがとよ！ ゆっくり できるよ！",
-      "chinese": "呜——谢谢哦！能油库里啦哦！",
-      "english": "Uu... Thank you! I can take it easy!",
+      "japanese": "うー、 わーい！ さっき より も おもしろく なった よ、 ありがと ね！",
+      "chinese": "呜——哇！比刚才更有趣啦哦，谢谢呢！",
+      "english": "Uu, yay! That made things way more fun—thanks!",
       "events": [
         "request_thanks"
       ],
@@ -15722,9 +15722,9 @@
       "id": "flandre.adult.o_request_sulk",
       "species": "flandre",
       "age": "adult",
-      "japanese": "うー、ふんっ！ ぷくーっ！",
-      "chinese": "呜——哼！噗咕——哦！",
-      "english": "Uu... Hmph! Puff!",
+      "japanese": "うー！ けちっ、 つまんない よ！ もう べつ の あそび さがす ね！",
+      "chinese": "呜——！小气鬼，没劲哦！芙兰去找别的好玩游戏去呢！",
+      "english": "Uu! Stingy, no fun! I'll go find a different game!",
       "events": [
         "request_sulk"
       ],
@@ -15735,9 +15735,9 @@
       "id": "flandre.adult.o_mood_good",
       "species": "flandre",
       "age": "adult",
-      "japanese": "うー、ゆっ、ゆっ♪ きょうは ゆっくり できるよ！",
-      "chinese": "呜——油、油♪ 今天好能油库里哦！",
-      "english": "Uu... Yu, yu! I can really take it easy today!",
+      "japanese": "うー、 きょう は きらきら が いっぱい みつかりそう よ！ わくわく ね！",
+      "chinese": "呜——今天感觉能发现好多亮晶晶的东西哦！好激动呢！",
+      "english": "Uu, feels like shiny things are waiting everywhere today! Exciting!",
       "events": [
         "mood_good"
       ],
@@ -15787,9 +15787,9 @@
       "id": "flandre.adult.o_walk_enjoy",
       "species": "flandre",
       "age": "adult",
-      "japanese": "うー、おそと、ゆっくり できるよ！",
-      "chinese": "呜——外面好能油库里哦！",
-      "english": "Uu... I can take it easy out here!",
+      "japanese": "うー、 おそと は あたらしい あそびば だらけ よ！ あっち も みに いこぅ ね！",
+      "chinese": "呜——外面全是新游乐场哦！那边也跑去瞧瞧呢！",
+      "english": "Uu, outside is packed with new play spots! Let's check over there too!",
       "events": [
         "walk_enjoy"
       ],
@@ -15800,9 +15800,9 @@
       "id": "flandre.adult.o_swaddle_on",
       "species": "flandre",
       "age": "adult",
-      "japanese": "うー、ほかほか……ゆっくり できる……",
-      "chinese": "呜——暖乎乎哦……能油库里……",
-      "english": "Uu... So warm... I can take it easy...",
+      "japanese": "うー、 まゆみたい に ふわふわ よ！ かくれんぼ してる みたい ね！",
+      "chinese": "呜——裹得像软乎乎的小茧哦！好像在玩捉迷藏呢！",
+      "english": "Uu, snug like a fluffy cocoon! Feels like hide-and-seek!",
       "events": [
         "swaddle_on"
       ],
@@ -15904,9 +15904,9 @@
       "id": "flandre.young.o_request_thanks",
       "species": "flandre",
       "age": "young",
-      "japanese": "うー、ありがちょよぅ！ ゆっくち できりゅ！",
-      "chinese": "呜——蟹蟹哟！能油库气惹！",
-      "english": "Uu... Fank you! I can take it easy!",
+      "japanese": "うー、 やった よぅ！ もっと あそぼう ね！",
+      "chinese": "呜——好耶哦！再来多玩一会儿呢！",
+      "english": "Uu, yay! Let's play even more!",
       "events": [
         "request_thanks"
       ],
@@ -15917,9 +15917,9 @@
       "id": "flandre.young.o_request_sulk",
       "species": "flandre",
       "age": "young",
-      "japanese": "うー、ふんっ！ ぷきゅーっ！",
-      "chinese": "呜——哼！噗咕——哟！",
-      "english": "Uu... Hmph! Puff!",
+      "japanese": "うー！ ずるい よぅ、 ふりゃん も やりたかった のに！",
+      "chinese": "呜——！赖皮哦，芙兰也想玩嘛！",
+      "english": "Uu! No fair, Fwan wanted to play too!",
       "events": [
         "request_sulk"
       ],
@@ -15930,9 +15930,9 @@
       "id": "flandre.young.o_mood_good",
       "species": "flandre",
       "age": "young",
-      "japanese": "うー、ゆっ、ゆっ♪ ゆっくち できりゅよぅ！",
-      "chinese": "呜——油、油♪ 好能油库气哟！",
-      "english": "Uu... Yu, yu! I can take it easy!",
+      "japanese": "うー、 ぴょんっ て はねたい きぶん よぅ！ たのしい ね！",
+      "chinese": "呜——想高高蹦起来的心情哦！好开心呢！",
+      "english": "Uu, feeling super bouncy today! So fun!",
       "events": [
         "mood_good"
       ],
@@ -15982,9 +15982,9 @@
       "id": "flandre.young.o_walk_enjoy",
       "species": "flandre",
       "age": "young",
-      "japanese": "うー、おしょと、ゆっくち できりゅよぅ！",
-      "chinese": "呜——外面好能油库气哟！",
-      "english": "Uu... I can take it easy out here!",
+      "japanese": "うー、 ちょうちょ みたいな おはな みつけた よぅ！",
+      "chinese": "呜——发现像蝴蝶一样的花先森啦哦！",
+      "english": "Uu, I spotted a flower that looks like a butterfly!",
       "events": [
         "walk_enjoy"
       ],
@@ -15995,9 +15995,9 @@
       "id": "flandre.young.o_swaddle_on",
       "species": "flandre",
       "age": "young",
-      "japanese": "うー、ほかほか……ゆっくち……",
-      "chinese": "呜——暖乎乎哟……油库气……",
-      "english": "Uu... So warm... I can take it easy...",
+      "japanese": "うー、 くるくる ごろごろ…… あったかい おうち みたい ね……",
+      "chinese": "呜——裹圆圆滚来滚去……像暖烘烘的小窝呢……",
+      "english": "Uu, rolled up snug and rolling... feels like a warm little nest...",
       "events": [
         "swaddle_on"
       ],
