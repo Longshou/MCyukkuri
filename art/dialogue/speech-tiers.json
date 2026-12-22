@@ -59219,11 +59219,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ゆっ、ゆっ！ ぷくーっ！ なんで だめなの！ やりちゃい！",
-   "chinese": "油、油！噗咕——！为什么不可以嘛！窝想做呀！",
-   "english": "Yu, yu! Puff! Why not! I wanna!",
+   "japanese": "ゆ、なんで だめなのにぇ！ れいみゅ やりちゃいの！",
+   "chinese": "油、为什么不可以嘛惹哟！窝明明好想做呀！",
+   "english": "油, why is it forbidden?! Wants to so badly!",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "reimu.juvenile.w1_rule_sulk",
@@ -59232,11 +59232,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ぷくーっ、なんで だめなのにぇ！ れいみゅ やりちゃいのに！",
-   "chinese": "呜呜，为什么不可以呀捏！灵梦明明好想做的说！",
-   "english": "Puff, why is it forbidden?! Reimu really wants to!",
+   "japanese": "ゆ、やりたいのによ……むぅ、きまりだから がまんするよ。",
+   "chinese": "油，明明正想做呢哟……不过既然这么定了，灵梦先憋着就是了。",
+   "english": "油, really wanted to... fine, 灵梦 will hold back for now.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "reimu.adult.w1_rule_sulk",
@@ -59245,11 +59245,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ぷくーっ、なんで だめなのよ！ れいむ やりたいのに！",
-   "chinese": "呜呜，为什么不可以呀哦！灵梦明明好想做的说！",
-   "english": "Puff, why is it forbidden?! Reimu wants to so badly!",
+   "japanese": "ゆ、やりたいのによ……むぅ、かいぬしさんが いうなら がまんするよ。",
+   "chinese": "油，明明好想做呀哟……呜，既然饲主先生这么说了，灵梦先忍住就是了。",
+   "english": "油, really wanted to... fine, if the owner says so, 灵梦 will hold back.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "reimu.baby.w1_rule_yield",
@@ -63127,11 +63127,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ゆっ、ゆっ！ ぷくーっ！ なんで だめなの！ やりちゃい！",
-   "chinese": "油、油！噗咕——！为什么不可以嘛！窝想做呀！",
-   "english": "Yu, yu! Puff! Why not! I wanna!",
+   "japanese": "ゆ、なんで だめなのだじぇ！ まりちゃ やりちゃいの！",
+   "chinese": "油、为什么不可以嘛惹杰！窝明明好想做呀！",
+   "english": "油, why is it forbidden?! Wants to so badly!",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "marisa.juvenile.w1_rule_sulk",
@@ -63140,11 +63140,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ぷくーっ、なんで だめなののじぇ！ まりちゃ やりちゃいのに！",
-   "chinese": "呜呜，为什么不可以呀惹杰！魔理沙明明好想做的说！",
-   "english": "Puff, why is it forbidden?! Marisa really wants to!",
+   "japanese": "ゆ、やりたいのにだぜ……むぅ、きまりだから がまんするだぜ。",
+   "chinese": "油，明明正想做呢贼……不过既然这么定了，魔理沙先憋着就是了。",
+   "english": "油, really wanted to... fine, 魔理沙 will hold back for now.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "marisa.adult.w1_rule_sulk",
@@ -63153,11 +63153,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ぷくーっ、なんで だめなののぜ！ まりさ やりたいのに！",
-   "chinese": "呜呜，为什么不可以呀贼！魔理沙明明好想做的说！",
-   "english": "Puff, why is it forbidden?! Marisa wants to so badly!",
+   "japanese": "ゆ、うずうず するだぜ……しかたない、かいぬしさんの きまりだから がまんするだぜ。",
+   "chinese": "油，明明正憋得慌呢贼……算了，既然饲主先生定了，魔理沙先收着就是了贼。",
+   "english": "油, itching to do it... fine, since it is the owner's rule, 魔理沙 will hold back.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "marisa.baby.w1_rule_yield",
@@ -67035,11 +67035,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ゆっ、ゆっ！ ぷくーっ！ なんで だめなの！ やりちゃい！",
-   "chinese": "油、油！噗咕——！为什么不可以嘛！窝想做呀！",
-   "english": "Yu, yu! Puff! Why not! I wanna!",
+   "japanese": "ゆ、なんで だめなのだわ！ とかいはなのに やりちゃい！",
+   "chinese": "油、为什么不可以嘛惹哇！窝这么都会派，好想做呀！",
+   "english": "油, why not?! 窝 is so urban and wants to!",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "alice.juvenile.w1_rule_sulk",
@@ -67048,11 +67048,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ぷくーっ、なんで だめなのにょ！ ありちゅ やりちゃいのに！",
-   "chinese": "呜呜，为什么不可以呀哟！爱丽丝明明好想做的说！",
-   "english": "Puff, why is it forbidden?! Alice really wants to!",
+   "japanese": "ゆ、とかいはじゃ ないわ……ありちゅ やりたいのに、がまんするよ。",
+   "chinese": "油，真不都会派哇……爱丽丝正想做呢，先忍着就是了。",
+   "english": "油, how un-urban... 爱丽丝 really wants to, but will hold back.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "alice.adult.w1_rule_sulk",
@@ -67061,11 +67061,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ぷくーっ、なんで だめなのわ！ ありす やりたいのに！",
-   "chinese": "呜呜，为什么不可以呀呢！爱丽丝明明好想做的说！",
-   "english": "Puff, why is it forbidden?! Alice wants to so badly!",
+   "japanese": "ゆ、これじゃ とかいはじゃ ないわ……でも かいぬしさんの おっしゃることだから がまんするわ。",
+   "chinese": "油，这也太不都会派了哇……不过既然饲主先生交代了，爱丽丝先忍着就是了。",
+   "english": "油, how un-urban... still, since the owner said so, 爱丽丝 will hold back.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "alice.baby.w1_rule_yield",
@@ -70943,11 +70943,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ゆ、にゃっ！ ぷくーっ！ なんで だめなの！ やりちゃい！",
-   "chinese": "油、喵！噗咕——！为什么不可以嘛！窝想做呀！",
-   "english": "Yu, nya! Puff! Why not! I wanna!",
+   "japanese": "みゃ、わからにゃいよ……なんで だめなの！ やりちゃい！",
+   "chinese": "喵，瓦卡呐奈哟……为什么不可以呀！窝好想做嘛！",
+   "english": "喵, do not get it... why not?! Wants to do it!",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "chen.juvenile.w1_rule_sulk",
@@ -70956,11 +70956,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ぷくーっ、なんで だめなのよぅ！ ちぇん やりちゃいのに！",
-   "chinese": "呜呜，为什么不可以呀哟——！橙明明好想做的说！",
-   "english": "Puff, why is it forbidden?! Chen really wants to!",
+   "japanese": "みゃ、わからないよ！ なんで だめなの……むぅ、がまんするよ。",
+   "chinese": "喵，瓦卡拉奈哟！为什么不让橙做嘛……呜，先收着哟。",
+   "english": "喵, do not understand! Why not let 橙...? Fine, holding back.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "chen.adult.w1_rule_sulk",
@@ -70969,11 +70969,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ぷくーっ、なんで だめなのよー！ ちぇん やりたいのに！",
-   "chinese": "呜呜，为什么不可以呀哟——！橙明明好想做的说！",
-   "english": "Puff, why is it forbidden?! Chen wants to so badly!",
+   "japanese": "みゃ、わからないよ……やりたいのに、かいぬしさんの いうこと きくよ。",
+   "chinese": "喵，瓦卡拉奈哟……明明正憋得慌，不过橙先听饲主先生的哟。",
+   "english": "喵, do not get it... still, 橙 will listen to the owner.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "chen.baby.w1_rule_yield",
@@ -74851,11 +74851,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "む、きゅっ！ ぷくーっ！ なんで だめなの！ やりちゃい！",
-   "chinese": "姆、啾！噗咕——！为什么不可以嘛！窝想做呀！",
-   "english": "Mu, kyu! Puff! Why not! I wanna!",
+   "japanese": "むきゅ……やりちゃいのだわ、ちょっぴり ぶつぶつ……",
+   "chinese": "姆啾……好想做惹哇，窝小声嘀咕一下嘛……",
+   "english": "姆啾... wants to do it so badly, just a little pout...",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "patchouli.juvenile.w1_rule_sulk",
@@ -74864,11 +74864,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "むきゅ。ぷくーっ、なんで だめなのわ！ ぱちゅ やりちゃいのに！",
-   "chinese": "姆啾。呜呜，为什么不可以呀惹哇！帕秋莉明明好想做的说！",
-   "english": "Mukyu. Puff, why is it forbidden?! Patchouli really wants to!",
+   "japanese": "むきゅ……やりたいのに、きらわれるの いやだから がまんするわ。",
+   "chinese": "姆啾……好想做呀哇，可是怕被讨厌，先听话收着吧。",
+   "english": "姆啾... wants to, but does not want to be disliked, so holding back.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "patchouli.adult.w1_rule_sulk",
@@ -74877,11 +74877,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "むきゅ。ぷくーっ、なんで だめなのわ！ ぱちゅりー やりたいのに！",
-   "chinese": "姆啾。呜呜，为什么不可以呀哇！帕秋莉明明好想做的说！",
-   "english": "Mukyu. Puff, why is it forbidden?! Patchouli wants to so badly!",
+   "japanese": "むきゅ……すこし ざんねんだけど、あなたさまの おいいつけなら がまんするわ。",
+   "chinese": "姆啾……虽然心里有点不甘心，既然您这么交代，帕秋莉便先收着吧哇。",
+   "english": "姆啾... a bit disappointed, yet as you instructed, 帕秋莉 will refrain.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "patchouli.baby.w1_rule_yield",
@@ -78759,11 +78759,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "うー、うー！ ぷくーっ！ なんで だめなの！ やりちゃい！",
-   "chinese": "呜——、呜——！噗咕——！为什么不可以嘛！窝想做呀！",
-   "english": "Uu, uu! Puff! Why not! I wanna!",
+   "japanese": "うー、なんで だめなのどぉ！ れみりあ やりちゃいの！",
+   "chinese": "呜——、为什么不可以嘛咚！窝明明好想做呀！",
+   "english": "呜——, why is it forbidden?! Wants to so badly!",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "remilia.juvenile.w1_rule_sulk",
@@ -78772,11 +78772,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "うー、ぷくーっ、なんで だめなのなのだ！ れみりゃ やりちゃいのに！",
-   "chinese": "呜——呜呜，为什么不可以呀咚！蕾米莉亚明明好想做的说！",
-   "english": "Uu... Puff, why is it forbidden?! Remilia really wants to!",
+   "japanese": "うー、あそびたいのにどぉ！ むぅ、ちょっとだけ がまんするどぉ。",
+   "chinese": "呜——明明正想玩呢咚！切，先让蕾米莉亚收着一下下就是了咚。",
+   "english": "呜—— wanted to play! Hmph, holding back just a bit.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "remilia.adult.w1_rule_sulk",
@@ -78785,11 +78785,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "うー、ぷくーっ、なんで だめなののだ！ れみりあ やりたいのに！",
-   "chinese": "呜——呜呜，为什么不可以呀咚！蕾米莉亚明明好想做的说！",
-   "english": "Uu... Puff, why is it forbidden?! Remilia wants to so badly!",
+   "japanese": "うー、つまらないどぉ！ でも かいぬしさんに めんじて いっかいだけ がまんするどぉ。",
+   "chinese": "呜——真扫兴咚！不过看在饲主先生的面子上，蕾米莉亚先忍一回咚。",
+   "english": "呜——, what a bore! Still, for the owner, 蕾米莉亚 will hold back once.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "remilia.baby.w1_rule_yield",
@@ -82680,11 +82680,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "うー、うー！ ぷくーっ！ なんで だめなの！ やりちゃい！",
-   "chinese": "呜——、呜——！噗咕——！为什么不可以嘛！窝想做呀！",
-   "english": "Uu, uu! Puff! Why not! I wanna!",
+   "japanese": "うー、なんで だめなのだお！ ふらん やりちゃいの！",
+   "chinese": "呜——、为什么不可以嘛惹哦！窝明明好想做呀！",
+   "english": "呜——, why is it forbidden?! Wants to so badly!",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "flandre.juvenile.w1_rule_sulk",
@@ -82693,11 +82693,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "うー、ぷくーっ、なんで だめなのよぅ！ ふりゃん やりちゃいのに！",
-   "chinese": "呜——呜呜，为什么不可以呀哦！芙兰明明好想做的说！",
-   "english": "Uu... Puff, why is it forbidden?! Flandre really wants to!",
+   "japanese": "うー、やりたいのにお……むぅ、きまりだから がまんするお。",
+   "chinese": "呜——，明明正想做呢哦……不过既然这么定了，芙兰先憋着就是了。",
+   "english": "呜——, really wanted to... fine, 芙兰 will hold back for now.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "flandre.adult.w1_rule_sulk",
@@ -82706,11 +82706,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "うー、ぷくーっ、なんで だめなのよ！ ふらん やりたいのに！",
-   "chinese": "呜——呜呜，为什么不可以呀哦！芙兰明明好想做的说！",
-   "english": "Uu... Puff, why is it forbidden?! Flandre wants to so badly!",
+   "japanese": "うー、たのしいのにお……むぅ、いまは がまんするお。",
+   "chinese": "呜——明明好玩得很嘛哦……唔，先不玩就是了哦。",
+   "english": "呜——, it was fun though... fine, holding off for now.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "flandre.baby.w1_rule_yield",
@@ -86824,11 +86824,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "みょ、みょん！ ぷくーっ！ なんで だめなの！ やりちゃい！",
-   "chinese": "咪、咪呦！噗咕——！为什么不可以嘛！窝想做呀！",
-   "english": "Myo, myon! Puff! Why not! I wanna!",
+   "japanese": "みょん、なんで だめなのみょん！ みょん やりちゃいの！",
+   "chinese": "咪呦、为什么不可以嘛妙！窝明明好想做呀！",
+   "english": "咪呦, why is it forbidden?! Wants to so badly!",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "myon.miyo.juvenile.w1_rule_sulk",
@@ -86838,11 +86838,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "みょん！ぷくーっ、なんで だめなのみょ！ みょん やりちゃいのに！",
-   "chinese": "咪呦！呜呜，为什么不可以呀哦！妖梦明明好想做的说！",
-   "english": "Myon! Puff, why is it forbidden?! Myon really wants to!",
+   "japanese": "みょん、やりたいのにみょん……むぅ、きまりだから がまんするみょん。",
+   "chinese": "咪呦，明明正想做呢妙……不过既然这么定了，妖梦先憋着就是了。",
+   "english": "咪呦, really wanted to... fine, 妖梦 will hold back for now.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "myon.miyo.adult.w1_rule_sulk",
@@ -86852,11 +86852,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "みょん！ぷくーっ、なんで だめなのよ！ みょん やりたいのに！",
-   "chinese": "咪呦！呜呜，为什么不可以呀哦！妖梦明明好想做的说！",
-   "english": "Myon! Puff, why is it forbidden?! Myon wants to so badly!",
+   "japanese": "みょん、やりたいのにみょん……むぅ、かいぬしさんが いうなら がまんするみょん。",
+   "chinese": "咪呦，明明好想做呀妙……呜，既然饲主先生这么说了，妖梦先忍住就是了。",
+   "english": "咪呦, really wanted to... fine, if the owner says so, 妖梦 will hold back.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "myon.miyo.baby.w1_rule_yield",
@@ -91030,11 +91030,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ちん、ちーんぽ！ ぷくーっ！ なんで だめなの！ やりちゃい！",
-   "chinese": "金、金寶！噗咕——！为什么不可以嘛！窝想做呀！",
-   "english": "Chin, chinpo! Puff! Why not! I wanna!",
+   "japanese": "ちーんぽ、なんで だめなのだお！ みょん やりちゃいの！",
+   "chinese": "金寶、为什么不可以嘛惹哦！窝明明好想做呀！",
+   "english": "金寶, why is it forbidden?! Wants to so badly!",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "myon.kinbao.juvenile.w1_rule_sulk",
@@ -91044,11 +91044,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ちーんぽ！ぷくーっ、なんで だめなのよぅ！ ようむ やりちゃいのに！",
-   "chinese": "金寶！呜呜，为什么不可以呀哦！妖梦明明好想做的说！",
-   "english": "Chinpo! Puff, why is it forbidden?! Youmu really wants to!",
+   "japanese": "ちーんぽ、やりたいのにお……むぅ、きまりだから がまんするお。",
+   "chinese": "金寶，明明正想做呢哦……不过既然这么定了，妖梦先憋着就是了。",
+   "english": "金寶, really wanted to... fine, 妖梦 will hold back for now.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "myon.kinbao.adult.w1_rule_sulk",
@@ -91058,11 +91058,11 @@
    "events": [
     "rule_sulk"
    ],
-   "japanese": "ちーんぽ！ぷくーっ、なんで だめなのよ！ ようむ やりたいのに！",
-   "chinese": "金寶！呜呜，为什么不可以呀哦！妖梦明明好想做的说！",
-   "english": "Chinpo! Puff, why is it forbidden?! Youmu wants to so badly!",
+   "japanese": "ちーんぽ、やりたいのにお……むぅ、かいぬしさんが いうなら がまんするお。",
+   "chinese": "金寶，明明好想做呀哦……呜，既然饲主先生这么说了，妖梦先忍住就是了。",
+   "english": "金寶, really wanted to... fine, if the owner says so, 妖梦 will hold back.",
    "origin": "project-original",
-   "basis": "wp-rules-redo: authentic yukkuri speech for house rules (change, witness, hold-back, penance and secret-brood arcs); project-original wording"
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "myon.kinbao.baby.w1_rule_yield",
@@ -181707,11 +181707,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "ゆっ、ぷくー！ ちてにゃい！ れいみゅ やってにゃい もん！",
-   "chinese": "油、噗咕！没有惹！窝才没干！",
-   "english": "Yu, Puff! Didn't do it! I didn't!",
+   "japanese": "ゆ、やってにゃい！ れいみゅ やってにゃいもん！",
+   "chinese": "油、没有惹！窝才没干呀惹哟！",
+   "english": "油, did not! Really did not do it!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -182715,11 +182715,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "ゆっ、ぷくーっ！ やってない ったら やってない にぇ！ れいみゅ じゃ ない もん！",
-   "chinese": "油，噗咕——！没做就是没做嘛捏！才不是灵梦干的！",
-   "english": "Yu, Puff! Didn't do it means didn't do it! Wasn't Reimu!",
+   "japanese": "ゆ、ないったら ないよ！ れいみゅ ほんとに やってないよ！",
+   "chinese": "油、没有就是没有哟！灵梦真的没干嘛！",
+   "english": "油, did not means did not! 灵梦 really did not!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -183723,11 +183723,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "ゆっ、ぷくーっ！ やってない ったら やってない よ！ いいがかり だよ！",
-   "chinese": "油，噗咕——！没干就是没干哟！少平白无故赖在灵梦头上！",
-   "english": "Yu, Puff! Didn't do it means didn't do it! Stop blaming Reimu for nothing!",
+   "japanese": "ゆ、やってない ったら やってないよ！ いいがかり だよ！",
+   "chinese": "油，没干就是没干哟！少平白无故赖在灵梦头上！",
+   "english": "油, did not means did not! Stop blaming 灵梦 for nothing!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -184731,11 +184731,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "ゆっ、ぷくー！ ちてにゃい！ まりちゃ やってにゃい もん！",
-   "chinese": "油、噗咕！没有惹！窝才没干！",
-   "english": "Yu, Puff! Didn't do it! I didn't!",
+   "japanese": "ゆ、やってにゃい！ まりちゃ やってにゃいもん！",
+   "chinese": "油、没有惹！窝才没干呀惹杰！",
+   "english": "油, did not! Really did not do it!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -185739,11 +185739,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "ゆっ、ぷくーっ！ やってない ったら やってない のじぇ！ まりちゃ じゃ ない もん！",
-   "chinese": "油！噗咕——！没做就是没做嘛惹杰！才不是魔理沙干的！",
-   "english": "Yu! Puff! Didn't do it means didn't do it! Wasn't Marisa!",
+   "japanese": "ゆ、ないったら ないだぜ！ まりちゃ ほんとに やってないよ！",
+   "chinese": "油、没有就是没有贼！魔理沙真的没干嘛！",
+   "english": "油, did not means did not! 魔理沙 really did not!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -186747,11 +186747,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "ゆっ、ぷくーっ！ やってない ったら やってない のぜ！ いいがかり だぜ！",
-   "chinese": "油！噗咕——！没干就是没干贼！少平白无故赖在魔理沙头上！",
-   "english": "Yu! Puff! Didn't do it means didn't do it! Stop blaming Marisa for nothing!",
+   "japanese": "ゆ、やってない ったら やってないだぜ！ いいがかり だだぜ！",
+   "chinese": "油，没干就是没干贼！少平白无故赖在魔理沙头上！",
+   "english": "油, did not means did not! Stop blaming 魔理沙 for nothing!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -187755,11 +187755,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "ゆっ、ぷくー！ ちてにゃい！ ありちゅ やってにゃい もん！",
-   "chinese": "油、噗咕！没有惹！窝才没干！",
-   "english": "Yu, Puff! Didn't do it! I didn't!",
+   "japanese": "ゆ、やってにゃい！ ありちゅ やってにゃいもん！",
+   "chinese": "油、没有惹！窝才没干呀惹哇！",
+   "english": "油, did not! Really did not do it!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -188763,11 +188763,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "ゆっ、ぷくーっ！ やってない ったら やってない にょ！ ありちゅ じゃ ない もん！",
-   "chinese": "油，噗咕——！没做就是没做嘛哟！才不是爱丽丝干的！",
-   "english": "Yu, Puff! Didn't do it means didn't do it! Wasn't Alice!",
+   "japanese": "ゆ、ちがうわ！ とかいはな ありちゅを うたがうなんて ひどいわ！",
+   "chinese": "油、才不是爱丽丝哇！这样冤枉都会派的爱丽丝，好过分哇！",
+   "english": "油, not 爱丽丝! Accusing an urban yukkuri is unfair!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -189771,11 +189771,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "ゆっ、ぷくーっ！ やってない ったら やってない わ！ いいがかり だわ！",
-   "chinese": "油，噗咕——！没干就是没干哇！少平白无故赖在爱丽丝头上！",
-   "english": "Yu, Puff! Didn't do it means didn't do it! Stop blaming Alice for nothing!",
+   "japanese": "ゆ、やってませんわ！ とかいはな ありすを うたがうなんて ひどいわ！",
+   "chinese": "油，才没有违规哇！平白冤枉都会派的爱丽丝，太过分了哇！",
+   "english": "油, did not break it! Accusing urban 爱丽丝 like that is unfair!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -190779,11 +190779,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "にゃっ、ぷくー！ ちてにゃい！ ちぇん やってにゃい もん！",
-   "chinese": "喵，噗咕！没有惹！窝才没干！",
-   "english": "Nya, Puff! Didn't do it! I didn't!",
+   "japanese": "みゃ、わからにゃいよ！ ちぇん やってにゃいにゃ！",
+   "chinese": "喵、瓦卡呐奈哟！窝才没干呜哟！",
+   "english": "喵, do not know! Did not do it!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -191787,11 +191787,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "にゃう、ぷくーっ！ やってない ったら やってない よぅ！ ちぇん じゃ ない もん！",
-   "chinese": "喵呜！噗咕——！没做就是没做嘛哟——！才不是橙干的！",
-   "english": "Nyau! Puff! Didn't do it means didn't do it! Wasn't Chen!",
+   "japanese": "みゃ、ないったら ないよ！ ちぇん ほんとに やってないよ！",
+   "chinese": "喵、没有就是没有哟！橙真的没干嘛！",
+   "english": "喵, did not means did not! 橙 really did not!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -192795,11 +192795,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "にゃう、ぷくーっ！ やってない ったら やってない よー！ いいがかり だよー！",
-   "chinese": "喵呜！噗咕——！没干就是没干哟——！少平白无故赖在橙头上！",
-   "english": "Nyau! Puff! Didn't do it means didn't do it! Stop blaming Chen for nothing!",
+   "japanese": "みゃ、わからないよ！ ちぇん じゃないよ！",
+   "chinese": "喵，瓦卡拉奈哟！才不是橙干的哟！",
+   "english": "喵, do not know! It was not 橙!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -193803,11 +193803,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "むきゅ、ぷくー！ ちてにゃい！ ぱちゅ やってにゃい もん！",
-   "chinese": "姆啾，噗咕！没有惹！窝才没干！",
-   "english": "Mukyu, Puff! Didn't do it! I didn't!",
+   "japanese": "むきゅ、やってにゃい！ ぱちゅりー やってにゃいもん！",
+   "chinese": "姆啾、没有惹！窝才没干呀惹哇！",
+   "english": "姆啾, did not! Really did not do it!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -194811,11 +194811,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "むきゅ、ぷくーっ！ やってない ったら やってない わ！ ぱちゅ じゃ ない もん！",
-   "chinese": "姆啾，噗咕——！没做就是没做嘛惹哇！才不是帕秋莉干的！",
-   "english": "Mukyu, Puff! Didn't do it means didn't do it! Wasn't Patchouli!",
+   "japanese": "むきゅ、ないったら ないわ！ ぱちゅりー ほんとに やってないよ！",
+   "chinese": "姆啾、没有就是没有哇！帕秋莉真的没干嘛！",
+   "english": "姆啾, did not means did not! 帕秋莉 really did not!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -195819,11 +195819,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "むきゅ。ぷくーっ！ やってない ったら やってない わ！ いいがかり だわ！",
-   "chinese": "姆啾。噗咕——！没干就是没干哇！少平白无故赖在帕秋莉头上！",
-   "english": "Mukyu. Puff! Didn't do it means didn't do it! Stop blaming Patchouli for nothing!",
+   "japanese": "むきゅ……あなたさまの ごかいですわ。ぱちゅりーは やぶって いませんわ。",
+   "chinese": "姆啾……您误会了哇，帕秋莉并没有违背规矩哇。",
+   "english": "姆啾... you are mistaken; 帕秋莉 did not break the rule.",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -196827,11 +196827,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "うー、ぷくー！ ちてにゃい！ れみりゃ やってにゃい もん！",
-   "chinese": "呜——噗咕！没有惹！窝才没干！",
-   "english": "Uu... Puff! Didn't do it! I didn't!",
+   "japanese": "うー、やってにゃい！ れみりあ やってにゃいもん！",
+   "chinese": "呜——、没有惹！窝才没干呀咚！",
+   "english": "呜——, did not! Really did not do it!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -197835,11 +197835,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "うー、ぷくーっ！ やってない ったら やってない のだ！ れみりゃ じゃ ない もん！",
-   "chinese": "呜——噗咕——！没做就是没做嘛咚！才不是蕾米莉亚干的！",
-   "english": "Uu... Puff! Didn't do it means didn't do it! Wasn't Remilia!",
+   "japanese": "うー、ないったら ないどぉ！ れみりあ ほんとに やってないよ！",
+   "chinese": "呜——、没有就是没有咚！蕾米莉亚真的没干嘛！",
+   "english": "呜——, did not means did not! 蕾米莉亚 really did not!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -198843,11 +198843,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "うー、ぷくーっ！ やってない ったら やってない のだ！ いいがかり なのだ！",
-   "chinese": "呜——噗咕——！没干就是没干咚！少平白无故赖在蕾米莉亚头上！",
-   "english": "Uu... Puff! Didn't do it means didn't do it! Stop blaming Remilia for nothing!",
+   "japanese": "うー、ないものは ないどぉ！ わたしが やったはず ないどぉ！",
+   "chinese": "呜——没有就是没有咚！本小姐才不承认咚！",
+   "english": "呜——, no means no! Refusing to admit it!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -199851,11 +199851,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "うー、ぷくー！ ちてにゃい！ ふりゃん やってにゃい もん！",
-   "chinese": "呜——噗咕！没有惹！窝才没干！",
-   "english": "Uu... Puff! Didn't do it! I didn't!",
+   "japanese": "うー、やってにゃい！ ふらん やってにゃいもん！",
+   "chinese": "呜——、没有惹！窝才没干呀惹哦！",
+   "english": "呜——, did not! Really did not do it!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -200859,11 +200859,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "うー、ぷくーっ！ やってない ったら やってない よぅ！ ふりゃん じゃ ない もん！",
-   "chinese": "呜——噗咕——！没做就是没做嘛哦！才不是芙兰干的！",
-   "english": "Uu... Puff! Didn't do it means didn't do it! Wasn't Flandre!",
+   "japanese": "うー、ないったら ないお！ ふらん ほんとに やってないよ！",
+   "chinese": "呜——、没有就是没有哦！芙兰真的没干嘛！",
+   "english": "呜——, did not means did not! 芙兰 really did not!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -201867,11 +201867,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "うー、ぷくーっ！ やってない ったら やってない よ！ いいがかり だよ！",
-   "chinese": "呜——噗咕——！没干就是没干哦！少平白无故赖在芙兰头上！",
-   "english": "Uu... Puff! Didn't do it means didn't do it! Stop blaming Flandre for nothing!",
+   "japanese": "うー、やってない ったら やってないお！ いいがかり だお！",
+   "chinese": "呜——，没干就是没干哦！少平白无故赖在芙兰头上！",
+   "english": "呜——, did not means did not! Stop blaming 芙兰 for nothing!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -202912,11 +202912,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "みょん！ぷくー！ ちてにゃい！ みょん やってにゃい もん！",
-   "chinese": "咪呦！噗咕！没有惹！窝才没干！",
-   "english": "Myon! Puff! Didn't do it! I didn't!",
+   "japanese": "みょん、やってにゃい！ みょん やってにゃいもん！",
+   "chinese": "咪呦、没有惹！窝才没干呀妙！",
+   "english": "咪呦, did not! Really did not do it!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -203992,11 +203992,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "みょん！ぷくーっ！ やってない ったら やってない みょ！ みょん じゃ ない もん！",
-   "chinese": "咪呦！噗咕——！没做就是没做嘛妙！才不是妖梦干的！",
-   "english": "Myon! Puff! Didn't do it means didn't do it! Wasn't Myon!",
+   "japanese": "みょん、ないったら ないみょん！ みょん ほんとに やってないよ！",
+   "chinese": "咪呦、没有就是没有妙！妖梦真的没干嘛！",
+   "english": "咪呦, did not means did not! 妖梦 really did not!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -205072,11 +205072,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "みょん！ぷくーっ！ やってない ったら やってない よ！ いいがかり だよ！",
-   "chinese": "咪呦！噗咕——！没干就是没干妙！少平白无故赖在妖梦头上！",
-   "english": "Myon! Puff! Didn't do it means didn't do it! Stop blaming Myon for nothing!",
+   "japanese": "みょん、やってない ったら やってないみょん！ いいがかり だみょん！",
+   "chinese": "咪呦，没干就是没干妙！少平白无故赖在妖梦头上！",
+   "english": "咪呦, did not means did not! Stop blaming 妖梦 for nothing!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -206152,11 +206152,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "ちーんぽ！ぷくー！ ちてにゃい！ ようむ やってにゃい もん！",
-   "chinese": "金寶！噗咕！没有惹！窝才没干！",
-   "english": "Chinpo! Puff! Didn't do it! I didn't!",
+   "japanese": "ちーんぽ、やってにゃい！ みょん やってにゃいもん！",
+   "chinese": "金寶、没有惹！窝才没干呀惹哦！",
+   "english": "金寶, did not! Really did not do it!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -207232,11 +207232,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "ちーんぽ！ぷくーっ！ やってない ったら やってない よぅ！ ようむ じゃ ない もん！",
-   "chinese": "金寶！噗咕——！没做就是没做嘛哦！才不是妖梦干的！",
-   "english": "Chinpo! Puff! Didn't do it means didn't do it! Wasn't Youmu!",
+   "japanese": "ちーんぽ、ないったら ないお！ みょん ほんとに やってないよ！",
+   "chinese": "金寶、没有就是没有哦！妖梦真的没干嘛！",
+   "english": "金寶, did not means did not! 妖梦 really did not!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -208312,11 +208312,11 @@
    "events": [
     "question_deny"
    ],
-   "japanese": "ちーんぽ！ぷくーっ！ やってない ったら やってない よ！ いいがかり だよ！",
-   "chinese": "金寶！噗咕——！没干就是没干哦！少平白无故赖在妖梦头上！",
-   "english": "Chinpo! Puff! Didn't do it means didn't do it! Stop blaming Youmu for nothing!",
+   "japanese": "ちーんぽ、やってない ったら やってないお！ いいがかり だお！",
+   "chinese": "金寶，没干就是没干哦！少平白无故赖在妖梦头上！",
+   "english": "金寶, did not means did not! Stop blaming 妖梦 for nothing!",
    "origin": "project-original",
-   "basis": "wp-rule-interrogate: authentic species/tier/style dialogue for house-rule questioning and confrontation",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices",
    "variant": "plain"
   },
   {
@@ -391524,6 +391524,2282 @@
    "origin": "project-original",
    "basis": "wp-bandit-meal-lines: bandit eating raided food anywhere; project-original",
    "variant": "plain"
+  },
+  {
+   "id": "reimu.baby.pr_question_deny_puff",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ きくなにぇ！ れいみゅ やってにゃい！",
+   "chinese": "噗咕——！不许问！窝才没弄惹哟！",
+   "english": "Puff! Stop asking! Did not do it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.juvenile.pr_question_deny_puff",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ うるさいよ！ やってないったら やってない！",
+   "chinese": "噗咕——！吵死了哟！才没干就是没干！",
+   "english": "Puff! Shut up! Did not do it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.adult.pr_question_deny_puff",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ うるさいよ！ れいむ やってない、にらむなよ！",
+   "chinese": "噗咕——！吵死了哟！灵梦才没干，别盯着问啦！",
+   "english": "Puff! Be quiet! 灵梦 did not do it, stop staring!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.adult.pr_protect_threat",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "protect_threat"
+   ],
+   "japanese": "ぷくーっ！ れいむの おちびちゃんに さわるなよ！",
+   "chinese": "噗咕——！别想碰灵梦的小贝比哟！",
+   "english": "Puff! Do not touch 灵梦's little one!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.baby.pr_question_deny_puff",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ きくなだじぇ！ まりちゃ やってにゃい！",
+   "chinese": "噗咕——！不许问！窝才没弄惹杰！",
+   "english": "Puff! Stop asking! Did not do it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.juvenile.pr_question_deny_puff",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ うるさいだぜ！ やってないったら やってない！",
+   "chinese": "噗咕——！吵死了贼！才没干就是没干！",
+   "english": "Puff! Shut up! Did not do it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.adult.pr_question_deny_puff",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ うるさいだぜ！ まりさ やってない、にらむなだぜ！",
+   "chinese": "噗咕——！吵死了贼！魔理沙才没干，别盯着问啦！",
+   "english": "Puff! Be quiet! 魔理沙 did not do it, stop staring!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.adult.pr_protect_threat",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "protect_threat"
+   ],
+   "japanese": "ぷくーっ！ まりさの おちびちゃんに さわるなだぜ！",
+   "chinese": "噗咕——！别想碰魔理沙的小贝比贼！",
+   "english": "Puff! Do not touch 魔理沙's little one!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.baby.pr_question_deny_puff",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ きくなだわ！ ありちゅ やってにゃい！",
+   "chinese": "噗咕——！不许问！窝才没弄惹哇！",
+   "english": "Puff! Stop asking! Did not do it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.juvenile.pr_question_deny_puff",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ うるさいわ！ やってないったら やってない！",
+   "chinese": "噗咕——！吵死了哇！才没干就是没干！",
+   "english": "Puff! Shut up! Did not do it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.adult.pr_question_deny_puff",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ うるさいわ！ ありす やってない、にらむなわ！",
+   "chinese": "噗咕——！吵死了哇！爱丽丝才没干，别盯着问啦！",
+   "english": "Puff! Be quiet! 爱丽丝 did not do it, stop staring!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.adult.pr_protect_threat",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "protect_threat"
+   ],
+   "japanese": "ぷくーっ！ ありすの おちびちゃんに さわるなわ！",
+   "chinese": "噗咕——！别想碰爱丽丝的小贝比哇！",
+   "english": "Puff! Do not touch 爱丽丝's little one!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.baby.pr_question_deny_puff",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ きくなにゃ！ ちぇん やってにゃい！",
+   "chinese": "噗咕——！不许问！窝才没弄呜哟！",
+   "english": "Puff! Stop asking! Did not do it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.juvenile.pr_question_deny_puff",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ うるさいよ！ やってないったら やってない！",
+   "chinese": "噗咕——！吵死了哟！才没干就是没干！",
+   "english": "Puff! Shut up! Did not do it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.adult.pr_question_deny_puff",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ うるさいよ！ ちぇん やってない、にらむなよ！",
+   "chinese": "噗咕——！吵死了哟！橙才没干，别盯着问啦！",
+   "english": "Puff! Be quiet! 橙 did not do it, stop staring!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.adult.pr_protect_threat",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "protect_threat"
+   ],
+   "japanese": "ぷくーっ！ ちぇんの おちびちゃんに さわるなよ！",
+   "chinese": "噗咕——！别想碰橙的小贝比哟！",
+   "english": "Puff! Do not touch 橙's little one!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.baby.pr_question_deny_puff",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ きくなだわ！ ぱちゅりー やってにゃい！",
+   "chinese": "噗咕——！不许问！窝才没弄惹哇！",
+   "english": "Puff! Stop asking! Did not do it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.juvenile.pr_question_deny_puff",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ うるさいわ！ やってないったら やってない！",
+   "chinese": "噗咕——！吵死了哇！才没干就是没干！",
+   "english": "Puff! Shut up! Did not do it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.adult.pr_question_deny_puff",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ うるさいわ！ ぱちゅりー やってない、にらむなわ！",
+   "chinese": "噗咕——！吵死了哇！帕秋莉才没干，别盯着问啦！",
+   "english": "Puff! Be quiet! 帕秋莉 did not do it, stop staring!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.adult.pr_protect_threat",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "protect_threat"
+   ],
+   "japanese": "ぷくーっ！ ぱちゅりーの おちびちゃんに さわるなわ！",
+   "chinese": "噗咕——！别想碰帕秋莉的小贝比哇！",
+   "english": "Puff! Do not touch 帕秋莉's little one!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.baby.pr_question_deny_puff",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ きくなみょん！ みょん やってにゃい！",
+   "chinese": "噗咕——！不许问！窝才没弄妙！",
+   "english": "Puff! Stop asking! Did not do it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.juvenile.pr_question_deny_puff",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ うるさいみょん！ やってないったら やってない！",
+   "chinese": "噗咕——！吵死了妙！才没干就是没干！",
+   "english": "Puff! Shut up! Did not do it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.adult.pr_question_deny_puff",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ うるさいみょん！ みょん やってない、にらむなみょん！",
+   "chinese": "噗咕——！吵死了妙！妖梦才没干，别盯着问啦！",
+   "english": "Puff! Be quiet! 妖梦 did not do it, stop staring!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.adult.pr_protect_threat",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "protect_threat"
+   ],
+   "japanese": "ぷくーっ！ みょんの おちびちゃんに さわるなみょん！",
+   "chinese": "噗咕——！别想碰妖梦的小贝比妙！",
+   "english": "Puff! Do not touch 妖梦's little one!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.baby.pr_question_deny_puff",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ きくなだお！ みょん やってにゃい！",
+   "chinese": "噗咕——！不许问！窝才没弄惹哦！",
+   "english": "Puff! Stop asking! Did not do it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.juvenile.pr_question_deny_puff",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ うるさいお！ やってないったら やってない！",
+   "chinese": "噗咕——！吵死了哦！才没干就是没干！",
+   "english": "Puff! Shut up! Did not do it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.adult.pr_question_deny_puff",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "question_deny_puff"
+   ],
+   "japanese": "ぷくーっ！ うるさいお！ みょん やってない、にらむなお！",
+   "chinese": "噗咕——！吵死了哦！妖梦才没干，别盯着问啦！",
+   "english": "Puff! Be quiet! 妖梦 did not do it, stop staring!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.adult.pr_protect_threat",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "protect_threat"
+   ],
+   "japanese": "ぷくーっ！ みょんの おちびちゃんに さわるなお！",
+   "chinese": "噗咕——！别想碰妖梦的小贝比哦！",
+   "english": "Puff! Do not touch 妖梦's little one!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.adult.pr_protect_shield",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "ゆ……れいむを ぶって いいから、おちびちゃんは やめてよ！",
+   "chinese": "油……求你罚灵梦吧，别碰小贝比酱哟，灵梦挡在前面哟！",
+   "english": "油... punish 灵梦 if you must, just spare the little one!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.baby.pr_rule_boast",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "ゆ、かいぬちしゃん みて！ れいみゅ すっごく ゆっくちだよ！",
+   "chinese": "油、饲主先森快看！窝这样好能油库气惹哟！",
+   "english": "油, look! 窝 is being so easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.baby.pr_rule_boast_ask",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "ゆ、たのちいの！ かいぬちしゃんも ゆっくち わかってにぇ！",
+   "chinese": "油、这样也很开心呀！饲主先森也很油库气吧？",
+   "english": "油, it is fun! You understand too, right?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.baby.pr_rule_boast_wait",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "ゆ？ なんで ほめて くれにゃいの？",
+   "chinese": "油？为什么还不夸夸窝惹哟？",
+   "english": "油? Why are you not praising yet?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.baby.pr_rule_boast_praised",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "ゆ♪ やっちゃー！ かいぬちしゃん やっぱり ゆっくち！",
+   "chinese": "油♪ 太好惹！饲主先森果然最能油库气惹哟！",
+   "english": "油! Yay! You really are easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.baby.pr_rule_boast_shock",
+   "species": "reimu",
+   "age": "baby",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "ゆ？！ な、なんで おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "油？！为、为什么凶窝……窝以为这样很好的……呜！",
+   "english": "油?! Why are you mad... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.juvenile.pr_rule_boast",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "ゆ、かいぬししゃん！ れいみゅ これ すっごく ゆっくりできると おもうよ！",
+   "chinese": "油，饲主先森！灵梦觉得这样超能油库里哟！",
+   "english": "油, owner! 灵梦 thinks this is super easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.juvenile.pr_rule_boast_ask",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "ゆ、かいぬししゃんも ゆっくり りかいしてよ！ わるいこと じゃ ないよ！",
+   "chinese": "油，饲主先森也要油库气地理解嘛哟！一点都没坏处呀！",
+   "english": "油, please understand too! There is no harm in it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.juvenile.pr_rule_boast_wait",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "ゆ？ どうして だまってるの、まちがえてるかな？",
+   "chinese": "油？怎么不说话呀，灵梦说得不对吗？",
+   "english": "油? Why so quiet, did 灵梦 say it wrong?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.juvenile.pr_rule_boast_praised",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "ゆ♪ やっぱり わかって くれた！ ありがとうよ！",
+   "chinese": "油♪ 就知道饲主先森能懂！谢谢饲主先森哟！",
+   "english": "油! Knew you would understand! Thank you!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.juvenile.pr_rule_boast_shock",
+   "species": "reimu",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "ゆ？！ え……ほんとに おこったの……だいじょうぶだと おもったのに……ごめんなさい！",
+   "chinese": "油？！咦……真的生气了吗……灵梦以为没关系的……对不起呜！",
+   "english": "油?! Wait... really angry... thought it was okay... sorry!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.adult.pr_rule_boast",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "ゆ、かいぬしさん！ れいむ すっごく ゆっくり できたよ！",
+   "chinese": "油，饲主先生！灵梦这样做可油库里了，一点错也没有哟！",
+   "english": "油, owner! 灵梦 was taking it easy, nothing wrong at all!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.adult.pr_rule_boast_ask",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "ゆ、かいぬしさんも ゆっくり わかって ほしいよ！ たのしいのに！",
+   "chinese": "油，饲主先生也该油库气地理解一下嘛哟！这样大家都开心呀！",
+   "english": "油, the owner ought to be easy-going and understand too!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.adult.pr_rule_boast_wait",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "ゆ？ なんで だまって みてるの、いいと おもったのに……",
+   "chinese": "油？怎么一直看着不夸呀，灵梦以为没关系的……",
+   "english": "油? Why just stare without praising, thought it was fine...",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.adult.pr_rule_boast_praised",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "ゆ♪ よかった、かいぬしさん やっぱり ゆっくり わかって くれたよ！",
+   "chinese": "油♪ 太好了，饲主先生果然最能油库里哟！",
+   "english": "油! Great, the owner really understands taking it easy!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "reimu.adult.pr_rule_boast_shock",
+   "species": "reimu",
+   "age": "adult",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "ゆ？！ え……ほ、ほんとに おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "油？！咦……真、真的生气了吗……灵梦以为这样很好的……呜！",
+   "english": "油?! Wait... really angry... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.adult.pr_protect_shield",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "ゆ……まりさを ぶって いいから、おちびちゃんは やめてだぜ！",
+   "chinese": "油……求你罚魔理沙吧，别碰小贝比酱贼，魔理沙挡在前面贼！",
+   "english": "油... punish 魔理沙 if you must, just spare the little one!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.baby.pr_rule_boast",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "ゆ、かいぬちしゃん みて！ まりちゃ すっごく ゆっくちだよ！",
+   "chinese": "油、饲主先森快看！窝这样好能油库气惹杰！",
+   "english": "油, look! 窝 is being so easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.baby.pr_rule_boast_ask",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "ゆ、たのちいの！ かいぬちしゃんも ゆっくち わかってだじぇ！",
+   "chinese": "油、这样也很开心呀！饲主先森也很油库气吧？",
+   "english": "油, it is fun! You understand too, right?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.baby.pr_rule_boast_wait",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "ゆ？ なんで ほめて くれにゃいの？",
+   "chinese": "油？为什么还不夸夸窝惹杰？",
+   "english": "油? Why are you not praising yet?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.baby.pr_rule_boast_praised",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "ゆ♪ やっちゃー！ かいぬちしゃん やっぱり ゆっくち！",
+   "chinese": "油♪ 太好惹！饲主先森果然最能油库气惹杰！",
+   "english": "油! Yay! You really are easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.baby.pr_rule_boast_shock",
+   "species": "marisa",
+   "age": "baby",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "ゆ？！ な、なんで おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "油？！为、为什么凶窝……窝以为这样很好的……呜！",
+   "english": "油?! Why are you mad... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.juvenile.pr_rule_boast",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "ゆ、かいぬししゃん！ まりちゃ これ すっごく ゆっくりできると おもうだぜ！",
+   "chinese": "油，饲主先森！魔理沙觉得这样超能油库里贼！",
+   "english": "油, owner! 魔理沙 thinks this is super easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.juvenile.pr_rule_boast_ask",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "ゆ、かいぬししゃんも ゆっくり りかいしてだぜ！ わるいこと じゃ ないよ！",
+   "chinese": "油，饲主先森也要油库气地理解嘛贼！一点都没坏处呀！",
+   "english": "油, please understand too! There is no harm in it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.juvenile.pr_rule_boast_wait",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "ゆ？ どうして だまってるの、まちがえてるかな？",
+   "chinese": "油？怎么不说话呀，魔理沙说得不对吗？",
+   "english": "油? Why so quiet, did 魔理沙 say it wrong?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.juvenile.pr_rule_boast_praised",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "ゆ♪ やっぱり わかって くれた！ ありがとうだぜ！",
+   "chinese": "油♪ 就知道饲主先森能懂！谢谢饲主先森贼！",
+   "english": "油! Knew you would understand! Thank you!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.juvenile.pr_rule_boast_shock",
+   "species": "marisa",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "ゆ？！ え……ほんとに おこったの……だいじょうぶだと おもったのに……ごめんなさい！",
+   "chinese": "油？！咦……真的生气了吗……魔理沙以为没关系的……对不起呜！",
+   "english": "油?! Wait... really angry... thought it was okay... sorry!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.adult.pr_rule_boast",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "ゆ、かいぬしさん！ まりさ すっごく ゆっくり できただぜ！",
+   "chinese": "油，饲主先生！魔理沙这样做可油库里了，一点错也没有贼！",
+   "english": "油, owner! 魔理沙 was taking it easy, nothing wrong at all!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.adult.pr_rule_boast_ask",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "ゆ、かいぬしさんも ゆっくり わかって ほしいだぜ！ たのしいのに！",
+   "chinese": "油，饲主先生也该油库气地理解一下嘛贼！这样大家都开心呀！",
+   "english": "油, the owner ought to be easy-going and understand too!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.adult.pr_rule_boast_wait",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "ゆ？ なんで だまって みてるの、いいと おもったのに……",
+   "chinese": "油？怎么一直看着不夸呀，魔理沙以为没关系的……",
+   "english": "油? Why just stare without praising, thought it was fine...",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.adult.pr_rule_boast_praised",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "ゆ♪ よかった、かいぬしさん やっぱり ゆっくり わかって くれただぜ！",
+   "chinese": "油♪ 太好了，饲主先生果然最能油库里贼！",
+   "english": "油! Great, the owner really understands taking it easy!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "marisa.adult.pr_rule_boast_shock",
+   "species": "marisa",
+   "age": "adult",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "ゆ？！ え……ほ、ほんとに おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "油？！咦……真、真的生气了吗……魔理沙以为这样很好的……呜！",
+   "english": "油?! Wait... really angry... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.adult.pr_protect_shield",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "ゆ……ありすを ぶって いいから、おちびちゃんは やめてわ！",
+   "chinese": "油……求你罚爱丽丝吧，别碰小贝比酱哇，爱丽丝挡在前面哇！",
+   "english": "油... punish 爱丽丝 if you must, just spare the little one!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.baby.pr_rule_boast",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "ゆ、かいぬちしゃん みて！ ありちゅ すっごく ゆっくちだよ！",
+   "chinese": "油、饲主先森快看！窝这样好能油库气惹哇！",
+   "english": "油, look! 窝 is being so easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.baby.pr_rule_boast_ask",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "ゆ、たのちいの！ かいぬちしゃんも ゆっくち わかってだわ！",
+   "chinese": "油、这样也很开心呀！饲主先森也很油库气吧？",
+   "english": "油, it is fun! You understand too, right?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.baby.pr_rule_boast_wait",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "ゆ？ なんで ほめて くれにゃいの？",
+   "chinese": "油？为什么还不夸夸窝惹哇？",
+   "english": "油? Why are you not praising yet?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.baby.pr_rule_boast_praised",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "ゆ♪ やっちゃー！ かいぬちしゃん やっぱり ゆっくち！",
+   "chinese": "油♪ 太好惹！饲主先森果然最能油库气惹哇！",
+   "english": "油! Yay! You really are easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.baby.pr_rule_boast_shock",
+   "species": "alice",
+   "age": "baby",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "ゆ？！ な、なんで おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "油？！为、为什么凶窝……窝以为这样很好的……呜！",
+   "english": "油?! Why are you mad... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.juvenile.pr_rule_boast",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "ゆ、かいぬししゃん！ ありちゅ これ すっごく ゆっくりできると おもうわ！",
+   "chinese": "油，饲主先森！爱丽丝觉得这样超能油库里哇！",
+   "english": "油, owner! 爱丽丝 thinks this is super easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.juvenile.pr_rule_boast_ask",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "ゆ、かいぬししゃんも ゆっくり りかいしてわ！ わるいこと じゃ ないよ！",
+   "chinese": "油，饲主先森也要油库气地理解嘛哇！一点都没坏处呀！",
+   "english": "油, please understand too! There is no harm in it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.juvenile.pr_rule_boast_wait",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "ゆ？ どうして だまってるの、まちがえてるかな？",
+   "chinese": "油？怎么不说话呀，爱丽丝说得不对吗？",
+   "english": "油? Why so quiet, did 爱丽丝 say it wrong?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.juvenile.pr_rule_boast_praised",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "ゆ♪ やっぱり わかって くれた！ ありがとうわ！",
+   "chinese": "油♪ 就知道饲主先森能懂！谢谢饲主先森哇！",
+   "english": "油! Knew you would understand! Thank you!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.juvenile.pr_rule_boast_shock",
+   "species": "alice",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "ゆ？！ え……ほんとに おこったの……だいじょうぶだと おもったのに……ごめんなさい！",
+   "chinese": "油？！咦……真的生气了吗……爱丽丝以为没关系的……对不起呜！",
+   "english": "油?! Wait... really angry... thought it was okay... sorry!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.adult.pr_rule_boast",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "ゆ、かいぬしさん！ これって とかいはで とても ゆっくりだと おもうわ！",
+   "chinese": "油，饲主先生！这样做优雅又都会派，爱丽丝可觉得非常油库里哇！",
+   "english": "油! That was graceful and urban—爱丽丝 thinks it was very easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.adult.pr_rule_boast_ask",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "ゆ、かいぬしさんも とかいはな ありすを ゆっくり わかってわ！",
+   "chinese": "油，饲主先生也请油库气地理解一下都会派的爱丽丝嘛哇！",
+   "english": "油, please understand urban 爱丽丝 in an easy-going way!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.adult.pr_rule_boast_wait",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "ゆ？ どうして だまって いるの、しつれい だったかしら？",
+   "chinese": "油？饲主先生怎么皱眉头呢，难道不够得体吗？",
+   "english": "油? Why the frown, was that not refined enough?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.adult.pr_rule_boast_praised",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "ゆ♪ やっぱり わかって くれたのね、ありがとうわ！",
+   "chinese": "油♪ 果然饲主先生最懂爱丽丝啦，谢谢饲主先生哇！",
+   "english": "油! Knew you understood 爱丽丝, thank you!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "alice.adult.pr_rule_boast_shock",
+   "species": "alice",
+   "age": "adult",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "ゆ？！ ほ、ほんとに おこってるの……だいじょうぶだと おもったのに……ごめんなさい！",
+   "chinese": "油？！真、真的生气了吗……爱丽丝明明以为这样没关系的……失礼了呜！",
+   "english": "油?! Really angry... thought it was fine... so sorry!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.adult.pr_protect_shield",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "みゃ……ちぇんを ぶって いいから、おちびちゃんは やめてよ！",
+   "chinese": "喵……求你罚橙吧，别碰小贝比酱哟，橙挡在前面哟！",
+   "english": "喵... punish 橙 if you must, just spare the little one!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.baby.pr_rule_boast",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "みゃ、かいぬちしゃん みて！ ちぇん すっごく ゆっくちだよ！",
+   "chinese": "喵、饲主先森快看！窝这样好能油库气呜哟！",
+   "english": "喵, look! 窝 is being so easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.baby.pr_rule_boast_ask",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "みゃ、たのちいの！ かいぬちしゃんも ゆっくち わかってにゃ！",
+   "chinese": "喵、这样也很开心呀！饲主先森也很油库气吧？",
+   "english": "喵, it is fun! You understand too, right?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.baby.pr_rule_boast_wait",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "みゃ？ なんで ほめて くれにゃいの？",
+   "chinese": "喵？为什么还不夸夸窝呜哟？",
+   "english": "喵? Why are you not praising yet?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.baby.pr_rule_boast_praised",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "みゃ♪ やっちゃー！ かいぬちしゃん やっぱり ゆっくち！",
+   "chinese": "喵♪ 太好惹！饲主先森果然最能油库气呜哟！",
+   "english": "喵! Yay! You really are easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.baby.pr_rule_boast_shock",
+   "species": "chen",
+   "age": "baby",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "みゃ？！ な、なんで おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "喵？！为、为什么凶窝……窝以为这样很好的……呜！",
+   "english": "喵?! Why are you mad... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.juvenile.pr_rule_boast",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "みゃ、かいぬししゃん！ ちぇん これ すっごく ゆっくりできると おもうよ！",
+   "chinese": "喵，饲主先森！橙觉得这样超能油库里哟！",
+   "english": "喵, owner! 橙 thinks this is super easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.juvenile.pr_rule_boast_ask",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "みゃ、かいぬししゃんも ゆっくり りかいしてよ！ わるいこと じゃ ないよ！",
+   "chinese": "喵，饲主先森也要油库气地理解嘛哟！一点都没坏处呀！",
+   "english": "喵, please understand too! There is no harm in it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.juvenile.pr_rule_boast_wait",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "みゃ？ どうして だまってるの、まちがえてるかな？",
+   "chinese": "喵？怎么不说话呀，橙说得不对吗？",
+   "english": "喵? Why so quiet, did 橙 say it wrong?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.juvenile.pr_rule_boast_praised",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "みゃ♪ やっぱり わかって くれた！ ありがとうよ！",
+   "chinese": "喵♪ 就知道饲主先森能懂！谢谢饲主先森哟！",
+   "english": "喵! Knew you would understand! Thank you!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.juvenile.pr_rule_boast_shock",
+   "species": "chen",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "みゃ？！ え……ほんとに おこったの……だいじょうぶだと おもったのに……ごめんなさい！",
+   "chinese": "喵？！咦……真的生气了吗……橙以为没关系的……对不起呜！",
+   "english": "喵?! Wait... really angry... thought it was okay... sorry!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.adult.pr_rule_boast",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "みゃ！ かいぬしさん、これ すっごく たのしいって わかるよ！",
+   "chinese": "喵！饲主先生，橙觉得这样超开心的，瓦卡鲁哟！",
+   "english": "喵! 橙 gets it, this is super fun!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.adult.pr_rule_boast_ask",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "みゃ、みんな ゆっくり できるって わかるよ？",
+   "chinese": "喵，这样大家都能油库里嘛哟，瓦卡鲁哟？",
+   "english": "喵, everyone can take it easy like this, right?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.adult.pr_rule_boast_wait",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "みゃ？ わからないよ……なんで うなずかないの？",
+   "chinese": "喵？瓦卡拉奈哟……为什么不点头呀？",
+   "english": "喵? Do not get it... why no nod?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.adult.pr_rule_boast_praised",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "みゃ♪ わかるよ！ かいぬしさん さいこうだよ！",
+   "chinese": "喵♪ 瓦卡鲁哟！饲主先生最棒啦哟！",
+   "english": "喵! Got it! Owner is the best!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "chen.adult.pr_rule_boast_shock",
+   "species": "chen",
+   "age": "adult",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "みゃ？！ わからないよ……な、なんで ほんとに おこるの……ごめんなさい！",
+   "chinese": "喵？！瓦卡拉奈哟……为、为什么真生气了……对不起呜！",
+   "english": "喵?! Do not understand... why really angry... sorry!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.adult.pr_protect_shield",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "むきゅ……おちびちゃんは やめて くださいわ。しかるなら ぱちゅりーに して。",
+   "chinese": "姆啾……请不要碰小贝比哇，要责罚就罚帕秋莉吧。",
+   "english": "姆啾... please spare the little one; punish 帕秋莉 instead.",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.baby.pr_rule_boast",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "むきゅ、かいぬちしゃん みて！ ぱちゅりー すっごく ゆっくちだよ！",
+   "chinese": "姆啾、饲主先森快看！窝这样好能油库气惹哇！",
+   "english": "姆啾, look! 窝 is being so easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.baby.pr_rule_boast_ask",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "むきゅ、たのちいの！ かいぬちしゃんも ゆっくち わかってだわ！",
+   "chinese": "姆啾、这样也很开心呀！饲主先森也很油库气吧？",
+   "english": "姆啾, it is fun! You understand too, right?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.baby.pr_rule_boast_wait",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "むきゅ？ なんで ほめて くれにゃいの？",
+   "chinese": "姆啾？为什么还不夸夸窝惹哇？",
+   "english": "姆啾? Why are you not praising yet?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.baby.pr_rule_boast_praised",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "むきゅ♪ やっちゃー！ かいぬちしゃん やっぱり ゆっくち！",
+   "chinese": "姆啾♪ 太好惹！饲主先森果然最能油库气惹哇！",
+   "english": "姆啾! Yay! You really are easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.baby.pr_rule_boast_shock",
+   "species": "patchouli",
+   "age": "baby",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "むきゅ？！ な、なんで おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "姆啾？！为、为什么凶窝……窝以为这样很好的……呜！",
+   "english": "姆啾?! Why are you mad... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.juvenile.pr_rule_boast",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "むきゅ、かいぬししゃん！ ぱちゅりー これ すっごく ゆっくりできると おもうわ！",
+   "chinese": "姆啾，饲主先森！帕秋莉觉得这样超能油库里哇！",
+   "english": "姆啾, owner! 帕秋莉 thinks this is super easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.juvenile.pr_rule_boast_ask",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "むきゅ、かいぬししゃんも ゆっくり りかいしてわ！ わるいこと じゃ ないよ！",
+   "chinese": "姆啾，饲主先森也要油库气地理解嘛哇！一点都没坏处呀！",
+   "english": "姆啾, please understand too! There is no harm in it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.juvenile.pr_rule_boast_wait",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "むきゅ？ どうして だまってるの、まちがえてるかな？",
+   "chinese": "姆啾？怎么不说话呀，帕秋莉说得不对吗？",
+   "english": "姆啾? Why so quiet, did 帕秋莉 say it wrong?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.juvenile.pr_rule_boast_praised",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "むきゅ♪ やっぱり わかって くれた！ ありがとうわ！",
+   "chinese": "姆啾♪ 就知道饲主先森能懂！谢谢饲主先森哇！",
+   "english": "姆啾! Knew you would understand! Thank you!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.juvenile.pr_rule_boast_shock",
+   "species": "patchouli",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "むきゅ？！ え……ほんとに おこったの……だいじょうぶだと おもったのに……ごめんなさい！",
+   "chinese": "姆啾？！咦……真的生气了吗……帕秋莉以为没关系的……对不起呜！",
+   "english": "姆啾?! Wait... really angry... thought it was okay... sorry!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.adult.pr_rule_boast",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "むきゅ……ぱちゅりーなりに、いまのは ゆっくり できたと おもうわ。",
+   "chinese": "姆啾……按帕秋莉看来，刚才那样其实很能油库里哇。",
+   "english": "姆啾... by 帕秋莉's reckoning, that was actually quite easy-going.",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.adult.pr_rule_boast_ask",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "むきゅ、わるぎは ないので あなたさまも ゆっくり ゆるして くださいわ。",
+   "chinese": "姆啾，请您也油库气地体谅一下吧哇，并没有坏意。",
+   "english": "姆啾, please be easy-going and understand; there was no ill intent.",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.adult.pr_rule_boast_wait",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "むきゅ？ ちがうのでしょうか……ぱちゅりーの かんちがい だったかな？",
+   "chinese": "姆啾？您不认同吗……难道帕秋莉想错了？",
+   "english": "姆啾? You disagree... did 帕秋莉 misjudge it?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.adult.pr_rule_boast_praised",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "むきゅ♪ わかって くださって うれしいわ。ありがとう。",
+   "chinese": "姆啾♪ 谢谢您理解，帕秋莉真开心哇。",
+   "english": "姆啾, thank you for understanding; 帕秋莉 is glad.",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "patchouli.adult.pr_rule_boast_shock",
+   "species": "patchouli",
+   "age": "adult",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "むきゅ？！ ほんとうに おこられた……ぱちゅりーが あまかったです、ごめんなさい！",
+   "chinese": "姆啾？！原、原来您真的生气了……是帕秋莉太天真了，对不起！",
+   "english": "姆啾?! You truly are angry... 帕秋莉 was naive, sorry!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.adult.pr_protect_shield",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "みょん……みょんを ぶって いいから、おちびちゃんは やめてみょん！",
+   "chinese": "咪呦……求你罚妖梦吧，别碰小贝比酱妙，妖梦挡在前面妙！",
+   "english": "咪呦... punish 妖梦 if you must, just spare the little one!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.baby.pr_rule_boast",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "みょん、かいぬちしゃん みて！ みょん すっごく ゆっくちだよ！",
+   "chinese": "咪呦、饲主先森快看！窝这样好能油库气妙！",
+   "english": "咪呦, look! 窝 is being so easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.baby.pr_rule_boast_ask",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "みょん、たのちいの！ かいぬちしゃんも ゆっくち わかってみょん！",
+   "chinese": "咪呦、这样也很开心呀！饲主先森也很油库气吧？",
+   "english": "咪呦, it is fun! You understand too, right?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.baby.pr_rule_boast_wait",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "みょん？ なんで ほめて くれにゃいの？",
+   "chinese": "咪呦？为什么还不夸夸窝妙？",
+   "english": "咪呦? Why are you not praising yet?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.baby.pr_rule_boast_praised",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "みょん♪ やっちゃー！ かいぬちしゃん やっぱり ゆっくち！",
+   "chinese": "咪呦♪ 太好惹！饲主先森果然最能油库气妙！",
+   "english": "咪呦! Yay! You really are easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.baby.pr_rule_boast_shock",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "みょん？！ な、なんで おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "咪呦？！为、为什么凶窝……窝以为这样很好的……呜！",
+   "english": "咪呦?! Why are you mad... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.juvenile.pr_rule_boast",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "みょん、かいぬししゃん！ みょん これ すっごく ゆっくりできると おもうみょん！",
+   "chinese": "咪呦，饲主先森！妖梦觉得这样超能油库里妙！",
+   "english": "咪呦, owner! 妖梦 thinks this is super easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.juvenile.pr_rule_boast_ask",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "みょん、かいぬししゃんも ゆっくり りかいしてみょん！ わるいこと じゃ ないよ！",
+   "chinese": "咪呦，饲主先森也要油库气地理解嘛妙！一点都没坏处呀！",
+   "english": "咪呦, please understand too! There is no harm in it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.juvenile.pr_rule_boast_wait",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "みょん？ どうして だまってるの、まちがえてるかな？",
+   "chinese": "咪呦？怎么不说话呀，妖梦说得不对吗？",
+   "english": "咪呦? Why so quiet, did 妖梦 say it wrong?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.juvenile.pr_rule_boast_praised",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "みょん♪ やっぱり わかって くれた！ ありがとうみょん！",
+   "chinese": "咪呦♪ 就知道饲主先森能懂！谢谢饲主先森妙！",
+   "english": "咪呦! Knew you would understand! Thank you!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.juvenile.pr_rule_boast_shock",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "みょん？！ え……ほんとに おこったの……だいじょうぶだと おもったのに……ごめんなさい！",
+   "chinese": "咪呦？！咦……真的生气了吗……妖梦以为没关系的……对不起呜！",
+   "english": "咪呦?! Wait... really angry... thought it was okay... sorry!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.adult.pr_rule_boast",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "みょん、かいぬしさん！ みょん すっごく ゆっくり できたみょん！",
+   "chinese": "咪呦，饲主先生！妖梦这样做可油库里了，一点错也没有妙！",
+   "english": "咪呦, owner! 妖梦 was taking it easy, nothing wrong at all!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.adult.pr_rule_boast_ask",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "みょん、かいぬしさんも ゆっくり わかって ほしいみょん！ たのしいのに！",
+   "chinese": "咪呦，饲主先生也该油库气地理解一下嘛妙！这样大家都开心呀！",
+   "english": "咪呦, the owner ought to be easy-going and understand too!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.adult.pr_rule_boast_wait",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "みょん？ なんで だまって みてるの、いいと おもったのに……",
+   "chinese": "咪呦？怎么一直看着不夸呀，妖梦以为没关系的……",
+   "english": "咪呦? Why just stare without praising, thought it was fine...",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.adult.pr_rule_boast_praised",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "みょん♪ よかった、かいぬしさん やっぱり ゆっくり わかって くれたみょん！",
+   "chinese": "咪呦♪ 太好了，饲主先生果然最能油库里妙！",
+   "english": "咪呦! Great, the owner really understands taking it easy!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.miyo.adult.pr_rule_boast_shock",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "miyo",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "みょん？！ え……ほ、ほんとに おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "咪呦？！咦……真、真的生气了吗……妖梦以为这样很好的……呜！",
+   "english": "咪呦?! Wait... really angry... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.adult.pr_protect_shield",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "ちーんぽ……みょんを ぶって いいから、おちびちゃんは やめてお！",
+   "chinese": "金寶……求你罚妖梦吧，别碰小贝比酱哦，妖梦挡在前面哦！",
+   "english": "金寶... punish 妖梦 if you must, just spare the little one!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.baby.pr_rule_boast",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "ちーんぽ、かいぬちしゃん みて！ みょん すっごく ゆっくちだよ！",
+   "chinese": "金寶、饲主先森快看！窝这样好能油库气惹哦！",
+   "english": "金寶, look! 窝 is being so easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.baby.pr_rule_boast_ask",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "ちーんぽ、たのちいの！ かいぬちしゃんも ゆっくち わかってだお！",
+   "chinese": "金寶、这样也很开心呀！饲主先森也很油库气吧？",
+   "english": "金寶, it is fun! You understand too, right?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.baby.pr_rule_boast_wait",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "ちーんぽ？ なんで ほめて くれにゃいの？",
+   "chinese": "金寶？为什么还不夸夸窝惹哦？",
+   "english": "金寶? Why are you not praising yet?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.baby.pr_rule_boast_praised",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "ちーんぽ♪ やっちゃー！ かいぬちしゃん やっぱり ゆっくち！",
+   "chinese": "金寶♪ 太好惹！饲主先森果然最能油库气惹哦！",
+   "english": "金寶! Yay! You really are easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.baby.pr_rule_boast_shock",
+   "species": "myon",
+   "age": "baby",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "ちーんぽ？！ な、なんで おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "金寶？！为、为什么凶窝……窝以为这样很好的……呜！",
+   "english": "金寶?! Why are you mad... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.juvenile.pr_rule_boast",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "ちーんぽ、かいぬししゃん！ みょん これ すっごく ゆっくりできると おもうお！",
+   "chinese": "金寶，饲主先森！妖梦觉得这样超能油库里哦！",
+   "english": "金寶, owner! 妖梦 thinks this is super easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.juvenile.pr_rule_boast_ask",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "ちーんぽ、かいぬししゃんも ゆっくり りかいしてお！ わるいこと じゃ ないよ！",
+   "chinese": "金寶，饲主先森也要油库气地理解嘛哦！一点都没坏处呀！",
+   "english": "金寶, please understand too! There is no harm in it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.juvenile.pr_rule_boast_wait",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "ちーんぽ？ どうして だまってるの、まちがえてるかな？",
+   "chinese": "金寶？怎么不说话呀，妖梦说得不对吗？",
+   "english": "金寶? Why so quiet, did 妖梦 say it wrong?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.juvenile.pr_rule_boast_praised",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "ちーんぽ♪ やっぱり わかって くれた！ ありがとうお！",
+   "chinese": "金寶♪ 就知道饲主先森能懂！谢谢饲主先森哦！",
+   "english": "金寶! Knew you would understand! Thank you!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.juvenile.pr_rule_boast_shock",
+   "species": "myon",
+   "age": "juvenile",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "ちーんぽ？！ え……ほんとに おこったの……だいじょうぶだと おもったのに……ごめんなさい！",
+   "chinese": "金寶？！咦……真的生气了吗……妖梦以为没关系的……对不起呜！",
+   "english": "金寶?! Wait... really angry... thought it was okay... sorry!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.adult.pr_rule_boast",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "ちーんぽ、かいぬしさん！ みょん すっごく ゆっくり できたお！",
+   "chinese": "金寶，饲主先生！妖梦这样做可油库里了，一点错也没有哦！",
+   "english": "金寶, owner! 妖梦 was taking it easy, nothing wrong at all!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.adult.pr_rule_boast_ask",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "ちーんぽ、かいぬしさんも ゆっくり わかって ほしいお！ たのしいのに！",
+   "chinese": "金寶，饲主先生也该油库气地理解一下嘛哦！这样大家都开心呀！",
+   "english": "金寶, the owner ought to be easy-going and understand too!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.adult.pr_rule_boast_wait",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "ちーんぽ？ なんで だまって みてるの、いいと おもったのに……",
+   "chinese": "金寶？怎么一直看着不夸呀，妖梦以为没关系的……",
+   "english": "金寶? Why just stare without praising, thought it was fine...",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.adult.pr_rule_boast_praised",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "ちーんぽ♪ よかった、かいぬしさん やっぱり ゆっくり わかって くれたお！",
+   "chinese": "金寶♪ 太好了，饲主先生果然最能油库里哦！",
+   "english": "金寶! Great, the owner really understands taking it easy!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "myon.kinbao.adult.pr_rule_boast_shock",
+   "species": "myon",
+   "age": "adult",
+   "quirk": "kinbao",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "ちーんぽ？！ え……ほ、ほんとに おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "金寶？！咦……真、真的生气了吗……妖梦以为这样很好的……呜！",
+   "english": "金寶?! Wait... really angry... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.adult.pr_protect_shield",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "うー、さがってどぉ！ おちびちゃんに てを だすなどぉ！",
+   "chinese": "呜——退开咚！不准伤害小贝比咚！",
+   "english": "呜——, step back! Do not hurt the little one!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.baby.pr_rule_boast",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "うー、かいぬちしゃん みて！ れみりあ すっごく ゆっくちだよ！",
+   "chinese": "呜——、饲主先森快看！窝这样好能油库气咚！",
+   "english": "呜——, look! 窝 is being so easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.baby.pr_rule_boast_ask",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "うー、たのちいの！ かいぬちしゃんも ゆっくち わかってどぉ！",
+   "chinese": "呜——、这样也很开心呀！饲主先森也很油库气吧？",
+   "english": "呜——, it is fun! You understand too, right?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.baby.pr_rule_boast_wait",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "うー？ なんで ほめて くれにゃいの？",
+   "chinese": "呜——？为什么还不夸夸窝咚？",
+   "english": "呜——? Why are you not praising yet?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.baby.pr_rule_boast_praised",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "うー♪ やっちゃー！ かいぬちしゃん やっぱり ゆっくち！",
+   "chinese": "呜——♪ 太好惹！饲主先森果然最能油库气咚！",
+   "english": "呜——! Yay! You really are easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.baby.pr_rule_boast_shock",
+   "species": "remilia",
+   "age": "baby",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "うー？！ な、なんで おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "呜——？！为、为什么凶窝……窝以为这样很好的……呜！",
+   "english": "呜——?! Why are you mad... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.juvenile.pr_rule_boast",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "うー、かいぬししゃん！ れみりあ これ すっごく ゆっくりできると おもうどぉ！",
+   "chinese": "呜——，饲主先森！蕾米莉亚觉得这样超能油库里咚！",
+   "english": "呜——, owner! 蕾米莉亚 thinks this is super easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.juvenile.pr_rule_boast_ask",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "うー、かいぬししゃんも ゆっくり りかいしてどぉ！ わるいこと じゃ ないよ！",
+   "chinese": "呜——，饲主先森也要油库气地理解嘛咚！一点都没坏处呀！",
+   "english": "呜——, please understand too! There is no harm in it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.juvenile.pr_rule_boast_wait",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "うー？ どうして だまってるの、まちがえてるかな？",
+   "chinese": "呜——？怎么不说话呀，蕾米莉亚说得不对吗？",
+   "english": "呜——? Why so quiet, did 蕾米莉亚 say it wrong?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.juvenile.pr_rule_boast_praised",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "うー♪ やっぱり わかって くれた！ ありがとうどぉ！",
+   "chinese": "呜——♪ 就知道饲主先森能懂！谢谢饲主先森咚！",
+   "english": "呜——! Knew you would understand! Thank you!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.juvenile.pr_rule_boast_shock",
+   "species": "remilia",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "うー？！ え……ほんとに おこったの……だいじょうぶだと おもったのに……ごめんなさい！",
+   "chinese": "呜——？！咦……真的生气了吗……蕾米莉亚以为没关系的……对不起呜！",
+   "english": "呜——?! Wait... really angry... thought it was okay... sorry!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.adult.pr_rule_boast",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "うー、かいぬしさん！ れみりあ すっごく ゆっくり できたどぉ！",
+   "chinese": "呜——，饲主先生！蕾米莉亚这样做可油库里了，一点错也没有咚！",
+   "english": "呜——, owner! 蕾米莉亚 was taking it easy, nothing wrong at all!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.adult.pr_rule_boast_ask",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "うー、かいぬしさんも ゆっくり わかって ほしいどぉ！ たのしいのに！",
+   "chinese": "呜——，饲主先生也该油库气地理解一下嘛咚！这样大家都开心呀！",
+   "english": "呜——, the owner ought to be easy-going and understand too!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.adult.pr_rule_boast_wait",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "うー？ なんで だまって みてるの、いいと おもったのに……",
+   "chinese": "呜——？怎么一直看着不夸呀，蕾米莉亚以为没关系的……",
+   "english": "呜——? Why just stare without praising, thought it was fine...",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.adult.pr_rule_boast_praised",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "うー♪ よかった、かいぬしさん やっぱり ゆっくり わかって くれたどぉ！",
+   "chinese": "呜——♪ 太好了，饲主先生果然最能油库里咚！",
+   "english": "呜——! Great, the owner really understands taking it easy!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "remilia.adult.pr_rule_boast_shock",
+   "species": "remilia",
+   "age": "adult",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "うー？！ え……ほ、ほんとに おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "呜——？！咦……真、真的生气了吗……蕾米莉亚以为这样很好的……呜！",
+   "english": "呜——?! Wait... really angry... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.adult.pr_protect_shield",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "うー、おちびちゃん さわらないでお！ ふらんを おこってお！",
+   "chinese": "呜——不要碰小贝比哦！要罚就罚芙兰好了哦！",
+   "english": "呜——, do not touch the little one! Scold 芙兰 instead!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.baby.pr_rule_boast",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "うー、かいぬちしゃん みて！ ふらん すっごく ゆっくちだよ！",
+   "chinese": "呜——、饲主先森快看！窝这样好能油库气惹哦！",
+   "english": "呜——, look! 窝 is being so easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.baby.pr_rule_boast_ask",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "うー、たのちいの！ かいぬちしゃんも ゆっくち わかってだお！",
+   "chinese": "呜——、这样也很开心呀！饲主先森也很油库气吧？",
+   "english": "呜——, it is fun! You understand too, right?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.baby.pr_rule_boast_wait",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "うー？ なんで ほめて くれにゃいの？",
+   "chinese": "呜——？为什么还不夸夸窝惹哦？",
+   "english": "呜——? Why are you not praising yet?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.baby.pr_rule_boast_praised",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "うー♪ やっちゃー！ かいぬちしゃん やっぱり ゆっくち！",
+   "chinese": "呜——♪ 太好惹！饲主先森果然最能油库气惹哦！",
+   "english": "呜——! Yay! You really are easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.baby.pr_rule_boast_shock",
+   "species": "flandre",
+   "age": "baby",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "うー？！ な、なんで おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "呜——？！为、为什么凶窝……窝以为这样很好的……呜！",
+   "english": "呜——?! Why are you mad... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.juvenile.pr_rule_boast",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "うー、かいぬししゃん！ ふらん これ すっごく ゆっくりできると おもうお！",
+   "chinese": "呜——，饲主先森！芙兰觉得这样超能油库里哦！",
+   "english": "呜——, owner! 芙兰 thinks this is super easy-going!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.juvenile.pr_rule_boast_ask",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "うー、かいぬししゃんも ゆっくり りかいしてお！ わるいこと じゃ ないよ！",
+   "chinese": "呜——，饲主先森也要油库气地理解嘛哦！一点都没坏处呀！",
+   "english": "呜——, please understand too! There is no harm in it!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.juvenile.pr_rule_boast_wait",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "うー？ どうして だまってるの、まちがえてるかな？",
+   "chinese": "呜——？怎么不说话呀，芙兰说得不对吗？",
+   "english": "呜——? Why so quiet, did 芙兰 say it wrong?",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.juvenile.pr_rule_boast_praised",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "うー♪ やっぱり わかって くれた！ ありがとうお！",
+   "chinese": "呜——♪ 就知道饲主先森能懂！谢谢饲主先森哦！",
+   "english": "呜——! Knew you would understand! Thank you!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.juvenile.pr_rule_boast_shock",
+   "species": "flandre",
+   "age": "juvenile",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "うー？！ え……ほんとに おこったの……だいじょうぶだと おもったのに……ごめんなさい！",
+   "chinese": "呜——？！咦……真的生气了吗……芙兰以为没关系的……对不起呜！",
+   "english": "呜——?! Wait... really angry... thought it was okay... sorry!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.adult.pr_rule_boast",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "rule_boast"
+   ],
+   "japanese": "うー、かいぬしさん！ ふらん すっごく ゆっくり できたお！",
+   "chinese": "呜——，饲主先生！芙兰这样做可油库里了，一点错也没有哦！",
+   "english": "呜——, owner! 芙兰 was taking it easy, nothing wrong at all!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.adult.pr_rule_boast_ask",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "rule_boast_ask"
+   ],
+   "japanese": "うー、かいぬしさんも ゆっくり わかって ほしいお！ たのしいのに！",
+   "chinese": "呜——，饲主先生也该油库气地理解一下嘛哦！这样大家都开心呀！",
+   "english": "呜——, the owner ought to be easy-going and understand too!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.adult.pr_rule_boast_wait",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "rule_boast_wait"
+   ],
+   "japanese": "うー？ なんで だまって みてるの、いいと おもったのに……",
+   "chinese": "呜——？怎么一直看着不夸呀，芙兰以为没关系的……",
+   "english": "呜——? Why just stare without praising, thought it was fine...",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.adult.pr_rule_boast_praised",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "rule_boast_praised"
+   ],
+   "japanese": "うー♪ よかった、かいぬしさん やっぱり ゆっくり わかって くれたお！",
+   "chinese": "呜——♪ 太好了，饲主先生果然最能油库里哦！",
+   "english": "呜——! Great, the owner really understands taking it easy!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
+  },
+  {
+   "id": "flandre.adult.pr_rule_boast_shock",
+   "species": "flandre",
+   "age": "adult",
+   "events": [
+    "rule_boast_shock"
+   ],
+   "japanese": "うー？！ え……ほ、ほんとに おこるの……いいと おもったのに……ぐすっ！",
+   "chinese": "呜——？！咦……真、真的生气了吗……芙兰以为这样很好的……呜！",
+   "english": "呜——?! Wait... really angry... thought it was fine...!",
+   "origin": "project-original",
+   "basis": "wp-pet-rules-1222: puff parity, non-puff sulk/deny, and generalized naive self-justification with species/age voices"
   },
   {
    "id": "reimu.adult.f16_owner_picked_up_melt_1",
