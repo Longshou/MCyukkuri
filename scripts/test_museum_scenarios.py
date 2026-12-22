@@ -415,9 +415,9 @@ class RainMotionFaults(unittest.TestCase):
         self.assertEqual([fault[:2] for fault in self.faults(rows, 1)[0]],
                          [('second', 1), ('second', 2), ('second', 3), ('second', 4)])
 
-    def test_a_run_clip_on_a_standing_body_is_a_fault(self):
-        rows = [self.state(t, 100.0, -.1, 'run') for t in range(5)]
-        self.assertEqual(self.faults(rows, 3)[1], [('second', 3), ('second', 4)])
+    def test_a_run_clip_past_the_gait_rules_three_still_ticks_is_a_fault(self):
+        rows = [self.state(t, 100.0, -.1, 'run') for t in range(6)]
+        self.assertEqual(self.faults(rows, 3)[1], [('second', 4), ('second', 5)])
 
 
 class CarrionG6SceneAndVerifier(unittest.TestCase):

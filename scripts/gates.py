@@ -184,7 +184,7 @@ PY_TEST_EXTRA = {
     'test_player_video.py': ('scripts/preview.py',),
     'test_presentation.py': ('scripts/presentation_atoms_data.py', 'scripts/presentation_fit.py', 'scripts/face_catalog_data.py'),
     'test_smoke_end_post.py': ('scripts/museum_scenarios.py',),
-    'test_museum_scenarios.py': ('scripts/museum_dsl.py', 'scripts/museum_fields.py'),
+    'test_museum_scenarios.py': ('scripts/museum_dsl.py', 'scripts/museum_fields.py', 'scripts/museum_scenarios_parts/'),
     'test_face_part_impact.py': ('scripts/asset_index.py', 'scripts/check_face_parts.py', 'scripts/face_catalog_data.py',
                                  'scripts/presentation_fit.py'),
     'test_motion_diff.py': ('scripts/motion_gate.py',),
