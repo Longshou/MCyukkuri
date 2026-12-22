@@ -1624,11 +1624,11 @@ add('frail_gait', 'body', '重伤爬着去吃，饿虚弱的够不到高处', '�
     '左：生命3/10的灵梦离苹果5格，改用爬行走过去吃。中：营养5的虚弱灵梦只有两格高石柱顶上有苹果（它不再蹦跳，上不去），身边地面另有一个，看它改去吃地面的那个',
     '约 1 分钟', [
         yk('reimu', -10, 0, 'weak', label='生命3·爬行', nutrition=40, energy=95, uuid=_FG['weak'], lead=True),
-        item('minecraft:apple', 1, -7, 0, 'weak_food'),
         yk('reimu', -10, 8, 'gap', label='营养5·虚弱', nutrition=5, energy=95, uuid=_FG['gap']),
         block(-5, 0, 8, 'minecraft:stone'), block(-5, 1, 8, 'minecraft:stone'), item('minecraft:apple', 1, -5, 8, 'gap_food', dy=2.05),
         item('minecraft:apple', 1, -13, 11, 'gap_ground'),],
-    late=[set_status('weak', 'health.health', 3)],
+    # The apple is put down once it is hurt, or it walks over and eats it before there is anything to crawl for.
+    late=[set_status('weak', 'health.health', 3), item('minecraft:apple', 1, -5, 0, 'weak_food')],
     env=DAY, vantage=(0, 16), reads=[(f'读{n}', f'yukkuri status {sel(n)} raw') for n in ('weak', 'gap')])
 
 

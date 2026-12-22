@@ -2097,6 +2097,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         }
         int priority = Math.max(priorityFloor, basePriority);
         boolean owner = !beat && ownerLine() && !urgent;
+        // The grunt of a full mouth is over once the mouth is empty: the line that was waiting for it (the relish after a swallow) takes over.
+        if (!choices.isEmpty() && !actualEvent.equals("mouth_muffle") && muffledRunning(now)) interruptSpeech();
         if (choices.isEmpty() || !owner && !admitSpeech(now, priority, urgent, mode)) return said(outcome, false);
         List<String> order = DialogueStyle.forRelation(style == null ? speechStyleOrder() : List.of(style, "plain"), relation);
         var line = NativeDialogue.select(
@@ -2129,6 +2131,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         speechTiming.begin(now, duration, priority);
         showSpeech(actualEvent, line.key(), tier, now);
         return said(outcome, true);
+    }
+
+    private boolean muffledRunning(long now) {
+        var line = now < speechTiming.end() ? NativeDialogue.byKey(getDialogueKey()) : null;
+        return line != null && line.events().contains("mouth_muffle");
     }
 
     private void showSpeech(String event, String key, String tier, long now) {

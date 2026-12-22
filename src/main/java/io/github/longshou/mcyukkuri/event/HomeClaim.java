@@ -175,7 +175,7 @@ public final class HomeClaim {
         if (better == null) return null;
         boolean bed = level.getBlockEntity(better) instanceof CareBlockEntity;
         var members = bed ? List.of(e) : family(e);
-        boolean ok = bed ? !e.family().tendsUnweaned()
+        boolean ok = bed ? movesInto(e, (CareBlockEntity) level.getBlockEntity(better))
                 : wholeHousehold(level, members) && members.stream().noneMatch(ParentCarry::needsCarry);
         return ok ? better : null;
     }
@@ -203,6 +203,16 @@ public final class HomeClaim {
         BlockPos stand=locate(e,e.blockPosition());
         return stand!=null && begin(level,members,stand,player,false,false)!=null;
     }
+    /** The grade of the bed it has now; 1 with none. */
+    private static int homeGrade(YukkuriEntity e, ServerLevel level) {
+        var current=e.life().home();
+        return current!=null&&current.dimension().equals(level.dimension())
+                &&level.hasChunkAt(current.pos())&&level.getBlockEntity(current.pos()) instanceof CareBlockEntity bed?bed.grade():1;
+    }
+    /** Why this adult would take the bed for itself: it is better than what it has, and no unweaned young keeps it where it is. */
+    private static boolean movesInto(YukkuriEntity e, CareBlockEntity bed) {
+        return !e.family().tendsUnweaned() && bed.grade()>homeGrade(e,(ServerLevel)e.level());
+    }
     private static BlockPos betterHome(YukkuriEntity e, ServerLevel level, Player player) {
         var personality=e.life().personality();
         LivingEntity human=player!=null&&player.isAlive()&&!player.isSpectator()&&e.hasLineOfSight(player)?player:null;
@@ -212,9 +222,7 @@ public final class HomeClaim {
         double greed=.45*personality.boldness()/100+.35*(1-personality.friendliness()/100.0)
                 +.20*SocialDisposition.confidence(contact.esteem())-.55*contact.wariness();
         if(greed<.38 || human!=null&&e.distanceToSqr(human)<36&&personality.temperament().is(Gate.PATIENT)) return null;
-        var current=e.life().home();
-        int grade=current!=null&&current.dimension().equals(level.dimension())
-                &&level.hasChunkAt(current.pos())&&level.getBlockEntity(current.pos()) instanceof CareBlockEntity bed?bed.grade():1;
+        int grade=homeGrade(e,level);
         var origin=e.blockPosition();
         BlockPos best=null; double score=0;
         for(var pos:BlockPos.betweenClosed(origin.offset(-8,-2,-8),origin.offset(8,2,8))) {
@@ -366,8 +374,9 @@ public final class HomeClaim {
         }
     }
     private static void declare(ServerLevel level, Claim c, YukkuriEntity first, List<YukkuriEntity> alive) {
-        if(c.occupation && level.getBlockEntity(c.site.pos()) instanceof CareBlockEntity) {
-            if(!first.life().assignHome(c.site)) {
+        if(c.occupation && level.getBlockEntity(c.site.pos()) instanceof CareBlockEntity bed) {
+            // It may have been given a home, or young to nurse there, while walking over: then it has no reason left.
+            if(!movesInto(first,bed) || !first.life().assignHome(c.site)) {
                 finish(level,HomeClaimData.get(level),c,alive,"occupation_refused");
                 return;
             }
