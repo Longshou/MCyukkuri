@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -54,8 +55,8 @@ public final class ExpeditionDrive extends DriveGoal {
     private static final double APPROACH_DISTANCE = 16;
     /** The rally is a call to someone, ahead of ambient chatter ({@link Facts#priority}). */
     private static final int CALL_PRIORITY = 2;
-    /** Joins accepts a caller within 10 blocks; the call carries at least 9 blocks in the open to any ear. */
-    private static final double JOIN_REACH = 10;
+    /** How near a companion still answers a rally: one who heard it on a stroll of her own may be some steps further off before she turns. */
+    private static final double JOIN_REACH = 16;
     /** How long after the rally a party still counts as setting out, for kin who were busy when it was called. */
     private static final int SEE_OFF_TICKS = 240;
     /** One look to a side: long enough to turn there and take in what is in view. */
@@ -79,9 +80,9 @@ public final class ExpeditionDrive extends DriveGoal {
     /** The call this body last saw off from the side (its caller and the tick she spoke): one see-off per call. */
     private UUID sentOffCaller;
     private long sentOffAt = -1;
-    /** The tick this captain's rally was spoken (-1: none) and whether it was voiced; a hearer perceives it, nothing is delivered to her. */
+    /** The tick this captain's rally was spoken (-1: none) and who saw or heard it then: a call once heard stays heard while it is open. */
     private long rallyAt = -1;
-    private boolean rallySpoken;
+    private Set<UUID> rallyWitnesses = Set.of();
     /** The tick this captain reached home; members who still follow her see it and come home themselves. */
     private long homeAt = -1;
     private boolean catchingUp;
@@ -413,7 +414,7 @@ public final class ExpeditionDrive extends DriveGoal {
 
     private boolean answers(YukkuriEntity caller) {
         var unready = unready();
-        if (unready == null && body.distanceToSqr(caller) > 100) unready = "out_of_reach";
+        if (unready == null && body.distanceToSqr(caller) > JOIN_REACH * JOIN_REACH) unready = "out_of_reach";
         if (unready == null && !body.life().canRecognize(caller)) unready = "unrecognized_caller";
         if (unready != null) return false;
         var relation = body.life().personality().relation(caller.getUUID());
@@ -476,10 +477,9 @@ public final class ExpeditionDrive extends DriveGoal {
         sightings.values().removeIf(memory -> current - memory.seenAt > ExpeditionRecruit.RECENT);
     }
 
-    /** Within the call's open-air hearing, in line of sight and inside joins' reach: the companion hears this call. */
+    /** Within the call's open-air hearing and in line of sight: the companion hears this call. */
     private boolean canCall(YukkuriEntity peer) {
-        double d2 = body.distanceToSqr(peer);
-        return d2 <= JOIN_REACH * JOIN_REACH && d2 <= CALL_REACH * CALL_REACH && body.hasLineOfSight(peer);
+        return body.distanceToSqr(peer) <= CALL_REACH * CALL_REACH && body.hasLineOfSight(peer);
     }
 
     private ExpeditionRecruit.Sighting chosenSighting() {
@@ -572,8 +572,8 @@ public final class ExpeditionDrive extends DriveGoal {
 
     private void recruit(boolean spoken) {
         rallyAt = now();
-        rallySpoken = spoken;
-        GameplayLog.event(body, "explore", "rally listeners={} destination={}", witnesses(spoken).size(), waypoint);
+        rallyWitnesses = witnesses(spoken).stream().map(w -> w.body().getUUID()).collect(Collectors.toSet());
+        GameplayLog.event(body, "explore", "rally listeners={} destination={}", rallyWitnesses.size(), waypoint);
     }
 
     private void noteDeparture(boolean spoken) {
@@ -581,10 +581,11 @@ public final class ExpeditionDrive extends DriveGoal {
             witness.body().family().headcount().sawOut(body);
     }
 
-    /** Whether this body, hearing or seeing {@code caller}'s fresh rally, would take it in (the join and the see-off share this). */
+    /** Whether this body took in {@code caller}'s fresh rally, or sees her now (the join and the see-off share this). */
     private boolean perceivesCall(YukkuriEntity caller) {
-        var via = Senses.perceives(body, caller.getEyePosition(), null, Cue.COMPANION_CALL);
-        return via != null && (via == Senses.Via.SAW || caller.expedition().rallySpoken && caller.expedition().calling());
+        var trip = caller.expedition();
+        return trip.calling() && trip.rallyWitnesses.contains(body.getUUID())
+                || Senses.perceives(body, caller.getEyePosition(), null, Cue.COMPANION_CALL) == Senses.Via.SAW;
     }
 
     /**
