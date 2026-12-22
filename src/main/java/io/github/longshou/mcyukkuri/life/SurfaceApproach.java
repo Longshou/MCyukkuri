@@ -704,6 +704,14 @@ public final class SurfaceApproach {
                 && y.position().subtract(at).horizontalDistance() < clear + y.getBbWidth() * .5 + .3).stream().findFirst().orElse(null);
     }
 
+    /**
+     * Where a body goes to look at a remembered point: the point itself when it can stand and route there, else (beside a nest's rim or a
+     * wall it is supported yet inside the route exclusion, or no spot at all) a stand next to it; null when there is none.
+     */
+    public static Vec3 lookStand(YukkuriEntity actor, Vec3 at) {
+        return supported(actor, at) && canApproach(actor, at) ? at : beside(actor, at, actor.getBbWidth() + .3, stand -> true);
+    }
+
     /** A supported, reachable stand around a fixed contact point, admitted by the caller's shared contact ability. */
     public static Vec3 beside(YukkuriEntity actor, Vec3 point, double distance, Predicate<Vec3> contact) {
         var candidates = new ArrayList<Vec3>();

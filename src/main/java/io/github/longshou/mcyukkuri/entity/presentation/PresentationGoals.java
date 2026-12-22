@@ -85,7 +85,7 @@ public final class PresentationGoals {
     public static final Source<Goal> HABITAT = state("habitat", e -> e.habitat().active() ? e.habitat().activity() : null);
     public static final Source<Goal> DEN_SEAL = state("den_seal", e -> e.status().reactions().threat().seal().familyActivity());
     public static final Source<Goal> INDEPENDENCE = state("independence", e -> e.independence().active() ? e.independence().activity() : null);
-    public static final Source<Goal> COMFORT_GIVER = state("comfort_giver", e -> e.woundComfort().licking() ? e.woundComfort().activity() : null);
+    public static final Source<Goal> COMFORT_GIVER = state("comfort_giver", e -> e.woundComfort().licking() ? e.woundComfort().activity() : e.woundComfort().seekActivity());
     public static final Source<Goal> FAMILY = state("family", e -> e.family().active() ? e.family().activity() : null);
     public static final ComponentSource<FamilyLife> CARRY_FLIGHT = component("carry_flight",
             (e, family) -> family.carry().flightActivity());

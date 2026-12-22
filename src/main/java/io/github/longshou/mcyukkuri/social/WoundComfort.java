@@ -27,11 +27,14 @@ import io.github.longshou.mcyukkuri.family.CareScan;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.intent.Tier;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -154,6 +157,19 @@ public final class WoundComfort implements CareGoal.Work {
     private int kinDelay;
     /** A cowed parent out of reach this long (ticks, 15 s) is a parent it lost sight of: its hesitation starts over. */
     private static final int KIN_GRACE = 300;
+    /** Where the young looks for a parent that left its sight: it turns through this many quarters, this long on each, before giving up. */
+    private static final int LOOKS = 4, LOOK_TICKS = 30;
+
+    /** A young whose hesitation ran out with its parent out of sight: on its way to where it last saw or heard her, then looking there. */
+    private static final class Seek {
+        final YukkuriEntity parent;
+        final Vec3 at, stand;
+        int walked, listened;
+        float yaw;
+        boolean listening;
+        Seek(YukkuriEntity parent, Vec3 at, Vec3 stand) { this.parent = parent; this.at = at; this.stand = stand; }
+    }
+    private Seek seek;
 
     public WoundComfort(YukkuriEntity entity) { this.entity = entity; }
 
@@ -213,6 +229,8 @@ public final class WoundComfort implements CareGoal.Work {
     public int victimId() { return licking() ? session.victim.getId() : -1; }
     public boolean helping(YukkuriEntity target) { return licking() && session.victim == target; }
     public float contactProgress() { return licking() && inContact() ? Math.min(1f, session.contact / 20f) : 0f; }
+    /** What this body shows while it looks for the parent it lost sight of (null: it is not looking). */
+    public String seekActivity() { return seek == null ? null : seek.listening ? Behaviors.CALL_LISTEN : Behaviors.SEARCH_FAMILY; }
     public String activity() { return !active() ? Behaviors.IDLE : licking()
             ? inContact()?Behaviors.COMFORT_LICK:Behaviors.CAREGIVER : Behaviors.COMFORT_RECEIVE; }
 
@@ -229,6 +247,9 @@ public final class WoundComfort implements CareGoal.Work {
         // Riding the cowed parent is never losing sight of her: keep the hesitation clock alive while carried.
         if (kinSeen != null && entity.getVehicle() != null && entity.getVehicle().getUUID().equals(kinSeen))
             kinLast = entity.level().getGameTime();
+        // Seen to be over it, she is nobody to go looking for.
+        if (kinSeen != null && entity.tickCount % PERCEIVE_EVERY == 0 && level().getEntity(kinSeen) instanceof YukkuriEntity parent
+                && needReason(parent) == null && Senses.sees(entity, parent)) kinSeen = null;
     }
 
     /** How often a hurt body looks round for a kin that has set out to lick it. */
@@ -498,14 +519,118 @@ public final class WoundComfort implements CareGoal.Work {
     /** Kin hear the last words: the next planning tick looks at the dying one (a dying body lasts only ~80 ticks). */
     public void noticeDying() { noticeNow(); }
 
-    @Override public boolean canContinue() { return groundLicking() && valid(); }
+    @Override public boolean canContinue() { return seek != null ? unableReason(entity) == null : groundLicking() && valid(); }
 
     @Override public List<Desire> offers() {
         if (active()) return canContinue() ? List.of(offer(session.victim)) : List.of();
         if (cooldown > 0 || unableReason(entity) != null) return List.of();
-        return scan.nearby(entity, NOTICE_RANGE, SCAN_TICKS + Math.floorMod(entity.getId(), 20),
+        var found = scan.nearby(entity, NOTICE_RANGE, SCAN_TICKS + Math.floorMod(entity.getId(), 20),
                 other -> other != entity && needReason(other) != null && whyNot(other) == null)
                 .stream().map(this::offer).toList();
+        var unseen = unseenParent();
+        if (unseen == null) return found;
+        var all = new ArrayList<>(found);
+        var at = remembered(unseen.getUUID());
+        all.add(Desire.offer("care", "seek_parent", unseen.getUUID(), 100 * entity.life().personality().helpProbability(true, false),
+                entity.position().distanceTo(at), Tier.ORDINARY, () -> List.of(entity.blockPosition(), BlockPos.containing(at)),
+                () -> "seek_parent target=" + unseen.getUUID()));
+        return all;
+    }
+
+    /** Where this young last saw or heard {@code id}, from its own memory (null: nowhere it could go). */
+    private Vec3 remembered(UUID id) {
+        var memory = entity.component(YukkuriComponents.COMPANION_MEMORY);
+        var entry = memory.entry(id);
+        return memory.local(entry) ? entry.lastPos() : null;
+    }
+
+    /**
+     * The cowed parent it has made up its mind to go to and cannot see: its hesitation has run out, not so long ago that the moment has
+     * passed. Where she is now it does not know.
+     */
+    private YukkuriEntity unseenParent() {
+        if (kinSeen == null || kinDelay < 0 || entity.family().adult() || entity.kinWitness().active()) return null;
+        long due = kinSeenAt + kinDelay, now = level().getGameTime();
+        if (now < due || now - Math.max(due, kinLast) > KIN_GRACE || remembered(kinSeen) == null) return null;
+        if (!(level().getEntity(kinSeen) instanceof YukkuriEntity parent) || !parent.isAlive() || kinReason(parent) != null
+                || Senses.sees(entity, parent)) return null;
+        // Already in earshot with something holding it back, there is nothing to look for: it waits where it is.
+        return entity.component(YukkuriComponents.COMPANION_MEMORY).current(kinSeen) && heldBack(parent) != null ? null : parent;
+    }
+
+    /** Why this young, perceiving the parent it decided on, does not set out to press to it now (null: it may). */
+    private String heldBack(YukkuriEntity parent) {
+        if (needReason(parent) == null) return "no_need";
+        String why = victimReason(parent, false);
+        if (why == null) why = chastenedReason(parent, false);
+        return why == null && ownErrand(parent) ? "victim_command" : why;
+    }
+
+    private boolean startSeek(YukkuriEntity parent) {
+        if (active() || seek != null) return false;
+        var at = remembered(parent.getUUID());
+        var stand = SurfaceApproach.lookStand(entity, at);
+        seek = new Seek(parent, at, stand == null ? at : stand);
+        entity.social().stop();
+        if (entity.family().yieldsToComfort()) entity.family().stop();
+        // One it hears right beside it needs no setting out after.
+        if (!entity.component(YukkuriComponents.COMPANION_MEMORY).current(parent.getUUID())) entity.speak("kin_comfort_come");
+        GameplayLog.event(entity, "kin", "comfort seek child={} parent={} last_at={}", entity.getId(), parent.getId(), GameplayLog.at(at));
+        return true;
+    }
+
+    /** Walk to the last place, then look and listen all round; perceiving her there, or on the way, ends the search. */
+    private void tickSeek() {
+        var s = seek;
+        var memory = entity.component(YukkuriComponents.COMPANION_MEMORY);
+        memory.look(s.parent);
+        if (memory.current(s.parent.getUUID())) {
+            foundParent(s.parent);
+            return;
+        }
+        if (!s.listening) {
+            var walked = SurfaceApproach.walkResult(entity, s.stand, null, 1.0);
+            if (walked == SurfaceApproach.Result.ARRIVED || walked == SurfaceApproach.Result.BLOCKED || ++s.walked > APPROACH_LIMIT) {
+                s.listening = true;
+                s.yaw = entity.getYRot();
+                SurfaceApproach.halt(entity);
+                Performances.play(entity, "sad.search_lost_parent", Facts.of("lost_parent"));
+                GameplayLog.event(entity, "kin", "comfort seek listening child={} parent={} at={} walk={}", entity.getId(), s.parent.getId(),
+                        GameplayLog.at(entity.position()), walked);
+            }
+            return;
+        }
+        SurfaceApproach.face(entity, s.yaw + 90f * (s.listened / LOOK_TICKS));
+        if (++s.listened < LOOKS * LOOK_TICKS) return;
+        endSeek();
+        kinSeen = null;
+        cooldown = FAILED_COOLDOWN;
+        Performances.play(entity, "sad.search_abandoned", Facts.of(""));
+        BirthStaging.tears(entity);
+        GameplayLog.event(entity, "kin", "comfort seek gave up child={} parent={} at={}", entity.getId(), s.parent.getId(),
+                GameplayLog.at(entity.position()));
+    }
+
+    /** It perceives her again: comfort her if she is still low and lets it, by the same reasons as any time. */
+    private void foundParent(YukkuriEntity parent) {
+        endSeek();
+        kinLast = level().getGameTime();
+        String why = heldBack(parent);
+        GameplayLog.event(entity, "kin", "comfort seek found child={} parent={} held={}", entity.getId(), parent.getId(), why == null ? "no" : why);
+        if ("no_need".equals(why)) kinSeen = null;
+        else if (why == null && begin(parent, true)) approachCowed(parent);
+        else cooldown = INTERRUPTED_COOLDOWN;
+    }
+
+    private void endSeek() {
+        seek = null;
+        SurfaceApproach.halt(entity);
+    }
+
+    private void approachCowed(YukkuriEntity parent) {
+        GameplayLog.event(entity, "kin", "comfort approach child={} parent={} waited={} course={}", entity.getId(), parent.getId(),
+                level().getGameTime() - kinSeenAt, parent.mind().feeling().describe());
+        kinSeen = null;
     }
 
     private Desire offer(YukkuriEntity victim) {
@@ -516,6 +641,7 @@ public final class WoundComfort implements CareGoal.Work {
 
     @Override public boolean startCare(String need, YukkuriEntity found) {
         if (active()) return helping(found) && valid();
+        if ("seek_parent".equals(need)) return startSeek(found);
         scan.defer(SCAN_TICKS + entity.getRandom().nextInt(20));
         if ("chastened".equals(needReason(found))) return comeToCowedParent(found);
         float roll=entity.getRandom().nextFloat();
@@ -559,12 +685,10 @@ public final class WoundComfort implements CareGoal.Work {
                     () -> new Object[]{entity.getId(), parent.getId()});
             return false;
         }
-        long waited = now - kinSeenAt;
         // A refused start keeps the hesitation already served: the next scan tries again rather than waiting it all over.
         if (!begin(parent, true)) return false;
-        kinSeen = null;
         entity.speak("kin_comfort_come");
-        GameplayLog.event(entity, "kin", "comfort approach child={} parent={} waited={} course={}", entity.getId(), parent.getId(), waited, feeling.describe());
+        approachCowed(parent);
         return true;
     }
 
@@ -655,6 +779,10 @@ public final class WoundComfort implements CareGoal.Work {
 
     /** Licker side: walk up beside the hurt one without teleporting, then lick. The hurt one is held still by {@link #tickReceiver()}. */
     public void tickGoal() {
+        if (seek != null) {
+            tickSeek();
+            return;
+        }
         if (!licking() || !valid()) { stop(); return; }
         var s = session;
         var victim = s.victim;
@@ -837,6 +965,11 @@ public final class WoundComfort implements CareGoal.Work {
             var trace = new Throwable().getStackTrace();
             MCYukkuri.LOGGER.info("[comfort-debug] stop entity {} contact {} elapsed {} by {} <- {} <- {}", entity.getId(), session.contact, session.elapsed,
                     trace.length > 1 ? trace[1] : "?", trace.length > 2 ? trace[2] : "?", trace.length > 3 ? trace[3] : "?");
+        }
+        // Broken off while looking, it may take the search up again while the moment lasts.
+        if (seek != null) {
+            endSeek();
+            cooldown = INTERRUPTED_COOLDOWN;
         }
         if (session == null) return;
         if (!session.ended) {
