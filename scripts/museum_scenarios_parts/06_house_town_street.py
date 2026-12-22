@@ -2464,12 +2464,21 @@ def _wake_check(window):
             return f'Pet {pet} must be asleep before the calls, got no sleep begin'
     faces = {}
     for pet in (_wake_t, _wake_b):
-        woke = rows(pet, r'woke by=owner_scold wake_face=\w+')
+        woke = rows(pet, r'woke by=owner_scold wake_face=\w+ groggy_ticks=\d+ groggy_speed=[\d.]+')
         if len(woke) != 1:
             return f'Pet {pet} must be woken once by the scold, got {[m[2] for _, m in woke]}'
         faces[pet] = _field(woke[0][1][2], 'wake_face')
     if faces[_wake_t] != 'startle' or faces[_wake_b] != 'grumpy':
         return f'The timid sleeper wakes startled and the bold one grumpy, got {faces}'
+    timid_woke = rows(_wake_t, r'woke by=owner_scold wake_face=startle groggy_ticks=(\d+) groggy_speed=([\d.]+)')[0]
+    bold_woke = rows(_wake_b, r'woke by=owner_scold wake_face=grumpy groggy_ticks=(\d+) groggy_speed=([\d.]+)')[0]
+    if int(_field(timid_woke[1][2], 'groggy_ticks')) < 16 or float(_field(timid_woke[1][2], 'groggy_speed')) >= 0.9:
+        return f'The timid deep sleeper must wake groggy and slowed, got {timid_woke[1][2]}'
+    if int(_field(bold_woke[1][2], 'groggy_ticks')) != 0 or float(_field(bold_woke[1][2], 'groggy_speed')) != 1.0:
+        return f'The bold sleeper must snap awake without grogginess, got {bold_woke[1][2]}'
+    landed = rows(_wake_t, r'groggy ended scold_landed after=\d+')
+    if len(landed) != 1 or landed[0][0] <= timid_woke[0]:
+        return f'The scold must land on the timid sleeper only after its groggy window, got woke={timid_woke[0]} landed={landed}'
     if rows(_wake_t, r'end source=fatigue[^\n]*cause=rested'):
         return 'The timid sleeper must wake by the scold, not by finishing its sleep'
     if not rows(_wake_t, r'action=cmd_come reason=unheard'):
@@ -2482,7 +2491,7 @@ def _wake_check(window):
 
 
 add('pet_wake_scold', 'town', '大声训斥叫醒睡着的宠物', '大声训斥叫醒睡着的宠物',
-    '三只自家宠物睡在你 8 格外。对睡着的它选「过来」没有任何反应；对它「训斥」则把它吵醒：胆小的惊得睁眼、怕得发抖，胆大的皱眉嘟囔、迷迷糊糊；隔着三格厚的墙的那只，喊也好骂也好都听不见，继续睡。',
+    '三只自家宠物睡在你 8 格外。对睡着的它选「过来」没有任何反应；对它「训斥」则把它吵醒：胆小的惊得睁眼、先迷糊放慢一阵再落回训斥，胆大的皱眉嘟囔、直接清醒；隔着三格厚的墙的那只，喊也好骂也好都听不见，继续睡。',
     '约 30 秒', [
         *_call_court, box(-6, 0, -9, -4, 3, 1, 'minecraft:stone_bricks'),
         yk('reimu', 0, 4, 'wake_timid', uuid=uid('pet_wake_scold', 'timid'), lead=True, boldness=15, attachment=60, energy=0, extra=_CALM),
@@ -2490,7 +2499,9 @@ add('pet_wake_scold', 'town', '大声训斥叫醒睡着的宠物', '大声训斥
         yk('reimu', -8, -4, 'wake_wall', uuid=uid('pet_wake_scold', 'wall'), boldness=50, energy=0, extra=_CALM),
         *own('wake_timid'), *own('wake_bold'), *own('wake_wall')], env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=560, commands=_wake_cmds, verify=_wake_check,
-               expect=[r'\[sleep\][^\n]*woke by=owner_scold wake_face=startle', r'\[sleep\][^\n]*woke by=owner_scold wake_face=grumpy',
+               expect=[r'\[sleep\][^\n]*woke by=owner_scold wake_face=startle groggy_ticks=[1-9]\d* groggy_speed=0\.\d+',
+                       r'\[sleep\][^\n]*groggy ended scold_landed after=\d+',
+                       r'\[sleep\][^\n]*woke by=owner_scold wake_face=grumpy groggy_ticks=0 groggy_speed=1\.0',
                        r'interaction refused; player=\S+ action=cold reason=unheard'],
                forbid=[r'\[command\][^\n]*given kind=COME']))
 
@@ -3561,8 +3572,9 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
     '③屋里帕秋莉（胆小怕主）潜行轻摸、抱起、连训再连摸看台阶回升、连问近况 4 次；'
     '④中庭脏污爱丽丝拿湿布连擦（西棚炼药锅可沾水）、喂廉价与优质粮对照挑食、取还发带；'
     '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；'
-    '⑥⑦东棚妖梦母子：当母亲面用力抓小妖梦看护崽与松手舔舐、R 盘脱下襁褓布；'
-    '⑧走北门沿北侧小径离院 24 格等约 30 秒再回院，看回家迎接与争宠和解。',
+    '⑥⑦东棚妖梦母子（母亲精力耗尽睡在东棚窝里，可大声训斥叫醒看醒后迷糊放慢）：当母亲面用力抓小妖梦看护崽与松手舔舐、R 盘脱下襁褓布；'
+    '⑧中庭西南自由成油灵梦（非自家宠物）按住 R 也可看她等待并保持距离；'
+    '⑨走北门沿北侧小径离院 24 格等约 30 秒再回院，看回家迎接与争宠和解。',
     '自由试玩，时长随意', [
         # Cottage interior props (dx -4..+2, dz -8..-4). Keep Reimu's velvet_nest and Patchouli's yukkuri_nest 1 block off all walls
         # (non-yielding headwear reach > 0.5); place Marisa's straw_nest inside the roofed west tool shed near her cobble pad.
@@ -3595,10 +3607,13 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
            boldness=68, attachment=75, friendliness=78, self_control=25, intelligence=38, nutrition=48,
            skills={'wait': 0}),
         yk('myon', 7, 2, 'sb_mother', label='⑥困倦亲油', uuid=_SB_UID['sb_mother'], yaw=90,
-           boldness=60, attachment=88, friendliness=80, self_control=68, intelligence=55, energy=32),
+           boldness=60, attachment=88, friendliness=80, self_control=68, intelligence=55, energy=0),
         yk('myon', 9, 2.2, 'sb_child', stage='child', label='⑦襁褓幼体', uuid=_SB_UID['sb_child'], yaw=90,
            boldness=35, attachment=85, friendliness=75, self_control=40, intelligence=45,
            kin=kin_of(Mother=_SB_UID['sb_mother'])),
+        # Non-owned free adult for testing wheel wait on another/unowned yukkuri (total 8 bodies).
+        yk('reimu', -5, 3, 'sb_stray', label='⑧非自家成油', uuid=uid('pet_sandbox_yard', 'stray'), yaw=0,
+           boldness=45, attachment=40, friendliness=55, self_control=60, intelligence=55),
         # Ownership, starting states, real badges, rules+secret, swaddle, and hotbar.
         *[cmd for name in _SB_NAMES for cmd in own(name)],
         _SB_PLAYER + f'yukkuri status relate {sel("sb_clingy")} @s 60',
@@ -3617,7 +3632,7 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
     spot='sandbox_yard', env=DAY, vantage=(0, 7, 180, 14, 0),
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (
         ('sb_clingy', '①灵梦'), ('sb_bold', '②魔理沙'), ('sb_timid', '③帕秋莉'), ('sb_picky', '④爱丽丝'),
-        ('sb_greedy', '⑤小橙'), ('sb_mother', '⑥妖梦母'), ('sb_child', '⑦小妖梦'))],
+        ('sb_greedy', '⑤小橙'), ('sb_mother', '⑥妖梦母'), ('sb_child', '⑦小妖梦'), ('sb_stray', '⑧非自家成油'))],
     smoke=dict(ticks=1520, commands=_sb_smoke_cmds,
                expect=[r'\[interaction\][^\n]*rub beat branch=trust_nuzzle ',
                        r'\[interaction\][^\n]*rub beat branch=trust_warm ',
@@ -3654,27 +3669,32 @@ _gripped_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scena
                  (84, f'yukkuri scenario care_click {_wheel_pet} cold'),
                  (106, f'yukkuri scenario care_click {_wheel_pet} take_accessory'),
                  (110, f'yukkuri scenario wheel_open {_wheel_pet}'),
-                 (116, f'yukkuri scenario care_click {_wheel_pet} release'),
+                 # Let the staged 21-tick take-off (7t approach + 14t lift) finish and commit while still gripped (tick 127), before releasing (tick 132).
+                 (132, f'yukkuri scenario care_click {_wheel_pet} release'),
                  # the design's one 滚动·放倒 item: on the standing pet it lays it down; past the contact pause, on the pet on its back, it rolls it
-                 (138, f'yukkuri scenario owner_at {_wheel_pet} watch'),
-                 (140, f'yukkuri scenario wheel_open {_wheel_pet}'),
-                 (142, f'yukkuri scenario care_click {_wheel_pet} wheel_lay_down'),
-                 (166, f'yukkuri scenario wheel_open {_wheel_pet}'),
-                 (168, f'yukkuri scenario care_click {_wheel_pet} wheel_lay_down'),
-                 (240, 'yukkuri scenario tool_operator leave')]
+                 (154, f'yukkuri scenario owner_at {_wheel_pet} watch'),
+                 (156, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 (158, f'yukkuri scenario care_click {_wheel_pet} wheel_lay_down'),
+                 (182, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 (184, f'yukkuri scenario care_click {_wheel_pet} wheel_lay_down'),
+                 (256, 'yukkuri scenario tool_operator leave')]
 add('wheel_gripped', 'town', '轮盘：用力抓着时的抓握盘', '轮盘：用力抓着时的抓握盘',
     '互动轮盘选「用力抓」把灵梦抓在手里：轮盘变成四个大扇区的抓握盘，正上方是「松手放下」，另有「训斥」「弹额头」「取下饰物」。依次点后三项：它一直被你抓着、没有掉下来，'
-    '饰物被取走后「取下饰物」就不再出现；最后点「松手放下」才放它回地面。随后在「管教与惩罚」里点「放倒」把它仰面放倒，趁它还躺着再开轮盘，同一项变成「滚动」，点它就把仰躺的它沿地面滚出去。',
+    '点「取下饰物」后她先看见手伸来、按性格缩身或挣扎，再被摘下并在手里露出失饰反应（饰物始终只在一处），取走后「取下饰物」就不再出现；最后点「松手放下」才放它回地面。随后在「管教与惩罚」里点「放倒」把它仰面放倒，趁它还躺着再开轮盘，同一项变成「滚动」，点它就把仰躺的它沿地面滚出去。',
     '约 15 秒', [
         *_call_court,
         yk('reimu', 0, 3, 'wheel_pet', lead=True, boldness=60, attachment=60, extra=_CALM),
         *own('wheel_pet')], env=DAY, vantage=(0, 12, 180, 20),
-    smoke=dict(ticks=280, commands=_gripped_cmds,
+    smoke=dict(ticks=300, commands=_gripped_cmds,
                expect=[r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET ', r'operation started; actor=\S+ pose=GRIP ',
                        r'\[interaction\][^\n]*wheel_open pet=\d+ mode=GRIPPED shown=release,cold,flick,take_accessory enabled=',
                        r'care result; actor=\S+ action=COLD success=true [^\n]*pose=GRIP',
                        r'care result; actor=\S+ action=FLICK success=true [^\n]*pose=GRIP',
                        r'care result; actor=\S+ action=TAKE_ACCESSORY success=true [^\n]*pose=GRIP',
+                       r'\[headwear\][^\n]*hat take start stage=approach reaction=(?:shrink|struggle|startle) approach=\d+ lift=\d+ hold=GRIP',
+                       r'\[headwear\][^\n]*hat motion=HAT_REMOVE [^\n]*hold=GRIP stage=lift',
+                       r'\[headwear\][^\n]*taken player=',
+                       r'\[headwear\][^\n]*hat take committed reaction=(?:shrink|struggle|startle) hold=GRIP',
                        r'\[interaction\][^\n]*wheel_open pet=\d+ mode=GRIPPED shown=release,cold,flick enabled=',
                        r'care result; actor=\S+ action=RELEASE success=true', r'operation ended; actor=\S+ pose=GRIP [^\n]*reason=released',
                        r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET shown=[^ \n]*\blay_down\b', r'operation started; actor=\S+ pose=SUPINE ',
