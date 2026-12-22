@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -44,6 +45,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -552,7 +554,18 @@ public final class SurfaceApproach {
      * The last leg always uses the caller's exact stand. */
     public static Vec3 dryLeg(YukkuriEntity actor, Vec3 stand) {
         if (actor.distanceToSqr(stand) <= 12 * 12) return stand;
-        var path = actor.life().dryTravelPath(Set.of(BlockPos.containing(stand)));
+        var goal = BlockPos.containing(stand);
+        var path = actor.life().dryTravelPath(Set.of(goal));
+        // A raised fixture (toilet, waterer) is not pathfindable as a ground node; route the long leg to its dry neighbours,
+        // and let the final short leg step onto the fixture itself.
+        if (path == null && !actor.level().getBlockState(goal).isPathfindable(PathComputationType.LAND)) {
+            var near = new HashSet<BlockPos>();
+            for (var dir : Direction.Plane.HORIZONTAL) {
+                var side = goal.relative(dir);
+                if (actor.life().dryStand(side)) near.add(side);
+            }
+            if (!near.isEmpty()) path = actor.life().dryTravelPath(near);
+        }
         if (path == null) return null;
         for (int i = 1; i + 1 < path.getNodeCount(); i++) {
             var node = path.getEntityPosAtNode(actor, i);

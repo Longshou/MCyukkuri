@@ -148,9 +148,11 @@ add('wall_tuck', 'forage', '贴墙收拢：辫子、翅膀、尾巴', '贴墙收
     '饿油走进一格宽的玻璃墙槽，面朝你吃槽底的苹果：看魔理沙的辫子与帽檐、灵梦的鬓发向内收，蕾米莉亚和芙兰的翅膀向下收拢；'
     '橙一开始就侧身背贴西侧玻璃朝东吃苹果，从正面隔着玻璃看它的侧面，两条尾巴离开头发向上弯成问号钩，尾尖越过头顶后部。吃完转身走出槽口去吃外面的第二个苹果时各自复原。最右边空地上的蕾米莉亚走同样的路，翅膀一直张开，作对照。',
     '约 10–20 秒', [
+        box(-12, 0, 0, 9, 1, 13, 'minecraft:air', 'replace minecraft:short_grass'),
         box(-7, 0, 0, 8, 1, 0, 'minecraft:glass'),
         box(0, 0, 0, 0, 1, 28, 'minecraft:stone_bricks'),
         *[box(x, 0, 1, x, 1, 3, 'minecraft:glass') for x in (2, 4, 6, 8, -3, -5, -7)],
+        *[box(x, 0, 4, x, 1, 11, 'minecraft:glass') for x in (4, 6)],
         *[_tuck_body(*entry) for entry in _TUCK_ROW],
         # Chen eats from where it stands: its apple lies just ahead (east), so it keeps its back against the west pane.
         *[item('minecraft:apple', 1, x + .3 if name == 'tuck_chen' else x, 2 if name == 'tuck_chen' else 1, f'{name}_inner') for _, x, name, _ in _TUCK_ROW],

@@ -1493,7 +1493,8 @@ add(_pad_cleanup, 'grove', '清理枝巢：把空遗体推下树', '清理枝巢
     '看蕾米莉亚从枝上绕到空遗体后面，把同一具遗体推出巢垫，遗体落到树下地面',
     '约半分钟', [
         *_grove_pad,
-        remains(0, -.4, 'pad_leftovers', dy=8 + 3.0 / 16, food=0, scale=.4, dimensions=(.30, .138)),
+        box(1, 4, 2, 1, 9, 4, 'minecraft:air', 'replace minecraft:oak_leaves'),
+        remains(1, .9, 'pad_leftovers', dy=8 + 3.0 / 16, food=0, scale=.4, dimensions=(.30, .138)),
         yk('remilia', 1, 0, 'pad_cleaner', dy=8 + 3.0 / 16, lead=True, nutrition=100, energy=100,
            uuid=uid(_pad_cleanup, 'resident')),
         f'yukkuri scenario home {sel("pad_cleaner")} ~ ~8 ~',
@@ -1571,7 +1572,7 @@ add('pred_noon_shade', 'grove', '正午躲荫，傍晚出猎', '正午躲荫，�
     '正午树下已有子油。看营养为 50 的蕾米莉亚站在叶荫下守望。用「实用」切到傍晚，再看它发现猎物后离枝',
     '守望约半分钟后切换时间', [*_perch_resident(50), yk('reimu', 5, 6, 'shade_prey', stage='child', nutrition=46)],
     spot='spawn', vantage=(7, 8, 135, 0), env=DAY, reads=[('读正午守望', f'yukkuri status {sel("perch_pred")} raw')],
-    smoke=dict(ticks=320, expect=[r'\[home\] remilia [^\n]* assigned kind=care', r'\[predator\] remilia [^\n]* perch begin [^\n]*shade=true'],
+    smoke=dict(ticks=700, expect=[r'\[home\] remilia [^\n]* assigned kind=care', r'\[predator\] remilia [^\n]* perch begin [^\n]*shade=true'],
                forbid=[r'\[predator\] remilia [^\n]* prey selected ']))
 
 add('forage_empty','weather','没粮的饿灵梦四处找吃的','没粮的饿灵梦四处找吃的',

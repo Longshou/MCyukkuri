@@ -1337,7 +1337,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean chooseProwl() {
         if (!hungry() || order() == Order.RETURN || !dryLanded() || spent() && animal.life().wantsRest()) return false;
         var spot = spent() ? prowlRestSpot() : LandRandomPos.getPos(animal, PROWL_RADIUS, 3);
-        if (spot == null) return false;
+        if (spot == null || !SurfaceApproach.canApproach(animal, spot)) return false;
         destination = spot; prowlPause = 0;
         task = Task.PROWL;
         return true;

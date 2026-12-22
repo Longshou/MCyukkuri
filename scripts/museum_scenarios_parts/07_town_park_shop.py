@@ -535,14 +535,14 @@ add('bully_strike', 'park', '蛮横的成体魔理沙欺负孩子灵梦（无布
     reads=[('读魔理沙', f'yukkuri status {sel("bully_thief")} raw'),
            ('读小灵梦', f'yukkuri status {sel("bully_victim")} raw')])
 
-# GroupInteractionGoal.space() allows bouts to start only in the centre cell of the 3x3 pen. Both actors therefore
-# start the bout within 0.71 blocks of the diamond at (8.5, 9.5), inside the adult's 0.975-block mouth reach.
+# GroupInteractionGoal.space() requires a 1-cell dry margin around the actor. A 5x5 interior gives a 3x3 inner zone
+# so the pair can retry after a missed escalation roll without wandering permanently against a fence.
 _TREASURE_PEN = [
     box(-2, 0, 3, 18, 3, 15, 'minecraft:air'),
-    box(6, 0, 7, 10, 0, 7, 'minecraft:oak_fence'),
-    box(6, 0, 11, 10, 0, 11, 'minecraft:oak_fence'),
-    box(6, 0, 7, 6, 0, 11, 'minecraft:oak_fence'),
-    box(10, 0, 7, 10, 0, 11, 'minecraft:oak_fence'),
+    box(5, 0, 6, 11, 0, 6, 'minecraft:oak_fence'),
+    box(5, 0, 12, 11, 0, 12, 'minecraft:oak_fence'),
+    box(5, 0, 6, 5, 0, 12, 'minecraft:oak_fence'),
+    box(11, 0, 6, 11, 0, 12, 'minecraft:oak_fence'),
     block(8, 0, 16, 'minecraft:stone_bricks'),
     block(8, 1, 16, 'minecraft:stone_bricks'),
 ]

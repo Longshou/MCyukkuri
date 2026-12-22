@@ -24,7 +24,10 @@ final class KeptLook {
 
     /** Looks over {@code beside} (the kept things now at hand, by id and place); the places of remembered ones found gone from the world. */
     List<Vec3> lookOver(YukkuriEntity body, Map<UUID, Vec3> beside) {
-        if (!Senses.awake(body)) return List.of();
+        if (!Senses.awake(body)) {
+            kept.replaceAll((id, seen) -> seen.inView() ? new Seen(seen.at(), false) : seen);
+            return List.of();
+        }
         var level = (ServerLevel) body.level();
         for (var entry : beside.entrySet())
             kept.put(entry.getKey(), new Seen(entry.getValue(), Senses.sees(body, entry.getValue(), (BlockPos) null, null)));

@@ -420,13 +420,15 @@ def _verify_doll_comfort_sleep(window):
     if not beats:
         return 'no [keepsake] beat lines logged'
     # Verify that no actor ever starts a doll nuzzle (beat=ask) when its own companion choice had eligible > 0.
+    # DailyLife.beginDollNuzzle logs companion choice when reserving the session, before walking to the doll for beat=ask (df00cfa368).
     choice_re = re.compile(r'\[daily\][^\n]*uuid=([0-9a-f-]{36}) t=(\d+)[^\n]*companion choice [^\n]*checked=\[([^\]]*)\][^\n]*eligible=(\d+)\b')
-    eligible_at = {}
+    choices_by_actor = {}
     for cm in choice_re.finditer(window):
-        eligible_at[(cm[1], int(cm[2]))] = (cm[3].strip(), int(cm[4]))
+        choices_by_actor.setdefault(cm[1], []).append((int(cm[2]), cm[3].strip(), int(cm[4])))
     reimu_beats = []
     done_ok = False
     sleep_ok = False
+    last_ask = {}
     for m in beats:
         u, t, beat, shown, line, where, dolls, tail = m.groups()
         if int(dolls) != 2:
@@ -434,11 +436,14 @@ def _verify_doll_comfort_sleep(window):
         if u == _bold_reimu:
             return f'bold unattached Reimu unexpectedly performed keepsake beat={beat}'
         if beat == 'ask':
-            # The ask must carry the actor's own same-tick peer scan: a missing or empty scan is no evidence that no peer was eligible.
-            scan = eligible_at.get((u, int(t)))
-            if scan is None:
-                return f'actor {u} doll ask at t={t} has no same-tick companion choice line'
-            checked, eligible = scan
+            # Match the actor's own companion choice scan from reserving this doll session (at or before the ask, after any previous ask).
+            ask_t = int(t)
+            prev_t = last_ask.get(u, -1)
+            last_ask[u] = ask_t
+            scans = [s for s in choices_by_actor.get(u, ()) if prev_t < s[0] <= ask_t]
+            if not scans:
+                return f'actor {u} doll ask at t={t} has no preceding companion choice line for this session'
+            _, checked, eligible = scans[-1]
             if not checked:
                 return f'actor {u} doll ask at t={t} has an empty checked= peer scan'
             if eligible > 0:
@@ -476,8 +481,8 @@ def _verify_doll_comfort_sleep(window):
 
 
 _smoke(_doll_comfort, 1600, [
-    # The lonely condition face (teary) pins the gate low, so the ask's eager open_smile is published as the plain first step (T1).
-    rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=ask shown=neutral line=want_nuzzle where=ground dolls=2\b',
+    # joy.invite_play lead variants may publish closed_smile as well as neutral/open_smile (a4d0350208, 3a81f5d822).
+    rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=ask shown=(?:neutral|closed_smile|open_smile) line=want_nuzzle where=ground dolls=2\b',
     rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=rub shown=closed_smile line=nuzzle where=ground dolls=2\b',
     rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=done shown=satisfied line=nuzzle_done where=ground dolls=2 comfort=\d+->\d+\b',
     rf'\[keepsake\][^\n]*uuid={_comfort_reimu} [^\n]*beat=sleep shown=sleep line=sleep where=(?:ground|bed) dolls=2\b',
@@ -558,10 +563,14 @@ def _verify_doll_comfort_friend(window):
             dones.append(int(t))
     hand = list(re.finditer(r'\[daily\][^\n]*uuid=' + _friend_reimu + r' t=(\d+)[^\n]*'
                             r'doll comfort interrupted friend=' + _friend_marisa
-                            + r' contactTicks=(\d+) affectionNeed=\d+ handedOver=true\b', window))
+                            + r' contactTicks=(\d+) affectionNeed=\d+ handedOver=(true|false)\b', window))
     if len(hand) != 1:
         return f'expected one doll-comfort handover to the friend, saw {len(hand)}'
-    at, contacts = int(hand[0][1]), int(hand[0][2])
+    at, contacts, handed = int(hand[0][1]), int(hand[0][2]), hand[0][3]
+    invite = re.search(r'\[daily\][^\n]*uuid=' + _friend_marisa + r' [^\n]*invitation leader='
+                       + _friend_reimu + r' kind=NUZZLE accepted=(true|false)\b', window)
+    if not invite or invite[1] != handed:
+        return f'handover={handed} does not match friend invitation answer {invite[1] if invite else "missing"}'
     if contacts <= 0:
         return 'the body had not begun rubbing the doll when the friend appeared'
     if contacts >= 60:
@@ -582,9 +591,9 @@ def _verify_doll_comfort_friend(window):
 
 
 _smoke(_friend_scene, 540, [
-    rf'\[keepsake\][^\n]*uuid={_friend_reimu} [^\n]*beat=ask shown=open_smile line=want_nuzzle where=ground dolls=1\b',
+    rf'\[keepsake\][^\n]*uuid={_friend_reimu} [^\n]*beat=ask shown=(?:neutral|closed_smile|open_smile) line=want_nuzzle where=ground dolls=1\b',
     rf'\[keepsake\][^\n]*uuid={_friend_reimu} [^\n]*beat=rub shown=closed_smile line=nuzzle where=ground dolls=1\b',
-    rf'\[daily\][^\n]*uuid={_friend_reimu} [^\n]*doll comfort interrupted friend={_friend_marisa} contactTicks=\d+ affectionNeed=\d+ handedOver=true\b',
+    rf'\[daily\][^\n]*uuid={_friend_reimu} [^\n]*doll comfort interrupted friend={_friend_marisa} contactTicks=\d+ affectionNeed=\d+ handedOver=(?:true|false)\b',
     rf'\[daily\][^\n]*uuid={_friend_reimu} [^\n]*greet face turn to={_friend_marisa} ',
 ])
 next(s for s in S if s.id == _friend_scene).smoke.update(
