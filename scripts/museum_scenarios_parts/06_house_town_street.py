@@ -3770,12 +3770,16 @@ _sb_smoke_cmds = [
     (22, f'yukkuri scenario care_click {sel("sb_clingy")} trust_owner'),
     # Start sb_timid at high fear (100): the rubs show the fearful branches, and each completed rub halves fear, so its praise lands relieved or glad.
     (23, f'yukkuri status fear {sel("sb_timid")} {_SB_OP} 100'),
+    # A scripted hand cannot follow a pet that strolls off or is crowded between two clicks as a player would: each pet stands still (scene
+    # hold) while the script rubs or praises it, and goes back to its own doings afterwards.
     # 1. E01 rub: clingy/trusting Reimu 4x (nuzzle -> warm -> melt).
+    (28, f'yukkuri scenario hold {sel("sb_clingy")} on'),
     (30, f'yukkuri scenario owner_at {sel("sb_clingy")} watch'),
     (40, f'yukkuri scenario care_click {sel("sb_clingy")} rub'),
     (95, f'yukkuri scenario care_click {sel("sb_clingy")} rub'),
     (150, f'yukkuri scenario care_click {sel("sb_clingy")} rub'),
     (230, f'yukkuri scenario care_click {sel("sb_clingy")} rub'),
+    (300, f'yukkuri scenario hold {sel("sb_clingy")} off'),
     # 1. E01 rub: bold/cold Marisa 4x (polite x3 -> frown/enough).
     (335, f'yukkuri scenario owner_at {sel("sb_bold")} watch'),
     (345, f'yukkuri scenario care_click {sel("sb_bold")} rub'),
@@ -3783,20 +3787,26 @@ _sb_smoke_cmds = [
     (455, f'yukkuri scenario care_click {sel("sb_bold")} rub'),
     (510, f'yukkuri scenario care_click {sel("sb_bold")} rub'),
     # 1. E01 rub: timid fear-of-owner Patchouli 2x (flinch/stiff tremble).
+    (613, f'yukkuri scenario hold {sel("sb_timid")} on'),
     (615, f'yukkuri scenario owner_at {sel("sb_timid")} watch'),
     (625, f'yukkuri scenario care_click {sel("sb_timid")} rub'),
     (695, f'yukkuri scenario care_click {sel("sb_timid")} rub'),
+    (740, f'yukkuri scenario hold {sel("sb_timid")} off'),
     # 2. E02 praise: praise each pet twice in a row (55t apart: inside RUN_WINDOW=60, past cooldown=20; plain praise never teaches).
+    (783, f'yukkuri scenario hold {sel("sb_clingy")} on'),
     (785, f'yukkuri scenario owner_at {sel("sb_clingy")} watch'),
     (795, f'yukkuri scenario care_click {sel("sb_clingy")} wheel_praise'),
     (850, f'yukkuri scenario care_click {sel("sb_clingy")} wheel_praise'),
+    (880, f'yukkuri scenario hold {sel("sb_clingy")} off'),
     (945, f'yukkuri scenario owner_at {sel("sb_bold")} watch'),
     (955, f'yukkuri scenario care_click {sel("sb_bold")} wheel_praise'),
     (1010, f'yukkuri scenario care_click {sel("sb_bold")} wheel_praise'),
+    (1098, f'yukkuri scenario hold {sel("sb_timid")} on'),
     (1100, f'yukkuri scenario owner_at {sel("sb_timid")} watch'),
     (1110, f'yukkuri scenario care_click {sel("sb_timid")} wheel_praise'),
     (1165, f'yukkuri scenario care_click {sel("sb_timid")} wheel_praise'),
     # 4. Discipline course: scold timid Patchouli once, wait past minHold, then rub to show the recovery ladder step up.
+    (1195, f'yukkuri scenario hold {sel("sb_timid")} off'),
     (1270, f'yukkuri scenario owner_at {sel("sb_timid")} watch'),
     (1275, f'yukkuri scenario care_click {sel("sb_timid")} cold'),
     (1385, f'yukkuri scenario care_click {sel("sb_timid")} rub'),
