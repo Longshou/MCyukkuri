@@ -297,10 +297,15 @@ public final class ForageGoal extends DriveGoal {
         }
         var items = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(TravelRange.search(entity, 8)),
                 item -> item.isAlive() && !item.hasPickUpDelay() && entity.life().seeksFood(item.getItem()) && !entity.life().foodRejected(item));
-        if (!items.isEmpty()) {
+        var seen = items.stream().filter(item -> Senses.sees(entity, item, Cue.Need.FOOD))
+                .min(java.util.Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+        if (seen != null) {
+            // Head for it: the meal takes over only after staying on offer a while, and walking on would turn our back on the food.
+            var at = seen.blockPosition();
+            if (entity.life().reachableAndBack(at) && entity.life().navigate(at, searchSpeed(), false)) searchSpot = at;
             entity.life().replanNow();
             GameplayLog.limited(entity, "forage", "item_food", 400, "search saw loose food item={} count={} handoff=life nutrition={}", () -> new Object[]{
-                        items.get(0).getItem().getHoverName().getString(), items.size(), entity.life().nutrition()});
+                        seen.getItem().getHoverName().getString(), items.size(), entity.life().nutrition()});
         }
         return false;
     }
