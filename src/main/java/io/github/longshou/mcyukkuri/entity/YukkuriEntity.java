@@ -1144,6 +1144,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             pendingSpeech = null;
             int floor = pendingSpeechFloor;
             pendingSpeechFloor = 0;
+            if (cue.action() == null && !cue.event().equals(reactionEvent) && !reactionEvent.isEmpty())
+                GameplayLog.event(this, "arbiter", "speech outlived event={} reaction={}", cue.event(), reactionEvent);
             ownerSpeaking = cue.owner();
             // A newborn's first words: its kind's childish hello when it has one, else its newborn line (FamilyLife.firstWords).
             if (cue.action() == null) {
@@ -1153,6 +1155,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 if (said && first) BirthStaging.greeting(this);
                 if (cue.result() != null) cue.result().accept(said);
             } else if (reactionAction() == cue.action()) speakCueResolved(cue.event(), cue.style(), cue.result());
+            else lostCue(cue, floor, "reaction_replaced");
             ownerSpeaking = false;
         }
         if (turnSpeech != null && level().getGameTime() >= turnSpeech.dueTick()) {
@@ -1173,8 +1176,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                     turnSpeech = new TurnSpeech(queued.event(), queued.tier(), queued.style(),
                             decision.dueTick(), queued.expiresAt(), decision.dueTick() + dur, queued.result(), false, queued.relation());
                     extendHoldForTurn(now, decision.dueTick());
-                } else if (queued.result() != null) queued.result().accept(false); // the wait outlived the line
-            } else if (queued.result() != null) queued.result().accept(false);
+                } else { lost(queued.event(), 2, queued.owner(), "expired"); said(queued.result(), false); } // the wait outlived the line
+            } else { lost(queued.event(), 2, queued.owner(), "muted"); said(queued.result(), false); }
         }
         if (level().getGameTime() >= speechEnd()) sync().dialogue("");
         components.tick(ComponentSpec.TickPhase.BEFORE_ALIVE_CHECK);
@@ -1301,7 +1304,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         var dropped = pendingSpeech;
         pendingSpeech = null;
         pendingSpeechTicks = pendingSpeechFloor = 0;
-        if (dropped != null) said(dropped.result(), false);
+        if (dropped != null) { lostCue(dropped, 2, "reaction_replaced"); said(dropped.result(), false); }
         startReaction(expression, event, ticks);
         reactionAction = action;
         reactionAfter = follow;
@@ -1344,7 +1347,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         // The delayed cue comes due a tick after its delay (aiStep): two ticks of margin keep the line inside the hold.
         if (speechAt + 2 > now + hold) {
             boolean shown = clip == null ? showReaction(face, "", tier) : showReaction(clip, face, "", clipTicks, tier);
-            if (shown) ended.accept(new DeferredLine(-1, now + hold, false));
+            if (shown) { lost(line, priorityFloor, ownerLine(), "hold"); ended.accept(new DeferredLine(-1, now + hold, false)); }
             return shown;
         }
         boolean shown = showReactionDelayed(face, line, hold, (int) (speechAt - now) + 2, priorityFloor, style,
@@ -1700,6 +1703,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         int delay = Math.max(Moments.delay(moment), speechDelay);
         if (Moments.cue(moment)) speakCueResolved(dialogue, null, onSpoken);
         else if (delay > 0) {
+            if (pendingSpeech != null) lostCue(pendingSpeech, pendingSpeechFloor, "reaction_replaced");
             pendingSpeech = new DelayedCue(dialogue, reactionAction, null, onSpoken, ownerLine());
             pendingSpeechTicks = delay;
             pendingSpeechFloor = priorityFloor;
@@ -1722,6 +1726,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public void interruptSpeech() {
         traceSpeechCut(level().getGameTime());
         dropTurnSpeech();
+        if (pendingSpeech != null) lostCue(pendingSpeech, pendingSpeechFloor, "interrupted");
         pendingSpeech = null;
         pendingSpeechTicks = 0;
         speechTiming.interrupt();
@@ -2062,7 +2067,22 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private void dropTurnSpeech() {
         var queued = turnSpeech;
         turnSpeech = null;
-        if (queued != null) said(queued.result(), false);
+        if (queued != null) {
+            lost(queued.event(), 2, queued.owner(), "dropped");
+            said(queued.result(), false);
+        }
+    }
+
+    private void lostCue(DelayedCue cue, int floor, String reason) { lost(cue.event(), floor, cue.owner(), reason); }
+
+    /** A line that ends unsaid (rate-limited; refused chatter is no loss). */
+    private void lost(String event, int floor, boolean addressed, String reason) {
+        int natural = event.isEmpty() ? 0 : NativeDialogue.priority(event);
+        String rank = natural >= 3 ? "URGENT" : addressed ? "ADDRESSED" : Math.max(floor, natural) >= 2 ? "BEAT" : "CHATTER";
+        if (event.isEmpty() || rank.equals("CHATTER") || level().isClientSide) return;
+        var own = level().getGameTime() < speechEnd() ? NativeDialogue.byKey(getDialogueKey()) : null;
+        GameplayLog.limited(this, "arbiter", "speech:" + reason + ":" + event, 200, "speech lost event={} class={} by={} reason={}",
+                event, rank, own == null ? "-" : "own:" + own.events().getFirst(), reason);
     }
 
     private boolean speakInternal(String event, String tier, String style, int priorityFloor, SpeechMode mode,
@@ -2071,7 +2091,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         // (a deficient yukkuri's babble is a line for a real event, not for a missing one).
         // A body frozen stiff says nothing, whatever layer asks (its last words come before the freeze).
         // A broken body is also mute while its limbs are locked (MindLife#muted), congenital babble included.
-        if (level().isClientSide || !isAlive() || event.isEmpty() || coldStiff() || mind.muted()) return said(outcome, false);
+        boolean toPerson = ownerLine() || priorityFloor >= 2 && relation != null;
+        if (level().isClientSide || !isAlive() || event.isEmpty() || coldStiff() || mind.muted()) {
+            lost(event, priorityFloor, toPerson, "muted");
+            return said(outcome, false);
+        }
         long now = level().getGameTime();
         // Keep delayed reactions intact. Record a cut only once a replacement has actually been selected.
         boolean beat = mode == SpeechMode.SYNCHRONIZED;
@@ -2101,7 +2125,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         boolean owner = !beat && ownerLine() && !urgent;
         // The grunt of a full mouth is over once the mouth is empty: the line that was waiting for it (the relish after a swallow) takes over.
         if (!choices.isEmpty() && !actualEvent.equals("mouth_muffle") && muffledRunning(now)) interruptSpeech();
-        if (choices.isEmpty() || !owner && !admitSpeech(now, priority, urgent, mode)) return said(outcome, false);
+        if (choices.isEmpty() || !owner && !admitSpeech(now, priority, urgent, mode)) {
+            lost(event, priorityFloor, toPerson, choices.isEmpty() ? "no_line" : "gap");
+            return said(outcome, false);
+        }
         List<String> order = DialogueStyle.forRelation(style == null ? speechStyleOrder() : List.of(style, "plain"), relation);
         var line = NativeDialogue.select(
                 choices, order, recentSpeech, nearbySpeech(now),
@@ -2126,7 +2153,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 extendHoldForTurn(now, decision.dueTick());
                 return false; // the outcome comes with the turn
             }
-            if (decision.drop()) return said(outcome, false);
+            if (decision.drop()) { lost(event, priorityFloor, toPerson, "no_turn"); return said(outcome, false); }
         }
         if (beat) traceSpeechCut(now);
         dropTurnSpeech();

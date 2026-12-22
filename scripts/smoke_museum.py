@@ -380,6 +380,18 @@ def gated_problems(reports, checks=GATING_CHECKS):
             if finding['check'] in checks and finding['verdict'] == 'fail']
 
 
+LOST_LINE = re.compile(r'\[arbiter\] [^\n]* speech lost event=(\S+) class=(?:ADDRESSED|BEAT) by=\S+ reason=(\S+)(?: \(suppressed=(\d+)\))?')
+
+
+def lost_lines(window):
+    """How often each line a performance or a person was waiting for ended unsaid, by event and reason (report-only)."""
+    lost = {}
+    for event, reason, suppressed in LOST_LINE.findall(window):
+        key = f'{event}/{reason}'
+        lost[key] = lost.get(key, 0) + 1 + int(suppressed or 0)
+    return lost
+
+
 def run_scene(st, scene, builder, run_index, seed, pool, jfr=False):
     """Run one scene on the server and return a future of its result: the checks of the finished window read only the copied
     log, so they run on ``pool`` (one worker, so output stays in scene order) while the next scene's setup uses the server."""
@@ -473,6 +485,7 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False):
         checks = {item['check']: item['verdict'] for report in reports if report.get('scene') == scene.id
                   for item in report['summary']}
         tick_stats = next((r.get('tick_stats') for r in reports if r.get('scene') == scene.id and r.get('tick_stats')), None)
+        lost = lost_lines(window)
         for _, text, tier in problems:
             print(f'FAIL {scene.id}: [{tier} run {run_index}] {text}', flush=True)
         if not problems:
@@ -482,9 +495,10 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False):
             ts = report.get('tick_stats')
             extra = (f' tick_ms={ts["mean_ms"]}/{ts["p95_ms"]}/{ts["max_ms"]} rec_ms={ts["rec_mean_ms"]} n={ts["ticks"]}'
                      if ts and ts.get('mean_ms') is not None else '')
-            print(f'REPORT {scene.id}: seed={seed} ' + ' '.join(f'{r["check"]}={r["verdict"]}' for r in report['summary']) + extra, flush=True)
+            print(f'REPORT {scene.id}: seed={seed} ' + ' '.join(f'{r["check"]}={r["verdict"]}' for r in report['summary'])
+                  + f' LOST={sum(lost.values())}' + extra, flush=True)
         return dict(scene=scene.id, index=run_index, log=str(log), passed=not problems,
-                    seed=seed, rerun=rerun, observations=str(observations_dir / 'checks.json'), checks=checks,
+                    seed=seed, rerun=rerun, observations=str(observations_dir / 'checks.json'), checks=checks, lost_lines=lost,
                     **({'tick_stats': tick_stats} if tick_stats is not None else {}),
                     reasons=list(dict.fromkeys(reason for reason, _, _ in problems)), problems=[text for _, text, _ in problems],
                     failures=[list(problem) for problem in problems])
