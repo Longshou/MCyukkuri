@@ -108,7 +108,8 @@ public final class WashClothItem extends Item {
         if (context.getLevel().getBlockEntity(context.getClickedPos()) instanceof PoopBlockEntity heap) {
             if (water(context.getItemInHand())==0) return InteractionResult.FAIL;
             if (!context.getLevel().isClientSide) {
-                var waste = heap.takeWhole(Integer.MAX_VALUE);
+                // Decayed single heaps drop below 1.0 volume; takeForCleanup clears fractional residue like staff/settler cleanup.
+                var waste = heap.takeForCleanup();
                 boolean cleaned = !waste.isEmpty();
                 giveCleaned(context, waste);
                 if (cleaned && context.getPlayer() != null)
