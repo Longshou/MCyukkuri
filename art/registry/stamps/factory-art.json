@@ -47,13 +47,13 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "bb34251f916424cedde1ffefdb352e3e45cda765",
-      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "86af21d1a0a404775cb0dd831092a0d40fe3c4fd",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "a0ea2cf6ae6f8a62869ef6de72c8dfe880e84651"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "b974ef8c0ce46acfd8fc324550d145c06c5178fd",
+      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "633ef8062489c0aa6eb67828e69f19ef91dae434",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "a7de258a67e1d7b540b6355fa202f1fb1b3ccfb7"
     }
   },
   "listed": {
-    "src/main/resources/assets/mcyukkuri": "1ff301c987b6",
+    "src/main/resources/assets/mcyukkuri": "98073a3174b6",
     "src/main/resources/assets/mcyukkuri/blockstates": "c4f3cd71e7ec",
     "src/main/resources/assets/mcyukkuri/dialogue": "efb40728f97c",
     "src/main/resources/assets/mcyukkuri/lang": "1ddf541c6845",
@@ -61,13 +61,14 @@
     "src/main/resources/assets/mcyukkuri/models/block": "dc6ef1f869ec",
     "src/main/resources/assets/mcyukkuri/models/item": "d86b52bc62b4",
     "src/main/resources/assets/mcyukkuri/models/item/icon": "663549ce1c1d",
+    "src/main/resources/assets/mcyukkuri/particles": "ad3733d0450a",
     "src/main/resources/assets/mcyukkuri/restraint_table": "19cd8d8fa642",
     "src/main/resources/assets/mcyukkuri/sounds": "caf98d67963d",
     "src/main/resources/assets/mcyukkuri/sounds/ecology": "e4d0eabe2181",
     "src/main/resources/assets/mcyukkuri/sounds/voice": "6a8c26d5fb4a",
     "src/main/resources/assets/mcyukkuri/sounds/voice/native": "e380b3be7138",
     "src/main/resources/assets/mcyukkuri/sounds/voice/native112": "d89dedb5c3fe",
-    "src/main/resources/assets/mcyukkuri/sounds/voice/original": "10c051b50afd",
+    "src/main/resources/assets/mcyukkuri/sounds/voice/original": "63cb3fac4981",
     "src/main/resources/assets/mcyukkuri/textures": "e94c6208c418",
     "src/main/resources/assets/mcyukkuri/textures/block": "5066ab3e5242",
     "src/main/resources/assets/mcyukkuri/textures/effects": "0a26722fc80a",
