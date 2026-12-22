@@ -191,6 +191,22 @@ public final class FlightPlanner {
      * closer than {@code minimum} and the way there keeps clear of {@code danger}; null otherwise (no nest, too far or too near, or
      * the danger stands in the way), when the caller keeps its ordinary short bolt.
      */
+    /** Diagnostic reason why {@link #nestRoute} returned null, for retreat logging. */
+    String nestRouteBlock(Vec3 danger, double reach, double minimum) {
+        var stand = refugeStand(true);
+        if (stand == null) return "no_nest";
+        double distance = Math.hypot(stand.x - body.getX(), stand.z - body.getZ());
+        if (distance < minimum) return "too_close";
+        if (distance > reach) return "too_far";
+        if (FlightCourse.passesNearThreat(body.getX(), body.getZ(), stand.x, stand.z, danger.x, danger.z, CLEARANCE)) return "owner_in_way";
+        var path = body.getNavigation().createPath(BlockPos.containing(stand), 1);
+        if (path == null || path.getNodeCount() == 0
+                || path.getNodeCount() < 2 && body.position().distanceTo(stand) >= 2.6
+                || Vec3.atBottomCenterOf(path.getNodePos(path.getNodeCount() - 1)).distanceTo(stand) > 1.6)
+            return "no_path";
+        return safeOrDirect(path, danger) == null ? "path_near_owner" : "ok";
+    }
+
     public Path nestRoute(Vec3 danger, double reach, double minimum) {
         var stand = refugeStand(true);
         if (stand == null) return null;
@@ -199,7 +215,9 @@ public final class FlightPlanner {
                 || FlightCourse.passesNearThreat(body.getX(), body.getZ(), stand.x, stand.z, danger.x, danger.z, CLEARANCE)) return null;
         // A nest cell is no walk node: the route may end beside it, which is as near as the walk needs.
         var path = body.getNavigation().createPath(BlockPos.containing(stand), 1);
-        if (path == null || path.getNodeCount() < 2 || Vec3.atBottomCenterOf(path.getNodePos(path.getNodeCount() - 1)).distanceTo(stand) > 1.6)
+        if (path == null || path.getNodeCount() == 0
+                || path.getNodeCount() < 2 && body.position().distanceTo(stand) >= 2.6
+                || Vec3.atBottomCenterOf(path.getNodePos(path.getNodeCount() - 1)).distanceTo(stand) > 1.6)
             return null;
         return safeOrDirect(path, danger);
     }

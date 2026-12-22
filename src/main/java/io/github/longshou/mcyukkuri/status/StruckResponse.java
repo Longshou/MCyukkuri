@@ -296,8 +296,13 @@ final class StruckResponse implements MotorOwner {
 
     /** Its own owner struck it and its own nest is in reach with the way clear of the owner: it goes home rather than bolting. */
     private boolean fleeHome(LivingEntity danger, boolean hurt) {
-        if (!body.pet().ownedBy(danger.getUUID()) || body.isLeashed() || body.newbornStage()
-                || body.status().reactions().threat().flight().nestRoute(danger.position(), HOME_REACH, 0) == null) return false;
+        if (!body.pet().ownedBy(danger.getUUID()) || body.isLeashed() || body.newbornStage()) return false;
+        var flight = body.status().reactions().threat().flight();
+        if (flight.nestRoute(danger.position(), HOME_REACH, 0) == null) {
+            GameplayLog.event(body, "threat", "struck retreat nest unavailable reason={} onGround={} holder={}",
+                    flight.nestRouteBlock(danger.position(), HOME_REACH, 0), body.onGround(), danger.getUUID());
+            return false;
+        }
         homeFrom = danger;
         homeAt = body.level().getGameTime();
         body.setLastHurtByMob(danger);

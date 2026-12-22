@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.status;
 
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -12,6 +13,7 @@ import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.GroupInteractionGoal;
+import io.github.longshou.mcyukkuri.social.OwnerFear;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.FearBand;
 import java.util.EnumSet;
@@ -77,6 +79,8 @@ public final class LearnedFear {
     }
 
     public static boolean waryOf(YukkuriEntity body, Entity holder) {
+        if (body.pet().ownedBy(holder.getUUID()))
+            return SocialDisposition.ownerDread(body, holder.getUUID()) >= OwnerFear.REFUGE_DREAD;
         return body.life().personality().fearBand(holder.getUUID())!=FearBand.NORMAL;
     }
 
@@ -100,7 +104,7 @@ public final class LearnedFear {
         private boolean struck, home;
         /** How the retreat ended (null while it goes on). */
         private String outcome;
-        private int ticks, replans;
+        private int ticks, replans, settleWait;
         private long nextScan;
         private BlockPos lastBody, lastDanger;
 
@@ -158,7 +162,7 @@ public final class LearnedFear {
                         || !body.hasLineOfSight(source)) continue;
                 double distance = body.distanceToSqr(source);
                 if (harmlessPeer(source)) continue;
-                double radius = SocialDisposition.learnedRetreatRadius(body.life().personality().relation(source.getUUID()));
+                double radius = SocialDisposition.learnedRetreatRadius(body, source, body.life().personality().relation(source.getUUID()));
                 if (radius > 0 && distance <= radius * radius && distance < best && changed(source.blockPosition())) { nearest = source; best = distance; }
             }
             if (nearest != null) return new Cause(nearest, null, false);
@@ -197,7 +201,7 @@ public final class LearnedFear {
             holder = cause.holder(); fire = cause.fire(); struck = cause.struck();
             found = null;
             outcome = null;
-            ticks=replans=0;
+            ticks=replans=settleWait=0;
             lastBody=body.blockPosition();
             lastDanger=holder==null?fire:holder.blockPosition();
             // The blow was its warning: a struck body sets off at once.
@@ -231,15 +235,25 @@ public final class LearnedFear {
             if(++ticks<=WARNING_TICKS){
                 body.getLookControl().setLookAt(danger.x,danger.y,danger.z);
                 if(ticks<WARNING_TICKS)return;
+                // Wait briefly if knockback left the body airborne/tumbling before deciding the nest route is blocked.
+                if (struck && (!body.onGround() || body.component(YukkuriComponents.BODY_ROLL).tumbling()) && settleWait++ < 20) {
+                    ticks = WARNING_TICKS - 1;
+                    return;
+                }
                 if(!struck&&body.distanceToSqr(danger)>9){ticks=RETREAT_BUDGET;return;}
                 var navigation=body.getNavigation();
                 var flight=body.status().reactions().threat().flight();
                 // Afraid of its own owner it goes to its own nest when it has one in reach; any other danger gets the short bolt.
-                route=holder!=null&&body.pet().ownedBy(holder.getUUID())?flight.nestRoute(danger,reach(),struck?0:NEST_MINIMUM):null;
+                boolean toOwnerNest = holder != null && body.pet().ownedBy(holder.getUUID());
+                route = toOwnerNest ? flight.nestRoute(danger, reach(), struck ? 0 : NEST_MINIMUM) : null;
                 if(route!=null&&SurfaceApproach.startRetreat(body,route,struck?1.4:1.2)){toNest=true;
                     GameplayLog.event(body,"threat","{} retreat to nest stand={} distance={} holder={}",cause(),route.getTarget(),Math.round(body.position().distanceTo(Vec3.atBottomCenterOf(route.getTarget()))),holder.getUUID());}
-                // The way home closed while it waited to move: the ordinary struck bolt instead.
-                else if(struck){finish("blocked");body.status().reactions().threat().boltFrom(holder);return;}
+                // The way home closed while it waited to move: log the real block reason and fall back to the ordinary struck bolt.
+                else if(struck){
+                    String reason = toOwnerNest ? (route == null ? flight.nestRouteBlock(danger, reach(), 0) : "start_refused") : "not_owner";
+                    GameplayLog.event(body, "threat", "struck retreat nest blocked reason={} onGround={} holder={}", reason, body.onGround(), holder == null ? null : holder.getUUID());
+                    finish("blocked");body.status().reactions().threat().boltFrom(holder);return;
+                }
                 else route=flight.retreatRoute(danger,5);
                 if(!toNest&&(route==null||!SurfaceApproach.startRetreat(body,route,1.2))){finish("no_route");return;}
                 stand=Vec3.atBottomCenterOf(route.getTarget());
@@ -256,10 +270,16 @@ public final class LearnedFear {
             if(toNest){
                 if(body.distanceToSqr(stand)<4)finish("nest");
                 else if(navigation.isDone()||navigation.getPath()==null){
+                    if ((!body.onGround() || body.component(YukkuriComponents.BODY_ROLL).tumbling()) && settleWait++ < 20) return;
                     // The walk stopped short (a re-plan, a hop, a passer-by): plan the way again, a few times, before giving up.
-                    route=replans++<3?body.status().reactions().threat().flight().nestRoute(danger,reach(),0):null;
-                    if(route==null||!SurfaceApproach.startRetreat(body,route,struck?1.4:1.2))finish("blocked");
-                    else route=navigation.getPath();
+                    var flight = body.status().reactions().threat().flight();
+                    route=replans++<3?flight.nestRoute(danger,reach(),0):null;
+                    if(route==null||!SurfaceApproach.startRetreat(body,route,struck?1.4:1.2)){
+                        String reason = replans > 3 ? "replans" : route == null ? flight.nestRouteBlock(danger, reach(), 0) : "start_refused";
+                        GameplayLog.event(body, "threat", "{} retreat nest blocked reason={} replans={} onGround={} holder={}",
+                                cause(), reason, replans, body.onGround(), holder == null ? null : holder.getUUID());
+                        finish("blocked");
+                    } else route=navigation.getPath();
                 }
                 return;
             }
