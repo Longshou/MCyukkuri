@@ -2849,8 +2849,8 @@ def _discipline_check(window):
     if q_shocks[_dc_m][-1][2] >= q_shocks[_dc_n][-1][2]:
         return f'The timid pet must end higher than the middling one, got mid={q_shocks[_dc_m][-1][2]} timid={q_shocks[_dc_n][-1][2]}'
     torn_welcomes = [(t, _field(m, 'kind')) for u, t, m in _dc_rows(window, 'greet', 'welcome owner=') if u == _dc_torn]
-    if [k for _, k in torn_welcomes] != ['torn']:
-        return f'The torn pet (attached yet afraid) must welcome with kind=torn once, got {torn_welcomes}'
+    if not torn_welcomes or any(k != 'torn' for _, k in torn_welcomes) or any(b[0] - a[0] < 600 for a, b in zip(torn_welcomes, torn_welcomes[1:])):
+        return f'The torn pet (attached yet afraid) must welcome with kind=torn (at most once per 600t absence), got {torn_welcomes}'
     torn_stop = [m for u, _, m in _dc_rows(window, 'pet', 'owner return torn ') if u == _dc_torn]
     if not torn_stop:
         return f'The torn pet must stop short and hesitate on return (`owner return torn`), got {torn_welcomes}'
