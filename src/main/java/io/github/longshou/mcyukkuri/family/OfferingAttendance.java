@@ -168,7 +168,6 @@ final class OfferingAttendance implements TableauAttendee {
         double drift = recipient ? RECIPIENT_DRIFT : DRIFT;
         if (recipient) tickRecipient(e, p);
         var result = meeting.tick(e, p, () -> chooseSlot(e, p), drift, begun + LIMIT);
-        e.getLookControl().setLookAt(p, 20, 20);
         switch (result) {
             case NO_SLOT -> { giveUp(p, "no_slot"); return; }
             case BLOCKED -> { giveUp(p, "slots_blocked"); return; }
@@ -178,6 +177,8 @@ final class OfferingAttendance implements TableauAttendee {
                         Math.round(e.distanceTo(p) * 10) / 10.0);
             case STAYING -> { }
         }
+        // Only at its place: on the way a look at the parent every tick would undo the walk's own turns.
+        e.getLookControl().setLookAt(p, 20, 20);
         o.face(SurfaceApproach.yaw(e.position(), p.position()));
         if (!recipient) tickOnlooker(e, p);
     }

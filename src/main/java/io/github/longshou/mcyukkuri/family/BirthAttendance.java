@@ -134,7 +134,6 @@ final class BirthAttendance implements TableauAttendee {
         }
         var result = meeting.tick(e, m, () -> FamilyTableau.slot(e, m.position(), m, ring, at -> birth.clearForOnlooker(at) && meeting.available(at)),
                 DRIFT, begun + LIMIT);
-        e.getLookControl().setLookAt(newborn != null ? newborn : m, 20, 20);
         switch (result) {
             case NO_SLOT -> { giveUp(m, "no_slot"); return; }
             case BLOCKED -> { giveUp(m, "slots_blocked"); return; }
@@ -142,6 +141,8 @@ final class BirthAttendance implements TableauAttendee {
             case ARRIVED -> GameplayLog.event(e, "family", "birth attendance in place mother={} ring={}", mother, Math.round(e.distanceTo(m) * 10) / 10.0);
             case STAYING -> { }
         }
+        // Only at its place: on the way a look at the mother every tick would undo the walk's own turns.
+        e.getLookControl().setLookAt(newborn != null ? newborn : m, 20, 20);
         if (newborn == null) {
             o.face(SurfaceApproach.yaw(e.position(), m.position()));
             showWait(e, now);
