@@ -44,9 +44,10 @@ def _rain_motion_faults(trace, actors, idle_streak):
             idle_run[name] = idle_run[name] + 1 if behavior == 'rain_run' and own and step > 0.015 and animation == 'idle' else 0
             if idle_run[name] >= idle_streak:
                 idle_while_moving.append((name, row['t'], round(step, 4)))
-            # A body that has stopped (or only turns on the spot) shows a standing clip within two ticks.
+            # A body that has stopped (or only turns on the spot) shows a standing clip from its fourth still tick: the shared gait
+            # rule bridges three ticks of shuffle (GaitHysteresis.STOP_TICKS).
             still_run[name] = still_run[name] + 1 if step <= 0.001 and animation in ('run', 'waddle') else 0
-            if still_run[name] > 2:
+            if still_run[name] > 3:
                 run_on_spot.append((name, row['t']))
         prev_pos[name] = p
     return idle_while_moving, run_on_spot
