@@ -19,14 +19,6 @@
       "unverified": false
     },
     {
-      "id": "10",
-      "scene": "lead_walk",
-      "signature": "the owner's pet never spoke lead_(?:hurry|relief)",
-      "todo": "lead_walk：主人的宠物 lead_hurry／lead_relief 被说话下限拒绝（说话下限见 SpeechTiming/SpeechTurn：这两条是 rank 2、且 LeadFollow 用 showReaction 直接说，不排队也不让出，拥挤的流浪灵一占住说话位就丢失；出现于 t=17338、17865、17870，12-10 3/3）。受惊流浪灵的回头看路径已跑，验期望改为 sad.stranger_look 压缩后的 blank_frown（989c10db3）。另 3 次中 1 次出现 `hop ended reason=stuck distance=6.81`（本场景 forbid，既有的追不上主人挂住，未查）。",
-      "since": null,
-      "unverified": true
-    },
-    {
       "id": "11",
       "scene": "rule_song_sneak",
       "signature": "Bystander beat bystander_gulp was never spoken",

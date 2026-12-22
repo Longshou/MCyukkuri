@@ -436,11 +436,12 @@ public final class Conscience {
         if (!PetScenes.ready(pet, "rule_witness", 200)) return;
         var beat = beats.get(0);
         LivingEntity focus = beat.toward() ? target : owner;
+        int ownVersion = policy.version(); // a change of its own rules makes the remark about the housemate stale
         long since = now(), deadline = since + NEXT_PATIENCE;
         PetScenes.await(pet, since, deadline, expired -> tryBeat(
                 beat, owner, focus, null,
                 () -> pet.isAlive() && pet.pet().calm() && pet.pet().ownedBy(owner.getUUID())
-                        && target.isAlive() && target.pet().conscience().ruleVersion() == targetVersion,
+                        && policy.version() == ownVersion && target.isAlive() && target.pet().conscience().ruleVersion() == targetVersion,
                 expired, deadline, since,
                 (said, spoken) -> GameplayLog.event(pet, "rules",
                         "rule witness speech beat={} event={} tick={} holdEnd={} spoken={} target={}",

@@ -1368,7 +1368,7 @@ for _sid, _title, _watch, _toggles, _beats, _witnesses, _rule, _change in (
     _breed_commands += [(8 + i, f'data modify entity {sel(_name)} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..16] UUID')
                         for i, (_name, *_rest) in enumerate(_BREED_CAST)]
     _breed_commands += [(_tick, f'yukkuri scenario house_rules {sel(_target)} {_mask}') for _tick, _target, _mask in _toggles]
-    _ticks = 640 if _beats else 2100
+    _ticks = 900 if _beats else 2100  # the last change plus the 500 ticks a pet waits for its turn to answer
     _breed_commands.append((_ticks - 1, 'yukkuri scenario tool_operator leave'))
     add(_sid, 'town', _title, _title, _watch, '约一分钟' if _beats else '约一分半钟', [
         box(-6, -1, -4, 6, -1, 4, 'minecraft:grass_block'), box(-6, 0, -4, 6, 3, 4, 'minecraft:air'),

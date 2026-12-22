@@ -2011,9 +2011,10 @@ add('lead_walk', 'town', '牵引绳：自家的宠物与无主的个体', '牵�
           for i, name in enumerate(('lead_tame', 'lead_bold', 'lead_shy'))),
         (30, f'execute as @a[name=MuseumOperator,distance=..32] run yukkuri scenario leash {sel("lead_brave")}'),
         # TN-08: the brave stray (kept apart from the three whose releases the checks above read) is struck five times while it is on the
-        # lead (it does not know it is tied until a flight pulls it up short), then once more after it is let go (a fresh judgement).
-        *((405 + 25 * i, f'damage {sel("lead_brave")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]')
-          for i in range(5)),
+        # lead (it does not know it is tied until a flight pulls it up short, some 100 ticks in: the fifth blow comes after that), then
+        # once more after it is let go (a fresh judgement).
+        *((tick, f'damage {sel("lead_brave")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]')
+          for tick in (405, 430, 455, 480, 520)),
         (590, f'execute at {sel("lead_brave")} positioned ~1 ~ ~ run yukkuri scenario tool_operator move'),
         (591, f'execute as @a[name=MuseumOperator,distance=..64] run yukkuri scenario unleash {sel("lead_brave")}'),
         (614, f'damage {sel("lead_brave")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
@@ -2032,7 +2033,7 @@ add('lead_walk', 'town', '牵引绳：自家的宠物与无主的个体', '牵�
         (820, f'execute as @a[name=MuseumOperator,distance=..64] run yukkuri scenario unleash {sel("lead_pet")}'),
         # TN-48: the owner strikes its pet twice (fear grows), then scolds it once the stance has settled: a pet that dreads its owner shrinks
         # in place (`scold cower`), never walks up to the owner's face, and the blows never make the owner a territorial intruder.
-        *((830 + 20 * i, f'yukkuri scenario care_click {sel("lead_pet")} flick') for i in range(2)),
+        *((830 + 60 * i, f'yukkuri scenario care_click {sel("lead_pet")} flick') for i in range(2)), # the hand needs 50 ticks between two
         (990, f'execute at {sel("lead_pet")} positioned ~-1 ~ ~ run yukkuri scenario tool_operator move'),
         (1000, f'yukkuri scenario care_click {sel("lead_pet")} cold'),
         (1100, 'yukkuri scenario tool_operator leave'),

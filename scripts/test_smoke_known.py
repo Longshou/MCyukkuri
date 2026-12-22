@@ -157,10 +157,7 @@ class ShippedSignatures(unittest.TestCase):
         return smoke_known.label(self.ledger, scene, [('r', text)])[0]
 
     def test_the_documented_failures_are_known(self):
-        for scene, text in (
-                ('lead_walk', "the owner's pet never spoke lead_hurry"),
-                ('rule_song_sneak', 'Bystander beat bystander_gulp was never spoken')):
-            self.assertEqual(self.kind(scene, text), 'KNOWN', text)
+        self.assertEqual(self.kind('rule_song_sneak', 'Bystander beat bystander_gulp was never spoken'), 'KNOWN')
 
     def test_the_fixed_face_signatures_are_now_new(self):
         # These were ledger entries removed when the shared face-rule fix landed or the scene stabilized (#21 at 100be2065a);
@@ -168,6 +165,7 @@ class ShippedSignatures(unittest.TestCase):
         for scene, text in (
                 ("hat_sever_tearful", "normal: a beat showed another face than the declared one: ['give_way_notice shown=pursed declared=surprise']"),
                 ("hat_sever_tearful", "x: a beat showed another face than the declared one: ['rebuff_turn_back shown=teary_tongue declared=cry']"),
+                ('lead_walk', "the owner's pet never spoke lead_hurry"),
                 ('toy_contest', 'toy beat=contest_won showed pursed, declared smug'),
                 ('toy_contest', 'the slide contest winner did not start playing after the verdict'),
                 ('hatless_scorn', 'beat face mismatch actor=ab-12 beat=scorn_jeer shown=closed_smile declared=smug'),
@@ -186,7 +184,6 @@ class ShippedSignatures(unittest.TestCase):
                 ('park_wait_switch', 'wait_impatient beat wait_watch showed face=sad instead of declared=sparkle'),
                 # Only the missing facility session is known; a missing beat of the same pet is a face-path regression.
                 ('park_wait_switch', r'missing /uuid=3b4f4afd-d8d8-6bbe-7e35-1e7e10fa1f8a [^\n]*play beat=wait_give_up\b/'),
-                ('lead_walk', "the owner's pet never showed lead_alarm"),
                 ('rule_song_sneak', 'Missing bystander reaction beat=bystander_gulp for abc')):
             self.assertEqual(self.kind(scene, text), 'NEW', text)
 
