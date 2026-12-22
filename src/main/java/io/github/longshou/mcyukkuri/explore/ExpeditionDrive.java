@@ -430,6 +430,8 @@ public final class ExpeditionDrive extends DriveGoal {
         lastSeen = now();
         anchor = caller.position();
         SurfaceApproach.stopWalking(body);
+        // The call answers her cry for company. The cry's longer face hold must not reject her shorter reply.
+        if (body.reactionEntry().equals("sad.child_lost")) body.cancelReaction();
         answerAt = now() + Performances.notice(body);
         Performances.playNoticed(body, "joy.explore_depart", answer().to(caller).whenSpoken(this::noteDeparture));
     }
