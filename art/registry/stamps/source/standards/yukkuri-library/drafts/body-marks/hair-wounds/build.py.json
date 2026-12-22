@@ -8,7 +8,7 @@
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "41c4e956fb9137b8ef6da189d0c71c5173fb86b7",
-    "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "e02fe95368a510721273d7acd934850f349d0b6b",
+    "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "7f19a5c35a0d8dc0d9bf226f86c63c92f2467c61",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "3656c223adb622ca9b22869fa700f919646c4346",
     "src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java": "a2e75fecb1f7aeba2c7ecdee8bec797c0594a466",
     "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "e6607f266762d70b787a75b7d3952d2237478262",
@@ -102,13 +102,14 @@
     "subspecies": "be52e4df724f9513"
   },
   "untraced": [
-    "java"
+    "java",
+    "javac"
   ],
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "76e6ac17f53298df0b0d4bfcbf9ec05d8e417853",
-    "inputs_digest": "a9b43e6991bd1c8eba941fe000afd7351a60424b47262da7358d9b88aa2ba2e9",
+    "blob": "a916ca8f1d485c6e9c74909b19e20ba5ea357d31",
+    "inputs_digest": "4c2a09d0a2bf041618cbca67ac37ca20b998f5a10dd8bb36a9a29b52b3667831",
     "outputs_digest": "dcf967bde78946e2f3d5b5b6659554cf5b4479184e710cf4eebcf09df7cb7dcb"
   }
 }
