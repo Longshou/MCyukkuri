@@ -499526,7 +499526,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 75,
+    "ticks": 74,
     "sound": "voice.original.reimu.baby.pv4_owner_welcome_torn_plain",
     "variant": "plain"
   },
@@ -499539,7 +499539,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 62,
+    "ticks": 61,
     "sound": "voice.original.reimu.baby.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -499552,7 +499552,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 88,
+    "ticks": 87,
     "sound": "voice.original.reimu.baby.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -499565,7 +499565,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 107,
+    "ticks": 106,
     "sound": "voice.original.reimu.baby.pv4_owner_welcome_torn_timid",
     "variant": "timid"
   },
@@ -499591,7 +499591,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 99,
+    "ticks": 107,
     "sound": "voice.original.reimu.juvenile.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -499604,7 +499604,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 108,
+    "ticks": 109,
     "sound": "voice.original.reimu.juvenile.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -499617,7 +499617,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 145,
+    "ticks": 142,
     "sound": "voice.original.reimu.juvenile.pv4_owner_welcome_torn_timid",
     "variant": "timid"
   },
@@ -499630,7 +499630,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 113,
+    "ticks": 105,
     "sound": "voice.original.reimu.young.pv4_owner_welcome_torn_plain",
     "variant": "plain"
   },
@@ -499643,7 +499643,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 109,
+    "ticks": 110,
     "sound": "voice.original.reimu.young.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -499656,7 +499656,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 105,
+    "ticks": 106,
     "sound": "voice.original.reimu.young.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -499721,7 +499721,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 159,
+    "ticks": 163,
     "sound": "voice.original.reimu.adult.pv4_owner_welcome_torn_timid",
     "variant": "timid"
   },
@@ -499734,7 +499734,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 79,
+    "ticks": 78,
     "sound": "voice.original.marisa.baby.pv4_owner_welcome_torn_plain",
     "variant": "plain"
   },
@@ -499747,7 +499747,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 79,
+    "ticks": 77,
     "sound": "voice.original.marisa.baby.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -499760,7 +499760,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 86,
+    "ticks": 89,
     "sound": "voice.original.marisa.baby.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -499773,7 +499773,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 120,
+    "ticks": 118,
     "sound": "voice.original.marisa.baby.pv4_owner_welcome_torn_timid",
     "variant": "timid"
   },
@@ -499786,7 +499786,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 110,
+    "ticks": 106,
     "sound": "voice.original.marisa.juvenile.pv4_owner_welcome_torn_plain",
     "variant": "plain"
   },
@@ -499799,7 +499799,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 118,
+    "ticks": 113,
     "sound": "voice.original.marisa.juvenile.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -499812,7 +499812,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 130,
+    "ticks": 133,
     "sound": "voice.original.marisa.juvenile.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -499825,7 +499825,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 150,
+    "ticks": 148,
     "sound": "voice.original.marisa.juvenile.pv4_owner_welcome_torn_timid",
     "variant": "timid"
   },
@@ -499851,7 +499851,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 96,
+    "ticks": 97,
     "sound": "voice.original.marisa.young.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -499864,7 +499864,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 97,
+    "ticks": 96,
     "sound": "voice.original.marisa.young.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -499942,7 +499942,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 98,
+    "ticks": 96,
     "sound": "voice.original.alice.baby.pv4_owner_welcome_torn_plain",
     "variant": "plain"
   },
@@ -499955,7 +499955,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 69,
+    "ticks": 76,
     "sound": "voice.original.alice.baby.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -499968,7 +499968,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 85,
+    "ticks": 81,
     "sound": "voice.original.alice.baby.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -499981,7 +499981,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 93,
+    "ticks": 92,
     "sound": "voice.original.alice.baby.pv4_owner_welcome_torn_timid",
     "variant": "timid"
   },
@@ -499994,7 +499994,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 124,
+    "ticks": 126,
     "sound": "voice.original.alice.juvenile.pv4_owner_welcome_torn_plain",
     "variant": "plain"
   },
@@ -500007,7 +500007,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 119,
+    "ticks": 114,
     "sound": "voice.original.alice.juvenile.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -500059,7 +500059,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 96,
+    "ticks": 94,
     "sound": "voice.original.alice.young.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -500072,7 +500072,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 120,
+    "ticks": 122,
     "sound": "voice.original.alice.young.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -500163,7 +500163,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 73,
+    "ticks": 74,
     "sound": "voice.original.chen.baby.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -500176,7 +500176,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 63,
+    "ticks": 65,
     "sound": "voice.original.chen.baby.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -500215,7 +500215,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 89,
+    "ticks": 90,
     "sound": "voice.original.chen.juvenile.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -500228,7 +500228,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 102,
+    "ticks": 103,
     "sound": "voice.original.chen.juvenile.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -500254,7 +500254,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 87,
+    "ticks": 88,
     "sound": "voice.original.chen.young.pv4_owner_welcome_torn_plain",
     "variant": "plain"
   },
@@ -500293,7 +500293,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 85,
+    "ticks": 84,
     "sound": "voice.original.chen.young.pv4_owner_welcome_torn_timid",
     "variant": "timid"
   },
@@ -500332,7 +500332,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 114,
+    "ticks": 115,
     "sound": "voice.original.chen.adult.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -500345,7 +500345,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 117,
+    "ticks": 116,
     "sound": "voice.original.chen.adult.pv4_owner_welcome_torn_timid",
     "variant": "timid"
   },
@@ -500358,7 +500358,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 90,
+    "ticks": 86,
     "sound": "voice.original.patchouli.baby.pv4_owner_welcome_torn_plain",
     "variant": "plain"
   },
@@ -500371,7 +500371,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 84,
+    "ticks": 101,
     "sound": "voice.original.patchouli.baby.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -500384,7 +500384,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 86,
+    "ticks": 93,
     "sound": "voice.original.patchouli.baby.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -500397,7 +500397,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 112,
+    "ticks": 113,
     "sound": "voice.original.patchouli.baby.pv4_owner_welcome_torn_timid",
     "variant": "timid"
   },
@@ -500410,7 +500410,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 136,
+    "ticks": 138,
     "sound": "voice.original.patchouli.juvenile.pv4_owner_welcome_torn_plain",
     "variant": "plain"
   },
@@ -500423,7 +500423,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 107,
+    "ticks": 123,
     "sound": "voice.original.patchouli.juvenile.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -500436,7 +500436,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 128,
+    "ticks": 138,
     "sound": "voice.original.patchouli.juvenile.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -500449,7 +500449,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 136,
+    "ticks": 142,
     "sound": "voice.original.patchouli.juvenile.pv4_owner_welcome_torn_timid",
     "variant": "timid"
   },
@@ -500462,7 +500462,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 130,
+    "ticks": 132,
     "sound": "voice.original.patchouli.young.pv4_owner_welcome_torn_plain",
     "variant": "plain"
   },
@@ -500475,7 +500475,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 104,
+    "ticks": 119,
     "sound": "voice.original.patchouli.young.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -500488,7 +500488,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 123,
+    "ticks": 138,
     "sound": "voice.original.patchouli.young.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -500501,7 +500501,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 134,
+    "ticks": 141,
     "sound": "voice.original.patchouli.young.pv4_owner_welcome_torn_timid",
     "variant": "timid"
   },
@@ -500514,7 +500514,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 161,
+    "ticks": 163,
     "sound": "voice.original.patchouli.adult.pv4_owner_welcome_torn_plain",
     "variant": "plain"
   },
@@ -500527,7 +500527,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 153,
+    "ticks": 159,
     "sound": "voice.original.patchouli.adult.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -500540,7 +500540,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 146,
+    "ticks": 161,
     "sound": "voice.original.patchouli.adult.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -500553,7 +500553,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 194,
+    "ticks": 197,
     "sound": "voice.original.patchouli.adult.pv4_owner_welcome_torn_timid",
     "variant": "timid"
   },
@@ -500579,7 +500579,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 111,
+    "ticks": 109,
     "sound": "voice.original.remilia.baby.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -500592,7 +500592,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 118,
+    "ticks": 116,
     "sound": "voice.original.remilia.baby.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -500748,7 +500748,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 177,
+    "ticks": 176,
     "sound": "voice.original.remilia.adult.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -500774,7 +500774,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 81,
+    "ticks": 82,
     "sound": "voice.original.flandre.baby.pv4_owner_welcome_torn_plain",
     "variant": "plain"
   },
@@ -500787,7 +500787,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 77,
+    "ticks": 79,
     "sound": "voice.original.flandre.baby.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -500800,7 +500800,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 83,
+    "ticks": 81,
     "sound": "voice.original.flandre.baby.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -500813,7 +500813,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 98,
+    "ticks": 100,
     "sound": "voice.original.flandre.baby.pv4_owner_welcome_torn_timid",
     "variant": "timid"
   },
@@ -500839,7 +500839,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 102,
+    "ticks": 100,
     "sound": "voice.original.flandre.juvenile.pv4_owner_welcome_torn_wary",
     "variant": "wary"
   },
@@ -500852,7 +500852,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 112,
+    "ticks": 114,
     "sound": "voice.original.flandre.juvenile.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -500878,7 +500878,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 112,
+    "ticks": 114,
     "sound": "voice.original.flandre.young.pv4_owner_welcome_torn_plain",
     "variant": "plain"
   },
@@ -500917,7 +500917,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 126,
+    "ticks": 129,
     "sound": "voice.original.flandre.young.pv4_owner_welcome_torn_timid",
     "variant": "timid"
   },
@@ -500930,7 +500930,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 137,
+    "ticks": 135,
     "sound": "voice.original.flandre.adult.pv4_owner_welcome_torn_plain",
     "variant": "plain"
   },
@@ -500956,7 +500956,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 132,
+    "ticks": 133,
     "sound": "voice.original.flandre.adult.pv4_owner_welcome_torn_fond",
     "variant": "fond"
   },
@@ -500996,7 +500996,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 95,
+    "ticks": 93,
     "sound": "voice.original.myon.miyo.baby.pv4_owner_welcome_torn_wary",
     "quirk": "miyo",
     "variant": "wary"
@@ -501206,7 +501206,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 93,
+    "ticks": 88,
     "sound": "voice.original.myon.kinbao.baby.pv4_owner_welcome_torn_plain",
     "quirk": "kinbao",
     "variant": "plain"
@@ -501220,7 +501220,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 91,
+    "ticks": 89,
     "sound": "voice.original.myon.kinbao.baby.pv4_owner_welcome_torn_wary",
     "quirk": "kinbao",
     "variant": "wary"
@@ -501234,7 +501234,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 98,
+    "ticks": 93,
     "sound": "voice.original.myon.kinbao.baby.pv4_owner_welcome_torn_fond",
     "quirk": "kinbao",
     "variant": "fond"
@@ -501248,7 +501248,7 @@
     "events": [
       "owner_welcome_torn"
     ],
-    "ticks": 109,
+    "ticks": 104,
     "sound": "voice.original.myon.kinbao.baby.pv4_owner_welcome_torn_timid",
     "quirk": "kinbao",
     "variant": "timid"
@@ -501430,7 +501430,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 110,
+    "ticks": 112,
     "sound": "voice.original.reimu.baby.pv4_gentle_owner_torn_plain",
     "variant": "plain"
   },
@@ -501443,7 +501443,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 87,
+    "ticks": 88,
     "sound": "voice.original.reimu.baby.pv4_gentle_owner_torn_wary",
     "variant": "wary"
   },
@@ -501456,7 +501456,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 104,
+    "ticks": 107,
     "sound": "voice.original.reimu.baby.pv4_gentle_owner_torn_warm",
     "variant": "warm"
   },
@@ -501469,7 +501469,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 145,
+    "ticks": 133,
     "sound": "voice.original.reimu.baby.pv4_gentle_owner_torn_timid",
     "variant": "timid"
   },
@@ -501482,7 +501482,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 132,
+    "ticks": 135,
     "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_torn_plain",
     "variant": "plain"
   },
@@ -501495,7 +501495,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 144,
+    "ticks": 133,
     "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_torn_wary",
     "variant": "wary"
   },
@@ -501508,7 +501508,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 130,
+    "ticks": 132,
     "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_torn_warm",
     "variant": "warm"
   },
@@ -501573,7 +501573,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 146,
+    "ticks": 150,
     "sound": "voice.original.reimu.young.pv4_gentle_owner_torn_timid",
     "variant": "timid"
   },
@@ -501742,7 +501742,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 151,
+    "ticks": 154,
     "sound": "voice.original.marisa.young.pv4_gentle_owner_torn_plain",
     "variant": "plain"
   },
@@ -501768,7 +501768,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 141,
+    "ticks": 139,
     "sound": "voice.original.marisa.young.pv4_gentle_owner_torn_warm",
     "variant": "warm"
   },
@@ -501781,7 +501781,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 176,
+    "ticks": 174,
     "sound": "voice.original.marisa.young.pv4_gentle_owner_torn_timid",
     "variant": "timid"
   },
@@ -501846,7 +501846,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 123,
+    "ticks": 121,
     "sound": "voice.original.alice.baby.pv4_gentle_owner_torn_plain",
     "variant": "plain"
   },
@@ -501885,7 +501885,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 134,
+    "ticks": 136,
     "sound": "voice.original.alice.baby.pv4_gentle_owner_torn_timid",
     "variant": "timid"
   },
@@ -502067,7 +502067,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 89,
+    "ticks": 93,
     "sound": "voice.original.patchouli.baby.pv4_gentle_owner_torn_wary",
     "variant": "wary"
   },
@@ -502119,7 +502119,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 140,
+    "ticks": 144,
     "sound": "voice.original.patchouli.juvenile.pv4_gentle_owner_torn_wary",
     "variant": "wary"
   },
@@ -502171,7 +502171,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 139,
+    "ticks": 142,
     "sound": "voice.original.patchouli.young.pv4_gentle_owner_torn_wary",
     "variant": "wary"
   },
@@ -502184,7 +502184,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 140,
+    "ticks": 143,
     "sound": "voice.original.patchouli.young.pv4_gentle_owner_torn_warm",
     "variant": "warm"
   },
@@ -502223,7 +502223,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 173,
+    "ticks": 175,
     "sound": "voice.original.patchouli.adult.pv4_gentle_owner_torn_wary",
     "variant": "wary"
   },
@@ -502236,7 +502236,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 184,
+    "ticks": 185,
     "sound": "voice.original.patchouli.adult.pv4_gentle_owner_torn_warm",
     "variant": "warm"
   },
@@ -502288,7 +502288,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 84,
+    "ticks": 86,
     "sound": "voice.original.chen.baby.pv4_gentle_owner_torn_warm",
     "variant": "warm"
   },
@@ -502301,7 +502301,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 112,
+    "ticks": 121,
     "sound": "voice.original.chen.baby.pv4_gentle_owner_torn_timid",
     "variant": "timid"
   },
@@ -502314,7 +502314,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 114,
+    "ticks": 119,
     "sound": "voice.original.chen.juvenile.pv4_gentle_owner_torn_plain",
     "variant": "plain"
   },
@@ -502340,7 +502340,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 105,
+    "ticks": 116,
     "sound": "voice.original.chen.juvenile.pv4_gentle_owner_torn_warm",
     "variant": "warm"
   },
@@ -502353,7 +502353,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 132,
+    "ticks": 134,
     "sound": "voice.original.chen.juvenile.pv4_gentle_owner_torn_timid",
     "variant": "timid"
   },
@@ -502366,7 +502366,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 109,
+    "ticks": 121,
     "sound": "voice.original.chen.young.pv4_gentle_owner_torn_plain",
     "variant": "plain"
   },
@@ -502379,7 +502379,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 119,
+    "ticks": 120,
     "sound": "voice.original.chen.young.pv4_gentle_owner_torn_wary",
     "variant": "wary"
   },
@@ -502392,7 +502392,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 115,
+    "ticks": 119,
     "sound": "voice.original.chen.young.pv4_gentle_owner_torn_warm",
     "variant": "warm"
   },
@@ -502405,7 +502405,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 128,
+    "ticks": 138,
     "sound": "voice.original.chen.young.pv4_gentle_owner_torn_timid",
     "variant": "timid"
   },
@@ -502418,7 +502418,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 133,
+    "ticks": 136,
     "sound": "voice.original.chen.adult.pv4_gentle_owner_torn_plain",
     "variant": "plain"
   },
@@ -502431,7 +502431,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 149,
+    "ticks": 163,
     "sound": "voice.original.chen.adult.pv4_gentle_owner_torn_wary",
     "variant": "wary"
   },
@@ -502444,7 +502444,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 130,
+    "ticks": 134,
     "sound": "voice.original.chen.adult.pv4_gentle_owner_torn_warm",
     "variant": "warm"
   },
@@ -503139,7 +503139,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 95,
+    "ticks": 97,
     "sound": "voice.original.flandre.baby.pv4_gentle_owner_torn_wary",
     "variant": "wary"
   },
@@ -503165,7 +503165,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 120,
+    "ticks": 130,
     "sound": "voice.original.flandre.baby.pv4_gentle_owner_torn_timid",
     "variant": "timid"
   },
@@ -503204,7 +503204,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 108,
+    "ticks": 110,
     "sound": "voice.original.flandre.juvenile.pv4_gentle_owner_torn_warm",
     "variant": "warm"
   },
@@ -503217,7 +503217,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 130,
+    "ticks": 132,
     "sound": "voice.original.flandre.juvenile.pv4_gentle_owner_torn_timid",
     "variant": "timid"
   },
@@ -503269,7 +503269,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 151,
+    "ticks": 153,
     "sound": "voice.original.flandre.young.pv4_gentle_owner_torn_timid",
     "variant": "timid"
   },
@@ -503282,7 +503282,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 167,
+    "ticks": 169,
     "sound": "voice.original.flandre.adult.pv4_gentle_owner_torn_plain",
     "variant": "plain"
   },
@@ -503308,7 +503308,7 @@
     "events": [
       "gentle_owner_torn"
     ],
-    "ticks": 139,
+    "ticks": 147,
     "sound": "voice.original.flandre.adult.pv4_gentle_owner_torn_warm",
     "variant": "warm"
   },
@@ -503334,7 +503334,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 66,
+    "ticks": 69,
     "sound": "voice.original.reimu.baby.pv4_gentle_owner_flinch_plain1",
     "variant": "plain"
   },
@@ -503347,7 +503347,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 76,
+    "ticks": 77,
     "sound": "voice.original.reimu.baby.pv4_gentle_owner_flinch_plain2",
     "variant": "plain"
   },
@@ -503386,7 +503386,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 92,
+    "ticks": 94,
     "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_flinch_plain1",
     "variant": "plain"
   },
@@ -503399,7 +503399,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 90,
+    "ticks": 91,
     "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_flinch_plain2",
     "variant": "plain"
   },
@@ -503412,7 +503412,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 95,
+    "ticks": 94,
     "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_flinch_wary",
     "variant": "wary"
   },
@@ -503425,7 +503425,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 110,
+    "ticks": 116,
     "sound": "voice.original.reimu.juvenile.pv4_gentle_owner_flinch_timid",
     "variant": "timid"
   },
@@ -503438,7 +503438,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 91,
+    "ticks": 97,
     "sound": "voice.original.reimu.young.pv4_gentle_owner_flinch_plain1",
     "variant": "plain"
   },
@@ -503451,7 +503451,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 110,
+    "ticks": 114,
     "sound": "voice.original.reimu.young.pv4_gentle_owner_flinch_plain2",
     "variant": "plain"
   },
@@ -503542,7 +503542,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 93,
+    "ticks": 94,
     "sound": "voice.original.marisa.baby.pv4_gentle_owner_flinch_plain1",
     "variant": "plain"
   },
@@ -503568,7 +503568,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 94,
+    "ticks": 96,
     "sound": "voice.original.marisa.baby.pv4_gentle_owner_flinch_wary",
     "variant": "wary"
   },
@@ -503594,7 +503594,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 110,
+    "ticks": 113,
     "sound": "voice.original.marisa.juvenile.pv4_gentle_owner_flinch_plain1",
     "variant": "plain"
   },
@@ -503620,7 +503620,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 102,
+    "ticks": 106,
     "sound": "voice.original.marisa.juvenile.pv4_gentle_owner_flinch_wary",
     "variant": "wary"
   },
@@ -503633,7 +503633,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 128,
+    "ticks": 135,
     "sound": "voice.original.marisa.juvenile.pv4_gentle_owner_flinch_timid",
     "variant": "timid"
   },
@@ -503659,7 +503659,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 119,
+    "ticks": 121,
     "sound": "voice.original.marisa.young.pv4_gentle_owner_flinch_plain2",
     "variant": "plain"
   },
@@ -503685,7 +503685,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 126,
+    "ticks": 129,
     "sound": "voice.original.marisa.young.pv4_gentle_owner_flinch_timid",
     "variant": "timid"
   },
@@ -503750,7 +503750,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 88,
+    "ticks": 89,
     "sound": "voice.original.alice.baby.pv4_gentle_owner_flinch_plain1",
     "variant": "plain"
   },
@@ -503776,7 +503776,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 98,
+    "ticks": 102,
     "sound": "voice.original.alice.baby.pv4_gentle_owner_flinch_wary",
     "variant": "wary"
   },
@@ -503867,7 +503867,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 119,
+    "ticks": 123,
     "sound": "voice.original.alice.young.pv4_gentle_owner_flinch_plain2",
     "variant": "plain"
   },
@@ -504023,7 +504023,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 96,
+    "ticks": 95,
     "sound": "voice.original.chen.juvenile.pv4_gentle_owner_flinch_plain2",
     "variant": "plain"
   },
@@ -504049,7 +504049,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 121,
+    "ticks": 118,
     "sound": "voice.original.chen.juvenile.pv4_gentle_owner_flinch_timid",
     "variant": "timid"
   },
@@ -504075,7 +504075,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 83,
+    "ticks": 86,
     "sound": "voice.original.chen.young.pv4_gentle_owner_flinch_plain2",
     "variant": "plain"
   },
@@ -504127,7 +504127,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 104,
+    "ticks": 105,
     "sound": "voice.original.chen.adult.pv4_gentle_owner_flinch_plain2",
     "variant": "plain"
   },
@@ -504140,7 +504140,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 103,
+    "ticks": 105,
     "sound": "voice.original.chen.adult.pv4_gentle_owner_flinch_wary",
     "variant": "wary"
   },
@@ -504153,7 +504153,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 119,
+    "ticks": 122,
     "sound": "voice.original.chen.adult.pv4_gentle_owner_flinch_timid",
     "variant": "timid"
   },
@@ -504192,7 +504192,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 88,
+    "ticks": 92,
     "sound": "voice.original.patchouli.baby.pv4_gentle_owner_flinch_wary",
     "variant": "wary"
   },
@@ -504231,7 +504231,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 120,
+    "ticks": 122,
     "sound": "voice.original.patchouli.juvenile.pv4_gentle_owner_flinch_plain2",
     "variant": "plain"
   },
@@ -504244,7 +504244,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 111,
+    "ticks": 118,
     "sound": "voice.original.patchouli.juvenile.pv4_gentle_owner_flinch_wary",
     "variant": "wary"
   },
@@ -504257,7 +504257,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 144,
+    "ticks": 147,
     "sound": "voice.original.patchouli.juvenile.pv4_gentle_owner_flinch_timid",
     "variant": "timid"
   },
@@ -504283,7 +504283,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 116,
+    "ticks": 133,
     "sound": "voice.original.patchouli.young.pv4_gentle_owner_flinch_plain2",
     "variant": "plain"
   },
@@ -504296,7 +504296,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 101,
+    "ticks": 108,
     "sound": "voice.original.patchouli.young.pv4_gentle_owner_flinch_wary",
     "variant": "wary"
   },
@@ -504309,7 +504309,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 130,
+    "ticks": 145,
     "sound": "voice.original.patchouli.young.pv4_gentle_owner_flinch_timid",
     "variant": "timid"
   },
@@ -504335,7 +504335,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 136,
+    "ticks": 144,
     "sound": "voice.original.patchouli.adult.pv4_gentle_owner_flinch_plain2",
     "variant": "plain"
   },
@@ -504348,7 +504348,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 130,
+    "ticks": 137,
     "sound": "voice.original.patchouli.adult.pv4_gentle_owner_flinch_wary",
     "variant": "wary"
   },
@@ -504361,7 +504361,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 162,
+    "ticks": 189,
     "sound": "voice.original.patchouli.adult.pv4_gentle_owner_flinch_timid",
     "variant": "timid"
   },
@@ -504582,7 +504582,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 90,
+    "ticks": 92,
     "sound": "voice.original.flandre.baby.pv4_gentle_owner_flinch_plain1",
     "variant": "plain"
   },
@@ -504595,7 +504595,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 83,
+    "ticks": 85,
     "sound": "voice.original.flandre.baby.pv4_gentle_owner_flinch_plain2",
     "variant": "plain"
   },
@@ -504608,7 +504608,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 74,
+    "ticks": 75,
     "sound": "voice.original.flandre.baby.pv4_gentle_owner_flinch_wary",
     "variant": "wary"
   },
@@ -504621,7 +504621,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 99,
+    "ticks": 101,
     "sound": "voice.original.flandre.baby.pv4_gentle_owner_flinch_timid",
     "variant": "timid"
   },
@@ -504634,7 +504634,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 100,
+    "ticks": 102,
     "sound": "voice.original.flandre.juvenile.pv4_gentle_owner_flinch_plain1",
     "variant": "plain"
   },
@@ -504647,7 +504647,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 106,
+    "ticks": 108,
     "sound": "voice.original.flandre.juvenile.pv4_gentle_owner_flinch_plain2",
     "variant": "plain"
   },
@@ -504660,7 +504660,7 @@
     "events": [
       "gentle_owner_flinch"
     ],
-    "ticks": 108,
+    "ticks": 110,
     "sound": "voice.original.flandre.juvenile.pv4_gentle_owner_flinch_wary",
     "variant": "wary"
   },
