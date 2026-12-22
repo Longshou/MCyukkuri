@@ -376,22 +376,23 @@ add('family_search', 'family', '走散亲子：绕墙重逢', '走散亲子：�
     reads=[('读亲油最后目击点', f'yukkuri status {sel("search_parent")} raw'), ('读寻亲子油', f'yukkuri status {sel("search_child")} raw')])
 
 add('family_search_glass', 'family', '走散亲子：隔着玻璃贴脸，等不到再道别', '走散亲子：隔着玻璃贴脸，等不到再道别',
-    '子油被关在一面整块玻璃后面。亲油看见它，走到玻璃前把脸贴上去，再呼唤。孩子回应，跑到玻璃另一侧，两只隔着玻璃一起把脸挤上去；'
+    '子油被关在一面玻璃板后面。亲油看见它，走到玻璃前把脸贴上去，再呼唤。孩子回应，跑到玻璃另一侧，两只隔着玻璃一起把脸挤上去；'
     '之后每次呼唤和回应都再贴一次，中间蹲着隔玻璃含泪对望。亲油等候到期后道别离开。'
     '可在道别后手动拆玻璃，让亲油看见实际通路再寻亲。',
     '约 30–70 秒', [
         box(-4, 0, -5, 4, 2, -5, 'minecraft:stone_bricks'),
         box(-4, 0, -4, -4, 2, 1, 'minecraft:stone_bricks'),
         box(4, 0, -4, 4, 2, 1, 'minecraft:stone_bricks'),
-        box(-3, 0, 1, 3, 2, 1, 'minecraft:glass'),
+        # Thin panes: the two faces nearly touch. A mother this timid never rams them.
+        box(-3, 0, 1, 3, 2, 1, 'minecraft:glass_pane[east=true,west=true]'),
         yk('reimu', 0, 7, 'glass_mother', uuid=_fsg['mother'], label='隔玻璃的亲油', yaw=180, friendliness=65, self_control=20,
            boldness=0, lead=True, **pair_ready()),
         yk('reimu', 0, -2, 'glass_child', uuid=_fsg['child'], stage='child', label='被围住的子油', boldness=0,
            kin=f'Mother:{uuid_nbt(_fsg["mother"])}', **pair_ready())],
     env=DAY, spot='hurt_kin', vantage=(5, 5, 130),
-    # Each view stands close behind the other one's shoulder: the followed face comes up to the pane with the other in the foreground.
+    # Each view looks along the pane from the other one's side: the followed face and the other's cheek meet on either side of it.
     protagonists=('glass_mother', 'glass_child'),
-    demo_tracks=(((0, (.75, .6, -2.4), (-.25, .3, -.67)),), ((0, (-.95, .75, 2.5), (.2, .25, .86)),)),
+    demo_tracks=(((0, (1.2, .5, -1.1), (0, .3, -.4)),), ((0, (-1.2, .4, .66), (0, .2, .3)),)), demo_ticks=1600,
     demo_stop=(rf'\[family\] \S+ #\d+ uuid={_uuid_of(_fsg["mother"])} t=(\d+) [^\n]*glass farewell child=', 130),
     reads=[('读蹲守与寻亲记忆', f'yukkuri status {sel("glass_mother")} raw'), ('读被围子油不安', f'yukkuri status {sel("glass_child")} raw')])
 
