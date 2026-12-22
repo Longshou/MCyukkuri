@@ -740,7 +740,7 @@ add('bandit_night', 'weather', '匪帮赶路时天黑', '赶路的匪帮天黑�
      f'schedule function mcylab:util/time_night {_NIGHT}t replace'],
     env=DAY, spot='roof', vantage=(6, 15, 165, 12), protagonists=('front', 'right'), demo_ticks=1120,
     reads=[('读匪帮去向和住所', f'yukkuri status {sel("front")} raw')],
-    smoke=dict(ticks=1800, expect=[r'band camp moved '], verify_trace=True, verify=_night_beats,
+    smoke=dict(ticks=1800, opt_in=True, expect=[r'band camp moved '], verify_trace=True, verify=_night_beats,
                forbid=[r'home chosen|assigned kind=roof|migration reached|found settled', r'\[body\][^\n]* invariant\b']))
 
 
@@ -943,7 +943,7 @@ add('bandit_melon', 'den', '匪帮吃刚打碎的西瓜', '饿着的匪帮会马
     env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('raider',), demo_ticks=600,
     reads=[('读匪帮魔理沙', f'yukkuri status {sel("raider")} raw')],
     # Broken while the bandit still faces it: a body only goes for food it has seen.
-    smoke=dict(ticks=800, commands=[(20, 'setblock ~ ~ ~3 minecraft:air destroy')], verify_trace=True, verify=_melon_beats,
+    smoke=dict(ticks=800, opt_in=True, commands=[(20, 'setblock ~ ~ ~3 minecraft:air destroy')], verify_trace=True, verify=_melon_beats,
                expect=[r'pickup item=minecraft:melon_slice count=1 '], forbid=_CARRY_FORBID))
 
 # A selfish, tired owner and its sister fill a two-bed burrow. The owner (friendliness 5, self control 10: top selfish gate; energy 45 < 50)

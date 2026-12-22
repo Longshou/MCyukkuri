@@ -109,9 +109,9 @@
 
 - 坑奴场景（BM-10 `settle_pit_slave`、`settle_pit_famine`）：已接入待试玩（11-23 [2b5622357](https://github.com/Longshou/MCyukkuri/commit/2b5622357)（CI 45051306198）；坑链内 8 局零饿伤；链外 3 败另开包：窝丘顶抱幼 `NO_PATH`/`NO_ROOM`、forage 受阻（携带货物）、塘边落水）。修法（49b93ebf4、0d3984d45）：排泄物 +40 营养、两成体留坑奴、去坑自控降 20、坑空吃 14 格内地面粪堆、坑奴舌肥取 0。
 
-- 魔理沙探险队遗留（`marisa_explore_lost`、`marisa_explore_loss`）：未做（`marisa_explore` 已通过）。走散哭喊与目击同伴死亡两场因盲角分离与捕食者追猎时机不稳，仅作可选冒烟（opt_in），未达稳定通过；美术缺口：贴墙转身帽檐穿发。
+- 魔理沙探险队遗留（`marisa_explore_lost`、`marisa_explore_loss`）：未做（`marisa_explore` 已通过），两场仍是可选冒烟（opt_in），2026-12-23 各 0/3。走散：队员比队长快，拐角本身甩不掉它，多数轮次跟上或在洞口几格内跟丢、离家太近不触发走散哭喊；需要能让子油离家足够远后才掉队的起因。目击：捕食者飞近时两只先各自惊逃，常常没看见同伴死亡，有时招呼无人应答或两只都死；需要让捕食者在两只走在一起时突然得手的布景。美术缺口：贴墙转身帽檐穿发。
 
-- 流浪匪帮遗留：未做（`bandit_roam`、`den_raid_stand` 已通过）。缺口：掉落甜瓜短暂挡拾取；帽檐穿邻伴蝴蝶结（美术）；夜间、读档中途逃跑、被打断搬运未单独布景。
+- 流浪匪帮遗留：被打断搬运（`den_raid_struck`）与读档（`den_raid_reload`）已布景并通过。未稳定（opt_in）：`bandit_melon`——进食念头优先级不够高于结队赶路时，边走边离开视线，瓜片要过一阵才吃；`bandit_night`——老大偶尔因棚口被同伙挡住（`entry_blocked`）进不去、整夜不睡，`bandit_roam` 雨中歇脚疑似同一原因，需要匪帮在棚口被占时改落同棚空位。美术缺口：帽檐穿邻伴蝴蝶结。
 
 - 抿嘴兜底（E3、T1）：已接入待试玩。惊吓逃跑中喘气时 `breathless` 把恐惧的脸画成 `pursed`（`pred_range_watch` 灵梦 t=7266、9950）；脸闸 `FaceRules` 最低档在情绪低谷后把 `closed_smile` 等压成 `pursed`（`rump_dance_boat` t=7251、7312、7390）。修法（944ba1ce3、420fbf92b）：演出层 `PresentationArbiter.breathless` 惊慌时保留 `panicFace`、有情绪过程时保留该阶段脸，平静才用 `teary_pant`（注册表 `exhausted` 标签）；`gate_upper` 最低一级改 `neutral`，低谷后的笑容落 `neutral`／`satisfied`／族最低档（`side_teary`、`hmph`、`confused_small`）；新演出行片段自成新拍，舞脸首刻即 `happy` → `pred_range_watch` 1/1（逃跑 887 刻无 `pursed`）、`rump_dance_boat` 1/1（舞 91/91 `happy`，脸闸 6 次替换均无 `pursed`）。
 
