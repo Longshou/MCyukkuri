@@ -863,6 +863,7 @@ add('oni_stress_room', 'shop', '鬼威惨商店：租工具解压', '鬼威惨�
 add('oni_street_scrap', 'shop', '鬼威惨商店：店员把一份碎屑送到街桶', '鬼威惨商店：店员把一份碎屑送到街桶',
     '废物桶里有一份废纸。看店员从后屋拿出，走到门外街桶投放。桶里的废纸可以读数。', '约一分钟', [
         'yukkuri human build oni_shop ~8 ~ ~17 south',
+        f'execute as {STOCK} run yukkuri status set @s needs.nutrition 80',
         'data merge block ~17 ~2 ~-6 {Items:[{Slot:0b,id:"minecraft:paper",count:1}]}',
         *garbage_bin(5, 18, [('minecraft:stick', 1)], False),
     ], env=DAY, vantage=(4, 20, 180, 10),

@@ -22,6 +22,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -111,6 +112,12 @@ public final class GarbageBinBlock extends Block implements EntityBlock {
         return level.hasChunkAt(to) && level.getBlockState(to).getCollisionShape(level, to).isEmpty() && level.getFluidState(to).isEmpty();
     }
 
+    /** Dirt paths are recessed by 1/16 so vanilla {@code isFaceSturdy} rejects them; treat them like any other walkable street floor. */
+    static boolean sturdyFloor(Level level, BlockPos floor) {
+        var state = level.getBlockState(floor);
+        return state.is(Blocks.DIRT_PATH) || state.isFaceSturdy(level, floor, Direction.UP);
+    }
+
     /**
      * Whether a yukkuri could ever reach what is inside: it has fallen already, or it still has one side to be shoved from that
      * leaves the far side open to fall into. A bin wedged between a bench and a wall has none, so nobody fills it.
@@ -125,7 +132,7 @@ public final class GarbageBinBlock extends Block implements EntityBlock {
             if (canFall(level, pos, side.getOpposite()) && level.hasChunkAt(stand)
                     && level.getBlockState(stand).getCollisionShape(level, stand).isEmpty()
                     && level.getFluidState(stand).isEmpty() && level.getFluidState(floor).isEmpty()
-                    && level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)) return true;
+                    && sturdyFloor(level, floor)) return true;
         }
         return false;
     }

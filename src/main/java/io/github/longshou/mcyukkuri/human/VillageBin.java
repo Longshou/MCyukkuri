@@ -244,7 +244,7 @@ public final class VillageBin {
                 var offset = feet.subtract(resident.position());
                 if (feet.distanceToSqr(contact) <= REACH * REACH && level().hasChunkAt(cell)
                         && resident.isWithinRestriction(cell)
-                        && level().getBlockState(cell.below()).isFaceSturdy(level(), cell.below(), Direction.UP)
+                        && GarbageBinBlock.sturdyFloor(level(), cell.below())
                         && level().noCollision(resident, resident.getBoundingBox().move(offset))
                         && visible(resident.getEyePosition().add(offset), contact, target)) stands.add(cell.immutable());
             }

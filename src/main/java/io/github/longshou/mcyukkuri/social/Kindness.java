@@ -54,7 +54,7 @@ public final class Kindness {
     private final YukkuriEntity giver;
     private final PileContact pileContact;
     private YukkuriEntity guest;
-    private Act act;
+    private Act act, committedAct;
     private ForagePileBlockEntity pile;
     private Vec3 companyAt;
     private ShelterBlockEntity carton;
@@ -251,6 +251,10 @@ public final class Kindness {
     }
 
     private Desire offer(Act kind, YukkuriEntity peer) {
+        return offer(kind, kind, peer);
+    }
+
+    private Desire offer(Act keyKind, Act kind, YukkuriEntity peer) {
         double care = giver.life().personality().temperament().willingToGive();
         double pressure = switch (kind) {
             case BITE -> 70 + 20 * care;
@@ -258,14 +262,14 @@ public final class Kindness {
             case COMPANY -> 42 + 24 * care + .1 * giver.life().personality().attachment();
             case RECEIVE -> 56 + .2 * giver.life().personality().attachment();
         };
-        return Desire.offer("kindness", kind.name().toLowerCase(java.util.Locale.ROOT), peer.getUUID(),
+        return Desire.offer("kindness", keyKind.name().toLowerCase(java.util.Locale.ROOT), peer.getUUID(),
                 pressure, giver.distanceTo(peer), Tier.ORDINARY,
                 () -> List.of(giver.blockPosition(), peer.blockPosition(), giver.getBbWidth(), peer.getBbWidth()),
                 () -> "care=" + care);
     }
 
     public List<Desire> offers() {
-        if (active()) return valid() ? List.of(offer(act, guest)) : List.of();
+        if (active()) return valid() ? List.of(offer(committedAct != null ? committedAct : act, act, guest)) : List.of();
         if (!available(giver, false)) return List.of();
         var options = new ArrayList<Desire>();
         boolean helping = cooldown == 0 && giver.life().mealTicks() == 0 && ready()
@@ -302,6 +306,7 @@ public final class Kindness {
                 if (act == Act.COMPANY) guest.drive().urgent();
             }
         }
+        committedAct = act;
         running = true;
         ticks = 0;
         giver.getLookControl().setLookAt(guest, 30, 30);
@@ -585,7 +590,7 @@ public final class Kindness {
         if (act == Act.COMPANY && companyAt != null) of(guest).visited = RECEIVER_REST;
         if (running) SurfaceApproach.halt(giver);
         running = finished = false;
-        guest = null; pile = null; act = null; companyAt = null;
+        guest = null; pile = null; act = committedAct = null; companyAt = null;
         carton = null; gestureStand = null; lookBackAt = gestureDeadline = 0;
         ticks = contact = blockedTicks = 0;
         blocked = false;
