@@ -927,7 +927,6 @@ public final class OperationLife {
             return true;
         }
         if (!entity.life().hasAccessory() && !entity.headwear().reassembling()) return false;
-        if (HatGeometry.worn(entity.assetId()) == null) return commitTakeAccessory(player, discipline, "");
         if (pose == Pose.GRIP) {
             var p = entity.life().personality();
             double dread = SocialDisposition.ownerDread(entity, player.getUUID());
@@ -958,6 +957,7 @@ public final class OperationLife {
                     reaction, takeApproach, takeLift, pose(), player.getUUID());
             return true;
         }
+        if (HatGeometry.worn(entity.assetId()) == null) return commitTakeAccessory(player, discipline, "");
         if (pose == Pose.HAT_REMOVE || pose == Pose.HAT_RETURN) end();
         takeOperator = player.getUUID();
         takeDiscipline = discipline;
