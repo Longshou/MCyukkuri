@@ -22,7 +22,7 @@ add('forage', 'forage', '野生：一方外出觅食，一方照看孩子', '野
            boldness=60, friendliness=100, attachment=95),
         yk('reimu', 0, -2, 'mother', uuid=_fm, yaw=0, kin=f'Partner:{uuid_nbt(_ff)}', nutrition=100, energy=100,
            boldness=20, friendliness=100, attachment=35, affection=0),
-        yk('reimu', 1, -3, 'child', stage='baby', uuid=_fc, yaw=0, nutrition=50, self_control=96,
+        yk('reimu', 1, -3, 'child', stage='baby', uuid=_fc, yaw=0, nutrition=68, self_control=96,
            childhood=CHILDHOOD_CRAWLING_READY,
            kin=f'Mother:{uuid_nbt(_fm)},Father:{uuid_nbt(_ff)}'),
         ],
@@ -156,6 +156,8 @@ add('wall_tuck', 'forage', '贴墙收拢：辫子、翅膀、尾巴', '贴墙收
         box(-7, 0, 0, 8, 1, 0, 'minecraft:glass'),
         box(0, 0, 0, 0, 1, 28, 'minecraft:stone_bricks'),
         *[box(x, 0, 1, x, 1, 3, 'minecraft:glass') for x in (2, 4, 6, 8, -3, -5, -7)],
+        # Keep the predator lanes apart past the niches so a brief roam toward the neighbouring burrow's roof does not steer one onto a neighbour's beef.
+        *[box(x, 0, 4, x, 1, 8, 'minecraft:glass') for x in (-5, -7)],
         *[_tuck_body(*entry) for entry in _TUCK_ROW],
         # Chen eats from where it stands: its apple lies just ahead (east), so it keeps its back against the west pane.
         *[item(_tuck_food(kind), 1, x + .3 if name == 'tuck_chen' else x, 2 if name == 'tuck_chen' else 1, f'{name}_inner') for kind, x, name, _ in _TUCK_ROW],
