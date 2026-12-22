@@ -498,8 +498,11 @@ _rule_songs = _rule_owner(3) + [(11, f'data modify entity {_rule_bystander} {OWN
 for _tick in range(100, 6400, 20):
     _rule_songs += [
         # The urge the song reads stays at full pressure until the pet has broken the rule: a leisure session of another kind (an exercise)
-        # must not spend the boredom first. The beat itself (the song, the catch) is left to the pet.
-        (_tick, f'execute if score #rule_armed museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
+        # must not spend the boredom first, and every ten seconds the pet is rested for the next one (a dance, an exercise and a song it
+        # holds back each cost it 30 seconds: a song after the first 2400 ticks finds the bystander at its own leisure, and a late one
+        # finds the scene over before the scold). The beat itself (the song, the catch) is left to the pet.
+        *((_tick, f'execute if score #rule_armed museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.{_need} set value {_value}')
+          for _need, _value in (('Boredom', 100), *([('Cooldown', 0)] if _tick % 200 == 100 else []))),
         # The observer first stands behind the pet and faces away, near enough to hear (a song carries 14 blocks): the pet does not see them,
         # so it knows nothing and goes on singing. About 40 ticks later the observer turns up in front of it, near enough to be seen.
         (_tick, f'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #rule_heard museum run yukkuri scenario owner_at {_rule_pet} hear'),
