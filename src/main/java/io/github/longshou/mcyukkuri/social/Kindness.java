@@ -339,7 +339,7 @@ public final class Kindness {
         if (act == null || !ready(running) || !peer(guest, running) || giver.distanceToSqr(guest) > 12 * 12) return false;
         if (giver.life().mealTicks() > 0) return false;
         return switch (act) {
-            case BITE -> hungry(guest) && (pile != null || giver.component(YukkuriComponents.MOUTH).purpose() == Purpose.KINDNESS);
+            case BITE -> fed() || hungry(guest) && (pile != null || giver.component(YukkuriComponents.MOUTH).purpose() == Purpose.KINDNESS);
             case COMPANY -> needsCompany(guest) && !bandMarching(giver)
                     && (companyAt == null || guest.distanceToSqr(companyAt) <= 2.25);
             case ADOPT -> giver.family().canAdopt(guest);
@@ -357,7 +357,9 @@ public final class Kindness {
     /** A response is under way from the accepted request until it stops; ambient wild cards must not reserve her then. */
     public boolean active() { return act != null; }
     public boolean helping(YukkuriEntity peer) { return act != null && guest == peer; }
-    public Commitment commitment() { return act == Act.BITE && contact > 0 ? Commitment.HARD : Commitment.NONE; }
+    public Commitment commitment() { return act == Act.BITE && contact > 0 && !fed() ? Commitment.HARD : Commitment.NONE; }
+    /** Her bite is in the guest's mouth: she stays and looks on until it is chewed, and only then turns to the next thing. */
+    private boolean fed() { return act == Act.BITE && giver.getUUID().equals(of(guest).mealDonor); }
 
     public Step advance() {
         if (!continues()) return Step.DONE;
@@ -375,6 +377,12 @@ public final class Kindness {
         if (act == Act.RECEIVE) {
             SurfaceApproach.halt(giver);
             faceGuest();
+            return;
+        }
+        if (fed()) {
+            SurfaceApproach.halt(giver);
+            faceGuest();
+            finished = guest.life().mealTicks() == 0;
             return;
         }
         if (carton != null) { gesture(); return; }
@@ -569,12 +577,11 @@ public final class Kindness {
             if (shelterVisit()) {
                 act = Act.COMPANY;
                 contact = 0;
-                return;
             }
         } else {
             cooldown = GIVER_REST;
+            finished = true;
         }
-        finished = true;
     }
 
     public void swallowed(UUID donor) {
@@ -583,10 +590,11 @@ public final class Kindness {
 
     public void stop() {
         if (act == null) return;
-        if (act == Act.BITE && !finished && giver.reactionAction() == YukkuriAction.OFFER_BITE) giver.cancelReaction();
+        boolean served = act == Act.BITE && (finished || fed());
+        if (act == Act.BITE && !served && giver.reactionAction() == YukkuriAction.OFFER_BITE) giver.cancelReaction();
         if (act != Act.RECEIVE)
             cooldown = Math.max(cooldown, act == Act.COMPANY && companyAt != null ? RECEIVER_REST
-                    : act == Act.BITE && finished ? CUE : GIVER_REST);
+                    : served ? CUE : GIVER_REST);
         // A guest who was really kept company rests from every visitor, so a body that stays weak is not visited in a loop.
         if (act == Act.COMPANY && companyAt != null) of(guest).visited = RECEIVER_REST;
         if (running) SurfaceApproach.halt(giver);
