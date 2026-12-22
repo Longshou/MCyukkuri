@@ -2,8 +2,10 @@ package io.github.longshou.mcyukkuri.headwear;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Pure decision ladder for taunting a hatless individual and the target's repeated-scorn reaction.
@@ -62,18 +64,28 @@ public final class ScornLadder {
      */
     public static Taunt choose(int rounds, TaunterProfile profile, boolean thirdPartyWitness, double roll,
                                String lastTargetEvent, String lastPairEvent) {
+        String targetPrev = lastTargetEvent == null ? "" : lastTargetEvent;
+        return choose(rounds, profile, thirdPartyWitness, roll, targetPrev.isEmpty() ? Set.of() : Set.of(targetPrev), lastPairEvent);
+    }
+
+    /**
+     * Choose the observer's taunt beat for {@code rounds} (>= 1), avoiding every event in {@code recentTargetEvents}
+     * (so two onlookers acting on the same tick do not mask each other's line) and {@code lastPairEvent}.
+     */
+    public static Taunt choose(int rounds, TaunterProfile profile, boolean thirdPartyWitness, double roll,
+                               Collection<String> recentTargetEvents, String lastPairEvent) {
         int r = Math.max(1, rounds);
         double z = zeal(profile);
         double t = tedium(r, z);
         double chance = Math.clamp(z * (1.0 - t) + 0.15, 0.0, 1.0);
-        String targetPrev = lastTargetEvent == null ? "" : lastTargetEvent;
+        Collection<String> targetPrev = recentTargetEvents == null ? Set.of() : recentTargetEvents;
         String pairPrev = lastPairEvent == null ? "" : lastPairEvent;
 
         if (r >= 4) {
             String face = profile.harsh() ? "down_angry" : z >= 0.45 ? "pursed" : "dull";
             return new Taunt(r, "scorn_bored", "", face, null, true, true, 2, z, t, chance);
         }
-        if (r == 1 && !"hatless_scorn".equals(targetPrev)) {
+        if (r == 1 && !targetPrev.contains("hatless_scorn")) {
             return new Taunt(1, "scorn_first", "hatless_scorn", profile.harsh() ? "angry_stare" : "sneer", null, false, false, 1, z, t, chance);
         }
         if (r >= 2 && roll >= chance) {
@@ -103,7 +115,7 @@ public final class ScornLadder {
         }
         for (var c : ranked) {
             if (c.needsWitness() && !thirdPartyWitness) continue;
-            if (c.event().equals(targetPrev)) continue;
+            if (targetPrev.contains(c.event())) continue;
             if (r >= 2 && c.event().equals(pairPrev)) continue;
             return new Taunt(r, c.beat(), c.event(), c.face(), c.clip(), false, false, 1, z, t, chance);
         }

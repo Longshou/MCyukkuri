@@ -94,6 +94,7 @@ public final class ShopRegistry extends SavedData {
             }
             return null;
         }
+        public boolean familyNest(BlockPos bed) { return familyAnchor(bed) != null; }
         public boolean acceptsStock(ServerLevel level, CareBlockEntity nest, YukkuriEntity animal) {
             var tag = Custody.data(animal);
             return acceptsStock(level, nest, animal.getUUID(), NestOccupancy.stage(animal), animal.profile().dangerToYukkuri(),

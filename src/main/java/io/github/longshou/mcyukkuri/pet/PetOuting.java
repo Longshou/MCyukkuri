@@ -207,7 +207,8 @@ public final class PetOuting extends DriveGoal {
         var escort = escort();
         if (escort == null)
             return List.of(Desire.offer("pet", "outing_home", home, FOLLOW_WANT, 0, Tier.ORDINARY, () -> java.util.Arrays.asList(home, blockedAt), () -> "yard=" + home));
-        var tier = escort.callingPet(pet) ? Tier.URGENT : Tier.ORDINARY;
+        var tier = escort.callingPet(pet) || onEscortLead()
+                && pet.distanceTo(escort) >= OutingPace.LEAD_WAIT_CAP - OutingPace.WAIT_RELEASE_MARGIN ? Tier.URGENT : Tier.ORDINARY;
         return List.of(Desire.offer("pet", "outing_follow", escort.getUUID(), FOLLOW_WANT, pet.distanceTo(escort), tier,
                 () -> List.of(escort.blockPosition(), pet.blockPosition()), () -> "escort=" + escort.getUUID()));
     }

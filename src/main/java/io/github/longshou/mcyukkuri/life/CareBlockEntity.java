@@ -95,9 +95,13 @@ public final class CareBlockEntity extends BlockEntity implements Container {
     public int grade(){return ((CareBlock)getBlockState().getBlock()).grade();}
     public boolean canClaim(YukkuriEntity entity){
         if(kind()!=CareBlock.Kind.NEST||!Departure.allowsAddress(entity,worldPosition))return false;
-        if (level instanceof ServerLevel server && Custody.view(entity).role() == Custody.Role.STOCK) {
+        if (level instanceof ServerLevel server) {
             var shop = ShopRegistry.get(server).shopAt(server, worldPosition.getCenter());
-            if (shop != null && shop.kind == ShopKind.PET) return shop.acceptsStock(server, this, entity);
+            if (shop != null && shop.kind == ShopKind.PET) {
+                if (Custody.view(entity).role() == Custody.Role.STOCK) return shop.acceptsStock(server, this, entity);
+                // Keep the pet shop's family rooms free for litter stock; studs and residents must not claim them.
+                if (shop.familyNest(worldPosition)) return false;
+            }
         }
         if (canopyNest()) {
             var data = FamilyData.get((ServerLevel)level);

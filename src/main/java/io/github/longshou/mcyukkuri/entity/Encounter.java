@@ -621,7 +621,8 @@ public final class Encounter {
             // The walk it was held up on is dropped for good: the body stays at its stand and sulks.
             if (able(yielder)) sulk(yielder);
         } else if (!released) yielderNav.resumed();
-        if (!result.equals("passed") && !result.equals("joined")) { keeperNav.shunned = yielder; yielderNav.shunned = keeper; }
+        boolean shun = !result.equals("joined") && !(result.equals("passed") && (cause.equals("woken") || cause.equals("woken_kept")));
+        if (shun) { keeperNav.shunned = yielder; yielderNav.shunned = keeper; }
         GameplayLog.event(yielder, "move", "encounter end keeper=#{} yielder=#{} result={} cause={} ticks={} holds={} reason={}",
                 keeper.getId(), yielder.getId(), result, cause, now - start, holds, reason);
         if (result.equals("no_place") && !deadEnd) handOver();

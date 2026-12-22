@@ -379,7 +379,7 @@ public final class DailyLife {
         if (entity.level().isClientSide || !available(entity, false, kind == Kind.EXERCISE, playerInvited) || active() || cooldown > 0) return false;
         if (kind == Kind.EXERCISE && !entity.childhood().canExercise()) return false;
         // A shy one dances only before the company it picked itself, never alone and never at the owner's show-rump command.
-        if (kind == Kind.DANCE && (!RumpDancer.may(entity) || RumpDancer.shy(entity)
+        if (kind == Kind.DANCE && (!RumpDancer.may(entity, playerInvited && entity.groupInteraction().playfulSumo()) || RumpDancer.shy(entity)
                 && (companion == null || companion instanceof Player))) return false;
         return kind == Kind.NUZZLE || room() && TravelRange.nearHomeForLeisure(entity);
     }
@@ -405,6 +405,10 @@ public final class DailyLife {
         return true;
     }
     private void start(Kind kind, Entity companion, boolean welcome, boolean playerInvited) {
+        if (playerInvited && entity.groupInteraction().playfulSumo()) {
+            entity.groupInteraction().stop();
+            entity.cancelReaction();
+        }
         session = new Session(entity, companion, kind, welcome, playerInvited); cooldown = 600;
         if (interruptedDoll != null && (kind != Kind.NUZZLE || !interruptedDoll.friend().equals(companion.getUUID())
                 || level().getGameTime() - interruptedDoll.at() > ClipMarkers.of("greet").length())) interruptedDoll = null;

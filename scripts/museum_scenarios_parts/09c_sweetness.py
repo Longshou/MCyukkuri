@@ -144,7 +144,8 @@ _SC_TAKE, _SC_RETURN, _SC_TICKS = 2000, 2100, 2500
 _sc_commands = [(1, _SWEET_OPERATOR), (3, f'yukkuri scenario owner_at {sel("rubbed")} watch')]
 _sc_commands += [(t, f'yukkuri scenario care_click {sel("rubbed")} rub') for t in _SC_RUBS]
 _sc_commands += [(_SC_TAKE - 6, f'yukkuri scenario owner_at {sel("hat")} watch'), (_SC_TAKE, f'yukkuri scenario care_click {sel("hat")} take_accessory'),
-                 (_SC_RETURN - 6, f'yukkuri scenario owner_at {sel("hat")} watch'), (_SC_RETURN, f'yukkuri scenario care_click {sel("hat")} return_accessory')]
+                 (_SC_RETURN - 6, f'yukkuri scenario owner_at {sel("hat")} watch'), (_SC_RETURN, f'yukkuri scenario care_click {sel("hat")} return_accessory'),
+                 (_SC_TICKS - 20, 'yukkuri scenario tool_operator leave')]
 
 
 def _verify_sweet_calm(window):
@@ -213,7 +214,8 @@ _SS_LOG = _uuid_text('sweet_sleep', 'sleeper')
 _SS_INSULT, _SS_STRIKE = 300, 500
 _ss_commands = [(1, _SWEET_OPERATOR), (3, f'yukkuri scenario owner_at {sel("sleeper")} watch'),
                 (_SS_INSULT - 6, f'yukkuri scenario owner_at {sel("sleeper")} watch'), (_SS_INSULT, f'yukkuri scenario care_click {sel("sleeper")} dislike'),
-                (_SS_STRIKE, f'damage {sel("sleeper")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]')]
+                (_SS_STRIKE, f'damage {sel("sleeper")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                (_SS_STRIKE + 180, 'yukkuri scenario tool_operator leave')]
 
 
 def _verify_sweet_sleep(window):
@@ -302,7 +304,8 @@ _se_commands = [(1, _SWEET_OPERATOR), (3, f'yukkuri scenario owner_at {sel("betr
                 (_SE_BLOW, f'yukkuri scenario blow {sel("betrayed")} 12'),
                 # The edge pin (a late line, counted from about 40 ticks after these commands) leaves the operator hovering over that body: set it
                 # back on the ground after the pin, or the next scene starts with it in the air.
-                (_SE_PIN + 100, f'yukkuri scenario owner_at {sel("betrayed")} watch')]
+                (_SE_PIN + 100, f'yukkuri scenario owner_at {sel("betrayed")} watch'),
+                (_SE_TICKS - 20, 'yukkuri scenario tool_operator leave')]
 
 
 def _onset(window, who):
@@ -456,7 +459,8 @@ _nyc_commands = [(1, _SWEET_OPERATOR), (3, f'yukkuri scenario owner_at {sel("bro
                  (_NYC_FLICK - 6, f'yukkuri scenario owner_at {sel("broken")} watch'), (_NYC_FLICK, f'yukkuri scenario care_click {sel("broken")} flick'),
                  (_NYC_HIT, f'damage {sel("broken")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
                  (_NYC_GRAIN - 6, f'yukkuri scenario owner_at {sel("broken")} watch'), (_NYC_GRAIN, f'yukkuri scenario care_click {sel("broken")} owner_budget_grain'),
-                 (_NYC_YOGURT, f'yukkuri scenario care_click {sel("broken")} owner_yogurt_drink')]
+                 (_NYC_YOGURT, f'yukkuri scenario care_click {sel("broken")} owner_yogurt_drink'),
+                 (_NYC_TICKS - 20, 'yukkuri scenario tool_operator leave')]
 
 
 def _verify_ny_course(window, trace):

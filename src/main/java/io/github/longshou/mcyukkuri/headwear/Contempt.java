@@ -17,7 +17,9 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.AABB;
 
@@ -178,18 +180,29 @@ public final class Contempt {
     }
 
     /**
-     * The last scorn event the observer knows was spoken at {@code target}: what the target has already answered, or what another
-     * body the observer sees or hears did to it just now and the target has not yet answered (the target records it only when it answers).
+     * All scorn events the observer knows were just spoken at {@code target}: every event from the newest perceived unanswered
+     * tick (so two onlookers acting on the same tick do not mask each other), or the last event the target has already answered.
      */
-    private static String lastEventAt(ServerLevel level, YukkuriEntity observer, YukkuriEntity target) {
+    private static Set<String> recentEventsAt(ServerLevel level, YukkuriEntity observer, YukkuriEntity target) {
         long now = level.getGameTime();
-        return level.getEntitiesOfClass(YukkuriEntity.class, sightBox(observer),
-                        y -> y != observer && y != target && y.isAlive() && y.headwear().act() != null && Senses.perceives(observer, y.getEyePosition(), null, Cue.PUFF) != null
-                                && y.headwear().act().target().equals(target.getUUID()) && !y.headwear().act().event().isEmpty()
-                                && y.headwear().act().tick() > target.headwear().lastScornEventTick()
-                                && now - y.headwear().act().tick() <= ScornLadder.HISTORY_WINDOW)
-                .stream().max(Comparator.comparingLong(y -> y.headwear().act().tick())).map(y -> y.headwear().act().event())
-                .orElseGet(() -> target.headwear().lastScornEvent());
+        long newest = Long.MIN_VALUE;
+        Set<String> events = new HashSet<>();
+        for (var y : level.getEntitiesOfClass(YukkuriEntity.class, sightBox(observer),
+                y -> y != observer && y != target && y.isAlive() && y.headwear().act() != null
+                        && Senses.perceives(observer, y.getEyePosition(), null, Cue.PUFF) != null
+                        && y.headwear().act().target().equals(target.getUUID()) && !y.headwear().act().event().isEmpty()
+                        && y.headwear().act().tick() > target.headwear().lastScornEventTick()
+                        && now - y.headwear().act().tick() <= ScornLadder.HISTORY_WINDOW)) {
+            long tick = y.headwear().act().tick();
+            if (tick > newest) {
+                newest = tick;
+                events.clear();
+            }
+            if (tick == newest) events.add(y.headwear().act().event());
+        }
+        if (!events.isEmpty()) return events;
+        String last = target.headwear().lastScornEvent();
+        return last == null || last.isEmpty() ? Set.of() : Set.of(last);
     }
 
     /** Despise, then keep away, or (harsh) bully. */
@@ -217,7 +230,7 @@ public final class Contempt {
         var profile = new ScornLadder.TaunterProfile(personality.friendliness(), personality.selfControl(),
                 personality.boldness(), personality.intelligence(), harsh);
         var taunt = ScornLadder.choose(rounds, profile, thirdParty, observer.getRandom().nextDouble(),
-                lastEventAt(level, observer, target), observer.headwear().lastPairScornEvent(target));
+                recentEventsAt(level, observer, target), observer.headwear().lastPairScornEvent(target));
         boolean shown = taunt.clip() != null
                 ? observer.showReaction(taunt.clip(), taunt.face(), taunt.event(), taunt.clip().durationTicks(), FaceRules.Tier.MEDIUM)
                 : observer.showReaction(taunt.face(), taunt.event(), taunt.quietSnub() ? FaceRules.Tier.SHORT : FaceRules.Tier.MEDIUM);

@@ -25,12 +25,14 @@ public final class RumpDancer {
         return RumpDance.eagerness(p.friendliness(), p.selfControl(), p.boldness());
     }
 
-    public static RumpDance.Facts facts(YukkuriEntity e) {
+    public static RumpDance.Facts facts(YukkuriEntity e) { return facts(e, false); }
+
+    private static RumpDance.Facts facts(YukkuriEntity e, boolean ignoreFace) {
         var life = e.life();
         var condition = e.body().condition();
         return new RumpDance.Facts(!life.hasAccessory() && !life.accessoryCustodied(), (e.body().hairLoss() & BALD) == BALD,
                 condition.hasSkinOrBurnDamage(), e.body().weak() || e.body().dying() || BodyAbility.frail(e), e.body().footBurned(),
-                e.mind().feeling().subdued(), !e.canShowFace(danceFace()) || PresentationArbiter.comfortBlocked(e), condition.mold() > 0 || life.hygiene() < FILTHY,
+                e.mind().feeling().subdued(), !ignoreFace && !e.canShowFace(danceFace()) || PresentationArbiter.comfortBlocked(e), condition.mold() > 0 || life.hygiene() < FILTHY,
                 !life.mouth().isEmpty() || !e.component(YukkuriComponents.MOUTH).freeForExternalWork(),
                 !e.getPassengers().isEmpty() || e.family().carryingOrLifting(), !e.childhood().canExercise(),
                 life.energy() < TIRED_ENERGY || life.nutrition() < HUNGRY);
@@ -38,6 +40,11 @@ public final class RumpDancer {
 
     /** Whether this body is eager enough and free of every setting fact to dance now. */
     public static boolean may(YukkuriEntity e) { return RumpDance.may(eagerness(e), facts(e)); }
+
+    /** Same as {@link #may(YukkuriEntity)}, ignoring the current reaction face when an owner invite preempts playful sumo. */
+    public static boolean may(YukkuriEntity e, boolean preemptsPlayfulSumo) {
+        return RumpDance.may(eagerness(e), facts(e, preemptsPlayfulSumo));
+    }
 
     /** A shy one (timid and attached) dances only before someone it trusts. */
     public static boolean shy(YukkuriEntity e) { return e.life().personality().temperament().is(Gate.SHY_REFUSAL); }

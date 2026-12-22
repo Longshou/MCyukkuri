@@ -165,7 +165,8 @@ public final class RoamingGoal extends Goal {
             var site = TownMarkers.badgePlaza(level, animal, TravelRange.stroll(animal));
             if (site != null && !site.paving().contains(animal.position()) && (plazaReady()
                     || !site.badged().isEmpty() && site.strayRoom(level, animal)))
-                out.add(offer("plaza", site.marker().blockPosition(), 16 + .1 * (animal.dailyLife().boredom() + p.friendliness())));
+                out.add(offer("plaza", site.marker().blockPosition(),
+                        16 + .1 * (animal.dailyLife().boredom() + p.friendliness()) + 8 * p.temperament().cocky()));
         }
         if (canWalkToPlayground()) {
             var play = visiblePlayground(PLAYGROUND_SCAN);
