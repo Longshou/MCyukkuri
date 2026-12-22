@@ -286,7 +286,7 @@ public final class YukkuriSocial implements MotorOwner {
     }
     /** The warm one makes up: a recognised, reachable, not-feared peer of a live quarrel, still above the hostile line. */
     private YukkuriEntity quarrelToMend() {
-        if (quarrelPeer == null) return null;
+        if (quarrelPeer == null || quarrelPeer.equals(instigated)) return null;
         if (quarrelUntil <= entity.level().getGameTime()) return null;
         if (!personality().temperament().is(Gate.WARM)) return null;
         var relations = YukkuriWorldData.get((ServerLevel) entity.level());
@@ -1358,7 +1358,7 @@ public final class YukkuriSocial implements MotorOwner {
     }
     public void startGreeting(YukkuriEntity peer, String why) {
         greetingBody("greet");
-        entity.showReaction(peerGreetingFace(peer), "apology".equals(why) ? "quarrel_apology" : "hello", FaceRules.Tier.MEDIUM);
+        entity.showReaction("apology".equals(why) ? "side_teary" : peerGreetingFace(peer), "apology".equals(why) ? "quarrel_apology" : "hello", FaceRules.Tier.MEDIUM);
         logGreet(peer, why);
     }
     private String peerGreetingFace(YukkuriEntity peer) {

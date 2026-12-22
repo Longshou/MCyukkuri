@@ -2953,7 +2953,8 @@ def _return_jealousy_check(window):
     apology = [(t, m) for u, t, m in _rj_rows(window, 'quarrel', 'apology to=') if u == _rj['clingy']]
     if len(verdict) != 1 or len(apology) != 1 or _field(apology[0][1], 'to') != _rj['rubbed'] or apology[0][0] <= verdict[0][0]:
         return f'The scolded instigator must apologise once to the one it crowded, after the scold, got {verdict} / {apology}'
-    made_up = [t for u, t, m in _rj_rows(window, 'social', 'reconcile answered peer=') if u == _rj['clingy'] and _field(m, 'peer') == _rj['rubbed']]
+    made_up = [t for u, t, m in _rj_rows(window, 'social', 'reconcile answered peer=')
+               if u == _rj['rubbed'] and _field(m, 'peer') == _rj['clingy'] and _field(m, 'accepted') == 'true']
     if not made_up or made_up[0] < apology[0][0]:
         return 'The apology must end in the reconcile contact with the crowded pet'
     return None
@@ -3240,8 +3241,8 @@ def _kin_comfort_check(window):
 add('kin_comfort', 'meadow', '受罚后的亲子相依：幼体贴过来安慰低落的亲油', '受罚后的亲子相依安慰',
     '六家自家魔理沙。主人依次训斥其中五只亲油（一只被摘下帽子，一只训斥后被罚回窝），另一只没有孩子的亲油作对照。'
     '亲油挨骂后垂着头发抖，看得见她的自家小油按自己的依恋、胆量和成长来决定要不要凑过去、多久凑过去：依恋高又胆大的很快贴过来，'
-    '胆小但依恋的拖很久才敢过来，不黏人的小油干脆不过来。贴上去后小油贴脸安慰，亲油垂着头靠着它，情绪平复得比没有孩子的对照亲油快得多'
-    '（日志 `comfort notice`、`comfort approach`、`embrace`、`eased_by_kin`）。侧发把孩子拢住的动作还没有对应的素材，亲油暂时只是垂着头相依。',
+    '胆小但依恋的拖很久才敢过来，不黏人的小油干脆不过来。贴上去后小油贴在亲油身侧，亲油按种族用辫子、鬓发、颊发或翅膀把孩子拢向脸颊（无可用附肢的只靠脸颊和身体相依），情绪平复得比没有孩子的对照亲油快得多'
+    '（日志 `comfort notice`、`comfort approach`、`embrace`、`eased_by_kin`）。',
     '约 2 分半', [
         *_call_court, *shed(-7, 8),
         yk('marisa', -7, -9, 'kc_pa', uuid=uid('kin_comfort', 'pa'), lead=True, yaw=180, **_KC_PARENT),
@@ -3752,7 +3753,7 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
     '③屋里帕秋莉（胆小怕主·开场即矛盾依恋）潜行轻摸、抱起、用力抓后松手、连训中取饰物看顺延升级、训后喂廉价粮看垂眼含泪慢嚼与优质粮回升、再连摸看台阶回升、连问近况 4 次，或「问乖不乖→严厉盘问→严厉盘问」看喊冤；'
     '④中庭脏污爱丽丝拿湿布连擦（西棚炼药锅可沾水）、喂廉价与优质粮对照挑食、取还发带；'
     '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；放苹果进中庭食盆(3,0,3)并勾「不准擅自吃东西」，流口水时空手右键准吃这一份，偷吃被抓对照「原谅」「训斥」「弹额头」「罚它回窝」；'
-    '⑥⑦东棚妖梦母子（母亲精力耗尽睡在东棚窝里，可大声训斥叫醒看醒后迷糊放慢）：当母亲面用力抓小妖梦看护崽与松手舔舐、R 盘脱下襁褓布；'
+    '⑥⑦东棚妖梦母子（母亲精力耗尽睡在东棚窝里，先大声训斥叫醒看醒后迷糊放慢，醒后可试：轻轻抱起小妖梦看母亲微笑、当面用力抓并取下小妖梦发带看抬离不消失与松手舔舐回窝紧贴、训斥母亲看小妖梦贴过来相依安慰、R 盘脱下襁褓布）；'
     '⑧中庭西南自由成油灵梦（非自家宠物）按住 R 也可看她等待并保持距离；'
     '⑨东侧新领养灵梦（亲密 0）：依次轻抚、湿布擦洗、喂优质粮看强笑→探看→含泪笑→安心；按南栏「切到傍晚」按钮再对困倦宠物喊「回窝去」试打哈欠安睡；'
     '⑩中庭南侧闹事油·低素质（自家灵梦）：勾家规后严厉盘问看鼓脸噗咕；对比②魔理沙/①灵梦绝不噗咕，只会嘴硬歪头或天真自辩；'
