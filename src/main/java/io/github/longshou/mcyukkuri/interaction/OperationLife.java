@@ -407,7 +407,7 @@ public final class OperationLife {
                 // A pet woken by a scold stays groggy first: do not cut across that beat.
                 if (!entity.life().groggy()) {
                     if (entity.pet().ownedBy(player.getUUID()) && entity.pet().isPet()) {
-                        if (!entity.pet().care().activeNewcomer(player.getUUID())) {
+                        if (!entity.pet().care().newcomerBeats(player)) {
                             var beat = OwnerHandReaction.decide(OwnerHandReaction.Moment.PICKED_UP,
                                     ownerHandSubject(entity, player.getUUID(), liftWarmed));
                             playOwnerHand(entity, beat, player);
@@ -925,7 +925,8 @@ public final class OperationLife {
         entity.getNavigation().stop();
         if (recover && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire() && !entity.isPanicking() && entity.hurtTime == 0)
             Performances.play(entity, "sad.released_from_hand", Facts.of(""));
-        if (wasLift && holder instanceof Player owner && entity.pet().ownedBy(owner.getUUID()) && entity.pet().isPet()
+        // Only a hand setting her down is a put-down; a blow or a capture that ends the carry is not.
+        if (wasLift && !"interrupted".equals(reason) && holder instanceof Player owner && entity.pet().ownedBy(owner.getUUID()) && entity.pet().isPet()
                 && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isOnFire()
                 && !entity.life().isSleeping() && !entity.life().groggy() && !entity.isPanicking()) {
             var beat = OwnerHandReaction.decide(OwnerHandReaction.Moment.PUT_DOWN,

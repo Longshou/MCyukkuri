@@ -224,9 +224,12 @@ public final class PetCare {
                 assessment.stage().face, assessment.stage().clip.id(), owner);
     }
 
-    public boolean activeNewcomer(UUID owner) {
-        return !animal.level().isClientSide && animal.pet().ownedBy(owner) && animal.pet().isPet()
-                && (assessNewcomer(owner).stillNewcomer() || lastNewcomerStage != null);
+    /** Whether the settling ladder has its own beat for this owner's contact (a settled pet has none). */
+    public boolean newcomerBeats(Player player) {
+        return !animal.level().isClientSide && animal.pet().owned(player) && animal.pet().isPet()
+                && assessNewcomer(player.getUUID()).stage() != NewcomerSettling.Stage.SLEEP_OK
+                && !animal.pet().conscience().payingTo(player) && !animal.mind().feeling().chastened()
+                && SocialDisposition.ownerDread(animal, player.getUUID()) < 0.55;
     }
 
     private void showNewcomerBeat(Player player, String kind) {

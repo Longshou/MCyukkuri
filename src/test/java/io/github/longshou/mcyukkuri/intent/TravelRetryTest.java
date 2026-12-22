@@ -41,15 +41,13 @@ class TravelRetryTest {
 
         retry.failed(HERE, null, 100);
         assertTrue(retry.allows(targetMoved, 101, () -> { probes.incrementAndGet(); return null; }));
-        assertFalse(retry.active());
+        assertFalse(retry.allows(HERE, 102, () -> null), "looking elsewhere must not forget the failed stand");
 
         retry.failed(HERE, null, 100);
         assertTrue(retry.allows(walkerMoved, 101, () -> { probes.incrementAndGet(); return null; }));
-        assertFalse(retry.active());
 
         retry.failed(HERE, null, 100);
         assertTrue(retry.allows(blockerChanged, 101, () -> { probes.incrementAndGet(); return null; }));
-        assertFalse(retry.active());
         assertEquals(0, probes.get());
     }
 
@@ -64,6 +62,11 @@ class TravelRetryTest {
         retry.failed(HERE, "old_leg", 200);
         assertFalse(retry.allows(HERE, 200 + TravelRetry.ROUTE_RECHECK_TICKS, () -> "old_leg"));
         assertTrue(retry.allows(HERE, 200 + 2 * TravelRetry.ROUTE_RECHECK_TICKS, () -> "other_leg"));
+
+        retry.failed(HERE, "stalled_leg", 250);
+        assertTrue(retry.allowsWalk(HERE, 251, () -> "stalled_leg"), "a stalled walk on a routable stand starts again");
+        retry.failed(HERE, null, 260);
+        assertFalse(retry.allowsWalk(HERE, 261, () -> null));
 
         retry.failed(HERE, null, 300);
         retry.clear();

@@ -161,7 +161,7 @@ public final class GoTo implements Intent {
             if (runner != null && ((GoTo) runner.intent()).target.distanceToSqr(stand) > STAND_DRIFT * STAND_DRIFT) stop();
             if (runner == null) {
                 var world = worldAt(body, stand);
-                if (!retry.allows(world, body.level().getGameTime(), () -> firstLeg(body, stand)))
+                if (!retry.allowsWalk(world, body.level().getGameTime(), () -> firstLeg(body, stand)))
                     return IntentRunner.Result.EXHAUSTED;
                 var route = new GoTo(id, body, stand, deadline).speed(speed).until(reached);
                 if (against) route.against(avoid); else route.around(avoid);
