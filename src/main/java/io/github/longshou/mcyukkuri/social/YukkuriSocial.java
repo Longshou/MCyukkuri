@@ -125,6 +125,7 @@ public final class YukkuriSocial implements MotorOwner {
     /** The bank stands this retrieval already stepped in from (the swim did not reach the item): not chosen again. */
     private final Set<BlockPos> triedStands = new HashSet<>();
     private final GoTo.Travel itemTravel = new GoTo.Travel();
+    private final ItemContact.Stand itemStand = new ItemContact.Stand();
     private record ContactWait(int until, long lastInteraction) {}
     private final Map<UUID, ContactWait> contactWaits = new HashMap<>();
     private int toyContact, toyTouches, toyPushWait, toyUnreachable, toyOutOfSight;
@@ -884,8 +885,9 @@ public final class YukkuriSocial implements MotorOwner {
         surveyingOwnHat = true;
         try {
             target=looseHats().stream().filter(item->{
-                boolean reachable=ContactGeometry.inMouthReach(entity,item)||SurfaceApproach.swimApproach(entity,item,Set.of())!=null
-                        ||!item.isInWater()&&!entity.isInWaterOrBubble()&&SurfaceApproach.canApproach(entity,ItemContact.approach(entity,item.position()));
+                boolean reachable=ContactGeometry.inMouthReach(entity,item)
+                        ||!item.isInWater()&&!entity.isInWaterOrBubble()&&ItemContact.reachable(entity,item.position())!=null
+                        ||SurfaceApproach.swimApproach(entity,item,Set.of())!=null;
                 if (!reachable) {
                     int suppressed = GameplayLog.admit(entity, "headwear", "accessory_unreachable", 200);
                     if (suppressed >= 0) {
@@ -999,18 +1001,18 @@ public final class YukkuriSocial implements MotorOwner {
                 }
                 stop();return;
             }
-            if(!item.isInWater()&&!entity.isInWaterOrBubble()){
-                var stand=ItemContact.approach(entity,item.position());
-                var result=itemTravel.tick("fetch_hat",entity,stand,1,entity.level().getGameTime()+ACCESSORY,()->ContactGeometry.inMouthReach(entity,item));
+            var motor=entity.motor();
+            if(motor.owner()==this&&motor.current()!=null)return;
+            var dryStand=item.isInWater()||entity.isInWaterOrBubble()?null:itemStand.by(entity,item.position());
+            if(dryStand!=null){
+                var result=itemTravel.tick("fetch_hat",entity,dryStand,1,entity.level().getGameTime()+ACCESSORY,()->ContactGeometry.inMouthReach(entity,item));
                 if(result==IntentRunner.Result.EXHAUSTED){
                     GameplayLog.limited(entity,"headwear","accessory_no_way",200,"loose accessory retrieval ended item={} reason=no_way",item.getUUID());
                     accessoryFailed=true;stop();
                 }
                 return;
             }
-            // A body that swims (by its ability) strikes out from the nearest bank stand; the stroke itself is one motor action.
-            var motor=entity.motor();
-            if(motor.owner()==this&&motor.current()!=null)return;
+            // No dry way to it: a body that swims (by its ability) strikes out from the nearest bank stand; the stroke itself is one motor action.
             // A walk that ended short of its bank stand is not walked again: the next nearest stand is.
             if(hatWalk!=null&&!SurfaceApproach.arrived(entity,hatWalk.target()))triedStands.add(BlockPos.containing(hatWalk.target()));
             var move=SurfaceApproach.swimApproach(entity,item,triedStands);
@@ -1675,6 +1677,7 @@ public final class YukkuriSocial implements MotorOwner {
         toyPushWait = toyUnreachable = toyOutOfSight = 0;
         triedStands.clear();
         itemTravel.stop();
+        itemStand.clear();
         if (hatLook != null) { hatLook.stop("social_ended"); hatLook = null; }
         hatWalk = null;
     }

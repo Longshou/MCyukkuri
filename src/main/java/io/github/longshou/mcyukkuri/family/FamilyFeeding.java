@@ -68,7 +68,7 @@ final class FamilyFeeding {
     private int careCarryTicks, careChewTicks, careFinishTicks;
     private final GoTo.Travel travel = new GoTo.Travel();
     private Vec3 searchStand;
-    private Vec3 itemAt, itemStand;
+    private final ItemContact.Stand itemStand = new ItemContact.Stand();
     private CareReleaseSite refusedIdleRelease;
     /** Food-search failures are local to this route and do not change the parent's care decision. */
     private final Map<UUID, Long> retryUntil = new HashMap<>();
@@ -92,7 +92,7 @@ final class FamilyFeeding {
     }
     void reset() {
         foodSource=null;preySource=null;foodStore=null;careFinishTicks=0;
-        travel.stop(); searchStand=itemAt=itemStand=null;
+        travel.stop(); searchStand=null;itemStand.clear();
         hatLarder=null;hatLarderStand=null;
         clearPlant();searchTicks=0;
     }
@@ -487,14 +487,10 @@ final class FamilyFeeding {
                 preySource=null;return;
             }
             if(foodSource!=null) {
-                if(!foodSource.isAlive()||foodSource.hasPickUpDelay()||!o.entity().life().acceptsFood(foodSource.getItem())) { travel.stop();foodSource=null;itemAt=itemStand=null;return; }
+                if(!foodSource.isAlive()||foodSource.hasPickUpDelay()||!o.entity().life().acceptsFood(foodSource.getItem())) { travel.stop();foodSource=null;itemStand.clear();return; }
                 o.entity().getLookControl().setLookAt(foodSource,20,20);
                 var item=foodSource;
-                if(!item.position().equals(itemAt)) {
-                    itemAt=item.position();
-                    itemStand=ItemContact.approach(o.entity(),itemAt);
-                }
-                if(reach(itemStand,1.1,()->o.entity().distanceToSqr(item)<.5&&o.entity().hasLineOfSight(item))) {
+                if(reach(itemStand.by(o.entity(),item.position()),1.1,()->o.entity().distanceToSqr(item)<.5&&o.entity().hasLineOfSight(item))) {
                     ItemStack remaining=foodSource.getItem().copy();store(remaining.split(1));careChewTicks=0;
                     if(remaining.isEmpty())foodSource.discard();else foodSource.setItem(remaining);
                     GameplayLog.event(o.entity(),"family","feed portion reserved source={} item={} remaining={}",
@@ -583,7 +579,7 @@ final class FamilyFeeding {
     }
 
     private boolean reach(Vec3 stand, double speed, java.util.function.BooleanSupplier contact) {
-        var result=travel.tick("feed_source",o.entity(),stand,speed,o.level().getGameTime()+1200-o.taskTicks(),contact);
+        var result=stand==null&&!contact.getAsBoolean()?IntentRunner.Result.EXHAUSTED:travel.tick("feed_source",o.entity(),stand,speed,o.level().getGameTime()+1200-o.taskTicks(),contact);
         if(result==IntentRunner.Result.DONE)return true;
         if(result!=IntentRunner.Result.RUNNING)stopSearch("source_unreachable");
         return false;

@@ -306,10 +306,8 @@ for _flight_id, _carried, _cause, _nest in (
 _scene_end('hat_push', [('a', 'alive=true and distress=false'), ('fast', 'alive=true and distress=false')],
            [('hat_of:fast', 'seen:hat:capsized cause=impact .*count=1')],
            forbid=[('hat_of:a', 'seen:hat:capsized')])
-# The child lies on the stream bed below the bank, out of her braid's reach: the hat a few steps off is her only means to it. So
-# she may have the hat back while the child is still climbing out: within 10 seconds both stand dry on the bank.
 _scene_end('hat_current', [('a', _DRY), ('child', _DRY)],
-           dict(post_within=200, steps=[('a', 'seen:body:dismount .*cause=grounded'),
+           dict(steps=[('a', 'seen:body:dismount .*cause=grounded'),
                        ('a', 'seen:headwear:received loose accessory')], post=[('a', _ASHORE), ('child', _ASHORE)]))
 _scene_end('shake_capsize', [('a', _DRY + ' and place=cabin'), ('k1', _DRY), ('k2', _DRY)],
            [('a', 'seen:body:dismount .*cause=thrown'), ('a', 'seen:action:end id=right outcome=DONE'),

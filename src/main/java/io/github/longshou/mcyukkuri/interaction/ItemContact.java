@@ -61,15 +61,39 @@ public final class ItemContact {
     public static Vec3 approach(YukkuriEntity actor,Vec3 target) {
         Vec3 direction=target.subtract(actor.position()).multiply(1,0,1);
         if(direction.lengthSqr()<1.0e-6)direction=MouthPlacement.outward(actor).multiply(1,0,1);
-        double offset=MouthPlacement.position(actor).subtract(actor.position()).horizontalDistance();
-        Vec3 stand=target.subtract(direction.normalize().scale(Math.max(.04,offset)));
+        Vec3 stand=target.subtract(direction.normalize().scale(mouthOffset(actor)));
         // The stand lies at the target's own height: food on a bank a block above the body is reached by stepping up to it, not by a
         // stand sunk into that bank at the body's height (which no route reaches). Only a target with no ground under it keeps the body's level.
         var ground=SurfaceApproach.floor(actor,new Vec3(stand.x,target.y,stand.z));
         if(ground!=null&&Math.abs(ground.y-target.y)<=.15)return ground;
-        var beside=SurfaceApproach.beside(actor,target,Math.max(.04,offset),at->Math.abs(at.y-target.y)<=.15);
+        var beside=reachable(actor,target);
         if(beside!=null)return beside;
         return ground!=null?ground:new Vec3(stand.x,actor.getY(),stand.z);
+    }
+
+    /** The nearest stand round the item, at its own height, that a way leads to now; null when there is none. */
+    public static Vec3 reachable(YukkuriEntity actor,Vec3 target) {
+        return SurfaceApproach.beside(actor,target,mouthOffset(actor),at->Math.abs(at.y-target.y)<=.15);
+    }
+
+    private static double mouthOffset(YukkuriEntity actor) {
+        return Math.max(.04,MouthPlacement.position(actor).subtract(actor.position()).horizontalDistance());
+    }
+
+    /** One walk's {@link #reachable} stand: it stays the same while the item lies where it was. A body on its way sees the item on
+     *  another bearing each tick, and in the middle of a step or on a brink it finds no stand at all. */
+    public static final class Stand {
+        private Vec3 at, feet;
+
+        public Vec3 by(YukkuriEntity actor, Vec3 target) {
+            if (feet == null || !target.equals(at)) {
+                at = target;
+                feet = reachable(actor, target);
+            }
+            return feet;
+        }
+
+        public void clear() { at = feet = null; }
     }
 
     public record BowlStand(Vec3 feet, Vec3 contact) {

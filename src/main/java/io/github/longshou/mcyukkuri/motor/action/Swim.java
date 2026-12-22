@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -27,6 +28,8 @@ public final class Swim implements Action {
     public static final String ID = "swim";
     /** Energy per tick, preserving the rested/exhausted effort cost over time. */
     private static final float COST = .65f / 32, WEAK_COST = .3f / 64;
+    /** Vanilla's leap out of the water against a step: how far over the feet must be open, and the speed up. */
+    private static final double LEAP_OVER = .6, LEAP = .3;
 
     private final Supplier<Vec3> target;
     private final boolean grip;
@@ -103,7 +106,11 @@ public final class Swim implements Action {
             Motor.face(body, body.getYRot() + (float) Effort.turn(body.getYRot(), Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG - 90, turnRate));
         }
         Vec3 v = distance > 1E-4 ? to.scale(Math.min(speed, distance) / distance) : Vec3.ZERO;
-        Motor.velocity(body, new Vec3(v.x, body.getDeltaMovement().y, v.z), "swim");
+        // Vanilla leaps only into a block cell without any water, so a body pressed against a step in a shallow stream would never
+        // get out: there the real surface counts.
+        boolean leap = !grip && body.horizontalCollision && body.getFluidHeight(FluidTags.WATER) < LEAP_OVER
+                && body.level().noCollision(body, body.getBoundingBox().move(v.x, LEAP_OVER, v.z));
+        Motor.velocity(body, new Vec3(v.x, leap ? LEAP : body.getDeltaMovement().y, v.z), "swim");
         stroking = pushing() && distress.phase() == WaterDistress.Phase.STRUGGLE;
         return new Running(distance, TravelMode.PASS);
     }
