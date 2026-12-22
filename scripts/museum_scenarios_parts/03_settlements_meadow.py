@@ -250,7 +250,7 @@ add('settle_pit_drive', 'biomes', '失饰成员被拒五次成奴隶', '失饰�
     late=[Retry(f'yukkuri status set {_TARGET} personality.friendliness 70', _TARGET, tries=1, first=130),
           Retry(f'yukkuri status set {_TARGET} personality.self_control 60', _TARGET, tries=1, first=135),
           Retry(f'yukkuri status set {_TARGET} personality.attachment 60', _TARGET, tries=1, first=140),
-          Retry(f'execute as {_OTHERS} run yukkuri status set @s personality.friendliness 44', _PIT_ADULTS, tries=1, first=145),
+          Retry(f'execute as {_OTHERS} run yukkuri status set @s personality.friendliness 20', _PIT_ADULTS, tries=1, first=145),
           Retry(f'execute as {_OTHERS} run yukkuri status set @s personality.self_control 100', _PIT_ADULTS, tries=1, first=146),
           Retry(f'execute as {_OTHERS} run yukkuri status set @s personality.intelligence 30', _PIT_ADULTS, tries=1, first=150),
           Retry(f'yukkuri status set {_TARGET} accessory.state burn', _TARGET, tries=1, first=160),
