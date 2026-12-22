@@ -142,9 +142,7 @@ public final class Penance {
     }
 
     /** Brood boasts keep their brood-specific lines; every other house rule uses generic naive self-justification lines. */
-    private String boastLine(String suffix) {
-        return (houseRule == HouseRule.NO_SUKKIRI ? "sukkiri_boast" : "rule_boast") + suffix;
-    }
+    private boolean broodBoast() { return houseRule == HouseRule.NO_SUKKIRI; }
 
     /**
      * Self-centred, naive pet that does not realize its breach broke a rule (replaces defiant talk-back): shows off what it did
@@ -154,7 +152,7 @@ public final class Penance {
         var penance = new Penance(pet, owner, Entrance.BOAST, rule, houseRule, broodChild, onResolved);
         boolean bold = pet.life().personality().boldness() >= 70;
         penance.enter(Phase.BOAST_SHOW, "boast_show", bold ? YukkuriAction.PROUD : YukkuriAction.GREET,
-                bold ? "smug" : "open_smile", penance.boastLine(""), 55);
+                bold ? "smug" : "open_smile", penance.broodBoast() ? "sukkiri_boast" : "rule_boast", 55);
         return penance;
     }
 
@@ -292,7 +290,8 @@ public final class Penance {
     /** Second beat of a boasting pet: glances proudly toward its baby (if any), then back to the owner asking them to understand. */
     private void boastExpect() {
         boolean bold = pet.life().personality().boldness() >= 70;
-        enter(Phase.BOAST_EXPECT, "boast_expect", YukkuriAction.SWAY, bold ? "open_smile" : "flushed_smile", boastLine("_ask"), 60);
+        enter(Phase.BOAST_EXPECT, "boast_expect", YukkuriAction.SWAY, bold ? "open_smile" : "flushed_smile",
+                broodBoast() ? "sukkiri_boast_ask" : "rule_boast_ask", 60);
     }
 
     /** The child died or went away under the answer: no struggle for it (grief is the body's own), the parent takes what is left of the ending. */
@@ -337,7 +336,8 @@ public final class Penance {
         else if (verdict == Verdict.PUNISHED && entrance == Entrance.BOAST) {
             pet.interruptSpeech();
             fearful = true;
-            enter(Phase.AFRAID, "afraid", YukkuriAction.TREMBLE, blow ? "horrified" : "surprise", boastLine("_shock"), BOAST_SHOCK_TICKS);
+            enter(Phase.AFRAID, "afraid", YukkuriAction.TREMBLE, blow ? "horrified" : "surprise",
+                    broodBoast() ? "sukkiri_boast_shock" : "rule_boast_shock", BOAST_SHOCK_TICKS);
         } else if (verdict == Verdict.PUNISHED && mutters && !fearful) {
             pet.interruptSpeech();
             fearful = true;
@@ -451,7 +451,8 @@ public final class Penance {
                 enter(Phase.WAIT, "boast_wait", YukkuriAction.SWAY, "open_smile", "", (int) Math.min(50, left));
             } else if (seg == 1) {
                 asked = true;
-                enter(Phase.WAIT, "boast_puzzle", YukkuriAction.THINK, "confused_small", boastLine("_wait"), (int) Math.min(55, left));
+                enter(Phase.WAIT, "boast_puzzle", YukkuriAction.THINK, "confused_small",
+                        broodBoast() ? "sukkiri_boast_wait" : "rule_boast_wait", (int) Math.min(55, left));
             } else if (seg % 2 == 0) {
                 String face = pet.life().personality().temperament().attached() >= .5 ? "side_teary" : "confused_small";
                 enter(Phase.WAIT, "boast_uneasy", YukkuriAction.SHY, face, "", (int) Math.min(50, left));
@@ -518,7 +519,8 @@ public final class Penance {
         } else if (verdict == Verdict.FORGIVEN) {
             outcome = "forgiven";
             if (entrance == Entrance.BOAST) {
-                declare("forgiven", !pet.body().weak() ? YukkuriAction.JOY_JUMP : YukkuriAction.BOW, "happy", boastLine("_praised"));
+                declare("forgiven", !pet.body().weak() ? YukkuriAction.JOY_JUMP : YukkuriAction.BOW, "happy",
+                        broodBoast() ? "sukkiri_boast_praised" : "rule_boast_praised");
             } else {
                 declare("forgiven", fear < .5 && !pet.body().weak() ? YukkuriAction.JOY_JUMP : YukkuriAction.BOW, "teary_smile", "rule_thanks");
                 // Owning up and being forgiven leaves a cautious teary-smile tail, not a leap into joy.
