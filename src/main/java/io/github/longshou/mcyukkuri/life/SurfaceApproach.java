@@ -114,9 +114,13 @@ public final class SurfaceApproach {
         /** The heading error the last standing turn left, and how many turns in a row did not shorten it. */
         double turnLeft=Double.NaN;int turnStuck;
         /** A standing turn is a request on the head's look: while another look holds the head it never turns the body, so a turn
-         *  that has not shortened the error for {@link #TURN_STUCK} ticks gives way to walking on within the stride. */
+         *  that has not shortened the error for {@link #TURN_STUCK} ticks gives way to walking on within the stride. Walking on alone
+         *  can circle a near stand for ever, so after as many ticks the turn is asked for again: the other look may be over. */
         boolean turns(double error){
-            if(turnStuck>=TURN_STUCK)return false;
+            if(turnStuck>=TURN_STUCK){
+                if(++turnStuck<2*TURN_STUCK)return false;
+                turnStuck=0;turnLeft=Double.NaN;
+            }
             turnStuck=!Double.isNaN(turnLeft)&&error>turnLeft-1?turnStuck+1:0;
             turnLeft=error;
             return true;
