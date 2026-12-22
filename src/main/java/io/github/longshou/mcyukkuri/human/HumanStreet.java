@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
+import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
@@ -287,6 +288,7 @@ final class HumanStreet {
                 || y.getHealth() < y.getMaxHealth() || y.body().toxin() > 0 || y.body().mold() > 0
                 || !y.body().wounds().isEmpty() || y.body().footBurned() || y.status().marks().dirt() > 0
                 || FamilyNest.atAssignedNest(y) || FamilyNest.rimNest(y) != null || Facilities.floor(y).getBlock() instanceof PetNestBlock
+                || HomeClaim.occupiedNest(y) != null
                 || ShelterBlock.shelter(y.level(), BlockPos.containing(y.position().add(0, .125, 0))) != null
                 || !SurfaceApproach.supportedGround(y, y.position())) return false;
         return !Custody.protectedAnimal(y) && Custody.harmRefusal(null, y, y.blockPosition()) == null

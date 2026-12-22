@@ -90,6 +90,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private final Map<Long, Blocker> blockers = new LinkedHashMap<>();
     /** The encounter this walker is in (as keeper or yielder), the body it waits for, and whether it holds for it now. */
     Encounter encounter;
+    public boolean inEncounterWith(YukkuriEntity peer) { return encounter != null && encounter.involves(peer); }
     private Entity waitFor;
     private boolean holding;
     /** Back on its own walk after giving way, or newly off a planted face-off ({@link #armFaceFirst}): the body turns on the

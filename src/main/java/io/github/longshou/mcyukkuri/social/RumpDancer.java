@@ -27,7 +27,7 @@ public final class RumpDancer {
 
     public static RumpDance.Facts facts(YukkuriEntity e) { return facts(e, false); }
 
-    private static RumpDance.Facts facts(YukkuriEntity e, boolean ignoreFace) {
+    public static RumpDance.Facts facts(YukkuriEntity e, boolean ignoreFace) {
         var life = e.life();
         var condition = e.body().condition();
         return new RumpDance.Facts(!life.hasAccessory() && !life.accessoryCustodied(), (e.body().hairLoss() & BALD) == BALD,

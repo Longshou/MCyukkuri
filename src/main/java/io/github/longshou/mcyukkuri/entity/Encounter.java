@@ -546,6 +546,7 @@ public final class Encounter {
     // ----------------------------------------------------------------------------------------------------------------- the tick
 
     YukkuriEntity yielder() { return yielder; }
+    boolean involves(YukkuriEntity body) { return keeper == body || yielder == body; }
     boolean makesRoom() { return reason.equals(MAKE_ROOM); }
     /** The yielder is still driven by the encounter (a veer hands it back to its own walk once it is aside). */
     boolean drives() { return !released; }

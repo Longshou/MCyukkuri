@@ -16,6 +16,8 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.settlement.FoundShelter;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import io.github.longshou.mcyukkuri.settlement.SiteLife;
+import io.github.longshou.mcyukkuri.shop.ShopKind;
+import io.github.longshou.mcyukkuri.shop.ShopRegistry;
 import io.github.longshou.mcyukkuri.social.Departure;
 import io.github.longshou.mcyukkuri.world.SearchBudget;
 import net.minecraft.core.BlockPos;
@@ -25,6 +27,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -168,6 +171,10 @@ final class LifeHome {
 
     boolean canAssignNaturalHome(BlockPos selected) {
         if (!o.quietSite(selected) || !Departure.allowsAddress(o.entity(), selected)) return false;
+        if (o.level() instanceof ServerLevel server) {
+            var shop = ShopRegistry.get(server).shopAt(server, selected.getCenter());
+            if (shop != null && shop.kind == ShopKind.PET && shop.familyNest(selected)) return false;
+        }
         var shelter=ShelterBlock.shelter(o.level(),selected);
         if(shelter!=null&&!shelter.owns(o.entity().getUUID()))return false;
         return o.entity().distanceToSqr(Vec3.atBottomCenterOf(selected)) <= 64 * 64 && dryStand(selected)

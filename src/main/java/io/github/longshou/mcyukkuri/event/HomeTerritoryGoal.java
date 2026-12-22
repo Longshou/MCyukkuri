@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.event;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
@@ -133,6 +134,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
         return at.softNest && body.family().adult() && visitor instanceof YukkuriEntity peer && peer != body
                 && visit(at, peer) && !peer.isPassenger() && !peer.profile().dangerToYukkuri() && Recognition.recognizes(body, peer)
                 && !FamilyNest.sameNest(body, peer) && body.hasLineOfSight(peer)
+                && !(body.getNavigation() instanceof YukkuriGroundNavigation nav && nav.inEncounterWith(peer))
                 && at.site.distToCenterSqr(peer.getX(), peer.getY(), peer.getZ()) <= 4;
     }
 

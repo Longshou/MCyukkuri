@@ -74,7 +74,7 @@ public final class DailyLife {
         final Kind kind;
         final boolean welcome, playerInvited;
         int elapsed, contact, greetHold, approachBudget;
-        boolean ended, greeted;
+        boolean ended, greeted, preemptedSumo;
         String greeting;
         /** The house rule this leisure breaks and the owner it was broken against, until the breach is on record. */
         HouseRule rule;
@@ -405,11 +405,13 @@ public final class DailyLife {
         return true;
     }
     private void start(Kind kind, Entity companion, boolean welcome, boolean playerInvited) {
-        if (playerInvited && entity.groupInteraction().playfulSumo()) {
+        boolean preempted = playerInvited && entity.groupInteraction().playfulSumo();
+        if (preempted) {
             entity.groupInteraction().stop();
             entity.cancelReaction();
         }
         session = new Session(entity, companion, kind, welcome, playerInvited); cooldown = 600;
+        session.preemptedSumo = preempted;
         if (interruptedDoll != null && (kind != Kind.NUZZLE || !interruptedDoll.friend().equals(companion.getUUID())
                 || level().getGameTime() - interruptedDoll.at() > ClipMarkers.of("greet").length())) interruptedDoll = null;
         if (companion != null && !(companion instanceof PlacedDollEntity)) entity.life().personality().protectRelation(companion.getUUID());
@@ -746,7 +748,7 @@ public final class DailyLife {
         if (!permitsPerformance(session.leader, waiting ? null : session.companion, session.kind)) return false;
         if (!available(session.leader, true, session.kind == Kind.EXERCISE, session.playerInvited) || !session.hasTime()) return false;
         // A lost ornament, a wound, a load in the mouth or on the back, or a dark mood ends the dance where it is.
-        if (session.kind == Kind.DANCE && RumpDancer.facts(session.leader).never()) return false;
+        if (session.kind == Kind.DANCE && RumpDancer.facts(session.leader, session.preemptedSumo).never()) return false;
         if (session.kind != Kind.SING && session.leader.isPassenger()) return false;
         // An unanswered leisure invitation resolves on the leader's tick, including when its audience disappears.
         if (waiting) return session.leader == entity && (session.kind != Kind.NUZZLE || session.invitationOpen());
