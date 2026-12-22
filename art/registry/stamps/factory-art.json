@@ -48,8 +48,8 @@
   "reads": {
     "files": {
       "src/main/resources/assets/mcyukkuri/lang/en_us.json": "1e91bc75491fa96c3587c8833ed7a5a5fb4932e5",
-      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "9c2e9987f08abb1c6451f559dee1355adb120fe7",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "a3b9372ffc76372f92cfae3abf116a460619098d"
+      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "65cdbf2deb53a44f0bfa83418faf9435b9ba650e",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "52ac3a4e34460b86c5694d06a5de8cb85633aed6"
     }
   },
   "listed": {
