@@ -2626,10 +2626,10 @@ add('pet_wake_scold', 'town', '大声训斥叫醒睡着的宠物', '大声训斥
 
 # ====================================================================================================== the aftermath of discipline
 # EmotionCourse.disciplined / soothed: scolds in a row deepen one course, kindness lifts its recovery ladder one rung at a time.
-_dc_t, _dc_b, _dc_c, _dc_w, _dc_m, _dc_n = (_uuid_text('discipline_course', n) for n in ('timid', 'bold', 'clingy', 'wary', 'mid', 'nervy'))
+_dc_t, _dc_b, _dc_c, _dc_w, _dc_m, _dc_n, _dc_torn = (_uuid_text('discipline_course', n) for n in ('timid', 'bold', 'clingy', 'wary', 'mid', 'nervy', 'torn'))
 _DC_NAMES = {'dc_timid': 0, 'dc_bold': 40, 'dc_clingy': 80}
 # Six roofed south-facing nests (doorways face the front courtyard and vantage, so pets never have to detour past a closed back wall).
-_DC_NESTS = {'dc_timid': (-6, 0), 'dc_bold': (0, -6), 'dc_clingy': (6, 0), 'dc_wary': (-12, -1), 'dc_mid': (-6, -10), 'dc_nervy': (6, -10)}
+_DC_NESTS = {'dc_timid': (-6, 0), 'dc_bold': (0, -6), 'dc_clingy': (6, 0), 'dc_wary': (-12, -1), 'dc_mid': (-6, -10), 'dc_nervy': (6, -10), 'dc_torn': (19, -1)}
 
 
 def _dc_shed(dx, dz):
@@ -2667,13 +2667,16 @@ def _dc_stand(t, name, dist=2.0):
     return (*( (t, _dc_stand_cmd(name, d, s)) for d, s in cands ), (t, face))
 
 
-_dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timid', 'dc_bold', 'dc_clingy', 'dc_wary', 'dc_mid', 'dc_nervy'),
+_dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timid', 'dc_bold', 'dc_clingy', 'dc_wary', 'dc_mid', 'dc_nervy', 'dc_torn'),
             (20, _owner_to(0, 9)),
             # The fourth pet waits at its start, 5 blocks south of its south-facing nest doorway (-12, 0), for its beat at the end (its start state).
             # The fifth and sixth pets (middling and timid/nervy) wait undisturbed for the 12-question damping check at the end.
             (14, f'yukkuri scenario hold {sel("dc_wary")} on'),
             (14, f'yukkuri scenario hold {sel("dc_mid")} on'),
             (14, f'yukkuri scenario hold {sel("dc_nervy")} on'),
+            # The torn pet (high attachment, moderate fear) waits behind the east privacy screen until the owner steps into view at t=1800.
+            (18, f'yukkuri status fear {sel("dc_torn")} 2d4c7192-2a6d-4da4-9f94-c82721b9de87 36'),
+            (19, f'yukkuri scenario hold {sel("dc_torn")} on'),
             # The timid one has learned to dread its owner (fear 50, as after a few blows).
             (30, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
             # Three scolds in a row at each pet, 5 s apart.
@@ -2690,20 +2693,27 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             (1300, f'yukkuri scenario care_click {sel("dc_timid")} cold'),
             (1340, f'yukkuri scenario care_click {sel("dc_timid")} budget_grain'),
             (1520, f'yukkuri scenario care_click {sel("dc_timid")} premium_grain'),
-            # The bold one: a scold, then a flick on top of it (a wail, not a new fright), then sent to its nest.
-            # The owner stands on the far side of the bold pet from its nest (0, -6) and watches it walk home, look back, and face the wall.
+            # The bold one: a scold (beat=1), wait past onset into peak (110 ticks), take her ornament (beat=2, act=ORNAMENT, keeps stage=peak),
+            # then a flick on top of it (beat=cry_out), then sent to its nest to sulk facing the wall.
             *_dc_stand(1329, 'dc_bold'),
             (1330, f'yukkuri scenario care_click {sel("dc_bold")} cold'),
-            *_dc_stand(1379, 'dc_bold'),
-            (1380, f'yukkuri scenario care_click {sel("dc_bold")} flick'),
-            *_dc_stand(1439, 'dc_bold', 3.0),
-            (1440, f'yukkuri scenario care_click {sel("dc_bold")} cmd_nest'),
+            *_dc_stand(1439, 'dc_bold'),
+            (1440, f'yukkuri scenario care_click {sel("dc_bold")} wheel_take_accessory'),
+            *_dc_stand(1479, 'dc_bold'),
+            (1480, f'yukkuri scenario care_click {sel("dc_bold")} flick'),
+            *_dc_stand(1529, 'dc_bold', 3.0),
+            (1530, f'yukkuri scenario care_click {sel("dc_bold")} cmd_nest'),
             # The clingy one is stroked into a happy mood, then scolded out of it (before the bold one's flick: a pet that sees a
             # blow starts a fright course of its own and would not be happy to begin with).
             *_dc_stand(1040, 'dc_clingy'),
             *((t, f'yukkuri scenario care_click {sel("dc_clingy")} rub') for t in (1060, 1140, 1220)),
             *_dc_stand(1259, 'dc_clingy'),
             (1260, f'yukkuri scenario care_click {sel("dc_clingy")} cold'),
+            # After 600+ ticks out of sight behind the east screen, the owner steps into view of the torn pet:
+            # attached yet afraid, she tries to come, stops short, and peeks tearfully (`welcome kind=torn`).
+            (1790, f'yukkuri scenario hold {sel("dc_torn")} off'),
+            (1798, box(15, 0, -2, 15, 2, 5, 'minecraft:air')),
+            (1800, _owner_to(13, 1)),
             # Long after, the owner steps up to the timid one that fears it: it may walk back to its own nest (`learned retreat to nest`, not required: it depends on its footing) instead of a few steps aside.
             (2090, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
             *_dc_stand(2100, 'dc_timid'),
@@ -2771,8 +2781,13 @@ def _discipline_check(window):
         if late:
             return f'A rung of the {name} pet was lifted before its minimum hold: {late}'
     bold_late = [b for b in beats[_dc_b] if b[0] >= 1300]
-    if [b[1] for b in bold_late][:2] not in (['1', 'cry_out'], ['contrast', 'cry_out']):
-        return f'A flick after a scold must burst into the wail (beat=cry_out) on the same course, got {bold_late}'
+    bold_late_acts = [(b[1], _field(m, 'act'), _field(m, 'stage'))
+                      for u, t, m in _dc_rows(window, 'course', 'disciplined beat=')
+                      if u == _dc_b and t - start >= 1300
+                      for b in [(_field(m, 'beat'), _field(m, 'beat'))]]
+    if ([x[0] for x in bold_late_acts][:3] not in (['1', '2', 'cry_out'], ['contrast', '2', 'cry_out'])
+            or bold_late_acts[1][1] != 'ORNAMENT' or bold_late_acts[1][2] != 'peak'):
+        return f'Ornament take after a scold must escalate as beat=2 act=ORNAMENT keeping stage=peak before flick cry_out, got {bold_late_acts}'
     nest = [m for u, _, m in _dc_rows(window, 'command', 'nest sulk lookback=') if u == _dc_b]
     if not nest or int(_field(nest[0], 'lookback')) < 3 or _field(nest[0], 'facing') != 'wall':
         return f'Sent to its nest after the scold, the bold pet looks back three times and then faces the wall, got {nest}'
@@ -2832,13 +2847,21 @@ def _discipline_check(window):
             return f'12 stern questions from unease 37 must not break the {name} pet'
     if q_shocks[_dc_m][-1][2] >= q_shocks[_dc_n][-1][2]:
         return f'The timid pet must end higher than the middling one, got mid={q_shocks[_dc_m][-1][2]} timid={q_shocks[_dc_n][-1][2]}'
+    torn_welcomes = [(t, _field(m, 'kind')) for u, t, m in _dc_rows(window, 'greet', 'welcome owner=') if u == _dc_torn]
+    if [k for _, k in torn_welcomes] != ['torn']:
+        return f'The torn pet (attached yet afraid) must welcome with kind=torn once, got {torn_welcomes}'
+    torn_stop = [m for u, _, m in _dc_rows(window, 'pet', 'owner return torn ') if u == _dc_torn]
+    if not torn_stop:
+        return f'The torn pet must stop short and hesitate on return (`owner return torn`), got {torn_welcomes}'
     return None
 
 
 add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝面壁与台阶回暖', '管教余波：连训、弹额头、回窝面壁与台阶回暖',
     '本场要你自己操作：对准头顶有标签的宠物按住 R 开轮盘。① 对前排「胆小」「胆大」「黏人」各训斥三次（每次隔几秒）：第一句缩身含泪或压眉忍着，第二句捂脸大哭，第三句压扁抽泣；② 再各摸两下、夸三句：一级级缓过来（痛哭→侧泪→含泪小笑→闭眼笑→开心）；③ 对「胆大」训斥后弹额头，再选「回窝去」：它一步三回头，进窝背对你面壁；④ 弹一下最左「极胆小」的额头：它逃回自己窝门口缩着不出来；⑤ 对「黏人」连训连弹各六次：反应逐次变弱；⑥ 对后排「普通」「胆小敏感」一分钟内连问十二次：越来越不安但不崩溃。背包里的普通粮、高级粮可在训完「胆小」后喂它看吃相。',
     '手动随点随看（自动录像全程约 4 分钟：约 1 分 15 秒胆大回窝面壁、约 2 分钟极胆小逃回窝门口）', [
-        *_call_court, *(b for nx, nz in _DC_NESTS.values() for b in _dc_shed(nx, nz)),
+        *_call_court, box(11, -1, -3, 21, -1, 6, 'minecraft:grass_block'), box(11, 0, -3, 21, 4, 6, 'minecraft:air'),
+        box(15, 0, -2, 15, 2, 5, 'minecraft:stone_bricks'),
+        *(b for nx, nz in _DC_NESTS.values() for b in _dc_shed(nx, nz)),
         # Six roofed south-facing nests for six pets, all claimed via at_spawn before the start hold ends so no pet hunts for an unclaimed bed.
         # Front row (z=5, left to right): wary, timid, bold, clingy; back row (z=-6): mid, nervy; the bold one has the far center shed (0, -6).
         yk('reimu', -6, 5, 'dc_timid', label='胆小', uuid=uid('discipline_course', 'timid'), lead=True, boldness=5, attachment=40, self_control=50,
@@ -2852,16 +2875,19 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
            yaw=0, extra=_CALM),
         yk('reimu', 6, -6, 'dc_nervy', label='胆小敏感', uuid=uid('discipline_course', 'nervy'), boldness=15, attachment=50, self_control=25, intelligence=50,
            yaw=0, extra=_CALM),
-        *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), *own('dc_wary'), *own('dc_mid'), *own('dc_nervy')],
+        yk('reimu', 18, 2, 'dc_torn', label='矛盾·怕却想近', uuid=uid('discipline_course', 'torn'), boldness=50, attachment=85, self_control=35, intelligence=50,
+           friendliness=60, yaw=90, extra=_CALM),
+        *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), *own('dc_wary'), *own('dc_mid'), *own('dc_nervy'), *own('dc_torn')],
     at_spawn=[home(n, nx, nz) for n, (nx, nz) in _DC_NESTS.items()],
     give=['mcyukkuri:oil_grain_budget 4', 'mcyukkuri:oil_grain_premium 4'],
     env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=4800, commands=_dc_cmds, verify=_discipline_check,
-               expect=[r'\[course\][^\n]*disciplined beat=3 ', r'\[course\][^\n]*disciplined beat=cry_out ',
+               expect=[r'\[course\][^\n]*disciplined beat=3 ', r'\[course\][^\n]*disciplined beat=2 act=ORNAMENT [^\n]*stage=peak ', r'\[course\][^\n]*disciplined beat=cry_out ',
                        r'\[course\][^\n]*face_step from=open_smile to=happy ', r'\[meal\][^\n]*eat tearful=true ',
-                       r'\[meal\][^\n]*chew slowed extra=\d+ ', r'\[meal\][^\n]*eat tearful=false ceiling_raised=true ', r'\[command\][^\n]*nest sulk lookback=\d+ facing=wall',
+                       r'\[meal\][^\n]*chew slowed extra=\d+ [^\n]*slow=true ', r'\[meal\][^\n]*eat tearful=false ceiling_raised=true ', r'\[command\][^\n]*nest sulk lookback=\d+ facing=wall',
                        r'\[course\][^\n]*contrast startle face=confused_small ', rf'\[threat\][^\n]*uuid={_dc_w} [^\n]*struck stance=FLEE ',
-                       rf'\[threat\][^\n]*uuid={_dc_w} [^\n]*struck retreat end result=nest '],
+                       rf'\[threat\][^\n]*uuid={_dc_w} [^\n]*struck retreat end result=nest ',
+                       rf'\[greet\][^\n]*uuid={_dc_torn} [^\n]*welcome owner=\S+ kind=torn '],
                forbid=[r'\[course\][^\n]*face_step from=cry to=(?!side_teary )', r'\[course\][^\n]*disciplined kept=']))
 
 # ====================================================================================================== the owner comes home: welcome, jealous crowding, making up
@@ -3705,7 +3731,7 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
     '院内共 10 只（9 只自家宠物 + 1 只非自家自由成油）；0 槽空手，1–8 槽备好糖/粮/满水湿布/毛线球/拴绳/笔记/望远镜，南栏旁 3 口标牌箱按类别放齐补给，南栏西侧还有「切到傍晚 / 切到天亮」按钮供试玩傍晚抱睡与醒后消散。'
     '可按顺序自由试玩：①屋里银章灵梦（黏人信任）空手右键摸、R 盘夸/抱起/放下/连问近况 4 次/躺下/展示臀部/摘徽章；可给①灵梦勾「不准唱歌」，再看②魔理沙或④爱丽丝眼红/警惕（不哭脸），点「同步到附近」；'
     '②西南圆石地铜章魔理沙（大胆冷淡·怀禁唱秘密）走开到 L 形木墙外等它偷唱，听见闷唱声、字幕与墙边极淡音符先别露面（不透漏名字与原歌），过几秒绕墙角撞见即停歌惊住并恢复正常表现；若等唱完再上前，点「问乖不乖」「严厉盘问」→「继续逼问」拆穿；也可放倒滚动看硬地擦伤、开南门试禁出院；'
-    '③屋里帕秋莉（胆小怕主）潜行轻摸、抱起、用力抓后松手、连训再连摸看台阶回升、连问近况 4 次，或「问乖不乖→严厉盘问→严厉盘问」看喊冤；'
+    '③屋里帕秋莉（胆小怕主·开场即矛盾依恋）潜行轻摸、抱起、用力抓后松手、连训中取饰物看顺延升级、训后喂廉价粮看垂眼含泪慢嚼与优质粮回升、再连摸看台阶回升、连问近况 4 次，或「问乖不乖→严厉盘问→严厉盘问」看喊冤；'
     '④中庭脏污爱丽丝拿湿布连擦（西棚炼药锅可沾水）、喂廉价与优质粮对照挑食、取还发带；'
     '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；放苹果进中庭食盆(3,0,3)并勾「不准擅自吃东西」，流口水时空手右键准吃这一份，偷吃被抓对照「原谅」「训斥」「弹额头」「罚它回窝」；'
     '⑥⑦东棚妖梦母子（母亲精力耗尽睡在东棚窝里，可大声训斥叫醒看醒后迷糊放慢）：当母亲面用力抓小妖梦看护崽与松手舔舐、R 盘脱下襁褓布；'
