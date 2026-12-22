@@ -2019,7 +2019,7 @@ add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '停下来吃�
               f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("captain")} {sel("parent")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("parent")} 15'],
-    env=DAY, spot='roaming', vantage=(-8, -9, 24, 10), protagonists=('scout', 'captain'),
+    env=DAY, spot='roaming', vantage=(-8, -11, 24, 10), protagonists=('scout', 'captain'),
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读走散妹妹', f'yukkuri status {sel("scout")} raw')],
     smoke=dict(ticks=3600, verify=_explore_lost_trace, verify_trace=True,
                expect=[r'\[explore\] marisa [^\n]*decision=join',
