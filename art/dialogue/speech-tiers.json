@@ -513824,8 +513824,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おかえり……ゆっ、れいみゅ、ざぶとんの はしで みてまちゅ……。",
-   "chinese": "欢迎回来……呜、灵梦就从座垫边上偷偷看着……",
+   "japanese": "おかえり……ゆっ、れいみゅ、ざぶとんの はしで みてる にぇ……。",
+   "chinese": "欢迎回来……呜，灵梦就从座垫边上偷偷看着捏……",
    "english": "Welcome back... yuu, Reimu is just peeking from the cushion edge...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -513838,8 +513838,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "お、おこって ないでちゅか……？ ちかく いっても いいの……？",
-   "chinese": "你、你没有生气吗……？灵梦可以靠过去一点吗……？",
+   "japanese": "お、おこって ない かな……？ ちかく いっても いい にぇ……？",
+   "chinese": "你，你没有生气吧……？灵梦可以靠过去一点吗捏……？",
    "english": "A-are you mad...? Is it okay if Reimu comes a little closer...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -513852,8 +513852,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "あたたかい おかえり、いいたいのに……れいみゅ、ここで とまっちゃうでちゅ……。",
-   "chinese": "好想暖暖地说欢迎回来……可是灵梦停在这儿不敢动了……",
+   "japanese": "あたたかい おかえり、いいたいのに……れいみゅ、ここで とまっちゃう ぢゃよ……。",
+   "chinese": "好想暖暖地说欢迎回来……可是灵梦停在这儿不敢动惹哟……",
    "english": "Reimu wants to give a warm welcome home... but stops right here...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -513866,8 +513866,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ゆぅ……こわくない、って わかるけど……まだ ぽかぽかの とこに いるでちゅ……。",
-   "chinese": "嗯呜……知道不可怕的……可是灵梦还是躲在暖乎乎的地方……",
+   "japanese": "ゆぅ……こわくない、って わかるけど……まだ ぽかぽかの とこに いる ぢゃよ……。",
+   "chinese": "嗯呜……知道不可怕的……可是灵梦还是躲在暖乎乎的地方惹哟……",
    "english": "Yuu... knows it's not scary... but Reimu stays in the cozy spot...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -513880,8 +513880,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "あ……かえってきた。れいみゅ、むかえに いきたいけど……ここが げんかいなの……。",
-   "chinese": "啊……你回来啦。灵梦本来想去迎接的……可走到这里就不敢了……",
+   "japanese": "あ……かえってきた。れいみゅ、むかえに いきたいけど……ここが げんかい ぢゃよ……。",
+   "chinese": "啊……你回来啦。灵梦本来想去迎接的……可走到这里就不敢惹哟……",
    "english": "Ah... you're back. Reimu wants to greet you... but stopped right here...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -513894,8 +513894,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "きょ、きょうは やさしい こえ……？ れいみゅ、もういっぽだけ まってから……。",
-   "chinese": "今、今天的声音温柔吗……？灵梦再听一下下，再决定要不要靠近……",
+   "japanese": "きょ、きょうは やさしい こえ……？ れいみゅ、もうすこし まってから にする にぇ……。",
+   "chinese": "今，今天的声音温柔吗……？灵梦再听一下下，再决定要不要靠近捏……",
    "english": "I-is your voice gentle today...? Reimu will listen one moment longer...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -513908,8 +513908,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おひるねの あと、ずっと まってたんだよ……なのに あんよが とまっちゃった……。",
-   "chinese": "午睡醒来就一直等你了……可真的看见你，脚脚却停在半路啦……",
+   "japanese": "おひるねの あと、ずっと まってた ぢゃよ……なのに ここで とまっちゃった にぇ……。",
+   "chinese": "午睡醒来就一直等你了……可真的看见你，却停在半路不敢动惹哟……",
    "english": "Waited since my nap... yet my little feet froze halfway to you...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -513922,8 +513922,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ゆっくち……ゆっくち いけば……でも やっぱり こっちから のぞいてるだけに しようかな……。",
-   "chinese": "慢慢……慢慢走过去的话……算了，还是先从这边探头看一会儿吧……",
+   "japanese": "ゆっくち……ゆっくち いけば……でも やっぱり こっちから のぞいてるだけに する ぢゃよ……。",
+   "chinese": "慢慢……慢慢挪过去的话……算了，还是先从这边探头看一会儿惹哟……",
    "english": "If I go slowly... maybe I'll just keep peeking from over here instead...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -513936,8 +513936,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おかえりなさい……れいむ、そばまで いきたいのに、とちゅうで あんよが すすまないよ……。",
-   "chinese": "欢迎回来……灵梦明明想到你身边去的，可走到一半就挪不动了……",
+   "japanese": "おかえりなさい……れいむ、そばまで いきたいのに、とちゅうで すすまない よ……。",
+   "chinese": "欢迎回来……灵梦明明想到你身边去的，可走到一半就挪不动惹哟……",
    "english": "Welcome home... Reimu wants to reach you, yet stops halfway there...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -513950,8 +513950,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "きげん、どうかな……？ ざぶとんの むこうから、すこしだけ ようすを みさせてね……。",
-   "chinese": "今天心情怎么样……？让灵梦在座垫那边先瞧一小会儿嘛……",
+   "japanese": "きげん、どうかな……？ ざぶとんの むこうから、すこしだけ ようすを みさせて にぇ……。",
+   "chinese": "今天心情怎么样……？让灵梦在座垫那边先瞧一小会儿捏……",
    "english": "How's your mood today...? Let Reimu watch from across the cushion first...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -513964,8 +513964,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "さびしくて、かえりうた うたおうと おもったの……こえが でなくて、ごめんね……。",
-   "chinese": "因为想你，本来想哼首迎接的小曲……结果声音卡住唱不出来了……",
+   "japanese": "さびしくて、かえりうた うたおうと おもったの……こえが でなくて、ごめん にぇ……。",
+   "chinese": "因为想你，本来想哼首迎接的小曲……结果声音卡住唱不出来了捏……",
    "english": "Missed you and wanted to hum a welcome song... sorry my voice caught...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -513978,8 +513978,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ゆぅ……よばれるまで、ここで まってても いいかな……ちかづきすぎて おこられたら いやだし……。",
-   "chinese": "嗯……在你叫我之前，能先待在这儿吗……靠太近怕惹你不高兴……",
+   "japanese": "ゆぅ……よばれるまで、ここで まってても いいかな……ちかづきすぎて おこられたら いやだ よ……。",
+   "chinese": "嗯……在你叫我之前，能先待在这儿吗……靠太近怕惹你不高兴哟……",
    "english": "Yuu... can I wait here until you call me...? I'm scared to crowd you...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -513993,7 +513993,7 @@
     "owner_welcome_torn"
    ],
    "japanese": "おかえり。れいむ、ちゃんと むかえたいのに……なぜか このへんから ふみだせないのよ……。",
-   "chinese": "回来啦。灵梦明明想好好迎上去的……不知怎么，就是跨不过这一步……",
+   "chinese": "回来啦。灵梦明明想好好迎上去的……不知怎么，就是跨不过这一步哟……",
    "english": "Welcome back. Reimu wants to greet you properly... yet cannot cross this gap...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514006,8 +514006,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おつかれかな……？ ゆっくり してほしくて、でも むこうから そっと うかがってるわ……。",
-   "chinese": "是不是累了……？想让你好好歇着，灵梦就先在那边悄悄打量一下……",
+   "japanese": "おつかれかな……？ ゆっくり してほしくて、でも むこうから そっと うかがってる よ……。",
+   "chinese": "是不是累了……？想让你好好歇着，灵梦就先在那边悄悄打量一下哟……",
    "english": "Are you tired...? Wanting you to rest, Reimu quietly checks from afar...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514034,8 +514034,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ゆ、ゆっくり おかえり……。やさしい こえで よんでくれたら、もうすこし いけるかも……。",
-   "chinese": "慢、慢慢回来……要是你轻声叫灵梦的话，说不定能再挪近一点点……",
+   "japanese": "ゆ、ゆっくり おかえり……。やさしい こえで よんでくれたら、もうすこし いけるかも ね……。",
+   "chinese": "慢，慢慢回来……要是你轻声叫灵梦的话，说不定能再挪近一点点呢……",
    "english": "W-welcome slowly home... if you call softly, maybe Reimu can edge closer...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514048,9 +514048,9 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "あ……おかえりだぜ……！ まりちゃ、ぼうしの つばから みてまちゅ……。",
-   "chinese": "啊……回来啦贼……！魔理沙躲在帽檐底下偷偷看着呢……",
-   "english": "Ah... welcome back, daze...! Marisa is peeking from under the hat brim...",
+   "japanese": "あ……おかえり じぇ……！ まりちゃ、ぼうしの つばから みてる のじぇ……。",
+   "chinese": "啊……回来啦惹杰……！魔理沙躲在帽檐底下偷偷看着嗒杰……",
+   "english": "Ah... welcome back, je...! Marisa is peeking from under the hat brim...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
   },
@@ -514062,8 +514062,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "お、おこりっぽく ない……？ ぴょんって いくの、ちょっと まつでちゅ……。",
-   "chinese": "你、你没有凶巴巴吧……？魔理沙先忍住不蹦过去了……",
+   "japanese": "お、おこりっぽく ない……？ ぴょんって いくの、ちょっと まつ じぇ……。",
+   "chinese": "你，你没有凶巴巴吧……？魔理沙先忍住不蹦过去惹杰……",
    "english": "N-not grumpy today...? Marisa will hold off on hopping over yet...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514076,9 +514076,9 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ぴかぴかの いし、みせたかったぜ……でも ちかく いくのが どきどきで……。",
-   "chinese": "本来想给你看亮晶晶的小石头贼……可一靠近心跳就咚咚响……",
-   "english": "Wanted to show you a shiny pebble, daze... but getting close makes me nervous...",
+   "japanese": "ぴかぴかの いし、みせたかった のじぇ……でも ちかく いくのが どきどき じぇ……。",
+   "chinese": "本来想给你看亮晶晶的小石头嗒杰……可一靠近心跳就咚咚响惹杰……",
+   "english": "Wanted to show you a shiny pebble, je... but getting close makes me nervous...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
   },
@@ -514090,8 +514090,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "だぜ……って、こえ ちっちゃくなっちゃう……まりちゃ、すこし かくれながら まつでちゅ……。",
-   "chinese": "声音一下子变好小……魔理沙还是藏在帽子后面等你一下下……",
+   "japanese": "じぇ……って、こえ ちっちゃくなっちゃう……まりちゃ、すこし かくれながら まつ のじぇ……。",
+   "chinese": "惹杰……声音一下子变好小……魔理沙还是藏在帽子后面等你一下下嗒杰……",
    "english": "My voice shrank right down... Marisa will hide behind the hat and wait...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514104,9 +514104,9 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "かえってきたんだぜ……！ とびだしかけたけど、まりちゃ ここで ぶれーきだぜ……。",
-   "chinese": "你回来啦贼……！魔理沙差点就冲过去了，结果在半路急刹车了……",
-   "english": "You're home, daze...! Almost bolted over, then hit the brakes halfway...",
+   "japanese": "かえってきた のじぇ……！ とびだしかけたけど、まりちゃ ここで ぶれーき じぇ……。",
+   "chinese": "你回来啦嗒杰……！魔理沙差点就冲过去了，结果在半路急刹车惹杰……",
+   "english": "You're home, je...! Almost bolted over, then hit the brakes halfway...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
   },
@@ -514118,9 +514118,9 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "きょ、きょうは だいじょうぶな かおしてるぜ……？ まだ ぼうしの かげから かくにんなんだぜ。",
-   "chinese": "今、今天的表情看起来还好吧……？先在帽檐影子里确认一下再说贼。",
-   "english": "Y-your face looks calm today, daze...? Checking from my hat shadow first.",
+   "japanese": "きょ、きょうは だいじょうぶな かおしてる じぇ……？ まだ ぼうしの かげから かくにん のじぇ。",
+   "chinese": "今，今天的表情看起来还好吧惹杰……？先在帽檐影子里确认一下再说嗒杰。",
+   "english": "Y-your face looks calm today, je...? Checking from my hat shadow first.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
   },
@@ -514132,8 +514132,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "とっておきの たからもの、よういしたのに……いざ かおを みたら、うごけなくなっちゃった……。",
-   "chinese": "特意留好了宝贝想给你看呢……真看到你回来，却不敢动弹啦……",
+   "japanese": "とっておきの たからもの、よういしたのに……いざ かおを みたら、うごけなく なっちゃった じぇ……。",
+   "chinese": "特意留好了宝贝想给你看呢……真看到你回来，却不敢动弹惹杰……",
    "english": "Saved my best treasure to show you... yet froze the moment I saw your face...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514146,8 +514146,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "へいきだもん、へいきなのに……まりちゃ、むねが どきどきで まえへ いけないんだぜ……。",
-   "chinese": "才不怕呢，明明不怕的……可胸口怦怦跳得太快，往前挪不动啦贼……",
+   "japanese": "へいきだもん、へいきなのに……まりちゃ、むねが どきどきで まえへ いけない のじぇ……。",
+   "chinese": "才不怕呢，明明不怕的……可胸口怦怦跳得太快，往前挪不动嗒杰……",
    "english": "I'm totally fine, really... except my chest is pounding too hard to hop closer...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514160,8 +514160,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おう、おかえり……って、まりさ いつものように かけよれないぜ……とまっちまった……。",
-   "chinese": "哦、欢迎回来……结果魔理沙没法像平时那样蹦过去，卡在半路了……",
+   "japanese": "おう、おかえり……って、まりさ いつものように かけよれない じぇ……とまっちまった……。",
+   "chinese": "哦，欢迎回来……结果魔理沙没法像平时那样蹦过去，卡在半路惹杰……",
    "english": "Hey, welcome back... Marisa couldn't bounce right up like usual... stopped short...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514174,9 +514174,9 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おい、きょうの ふんいき どうなんだぜ……？ はしゃいで おこられたく ないからな……。",
-   "chinese": "喂、今天气氛怎么样贼……？太闹腾万一惹你不高兴就糟了……",
-   "english": "Hey, how's the mood today, daze...? Don't wanna rush in and upset you...",
+   "japanese": "おい、きょうの ふんいき どうなん じぇ……？ はしゃいで おこられたく ないから のじぇ……。",
+   "chinese": "喂，今天气氛怎么样惹杰……？太闹腾万一惹你不高兴就糟了嗒杰……",
+   "english": "Hey, how's the mood today, je...? Don't wanna rush in and upset you...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
   },
@@ -514188,9 +514188,9 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "すっごく あいたかったんだぜ！ ……でも ほんとうは、すこしだけ こわくて……。",
-   "chinese": "超想你的贼！……可老实说，心里还是有点发虚，不敢一下贴过去……",
-   "english": "Missed you tons, daze! ...Honestly though, I'm still a little scared to close in...",
+   "japanese": "すっごく あいたかった じぇ！ ……でも ほんとうは、すこしだけ こわい のじぇ……。",
+   "chinese": "超想你的惹杰！……可老实说，心里还是有点发虚，不敢一下贴过去嗒杰……",
+   "english": "Missed you tons, je! ...Honestly though, I'm still a little scared to close in...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
   },
@@ -514202,8 +514202,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ぼうし、まぶかに かぶっちゃおうかな……みられてるだけで、なんか すくんじゃうぜ……。",
-   "chinese": "把帽子压低一点好了……光是被你看着，就莫名有点僵住啦……",
+   "japanese": "ぼうし、まぶかに かぶっちゃおうかな……みられてるだけで、なんか すくんじゃう じぇ……。",
+   "chinese": "把帽子压低一点好了……光是被你看着，就莫名有点僵住惹杰……",
    "english": "Maybe I'll pull my hat down low... just having you look makes me freeze up...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514245,7 +514245,7 @@
     "owner_welcome_torn"
    ],
    "japanese": "みつけたいろんな きらきら、はなしたかったのに……かおを みたら、むねが あつくなって とまったぜ。",
-   "chinese": "本来有一堆亮闪闪的新发现想跟你讲……可一见到你，又激动又发怵地停住了。",
+   "chinese": "本来有一堆亮闪闪的新发现想跟你讲……可一见到你，又激动又发怵地停住了贼。",
    "english": "Had sparkles and finds to brag about... yet seeing you made me warm and stuck...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514259,7 +514259,7 @@
     "owner_welcome_torn"
    ],
    "japanese": "ちっ、らしくないぜ……まりさだって、たまには おくびょうになって ここから のぞくんだよ。",
-   "chinese": "啧、真不像我……就算是魔理沙，偶尔也会胆怯地停在这儿偷看啦。",
+   "chinese": "啧，真不像我……就算是魔理沙，偶尔也会胆怯地停在这儿偷看贼。",
    "english": "Tch, not like me, daze... even Marisa gets shy and peeks from back here sometimes.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514272,8 +514272,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おかえりでしゅ……ありちゅ、ちゃんと ならんで まちたかったのに……とまっちゃいまちた。",
-   "chinese": "欢迎回来……爱丽丝本来想整齐地迎接你的……可半路不敢动了。",
+   "japanese": "おかえり……ありちゅ、ちゃんと ならんで むかえたかったのに……とまっちゃった じゃわ……。",
+   "chinese": "欢迎回来……爱丽丝本来想整齐地迎接你的……可半路不敢动惹哇……",
    "english": "Welcome home... Alice tried to greet you neatly... then froze halfway.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514286,8 +514286,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "りぼん、まがって ませんか……？ こわい かお してませんか……？",
-   "chinese": "缎带有没有歪呀……？你现在有没有板着脸呢……？",
+   "japanese": "りぼん、まがって ないかな……？ こわい かお、してないか じゃわ……？",
+   "chinese": "缎带有没有歪呀……？你现在有没有板着脸呢惹哇……？",
    "english": "Is my ribbon crooked...? Are you making a scary face right now...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514300,8 +514300,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "あいたくて、きれいに おめかし しまちた……なのに そっちへ いけまちぇん……。",
-   "chinese": "因为想你，特地把样子整理漂漂亮亮的……却不敢挪到那边去……",
+   "japanese": "あいたくて、きれいに おめかし したのに……そっちへ いけない じゃわ……。",
+   "chinese": "因为想你，特地把样子整理漂漂亮亮的……却不敢挪到那边去惹哇……",
    "english": "Tidied up nicely because I missed you... yet cannot hop over to you...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514314,8 +514314,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ありちゅ、ここで ちょこんって してまちゅ……やさしく してほちいでしゅ……。",
-   "chinese": "爱丽丝就乖乖蹲在这儿探头看……希望你能温柔一点对待人家……",
+   "japanese": "ありちゅ、ここで ちょこんって してる じゃわ……やさしく してほしい わ……。",
+   "chinese": "爱丽丝就乖乖蹲在这儿探头看惹哇……希望你能温柔一点对待人家哇……",
    "english": "Alice will stay neatly perched right here... please be gentle with me...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514328,8 +514328,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おかえりなさい。ありちゅ、とかいはに ごあいさつ するはずが……こえが ふるえちゃうの。",
-   "chinese": "欢迎回来。爱丽丝明明该优雅地打招呼的……可声音忍不住发抖了。",
+   "japanese": "おかえりなさい。ありちゅ、とかいはに ごあいさつ するはずが……こえが ふるえちゃう じゃわ。",
+   "chinese": "欢迎回来。爱丽丝明明该优雅地打招呼的……可声音忍不住发抖惹哇。",
    "english": "Welcome back. Alice meant to offer a refined greeting... yet my voice shook.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514342,8 +514342,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ま、まだ しずかに してて いいかな……？ あなたの きげん、ちゃんとは わからないのよ。",
-   "chinese": "先、先安静待在这儿可以吗……？爱丽丝还摸不准你的心情呢。",
+   "japanese": "ま、まだ しずかに してて いいかな……？ あなたの きげん、まだ わからない じゃわ。",
+   "chinese": "先，先安静待在这儿可以吗……？爱丽丝还摸不准你的心情惹哇。",
    "english": "M-may I keep quiet over here first...? Alice cannot quite read your mood yet.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514357,7 +514357,7 @@
     "owner_welcome_torn"
    ],
    "japanese": "かえってきたの、うれしいのに……りぼんが ゆれるくらい どきどきして、とまっちゃったわ。",
-   "chinese": "你回来人家明明好高兴……却紧张得缎带都在晃，只好停在这儿了。",
+   "chinese": "你回来人家明明好高兴……却紧张得缎带都在晃，只好停在这儿哇。",
    "english": "So glad you returned... yet my ribbon trembles too much to move any closer.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514370,8 +514370,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "はずかしいから、ここからのぞくだけ……ちかよったら、また びくって なっちゃうもの。",
-   "chinese": "好害羞，先从这儿偷偷望一下……再凑近的话，人家又要吓一跳啦。",
+   "japanese": "はずかしいから、ここからのぞくだけ……ちかよったら、また びくって なっちゃう じゃわ。",
+   "chinese": "好害羞，先从这儿偷偷望一下……再凑近的话，人家又要吓一跳惹哇。",
    "english": "Too shy, I'll only peek from here... getting closer might startle me again.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514385,7 +514385,7 @@
     "owner_welcome_torn"
    ],
    "japanese": "おかえりなさい……とかいはらしい むかえかたの つもりが、きょりが つめられないわ。",
-   "chinese": "欢迎回来……本想摆出都会派应有的迎接姿态，却还是缩不短这段距离。",
+   "chinese": "欢迎回来……本想摆出都会派应有的迎接姿态，却还是缩不短这段距离哇。",
    "english": "Welcome home... meant to show city-bred poise, yet I cannot close this gap.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514398,8 +514398,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "かたちばかり ととのえても、しんぱいなの……きょうは おだやかな かえりかしら？",
-   "chinese": "就算仪态摆得再整齐还是会担心……今天是平静地回来的吧？",
+   "japanese": "かたちばかり ととのえても、しんぱいなの……きょうは おだやかな かえり じゃわ？",
+   "chinese": "就算仪态摆得再整齐还是会担心……今天是平静地回来的吧惹哇？",
    "english": "Even with posture neat, I still worry... did you return in a gentle mood?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514412,8 +514412,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ありすだって、ほんとうは まっすぐ かけよりたいの……でも、みだしなみが くずれそうで……。",
-   "chinese": "爱丽丝其实也想直奔过去的呀……既怕乱了仪态，又有点不敢……",
+   "japanese": "ありすだって、ほんとうは まっすぐ かけよりたいの……でも、みだしなみが くずれそう じゃわ……。",
+   "chinese": "爱丽丝其实也想直奔过去的呀……既怕乱了仪态，又有点不敢惹哇……",
    "english": "Alice truly longs to glide straight to you... torn between poise and fear...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514427,7 +514427,7 @@
     "owner_welcome_torn"
    ],
    "japanese": "ち、ちかくへ いくのが こわいなんて……みなかったことに してほしいわ。",
-   "chinese": "居、居然不敢再走近……真希望你当作没看见爱丽丝发愣的样子。",
+   "chinese": "居，居然不敢再走近……真希望你当作没看见爱丽丝发愣的样子哇。",
    "english": "B-being afraid to come closer... please pretend you didn't notice me hesitate.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514440,8 +514440,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おかえりなさい。ありすは れいぎただしく むかえたいのに、この いっぽだけが おもいの。",
-   "chinese": "欢迎回来。爱丽丝明明想端端正正地迎接你，偏偏这最后一步沉得迈不开。",
+   "japanese": "おかえりなさい。ありすは れいぎただしく むかえたいのに、この いっぽだけが おもい わ。",
+   "chinese": "欢迎回来。爱丽丝明明想端端正正地迎接你，偏偏这最后一步沉得迈不开哇。",
    "english": "Welcome home. Alice wishes to greet you gracefully, yet this last step feels heavy.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514455,7 +514455,7 @@
     "owner_welcome_torn"
    ],
    "japanese": "そそっかしい ふるまいを したくないから……まず ここから ようすを うかがわせてもらうわね。",
-   "chinese": "不想显得失礼或莽撞……先允许爱丽丝在这里安静观察一下你的神色吧。",
+   "chinese": "不想显得失礼或莽撞……先允许爱丽丝在这里安静观察一下你的神色哇。",
    "english": "Not wanting to seem hasty... let Alice politely observe your mood from here first.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514468,8 +514468,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "まってたのよ、ずっと……とかいはの ほこりが……いえ、ほんとうは すこし こわいの。",
-   "chinese": "一直在等你呢……才不是为了都会派的面子……嗯，其实还是有点怕靠近。",
+   "japanese": "まってたのよ、ずっと……とかいはの ほこりが……いえ、ほんとうは すこし こわい わ。",
+   "chinese": "一直在等你呢……才不是为了都会派的面子……嗯，其实还是有点怕靠近哇。",
    "english": "I have been waiting for you... not mere pride—truthfully, I'm a little scared.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514482,8 +514482,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "りぼんを なおしながら むかえを れんしゅうしたのに……いざとなると、ここが せいいっぱいよ。",
-   "chinese": "明明一边整理缎带一边练习了迎接……真到眼前，停在这里已经是极限了。",
+   "japanese": "りぼんを なおしながら むかえを れんしゅうしたのに……いざとなると、ここが せいいっぱい わ。",
+   "chinese": "明明一边整理缎带一边练习了迎接……真到眼前，停在这里已经是极限了哇。",
    "english": "Rehearsed a proper welcome adjusting my ribbon... yet here is as far as I dare.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514496,8 +514496,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "みゃ……かえってきたにゃ！ でも ちぇんのおみみ、ぺたんって なっちゃったにゃ……。",
-   "chinese": "喵……你回来啦喵！可是橙的小耳朵，一下子就贴平啦喵……",
+   "japanese": "みゃ……かえってきたにゃ！ でも ちぇんのおみみ、ぺたんって なっちゃった よー……。",
+   "chinese": "喵……你回来啦喵！可是橙的小耳朵，一下子就贴平啦哟——……",
    "english": "Mya... you're back, nya! Yet Chen's ears flattened right back, nya...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514510,8 +514510,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "きょうは やさしいにゃ？ しっぽが ぴくぴくしてるけど、まだ いかないにゃ……。",
-   "chinese": "今天温柔吗喵？尾巴一直一抖一抖的，可橙还是不敢过去喵……",
+   "japanese": "きょうは やさしいにゃ？ しっぽが ぴくぴくしてるけど、まだ いかない よー……。",
+   "chinese": "今天温柔吗喵？尾巴一直一抖一抖的，可橙还是不敢过去哟——……",
    "english": "Gentle today, nya? My tail is twitching, yet I won't hop closer yet, nya...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514524,8 +514524,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "とびつきたいにゃ……！ でも こわくて、ここでおすわり にゃ……。",
-   "chinese": "好想扑上去喵……！可是有点怕，橙先蹲在这里望望喵……",
+   "japanese": "とびつきたいにゃ……！ でも こわくて、ここでおすわり だよー……。",
+   "chinese": "好想扑上去喵……！可是有点怕，橙先蹲在这里望望哟——……",
    "english": "Wanna pounce over, nya...! Still scared, so Chen sits right here peeking, nya...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514538,8 +514538,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "わからないにゃ……うれしいのに、どうして びくびく しちゃうのにゃ……？",
-   "chinese": "搞不懂喵……明明好开心，为什么橙还是会缩成一团害怕呢喵……？",
+   "japanese": "わからないにゃ……うれしいのに、どうして びくびく しちゃうの よー……？",
+   "chinese": "搞不懂喵……明明好开心，为什么橙还是会缩成一团害怕呢哟——……？",
    "english": "I don't understand, nya... so happy, so why am I still shrinking in fear, nya...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514552,8 +514552,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "あ、おかえりにゃ！ とびだそうと したのに、ちぇんの けが さかだって とまっちゃったにゃ……。",
-   "chinese": "啊、欢迎回来喵！差点就蹦出去啦，结果毛毛一竖又停在半路喵……",
+   "japanese": "あ、おかえりにゃ！ とびだそうと したのに、ちぇんの けが さかだって とまっちゃった よー……。",
+   "chinese": "啊，欢迎回来喵！差点就蹦出去啦，结果毛毛一竖又停在半路哟——……",
    "english": "Ah, welcome back, nya! Almost leaped out, then stopped short with bristling fur...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514566,8 +514566,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "いつもの においは わかるにゃ……でも きょうの きげんは、まだ わからないにゃ。",
-   "chinese": "熟悉的气味橙认得喵……可你今天的心情怎么样，橙还搞不清楚喵。",
+   "japanese": "いつもの においは わかるにゃ……でも きょうの きげんは、まだ わからない よー……。",
+   "chinese": "熟悉的气味橙认得喵……可你今天的心情怎么样，橙还搞不清楚哟——……",
    "english": "I know your familiar scent, nya... yet I can't tell your mood today, nya.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514580,8 +514580,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "しっぽが かってに ぱたぱた しちゃうにゃ！ ちかくに いきたいのに、おみみが さがるの……。",
-   "chinese": "尾巴自己忍不住啪嗒啪嗒晃起来了喵！想蹭过去，可耳朵还是耷拉着……",
+   "japanese": "しっぽが かってに ぱたぱた しちゃうにゃ！ ちかくに いきたいのに、おみみが さがる よー……。",
+   "chinese": "尾巴自己忍不住啪嗒啪嗒晃起来了喵！想蹭过去，可耳朵还是耷拉着哟——……",
    "english": "My tail keeps thumping on its own, nya! Wanna snuggle, yet my ears stay down...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514594,8 +514594,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "にゃう……ちぇん、ここで ちっちゃく なって みてても いいにゃ？ びっくり したくないにゃ。",
-   "chinese": "喵呜……橙能先缩在这儿小小地偷看吗喵？不想再被吓一跳啦喵。",
+   "japanese": "にゃう……ちぇん、ここで ちっちゃく なって みてても いいにゃ？ びっくり したくない よー……。",
+   "chinese": "喵呜……橙能先缩在这儿小小地偷看吗喵？不想再被吓一跳啦哟——……",
    "english": "Nyau... can Chen curl up small and peek from here, nya? Don't wanna get startled...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514608,8 +514608,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おかえりにゃ……はしって いきたかったのに、しきいの まえで きゅうに とまったにゃ……。",
-   "chinese": "欢迎回来喵……本来想一路小跑迎上去的，却在门槛前一下子急刹车喵……",
+   "japanese": "おかえりにゃ……はしって いきたかったのに、しきいの まえで きゅうに とまった よー……。",
+   "chinese": "欢迎回来喵……本来想一路小跑迎上去的，却在门槛前一下子急刹车哟——……",
    "english": "Welcome back, nya... meant to sprint right over, then braked hard at the line...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514622,8 +514622,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "あしおとは わかるのにゃ……でも、もういっぽ ふみだして だいじょうぶか、まよってるにゃ。",
-   "chinese": "脚步声一听就认得出喵……可要不要再往前挪一步，橙还在犹豫喵。",
+   "japanese": "あしおとは わかるのにゃ……でも、もういっぽ ふみだして だいじょうぶか、まよってる よー。",
+   "chinese": "脚步声一听就认得出喵……可要不要再往前挪一步，橙还在犹豫哟。",
    "english": "I recognize your footsteps, nya... still wavering over taking one more step...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514636,8 +514636,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ちぇん、ほんとうは いっぱい あまえたいのにゃ……なのに おみみだけ ぺたんの ままにゃ……。",
-   "chinese": "橙其实好想黏上去撒娇喵……可是耳朵却怎么也竖不起来喵……",
+   "japanese": "ちぇん、ほんとうは いっぱい あまえたいのにゃ……なのに おみみだけ ぺたんの まま よー……。",
+   "chinese": "橙其实好想黏上去撒娇喵……可是耳朵却怎么也竖不起来哟——……",
    "english": "Chen truly wants to be spoiled, nya... yet these ears stay flattened tight, nya...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514650,8 +514650,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "どうしたら いいか わからないにゃ……しっぽ ぎゅっと まいて、ここで まってても いいにゃ？",
-   "chinese": "不知道该怎么办才好喵……把尾巴紧紧盘好，先待在这儿可以吗喵？",
+   "japanese": "どうしたら いいか わからないにゃ……しっぽ ぎゅっと まいて、ここで まってても いい よー？",
+   "chinese": "不知道该怎么办才好喵……把尾巴紧紧盘好，先待在这儿可以吗哟？",
    "english": "I don't know what to do, nya... tail tucked tight, may I wait right here, nya?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514664,8 +514664,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おかえりにゃ。とびつく いきおいを とめたの、ちぇんにも じぶんで おどろいたにゃ……。",
-   "chinese": "欢迎回来喵。居然把扑过去的劲儿硬生生刹住了，连橙自己都吓一跳喵……",
+   "japanese": "おかえりにゃ。とびつく いきおいを とめたの、ちぇんにも じぶんで おどろいた よー……。",
+   "chinese": "欢迎回来喵。居然把扑过去的劲儿硬生生刹住了，连橙自己都吓一跳哟——……",
    "english": "Welcome back, nya. Even Chen is surprised I halted my own pounce halfway...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514678,8 +514678,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おみみ ぺたんで ごめんにゃ。やさしい においかどうか、もうすこし たしかめてからに するにゃ。",
-   "chinese": "耳朵贴得平平的真不好意思喵。等橙再闻确认一下是温柔的气味再过去喵。",
+   "japanese": "おみみ ぺたんで ごめんにゃ。やさしい においかどうか、もうすこし たしかめてからに する よー。",
+   "chinese": "耳朵贴得平平的真不好意思喵。等橙再闻确认一下是温柔的气味再过去哟。",
    "english": "Sorry my ears are flat, nya. Let me confirm your gentle scent a moment longer...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514692,8 +514692,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "まってたきもち、しっぽで わかるにゃ……？ なのに この いっぽが、どうしても こわいにゃ。",
-   "chinese": "等你的心情，看尾巴摇摆就明白吧喵……？可偏偏这最后一步还是好怕喵。",
+   "japanese": "まってたきもち、しっぽで わかるにゃ……？ なのに この いっぽが、どうしても こわい よー。",
+   "chinese": "等你的心情，看尾巴摇摆就明白吧喵……？可偏偏这最后一步还是好怕哟。",
    "english": "Can you tell by my twitching tail I waited, nya...? Still scared of this last step...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514706,8 +514706,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おこってないって わかるまで、ここに いろって からだが いうにゃ……そっと よんでほしいにゃ。",
-   "chinese": "身体说着要等到确定你没生气为止喵……能不能轻一点叫一叫橙呀喵。",
+   "japanese": "おこってないって わかるまで、ここに いろって からだが いうにゃ……そっと よんでほしい よー。",
+   "chinese": "身体说着要等到确定你没生气为止喵……能不能轻一点叫一叫橙呀哟。",
    "english": "My instincts say stay until I know you're calm, nya... please call me softly, nya.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514720,8 +514720,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "むきゅ……おかえりでちゅ……ぱちゅ、いきが どきどきして とまっちゃいまちた……。",
-   "chinese": "姆啾……欢迎回来……帕秋喘着小气，停在半路不敢过去了……",
+   "japanese": "むきゅ……おかえり……ぱちゅ、いきが どきどきして とまっちゃった じゃわ……。",
+   "chinese": "姆啾……欢迎回来……帕秋喘着小气，停在半路不敢过去惹哇……",
    "english": "Mukyu... welcome back... Patchouli caught her breath and stopped halfway...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514734,8 +514734,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ものおと、おおきくない……？ ぱちゅ、しずかな すみから みてまちゅ……。",
-   "chinese": "动静是不是有点重……？帕秋先从安静的角落里望望你……",
+   "japanese": "むきゅ……ものおと、おおきくないかな……？ ぱちゅ、しずかな すみから みてる じゃわ……。",
+   "chinese": "姆啾……动静是不是有点重……？帕秋先从安静的角落里望望你惹哇……",
    "english": "Isn't that sound a bit loud...? Patchouli watches from the quiet corner...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514748,8 +514748,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "むきゅ、あいたかったでちゅ……でも こわくて、おへやの こっちから……。",
-   "chinese": "姆啾、好想你的……可是还是有点怕，只能在房间这边偷看……",
+   "japanese": "むきゅ、あいたかった わ……でも こわくて、おへやの こっちから みてる じゃわ……。",
+   "chinese": "姆啾，好想你的哇……可是还是有点怕，只能在房间这边偷看惹哇……",
    "english": "Mukyu, missed you... still too scared, peeking from this side of the room...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514762,8 +514762,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ふぅ……いきが くるちぃ……。ゆっくり よんでくれたら、ぱちゅ ほっと するでちゅ……。",
-   "chinese": "呼……呼吸乱乱的……要是你轻声叫帕秋的话，就会安心一点……",
+   "japanese": "むきゅ……いきが くるしい……ゆっくり よんでくれたら、ぱちゅ ほっと する じゃわ……。",
+   "chinese": "姆啾……呼吸乱乱的……要是你轻声叫帕秋的话，就会安心一点惹哇……",
    "english": "Haa... breath feels tight... calling softly would help Patchouli feel safe...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514776,8 +514776,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "むきゅ……おかえり。ぱちゅ、おへやの おちついた りずむで むかえたいけど、ここで とまったの。",
-   "chinese": "姆啾……欢迎回来。帕秋想用安静平稳的节奏迎你，却停在这里了。",
+   "japanese": "むきゅ……おかえり。ぱちゅ、おへやの おちついた りずむで むかえたいけど、ここで とまった じゃわ。",
+   "chinese": "姆啾……欢迎回来。帕秋想用安静平稳的节奏迎你，却停在这里惹哇。",
    "english": "Mukyu... welcome home. Tried to greet you calmly, yet paused right here.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514790,8 +514790,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "きょうの くうき、ちょっと きんちょうする……ぱちゅ、いきを ひそめて みるね。",
-   "chinese": "今天的空气好像有点紧……帕秋先屏住呼吸，在这边瞧一下吧。",
+   "japanese": "むきゅ……きょうの くうき、ちょっと きんちょうする……ぱちゅ、いきを ひそめて みる じゃわ。",
+   "chinese": "姆啾……今天的空气好像有点紧……帕秋先屏住呼吸，在这边瞧一下惹哇。",
    "english": "The air feels tense today... Patchouli will hush her breath and observe.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514804,8 +514804,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "しずかに あなたを まってたのよ……なのに いっぽ すすむたびに、むねが あわただしく なるの。",
-   "chinese": "一直安安静静地等你回来……可每往前半步，心跳就忍不住慌起来。",
+   "japanese": "むきゅ……しずかに あなたを まってたの……なのに いっぽ すすむたびに、むねが あわただしく なる わ。",
+   "chinese": "姆啾……一直安安静静地等你回来……可每往前半步，心跳就忍不住慌起来哇。",
    "english": "Waited quietly for you... yet each little step sets my chest fluttering.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514818,8 +514818,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "むきゅ……おこられたら いきが とまっちゃう……。もうすこし はなれていても、いい？",
-   "chinese": "姆啾……要是被凶的话会喘不过气……再离得稍微远一点点，可以吗？",
+   "japanese": "むきゅ……おこられたら いきが とまっちゃう……。もうすこし はなれていても、いい じゃわ？",
+   "chinese": "姆啾……要是被凶的话会喘不过气……再离得稍微远一点点，可以吗惹哇？",
    "english": "Mukyu... a scolding makes my breath catch... may I stay a step back for now?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514832,8 +514832,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "むきゅ……おかえりなさい。ぱちゅりー、しずかな むかえを したくて、ここで いきを ととのえてるの。",
-   "chinese": "姆啾……欢迎回来。帕秋莉想安安静静地迎接你，正停在这儿平复呼吸呢。",
+   "japanese": "むきゅ……おかえりなさい。ぱちゅりー、しずかな むかえを したくて、ここで いきを ととのえてる じゃわ。",
+   "chinese": "姆啾……欢迎回来。帕秋莉想安安静静地迎接你，正停在这儿平复呼吸惹哇。",
    "english": "Mukyu... welcome home. Patchouli pauses here to steady her breath before greeting.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514846,8 +514846,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おちついた おかえりかしら……？ あなたのおとが やわらぐまで、すこし ここで まっていい？",
-   "chinese": "今天是平静回来的吗……？在你的声音放轻之前，能让我先停一会儿吗？",
+   "japanese": "むきゅ……おちついた おかえりかしら……？ あなたのおとが やわらぐまで、すこし ここで まっていい じゃわ？",
+   "chinese": "姆啾……今天是平静回来的吗……？在你的声音放轻之前，能让我先停一会儿吗惹哇？",
    "english": "Is this a calm return...? May I wait here until your pace softens?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514860,8 +514860,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "しおりを はさんだまま、ずっと きみを まってた……ちかづきたいけど、まだ とまどってるの。",
-   "chinese": "夹着书签一直安安静静等你呢……好想靠近你，却还是有些犹豫。",
+   "japanese": "むきゅ……しおりを はさんだまま、ずっと きみを まってた……ちかづきたいけど、まだ とまどってる じゃわ。",
+   "chinese": "姆啾……夹着书签一直安安静静等你呢……好想靠近你，却还是有些犹豫惹哇。",
    "english": "Kept my place marked while waiting for you... longing to near, still hesitating.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514874,8 +514874,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ふぅ……こどうが しずまらないわ。むりして ちかづくと、ぱちゅりー へたりこみそう……。",
-   "chinese": "呼……心跳总也稳不下来。勉强凑近的话，帕秋莉说不定会吓得软倒……",
+   "japanese": "むきゅ……こどうが しずまらない わ。むりして ちかづくと、ぱちゅりー へたりこみそう じゃわ……。",
+   "chinese": "姆啾……心跳总也稳不下来哇。勉强凑近的话，帕秋莉说不定会吓得软倒惹哇……",
    "english": "Haa... my pulse won't settle. Forcing myself closer might leave me breathless...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514888,8 +514888,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "むきゅ……おかえりなさいませ。ぱちゅりー、そっと おむかえしたいのですが、ここで いきを とめています。",
-   "chinese": "姆啾……欢迎您回来。帕秋莉本想静静地迎接您，却在这儿停住屏住了呼吸。",
+   "japanese": "むきゅ……おかえりなさいませ。ぱちゅりー、そっと おむかえしたいのですが、ここで いきを とめています わ。",
+   "chinese": "姆啾……欢迎您回来。帕秋莉本想静静地迎接您，却在这儿停住屏住了呼吸哇。",
    "english": "Mukyu... welcome home. Patchouli wishes to greet you quietly, yet halts her breath here.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514902,8 +514902,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "おへやの くうきが しずまるまで、すこし おまち いただけますか……？ あなたの ごようすを うかがっています。",
-   "chinese": "在房间的气息平静下来之前，能请您稍等一下吗……？帕秋莉正在安静地观察您的神色。",
+   "japanese": "むきゅ……おへやの くうきが しずまるまで、すこし おまち いただけますか……？ ごようすを うかがっています わ。",
+   "chinese": "姆啾……在房间的气息平静下来之前，能请您稍等一下吗……？帕秋莉正在安静地观察您的神色哇。",
    "english": "Could you pause until the room settles...? Patchouli quietly reads your mood from afar.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514916,8 +514916,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "しずかな じかんを また ごいっしょに すごしたいのです……それなのに、あと いっぽが こわいのですわ。",
-   "chinese": "帕秋莉好想再和您共度安静的时光……可偏偏这最后一步，还是让帕秋莉有些畏惧。",
+   "japanese": "むきゅ……しずかな じかんを また ごいっしょに すごしたいのです……それなのに、あと いっぽが こわいのです わ。",
+   "chinese": "姆啾……帕秋莉好想再和您共度安静的时光……可偏偏这最后一步，还是让帕秋莉有些畏惧哇。",
    "english": "I long to share quiet hours with you again... yet this last step still frightens me.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514930,8 +514930,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "むきゅ……いきが みだれて しまいました。おだやかな こえを きかせて いただけたら、きっと ちかづけそうです。",
-   "chinese": "姆啾……呼吸又乱掉了。若是您能轻声唤一唤的话，帕秋莉或许就能再靠近您一些。",
+   "japanese": "むきゅ……いきが みだれて しまいました。おだやかな こえを きかせて いただけたら、きっと ちかづけそうです わ。",
+   "chinese": "姆啾……呼吸又乱掉了。若是您能轻声唤一唤的话，帕秋莉或许就能再靠近您一些哇。",
    "english": "Mukyu... my breathing turned uneven. A gentle word from you would help me draw closer.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514958,8 +514958,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……お、おこってないか、どぉ……？ れみりゃ、まだ くらがりに いるでちゅ……。",
-   "chinese": "呜——……没、没生气吧，咚……？蕾米莉亚还躲在影子里呢……",
+   "japanese": "うー……お、おこってないか、どぉ……？ れみりゃ、まだ くらがりに いる のら……。",
+   "chinese": "呜——……没，没生气吧，咚……？蕾米莉亚还躲在影子里呢……",
    "english": "Uuu... n-not angry, doo...? Remilia is still tucked inside the shadow...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -514972,7 +514972,7 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……さびしかったの、どぉ……なのに ちかづくのが こわくて、とまったでちゅ。",
+   "japanese": "うー……さびしかったの、どぉ……なのに ちかづくのが こわくて、とまった のら。",
    "chinese": "呜——……其实好寂寞，咚……可一想靠过去又发怵，只好停住了。",
    "english": "Uuu... felt lonely, doo... yet stopped short, too scared to come closer.",
    "origin": "project-original",
@@ -515140,7 +515140,7 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……あいたくて ほこりが ほどけそう、どぉ……。なのに あんよが、ここで たちどまるの。",
+   "japanese": "うー……あいたくて ほこりが ほどけそう、どぉ……。なのに れみりあ、ここで たちどまるの。",
    "chinese": "呜——……想你想得矜持都要散了，咚……。偏偏还是停在了这半步之外。",
    "english": "Uuu... missing you undoes all my pride, doo... yet I stay halted half a pace away.",
    "origin": "project-original",
@@ -515168,8 +515168,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……おかえり、ふりゃん ここで かくれんぼのとちゅう みたいに とまっちゃった……。",
-   "chinese": "呜——……欢迎回来，芙兰像玩捉迷藏一样停在这里不敢出来了……",
+   "japanese": "うー……おかえり、ふりゃん ここで かくれんぼの とちゅう みたいに とまっちゃった よ……。",
+   "chinese": "呜——……欢迎回来，芙兰像玩捉迷藏一样停在这里不敢出来哦……",
    "english": "Uuu... welcome back, Flandre froze right here like mid-game hide-and-seek...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515182,8 +515182,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……もう いーかい、って いっていいの……？ まだ おこってるのかも……。",
-   "chinese": "呜——……可以说“好了吗”了吗……？你是不是还在生气呀……",
+   "japanese": "うー……もう いーかい、って いっていい の……？ まだ おこってるのかも ね……。",
+   "chinese": "呜——……可以说“好了吗”了吗……？你是不是还在生气呀呢……",
    "english": "Uuu... is it okay to ask 'ready yet'...? Maybe you're still grumpy...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515196,8 +515196,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……あそぼ、って いいたいのに、ふりゃん まどの かげから でられないでちゅ……。",
-   "chinese": "呜——……好想喊“一起玩”，可是芙兰不敢从窗影后面探出去……",
+   "japanese": "うー……あそぼ、って いいたいのに、ふりゃん まどの かげから でられない よ……。",
+   "chinese": "呜——……好想喊“一起玩”，可是芙兰不敢从窗影后面探出去哦……",
    "english": "Uuu... wanna say 'let's play', yet Flandre can't leave the window shadow...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515210,8 +515210,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……きらきら みたかったのに、どきどきが とまらなくて ちいさく なっちゃった……。",
-   "chinese": "呜——……本来想来看亮晶晶的你，结果心跳停不下来缩成小小一团了……",
+   "japanese": "うー……きらきら みたかったのに、どきどきが とまらなくて ちいさく なっちゃった よ……。",
+   "chinese": "呜——……本来想来看亮晶晶的你，结果心跳停不下来缩成小小一团了哦……",
    "english": "Uuu... wanted to see you sparkle, yet shrank small with a pounding heart...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515224,8 +515224,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……あ、かえってきた！ ふりゃん、いち、に、って かぞえたのに、そこで とまっちゃったの。",
-   "chinese": "呜——……啊、回来啦！芙兰明明数了一、二，可数到这儿就不敢往前了。",
+   "japanese": "うー……あ、かえってきた！ ふりゃん、いち、に、って かぞえたのに、そこで とまっちゃった よ。",
+   "chinese": "呜——……啊，回来啦！芙兰明明数了一、二，可数到这儿就不敢往前了哦。",
    "english": "Uuu... ah, you're home! Flandre counted one, two... then stopped right there.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515238,7 +515238,7 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……かくれんぼ、おわりにして だいじょうぶ……？ まだ そっちへ いくの こわいなぁ。",
+   "japanese": "うー……かくれんぼ、おわりにして だいじょうぶ……？ まだ そっちへ いくの こわい ね。",
    "chinese": "呜——……现在结束捉迷藏没关系吗……？芙兰还是怕过去呢。",
    "english": "Uuu... is it safe to end hide-and-seek...? Still scared to hop over there.",
    "origin": "project-original",
@@ -515252,8 +515252,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……ずっと いっしょに あそびたくて まってたの！ なのに、こえが ちっちゃくなっちゃった……。",
-   "chinese": "呜——……一直等着想和你一起玩呢！结果声音一下变得好小好小……",
+   "japanese": "うー……ずっと いっしょに あそびたくて まってたの！ なのに、こえが ちっちゃくなっちゃった よ……。",
+   "chinese": "呜——……一直等着想和你一起玩呢！结果声音一下变得好小好小哦……",
    "english": "Uuu... waited so long to play with you! Yet my voice shrank right down...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515280,8 +515280,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……おかえり。ふらん、あそぼうって とびだしかけたのに、とちゅうで きゅうに とまっちゃった……。",
-   "chinese": "呜——……欢迎回来。芙兰差点喊着一起玩蹦出来了，结果半路又刹住了……",
+   "japanese": "うー……おかえり。ふらん、あそぼうって とびだしかけたのに、とちゅうで きゅうに とまっちゃった よ……。",
+   "chinese": "呜——……欢迎回来。芙兰差点喊着一起玩蹦出来了，结果半路又刹住了哦……",
    "english": "Uuu... welcome back. Flandre nearly burst out to play, then stopped dead halfway...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515294,8 +515294,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……きょうは どんな あそびでも いいから、まず あなたの かおいろを そっと みるの。",
-   "chinese": "呜——……今天不急着玩什么游戏，芙兰先悄悄看一看你的脸色好啦。",
+   "japanese": "うー……きょうは どんな あそびでも いいから、まず あなたの かおいろを そっと みる よ。",
+   "chinese": "呜——……今天不急着玩什么游戏，芙兰先悄悄看一看你的脸色好啦哦。",
    "english": "Uuu... no rush for any game today—Flandre quietly checks your face first.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515322,8 +515322,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……かぞえても、みっつめが でないの。こわく ないって いってくれたら、いけるかも……。",
-   "chinese": "呜——……数数也数不到三了。要是你说不可怕的话，说不定芙兰就敢过去……",
+   "japanese": "うー……かぞえても、みっつめが でないの。こわく ないって いってくれたら、いけるかも ね……。",
+   "chinese": "呜——……数数也数不到三了。要是你说不可怕的话，说不定芙兰就敢过去呢……",
    "english": "Uuu... can't even count to three. If you say it's safe, maybe I can move...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515336,8 +515336,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……おかえりなさい。ふらん、むじゃきに かけよりたいのに、いまは ここから のぞくのが やっとなの。",
-   "chinese": "呜——……欢迎回来。芙兰明明想无忧无虑地扑过去，可现在只能勉强在这里偷看。",
+   "japanese": "うー……おかえりなさい。ふらん、むじゃきに かけよりたいのに、いまは ここから のぞくのが やっと よ。",
+   "chinese": "呜——……欢迎回来。芙兰明明想无忧无虑地扑过去，可现在只能勉强在这里偷看哦。",
    "english": "Uuu... welcome home. Flandre longs to bounce straight over, yet only dares to peek.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515364,8 +515364,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……あそびたい きもちと、ちかづく こわさが せめぎあってるの……でも、かえってきて うれしいわ。",
-   "chinese": "呜——……想玩的心情和不敢靠近的害怕撞在一起了……可是你回来，好开心呀。",
+   "japanese": "うー……あそびたい きもちと、ちかづく こわさが せめぎあってるの……でも、かえってきて うれしい よ。",
+   "chinese": "呜——……想玩的心情和不敢靠近的害怕撞在一起了……可是你回来，好开心哦。",
    "english": "Uuu... wanting to play clashes with fear to near... still so glad you returned.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515378,7 +515378,7 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "うー……まどぎわの ひかりまで ちょっと こわく かんじるの。やさしく ていねいに、よんでほしいな。",
+   "japanese": "うー……まどぎわの ひかりまで ちょっと こわく かんじるの。やさしく ていねいに、よんでほしい ね。",
    "chinese": "呜——……连窗边的光都有点让人发怯呢。希望你能温柔又轻轻地叫芙兰过去。",
    "english": "Uuu... even the window light feels a little scary. Call Flandre gently, please.",
    "origin": "project-original",
@@ -515408,8 +515408,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "お、おこってないみょん……？ まっとの そとから、ちっちゃく みてまちゅみょん……。",
-   "chinese": "你、你没有生气吧，咪呦……？先在垫子外边小小地望望你，妙……",
+   "japanese": "お、おこってないみょん……？ まっとの そとから、ちっちゃく みてるみょん……。",
+   "chinese": "你，你没有生气吧，咪呦……？先在垫子外边小小地望望你，妙……",
    "english": "N-not angry, myon...? Peeking small from behind the mat, myon...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515469,7 +515469,7 @@
     "owner_welcome_torn"
    ],
    "japanese": "きょ、きょうは おだやかな かえりみょん……？ はっぱのかげから かくにんしてるみょん。",
-   "chinese": "今、今天是平平静静回来的吗，咪呦……？躲在落叶边上偷偷确认一下，妙。",
+   "chinese": "今，今天是平平静静回来的吗，咪呦……？躲在落叶边上偷偷确认一下，妙。",
    "english": "I-is this a calm return, myon...? Checking carefully by the fallen leaf, myon.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515499,7 +515499,7 @@
     "owner_welcome_torn"
    ],
    "japanese": "みょん、まっとの はしっこで ちいさく なってるみょん……こわい こえ、ださないでほしいみょん……。",
-   "chinese": "咪呦、缩在门垫边角小小地探着头，咪呦……请别发出吓人的声音呀，妙……",
+   "chinese": "咪呦，缩在门垫边角小小地探着头，咪呦……请别发出吓人的声音呀，妙……",
    "english": "Myon, curled small at the mat's corner, myon... please don't use a scary voice...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515604,7 +515604,7 @@
     "owner_welcome_torn"
    ],
    "japanese": "はっぱが まいおちる たびに、かえりかなって おもったみょん……あえて うれしいのに、とまってるみょん。",
-   "chinese": "每有落叶飘下，都以为是你回来了，咪呦……真见到了好开心，脚脚却停住了，妙。",
+   "chinese": "每有落叶飘下，都以为是你回来了，咪呦……真见到了好开心，却停住了，妙。",
    "english": "Every falling leaf made me hope you were home, myon... glad, yet stuck right here...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515633,7 +515633,7 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ちーんぽ……おかえりでちゅ……。いしのみちの はしで、ちいさく みてまちゅ……。",
+   "japanese": "ちーんぽ……おかえり……。いしのみちの はしで、ちいさく みてた よ……。",
    "chinese": "金寶……欢迎回来……。金寶在石子路边上，小小地望着你……",
    "english": "Chinpo... welcome back... Kinbao watches softly from the stone path edge...",
    "origin": "project-original",
@@ -515648,8 +515648,8 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ちん、ちーんぽ……こわくないでちゅか……？ あかりの かげから みてまちゅ……。",
-   "chinese": "金、金寶……不可怕吧……？金寶先在灯影后面偷看一眼……",
+   "japanese": "ちん、ちーんぽ……こわくない かな……？ あかりの かげから みてた よ……。",
+   "chinese": "金，金寶……不可怕吧……？金寶先在灯影后面偷看一眼……",
    "english": "Chin, chinpo... is it safe...? Kinbao peeks from the lantern shadow...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515663,7 +515663,7 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ちーんぽ……あいたかったでちゅ……。でも とびだせなくて、ここで まってまちゅ……。",
+   "japanese": "ちーんぽ……あいたかった よ……。でも とびだせなくて、ここで まってる……。",
    "chinese": "金寶……好想你呀……。可是不敢蹦过去，只能停在这里等你……",
    "english": "Chinpo... missed you... too shy to hop over, waiting right here...",
    "origin": "project-original",
@@ -515678,7 +515678,7 @@
    "events": [
     "owner_welcome_torn"
    ],
-   "japanese": "ちーんぽ……しずかに ここに いて いいでちゅか……？ むねが ぽこぽこ するでちゅ。",
+   "japanese": "ちーんぽ……しずかに ここに いて いい かな……？ むねが ぽこぽこ する よ。",
    "chinese": "金寶……可以安安静静待在这儿吗……？胸口扑通扑通跳不停。",
    "english": "Chinpo... may Kinbao stay quietly here...? My chest keeps bumping softly.",
    "origin": "project-original",
@@ -515724,7 +515724,7 @@
     "owner_welcome_torn"
    ],
    "japanese": "ちん、ちーんぽ……とうろうの そばで おかえりを かぞえてたの。あえたら むねが いっぱいで、いっぽが おそくなった。",
-   "chinese": "金、金寶……在灯笼边一直数着等你回来。真见到你，心里太满反而慢下了一步。",
+   "chinese": "金，金寶……在灯笼边一直数着等你回来。真见到你，心里太满反而慢下了一步。",
    "english": "Chin, chinpo... counted down beside the lantern for you. Seeing you filled me up and slowed my step.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515784,7 +515784,7 @@
     "owner_welcome_torn"
    ],
    "japanese": "ちん、ちーんぽ……あいたかった きもち、ずっと しまってました。いまは、こっそり みてます。",
-   "chinese": "金、金寶……把想你的心意一直收得很安静。现在，就先悄悄望着你。",
+   "chinese": "金，金寶……把想你的心意一直收得很安静。现在，就先悄悄望着你。",
    "english": "Chin, chinpo... kept my longing quietly tucked away. For now, I just gaze gently.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515844,7 +515844,7 @@
     "owner_welcome_torn"
    ],
    "japanese": "ちん、ちーんぽ……こころは ずっと あなたの そばに あったのに、すがたは ここで とまっています。",
-   "chinese": "金、金寶……心明明一直陪在你身边，身子却还是怯生生地停在了这里。",
+   "chinese": "金，金寶……心明明一直陪在你身边，身子却还是怯生生地停在了这里。",
    "english": "Chin, chinpo... my heart lingered near you all along, yet I stay halted here.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 owner_welcome_torn species/age/temper lines"
@@ -515872,8 +515872,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ひゃっ……あ、なでなでだぁ……ふぅ、れいみゅ びっくりちたけど……ぽかぽかで、えへへ。",
-   "chinese": "呀……啊、是在摸摸呀……呼、灵梦吓了一跳……暖洋洋的、嘿嘿。",
+   "japanese": "ひゃっ……あ、なでなで ぢゃよ……ふぅ、れいみゅ びっくりちた けど……ぽかぽか にぇ、えへへ。",
+   "chinese": "呀……啊，是在摸摸惹哟……呼，灵梦吓了一跳……暖洋洋的捏，嘿嘿。",
    "english": "Eep... Oh, it's gentle pats... Phew, Reimu got startled... but it's so warm, hehe.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -515886,8 +515886,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "うっ……こわいこと じゃにゃい？ ……そぉっと なら、れいみゅ ちゅこち だけ ゆるむよぉ。",
-   "chinese": "呜……不是凶凶的事吗？……要是轻轻的话、灵梦就松开一点点哦。",
+   "japanese": "うっ……こわい こと じゃにゃい？ ……そぉっと なら、れいみゅ ちゅこち だけ ゆるむ ぢゃよ。",
+   "chinese": "呜……不是凶凶的事吗？……要是轻轻的话，灵梦就松开一点点惹哟。",
    "english": "Ngh... not something scary? ...If it's gentle, Reimu can loosen up just a tiny bit.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -515900,8 +515900,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "わふっ……あったかい おててぇ。れいみゅ ね、こわくて なきちょう だったのに……えへへ、うれしいよぉ。",
-   "chinese": "哇呼……好暖和的手呀。灵梦刚才怕得快哭了呢……嘿嘿、好开心哦。",
+   "japanese": "わふっ……あったかい おてて にぇ。れいみゅ ね、こわくて なきちょう だった のに……えへへ、うれちい ぢゃよ。",
+   "chinese": "哇呼……好暖和的手捏。灵梦刚才怕得快哭了呢……嘿嘿，好开心惹哟。",
    "english": "Wah... such a warm hand. Reimu was scared enough to cry... hehe, that feels so nice.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -515914,8 +515914,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ひくっ……ぶ、ぶたにゃいでね……？ ぽかぽか なでなで されて、れいみゅ、おめめ うるうる でも えへっ て なるよぉ。",
-   "chinese": "抽噎……别、别拍灵梦嘛……被暖呼呼地摸着、灵梦眼眶湿漉漉的还是弯着嘴角笑啦。",
+   "japanese": "ひくっ……ぶ、ぶたにゃいで にぇ……？ ぽかぽか なでなで されて、れいみゅ おめめ うるうる でも えへっ ぢゃよ。",
+   "chinese": "抽噎……别，别拍灵梦嘛捏……被暖呼呼地摸着，灵梦眼眶湿漉漉的还是弯着嘴角笑惹哟。",
    "english": "Sniff... d-don't hit Reimu, okay...? Getting warm pats like that makes Reimu smile even with wet eyes.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -515928,8 +515928,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "あっ……や、やさしく なでてるの？ ……ふぅ、れいみゅ ほっとしたよ。なんだか あったかいね。",
-   "chinese": "啊……是、是在温柔地摸吗？……呼、灵梦放心多了。总觉得暖暖的呢。",
+   "japanese": "あっ……や、やさしく なでてる の？ ……ふぅ、れいみゅ ほっとした ぢゃよ。なんだか あったかい にぇ。",
+   "chinese": "啊……是，是在温柔地摸吗？……呼，灵梦放心多了惹哟。总觉得暖暖的捏。",
    "english": "Ah... you're petting gently? ...Phew, Reimu feels relieved. It's kind of warm.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -515942,8 +515942,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "びくっ……なにも しない？ ほんとに なでるだけ？ ……うん、れいみゅ、ちょっとだけ なら がまん しないよ。",
-   "chinese": "抖了一下……不会做什么吧？真的只是摸摸吗？……嗯、灵梦稍微不躲一下也可以哦。",
+   "japanese": "びくっ……なにも しない？ ほんとに なでるだけ？ ……うん、れいみゅ ちょっとだけ なら ゆるむ ぢゃよ。",
+   "chinese": "抖了一下……不会做什么吧？真的只是摸摸吗？……嗯，灵梦稍微不躲一下也可以惹哟。",
    "english": "Flinch... you won't hurt me? Really just petting? ...Okay, Reimu won't pull away for a little while.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -515956,8 +515956,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "あっ、その おてて ぽかぽか だぁ。れいみゅ、ずっと こうやって ゆっくり してたかったんだよ、えへへ。",
-   "chinese": "啊、那只手暖乎乎的呀。灵梦其实一直都想这样安心地待着呢、嘿嘿。",
+   "japanese": "あっ、その おてて ぽかぽか ぢゃよ。れいみゅ、ずっと こうやって ゆっくり してたかった んだにぇ、えへへ。",
+   "chinese": "啊，那只手暖乎乎的惹哟。灵梦其实一直都想这样安心地待着捏，嘿嘿。",
    "english": "Oh, your hand is so cozy. Reimu wanted to stay slow and easy like this for a long time, hehe.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -515970,8 +515970,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ひゃう……こ、こわくない……？ なみだ でちゃったけど、れいみゅ いま すごく あんしん してるの……。",
-   "chinese": "呀呜……不、不可怕吗……？虽然掉眼泪了、可灵梦现在真的安心了呢……",
+   "japanese": "ひゃう……こ、こわくない……？ なみだ でちゃった けど、れいみゅ いま すごく あんしん してる にぇ……。",
+   "chinese": "呀呜……不，不可怕吗……？虽然掉眼泪了，可灵梦现在真的安心了捏……",
    "english": "Eep... it's not scary...? Tears came out, but Reimu really feels safer right now...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -515985,7 +515985,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "あっ……なんだ、なでるだけ だったんだ。……ふぅ、れいむ びっくりしちゃったよ。あったかいね。",
-   "chinese": "啊……原来只是摸摸呀。……呼、灵梦被吓到了呢。真暖和。",
+   "chinese": "啊……原来只是摸摸呀。……呼，灵梦被吓到了捏。真暖和哟。",
    "english": "Ah... oh, you were only going to pet me. ...Phew, Reimu got startled. That feels warm.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -515999,7 +515999,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ぴくっ……おこってないの？ きゅうに ちかづくから れいむ こわかったよ……でも、その なでかた なら だいじょうぶ かも。",
-   "chinese": "颤了一下……没在生气吗？突然凑过来吓到灵梦了……不过那样摸的话、也许没事。",
+   "chinese": "颤了一下……没在生气吗？突然凑过来吓到灵梦了哟……不过那样摸的话，也许没事捏。",
    "english": "Startle... you're not mad? Coming close so fast scared Reimu... though gentle pats like that might be okay.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516013,7 +516013,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ふぁ……やさしい こえ きいたら、こころが ほどけちゃった。れいむ、なきながら わらっちゃうよ。",
-   "chinese": "呼啊……一听到温柔的声音、心里就松开了。灵梦都要边掉眼泪边笑了呢。",
+   "chinese": "呼啊……一听到温柔的声音，心里就松开了捏。灵梦都要边掉眼泪边笑了哟。",
    "english": "Ah... hearing a kind voice made the knot inside melt. Reimu is smiling right through her tears.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516026,8 +516026,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "うぅ……からだが すくんじゃった……あ、やさしい おてて。れいむ、もっと しんじて いいの……？",
-   "chinese": "呜……身子一下子缩住了……啊、好温柔的手。灵梦、可以再多相信一点吗……？",
+   "japanese": "うぅ……からだが すくんじゃった……あ、やさしい おてて にぇ。れいむ、もっと しんじて いい の……？",
+   "chinese": "呜……身子一下子缩住了……啊，好温柔的手捏。灵梦，可以再多相信一点吗……？",
    "english": "Ngh... I tensed right up... oh, a gentle hand. Can Reimu trust this a little more...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516041,7 +516041,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "っ……ああ、なでて くれていたのね。ふぅ、れいむ ちょっと みがまえて しまったわ。……あったかくて、あんしん するわね。",
-   "chinese": "唔……啊啊、原来是在摸灵梦呀。呼、灵梦刚才还绷着呢。……好暖和、让人安心哇。",
+   "chinese": "唔……啊啊，原来是在摸灵梦呀。呼，灵梦刚才还绷着呢。……好暖和，让人安心哦。",
    "english": "Oh... ah, you were just petting me. Phew, Reimu braced herself for nothing. ...It's warm and comforting.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516055,7 +516055,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "びくっ……また おこられるのかと おもったわ。……ほんとうに やさしいのね。まだ すこし こわいけど、れいむ、わらってみるわ。",
-   "chinese": "颤了一下……还以为又要挨凶了。……真的这么温柔呀。虽然还有点怕、但灵梦试着笑一下吧。",
+   "chinese": "颤了一下……还以为又要挨凶了。……真的这么温柔呢。虽然还有点怕，但灵梦试着笑一下哦。",
    "english": "Flinch... I thought I was in trouble again. ...You really are being gentle. Still a bit scared, yet Reimu will try a smile.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516069,7 +516069,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ふぅ……そんなに やさしく されると、なみだまで あふれて しまうわ。れいむ、こうして ゆっくり できるのが いちばん すきよ。",
-   "chinese": "呼……被这样温柔地对待、眼泪都要溢出来了。灵梦最喜欢这样安安静静地待着了哦。",
+   "chinese": "呼……被这样温柔地对待，眼泪都要溢出来了。灵梦最喜欢这样安安静静地待着了哦。",
    "english": "Phew... when you're this gentle, tears just spill over. Reimu loves taking it easy like this best of all.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516083,7 +516083,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "あっ……ご、ごめんね、すぐ びくっと しちゃうの。でも やさしい こえが きけて……れいむ、むねが ほどけたわ。",
-   "chinese": "啊……抱、抱歉、灵梦一下就吓得缩起来了。可是听到这么温柔的声音……心里终于松下来了。",
+   "chinese": "啊……抱，抱歉，灵梦一下就吓得缩起来了呢。可是听到这么温柔的声音……心里终于松下来了哦。",
    "english": "Ah... s-sorry, Reimu flinches so easily. Still, hearing your kind voice... loosened the ache right up.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516097,7 +516097,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うわっ！ ぼうし おさえるの じゃにゃい……？ あ、なでなで じぇ。まりちゃ、びくびく ちてて はずかちい じぇ……えへ。",
-   "chinese": "哇啊！不是要压帽子吗……？啊、是摸摸杰。魔理沙刚才一直抖、好丢脸杰……嘿嘿。",
+   "chinese": "哇啊！不是要压帽子吗……？啊，是摸摸惹杰。魔理沙刚才一直抖，好丢脸嗒杰……嘿嘿。",
    "english": "Whoa! Not pushing my hat down...? Oh, it's gentle pats, ze. Marisa was shaking, kinda embarrassing, ze... hehe.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516111,7 +516111,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ひゅっ……おこって にゃいのか？ まりちゃ ちょっと だけ まけた きが ちゅるけど……その あったかい の、きらい じゃにゃい じぇ。",
-   "chinese": "嘶……没有生气吗？魔理沙觉得好像输了一点点……可这个暖暖的感觉、不讨厌杰。",
+   "chinese": "嘶……没有生气吗？魔理沙觉得好像输了一点点……可这个暖暖的感觉，不讨厌惹杰。",
    "english": "Hup... not angry at me? Marisa feels like she lost a tiny bit... still, that warm feeling isn't bad, ze.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516125,7 +516125,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "きゃふっ……きらきら みたいに あったかい おてて じぇ！ まりちゃ、なきちょう だけど にやっ と しちゃう のじぇ。",
-   "chinese": "呀呼……像星星火花一样暖洋洋的手杰！魔理沙都快哭了、却还是咧开嘴笑了呢杰。",
+   "chinese": "呀呼……像星星火花一样暖洋洋的手惹杰！魔理沙都快哭了，却还是咧开嘴笑出来嗒杰。",
    "english": "Hyah... a hand warm like little sparks, ze! Marisa is near tears, yet she's grinning anyway, ze.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516139,7 +516139,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うぐっ……こ、こわく にゃい？ おぼーし とらにゃい？ ……ぐすっ、やさちくて……まりちゃ、うれちい じぇ。",
-   "chinese": "呜咕……不、不可怕吗？不抢帽子吗？……吸鼻子、好温柔……魔理沙好开心杰。",
+   "chinese": "呜咕……不，不可怕吗？不抢帽子吗？……吸鼻子，好温柔……魔理沙好开心惹杰。",
    "english": "Urk... n-not scary? Won't take my hat? ...Sniff, so gentle... Marisa is happy, ze.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516153,7 +516153,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "おっと、びびって なんか ない じぇ……あ、なでてた だけかぁ。ぐすっ、まりちゃ、なんだ ほっとしちゃった のじぇ。",
-   "chinese": "哎呀、才没被吓到杰……啊、只是在摸呀。吸鼻子、魔理沙莫名松了口气呢杰。",
+   "chinese": "哎呀，才没被吓到惹杰……啊，只是在摸呀。吸鼻子，魔理沙莫名松了口气嗒杰。",
    "english": "Whoa, wasn't scared or anything, ze... oh, just petting. Sniff, Marisa feels relieved anyway, ze.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516167,7 +516167,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "っ……おどかす なよ、まりちゃ びっくりする じぇ。……へぇ、ほんとに やさしいんだな。じゃあ、もうすこし そばに いても いい じぇ。",
-   "chinese": "唔……别吓人嘛、魔理沙会抖的杰。……嘿、真的挺温柔呀。那再待近一点也可以杰。",
+   "chinese": "唔……别吓人嘛，魔理沙会抖的惹杰。……嘿，真的挺温柔呀。那再待近一点也可以嗒杰。",
    "english": "Hey... don't spook me, Marisa jumped, ze. ...Huh, you're really being kind. Guess you can stay a bit closer, ze.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516181,7 +516181,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "わふっ……ぼうしの うえから ぽかぽか が きた じぇ。まりちゃ、なみだ でても わらっちゃう くらい いい きぶん のじぇ。",
-   "chinese": "哇呼……帽檐上头传来暖烘烘的感觉杰。魔理沙都高兴到边掉眼泪边笑出来了杰。",
+   "chinese": "哇呼……帽檐上头传来暖烘烘的感觉惹杰。魔理沙高兴到边掉眼泪边笑出来嗒杰。",
    "english": "Wah... warmth came right over my hat brim, ze. Marisa feels so good she's grinning through tears, ze.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516195,7 +516195,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ひっ……ご、ごめんなさい じぇ、って いう つもり だったのに。やさしく なでて くれて……まりちゃ、にこって なっちゃった じぇ。",
-   "chinese": "嘶……本来都打算道歉了杰。结果被这么温柔地摸着……魔理沙忍不住笑出来了杰。",
+   "chinese": "嘶……本来都打算说对不起惹杰。结果被这么温柔地摸着……魔理沙忍不住笑出来嗒杰。",
    "english": "Eep... I was ready to say sorry, ze. Instead you petted me gently... so Marisa ended up smiling, ze.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516208,9 +516208,9 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "うわっ……なんだ、たたくんじゃ なかったのか。ちぇっ、まりさ ちょっと ふるえちまった ぜ。……ぐすっ、あったかいな。",
-   "chinese": "哇……原来不是要拍我呀。切、魔理沙刚才都抖了一下呢。……吸鼻子、挺暖和的嘛。",
-   "english": "Whoa... oh, you weren't going to hit me. Tch, Marisa actually trembled there. ...Sniff, it's warm.",
+   "japanese": "うわっ……なんだ、たたくんじゃ なかったのか。ちぇっ、まりさ ちょっと ふるえちまった じぇ。……ぐすっ、あったかい のじぇ。",
+   "chinese": "哇……原来不是要拍我呀。切，魔理沙刚才都抖了一下惹杰。……吸鼻子，挺暖和的嗒杰。",
+   "english": "Whoa... oh, you weren't going to hit me. Tch, Marisa actually trembled there, je. ...Sniff, it's warm, noje.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
   },
@@ -516222,9 +516222,9 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "びくっ……へっ、へいきだ ぜ、なんてな。ほんとは ちょっと こわかったんだ。でも、その やさしい てなら まりさも しんじたく なるのぜ。",
-   "chinese": "颤了一下……哼、才不怕呢——才怪、其实魔理沙有点怕啦。不过那只温柔的手、让人想相信贼。",
-   "english": "Flinch... h-hah, totally fine—okay, actually Marisa was a little scared. Still, a gentle hand like that makes me want to trust you, daze.",
+   "japanese": "びくっ……へっ、へいきだ じぇ、なんてな。ほんとは ちょっと こわかったんだ。でも、その やさしい てなら まりさも しんじたく なるのじぇ。",
+   "chinese": "颤了一下……哼，才不怕惹杰——才怪，其实魔理沙有点怕啦。不过那只温柔的手，让人想相信嗒杰。",
+   "english": "Flinch... h-hah, totally fine—okay, actually Marisa was a little scared. Still, a gentle hand like that makes me want to trust you, noje.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
   },
@@ -516236,9 +516236,9 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "あーもう、そんな やさしく されたら ひばなみたいに むねが じーん って なる ぜ！ まりさ、なみだめなのに わらっちまう なのぜ。",
-   "chinese": "啊——真是的、被这么温柔地对待、心里像火花一样酸酸暖暖的贼！魔理沙眼眶湿着还是笑出来了。",
-   "english": "Aw man, being this gentle hits my heart warm like a spark, daze! Marisa is tearing up and grinning anyway.",
+   "japanese": "あーもう、そんな やさしく されたら ひばなみたいに むねが じーん って なる じぇ！ まりさ、なみだめなのに わらっちまう のじぇ。",
+   "chinese": "啊——真是的，被这么温柔地对待，心里像火花一样酸酸暖暖的惹杰！魔理沙眼眶湿着还是笑出来嗒杰。",
+   "english": "Aw man, being this gentle hits my heart warm like a spark, je! Marisa is tearing up and grinning anyway, noje.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
   },
@@ -516250,9 +516250,9 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "うっ……ぼうしが ゆれたから びびった だけだ ぜ……。ぐすっ、こんなに やさしく されるの、まりさ すごく うれしいんだ ぜ。",
-   "chinese": "呜……只是帽子晃了一下才吓到的贼……。吸鼻子、能被这样温柔地摸、魔理沙真的很高兴贼。",
-   "english": "Ngh... only jumped 'cause my hat wiggled, daze... Sniff, being treated this gently makes Marisa really happy, daze.",
+   "japanese": "うっ……ぼうしが ゆれたから びびった だけだ じぇ……。ぐすっ、こんなに やさしく されるの、まりさ すごく うれしい のじぇ。",
+   "chinese": "呜……只是帽子晃了一下才吓到的惹杰……。吸鼻子，能被这样温柔地摸，魔理沙真的很高兴嗒杰。",
+   "english": "Ngh... only jumped 'cause my hat wiggled, je... Sniff, being treated this gently makes Marisa really happy, noje.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
   },
@@ -516265,7 +516265,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "っ……おっと、みがまえちまったぜ。なでるだけかよ、まりさとしたことが なみだめに なっちまったぜ。……ふふ、わるくないのぜ。",
-   "chinese": "唔……哎呀、不小心先绷紧了贼。原来只是摸摸呀、魔理沙居然眼角湿了。……嘿、感觉还不赖呢贼。",
+   "chinese": "唔……哎呀，不小心先绷紧了贼。原来只是摸摸呀，魔理沙居然眼角湿了。……嘿，感觉还不赖呢贼。",
    "english": "Heh... whoops, I braced myself. Just petting, huh? Marisa even got teary-eyed. ...Heh, not bad at all, daze.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516279,7 +516279,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ぴくっ……おい、きゅうに ちかづくなよ、こわいじゃねーか。……でも、その てつき なら いい ぜ。まりさも すこし ちからを ぬくのぜ。",
-   "chinese": "抖了一下……喂、别突然凑过来嘛、吓人着呢。……不过这么轻柔的话、行吧。魔理沙也放松一点贼。",
+   "chinese": "抖了一下……喂，别突然凑过来嘛，吓人着呢。……不过这么轻柔的话，行吧。魔理沙也放松一点贼。",
    "english": "Flinch... hey, don't sneak up, that's scary. ...Well, with a touch that light, fine. Marisa will ease up a little, daze.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516293,7 +516293,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ぐすっ……だめだ、こんな やさしい ことば かけられたら つよがりも とけちまう ぜ。まりさ、ほしみたいに ほっとした なのぜ。",
-   "chinese": "吸鼻子……不行啦、被这么温柔地说话、连逞强都融化了贼。魔理沙像看见星星一样松了口气呢贼。",
+   "chinese": "吸鼻子……不行啦，被这么温柔地说话，连逞强都融化了贼。魔理沙像看见星星一样松了口气呢贼。",
    "english": "Sniff... no fair, kind words like that melt all my tough talk, daze. Marisa feels relieved like spotting a star, daze.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516307,7 +516307,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ひゅっ……あ、ぼうしを つかむんじゃ ないんだな。……すまん、びくっとして。やさしくしてくれて、まりさ なきわらい しちまうぜ。",
-   "chinese": "嘶……啊、不是要拽帽子呀。……抱歉、吓得抖了一下。能被这样温柔对待、魔理沙都要哭着笑了贼。",
+   "chinese": "嘶……啊，不是要拽帽子呀。……抱歉，吓得抖了一下。能被这样温柔对待，魔理沙都要哭着笑了贼。",
    "english": "Hup... oh, you aren't grabbing my hat. ...Sorry for flinching. Being this kind has Marisa laughing through tears, daze.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516320,8 +516320,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "あっ……きゃっ。……あら、なでなで でちゅか？ ありちゅ、びくって ちちゃって……えへへ、きれいな きもち わ。",
-   "chinese": "啊……呀。……哎呀、是轻轻摸摸吗？爱丽丝刚才吓了一跳……嘿嘿、心里软软的哇。",
+   "japanese": "あっ……きゃっ。……あら、なでなで じゃわ？ ありちゅ、びくって ちちゃって……えへへ、きれいな きもち わ。",
+   "chinese": "啊……呀。……哎呀，是轻轻摸摸惹哇？爱丽丝刚才吓了一跳……嘿嘿，心里软软的哇。",
    "english": "Oh... eek. ...Oh my, gentle pats? Alice got startled... hehe, that feels neat and warm.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516334,8 +516334,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "うっ……りぼん みだれたら いや だけど……そぉっと なでる なら、ありちゅ ちょっとだけ おちつく でちゅ。",
-   "chinese": "呜……虽然怕丝带弄乱……可要是轻轻摸的话、爱丽丝会稍微安心一点哇。",
+   "japanese": "うっ……りぼん みだれたら いや だけど……そぉっと なでる なら、ありちゅ ちょっとだけ おちつく じゃわ。",
+   "chinese": "呜……虽然怕丝带弄乱……可要是轻轻摸的话，爱丽丝会稍微安心一点惹哇。",
    "english": "Ngh... I don't want my ribbon messed up... still, if it's soft like that, Alice can calm down a little.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516348,8 +516348,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ふぁ……やさしい おこえ で、ありちゅ とろけちゃう わ。なみだ ぽろり なのに、にこにこ に なっちゃった でちゅ。",
-   "chinese": "呼啊……这么温柔的声音、把爱丽丝都暖化了哇。明明掉了眼泪、还是笑眯眯的呢。",
+   "japanese": "ふぁ……やさしい おこえ で、ありちゅ とろけちゃう じゃわ。なみだ ぽろり なのに、にこにこ に なっちゃった わ。",
+   "chinese": "呼啊……这么温柔的声音，把爱丽丝都暖化了惹哇。明明掉了眼泪，还是笑眯眯的哇。",
    "english": "Ah... such a gentle voice makes Alice melt right up. A tear rolled down, yet I'm smiling anyway.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516362,9 +516362,9 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ひくっ……お、おこらないの？ ありちゅ、ちゃんと いいこに してるよ……やさしい ね、えへへ。",
-   "chinese": "抽噎……不、不生气吗？爱丽丝有乖乖待着哦……好温柔呢、嘿嘿。",
-   "english": "Sniff... n-not angry? Alice is trying to be good... you're so gentle, hehe.",
+   "japanese": "ひくっ……お、おこらない の？ ありちゅ、ちゃんと あんしん してる じゃわ……やさしい ね、えへへ。",
+   "chinese": "抽噎……不，不生气吗？爱丽丝现在慢慢放心了惹哇……好温柔呢，嘿嘿。",
+   "english": "Sniff... n-not angry? Alice is slowly calming down... you're so gentle, hehe.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
   },
@@ -516377,7 +516377,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "あっ……びっくり しちゃった わ。……あ、やさしく してくれてるのね。ありちゅ、すこし だけ かおが ゆるんじゃった。",
-   "chinese": "啊……吓了爱丽丝一跳哇。……啊、是在温柔地对待我呢。爱丽丝忍不住露出笑容了。",
+   "chinese": "啊……吓了爱丽丝一跳哇。……啊，是在温柔地对待我呢。爱丽丝忍不住露出笑容了。",
    "english": "Oh... that startled me. ...Ah, you're being gentle after all. Alice's face softened right up.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516391,7 +516391,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ぴくっ……らんぼうなのは だめよ？ ……でも、この おてては とても ていねい ね。ありちゅ、すこしなら しんじて みるわ。",
-   "chinese": "颤了一下……粗暴可不行哦？……不过这只手动作很轻呢。爱丽丝试着相信一点点吧。",
+   "chinese": "颤了一下……粗暴可不行哦？……不过这只手动作很轻呢。爱丽丝试着相信一点点惹哇。",
    "english": "Flinch... no being rough, okay? ...Though this hand is very careful. Alice will try trusting it a bit.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516405,7 +516405,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "まぁ……そんなに やさしく されたら、ありちゅ なみだが でちゃう わ。ちゃんと わらって いたいのに、ほっと したの。",
-   "chinese": "哎呀……被这样温柔地照顾、爱丽丝都要掉眼泪了哇。明明想端端正正地笑、心里却一下松开了。",
+   "chinese": "哎呀……被这样温柔地照顾，爱丽丝都要掉眼泪了哇。明明想端端正正地笑，心里却一下松开了。",
    "english": "Oh my... being cared for so gently brings tears right up. Alice wanted to smile neatly, and just felt relieved.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516419,7 +516419,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うぅ……すこし こわくて、すくんじゃった の。でも、やさしい こえ きいたら……ありちゅ、あたたかく なったわ。",
-   "chinese": "呜……刚才有点害怕、整个人都僵住了。可是听到温柔的声音……爱丽丝就暖起来了哇。",
+   "chinese": "呜……刚才有点害怕，整个人都僵住了。可是听到温柔的声音……爱丽丝就暖起来了哇。",
    "english": "Ngh... I got scared and froze up. Then hearing a kind voice... warmed Alice right through.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516433,7 +516433,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "っ……あら、なでてくれていたのね。ありす、らしくもなく おどろいてしまったわ。……ふふ、おちつく わね。",
-   "chinese": "唔……哎呀、原来只是在摸我呀。爱丽丝少见地吓到了呢。……呵呵、让人平静下来了哇。",
+   "chinese": "唔……哎呀，原来只是在摸我呀。爱丽丝少见地吓到了呢。……呵呵，让人平静下来了哇。",
    "english": "Oh... my, you were only petting me. Alice got unusually startled. ...Hehe, that's soothing.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516447,7 +516447,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "びくっ……きゅうに うごかれると、ありす まだ みがまえてしまうわ。……でも、その やさしさ には うそが ないように みえるのよ。",
-   "chinese": "颤了一下……突然动起来的话、爱丽丝还是会忍不住防备呢。……不过这份温柔、看起来不像假的哦。",
+   "chinese": "颤了一下……突然动起来的话，爱丽丝还是会忍不住防备呢。……不过这份温柔，看起来不像假的哇。",
    "english": "Flinch... sudden moves still make Alice guard up. ...Yet that gentleness doesn't seem fake.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516461,7 +516461,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "はぁ……きれいに していたいのに、なみだで ほほが ぬれちゃうわ。ありす、あなたの やさしさに あまえてしまいそうよ。",
-   "chinese": "哈……明明想保持端正、眼泪却还是沾湿脸颊了哇。爱丽丝都快要贪恋这份温柔了哦。",
+   "chinese": "哈……明明想保持端正，眼泪却还是沾湿脸颊了哇。爱丽丝都快要贪恋这份温柔了哦。",
    "english": "Sigh... I want to stay poised, yet tears wet my cheek anyway. Alice feels like leaning into your kindness.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516475,7 +516475,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "あっ……ごめんなさい、すこし ふるえてしまって。……そんなに そっと ふれてくれるなら、ありす わらって こたえたいわ。",
-   "chinese": "啊……抱歉、稍微发抖了一下。……既然触碰得这么轻柔、爱丽丝也想笑着回应呢。",
+   "chinese": "啊……抱歉，稍微发抖了一下。……既然触碰得这么轻柔，爱丽丝也想笑着回应哇。",
    "english": "Ah... sorry for trembling a little. ...If you touch so softly, Alice wants to answer with a smile.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516488,8 +516488,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "っ……まぁ、おどろかせてしまったみたいね。ありすとしたことが、すぐ かたくなって。……ええ、とても おだやかで いい きもちよ。",
-   "chinese": "唔……哎呀、倒显得爱丽丝太紧绷了呢。一下就吓僵了。……嗯、很安稳、感觉很好哦。",
+   "japanese": "っ……まぁ、おどろかせてしまったみたいね。ありすとしたことが、すぐ かたくなって。……ええ、とても おだやかで いい きもち わ。",
+   "chinese": "唔……哎呀，倒显得爱丽丝太紧绷了呢。一下就吓僵了。……嗯，很安稳，感觉很好哇。",
    "english": "Oh... my, I tensed right up, didn't I? How unlike Alice to freeze like that. ...Yes, that feels calm and pleasant.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516503,7 +516503,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ぴくっ……しょうじき、まだ すこし こわいわ。でも、ていねいな なでかたは ちゃんと つたわるの。ありす、すこしずつ こころを ひらくわね。",
-   "chinese": "抖了一下……老实说、还有点害怕哇。可是轻柔的抚摸、爱丽丝感觉得出来。我会慢慢敞开心扉的。",
+   "chinese": "抖了一下……老实说，还有点害怕哇。可是轻柔的抚摸，爱丽丝感觉得出来。我会慢慢敞开心扉的。",
    "english": "Flinch... honestly, I'm still a little scared. Still, your careful touch comes through. Alice will open up bit by bit.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516517,7 +516517,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ふぅ……りんとして いたいのに、やさしい ことばに なみだが こぼれてしまうわ。ありす、こんなに すくわれるとは おもわなかったのよ。",
-   "chinese": "呼……明明想保持优雅从容、听到温柔的话还是落泪了哇。爱丽丝没想到自己会这么被安抚到呢。",
+   "chinese": "呼……明明想保持优雅从容，听到温柔的话还是落泪了哇。爱丽丝没想到自己会这么被安抚到呢。",
    "english": "Phew... I wanted to stay composed, yet kind words brought tears right out. Alice didn't expect to feel so comforted.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516531,7 +516531,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うっ……つい、みを ひいてしまって ごめんなさい。……あたたかいわね。なきわらいの ありすでも、どうか わらわないでいてね。",
-   "chinese": "呜……不小心缩了一下、真是抱歉。……好暖和呢。哪怕爱丽丝哭着笑、也请别见笑哇。",
+   "chinese": "呜……不小心缩了一下，真是抱歉。……好暖和呢。哪怕爱丽丝哭着笑，也请别见笑哇。",
    "english": "Ngh... sorry I flinched away by reflex. ...That is warm. Even if Alice smiles through tears, please don't laugh at me.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516545,7 +516545,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "むきゅっ……あ、なでなで。……はぁ、いきが らくに なったわ。ぱちゅ、びっくりちた けど ほっと ちたの。",
-   "chinese": "姆啾……啊、是摸摸。……呼、呼吸变顺了哇。帕秋莉吓了一跳、可是松了口气呢。",
+   "chinese": "姆啾……啊，是摸摸。……呼，呼吸变顺了哇。帕秋莉吓了一跳，可是松了口气呢。",
    "english": "Mukyu... oh, gentle pats. ...Sigh, breathing feels easier now. Patchouli was startled, then relieved.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516558,8 +516558,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "むっ……こわく しない？ ……そっと なら、ぱちゅ も いきを ゆっくり に できるわ。",
-   "chinese": "姆……不会弄疼吧？……要是轻轻的话、帕秋莉也能把呼吸放慢下来哇。",
+   "japanese": "むきゅっ……こわく しない？ ……そっと なら、ぱちゅ も いきを ゆっくり に できる じゃわ。",
+   "chinese": "姆啾……不会弄疼吧？……要是轻轻的话，帕秋莉也能把呼吸放慢下来惹哇。",
    "english": "Mu... not going to be scary? ...If it's gentle, Patchouli can slow her breathing down too.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516587,7 +516587,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ひゅっ……むきゅぅ。おこらないで くれて、ありがとう わ。ぱちゅ、まだ ちいさく ふるえてる けど、うれしいの。",
-   "chinese": "嘶……姆啾呜。谢谢没有凶帕秋莉哇。帕秋莉虽然还在轻轻发抖、可是好开心呢。",
+   "chinese": "嘶……姆啾呜。谢谢没有凶帕秋莉哇。帕秋莉虽然还在轻轻发抖，可是好开心呢。",
    "english": "Hup... mukyuu. Thank you for not scolding me. Patchouli is still shivering a bit, yet feels glad.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516601,7 +516601,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "むきゅっ……ふぅ、こわいこと じゃ なかったのね。ぱちゅ、むねの どきどきが やっと しずまった わ。",
-   "chinese": "姆啾……呼、原来不是可怕的事呀。帕秋莉胸口咚咚跳的感觉终于安静下来了哇。",
+   "chinese": "姆啾……呼，原来不是可怕的事呀。帕秋莉胸口咚咚跳的感觉终于安静下来了哇。",
    "english": "Mukyu... phew, it wasn't something scary after all. Patchouli's pounding heart finally quieted down.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516614,8 +516614,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ぴくっ……まだ すこし きんちょう してるけど、やさしい こえだから。ぱちゅ、しずかに うけいれて みるわ。",
-   "chinese": "颤了一下……虽然还有点紧张、可是声音很温柔。帕秋莉试着安安静静地接受看看哇。",
+   "japanese": "むきゅっ……まだ すこし きんちょう してるけど、やさしい こえだから。ぱちゅ、しずかに うけいれて みる じゃわ。",
+   "chinese": "姆啾……虽然还有点紧张，可是声音很温柔。帕秋莉试着安安静静地接受看看惹哇。",
    "english": "Flinch... I'm still a bit tense, though your voice is soft. Patchouli will try accepting it quietly.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516629,7 +516629,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "はぁ……むきゅ。そんなに おだやかに されると、ぱちゅ なみだが つたっちゃう わ。ありがとう、あったかい きもち よ。",
-   "chinese": "哈……姆啾。被这样安稳地对待、帕秋莉眼泪都滑下来了哇。谢谢、心里觉得好暖和。",
+   "chinese": "哈……姆啾。被这样安稳地对待，帕秋莉眼泪都滑下来了哇。谢谢，心里觉得好暖和。",
    "english": "Sigh... mukyu. Being treated so calmly makes tears slip down Patchouli's cheek. Thank you, it feels warm inside.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516657,7 +516657,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "むきゅっ……ああ、おだやかな てね。ぱちゅりー、すこし みがまえてしまった けど……ふぅ、あんしん したわ。",
-   "chinese": "姆啾……啊啊、好温和的手呢。帕秋莉刚才稍微防备了一下……呼、放心多了哇。",
+   "chinese": "姆啾……啊啊，好温和的手呢。帕秋莉刚才稍微防备了一下……呼，放心多了哇。",
    "english": "Mukyu... ah, such a steady hand. Patchouli braced herself for a second... phew, that's relieving.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516670,8 +516670,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "びくっ……しずかに ちかづいて ほしいの。……でも、らんぼうに しないのなら、ぱちゅりー も すこし きを ゆるめるわ。",
-   "chinese": "抖了一下……希望能安静一点靠近呢。……不过既然不会粗暴、帕秋莉也稍微放松一点哇。",
+   "japanese": "むきゅっ……しずかに ちかづいて ほしいの。……でも、らんぼうに しないのなら、ぱちゅりー も すこし きを ゆるめる じゃわ。",
+   "chinese": "姆啾……希望能安静一点靠近呢。……不过既然不会粗暴，帕秋莉也稍微放松一点惹哇。",
    "english": "Flinch... I'd rather you approach quietly. ...Still, if you're not rough, Patchouli can ease up a bit.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516684,8 +516684,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "はぁ……しずかで あったかいわね。ぱちゅりー、はりつめていた こころが とけて、なみだぐみながら ほほえんでしまうわ。",
-   "chinese": "哈……又安静又暖和呢。帕秋莉绷紧的心一下子化开了、眼眶湿着还是忍不住微笑哇。",
+   "japanese": "むきゅ……しずかで あったかいわね。ぱちゅりー、はりつめていた こころが とけて、なみだぐみながら ほほえんでしまう じゃわ。",
+   "chinese": "姆啾……又安静又暖和呢。帕秋莉绷紧的心一下子化开了，眼眶湿着还是忍不住微笑惹哇。",
    "english": "Sigh... so quiet and warm. Patchouli's taut nerves melted away, bringing a misty smile.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516699,7 +516699,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "っ……むきゅ。こわがりな ぱちゅりー、みられちゃったわね。でも、やさしい こえに たすけられたわ。……ありがとう。",
-   "chinese": "唔……姆啾。胆小的帕秋莉被看见了呢。不过、多亏了温柔的声音。……谢谢哇。",
+   "chinese": "唔……姆啾。胆小的帕秋莉被看见了呢。不过，多亏了温柔的声音。……谢谢哇。",
    "english": "Oh... mukyu. You saw how timid Patchouli is. Still, your kind voice really helped. ...Thank you.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516713,7 +516713,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "むきゅっ……ああ、おやさしい て ですのね。ぱちゅりー、おもわず かたく なってしまいましたが……ふぅ、いきが ととのいましたわ。",
-   "chinese": "姆啾……啊、是您温柔的手呀。帕秋莉刚才不由得绷紧了……呼、现在呼吸顺过来了。谢谢您。",
+   "chinese": "姆啾……啊，是您温柔的手呀。帕秋莉刚才不由得绷紧了……呼，现在呼吸顺过来了哇。谢谢您。",
    "english": "Mukyu... ah, that's your gentle hand. Patchouli tensed up without thinking... phew, my breath has steadied. Thank you.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516726,8 +516726,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "びくっ……まだ すこし こわさが のこっておりますの。……けれど、その しずかな なでかた なら、ぱちゅりー も おちつけますわ。",
-   "chinese": "抖了一下……心里虽然还留着一点害怕。……不过、如果是您这样安静轻柔的抚摸、帕秋莉也能慢慢安下心来呢。",
+   "japanese": "むきゅっ……まだ すこし こわさが のこっておりますの。……けれど、その しずかな なでかた なら、ぱちゅりー も おちつけますわ。",
+   "chinese": "姆啾……心里虽然还留着一点害怕。……不过，如果是您这样安静轻柔的抚摸，帕秋莉也能慢慢安下心来哇。",
    "english": "Flinch... a little fear still lingers. ...Still, with a quiet touch like yours, Patchouli can settle down.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516740,8 +516740,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "はぁ……その おだやかな おこえで、こわばっていた むねが ほどけてしまいますわ。ぱちゅりー、なみだぐみながらも かんしゃ しておりますの。",
-   "chinese": "哈……听到您这么温和的声音、紧绷的胸口都松开了。帕秋莉眼含着泪、心里真的十分感激您。",
+   "japanese": "むきゅ……その おだやかな おこえで、こわばっていた むねが ほどけてしまいますわ。ぱちゅりー、なみだぐみながらも かんしゃ しておりますの。",
+   "chinese": "姆啾……听到您这么温和的声音，紧绷的胸口都松开了哇。帕秋莉眼含着泪，心里真的十分感激您。",
    "english": "Sigh... your calm voice melts the tightness right out of me. Patchouli is teary and quietly grateful to you.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516755,7 +516755,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "っ……むきゅ。びくっとしてしまい、ごめんなさい。……こんなにも そっと してくださるなら、ぱちゅりー、ほほえんで おこたえしたいわ。",
-   "chinese": "唔……姆啾。吓得缩了一下、真抱歉。……您这样轻柔地对待、帕秋莉也想带着笑意回应您呢。",
+   "chinese": "唔……姆啾。吓得缩了一下，真抱歉。……您这样轻柔地对待，帕秋莉也想带着笑意回应您哇。",
    "english": "Oh... mukyu. Sorry for flinching like that. ...Since you're being so gentle, Patchouli wants to answer with a smile.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516769,7 +516769,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "みゃっ！ ……あ、なでなで だったの、ちぇん わかったよぉ。おみみ ぴくぴく から、ぺたん て あんしん ちた。",
-   "chinese": "喵！……啊、原来是在摸摸、橙知道啦。耳朵一抖一抖的、现在终于安心趴平了。",
+   "chinese": "喵！……啊，原来是在摸摸，橙知道惹！耳朵一抖一抖的，现在终于安心趴平啦哟。",
    "english": "Mya! ...Oh, it was just petting, Chen figured it out. My ears twitched, then relaxed right down.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516783,7 +516783,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "にゃっ……なんで やさしいのか、ちぇん まだ わからないよぉ。でも しっぽ、ほんの すこし だけ ゆるんだよ。",
-   "chinese": "喵……为什么这么温柔、橙还不太懂哦。不过尾巴、稍微松开了一点点。",
+   "chinese": "喵……为什么这么温柔，橙还不太懂喵哟。不过尾巴，稍微松开了一点点哟。",
    "english": "Nya... Chen doesn't quite understand why you're gentle yet. Still, my tail loosened up a tiny bit.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516796,8 +516796,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "わぁ、ふわふわ の ぽかぽか だぁ！ ちぇん、なみだ ぽろっ なのに、おみみ ごきげん だよぉ。",
-   "chinese": "哇、毛茸茸暖烘烘的呀！橙眼泪掉了下来、可是耳朵高兴地竖起来了哦。",
+   "japanese": "みゃぁ、ふわふわ の ぽかぽか だよー！ ちぇん、なみだ ぽろっ なのに、おみみ ごきげん にゃよぉ。",
+   "chinese": "喵啊，毛茸茸暖烘烘的哟——！橙眼泪掉了下来，可是耳朵高兴得竖起来了喵哟。",
    "english": "Whoa, so soft and warm! Tears popped out, yet Chen's ears are happy anyway.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516810,8 +516810,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ひゃん……びくって ちちゃった。やさしく ちて くれるって、ちぇん わかって……にこって なるよぉ。",
-   "chinese": "呀呜……吓得缩了一下。橙知道是在对我温柔……所以忍不住笑出来了哦。",
+   "japanese": "ひゃん、にゃ……びくって ちちゃった。やさしく ちて くれるって、ちぇん わかって……にこって なる よぉ。",
+   "chinese": "呀呜，喵……吓得缩了一下。橙知道是在对我温柔……所以忍不住笑出来了喵哟。",
    "english": "Yip... I jumped! Chen understands you're being kind... so I'm smiling a little.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516824,8 +516824,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ぴくっ……あ、たたかない の、わかったよ！ ちぇんの おみみ、ゆっくり ほどけて きたの。",
-   "chinese": "抖了一下……啊、原来不会打人、橙知道啦！橙的耳朵慢慢放松下来了。",
+   "japanese": "にゃっ！ ……あ、たたかない の、わかった よー！ ちぇんの おみみ、ゆっくり ほどけて きた のにゃよ。",
+   "chinese": "喵！……啊，原来不会打人，橙知道啦哟——！橙的耳朵慢慢放松下来了喵哟。",
    "english": "Flinch... oh, you're not going to hit me, Chen gets it! Chen's ears are slowly easing up.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516839,7 +516839,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "にゃう……おこってないって ほんと？ ちぇん まだ よく わからないけど、しっぽ ちょっと だけ ふれたよ。",
-   "chinese": "喵呜……真的没生气吗？橙还不太明白、不过尾巴稍微晃了一下哦。",
+   "chinese": "喵呜……真的没生气吗？橙还不太明白，不过尾巴稍微晃了一下喵哟。",
    "english": "Nyau... really not mad? Chen isn't totally sure yet, though my tail gave a tiny wag.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516852,8 +516852,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "えへへ……おみみ の あいだ、あったかいなぁ。ちぇん、ないちゃいそう なのに うれしくて わらっちゃう。",
-   "chinese": "嘿嘿……耳朵中间暖洋洋的呢。橙明明快哭了、还是开心得笑出来了。",
+   "japanese": "えへへ、にゃあ……おみみ の あいだ、あったかい よー。ちぇん、ないちゃいそう なのに うれしくて わらっちゃう よ。",
+   "chinese": "嘿嘿，喵……耳朵中间暖洋洋的哟——。橙明明快哭了，还是开心得笑出来了喵哟。",
    "english": "Hehe... it's warm right between my ears. Chen feels like crying, yet keeps smiling happily.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516866,8 +516866,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ひゃっ……こ、こわく なかった。やさしく されるって わかって、ちぇん ちょっと ほっと したよ。",
-   "chinese": "呀……不、不可怕。明白是在对我好、橙稍微松了一口气哦。",
+   "japanese": "みゃっ……こ、こわく なかった よ。やさしく されるって わかって、ちぇん ちょっと ほっと した よー。",
+   "chinese": "喵……不，不可怕哟。明白是在对我好，橙稍微松了一口气喵哟。",
    "english": "Eep... i-it wasn't scary. Realizing you're being nice made Chen feel a bit relieved.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516880,8 +516880,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "っ……おどろいたぁ。でも やさしい なでかた だって わかったよ。ちぇんの しっぽも、やっと ふわっと したの。",
-   "chinese": "唔……吓了一跳呢。不过橙知道这是温柔的抚摸了。橙的尾巴也终于软绵绵地放松了。",
+   "japanese": "にゃっ……おどろいたぁ。でも やさしい なでかた だって わかった よー。ちぇんの しっぽも、やっと ふわっと した のにゃ。",
+   "chinese": "喵……吓了一跳呢。不过橙知道这是温柔的抚摸了哟——。橙的尾巴也终于软绵绵地放松了喵哟。",
    "english": "Oh... that startled me. Still, I can tell it's a gentle pet now. Chen's tail finally fluffed relaxed.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516894,8 +516894,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "びくっ……なんで きゅうに やさしいのか ちぇん わからないけど、いやじゃ ないよ。おみみ、ゆっくり まえへ むいたの。",
-   "chinese": "抖了一下……虽然橙不太明白怎么突然这么温柔、可并不讨厌哦。耳朵慢慢朝你转过来了。",
+   "japanese": "にゃう……なんで きゅうに やさしいのか ちぇん わからないけど、いやじゃ ない よ。おみみ、ゆっくり まえへ むいた のよ。",
+   "chinese": "喵呜……虽然橙不太明白怎么突然这么温柔，可并不讨厌哟。耳朵慢慢朝你转过来了喵哟。",
    "english": "Flinch... Chen doesn't know why you're suddenly gentle, yet I don't mind. My ears slowly turned your way.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516908,8 +516908,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ふぁ……あたたかくて、なみだが じわっと でてきちゃった。ちぇん、こうやって なでてもらうのが だいすきだって わかったよ。",
-   "chinese": "呼啊……好暖和、眼泪一下子涌出来了。橙现在明白、自己最喜欢这样被摸摸了。",
+   "japanese": "みゃぁ……あたたかくて、なみだが じわっと でてきちゃった よー。ちぇん、こうやって なでてもらうのが だいすきだって わかった よ。",
+   "chinese": "喵啊……好暖和，眼泪一下子涌出来了哟——。橙现在明白，自己最喜欢这样被摸摸了喵哟。",
    "english": "Ah... so warm, tears welled right up. Chen knows how much she loves being petted like this.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516922,8 +516922,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ひゅっ……おもわず ふせちゃった。でも やさしい こえ だね……ちぇん、すこしずつ ちかづいて みても いい？",
-   "chinese": "嘶……不小心伏低了。可是声音好温柔呀……橙可以慢慢凑近一点吗？",
+   "japanese": "にゃん……おもわず ふせちゃった よ。でも やさしい こえ だね……ちぇん、すこしずつ ちかづいて みても いい にゃよ？",
+   "chinese": "喵呜……不小心伏低了哟。可是声音好温柔呀……橙可以慢慢凑近一点吗？",
    "english": "Hup... I crouched by reflex. Such a soft voice, though... can Chen edge a little closer?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516936,8 +516936,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ぴくっ……あ、やさしい てだって わかったわ。ちぇんの おみみも しっぽも、すっと ほどけて しまったの。",
-   "chinese": "抖了一下……啊、橙知道这是温柔的手了。耳朵和尾巴都一下子放松下来了呢。",
+   "japanese": "にゃっ……あ、やさしい てだって わかった よー。ちぇんの おみみも しっぽも、すっと ほどけて しまった のよ。",
+   "chinese": "喵……啊，橙知道这是温柔的手了哟——。耳朵和尾巴都一下子放松下来了喵哟。",
    "english": "Flinch... oh, Chen understands it's a gentle hand. Both my ears and tail loosened right up.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516950,8 +516950,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "っ……きゅうに ちかづかれると まだ とまどうけど、いやじゃないって ちぇん わかったの。しっぽ、すこしだけ おちつかせて みるわ。",
-   "chinese": "唔……突然靠近还是有点慌、不过橙明白并不讨厌。尾巴试着稍微安稳下来哦。",
+   "japanese": "にゃあ……きゅうに ちかづかれると まだ とまどうけど、いやじゃないって ちぇん わかった よ。しっぽ、すこしだけ おちつかせて みる のよー。",
+   "chinese": "喵啊……突然靠近还是有点慌，不过橙明白并不讨厌哟。尾巴试着稍微安稳下来喵哟——。",
    "english": "Ngh... sudden moves still confuse me, yet Chen knows she doesn't dislike it. I'll try keeping my tail calm.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516964,8 +516964,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ふぅ……けなみまで ぽかぽか に なりそうね。なみだが にじんじゃう けど、ちぇん すごく あんしん してるって わかったわ。",
-   "chinese": "呼……连毛色都要变得暖乎乎的了。眼泪虽然泛上来了、可橙明白自己真的很安心。",
+   "japanese": "みゃあ……けなみまで ぽかぽか に なりそう だよー。なみだが にじんじゃう けど、ちぇん すごく あんしん してるって わかった よ。",
+   "chinese": "喵啊……连毛色都要变得暖乎乎的了哟——。眼泪虽然泛上来了，可橙明白自己真的很安心喵哟。",
    "english": "Phew... feels warm right through my coat. Tears are glistening, yet Chen knows she truly feels safe.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516979,7 +516979,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "にゃう……びくっとして ごめんね。それでも やさしく してくれて……ちぇん、なきながらでも ちゃんと わらうよ。",
-   "chinese": "喵呜……抱歉吓得抖了一下。即便如此还是温柔待我……橙就算含着眼泪、也会好好笑出来的。",
+   "chinese": "喵呜……抱歉吓得抖了一下。即便如此还是温柔待我……橙就算含着眼泪，也会好好笑出来的喵哟。",
    "english": "Nyau... sorry for flinching. Even then you stayed gentle... so Chen will smile even with teary eyes.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -516994,7 +516994,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ひゃっみょん……あ、なでなで だみょん。げんかん も しずか で、ようむ ほっと ちたみょん。",
-   "chinese": "呀、咪呦……啊、是在摸摸呀咪呦。门口也静悄悄的、妖梦松了口气妙。",
+   "chinese": "呀，咪呦……啊，是在摸摸呀咪呦。门口也静悄悄的，妖梦松了口气妙。",
    "english": "Eep, myon... oh, it's gentle pats, myon. The doorway is quiet too, and Youmu feels relieved, myon.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517009,7 +517009,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "びくっみょん……こわいこと じゃにゃい？ ……そっと なら、ようむ おくへ にげずに まつみょん。",
-   "chinese": "颤了一下咪呦……不是吓人的事吗？……要是轻轻的话、妖梦就不往里缩了、乖乖等着妙。",
+   "chinese": "颤了一下咪呦……不是吓人的事吗？……要是轻轻的话，妖梦就不往里缩了，乖乖等着妙。",
    "english": "Flinch, myon... nothing scary? ...If it's soft, Youmu won't hide inside and will wait right here, myon.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517024,7 +517024,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "わふぅみょん……あったかい みょん。ようむ、なきちょう なのに げんかんで にこにこ になっちゃう みょん。",
-   "chinese": "哇呼咪呦……好暖和咪呦。妖梦虽然快哭了、却还是在门口笑眯眯的妙。",
+   "chinese": "哇呼咪呦……好暖和咪呦。妖梦虽然快哭了，却还是在门口笑眯眯的妙。",
    "english": "Wah, myon... so warm, myon. Youmu is near tears, yet smiling right by the doorway, myon.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517039,7 +517039,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うぅみょん……おそと も へや も しずか で……ようむ、やさしく ちて もらえて うれちい みょん。",
-   "chinese": "呜咪呦……外头和屋里都好安静……妖梦被温柔地对待、好开心妙。",
+   "chinese": "呜咪呦……外头和屋里都好安静……妖梦被温柔地对待，好开心妙。",
    "english": "Ngh, myon... outside and inside are both calm... Youmu is happy to be treated gently, myon.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517054,7 +517054,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "あっみょん！ ……なんだ、やさしい てだった みょん。ようむ、とぐちで どきどき そんしちゃった みょん。",
-   "chinese": "啊、咪呦！……原来是温柔的手呀咪呦。妖梦在门口白白紧张了一场妙。",
+   "chinese": "啊，咪呦！……原来是温柔的手呀咪呦。妖梦在门口白白紧张了一场妙。",
    "english": "Oh, myon! ...Just a gentle hand, myon. Youmu got all jumpy at the doorway for nothing, myon.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517069,7 +517069,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ぴくっみょん……おうち に かえってきただけ なのに ようむ びっくり したみょん。……でも、その てなら だいじょうぶ かも みょん。",
-   "chinese": "抖了一下咪呦……明明只是回到门边却吓了妖梦一跳咪呦。……不过那只手的话、也许没关系妙。",
+   "chinese": "抖了一下咪呦……明明只是回到门边却吓了妖梦一跳咪呦。……不过那只手的话，也许没关系妙。",
    "english": "Flinch, myon... just coming back to the door startled Youmu, myon. ...Still, that hand might be safe, myon.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517084,7 +517084,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "はぁみょん……おだやか な こえ きいたら、あんしんの なみだ でたみょん。ようむ、ここで ゆっくり してて いい みょん？",
-   "chinese": "哈咪呦……听到安稳的声音、安心的眼泪掉下来了咪呦。妖梦可以在这里好好歇着吗妙？",
+   "chinese": "哈咪呦……听到安稳的声音，安心的眼泪掉下来了咪呦。妖梦可以在这里好好歇着吗妙？",
    "english": "Sigh, myon... hearing such a calm voice brought relieved tears, myon. Can Youmu relax right here, myon?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517114,7 +517114,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "びくっ……あ、なでるだけ だった みょん。げんかんの かぜみたいに おだやかで、ようむ あんしん した みょん。",
-   "chinese": "颤了一下……啊、原来只是摸摸呀咪呦。像门口吹来的风一样安稳、妖梦放心了妙。",
+   "chinese": "颤了一下……啊，原来只是摸摸呀咪呦。像门口吹来的风一样安稳，妖梦放心了妙。",
    "english": "Flinch... oh, only petting, myon. As calm as the breeze at the doorway, Youmu feels at ease, myon.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517144,7 +517144,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ふぅみょん……こうして おだやかに むかえてもらえると、むねが とけちゃう みょん。なみだめ でも、ようむ は にっこり みょん。",
-   "chinese": "呼咪呦……能这样被安稳地迎接着、心里都要化开了咪呦。就算眼眶湿着、妖梦也笑眯眯的妙。",
+   "chinese": "呼咪呦……能这样被安稳地迎接着，心里都要化开了咪呦。就算眼眶湿着，妖梦也笑眯眯的妙。",
    "english": "Phew, myon... being welcomed this gently melts my heart, myon. Teary-eyed, yet Youmu is smiling, myon.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517159,7 +517159,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うぐっみょん……ようむ まだ すこし こわくて とぐちから うごけないけど……やさしい こえ、ちゃんと とどいてる みょん。",
-   "chinese": "呜咕咪呦……妖梦还有点怕、动不了门边……不过温柔的声音、确实听到了妙。",
+   "chinese": "呜咕咪呦……妖梦还有点怕，动不了门边……不过温柔的声音，确实听到了妙。",
    "english": "Urk, myon... Youmu is still a little scared to leave the doorway... yet your kind voice came right through, myon.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517174,7 +517174,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ぴくっ……ああ、やさしい てだった のですね、みょん。いりぐちで かたまってしまいましたが、ようむ すっかり ほっとしました みょん。",
-   "chinese": "抖了一下……啊、原来是温柔的手呀、咪呦。刚才僵在门口、这下妖梦彻底安心了妙。",
+   "chinese": "抖了一下……啊，原来是温柔的手呀，咪呦。刚才僵在门口，这下妖梦彻底安心了妙。",
    "english": "Flinch... ah, it was a gentle hand after all, myon. Youmu froze at the entrance, yet feels completely relieved now, myon.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517189,7 +517189,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "っ……しょうじきに いうと まだ すこし きんちょう してるみょん。それでも、おうちの とぐちが やさしいと わかって、ようむ わらってみる みょん。",
-   "chinese": "唔……老实说还有点紧张咪呦。可明白家门口是温柔的、妖梦也试着笑一下妙。",
+   "chinese": "唔……老实说还有点紧张咪呦。可明白家门口是温柔的，妖梦也试着笑一下妙。",
    "english": "Oh... honestly I'm still a little tense, myon. Still, knowing the home doorway is gentle makes Youmu try a smile, myon.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517204,7 +517204,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "はぁみょん……はりつめていた こころが、おだやかな ぬくもりで ほどけていく みょん。ようむ、なみだを うかべながら ほほえんでしまう みょん。",
-   "chinese": "哈咪呦……紧绷着的心、在安稳的暖意里慢慢化开了咪呦。妖梦含着眼泪忍不住微笑了妙。",
+   "chinese": "哈咪呦……紧绷着的心，在安稳的暖意里慢慢化开了咪呦。妖梦含着眼泪忍不住微笑了妙。",
    "english": "Sigh, myon... my strained heart loosens in this steady warmth, myon. Youmu smiles gently with glistening eyes, myon.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517219,7 +517219,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "あっみょん……つい みがまえて ごめんなさい。こんなに そっと ふれてもらえて、ようむ すこしずつ しんじていきたい みょん。",
-   "chinese": "啊、咪呦……不小心绷紧了、真是抱歉。被这样轻柔地触碰、妖梦也想一点点去相信妙。",
+   "chinese": "啊，咪呦……不小心绷紧了，真是抱歉。被这样轻柔地触碰，妖梦也想一点点去相信妙。",
    "english": "Ah, myon... sorry I braced myself. With such a soft touch, Youmu wants to trust a little more each time, myon.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517234,7 +517234,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちーんぽ……あっ。……ふぅ、こわい の じゃにゃくて、ぽかぽか だった。ようむ、ちょっと ずつ あたたまってる。",
-   "chinese": "金寶……啊。……呼、不是吓人的、是暖呼呼的。妖梦正在一点点暖起来呢。",
+   "chinese": "金寶……啊。……呼，不是吓人的，是暖呼呼的。妖梦正在一点点暖起来呢。",
    "english": "Chinpo... ah. ...Phew, not scary at all, just warm. Youmu is warming up little by little.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517249,7 +517249,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちん、ちーんぽ……びくっ。おこって にゃいの？ ……そぉっと なでる なら、ようむ おちついて まつよ。",
-   "chinese": "金、金寶……抖了一下。没有生气吗？……要是轻轻摸的话、妖梦就静静等着哦。",
+   "chinese": "金，金寶……抖了一下。没有生气吗？……要是轻轻摸的话，妖梦就静静等着哦。",
    "english": "Chin, chinpo... flinch. Not angry? ...If it's gentle, Youmu will stay quiet and wait.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517264,7 +517264,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちーんぽ……つめたかった こころ が、じんわり とけてく みたい。ようむ、なみだ でても にこにこ だぁ。",
-   "chinese": "金寶……凉凉的心好像慢慢化开了。妖梦就算掉眼泪、还是笑眯眯的呀。",
+   "chinese": "金寶……凉凉的心好像慢慢化开了。妖梦就算掉眼泪，还是笑眯眯的呀。",
    "english": "Chinpo... my chilly heart feels like it's slowly melting. Youmu is smiling right through tears.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517279,7 +517279,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちーんぽ……ひゅっ。たたかずに、やさしく ちて くれるの？ ……ようむ、ちいさく ほっと ちたよ。",
-   "chinese": "金寶……嘶。不是拍打、而是温柔对待吗？……妖梦轻轻松了口气哦。",
+   "chinese": "金寶……嘶。不是拍打，而是温柔对待吗？……妖梦轻轻松了口气哦。",
    "english": "Chinpo... hup. Being gentle instead of hitting? ...Youmu feels quietly relieved.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517294,7 +517294,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちーんぽ……あっ、なでなで。しもが とける みたいに、ようむ の むね、すこし ずつ らく に なってきた。",
-   "chinese": "金寶……啊、是摸摸。像霜慢慢化开一样、妖梦胸口一点点轻松起来了。",
+   "chinese": "金寶……啊，是摸摸。像霜慢慢化开一样，妖梦胸口一点点轻松起来了。",
    "english": "Chinpo... oh, gentle pats. Like frost slowly thawing, Youmu's chest is easing bit by bit.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517309,7 +517309,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちん、ちーんぽ……まだ ちょっと かたいけど、やさしさ は わかるよ。ようむ、しずかに うけとめて みる。",
-   "chinese": "金、金寶……虽然还有点僵、可是感觉得出温柔哦。妖梦试着安静地接受。",
+   "chinese": "金，金寶……虽然还有点僵，可是感觉得出温柔哦。妖梦试着安静地接受。",
    "english": "Chin, chinpo... still a bit stiff, yet I can feel the kindness. Youmu will quietly take it in.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517324,7 +517324,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちーんぽ……はぁ、あったかい こえ だね。ようむ の こころ、ゆっくり ほどけて なみだまで あったかいよ。",
-   "chinese": "金寶……哈、好暖和的声音呢。妖梦的心慢慢松开、连眼泪都是暖的哦。",
+   "chinese": "金寶……哈，好暖和的声音呢。妖梦的心慢慢松开，连眼泪都是暖的哦。",
    "english": "Chinpo... sigh, what a warm voice. Youmu's heart slowly unknots and even the tears feel warm.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517339,7 +517339,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちーんぽ……びくって ちて ごめんね。でも、そっと してくれて ようむ えがお に なれた。",
-   "chinese": "金寶……抱歉吓得抖了一下。不过这样轻轻待我、让妖梦笑出来了。",
+   "chinese": "金寶……抱歉吓得抖了一下。不过这样轻轻待我，让妖梦笑出来了。",
    "english": "Chinpo... sorry I jumped. Still, your softness helped Youmu manage a smile.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517354,7 +517354,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちーんぽ……あ、やさしい てだったのか。はりつめてた ところが、しずかに とけて いくね。……ようむ、あんしん した。",
-   "chinese": "金寶……啊、原来是温柔的手。绷紧的地方静静地融化开了呢。……妖梦安心了。",
+   "chinese": "金寶……啊，原来是温柔的手。绷紧的地方静静地融化开了呢。……妖梦安心了。",
    "english": "Chinpo... oh, a gentle hand after all. All that tension is quietly thawing out. ...Youmu feels relieved.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517369,7 +517369,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちん、ちーんぽ……まだ すこし きょりは きに なるけど、この おだやかな てなら……ようむ、もう にげないで みる。",
-   "chinese": "金、金寶……虽然还有点在意距离、可这只安稳的手……妖梦试着不再躲开了。",
+   "chinese": "金，金寶……虽然还有点在意距离，可这只安稳的手……妖梦试着不再躲开了。",
    "english": "Chin, chinpo... distance still makes me uneasy, yet with a calm hand like this... Youmu won't pull away.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517384,7 +517384,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちーんぽ……ふぅ、あさの ひかり が さしこんだ みたい。ようむ、うるみながら でも ほほえんでしまうよ。",
-   "chinese": "金寶……呼、好像照进了早晨的阳光一样。妖梦眼眶湿着、还是忍不住微笑了哦。",
+   "chinese": "金寶……呼，好像照进了早晨的阳光一样。妖梦眼眶湿着，还是忍不住微笑了哦。",
    "english": "Chinpo... phew, feels like morning light slipping in. Youmu smiles gently even with misty eyes.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517399,7 +517399,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちーんぽ……からだが ふるえたまま で ごめん。……それでも やさしく してくれて、ようむ すこしずつ しんじてる。",
-   "chinese": "金寶……抱歉身子还发着抖。……就算那样还是温柔待我、妖梦正在一点点相信你。",
+   "chinese": "金寶……抱歉身子还发着抖。……就算那样还是温柔待我，妖梦正在一点点相信你。",
    "english": "Chinpo... sorry I'm still shivering. ...Even so, staying gentle helps Youmu trust bit by bit.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517414,7 +517414,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちーんぽ……ああ、なでて くれていたのか。こわばっていた こころが、おともなく ほどけていく。……ようむ、おちつけた。",
-   "chinese": "金寶……啊、原来是在抚摸呀。僵住的心毫无声息地松开了。……妖梦平静下来了。",
+   "chinese": "金寶……啊，原来是在抚摸呀。僵住的心毫无声息地松开了。……妖梦平静下来了。",
    "english": "Chinpo... ah, you were petting me. My rigid heart loosens without a sound. ...Youmu feels steady now.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517429,7 +517429,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちん、ちーんぽ……まだ けいかいは のこるけれど、その おちついた やさしさは つたわる。……ようむ、あせらず むきあうよ。",
-   "chinese": "金、金寶……戒心虽然还留着一点、可那份沉静的温柔传达到了。……妖梦会不急不躁地面对。",
+   "chinese": "金，金寶……戒心虽然还留着一点，可那份沉静的温柔传达到了。……妖梦会不急不躁地面对。",
    "english": "Chin, chinpo... caution lingers, still that calm kindness comes through. ...Youmu will meet it unhurriedly.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517444,7 +517444,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちーんぽ……しずかな ぬくもりが、ひえた ところを ゆっくり とかしていくね。ようむ、なみだごしに わらってしまっている。",
-   "chinese": "金寶……安静的暖意、正慢慢融化冰凉的地方呢。妖梦透过眼泪、忍不住笑出来了。",
+   "chinese": "金寶……安静的暖意，正慢慢融化冰凉的地方呢。妖梦透过眼泪，忍不住笑出来了。",
    "english": "Chinpo... a quiet warmth slowly thaws every cold spot. Youmu is smiling right through her tears.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517459,7 +517459,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ちーんぽ……おもわず みを ひいてしまった。……それなのに おだやかな こえで つつんでくれて、ようむ むねが あたたまった。",
-   "chinese": "金寶……刚才不由自主缩了一下。……即便如此还是用安稳的声音包容着、妖梦心里暖了起来。",
+   "chinese": "金寶……刚才不由自主缩了一下。……即便如此还是用安稳的声音包容着，妖梦心里暖了起来。",
    "english": "Chinpo... I pulled back by reflex. ...Still you wrapped me in a calm voice, warming Youmu through.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517473,7 +517473,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うー、どぉ！ ……あ、なでなで でちた？ れみりゃ、こわがって にゃい けど……えへへ、ぽかぽか なの。",
-   "chinese": "呜——咚！……啊、原来是摸摸呀？蕾米莉亚才没有害怕呢……嘿嘿、暖洋洋的。",
+   "chinese": "呜——咚！……啊，原来是摸摸呀？蕾米莉亚才没有害怕呢……嘿嘿，暖洋洋的。",
    "english": "Uuu, doo! ...Oh, gentle pats? Remilia wasn't scared... hehe, it's cozy.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517487,7 +517487,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "どぉ……っ、うー。びくって ちた だけ だし。……そっと なら、れみりゃ すこち ゆるして あげる。",
-   "chinese": "咚……呜——。只是稍微抖了一下啦。……要是轻轻的话、蕾米莉亚就原谅一点点。",
+   "chinese": "咚……呜——。只是稍微抖了一下啦。……要是轻轻的话，蕾米莉亚就原谅一点点。",
    "english": "Doo... uuu. I only twitched a little. ...If it's soft, Remilia can let it slide a bit.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517501,7 +517501,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うー、あったかい の どぉ。れみりゃ、あかい おかお で なきながら にっこり しちゃった よ。",
-   "chinese": "呜——好暖和呀咚。蕾米莉亚小脸红红的、一边掉眼泪一边笑了呢。",
+   "chinese": "呜——好暖和呀咚。蕾米莉亚小脸红红的，一边掉眼泪一边笑了呢。",
    "english": "Uuu, so warm, doo. Remilia's face turned rosy, smiling right through tears.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517515,7 +517515,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ひゅっ……うー、どぉ。こわく なかった……れみりゃ、ふるえながら でも わらって みせるの。",
-   "chinese": "嘶……呜——咚。原来不可怕……蕾米莉亚就算发着抖、也会笑出来的。",
+   "chinese": "嘶……呜——咚。原来不可怕……蕾米莉亚就算发着抖，也会笑出来的。",
    "english": "Hup... uuu, doo. It wasn't scary... Remilia can smile even while shaking.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517529,7 +517529,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "どぉ！ ……あ、やさしい てだった。うー、れみりゃ ちょっと だけ つよがったけど……ほっと したの。",
-   "chinese": "咚！……啊、是温柔的手。呜——蕾米莉亚刚才只是逞了点强……其实松了口气。",
+   "chinese": "咚！……啊，是温柔的手。呜——蕾米莉亚刚才只是逞了点强……其实松了口气。",
    "english": "Doo! ...Oh, a gentle hand. Uuu, Remilia acted brave for a bit... and feels relieved.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517543,7 +517543,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うー、ちかづくなら しずかに どぉ。……まだ すこし どきどき するけど、れみりゃ この て なら わるくない と おもう。",
-   "chinese": "呜——要靠近的话轻一点咚。……虽然心里还有点咚咚跳、蕾米莉亚觉得这只手还不坏。",
+   "chinese": "呜——要靠近的话轻一点咚。……虽然心里还有点咚咚跳，蕾米莉亚觉得这只手还不坏。",
    "english": "Uuu, come closer quietly, doo. ...My heart's still thumping, yet Remilia thinks this hand isn't bad.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517557,7 +517557,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "どぉ……っ、うー。こんなに おだやかに されたら、れみりゃ の なみだ とまらなく なっちゃう じゃない。",
-   "chinese": "咚……呜——。被这样温柔对待的话、蕾米莉亚的眼泪都要止不住了嘛。",
+   "chinese": "咚……呜——。被这样温柔对待的话，蕾米莉亚的眼泪都要止不住了嘛。",
    "english": "Doo... uuu. Being treated this gently is going to keep Remilia's tears from stopping.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517571,7 +517571,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "っ……れみりゃ、ちぢこまって ないもん！ うー、どぉ……でも、やさしく してくれて うれしいの。",
-   "chinese": "唔……蕾米莉亚才没有缩起来呢！呜——咚……不过谢谢这么温柔、好开心。",
+   "chinese": "唔……蕾米莉亚才没有缩起来呢！呜——咚……不过谢谢这么温柔，好开心。",
    "english": "Oh... Remilia isn't cowering! Uuu, doo... still, thank you for being kind, I'm glad.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517585,7 +517585,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うー……っ、びっくり させないで どぉ。……なんだ、なでるだけか。れみりあ、ほこりたかく ほほえんであげるわ。",
-   "chinese": "呜——……唔、别突然吓人咚。……原来只是摸摸呀。蕾米莉亚就高傲地笑一下吧。",
+   "chinese": "呜——……唔，别突然吓人咚。……原来只是摸摸呀。蕾米莉亚就高傲地笑一下吧。",
    "english": "Uuu... don't startle me like that, doo. ...Just petting, huh. Remilia will grace you with a shy smile.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517599,7 +517599,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "どぉ、すこし かまえちゃったじゃない。うー、れみりあ まだ ゆだんは しないけど……その やさしい こえ、きらいじゃ ないわ。",
-   "chinese": "咚、蕾米莉亚差点都防备起来了嘛。呜——虽然还不能大意……可那温柔的声音、不讨厌哦。",
+   "chinese": "咚，蕾米莉亚差点都防备起来了嘛。呜——虽然还不能大意……可那温柔的声音，不讨厌哦。",
    "english": "Doo, Remilia nearly braced herself. Uuu, not letting my guard all the way down... still, I don't dislike that kind voice.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517613,7 +517613,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うー……つきの ひかりみたいに やさしいのね、どぉ。れみりあ、つよがりまで ほどけて なみだわらい しちゃうじゃない。",
-   "chinese": "呜——……像月光一样温柔呢、咚。连蕾米莉亚的逞强都松开了、都要哭着笑出来了。",
+   "chinese": "呜——……像月光一样温柔呢，咚。连蕾米莉亚的逞强都松开了，都要哭着笑出来了。",
    "english": "Uuu... gentle like moonlight, doo. It undid all my pride, leaving Remilia smiling through tears.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517627,7 +517627,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "びくっ……な、ないて なんか いないわ、どぉ。うー、ただ すこし あんしん しただけ……れみりあ の そば、いていいわよ。",
-   "chinese": "抖了一下……才、才没有哭呢、咚。呜——只是有点安心罢了……可以待在蕾米莉亚身边哦。",
+   "chinese": "抖了一下……才，才没有哭呢，咚。呜——只是有点安心罢了……可以待在蕾米莉亚身边哦。",
    "english": "Flinch... I-I'm not crying, doo. Uuu, just a little relieved... you can stay near Remilia.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517641,7 +517641,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うー……おどろいた じゃない、どぉ。けれど やさしい てつきね。れみりあ、こわばった かおも ふっと ほどけてしまうわ。",
-   "chinese": "呜——……吓了一跳呢、咚。不过手法很温柔嘛。蕾米莉亚绷着的表情也一下子放松了。",
+   "chinese": "呜——……吓了一跳呢，咚。不过手法很温柔嘛。蕾米莉亚绷着的表情也一下子放松了。",
    "english": "Uuu... what a surprise, doo. Still, such a gentle touch. Remilia's stiff expression melted right away.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517655,7 +517655,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "どぉ……しょうじき、まだ すこし こわさは あるの。うー、それでも その おだやかな ぬくもり には、れみりあ も こころを あずけたくなるわ。",
-   "chinese": "咚……老实说、心里还有点怕呢。呜——可即便如此、这份安稳的暖意也让蕾米莉亚想试着托付。",
+   "chinese": "咚……老实说，心里还有点怕呢。呜——可即便如此，这份安稳的暖意也让蕾米莉亚想试着托付。",
    "english": "Doo... honestly, a little fear remains. Uuu, yet in this calm warmth, Remilia wants to lean a little.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517669,7 +517669,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うー……けだかく ありたいのに、やさしい ことばで なみだが にじむのね、どぉ。れみりあ、いまだけは てれわらい してあげるわ。",
-   "chinese": "呜——……明明想保持高贵、可温柔的话语还是让眼角湿了呢、咚。蕾米莉亚此刻就害羞地笑给你看吧。",
+   "chinese": "呜——……明明想保持高贵，可温柔的话语还是让眼角湿了呢，咚。蕾米莉亚此刻就害羞地笑给你看吧。",
    "english": "Uuu... I meant to stay proud, yet kind words bring tears to my eyes, doo. Just this once, Remilia offers a shy smile.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517683,7 +517683,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "っ……うー、すこし ふるえた ところ みられたわね、どぉ。それでも やさしく つつんでくれるのなら、れみりあ すなおに わらうわ。",
-   "chinese": "唔……呜——刚才稍微发抖被看见了呢、咚。即便如此还愿意温柔包容的话、蕾米莉亚就坦率地笑吧。",
+   "chinese": "唔……呜——刚才稍微发抖被看见了呢，咚。即便如此还愿意温柔包容的话，蕾米莉亚就坦率地笑吧。",
    "english": "Oh... uuu, you caught me trembling a bit, doo. Still, if you wrap me gently like that, Remilia will smile honestly.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517697,7 +517697,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ひゃっ……うー！ こわい あそび じゃ にゃかったの？ ……なでなで なら、ふりゃん えへへ って わらうよ。",
-   "chinese": "呀……呜——！不是吓人的游戏吗？……如果是摸摸的话、芙兰就嘿嘿地笑出来哦。",
+   "chinese": "呀……呜——！不是吓人的游戏吗？……如果是摸摸的话，芙兰就嘿嘿地笑出来哦。",
    "english": "Eep... uuu! It wasn't a scary game? ...If it's gentle pats, Flandre will smile hehe.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517710,8 +517710,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "うー……びくびく。かくれんぼ の おに じゃ にゃい？ ……そっと だけ なら、ふりゃん まって みる。",
-   "chinese": "呜——……抖抖。不是捉迷藏的大鬼吗？……要是只轻轻的话、芙兰就试着等一下。",
+   "japanese": "うー……びくびく。かくれんぼ の おに じゃ にゃい？ ……そっと だけ なら、ふりゃん まって みる よ。",
+   "chinese": "呜——……抖抖。不是捉迷藏的大鬼吗？……要是只轻轻的话，芙兰就试着等一下哦。",
    "english": "Uuu... tremble. Not the scary tag game? ...If it's just soft, Flandre will wait a bit.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517724,8 +517724,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "うー、あったかい あそび だぁ！ ふりゃん、なみだ でた けど すごく たのちく なっちゃった の。",
-   "chinese": "呜——是暖洋洋的游戏呀！芙兰虽然掉了眼泪、可是变得好开心呢。",
+   "japanese": "うー、あったかい あそび だぁ！ ふりゃん、なみだ でた けど すごく たのちく なっちゃった よ。",
+   "chinese": "呜——是暖洋洋的游戏呀！芙兰虽然掉了眼泪，可是变得好开心呢。",
    "english": "Uuu, what a warm game! Tears popped out, yet Flandre feels so happy now.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517738,8 +517738,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ひぐっ……うー、おどかさない？ わるい あそび じゃ にゃいって、ふりゃん ぴくぴく ちながら ちょっと にこぉ。",
-   "chinese": "抽噎……呜——不吓唬芙兰呀？原来不是坏游戏、芙兰抖着小身子轻轻抿嘴笑咯。",
+   "japanese": "ひぐっ……うー、おどかさない？ わるい あそび じゃ にゃいって、ふりゃん ぴくぴく ちながら ちょっと にこぉ しちゃう よ。",
+   "chinese": "抽噎……呜——不吓唬芙兰呀？原来不是坏游戏，芙兰抖着小身子轻轻抿嘴笑哦。",
    "english": "Sniff... uuu, won't spook Flandre? Not a mean game after all—still trembling a little, I peek a shy smile.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517753,7 +517753,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うー！ びっくり ちたぁ……あ、こわい げーむ じゃ なかったのね。なでなで だけ なら、ふりゃん うれしいよ。",
-   "chinese": "呜——！吓了一跳……啊、原来不是可怕的游戏呀。只是摸摸的话、芙兰好开心哦。",
+   "chinese": "呜——！吓了一跳……啊，原来不是可怕的游戏呀。只是摸摸的话，芙兰好开心哦。",
    "english": "Uuu! That spooked me... oh, it wasn't a scary game. If it's only petting, Flandre is glad.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517780,8 +517780,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "うー、こわい どころか ぽかぽか だぁ。ふりゃん、なみだ うかんじゃった けど もっと こうして いたい な。",
-   "chinese": "呜——不但不可怕、还暖呼呼的呀。芙兰眼眶都湿了、可是还想多待一会儿呢。",
+   "japanese": "うー、こわい どころか ぽかぽか だぁ。ふりゃん、なみだ うかんじゃった けど もっと こうして いたい ね。",
+   "chinese": "呜——不但不可怕，还暖呼呼的呀。芙兰眼眶都湿了，可是还想多待一会儿呢。",
    "english": "Uuu, not scary at all—it's warm! Flandre got teary, yet wants to stay like this even more.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517794,8 +517794,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "っ……うー、めを ぎゅって つぶってたの。あけたら やさしく なでて くれてて……ふりゃん ほっと した。",
-   "chinese": "唔……呜——刚才紧紧闭着眼睛呢。睁开一看是在温柔地摸我……芙兰松了口气。",
+   "japanese": "っ……うー、めを ぎゅって つぶってたの。あけたら やさしく なでて くれてて……ふりゃん ほっと した よ。",
+   "chinese": "唔……呜——刚才紧紧闭着眼睛呢。睁开一看是在温柔地摸我……芙兰松了口气呢。",
    "english": "Ngh... uuu, I squeezed my eyes shut. Opening them to gentle pats... made Flandre feel relieved.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517823,7 +517823,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うー……いきなり ちかづくと、びっくり して かたまっちゃうよ。……でも、いたずら じゃ ないと わかったから、ふらん おちつく。",
-   "chinese": "呜——……突然凑过来、会吓得僵住的哦。……不过既然不是恶作剧、芙兰就安心下来了。",
+   "chinese": "呜——……突然凑过来，会吓得僵住的哦。……不过既然不是恶作剧，芙兰就安心下来了。",
    "english": "Uuu... coming close suddenly makes me freeze up. ...Still, since it's not a mean trick, Flandre can calm down.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517837,7 +517837,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "うー……こんなに やさしい あそび も あるんだね。ふらん、ほっぺ に なみだ つたってる のに すごく うれしいの。",
-   "chinese": "呜——……原来还有这么温柔的游戏呀。芙兰脸上沾着眼泪、心里却高兴得很呢。",
+   "chinese": "呜——……原来还有这么温柔的游戏呀。芙兰脸上沾着眼泪，心里却高兴得很呢。",
    "english": "Uuu... there are games this gentle too, huh. Tears ran down my cheek, yet Flandre feels really glad.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517850,8 +517850,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "ひゅっ……うー、ごめんなさい、こわがって。……やさしい こえ きこえたから、ふらん すこしずつ ちかくへ いって いい？",
-   "chinese": "嘶……呜——抱歉、害怕得缩起来了。……听到温柔的声音、芙兰可以慢慢靠近一点吗？",
+   "japanese": "ひゅっ……うー、ごめんなさい、こわがって。……やさしい こえ きこえたから、ふらん すこしずつ ちかくへ いって いい ね？",
+   "chinese": "嘶……呜——抱歉，害怕得缩起来了呢。……听到温柔的声音，芙兰可以慢慢靠近一点吗？",
    "english": "Hup... uuu, sorry for being scared. ...Since I heard a kind voice, can Flandre edge closer little by little?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517864,8 +517864,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "うー……こわい あそび が はじまるかと おもったわ。まさか こんなに やさしく なでてくれる なんて……ふらん、ほっとして わらってしまう。",
-   "chinese": "呜——……还以为可怕的游戏要开始了呢。没想到会这么温柔地摸我……芙兰松了口气、笑出来了。",
+   "japanese": "うー……こわい あそび が はじまるかと おもったわ。まさか こんなに やさしく なでてくれる なんて……ふらん、ほっとして わらってしまう よ。",
+   "chinese": "呜——……还以为可怕的游戏要开始了呢。没想到会这么温柔地摸我……芙兰松了口气，笑出来了哦。",
    "english": "Uuu... I thought a scary game was starting. Never expected such a gentle pet... Flandre smiles in relief.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517879,7 +517879,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "ぴくっ……うー、まだ すこし だけ おどろいたまま よ。それでも らんぼうな あそび じゃ ないと つたわるから、ふらん こころを ひらくわ。",
-   "chinese": "抖了一下……呜——还有一点点没缓过来呢。不过感觉得到不是粗暴的游戏、芙兰会试着敞开心扉。",
+   "chinese": "抖了一下……呜——还有一点点没缓过来呢。不过感觉得到不是粗暴的游戏，芙兰会试着敞开心扉。",
    "english": "Flinch... uuu, I'm still a touch startled. Even so, I can tell it's no rough game, so Flandre will open up.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517892,8 +517892,8 @@
    "events": [
     "gentle_owner_torn"
    ],
-   "japanese": "うー……おだやかな ぬくもり に、こわばってた きもちが ほどけていくわ。ふらん、なみだぐみながらも いまが とても すき。",
-   "chinese": "呜——……在安稳的暖意里、紧绷的心情慢慢松开了。芙兰虽然眼含着泪、却很喜欢现在这一刻。",
+   "japanese": "うー……おだやかな ぬくもり に、こわばってた きもちが ほどけていく よ。ふらん、なみだぐみながらも いまが とても すきなのね。",
+   "chinese": "呜——……在安稳的暖意里，紧绷的心情慢慢松开了哦。芙兰虽然眼含着泪，却很喜欢现在这一刻呢。",
    "english": "Uuu... in this steady warmth, my tense feelings melt away. Even teary-eyed, Flandre loves this moment.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517907,7 +517907,7 @@
     "gentle_owner_torn"
    ],
    "japanese": "あっ……うー、つい ふせてしまって ごめんね。……やさしい てだって わかったから、ふらん なきわらいの かおで こたえるわ。",
-   "chinese": "啊……呜——抱歉不小心伏低了。……明白这是温柔的手了、芙兰就带着哭笑的脸回应你吧。",
+   "chinese": "啊……呜——抱歉不小心伏低了。……明白这是温柔的手了，芙兰就带着哭笑的脸回应你哦。",
    "english": "Ah... uuu, sorry I ducked down by reflex. ...Now I know it's a gentle hand, Flandre answers with a teary smile.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_torn species/age/temper lines"
@@ -517920,8 +517920,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ひぃっ…… ぶたない でぇ…… れいみゅ、 いたい の いやぁ……！",
-   "chinese": "咿……别打灵梦……灵梦、不要痛痛……！",
+   "japanese": "ひぃっ…… ぶたない でぇ…… れいみゅ、 いたい の いや ぢゃよ……！",
+   "chinese": "咿……别打灵梦……灵梦不要痛痛惹哟……！",
    "english": "Eek... don't hit me... Reimu doesn't want ouchies...!",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -517934,8 +517934,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "うわぁん、 ごめんなしゃいぃ……！ こわい よぅ、 やめて くだしゃい……",
-   "chinese": "哇啊、对不起嘛……！好怕呀、停下来……",
+   "japanese": "うわぁん、 ごめんなしゃい にぇ……！ こわい じょ、 やめて くだしゃい……",
+   "chinese": "哇啊，对不起捏……！好怕惹哟，快停下来……",
    "english": "Waaah, I'm so sorry...! It's scary, please stop...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -517948,8 +517948,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "びくっ…… やさしい こえ、 うそ かなぁ…… れいみゅ、 おどろく よぅ……",
-   "chinese": "一激灵……温柔的声音、是不是假的……灵梦吓得缩起来了……",
+   "japanese": "びくっ…… やさしい こえ、 うそ かにぇ…… れいみゅ、 おどろく ぢゃよ……",
+   "chinese": "一激灵……温柔的声音，是不是假的捏……灵梦吓得缩起来惹哟……",
    "english": "Flinch... is the soft voice a trick...? Reimu gets startled...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -517962,8 +517962,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ふぇ…… ぷるぷる まるまって、 おめめ ぎゅっ してる からぁ…… いたい の だけ やめてぇ……",
-   "chinese": "呜诶……灵梦抖着闭紧眼睛缩成一团了……别弄痛灵梦呀……",
+   "japanese": "ふぇ…… ぷるぷる まるまって、 おめめ ぎゅっ してる じょ…… いたい の だけ やめて にぇ……",
+   "chinese": "呜诶……灵梦抖着闭紧眼睛缩成一团惹哟……别弄痛灵梦捏……",
    "english": "Feh... trembling with eyes squeezed shut in a tiny ball... just no ouchies...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -517976,8 +517976,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ひゃっ……！ なでる の、 まだ いたい よぅ…… れいみゅ、 こわい の……",
-   "chinese": "呀……！摸过来的时候、灵梦还是觉得痛……好害怕……",
+   "japanese": "ひゃっ……！ なでる の、 まだ いたい ぢゃよ…… れいみゅ、 こわい にぇ……",
+   "chinese": "呀……！摸过来的时候，灵梦还是觉得痛惹哟……好害怕捏……",
    "english": "Hyah...! Even gentle touches feel scary... Reimu is scared...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -517990,8 +517990,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ごめん ねぇ、 れいみゅ が わるかった の……！ だから もう やめてぇ……",
-   "chinese": "对不起嘛、是灵梦不好……！所以别再吓灵梦了……",
+   "japanese": "ごめん にぇ、 れいみゅ が わるかった じょ……！ だから もう やめて にぇ……",
+   "chinese": "对不起捏，是灵梦不好惹哟……！所以别再吓灵梦捏……",
    "english": "I'm sorry, it was Reimu's fault...! So please stop now...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518004,8 +518004,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "うっ…… どうして そんなに やさしい の……？ つぎ、 おこる の かなぁ……",
-   "chinese": "呜……为什么突然这么轻……？下一秒就会发火吗……",
+   "japanese": "うっ…… どうして そんなに やさしい じょ……？ つぎ、 おこる の かにぇ……",
+   "chinese": "呜……为什么突然这么轻惹哟……？下一秒就会发火捏……？",
    "english": "Urgh... why is it so soft right now...? Will anger come next...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518018,8 +518018,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ふるふる…… れいみゅ、 すみっこ に いたい よぅ…… いたい の いやぁ……",
-   "chinese": "抖个不停……灵梦只想缩在角落里……不要痛痛嘛……",
+   "japanese": "ふるふる…… れいみゅ、 すみっこ に いたい ぢゃよ…… いたい の いや じょ……",
+   "chinese": "抖个不停……灵梦只想缩在角落里惹哟……不要痛痛哟……",
    "english": "Shiver... Reimu wants to stay in the corner... no ouchies...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518032,8 +518032,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ひっ……！ いきなり ちかづかない で…… れいむ、 からだ が すくんじゃう……",
-   "chinese": "嘶……！别突然凑这么近……灵梦浑身都僵住了……",
+   "japanese": "ひっ……！ いきなり ちかづかない で にぇ…… れいむ、 からだ が すくんじゃう よ……",
+   "chinese": "嘶……！别突然凑这么近捏……灵梦浑身都僵住了哟……",
    "english": "Hih...! Don't come so close all at once... Reimu freezes up...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518046,8 +518046,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "あ、 あやまる からぁ……！ れいむ、 わるい ところ なおす から、 もう こわく しないで……",
-   "chinese": "灵、灵梦这就赔不是……！别再用这么吓人的样子逼近灵梦了……",
+   "japanese": "あ、 あやまる から にぇ……！ れいむ、 わるい ところ なおす から、 もう こわく しないで よ……",
+   "chinese": "灵，灵梦这就赔不是捏……！别再用这么吓人的样子逼近灵梦了哟……",
    "english": "I-I'm begging sorry...! Just please don't scare Reimu anymore...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518061,7 +518061,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "びく…… やさしく されて も、 むね が どきどき いたい よ…… いつ かわる の……",
-   "chinese": "颤了一下……就算被轻轻安抚、心口还是慌得发疼……什么时候会变脸……",
+   "chinese": "颤了一下……就算被轻轻安抚，心口还是慌得发疼哟……什么时候会变脸呢……",
    "english": "Flinch... even soft kindness makes my chest ache with dread... when will it turn...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518075,7 +518075,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "……れいむ、 ここに いて いい の……？ いたい の だけ、 もう たえられない よ……",
-   "chinese": "……灵梦还留在这里没关系吗……？要是再痛起来、真的受不了了……",
+   "chinese": "……灵梦还留在这里没关系吗……？要是再痛起来，真的受不了了哟……",
    "english": "...is it okay for Reimu to stay here...? I can't take any more hurt...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518089,7 +518089,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ひゅっ……！ お、 おちついてって ば…… れいむ、 また ぶたれる と おもった よ……",
-   "chinese": "咻……！慢、慢一点呀……灵梦还以为又要挨打……",
+   "chinese": "咻……！慢，慢一点哟……灵梦还以为又要挨打了呢……",
    "english": "Hyuh...! Slow down... Reimu thought a blow was coming again...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518103,7 +518103,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ごめん、 ほんとう に ごめん ね……！ れいむ が わるい の は わかってる、 ゆるして……",
-   "chinese": "抱歉、真的对不起……！都是灵梦的错、求求放过灵梦吧……",
+   "chinese": "抱歉，真的对不起呢……！都是灵梦的错，求求放过灵梦吧……",
    "english": "Sorry, truly sorry...! Reimu knows it's my fault, please let it go...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518117,7 +518117,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "……そう やって やさしい こえ を だす たび、 れいむ、 かえって ふるえが とまらない よ。",
-   "chinese": "……越是听见这样轻声哄着、灵梦反而越止不住发抖呢。",
+   "chinese": "……越是听见这样轻声哄着，灵梦反而越止不住发抖呢。",
    "english": "...whenever you use a soft voice like that, Reimu shakes even harder.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518131,7 +518131,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちいさく、 もっと ちいさく してれば…… もう おこらず に すむ……？ こわい よ……",
-   "chinese": "只要缩得小小、再小一点……就不会再动怒了吗……？灵梦好怕……",
+   "chinese": "只要缩得小小，再小一点……就不会再动怒了吗……？灵梦好怕哟……",
    "english": "If I shrink even smaller... will the scary part pass...? I'm terrified...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518144,9 +518144,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "わっ、 わぁぁ……！ まりちゃ、 びびって なんか…… ひっ、 やっぱり こわい ぜぇ……！",
-   "chinese": "哇、哇啊啊……！魔理沙才没有怕……嘶、果然还是好怕贼……！",
-   "english": "W-waaah...! Marisa isn't scared... hih, okay yes it's terrifying, ze...!",
+   "japanese": "わっ、 わぁぁ……！ まりちゃ、 びびって なんか…… ひっ、 やっぱり こわい のじぇ……！",
+   "chinese": "哇，哇啊啊……！魔理沙才没有怕……嘶，果然还是好怕嗒杰……！",
+   "english": "W-waaah...! Marisa isn't scared... hih, okay yes it's terrifying, noje...!",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518158,9 +518158,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "わ、 わりぃ ぜぇ！ まりちゃ いそいで あやまる ぜぇ、 ぶたない で くれぇ……",
-   "chinese": "抱、抱歉贼！魔理沙赶紧认错贼、千万别打过来呀……",
-   "english": "M-my bad, ze! Marisa apologizes fast, ze, don't hit me...!",
+   "japanese": "わ、 わりぃ じぇ！ まりちゃ いそいで あやまる のじぇ、 ぶたない で くれぇ……",
+   "chinese": "抱，抱歉惹杰！魔理沙赶紧认错嗒杰，千万别打过来呀……",
+   "english": "M-my bad, je! Marisa apologizes fast, noje, don't hit me...!",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518172,9 +518172,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "びくっ…… そ、 その やわらかい かお、 まりちゃ に は むり ぜ…… ぞっと する ぜ……",
-   "chinese": "一抖……那、那副软下来的表情、魔理沙看不懂贼……直起鸡皮疙瘩贼……",
-   "english": "Jolt... th-that gentle face gives Marisa chills, ze...",
+   "japanese": "びくっ…… そ、 その やわらかい かお、 まりちゃ に は むり じぇ…… ぞっと する のじぇ……",
+   "chinese": "一抖……那，那副软下来的表情，魔理沙看不懂惹杰……直起鸡皮疙瘩嗒杰……",
+   "english": "Jolt... th-that gentle face gives Marisa chills, noje...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518186,9 +518186,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ふぐぅ…… まりちゃ、 いま ちっとも つよく ない ぜ…… そっと しといて くれぇ……",
-   "chinese": "呜咕……魔理沙现在一点也不神气了贼……放过魔理沙吧……",
-   "english": "Hguu... Marisa isn't tough at all right now, ze... leave me be...",
+   "japanese": "ふぐぅ…… まりちゃ、 いま ちっとも つよく ない じぇ…… そっと しといて くれぇ……",
+   "chinese": "呜咕……魔理沙现在一点也不神气了惹杰……放过魔理沙吧……",
+   "english": "Hguu... Marisa isn't tough at all right now, je... leave me be...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518200,9 +518200,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ひぃっ……！ ち、 ちがう ぜ、 にげよう と した んじゃ…… ふるえ が とまらねえ ぜ……",
-   "chinese": "咿……！才、才不是想跑贼……魔理沙抖得根本停不下来贼……",
-   "english": "Eek...! I-I wasn't trying to bolt, ze... I just can't stop shaking, ze...",
+   "japanese": "ひぃっ……！ ち、 ちがう じぇ、 にげよう と した んじゃ…… ふるえ が とまらねえ のじぇ……",
+   "chinese": "咿……！才，才不是想跑惹杰……魔理沙抖得根本停不下来嗒杰……",
+   "english": "Eek...! I-I wasn't trying to bolt, je... I just can't stop shaking, noje...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518214,9 +518214,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "わりぃ、 わりぃ ぜ！ なんでも あやまる から、 その ちかづきかた やめて くれ ぜ……",
-   "chinese": "抱歉、抱歉贼！什么错魔理沙都认、别这么逼过来贼……",
-   "english": "My bad, my bad, ze! I'll apologize for anything, just don't loom closer, ze...",
+   "japanese": "わりぃ、 わりぃ じぇ！ なんでも あやまる から、 その ちかづきかた やめて くれ じぇ……",
+   "chinese": "抱歉，抱歉惹杰！什么错魔理沙都认，别这么逼过来惹杰……",
+   "english": "My bad, my bad, je! I'll apologize for anything, just don't loom closer, je...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518228,9 +518228,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "うぐっ…… な、 なでる ふり して びっくり させる き か ぜ……？ やめて くれ……",
-   "chinese": "呜咕……假、假装轻轻碰过来、其实是要吓唬魔理沙吧贼……？快停下……",
-   "english": "Urk... pretending to pat just to shock me, ze...? Please quit it...",
+   "japanese": "うぐっ…… な、 なでる ふり して びっくり させる き な のじぇ……？ やめて くれ……",
+   "chinese": "呜咕……假，假装轻轻碰过来，其实是要吓唬魔理沙嗒杰……？快停下……",
+   "english": "Urk... pretending to pat just to shock me, noje...? Please quit it...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518242,9 +518242,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "……まりちゃ の げんき、 ぜんぶ しぼんじまった ぜ…… おねがい だ から、 こわく ない で……",
-   "chinese": "……魔理沙的劲头全都瘪下去啦贼……求求别再吓魔理沙了……",
-   "english": "...all of Marisa's bounce deflated, ze... please don't be scary...",
+   "japanese": "……まりちゃ の げんき、 すっかり しぼんじまった のじぇ…… おねがい だ から、 こわく ない で……",
+   "chinese": "……魔理沙的劲头全都瘪下去啦嗒杰……求求别再吓魔理沙了……",
+   "english": "...all of Marisa's bounce deflated, noje... please don't be scary...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518256,9 +518256,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "おっと、 びくっ……！ くそ、 かっこ わるい のに、 まりさ どうしちまった んだ ぜ……",
-   "chinese": "唔、一激灵……！真丢脸、可魔理沙就是止不住往后缩贼……",
-   "english": "Whoa, flinch...! Darn, so uncool, what happened to Marisa, ze...",
+   "japanese": "おっと、 びくっ……！ くそ、 かっこ わるい のに、 まりさ どうしちまった んだ じぇ……",
+   "chinese": "唔，一激灵……！真丢脸，可魔理沙就是止不住往后缩惹杰……",
+   "english": "Whoa, flinch...! Darn, so uncool, what happened to Marisa, je...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518270,9 +518270,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ご、 ごめん ぜ！ まりさ、 なに しても だめ だった んだ な…… はやく おわらせて くれ ぜ……",
-   "chinese": "对、对不起贼！都是魔理沙不好……快点让这一阵过去吧贼……",
-   "english": "S-sorry, ze! Marisa messed up everything... just let this moment end, ze...",
+   "japanese": "ご、 ごめん じぇ！ まりさ、 なに しても だめ だった んだ な…… はやく おわらせて くれ のじぇ……",
+   "chinese": "对，对不起惹杰！都是魔理沙不好……快点让这一阵过去吧嗒杰……",
+   "english": "S-sorry, je! Marisa messed up everything... just let this moment end, noje...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518284,9 +518284,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "……や、 やさしい ことば ほど、 あと が おっかなく て たまらねえ ぜ……",
-   "chinese": "……越是听见温柔的话、魔理沙越怕后面藏着吓人的东西贼……",
-   "english": "...the kinder the words sound, the more terrified I am of what comes next, ze...",
+   "japanese": "……や、 やさしい ことば ほど、 あと が おっかなく て たまらねえ じぇ……",
+   "chinese": "……越是听见温柔的话，魔理沙越怕后面藏着吓人的东西惹杰……",
+   "english": "...the kinder the words sound, the more terrified I am of what comes next, je...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518298,9 +518298,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "はぁっ…… お、 おちつけ って いわれて も、 あんよ が ぱにぱに ふるえて うごけねえ ぜ……",
-   "chinese": "哈啊……就算叫魔理沙别怕、脚脚也抖成一团挪不开贼……",
-   "english": "Hah... even if you tell me to relax, Marisa's little feet won't stop trembling, ze...",
+   "japanese": "はぁっ…… お、 おちつけ って いわれて も、 あんよ が ぱにぱに ふるえて うごけねえ のじぇ……",
+   "chinese": "哈啊……就算叫魔理沙别怕，脚脚也抖成一团挪不开嗒杰……",
+   "english": "Hah... even if you tell me to relax, Marisa's little feet won't stop trembling, noje...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518313,7 +518313,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ひっ……！ わ、 わりぃ、 つい からだ が ひいちまった ぜ…… まだ あの こわさ が ぬけねえ んだ。",
-   "chinese": "嘶……！抱、抱歉、魔理沙一下子缩回去了贼……那股恐惧还没散掉。",
+   "chinese": "嘶……！抱，抱歉，魔理沙一下子缩回去了贼……那股恐惧还没散掉。",
    "english": "Hih...! S-sorry, my body snapped back on reflex, ze... the dread hasn't worn off.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518327,7 +518327,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "すまん、 ほんと すまん ぜ…… いいわけ は しねえ から、 いま は ただ、 いやな じかん を とめて くれ。",
-   "chinese": "抱歉、真心抱歉贼……魔理沙不狡辩了、现在只求别再这么僵着吓魔理沙。",
+   "chinese": "抱歉，真心抱歉贼……魔理沙不狡辩了，现在只求别再这么僵着吓魔理沙。",
    "english": "Sorry, truly sorry, ze... no excuses, I just want this awful moment to stop.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518341,7 +518341,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "……ほんき で やさしく して くれてる の か ぜ？ まりさ、 しんじよう と する ほど かたまる んだ。",
-   "chinese": "……真的是在温柔对待吗贼？魔理沙越想相信、心里越绷得发紧。",
+   "chinese": "……真的是在温柔对待吗贼？魔理沙越想相信，心里越绷得发紧。",
    "english": "...are you really being gentle, ze? The more Marisa tries to trust it, the stiffer I freeze.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518355,7 +518355,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "つよがり なんて とうに こわれた ぜ…… いま の まりさ、 ただ ちぢこまって やりすごす だけ だ ぜ。",
-   "chinese": "逞强早就碎得一干二净了贼……现在的魔理沙、只想缩着熬过去而已。",
+   "chinese": "逞强早就碎得一干二净了贼……现在的魔理沙，只想缩着熬过去而已。",
    "english": "All my bravado shattered ages ago, ze... right now Marisa can only shrink and endure.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518368,9 +518368,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ひゃっ……！ ありちゅ、 こわれちゃう よぅ…… そっと でも、 どきどき いたい の……！",
-   "chinese": "呀……！爱丽丝要坏掉了……就算轻轻碰过来、心里也吓得发疼……！",
-   "english": "Hyah...! Alice is going to break...! Even soft touches hurt with fright...!",
+   "japanese": "ひゃっ……！ ありちゅ、 こわれちゃう じゃわ…… そっと でも、 どきどき いたい の……！",
+   "chinese": "呀……！爱丽丝要坏掉了惹哇……就算轻轻碰过来，心里也吓得发疼……！",
+   "english": "Hyah...! Alice is going to break, jawa...! Even soft touches hurt with fright...!",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518383,7 +518383,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ごめんなさい わぁ…… ありちゅ が だめ だ からぁ、 やめてぇ……",
-   "chinese": "对不起哇……都是爱丽丝没用、求求停下来呀……",
+   "chinese": "对不起哇……都是爱丽丝没用，求求停下来呀……",
    "english": "I'm sorry, wa... Alice is awful, please stop...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518396,9 +518396,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ぶるっ…… きれいな こえ な のに、 なんで こんなに こわい の…… ありちゅ、 くずれそう……",
-   "chinese": "打颤……明明声音那么好听、为什么这么吓人……爱丽丝快散架了……",
-   "english": "Shiver... the voice is pretty, so why is it terrifying...? Alice feels undone...",
+   "japanese": "ぶるっ…… きれいな こえ な のに、 なんで こんなに こわい の…… ありちゅ、 くずれそう じゃわ……",
+   "chinese": "打颤……明明声音那么好听，为什么这么吓人……爱丽丝快散架了惹哇……",
+   "english": "Shiver... the voice is pretty, so why is it terrifying...? Alice feels undone, jawa...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518439,7 +518439,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ゆるして、 おねがい わ…… ありちゅ、 なんど でも あやまる から、 もう こわさない で……",
-   "chinese": "放过爱丽丝吧、求求了哇……怎么道歉都行、别把爱丽丝弄坏……",
+   "chinese": "放过爱丽丝吧，求求了哇……怎么道歉都行，别把爱丽丝弄坏……",
    "english": "Please spare me, wa... Alice will apologize again and again, just don't break me...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518453,7 +518453,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ひくっ…… そっと ふれる の が、 かえって ぞくぞく こわい わ…… やめよう と して くれる……？",
-   "chinese": "抽搐……这么轻柔地碰过来、反而让爱丽丝毛骨悚然哇……能先停下吗……？",
+   "chinese": "抽搐……这么轻柔地碰过来，反而让爱丽丝毛骨悚然哇……能先停下吗……？",
    "english": "Twitch... touching so delicately somehow makes it even creepier, wa... can you stop...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518481,7 +518481,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ひっ……！ おちついて いても、 むね の おく が ひびわれそう わ…… ありす、 こわいの……",
-   "chinese": "嘶……！哪怕强撑着冷静、爱丽丝心底也像要裂开哇……真的怕了……",
+   "chinese": "嘶……！哪怕强撑着冷静，爱丽丝心底也像要裂开哇……真的怕了……",
    "english": "Hih...! Even trying to breathe, something deep inside feels cracked, wa... Alice is scared...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518494,9 +518494,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ごめんなさい…… ありす の せい ね、 すべて…… だ から、 その こわい けはい を ひいて くださらない……？",
-   "chinese": "对不起……全都是爱丽丝的错……能不能把那股吓人的气息收回去呢……？",
-   "english": "I'm sorry... it's all Alice's fault... won't you please pull that scary presence back...?",
+   "japanese": "ごめんなさい じゃわ…… ありす の せい ね、 すべて…… だ から、 その こわい けはい を ひいて くださらない……？",
+   "chinese": "对不起惹哇……全都是爱丽丝的错……能不能把那股吓人的气息收回去呢……？",
+   "english": "I'm sorry, jawa... it's all Alice's fault... won't you please pull that scary presence back...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518509,7 +518509,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "……やさしい ふり に おちつく なんて、 いま の ありす に は できない わ…… いつ おわる の……",
-   "chinese": "……靠这份轻柔来安心、现在的爱丽丝实在办不到哇……到底什么时候结束……",
+   "chinese": "……靠这份轻柔来安心，现在的爱丽丝实在办不到哇……到底什么时候结束……",
    "english": "...Alice can't find calm in soft gestures right now, wa... when will this end...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518537,7 +518537,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ひゅっ…… だ、 だめ わ…… たとえ やさしい しぐさ でも、 ありす、 くずれて しまう わ……",
-   "chinese": "咻……不、不行哇……就算只是温柔的动作、爱丽丝也快要崩溃了哇……",
+   "chinese": "咻……不，不行哇……就算只是温柔的动作，爱丽丝也快要崩溃了哇……",
    "english": "Hyuh... n-no, wa... even a gentle gesture makes Alice fall apart, wa...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518551,7 +518551,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "どうか おねがい、 おゆるし を…… ありす、 これいじょう こわれて しまう の は、 いや です わ……",
-   "chinese": "求求、就饶了爱丽丝吧……爱丽丝不想再这样彻底坏掉了哇……",
+   "chinese": "求求，就饶了爱丽丝吧……爱丽丝不想再这样彻底坏掉了哇……",
    "english": "Please, I beg for mercy... Alice can't bear being ruined any further, wa...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518565,7 +518565,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "……あまい こえ の うら に、 まだ おそろしい もの が ひそんでいる き が して、 すくんで しまう わ。",
-   "chinese": "……总觉得温柔的声音背后还藏着可怕的东西、爱丽丝吓得一动也不敢动哇。",
+   "chinese": "……总觉得温柔的声音背后还藏着可怕的东西，爱丽丝吓得一动也不敢动哇。",
    "english": "...I keep feeling something terrifying hiding behind that soft tone, leaving me frozen, wa.",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518579,7 +518579,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ひぃ、 ちいさく いき を ころす しか ない わ…… いま は ただ、 なにも おきない こと を いのる だけ わ……",
-   "chinese": "咿、爱丽丝只能屏住气缩紧自己哇……此刻只求什么都不要再发生了哇……",
+   "chinese": "咿，爱丽丝只能屏住气缩紧自己哇……此刻只求什么都不要再发生了哇……",
    "english": "Eek, Alice can only hold her breath and shrink, wa... praying nothing happens at all, wa...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518593,7 +518593,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "にゃわっ……！ おみみ ぺたん、 びくびく よー…… わから ない よぅ、 こわい の……",
-   "chinese": "喵哇……！橙的耳朵全贴平了哟——……不明白怎么了、好害怕呀……",
+   "chinese": "喵哇……！橙的耳朵全贴平了哟——……不明白怎么了，好害怕呀……",
    "english": "Nyawah...! Ears all flat, shivering, yo... Chen doesn't understand, it's scary...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518607,7 +518607,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "にゃん、 しっぽ ぎゅっ て する から…… おねがい、 いま は そっと ゆるして よー……",
-   "chinese": "喵呜、橙把尾巴缩得紧紧的哟——……求求别再吓橙了……",
+   "chinese": "喵呜，橙把尾巴缩得紧紧的哟——……求求别再吓橙了……",
    "english": "Nyan, tail tucked tight... please just let Chen off softly, yo...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518621,7 +518621,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "みゃっ…… なんで やさしい の か、 ちぇん わから ない よー…… うそ じゃ ない の……？",
-   "chinese": "喵啊……为什么变得这么轻、橙搞不明白哟——……不是骗人的吧……？",
+   "chinese": "喵啊……为什么变得这么轻，橙搞不明白哟——……不是骗人的吧……？",
    "english": "Myah... Chen doesn't get why it's soft, yo... is it a trick...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518635,7 +518635,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ふにゃぁ…… ぷるぷる、 おみみ ふるふる よー…… ちいさい ちぇん、 こわく て うごけ ない よ……",
-   "chinese": "呼喵……抖呀抖、耳朵也在颤哟——……小小的橙怕得不敢动啦……",
+   "chinese": "呼喵……抖呀抖，耳朵也在颤哟——……小小的橙怕得不敢动啦……",
    "english": "Funyaa... shaking, little ears trembling, yo... tiny Chen's too scared to move...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518662,9 +518662,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ごめん、 ちぇん の せいだ よー！ しっぽ ぎゅーっ て してる から、 もう おこらない で……",
-   "chinese": "对不起、都是橙不好哟——！尾巴都紧紧夹住了、别再吓橙了……",
-   "english": "Sorry, it's Chen's fault, yo! Tail curled super tight, please stop scaring me...",
+   "japanese": "ごめん、 ちぇん の せいだ よー！ しっぽ ぎゅーっ て してる にゃ、 もう おこらない で……",
+   "chinese": "对不起，都是橙不好哟——！尾巴都紧紧夹住了喵，别再吓橙了……",
+   "english": "Sorry, it's Chen's fault, yo! Tail curled super tight, nya, please stop scaring me...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518677,7 +518677,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "にゃ……？ そっと なでられ て も、 ぜんぜん わから ない よ…… つぎ が こわい の……",
-   "chinese": "喵……？就算被轻轻摸着、橙也完全摸不着头脑哟……更怕下一秒……",
+   "chinese": "喵……？就算被轻轻摸着，橙也完全摸不着头脑哟……更怕下一秒……",
    "english": "Nya...? Even soft pats confuse Chen so much, yo... I'm scared of what comes next...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518690,9 +518690,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ぴくぴく…… ちぇん、 かべぎわ で まるく なってる よー…… いま だけ は、 みない で よぅ……",
-   "chinese": "一抽一抽……橙缩在角落滚成一团了哟——……现在别看橙呀……",
-   "english": "Twitch... Chen's rolled up small against the edge, yo... please don't look at me...",
+   "japanese": "ふにゃっ…… ちぇん、 かべぎわ で まるく なってる よー…… いま だけ は、 みない で よぅ……",
+   "chinese": "呼喵……橙缩在角落滚成一团了哟——……现在别看橙呀……",
+   "english": "Funya... Chen's rolled up small against the edge, yo... please don't look at me...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518718,9 +518718,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ごめんなさい よぅ、 なに を した の か わから ない けど…… だから もう やめて……",
-   "chinese": "对不起哟——、虽然橙不明白自己哪里错了……可求求快停下吧……",
-   "english": "Sorry, yo, even though Chen doesn't know what went wrong... please just stop...",
+   "japanese": "にゃっ、 ごめんなさい よぅ、 なに を した の か わから ない けど…… だから もう やめて……",
+   "chinese": "喵，对不起哟——，虽然橙不明白自己哪里错了……可求求快停下吧……",
+   "english": "Nya, sorry, yo, even though Chen doesn't know what went wrong... please just stop...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518733,7 +518733,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "……にゃ、 やさしい こえ、 ほんとう に あんしん して いい の……？ しっぽ、 ほどけ ない よ……",
-   "chinese": "……喵、这温柔的声音、橙真的能安心吗……？尾巴根本松不开哟……",
+   "chinese": "……喵，这温柔的声音，橙真的能安心吗……？尾巴根本松不开哟……",
    "english": "...nya, is it really safe to trust that soft voice...? My tail won't uncurl, yo...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518774,9 +518774,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ごめんなさい よ…… わから ない まま おそろしく て、 あやまる こと しか でき ない よ……",
-   "chinese": "对不起哟……橙糊里糊涂地怕得发抖、除了赔罪什么也想不起来……",
-   "english": "Sorry, yo... I'm so lost and terrified that apologizing is all Chen can do...",
+   "japanese": "ごめんなさい にゃ…… わから ない まま おそろしく て、 あやまる こと しか でき ない よ……",
+   "chinese": "对不起喵……橙糊里糊涂地怕得发抖，除了赔罪什么也想不起来哟……",
+   "english": "Sorry, nya... I'm so lost and terrified that apologizing is all Chen can do, yo...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518788,9 +518788,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "……こんな に おだやか な の、 どうして か わから ない よ…… なにか こわい こと、 まってる の……？",
-   "chinese": "……突然这么温和、橙实在不明白是为什么哟……前面是在等什么吓人的事吗……？",
-   "english": "...Chen doesn't understand why it's so calm suddenly, yo... is something scary waiting...?",
+   "japanese": "……みゃ、 こんな に おだやか な の、 どうして か わから ない よ…… なにか こわい こと、 まってる の……？",
+   "chinese": "……喵，突然这么温和，橙实在不明白是为什么哟……前面是在等什么吓人的事吗……？",
+   "english": "...mya, Chen doesn't understand why it's so calm suddenly, yo... is something scary waiting...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518802,9 +518802,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ふぅっ…… しっぽ を ぎゅっと かかえこん で、 ちいさく なって やりすごす しか ない よ……",
-   "chinese": "呼呜……橙只能把尾巴紧紧夹在身下、缩得小小地等这一阵过去哟……",
-   "english": "Huu... all Chen can do is tuck her tail tight and shrink small until it passes, yo...",
+   "japanese": "ふにゃっ…… しっぽ を ぎゅっと かかえこん で、 ちいさく なって やりすごす しか ない よ……",
+   "chinese": "呼喵……橙只能把尾巴紧紧夹在身下，缩得小小地等这一阵过去哟……",
+   "english": "Funya... all Chen can do is tuck her tail tight and shrink small until it passes, yo...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518817,7 +518817,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "むきゅっ……！ はぁ、 はぁ…… ぱちゅ、 いき が くるしい わ…… こわい よぅ……",
-   "chinese": "姆啾……！哈、哈啊……帕秋莉喘不过气了哇……好怕呀……",
+   "chinese": "姆啾……！哈，哈啊……帕秋莉喘不过气了哇……好怕呀……",
    "english": "Mukyu...! Hah, hah... Patchouli can't catch her breath, wa... it's scary...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518831,7 +518831,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ご、 ごめん ねぇ…… むきゅ、 せき が でちゃう くらい びくびく わ…… やめて……",
-   "chinese": "对、对不起呀……姆啾、吓得帕秋莉都要咳起来了哇……停下……",
+   "chinese": "对，对不起呀……姆啾，吓得帕秋莉都要咳起来了哇……停下……",
    "english": "S-sorry... mukyu, shivering so hard I'm wheezing, wa... please stop...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518844,9 +518844,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ひゅっ…… やわらかい こえ、 なのに むね が ぎゅっと いたい わ…… なぜ かしら……",
-   "chinese": "咻……明明声音那么软、帕秋莉的胸口却一阵阵发紧哇……为什么……",
-   "english": "Hyuh... the voice is gentle, yet my chest clamps tight, wa... why...?",
+   "japanese": "むきゅっ…… やわらかい こえ、 なのに むね が ぎゅっと いたい じゃわ…… なぜ かしら……",
+   "chinese": "姆啾……明明声音那么软，帕秋莉的胸口却一阵阵发紧惹哇……为什么……",
+   "english": "Mukyu... the voice is gentle, yet my chest clamps tight, jawa... why...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518858,9 +518858,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ふぅ、 ふぅ…… ぱちゅ、 ちいさく いき を する だけ で せいいっぱい わ…… そば、 こわい わ……",
-   "chinese": "呼、呼……帕秋莉光顾着轻轻喘气就拼尽全力了哇……靠近好可怕哇……",
-   "english": "Huff, huff... just breathing quietly takes everything Patchouli has, wa... being close scares me...",
+   "japanese": "むきゅ…… ふぅ、 ぱちゅ、 ちいさく いき を する だけ で せいいっぱい わ…… そば、 こわい わ……",
+   "chinese": "姆啾……呼，帕秋莉光顾着轻轻喘气就拼尽全力了哇……靠近好可怕哇……",
+   "english": "Mukyu... huff, just breathing quietly takes everything Patchouli has, wa... being close scares me...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518873,7 +518873,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "むきゅぅ…… け、 けむたい わけ じゃ ない のに、 いき が つまって こわい わ……",
-   "chinese": "姆啾呜……明明空气很干净、帕秋莉却吓得胸口堵住了哇……",
+   "chinese": "姆啾呜……明明空气很干净，帕秋莉却吓得胸口堵住了哇……",
    "english": "Mukyuu... there's no smoke, yet fright chokes Patchouli's breath, wa...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518886,9 +518886,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "はっ、 ごめんなさい わ…… ぱちゅ、 いま なら なんで も あやまる から、 そっと させて……",
-   "chinese": "哈、对不起哇……帕秋莉什么都肯赔罪、只求让帕秋莉歇口气……",
-   "english": "Hah, sorry, wa... Patchouli will apologize for anything, just let me breathe...",
+   "japanese": "むきゅっ、 ごめんなさい わ…… ぱちゅ、 いま なら なんで も あやまる から、 そっと させて……",
+   "chinese": "姆啾，对不起哇……帕秋莉什么都肯赔罪，只求让帕秋莉歇口气……",
+   "english": "Mukyu, sorry, wa... Patchouli will apologize for anything, just let me breathe...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518900,9 +518900,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "……ど、 どきどき が うらぎら ない わ…… そっと ふれる の が、 まだ わな みたい で……",
-   "chinese": "……心口一直发慌压不住哇……这份轻柔、总觉得像圈套一样……",
-   "english": "...my racing pulse won't quiet down, wa... that softness still feels like a trap...",
+   "japanese": "……むきゅ、 どきどき が うらぎら ない じゃわ…… そっと ふれる の が、 まだ わな みたい で……",
+   "chinese": "……姆啾，心口一直发慌压不住惹哇……这份轻柔，总觉得像圈套一样……",
+   "english": "...mukyu, my racing pulse won't quiet down, jawa... that softness still feels like a trap...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518914,9 +518914,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "ひゅっ、 はぁ…… ふるえて こえ も ほそい わ…… いま は ただ、 あらし が すぎて ほしい わ……",
-   "chinese": "咻、哈啊……帕秋莉抖得连声音都细成一条线了哇……只盼这一阵赶快过去……",
-   "english": "Hyuh, hah... trembling too hard to speak above a whisper, wa... waiting for it to pass...",
+   "japanese": "むきゅっ、 はぁ…… ふるえて こえ も ほそい わ…… いま は ただ、 あらし が すぎて ほしい わ……",
+   "chinese": "姆啾，哈啊……帕秋莉抖得连声音都细成一条线了哇……只盼这一阵赶快过去……",
+   "english": "Mukyu, hah... trembling too hard to speak above a whisper, wa... waiting for it to pass...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518929,7 +518929,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "むきゅっ……！ はぁ、 こわくて…… ぱちゅりー、 こきゅう が みだれて とまらない わ……",
-   "chinese": "姆啾……！哈啊、好害怕……帕秋莉的呼吸全乱了、停不下来哇……",
+   "chinese": "姆啾……！哈啊，好害怕……帕秋莉的呼吸全乱了，停不下来哇……",
    "english": "Mukyu...! Hah, I'm frightened... Patchouli's breathing fell right out of rhythm, wa...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518942,9 +518942,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "す、 すみません…… いき を ととのえる よゆう も ない の…… もう、 どうか おゆるし を……",
-   "chinese": "抱、抱歉哇……连缓口气的余地都没有了……求求放过帕秋莉吧……",
-   "english": "S-sorry... I don't even have room to steady my breath... please let it go...",
+   "japanese": "むきゅ…… ご、 ごめんなさい じゃわ…… いき を ととのえる よゆう も ない の…… もう、 どうか おゆるし を……",
+   "chinese": "姆啾……抱，抱歉惹哇……连缓口气的余地都没有了……求求放过帕秋莉吧……",
+   "english": "Mukyu... s-sorry, jawa... I don't even have room to steady my breath... please let it go...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518956,9 +518956,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "……あたたかい はず の ことば が、 どうしても つめたく ひびく の…… まだ おじけ が……",
-   "chinese": "……本该温暖的话语、帕秋莉却听得一阵发冷哇……心里还缩着怕……",
-   "english": "...words meant to be warm still echo chilly to Patchouli, wa... the dread lingers...",
+   "japanese": "……むきゅ、 あたたかい はず の ことば が、 どうしても つめたく ひびく じゃわ…… まだ おじけ が……",
+   "chinese": "……姆啾，本该温暖的话语，帕秋莉却听得一阵发冷惹哇……心里还缩着怕……",
+   "english": "...mukyu, words meant to be warm still echo chilly to Patchouli, jawa... the dread lingers...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518970,9 +518970,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "はぁ…… むね が かたく とじて しまって…… いま は ちいさく うずくまる しか できない わ……",
-   "chinese": "哈啊……胸口紧紧闷着……帕秋莉现在只能缩成一团低着气哇……",
-   "english": "Hah... my chest feels sealed shut... curling up tiny is all Patchouli can manage, wa...",
+   "japanese": "むきゅ…… はぁ、 むね が かたく とじて しまって…… いま は ちいさく うずくまる しか できない わ……",
+   "chinese": "姆啾……哈啊，胸口紧紧闷着……帕秋莉现在只能缩成一团低着气哇……",
+   "english": "Mukyu... hah, my chest feels sealed shut... curling up tiny is all Patchouli can manage, wa...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -518985,7 +518985,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "むきゅっ……！ はぁ、 はぁ…… お、 おちついて ください、 いき が くるしく て たまらぬ わ……",
-   "chinese": "姆啾……！哈、哈啊……请、请您慢一点、帕秋莉喘不过气来哇……",
+   "chinese": "姆啾……！哈，哈啊……请，请您慢一点，帕秋莉喘不过气来哇……",
    "english": "Mukyu...! Hah, hah... p-please slow down, Patchouli can barely breathe, wa...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -518998,9 +518998,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "も、 もうしわけ ありませぬ…… ぱちゅりー、 ただ いき が きれて おわび する ほか ありませぬ……",
-   "chinese": "实、实在抱歉……您别再逼近了、帕秋莉气都接不上、只能一直赔罪哇……",
-   "english": "I-I'm terribly sorry... Patchouli is too breathless to do anything except beg pardon...",
+   "japanese": "むきゅ…… も、 もうしわけ ありませぬ…… ぱちゅりー、 ただ いき が きれて おわび する ほか ない わ……",
+   "chinese": "姆啾……实，实在抱歉……您别再逼近了，帕秋莉气都接不上，只能一直赔罪哇……",
+   "english": "Mukyu... I-I'm terribly sorry... Patchouli is too breathless to do anything except beg pardon, wa...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -519012,9 +519012,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "……その おやさしい ごはいりょ すら、 いま の ぱちゅりー に は むね が いたむ ほど おそろしい です わ……",
-   "chinese": "……就连您此刻温柔的轻语、也令帕秋莉胸口发紧得害怕哇……",
-   "english": "...even your gentle consideration makes Patchouli's chest ache with dread, wa...",
+   "japanese": "……むきゅ、 その おやさしい ごはいりょ すら、 いま の ぱちゅりー に は むね が いたむ ほど おそろしい です わ……",
+   "chinese": "……姆啾，就连您此刻温柔的轻语，也令帕秋莉胸口发紧得害怕哇……",
+   "english": "...mukyu, even your gentle consideration makes Patchouli's chest ache with dread, wa...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -519026,9 +519026,9 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "はぁ、 ひゅっ…… こ、 ここで ちいさく いき を ととのえる おじかん を くださいまし…… どうか……",
-   "chinese": "哈啊、咻……求您留一点时间、让帕秋莉缩着慢慢缓一口气哇……",
-   "english": "Hah, hyuh... please grant Patchouli a moment to shrink back and steady her breath...",
+   "japanese": "むきゅ、 ひゅっ…… こ、 ここで ちいさく いき を ととのえる おじかん を くださいまし…… どうか、 おねがい わ……",
+   "chinese": "姆啾，咻……求您留一点时间，让帕秋莉缩着慢慢缓一口气哇……",
+   "english": "Mukyu, hyuh... please grant Patchouli a moment to shrink back and steady her breath, wa...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
   },
@@ -519041,7 +519041,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー、 ひっ…… ぶたない で どぉ…… れみりゃ、 おくち が ふるえる どぉ……",
-   "chinese": "呜——、嘶……别打过来咚……蕾米莉亚吓得嘴唇都发颤咚……",
+   "chinese": "呜——，嘶……别打过来咚……蕾米莉亚吓得嘴唇都发颤咚……",
    "english": "Uuu, hih... don't hit, do... Remilia's lips are trembling, do...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519055,7 +519055,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー…… ごめんなしゃい どぉ……！ いま は なんでも ゆずる から、 やめて どぉ……",
-   "chinese": "呜——……对不起咚……！现在什么都不要了、求停下来咚……",
+   "chinese": "呜——……对不起咚……！现在什么都不要了，求停下来咚……",
    "english": "Uuu... sorry, do...! I give up on everything, please stop, do...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519069,7 +519069,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー、 びくっ…… やさしい こえ なのに、 なんで れみりゃ こわい の どぉ……",
-   "chinese": "呜——、一抖……明明声音那么轻、蕾米莉亚还是吓得直缩咚……",
+   "chinese": "呜——，一抖……明明声音那么轻，蕾米莉亚还是吓得直缩咚……",
    "english": "Uuu, flinch... the voice is soft, yet why is Remilia scared, do...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519097,7 +519097,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー、 ひゃっ……！ ぷらいど とか、 いま は ぜんぶ わすれた どぉ…… こわい の だけ どぉ……",
-   "chinese": "呜——、呀……！什么威风、蕾米莉亚早就顾不上啦咚……只剩害怕咚……",
+   "chinese": "呜——，呀……！什么威风，蕾米莉亚早就顾不上啦咚……只剩害怕咚……",
    "english": "Uuu, hyah...! Remilia forgot all about pride, do... only terror is left, do...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519125,7 +519125,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー、 ぶるっ…… そっと さわって くる たび、 れみりゃ の せなか が こおる どぉ……",
-   "chinese": "呜——、打颤……每次轻轻碰过来、蕾米莉亚背后都发凉咚……",
+   "chinese": "呜——，打颤……每次轻轻碰过来，蕾米莉亚背后都发凉咚……",
    "english": "Uuu, shiver... every soft touch freezes Remilia's back, do...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519153,7 +519153,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー、 ひっ……！ いばる きりょく など、 もう かけら も のこって おらぬ どぉ…… こわい どぉ……",
-   "chinese": "呜——、嘶……！什么架子、蕾米莉亚早就撑不住了咚……真的害怕咚……",
+   "chinese": "呜——，嘶……！什么架子，蕾米莉亚早就撑不住了咚……真的害怕咚……",
    "english": "Uuu, hih...! Not a scrap of pride remains for Remilia, do... I'm terrified, do...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519167,7 +519167,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー…… すまぬ、 あやまる どぉ…… いま は ただ、 この きょうふ を とめて ほしい どぉ……",
-   "chinese": "呜——……抱歉、蕾米莉亚这就赔罪咚……现在只求别再让这份恐惧继续咚……",
+   "chinese": "呜——……抱歉，蕾米莉亚这就赔罪咚……现在只求别再让这份恐惧继续咚……",
    "english": "Uuu... forgive me, I apologize, do... I just want this terror to stop, do...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519181,7 +519181,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー…… やわらかな こえ を きく ほど、 いつ きば が むかれる か と すくむ どぉ……",
-   "chinese": "呜——……越听见这样柔和的话、蕾米莉亚越怕下一刻翻脸咚……",
+   "chinese": "呜——……越听见这样柔和的话，蕾米莉亚越怕下一刻翻脸咚……",
    "english": "Uuu... the softer the words, the more Remilia dreads the sudden snap, do...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519209,7 +519209,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー、 ひゅっ……！ ほこり など、 おそろしさ の まえ で は くだけちった どぉ…… ふるえ が とまらぬ どぉ……",
-   "chinese": "呜——、咻……！连高傲都在恐惧面前彻底碎掉了咚……蕾米莉亚止不住发抖咚……",
+   "chinese": "呜——，咻……！连高傲都在恐惧面前彻底碎掉了咚……蕾米莉亚止不住发抖咚……",
    "english": "Uuu, hyuh...! Even pride shattered in the face of dread, do... I can't stop shaking, do...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519223,7 +519223,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー…… すまぬ、 どうか おさめて くれ どぉ…… これいじょう、 れみりあ を おびえさせないで どぉ……",
-   "chinese": "呜——……抱歉、求求息怒停下吧咚……别再让蕾米莉亚如此惊惧了咚……",
+   "chinese": "呜——……抱歉，求求息怒停下吧咚……别再让蕾米莉亚如此惊惧了咚……",
    "english": "Uuu... sorry, please ease off, do... don't keep terrifying Remilia like this, do...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519237,7 +519237,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー…… おだやかな そぶり の おく が よめず、 むね の おく が ひえきる どぉ…… ほんとう に ぶじ か どぉ……",
-   "chinese": "呜——……猜不透这份温和背后藏着什么、蕾米莉亚心底发凉咚……真的没事吗咚……",
+   "chinese": "呜——……猜不透这份温和背后藏着什么，蕾米莉亚心底发凉咚……真的没事吗咚……",
    "english": "Uuu... unable to read what lies behind the calm, Remilia goes ice-cold, do... am I truly safe, do...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519251,7 +519251,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー…… せめて この とき だけ は、 ちいさく うずくまって いる の を ゆるして くれ どぉ……",
-   "chinese": "呜——……至少此刻、就容许蕾米莉亚缩成小小一团躲着吧咚……",
+   "chinese": "呜——……至少此刻，就容许蕾米莉亚缩成小小一团躲着吧咚……",
    "english": "Uuu... at least for this moment, let Remilia stay curled up small, do...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519264,8 +519264,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "うー、 ひっ……！ こわい あそび、 また はじまる の……？ ふりゃん、 いたい の いやぁ……！",
-   "chinese": "呜——、嘶……！可怕的游戏又要开始了吗……？芙兰不要痛痛的游戏……！",
+   "japanese": "うー、 ひっ……！ こわい あそび、 また はじまる の……？ ふりゃん、 いたい の いや だ よ……！",
+   "chinese": "呜——，嘶……！可怕的游戏又要开始了吗……？芙兰不要痛痛的游戏哦……！",
    "english": "Uuu, hih...! Is the scary game starting again...? Flandre doesn't want the hurting game...!",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519278,8 +519278,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "うー…… ごめんなしゃい、 もう やめてぇ……！ ふりゃん、 こわく て ないちゃう……",
-   "chinese": "呜——……对不起呀、快停下来嘛……！芙兰怕得快哭出来了呀……",
+   "japanese": "うー…… ごめんなしゃい、 もう やめて ね……！ ふりゃん、 こわく て ないちゃう よ……",
+   "chinese": "呜——……对不起呀，快停下来呢……！芙兰怕得快哭出来了哦……",
    "english": "Uuu... sorry, please stop...! Flandre is so scared I could cry...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519292,8 +519292,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "うー、 びくっ…… やさしい の、 いま だけ……？ つぎ が こわい あそび なの……？",
-   "chinese": "呜——、一抖……温柔只有现在吗……？下一秒就是可怕的游戏吗……？",
+   "japanese": "うー、 びくっ…… やさしい の、 いま だけ……？ つぎ が こわい あそび なの ね……？",
+   "chinese": "呜——，一抖……只有现在温柔呢……？下一秒又是可怕的游戏了吗……？",
    "english": "Uuu, flinch... is it only soft right now...? Does the scary game come next...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519306,8 +519306,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "うー…… ふりゃん、 ちいさく かくれる の…… そっと、 もう おしまい に してぇ……",
-   "chinese": "呜——……芙兰缩起来藏好啦……轻轻把这一切结束掉吧……",
+   "japanese": "うー…… ふりゃん、 ちいさく かくれる よ…… そっと、 もう おしまい に して ね……",
+   "chinese": "呜——……芙兰缩起来藏好哦……轻轻把这一切结束掉吧……",
    "english": "Uuu... Flandre hides herself tiny... softly make it all end, please...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519320,8 +519320,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "うー、 きゃっ……！ そんな に そっと くる の、 こわい あそび の まえ みたい…… いやぁ……",
-   "chinese": "呜——、呀……！这么轻轻凑过来、好像可怕游戏要开始了……不要嘛……",
+   "japanese": "うー、 きゃっ……！ そんな に そっと くる の、 こわい あそび の まえ みたい…… いや だ よ……",
+   "chinese": "呜——，呀……！这么轻轻凑过来，好像可怕游戏要开始了……不要哦……",
    "english": "Uuu, kyah...! Approaching so softly feels like the start of the hurting game... no...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519334,8 +519334,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "うー…… ごめん、 ふりゃん が わるかった から…… おねがい、 その あそび おわらせて……",
-   "chinese": "呜——……对不起、都是芙兰的错……求求把那个游戏停下来吧……",
+   "japanese": "うー…… ごめん、 ふりゃん が わるかった から…… おねがい、 その あそび おわらせて よ……",
+   "chinese": "呜——……对不起，都是芙兰的错……求求把那个游戏停下来哦……",
    "english": "Uuu... sorry, it was Flandre's fault... please end that game right now...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519348,8 +519348,8 @@
    "events": [
     "gentle_owner_flinch"
    ],
-   "japanese": "うー、 ふるふる…… なでる ふり して、 いきなり いたい こと する の……？ しんじられない……",
-   "chinese": "呜——、抖抖……假装轻轻摸着、会突然变成痛痛的游戏吗……？不敢信……",
+   "japanese": "うー、 ふるふる…… なでる ふり して、 いきなり いたい こと する の……？ しんじられない よ……",
+   "chinese": "呜——，抖抖……假装轻轻摸着，会突然变成痛痛的游戏吗……？不敢信哦……",
    "english": "Uuu, shiver... pretending to be soft before doing something painful...? I can't trust it...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519363,7 +519363,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー…… おへや の すみっこ で じっと してる よ…… だ から ふりゃん、 もう こわい の いや……",
-   "chinese": "呜——……芙兰缩在角落一动不动啦……别再吓芙兰了……",
+   "chinese": "呜——……芙兰缩在角落一动不动哦……别再吓芙兰了呢……",
    "english": "Uuu... staying completely still in the corner... please no more scary stuff for Flandre...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519377,7 +519377,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー、 ひぃっ……！ もう いたい あそび は いや だ よ…… ふらん、 ぜんぶ が こわく なっちゃった……",
-   "chinese": "呜——、咿……！芙兰不要再玩痛痛的游戏了……什么都变得好可怕……",
+   "chinese": "呜——，咿……！芙兰不要再玩痛痛的游戏了哦……什么都变得好可怕……",
    "english": "Uuu, eek...! No more hurting games... everything makes Flandre terrified now...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519391,7 +519391,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー…… ごめんなさい、 ほんとう に ごめん ね…… どうか、 ふらん を ゆるして とめて くれ ない……？",
-   "chinese": "呜——……对不起、真心对不起呢……求求放过芙兰、停下来好吗……？",
+   "chinese": "呜——……对不起，真心对不起呢……求求放过芙兰，停下来好吗……？",
    "english": "Uuu... sorry, truly sorry... won't you please let Flandre go and stop...?",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519405,7 +519405,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー…… やさしく わらってる とき こそ、 とつぜん こわく なる の を ふらん しってる よ……",
-   "chinese": "呜——……芙兰知道的、越是轻轻笑着、有时候越会突然变成可怕的游戏……",
+   "chinese": "呜——……芙兰知道的，越是轻轻笑着，有时候越会突然变成可怕的游戏哦……",
    "english": "Uuu... Flandre knows how a soft smile can suddenly turn terrifying...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519419,7 +519419,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー…… びくびく が とまらなく て、 ちいさな こえ しか でない よ…… そっとして おいて……",
-   "chinese": "呜——……吓得抖个不停、连声音都挤不大了……先让芙兰待着吧……",
+   "chinese": "呜——……吓得抖个不停，连声音都挤不大了哦……先让芙兰待着吧……",
    "english": "Uuu... I can't stop jolting, only a tiny voice comes out... please leave me be...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519433,7 +519433,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー、 ひっ……！ やさしい はず なのに、 また いたい あそび の はじまり みたい で すくんじゃう よ……",
-   "chinese": "呜——、嘶……！明明该是温柔的、却像痛痛的游戏又要开场、芙兰僵住了……",
+   "chinese": "呜——，嘶……！明明该是温柔的，却像痛痛的游戏又要开场，芙兰僵住了哦……",
    "english": "Uuu, hih...! It should be gentle, yet it feels like the hurting game starting again...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519447,7 +519447,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー…… ごめんなさい、 ふらん は もう たえられない よ…… おねがい だ から、 いま すぐ とめて……",
-   "chinese": "呜——……对不起、芙兰实在受不了了……求求现在就停下来吧……",
+   "chinese": "呜——……对不起，芙兰实在受不了了哦……求求现在就停下来吧……",
    "english": "Uuu... sorry, Flandre can't take any more... please, stop right now...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519461,7 +519461,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー…… ほんとう に、 もう こわい こと は しない の……？ ふらん、 びくついて ばかり で ごめん ね……",
-   "chinese": "呜——……真的不会再有可怕的事了吗……？对不起、芙兰只会不停发抖……",
+   "chinese": "呜——……真的不会再有可怕的事了吗……？对不起，芙兰只会不停发抖呢……",
    "english": "Uuu... are there really no more scary games...? Sorry Flandre keeps flinching...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519475,7 +519475,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "うー…… いま は ただ、 こわい じかん を とじこめて おわって ほしい だけ だ よ……",
-   "chinese": "呜——……此刻的芙兰、只盼着把这段可怕的时刻赶快关上结束呢……",
+   "chinese": "呜——……此刻的芙兰，只盼着把这段可怕的时刻赶快关上结束呢……",
    "english": "Uuu... right now Flandre only wants this frightening moment shut away and over...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519520,7 +519520,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "みょん……？ そっと なのに、 かど に おいこまれてる みたい で こわい みょん……",
-   "chinese": "咪呦……？明明声音很轻、却像被逼在门口角落一样好怕妙……",
+   "chinese": "咪呦……？明明声音很轻，却像被逼在门口角落一样好怕妙……",
    "english": "Myon...? It's soft, yet I feel cornered by the door and scared, myon...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519565,7 +519565,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "みょん、 あやまります みょん……！ ようむ が わるい から、 いたい の だけ やめて みょん……",
-   "chinese": "咪呦、妖梦赔罪妙……！都是妖梦不好、别再弄痛了妙……",
+   "chinese": "咪呦，妖梦赔罪妙……！都是妖梦不好，别再弄痛了妙……",
    "english": "Myon, I apologize, myon...! It's Youmu's fault, just stop the hurt, myon...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519580,7 +519580,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "みょん…… その やさしさ が、 ほんとう に あんしん できる もの か わからず こわい みょん……",
-   "chinese": "咪呦……妖梦分不清这份温柔能不能安心、心里发慌妙……",
+   "chinese": "咪呦……妖梦分不清这份温柔能不能安心，心里发慌妙……",
    "english": "Myon... unsure if that kindness is truly safe, Youmu stays scared, myon...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519595,7 +519595,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "みょんぅ…… しきい の かど に ぴったり よせて、 ちぢこまって まつ みょん……",
-   "chinese": "咪呦呜……紧紧贴着门边角落、缩成一团等它过去妙……",
+   "chinese": "咪呦呜……紧紧贴着门边角落，缩成一团等它过去妙……",
    "english": "Myonu... pressed tight against the doorway corner, shrinking till it ends, myon...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519610,7 +519610,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "みょんっ……！ びっくり して、 いりぐち の かど に しりごみ して しまった みょん……",
-   "chinese": "咪呦……！吓了一大跳、忍不住退缩到门口角落去了妙……",
+   "chinese": "咪呦……！吓了一大跳，忍不住退缩到门口角落去了妙……",
    "english": "Myon...! Startled so badly I shrank into the doorway corner, myon...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519625,7 +519625,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "みょん…… ごめんなさい、 ようむ、 こわさ の あまり あやまる しか ない みょん……",
-   "chinese": "咪呦……对不起、妖梦怕得实在没别的办法、只会一直道歉妙……",
+   "chinese": "咪呦……对不起，妖梦怕得实在没别的办法，只会一直道歉妙……",
    "english": "Myon... sorry, dread leaves Youmu able only to apologize, myon...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519640,7 +519640,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "みょん…… やさしい こえ を きく たび、 どあ の ほう を ふりかえって しまう みょん……",
-   "chinese": "咪呦……每听见一次温柔的声音、妖梦就会惊慌地回头望向门边妙……",
+   "chinese": "咪呦……每听见一次温柔的声音，妖梦就会惊慌地回头望向门边妙……",
    "english": "Myon... each soft word makes Youmu glance nervously toward the doorway, myon...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519655,7 +519655,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "みょんぅ…… おそろしい じかん が とまる まで、 この すみっこ で ちいさく なってる みょん……",
-   "chinese": "咪呦呜……直到可怕的时刻停下来、妖梦就在这门边角落缩着妙……",
+   "chinese": "咪呦呜……直到可怕的时刻停下来，妖梦就在这门边角落缩着妙……",
    "english": "Myonu... staying small in this corner until the scary moment stops, myon...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519670,7 +519670,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "みょんっ……！ ふいの やさしさ に さえ おどろいて、 いりぐち の かど へ しりぞいて しまう みょん……",
-   "chinese": "咪呦……！就连突然的温柔都吓了妖梦一跳、不自觉退向门边角落妙……",
+   "chinese": "咪呦……！就连突然的温柔都吓了妖梦一跳，不自觉退向门边角落妙……",
    "english": "Myon...! Even sudden gentleness startles Youmu back into the doorway corner, myon...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519685,7 +519685,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "みょん…… すみません、 どうか この きょうふ を ゆるして おわらせて ください みょん……",
-   "chinese": "咪呦……对不起、求求让这份害怕赶紧停下来吧妙……",
+   "chinese": "咪呦……对不起，求求让这份害怕赶紧停下来吧妙……",
    "english": "Myon... sorry, please let this terror end and leave me be, myon...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519700,7 +519700,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "みょん…… おだやか で いて くれる ほど、 いつ くずれる か と きんちょう が とけない みょん……",
-   "chinese": "咪呦……越是这样温和、妖梦反而越紧绷着怕随时会变脸妙……",
+   "chinese": "咪呦……越是这样温和，妖梦反而越紧绷着怕随时会变脸妙……",
    "english": "Myon... the calmer things seem, the tighter the dread clamps down on me, myon...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519715,7 +519715,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "みょんぅ…… せめて この とびら の かど で、 ちいさく いき を ととのえさせて ほしい みょん……",
-   "chinese": "咪呦呜……至少容妖梦缩在这门边角落、慢慢缓一口气妙……",
+   "chinese": "咪呦呜……至少容妖梦缩在这门边角落，慢慢缓一口气妙……",
    "english": "Myonu... at least let Youmu shrink by the doorway corner to catch her breath, myon...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519745,7 +519745,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちん、 ちーんぽ…… ごめんなさい よ…… ぶたない で、 はやく おわって……",
-   "chinese": "金、金寶……对不起哦……别打过来、快点过去吧……",
+   "chinese": "金，金寶……对不起哦……别打过来，快点过去吧……",
    "english": "K-Kinbao... sorry, yo... don't hit, please let it pass soon...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519760,7 +519760,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちーんぽ…… やさしい こえ なのに、 せすじ が こちこち に なる よ……",
-   "chinese": "金寶……明明声音很轻、妖梦还是吓得背脊发硬哦……",
+   "chinese": "金寶……明明声音很轻，妖梦还是吓得背脊发硬哦……",
    "english": "Kinbao... the voice is gentle, yet my spine locks solid, yo...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519775,7 +519775,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちーんぽ…… ちいさく いし みたい に かたまってる から、 こわく し ない で……",
-   "chinese": "金寶……妖梦缩成石头一样僵住了、请别吓妖梦哦……",
+   "chinese": "金寶……妖梦缩成石头一样僵住了，请别吓妖梦哦……",
    "english": "Kinbao... curled up rigid like a little stone, please don't scare me...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519790,7 +519790,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちーんぽっ……！ からだ が ばんばん に こわばって、 びくびく とまらない よ……",
-   "chinese": "金寶……！身子绷得死硬死硬、怎么也停不住发抖哦……",
+   "chinese": "金寶……！身子绷得死硬死硬，怎么也停不住发抖哦……",
    "english": "Kinbao...! My body locked up rock-stiff and won't stop trembling, yo...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519805,7 +519805,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちん、 ちーんぽ…… あやまる よ、 ようむ が わるい から…… もう やめて……",
-   "chinese": "金、金寶……妖梦赔罪哦、全都是妖梦的错……快停下来吧……",
+   "chinese": "金，金寶……妖梦赔罪哦，全都是妖梦的错……快停下来吧……",
    "english": "K-Kinbao... I'm apologizing, yo, it's Youmu's fault... please stop...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519820,7 +519820,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちーんぽ…… そっと さわって くる の が、 まだ わな みたい で かたい まま だ よ……",
-   "chinese": "金寶……轻轻碰过来也像是圈套、妖梦僵着根本不敢放松哦……",
+   "chinese": "金寶……轻轻碰过来也像是圈套，妖梦僵着根本不敢放松哦……",
    "english": "Kinbao... a soft touch still feels like a trap, keeping me frozen stiff, yo...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519835,7 +519835,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちーんぽ…… いき も しずか に とめて、 ちぢんで いる から…… ゆるして……",
-   "chinese": "金寶……妖梦连气都屏得轻轻的、缩着一动不动……放过妖梦吧……",
+   "chinese": "金寶……妖梦连气都屏得轻轻的，缩着一动不动……放过妖梦吧……",
    "english": "Kinbao... holding my breath tiny and staying shrunk still... please spare me...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519850,7 +519850,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちーんぽーっ！ やさしい かけごえ な のに、 ようむ かちこち に こおりついた よ……",
-   "chinese": "金寶——！明明是在温柔招呼、妖梦却僵得像冰块一样哦……",
+   "chinese": "金寶——！明明是在温柔招呼，妖梦却僵得像冰块一样哦……",
    "english": "Kinbao! Even a gentle call freezes Youmu solid as ice, yo...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519865,7 +519865,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちん、 ちーんぽ…… ほんとう に ごめんなさい…… この おそろしい くうき を とめて くれ……",
-   "chinese": "金、金寶……真的非常对不起……求求让这股可怕的压迫停下来哦……",
+   "chinese": "金，金寶……真的非常对不起……求求让这股可怕的压迫停下来哦……",
    "english": "K-Kinbao... truly sorry... please make this terrifying tension stop...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519880,7 +519880,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちーんぽ…… どれだけ おだやか でも、 むね の なか の かたさ が とれない よ……",
-   "chinese": "金寶……无论对方多么温和、妖梦心底那股僵硬就是散不开哦……",
+   "chinese": "金寶……无论对方多么温和，妖梦心底那股僵硬就是散不开哦……",
    "english": "Kinbao... no matter how calm it sounds, the stiffness inside won't thaw, yo...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519895,7 +519895,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちーんぽ…… からだ の ふるえ を おさえる こと さえ できず、 かたまって やりすごす よ……",
-   "chinese": "金寶……连发抖都压不住、妖梦只能僵硬地等这一刻过去哦……",
+   "chinese": "金寶……连发抖都压不住，妖梦只能僵硬地等这一刻过去哦……",
    "english": "Kinbao... unable to stop the tremors, Youmu just freezes and waits it out, yo...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519910,7 +519910,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちーんぽっ……！ おだやか に ふれられ て も、 ようむ は いし の よう に かたく すくみます……",
-   "chinese": "金寶……！就算只是被温和轻触、妖梦也会僵得像石头一样退缩哦……",
+   "chinese": "金寶……！就算只是被温和轻触，妖梦也会僵得像石头一样退缩哦……",
    "english": "Kinbao...! Even a calm touch locks Youmu stiff like stone...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519925,7 +519925,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちん、 ちーんぽ…… もうしわけ ありません、 きょうふ で あたま が まわらず、 あやまる ほか ありません……",
-   "chinese": "金、金寶……对不起哦、妖梦怕得脑袋发木、除了道歉什么也想不出来哦……",
+   "chinese": "金，金寶……对不起哦，妖梦怕得脑袋发木，除了道歉什么也想不出来哦……",
    "english": "K-Kinbao... I'm sorry, dread numbs my thoughts so apologizing is all I can do...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519940,7 +519940,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちーんぽ…… その やさしさ を すなお に うけとめ よう と する ほど、 ぜんしん が こわばります……",
-   "chinese": "金寶……越想老老实实接住这份温和、妖梦浑身反而越绷得僵硬哦……",
+   "chinese": "金寶……越想老老实实接住这份温和，妖梦浑身反而越绷得僵硬哦……",
    "english": "Kinbao... the harder I try to accept that gentleness, the stiffer my whole body locks...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
@@ -519955,7 +519955,7 @@
     "gentle_owner_flinch"
    ],
    "japanese": "ちーんぽ…… いま は ただ、 こちこち に ちぢこまって この しゅんかん が すぎる の を まちます……",
-   "chinese": "金寶……此刻的妖梦、只能死死僵着缩成一团、熬到这一瞬过去哦……",
+   "chinese": "金寶……此刻的妖梦，只能死死僵着缩成一团，熬到这一瞬过去哦……",
    "english": "Kinbao... right now Youmu can only stay frozen small until the moment passes...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-discipline-1222 gentle_owner_flinch species/age/temper lines"
