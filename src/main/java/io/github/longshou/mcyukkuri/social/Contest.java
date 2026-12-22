@@ -28,8 +28,14 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Contest {
     static final int VERDICT_LAG = 10;
-    /** A winner's smug beat is seen for this long before it reaches for the prize (the low end of a short face hold), so the prize's own first face cannot paint over it. */
+    /** A winner's smug beat is seen for at least this long before it reaches for the prize (the low end of a short face hold), so the prize's own first face cannot paint over it. */
     public static final int GLOAT_TICKS = 30;
+
+    /** How long this winner's smug beat lasts: until its claim, which may still wait for the loser's words, has been spoken. */
+    public static int gloat(YukkuriEntity winner) {
+        return (int) Math.max(GLOAT_TICKS, winner.waitingLineAt() - winner.level().getGameTime());
+    }
+
     private static final int SHOVE_ENERGY = 2;
     /** The polite bow and the winner's thanks, then the prize is taken. */
     private static final int POLITE_BOW = 30, POLITE_THANKS = 64, POLITE_END = 96;
@@ -306,7 +312,7 @@ public final class Contest {
                     timid ? "shy_peek" : "closed_smile", "contest_yield_polite", FaceRules.Tier.MEDIUM);
         }
         if (t == POLITE_THANKS) {
-            deferredBeat(winner, YukkuriAction.JOY_HOP, "contest_thanks", "happy", "contest_thanks", FaceRules.Tier.MEDIUM);
+            deferredBeat(winner, YukkuriAction.JOY_HOP, "contest_thanks", "happy", "contest_thanks", FaceRules.Tier.LONG);
         }
     }
 

@@ -3569,6 +3569,7 @@ public final class YukkuriLife {
 
     /** A visible prize is the winner's next meal target. The loser leaves this portion for a while. */
     public void foodVerdict(ItemEntity food, boolean won, UUID rival) {
+        int pause = Contest.gloat(entity);
         if (!won) {
             rejectedFood.reject(food.getUUID(), level().getGameTime(), entity.getX(), entity.getZ());
             GameplayLog.event(entity, "meal", "yielded contested food item={} at={} rival={} nutrition={}", food.getItem().getItem(), food.blockPosition(), rival, nutrition);
@@ -3576,9 +3577,9 @@ public final class YukkuriLife {
                 && food.isAlive() && seeksFood(food.getItem()) && Senses.sees(entity, food, Cue.Need.FOOD)
                 && !foodRejected(food) && EventHooks.canEntityGrief(level(), entity) && canApproachFood(food)) {
             beginFood(food, null);
-            GameplayLog.event(entity, "meal", "pursuing contested food source={} rival={} pause={}", food.getUUID(), rival, Contest.GLOAT_TICKS);
+            GameplayLog.event(entity, "meal", "pursuing contested food source={} rival={} pause={}", food.getUUID(), rival, pause);
         }
-        planWait = Contest.GLOAT_TICKS;
+        planWait = pause;
     }
 
     private void approachUnclaimedBed() {

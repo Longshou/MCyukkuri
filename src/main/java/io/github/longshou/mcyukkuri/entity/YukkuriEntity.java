@@ -1887,6 +1887,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** A line of its own still waits to be said. */
     public boolean hasWaitingLine() { return waitingLine != null; }
 
+    /** The tick its waiting line comes due (0 when none waits). */
+    public long waitingLineAt() { return waitingLine == null ? 0 : waitingLine.due(); }
+
     /** The tick this body may next say a line of the given priority: a beat that must be heard defers to it instead of losing the line. */
     public long nextSpeech(int priority) { return nextSpeech(priority, null); }
 

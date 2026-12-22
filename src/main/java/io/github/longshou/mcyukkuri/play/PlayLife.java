@@ -428,11 +428,11 @@ public final class PlayLife {
      * station's first face would paint over the smug beat at once.
      */
     public void contested(PlayBlockEntity target, boolean won, UUID rival) {
-        cooldown = won ? Contest.GLOAT_TICKS : LOSS_COOLDOWN;
+        cooldown = won ? Contest.gloat(entity) : LOSS_COOLDOWN;
         if (!won) rememberGiveUp(target.getBlockPos(), LOSS_COOLDOWN);
         if (won) {
             wonStation = target;
-            wonUntil = StationWin.until(entity.level().getGameTime(), Contest.GLOAT_TICKS);
+            wonUntil = StationWin.until(entity.level().getGameTime(), cooldown);
         }
         GameplayLog.event(entity, "play", "contested station {} kind={} at={} rival={} boredom={}", won ? "won" : "yielded",
                 target.kind(), target.getBlockPos(), rival, entity.dailyLife().boredom());
