@@ -324,7 +324,7 @@ public final class DailyLife {
         if (eager < RumpDance.WILLING_FROM || seatedAsk == null && (boredom < RumpDance.seatedBoredom(eager) || RumpDancer.shy(entity)))
             return false;
         String never = RumpDancer.facts(entity).reason();
-        if (never == null) return true;
+        if (never == null) return RumpDancer.smileReady(entity);
         GameplayLog.limited(entity, "daily", "seated_dance." + never, 600, "seated dance withheld reason={} boredom={} asked={}",
                 never, boredom, seatedAsk != null);
         return false;

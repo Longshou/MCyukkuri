@@ -413,6 +413,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             double hungerSeek = landFood ? 0 : foodNeed;
             double setOut = asleep || noRoom && hungerSeek == 0 || searching || birth || nursery || overladen || feedDue ? 0
                     : num("water_life", 60) + hungerSeek - 2 * pull - (nightAshore ? num("night_pull", 60) : 0) - (rain ? num("rain_pull", 60) : 0);
+            // Setting out begins with gathering her young: one she sees strayed from her side pulls the same way, not to a walk home first.
+            if (floor(setOut) > 0 && body.family().strayInSight()) setOut += num("stray_pull", 25);
             var world = setOutFacts(body.blockPosition(), stick, nearStick, young.size(), noRoom, searching, birth, nursery, overladen, landFood, feedDue, headcount.summary());
             boolean usable = hat == null ? life.custody().worn() : AquaticLife.afloat(hat);
             // A hull she has no way aboard (out of hop and stroke reach from every bank stand) is not set out for: she goes after it

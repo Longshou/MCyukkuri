@@ -1445,6 +1445,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public String visibleFace(String face) { return sync().visible(face); }
     /** Whether a beat opening on {@code face} could start now as authored: no crossing to bridge and within the mood's reach. */
     public boolean canShowFace(String face) { return presentation.admits(face); }
+    /** {@link #canShowFace}, and the face shown before it has been held long enough to read. */
+    public boolean faceReady(String face) { return presentation.ready(face); }
 
     /** The reaction slot's own face, when the precedence order would show it (an ambient one yields to a declared activity face or a real water distress). */
     private String reactionFace() {

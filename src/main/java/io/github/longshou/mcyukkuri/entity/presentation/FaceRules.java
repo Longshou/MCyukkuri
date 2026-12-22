@@ -351,6 +351,9 @@ public final class FaceRules {
         /** The face shown last (null: none yet). */
         public String lastFace() { return last; }
 
+        /** Whether the face shown last has read out its floor, so that {@code face} would show at once. */
+        public boolean floorServed(String face, long now) { return last == null || face.equals(last) || now - since >= MIN_HOLD[0]; }
+
         /**
          * The family of the face a change to {@code face} would cross from now (null: none): the last face of a side whose exit pair leads
          * to {@code face}'s pole, seen within the window, with no calm face read for the bridge's hold since, unless {@code face} resolves

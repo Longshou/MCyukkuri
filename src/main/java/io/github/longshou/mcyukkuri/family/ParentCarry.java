@@ -1374,7 +1374,7 @@ public final class ParentCarry {
     private boolean ready() {
         var life = carrier.life();
         return FamilyLife.ordinaryLandFree(carrier) && !carrier.isPanicking() && !carrier.isOnFire() && !life.isSleeping()
-                && life.mealTicks() == 0 && (!life.hasUrgentNeed() || carrier.settlement().marchTiredOnly());
+                && life.mealTicks() == 0 && (!life.hasUrgentNeedBesidesWet() || carrier.settlement().marchTiredOnly());
     }
     /** Structural ability only (size, form, a free hold); the child waits for such a carrier instead of walking off. */
     public boolean capable(YukkuriEntity child) { return capacityProblem(carrier, child) == null; }
@@ -2457,7 +2457,7 @@ public final class ParentCarry {
         if (life.isSleeping()) return "carrier_sleeping";
         if (carrier.mind().nonYukkuri()) return "carrier_broken";
         if (purpose != Purpose.MIGRATE && life.mealTicks() > 0 && mouthBusy()) return "carrier_eating";
-        if (life.hasUrgentNeed() && !carrier.settlement().marchTiredOnly()) return "carrier_need";
+        if (life.hasUrgentNeedBesidesWet() && !carrier.settlement().marchTiredOnly()) return "carrier_need";
         if (now - since > MAX_CARRY_TICKS) return "timeout";
         if (giveUp != null) return giveUp;
         return null;

@@ -40,7 +40,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -64,8 +63,6 @@ import net.minecraft.world.phys.Vec3;
 final class SetOut implements Intent {
     /** The whole setting out (the walk to a far shore included), the post-launch boarding call, and the longer bank gather (ticks). */
     private static final int DEADLINE = 6000, WAIT_YOUNG = 300, GATHER_YOUNG = WAIT_YOUNG * 4;
-    /** The stand rings a young tries round her on the bank, each one body width further out than the last. */
-    private static final int GATHER_RINGS = 3;
     /** The longest stretch (blocks) she walks toward a far shore before she waits for her young. */
     private static final double STRIDE = 6;
     /** How far under her limit a read of the hull with the last child counts as near it (a ratio). */
@@ -127,22 +124,6 @@ final class SetOut implements Intent {
     }
     /** The birth's own lead forbids a departure once labour is due ashore: the departure ends at its next interruptible boundary. */
     @Override public boolean valid() { return !owner.family().shoreBirthDue(); }
-    Vec3 gatherAt(YukkuriEntity child) {
-        var hat = AquaticLife.hat(owner);
-        if (hat == null || AquaticLife.ashore(owner)) {
-            var bank = hat == null ? Waters.berth(owner) : Waters.beside(hat, owner);
-            // Behind her, so her berth stand and the line from it to the brim stay clear; no stand there takes the next ring out.
-            Predicate<Vec3> behind = at -> bank == null || at.subtract(owner.position()).dot(bank.normal()) <= -owner.getBbWidth() / 2;
-            for (int ring = 0; ring < GATHER_RINGS; ring++) {
-                var at = SurfaceApproach.beside(child, owner, (child.getBbWidth() + owner.getBbWidth()) / 2 + .05 + ring * child.getBbWidth(),
-                        1.2, Double.POSITIVE_INFINITY, behind);
-                if (at != null) return at;
-            }
-            return null;
-        }
-        var edge = Waters.beside(hat, child);
-        return edge == null ? null : Waters.boardingStand(edge, child);
-    }
 
     @Override public boolean satisfied() {
         var hat = AquaticLife.hat(owner);
@@ -720,10 +701,8 @@ final class SetOut implements Intent {
         return fetch.stream().allMatch(this::gathered);
     }
 
-    /** Choosing a call and waiting for it must test the same stand, including between motor actions. */
-    private boolean gathered(YukkuriEntity child) {
-        return child.family().withinFollowDistance(owner, gatherAt(child));
-    }
+    /** The young ends its walk to her by this same distance: she never waits for one that has already come. */
+    private boolean gathered(YukkuriEntity child) { return child.family().withinFollowDistance(owner); }
 
     /** Calls each un-gathered young in turn through the shared family call, then waits for them quietly: the call pose lasts only as
      *  long as the call itself, and a young out of earshot is waited for, never called silently. */

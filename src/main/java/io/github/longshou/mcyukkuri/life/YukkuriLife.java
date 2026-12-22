@@ -995,8 +995,12 @@ public final class YukkuriLife {
     /** A parent may select this child for a real serving even while ordinary self-feeding is unavailable. */
     public boolean canReceiveCareFood(){ return meal.canReceiveCareFood(); }
     public boolean canReceiveCareFood(ItemStack food){ return meal.canReceiveCareFood(food); }
-    public boolean hasUrgentNeed() { return nutrition < 30 || entity.family().stemFoodUrgent() || hasUrgentNonFoodNeed(); }
-    public boolean hasUrgentNonFoodNeed() { return energy < 25 || toiletPressure() >= 90 || entity.isInWaterOrBubble() || entity.isOnFire() || wetness > 40; }
+    public boolean hasUrgentNeed() { return hasUrgentNeedBesidesWet() || soaked(); }
+    /** The urgent needs a body cannot answer with a young in its hold. Soaked is none: it heads for a roof with the young it carries. */
+    public boolean hasUrgentNeedBesidesWet() { return nutrition < 30 || entity.family().stemFoodUrgent() || bodyNeedUrgent(); }
+    public boolean hasUrgentNonFoodNeed() { return bodyNeedUrgent() || soaked(); }
+    private boolean bodyNeedUrgent() { return energy < 25 || toiletPressure() >= 90 || entity.isInWaterOrBubble() || entity.isOnFire(); }
+    private boolean soaked() { return wetness > 40; }
     /** Thirst at the threshold the daytime plan drinks by (dryness 40 or something spicy in the mouth), and only with a free mouth and a drink really in reach. */
     private boolean mouthFree() { return entity.component(YukkuriComponents.MOUTH).freeForExternalWork(); }
     private boolean needsDrink() { return MouthGates.needsDrink(dryness >= THIRST_THRESHOLD || spicyTicks() > 0, mouthFree()); }

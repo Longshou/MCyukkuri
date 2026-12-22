@@ -106,8 +106,13 @@ public final class PresentationArbiter {
         return FaceRules.lead(e.visibleFace(face), gate, e.mind().mood(), e.level().getGameTime(), physical);
     }
 
-    /** Whether a beat opening on {@code face} could start now as authored, with no lead-in (a dance waits for its smile to be ready). */
+    /** Whether a beat opening on {@code face} could start now as authored, with no lead-in. */
     public boolean admits(String face) { return lead(face).isEmpty() && FaceRules.reaches(face, state.owner().mind().mood()); }
+
+    /** Whether a beat opening on {@code face} would show it from its first tick: admitted, and the face before it has read. */
+    public boolean ready(String face) {
+        return admits(face) && gate.floorServed(state.owner().visibleFace(face), state.owner().level().getGameTime());
+    }
 
     /** The gladdest face of a glad beat opening on {@code want} that this body admits now ({@link FaceRules#glad}); {@code want} itself when it admits it. */
     public String gladFace(String want) { return FaceRules.glad(want, this::admits); }

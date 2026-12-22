@@ -42,7 +42,8 @@ public final class Attach {
         return new AttachState.Free(body.isInWater());
     }
 
-    /** Re-derives the state after a transition, records the change, keeps the sync slot current, and nudges a body out of a block collision by at most {@link Motor#NUDGE_MAX}. */
+    /** Re-derives the state after a transition, records the change, keeps the sync slot current, and nudges a body out of a block collision by at most {@link Motor#NUDGE_MAX}.
+     *  A body taking off is left where its arc starts: the arc was admitted from there and already rises out of a sunk stand ({@link io.github.longshou.mcyukkuri.motor.geom.TakeoffLip}). */
     public static AttachState settle(YukkuriEntity body, String cause) {
         AttachState state = of(body);
         if (body == null || body.level().isClientSide) return state;
@@ -54,7 +55,7 @@ public final class Attach {
             driver.settled(text);
         }
         driver.syncAttach(state.kind());
-        if (!body.level().noCollision(body)) nudgeOut(body);
+        if (!(state instanceof AttachState.Airborne) && !body.level().noCollision(body)) nudgeOut(body);
         return state;
     }
 

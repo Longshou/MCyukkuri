@@ -49,6 +49,9 @@ public final class RumpDancer {
         return RumpDance.may(eagerness(e), facts(e, preemptsPlayfulSumo));
     }
 
+    /** Whether the dance's smile would show from its first tick (a dance with no turn before it opens straight on it). */
+    public static boolean smileReady(YukkuriEntity e) { return e.faceReady(danceFace()); }
+
     /** A shy one (timid and attached) dances only before someone it trusts. */
     public static boolean shy(YukkuriEntity e) { return e.life().personality().temperament().is(Gate.SHY_REFUSAL); }
 

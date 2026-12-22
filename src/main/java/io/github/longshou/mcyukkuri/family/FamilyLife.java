@@ -643,6 +643,11 @@ public final class FamilyLife {
     }
     /** A parent on her way to a child she searches for (the aquatic life does not set out under it); current family work only. */
     public boolean searchingChild() { return task==Task.SEARCH&&searchChild!=null; }
+    /** She would go now to a young that has strayed from her side and that she sees plainly: an outing that gathers it first answers the same worry. */
+    public boolean strayInSight() {
+        var stray=childSearchCandidate();
+        return stray!=null&&headcount().assess(stray.child()).sight()==Sight.Line.CLEAR&&!call.hearsColdCry(stray.child());
+    }
     boolean searchingFor(UUID id) { return searchingChild() && searchChild.equals(id); }
     /** Initial turn-and-look pause before walking for a child out of sight; the lost-child worry clock waits until she has looked around. */
     boolean checkingInitialSearch(UUID id) { return searchingFor(id) && taskTicks <= 80; }
@@ -2108,8 +2113,7 @@ public final class FamilyLife {
     public boolean withinFollowDistance(YukkuriEntity parent) {
         return withinFollowDistance(parent, gatherAt(parent));
     }
-    /** A parent between actions can supply its own meeting point even while the motor has no owner. */
-    public boolean withinFollowDistance(YukkuriEntity parent, Vec3 at) {
+    private boolean withinFollowDistance(YukkuriEntity parent, Vec3 at) {
         return at == null ? entity.distanceToSqr(parent) < familyRadiusSqr() : SurfaceApproach.arrived(entity, at);
     }
     private boolean parentGathering(YukkuriEntity parent) {
