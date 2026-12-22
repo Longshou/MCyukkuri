@@ -12,7 +12,7 @@ import org.joml.Vector3f;
 /**
  * How the parts that hang off the body give way to nearby walls. Wings and side locks turn about their roots by the least
  * angle that clears the faces, up to their limits. Segmented tails curl farther. Any remaining protrusion and every other
- * soft loose part are pressed onto the free side of the face; rigid headwear keeps its shape ({@link WallCut}, {@link BrimTip}).
+ * soft loose part are pressed onto the free side of the face; rigid headwear keeps its shape (the client cuts it at a wall; {@link BrimTip}).
  * Shared by the client and the offline preview.
  */
 public final class WallYield {

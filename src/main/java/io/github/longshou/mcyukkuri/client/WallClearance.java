@@ -11,7 +11,6 @@ import io.github.longshou.mcyukkuri.headwear.Headwear;
 import io.github.longshou.mcyukkuri.human.GarbageBinBlock;
 import io.github.longshou.mcyukkuri.pose.BrimTip;
 import io.github.longshou.mcyukkuri.pose.SnugglePose;
-import io.github.longshou.mcyukkuri.pose.WallCut;
 import io.github.longshou.mcyukkuri.pose.WallYield;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -288,7 +287,7 @@ final class WallClearance {
         @Override public VertexConsumer setNormal(float x, float y, float z) { source.setNormal(x, y, z); return this; }
     }
 
-    /** Collects each quad (its normal comes last) and passes on what is left of it in front of the walls. */
+    /** Collects each quad (its normal comes last) and passes on what the walls leave of it. */
     private final class Cut implements VertexConsumer {
         private final float[] quad = new float[4 * WallCut.STRIDE];
         private final WallCut.Sink sink = this::emit;

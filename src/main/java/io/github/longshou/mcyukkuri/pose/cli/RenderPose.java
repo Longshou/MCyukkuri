@@ -256,7 +256,7 @@ final class RenderPose implements Overlays.Contact {
             boolean isAcc=wantPaper&&accPrefixes.stream().anyMatch(origName::startsWith);
             boolean skipTent=origName.startsWith("face_")||origName.contains("puff");
             if (worn != null && replaced.stream().anyMatch(origName::startsWith)) continue;
-            // The wall itself hides what the game cuts off a rigid hat (WallCut).
+            // The wall itself hides what the game cuts off a rigid hat (client/WallCut).
             boolean pressed=loose&&!OfflineModel.group(origName).equals("hat");
             for(int i=start;i<end;i++){var p=skin(i);if(yield&&wallYield!=null)wallYield.apply(i,p);
                 if(layered&&rear!=null)rear.transformPosition(p);
