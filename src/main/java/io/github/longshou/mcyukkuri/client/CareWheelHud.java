@@ -123,14 +123,21 @@ final class CareWheelHud {
         }
     }
 
-    /** The server's answer fills the placeholder (the first wheel, or the next one after a navigation entry). */
+    /** Closes the awaiting wheel right away when its target disappeared before the server's answer arrived. */
+    static void closeIfAwaiting(int entityId) {
+        var hud = current;
+        if (hud != null && hud.awaiting() && hud.entityId == entityId) close();
+    }
+
+    /** The server's answer fills the placeholder matching this target (ignores stale answers from an earlier press). */
     static void answer(WheelPayload.Sync sync, Component target) {
         var hud = current;
-        if (hud == null || hud.mode != null) return;
+        if (hud == null || hud.mode != null || sync.entityId() != hud.entityId) return;
         hud.entityId = sync.entityId();
         hud.target = target;
         hud.mode = sync.snapshot().mode();
         hud.build(sync.snapshot());
+        hud.refreshHit();
     }
 
     private boolean awaiting() { return mode == null; }
@@ -196,7 +203,7 @@ final class CareWheelHud {
         double dx = mouse.xpos() - lastMouseX, dy = mouse.ypos() - lastMouseY;
         lastMouseX = mouse.xpos();
         lastMouseY = mouse.ypos();
-        if (!mouse.isMouseGrabbed()) return;
+        if (!mouse.isMouseGrabbed() || mc.getWindow().getScreenWidth() == 0) return;
         double toDesign = GAIN * mc.getWindow().getGuiScaledWidth() / mc.getWindow().getScreenWidth() / scale();
         px += dx * toDesign;
         py += dy * toDesign;
@@ -205,6 +212,10 @@ final class CareWheelHud {
             px *= max / length;
             py *= max / length;
         }
+        refreshHit();
+    }
+
+    private void refreshHit() {
         boolean twoRings = !awaiting() && mode.categories;
         hit = WheelGeometry.hit(px, py, sizes, open, twoRings);
         double r = Math.hypot(px, py);
@@ -229,6 +240,14 @@ final class CareWheelHud {
         if (mc.player == null || mc.level == null || mc.screen != null || !mc.isWindowActive()) {
             close();
             return;
+        }
+        // Close immediately if the target died or unloaded while the wheel was open.
+        if (hud.entityId != WheelService.NO_TARGET) {
+            var entity = mc.level.getEntity(hud.entityId);
+            if (entity == null || !entity.isAlive() || entity.isRemoved()) {
+                close();
+                return;
+            }
         }
         hud.age++;
         hud.movePointer();
@@ -257,7 +276,9 @@ final class CareWheelHud {
         if (slot.key().equals(WheelService.ROLL_CALL) || slot.key().equals(WheelService.YARD) || slot.key().startsWith(WheelService.PET_PREFIX)
                 || slot.key().equals(CareWheel.FULL_WHEEL)) {
             // The server answers with the next wheel: it shows at once and waits for the key to be pressed and released again.
-            int nextEntity = slot.key().equals(CareWheel.FULL_WHEEL) ? entityId : WheelService.NO_TARGET;
+            int nextEntity = slot.key().equals(CareWheel.FULL_WHEEL) ? entityId
+                    : slot.key().startsWith(WheelService.PET_PREFIX) ? Integer.parseInt(slot.key().substring(WheelService.PET_PREFIX.length()))
+                    : WheelService.NO_TARGET;
             current = new CareWheelHud(nextEntity, target);
             current.pressed = false;
         } else close(false);

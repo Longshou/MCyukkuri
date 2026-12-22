@@ -99,7 +99,8 @@ public final class WheelService {
         if (!own && !CareWheel.offers(role, key)) return false;
         return switch (key) {
             case "remove_badge" -> target.pet().visibleGrade() != BadgeGrade.NONE && (own || target.pet().collectible());
-            case "take_accessory" -> target.life().hasAccessory() || target.headwear().reassembling() || target.life().custody().junk() != null;
+            case "take_accessory" -> !target.operations().takingAccessory()
+                    && (target.life().hasAccessory() || target.headwear().reassembling() || target.life().custody().junk() != null);
             case "unwrap" -> own && target.pet().care().swaddled();
             case "ask_good", "question" -> own;
             case "adopt" -> target.status().identity().free();
@@ -287,9 +288,10 @@ public final class WheelService {
             GameplayLog.limited(target, "interaction", "wheel:" + key, 20, "wheel click rejected; player={} key={}", player.getUUID(), key);
             return;
         }
-        // The wheel the client shows may be stale (the pet started sulking or was picked up since): the new mode decides what is offered.
-        if (!CareWheel.offers(mode(player, target), key)) {
-            InteractionDispatch.refuse(player, target, key, "busy");
+        // The wheel the client shows may be stale (the pet started sulking, walked out of reach, or was picked up since): the new mode decides what is offered.
+        var nowMode = mode(player, target);
+        if (!CareWheel.offers(nowMode, key)) {
+            InteractionDispatch.refuse(player, target, key, nowMode == CareWheel.Mode.DISTANT ? "range" : "busy");
             return;
         }
         String reason = InteractionDispatch.refusal(player, target, action);

@@ -84,12 +84,15 @@ final class CareWheelClient {
         }
     }
 
-    /** The server's answer: fills the wheel that is waiting for it (none if the key has been let go since). */
+    /** The server's answer: fills the wheel that is waiting for it (none if the key has been let go or the target vanished since). */
     private static void answer(WheelPayload.Sync sync) {
         var level = Minecraft.getInstance().level;
         if (level == null) return;
         var entity = sync.entityId() == WheelService.NO_TARGET ? null : level.getEntity(sync.entityId());
-        if (sync.entityId() != WheelService.NO_TARGET && entity == null) return;
+        if (sync.entityId() != WheelService.NO_TARGET && (entity == null || !entity.isAlive() || entity.isRemoved())) {
+            CareWheelHud.closeIfAwaiting(sync.entityId());
+            return;
+        }
         CareWheelHud.answer(sync, entity == null ? Component.empty() : entity.getDisplayName());
     }
 
