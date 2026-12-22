@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
@@ -166,9 +167,10 @@ public final class GroupPits {
         return null;
     }
 
-    /** Another body is standing on that bank cell. */
+    /** It sees another body standing on that bank cell. */
     public static boolean taken(YukkuriEntity entity, BlockPos stand) {
-        return Encounter.standingOccupant(entity, Vec3.atBottomCenterOf(stand)) != null;
+        var other = Encounter.standingOccupant(entity, Vec3.atBottomCenterOf(stand));
+        return other != null && Senses.sees(entity, other);
     }
 
     /** Closest dry rim cell above and beside {@code pit}, outside the dip footprint. */
