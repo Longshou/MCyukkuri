@@ -514582,7 +514582,7 @@
     "events": [
       "beg_chase"
     ],
-    "ticks": 83,
+    "ticks": 87,
     "sound": "voice.original.marisa.juvenile.pl2_beg_chase_plain",
     "variant": "plain"
   },
