@@ -4060,7 +4060,9 @@ add('pet_ladder', 'house', '三问逐级施压：紧张累积', '三问逐级施
         *(cmd for n in _LAD_PETS for cmd in (*own(n), home(n, 0, -4)))], env=DAY, vantage=(0, 4),
     smoke=dict(ticks=1780, commands=_ladder_cmds_list, verify=_ladder_check,
                expect=[r'\[interrogation\][^\n]*step=1 kind=ASK guilty=true', r'\[interrogation\][^\n]*step=3 kind=QUESTION guilty=true'],
-               forbid=[r'\[interrogation\][^\n]*guilty=false']))
+               forbid=[r'\[interrogation\][^\n]*guilty=false',
+                       # One owner's pets share the yard: none guards the spot she stands on against another.
+                       r'\[home-claim\][^\n]*territory (?:warn|puff|chase) ']))
 
 _LADI_PETS = ('ladi_bold', 'ladi_timid')
 _LADI_STEPS = [*_LAD_STEPS, (450, 'question')]

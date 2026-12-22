@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.perception.Senses;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -68,12 +69,15 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 public final class PetLife {
     private static final int OWNER_SAMPLE = 10, OWNER_ABSENCE = 600, OWNER_WELCOME = 600;
     private static final int VIGIL_TICKS = 24000;
-    private static final double OWNER_SIGHT_SQ = 12 * 12;
+    private static final double OWNER_SIGHT = 12, OWNER_SIGHT_SQ = OWNER_SIGHT * OWNER_SIGHT;
     public interface Director { void tick(YukkuriEntity animal); default void stop(YukkuriEntity animal) {} }
     private final YukkuriEntity animal;
     private final List<ExamRecord> history = new ArrayList<>();
     // Shop matchmaking only: the paired partner and the end of the one-day permit.
     private final Map<UUID, Long> permits = new HashMap<>();
+    // Pets seen living here with this keeper (see housemate()).
+    private final Set<UUID> housemates = new HashSet<>();
+    private UUID housematesKeeper;
     private BadgeGrade grade = BadgeGrade.NONE;
     private boolean worn = true;
     private long issuedAt;
@@ -127,6 +131,30 @@ public final class PetLife {
     public boolean owned(Player p) { return ownedBy(p.getUUID()); }
     public boolean near(Player p) {
         return !animal.level().isClientSide && p != null && InteractionDispatch.reachRefusal(p,animal,8)==null;
+    }
+
+    /**
+     * Whether she takes {@code peer} for one she lives with: she has seen it here with her own keeper (remembered while the keeper
+     * stays the same), or sees that now. Territory is never guarded against a housemate; a pet she has not yet seen so is a stranger.
+     */
+    public boolean housemate(YukkuriEntity peer) {
+        if (!isPet() || owner() == null) return false;
+        return owner().equals(housematesKeeper) && housemates.contains(peer.getUUID()) || seesKept(presentOwner(), peer);
+    }
+    private boolean seesKept(LivingEntity keeper, YukkuriEntity peer) {
+        return keeper != null && seesReturningOwner(keeper) && peer.pet().isPet() && peer.pet().nearReturningOwner(keeper)
+                && Senses.sees(animal, peer);
+    }
+    private void noteHousemates(LivingEntity keeper) {
+        if (!keeper.getUUID().equals(housematesKeeper)) {
+            housemates.clear();
+            housematesKeeper = keeper.getUUID();
+        }
+        for (var peer : animal.level().getEntitiesOfClass(YukkuriEntity.class, animal.getBoundingBox().inflate(OWNER_SIGHT),
+                peer -> peer != animal && !housemates.contains(peer.getUUID()) && seesKept(keeper, peer))) {
+            housemates.add(peer.getUUID());
+            GameplayLog.event(animal, "home-claim", "housemate known peer={} keeper={}", peer.getUUID(), housematesKeeper);
+        }
     }
 
     // grade
@@ -478,6 +506,7 @@ public final class PetLife {
         if (animal.tickCount % OWNER_SAMPLE == 1) {
             var person = presentOwner();
             if (person != null && seesReturningOwner(person)) {
+                noteHousemates(person);
                 ownerAbsence = ownerAbsence >= OWNER_ABSENCE ? -OWNER_WELCOME : Math.min(0, ownerAbsence + OWNER_SAMPLE);
             } else {
                 ownerAbsence = Math.min(OWNER_ABSENCE, Math.max(0, ownerAbsence) + OWNER_SAMPLE);
@@ -858,6 +887,12 @@ public final class PetLife {
         var learned = new ListTag();
         for (var brood : learnedDiscoveries) learned.add(NbtUtils.createUUID(brood));
         tag.put("LearnedDiscoveries", learned);
+        if (housematesKeeper != null) {
+            tag.putUUID("HousematesKeeper", housematesKeeper);
+            var known = new ListTag();
+            for (var id : housemates) known.add(NbtUtils.createUUID(id));
+            tag.put("Housemates", known);
+        }
         tag.put("Conscience", conscience.save());
         tag.putInt("Cooldown", cooldown); tag.putInt("LessonsToday",
                 lessons.today()); tag.putInt("LessonDayClock", lessons.dayClock());
@@ -871,6 +906,9 @@ public final class PetLife {
         discovery = new Discovery();
         learnedDiscoveries.clear();
         for (var brood : tag.getList("LearnedDiscoveries", 11)) learnedDiscoveries.add(NbtUtils.loadUUID(brood));
+        housematesKeeper = tag.hasUUID("HousematesKeeper") ? tag.getUUID("HousematesKeeper") : null;
+        housemates.clear();
+        for (var id : tag.getList("Housemates", 11)) housemates.add(NbtUtils.loadUUID(id));
         grade = BadgeGrade.of(tag.getInt("Grade")); worn = !tag.contains("Worn") || tag.getBoolean("Worn");
         issuedAt = tag.getLong("IssuedAt"); source = Math.clamp(tag.getInt("Source"), 0, ExamSession.CERTIFY);
         cooldown = Math.clamp(tag.getInt("Cooldown"), 0, 72000);

@@ -142,7 +142,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
             if (!Senses.sees(body, peer)) return false;
             if (peer.profile().dangerToYukkuri() || peer.isPassenger() || !Recognition.recognizes(body, peer)
                     || Bonds.careOrMate(body, peer) || Bonds.sameGroupId(body, peer)
-                    || FamilyNest.sameNest(body, peer) || SocialDisposition.caringContact(body, peer)) return false;
+                    || FamilyNest.sameNest(body, peer) || SocialDisposition.caringContact(body, peer) || body.pet().housemate(peer)) return false;
             var den = body.habitat().shelter();
             var claim = HomeClaim.of(body);
             if (den != null && den.owns(peer.getUUID()) || claim != null && claim.members.contains(peer.getUUID())) return false;
