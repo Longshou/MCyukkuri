@@ -68,7 +68,8 @@ public final class ExamSession {
     private int phaseTicks;
     private BlockPos approachTarget;
     private UUID sayCard, nameCard;
-    private boolean passed;
+    private boolean passed, introduced;
+    private int introducedAt;
 
     private ExamSession(HumanNpc examiner, Player owner, YukkuriEntity candidate, TownMarkers.BadgeCounter counter) {
         this.level = (ServerLevel) examiner.level();
@@ -248,9 +249,13 @@ public final class ExamSession {
                     interrupt("disqualified");
                     return;
                 }
-                if (phaseTicks == 20) introduce();
+                if (!introduced && phaseTicks >= 20 && (candidate.quiet() || phaseTicks >= 100)) {
+                    introduce();
+                    introduced = true;
+                    introducedAt = phaseTicks;
+                }
                 if (phaseTicks == 40) examiner.swing(InteractionHand.MAIN_HAND);
-                if (phaseTicks == LOOK_TICKS) {
+                if (introduced && phaseTicks >= Math.max(LOOK_TICKS, introducedAt + 40)) {
                     if (candidate.pet().talent() >= BadgeRequirements.TALENT) say(owner, "exam.mcyukkuri.say.talent");
                     next(Phase.VERDICT);
                 }

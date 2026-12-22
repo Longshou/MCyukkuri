@@ -49,12 +49,11 @@ public final class HouseCrawlControl extends MoveControl {
         super.tick();
         speedModifier = requested;
         // Low rims (nests) are crossed by ordinary step-up collision; vanilla would jump on every tick inside them.
-        if (moving && operation == Operation.JUMPING && !Double.isNaN(footTop) && !blockedByHigherTarget) {
-            double rise = footTop - entity.getY();
-            if (rise > 0 && rise <= entity.maxUpStep()) {
-                operation = Operation.WAIT;
-                if (entity.getJumpControl() instanceof YukkuriJumpControl jump) jump.cancel();
-            }
+        // A direct Motor.step (requested == 0) drives horizontal motion itself and must not trigger vanilla's tall-shape jump (e.g. a waterer jar).
+        if (moving && operation == Operation.JUMPING && !blockedByHigherTarget
+                && (requested == 0 || (!Double.isNaN(footTop) && footTop - entity.getY() > 0 && footTop - entity.getY() <= entity.maxUpStep()))) {
+            operation = Operation.WAIT;
+            if (entity.getJumpControl() instanceof YukkuriJumpControl jump) jump.cancel();
         }
         boolean crawl = wanted && operation != Operation.JUMPING && entity.onGround()
                 && entity.canCrawlNow()

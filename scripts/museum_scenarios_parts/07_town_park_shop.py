@@ -210,7 +210,7 @@ add('park_trampoline_contrast', 'park', '蹦床对照：轻巧胆大与沉重胆
                      self_control=95, adult_scale=.85, nutrition=95, energy=100, yaw=-45, label='轻巧胆大魔理沙',
                      extra='YukkuriDailyLife:{Boredom:98,Affection:20}'),
         street_trial('park_trampoline_contrast', 'reimu', -4, -1, 'tramp_timid', boldness=10, intelligence=15,
-                     self_control=95, adult_scale=1.2, nutrition=95, energy=55, yaw=-75, label='沉重胆小灵梦',
+                     friendliness=40, self_control=95, adult_scale=1.2, nutrition=95, energy=55, yaw=-75, label='沉重胆小灵梦',
                      extra='YukkuriDailyLife:{Boredom:95,Affection:20}'),
         home('tramp_bold', -5, -5), home('tramp_timid', -6, -2),
     ], env=DAY, spot='trampoline', vantage=(-1, 5, -165, 14),
@@ -913,7 +913,8 @@ add('shop_kin_room', 'shop', '同窝兄弟：护盆、等候和相邻的窝',
         *[shop_animal('reimu', x, z, name) for name, x, z, _, _ in _kin_room],
         *[command for name, _, _, x, z in _kin_room for command in (
             f'tp {sel(name)} ~{x} ~2 ~{z} 180 0', set_status(name, 'growth.age_ticks', 148000),
-            set_status(name, 'needs.dryness', 55), set_status(name, 'needs.nutrition', 35),
+            # NeedDesire.drink(55, true) = 68.5 > NeedDesire.meal(55) = 59.7, so both drink (and guard the waterer) before eating.
+            set_status(name, 'needs.dryness', 55), set_status(name, 'needs.nutrition', 55),
         )],
         f'data merge block {YARD_WATER} {{Water:2}}',
         f'data merge block {YARD_BOWL} {{Items:[{{Slot:0b,id:"mcyukkuri:oil_grain_regular",count:4}}]}}',

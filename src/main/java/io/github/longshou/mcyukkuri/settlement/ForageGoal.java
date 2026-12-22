@@ -60,7 +60,7 @@ public final class ForageGoal extends DriveGoal {
     private BlockPos stalledPlant;
     private boolean running;
     private int elapsed;
-    private long scanAfter;
+    private long scanAfter, bitePauseUntil;
     /** Ticks spent waiting at a food holder's hand that cannot be asked (counted in the 10-tick attend steps). */
     private int parked;
     /** Until this game time a stray that gave up waiting at a hand ignores hands (and the pull toward them). */
@@ -99,6 +99,8 @@ public final class ForageGoal extends DriveGoal {
     /** Stay at mouth contact for an edible serving while the donor presents it. */
     public void pauseForBite(ItemStack serving) {
         if (running && entity.life().acceptsFood(serving) && !entity.status().reactions().threat().responding()) {
+            bitePauseUntil = entity.level().getGameTime() + 2;
+            targetWalk.stop();
             SurfaceApproach.halt(entity);
         }
     }
@@ -369,6 +371,10 @@ public final class ForageGoal extends DriveGoal {
         return running && stillValid() ? Step.RUNNING : Step.DONE;
     }
     private void stepBody() {
+        if (entity.level().getGameTime() < bitePauseUntil) {
+            SurfaceApproach.halt(entity);
+            return;
+        }
         if (target != null && (!edible(target) || ForageThreat.threatZone(entity, target))) {
             target = null;
             targetWalk.stop();
@@ -452,6 +458,7 @@ public final class ForageGoal extends DriveGoal {
         targetWalk.stop();
         holderWalk.stop(); holderWalking = false;
         running = false; searchSpot = null; scanMissed = false; attendingHolder = false; faceHold.reset();
+        bitePauseUntil = 0;
         target = null; entity.getNavigation().stop();
     }
 }

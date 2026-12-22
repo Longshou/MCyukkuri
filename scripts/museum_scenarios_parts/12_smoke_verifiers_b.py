@@ -98,8 +98,9 @@ _smoke('feed_wild', 400, [
     rf'\[npc-care\][^\n]* action=street_pet target={_empty} food=0\b',
     rf'\[meal\][^\n]* uuid={_fed}[^\n]* swallowed item=[^\n]*oil_grain_regular',
 ])
+# Presentation P3 (1db5ea525f) and P6 (010e3d61e9) moved street_warning_seen to sad.street_warning band=wary (face=side_teary).
 _smoke('oniisan_prey', 220, [rf'\[npc-care\][^\n]* action=street_warn target={_free}\b',
-                            rf'\[npc-care\][^\n]* uuid={_free}\b[^\n]* action=street_warning_seen [^\n]*face=teary\b'],
+                            rf'\[npc-care\][^\n]* uuid={_free}\b[^\n]* action=street_warning_seen [^\n]*face=side_teary\b'],
        [rf'\[npc-care\][^\n]* action=street_(chase|kick) target={_free}\b',
         rf'\[body\][^\n]* uuid={_free}\b[^\n]* accepted damage'],
        readout=_street_health_reads('street_free'))
@@ -238,10 +239,11 @@ _smoke('counter_shoo', 750, [
 ], forbid=[rf'\[body\][^\n]* uuid={_counter_beggar}\b[^\n]* accepted damage',
            rf'\[forage\][^\n]* uuid={_counter_beggar}\b[^\n]* stall pickup'],
     readout=[command for _, command in _counter_rows] + _street_health_reads('counter_stray') + [
-        f'data get entity {_counter_stray} YukkuriLife.AvoidedField', f'data get entity {_counter_stray} YukkuriLife.AvoidFieldUntil'])
+        f'data get entity {_counter_stray} YukkuriLife.AvoidedFields'])
+# Commit 4e0767a4e3 replaced AvoidedField/AvoidFieldUntil with the AvoidedFields list of {Site, Until}.
 next(s for s in S if s.id == 'counter_shoo').smoke['commands'] = [
     (705, f'execute positioned ~0.5 ~ ~-0.5 if entity @e[tag={tag("counter_stray")},distance=3..,limit=1] '
-          f'if data entity {_counter_stray} {{YukkuriLife:{{AvoidedField:{_yard_pos(0, -1)}L}}}} '
+          f'if data entity {_counter_stray} {{YukkuriLife:{{AvoidedFields:[{{Site:{_yard_pos(0, -1)}L}}]}}}} '
           f'positioned ~-0.5 ~ ~0.5 if data block {_counter_bread_crate} {{Items:[{{Slot:0b,id:"minecraft:bread",count:3}},'
           f'{{Slot:1b,id:"minecraft:bread",count:2}}]}} unless data block {_counter_bread_crate} Items[2] run say MCYCOUNTER_RETREATED'),
 ]
@@ -818,9 +820,11 @@ next(s for s in S if s.id == _RING).smoke = dict(ticks=5400, verify=_ring_stray_
 ])
 
 
-def _confiscate_fates(window):
+def _confiscate_fates(window, trace):
     # Face consolidation v2 (ce1f3d7af) renamed the owner chain's expressive faces: the timid stray's grief is
     # open_cry and the bold stray's closing sulk is angry_stare, so the old cry/angry expectations no longer exist.
+    # A mood-crossing lead-in (59ca8e11e0, e.g. confused_small -> teary) may open a beat before its target face is shown,
+    # so accept the beat when its expected face is logged immediately or appears in trace before the next beat.
     expected = {
         'conf_proud': ('proud', 'surprise', 'puff_open', 'pursed'),
         'conf_attached': ('attached', 'surprise', 'teary', 'ashamed'),
@@ -828,17 +832,26 @@ def _confiscate_fates(window):
         'conf_stray_bold': ('stray_cling', 'surprise', 'puff_open', 'angry_stare'),
         'conf_stray_timid': ('stray_run', 'surprise', 'open_cry', 'afraid'),
     }
+    frames = [json.loads(line.split('[trace] ', 1)[1]) for line in trace]
     for name, (style, f1, f2, f3) in expected.items():
         actor = _uuid_text(_CONF, name)
+        hits = []
         for beat, want in (('confiscate_cause', f1), ('confiscate_react', f2), ('confiscate_end', f3)):
-            m = re.search(rf'\[badge\][^\n]*uuid={actor} [^\n]*beat={beat} face=(\S+) line=(\S+) clip=(\S+) style={style}\b', window)
+            m = re.search(rf'\[badge\][^\n]*uuid={actor} t=(\d+)[^\n]*beat={beat} face=(\S+) line=(\S+) clip=(\S+) style={style}\b', window)
             if not m:
                 return f'{name} missing {beat} for style={style}'
-            if m[1] != want:
-                return f'{name} {beat} showed face={m[1]} (expected {want})'
+            hits.append((beat, int(m[1]), m[2], want))
+        for i, (beat, t0, face, want) in enumerate(hits):
+            if face == want:
+                continue
+            t1 = hits[i + 1][1] if i + 1 < len(hits) else t0 + 80
+            shown = [row['st']['expression'] for row in frames
+                     if row['k'] == 'st' and row['u'] == actor and t0 <= row['t'] < t1 and 'expression' in row['st']]
+            if want not in shown:
+                return f'{name} {beat} showed face={face} (expected {want}; trace={shown})'
 
 
-next(s for s in S if s.id == _CONF).smoke = dict(ticks=600, verify=_confiscate_fates, commands=[
+next(s for s in S if s.id == _CONF).smoke = dict(ticks=600, verify=_confiscate_fates, verify_trace=True, commands=[
     (10, 'yukkuri scenario tool_operator enter'),
     (40, f'yukkuri scenario care_click {sel("conf_proud")} confiscate_badge_own'),
     (120, f'yukkuri scenario care_click {sel("conf_attached")} confiscate_badge_own'),
