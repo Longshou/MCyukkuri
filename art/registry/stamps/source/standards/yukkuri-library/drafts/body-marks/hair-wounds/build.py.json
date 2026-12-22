@@ -4,7 +4,7 @@
   "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py",
   "args": [],
   "code": {
-    "preview/review/pose.js": "def13632c78e20fa119fb6c0c7e74f06abd18c02",
+    "preview/review/pose.js": "354abb530e0b584f6cf026f1e75d8fddcb546ed3",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "41c4e956fb9137b8ef6da189d0c71c5173fb86b7",
@@ -81,12 +81,12 @@
   "reads": {
     "buckets": {
       "scripts/": "3d9046cc3a7bd22141f6a0d1a3ad7871b3ace465d793f1ca4056f3b5f64ae00b",
-      "src/main/java/io/github/longshou/": "77765e49fe109c6bc037f18cf64fe4c69dd264286bd13caa4400e532e81b2656",
+      "src/main/java/io/github/longshou/": "b7fadf05bd44f9c63326e4d87c09f502c77d6a8f198ccd2ff9196acdcbe86618",
       "wiki/art-references/ehentai/images/EH16/": "c7d56a790cd4253535ef4708bc866988bfd20bb11241ee6511fe4105d3de626d"
     }
   },
   "listed": {
-    "src/main/java/io/github/longshou/mcyukkuri/pose": "242f75351638",
+    "src/main/java/io/github/longshou/mcyukkuri/pose": "94c4e1ab4826",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "43c561c9b2ae",
@@ -107,8 +107,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "7656b7f4da416cb3e2c051b7a82134b320770f6b",
-    "inputs_digest": "d1819a09376399b2b663213c4b46c78474ce861941f7af674ddc8d92f0f72cbf",
+    "blob": "76e6ac17f53298df0b0d4bfcbf9ec05d8e417853",
+    "inputs_digest": "a9b43e6991bd1c8eba941fe000afd7351a60424b47262da7358d9b88aa2ba2e9",
     "outputs_digest": "dcf967bde78946e2f3d5b5b6659554cf5b4479184e710cf4eebcf09df7cb7dcb"
   }
 }
