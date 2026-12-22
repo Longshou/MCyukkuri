@@ -618,7 +618,7 @@ public final class YukkuriLife {
     private NestComfort.Read bedRead;
     public NestComfort.Read bedRead() { return bedRead; }
     /** The last bed it looked over on lying down, and whether it refused it then (NestComfort.settle). Not saved. */
-    private record BedLook(BlockPos bed, int grade, long tick, boolean refused) {}
+    private record BedLook(BlockPos bed, int grade, long tick, int delay, boolean refused) {}
     private BedLook bedLook;
     /** A look this recent is not repeated when it lies down again (woken and back, a nap after the night). */
     private static final int BED_LOOK_MEMORY = 6000;
@@ -1912,7 +1912,10 @@ public final class YukkuriLife {
                 && dryStand(entity.blockPosition()) && !level().isRainingAt(entity.blockPosition());
         boolean restShort = bedRefused && (!shared || nestOccupancy == Occupancy.OUTSIDE)
                 && SurfaceApproach.supportedGround(entity, entity.position()) && !level().isRainingAt(entity.blockPosition());
-        if (targetBlock != null && !dependentAtHome && settleIntoBed()) return false;
+        if (targetBlock != null && !dependentAtHome && settleIntoBed()) {
+            if (targetBlock == null) return false;
+            task = Task.HOME; pursuitTicks = 0; return true;
+        }
         boolean shelteredPerch = homeProvider() == HomeProvider.PREDATOR && targetBlock == null && canFatigueRest();
         if (!quietSite(entity.blockPosition())) return false;
         // A hungry hunter too spent to pounce lies down on dry open ground, no roof or home needed (PredatorLife#spent).
@@ -2025,8 +2028,9 @@ public final class YukkuriLife {
     }
 
     /**
-     * Lying down in its own graded bed it first looks it over (NestComfort.settle): true while that reaction plays or after it
-     * refused the bed, so it stays up for now (restWait); the next look after a refusal gives in. A recent look is not repeated.
+     * Lying down in its own graded bed it first looks it over (NestComfort.settle): true while that reaction plays, the body
+     * staying in the bed and lying down after it, or when it refused the bed and stays up for now (restWait); the next look
+     * after a refusal gives in. A recent look is not repeated.
      */
     private boolean settleIntoBed() {
         var bed = FamilyNest.care(entity);
@@ -2034,13 +2038,11 @@ public final class YukkuriLife {
         long now = level().getGameTime();
         boolean recent = bedLook != null && bedLook.bed().equals(bed.getBlockPos())
                 && bedLook.grade() == bed.grade() && now - bedLook.tick() < BED_LOOK_MEMORY;
-        if (recent && !bedLook.refused()) return false;
+        if (recent && !bedLook.refused()) return now - bedLook.tick() < bedLook.delay();
         var look = NestComfort.settle(entity, bed, recent, energy);
-        bedLook = new BedLook(bed.getBlockPos(), bed.grade(), now, look.refused());
-        if (look.delay() == 0) return false;
-        restWait = look.delay();
-        targetBlock = null;
-        return true;
+        bedLook = new BedLook(bed.getBlockPos(), bed.grade(), now, look.delay(), look.refused());
+        if (look.refused()) { restWait = look.delay(); targetBlock = null; }
+        return look.delay() > 0;
     }
     /** Unmet needs are not prohibitions on food: only an executable higher-priority plan takes over. */
     private boolean planWinterPriority() {
@@ -2315,7 +2317,8 @@ public final class YukkuriLife {
                     if (wantsOrdinarySleep()) {
                         if (planBedClaim(penned(), true)) return;
                         // Arrived to sleep: it looks its own bed over first (it may stay up a while, see settleIntoBed).
-                        if (settleIntoBed()) { task = Task.NONE; planWait = 0; } else { task = Task.SLEEP; resetSleep(); }
+                        if (!settleIntoBed()) { task = Task.SLEEP; resetSleep(); }
+                        else if (targetBlock == null) { task = Task.NONE; planWait = 0; }
                     }
                     // Awake arrival ends the trip, even while rain continues above the roof.
                     else { task = Task.NONE; targetBlock = null; planWait = 0; }

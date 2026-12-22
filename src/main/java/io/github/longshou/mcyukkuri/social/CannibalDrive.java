@@ -245,8 +245,9 @@ record CannibalDrive(double score, double threshold) {
     static final double WILL_BASE = 50;
     /** A gift of its parent's body that it may eat, for a child beside it (an urgent response). */
     static final double OFFERED_STRENGTH = 90;
-    /** A kin that could not bring itself to guard only stares at the eater: a mild want any real need outbids. */
-    static final double WITNESS_STRENGTH = 45;
+    /** A kin that could not bring itself to guard only stares at the eater: above the small reactions to the eater itself (a snub at its
+     *  dirt, about 50), below a pressing need. */
+    static final double WITNESS_STRENGTH = 55;
 
     /** The want of a willing drive: {@link #WILL_BASE} plus how far its score clears its threshold, within 50-100; 0 when it is not willing. */
     double strength() { return willing() ? Math.clamp(WILL_BASE + (score - threshold), WILL_BASE, 100) : 0; }

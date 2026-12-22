@@ -458,7 +458,7 @@ public final class ForageGoal extends DriveGoal {
         } else {
             Vec3 stand = Vec3.atBottomCenterOf(target);
             var move = targetWalk.tick("forage_plant", entity, stand, searchSpeed(),
-                    level().getGameTime() + 120, () -> entity.distanceToSqr(stand) < 1);
+                    level().getGameTime() + 400, () -> entity.distanceToSqr(stand) < 1);
             if (move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST) {
                 GameplayLog.limited(entity, "forage", "blocked_food", 200, "food path blocked target={} stalled={}", target, move);
                 stalledPlant = target;

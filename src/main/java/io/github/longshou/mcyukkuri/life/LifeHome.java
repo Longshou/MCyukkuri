@@ -220,7 +220,7 @@ final class LifeHome {
             if (!naturalHome) o.homeProvider().lostHome(o.entity(), home.pos());
             releaseHome();
         }
-        if (o.entity().habitat().roaming() || o.entity().mind().feeling().mourning() || o.entity().outing().onOuting()) return false;
+        if (o.entity().habitat().roaming() || o.entity().habitat().digging() || o.entity().mind().feeling().mourning() || o.entity().outing().onOuting()) return false;
         var search=o.homeProvider().findHome(o.entity());
         if(search==HomeProvider.SearchResult.DEFERRED)return true;
         if(search==HomeProvider.SearchResult.FOUND)return false;

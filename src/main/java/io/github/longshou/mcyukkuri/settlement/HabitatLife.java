@@ -244,6 +244,8 @@ public final class HabitatLife {
     public int digProgress() { return homes.digProgress(); }
     /** Whether this resident is the one running a household move (its mate does not start another). */
     boolean relocating() { return homes.relocationPending(); }
+    /** Scraping out a hollow right now: it is not found as a home until the dig itself ends or is left. */
+    public boolean digging() { return task==Task.DIG; }
     public boolean movingHome() { return task==Task.RELOCATE; }
     /** Members of this individual's household that need a place: itself, its partner and its young. */
     public int householdNeed() {

@@ -24,7 +24,6 @@ import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.GoTo;
-import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
@@ -548,13 +547,9 @@ public final class AgitationLife {
         }
         if (entity.hasLineOfSight(target)) {
             lostSightTicks = 0;
-            var walk = hunt.tick("hunt_rear", entity, rear, 1.7, entity.level().getGameTime() + APPROACH_LIMIT - phaseTicks,
+            hunt.tick("hunt_rear", entity, rear, 1.7, entity.level().getGameTime() + APPROACH_LIMIT - phaseTicks,
                     () -> candidate.withinReach(entity), target);
-            if (walk != IntentRunner.Result.RUNNING && walk != IntentRunner.Result.DONE) {
-                giveUpHunt("追击路径失败，未接触");
-                enter(Phase.RECOVER);
-                return;
-            }
+            // No way round behind it just now (cornered prey): the walk reopens when either body moves; the stall count ends a hunt that stays shut.
         } else {
             hunt.stop();
             entity.getNavigation().stop();
