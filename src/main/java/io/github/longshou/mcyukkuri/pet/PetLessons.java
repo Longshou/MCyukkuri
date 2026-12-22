@@ -110,7 +110,10 @@ public final class PetLessons {
     }
     /** Preview stays side-effect free. */
     public String refusal(Player player, Ability skill) {
-        if (animal.isPanicking() || animal.life().personality().fear(player.getUUID()) >= BondLevels.SOCIAL_FEAR_LIMIT) return "scared";
+        boolean tooScared = animal.pet().ownedBy(player.getUUID())
+                ? io.github.longshou.mcyukkuri.social.SocialDisposition.ownerDread(animal, player.getUUID()) >= io.github.longshou.mcyukkuri.social.OwnerFear.PLEAD_DREAD
+                : animal.life().personality().fear(player.getUUID()) >= BondLevels.SOCIAL_FEAR_LIMIT;
+        if (animal.isPanicking() || tooScared) return "scared";
         if (!animal.childhood().canLearn() || !animal.subspecies().acceptsLesson(player.getUUID())) return "distracted";
         if (animal.life().nutrition() < 30) return "hungry";
         if (animal.life().energy() < 25 || animal.life().isSleeping()) return "tired";

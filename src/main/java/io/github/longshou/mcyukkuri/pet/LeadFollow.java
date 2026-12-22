@@ -332,7 +332,10 @@ public final class LeadFollow extends DriveGoal {
 
     private boolean scared(Player holder) {
         var personality = animal.life().personality();
-        return personality.temperament().is(Gate.TIMID) || personality.fear(holder.getUUID()) >= 50;
+        if (personality.temperament().is(Gate.TIMID)) return true;
+        if (animal.pet().ownedBy(holder.getUUID()))
+            return io.github.longshou.mcyukkuri.social.SocialDisposition.ownerDread(animal, holder.getUUID()) >= io.github.longshou.mcyukkuri.social.OwnerFear.SHRINK_DREAD;
+        return personality.fear(holder.getUUID()) >= 50;
     }
 
     /** The owner's way turned beside its pet: the pet waits for it or wanders a few steps along its old line, by its will. */

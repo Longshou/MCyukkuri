@@ -386,8 +386,10 @@ public final class YukkuriSocial implements MotorOwner {
         boolean applied = factor > 0;
         if(gentle&&applied)entity.dailyLife().comfort(Math.round(5 * factor));
         stop();
-        // A pet that dreads its owner shrinks where it stands; one that does not goes through the ordinary human contact (a sullen retreat).
-        double dread = gentle ? 0 : SocialDisposition.ownerDread(entity, player.getUUID());
+        // A pet that dreads its owner shrinks where it stands; on gentle touch, a torn or broken pet answers by its owner stance.
+        double ownerDread = SocialDisposition.ownerDread(entity, player.getUUID());
+        var ownerStance = entity.pet().ownedBy(player.getUUID()) ? SocialDisposition.ownerStance(entity, player.getUUID()) : null;
+        double dread = gentle ? 0 : ownerDread;
         boolean cowers = dread >= OwnerFear.SHRINK_DREAD;
         entity.getLookControl().setLookAt(player, 30, 30);
         if (applied) {
@@ -399,6 +401,14 @@ public final class YukkuriSocial implements MotorOwner {
             boolean plead = dread >= OwnerFear.PLEAD_DREAD;
             Performances.play(entity, "sad.scolded_cower", Facts.of("scolded").band(plead ? "plead" : "tremble"));
             GameplayLog.event(entity, "social", "scold cower owner={} dread={} response={}", player.getUUID(), dread, plead ? "plead" : "tremble");
+        } else if (gentle && ownerStance == OwnerFear.Stance.BROKEN) {
+            entity.showReaction(YukkuriAction.COWER, "teary_frown", "gentle_owner_flinch", 45, FaceRules.Tier.MEDIUM, player);
+            GameplayLog.event(entity, "social", "gentle owner={} dread={} torn={} stance=broken", player.getUUID(),
+                    Math.round(ownerDread * 100) / 100.0, Math.round(SocialDisposition.ownerTorn(entity, player.getUUID()) * 100) / 100.0);
+        } else if (gentle && ownerStance == OwnerFear.Stance.TORN) {
+            entity.showReaction(YukkuriAction.SHY, "teary_smile", "gentle_owner_torn", 45, FaceRules.Tier.MEDIUM, player);
+            GameplayLog.event(entity, "social", "gentle owner={} dread={} torn={} stance=torn", player.getUUID(),
+                    Math.round(ownerDread * 100) / 100.0, Math.round(SocialDisposition.ownerTorn(entity, player.getUUID()) * 100) / 100.0);
         } else if (gentle || !entity.life().justWoken()) {
             if (gentle) Performances.play(entity, "joy.human_gentle", Facts.of("gentle"));
             else Performances.play(entity, "fear.scolded_startle", Facts.of("scolded"));
@@ -616,8 +626,11 @@ public final class YukkuriSocial implements MotorOwner {
             duration = welcomeTravelBudget(distance, returnClip.equals("joy_jump") ? ownerNuzzleReach() : HUMAN_CONTACT);
             GameplayLog.event(entity, "pet", "owner return approach owner={} clip={} distance={} budget={}",
                     returning.getUUID(), returnClip, distance, duration);
-            GameplayLog.event(entity, "greet", "welcome owner={} kind={} attachment={} friendliness={}", returning.getUUID(),
-                    returnClip.equals("joy_jump") ? "leap" : returnClip, personality().attachment(), personality().friendliness());
+            GameplayLog.event(entity, "greet", "welcome owner={} kind={} dread={} torn={} attachment={} friendliness={}", returning.getUUID(),
+                    returnClip.equals("joy_jump") ? "leap" : returnClip.equals("shy_torn") ? "torn" : returnClip,
+                    Math.round(SocialDisposition.ownerDread(entity, returning.getUUID()) * 100) / 100.0,
+                    Math.round(SocialDisposition.ownerTorn(entity, returning.getUUID()) * 100) / 100.0,
+                    personality().attachment(), personality().friendliness());
             return true;
         }
         boolean regular = entity.life().nutrition() >= 40;
@@ -748,9 +761,11 @@ public final class YukkuriSocial implements MotorOwner {
         seenTools.add(person);
         var contact = SocialDisposition.contact(entity, person);
         var p = personality();
+        double toolFear = entity.pet().ownedBy(person.getUUID())
+                ? SocialDisposition.ownerDread(entity, person.getUUID()) * 100.0 : contact.fear();
         double appeal = SocialDisposition.confidence(contact.esteem()) * (1 - SocialDisposition.ramp(p.selfControl(), 35, 62))
-                * (1 - SocialDisposition.ramp(contact.fear(), 30, 65));
-        double caution = .30 * contact.wariness() + .50 * SocialDisposition.ramp(contact.fear(), 15, 60)
+                * (1 - SocialDisposition.ramp(toolFear, 30, 65));
+        double caution = .30 * contact.wariness() + .50 * SocialDisposition.ramp(toolFear, 15, 60)
                 + .45 * (1 - SocialDisposition.ramp(p.boldness(), 25, 55));
         boolean plead = appeal > .25 + caution;
         var clip = plead ? YukkuriAction.BEG : YukkuriAction.SHY;
@@ -1065,7 +1080,12 @@ public final class YukkuriSocial implements MotorOwner {
 
     private void tickHumanContact() {
         var relation = personality().relation(target.getUUID());
-        if(humanMayAsk&&LearnedFear.waryOf(entity,target)){stop();return;}
+        if(humanMayAsk&&LearnedFear.waryOf(entity,target)){
+            if (entity.pet().ownedBy(target.getUUID()) && SocialDisposition.ownerStance(entity, target.getUUID()) == OwnerFear.Stance.TORN) {
+                entity.showReaction(YukkuriAction.SHY, "shy_peek", "owner_welcome_torn", 40, FaceRules.Tier.SHORT, target);
+            }
+            stop();return;
+        }
         double wariness = SocialDisposition.humanWariness(entity, target, relation);
         if (!retreat && (humanRetreatRoll < SocialDisposition.ramp(wariness, .62, .80)
                 || elapsed == 1 && !humanMayAsk && visitor(target) && entity.skills().attempt(Ability.GREETING) != Attempt.DONE)) {
@@ -1093,6 +1113,18 @@ public final class YukkuriSocial implements MotorOwner {
         }
         if (elapsed < humanWatchUntil) {
             EcologyMovement.halt(entity);
+            return;
+        }
+        if (task == Task.OWNER_RETURN && "shy_torn".equals(returnClip)) {
+            if (!approachHuman(3.5) && elapsed < 35) return;
+            EcologyMovement.halt(entity);
+            faceContact(target);
+            double tornDread = SocialDisposition.ownerDread(entity, target.getUUID());
+            entity.showReaction(YukkuriAction.SHY, "shy_peek", "owner_welcome_torn", 50, FaceRules.Tier.MEDIUM, target);
+            GameplayLog.event(entity, "pet", "owner return torn owner={} dread={} torn={} distance={}",
+                    target.getUUID(), Math.round(tornDread * 100) / 100.0,
+                    Math.round(SocialDisposition.ownerTorn(entity, target.getUUID()) * 100) / 100.0, entity.distanceTo(target));
+            stop();
             return;
         }
         if (wariness > .50) {
@@ -1137,6 +1169,18 @@ public final class YukkuriSocial implements MotorOwner {
 
     private void tickOwnerWelcome(double wariness) {
         if (!atHumanContact(target)) { stop(); return; }
+        if (task == Task.OWNER_RETURN && "shy_torn".equals(returnClip)) {
+            if (!approachHuman(3.5) && elapsed < 35) return;
+            EcologyMovement.halt(entity);
+            faceContact(target);
+            double tornDread = SocialDisposition.ownerDread(entity, target.getUUID());
+            entity.showReaction(YukkuriAction.SHY, "shy_peek", "owner_welcome_torn", 50, FaceRules.Tier.MEDIUM, target);
+            GameplayLog.event(entity, "pet", "owner return torn owner={} dread={} torn={} distance={}",
+                    target.getUUID(), Math.round(tornDread * 100) / 100.0,
+                    Math.round(SocialDisposition.ownerTorn(entity, target.getUUID()) * 100) / 100.0, entity.distanceTo(target));
+            stop();
+            return;
+        }
         if (wariness > .50) { hesitateAtOwner(wariness); return; }
         if (welcomePhase == ContactPhase.NUZZLE && !ContactGeometry.inMouthReach(entity, target)) { stop(); return; }
         if (greeting()) return;

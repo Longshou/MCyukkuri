@@ -67,11 +67,18 @@ public final class SocialDisposition {
         // ServerPlayer supplies its accepted packet movement here. Our own approach does not count as a rush.
         double closing = 20 * person.getKnownMovement().dot(toward);
         double rush = .85 * ramp(closing, .75, 3.5) * (1 - ramp(entity.distanceTo(person), 1.5, 6));
-        return Math.max(Math.max(stranger, rush), wariness(entity, relation));
+        return Math.max(Math.max(stranger, rush), wariness(entity, person, relation));
     }
 
     public static double wariness(YukkuriEntity entity, Relation relation) {
         return Math.max(PuffAnswer.fearWariness(relation.fear()), Math.max(.70 * ramp(entity.mind().unease(), 35, 80),
+                .45 * (1 - ramp(entity.body().healthRatio(), .30, .65))));
+    }
+
+    /** Wariness toward {@code person}: a pet's own owner uses its dread weight instead of the stranger fear curve. */
+    private static double wariness(YukkuriEntity entity, Entity person, Relation relation) {
+        if (!entity.pet().ownedBy(person.getUUID())) return wariness(entity, relation);
+        return Math.max(ownerDread(entity, person.getUUID()), Math.max(.70 * ramp(entity.mind().unease(), 35, 80),
                 .45 * (1 - ramp(entity.body().healthRatio(), .30, .65))));
     }
 
@@ -100,6 +107,16 @@ public final class SocialDisposition {
         return !pet.pet().ownedBy(person) ? 0 : OwnerFear.dread(pet.life().personality().fear(person), ownerTie(pet));
     }
 
+    /** How torn the pet is between wanting her owner and fearing to dare (0-1); 0 for anyone else. */
+    public static double ownerTorn(YukkuriEntity pet, java.util.UUID person) {
+        return !pet.pet().ownedBy(person) ? 0 : OwnerFear.torn(pet.life().personality().attachment(), ownerDread(pet, person));
+    }
+
+    /** Continuous stance of the pet toward her owner ({@link OwnerFear.Stance}). */
+    public static OwnerFear.Stance ownerStance(YukkuriEntity pet, java.util.UUID person) {
+        return OwnerFear.stance(pet.life().personality().attachment(), ownerDread(pet, person));
+    }
+
     /** The awe at which an approaching person makes a body step aside. */
     public static final double GIVE_WAY_AWE = .6;
 
@@ -108,7 +125,7 @@ public final class SocialDisposition {
      * wariness, and, for a pet, its trained obedience to its owner. Range 0-1; see {@link #GIVE_WAY_AWE} for yielding.
      */
     public static double humanAwe(YukkuriEntity entity, Entity person, Relation relation) {
-        double awe = Math.max(humanStranger(entity, person, relation), wariness(entity, relation));
+        double awe = Math.max(humanStranger(entity, person, relation), wariness(entity, person, relation));
         if (entity.pet().ownedBy(person.getUUID()))
             awe = Math.max(Math.max(awe, .20 + .60 * ramp(entity.pet().obedience(), 20, 90)), ownerDread(entity, person.getUUID()));
         return Math.clamp(awe, 0, 1);
@@ -117,6 +134,12 @@ public final class SocialDisposition {
     /** Learned avoidance grows through the existing cautious and high-fear bands. */
     public static double learnedRetreatRadius(Relation relation) {
         return relation.fearBand()==0?0:2+ramp(relation.fear(),30,60);
+    }
+
+    /** For a pet's own owner, learned avoidance reads {@link OwnerFear#retreatRadius} instead of the stranger fear band. */
+    public static double learnedRetreatRadius(YukkuriEntity entity, Entity other, Relation relation) {
+        if (entity.pet().ownedBy(other.getUUID())) return OwnerFear.retreatRadius(ownerDread(entity, other.getUUID()));
+        return learnedRetreatRadius(relation);
     }
 
     public static double confidence(double esteem) { return ramp(esteem, 44, 56); }

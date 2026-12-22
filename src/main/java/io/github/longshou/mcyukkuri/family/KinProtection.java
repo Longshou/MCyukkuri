@@ -56,7 +56,9 @@ public final class KinProtection extends DriveGoal implements MotorOwner {
         var mind = parent.life().personality();
         double attachment = ramp(mind.attachment(), 25, 80);
         double bold = ramp(mind.boldness(), 25, 70);
-        double fear = ramp(mind.fear(actor.getUUID()), 35, 65);
+        double fear = parent.pet().ownedBy(actor.getUUID())
+                ? SocialDisposition.ownerDread(parent, actor.getUUID())
+                : ramp(mind.fear(actor.getUUID()), 35, 65);
         double closeness = ramp(mind.trust(child.getUUID()), 10, 65);
         double guard = attachment * (.7 + .2 * closeness + .1 * bold) * (1 - .5 * fear);
         double freeze = .2 + .5 * (1 - bold) + .3 * fear;

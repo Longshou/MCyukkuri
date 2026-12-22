@@ -18,6 +18,8 @@ import io.github.longshou.mcyukkuri.item.SwaddleItem;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.DailyLife;
+import io.github.longshou.mcyukkuri.social.OwnerFear;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.pet.CommandMath;
@@ -61,7 +63,7 @@ public final class InteractionDispatch {
     }
     /** A badly frightened pet can still take care from a nearby keeper who approaches gently. */
     public static boolean gentleOwnerContact(Player player,YukkuriEntity target){
-        if(!target.pet().isPet()||!target.pet().owned(player)||target.life().personality().fear(player.getUUID())<=60)return true;
+        if(!target.pet().isPet()||!target.pet().owned(player)||SocialDisposition.ownerDread(target,player.getUUID())<OwnerFear.PLEAD_DREAD)return true;
         return reachRefusal(player,target,1.5)==null
                 && (player.isSecondaryUseActive() || player.getKnownMovement().horizontalDistanceSqr()<=.0025);
     }

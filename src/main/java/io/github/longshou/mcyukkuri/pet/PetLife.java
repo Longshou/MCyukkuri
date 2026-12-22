@@ -415,9 +415,10 @@ public final class PetLife {
         double affection = SocialDisposition.ramp(animal.dailyLife().affectionNeed(), 40, 80);
         double chance = Math.min(1, .35 + .60 * SocialDisposition.ramp(personality.attachment(), 30, 80) + .25 * affection);
         double wariness = SocialDisposition.humanWariness(animal, person, bond);
-        // A pet that dreads its owner (not merely a distant one) hangs back whatever its attachment.
+        // A pet that dreads its owner hangs back; a torn one (attached yet afraid) steps forward and stops short.
         double dread = SocialDisposition.ownerDread(animal, person.getUUID());
-        if (dread < OwnerFear.REFUGE_DREAD && wariness < .50 && (neglect >= 30 || animal.getRandom().nextDouble() < chance)) return person;
+        boolean torn = OwnerFear.stance(personality.attachment(), dread) == OwnerFear.Stance.TORN;
+        if (wariness < .50 && (dread < OwnerFear.REFUGE_DREAD || torn) && (neglect >= 30 || torn || animal.getRandom().nextDouble() < chance)) return person;
         Performances.play(animal, "sad.owner_return_declined", Facts.of(declinedWelcome(dread)));
         animal.life().deferSocial(600);
         GameplayLog.event(animal, "pet", "owner return declined owner={} wariness={} dread={} approachChance={}", person.getUUID(), wariness, dread, chance);
@@ -442,6 +443,7 @@ public final class PetLife {
 
     public String ownerWelcomeClip() {
         var personality = animal.life().personality();
+        if (owner() != null && SocialDisposition.ownerStance(animal, owner()) == OwnerFear.Stance.TORN) return "shy_torn";
         // A clinging pet leaps whatever its mood; a restrained one bows or nods.
         double joy = Math.max(Math.max(SocialDisposition.ramp(neglect, 20, 40),
                 SocialDisposition.ramp(animal.dailyLife().affectionNeed(), 55, 80)),
