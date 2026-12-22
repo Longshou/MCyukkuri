@@ -1892,7 +1892,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean quiet() { return speechTiming.idle(level().getGameTime()); }
 
     /** A line of its own still waits to be said. */
-    public boolean hasWaitingLine() { return waitingLine != null; }
+    public boolean hasDelayedLine() { return waitingLine != null; }
 
     /** The tick this body may next say a line of the given priority: a beat that must be heard defers to it instead of losing the line. */
     public long nextSpeech(int priority) { return nextSpeech(priority, null); }

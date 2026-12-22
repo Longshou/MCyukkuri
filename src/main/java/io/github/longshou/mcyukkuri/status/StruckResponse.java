@@ -226,7 +226,7 @@ final class StruckResponse implements MotorOwner {
             var young = home == null ? List.<YukkuriEntity>of() : dependants(home);
             var line = ReactionSpeech.leadTaunt(!young.isEmpty());
             long speechAt = body.nextSpeech(NativeDialogue.priority(line));
-            if (body.hasWaitingLine() || speechAt > now) {
+            if (body.hasDelayedLine() || speechAt > now) {
                 nextTaunt = Math.max(now + 4, speechAt);
                 lead(threat);
                 return true;

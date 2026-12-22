@@ -192,7 +192,7 @@ public final class PetScenes {
         long endFrom = y.level().getGameTime() + 57, endDeadline = y.level().getGameTime() + 240;
         await(y, endFrom, endDeadline, expired -> {
             if (!y.isAlive() || y.isRemoved() || y.hurtTime > 0 || y.isPanicking()) return true;
-            if (!expired && (!y.quiet() || y.hasWaitingLine())) return false;
+            if (!expired && (!y.quiet() || y.hasDelayedLine())) return false;
             act(y, fEndAction, fEndFace, fEndLine, 40, fStepAway ? null : actor, FaceRules.Tier.MEDIUM);
             y.pet().expectBeat("confiscate_end", fEndLine, finalStyle);
             if (fStepAway && actor != null && actor.isAlive() && y.distanceToSqr(actor) <= 144) {

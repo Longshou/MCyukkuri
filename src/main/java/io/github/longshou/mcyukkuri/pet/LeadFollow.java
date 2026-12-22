@@ -250,7 +250,7 @@ public final class LeadFollow extends DriveGoal {
         boolean done = switch (mode) {
             case PET_ON, SNAP_ON -> true;
             // The plea is said to its end before the worn-out body may doze off over it.
-            case SPENT -> !strayOnLead() || !animal.hasWaitingLine() && !ownLineSounding();
+            case SPENT -> !strayOnLead() || !animal.hasDelayedLine() && !ownLineSounding();
             case HURRY -> hurryStep(now);
             case TURN -> turnStep(now);
             case STRAIN -> boutStep(now);
@@ -295,7 +295,7 @@ public final class LeadFollow extends DriveGoal {
                 if (distance <= LeadPace.CAUGHT_UP) {
                     if (++reliefWaited > RELIEF_HARD_CAP) return true;
                     // Wait for this body's own queued or active hurry/alarm line before relieving, instead of cutting it off or losing relief to speakingFace().
-                    if (animal.hasWaitingLine() || ownLineSounding()) return false;
+                    if (animal.hasDelayedLine() || ownLineSounding()) return false;
                     return relief(owner, distance) || ++reliefTries > RELIEF_PATIENCE;
                 }
                 if (LeadPace.settled(stillTicks)) GameplayLog.event(animal, "lead", "hop ended reason=stuck distance={} still={}", String.format("%.2f", distance), stillTicks);
@@ -565,7 +565,7 @@ public final class LeadFollow extends DriveGoal {
     /** A lead beat whose face the row paints; the closed set of leash beats resolves here, so every id stays literal. A beat that would replace the
      *  body's own pending line is not begun. */
     private boolean beat(String name, String performance, String line, double distance, double comfort) {
-        if (animal.hasWaitingLine()) return false;
+        if (animal.hasDelayedLine()) return false;
         clearOwnLine();
         animal.ownerAction();
         var facts = Facts.of(line).whenSpoken(ends(name));
@@ -587,7 +587,7 @@ public final class LeadFollow extends DriveGoal {
     private boolean beat(String name, YukkuriAction clip, String face, String line, FaceRules.Tier tier, double distance, double comfort) {
         // A leash beat is a call the owner should hear: its line waits for the first gap of the body's own speech clock, a later beat waits for
         // that line rather than replacing it unsaid, and when the gap would come after the hold the face is shown alone (the owner still sees it).
-        if (animal.hasWaitingLine()) return false;
+        if (animal.hasDelayedLine()) return false;
         clearOwnLine();
         animal.ownerAction();
         if (!animal.showWithDeferredLine(clip, clip == null ? 0 : clip.durationTicks(), face, line, tier, 2, null,
