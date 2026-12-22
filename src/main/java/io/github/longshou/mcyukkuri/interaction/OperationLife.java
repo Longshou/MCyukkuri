@@ -20,7 +20,7 @@ import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.DetachedStemBlockEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.KinWitness;
-import io.github.longshou.mcyukkuri.headwear.HatGeometry;
+import io.github.longshou.mcyukkuri.headwear.WornHatGeometry;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.item.AccessoryItem;
@@ -1005,7 +1005,7 @@ public final class OperationLife {
                     reaction, takeApproach, takeLift, pose(), player.getUUID());
             return true;
         }
-        if (HatGeometry.worn(entity.assetId()) == null) return commitTakeAccessory(player, discipline, "");
+        if (WornHatGeometry.ornament(entity.assetId()) == null) return commitTakeAccessory(player, discipline, "");
         if (pose == Pose.HAT_REMOVE || pose == Pose.HAT_RETURN) end();
         takeOperator = player.getUUID();
         takeDiscipline = discipline;
@@ -1092,7 +1092,7 @@ public final class OperationLife {
      * (carried, gripped, strapped) is unhatted as it hangs, and the hold goes on.
      */
     public void animateHat(Player player,boolean returning){
-        if(HatGeometry.worn(entity.assetId())==null)return;
+        if(WornHatGeometry.ornament(entity.assetId())==null)return;
         hatMotion=returning?"HAT_RETURN":"HAT_REMOVE";hatTicks=HAT_TICKS;
         entity.syncHatMotion(hatMotion,0);
         if(pose==Pose.HAT_REMOVE||pose==Pose.HAT_RETURN)end();

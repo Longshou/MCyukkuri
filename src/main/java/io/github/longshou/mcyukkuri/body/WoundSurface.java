@@ -19,7 +19,6 @@ import org.joml.Matrix4f;
 import io.github.longshou.mcyukkuri.pose.Clips;
 import io.github.longshou.mcyukkuri.pose.Compose;
 import io.github.longshou.mcyukkuri.pose.LipGrip;
-import io.github.longshou.mcyukkuri.pose.Overlays;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import io.github.longshou.mcyukkuri.motor.geom.GeometryJson;
 import org.joml.Vector3f;
@@ -350,7 +349,7 @@ public final class WoundSurface {
         clips.get("idle").sample(0,values);
         frame.sample(clips.getOrDefault(frame.action(),clips.get("idle")),values,root);
         if(hatMotion.equals("HAT_REMOVE")||hatMotion.equals("HAT_RETURN")){
-            var hat=WornHatGeometry.worn(assetId);if(hat!=null)Overlays.hat(values[hat.get("bone").getAsInt()],hatPhase,hatMotion.equals("HAT_RETURN"),hat.get("lift").getAsFloat(),hat.get("forward").getAsFloat());
+            WornHatGeometry.applyMotion(values,assetId,hatPhase,hatMotion.equals("HAT_RETURN"));
         }
         return values;
     }

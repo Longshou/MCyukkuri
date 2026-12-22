@@ -54,6 +54,7 @@ import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
 import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
+import io.github.longshou.mcyukkuri.headwear.WornHatGeometry;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import io.github.longshou.mcyukkuri.status.Marks;
@@ -1383,9 +1384,8 @@ public final class YukkuriModel {
         else if(mouthHolding){
             for(int i=0;i<bones.length;i++)if(bones[i].name.equals(LivingPresentation.mouthBone))pose[i][7]*=LipGrip.HELD_HEIGHT;
         }
-        var hat=HatGeometry.worn(id);
-        if(hat!=null&&!hatMotion.isEmpty()){
-            Overlays.hat(pose[hat.get("bone").getAsInt()],hatPhase,hatMotion.equals("HAT_RETURN"),hat.get("lift").getAsFloat(),hat.get("forward").getAsFloat());
+        if(!hatMotion.isEmpty()){
+            WornHatGeometry.applyMotion(pose,id,hatPhase,hatMotion.equals("HAT_RETURN"));
         }
         boolean careContact=Float.isFinite(careTargetMouthY)&&(behavior.equals(Behaviors.FEED_CHILD)||behavior.equals(Behaviors.BOAT_FEED_YOUNG)||ToiletPresentation.rearCare(behavior));
         if(Float.isFinite(boardingPitch)){
