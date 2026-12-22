@@ -721,6 +721,20 @@ add('bandit_roam', 'weather', '匪帮结伴换营，雨中借石棚歇脚', '结
                forbid=[r'home chosen|assigned kind=roof|migration reached|found settled', r'\[body\][^\n]* invariant\b']))
 
 
+_NIGHT = 260
+add('bandit_night', 'weather', '匪帮赶路时天黑', '赶路的匪帮天黑了怎么办？',
+    '三只匪帮结伴向新营地走，约十秒后天黑：它们不再赶路，拐进左边的石棚歇下，没有认窝。', '约一分钟',
+    [*(box(x, 0, 4, x, 1, 4, 'minecraft:air') for x in (-4, 4)),
+     *(yk(kind, x, -4, name, uuid=uid('bandit_night', name), label='匪帮', nutrition=98, energy=60, rest_wait=0, yaw=0,
+          lead=name == 'front', also=('band',), **_BAND_STATS[name]) for name, kind, x in zip(_BAND, ('marisa', 'reimu', 'chen'), (10, 8, 12))),
+     f'execute positioned ~10 ~ ~-4 run yukkuri scenario community {sel("front")} {sel_all("band")} bandits',
+     f'schedule function mcylab:util/time_night {_NIGHT}t replace'],
+    env=DAY, spot='roof', vantage=(6, 15, 165, 12), protagonists=('front', 'right'), demo_ticks=1120,
+    reads=[('读匪帮去向和住所', f'yukkuri status {sel("front")} raw')],
+    smoke=dict(ticks=1800, expect=[r'band camp moved '],
+               forbid=[r'home chosen|assigned kind=roof|migration reached|found settled', r'\[body\][^\n]* invariant\b']))
+
+
 # A linked store just inside the opening. Tired residents stay out of harvest work. The approach is bare.
 _RAID = {name: uid('den_raid', name) for name in ('raider', 'mate', 'fed', 'host', 'guest')}
 _RAID_MOTHER = uid('den_raid', 'mother')
@@ -852,6 +866,59 @@ add('den_raid_stand', 'den', '匪帮劫粮，胆大的住户噗咕落败', '匪�
                        r'den raid warning', r'den raid repelled',
                        rf'contest verdict [^\n]*winner={_STAND_TXT["host"]}',
                        r'contest begin prize=den_food [^\n]*crew=0/[01] ']))
+
+# One hungry bandit walks off with the only apple of a timid den; the two scenes below disturb it while it carries.
+def _carry_raid(scene):
+    names = ('raider', 'host', 'guest')
+    who = {name: uid(scene, name) for name in names}
+    mother = uid(scene, 'mother')
+    return [
+        *_raid_den(('apple',)),
+        yk('reimu', -1, -4, 'host', uuid=who['host'], label='住户·胆小', nutrition=100, energy=32, rest_wait=0, boldness=22, yaw=0,
+           kin=kin_of(Mother=mother)),
+        yk('marisa', 1, -4, 'guest', uuid=who['guest'], label='住户·更胆小', nutrition=100, energy=32, rest_wait=0, boldness=18, yaw=0,
+           kin=kin_of(Mother=mother)),
+        yk('reimu', 0, 7, 'raider', uuid=who['raider'], label='匪帮·叼粮', nutrition=40, energy=100, boldness=75, friendliness=24,
+           lead=True, also=('band',)),
+    ]
+
+
+_CARRY_AT = [home('host', 0, -1), home('guest', 0, -1),
+             f'execute positioned ~ ~ ~16 run yukkuri scenario community {sel("raider")} {sel_all("band")} bandits']
+_CARRY_FORBID = [r'\[body\][^\n]* invariant\b']
+
+add('den_raid_struck', 'den', '匪帮叼着苹果挨打，苹果掉地上', '叼着偷来的苹果挨打会怎样？',
+    '饿着的匪帮灵梦从胆小住户的粮堆叼走苹果往外跑，半路挨了一下：苹果掉在它脚下，它受惊逃开；地上的苹果按普通食物算，谁饿了都能吃。',
+    '约半分钟', _carry_raid('den_raid_struck'), at_spawn=_CARRY_AT,
+    env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('raider',), demo_ticks=1000,
+    reads=[('读匪帮灵梦', f'yukkuri status {sel("raider")} raw')],
+    smoke=dict(ticks=1400, commands=[(330, f'damage {sel("raider")} 1 minecraft:generic')],
+               expect=[r'den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
+                       r'mouth drop item=minecraft:apple count=1 purpose=STALL_FOOD ',
+                       r'pickup item=minecraft:apple count=1 '],
+               forbid=_CARRY_FORBID))
+
+add('den_raid_reload', 'den', '匪帮叼着苹果跑时存档重载', '叼着偷来的苹果时重载世界',
+    '饿着的匪帮灵梦叼着苹果跑向洞外，途中存档重载：苹果仍在它嘴里，它接着跑到远处吃掉。',
+    '约半分钟', _carry_raid('den_raid_reload'), at_spawn=_CARRY_AT,
+    env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('raider',), demo_ticks=1000,
+    reads=[('读匪帮灵梦', f'yukkuri status {sel("raider")} raw')],
+    smoke=dict(ticks=1400, reload=(330, sel('raider')), reload_paths=('YukkuriMouth', 'YukkuriLife.RaidEscape.Den'),
+               expect=[r'den raid grab [^\n]*item=minecraft:apple count=1 holder=STALL_FOOD ',
+                       r'den raid escape reason=rally [^\n]*eating=true ',
+                       r'swallowed item=minecraft:apple count=1'],
+               forbid=_CARRY_FORBID + [r'mouth drop item=minecraft:apple']))
+
+add('bandit_melon', 'den', '匪帮吃刚打碎的西瓜', '饿着的匪帮会马上吃打碎的西瓜吗？',
+    '西瓜在饿着的匪帮魔理沙面前碎开，瓜片一能拾取它就叼起来吃。', '约十秒',
+    [block(0, 0, 3, 'minecraft:melon'),
+     yk('marisa', 0, 7, 'raider', uuid=uid('bandit_melon', 'raider'), label='匪帮·饿着', nutrition=30, energy=100, boldness=65,
+        also=('band',), lead=True)],
+    at_spawn=[f'yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
+    env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('raider',), demo_ticks=600,
+    reads=[('读匪帮魔理沙', f'yukkuri status {sel("raider")} raw')],
+    smoke=dict(ticks=800, commands=[(200, 'setblock ~ ~ ~3 minecraft:air destroy')],
+               expect=[r'pickup item=minecraft:melon_slice count=1 '], forbid=_CARRY_FORBID))
 
 # A selfish, tired owner and its sister fill a two-bed burrow. The owner (friendliness 5, self control 10: top selfish gate; energy 45 < 50)
 # keeps its sister out of the burrow for 600-900 ticks (600 + 3 * (100 - friendliness) = 885) or until it has slept and woken. The owner

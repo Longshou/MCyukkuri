@@ -476,6 +476,10 @@
     "marisa_explore_lost": "WT-33",
     "marisa_explore_loss": "WT-34",
     "rule_behind_sneak": "HS-18",
-    "rule_naive_justify": "HS-19"
+    "rule_naive_justify": "HS-19",
+    "den_raid_struck": "DN-17",
+    "den_raid_reload": "DN-18",
+    "bandit_melon": "DN-19",
+    "bandit_night": "WT-35"
   }
 }
