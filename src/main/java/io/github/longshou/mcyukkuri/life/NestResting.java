@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.UUID;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.nbt.CompoundTag;
@@ -73,19 +74,21 @@ public final class NestResting {
     public static Map<UUID,Place> reseat(YukkuriEntity e,Bed bed,Vec3 centre,Map<UUID,Place> places,Function<YukkuriEntity,BedContainer> hollow,boolean first){
         var level=(ServerLevel)e.level();
         Map<UUID,Place> lying=new LinkedHashMap<>(),standing=new LinkedHashMap<>();
-        for(var other:level.getEntitiesOfClass(YukkuriEntity.class,AABB.ofSize(centre,4,2,4),o->o!=e&&o.isAlive()&&!o.isPassenger())){
-            var id=other.getUUID();var at=at(other,centre);var own=places.get(id);
-            if(!other.life().isSleeping())standing.put(id,at);
-            // Settled on its place: the place stands. Asleep off it, or beside the bed: the spot it lies on is taken, its place may be planned anew.
-            else if(own!=null&&Math.hypot(own.x()-at.x(),own.z()-at.z())<2*SurfaceApproach.ARRIVAL)lying.put(id,own);
-            else standing.put(id,at);
-        }
         var hollows=new HashMap<UUID,BedContainer>();
         hollows.put(e.getUUID(),hollow.apply(e));
-        var plan=NestLayout.reseat(e.getUUID(),at(e,centre),bed.levelHalf(),places,lying,standing,(id,p)->{
+        BiPredicate<UUID,Place> takes=(id,p)->{
             var inside=hollows.computeIfAbsent(id,i->level.getEntity(i) instanceof YukkuriEntity y?hollow.apply(y):null);
             return inside!=null&&inside.takesPlace(p.x(),p.z());
-        },first&&Occupancy.of(e,hollows.get(e.getUUID()))!=Occupancy.OUTSIDE,SurfaceApproach.ARRIVAL);
+        };
+        for(var other:level.getEntitiesOfClass(YukkuriEntity.class,AABB.ofSize(centre,4,2,4),o->o!=e&&o.isAlive()&&!o.isPassenger())){
+            var id=other.getUUID();var at=at(other,centre);var own=places.get(id);
+            // A resident asleep in the hollow has its place where it lies. One asleep beside the bed is only in the way.
+            if(!other.life().isSleeping()||own==null)standing.put(id,at);
+            else if(Math.hypot(own.x()-at.x(),own.z()-at.z())<2*SurfaceApproach.ARRIVAL)lying.put(id,own);
+            else if(takes.test(id,at))lying.put(id,at);
+            else standing.put(id,at);
+        }
+        var plan=NestLayout.reseat(e.getUUID(),at(e,centre),bed.levelHalf(),places,lying,standing,takes,first&&Occupancy.of(e,hollows.get(e.getUUID()))!=Occupancy.OUTSIDE,SurfaceApproach.ARRIVAL);
         if(plan!=null)plan.keySet().removeIf(id->!id.equals(e.getUUID())&&!places.containsKey(id));
         return plan;
     }

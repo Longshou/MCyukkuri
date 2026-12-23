@@ -2409,18 +2409,6 @@ public final class YukkuriLife {
                     stopGoal(); break;
                 }
                 if (sampleBed) {
-                    if (shortOfBed && !drugged && !outingRest && !foundCover.active() && !temperature.hasTemporarySleepSite() && !penned()
-                            && !ParentCarry.awaitsCarrier(entity) && mayReturnToBed(ownBed)) {
-                        GameplayLog.event(entity, "sleep", "end source=life cause=bed_reachable nest={}", ownBed);
-                        stopGoal();
-                        replanNow();
-                        break;
-                    }
-                    // Off its own place in a shared bed it gets up again, unless it lay down there because its seat walk is given up;
-                    // once that refusal lifts (the body in the way moved off) it wakes and walks to its seat.
-                    if (nestOccupancy != null && FamilyNest.shared(entity,site) && !FamilyNest.atPlace(entity,site) && !seatWalkRefused(site)) {
-                        stopGoal(); break;
-                    }
                     var bed = nestOccupancy == null ? null : FamilyNest.care(entity);
                     bedRead = bed != null && bed.getBlockPos().equals(site) && bed.grade() > 0 ? NestComfort.read(entity, bed.grade()) : null;
                 }
