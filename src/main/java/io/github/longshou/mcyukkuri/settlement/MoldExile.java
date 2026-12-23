@@ -749,18 +749,18 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private boolean answer(YukkuriEntity subject) {
         entity.component(YukkuriComponents.MOUTH).spitForAlarm("mold_answer");
         boolean knows = entity.skills().knows(Ability.MOLD_LORE);
-        String scene, line = "";
-        if (current.verdict == Verdict.KEEP || current.verdict == Verdict.DRIVE_TEARFUL) {
-            scene = "sad.exile_watch_fond";
-            line = current.verdict == Verdict.KEEP ? "keep_child" : "drive_child_tearful";
-        } else if (current.fond) {
-            scene = knows ? "sad.exile_watch_fond" : "sad.exile_watch_droop";
-            if (knows) line = ReactionSpeech.moldSorrow(Bonds.eitherMate(entity, subject) && !Bonds.directParentChild(entity, subject), youngToProtect(subject));
-        } else if (current.driving) {
-            scene = "anger.mold_drive_puff";
+        String line = "";
+        boolean played;
+        if (current.verdict == Verdict.KEEP || current.verdict == Verdict.DRIVE_TEARFUL || current.fond && knows) {
+            played = Performances.play(entity, "sad.exile_watch_fond", Facts.of(""));
+            line = current.verdict == Verdict.KEEP ? "keep_child" : current.verdict == Verdict.DRIVE_TEARFUL ? "drive_child_tearful"
+                    : ReactionSpeech.moldSorrow(Bonds.eitherMate(entity, subject) && !Bonds.directParentChild(entity, subject), youngToProtect(subject));
+        } else if (current.fond) played = Performances.play(entity, "sad.exile_watch_droop", Facts.of(""));
+        else if (current.driving) {
+            played = Performances.play(entity, "anger.mold_drive_puff", Facts.of(""));
             line = knows ? "mold_warn" : "mold_shun_unaware";
-        } else scene = "sad.exile_watch_plain";
-        if (!Performances.play(entity, scene, Facts.of(""))) return false;
+        } else played = Performances.play(entity, "sad.exile_watch_plain", Facts.of(""));
+        if (!played) return false;
         if (current.verdict == Verdict.KEEP) subject.moldExile().kept();
         var address = home;
         if (!line.isEmpty()) entity.speakResolved(line, spoken -> { if (spoken) spread(subject, address); });
