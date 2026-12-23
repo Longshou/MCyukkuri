@@ -459,21 +459,14 @@ def _collapse_scene():
 _collapse_scene()
 
 
-def _den_guard(name, spot):
-    """The hunter arrives while the resident is in the five-by-five cavity behind the notch and faces its mouth: flown off
-    before she looked, it is nothing to her, and she goes out to gather."""
-    x0, door_z = BY_ID['den'].spots[spot]
-    return f'@e[tag={tag(name)},x={x0 - 2},y={FEET},z={door_z - 5},dx=4,dy=1,dz=4,y_rotation=-60..60]'
-
-
 add('den_barrier_predator', 'den', '会封洞的灵梦躲避捕食种', '会封洞的灵梦躲避捕食种',
-    '会封洞的灵梦带着 2 根洞口枝条。灵梦进洞后，南面出现饥饿蕾米莉亚。看它察觉危险后封洞，缓过惊惧后从枝缝往外看，看不见捕食种才拆开。',
+    '会封洞的灵梦待在自己的洞里，备着 2 根洞口枝条，南面来了饥饿的蕾米莉亚。看它朝洞外望见后封洞，缓过惊惧后从枝缝往外看，看不见捕食种才拆开。',
     '约 1–2 分钟，可倍速', [
         box(-9, 0, -5, 9, 0, 14, 'minecraft:air', 'replace minecraft:short_grass'),
         yk('reimu', 0, -1, 'wise', label='会封洞的灵梦', yaw=0, boldness=20, self_control=100, skills=_seal_skill, lead=True, **pair_ready()),
-        home('wise', 0, -1), f'yukkuri scenario twigs {sel("wise")} 2'],
-    late=[Retry(yk('remilia', 0, 12, 'hunter', label='饥饿捕食种', nutrition=48, energy=95, boldness=80),
-                _den_guard('wise', 'indep'), tries=40, every=10, first=1)],
+        yk('remilia', 0, 12, 'hunter', label='饥饿捕食种', nutrition=48, energy=95, boldness=80)],
+    # At home from the first tick on: a vagrant until the late commands, she walked out past the hunter to gather.
+    at_spawn=[home('wise', 0, -1), f'yukkuri scenario twigs {sel("wise")} 2'],
     env=DAY, spot='indep', vantage=(4, 12),
     reads=[('读灵梦', f'yukkuri status {sel("wise")} raw'), ('读捕食种', f'yukkuri status {sel("hunter")} raw')],
     # Her fright eases long before the 4800-tick decay, which would not show the calm opening.
