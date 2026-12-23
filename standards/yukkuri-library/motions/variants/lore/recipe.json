@@ -8558,7 +8558,9 @@
           "appendage_keys": {
             "chen_tail_right": {"group": "chen_tail", "keys": {"rest": [-2, 4, 0], "plus": [-4, -14, 0], "minus": [-4, 22, 0]}},
             "chen_tail_left": {"group": "chen_tail", "keys": {"rest": [-2, -4, 0], "plus": [-4, -22, 0], "minus": [-4, 14, 0]}}
-          }
+          },
+          "hair_chain_keys": {},
+          "note": "Her side locks ride on the head like those of the other two Chens (no hair follow)."
         },
         "bean": {
           "match": ["*_bean"],
