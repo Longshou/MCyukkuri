@@ -421,7 +421,7 @@ add('pred_range', 'weather', '饥饿芙兰远远飞来追猎灵梦', '饥饿芙�
         yk('reimu', -24, 0, 'range_prey', uuid=uid('pred_range', 'range_prey'), yaw=-90, **pair_ready()),
         yk('flandre', 24, 0, 'range_pred', yaw=90, lead=True, nutrition=100, energy=100)],
     late=[set_status('range_pred', 'needs.nutrition', 10)],
-    env=DAY, spot='pred', vantage=(-8, -26, -10, 8),
+    env=DAY, spot='pred', vantage=(-12, -40, 0, 10),
     reads=[('读远猎', f'yukkuri status {sel("range_pred")} raw'), ('读远猎猎物', f'yukkuri status {sel("range_prey")} raw')])
 
 
@@ -640,8 +640,8 @@ def _verify_perch_hunt(window):
 
 
 add('pred_perch_hunt', 'grove', '高枝守望，俯冲捕猎', '高枝守望，俯冲捕猎',
-    '从橡树枝巢望向林间空地。蕾米莉亚先在高枝收翅张望，两只觅食的子油出现后，看她飞离枝头、俯冲咬住一只（她不太饿，先玩闹几回才真正咬死）、落地进食，再回枝上。'
-    '拆掉枝巢可以看她重新找地方',
+    '从橡树枝巢望向林间空地。蕾米莉亚先在高枝收翅张望，两只觅食的子油出现后，看她飞离枝头、俯冲咬住一只（她不太饿，先玩闹几回才真正咬死）、落地进食，吃完再慢慢回树上。'
+    '她飞远了就跟过去看。拆掉枝巢可以看她重新找地方',
     '约 1–3 分钟（先玩闹几回，偶尔中途看丢猎物要重新追）', _perch_resident(40), spot='spawn', vantage=(7, 8, 177, 4), env={'time': 'dawn'},
     demo_stop=(r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* (?:prey bite |play nip n=1 |swat impact |pin (?:press|released) |lift drop )', 70),
     late=[Retry(child, sel('perch_pred'), first=240, tries=1) for child in _clearing_children()],
@@ -725,7 +725,7 @@ add('pred_hunt_kill', 'weather', '很饿时直接咬死', '很饿时直接咬死
     '约 30–60 秒', [yk('reimu', -9, 0, 'prey', stage='child', nutrition=46, childhood=CHILDHOOD_CRAWLING_READY,
                        uuid=uid('pred_hunt_kill', 'prey'), yaw=-90),
                     yk('flandre', 0, 0, 'pred', yaw=90, nutrition=5, energy=98, uuid=uid('pred_hunt_kill', 'pred'))],
-    env=DAY, spot='pred', vantage=(0, 12), demo_ticks=320,
+    env=DAY, spot='pred', vantage=(-13, -21, 5, 12), demo_ticks=320,
     demo_stop=(r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* prey bite ', 36), demo_offset=_PRED_DEMO_CAM,
     reads=[('读捕食种', f'yukkuri status {sel("pred")} raw')],
     smoke=dict(ticks=1200, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
