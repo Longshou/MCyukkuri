@@ -78,7 +78,7 @@ public record RamContact(double impact, double turn, double[] front, double[] pe
         // Frontmost reach of every visible part at one clip time; each evaluated pose also widens the turning envelope.
         BiFunction<Clips.Clip,Float,Double> reach=(clip,time)->{
             for(int i=0;i<pose.length;i++)System.arraycopy(defaults[i],0,pose[i],0,9);
-            clip.sample(time,pose);compose.world(pose,world,-1,1,null,null);
+            clip.sample(time,pose);compose.world(pose,world,-1,1,null);
             Compose.features(bones,world,transforms,inverse);
             double f=0;
             for(int i:visible){Skin.base(i,point,scratch,vertices,bindings,world,null,0,null,features,transforms);f=Math.max(f,-point.z);turn[0]=Math.max(turn[0],Math.hypot(point.x,point.z));}

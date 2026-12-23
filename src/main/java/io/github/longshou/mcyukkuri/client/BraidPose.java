@@ -60,6 +60,15 @@ final class BraidPose {
     /** BraidChain constrains the bend toward model forward/down; each posed segment turns about its joint, weighted over the clip. */
     void pose(){
         if(!resolve())return;
-        Overlays.braid(o.bones(),o.world(),o.pose(),chain,rest,tip,weight,scratch);
+        var joints=Overlays.joints(o.world(),chain,rest);
+        Overlays.braid(o.bones(),o.world(),o.pose(),chain,joints,BraidChain.reach(joints,tip.x,tip.y,tip.z),weight,scratch);
+    }
+
+    /** Move the tip of the braid as the clip poses it by {@code offset} (model units), the rest of the braid following. */
+    void lead(Vector3f offset){
+        if(offset.lengthSquared()==0||!resolve())return;
+        var joints=Overlays.joints(o.world(),chain,rest);int end=joints.length-3;
+        Overlays.braid(o.bones(),o.world(),o.pose(),chain,joints,
+                BraidChain.lead(joints,joints[end]+offset.x,joints[end+1]+offset.y,joints[end+2]+offset.z),1,scratch);
     }
 }

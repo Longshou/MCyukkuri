@@ -25,13 +25,12 @@ public final class Compose {
         return transform(matrix,pivot[0],pivot[1],pivot[2],v,v[3]*(float)Math.PI/180,v[4]*(float)Math.PI/180,v[5]*(float)Math.PI/180);
     }
     public static Matrix4f unrotated(Matrix4f matrix,Rig.Bone b,float[] v){return transform(matrix,b.x,b.y,b.z,v,0,0,0);}
-    public void world(float[][] pose,Matrix4f[] world,int hat,float hatScale,Vector3f anchor,Matrix4f hatPose){
+    public void world(float[][] pose,Matrix4f[] world,int hat,float hatScale,Vector3f anchor){
         for(int i=0;i<bones.length;i++){
             var bone=bones[i];var v=pose[i];var matrix=world[i];
             if(!Arrays.equals(v,last[i])){local(local[i].identity(),bone,v);System.arraycopy(v,0,last[i],0,9);}
             if(bone.parent<0)matrix.set(local[i]);else matrix.set(world[bone.parent]).mul(local[i]);
             if(hatScale!=1&&i==hat)matrix.translate(anchor).scale(hatScale).translate(-anchor.x,-anchor.y,-anchor.z);
-            if(i==hat&&hatPose!=null)matrix.set(hatPose);
         }
     }
     public static void raise(Matrix4f[] world,float lift){for(var matrix:world)matrix.m31(matrix.m31()+lift);}

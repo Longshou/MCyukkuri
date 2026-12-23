@@ -85,7 +85,7 @@ class IceShellTest {
             clips.get("idle").sample(0, pose);
             clips.get("cold_stiff").sample(0, pose);
             Matrix4f[] world = Rig.matrices(bones.length);
-            new Compose(bones).world(pose, world, -1, 1, null, null);
+            new Compose(bones).world(pose, world, -1, 1, null);
             Compose.features(bones, world, featureTransforms, new Matrix4f());
 
             for (boolean accessory : new boolean[]{true, false}) {

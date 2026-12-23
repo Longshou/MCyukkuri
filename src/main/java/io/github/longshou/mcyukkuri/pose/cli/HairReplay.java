@@ -67,7 +67,7 @@ final class HairReplay {
         float time = clip.loop ? ((elapsed % clip.duration) + clip.duration) % clip.duration : Math.clamp(elapsed, 0, clip.duration);
         for (int b = 0; b < pose.length; b++) System.arraycopy(defaults[b], 0, pose[b], 0, 9);
         clip.sample(time, pose);
-        composer.world(pose, world, -1, 1, null, null);
+        composer.world(pose, world, -1, 1, null);
         move(world, motion, clock);
         sim.step(state, moved, first ? 0 : FRAME, null);
     }

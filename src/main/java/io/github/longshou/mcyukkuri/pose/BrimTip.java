@@ -65,8 +65,8 @@ public final class BrimTip {
         return side > 0 && high - low < side / 4 ? new BrimTip(vertices, brim, low) : null;
     }
 
-    /** Whether the first of two hats lies over the second and so is the one that gives way: the larger, and of two alike the same
-     *  one from both sides and in every frame. */
+    /** Whether the first of two hats that are free to give way lies over the second and so is the one that does: the larger, and of
+     *  two alike the same one from both sides and in every frame. */
     public static boolean over(double size, int id, double otherSize, int otherId) {
         return Math.abs(size - otherSize) > ALIKE * Math.max(size, otherSize) ? size > otherSize : id > otherId;
     }
@@ -135,14 +135,21 @@ public final class BrimTip {
 
     /** What the neighbours of one hat ask of it this frame, and how far it is pushed as drawn: 0 to 1 along x and z of its own frame. */
     public static final class Push {
-        /** Ticks in which most of a push builds up, and in which the hat settles back: quick enough for a bow, soft when a
-         *  neighbour appears or a hat is put on. */
-        private static final double YIELD = .5, SETTLE = 4;
+        /** The most a push grows in a tick: a neighbour walking up is followed at once, one that appears is met over a few ticks. */
+        private static final double YIELD = .3;
+        /** Ticks in which most of a push settles back. */
+        private static final double SETTLE = 4;
         private final Vector2f asked = new Vector2f(), drawn = new Vector2f();
         private float minX, maxX, minZ, maxZ;
         private double at = Double.NaN;
+        private boolean free;
 
-        public void begin() { minX = maxX = minZ = maxZ = 0; }
+        /** Start a frame. A hat that is not {@code free} to be pushed keeps a pose of its own, and the neighbours' hats give way to it. */
+        public void begin(boolean free) {
+            this.free = free;
+            minX = maxX = minZ = maxZ = 0;
+        }
+        public boolean free() { return free; }
         /** Neighbours on one side ask together no more than the nearest of them; on opposite sides they hold each other off. */
         private void ask(float x, float z) {
             minX = Math.min(minX, x); maxX = Math.max(maxX, x);
@@ -154,10 +161,16 @@ public final class BrimTip {
             if (asked.lengthSquared() > 1) asked.normalize();
             double ticks = now - at;
             if (ticks >= 0 && ticks < 20)
-                drawn.lerp(asked, (float)(1 - Math.exp(-ticks / (drawn.dot(asked) < asked.lengthSquared() ? YIELD : SETTLE))));
+                drawn.lerp(asked, (float)(drawn.dot(asked) < asked.lengthSquared() ? Math.min(1, YIELD * ticks / drawn.distance(asked))
+                        : 1 - Math.exp(-ticks / SETTLE)));
             else drawn.set(asked);
             if (drawn.lengthSquared() < 1e-6f) drawn.zero();
             at = now;
+        }
+        /** A frame in which no neighbour asks anything. */
+        public void rest(boolean free, double now) {
+            begin(free);
+            follow(now);
         }
         public boolean settled() { return drawn.x == 0 && drawn.y == 0; }
         public float amount() { return drawn.length(); }

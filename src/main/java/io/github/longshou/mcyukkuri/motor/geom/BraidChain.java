@@ -67,7 +67,15 @@ public final class BraidChain {
         return out;
     }
 
-    /** FABRIK from the tightest arc: the end closes on a point nearer than the arc's own curl reaches. */
+    /** The posed chain led on to a point near its end: every segment keeps its length and as much of its direction as it can. */
+    public static double[] lead(double[] joints, double tx, double ty, double tz) {
+        double[] out = joints.clone(), seg = new double[joints.length / 3 - 1];
+        for (int i = 0; i < seg.length; i++) seg[i] = dist(joints, i, joints, i + 1);
+        fold(out, seg, tx, ty, tz);
+        return out;
+    }
+
+    /** FABRIK from the tightest arc or the posed chain: the end closes on a point nearer than the arc's own curl reaches. */
     private static void fold(double[] p, double[] seg, double tx, double ty, double tz) {
         int n = seg.length;
         double rx = p[0], ry = p[1], rz = p[2];

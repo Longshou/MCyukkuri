@@ -133,14 +133,14 @@ final class RenderPose implements Overlays.Contact {
         var hatOf=new Matrix4f().rotateY(yaw(request)).scale(scale).mul(world[hatBone]);
         var toHat=new Matrix4f(hatOf).invert();
         float share=brim.free(world[headBone],world[hatBone],hatOf.transformDirection(new Vector3f(0,1,0)).normalize().y);
-        push.begin();
+        push.begin(share==1);
         if(share>0)for(int i=0;i<besides.size();i++){
             var peer=besides.get(i);if(!peer.posed)continue;
             var beside=request.getAsJsonArray("beside").get(i).getAsJsonObject();
             var at=Rig.floats(beside.getAsJsonArray("offset"));float size=beside.get("scale").getAsFloat();
             var from=new Matrix4f(toHat).translate(at[0],at[1],at[2]).rotateY(yaw(beside)).scale(size);
             var head=new Matrix4f(from).mul(peer.headFrame);
-            boolean over=peer.brim==null||BrimTip.over(scale,Integer.parseInt(request.get("id").getAsString()),size,Integer.parseInt(beside.get("id").getAsString()));
+            boolean over=!peer.push.free()||BrimTip.over(scale,Integer.parseInt(request.get("id").getAsString()),size,Integer.parseInt(beside.get("id").getAsString()));
             brim.meet(new float[][]{peer.crowns[0],peer.crowns[1],over?peer.crowns[2]:null},new Matrix4f[]{head,head,from.mul(peer.hatFrame)},null,push);
         }
         pushed+=request.has("step")?request.get("step").getAsDouble()*20:100;
@@ -171,7 +171,7 @@ final class RenderPose implements Overlays.Contact {
         return new Clips.Track(bone(item.get("bone").getAsString()), 0, samples);
     }
     private void offsets(JsonObject p){var v=Rig.floats(p.getAsJsonArray("offsets"));System.arraycopy(v,0,offsets,start(p)*3,v.length);}
-    public void compose(){composer.world(pose,world,hat,hatScale,hatAnchor,null);updateFeatures();}
+    public void compose(){composer.world(pose,world,hat,hatScale,hatAnchor);updateFeatures();}
     private void updateFeatures(){Compose.features(bones,world,featureTransforms,featureInverse);}
     private Vector3f skin(int i){var p=new Vector3f();Skin.base(i,p,scratch,source,bindings,world,retention>0?retain:null,puff,offsets,features,featureTransforms);return p;}
     public float minimumY(){float min=Float.POSITIVE_INFINITY;for(var raw:data.getAsJsonArray("parts")){

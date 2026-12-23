@@ -196,10 +196,10 @@ public final class YukkuriModel {
         drawn.mul(world[hatFollowBone()<0?featuresBone():hatFollowBone()],hat);
     }
     private int[] hatBones;
-    /** The worn hat gives way to the neighbours as every solver above has posed it. */
+    /** The worn hat gives way to the neighbours as the clip has posed it, less the share a braid holds. */
     private void pushHat(PoseStack stack){
         int hat=hatFollowBone();
-        if(wallClearance==null||hat<0||selfHatPose!=null)return;
+        if(wallClearance==null||hat<0)return;
         if(hatBones==null)hatBones=IntStream.range(0,bones.length).filter(bone->descends(bone,hat)).toArray();
         wallClearance.pushHat(stack.last().pose(),world,featuresBone(),hat,hatBones,pregnancyBelly>.001f?crownLift:NO_LIFT,1-hatInBraid);
     }
@@ -391,8 +391,10 @@ public final class YukkuriModel {
     void setBraidBeat(Vector3f tip,float share){braidPose.reach(tip,share);beatReach=tip!=null&&share>0;}
     private boolean beatReach;
     /** The hat hangs from the braid tip by its grip (model units) with this share, for this render (the hat_off / hat_on clips). */
-    private float hatInBraid;private Vector3f hatGrip;
-    void setHatInBraid(float share,Vector3f grip){hatInBraid=Math.clamp(share,0,1);hatGrip=grip;}
+    private float hatInBraid,hatReach;private Vector3f hatGrip;
+    /** {@code reach} is how far the braid goes along with a hat that is pushed off the place the clip has it. */
+    void setHatInBraid(float share,float reach,Vector3f grip){hatInBraid=share;hatReach=reach;hatGrip=grip;}
+    private Vector3f hatGripPoint(){return world[hatFollowBone()].transformPosition(new Vector3f(hatGrip));}
     /** Server-owned body angle and squash (1 = none); yawBlend lets the clip's own yaw wriggle show (0..1). */
     void setBoardingPose(float pitch,float roll,float squash,float yawBlend){
         boardingPitch=pitch;boardingRoll=roll;boardingSquash=Float.isFinite(squash)?Math.clamp(squash,.7f,1.3f):1;boardingYaw=Math.clamp(yawBlend,0,1);
@@ -401,9 +403,7 @@ public final class YukkuriModel {
     private float hatPhase;
     record HatTransfer(float removeTicks,float returnTicks,float rollDegrees,float clearance,float slideBegin,float lowerBegin){}
     private HatTransfer selfHatTransfer;
-    private Matrix4f selfHatPose;
     HatTransfer selfHatTransfer(){return selfHatTransfer;}
-    void setSelfHatPose(Matrix4f matrix){selfHatPose=matrix==null?null:new Matrix4f(matrix);}
     public void setCarrying(boolean value){carrying=value;}
     /** Her braid holds a real stack (the server's held record says so): the braid's authored hold pose is overlaid on every clip
      *  that leaves her braid alone, seated in a hull or ashore; {@code attach} asks for the tuft's grip of it this render. */
@@ -781,7 +781,7 @@ public final class YukkuriModel {
         var frame = entity.bodyFrame(elapsed);
         frame.sample(clips.getOrDefault(frame.action(), clips.get("idle")), pose, rootBone());
         int hat=hatFollowBone();
-        composer.world(pose,world,hat,scale,scale!=1&&hat>=0?HatGeometry.anchor():null,null);
+        composer.world(pose,world,hat,scale,scale!=1&&hat>=0?HatGeometry.anchor():null);
     }
 
     private double projectBody(double x,double z) {
@@ -1372,8 +1372,8 @@ public final class YukkuriModel {
             // A solver in an external frame can move the skin even under a common rigid bone transform.
             boolean constrained = wallClearance != null && wallClearance.presses() || dishTarget != null || wear != 0 || delivery != null || pregnancyBelly > 0
                     || woundDisplay != null || drawingSurfaceMarks || holdingItem || mouthHolding || gripping || braidPose.active()
-                    || Float.isFinite(careTargetMouthY) || Float.isFinite(boardingPitch) || carryLean > 0 || selfHatPose != null
-                    || carryCurlLeft > 0 || carryCurlRight > 0 || carryLoad > 0 || carryCheeks > 0 || stashCheeks > 0 || hatInBraid > 0
+                    || Float.isFinite(careTargetMouthY) || Float.isFinite(boardingPitch) || carryLean > 0
+                    || carryCurlLeft > 0 || carryCurlRight > 0 || carryLoad > 0 || carryCheeks > 0 || stashCheeks > 0 || hatReach > 0
                     || entity.isPassenger() || entity.isVehicle() || !ContactBounds.uniformFrame(stack.last().pose())
                     || braidClearance != null && (puffAmount > 0 || hatScale != 1);
             // Replacement and damaged hats emit additional surfaces outside the ordinary skinned parts.
@@ -1450,10 +1450,12 @@ public final class YukkuriModel {
         if(tailCurl!=null){if(carryCurlLeft>0||carryCurlRight>0)tailCurl.pose(world,carryCurlLeft,carryCurlRight);else tailCurl.clear();}
         hairDrawn=null;
         if(entity!=null)simulateHair(entity,stack,partial);
-        if(braidPose.active())braidPose.pose();
-        if(hatInBraid>0&&hatGrip!=null)braidPose.holdHat(hatFollowBone(),hatInBraid,hatGrip);
         if(pregnancyBelly>.001f)rigidLifts();
+        var authored=hatReach>0?hatGripPoint():null;
         pushHat(stack);
+        if(authored!=null)braidPose.lead(hatGripPoint().sub(authored).mul(hatReach));
+        if(braidPose.active())braidPose.pose();
+        if(hatInBraid>0)braidPose.holdHat(hatFollowBone(),hatInBraid,hatGrip);
         itemAttachment=null;
         if(attachItem){
             // A clip with its own grip keys poses the item itself; otherwise the hold's own grip on the tuft carries it, wherever the
@@ -1494,7 +1496,7 @@ public final class YukkuriModel {
         // Contact solvers above change the bones repeatedly. Cache only after the final pose.
         skinningCache.begin();
         try {
-            boolean locks=gripping||braidPose.active()||holdingItem||hatInBraid>0||braidUse.contains(selected);
+            boolean locks=gripping||braidPose.active()||holdingItem||hatReach>0||braidUse.contains(selected);
             boolean tails=carryCurlLeft>0||carryCurlRight>0;
             solveWallAndWear(stack,locks,tails);
             ContactBounds observe = measure ? bridge.bounds : null;
@@ -1755,7 +1757,7 @@ public final class YukkuriModel {
     private void composeWorld(){
         int hat=hatFollowBone();
         var anchor=hatScale!=1&&hat>=0?HatGeometry.anchor():null;
-        composer.world(pose,world,hat,hatScale,anchor,selfHatPose);
+        composer.world(pose,world,hat,hatScale,anchor);
         if(hatProp!=null)Overlays.basinHat(sampledClip,pose[rootBone()][3],world[bones[hat].parent],world[hat],hatScale,anchor);
     }
 
@@ -1854,10 +1856,10 @@ public final class YukkuriModel {
             if (!entity.visibleStiff()) { iceFits.remove(entity); activeIceShell = null; }
             PoseTap.model(entity, this, accessory, hairLoss, bridgeWeight, bridgeFrom);
             return contact;
-        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;woundDisplay=null;drain=0;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;hatDamageDraw.reset();setCareContact(0,
+        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;woundDisplay=null;drain=0;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=hatReach=0;hatMotion="";hatScale=1;hatProp=null;hatDamageDraw.reset();setCareContact(0,
                 Float.NaN,0,0,false);setBraidReach(null,0);
                 pressingDish=false;dishTarget=null;
-                setBoardingPose(Float.NaN,0,1,0);setSelfHatPose(null);setExpression("");setReproductiveAnatomy(null);}
+                setBoardingPose(Float.NaN,0,1,0);setExpression("");setReproductiveAnatomy(null);}
     }
 
     /** Keep only leak A's mouth-effect card after the expression returns to ordinary life. */

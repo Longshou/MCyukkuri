@@ -113,14 +113,19 @@ public final class Overlays {
     public static final class BraidScratch {
         private final Quaternionf turn=new Quaternionf(),full=new Quaternionf(),above=new Quaternionf();
     }
-    public static void braid(Rig.Bone[] bones,Matrix4f[] world,float[][] pose,int[] chain,float[] rest,Vector3f tip,float weight,BraidScratch scratch){
+    /** The posed joints of a braid, then its tuft end. */
+    public static double[] joints(Matrix4f[] world,int[] chain,float[] rest){
         int n=chain.length;
         double[] joints=new double[3*n+3];var p=new Vector3f();
         for(int i=0;i<=n;i++){
             world[chain[Math.min(i,n-1)]].transformPosition(p.set(rest[3*i],rest[3*i+1],rest[3*i+2]));
             joints[3*i]=p.x;joints[3*i+1]=p.y;joints[3*i+2]=p.z;
         }
-        double[] solved=BraidChain.reach(joints,tip.x,tip.y,tip.z);
+        return joints;
+    }
+    /** Turn a braid from its posed joints toward the solved ones by this share. */
+    public static void braid(Rig.Bone[] bones,Matrix4f[] world,float[][] pose,int[] chain,double[] joints,double[] solved,float weight,BraidScratch scratch){
+        int n=chain.length;
         var at=new Vector3f((float)joints[0],(float)joints[1],(float)joints[2]);Vector3f from=new Vector3f(),to=new Vector3f();
         // Each segment swings from where the one above carried it, so the lobes never twist against each other.
         Quaternionf turn=scratch.turn.identity(),full=scratch.full.identity(),above=scratch.above.identity();var dir=new Vector3f();

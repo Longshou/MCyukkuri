@@ -33,7 +33,7 @@ class BrimTipTest {
     /** What the hat posed by {@code hat} is asked by neighbours of one shape, standing at {@code frames}. */
     private BrimTip.Push push(Matrix4f hat, float[] crown, Matrix4f... frames) {
         var push = new BrimTip.Push();
-        push.begin();
+        push.begin(true);
         for (var frame : frames) {
             var toHat = new Matrix4f(hat).invert().mul(frame);
             brim.meet(new float[][]{crown}, new Matrix4f[]{toHat}, null, push);
@@ -132,21 +132,37 @@ class BrimTipTest {
         assertEquals(one.amount(), push(new Matrix4f(), head(11.8f), at(13, 90, 0, 1), at(13, 90, 0, 1)).amount(), 1e-5f);
     }
 
-    @Test void theDrawnHatYieldsFastAndSettlesSlowly() {
-        var push = push(new Matrix4f(), head(11.8f), at(17, 90, 0, 1));
+    @Test void aNeighbourThatAppearsIsMetOverAFewTicksAndLeftSlowly() {
+        var push = push(new Matrix4f(), head(16), at(17, 90, 0, 1));
         assertTrue(push.settled());
-        var near = at(13, 90, 0, 1);
-        float asked = push(new Matrix4f(), head(11.8f), near).amount();
-        brim.meet(new float[][]{head(11.8f)}, new Matrix4f[]{near}, null, push);
-        push.follow(.3);
-        assertTrue(push.amount() > 0 && push.amount() < asked * .5f, "never there in one frame");
-        push.follow(2);
-        assertTrue(push.amount() > asked * .8f, "there within two ticks");
-        push.begin();
-        push.follow(4);
+        var near = at(12.8f, 90, 0, 1);
+        float asked = push(new Matrix4f(), head(16), near).amount(), last = 0;
+        assertTrue(asked > .7f, "a push nearly as far as the hat goes, not " + asked);
+        brim.meet(new float[][]{head(16)}, new Matrix4f[]{near}, null, push);
+        for (int frame = 1; frame <= 40; frame++) {
+            push.follow(frame * .1);
+            assertTrue(push.amount() - last < .05f, "no jump at frame " + frame);
+            assertTrue(frame > 20 || push.amount() < asked, "it takes more than two ticks");
+            last = push.amount();
+        }
+        assertEquals(asked, last, 1e-5f, "it is there in four ticks");
+        push.rest(true, 6);
         assertTrue(push.amount() > asked * .4f, "settling takes longer");
-        push.follow(60);
+        push.rest(true, 60);
         assertTrue(push.settled(), "a hat not drawn for a while is where it belongs");
+    }
+
+    @Test void aNeighbourWalkingUpIsFollowedWithoutLag() {
+        // A brisk walk, two blocks a second, straight at a companion's hat until the bodies touch.
+        var push = push(new Matrix4f(), HAT, at(20, 90, 0, 1));
+        for (double tick = .1; 20 - 1.6 * tick > 12.8; tick += .1) {
+            var near = at((float)(20 - 1.6 * tick), 90, 0, 1);
+            push.begin(true);
+            brim.meet(new float[][]{HAT}, new Matrix4f[]{near}, null, push);
+            push.follow(tick);
+            assertEquals(push(new Matrix4f(), HAT, near).amount(), push.amount(), .1f, "after " + tick);
+        }
+        assertTrue(push.amount() > .2f);
     }
 
     @Test void aClipThatMovesTheHatKeepsItsOwnPose() {

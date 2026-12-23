@@ -46,6 +46,7 @@ final class WallClearance {
     private final Cut cut = new Cut();
     private BrimTip brim;
     private BrimTip.Push push;
+    private boolean free;
     private final List<Beside> besides = new ArrayList<>();
     private int besideCount;
     private Vec3 stand = Vec3.ZERO;
@@ -131,12 +132,12 @@ final class WallClearance {
         brim = null;
         push = null;
         if (projection != null) {
-            boolean worn = givesWay(entity);
+            free = givesWay(entity);
             int partner = entity.nuzzlePartnerId();
             if (partner < 0) partner = projection.lastPartner;
             var peer = partner < 0 ? null : entity.yukkuriView(partner);
             var face = peer == null || PoseNeighbors.projection(peer) == null ? null : partnerFace(entity, peer, mover, partial, bounds);
-            PoseNeighbors.beside(source, partial, bounds, this, partner, face, worn);
+            PoseNeighbors.beside(source, partial, bounds, this, partner, face, free);
             now = entity.level().getGameTime() + (double)partial;
             if (besideCount > 0 || !projection.push.settled()) {
                 brim = model.brim();
@@ -144,8 +145,7 @@ final class WallClearance {
                 stand = rubOffset;
             } else {
                 // A level hat keeps its clock running, so it follows softly when a neighbour turns up.
-                projection.push.begin();
-                projection.push.follow(now);
+                projection.push.rest(free, now);
             }
         }
         originX = origin.m30();
@@ -154,16 +154,11 @@ final class WallClearance {
         return faces.isEmpty() && !Double.isFinite(paperCeiling) && brim == null ? null : this;
     }
 
-    /** Whether the body wears its own wide hat, not one drawn as a prop or a piece of junk. */
-    private static boolean wearsBrim(YukkuriView entity) {
-        return entity.hasVisibleAccessory() && entity.subspeciesKind().hatProp() == null
-                && Headwear.visualJunk(entity.visibleHeadwear()) == null && YukkuriModel.get(entity.assetId()).brim() != null;
-    }
-
-    /** Whether a body's hat is free to give way: worn on its own head, with no young riding the brim. */
+    /** Whether the body wears its own wide hat, not one drawn as a prop or a piece of junk, on its own feet and with no young on the brim. */
     private static boolean givesWay(YukkuriView entity) {
-        return wearsBrim(entity) && !entity.isPassenger()
-                && (!entity.isVehicle() || ParentCarry.riders(entity, ParentCarry.Hold.BRIM).isEmpty());
+        return entity.hasVisibleAccessory() && entity.subspeciesKind().hatProp() == null
+                && Headwear.visualJunk(entity.visibleHeadwear()) == null && YukkuriModel.get(entity.assetId()).brim() != null
+                && !entity.isPassenger() && (!entity.isVehicle() || ParentCarry.riders(entity, ParentCarry.Hold.BRIM).isEmpty());
     }
 
     private static double hatSize(YukkuriView entity) {
@@ -260,8 +255,8 @@ final class WallClearance {
         return face;
     }
 
-    /** A neighbour drawn beside a worn brim. Of two brims only the one that lies over the other gives way to the other's hat;
-     *  a hat that is not free to move is given way to. */
+    /** A neighbour drawn beside a worn brim. Of two hats that can be pushed only the one that lies over the other gives way to the
+     *  other's hat; any hat that was not free to be pushed as last drawn is given way to. */
     void brimBeside(YukkuriView entity, YukkuriView peer, Vec3 delta, WallYield.Face face) {
         var at = PoseNeighbors.projection(peer);
         if (!at.posed) return;
@@ -271,7 +266,7 @@ final class WallClearance {
         boolean worn = peer.hasVisibleAccessory() && peer.subspeciesKind().hatProp() == null;
         beside.crowns[0] = model.crown(YukkuriModel.Crown.HAIR);
         beside.crowns[1] = worn ? model.crown(YukkuriModel.Crown.ORNAMENT) : null;
-        beside.crowns[2] = worn && (!givesWay(peer) || BrimTip.over(hatSize(entity), entity.getId(), hatSize(peer), peer.getId()))
+        beside.crowns[2] = worn && (!at.push.free() || BrimTip.over(hatSize(entity), entity.getId(), hatSize(peer), peer.getId()))
                 ? model.crown(YukkuriModel.Crown.HAT) : null;
         beside.at = at;
         beside.face = face;
@@ -326,7 +321,7 @@ final class WallClearance {
         hatFrame.translation((float)stand.x - originX, (float)stand.y - originY, (float)stand.z - originZ).mul(pose).scale(1 / 16f)
                 .translate(lift).mul(world[hat]);
         share *= brim.free(world[head], world[hat], hatFrame.transformDirection(pressed.set(0, 1, 0)).normalize().y);
-        push.begin();
+        push.begin(free && share == 1);
         if (share > 0) {
             hatFrame.invert(toHat);
             for (int i = 0; i < besideCount; i++) {

@@ -211,12 +211,14 @@ final class ParentCarryPresentation {
         }
         if (action.equals(TakeProp.ID) || action.equals(PlaceProp.ID)) {
             // The hat rides the braid tip between the clip's grip and release; at those two ends it lies where the clip
-            // puts it (the placed hat, the head), so it is never in two places and never jumps.
+            // puts it (the placed hat, the head), so it is never in two places and never jumps. On the head a neighbour may
+            // have pushed it aside: the braid comes to it there and leaves it there.
             String id = carrier.getAnimationId();
             var clip = ClipMarkers.of(id);
             int grip = clip.ticks(TakeProp.GRIP_MARKER, 0), release = clip.ticks(TakeProp.RELEASE_MARKER, clip.length() - 1);
-            float q = (now - carrier.motorStart() - grip) / Math.max(1, release - grip);
-            model.setHatInBraid(ease(q * 4) * ease((1 - q) * 4), HatGeometry.gripWorn(id.endsWith("_aq"), id.contains("_self")));
+            float at = now - carrier.motorStart(), ramp = 4f / Math.max(1, release - grip);
+            model.setHatInBraid(ease((at - grip) * ramp) * ease((release - at) * ramp),
+                    ease(at * ramp) * ease((clip.length() - at) * ramp), HatGeometry.gripWorn(id.endsWith("_aq"), id.contains("_self")));
         }
         // The braid sets a brim child on its own; the other lifts are bowed to.
         boolean lifting = reaching == null && action.equals(Grab.ID) && carrier.passengerViews().stream().noneMatch(r -> ParentCarry.placing(carrier, r, partial));

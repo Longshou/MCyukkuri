@@ -88,7 +88,7 @@ class PaperTentTest {
         Clips.Clip clip = m.clips.getOrDefault(clipName, m.clips.get("idle"));
         clip.sample(time, pose);
         Matrix4f[] world = Rig.matrices(m.bones.length);
-        new Compose(m.bones).world(pose, world, -1, 1, null, null);
+        new Compose(m.bones).world(pose, world, -1, 1, null);
         Compose.features(m.bones, world, m.featureTransforms, new Matrix4f());
 
         var partsJson = m.data.getAsJsonArray("parts");
@@ -334,7 +334,7 @@ class PaperTentTest {
         for (int i = 0; i < pose.length; i++) System.arraycopy(m.defaults[i], 0, pose[i], 0, 9);
         m.clips.getOrDefault(clipName, m.clips.get("idle")).sample(time, pose);
         Matrix4f[] world = Rig.matrices(m.bones.length);
-        new Compose(m.bones).world(pose, world, -1, 1, null, null);
+        new Compose(m.bones).world(pose, world, -1, 1, null);
         Compose.features(m.bones, world, m.featureTransforms, new Matrix4f());
         Matrix4f place = new Matrix4f().translation(ox, 0f, oz).rotateY((float) Math.toRadians(yawDeg)).scale(scale / 16f);
         var partsJson = m.data.getAsJsonArray("parts");

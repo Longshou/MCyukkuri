@@ -103,7 +103,7 @@ class HairSimTest {
         pose[ROOT][1] = lift;
         pose[HAND][5] = handRoll;
         var world = Rig.matrices(bones.length);
-        new Compose(bones).world(pose, world, -1, 1, null, null);
+        new Compose(bones).world(pose, world, -1, 1, null);
         if (frame != null) for (var w : world) w.set(new Matrix4f(frame).mul(w));
         return world;
     }
@@ -440,7 +440,7 @@ class HairSimTest {
             var pose = Rig.values(bones.length);
             pose[ROOT][7] = .85f;
             var world = Rig.matrices(bones.length);
-            new Compose(bones).world(pose, world, -1, 1, null, null);
+            new Compose(bones).world(pose, world, -1, 1, null);
             for (int i = 0; i < 30; i++) sim.step(s, world, 1/60f, null);
             var posed = sim.state();
             sim.step(posed, world, 0, null);

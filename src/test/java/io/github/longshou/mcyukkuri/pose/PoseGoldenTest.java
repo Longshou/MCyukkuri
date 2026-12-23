@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.pose;
 
+import io.github.longshou.mcyukkuri.motor.geom.BraidChain;
 import com.google.gson.*;
 import com.google.gson.stream.JsonReader;
 import java.io.*;
@@ -124,7 +125,7 @@ class PoseGoldenTest {
         }
         void offsets(JsonObject p){var v=Rig.floats(p.getAsJsonArray("offsets"));System.arraycopy(v,0,puff,p.get("start").getAsInt()*3,v.length);}
         int bone(String name){for(int i=0;i<bones.length;i++)if(bones[i].name.equals(name))return i;return -1;}
-        public void compose(){compose.world(pose,world,-1,1,null,null);}
+        public void compose(){compose.world(pose,world,-1,1,null);}
         void skin(int i,Vector3f out){Skin.base(i,out,second,vertices,bindings,world,null,puffAmount,puff,features,transforms);}
         public float minimumY(){float min=Float.MAX_VALUE;for(int i:floor){skin(i,point);min=Math.min(min,point.y);}return min==Float.MAX_VALUE?0:min;}
         public Vector3f mouth(){var p=new Vector3f(mouth);Skin.deformPregnancy(p,belly,0);return world[root].transformPosition(p);}
@@ -154,7 +155,8 @@ class PoseGoldenTest {
                 var b=bones[chain.getFirst()];float best=-1;
                 for(var raw:data.getAsJsonArray("parts")){var p=raw.getAsJsonObject();if(!p.get("name").getAsString().startsWith("braid_lock_tuft"))continue;
                     for(int v=p.get("start").getAsInt(),end=v+p.get("count").getAsInt();v<end;v++){float x=vertices[v*8]-b.x,y=vertices[v*8+1]-b.y,z=vertices[v*8+2]-b.z,d=x*x+y*y+z*z;if(d>best){best=d;System.arraycopy(vertices,v*8,rest,chain.size()*3,3);}}}
-                Overlays.braid(bones,world,pose,chain.stream().mapToInt(Integer::intValue).toArray(),rest,new Vector3f(6,8,-5),.7f,new Overlays.BraidScratch());
+                var links=chain.stream().mapToInt(Integer::intValue).toArray();var joints=Overlays.joints(world,links,rest);
+                Overlays.braid(bones,world,pose,links,joints,BraidChain.reach(joints,6,8,-5),.7f,new Overlays.BraidScratch());
             }
             for(int b=0;b<transforms.length;b++){
                 var m=transforms[b];

@@ -37,7 +37,7 @@ final class Authoring {
         int hat=request.has("hat")?request.get("hat").getAsInt():-1;
         float scale=request.has("hat_scale")?request.get("hat_scale").getAsFloat():1;
         Vector3f anchor=scale==1?null:new Vector3f(Rig.floats(request.getAsJsonArray("hat_anchor")));
-        new Compose(bones).world(pose,world,hat,scale,anchor,null);
+        new Compose(bones).world(pose,world,hat,scale,anchor);
         var matrices=new JsonArray();for(var m:world)matrices.add(rows(m));out.add("world",matrices);return out;
     }
     private static void tracks(JsonArray tracks,float time,float[][] pose) {

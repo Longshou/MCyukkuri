@@ -108,10 +108,11 @@ final class PoseNeighbors {
         }
     }
 
-    /** Keep where a body's head and hat were drawn. */
-    static void posed(YukkuriEntity actor, YukkuriModel model, Matrix4f start, Matrix4f drawn) {
+    /** Keep where a body's head and hat were drawn. Nothing pushes the hat of one that is {@code operated} on. */
+    static void posed(YukkuriEntity actor, YukkuriModel model, Matrix4f start, Matrix4f drawn, boolean operated, float partial) {
         var projection = projection(actor);
         if (projection == null) return;
+        if (operated) projection.push.rest(false, actor.level().getGameTime() + (double)partial);
         projection.posed = true;
         model.headFrames(fromFeet.translation(-start.m30(), -start.m31(), -start.m32()).mul(drawn).scale(1 / 16f), projection.head, projection.hat);
     }

@@ -77,7 +77,7 @@ final class OfflineModel implements Overlays.Contact {
             Overlays.care(this, pose, world, root, false, false, target[0], target[1], target[2], 1); updateFeatures();
         }
     }
-    public void compose() { compose.world(pose, world, -1, 1, null, null); }
+    public void compose() { compose.world(pose, world, -1, 1, null); }
     private void updateFeatures() { Compose.features(bones, world, featureTransforms, featureInverse); }
     Vector3f skin(int index) { var p = new Vector3f(); Skin.base(index, p, scratch, vertices, bindings, world, null, 0, null, features, featureTransforms); return p; }
     public float minimumY() { float min = Float.POSITIVE_INFINITY; for (int i : floor) min = Math.min(min, skin(i).y); return min; }

@@ -64,6 +64,19 @@ class BraidChainTest {
         assertEquals(0, endError(out, 9, 12, -3), 1e-3, "the end still closes on a point nearer than the arc's curl");
     }
 
+    @Test void aPosedBraidIsLedOnFromItsOwnShape() {
+        int e = REST.length - 3;
+        assertArrayEquals(REST, BraidChain.lead(REST, REST[e], REST[e + 1], REST[e + 2]), 1e-9, "at its own end it keeps its pose");
+        double[] last = REST;
+        for (double way = .1; way <= 3.6; way += .1) {
+            var out = BraidChain.lead(REST, REST[e] + way * .8, REST[e + 1] + way * .6, REST[e + 2]);
+            keepsShape(out);
+            assertEquals(0, endError(out, REST[e] + way * .8, REST[e + 1] + way * .6, REST[e + 2]), 1e-3, "the end goes along");
+            for (int i = 0; i <= e; i += 3) assertTrue(Math.hypot(out[i] - last[i], out[i + 1] - last[i + 1]) < 1, "without a jump at " + way);
+            last = out;
+        }
+    }
+
     @Test void theRestTipIsTheRestBraid() {
         var out = BraidChain.reach(REST, REST[REST.length - 3], REST[REST.length - 2], REST[REST.length - 1]);
         keepsShape(out);

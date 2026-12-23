@@ -82,7 +82,7 @@ public final class SnugglePose {
         if (frames[i] != null) return frames[i];
         for (int j = 0; j < pose.length; j++) System.arraycopy(rest[j], 0, pose[j], 0, 9);
         (rightSide ? right : left).sample(i / 20f, pose);
-        compose.world(pose, world, -1, 1, null, null);
+        compose.world(pose, world, -1, 1, null);
         var point = new Vector3f();
         var second = new Vector3f();
         var posed = new float[skin.length];
