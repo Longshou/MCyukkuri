@@ -162,7 +162,7 @@
 
 - 台词仲裁（`lead_walk`、`toy_contest`）：部分接入。第一片已接入（wp-speech-outcome-1223）：每只油库里同时只留一句待说的台词，每句要么说出，要么把没说成的原因告诉提出它的一方并记 `[arbiter] speech lost`（冒烟报告以 `LOST=n` 计数），对人说的话不等同伴闲聊；规则见[台词编写](DIALOGUE_WRITING.md)。待试听：`lead_walk` 牵绳各拍的台词都说全，`toy_contest` 赢家宣告说出口就去拿奖品、败方等它说完再抱怨。余下：旁观家规的台词（`Conscience.tryBeat`，见 `wheel_verdict`）仍自己等空当，人多时等不到就只露表情；其余各片（表情拍排队、带着决定等待）见本机 `.local/refactor/designs/arbitration-1215.md`，挡住当前模块时再接。
 
-- 聚落与驱逐场景（`den_mold_keep`、`den_mold_exile`、`den_mold_child_exile`、`colony_mold_exile`、`colony_migrate`、`settle_pit`、`settle_pit_drive`）：已接入待试玩。修法（wp-red-settle3-1223）：油霉见闻与驱逐令改为每只病者一份记录，说到哪一步、谁来赶都不会被打断忘掉（`MoldExile`）；大窝的睡位、让路、挤睡由一处安排（`SeatWalk`、`NestLayout`），窝里绕着睡着的同窝和窝沿走；行军逐站走、走不通换办法，亲油先接幼体再上路（`March`）；走路的进度、绕人、让路各归一处判断（`Walk`、`RouteProgress`）。完成标准：试玩场里各场演出自然、没有成员停在半路或站在窝沿过夜。遗留：有孕的母油夜里在坐满的大窝边守着不睡（护胎优先于作息）；健康的成年亲属没人喂（`Kindness` 不含亲属）。
+- 聚落与驱逐场景（`den_mold_keep`、`den_mold_exile`、`den_mold_child_exile`、`colony_mold_exile`、`colony_migrate`、`settle_pit`、`settle_pit_drive`）：已接入待试玩。修法（wp-red-settle3-1223）：油霉见闻与驱逐令改为每只病者一份记录，说到哪一步、谁来赶都不会被打断忘掉（`MoldExile`）；大窝的睡位、让路、挤睡由一处安排（`SeatWalk`、`NestLayout`），窝里绕着睡着的同窝和窝沿走；行军逐站走、走不通换办法，亲油先接幼体再上路（`March`）；走路的进度、绕人、让路各归一处判断（`Walk`、`RouteProgress`）。完成标准：试玩场里各场演出自然、没有成员停在半路或站在窝沿过夜。遗留：有孕的母油夜里在坐满的大窝边守着不睡（护胎优先于作息）；健康的成年亲属没人喂（`Kindness` 不含亲属）；行军中的亲油不再停下喂子（喂子意愿低于行军），要等停下才喂；`colony_mold_exile` 偶发失败，被赶者第二次离开时因油霉变虚弱、在场景时限内走不出范围。
 - 野外场景遗留（`alice_hunt`）：部分接入。偶发追击停滞 80 tick 未接触。完成标准：连续 3 次通过。
 
 - 遗体堵死洞口（`den_family`）：未做。伴侣死在一格宽的洞口里侧时，`DoorwayClearance` 只从里往外推，留在洞外的亲油走不到推的位置（`stand_blocked`），每次带粮回家都以 `no_route_home` 结束，洞里的孩子等不到吃的。场景已改成父油离开洞口两格后才死，不再碰到这种情形。完成标准：留在洞外的家人也能把遗体挪开或另有办法进洞。
