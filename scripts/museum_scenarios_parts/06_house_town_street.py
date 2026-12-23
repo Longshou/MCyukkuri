@@ -1802,9 +1802,10 @@ for sid, title, description, traits, child_pos in (
               *([Retry(f'data merge entity {sel("child")} {{YukkuriLife:{{Nutrition:75f}}}}', sel('child'), tries=1, first=20)] if hide else []),
               # Face the mother toward her just-staged penned child so she sees it on the spawn tick instead of starting a lost clock.
               *([f'execute as {sel("pet")} at @s run tp @s ~ ~ ~ facing entity {sel("child")} eyes'] if sid == 'arc_confess' else []),
-              # She denies the child only to an owner she sees, and looks for it when she does not see it: she faces the owner, wherever
-              # she has strolled to, and the young stands in front of her to one side, a few hops from calling her.
-              *([f'execute as {sel("pet")} at @s run tp @s ~ ~ ~ facing entity @p[distance=..32] eyes',
+              # She denies the child only to an owner she sees, and looks for it when she does not see it: she faces the owner, with
+              # open ground behind her (from beside the shed she would back away behind it, out of his sight, and the call would expose
+              # nothing), and the young stands in front of her to one side, a few hops from calling her.
+              *([f'execute as {sel("pet")} run tp @s ~0.5 ~ ~0.5 facing entity @p[distance=..32] eyes',
                  f'execute as {sel("child")} at {sel("pet")} rotated ~ 0 positioned ^1 ^ ^2 run tp @s ~ ~ ~ facing entity {sel("pet")} eyes']
                 if sid == 'arc_lie' else []),
               # She shows her young off to an owner she sees: turned away, she is found out by the one behind her before she knows of them.
