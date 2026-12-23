@@ -14,6 +14,7 @@ OUT=ROOT/'art/source/rounded-runtime'
 ASSETS=ROOT/'src/main/resources/assets/mcyukkuri'
 sys.path.insert(0,str(ROOT/'scripts'))
 from export_ecology_expressions import IDS as ECOLOGY_EXPRESSIONS
+from hair_swatches import stamped
 
 def read(p):return json.loads(p.read_text(encoding='utf-8-sig'))
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -94,9 +95,9 @@ def texture_selection(ident,spec,source,bb):
         if face_style: image=style(image,boxes,expr,face_style)
         assert image.size==(bb['resolution']['width'],bb['resolution']['height']),(ident,expr,image.size)
         snapshot=OUT/ident/'textures'/f'{expr}.png';snapshot.parent.mkdir(parents=True,exist_ok=True)
-        image.save(snapshot);target=ASSETS/'textures/entity'/ident/f'{expr}.png';target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(snapshot,target)
+        image.save(snapshot);target=ASSETS/'textures/entity'/ident/f'{expr}.png';target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(stamped(ident,snapshot.read_bytes()))
         records[expr]={'source':rel(src),'source_sha256':sha(src),'snapshot':rel(snapshot),'runtime':rel(target),'sha256':sha(target),'mature_face':bool(face_style)}
-        images[expr]='data:image/png;base64,'+base64.b64encode(target.read_bytes()).decode()
+        images[expr]='data:image/png;base64,'+base64.b64encode(snapshot.read_bytes()).decode()
     return records,images
 
 def presentation(ident,model,previous):

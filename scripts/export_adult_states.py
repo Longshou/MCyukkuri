@@ -4,6 +4,8 @@ import argparse
 import json
 import math
 
+import hair_swatches
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'standards/yukkuri-library/drafts/rapem-alice'
 SNAPSHOT = ROOT / 'art/source/adult-states'
@@ -56,7 +58,7 @@ def standard_face_outputs(outputs):
             height = int.from_bytes(data[20:24], 'big')
             assert width == height and width in (256, 512), 'Unexpected standard atlas size: ' + species
             outputs[SNAPSHOT / f'{species}_{name}.png'] = data
-            outputs[ASSETS / 'textures/entity' / species / f'{name}.png'] = data
+            outputs[ASSETS / 'textures/entity' / species / f'{name}.png'] = hair_swatches.stamped(species, data)
 
 
 def main():
@@ -91,7 +93,7 @@ def main():
     for name in ('breeding_period', 'state_recover'):
         face = (SOURCE / 'variant' / f'{name}.png').read_bytes()
         outputs[SNAPSHOT / f'{name}.png'] = face  # breeding_period is only Alice's neutral source, not a face id
-        if name != 'breeding_period': outputs[ASSETS / 'textures/entity/alice' / f'{name}.png'] = face
+        if name != 'breeding_period': outputs[ASSETS / 'textures/entity/alice' / f'{name}.png'] = hair_swatches.stamped('alice', face)
     # The 発情 rotating mark (hatujyou/rot.bmp); the droplet strip is no longer used.
     for name in ('hatujyou_rot',):
         overlay = (SOURCE / 'overlays' / f'{name}.png').read_bytes()

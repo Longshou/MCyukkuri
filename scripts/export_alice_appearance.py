@@ -21,6 +21,7 @@ SOURCE = LIB / 'assembled/alice'
 DRAFT = LIB / 'drafts/rapem-alice/variant'
 sys.path.insert(0, str(LIB))
 from character_appearance import apply_style
+from hair_swatches import stamped
 
 
 def read(path):
@@ -70,7 +71,7 @@ def outputs():
         if not source.exists():
             source = DRAFT / (name + '.png')
         if source.exists():
-            files[target] = content(source)
+            files[target] = stamped('alice', content(source))
         elif target.stem in selection['legacy_faces'] or target.stem.startswith('remains_'):
             # Derived emotions and remains have their own exporters. Their source
             # atlases already use Alice's palette; this exporter does not own them.
@@ -79,12 +80,12 @@ def outputs():
             raise ValueError('Unregistered Alice face: ' + target.name)
         snapshot = SELECTED / 'textures' / target.name
         if snapshot.exists():
-            files[snapshot] = content(target)
+            files[snapshot] = content(source)
         # Adult-state snapshots use species prefixes for shared standard faces.
         for filename in (target.name, 'alice_' + target.name):
             snapshot = ROOT / 'art/source/adult-states' / filename
             if filename and snapshot.is_file():
-                files[snapshot] = content(target)
+                files[snapshot] = content(source)
 
     files[SOURCE / 'alice.png'] = content(SOURCE / 'textures/neutral.png')
     bb = read(SOURCE / 'alice.bbmodel')

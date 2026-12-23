@@ -29,6 +29,7 @@ from pathlib import Path
 from PIL import Image
 
 from asset_export_checks import preserve_equivalent_png
+from hair_swatches import stamped
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / 'standards/yukkuri-library/subspecies/rare-forms'
@@ -210,7 +211,7 @@ def outputs():
         files[SNAPSHOT / form / 'runtime.model.json'] = data
         for png in sorted((folder / 'textures').glob('*.png')):
             if png.stem not in ('sad','afraid','afraid_b','squeezed_sob'):
-                files[ASSETS / 'textures/entity' / form / png.name] = png.read_bytes()
+                files[ASSETS / 'textures/entity' / form / png.name] = stamped(form, png.read_bytes())
             files[SNAPSHOT / form / 'textures' / png.name] = png.read_bytes()
         # Wound surface: base skin (unchanged body), this model's hash, envelope rebuilt for the changed parts.
         wounds = json.loads(gzip.decompress((ASSETS / 'yukkuri_wounds' / (base + '.json.gz')).read_bytes()))

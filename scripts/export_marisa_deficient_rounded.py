@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import export_rounded_runtime as runtime
+from hair_swatches import stamped
 
 ROOT, LIB, ASSETS = runtime.ROOT, runtime.LIB, runtime.ASSETS
 OWN = LIB/'subspecies/deficient'
@@ -396,8 +397,8 @@ def main():
             source=frozen/f'{expression}.png'
             snapshot=SELECTED/ident/'textures'/source.name
             target=ASSETS/'textures/entity'/ident/source.name
-            shutil.copyfile(source,snapshot);shutil.copyfile(source,target)
-            texture_records[source.stem]={'source':rel(source),'sha256':sha(source),'source_sha256':sha(source),
+            shutil.copyfile(source,snapshot);target.write_bytes(stamped(ident,source.read_bytes()))
+            texture_records[source.stem]={'source':rel(source),'sha256':sha(target),'source_sha256':sha(source),
                 'snapshot':rel(snapshot),'runtime':rel(target),'width':256,'height':256}
         record.update(selected_model=rel(folder/f'{ident}.bbmodel'),selected_model_sha256=sha(folder/f'{ident}.bbmodel'),
                       selected_rig=rel(folder/'animation-rig.json'),selected_rig_sha256=sha(folder/'animation-rig.json'),

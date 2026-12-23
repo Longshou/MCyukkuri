@@ -25,9 +25,9 @@ ROOT = HERE.parents[3]
 ASSETS = ROOT / 'src/main/resources/assets/mcyukkuri'
 RUNTIME = ROOT / 'art/source/rounded-runtime'
 OUT = HERE / 'assembled'
-if str(LIB / 'tools') not in sys.path:
-    sys.path.insert(0, str(LIB / 'tools'))
+sys.path[:0] = [p for p in (str(LIB / 'tools'), str(ROOT / 'scripts')) if p not in sys.path]
 import face_palette as fp  # noqa: E402
+import hair_swatches  # noqa: E402
 
 
 def read(path):
@@ -138,7 +138,7 @@ def base_inputs(base):
     if raw != packaged:
         raise SystemExit(f'{base}: selected runtime snapshot differs from the packaged model; re-export the base first')
     # Expression atlases only: remains_* forms are drawn per base body (rare forms keep the sleep face, see remains_art).
-    textures = {p.stem: Image.open(p).convert('RGBA') for p in sorted((ASSETS / 'textures/entity' / base).glob('*.png'))
+    textures = {p.stem: hair_swatches.plain(base, Image.open(p)) for p in sorted((ASSETS / 'textures/entity' / base).glob('*.png'))
                 if not p.stem.startswith('remains_')}
     return json.loads(raw), textures, sha(raw)
 

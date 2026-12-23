@@ -5,7 +5,7 @@
 The seven ordinary runtime exports, their motion curves and approval records are read-only.
 """
 from pathlib import Path
-import argparse, base64, copy, hashlib, json, math, re, shutil, sys
+import argparse, base64, copy, hashlib, io, json, math, re, shutil, sys
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / 'standards/yukkuri-library'
@@ -15,6 +15,7 @@ ASSETS = ROOT / 'src/main/resources/assets/mcyukkuri'
 sys.path[:0] = [str(LIB / 'ecology/house-yukkuri'), str(LIB)]
 from mesh_geometry import vertices, body_mesh, mesh
 from export_ecology_expressions import IDS as ECOLOGY_EXPRESSIONS
+import hair_swatches
 
 def read(p): return json.loads(p.read_text(encoding='utf-8-sig'))
 def save(p, value):
@@ -47,12 +48,16 @@ def export_textures(ident, base, textures, resolution, stage=False, check=False)
             assert atlas.size==(resolution['width'],resolution['height']), 'UV atlas size mismatch: '+str(source)
         snapshot=OUT/ident/'textures'/(expr+'.png')
         runtime=ASSETS/'textures/entity'/ident/(expr+'.png')
-        for target in ([snapshot] if stage else [snapshot,runtime]):
+        data=source.read_bytes()
+        if expr=='angry':
+            buffer=io.BytesIO();hair_swatches.plain('house_'+base,Image.open(source)).save(buffer,format='PNG');data=buffer.getvalue()
+        outputs={snapshot:data} if stage else {snapshot:data,runtime:hair_swatches.stamped(ident,data)}
+        for target,content in outputs.items():
             if check:
-                assert target.is_file() and sha(target)==sha(source), 'Missing or stale expression: '+str(target)
+                assert target.is_file() and target.read_bytes()==content, 'Missing or stale expression: '+str(target)
             else:
-                target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,target)
-        records[expr]={'source':rel(source),'sha256':sha(source),'snapshot':rel(snapshot),
+                target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(content)
+        records[expr]={'source':rel(source),'sha256':hashlib.sha256(outputs[target]).hexdigest(),'snapshot':rel(snapshot),
                        'runtime':rel(runtime),'width':resolution['width'],'height':resolution['height']}
     return records
 def all_points(element): return [element[k] for k in ('from','to','origin') if k in element]+(list(element['vertices'].values()) if element.get('type')=='mesh' else [])
@@ -279,7 +284,7 @@ def export(ident, base, selection, stage, preserve_textures=False):
     if preserve_textures:
         texture_records=copy.deepcopy(read(OUT/'manifest.json')['models'][ident]['textures'])
         for expr,entry in texture_records.items():
-            assert sha(OUT/ident/'textures'/(expr+'.png'))==sha(ASSETS/'textures/entity'/ident/(expr+'.png'))==entry['sha256'], expr
+            assert sha(ASSETS/'textures/entity'/ident/(expr+'.png'))==entry['sha256'], expr
     else:
         texture_records=export_textures(ident,base,textures,bb['resolution'],stage)
     record={'geometry_identifier':ident,'base_species':base,'selected_model':rel(bp),'selected_model_sha256':sha(bp),

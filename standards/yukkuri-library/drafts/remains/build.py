@@ -1,8 +1,8 @@
 """Author remains atlases, skin overlays and ground decals from recipe.json.
 
 Inputs are accepted standard dead faces (assembled/<species>/textures) on each
-selected rounded body's own atlas. Masks come from the runtime mesh UVs, so only
-texels the body really samples are recoloured. Outputs go to assembled/ next to
+selected rounded body's own atlas. Masks come from the UVs of the fitted runtime mesh, so
+only texels the body really samples are recoloured, the hair and headwear swatches included. Outputs go to assembled/ next to
 this file; export.py selects them for the game. --check is read-only.
 """
 import argparse
@@ -23,8 +23,11 @@ ASSETS = ROOT / 'src/main/resources/assets/mcyukkuri'
 OUT = HERE / 'assembled'
 sys.path.insert(0, str(LIB / 'drafts/body-marks/hair-wounds'))
 sys.path.insert(0, str(LIB / 'tools'))
+sys.path.insert(0, str(ROOT / 'scripts'))
 from dry_face import apply_style as dry_style, face_boxes  # noqa: E402
 import face_palette as fp  # noqa: E402
+import hair_swatches  # noqa: E402
+import placement_fit  # noqa: E402
 
 RECIPE = json.loads((HERE / 'recipe.json').read_text(encoding='utf-8'))
 PALETTE = {k: tuple(v) for k, v in RECIPE['palette'].items()}
@@ -234,6 +237,7 @@ def face_adapt(atlas, boxes, spec, skin, ident):
 
 def author_atlas(ident, spec, model, layers, boxes):
     atlas, source = face_atlas(ident, spec['face'], boxes)
+    atlas = hair_swatches.stamp(ident, atlas)
     if spec.get('dry_grade'):
         atlas = dry_style(atlas, boxes, spec['face'], spec['dry_grade'])
     apply_masked(atlas, layers['skin'], spec.get('skin'))
@@ -260,7 +264,7 @@ def author_atlas(ident, spec, model, layers, boxes):
                     y += 1
                     continue
                 start = y
-                while y < height and mk[x, y] and px[x, y][3]:
+                while y < height and mk[x, y] and px[x, y][3] and (y == start or not hair_swatches.starts_swatch(ident, y)):
                     y += 1
                 bottom = y - 1
                 if bottom - start < 4:
@@ -681,7 +685,7 @@ def outputs():
     entries['dissolving'] = RECIPE['water']['dissolving']
     entries['stem_fruit'] = RECIPE['stem']['fruit']  # unripe fruit kept on a dead mother's stem
     for ident in RECIPE['models']:
-        model = read(ASSETS / 'yukkuri' / f'{ident}.json')
+        model = placement_fit.fitted(ASSETS / 'yukkuri' / f'{ident}.json')
         boxes = face_boxes(model)
         layers = masks(ident, model)
         records[ident] = {}

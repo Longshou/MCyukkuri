@@ -12,6 +12,7 @@ LIB = ROOT / 'standards/yukkuri-library'
 ASSETS = ROOT / 'src/main/resources/assets/mcyukkuri'
 sys.path[:0] = [str(LIB), str(LIB/'body-standard'), str(LIB/'ecology/house-yukkuri')]
 from character_appearance import apply_style
+import hair_swatches
 from expression_geometry import geometry_fingerprint, offset_element, offset_vertices, preset_changes, profile_point
 from mesh_geometry import vertices as mesh_vertices
 
@@ -124,13 +125,13 @@ def outputs(bases=False):
             continue
         model = read(ROOT/row['model'])
         for name, source in row['retained_textures'].items():
-            files[ASSETS/'textures/entity'/ident/(name+'.png')] = (ROOT/source).read_bytes()
+            files[ASSETS/'textures/entity'/ident/(name+'.png')] = hair_swatches.stamped(ident, (ROOT/source).read_bytes())
         patches = {}
         for name, preset in faces.items():
             assert preset['status'] == 'accepted', name
             composed = None
             if 'texture_source' in row:
-                files[ASSETS/'textures/entity'/ident/(name+'.png')] = (ROOT/row['texture_source']/(name+'.png')).read_bytes()
+                files[ASSETS/'textures/entity'/ident/(name+'.png')] = hair_swatches.stamped(ident, (ROOT/row['texture_source']/(name+'.png')).read_bytes())
             elif name not in row['existing_textures']:
                 if name == 'angry' and 'angry_source' in row:
                     # Keep the form's own eyes, brows and cheeks around the shared open scowl.
@@ -140,7 +141,7 @@ def outputs(bases=False):
                 else:
                     composed = compose_preset(model, preset, ROOT/row['neutral_source'], common)
                     atlas = composed[0]
-                buf = io.BytesIO(); atlas.save(buf,format='PNG')
+                buf = io.BytesIO(); hair_swatches.stamp(ident, atlas).save(buf,format='PNG')
                 files[ASSETS/'textures/entity'/ident/(name+'.png')] = buf.getvalue()
             in_model = name in model.get('expression_patches', {})
             changed = in_model and preset_bake_changed(ident, preset)
