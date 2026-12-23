@@ -653,7 +653,7 @@ public final class Cannibalism extends DriveGoal {
                 || entity.body().healthRatio() <= .2f || entity.life().energy() < 10
                 || !entity.mind().feeling().mourning()) return false;
         var corpse = level().getEntitiesOfClass(RemainsEntity.class, entity.getBoundingBox().inflate(6, 2, 6),
-                        r -> r.isAlive() && relatedBody(r) && danger.distanceToSqr(r) <= 64 && Senses.sees(entity, r)).stream()
+                        r -> r.isAlive() && relatedBody(r) && danger.distanceToSqr(r) <= 64 && knowsOf(r)).stream()
                 .min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
         if (corpse == null) return false;
         var data = corpse.data();
@@ -662,6 +662,11 @@ public final class Cannibalism extends DriveGoal {
             case ONSET, PEAK, EASING -> guardDrive(danger, corpse, true).willing();
             case NONE, FADING -> false;
         };
+    }
+    /** It sees the body, or it lies where it watched its kin die. */
+    private boolean knowsOf(RemainsEntity remains) {
+        var fell = entity.mind().feeling().where();
+        return Senses.sees(entity, remains) || fell != null && remains.position().distanceToSqr(Vec3.atBottomCenterOf(fell)) <= 2.25;
     }
     /** Whether guarding (running, ready to start on a perceived cue, or holding ground beside a mourned kin corpse) holds off ordinary sight-flight from {@code threat}. */
     public boolean holdsGroundFrom(@Nullable Entity threat) {
