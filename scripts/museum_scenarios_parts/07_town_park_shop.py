@@ -1056,8 +1056,7 @@ add('excited_leak', 'meadow', '短落差受惊：成油漏尿对照', '短落差
 
 
 add('leaf_swaddle_neglect', 'meadow', '没人照看，襁褓里积满便便', '没人照看，襁褓里积满便便',
-    '两只裹着树叶襁褓的子油没有亲油：很急的一只马上把便便排进襁褓，襁褓下沿染色；已经积了不少的一只再满就溢到地上。放着不管，叶片几天内黄褐干枯、再变硬褐，身体慢慢肿胀虚弱；'
-    '替它解开后肿胀和虚弱会逐渐恢复。',
+    '两只裹着树叶襁褓的子油没有亲油：很急的一只马上把便便排进襁褓，襁褓下沿染色；已经积了不少的一只再满就溢到地上。放着不管，叶片几天内黄褐干枯、再变硬褐，身体慢慢肿胀虚弱。',
     '立即积便；长期后果用倍速观察', [
         # Early children have enough real childhood left to reach late neglect before outgrowing the leaf.
         yk('reimu', 0, 0, 'kid', stage='child', share=.23, yaw=180, lead=True, nutrition=80, bladder=95, hygiene=80, extra=leaf_wrap()),
@@ -1076,7 +1075,7 @@ add('leaf_swaddle_neglect', 'meadow', '没人照看，襁褓里积满便便', '�
 _NEGLECT_ROW = (('s0', 0, 0), ('s1', 1, 15000), ('s2', 2, 45000), ('s3a', 3, 62000), ('s3', 3, 80000))
 add('leaf_swaddle_neglect_stages', 'meadow', '襁褓失护各段：变色、肿胀、便秘死', '襁褓失护各段：变色、肿胀、便秘死',
     '前面一排赤油的树叶襁褓从左到右越来越久没人换：新叶、渍斑、黄褐干枯（开始肿）、又硬又褐（越来越肿）。最右端小围栏里的一只已经快不行了，约一分钟内便秘而死，遗体苍白、仍裹着硬叶片、肿着，旁边是一只熟睡的赤油，可以对照脸。'
-    '近处单独一只很肿的可以替它解开：积便落地、脏叶作废，身体还肿着，之后慢慢消下去。',
+    '近处单独有一只已经肿得厉害，可以走近细看。',
     '约一分钟', [
         *(yk('reimu', round(i * 1.2, 1), 0, name, stage='baby', yaw=180, lead=name == 's3', nutrition=85, bladder=0, hygiene=40 if soil else 90,
              extra=leaf_wrap(soil=soil, neglect=neglect)) for i, (name, soil, neglect) in enumerate(_NEGLECT_ROW)),
