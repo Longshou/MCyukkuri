@@ -89,6 +89,7 @@
 |`agent_guard.py`|Tool-call guard for repository agents…|
 |`build_script_index.py`|Generate or verify the script index…|
 |`gates.py`|One table of the checks a change must pass…|
+|`hair_swatches.py`|The swatches of the fine hair and…|
 |`javac_check.sh`|Compile src/main/java with javac…|
 |`javac_serial.py`|Run scripts/javac_check.sh for one…|
 |`jfr_summary.py`|Summarize a client JFR profile from the…|
@@ -111,6 +112,7 @@
 |`daily_diverse_lines.py`|High-frequency daily dialogue lines with…|
 |`deficient_motion_contact.py`|Adapt the six frozen deficient runtime…|
 |`export.py`|Declared asset export pipeline.|
+|`export_accessories.py`|Write every form's detached accessory…|
 |`export_adult_states.py`|Export the selected adult-state…|
 |`export_alice_appearance.py`|Refresh Alice's selected atlases after…|
 |`export_badges.py`|Export posed accessory attachment…|
@@ -138,7 +140,7 @@
 |`export_rare_forms.py`|Select the rare forms into the game…|
 |`export_registry.py`|Per-entry registry sources…|
 |`export_reimu_deficient_rounded.py`|Rebuild sparse and uneven-face Reimu…|
-|`export_rounded_attachments.py`|Derive detachable ornaments, badges and…|
+|`export_rounded_attachments.py`|Derive badge and stem mounts from the…|
 |`export_rounded_runtime.py`|Select the rounded library bodies for…|
 |`export_runtime_models.py`|Export static model/rig data and a…|
 |`export_stamps.py`|Per-family export stamps built on…|
