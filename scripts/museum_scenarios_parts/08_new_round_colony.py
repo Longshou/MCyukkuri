@@ -92,8 +92,8 @@ _source_cases=(('cut',-12,0,'木剑刀割'),('blunt',-6,0,'空手钝击'),('arro
                ('thorn',6,0,'仙人掌细刺'),('cone',12,0,'滴水石尖锥'),('blast',-12,10,'真实爆炸'),
                ('heat',-6,10,'火烧与热地板'),('friction',0,10,'真实滚拖摩擦'))
 add('wound_sources','body','用真实武器和环境造成伤','用真实武器和环境造成伤',
-    '目标从健康无伤开始，玩家用有限工具真实命中，读实际扣血、wound_sites/anchors的shape与伤级；弓箭和三叉戟用真实投射物，仙人掌/石笋按实际接触，爆炸用TNT。右后玻璃围区有饥饿捕食种和猎物，普通AI自行追咬，观察bite。热地板只足烧，着火整体焦枯；滚拖从互动轮盘（互动键）的「滚动」「放倒」操作。一次MC命中不虚构逐齿逐刺落点',
-    '先看右后追咬，再逐类手动操作。针和钩贴在各自刺出的伤口。扎针后走开超过 5 格等 20 秒再回来，看针仍在原处。双手空着右键个体拔针，听脱针声并看生存模式的原针从伤处落下，创造模式可在物品栏找到原针。在台上再点一次松绑。离开固定台使用吊钩需要顶板。剪发和剪饰物看头部掉落并听剪声。清场恢复地形与实体。',[
+    '目标从健康无伤开始，玩家用有限工具真实命中，读实际扣血、wound_sites/anchors的shape与伤级；弓箭和三叉戟用真实投射物，仙人掌/石笋按实际接触，爆炸用TNT。左后玻璃围区有饥饿捕食种和猎物，普通AI自行追咬，观察bite。热地板只足烧，着火整体焦枯；滚拖从互动轮盘（互动键）的「滚动」「放倒」操作。一次MC命中不虚构逐齿逐刺落点',
+    '先看左后追咬，再逐类手动操作。针和钩贴在各自刺出的伤口。扎针后走开超过 5 格等 20 秒再回来，看针仍在原处。双手空着右键个体拔针，听脱针声并看生存模式的原针从伤处落下，创造模式可在物品栏找到原针。在台上再点一次松绑。离开固定台使用吊钩需要顶板。剪发和剪饰物看头部掉落并听剪声。清场恢复地形与实体。',[
         *[yk('reimu',dx,dz,name,label=label,nutrition=90,energy=95,lead=i==0) for i,(name,dx,dz,label) in enumerate(_source_cases)],
         box(10,-1,7,20,5,17,'minecraft:glass','hollow'),
         yk('reimu',15,11,'bite_target',label='真实追咬猎物',nutrition=70,energy=95,uuid=uid('wound_sources','bite_target'))],
@@ -1781,7 +1781,7 @@ add('rump_dance_aq', 'headwear', '展示臀部：水生魔理沙戴着帽子摇�
         *_rule_court,
         yk('marisa', 0, 1, 'dancer', aquatic=True, uuid=uid('rump_dance_aq', 'dancer'), lead=True, intelligence=80, friendliness=95,
            self_control=20, boldness=85, skills={'wait': 5}, extra='YukkuriDailyLife:{Boredom:0,Affection:0}', **pair_ready()),
-        *own('dancer'), home('dancer', 0, -4)],
+        *own('dancer'), home('dancer', 0, -4), *for_visitor([close('dancer', 10)])],
     env=DAY, note=NEW + ' 日志 [daily] session reserved kind=DANCE → dance turn round → rump dance done → dance turn back；动作是 rump_dance_aq（读 trace 的 animation）。',
     vantage=(0, 4),
     reads=[('读水生魔理沙', f'yukkuri status {sel("dancer")} raw')],

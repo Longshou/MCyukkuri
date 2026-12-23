@@ -119,18 +119,18 @@ add('food_behind_glass', 'forage', '隔着玻璃看见苹果', '隔着玻璃看�
     reads=[('读窗外灵梦', f'yukkuri status {sel("glass_food_eater")} raw')])
 
 # The same window at sill height: the pane's base is one block above the ground, over a stray's low eye, so it can be seen
-# through only from a few blocks out and cannot be reached with the face. The operator holds the apple inside beside the pane.
+# through only from a few blocks out and cannot be reached with the face. The visitor starts inside beside the pane with the apple; the
+# door in the back wall leads out.
 _sill_beggar = uid('food_sill_window', 'sill_beggar')
 add('food_sill_window', 'forage', '窗台高的窗：远远望着窗里的苹果', '窗台高的窗：远远望着窗里的苹果',
-    '屋里的人手里拿着苹果，窗台高的玻璃板在一人高的墙上。窗外饿着的流浪灵梦走到离窗三四格的地方，面朝窗口流口水望着，'
-    '够不着窗台所以不挤脸；几秒后离开。',
+    '你在石屋里，窗玻璃有窗台高。把苹果拿在手里、面朝窗户站着：窗外饿着的流浪灵梦走到离窗三四格的地方，面朝窗口流口水望着，'
+    '够不着窗台所以不挤脸；一会儿后离开。屋后有门可以出去。',
     '约 15 秒', [box(-2, -1, -2, 2, 2, 2, 'minecraft:stone_bricks', 'hollow'),
         block(0, 1, 2, 'minecraft:glass_pane'),
+        *(block(0, y, -2, f'minecraft:oak_door[facing=north,half={half}]') for y, half in ((0, 'lower'), (1, 'upper'))),
         yk('reimu', 0, 7, 'sill_beggar', uuid=_sill_beggar, nutrition=45, yaw=180, boldness=60, lead=True,
-           extra='YukkuriPet:{TownRoots:1b}'),
-        item('minecraft:poppy', 1, 0, 1, name='sill_anchor'),
-        f'data modify entity {sel("sill_anchor")} PickupDelay set value 32767s'],
-    env=DAY, spot='forage', vantage=(4, 9, 155), note='待验证：新场景，尚未在游戏里实测。',
+           extra='YukkuriPet:{TownRoots:1b}')],
+    give=['minecraft:apple'], env=DAY, spot='forage', vantage=(0, 1, 0, 10), note='待验证：新场景，尚未在游戏里实测。',
     reads=[('读窗外灵梦', f'yukkuri status {sel("sill_beggar")} raw')])
 
 # One-cell glass niches, three deep, with their glass back toward the visitor and open to the south (a yukkuri cannot see through

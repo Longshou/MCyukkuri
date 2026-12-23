@@ -187,8 +187,8 @@ def _verify_sweet_calm_readout(readout):
 
 
 add('sweet_calm', 'body', '甜度：平静时只随舒心回落，空笼里呆着不降', '甜度：平静时随舒心回落',
-    '三只子油，甜度都是 60、都很平静（不安 10）；用望远镜看甜度。左边的：你一直摸它，每被摸一下甜度就降一点，摸着的时候也在慢慢降。'
-    '中间的：你取下它的头饰，过 5 秒还给它，还回去那一下甜度一次降约 7。右边的在空玻璃围栏里独自打个盹、醒来呆坐（它不黏人，也不闷得慌，不会自己找乐子）：没有谁安抚它，甜度一直是 60。'
+    '三只子油，甜度都是 60、都很平静（不安 10）；用望远镜看甜度。右边和中间两只是你家的。右边的：你一直摸它，每被摸一下甜度就降一点，摸着的时候也在慢慢降。'
+    '中间的：你取下它的头饰，过 5 秒还给它，还回去那一下甜度一次降约 7。左边的在空玻璃围栏里独自打个盹、醒来呆坐（它不黏人，也不闷得慌，不会自己找乐子）：没有谁安抚它，甜度一直是 60。'
     '日志 [mind] sweet 每分钟一行（steady 是持续的舒心降了多少，relief 是一次性的开心事降了多少），[mind] sweet relief 给出每次降甜的起因。',
     '约 2 分钟', [
         yk('reimu', -6, 0, 'rubbed', stage='child', label='一直被摸', uuid=_SC['rubbed'], self_control=70, lead=True),
@@ -196,6 +196,7 @@ add('sweet_calm', 'body', '甜度：平静时只随舒心回落，空笼里呆�
         *_glass_pen(7),
         # Detached (attachment 20: company wanted from affection 55) and starting at affection 0: no solo leisure, itself a real comfort, starts in two minutes.
         yk('reimu', 7, 0, 'boxed', stage='child', label='独自在空笼', uuid=_SC['boxed'], energy=0, rest_wait=0, self_control=70, attachment=20, affection=0),
+        *own('rubbed'), *own('hat'),
         *[set_status(name, 'mood.sweetness', 60) for name in _SC], *[set_status(name, 'mood.unease', 10) for name in _SC]],
     env=DAY, vantage=(0, 10), note=NEW, give=['minecraft:spyglass'],
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (('rubbed', '被摸的'), ('hat', '头饰的'), ('boxed', '空笼里的'))],
@@ -242,9 +243,9 @@ def _verify_sweet_sleep_readout(readout):
 
 
 add('sweet_sleep', 'body', '甜度：睡着时说话没反应，挨打才有', '甜度：睡着时说话没反应，挨打才有',
-    '一只很累、睡着的子油，不安 50。先对它说「讨厌」：睡着没听到，不会有冲击（日志里没有 shock ch=HUMILIATION）；再打它一下：疼是会传到睡着的身上的（shock ch=PAIN），并把它打醒。',
+    '你家一只很累、睡着的子油，不安 50。先对它「冷落它」：睡着没听到，不会有冲击（日志里没有 shock ch=HUMILIATION）；再打它一下：疼是会传到睡着的身上的（shock ch=PAIN），并把它打醒。',
     '约 40 秒', [
-        yk('reimu', 0, 0, 'sleeper', stage='child', label='睡着的', uuid=_SS, energy=0, rest_wait=0, lead=True),
+        yk('reimu', 0, 0, 'sleeper', stage='child', label='睡着的', uuid=_SS, energy=0, rest_wait=0, lead=True), *own('sleeper'),
         set_status('sleeper', 'mood.unease', 50)],
     env={'time': 'night'}, vantage=(0, 6), note=NEW, reads=[('读睡着的', f'yukkuri status {sel("sleeper")} raw')],
     smoke=dict(ticks=_SS_STRIKE + 200, commands=_ss_commands, readout_at=(100,),
@@ -279,11 +280,11 @@ def _verify_sweet_freeze(window):
 
 
 add('sweet_freeze', 'body', '甜度：装进篮子，放出来甜度不变', '甜度：装进篮子，放出来甜度不变',
-    '一只被喷雾睡着的子油（甜度 50，不安 40）。篮子端起它、放在篮里等 20 秒，再放回草地：存档快照里它的甜度不变，放出后仍是 50.0。',
+    '一只子油（甜度 50，不安 40）。用弹珠汽水喷雾喷睡它，拿运输篮端起来，在篮里等 20 秒，再放回草地：用望远镜看，放出后甜度仍是 50。',
     '约 30 秒', [
         yk('reimu', 0, 0, 'captive', stage='child', label='篮中', uuid=_SF, lead=True),
         set_status('captive', 'mood.sweetness', 50), set_status('captive', 'mood.unease', 40)],
-    env=DAY, vantage=(0, 8), note=NEW, give=['mcyukkuri:yukkuri_carrier', 'mcyukkuri:sleep_spray 2'],
+    env=DAY, vantage=(0, 8), note=NEW, give=['mcyukkuri:yukkuri_carrier', 'mcyukkuri:sleep_spray 2', 'minecraft:spyglass'],
     reads=[('读子油', f'yukkuri status {sel("captive")} raw')],
     smoke=dict(ticks=1100, readout_at=(20,), readout=[_sweet_read('captive')],
                commands=[(110, 'yukkuri scenario basket plain'), (115, f'yukkuri scenario basket spray {sel("captive")}'),
@@ -350,16 +351,16 @@ def _verify_sweet_edge(window):
 
 
 add('sweet_edge', 'body', '甜度：崩溃前眼神发直、喃喃自语；刚被温柔对待又挨打会愣住喊背叛', '甜度：濒溃前的预警，和背叛',
-    '最左：玻璃围栏里的成年灵梦，不安已在崩溃点附近的预警带里（自制低，崩溃点约 89）、没做过非油症预防：脸换成眼神发直的含泪脸、嘴里喃喃自语；约 15 秒后它被钉住，不安冲过崩溃点，再撑约一分钟崩成非油症。'
+    '最右：玻璃围栏里的成年灵梦，不安已在崩溃点附近的预警带里（自制低，崩溃点约 89）、没做过非油症预防：脸换成眼神发直的含泪脸、嘴里喃喃自语；约 15 秒后它被钉住，不安冲过崩溃点，再撑约一分钟崩成非油症。'
     '中间两只同样被钉住、没做过预防，只是自制不同（低的崩溃点约 89，高的约 95）：自制低的先崩。'
-    '最右的子油：你取下它的头饰、5 秒后还给它（它开心起来），紧接着又打它一下：它愣住（羞愧或发呆）并说出背叛的话。'
+    '最左是你家的子油：你取下它的头饰、5 秒后还给它（它开心起来），紧接着又打它一下：它愣住（羞愧或发呆）并说出背叛的话。'
     '日志：[mind] edge mutter 给出脸和台词；[mind] betrayed 给出用掉的希望；喃喃自语在 non-yukkuri onset 之前。',
     '约 3 分钟', [
         *_glass_pen(-12),
         yk('reimu', -12, 0, 'edge', label='预警带·先被钉住前', uuid=_SE['edge'], self_control=15, lead=True),
         yk('reimu', -7, 0, 'low', label='钉住·自制低', uuid=_SE['low'], self_control=15),
         yk('reimu', -3, 0, 'high', label='钉住·自制高', uuid=_SE['high'], self_control=85),
-        yk('reimu', 3, 0, 'betrayed', stage='child', label='被安抚又挨打', uuid=_SE['betrayed'], self_control=70),
+        yk('reimu', 3, 0, 'betrayed', stage='child', label='被安抚又挨打', uuid=_SE['betrayed'], self_control=70), *own('betrayed'),
         set_status('edge', 'mood.unease', 85), set_status('low', 'mood.unease', 70), set_status('high', 'mood.unease', 70),
         set_status('betrayed', 'mood.unease', 10)],
     env=DAY, vantage=(-3, 14), note=NEW, give=['minecraft:spyglass'],

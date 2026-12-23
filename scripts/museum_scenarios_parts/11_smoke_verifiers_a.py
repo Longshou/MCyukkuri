@@ -1694,8 +1694,8 @@ _smoke('food_sill_window', 900, [
     rf'\[meal\][^\n]* uuid={_uuid_of(_sill_beggar)} [^\n]*begging at a pane too high to press'],
     forbid=[rf'\[action\][^\n]* uuid={_uuid_of(_sill_beggar)} [^\n]*start id=glass_press'])
 next(s for s in S if s.id == 'food_sill_window').smoke['commands'] = [
-    # The holder is in place before the stray's first plan; a stray that has already wandered sideways sees only wall.
-    (3, f'execute at {sel("sill_anchor")} run yukkuri scenario tool_operator enter'),
+    # The holder is in place before the stray's first plan, as the visitor is; a stray that has already wandered sideways sees only wall.
+    (3, 'execute positioned ~.5 ~ ~1.5 run yukkuri scenario tool_operator enter'),
     (4, f'item replace entity {_sill_operator} hotbar.0 with minecraft:apple'),
     (5, 'yukkuri scenario tool_operator select 0'),
     (880, 'yukkuri scenario tool_operator leave')]

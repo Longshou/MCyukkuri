@@ -309,7 +309,7 @@ def _dirt_snub_verify(window, trace):
 
 
 add('care_attitude', 'meadow', '照料时的态度：洗涤与油粮', '照料时的态度：洗涤与油粮',
-    '先用望远镜看看同类的态度。给脏的灵梦用湿布，看看它如何回应；在生存模式给营养 50、舌肥 95 的强硬魔理沙递预算粮，它含一下再吐掉，再试高级粮。右侧饿的个体也会吃预算粮。',
+    '拿湿清洗布右键右边脏兮兮的灵梦，看它绷着身子防着你；旁边的橙走近时会嫌它脏，撇开脸。给正中舌肥、不太饿的强硬魔理沙递廉价油粮，它含一下就吐掉，再试高级油粮，它咽下去。左边那只一样舌肥，但是饿了，廉价油粮也吃。',
     '右键后看表情，约 2 秒吞咽', [
         yk('reimu', -7, 0, 'wash_shy', boldness=0, friendliness=75, hygiene=5, lead=True, also=('care_subject',)),
         set_status('wash_shy', 'marks.dirt', 3),
