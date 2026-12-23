@@ -31,24 +31,44 @@
 
 ## 运行数据
 
-`recipe.json` 逐形态列出步骤、部件名称（正则，整名匹配）与参数，`author.cjs` 计算网格。`scripts/export_placement_fit.cjs` 读取当前运行模型，写出 `src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json` 与 [manifest.json](../../../../art/source/placement-fit/manifest.json)。
+`recipe.json` 逐形态列出步骤、部件名称（正则，整名匹配）与参数，`author.cjs` 计算落座后的网格，`styles/` 再换成最终外形。`scripts/export_placement_fit.cjs` 读取当前运行模型，写出 `src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json` 与 [manifest.json](../../../../art/source/placement-fit/manifest.json)。
 
 每个改动部件记录为索引网格（位置与UV、按顶点的骨骼权重、三角索引）。未细分的部件 `inplace` 为真，按原三角顺序覆盖原位置，徽章挂点和鼓腮侧发偏移的三角编号因而不变；细分部件追加到顶点表末尾，部件范围改指向新网格。法线由读取方按三角面重建。每个形态记录基础模型的 SHA-256；指纹不一致时游戏跳过该形态的适配并记录警告。
 
 游戏 `YukkuriModel` 先拼接位置适配，再应用[动作修订](../../motions/variants/contact-safe/README.md)；素材检查室 `pose.js` 与 `scripts/placement_fit.py` 使用同一拼接规则。鼓腮形变、帽子脱戴与帽托、果实悬挂点均按拼接后的网格重新导出。
 
+## 细部造型
+
+位置落定后，`styles/build.py` 给普通种（蕾米莉亚、芙兰除外）换上分束的刘海、鬓发、后发与细化的头饰。每个种族一份模块，该种族的外形只在这里改：
+
+| 模块 | 形态 |
+| --- | --- |
+| [reimu.py](styles/reimu.py) | 灵梦、歪脸灵梦、稀毛灵梦 |
+| [marisa.py](styles/marisa.py) | 魔理沙、歪脸魔理沙、稀毛魔理沙、壳魔理沙 |
+| [alice.py](styles/alice.py) | 爱丽丝 |
+| [myon.py](styles/myon.py) | 妖梦、红眼妖梦（侧发与后发沿用爱丽丝） |
+| [chen.py](styles/chen.py) | 橙、长尾橙、圆尾橙 |
+| [patchouli.py](styles/patchouli.py) | 帕秋莉（侧发保留原形） |
+| [soft_reimu.py](styles/soft_reimu.py) | 灵胖、多毛灵梦、多毛灵胖 |
+| [kotatsu.py](styles/kotatsu.py) | 被炉魔理沙的桌板与垂被（头发同魔理沙） |
+| [compact.py](styles/compact.py) | 家灵梦、家魔理沙、豆形灵梦、豆形魔理沙 |
+
+模块里 `fringe` 是刘海，`side_hair` 是鬓发与侧发，`back_hair` 是后发，`headwear` 是头饰，`fabric` 决定每个部件的底色与织纹；数值表放在模块开头。共用的造束、倒角与色块在 [kit.py](styles/kit.py)。
+
+- 刘海与发型依据：灵梦保留两侧露眉的方形缺口，中束止于宽切口。魔理沙是两级切口的倒三角，再接入侧发。爱丽丝留细发尖。妖梦的银发末端更宽。橙的侧发参考[短发近景](../../../../wiki/art-references/works/M08.md)，沿耳下贴颊收束，绿帽随发顶弧度下落并接浅色褶边。帕秋莉按五组分束。多毛两侧的发团按[设定](../../../../wiki/hakkei-reference/lore/species/reimu/wasa-reimu.md)做成蓬松圆形。家魔理沙与豆形魔理沙保留原来的方块帽。水生帽船与螺壳也保留原形。
+- 不变的部分：部件名与顺序、骨骼、枢轴、徽章所在的面、辫子夹取点和碰撞用的基础模型。新表面按所在高度取头部切片权重，刚性头饰沿用原来的单根骨骼。
+- 会动的部分要给动作留空：辫子从 `brim_`、`hat_`、`bow_` 开头的部件旁经过时，动作导出按部件包围盒加邻近顶点判断接触，互不相邻的面不要并进同一个部件。
+- 织纹是每形态一张 256×64 的色块条（`art/source/placement-fit/swatches/`），`scripts/hair_swatches.py` 把它放进该形态所有表情图集的空位：256 像素图集在最下方四分之一，128 像素图集在空闲格。各贴图导出器写出图集时都调用同一函数。
+
 ## 重新导出
 
-修改本目录或替换基础模型后，从项目根目录依次执行：
+修改本目录或替换基础模型后，先导出位置适配，再重建由它派生的素材：
 
 ```powershell
 node scripts/export_placement_fit.cjs
-python scripts/export_motion_corrections.py
-python scripts/export_hat_interactions.py
-python scripts/preview_hat_interactions.py
-python scripts/export_family_assets.py
-python scripts/build_review_catalog.py
-node scripts/verify_placement_fit.cjs
+<py> scripts/export.py --changed origin/main --check
 ```
+
+第二条列出过期的导出族，`<py> scripts/export.py --family <族> --write` 按依赖顺序重建。掉落与手持的头饰由 `accessories` 从佩戴网格生成，帽托与摘戴由 `hat-interactions` 重测，伤口、遗体、焦干脸、徽章挂点、杂物头饰和动作修订都读适配后的模型。改完用 `node scripts/verify_placement_fit.cjs` 做回归。
 
 `export_placement_fit.cjs --check` 只核对；`--only id,... --out 文件` 将单项输出写到指定文件。果实悬挂点在 `art/props/family-life/recipe.json` 中按魔理沙帽子与橙帽子的位移手工同步（魔理沙 −1.5、橙 −0.0839），改变帽子位移时须一并更新。

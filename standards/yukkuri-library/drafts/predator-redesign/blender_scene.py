@@ -191,15 +191,9 @@ def build(ident):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.name = ident.title()
-    if ident in ('reimu', 'marisa'):
-        assets = LOCAL / 'tmp/bonnet-study/src/main/resources/assets/mcyukkuri'
-        source = assets / f'{ident}-studio.json'
-        folder = assets / 'textures/entity' / ident
-        dest = LOCAL / 'previews/bonnet-study'
-    else:
-        source = SOURCE / f'{ident}.json'
-        folder = SOURCE / 'textures' / ('' if ident == 'remilia' else ident)
-        dest = OUT
+    source = SOURCE / f'{ident}.json'
+    folder = SOURCE / 'textures' / ('' if ident == 'remilia' else ident)
+    dest = OUT
     model = json.loads(source.read_text(encoding='utf-8'))
     add = assemble(scene, model, atlas_material(folder / 'neutral.png'))
     studio(scene, add)

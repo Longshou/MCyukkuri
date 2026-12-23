@@ -138,11 +138,14 @@ def bind(h, fit):
             continue
         hinge = {r[5:] for r in h.rows(name)} if name in h.rigid else None
         assert hinge is None or len(hinge) == 1, (h.form, name)
+        # A one-sided haircut reads a part's side from the sum of its x (HairParts.lossMask): a centred part keeps its side.
+        total, base = (sum(p[0] for p in rows) for rows in ([p for tri in faces for p in tri], h.rows(name)))
+        nudge = 2e-5 if abs(total) < .01 and total < 0 <= base else 0
         mesh, indices = {}, []
         for tri in faces:
             for p in tri:
                 weight = p[5:] or (next(iter(hinge)) if hinge else follow(round(p[1], 5)))
-                row = (*(round(c, 5) for c in p[:3]), *(round(c, 7) for c in p[3:5]), weight[0], weight[1], round(weight[2], 6))
+                row = (round(p[0]+nudge, 5), *(round(c, 5) for c in p[1:3]), *(round(c, 7) for c in p[3:5]), weight[0], weight[1], round(weight[2], 6))
                 indices.append(mesh.setdefault(row, len(mesh)))
         entries[index] = dict(part_index=index, name=name, inplace=len(indices) == raw['count'], vertices=[c for r in mesh for c in r[:5]],
                               weights=[c for r in mesh for c in r[5:]], indices=indices)

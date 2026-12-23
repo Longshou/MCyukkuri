@@ -8,6 +8,6 @@
   ```
   <py> scripts/export.py --family source:standards/yukkuri-library/subspecies/rare-forms/build.py --family rare-forms
   ```
-  加 `--check` 只做核对。基底选定的运行模型或贴图更新后，还要重跑按运行模型逐一出数据的 `scripts/export_placement_fit.cjs`、`scripts/export_hat_interactions.py`、`scripts/export_motion_corrections.py` 和 `scripts/export_badges.py`；五种形态的适配、帽交互、鼓腮和徽章挂点由这些导出器按各自模型生成。通用表情库通过 `expressions/runtime.json` 的 `texture_source` 使用本包的派生图集，保留红眼与配色；`sad`、`afraid`、`afraid_b`、`squeezed_sob` 由 `expressions/derived/faces.py` 生成。器具适配只由 `drafts/operation-tools/build.py` 生成，不从基底器具复制。
+  加 `--check` 只做核对。基底选定的运行模型或贴图更新后，还要重跑按运行模型逐一出数据的 `scripts/export_placement_fit.cjs`、`scripts/export_accessories.py`、`scripts/export_hat_interactions.py`、`scripts/export_motion_corrections.py` 和 `scripts/export_badges.py`；五种形态的适配、帽交互、鼓腮和徽章挂点由这些导出器按各自模型生成。通用表情库通过 `expressions/runtime.json` 的 `texture_source` 使用本包的派生图集，保留红眼与配色；`sad`、`afraid`、`afraid_b`、`squeezed_sob` 由 `expressions/derived/faces.py` 生成。器具适配只由 `drafts/operation-tools/build.py` 生成，不从基底器具复制。
 - 本机预览：`.local/previews/youmu/`（不入库）。
 - 出生姿态由 lore `birth` 家族按每种模型编译，稀有形态导出器不复制基底的出生姿态。

@@ -12,19 +12,24 @@
     "reimu_wasa",
     "reimu_deibu",
     "reimu_wasa_deibu",
+    "reimu_bean",
+    "house_reimu",
     "marisa",
     "marisa_face",
     "marisa_sparse",
     "marisa_tsumuri",
-    "chen",
-    "alice"
-  ],
-  "checked_unchanged": [
-    "reimu_bean",
-    "house_reimu",
+    "marisa_kotatsu",
     "marisa_bean",
     "house_marisa",
-    "patchouli",
+    "alice",
+    "myon",
+    "myon_redeye",
+    "chen",
+    "chen_longtail",
+    "chen_roundtail",
+    "patchouli"
+  ],
+  "checked_unchanged": [
     "remilia",
     "flandre"
   ],
@@ -34,6 +39,8 @@
   "derived_reexports": [
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_interactions.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_*.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hair_wounds.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json"
   ],
   "current_previews": "art/source/placement-fit/previews/current",

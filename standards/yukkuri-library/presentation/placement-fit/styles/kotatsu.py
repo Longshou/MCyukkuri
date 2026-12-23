@@ -7,11 +7,11 @@ fringe, side_hair, back_hair = marisa.fringe, marisa.side_hair, marisa.back_hair
 BOARD = 'hat_taper_1', 'hat_taper_2', 'brim_center'
 FIXED = *BOARD, 'brim_front', 'hat_base'  # the board and the red sash that carries the badge
 # x, z and height of the quilt's lower edge, and the pads up to the next corner. The front sits above the eyes; the sides
-# curl down near the cheeks and pool behind.
-QUILT = ((-8.65, -7.06, 7.22, 4), (8.65, -7.06, 7.22, 1), (9.07, -6.55, 6.79, 1), (9.07, -3.72, 5.72, 1),
-         (9.07, -2.42, 3.24, 1), (9.07, -1.09, .64, 2), (9.07, 7.43, .32, 1), (8.48, 7.96, .32, 4),
-         (-8.48, 7.96, .32, 1), (-9.07, 7.43, .32, 2), (-9.07, -1.09, .64, 1), (-9.07, -2.42, 3.24, 1),
-         (-9.07, -3.72, 5.72, 1), (-9.07, -6.55, 6.79, 1))
+# curl down behind the raised braid and pool behind.
+QUILT = ((-8.65, -7.06, 7.22, 4), (8.65, -7.06, 7.22, 1), (9.07, -6.55, 7.55, 1), (9.07, -2.05, 7.55, 1),
+         (9.07, -1.1, 4.20, 1), (9.07, -.05, .64, 2), (9.07, 7.43, .32, 1), (8.48, 7.96, .32, 4),
+         (-8.48, 7.96, .32, 1), (-9.07, 7.43, .32, 2), (-9.07, -.05, .64, 1), (-9.07, -1.1, 4.20, 1),
+         (-9.07, -2.05, 7.55, 1), (-9.07, -6.55, 7.55, 1))
 
 
 def quilt_weave(x, y):
@@ -47,11 +47,12 @@ def quilt(h):
                 # Keep the flower band legible as it turns up at the opening, and tuck the border into the front sash below
                 # the lowest point of a worn badge.
                 front = b < -7.05
-                lip = 1.09 if front else 1.45+.68*max(0, 1-abs(b+2.42)/2.42)
+                lip = 1.09 if front else 1.45+1.1*max(0, 1-abs(b+1.1)/2.2)
+                lining = -.51 if front else -.17  # thin at the sides, where the raised braid passes
                 sections.append((t, [(a*(1+offset/9), height, .45+(b-.45)*(1+offset/7.5)) for height, offset in (
-                    (bottom+.20, -.51), (bottom, -.22), (bottom, .31+.13*puff), (bottom+.21, .50+.16*puff),
+                    (bottom+.20, lining), (bottom, lining/2), (bottom, .31+.13*puff), (bottom+.21, .50+.16*puff),
                     (bottom+.43, .49+.18*puff), (bottom+lip, .43+.19*puff), (bottom+lip+.18, .12 if front else .37+.18*puff),
-                    ((bottom+12.5)/2, .1 if front else .21+.24*puff), (10.36, .08+.1*puff), (10.94, .13), (11.03, -.58))]))
+                    ((bottom+12.5)/2, .1 if front else .21+.24*puff), (10.36, .08+.1*puff), (10.94, .13), (11.03, lining))]))
 
     def vertex(p, s, t):
         return (*p, (u+.5+s)/256, (192+v+.5+t)/256)
