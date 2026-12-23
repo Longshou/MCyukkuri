@@ -794,7 +794,7 @@ pond('afloat_family_ashore', '岸上走远的赤油：清点、应答、去找�
       _aquatic_young('afloat_family_ashore', 'c1', bank_dx(0) - 3, 1, 'baby', 'a', childhood=_FED_NEWBORN)],
      late=[# the child walks off out of her sight (the history a count needs: she saw it, then she did not); no goal is started
            Retry(f'execute as {sel("c1")} at @s run tp @s ~-9 ~ ~12', sel('c1'), tries=1, first=40)],
-     vantage=(bank_dx(0) - 2, 1, -90, 18),
+     vantage=(bank_dx(0) - 8, 1, -90, 14),
      note='日志顺序：[family] headcount tally expected=1 perceived=0 → headcount noticed missing=[赤油] basis=departure（环顾、担心、呼唤）→ 赤油应答 headcount settled child=… how=answered（她记住它在哪，决定去找）→ headcount search（真走到应答处；赤油自己走过来时没有这一步）→ headcount settled how=reunited（只一次）→ 带它回水边（要带回去就走 carry lift started … purpose=RETRIEVE，抱到岸边后赤油自己从帽檐跳下，日志 hop owner=brim_release），否则打招呼 → [hat] placed（先前放好的空帽仍泊在岸边时直接上船，不再重放）→ 刚出生的赤油天生会跳，自己跳上帽（[hat] boarded rider=赤油），或由亲油抱到泊位放下再托上帽（set_out carry … purpose=to_water、carry grip、release DONE）→ set_out complete aboard=1/1。亲油途中不划去闲游。赤油离开视线由场景在开场 40 tick 后的一次 tp 提供（只提供“她见过它再看不见”的前提），不指定任何 Goal；准备成功不算行为成功。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读赤油', f'yukkuri status {sel("c1")} raw')],
      # The answer comes first either way; the walk to where it answered is only one of the ways to the reunion -- a child that
@@ -1219,7 +1219,7 @@ pond('kid_sails_family', '会操帽的子油仍是家里的孩子：并行划自
      '约 3–5 分钟（可倍速）',
      [*_sailing_family('kid_sails_family', (('大胆·不依恋', 'bold', dict(boldness=90, attachment=10)), ('胆小·依恋', 'timid', dict(boldness=10, attachment=90)))),
       *_bank_food()],
-     vantage=(bank_dx(0) - 2, 1, -90, 18),
+     vantage=(bank_dx(0) - 8, 1, -90, 14),
      note='初态：亲油在西岸，两只子油已学会操帽（技能 sailing），各戴着夹木棍的帽子，体型 0.20，亲油的帽载得下两只。每只子油按自己的数值选一次（日志 [aquatic] convoy choice choice= convoy= squeeze=）：'
           '大胆的 CONVOY：[aquatic] convoy start mode=convoy → 放帽上帽（[hat] placed owner=子油）→ [aquatic] convoy leash distance= limit=（limit 在 3..6）；胆小的 SQUEEZE：[intent] start id=board_parent。'
           '第 1800 tick 亲油营养降到 30，岸上有苹果，她返岸：并行的子油 [intent] start id=come_ashore，挤上船的 id=follow_ashore，或被亲油抱上岸（[family] carry grip → carry release target placement=ground）。亲油的 headcount 里并行的子油不记走失。' + _DESIRE_NOTE,
@@ -1254,7 +1254,7 @@ pond('kid_sails_independent', '独立的子油自己出航，没离巢的仍跟�
      '几秒后开始下水，前两分钟看点最多',
      [*_sailing_family('kid_sails_independent', (('没离巢', 'dep', dict(boldness=90, attachment=10)),
                                                   ('已独立', 'ind', dict(boldness=70, attachment=30, extra='YukkuriIndependence:{Independent:1b}'))))],
-     vantage=(bank_dx(0) - 2, 1, -90, 18),
+     vantage=(bank_dx(0) - 8, 1, -90, 14),
      note='独立由离巢这一共用的生活阶段决定（`IndependenceLife.independent`，场景直接写入存档里的 Independent 标志，没有另建洞穴去走告别；离巢本身见“亚成离巢”场景）。'
           '独立的那只：[intent] start id=set_out（自己的出航欲望），没有 convoy choice；没离巢的那只：[aquatic] convoy choice，没有自己的 set_out / cruise。' + _DESIRE_NOTE,
      reads=[('读没离巢的子油', f'yukkuri status {sel("dep")} raw'), ('读已独立的子油', f'yukkuri status {sel("ind")} raw'),
