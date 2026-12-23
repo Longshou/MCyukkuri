@@ -982,7 +982,7 @@ def elopement_result(log, sid, prior_returns):
                     return 'The pair must spend the tryst together before deciding'
                 if prior_returns and 'pressure=100.0 neglect=100 attachment=0 obedience=0 selfControl=0 ' not in line:
                     return 'The eligible opportunity must show the neglected pet’s staged values'
-                pull = .8775 * min(1, max(0, (bond-trust)/30)) if n >= 2 else 0
+                pull = min(1, max(0, (bond-trust)/30)) if n >= 2 else 0
                 if n != returns or not math.isclose(chance, pull*pull*(3-2*pull)):
                     return 'The departure opportunity did not use the saved returns and current bond'
                 stage = 'accepted' if roll < chance else 'staying'

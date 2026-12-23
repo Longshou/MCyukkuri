@@ -320,7 +320,7 @@ class ElopementScenes(unittest.TestCase):
     def test_saved_pair_must_leave_together_and_keep_its_token(self):
         sid = 'elope_leave'
         p, w = (_uuid_text(sid, role) for role in ('pet', 'wild'))
-        pull = .8775 * 20 / 30
+        pull = 20 / 30
         log = (f'[badge] uuid={p} t=2 dim=x issued grade=NONE -> BRONZE serial=token-12\n'
                + self.meeting(sid, 2, pull*pull*(3-2*pull)) + '\n'.join([
                    f'[rules] uuid={p} t=250 dim=x departure started partner={w} from=(9, 0, 0) to=(26, 0, 0) yard=(0, 0, 0)',
