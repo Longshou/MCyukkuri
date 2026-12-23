@@ -181,6 +181,9 @@ public final class ShelterBlockEntity extends BlockEntity {
         if (kind()==ShelterBlock.Kind.CARDBOARD) return pos.getY()==worldPosition.getY()&&ShelterBlock.cartonPart(pos.subtract(worldPosition),facing());
         return beds().contains(pos)||pos.equals(worldPosition)||pos.equals(naturalPile);
     }
+    /** {@code body} is inside the home: in one of its cells ({@link #contains}), or anywhere within the bounds they span. The floor between
+     *  the beds and beside the doorway lane belongs to no cell, and a body that lets another pass stands there. */
+    public boolean holds(LivingEntity body) { return contains(body.blockPosition())||interior().contains(body.position()); }
     /** The planned store cell inside the cavity, or null. */
     public BlockPos pileCell() { return naturalPile; }
     public boolean owns(UUID id) { return residents.containsKey(id); }

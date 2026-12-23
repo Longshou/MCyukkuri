@@ -144,7 +144,7 @@ public final class DenSeal {
             return false;
         }
         var home = y.habitat().shelter();
-        if (home != null && !home.contains(y.blockPosition()) && !committedOutside() && DenBarrier.sealed(home)) {
+        if (home != null && !home.holds(y) && !committedOutside() && DenBarrier.sealed(home)) {
             if (!opening.active() && !opening.start(level, home, danger)) return false;
             return opening.tick(level, home, true);
         }
@@ -152,7 +152,7 @@ public final class DenSeal {
         if (phase == Phase.IDLE) {
             if (threatDecision == ThreatDecision.DONE || now < nextCheck || danger.distanceToSqr(y) > WATCH_SQR) return false;
             nextCheck = now + (home != null && y.distanceToSqr(Vec3.atBottomCenterOf(home.getBlockPos())) < 36 ? 3 : RECHECK);
-            if (!skilledResident(home) || !home.contains(y.blockPosition()) && committedSide != Side.OUTSIDE) return false;
+            if (!skilledResident(home) || !home.holds(y) && committedSide != Side.OUTSIDE) return false;
             // A member of the household still outside is not shut out; the sealer keeps the mouth open while it waits.
             if (familyOutside(level, home)) {
                 GameplayLog.limited(y, "threat", "seal_family_outside", 200, "den seal waiting reason=family_outside den={}", home.getBlockPos());
@@ -187,7 +187,7 @@ public final class DenSeal {
 
     public boolean tryCommit(LivingEntity danger, Side side) {
         var home = y.habitat().shelter();
-        if (!skilledResident(home) || home.contains(y.blockPosition()) != (side == Side.INSIDE)) return false;
+        if (!skilledResident(home) || home.holds(y) != (side == Side.INSIDE)) return false;
         var level = (ServerLevel) y.level();
         if (!EventHooks.canEntityGrief(level, y)) return false;
         var plan = planFor(level, home);
@@ -227,7 +227,7 @@ public final class DenSeal {
         var mouth = Vec3.atCenterOf(home.entrance());
         for (var id : home.residentIds()) {
             if (level.getEntity(id) instanceof YukkuriEntity other && other != y && other.isAlive()
-                    && !home.contains(other.blockPosition()) && other.distanceToSqr(mouth) <= WATCH_SQR) return true;
+                    && !home.holds(other) && other.distanceToSqr(mouth) <= WATCH_SQR) return true;
         }
         return false;
     }
@@ -354,7 +354,7 @@ public final class DenSeal {
             return false;
         }
         var side = danger != null && committedSide != null ? committedSide :
-                home.contains(y.blockPosition()) || plan.cells().size() > 1 ? Side.INSIDE : Side.OUTSIDE;
+                home.holds(y) || plan.cells().size() > 1 ? Side.INSIDE : Side.OUTSIDE;
         stand = standFor(home, plan.cells(), side);
         if (stand == null || danger != null && !decidesToSeal(danger, home, stand) || !mouthFree()) return false;
         walkBudget = (int) Math.ceil(2 * travelTicks(stand));
@@ -410,7 +410,7 @@ public final class DenSeal {
                     || !child.family().subadult() || !child.childhood().canLearnDenSeal()
                     || child.skills().knows(Ability.DEN_SEAL) || !y.family().careParentOf(child)) continue;
             String missed = null;
-            if (!home.contains(child.blockPosition()) || child.distanceToSqr(y) > 16) missed = "away";
+            if (!home.holds(child) || child.distanceToSqr(y) > 16) missed = "away";
             else if (child.life().isSleeping()) missed = "asleep";
             else if (child.isPanicking() || !child.hasLineOfSight(y)) missed = "out_of_sight";
             result.add(new Demonstration(child, missed));
@@ -429,7 +429,7 @@ public final class DenSeal {
 
     private static List<YukkuriEntity> residents(ServerLevel level, ShelterBlockEntity home) {
         return level.getEntitiesOfClass(YukkuriEntity.class, home.interior(),
-                other -> other.isAlive() && home.owns(other.getUUID()) && home.contains(other.blockPosition()));
+                other -> other.isAlive() && home.owns(other.getUUID()) && home.holds(other));
     }
 
     private static YukkuriEntity resident(ServerLevel level, ShelterBlockEntity home, UUID id) {
@@ -437,7 +437,7 @@ public final class DenSeal {
     }
 
     private static boolean departed(YukkuriEntity other, ShelterBlockEntity home, double clearDistanceSqr) {
-        return other != null && other.forageTrip().outing() && !home.contains(other.blockPosition())
+        return other != null && other.forageTrip().outing() && !home.holds(other)
                 && other.distanceToSqr(Vec3.atCenterOf(home.entrance())) > clearDistanceSqr;
     }
 
@@ -452,7 +452,7 @@ public final class DenSeal {
                     && !child.family().adult() && y.family().careParentOf(child) && partner.family().careParentOf(child))
                     ? List.of(partner.getUUID()) : List.of();
         }
-        if (!home.contains(y.blockPosition())) return List.of();
+        if (!home.holds(y)) return List.of();
         var mother = resident(level, home, y.family().mother());
         var father = resident(level, home, y.family().father());
         if (!departed(mother, home, clearDistanceSqr) || !departed(father, home, clearDistanceSqr)) return List.of();
@@ -465,7 +465,7 @@ public final class DenSeal {
     private boolean canStartFamily(ServerLevel level, ShelterBlockEntity home) {
         if (home == null || !skilledResident(home) || !mouthFree() || DenBarrier.sealed(home) || level.getGameTime() < nextCheck)
             return false;
-        if (!home.contains(y.blockPosition()) && y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR) return false;
+        if (!home.holds(y) && y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR) return false;
         var parents = departure(level, home, DEPARTED_SQR);
         return !parents.isEmpty() && (!parents.equals(considered) || remembered);
     }
@@ -480,7 +480,7 @@ public final class DenSeal {
         }
         if (!skilledResident(home) || !mouthFree() || DenBarrier.sealed(home) || level.getGameTime() < nextCheck) return false;
         nextCheck = level.getGameTime() + RECHECK;
-        if (!home.contains(y.blockPosition()) && y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR) return false;
+        if (!home.holds(y) && y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR) return false;
         var parents = departure(level, home, DEPARTED_SQR);
         if (parents.isEmpty()) return false;
         // The decision is drawn once per trip; a doorway still occupied is retried, not re-rolled.
@@ -524,14 +524,14 @@ public final class DenSeal {
             if (emergency()) return true;
             if (active()) return "emergency".equals(reason) || "answered_call".equals(reason);
             if (!(level.getBlockEntity(home.entrance()) instanceof DenBarrierBlockEntity screen)) return false;
-            return home.contains(y.blockPosition()) && hasCaller(level, screen);
+            return home.holds(y) && hasCaller(level, screen);
         }
 
         /** Pure peek: whether a heard caller outside waits to be let in (calm call vs reopening after danger passed). */
         boolean answeringCall(ServerLevel level, ShelterBlockEntity home) {
             if (home == null) return false;
             if (active()) return "answered_call".equals(reason);
-            if (!home.contains(y.blockPosition()) || !(level.getBlockEntity(home.entrance()) instanceof DenBarrierBlockEntity screen))
+            if (!home.holds(y) || !(level.getBlockEntity(home.entrance()) instanceof DenBarrierBlockEntity screen))
                 return false;
             return hasCaller(level, screen);
         }
@@ -541,7 +541,7 @@ public final class DenSeal {
             if (home == null || !home.owns(y.getUUID())
                     || !(level.getBlockEntity(home.entrance()) instanceof DenBarrierBlockEntity screen)
                     || screen == refusedBarrier && y.blockPosition().equals(refusedFrom)) return false;
-            if (home.contains(y.blockPosition())) {
+            if (home.holds(y)) {
                 return hasCaller(level, screen) || screen.calm() || screen.familyReason(y, home) != null;
             }
             if (!(y.family().adult() || y.family().subadult()) || y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR)
@@ -571,7 +571,7 @@ public final class DenSeal {
         boolean start(ServerLevel level, ShelterBlockEntity home, LivingEntity fleeingFrom) {
             if (!home.owns(y.getUUID()) || !(level.getBlockEntity(home.entrance()) instanceof DenBarrierBlockEntity screen)
                     || screen == refusedBarrier && y.blockPosition().equals(refusedFrom)) return false;
-            boolean inside = home.contains(y.blockPosition());
+            boolean inside = home.holds(y);
             String why = null;
             if (inside) {
                 var callers = level.getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(8), caller -> {

@@ -110,7 +110,7 @@ final class StruckResponse implements MotorOwner {
         if (finish || !seal.active() && seal.tryCommit(danger, DenSeal.Side.INSIDE)) {
             if (finish) {
                 var home = body.habitat().shelter();
-                seal.commit(danger, home.contains(body.blockPosition()) ? DenSeal.Side.INSIDE : DenSeal.Side.OUTSIDE);
+                seal.commit(danger, home.holds(body) ? DenSeal.Side.INSIDE : DenSeal.Side.OUTSIDE);
                 startFlight(danger);
                 body.struckReaction(EcologyPresentation.action(Behaviors.NEST_PRESS), "teary",
                         ReactionSpeech.struck(StruckStance.SEAL, loss > 0, false, false), 20, danger);
@@ -174,13 +174,13 @@ final class StruckResponse implements MotorOwner {
 
     private List<YukkuriEntity> dependants(ShelterBlockEntity home) {
         return body.level().getEntitiesOfClass(YukkuriEntity.class, home.interior(), child -> child.isAlive()
-                && home.owns(child.getUUID()) && home.contains(child.blockPosition()) && body.family().caresFor(child));
+                && home.owns(child.getUUID()) && home.holds(child) && body.family().caresFor(child));
     }
 
     boolean homeTactic(LivingEntity danger) {
         var home = body.habitat().shelter();
         if (!(body.family().adult() || body.family().subadult()) || body.body().weak() || !Reactions.freeToReact(body)
-                || body.isLeashed() || home == null || !home.owns(body.getUUID()) || home.contains(body.blockPosition())) return false;
+                || body.isLeashed() || home == null || !home.owns(body.getUUID()) || home.holds(body)) return false;
         var door = Vec3.atBottomCenterOf(home.entrance());
         boolean continuing = leadingFrom(danger);
         if (!continuing && body.distanceToSqr(door) > 256) return false;

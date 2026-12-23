@@ -149,7 +149,7 @@ final class HomeWatch {
 
     private boolean patrolOutside(ShelterBlockEntity shelter) { return patrolOutside(shelter, sealed); }
     private boolean patrolOutside(ShelterBlockEntity shelter, boolean sealed) {
-        return stance() == Stance.PATROL && (!sealed || !shelter.contains(body().blockPosition()));
+        return stance() == Stance.PATROL && (!sealed || !shelter.holds(body()));
     }
 
     private Vec3 bedStand(ShelterBlockEntity shelter, boolean sealed) {

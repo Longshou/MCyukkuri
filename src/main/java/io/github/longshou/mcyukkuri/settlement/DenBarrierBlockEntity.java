@@ -64,7 +64,7 @@ public final class DenBarrierBlockEntity extends BlockEntity {
         var home = home(server);
         if (den != null && server.hasChunkAt(den) && home == null) { release("den_gone", null); return; }
         if (home != null && (home.flooded() || !server.getEntitiesOfClass(YukkuriEntity.class, home.interior(),
-                y -> y.isAlive() && home.owns(y.getUUID()) && home.contains(y.blockPosition())
+                y -> y.isAlive() && home.owns(y.getUUID()) && home.holds(y)
                         && (y.isOnFire() || y.isInWaterOrBubble())).isEmpty())) {
             releaseMouth(server, "danger_inside", nearbyBuilder(server));
             return;

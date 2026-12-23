@@ -490,7 +490,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
 
     /** In its home's own space: a residential, doorway or store cell, or the cavity they span. */
     private boolean inside(ShelterBlockEntity home) {
-        return home.contains(entity.blockPosition()) || home.interior().contains(entity.position());
+        return home.holds(entity);
     }
 
     private static TreasureSpots.Point plan(Vec3 at) { return new TreasureSpots.Point(at.x, at.z); }

@@ -4,7 +4,6 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.mind.MindLife;
-import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.shop.ShopRegistry;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -72,7 +71,7 @@ final class FamilySeparation {
     static boolean near(YukkuriEntity a,YukkuriEntity b){
         var home=a.habitat().shelter();
         return a.level()==b.level()&&a.distanceToSqr(b)<=64&&(a.hasLineOfSight(b)||home!=null&&home==b.habitat().shelter()
-                &&inside(home,a)&&inside(home,b)||FamilyNest.hears(a,b));
+                &&home.holds(a)&&home.holds(b)||FamilyNest.hears(a,b));
     }
     void dismissAtGlass(YukkuriEntity child,String reason){
         var id=child.getUUID();
@@ -86,15 +85,10 @@ final class FamilySeparation {
         var door=FamilyProvision.entrance(e);
         return door!=null&&e.distanceToSqr(Vec3.atBottomCenterOf(door))<=KinSightingMath.HOME_NEAR*KinSightingMath.HOME_NEAR;
     }
-    /** In the home's own space: a residential, doorway or store cell, or anywhere within the bounds they span (the cavity between them,
-     *  where a body waits beside the doorway lane). */
-    private static boolean inside(ShelterBlockEntity home,YukkuriEntity e){
-        return home.contains(e.blockPosition())||home.interior().contains(e.position());
-    }
     /** In its nest, on its canopy predator nest tree, inside its own home, or a shop stock animal inside its pet shop pen. */
     static boolean atHome(YukkuriEntity e){
         var home=e.habitat().shelter();
-        if (FamilyNest.atAssignedNest(e)||e.predator().atNestTree()||home!=null&&inside(home,e)) return true;
+        if (FamilyNest.atAssignedNest(e)||e.predator().atNestTree()||home!=null&&home.holds(e)) return true;
         return e.status().identity()==Identity.STOCK && e.level() instanceof ServerLevel level
                 && ShopRegistry.get(level).shopAt(level, e.position())!=null;
     }

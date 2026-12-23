@@ -290,7 +290,7 @@ public final class FlightPlanner {
 
     private Vec3 refugeStand(boolean approach) {
         var shelter = body.habitat().shelter();
-        if (shelter != null && !shelter.contains(body.blockPosition()) && DenBarrier.sealed(shelter))
+        if (shelter != null && !shelter.holds(body) && DenBarrier.sealed(shelter))
             return Vec3.atBottomCenterOf(shelter.entrance().relative(shelter.facing()));
         var home = body.life().homeStand();
         if (home == null) return null;
