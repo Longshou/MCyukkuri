@@ -82,7 +82,7 @@ add('pet_food_empty', 'house', '饿坏的宠物走到墙后，看见食盆是空
 
 _return_pet = _uuid_text('pet_door_return', 'return_pet')
 add('pet_door_return', 'house', '困倦的院宠穿门回屋睡觉', '困倦的院宠穿门回屋睡觉',
-    '灵梦在南门外，自己的窝在屋里。看它从斜侧走到敞开的橡木门前，挪进门缝，再走进自己的窝睡下。', '约半分钟', [
+    '灵梦在南门外，自己的窝在屋里。你只要站着看，它会自己走：从斜侧走到敞开的橡木门前，挪进门缝，再走进自己的窝睡下。', '约半分钟', [
         *(box(x, 0, 7, x, 2, 7, 'minecraft:oak_planks') for x in (-1, 1)),
         block(0, 2, 7, 'minecraft:oak_planks'),
         *(block(0, dy, 7, f'minecraft:oak_door[facing=south,hinge=left,half={half},open=true]')
@@ -3878,7 +3878,7 @@ _sb_smoke_cmds = [
     (400, f'yukkuri scenario care_click {sel("sb_bold")} rub'),
     (455, f'yukkuri scenario care_click {sel("sb_bold")} rub'),
     (510, f'yukkuri scenario care_click {sel("sb_bold")} rub'),
-    # 1. E01 rub: timid fear-of-owner Patchouli 2x (flinch/stiff tremble).
+    # 1. E01 rub: timid fear-of-owner Patchouli 2x (startles, then a teary shy look).
     (613, f'yukkuri scenario hold {sel("sb_timid")} on'),
     (615, f'yukkuri scenario owner_at {sel("sb_timid")} watch'),
     (625, f'yukkuri scenario care_click {sel("sb_timid")} rub'),
@@ -3997,7 +3997,7 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
                        r'\[interaction\][^\n]*rub beat branch=trust_melt ',
                        r'\[interaction\][^\n]*rub beat branch=cold_polite ',
                        r'\[interaction\][^\n]*rub beat branch=cold_enough ',
-                       r'\[interaction\][^\n]*rub beat branch=fear_extreme_stiff ',
+                       r'\[interaction\][^\n]*rub beat branch=fear_flinch ',
                        r'\[interaction\][^\n]*event pet_praised variant=glad ',
                        r'\[interaction\][^\n]*event pet_praised variant=proud ',
                        # The timid pet's praise follows its fear at that moment: two gentle rubs before it may already have eased it from relieved to glad.
