@@ -166,7 +166,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     /** Where the case was when the walk after it was aimed; where its last shove ended. */
     private Vec3 aimedAt, shovedAt;
     private int ticks, hold, searched;
-    private boolean shoving, trudging;
+    private boolean shoving, trudging, soughtOut;
     private long nextScan, turnExpiresAt;
 
     public MoldExile(YukkuriEntity entity) {
@@ -519,11 +519,18 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
 
     /** What is said aloud about the mould counts like seeing it: a resident that hears it knows from then on where the sick one is. */
     private void spread(YukkuriEntity subject, Home address) {
-        for (var witness : Senses.witnesses(level(), entity.getEyePosition(), null, Cue.MOLD_CRY, entity)) {
-            var listener = witness.body();
-            if (listener != subject && listener.family().adult() && listener.body().mold() == 0 && resident(listener, address) && !sees(listener, subject))
-                listener.moldExile().heard(subject, address);
-        }
+        for (var listener : inEarshot(address)) if (listener != subject && !sees(listener, subject)) listener.moldExile().heard(subject, address);
+    }
+
+    /** The residents of {@code address} who would hear a cry from here. */
+    private List<YukkuriEntity> inEarshot(Home address) {
+        return Senses.witnesses(level(), entity.getEyePosition(), null, Cue.MOLD_CRY, entity).stream().map(Senses.Witness::body)
+                .filter(y -> answersFor(y, address)).toList();
+    }
+
+    /** Whether this body has a say in who stays at {@code address}. */
+    private static boolean answersFor(YukkuriEntity body, Home address) {
+        return body.family().adult() && body.body().mold() == 0 && resident(body, address);
     }
 
     private void heard(YukkuriEntity subject, Home address) {
@@ -557,6 +564,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         if (entity.distanceToSqr(address.centre()) > 32 * 32) return false;
         beginTask(sick ? Task.APPEAL : Task.VISIT, address);
         destination = homeStand();
+        soughtOut = false;
         return true;
     }
 
@@ -975,7 +983,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             GameplayLog.event(entity, "settlement", "mold exile appeals group={} den={} stage={}", home.group(), home.den(), entity.body().mold());
         }
         if (exile.stage == Stage.RETURNING) {
-            if (exile.driver == null && !arrivedAtHome() || !inTurn(this::pleadToReturn)) return;
+            if (exile.driver == null && (!arrivedAtHome() || goesOnToResident()) || !inTurn(this::pleadToReturn)) return;
             exile.stage = Stage.AWAITING_REPLY;
             exile.replyTicks = REACTION;
         }
@@ -988,6 +996,22 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         // Going is offered anew, as urgent as the first time: as part of the plea a housemate's nuzzle would come before it.
         exile.stage = Stage.WITHDRAWING;
         end();
+    }
+
+    /** With nobody in earshot where the home is, it goes on, once, to a resident it sees about the home from there. */
+    private boolean goesOnToResident() {
+        if (soughtOut) return false;
+        soughtOut = true;
+        if (!inEarshot(home).isEmpty()) return false;
+        var seen = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(home.radius()),
+                        y -> y != entity && answersFor(y, home) && !y.life().isSleeping() && home.includes(y.position()) && Senses.sees(entity, y))
+                .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+        var stand = seen == null ? null : SurfaceApproach.beside(entity, seen.position(), entity.getBbWidth() + 1, at -> true);
+        if (stand == null) return false;
+        destination = stand;
+        ticks = 0;
+        GameplayLog.event(entity, "settlement", "mold exile goes on to resident={} at={}", seen.getUUID(), GameplayLog.at(seen.position()));
+        return true;
     }
 
     private boolean pleadToReturn() {
