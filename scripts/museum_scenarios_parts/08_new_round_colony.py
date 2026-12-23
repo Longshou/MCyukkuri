@@ -1005,14 +1005,21 @@ add('sacrifice_lure', 'weather', '亲油引开捕食种（孩子抱不到）', '
 
 MYON = 'YukkuriMyon:{SpeechQuirk:"%s",Kanroken:%s,Initialized:1b}'
 add('myon_brave', 'weather', '持棍妖梦迎战饥饿芙兰', '持棍妖梦迎战饥饿芙兰',
-    '拿着棍子的妖梦碰上芙兰：胆大的贴上去打，打一下要歇一会儿；胆小的避开不战。芙兰挨打后转身战斗，俯冲咬它，拉开距离时妖梦够不着。旁边的灵梦照常逃。',
+    '拿着棍子的妖梦碰上芙兰：胆大的贴上去打，打一下要歇一会儿；胆小的避开不战。芙兰挨打后转身战斗，俯冲咬它，拉开距离时妖梦够不着，就站住盯着它，等它下来再打。后面的灵梦照常逃。',
     '约 30 秒', [
         yk('myon', 0, 0, 'myon', yaw=-90, lead=True, extra=MYON % ('miyo', '1b'), **pair_ready()),
-        yk('reimu', 0, 3, 'a', yaw=-90, **pair_ready()),
+        # A hunter takes unarmed prey first unless it is much farther off (ARMED_PREY_PENALTY), so the Reimu stands well behind.
+        yk('reimu', -5, 3, 'a', yaw=-90, **pair_ready()),
         yk('flandre', 12, 0, 'pred', yaw=90, nutrition=100, energy=100), set_status('pred', 'needs.nutrition', 10)],
     env=DAY, spot='pred', vantage=(6, 14), note=NEW, reads=[('读妖梦', f'yukkuri status {sel("myon")} raw'), ('读捕食反击', f'yukkuri status {sel("pred")} raw'),
         ('妖梦胆量20',set_status('myon','personality.boldness',20)),('妖梦胆量90',set_status('myon','personality.boldness',90)),
-        ('捕食种胆量20',set_status('pred','personality.boldness',20)),('捕食种胆量90',set_status('pred','personality.boldness',90))])
+        ('捕食种胆量20',set_status('pred','personality.boldness',20)),('捕食种胆量90',set_status('pred','personality.boldness',90))],
+    smoke=dict(ticks=900, expect=[
+        r'\[myon\][^\n]* strike target=[^\n]* accepted=true\b',
+        r'\[predator\] flandre [^\n]* mode predation -> combat; reason=struck_by '],
+        allow_fate=[dict(kind='death', who=rf'\] {who} #', match=r'cause=(?:mob\b|generic internal=leak\b)',
+                         why='the two fight in earnest, and either may lose') for who in ('myon', 'flandre')],
+        forbid=[r'\[body\][^\n]* invariant\b']))
 
 
 # ---- headwear and recognition

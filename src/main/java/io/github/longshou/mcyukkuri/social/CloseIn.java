@@ -15,7 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
  * for a blow is back. Who is gone after, how fast, and what the blow is stay with the drive that owns the act; so does what it makes of an end.
  */
 public final class CloseIn {
-    /** {@code CLOSING}: on its way, or in touch and out of breath. {@code READY}: a blow lands now. {@code NO_WAY}: no walk gets there. {@code GONE}: it lost the other. */
+    /** {@code CLOSING}: on its way, or in touch and out of breath. {@code READY}: a blow lands now. {@code NO_WAY}: no walk gets there now; an owner that stays asks again. {@code GONE}: it lost the other. */
     public enum Result { CLOSING, READY, NO_WAY, GONE }
 
     /** How long the other's last perceived place is kept in mind (ticks), and how far apart two bodies still are in touch (blocks). */
@@ -89,7 +89,8 @@ public final class CloseIn {
     }
 
     private Result ended(Result why, ThreatEvidence.Fix fix) {
-        GameplayLog.event(entity, "social", "close in ended why={} other={} at={} distance={}", why, fix == null ? null : fix.id(),
+        travel.stop();
+        GameplayLog.limited(entity, "social", "close_in_" + why, 100, "close in ended why={} other={} at={} distance={}", why, fix == null ? null : fix.id(),
                 fix == null ? null : GameplayLog.at(fix.at()), fix == null ? null : fix.distance(entity));
         return why;
     }
