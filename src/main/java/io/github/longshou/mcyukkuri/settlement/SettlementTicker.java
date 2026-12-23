@@ -220,6 +220,7 @@ public final class SettlementTicker {
                 var next = aim.above(dy);
                 if (!scout.life().dryStand(next) || scout.life().dryTravelPath(Set.of(next)) == null) continue;
                 group.center = next;
+                pack.forEach(y -> y.settlement().hearMove());
                 GameplayLog.event(scout, "settlement", "band camp moved from={} to={} distance={} awayFrom={} next={}",
                         from.toShortString(), next.toShortString(), from.distManhattan(aim), awayFrom, group.roveAt);
                 return;

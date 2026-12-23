@@ -374,6 +374,12 @@ final class ChildCall {
         answered.remove(parent);
     }
 
+    /** It has set out on a trip of its own: a call it let pass before that no longer fetches it back. */
+    void letPass() {
+        heard.clear();
+        heardFrom.clear();
+    }
+
     private static String answerLine(Kind kind) {
         return switch (kind) {
             case GLASS -> "glass_child_answer";

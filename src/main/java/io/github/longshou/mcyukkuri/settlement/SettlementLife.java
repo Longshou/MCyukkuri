@@ -359,6 +359,12 @@ public final class SettlementLife {
         return entity.status().identity().wild() && !(staysInFamilyNest() && !Migration.underway(entity)) && !yieldsToMigrationCare();
     }
 
+    /** The band is off to a new camp: each member looks at once, so that they set out together. */
+    void hearMove() {
+        wait = 0;
+        look();
+    }
+
     /** The passive clock's look (YukkuriLife.tick), paced: records what this member could do, commits nothing. */
     private void look() {
         if (active() || wait > 0) return;

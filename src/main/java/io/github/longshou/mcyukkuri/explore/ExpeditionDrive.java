@@ -259,7 +259,7 @@ public final class ExpeditionDrive extends DriveGoal {
         rallyAt = -1;
         // A party comes home to where it set out: a listener who answered from further along the way does not turn back only that far.
         origin = caller == body ? body.blockPosition() : caller.expedition().origin;
-        body.family().leaveErrand(); // a passive family errand (stay home, follow) gives way to a trip she chose
+        body.family().leaveOnTrip();
         deadline = now() + 4600; // the former long trip budget includes time given over to errands and flight
         homeward = null;
         pressure = 0;

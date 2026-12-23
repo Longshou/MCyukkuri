@@ -378,6 +378,8 @@ public final class FamilyLife {
     /** A passive errand (follow, wait, stay home, watch home) that gives way to a call or to a trip the body chooses. */
     public boolean errand() { return task == Task.FOLLOW || task == Task.WAIT_CHILD || task == Task.STAY_HOME || task == Task.WATCH_HOME; }
     public void leaveErrand() { if (errand()) stop(); }
+    /** A trip it chose takes it from its errand and from the calls it has let pass; a new call still reaches it on the way. */
+    public void leaveOnTrip() { leaveErrand(); call.letPass(); }
     /** Stable observation id; the enum and its decision code remain package-private. */
     public String taskId() { return task.name(); }
     void task(Task value) { task=value; }
