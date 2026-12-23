@@ -231,7 +231,7 @@ public final class Walk implements Action {
         var moved = SurfaceApproach.goal(body, target);
         if (moved != null) goal = moved;
         double flat = body.position().subtract(goal).horizontalDistance();
-        double left = remaining(body);
+        double left = SurfaceApproach.left(body, goal);
         readNavigation(body);
         double metric = measured(body);
         if (arrived || arrive > 0 && flat <= arrive) {
@@ -261,14 +261,7 @@ public final class Walk implements Action {
             YukkuriGroundNavigation.giveWay(other, body, goal);
     }
 
-    /** What is left on the way in hand, measured on across the routes of this walk. */
-    private double measured(YukkuriEntity body) {
-        var path = body.getNavigation().getPath();
-        // Without a route it goes straight, or is steered round a footprint: two ways as well.
-        Object way = path != null && !path.isDone() ? path
-                : body.getNavigation() instanceof YukkuriGroundNavigation ground && Double.isFinite(ground.way(goal));
-        return progress.along(way, remaining(body));
-    }
+    private double measured(YukkuriEntity body) { return SurfaceApproach.left(body, goal, progress); }
 
     /** Plans the host route on its walk grid, both ends snapped to a supported cell: no route is {@code NO_PATH} with the straight distance; a replan keeps off other riders. */
     private Feasibility plan(YukkuriEntity body, boolean aroundRiders) {
@@ -331,24 +324,6 @@ public final class Walk implements Action {
             z = route.get(i)[1];
         }
         return left;
-    }
-
-    /** The route still ahead: the installed path's remaining nodes plus the last leg, or the straight line without one. */
-    private double remaining(YukkuriEntity body) {
-        Vec3 at = body.position();
-        var path = body.getNavigation().getPath();
-        if (path == null || path.isDone() || path.getNodeCount() <= 0) {
-            // steering round a footprint, the way round is what is left, not the straight line
-            double way = body.getNavigation() instanceof YukkuriGroundNavigation ground ? ground.way(goal) : Double.NaN;
-            return Double.isFinite(way) ? way : at.distanceTo(goal);
-        }
-        double left = 0;
-        for (int i = Math.max(0, path.getNextNodeIndex()); i < path.getNodeCount(); i++) {
-            Vec3 node = path.getEntityPosAtNode(body, i);
-            left += at.distanceTo(node);
-            at = node;
-        }
-        return left + at.distanceTo(goal);
     }
 
     private void readNavigation(YukkuriEntity body) {

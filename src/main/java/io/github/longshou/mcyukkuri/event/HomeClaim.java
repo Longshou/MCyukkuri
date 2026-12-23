@@ -571,7 +571,7 @@ public final class HomeClaim {
     public static boolean walkable(YukkuriEntity y,Claim c,GoTo.Travel travel) {
         if(c.stage==Stage.RETREAT) return true;
         var at=stand(y,c);
-        return at!=null && reachable(y,c) && (c.occupation || travel.admits(y,at));
+        return at!=null && reachable(y,c) && travel.admits(y,at);
     }
     private static boolean arrived(YukkuriEntity y,Claim c) {
         var at=stand(y,c);
@@ -582,7 +582,6 @@ public final class HomeClaim {
         if (c.stage==Stage.RETREAT) { if (c.retreat!=null) retreatStep(y,c); return true; }
         var at=stand(y,c);
         if(at==null)return false;
-        if(c.occupation) { SurfaceApproach.walkResult(y,at,null,1); return true; }
         var result=travel.tick("home_claim_return",y,at,1.0,()->!away(y,c,true));
         return result==IntentRunner.Result.RUNNING||result==IntentRunner.Result.DONE;
     }

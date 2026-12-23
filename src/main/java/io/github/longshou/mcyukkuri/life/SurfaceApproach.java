@@ -16,6 +16,8 @@ import io.github.longshou.mcyukkuri.motor.geom.Detour;
 import io.github.longshou.mcyukkuri.motor.geom.ContactStandSearch;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
+import io.github.longshou.mcyukkuri.motor.geom.RouteProgress;
+import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.motor.surface.CollisionBoxes;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
@@ -108,6 +110,7 @@ public final class SurfaceApproach {
         Vec3 goal,lastStep;
         /** The hats round the destination when the goal was found (signature, and when last compared). */
         long retryAt,touched,hatsSig,hatsChecked,landBy;
+        final RouteProgress progress=new RouteProgress();
         String why;
         /** The straight approach stalled against a footprint, or its way round is no clear step: a planned route until it is walked. */
         boolean routed,shifted;
@@ -1200,6 +1203,7 @@ public final class SurfaceApproach {
     private Result walkStep(YukkuriEntity actor,Vec3 destination,Entity other,double speed,boolean retreat,boolean against){
         long started=System.nanoTime();
         Result result=walkStepNow(actor,destination,other,speed,retreat,against);
+        if(result==Result.MOVING&&!(actor.motor().current() instanceof Walk)&&nothingNearer(actor))result=blocked(actor,"nothing_nearer");
         if(retreat&&result==Result.MOVING&&actor.getNavigation() instanceof YukkuriGroundNavigation ground)
             ground.retreatSteering();
         long millis=(System.nanoTime()-started)/1_000_000;
@@ -1208,6 +1212,39 @@ public final class SurfaceApproach {
                 destination,millis,actor.getNavigation().isDone(),actor.horizontalCollision);
         sample(actor,destination,result);
         return result;
+    }
+
+    /** The request brings the body nothing nearer, as the driver judges a {@link Walk}; the navigation's own rounds past a body have their own end. */
+    private boolean nothingNearer(YukkuriEntity actor){
+        left(actor,current.goal,current.progress);
+        return current.progress.stuck(actor.level().getGameTime(),actor.getNavigation() instanceof YukkuriGroundNavigation ground&&ground.passing());
+    }
+
+    /** The route still ahead to {@code goal}: the installed path's remaining nodes plus the last leg, or the straight line without one. */
+    public static double left(YukkuriEntity actor,Vec3 goal){
+        Vec3 at=actor.position();
+        var path=actor.getNavigation().getPath();
+        if(path==null||path.isDone()||path.getNodeCount()<=0){
+            // steering round a footprint, the way round is what is left, not the straight line
+            double way=actor.getNavigation() instanceof YukkuriGroundNavigation ground?ground.way(goal):Double.NaN;
+            return Double.isFinite(way)?way:at.distanceTo(goal);
+        }
+        double left=0;
+        for(int i=Math.max(0,path.getNextNodeIndex());i<path.getNodeCount();i++){
+            Vec3 node=path.getEntityPosAtNode(actor,i);
+            left+=at.distanceTo(node);
+            at=node;
+        }
+        return left+at.distanceTo(goal);
+    }
+
+    /** What is left on the way in hand, measured on across the routes of one walk. */
+    public static double left(YukkuriEntity actor,Vec3 goal,RouteProgress progress){
+        var path=actor.getNavigation().getPath();
+        // Without a route it goes straight, or is steered round a footprint: two ways as well.
+        Object way=path!=null&&!path.isDone()?path
+                :actor.getNavigation() instanceof YukkuriGroundNavigation ground&&Double.isFinite(ground.way(goal));
+        return progress.along(way,left(actor,goal),new Vec(actor.getX(),actor.getY(),actor.getZ()));
     }
 
     /**
