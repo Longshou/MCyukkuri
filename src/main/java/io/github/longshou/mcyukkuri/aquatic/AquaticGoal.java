@@ -253,6 +253,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         if (adult) help = observeHelp(splashing);
         if (owner) day = observeOwner(saving(splashing));
         else if (!adult) {
+            observeRodeHat();
             var parent = AquaticLife.parent(body);
             if (parent != null) {
                 var hat = AquaticLife.hat(parent);
@@ -994,15 +995,21 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         return AquaticLife.riders(parent, hat).stream().findFirst().orElse(null);
     }
 
+    /** The captain of the hull it got off counts here, whichever parent it would go to now: seen ashore or calling it back, she opens her
+     *  hull to it again. */
+    private void observeRodeHat() {
+        if (rodeHat == null || !(((ServerLevel) body.level()).getEntity(rodeHat) instanceof PlacedHatEntity hat) || AquaticLife.aboard(body, hat)) return;
+        var captain = hat.owner();
+        if (captain != null && (body.family().heardBeckonAfter(captain, lastAboard)
+                || !AquaticLife.aboard(captain, hat) && Senses.sees(body, captain))) rodeHat = null;
+    }
+
     private boolean observeBoarding(YukkuriEntity parent, PlacedHatEntity hat) {
         if (!AquaticLife.afloat(hat)) return false;
         boolean on = AquaticLife.aboard(body, hat), parentOn = AquaticLife.aboard(parent, hat);
         if (on) {
             rodeHat = hat.getUUID();
             lastAboard = body.level().getGameTime();
-        } else if (hat.getUUID().equals(rodeHat) && (body.family().heardBeckonAfter(parent, lastAboard)
-                || !parentOn && Senses.sees(body, parent))) {
-            rodeHat = null;
         }
         var running = IntentRunner.running(parent);
         boolean sailing = body.childhood().canSail();
