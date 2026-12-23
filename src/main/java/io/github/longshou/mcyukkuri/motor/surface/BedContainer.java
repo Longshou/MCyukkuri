@@ -93,6 +93,11 @@ public final class BedContainer implements Container {
         return Occupancy.at(this,new Vec3(centre.x+x,floorY,centre.z+z),body.getBbWidth(),true)==Occupancy.INSIDE_SUPPORTED;
     }
 
+    /** Whether a body settled anywhere within the arrival tolerance of this place lies wholly inside: what a sleeping place must offer. */
+    public boolean takesPlace(double x,double z){
+        return Occupancy.at(this,new Vec3(centre.x+x,floorY,centre.z+z),body.getBbWidth()+2*SurfaceApproach.ARRIVAL,true)==Occupancy.INSIDE_SUPPORTED;
+    }
+
     boolean spaceFits(double x,double z){
         if(space==null){
             reach=HeadTop.reach(body);brim=HeadTop.brimBottom(body);top=HeadTop.height(body);

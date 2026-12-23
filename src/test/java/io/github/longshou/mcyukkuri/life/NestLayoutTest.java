@@ -36,6 +36,53 @@ class NestLayoutTest {
         assertEquals(before,occupants);
     }
 
+    /** What a place must offer: the whole footprint inside from anywhere within the arrival tolerance. */
+    private boolean takes(NestLayout.Place p){
+        return OccupancyMath.classify(p.x(),p.z(),0,p.width()/2+2*ARRIVAL,floor,0,0,true)==OccupancyMath.Result.INSIDE_SUPPORTED;
+    }
+
+    private static NestLayout.Place body(double scale,double x,double z){return new NestLayout.Place(x,z,(float)(.8*scale),.6875*scale);}
+
+    private Map<UUID,NestLayout.Place> reseat(int member,NestLayout.Place at,Map<UUID,NestLayout.Place> lying,Map<UUID,NestLayout.Place> standing,boolean first){
+        var plan=NestLayout.reseat(new UUID(0,member),at,HALF,occupants,lying,standing,(id,p)->takes(p),first,ARRIVAL);
+        if(plan!=null)for(var a:plan.entrySet())for(var b:plan.entrySet())if(!a.getKey().equals(b.getKey()))
+            assertTrue(a.getValue().gap(b.getValue())>=2*ARRIVAL,a+" "+b);
+        return plan;
+    }
+
+    @Test void aParentShutOffFromItsPlaceByAYoungOnesTakesTheNearestAndEveryOneKeepsAPlace(){
+        // night_sleep: the mother's place lay behind the young one, whose own lay behind her.
+        occupants.put(new UUID(0,0),body(.88,-.30,.33));
+        occupants.put(new UUID(0,1),body(.38,-.64,-.58));
+        occupants.put(new UUID(0,2),body(.38,.64,.58));
+        var mother=body(.88,-.11,.14);
+        var plan=reseat(0,mother,Map.of(),Map.of(new UUID(0,1),body(.38,-.53,.66)),false);
+        assertNotNull(plan);
+        assertEquals(occupants.keySet(),plan.keySet());
+        var spot=plan.get(new UUID(0,0));
+        assertTrue(Math.hypot(spot.x()-mother.x(),spot.z()-mother.z())<.45,spot.toString());
+        assertTrue(spot.gap(body(.38,-.53,.66))>=2*ARRIVAL);
+    }
+
+    @Test void twoYoungOnesInEachOthersWaySettleWhereTheyAre(){
+        occupants.put(new UUID(0,0),body(.88,.4,0));
+        occupants.put(new UUID(0,1),body(.2,-.7,-.5));
+        occupants.put(new UUID(0,2),body(.2,-.7,.5));
+        var plan=reseat(1,body(.2,-.7,.2),Map.of(),Map.of(new UUID(0,2),body(.2,-.7,0),new UUID(0,0),body(.88,.4,0)),false);
+        assertNotNull(plan);
+        assertTrue(plan.get(new UUID(0,1)).z()>0,plan.toString());
+        assertEquals(3,plan.size());
+    }
+
+    @Test void onlyABodyAlreadyInTheHollowTakesThePlaceOfOneThatIsNot(){
+        occupants.put(new UUID(0,1),body(1.2,-.3,-.3));
+        var inside=body(1.2,.2,.2);
+        assertNull(reseat(0,inside,Map.of(),Map.of(),false));
+        var plan=reseat(0,inside,Map.of(),Map.of(),true);
+        assertEquals(java.util.Set.of(new UUID(0,0)),plan.keySet());
+        assertNull(reseat(0,inside,Map.of(new UUID(0,1),body(1.2,-.3,-.3)),Map.of(),true));
+    }
+
     @Test void realWidthCanFillTheLargePadAlone(){
         assertNotNull(admit(0,1.8));
         assertNull(admit(1,1.8));

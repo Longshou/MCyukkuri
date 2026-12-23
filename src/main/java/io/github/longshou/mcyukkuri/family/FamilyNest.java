@@ -155,6 +155,12 @@ public final class FamilyNest {
         var home=e.habitat().shelter();
         return home!=null&&bed.equals(home.bed(e.getUUID()))?Vec3.atBottomCenterOf(bed).add(home.restOffset(e.getUUID())):Vec3.atBottomCenterOf(bed);
     }
+    /** Another place in the bed this body shares, planned round those in it now ({@link NestResting#reseat}); false when there is none. */
+    public static boolean reseat(YukkuriEntity e,BlockPos bed){
+        if(!shared(e,bed))return false;
+        var c=care(e);
+        return c!=null?c.reseat(e):e.habitat().shelter().reseat(e);
+    }
     /** Feet fully inside the assigned large bed, not on its rim or entrance shoulders (one rule for every nest arrival). */
     public static boolean onLargeFloor(YukkuriEntity e){
         var c=care(e);

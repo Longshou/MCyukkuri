@@ -126,7 +126,7 @@ final class ShopFamilyRoom extends PathNavigationRegion {
             var bed = woven ? NestResting.LARGE : PetNestBlock.bed(state);
             var centre = woven ? Vec3.atLowerCornerOf(LargeNestBlock.northWest(state, pos)).add(1, 0, 1) : Vec3.atBottomCenterOf(pos);
             var containers = litter.stream().map(body -> BedContainer.planned(body, this, centre, bed)).toList();
-            pads.add(new ShopFamilyBed.Pad(pos.getX(), pos.getZ(), bed, (i,p) -> containers.get(i).standsInside(p.x(), p.z())));
+            pads.add(new ShopFamilyBed.Pad(pos.getX(), pos.getZ(), bed, (i,p) -> containers.get(i).takesPlace(p.x(), p.z())));
         }
         return pads;
     }

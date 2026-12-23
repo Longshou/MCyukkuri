@@ -77,14 +77,27 @@ public final class ShelterBlockEntity extends BlockEntity {
     private final Set<BlockPos> largeBeds=new LinkedHashSet<>();
     private final Map<UUID,NestLayout.Place> resting=new LinkedHashMap<>();
     public Vec3 restOffset(UUID id){var p=resting.get(id);return p==null?Vec3.ZERO:new Vec3(p.x(),0,p.z());}
+    private NestResting.Bed hollow(BlockPos bed){return largeBed(bed)?NestResting.LARGE:NestResting.LEAF_BED;}
+    private Map<UUID,NestLayout.Place> placesAt(BlockPos bed){
+        var places=new LinkedHashMap<UUID,NestLayout.Place>();
+        resting.forEach((id,place)->{if(bed.equals(bed(id)))places.put(id,place);});
+        return places;
+    }
+    /** Plans the bed anew round a resident that nest-mates hold up on the way to its place; every one of them keeps a place. */
+    public boolean reseat(YukkuriEntity entity){
+        var at=bed(entity.getUUID());
+        if(at==null||!sharesBed(entity.getUUID()))return false;
+        var plan=NestResting.reseat(entity,hollow(at),restSpot(at),placesAt(at),y->BedContainer.of(y,this,at),false);
+        if(plan==null)return false;
+        resting.putAll(plan);setChanged();
+        return true;
+    }
     private boolean chooseResting(YukkuriEntity entity){
         var at=bed(entity.getUUID());if(at==null)return false;
-        var peers=new LinkedHashMap<UUID,NestLayout.Place>();
-        resting.forEach((id,place)->{if(at.equals(bed(id)))peers.put(id,place);});
+        var peers=placesAt(at);
         var container=BedContainer.of(entity,at);
         if(container==null)return false;
-        var place=NestResting.choose(entity,largeBed(entity.getUUID())?NestResting.LARGE:NestResting.LEAF_BED,peers,
-                p->container.standsInside(p.x(),p.z()),CareBlockEntity.expecting(entity));
+        var place=NestResting.choose(entity,hollow(at),peers,p->container.takesPlace(p.x(),p.z()),CareBlockEntity.expecting(entity));
         if(place!=null && !place.equals(resting.put(entity.getUUID(),place)))setChanged();
         return place!=null;
     }

@@ -5,11 +5,19 @@ import java.util.Map;
 import io.github.longshou.mcyukkuri.headwear.HeadTop;
 import io.github.longshou.mcyukkuri.life.NestLayout.Place;
 import io.github.longshou.mcyukkuri.motor.geom.FloorShape;
+import io.github.longshou.mcyukkuri.motor.surface.BedContainer;
+import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 
 /** Unmarked resting positions chosen on admission, stable through sleep and reload. */
@@ -58,6 +66,30 @@ public final class NestResting {
         return NestLayout.choose(e.getUUID(),body,bed.levelHalf(),others,supported,
                 e.life().isSleeping(), centre || bed.centreFirst(), SurfaceApproach.ARRIVAL);
     }
+    /**
+     * New places for the residents of this bed, whose places now are {@code places}, when {@code e} is held up on the way to its own
+     * ({@link NestLayout#reseat}); null when there is no other for it. {@code first}: a body already in the hollow comes before one that is not.
+     */
+    public static Map<UUID,Place> reseat(YukkuriEntity e,Bed bed,Vec3 centre,Map<UUID,Place> places,Function<YukkuriEntity,BedContainer> hollow,boolean first){
+        var level=(ServerLevel)e.level();
+        Map<UUID,Place> lying=new LinkedHashMap<>(),standing=new LinkedHashMap<>();
+        for(var other:level.getEntitiesOfClass(YukkuriEntity.class,AABB.ofSize(centre,4,2,4),o->o!=e&&o.isAlive()&&!o.isPassenger())){
+            var id=other.getUUID();var at=at(other,centre);var own=places.get(id);
+            if(!other.life().isSleeping())standing.put(id,at);
+            // Settled on its place: the place stands. Asleep off it, or beside the bed: the spot it lies on is taken, its place may be planned anew.
+            else if(own!=null&&Math.hypot(own.x()-at.x(),own.z()-at.z())<2*SurfaceApproach.ARRIVAL)lying.put(id,own);
+            else standing.put(id,at);
+        }
+        var hollows=new HashMap<UUID,BedContainer>();
+        hollows.put(e.getUUID(),hollow.apply(e));
+        var plan=NestLayout.reseat(e.getUUID(),at(e,centre),bed.levelHalf(),places,lying,standing,(id,p)->{
+            var inside=hollows.computeIfAbsent(id,i->level.getEntity(i) instanceof YukkuriEntity y?hollow.apply(y):null);
+            return inside!=null&&inside.takesPlace(p.x(),p.z());
+        },first&&Occupancy.of(e,hollows.get(e.getUUID()))!=Occupancy.OUTSIDE,SurfaceApproach.ARRIVAL);
+        if(plan!=null)plan.keySet().removeIf(id->!id.equals(e.getUUID())&&!places.containsKey(id));
+        return plan;
+    }
+    private static Place at(YukkuriEntity e,Vec3 centre){return new Place(e.getX()-centre.x,e.getZ()-centre.z,e.getBbWidth(),HeadTop.reach(e));}
     public static ListTag save(Map<UUID,Place> places){
         var list=new ListTag();places.forEach((id,p)->{var tag=new CompoundTag();tag.putUUID("Id",id);tag.putDouble("X",p.x());tag.putDouble("Z",p.z());tag.putFloat("Width",p.width());tag.putDouble("Reach",p.reach());list.add(tag);});return list;
     }

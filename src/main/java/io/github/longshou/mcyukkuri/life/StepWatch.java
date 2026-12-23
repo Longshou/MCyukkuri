@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import net.minecraft.world.phys.Vec3;
 
 /** Watches a walk into a nest: a body that has not left a quarter block in {@link #TICKS} ticks of walking on end, with the same bodies
@@ -11,10 +12,13 @@ final class StepWatch {
     private Vec3 anchor;
     private long from, last, crowd;
 
+    void restart() { anchor = null; }
+
     /** Call every tick the walk is issued; true while the body is held, once it has been for {@link #TICKS} ticks. */
     boolean stalled(YukkuriEntity body) {
         long now = body.level().getGameTime(), around = crowd(body);
-        boolean anew = now - last > 2;
+        // Letting another body by is part of the walk.
+        boolean anew = now - last > 2 || body.getNavigation() instanceof YukkuriGroundNavigation nav && nav.encountering();
         last = now;
         if (anchor == null || anew || body.position().distanceToSqr(anchor) > MOVED_SQ || around != crowd) {
             anchor = body.position(); from = now; crowd = around;

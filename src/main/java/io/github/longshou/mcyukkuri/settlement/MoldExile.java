@@ -729,10 +729,12 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
 
     /** Plays a spoken beat once nobody else is talking; true when it is played, or was refused for the whole wait. */
     private boolean inTurn(BooleanSupplier play) {
+        // Its wait for the others starts once its own last line is over.
+        if (!entity.quiet()) return false;
         long now = level().getGameTime();
         if (turnExpiresAt == 0) turnExpiresAt = now + SpeechTurn.MAX_WAIT;
         boolean late = now >= turnExpiresAt;
-        if (!late && (!entity.quiet() || entity.speechTurn(turnExpiresAt).defer()) || !play.getAsBoolean() && !late) return false;
+        if (!late && entity.speechTurn(turnExpiresAt).defer() || !play.getAsBoolean() && !late) return false;
         turnExpiresAt = 0;
         return true;
     }

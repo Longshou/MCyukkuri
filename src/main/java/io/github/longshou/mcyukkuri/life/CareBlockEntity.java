@@ -213,12 +213,23 @@ public final class CareBlockEntity extends BlockEntity implements Container {
     }
     public NestLayout.Place supportedPlace(YukkuriEntity entity) {
         var container=BedContainer.of(entity,worldPosition);
-        Predicate<NestLayout.Place> supported=p->container.standsInside(p.x(),p.z());
+        Predicate<NestLayout.Place> supported=p->container.takesPlace(p.x(),p.z());
         if(canopyNest()&&!expecting(entity)){
             boolean young=dependentYoung(entity);
             return NestResting.choose(entity,bed(),aerieReservedSeats(young),supported,young);
         }
         return NestResting.choose(entity,bed(),resting,supported,prefersCentre(entity));
+    }
+    /** Plans the bed anew round a resident that nest-mates hold up on the way to its place; whoever it leaves over sleeps beside the nest tonight.
+     *  An aerie's seats are reserved by class and stay. */
+    public boolean reseat(YukkuriEntity entity) {
+        if(canopyNest()||!owns(entity.getUUID()))return false;
+        var plan=NestResting.reseat(entity,bed(),centre(),resting,y->BedContainer.of(y,worldPosition),largeNest());
+        if(plan==null)return false;
+        resting.clear();
+        resting.putAll(plan);
+        changed();
+        return true;
     }
     /** A mother carrying an unfinished brood lies in the middle of her bed (she gives birth there). */
     public static boolean expecting(YukkuriEntity entity){var brood=entity.family().brood();return brood!=null&&!brood.cancelled&&!brood.complete();}

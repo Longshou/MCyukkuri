@@ -2,6 +2,9 @@ package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.motor.geom.SeparationStep.Turn;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,10 +16,9 @@ import java.util.function.Predicate;
 public final class NestLayout {
     public record Place(double x, double z, float width, double reach) {
         Place at(double x, double z) { return new Place(x, z, width, reach); }
-        public double gap(Place other) {
-            double dx=Math.abs(x-other.x), dz=Math.abs(z-other.z);
-            return Math.min(Math.max(dx,dz)-(width+other.width)*.5, Math.hypot(dx,dz)-reach-other.reach);
-        }
+        /** The daylight between the two bodies' boxes. */
+        double apart(Place other) { return Math.max(Math.abs(x-other.x),Math.abs(z-other.z))-(width+other.width)*.5; }
+        public double gap(Place other) { return Math.min(apart(other), Math.hypot(x-other.x,z-other.z)-reach-other.reach); }
     }
     private NestLayout() {}
 
@@ -71,6 +73,67 @@ public final class NestLayout {
                     && free(id,kept,places,arrival) && supported.test(kept)) return kept;
         }
         return find(id,body,half,places,supported,centre,arrival);
+    }
+
+    /** Other places tried for a body held up at its bed; the nearest nearly always serves. */
+    private static final int RESEAT_TRIES = 24;
+
+    /**
+     * New places for a bed where {@code id}, now standing at {@code at}, is held up on the way to its own: it takes the nearest spot that
+     * clears the bodies there now and that it can walk straight to, and the places of the others are planned round it. Those {@code lying}
+     * keep the spot they lie on; those {@code standing} are only in the way for now. With {@code first}, a body that finds no spot leaving
+     * every other one a place still takes the nearest, and whoever is left over has none. Null when it finds no spot.
+     */
+    static Map<UUID,Place> reseat(UUID id, Place at, double half, Map<UUID,Place> places, Map<UUID,Place> lying, Map<UUID,Place> standing,
+                                  BiPredicate<UUID,Place> supported, boolean first, double arrival) {
+        double limit = half - at.width * .5 - arrival;
+        if (limit < 0) return null;
+        var spots = new ArrayList<Place>();
+        if (Math.max(Math.abs(at.x), Math.abs(at.z)) <= limit) spots.add(at);
+        int steps = (int)Math.ceil(limit * 16);
+        for (int i = -steps; i <= steps; i++) for (int j = -steps; j <= steps; j++) spots.add(at.at(i * limit / steps, j * limit / steps));
+        spots.sort(Comparator.comparingDouble(p -> Math.hypot(p.x - at.x, p.z - at.z)));
+        Place nearest = null;
+        int tries = 0;
+        for (var spot : spots) {
+            if (!free(id, spot, lying, arrival) || !free(id, spot, standing, arrival)
+                    || !straight(at, spot, lying.values()) || !straight(at, spot, standing.values()) || !supported.test(id, spot)) continue;
+            var plan = around(id, spot, half, places, lying, supported, false, arrival);
+            if (plan != null) return plan;
+            if (nearest == null) nearest = spot;
+            if (++tries >= RESEAT_TRIES) break;
+        }
+        return first && nearest != null ? around(id, nearest, half, places, lying, supported, true, arrival) : null;
+    }
+
+    private static Map<UUID,Place> around(UUID id, Place spot, double half, Map<UUID,Place> places, Map<UUID,Place> lying,
+                                          BiPredicate<UUID,Place> supported, boolean leftOver, double arrival) {
+        var plan = new LinkedHashMap<>(lying);
+        plan.put(id, spot);
+        var others = places.entrySet().stream().filter(e -> !plan.containsKey(e.getKey()))
+                .sorted(Comparator.comparingDouble(e -> -e.getValue().width)).toList();
+        for (var other : others) {
+            var kept = other.getValue();
+            var place = free(other.getKey(), kept, plan, arrival) ? kept
+                    : find(other.getKey(), kept, half, plan, p -> supported.test(other.getKey(), p), false, arrival);
+            if (place != null) plan.put(other.getKey(), place);
+            else if (!leftOver) return null;
+        }
+        return plan;
+    }
+
+    /** Whether a body walking straight from one spot to the other stays clear of these; one it already touches it may walk away from. */
+    private static boolean straight(Place from, Place to, Collection<Place> others) {
+        int steps = Math.max(1, (int)Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) * 16));
+        for (var other : others) {
+            double near = Math.min(0, from.apart(other));
+            for (int i = 1; i <= steps; i++) {
+                double gap = from.at(from.x + (to.x - from.x) * i / steps, from.z + (to.z - from.z) * i / steps).apart(other);
+                if (gap < near - 1e-6) return false;
+                near = Math.min(0, gap);
+            }
+        }
+        return true;
     }
 
     private static boolean free(UUID id,Place p,Map<UUID,Place> others,double arrival) {
