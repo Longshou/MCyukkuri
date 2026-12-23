@@ -697,13 +697,13 @@ add('meet', 'meadow', '熟的走近蹭蹭，生的先问候', '熟的走近蹭�
 _CLOSE_GREETERS = {name: uid('greet_close', name) for name in ('wide', 'bean')}
 
 add('greet_close', 'meadow', '贴近的豆形子油与成油打招呼', '异体型近距问候',
-    '帕秋莉成油和豆形灵梦子油站得太近。看成油先腾出一点位置，再前倾问候，子油原地回礼。',
+    '帕秋莉成油和豆形灵梦子油站得太近。看成油先腾出一点位置，再前倾问候，子油原地回礼。它们没见过你，靠近了会先怕你，请站在原地看',
     '约半分钟', [
         yk('patchouli', 0, 0, 'greet_wide', yaw=-90, affection=0, attachment=95, social_wait=0,
            lead=True, uuid=_CLOSE_GREETERS['wide']),
         yk('reimu', .64, 0, 'greet_bean', yaw=90, stage='teen', congenital='BEAN_BODY', affection=0,
            uuid=_CLOSE_GREETERS['bean'])],
-    env=DAY, vantage=(0, 4, 180, 15),
+    env=DAY, vantage=(0, 12, 180, 10),
     reads=[('读两只的站位和动作', 'yukkuri status @e[tag=scn,distance=..12] raw')])
 
 # Two ordinary friend pairs side by side, one geometry question each. West: an adult and a child of clearly different body
@@ -929,7 +929,7 @@ def _two_lickers(window):
 add('hurt', 'meadow', '受伤后伴侣和亲油来舔伤', '受伤后伴侣和亲油来舔伤',
     '远处的橙身上有一处磕伤，旁边是认得它的伴侣爱丽丝；近处小橙磕伤了，旁边是它的亲油灵梦。惊慌过去后，伴侣和亲油都会走近舔舐：轻伤好一些、恢复一点血，重伤只能安抚。'
     '你也可以用橙汁治伤，留了疤再用面粉糊',
-    '先看舔舐；橙汁治伤，若愈合留疤再用面粉糊', [
+    '约 5 秒后开始舔；橙汁治伤和面粉糊随你试', [
         *shed(0, -4, half=1), *shed(4, -4, half=1),
         yk('chen', 0, 0, 'a', uuid=_hurt_victims['a'], lead=True),
         yk('alice', 4, 0, 'mate', yaw=90, **pair_ready()),
