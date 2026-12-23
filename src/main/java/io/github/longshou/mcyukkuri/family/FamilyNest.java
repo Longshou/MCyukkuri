@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.surface.BedContainer;
+import io.github.longshou.mcyukkuri.motor.geom.Detour;
 import io.github.longshou.mcyukkuri.motor.geom.OccupancyMath;
 import io.github.longshou.mcyukkuri.motor.surface.CollisionBoxes;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
@@ -20,6 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import java.util.UUID;
 import java.util.HashSet;
+import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
@@ -156,6 +158,13 @@ public final class FamilyNest {
         var c=care(e);if(c!=null&&c.getBlockPos().equals(bed))return restPosition(e,c);
         var home=e.habitat().shelter();
         return home!=null&&bed.equals(home.bed(e.getUUID()))?Vec3.atBottomCenterOf(bed).add(home.restOffset(e.getUUID())):Vec3.atBottomCenterOf(bed);
+    }
+    /** What a walk inside the hollow of this body's bed keeps off: its rim, or the edge of one that has none. */
+    public static List<Detour.Box> rim(YukkuriEntity e,BlockPos bed){
+        var walled=NestDoorway.bed(e,bed);
+        if(walled!=null)return NestDoorway.rim(e,walled);
+        var hollow=BedContainer.of(e,bed);
+        return hollow==null?List.of():hollow.edge();
     }
     /** Another place in the bed this body shares, planned round those in it now ({@link NestResting#reseat}); false when there is none. */
     public static boolean reseat(YukkuriEntity e,BlockPos bed,NestLayout.Fit fit){

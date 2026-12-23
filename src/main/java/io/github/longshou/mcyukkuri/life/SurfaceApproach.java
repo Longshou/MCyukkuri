@@ -1282,8 +1282,8 @@ public final class SurfaceApproach {
                 // Finish the entry in hand; a rim position alone never starts one.
                 if(entering||at(actor,door)||Double.isFinite(ground.way(destination))){
                     navigation.stop();current.target=null;current.lastStep=null;
-                    boolean arrived=ground.bedStep(bed,destination,speed)&&here==bed;
-                    if(!arrived&&doorwayWatch.stalled(actor))return blocked(actor,"doorway_held");
+                    boolean arrived=ground.bedStep(NestDoorway.rim(actor,bed),destination,speed)&&here==bed;
+                    if(!arrived&&doorwayWatch.stalled(actor,destination))return blocked(actor,"doorway_held");
                     return observed(actor,arrived?Result.ARRIVED:Result.MOVING);
                 }
                 // A nearby release or rest stand can shift the doorway alignment sideways. The

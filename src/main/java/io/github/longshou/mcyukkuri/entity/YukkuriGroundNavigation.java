@@ -19,7 +19,6 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
-import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
@@ -586,17 +585,16 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         var door=NestDoorway.stand(actor,bed);
         if(door==null){stop();GameplayLog.limited(actor,"home","exit_blocked",200,"nest exit stopped reason=doorway_unreachable nest={}",bed.getBlockPos());return true;}
         if(SurfaceApproach.at(actor,door))return false;
-        bedStep(bed,door,speed);
+        bedStep(NestDoorway.rim(actor,bed),door,speed);
         return true;
     }
 
-    /** A step over a bed's floor and its low lip, outside the block route: round the bodies that lie or stand still there and inside the rim
-     *  ({@code bed}; null: a bed without one). True at {@code to}. */
-    public boolean bedStep(CareBlockEntity bed, Vec3 to, double speed) {
+    /** A step over a bed's floor and its low lip, outside the block route: round the bodies that lie or stand still there and inside its
+     *  {@code rim}. With no way among them it presses on. True at {@code to}. */
+    public boolean bedStep(List<Detour.Box> rim, Vec3 to, double speed) {
         var walker = (YukkuriEntity) mob;
-        var aim = aim(to, true, bed == null ? List.of() : NestDoorway.rim(walker, bed));
-        if (aim == null || bed == null && !SurfaceApproach.supported(walker, aim)) aim = to;
-        Motor.step(walker, aim, speed);
+        var aim = aim(to, true, rim);
+        Motor.step(walker, aim == null ? to : aim, speed);
         return SurfaceApproach.at(walker, to);
     }
 

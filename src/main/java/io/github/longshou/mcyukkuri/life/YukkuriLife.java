@@ -2289,7 +2289,8 @@ public final class YukkuriLife {
                     stopGoal(); homeWait = 0; return;
                 }
                 if(shared && inside && !settled && entity.getNavigation() instanceof YukkuriGroundNavigation ground) {
-                    if (!seat.held(targetBlock, bedCentre)) ground.bedStep(NestDoorway.bed(entity, targetBlock), bedCentre, 1);
+                    ground.stop();
+                    if (!seat.held(targetBlock, bedCentre)) ground.bedStep(FamilyNest.rim(entity, targetBlock), bedCentre, 1);
                     return;
                 }
                 if (!restingHere && !settled

@@ -32,7 +32,11 @@ class NestApproachTest {
 
     /** Steps from one point to the other round these, in a large nest that opens to the south; the smallest gap kept to each, or null when it never arrives. */
     private static double[] walk(double x, double z, double tx, double tz, double foot, List<Detour.Box> sleepers) {
-        var boxes = new ArrayList<>(NestApproach.rim(0, 0, 0, 1, 14.6 / 16, 14.6 / 16, 1.1, .75));
+        return walk(NestApproach.rim(0, 0, 0, 1, 14.6 / 16, 14.6 / 16, 1.1, .75), x, z, tx, tz, foot, sleepers);
+    }
+
+    private static double[] walk(List<Detour.Box> rim, double x, double z, double tx, double tz, double foot, List<Detour.Box> sleepers) {
+        var boxes = new ArrayList<>(rim);
         boxes.addAll(sleepers);
         var gaps = boxes.stream().mapToDouble(b -> Double.POSITIVE_INFINITY).toArray();
         for (int tick = 0; tick < 200; tick++) {
@@ -58,6 +62,17 @@ class NestApproachTest {
     @Test void sleepersAcrossTheWholeOpeningLeaveNoWayIn() {
         var sleepers = List.of(Detour.Box.aligned(1, -.6, .1, -.02, .6), Detour.Box.aligned(2, .02, .1, .6, .6));
         assertTrue(walk(0, 1.4, 0, -.5, .17, sleepers) == null, "shut");
+    }
+
+    @Test void aHollowWithoutARimIsCrossedBetweenTheSleepersAndNeverLeft() {
+        var edge = NestApproach.edge(0, 0, .9125);
+        double foot = .17;
+        var gaps = walk(edge, -.6, .7, .6, -.6, foot, List.of(Detour.Box.aligned(1, -.3, -.2, .3, .4)));
+        assertTrue(gaps != null, "arrives");
+        for (double gap : gaps) assertTrue(gap > foot - .005, "stays in the hollow, clear of the sleeper: " + gap);
+        // Asleep on both sides of the front, less than its own width apart: no way round leads out of the hollow and back in.
+        var front = List.of(Detour.Box.aligned(1, -.9, .1, -.12, .5), Detour.Box.aligned(2, .12, .1, .9, .5));
+        assertTrue(walk(edge, 0, .7, 0, -.5, foot, front) == null, "shut");
     }
 
     @Test void aBodyOffTheOpeningGoesOutPastTheShoulder() {

@@ -7,6 +7,8 @@ import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.NestResting;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.geom.FloorShape;
+import io.github.longshou.mcyukkuri.motor.geom.Detour;
+import io.github.longshou.mcyukkuri.motor.geom.NestApproach;
 import io.github.longshou.mcyukkuri.motor.geom.OccupancyMath;
 import io.github.longshou.mcyukkuri.motor.geom.BedSpace;
 import io.github.longshou.mcyukkuri.headwear.HeadTop;
@@ -81,6 +83,9 @@ public final class BedContainer implements Container {
         var floor = SurfaceApproach.collisionTop(blocks, body, body.getBbWidth(), centre.add(0, .1, 0));
         return new BedContainer(body, blocks, centre, bed.floor(), floor.y, floor.y, 0);
     }
+
+    /** The edge of the hollow, which a walk inside it keeps off. */
+    public List<Detour.Box> edge() { return NestApproach.edge(centre.x, centre.z, ((FloorShape.RoundedRect) floor).half()); }
 
     /** Spacing applies across the floor and entry rim even where a whole body could not yet lie down. */
     public boolean touchesBedding() {

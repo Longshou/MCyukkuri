@@ -24,6 +24,12 @@ public final class NestApproach {
                 wall(-5, x, z, facingX, facingZ, shoulder, (inner + outer) / 2, wide, (outer - inner) / 2));
     }
 
+    /** The edge of a hollow without a rim or an opening of its own (bedding on a burrow's floor), {@code half} from its middle on every side. */
+    public static List<Detour.Box> edge(double x, double z, double half) {
+        return List.of(wall(-1, x, z, 0, 1, 0, -half - 1, half + 2, 1), wall(-2, x, z, 0, 1, 0, half + 1, half + 2, 1),
+                wall(-3, x, z, 0, 1, -half - 1, 0, 1, half), wall(-4, x, z, 0, 1, half + 1, 0, 1, half));
+    }
+
     private static Detour.Box wall(long id, double x, double z, int facingX, int facingZ, double lateral, double depth, double a, double b) {
         return new Detour.Box(id, x - lateral * facingZ + depth * facingX, z + lateral * facingX + depth * facingZ, a, b, -facingZ, facingX);
     }

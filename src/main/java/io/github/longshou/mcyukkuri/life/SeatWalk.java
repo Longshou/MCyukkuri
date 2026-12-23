@@ -39,7 +39,7 @@ final class SeatWalk {
     /** Call every tick the walk is issued; true once the body is held on it and nothing it can do helps, which gives it up. */
     boolean held(BlockPos bed, Vec3 place) {
         if (gaveUp(bed) && givenUp.place != null && place.distanceToSqr(givenUp.place) <= SAME_SQ) givenUp = null; // it walks there again
-        if (!watch.stalled(body) || !gaveUpOn(bed, place, null)) return false;
+        if (!watch.stalled(body, place) || !gaveUpOn(bed, place, null)) return false;
         watch.restart();
         return true;
     }
