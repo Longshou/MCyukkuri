@@ -16,7 +16,7 @@
 - 试玩场景源在 `scripts/museum_*.py`：
   - **一场一出戏**：单场景只演一件事，名称即玩家所见；在真实对应场地布景并给清晰观察点，不重叠穿模。
   - **真实起点**：只设初态数值与环境，不用 `NoAI`、不指定 Goal、不写死成功结果；落地后命令在召唤 2 秒后执行；看点只写代码真实行为。
-  - **要玩家动手的场景**：在 `scripts/museum_steps.json` 按顺序写步骤，每步一条「动作 → 会看到什么」；进场时只说步骤，看点不再显示。
+  - **要玩家动手的场景**：在 `scripts/museum_steps.json` 按顺序写步骤，每步一条「动作 → 会看到什么」；进场时只说步骤，看点不再显示；多于五步自动分段。
   - 改动 `scripts/museum_*.py` 后跑 `<py> scripts/check_museum_pack.py` 与 `<py> scripts/smoke_museum.py --layout <场景>`。
 
 ## 3. 日志留痕

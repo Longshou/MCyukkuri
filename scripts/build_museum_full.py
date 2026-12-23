@@ -54,6 +54,7 @@ import museum_scenarios  # noqa: E402
 
 NS = 'mcylab'
 JUMP_OBJ = 'mcylab_jump'
+STEPS_OBJ = 'mcylab_steps'   # per player: which group of the current scene's steps is said next
 WORLD = 'MCyukkuri-Museum'
 SPAWN = (0, FEET, 36, 180)
 LOBBY = (-42, -36, 42, 42)            # x1, z1, x2, z2 of the lobby plaza
@@ -390,7 +391,13 @@ def build_pack(world):
                                        if nxt else [f'execute positioned {ax}.0 {FEET} {az}.0 if entity {retry.guard} run function {NS}:{base}_try']))
             fn(f'scn/{s.id}_late', late_lines)
         fn(f'scn/{s.id}', body)
-        fn(f'steps/{s.id}', s.intro())
+        said = s.intro()
+        if len(said) > 1:
+            for i, lines in enumerate(said):
+                fn(f'steps/{s.id}_{i}', [f'scoreboard players set @s {STEPS_OBJ} {(i + 1) % len(said)}', *lines])
+            said = [[f'execute if score @s {STEPS_OBJ} matches {i} run return run function {NS}:steps/{s.id}_{i}' for i in range(1, len(said))]
+                    + [f'function {NS}:steps/{s.id}_0']]
+        fn(f'steps/{s.id}', said[0])
         clear_fn = f'field/{f.id}/clear_{s.sub}' if s.sub else f'field/{f.id}/clear'
         start = start_guards + [
             'tellraw @s ' + _text(f'正在准备场景：{s.label}', 'aqua'),
@@ -438,7 +445,7 @@ def build_pack(world):
         if len(s.vantage) > 4:  # An authored indoor floor lies below the naturally highest surface.
             place = f'{ax + vdx + .5} {FEET + s.vantage[4]} {az + vdz + .5}'
         fn(f'view/{s.id}', [f'execute positioned {place} run tp @s ~ ~ ~ {yaw} {pitch}'])
-        start += [f'function {NS}:steps/{s.id}', f'function {NS}:view/{s.id}']
+        start += [f'scoreboard players reset @s {STEPS_OBJ}', f'function {NS}:steps/{s.id}', f'function {NS}:view/{s.id}']
         fn(f'start/{s.id}', start)
         for i, (caption, command) in enumerate(s.reads):
             # Manual /function diagnostics keep the original anchor and executing player.
@@ -571,6 +578,7 @@ def build_pack(world):
 
     # ---------------------------------------------------------------- load / tick / prepare / build
     fn('load', [*reset_spawning, 'yukkuri status trace light', f'scoreboard objectives add {OBJ} dummy', f'scoreboard objectives add {JUMP_OBJ} dummy',
+                f'scoreboard objectives add {STEPS_OBJ} dummy',
                 f'scoreboard players set #probe {OBJ} 0', f'function {NS}:probe',
                 f'execute unless score #probe {OBJ} matches 1 run scoreboard players set #ready {OBJ} 0',
                 f'execute if score #probe {OBJ} matches 1 unless score #built {OBJ} matches 1 run function {NS}:prepare',

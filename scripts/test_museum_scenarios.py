@@ -3,7 +3,7 @@ import json
 import re
 import unittest
 
-from museum_scenarios import BY_ID, FEET, S, STEPS, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _reunion_once, _stopped_by_her_count, _uuid_text, _verify_carrion, _verify_tease_nip, _verify_tease_swat, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
+from museum_scenarios import BY_ID, FEET, S, STEPS, STEPS_AT_ONCE, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _reunion_once, _stopped_by_her_count, _uuid_text, _verify_carrion, _verify_tease_nip, _verify_tease_swat, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
 from museum_scenarios import _contest_apple, _contest_facing, _contest_impact_ticks, _puff_bout
 from smoke_fate import fates
 
@@ -20,6 +20,13 @@ class Steps(unittest.TestCase):
         self.assertLessEqual(set(STEPS), {scene.id for scene in S})
         for scene, steps in STEPS.items():
             self.assertTrue(steps and all(step.strip() for step in steps), scene)
+
+    def test_a_long_list_is_said_in_groups_that_lose_no_step(self):
+        for scene in S:
+            groups = scene.step_groups
+            self.assertEqual(scene.steps, [step for group in groups for step in group])
+            self.assertTrue(all(0 < len(group) <= STEPS_AT_ONCE for group in groups), scene.id)
+            self.assertEqual(max(1, len(groups)), len(scene.intro()))
 
 
 class ContestApple(unittest.TestCase):

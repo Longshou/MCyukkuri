@@ -28,6 +28,7 @@ from smoke_expect import AnyOf  # noqa: E402,F401  (for the scene parts: one exp
 # number is not given to another one). Field codes are fixed there too, one per field.
 NUMBERS = json.loads((Path(__file__).with_name('museum_scene_numbers.json')).read_text(encoding='utf-8'))
 # Scene id -> what the player does there, one entry per step ("动作 → 会看到什么"), for every scene that needs the player's own hand.
+STEPS_AT_ONCE = 5   # a step takes about two lines, and the open chat shows twenty
 STEPS = json.loads((Path(__file__).with_name('museum_steps.json')).read_text(encoding='utf-8'))
 
 # Landed and fed, with newborn care finished. Hopping is not learned (a landed newborn can hop: ChildhoodLife.canJump); the
@@ -105,23 +106,42 @@ class Scenario:
         return PENDING if self.note.startswith(PENDING) else ('待验证' if self.note.startswith('待验证') else '')
 
     @property
+    def step_groups(self):
+        """The steps as they are said at once: at most STEPS_AT_ONCE, evenly shared out. No steps: no group."""
+        count = -(-len(self.steps) // STEPS_AT_ONCE)
+        return [self.steps[len(self.steps) * i // count:len(self.steps) * (i + 1) // count] for i in range(count)]
+
+    @property
     def menu_text(self):
-        """What the menu shows of the scene: the steps where the player has to act, else what there is to see."""
-        return '\n'.join(self.steps) or self.watch
+        """What the menu shows of the scene: the first steps where the player has to act, else what there is to see."""
+        groups = self.step_groups
+        more = [f'……共 {len(self.steps)} 步，进场后一段一段说'] if len(groups) > 1 else []
+        return '\n'.join(groups[0] + more) if groups else self.watch
 
     def intro(self):
-        """Commands of ``steps/<id>``: first whether the player has to act; then the steps, one line each, or what there is to see."""
-        if self.steps:
-            lines = [(f'【{self.label}】这个场景要你自己动手，照着做：', 'gold'), *((step, 'aqua') for step in self.steps),
-                     (f'忘了步骤：按 M，在「实用」点「再说一遍怎么玩」。没反应：{self.retry}。', 'yellow')]
-        else:
+        """What ``steps/<id>`` says, one list of commands per group of steps: whether the player has to act, then the steps, one
+        line each; a scene without steps has one list, what there is to see."""
+        groups, again = self.step_groups, '按 M，在「实用」点「再说一遍怎么玩」'
+        spans = [f'第 {sum(map(len, groups[:i])) + 1}–{sum(map(len, groups[:i + 1]))} 步' for i in range(len(groups))]
+        said = []
+        for i, steps in enumerate(groups):
+            several = len(groups) > 1
+            which = f'（{spans[i]}，共 {len(self.steps)} 步）' if several else ''
+            following = (f'{"接着看" if i + 1 < len(groups) else "从头再看"}{spans[(i + 1) % len(groups)]}：按 T 打开聊天点这一行，或{again}'
+                         if several else f'忘了步骤：{again}')
+            said.append(['tellraw @s ' + _text(f'【{self.label}】这个场景要你自己动手，照着做{which}：', 'gold'),
+                         *('tellraw @s ' + _text(step, 'aqua') for step in steps),
+                         'tellraw @s ' + _text(f'{following}。没反应：{self.retry}。', 'yellow',
+                                               command=f'function mcylab:steps/{self.id}' if several else None)])
+        if not said:
             # Until every hand scene has its steps, one that hands the player an item or is listed in HANDS_ON does not claim to run by itself.
             lines = ([(f'【{self.label}】自己会演，站着看就行。时间：{self.wait}。', 'gold'), (f'看点：{self.watch}', 'aqua'),
                       (f'没反应：{self.retry}。', 'yellow')] if watch_only(self) else
                      [(f'【{self.label}】看点：{self.watch}', 'aqua'), (f'预计：{self.wait}。没反应：{self.retry}。', 'yellow')])
             if self.note:
                 lines.append((f'注意：{self.note}', 'red'))
-        return ['tellraw @s ' + _text(text, color) for text, color in lines]
+            said.append(['tellraw @s ' + _text(text, color) for text, color in lines])
+        return said
 
     def body(self):
         """Commands of ``scn/<id>``: the scenario itself, items for the player."""

@@ -31,8 +31,10 @@ def aquatic_spawn(dx, dz, count=1):
 SCENE_LABEL_MARKER = 'mcyukkuri:scene_label'
 
 
-def _text(value, color='white', insertion=None):
+def _text(value, color='white', insertion=None, command=None):
     body = {'text': value, 'color': color}
+    if command:   # run by a click on the line in the open chat
+        body['clickEvent'] = {'action': 'run_command', 'value': '/' + command}
     if insertion:
         body['insertion'] = insertion
     return json.dumps(body, ensure_ascii=False, separators=(',', ':'))
