@@ -180,9 +180,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** Movement readiness is separate from a failed search; this does not calculate a path. */
     public boolean canPlanApproach(){return canUpdatePath();}
 
-    /** A whole route between loaded travel sites, with room to go around terrain beyond the local path range. */
+    /** A whole route between loaded travel sites, with room to go around terrain beyond the local path range; in the air, from where the body
+     *  comes down. */
     public Path createTravelPath(Set<BlockPos> targets) {
-        return travelPath(mob.blockPosition(), targets);
+        if (canUpdatePath()) return travelPath(mob.blockPosition(), targets);
+        var landing = mob instanceof YukkuriEntity body ? SurfaceApproach.landingStand(body) : null;
+        return landing == null ? null : surveyTravelPath(BlockPos.containing(landing), targets);
     }
 
     /** Survey terrain with this body's abilities from a known standing cell. */

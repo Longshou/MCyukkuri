@@ -132,8 +132,7 @@ final class LifeHome {
         }
         SearchBudget.path(o.entity());
         boolean reachable = SurfaceApproach.canApproach(o.entity(), stand)
-                || o.homeProvider().canFlyTo(o.entity(), BlockPos.containing(stand))
-                || SurfaceApproach.canApproachAfterLanding(o.entity(), stand);
+                || o.homeProvider().canFlyTo(o.entity(), BlockPos.containing(stand));
         boolean occupied = !care.canClaim(o.entity());
         if (!reachable || occupied) {
             GameplayLog.limited(o.entity(),"home","nest_access_refused",200,

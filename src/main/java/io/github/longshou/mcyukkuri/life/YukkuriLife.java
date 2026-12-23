@@ -3688,6 +3688,10 @@ public final class YukkuriLife {
     private long reachSince;
     public boolean reachable(BlockPos target, boolean escapeWater) {
         if (trustRoutes) return true;
+        if (SurfaceApproach.airborne(entity)) {
+            var stand = SurfaceApproach.floor(entity, Vec3.atBottomCenterOf(target));
+            return stand != null && SurfaceApproach.canApproach(entity, stand);
+        }
         long now = level().getGameTime();
         var here = entity.blockPosition();
         if (!here.equals(reachFrom) || now - reachSince > REACH_MEMO || reachMemo.size() >= 32) { reachMemo.clear(); reachFrom = here; reachSince = now; }
@@ -3701,6 +3705,7 @@ public final class YukkuriLife {
      */
     public boolean reachableAndBack(BlockPos target) {
         if (trustRoutes) return true;
+        if (SurfaceApproach.airborne(entity)) return false;
         long now = level().getGameTime();
         var here = entity.blockPosition();
         if (!here.equals(reachFrom) || now - reachSince > REACH_MEMO || reachMemo.size() >= 32) { reachMemo.clear(); reachFrom = here; reachSince = now; }

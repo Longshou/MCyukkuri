@@ -592,23 +592,22 @@ public final class SurfaceApproach {
         return stand;
     }
 
+    /** Whether a walk would get there. In the air (a hop, a drop) it is judged from where the body comes down; the walk itself waits for that. */
     public static boolean canApproach(YukkuriEntity actor, Vec3 destination) {
-        return Double.isFinite(routeLength(actor,destination,null));
+        return airborne(actor) ? groundLeadsTo(actor, destination) : Double.isFinite(routeLength(actor,destination,null));
     }
 
-    /** Whether the ground itself leads there from where the actor stands, whoever is in the way just now. */
+    /** Whether the ground itself leads there from where the actor stands or comes down, whoever is in the way just now. */
     public static boolean groundLeadsTo(YukkuriEntity actor, Vec3 destination) {
-        var stand = outside(actor, destination, null);
-        return canApproach(actor, destination) || stand != null && plan(actor, stand, null, true, actor.position()) != null;
+        var from = airborne(actor) ? landingStand(actor) : actor.position();
+        var stand = from == null ? null : outside(actor, destination, null);
+        return stand != null && plan(actor, stand, null, true, from) != null
+                || !airborne(actor) && Double.isFinite(routeLength(actor, destination, null));
     }
 
-    /** A terrain access survey for a claim made during a jump. It does not start a walk or move the actor. */
-    static boolean canApproachAfterLanding(YukkuriEntity actor, Vec3 destination) {
-        if (!(actor.getNavigation() instanceof YukkuriGroundNavigation ground) || ground.canPlanApproach()
-                || actor.isPassenger() || actor.isInWaterOrBubble()) return false;
-        var landing = landingStand(actor);
-        var stand = outside(actor, destination, null);
-        return landing != null && stand != null && plan(actor, stand, null, true, landing) != null;
+    /** In a hop or a drop: a ground walk cannot start before it comes down. */
+    public static boolean airborne(YukkuriEntity actor) {
+        return actor.getNavigation() instanceof YukkuriGroundNavigation ground && !ground.canPlanApproach();
     }
 
     /** Dry supported feet beneath an airborne body, for surveying the ground it can reach on landing. */
