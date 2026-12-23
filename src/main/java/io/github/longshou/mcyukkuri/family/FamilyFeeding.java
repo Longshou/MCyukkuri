@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.life.InfantFood;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.Diet;
@@ -328,16 +329,24 @@ final class FamilyFeeding {
 
     /** A real nearby drop or the caregiver's own stocked shelter, without reserving either. */
     private void selectStock() {
-        boolean outside=FamilyProvision.canFetchOutside(o.entity());
-        ItemEntity nearby=EventHooks.canEntityGrief(o.level(),o.entity())
-                ?o.level().getEntitiesOfClass(ItemEntity.class,o.entity().getBoundingBox().inflate(24),item->item.isAlive()&&!item.hasPickUpDelay()
-                        &&(outside||FamilyProvision.nearHome(o.entity(),item.blockPosition()))
-                        &&o.entity().life().acceptsFood(item.getItem())&&o.target()!=null&&o.target().life().canReceiveCareFood(item.getItem()))
-                        .stream().sorted(Comparator.<ItemEntity>comparingInt(item -> o.entity().getUUID().equals(o.target().family().mother()) && item.getItem().is(ModItems.YUKKURI_STEM.get()) ? 0 : 1).thenComparingDouble(o.entity()::distanceToSqr)).limit(6)
-                        .filter(this::canReachDrop).findFirst().orElse(null):null;
+        var nearby=o.target()==null?null:droppedFood(o.target());
         var stocked=o.target()==null?null:stockedShelter(o.target());
         if(nearby!=null&&(o.entity().getUUID().equals(o.target().family().mother())&&nearby.getItem().is(ModItems.YUKKURI_STEM.get())||stocked==null||o.entity().distanceToSqr(nearby)<=o.entity().distanceToSqr(stocked.pile().standPoint(o.entity()))))foodSource=nearby;
         else if(stocked!=null){foodStore=stocked.getBlockPos();if(storeContact==null)storeContact=new PileContact(o.entity());storeContact.reset();}
+    }
+
+    /** The dropped portion for {@code child} she would fetch: one she sees now (目击原则; no body remembers where loose food lies),
+     *  may go out for and can really walk to. A mother's own stem comes first, then the nearest. */
+    private ItemEntity droppedFood(YukkuriEntity child) {
+        if(!EventHooks.canEntityGrief(o.level(),o.entity()))return null;
+        boolean outside=FamilyProvision.canFetchOutside(o.entity()), mother=o.entity().getUUID().equals(child.family().mother());
+        return o.level().getEntitiesOfClass(ItemEntity.class,o.entity().getBoundingBox().inflate(24),item->item.isAlive()&&!item.hasPickUpDelay()
+                        &&(outside||FamilyProvision.nearHome(o.entity(),item.blockPosition()))
+                        &&o.entity().life().acceptsFood(item.getItem())&&child.life().canReceiveCareFood(item.getItem())
+                        &&Senses.sees(o.entity(),item,Cue.Need.FOOD))
+                .stream().sorted(Comparator.<ItemEntity>comparingInt(item -> mother && item.getItem().is(ModItems.YUKKURI_STEM.get()) ? 0 : 1)
+                        .thenComparingDouble(o.entity()::distanceToSqr)).limit(6)
+                .filter(this::canReachDrop).findFirst().orElse(null);
     }
 
     private boolean canReachDrop(ItemEntity item) {
@@ -401,11 +410,7 @@ final class FamilyFeeding {
         if(!carrying().isEmpty()||ration)return true;
         if(o.entity().getVariant().isPredator())return o.entity().predator().careSource(child)!=null;
         if(stockedShelter(child)!=null)return true;
-        return EventHooks.canEntityGrief(o.level(),o.entity())&&o.level().getEntitiesOfClass(ItemEntity.class,
-                o.entity().getBoundingBox().inflate(24),item->item.isAlive()&&!item.hasPickUpDelay()
-                        &&o.entity().life().acceptsFood(item.getItem())&&child.life().canReceiveCareFood(item.getItem()))
-                .stream().sorted(Comparator.<ItemEntity>comparingInt(item -> o.entity().getUUID().equals(child.family().mother()) && item.getItem().is(ModItems.YUKKURI_STEM.get()) ? 0 : 1).thenComparingDouble(o.entity()::distanceToSqr)).limit(6)
-                .anyMatch(this::canReachDrop);
+        return droppedFood(child)!=null;
     }
 
     /** A cancelled handoff does not mint or erase food: return the held portion or leave it where the parent stands. */
