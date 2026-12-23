@@ -253,6 +253,7 @@ public final class ExpeditionDrive extends DriveGoal {
     private void begin(YukkuriEntity caller) {
         companions().followCaptain(caller.getUUID());
         catchingUp = false;
+        roundSince = -1;
         returnedAt = -1;
         returnedSpoken = false;
         homeAt = -1;

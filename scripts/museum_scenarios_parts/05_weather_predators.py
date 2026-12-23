@@ -1799,8 +1799,13 @@ def _explore_trace(window, trace):
         # More than a block of the way east by her own steps, past where the captain set out: a member who had strolled ahead of the call
         # comes back to meet the captain first, then goes on with her.
         path = [s['p'][0] for t, s in samples[name] if max(depart, reply) <= t < until]
+        if not path:
+            return False
         start = min(samples['captain'], key=lambda ts: abs(ts[0] - depart))[1]['p'][0]
-        return path and max(path) - min(path) > 1 and max(path) - start > 1
+        # Only what she does after that westernmost point counts: having been far east before she came back is not going on.
+        west = path.index(min(path))
+        east = max(path[west:])
+        return east - path[west] > 1 and east - start > 1
 
     if danger:
         if not any((name, 'fear.explore_danger') in seen for name in team):
