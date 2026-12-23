@@ -40,7 +40,7 @@ add('house_health', 'body', '家油赤油、子油、成体有多脆', '家油�
         yk('house_reimu', -2, 0, 'house_child', stage='child', label='家油子油', **pair_ready()),
         yk('house_reimu', 2, 0, 'house_adult', label='家油成体', lead=True, **pair_ready()),
         yk('reimu', 6, 0, 'ordinary', label='普通成体', **pair_ready())],
-    env=DAY, vantage=(0, 10), note=NEW,
+    env=DAY, vantage=(0, 10), note=NEW, give=['minecraft:spyglass'],
     reads=[(title, f'yukkuri status {sel(name)}') for title, name in (
         ('读家油赤油', 'house_baby'), ('读家油子油', 'house_child'), ('读家油成体', 'house_adult'), ('读普通成体', 'ordinary'))],
     smoke=dict(ticks=600, expect=[], forbid=[r'\[body\][^\n]* invariant']))
@@ -295,14 +295,12 @@ add(_hook_scene, 'body', '亲属走近吊钩尝试救援', '亲属走近吊钩�
     reads=[('读孩子状态',f'yukkuri status {sel("hook_child")} raw'),('读亲油状态',f'yukkuri status {sel("hook_parent")} raw')])
 
 add('learned_fire', 'body', '烫伤后看见火会退开', '烫伤后看见火会退开',
-    '右边先踩一小块岩浆块，左边从普通地面开始。等右边跳离后，在安全地面的边上点燃营火。比较两个个体会不会在接触营火前退开。',
-    '约 5 秒后右边那只跳离热地板，再点营火', [
+    '右边那只先踩一小块岩浆块，左边的从普通地面开始。等右边跳离后，在两只身边各放一堆营火：被烫过的还没碰到火就退开，没烫过的不躲。',
+    '几秒后右边那只跳离热地板，再放营火', [
         block(-5,-1,0,'minecraft:magma_block'),
-        block(-3,0,0,'minecraft:campfire[lit=false]'),
-        block(5,0,0,'minecraft:campfire[lit=false]'),
         yk('reimu',-5,0,'burnt',label='先烫伤',lead=True,uuid=uid('learned_fire','burnt'),**pair_ready()),
         yk('reimu',7,0,'unburnt',label='未烫伤对照',uuid=uid('learned_fire','unburnt'),**pair_ready()),
-    ],env=DAY,vantage=(0,8),give=['minecraft:flint_and_steel','mcyukkuri:orange_juice'],
+    ],env=DAY,vantage=(0,8),give=['minecraft:campfire 2','mcyukkuri:orange_juice'],
     reads=[('读烫伤',f'yukkuri status {sel("burnt")} raw'),('读对照',f'yukkuri status {sel("unburnt")} raw')])
 
 _rot = [uid('remains_rot', k) for k in ('fresh', 'stale', 'rotten')]
@@ -1639,13 +1637,8 @@ add('custody_death', 'town', 'NPC主人死了，宠物库存无主', 'NPC主人�
 _BALANCE_ARC = ((0, -5), (-8, -8), (8, -8))
 _BALANCE_FEAR = ((0, '0'), (45, '45'), (70, '70'))
 add('balance_relation', 'meadow', '亲近玩家但对玩家的恐惧0／45／70', '亲近玩家但对玩家的恐惧0／45／70',
-    '三只对玩家好感都是80，恐惧分别是 0／45／70（恰好落在代码分档 30／60 的两侧），彼此相距八格以上、地上没有苹果。按顺序试：'
-    '①站住不动等它靠近→恐惧 0 自己走过来打招呼；45／70 先站着看几秒（胆子越大越快）再靠近问候。'
-    '②朝一只走近（进到六格内）→45／70 在观察期里被逼近就后退，0 迎着走过来。'
-    '③手里拿着苹果（十格内）→只有 0 会过来（<30）；45／70 不来。'
-    '④右键递苹果→三只都吃（进食不看恐惧，吃完好感 +8、恐惧 −5）。'
-    '⑤按互动键对准它，在「亲近与表扬」找「抱起来」和「摸摸它」→只有 0 答应（轻抱 <40、抚摸 <25，抚摸还需靠到 1.5 格内）；45／70 时按钮仍可点，它惊慌拒绝。'
-    '70 还有更细的差别：靠近到 1.5 格内会缩开、不能一起休闲／贴贴／舔伤（≥60）；45 只是谨慎。读“对象关系”看 closeness／fear／fear_band 真实值',
+    '三只灵梦一样喜欢你，怕你的程度却不同。不怕的自己走过来问候，肯来讨你手里的苹果，也肯让你抱；'
+    '有点怕和很怕的先站着打量，你一走近就后退，不来讨苹果，抱它会惊慌躲开。右键递到嘴边的苹果，三只都吃。',
     '约30–60秒', [
         *[command for n, (fear, text) in enumerate(_BALANCE_FEAR)
           for command in (yk('reimu', *_BALANCE_ARC[n], f'fear{fear}', label=f'好感80 恐惧{text}',

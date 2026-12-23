@@ -267,12 +267,12 @@ del _part_name, _part_path
 # wheel, a right-click, a rule toggled there, a prop broken or a doll picked up. A demo recorded without a player cannot show
 # these, so they stay in the in-game playtest instead of being accepted from the inbox demo collection (lead.md).
 HANDS_ON = frozenset("""
-home_greedy pile_guard toilet attack_witness doll_take return_jealousy kin_comfort house_health sweet_sleep
+home_greedy pile_guard attack_witness doll_take return_jealousy kin_comfort sweet_sleep
 rule_song_hold rule_song_sneak rule_song_interrupt rule_ask_innocent rule_question_lie rule_yard rule_dance_sneak
 certify_bronze rump_dance rump_dance_shy rump_dance_loose rump_dance_aq
 pet_call_come pet_call_follow pet_call_stay pet_call_nest pet_answers pet_wake_scold pet_sandbox_yard
-pet_ladder pet_ladder_innocent wheel_gripped wheel_carried wheel_verdict wheel_afar grip_kin grip_kin_wild waste_demo
-shared_body pred_noon_shade
+pet_ladder pet_ladder_innocent wheel_gripped wheel_carried wheel_verdict wheel_afar grip_kin grip_kin_wild
+shared_body
 """.split())
 assert HANDS_ON <= {s.id for s in S}, HANDS_ON - {s.id for s in S}
 assert not any(s.give for s in S if s.id in HANDS_ON), 'an item already keeps the scene in the in-game playtest'

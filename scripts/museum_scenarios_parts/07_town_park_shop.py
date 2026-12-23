@@ -741,10 +741,8 @@ _window_flandre = BOOTH.format('flandre', 0)
 _window_west = sel('customer_west', 80)
 _window_wary = sel('customer_wary', 80)
 add('shop_window', 'shop', '展舱里的油看见客人：招揽、问好、摆架子、害羞、闹别扭', '展舱里的油看见客人：招揽、问好、摆架子、害羞、闹别扭',
-    '沿临街的四个单间慢慢走。爱丽丝可亮出钻石章，没徽章的芙兰也能昂首。'
-    '注意橙面对熟悉顾客时的鞠躬、面对害怕的人时的退藏，以及上架 17 天的蕾米莉亚转身失落。向仍在恳求的个体挥别时，看它的反应。'
-    + SHOP_ACCESS_HINT,
-    '建筑几秒；走到展舱 8 格内，1–2 秒内回应',
+    '沿临街的四间橱窗慢慢走：爱丽丝亮出钻石章，橙认得你，向你鞠躬问好；上架 17 天的蕾米莉亚转过身不理人，没徽章的芙兰照样昂着头。',
+    '走到橱窗前几秒内就有回应',
     [PET_SHOP, 'scoreboard objectives add scn_t dummy', 'execute store result score #now scn_t run time query gametime',
      'scoreboard players remove #now scn_t 408000',
      f'data modify entity {ALICE} YukkuriPet.Grade set value 4',
@@ -753,7 +751,7 @@ add('shop_window', 'shop', '展舱里的油看见客人：招揽、问好、摆�
     late=[
      f'execute as {BOOTH.format("remilia", 2)} store result entity @s NeoForgeData.HumanCommerce.ForSaleSince long 1 run scoreboard players get #now scn_t',
     ],
-    env=DAY, vantage=(16, 18, 180, 0),
+    env=DAY, vantage=(15, 15, 180, 8, 2),  # on the terrace: from the street below they see nobody
     reads=[('读在售个体（上架天数与回应）', f'yukkuri status {STOCK} raw')])
 add('shop_buy', 'shop', '买下金章爱丽丝：店员到展舱接她装篮，送到柜台', '买下金章爱丽丝：店员到展舱接她装篮，送到柜台',
     '先在「实用」页选“贵宾”。进店右键柜台或任一店员，在“在售”里买下金章爱丽丝：她按对你的防备和熟悉程度跳一下或鞠躬，站着等。空闲的外勤店员拿空运输篮开展舱铁门，'
@@ -1107,7 +1105,7 @@ add('leaf_swaddle_neglect_stages', 'meadow', '襁褓失护各段：变色、肿�
                        r'swaddle neglect stage=0 [^\n]*releasedVolume=3'], forbid=[]))
 
 add('agitation_relief', 'meadow', '发情期的爱丽丝想素鸡立', '发情期的爱丽丝想素鸡立',
-    '爱丽丝处于持续发情期：空闲时偶尔说想素鸡立；喂食、避险时暂停，之后接着来，直到期满。给旁边那只喂催情剂，可以听到刚开始时的台词', '约一分钟', [
+    '爱丽丝处于持续发情期：空闲时偶尔说想素鸡立；喂食、避险时暂停，之后接着来，直到期满。给旁边那只喂兴奋药，可以听到刚开始时的台词', '约一分钟', [
         yk('alice', 0, 0, 'restless', lead=True, kin='SexDrive:1200', extra=agitation_start('HEAT'), **pair_ready()),
         yk('alice', 6, 0, 'ordinary', extra=agitation_start('IDLE'), **pair_ready()),
         *own('restless'), *own('ordinary')], env=DAY,
@@ -1149,15 +1147,15 @@ def widow_death_prompt():
     """A player-pressed, real death of the original partner: the ledger records DEAD and only then may the candidate pair with her."""
     kill = f'/execute positioned ~ ~ ~ run kill @e[tag={tag("old_partner")},distance=..140,limit=1,sort=nearest]'
     return 'tellraw @s ' + json.dumps([
-        {'text': '看过寡妇没跟候选走后点 ', 'color': 'gray'},
+        {'text': '看过她不理新候选以后，点 ', 'color': 'gray'},
         {'text': '【结束原伴侣】', 'color': 'red', 'bold': True, 'clickEvent': {'action': 'run_command', 'value': kill}},
-        {'text': '（真实死亡，账本记 DEAD），再等候选自己求偶。', 'color': 'gray'}], ensure_ascii=False, separators=(',', ':'))
+        {'text': '（它会真的死去），再等新候选自己来求偶。', 'color': 'gray'}], ensure_ascii=False, separators=(',', ':'))
 
 
 add('widow_repair', 'meadow', '原伴侣死后才肯和新候选配对', '原伴侣死后才肯和新候选配对',
     '左边玻璃院子里寡妇守着自己的大窝，一位追求者住在旁边小棚的窝里；右边小围栏里是她的原伴侣。先看：追求者走近求偶，她转过身背对着他、满脸没兴趣，他随即放弃、一阵子不再找她。'
-    '再点聊天里的【结束原伴侣】按钮：原伴侣真的死去，留下遗骸。寡妇垂头、眼含泪水，过一会儿追求者再走近求偶，她接受了他。',
-    '先看约半分钟，再点按钮；之后约十秒到半分钟', [
+    '再点聊天里的【结束原伴侣】按钮：原伴侣真的死去，留下遗骸。寡妇垂头、眼含泪水；把遗骸收走，过一会儿追求者再走近求偶，她接受了他。',
+    '先看约半分钟，再点按钮；之后约半分钟到两分钟', [
         # A glass yard keeps the three beside their own nests (a loose pet wanders off on its own); glass does not hide the bodies.
         box(1, 0, -2, 6, 2, -2, 'minecraft:glass_pane'), box(1, 0, 6, 6, 2, 6, 'minecraft:glass_pane'),
         box(1, 0, -1, 1, 2, 5, 'minecraft:glass_pane'), box(6, 0, -1, 6, 2, 5, 'minecraft:glass_pane'),
