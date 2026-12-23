@@ -13,9 +13,10 @@ public final class NestLayout {
     /** {@code grown}: one of the two big ones, which lie on opposite sides with the young between them. */
     public record Place(double x, double z, float width, double reach, boolean grown) {
         Place at(double x, double z) { return new Place(x, z, width, reach, grown); }
-        /** The daylight between the two bodies' boxes. */
-        double apart(Place other) { return Math.max(Math.abs(x-other.x),Math.abs(z-other.z))-(width+other.width)*.5; }
-        public double gap(Place other) { return Math.min(apart(other), Math.hypot(x-other.x,z-other.z)-reach-other.reach); }
+        /** The daylight between the two bodies' boxes. Their headwear may meet: it gives way (pose/BrimTip). */
+        public double gap(Place other) { return Math.max(Math.abs(x-other.x),Math.abs(z-other.z))-(width+other.width)*.5; }
+        /** How deep the headwear of the two reaches into each other. */
+        double brims(Place other) { return Math.max(0, reach+other.reach-Math.hypot(x-other.x,z-other.z)); }
     }
     private NestLayout() {}
 
@@ -58,8 +59,10 @@ public final class NestLayout {
         return distance < peerDistance || distance == peerDistance && order < 0 ? Turn.PASS : Turn.WAIT;
     }
 
-    /** Of two spots alike a body takes the one farther from the entrance: whoever comes later finds the way in free. */
+    /** Of two spots alike a body takes the one farther from the way in: whoever comes later finds that free. */
     private static final double DEEP = .05;
+    /** Headwear that meets costs a spot more than any snugness gains it: hats touch only where the bed has no other room. */
+    private static final double BRIMS = 3;
 
     /**
      * Where a body lies down in a bed {@code half} wide from its middle, with those {@code there} lying or standing still in it: the snuggest
@@ -76,16 +79,23 @@ public final class NestLayout {
         // Include both extremes and the centre. Each grid step is at most half a model pixel: two broad-brimmed adults and the
         // limit of a bed differ by a few hundredths, and a coarser grid can step over the one seat that clears both.
         int steps = Math.max(1, (int)Math.ceil(limit * 32));
+        var in = front != null ? front : wayIn(half, body);
         Place best = null;
         double score = Double.NEGATIVE_INFINITY;
         for (int i = -steps; i <= steps; i++) for (int j = -steps; j <= steps; j++) {
             var p = body.at(i * limit / steps, j * limit / steps);
             if (!open.test(p)) continue;
-            double out = (double)(i * i + j * j) / (steps * steps), deep = front == null ? 0 : -p.x * front.x() - p.z * front.z();
-            double rank = middle ? -out : out + DEEP * deep + company(p, there, front);
+            double out = (double)(i * i + j * j) / (steps * steps), deep = -p.x * in.x() - p.z * in.z();
+            double rank = middle ? -out : out + DEEP * deep + company(p, there, front) - BRIMS * there.stream().mapToDouble(p::brims).sum();
             if (rank > score && good.test(p)) { best = p; score = rank; }
         }
         return best;
+    }
+
+    /** A bed open all round is entered from where the body comes; one that stands in it already stays on its side. */
+    private static Vec wayIn(double half, Place body) {
+        double far = Math.hypot(body.x, body.z), side = Math.max(Math.abs(body.x), Math.abs(body.z)) > half ? 1 : -1;
+        return far < 1e-6 ? Vec.ZERO : new Vec(side * body.x / far, 0, side * body.z / far);
     }
 
     /** How well a body lies here beside the others: a grown one opposite the other grown one, a young one face to face with the nearest grown

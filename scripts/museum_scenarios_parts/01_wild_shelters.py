@@ -149,10 +149,10 @@ def _mold_family(sid, keep):
                 if state.get('sleeping') and state.get('nest') == 'INSIDE_SUPPORTED' and state.get('home') == shared_bed:
                     slept[who].add(tick)
                     x, _, z = state['p']
-                    for px, pz, width, reach in positions.setdefault(tick, []):
-                        if max(abs(x-px), abs(z-pz)) < (width + state['sleepWidth']) / 2 or math.hypot(x-px,z-pz) < reach + state['sleepReach']:
+                    for px, pz, width in positions.setdefault(tick, []):
+                        if max(abs(x-px), abs(z-pz)) < (width + state['sleepWidth']) / 2:
                             return f'Overlapping sleepers in DN-12 at +{tick}'
-                    positions[tick].append((x,z,state['sleepWidth'],state['sleepReach']))
+                    positions[tick].append((x,z,state['sleepWidth']))
                 else:
                     apart[who][tick] = (f"sleeping={state.get('sleeping')} nest={state.get('nest')} "
                                         f"home={state.get('home')} at={[round(v, 1) for v in state.get('p', ())]}")

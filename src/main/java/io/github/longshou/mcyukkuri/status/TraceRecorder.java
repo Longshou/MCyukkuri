@@ -18,7 +18,6 @@ import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
-import io.github.longshou.mcyukkuri.headwear.HeadTop;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.life.PlacedDollEntity;
 import io.github.longshou.mcyukkuri.play.RollingToyEntity;
@@ -730,7 +729,6 @@ public final class TraceRecorder {
         out.addProperty("sleeping", entity.life().isSleeping());
         if(entity.life().isSleeping()){
             out.addProperty("sleepWidth", entity.getBbWidth());
-            out.addProperty("sleepReach", HeadTop.reach(entity));
         }
         out.addProperty("pitPhase", entity.settlement().duties().pit().observedPhase());
         out.add("hold", hold(entity));

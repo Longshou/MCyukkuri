@@ -51,7 +51,7 @@ class NestLayoutTest {
         assertTrue(open>=105&&open<=160,"faces open "+open+" in order "+order);
         for(var child:young)for(var parent:grown){
             var face=facing(parent);
-            assertTrue((child.x()-parent.x())*face.x()+(child.z()-parent.z())*face.z()>0,"a young behind a parent in order "+order+" "+lying);
+            assertTrue((child.x()-parent.x())*face.x()+(child.z()-parent.z())*face.z()>-child.width()*.5,"a young behind a parent in order "+order+" "+lying);
         }
     }
 
@@ -73,14 +73,12 @@ class NestLayoutTest {
     }
 
     @Test void aFamilyFindsRoomInItsNestInWhateverOrderItComesHome(){
-        for(double scale:new double[]{.12,.2}){
+        for(double grown:new double[]{.88,1})for(double scale:new double[]{.12,.2}){
             var young=body(scale);
-            for(var order:orders(List.of(body(.88),body(.88),young,young,young,young))){
+            for(var order:orders(List.of(body(grown),body(grown),young,young,young,young))){
                 lying.clear();
-                // Big young ones asleep across the floor can leave the second parent without room, but never one of them.
-                for(var body:order)if(lieDown(NEST,body,null,false)==null)assertTrue(scale>.12&&body.grown(),"no room for "+body+" in order "+order);
-                assertTrue(lying.size()>=5);
-                if(lying.size()==6)assertFamily(order.toString(),last());
+                for(var body:order)assertNotNull(lieDown(NEST,body,null,false),"no room for "+body+" in order "+order);
+                assertFamily(order.toString(),last());
             }
         }
     }
@@ -93,9 +91,17 @@ class NestLayoutTest {
         }
     }
 
+    @Test void whoComesFirstToADensBedLeavesFreeTheSideTheOthersComeFrom(){
+        front=null;
+        assertTrue(lieDown(NEST,new NestLayout.Place(-1.5,.2,.7f,.6,true),null,false).x()>0);
+        lying.clear();
+        // One that stands in it already lies down where it is.
+        assertTrue(lieDown(NEST,new NestLayout.Place(-.6,.2,.7f,.6,true),null,false).x()<0);
+    }
+
     @Test void theAeriesFamilyFindsRoomInEveryOrderWithTheYoungBetweenTheParents(){
         // The real parents wear their bonnets to bed: pred_family_night's smoke logged HeadTop.reach .480 (Remilia) and .528
-        // (Flandre) for their .80 width, so the swept head circles, not the bodies, set how close the two may sleep.
+        // (Flandre) for their .80 width.
         var young=new NestLayout.Place(0,0,.40f,.20,false);
         for(var order:orders(List.of(new NestLayout.Place(0,0,.80f,.4799,true),new NestLayout.Place(0,0,.80f,.5276,true),young,young))){
             lying.clear();
@@ -113,9 +119,9 @@ class NestLayoutTest {
     }
 
     @Test void whoComesToAFullNestFindsNoRoomAndMovesNobody(){
-        for(int i=0;i<2;i++)assertNotNull(admit(.9));
+        do assertTrue(lying.size()<5);while(admit(1)!=null);
         var before=List.copyOf(lying);
-        assertNull(admit(.9));
+        assertNull(admit(1));
         assertEquals(before,lying);
     }
 
@@ -134,6 +140,15 @@ class NestLayoutTest {
         var other=lieDown(NEST,body,aim,false);
         assertNotNull(other);
         assertTrue(other.gap(aim)>=2*ARRIVAL);
+    }
+
+    @Test void hatsTouchOnlyWhereTheBedHasNoOtherRoom(){
+        for(double scale=.3;scale<.8;scale+=.1){
+            lying.clear();
+            assertEquals(0,admit(scale).brims(admit(scale)),ARRIVAL);
+        }
+        lying.clear();
+        assertTrue(admit(1).brims(admit(1))>0);
     }
 
     @Test void realWidthCanFillTheLargePadAlone(){

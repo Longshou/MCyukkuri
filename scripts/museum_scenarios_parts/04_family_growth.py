@@ -464,12 +464,13 @@ _night_ids = {name: uid('night_sleep', name) for name in ('mother', 'father', 'b
 
 
 def _night_sleep_verify(log):
-    """A night in the nest: each one that lies down sleeps from the night rest time until dawn and never wakes by itself. A member
-    still keeping its home or looking for a child is another module's work; the scene shows at least a pair sleeping."""
+    """A night in the nest: both parents, full-grown, lie down inside it, and each one that lies down sleeps from the night rest time
+    until dawn and never wakes by itself. A young still looked for is another module's work."""
     begins = re.findall(r'\[sleep\] \w+ #\d+ uuid=(\S+)[^\n]*begin source=life[^\n]*reason=(\w+)', log)
     actors = [actor for actor, _ in begins]
-    if len(set(actors)) < 2:
-        return f'only {len(set(actors))} of the four fell asleep at night'
+    inside = set(re.findall(r'\[sleep\] \w+ #\d+ uuid=(\S+)[^\n]*begin source=life occupancy=INSIDE_SUPPORTED', log))
+    if missing := {_uuid_of(_night_ids['mother']), _uuid_of(_night_ids['father'])} - inside:
+        return f'{len(missing)} parent(s) did not sleep inside the nest'
     if len(actors) != len(set(actors)):
         return 'a night sleep began twice: sleep/wake repeating'
     for actor, reason in begins:
@@ -490,8 +491,8 @@ add('night_sleep', 'family', '夜里睡到天亮，惊扰才醒', '夜里睡到�
     '夜里，父母和两只赤油都不累，到了作息时间照样认窝、进窝睡下；睡下的整夜不自己醒，约两分钟后天亮，它们伸懒腰、打哈欠醒来。还在储粮或找孩子的那只不一定整夜在窝里；'
     '打雷或拆掉窝会把它们提前吵醒。',
     '整夜约 2 分钟，天亮后自己醒', [*shed(0, 0, half=4), *large_nest(0, 0, 'mcyukkuri:large_yukkuri_nest'),
-    yk('reimu', -1, -.5, 'mother', uuid=_night_ids['mother'], adult_scale=.88, energy=100, nutrition=100, rest_wait=60, lead=True),
-    yk('marisa', 2, 2, 'father', uuid=_night_ids['father'], adult_scale=.88, energy=100, nutrition=100, rest_wait=60),
+    yk('reimu', -1, -.5, 'mother', uuid=_night_ids['mother'], energy=100, nutrition=100, rest_wait=60, lead=True),
+    yk('marisa', 2, 2, 'father', uuid=_night_ids['father'], energy=100, nutrition=100, rest_wait=60),
     f'yukkuri scenario bond {sel("mother")} {sel("father")}',
     *[yk('reimu', x, z, f'b{i}', stage='baby', uuid=_night_ids[f'b{i}'], energy=100, nutrition=100, rest_wait=60,
          kin=f'Mother:{uuid_nbt(_night_ids["mother"])},Father:{uuid_nbt(_night_ids["father"])}')
@@ -505,6 +506,11 @@ add('night_sleep', 'family', '夜里睡到天亮，惊扰才醒', '夜里睡到�
                forbid=[r'\[sleep\] [^\n]*end source=life cause=rested night=true',
                        r'\[sleep\] [^\n]*begin source=life[^\n]*reason=energy'],
                readout=[f'yukkuri status {sel("mother")} raw'], verify=_night_sleep_verify),
+    capture=dict(shots=(700,), sequences=(), views={view: dict(position=position, look_at=(1, .25, 1), criteria=criteria,
+                                                 prepare=(1, ['setblock ~1 ~2 ~3 minecraft:light[level=15]']))
+                                      for view, position, criteria in (
+        ('front', (1, 1.5, 3.6), '父母隔着窝心相对，脸朝敞口张开，幼体在中间；头饰只有小处相碰'),
+        ('top', (1, 2.8, 1.01), '四只身体互不相叠，都在窝里'))}),
     reads=[('读一家四口的睡眠与精力', f'yukkuri status @e[tag=scn,distance=..48] raw')])
 
 _overflow_ids = {name: uid('nest_overflow', name) for name in ('mother', 'father', 'b0', 'b1', 'b2', 'b3')}
@@ -538,10 +544,10 @@ def _nest_overflow_verify(log):
 
 
 add('nest_overflow', 'family', '大家庭大窝坐满，多出的成员睡在窝边', '大家庭大窝溢出睡窝边',
-    '夜里，一对亲油带着四只赤油回棚下的大窝睡觉。窝里挤不下全家：先到的睡进窝，多出来的不闹也不走，挨着窝边在棚下躺倒，一起睡到天亮。',
+    '夜里，一对大个头的亲油带着四只赤油回棚下的大窝睡觉。窝里挤不下全家：先到的睡进窝，多出来的不闹也不走，挨着窝边在棚下躺倒，一起睡到天亮。',
     '几秒内就睡下；整夜约 2 分钟，天亮自己醒', [*shed(0, 0, half=4), *large_nest(0, 0, 'mcyukkuri:large_yukkuri_nest'),
     yk('reimu', -1, -.5, 'mother', uuid=_overflow_ids['mother'], adult_scale=1.2, energy=100, nutrition=100, rest_wait=60, lead=True),
-    yk('marisa', 2, 2, 'father', uuid=_overflow_ids['father'], adult_scale=1.0, energy=100, nutrition=100, rest_wait=60),
+    yk('marisa', 2, 2, 'father', uuid=_overflow_ids['father'], adult_scale=1.2, energy=100, nutrition=100, rest_wait=60),
     f'yukkuri scenario bond {sel("mother")} {sel("father")}',
     *[yk('reimu', x, z, f'b{i}', stage='baby', uuid=_overflow_ids[f'b{i}'], energy=100, nutrition=100, rest_wait=60,
          kin=f'Mother:{uuid_nbt(_overflow_ids["mother"])},Father:{uuid_nbt(_overflow_ids["father"])}')
