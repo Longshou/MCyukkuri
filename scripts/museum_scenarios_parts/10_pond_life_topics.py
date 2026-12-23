@@ -275,7 +275,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
      '亲油坐在离岸十四格的帽船里，两只赤油都吃饱了：胆小的在舱里，胆大的在她头顶。舱里那只先跳上帽檐，辫子朝外拍水玩（亲油划桨时改成学划水）。第 8 秒起天暗下雨：胆小的受惊跳回舱里缩身；'
      '亲油转向岸边；头顶那只从她头顶跳到帽檐上，挨着她瑟瑟发抖，她护着它继续划。远处池面落下一道雷，两只各按胆量受惊，胆大的先平静，胆小的晚一些。'
      '靠岸停稳后两只先后跳上岸，亲油也跟着上岸，几秒后雨停。空手右击赤油看它问候',
-     '约 1 分钟',
+     '约 1 分半',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, friendliness=100, boldness=100,
          uuid=uid('kid_boat_play', 'a'), **pair_ready()),
       # 0.16: the cabin in front of the seated captain has a place where a young can turn round (hair included) up to about this
@@ -285,7 +285,8 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
       _aquatic_young('kid_boat_play', 'c2', bank_dx(2), 2, 'baby', 'a', boldness=75, childhood=CHILDHOOD_HOPPING, also=('crew',)),
       # PD-09 (user 12-08): farther out and a bolder captain, so she rows home through the rain long enough for the huddle to be seen
       afloat_now('a', water_at(0, 14), True, sel_all('crew'), food=4, stick=False)],
-     vantage=(-2, 2, -105, 16),
+     # She lands on the south bank (x 8 to 16, z 9 to 11): the boat on the way and the landing are both in the look from here.
+     vantage=(1, 6, -85, 16),
      late=['schedule function mcylab:util/weather_thunder 120t replace',
            # The strike lands once the boat has left the 8-block radius round its point. It rains until she stands on the bank: were the
            # sky to clear earlier, she would have no reason left to land and row on. The fallback only fires if she never lands.
@@ -308,7 +309,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
      capture=dict(shots=(1, 40, 2400), sequences=((40, 2400, 4),), observe=False,
                   views={'port': dict(follow='@e[type=mcyukkuri:placed_hat,limit=1]', offset=(1.15, .55, -.75)),
                          'starboard': dict(follow='@e[type=mcyukkuri:placed_hat,limit=1]', offset=(-1.15, .55, .75))}),
-     smoke=dict(ticks=1800,
+     smoke=dict(ticks=2400,
                 expect=[r'\[hat\][^\n]* scenario afloat prepared [^\n]*owner_aboard=true[^\n]*young=2\b',
                         r'\[hat\][^\n]* scenario place [^\n]*place=CABIN\b',
                         r'\[hat\][^\n]* scenario place [^\n]*place=HEAD\b',
@@ -1621,20 +1622,20 @@ _FG = {name: uid('frail_gait', name) for name in ('weak', 'gap')}
 add('frail_gait', 'body', '重伤爬着去吃，饿虚弱的够不到高处', '重伤爬行、虚弱不蹦跳',
     '右边：生命只有 3/10 的灵梦离苹果 5 格，改用爬行走过去吃。远处中间：很饿很虚弱的灵梦只有两格高的石柱顶上有苹果（它不再蹦跳，上不去），身边地面另有一个，看它改去吃地面的那个',
     '约 1 分钟', [
-        yk('reimu', -10, 0, 'weak', label='生命3·爬行', nutrition=22, energy=95, uuid=_FG['weak'], lead=True),
+        # Hurt before it is let go, its apple in front of it: with the apple put down later it had set out on a search the other way.
+        yk('reimu', -10, 0, 'weak', label='生命3·爬行', nutrition=22, energy=95, uuid=_FG['weak'], lead=True, yaw=-90),
+        set_status('weak', 'health.health', 3), item('minecraft:apple', 1, -5, 0, 'weak_food'),
         yk('reimu', -10, 14, 'gap', label='营养5·虚弱', nutrition=5, energy=95, uuid=_FG['gap'], yaw=-90),
         block(-5, 0, 14, 'minecraft:stone'), block(-5, 1, 14, 'minecraft:stone'), item('minecraft:apple', 1, -5, 14, 'gap_food', dy=2.05),
         # A fence round the far one, which the visitor sees through: otherwise whichever finishes first walks over and takes the other one's apple.
         *(box(-14, 0, z, -2, 0, z, 'minecraft:oak_fence') for z in (9, 18)), *(box(x, 0, 9, x, 0, 18, 'minecraft:oak_fence') for x in (-14, -2)),
         item('minecraft:apple', 1, -8, 12, 'gap_ground'),],
-    # The apple is put down once it is hurt, or it walks over and eats it before there is anything to crawl for.
-    late=[set_status('weak', 'health.health', 3), item('minecraft:apple', 1, -5, 0, 'weak_food')],
     env=DAY, vantage=(0, 16), reads=[(f'读{n}', f'yukkuri status {sel(n)} raw') for n in ('weak', 'gap')])
 
 
 def _verify_frail_gait(window, trace):
     weak, gap = _clips(trace, _uuid_text('frail_gait', 'weak')), _clips(trace, _uuid_text('frail_gait', 'gap'))
-    # The health is set a few seconds after spawn: judge the weak body from the tick its weakness began.
+    # Judge the weak body from the tick its weakness began.
     began = re.search(rf'\[body\][^\n]* uuid={_uuid_text("frail_gait", "weak")} t=(\d+) [^\n]*weakness false -> true', window)
     if not began:
         return 'The weak body never became weak'
@@ -1655,7 +1656,7 @@ def _verify_frail_gait(window, trace):
 
 
 next(s for s in S if s.id == 'frail_gait').smoke = dict(
-    # A crawl covers a few blocks a minute, and it may have wandered off before the apple is down.
+    # A crawl covers a few blocks a minute.
     ticks=3000, expect=[], forbid=[r'\[body\][^\n]* invariant\b'], verify=_verify_frail_gait, verify_trace=True)
 
 

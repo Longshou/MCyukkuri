@@ -1586,7 +1586,7 @@ add(_grove_forage, 'grove', '林间采草：绕开目击捕食种的地方', '�
 
 add('pred_noon_shade', 'grove', '正午躲荫，傍晚出猎', '正午躲荫，傍晚出猎',
     '正午树下已有子油。看半饱的蕾米莉亚停在叶荫下守望，不理树下的子油。用「实用」切到黄昏，再看她盯上猎物，离枝去捕食',
-    '守望约半分钟后切换时间', [*_perch_resident(50), yk('reimu', 5, 6, 'shade_prey', stage='child', nutrition=46)],
+    '守望约半分钟后切换时间', [*_perch_resident(50), yk('reimu', 5, 6, 'shade_prey', stage='child', nutrition=46, uuid=uid('pred_noon_shade', 'shade_prey'))],
     spot='spawn', vantage=(7, 8, 135, 0), env=DAY, reads=[('读正午守望', f'yukkuri status {sel("perch_pred")} raw')],
     smoke=dict(ticks=1800, commands=[(600, 'time set 12500'), (600, 'say MCYSHADE_DUSK')],
                expect=[r'\[home\] remilia [^\n]* assigned kind=care', r'\[predator\] remilia [^\n]* perch begin [^\n]*shade=true',
@@ -1598,7 +1598,8 @@ add('forage_empty','weather','没粮的饿灵梦四处找吃的','没粮的饿�
     '约30秒后丢食物',[yk('reimu',0,0,'seeker',nutrition=18,energy=90,lead=True)],
     env=DAY,spot='pred',give=['minecraft:apple 3'],reads=[('读主动寻粮',f'yukkuri status {sel("seeker")} raw')],
     # Open ground: the hungry seeker walks real sweep legs (or finds a plant) and never takes its search for a searched-out pen.
-    smoke=dict(ticks=1000, commands=[(500, f'execute at {sel("seeker")} run ' + item('minecraft:apple', 1, 2, 0))],
+    # The apple falls where it looks, as a visitor would drop it.
+    smoke=dict(ticks=1000, commands=[(500, f'execute at {sel("seeker")} rotated ~ 0 positioned ^ ^ ^3 run ' + item('minecraft:apple', 1, 0, 0))],
                expect=[r'\[forage\][^\n]* food search started\b',
                        r'\[forage\][^\n]* (?:search sweep destination=BlockPos|food found target=)',
                        r'\[meal\][^\n]* swallowed item=minecraft:apple\b'],
