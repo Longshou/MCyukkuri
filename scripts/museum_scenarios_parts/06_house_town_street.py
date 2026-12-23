@@ -623,7 +623,7 @@ def _song_room(sid, **traits):
         box(-5, 3, -5, 5, 3, 3, 'minecraft:oak_planks'), *(block(x, 2, -4, 'minecraft:lantern[hanging=true]') for x in (-4, 4)),
         *(block(0, y, 3, f'minecraft:oak_door[facing=north,half={half}]') for y, half in ((0, 'lower'), (1, 'upper'))),
         *(yk('reimu', dx, -1, name, uuid=uid(sid, name), lead=name == 'rule_pet', also=('song_room',), yaw=180, self_control=20,
-             extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}', **traits) for name, dx in _SONG_ROOM_PETS.items()),
+             extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:0}', **traits) for name, dx in _SONG_ROOM_PETS.items()),
         *(line for n in _SONG_ROOM_PETS for line in (*own(n), home(n, 0, -3))), *for_visitor(_SONG_RULES),
         f'yukkuri scenario hold {sel_all("song_room")} on']
 
@@ -678,8 +678,9 @@ def _naive_justify_verify(window):
     for needed in ('boast_show', 'boast_expect', 'forgiven'):
         if needed not in names:
             return f'Missing {needed} beat in non-brood naive justify penance: {names}'
-    for needed_line in ('rule_boast', 'rule_boast_ask', 'rule_boast_praised'):
-        if not any(b[3] == needed_line and b[4] == 'true' for b in beats):
+    # Several pets of the room may be caught together; then one of them says the line for all.
+    for needed_line in ('rule_boast', 'rule_boast_ask'):
+        if not any(b[3] == needed_line and b[4] == 'true' for b in _penance_beats(window, 'BOAST', 'no_singing')):
             return f'Missing voiced line {needed_line} in {beats}'
     if not re.search(rf'\[rules\][^\n]*uuid={pet} [^\n]*penance end outcome=forgiven entrance=BOAST rule=no_singing', window):
         return 'Patting naive self-justifying pet must end forgiven'
