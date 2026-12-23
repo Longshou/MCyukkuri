@@ -263,9 +263,7 @@ final class DoorwayClearance implements MotorOwner {
         }
         Vec3 stand = SurfaceApproach.floor(entity, raw);
         if (stand == null || Math.abs(stand.y - remains.getY()) > .5) return null;
-        if (!SurfaceApproach.stands(entity, stand) || !SurfaceApproach.roomAt(entity, stand, remains)
-                || !ContactGeometry.inMouthReach(entity, stand, remains)) return null;
-        return stand;
+        return SurfaceApproach.stands(entity, stand) && ContactGeometry.inMouthReach(entity, stand, remains) ? stand : null;
     }
 
     /** The horizontal way a shove from {@code stand} sends the remains ({@code dir} when it stands right over them). */

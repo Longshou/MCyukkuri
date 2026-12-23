@@ -116,11 +116,12 @@ public final class Push implements Action {
                 : body.onGround() && target.onGround() && ContactGeometry.inMouthReach(body, target);
     }
 
-    /** A step after the one being driven out, to the nearest stand it can shove from again. */
+    /** A step after the one being driven out, to the nearest stand it can shove from again. In a doorway there is only the one: a peer
+     *  sitting close beside it yields ({@link SurfaceApproach#beside}) and is no reason to stop half way. */
     private static void follow(YukkuriEntity body, Entity other) {
         double spacing = (body.getBbWidth() + other.getBbWidth()) * .5 + .1;
         var stand = SurfaceApproach.beside(body, other, spacing, ContactGeometry.GRAB_HEIGHT, Double.POSITIVE_INFINITY,
-                at -> ContactGeometry.inMouthReach(body, at, other) && SurfaceApproach.roomAt(body, at, other));
+                at -> ContactGeometry.inMouthReach(body, at, other));
         if (stand != null) SurfaceApproach.walkToContact(body, stand, other, 1);
         else SurfaceApproach.stopWalking(body);
     }
