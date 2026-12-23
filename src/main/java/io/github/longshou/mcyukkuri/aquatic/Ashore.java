@@ -62,6 +62,8 @@ final class Ashore implements Intent {
     /** The whole landing and unload; the whole reclaim; the call of a young ashore from the moored hull; the longest wait for young
      *  to hop off or for the hat to drift into reach (ticks). */
     private static final int COME = 2400, RECLAIM = 1600, CALL = 1200, WAIT = 300, CLEAR_WAIT = 60;
+    /** The boredom an outing on the water takes away, as much as a song or a dance. */
+    private static final int OUTING = 30;
     /** Route-leg arrival distance. */
     private static final double ARRIVE = .6;
     /** The landing's care beat (PD-08): the nearest young she landed with within this reach (blocks), held at least this long and
@@ -1026,6 +1028,8 @@ final class Ashore implements Intent {
         if (result == IntentRunner.Result.DONE) {
             owner.family().headcount().look();
             owner.family().headcount().meet();
+            // the outing is over and has done her good: the next one waits until she is bored ashore again
+            if (purpose == Purpose.COME) owner.dailyLife().entertained(OUTING);
         }
         if (careChild != null && !careDone) owner.family().endBeckon();
         if (purpose == Purpose.CALL) {

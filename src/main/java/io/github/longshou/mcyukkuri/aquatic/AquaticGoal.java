@@ -395,8 +395,11 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             // Hungry (herself or a dependent in fair weather) with nothing on this bank to eat, the water is where she looks for food
             // (from afloat she sees the banks across it): that is an errand, so a child her hull cannot take does not keep them ashore starving.
             double hungerSeek = landFood ? 0 : foodNeed;
+            // An outing for its own sake is wanted as she grows bored ashore (the last one took that away); the child she left across the
+            // water is fetched however content she is.
+            double outing = num("water_life", 60) * (headcount.away().isEmpty() ? Math.min(1, body.dailyLife().boredom() / num("outing_bored", 20)) : 1);
             double setOut = asleep || noRoom && hungerSeek == 0 || searching || birth || nursery || overladen || feedDue ? 0
-                    : num("water_life", 60) + hungerSeek - 2 * pull - (nightAshore ? num("night_pull", 60) : 0) - (rain ? num("rain_pull", 60) : 0);
+                    : outing + hungerSeek - 2 * pull - (nightAshore ? num("night_pull", 60) : 0) - (rain ? num("rain_pull", 60) : 0);
             // Setting out begins with gathering her young: one she sees strayed from her side pulls the same way, not to a walk home first.
             if (floor(setOut) > 0 && body.family().strayInSight()) setOut += num("stray_pull", 25);
             var world = setOutFacts(body.blockPosition(), stick, nearStick, young.size(), noRoom, searching, birth, nursery, overladen, landFood, feedDue, headcount.summary());
@@ -620,16 +623,16 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 () -> new Count(body, d.child(), d.basis(), () -> pressure)).on(d.child()));
     }
 
-    /** Her own read of her hull says it cannot take the children who are with her, so an outing for leisure would leave one alone on the
-     *  bank and she stays with them. One that paddles its own hat or whose other parent stands here is not left alone; going back for one
-     *  she left is an errand; and a parent whose patience with a child can end goes without it, once as rested as when she last did.
+    /** Her own read of her hull says it cannot take the children who would come to her call, so an outing for leisure would leave one
+     *  alone on the bank and she stays with them. One that paddles its own hat or whose other parent stands here is not left alone;
+     *  going back for one she left is an errand; and a parent whose patience with a child can end goes without it.
      *  A departure under way was decided on when it began. */
     private boolean noRoom() {
         if (runner != null && runner.intent() instanceof SetOut) return false;
         var headcount = body.family().headcount();
-        var kids = headcount.withHer().stream().filter(y -> !y.childhood().canSail() && !SetOut.otherParentAshore(body, y)).toList();
+        var kids = headcount.withinCall().stream().filter(y -> !y.childhood().canSail() && !SetOut.otherParentAshore(body, y)).toList();
         return headcount.away().isEmpty() && !hullTakes(body, kids)
-                && !(headcount.restedSinceLeaving() && kids.stream().anyMatch(y -> LeaveBehind.leftAshoreLimit(body, y) > 0));
+                && kids.stream().noneMatch(y -> LeaveBehind.leftAshoreLimit(body, y) > 0);
     }
 
     private static List<Object> setOutFacts(BlockPos at, boolean stick, boolean nearStick, int youngCount, boolean noRoom,

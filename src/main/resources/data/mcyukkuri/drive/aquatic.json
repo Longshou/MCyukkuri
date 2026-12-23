@@ -41,6 +41,7 @@
   "play_fear_range": 4,
   "floor": 20,
   "water_life": 60,
+  "outing_bored": 20,
   "stray_pull": 25,
   "night_pull": 60,
   "rain_pull": 60,

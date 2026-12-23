@@ -55,8 +55,6 @@ public final class Headcount {
     private static final int CONVOY_HEARD = 2400;
     private final FamilyLife family;
     private final Map<UUID, Episode> episodes = new LinkedHashMap<>();
-    /** Her energy when her full hull last left a child ashore. */
-    private float leftEnergy;
     private long anonymousLook = -1;
 
     Headcount(FamilyLife family) { this.family = family; }
@@ -378,7 +376,7 @@ public final class Headcount {
     }
 
     /** The young she calls in to her: in view now, or still remembered near (trailing behind her back, past a wall). */
-    List<YukkuriEntity> withinCall() {
+    public List<YukkuriEntity> withinCall() {
         return loaded(id -> memory().current(id) || assess(id).protectedNear());
     }
 
@@ -450,10 +448,7 @@ public final class Headcount {
         kid.leftAt = now();
         kid.seek = false;
         kid.toldStayAt = null;
-        if ("hull_full".equals(reason)) {
-            leftEnergy = body().life().energy();
-            kid.lefts++;
-        }
+        if ("hull_full".equals(reason)) kid.lefts++;
         kid.triedRegion = region(id);
         GameplayLog.event(body(), "family", "headcount left child={} reason={} returns={} lefts={}", id, reason, returns, kid.lefts);
     }
@@ -488,9 +483,6 @@ public final class Headcount {
     public List<UUID> stranded() {
         return roster().stream().filter(id -> account(id) == Account.NONE && assess(id).ashore()).toList();
     }
-
-    /** She has slept or rested off the outing on which she last left a child her full hull refused. */
-    public boolean restedSinceLeaving() { return body().life().energy() >= leftEnergy; }
 
     /** The children she counts at her side now (on her, on her hull, or a few blocks off), alive and loaded. */
     public List<YukkuriEntity> withHer() { return loaded(id -> assess(id).near()); }
@@ -536,7 +528,6 @@ public final class Headcount {
     // ---------------------------------------------------------------------------------------------- saving
 
     void save(CompoundTag tag) {
-        tag.putFloat("LeftEnergy", leftEnergy);
         var list = new ListTag();
         episodes.forEach((id, kid) -> {
             if (memory().entry(id) == null || !memory().entry(id).dependent()) return;
@@ -561,7 +552,6 @@ public final class Headcount {
     }
 
     void load(CompoundTag tag) {
-        leftEnergy = tag.getFloat("LeftEnergy");
         episodes.clear();
         for (var raw : tag.getList("ChildEpisodes", Tag.TAG_COMPOUND)) {
             var value = (CompoundTag) raw;
