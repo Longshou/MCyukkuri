@@ -45,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
-/** One response owner for voluntary, non-kin help. Food transfers through mouth occupancy. */
+/** One response owner for voluntary help beyond the care of the family's young. Food transfers through mouth occupancy. */
 public final class Kindness {
     private static final int CUE = 20, RECEIVER_REST = 2400, GIVER_REST = 1200, ATTEMPT = 1200, BLOCKED_LIMIT = 40;
     private enum Act { BITE, COMPANY, ADOPT, RECEIVE }
@@ -143,7 +143,8 @@ public final class Kindness {
         if (target == giver || target.level() != giver.level() || !target.isAlive() || target.isPassenger()) return "gone_or_carried";
         if (!withinPetRange(target.position())) return "range";
         if (target.profile().aquatic() != giver.profile().aquatic()) return "habitat";
-        if (Bonds.careKin(giver, target)) return "care_kin";
+        // The family's own feeding covers its young only (FamilyFeeding); a grown relative goes hungry like anyone else.
+        if (!target.family().adult() && Bonds.careKin(giver, target)) return "care_kin";
         if (target.family().isActiveFoster(giver) || giver.family().isActiveFoster(target)) return "active_foster";
         // Within a touch the ray is not what matters: a young sitting on a nest rim hides behind its own bed block from a giver beside it.
         if (giver.distanceToSqr(target) > 4 && !giver.hasLineOfSight(target)) return "no_line";
@@ -167,10 +168,11 @@ public final class Kindness {
                 && body.distanceToSqr(Vec3.atBottomCenterOf(group.center)) > 12 * 12;
     }
 
-    /** Lonely, or a faltering (tired or overheated) one this giver knows and does not dislike, not visited within the receiver rest. */
+    /** Lonely, or a faltering (tired or overheated) one this giver knows and does not dislike, not visited within the receiver rest.
+     *  Relatives stroll near a weak one instead (RoamingGoal). */
     private boolean needsCompany(YukkuriEntity target) {
-        return lonely(target) || target.life().faltering() && giver.life().canRecognize(target)
-                && relations().affinity(giver.getUUID(), target.getUUID()) >= BondLevels.AFFINITY_NEUTRAL;
+        return !Bonds.careKin(giver, target) && (lonely(target) || target.life().faltering() && giver.life().canRecognize(target)
+                && relations().affinity(giver.getUUID(), target.getUUID()) >= BondLevels.AFFINITY_NEUTRAL);
     }
 
     /** While chewing the donor's own handed bite, low pre-swallow nutrition must not reject that donor's company. */
