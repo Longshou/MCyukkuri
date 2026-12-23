@@ -62,11 +62,30 @@ public final class Pin implements Action {
         return body.motor().current() instanceof Held held && held.pin.predator() ? held.elapsed : -1;
     }
 
-    /** Tangency of the two collision boxes along the target's rear bearing; neither body overlaps at release. */
+    /** Bearings of a hold from the target's rear round to its flanks (degrees); {@link PinContact} takes any of them. */
+    private static final float[] SIDES = {45, 90};
+
+    /** Tangency of the two collision boxes behind the target; neither body overlaps at release. With a wall or a drop behind it,
+     *  the hold is taken from the side that has room, as near to the rear and to {@code body} as there is any. */
     public static Vec3 stand(YukkuriEntity body, YukkuriEntity target) {
-        Vec3 forward = Vec3.directionFromRotation(0, target.getYRot());
-        double spacing = ContactStand.tangent(body.getBbWidth(), target.getBbWidth(), forward.x, forward.z);
-        return target.position().subtract(forward.scale(spacing));
+        Vec3 rear = stand(body, target, 0);
+        if (room(body, rear)) return rear;
+        for (float side : SIDES) {
+            Vec3 left = stand(body, target, -side), right = stand(body, target, side);
+            boolean leftFirst = body.distanceToSqr(left) <= body.distanceToSqr(right);
+            Vec3 near = leftFirst ? left : right, far = leftFirst ? right : left;
+            if (room(body, near)) return near;
+            if (room(body, far)) return far;
+        }
+        return rear;
+    }
+    private static Vec3 stand(YukkuriEntity body, YukkuriEntity target, float aside) {
+        Vec3 bearing = Vec3.directionFromRotation(0, target.getYRot() + aside);
+        double spacing = ContactStand.tangent(body.getBbWidth(), target.getBbWidth(), bearing.x, bearing.z);
+        return target.position().subtract(bearing.scale(spacing));
+    }
+    private static boolean room(YukkuriEntity body, Vec3 stand) {
+        return Hop.ground(body, stand) && body.level().noBlockCollision(body, body.getBoundingBox().move(stand.subtract(body.position())));
     }
 
     /** A prediction outside running reach is not an attempt; full admission still checks ground and sweep. */

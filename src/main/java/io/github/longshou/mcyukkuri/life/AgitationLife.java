@@ -533,7 +533,7 @@ public final class AgitationLife {
         }
         threaten(target);
         // The mount is taken from behind (1.12 pins the body and leans on its back): steer to the
-        // point directly behind the fleeing target, not to the target itself.
+        // point behind the fleeing target, or beside it when its back is to a wall, not to the target itself.
         var rear = Pin.stand(entity, target);
         var candidate = new Pin(entity, target, MAX_ACT_LOOP + SukkiriTimeline.PEAK_END);
         if (candidate.withinReach(entity) && (pin == null || pin.changed(entity))) {
@@ -547,9 +547,9 @@ public final class AgitationLife {
         }
         if (entity.hasLineOfSight(target)) {
             lostSightTicks = 0;
-            hunt.tick("hunt_rear", entity, rear, 1.7, entity.level().getGameTime() + APPROACH_LIMIT - phaseTicks,
+            hunt.tickAgainst("hunt_rear", entity, rear, 1.7, entity.level().getGameTime() + APPROACH_LIMIT - phaseTicks,
                     () -> candidate.withinReach(entity), target);
-            // No way round behind it just now (cornered prey): the walk reopens when either body moves; the stall count ends a hunt that stays shut.
+            // No way up to it just now: the walk reopens when either body moves; the stall count ends a hunt that stays shut.
         } else {
             hunt.stop();
             entity.getNavigation().stop();
