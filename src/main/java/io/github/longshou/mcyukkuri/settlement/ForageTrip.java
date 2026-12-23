@@ -65,7 +65,7 @@ public final class ForageTrip extends DriveGoal {
     public enum Role { NONE, FAMILY, CHIEF, HUNTER }
     /** MUSTER: a hunter waiting at the gathering point for the party to leave. */
     public enum Phase { NONE, MUSTER, OUT, GATHER, BACK }
-    private static final int BASE_RADIUS = 20, MAX_RADIUS = 192, MAX_TRIP_TICKS = 7200;
+    private static final int BASE_RADIUS = 20, MAX_RADIUS = 192, MAX_TRIP_TICKS = 7200, LAPSE_TICKS = 2400;
     /** In an empty house the round trip can repeat sooner than a routine stock-up. */
     private static final int EMPTY_INTERVAL = 800, STOCK_INTERVAL = 4000;
     private static final int OWN_MEAL_NUTRITION = 55;
@@ -501,7 +501,7 @@ public final class ForageTrip extends DriveGoal {
         plants.stop(); contact.reset(); pileTravel.stop(); travelWalk.stop(); entity.getNavigation().stop();
         if (hunting) { var hunt = CommonHunt.of(entity); if (hunt != null) hunt.mustered.remove(entity.getUUID()); } // a paused hunter is no longer at the muster point
         // A trip is not cancelled by an interruption; it lapses only through its own deadline (see tick).
-        if (phase != Phase.NONE && level().getGameTime() > deadline + 2400) giveUp("lapsed");
+        if (phase != Phase.NONE && level().getGameTime() > deadline + LAPSE_TICKS) giveUp("lapsed");
         else if(phase!=Phase.NONE)GameplayLog.limited(entity,"forage","paused",200,
                 "goal paused phase={} reason={} carried={} nutrition={} energy={} mealTicks={} panic={}",
                 phase,reason,load().getCount(),entity.life().nutrition(),entity.life().energy(),entity.life().mealTicks(),entity.isPanicking());
@@ -630,7 +630,8 @@ public final class ForageTrip extends DriveGoal {
         }
         else { watchdog = 0; watchBest = d; }
     }
-    /** Stepwise travel through the shared dry-leg walker, with door clearing and failure handling kept at the boundary. */
+    /** Stepwise travel through the shared dry-leg walker, with door clearing and failure handling kept at the boundary. A walk has the
+     *  whole trip's time: how long it takes is a matter of the distance and the pace, and one that comes no nearer is the watchdog's. */
     private void travel(BlockPos goal) {
         travel(goal, () -> horizontal(goal) <= 2.5);
     }
@@ -639,7 +640,7 @@ public final class ForageTrip extends DriveGoal {
         var stand = Vec3.atBottomCenterOf(goal);
         IntentRunner.Result move = null;
         if (travelWalk.admits(entity, stand)) {
-            move = travelWalk.tick("forage_trip", entity, stand, pace, level().getGameTime() + 400, reached);
+            move = travelWalk.tick("forage_trip", entity, stand, pace, deadline + LAPSE_TICKS, reached);
             if (move == IntentRunner.Result.RUNNING || move == IntentRunner.Result.DONE) {
                 if (move == IntentRunner.Result.DONE) failures = doorWait = 0;
                 return;
