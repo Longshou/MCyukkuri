@@ -986,7 +986,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         else if (round.asked()) action = other instanceof YukkuriEntity body && Encounter.settle(this, animal, body) ? "locked" : "waiting";
         else {
             blockers.put(id, new Blocker(round.obstacle(), round.until(), true));
-            if (other instanceof YukkuriEntity body) action = yieldRequest(animal, body, heading) ? "blocker_yields" : "blocker_busy";
+            if (other instanceof YukkuriEntity body) action = yieldRequest(animal, body, target) ? "blocker_yields" : "blocker_busy";
             else action = "waiting";
         }
         int suppressed = GameplayLog.admit(animal, "move", "body_block_" + action, 100);
@@ -1033,7 +1033,6 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     }
 
     private static Vec3 right(Vec3 heading) { return new Vec3(-heading.z, 0, heading.x); }
-    private static final double YIELD_PACE = .16;
     public static final int YIELD_LIMIT = 20;
     /** Ticks a finished (or roomless) give-way is not repeated: two step durations, so a pass gets one step and a walker still blocked later is asked again. */
     private static final int REASK_TICKS = 2 * YIELD_LIMIT;
@@ -1080,17 +1079,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     }
     private Yield passage;
 
-    /**
-     * An idle body asked to move out of a walker's way (a standing blocker; two walking bodies are an {@link Encounter}): it takes one
-     * short pace off {@code other}'s line, on the side away from it; the motor makes the move, so vanilla resolves the collision
-     * instead of a body being put into a wall. True when it really moved.
-     */
-    private static boolean stepAside(YukkuriEntity body, Entity other, Vec3 heading) {
-        Vec3 side = right(heading);
-        double away = Math.signum((body.getX() - other.getX()) * side.x + (body.getZ() - other.getZ()) * side.z);
-        if (away == 0) away = 1;
-        return Motor.move(body, side.scale(away * YIELD_PACE), "give_way").lengthSqr() > 1e-6;
-    }
+    /** Whether this body is stepping aside for {@code walker} now, as it was asked. */
+    boolean makingRoomFor(YukkuriEntity walker) { return passage != null && !passage.done && passage.walker.equals(walker.getUUID()); }
+    /** Whether this body has stepped aside for {@code walker}, which has not gone on yet. */
+    boolean madeRoomFor(YukkuriEntity walker) { return passage != null && passage.done && passage.stepped && passage.walker.equals(walker.getUUID()); }
 
     /** The server player moves via packets. Sample actual positions instead of using server velocity. */
     public static void playerPassage(PlayerTickEvent.Post event) {
@@ -1322,11 +1314,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         }
     }
 
-    /** An idle, awake blocker moves out of the way; sleeping, busy or boarded ones keep their place, as does one that just answered this walker's wake by keeping it. */
-    private boolean yieldRequest(YukkuriEntity animal, YukkuriEntity blocker, Vec3 heading) {
-        if (!blocker.getNavigation().isDone() || blocker.isCommandPlaying() || blocker.operations().active()
-                || blocker.life().isSleeping() || blocker.pairedContact() || !blocker.nudgeable() || blocker.life().holdsPlaceAgainst(animal)
-                || comesTo(animal, blocker)) return false;
-        return stepAside(blocker, animal, heading);
+    /** An idle, awake blocker steps out of the way ({@link #giveWay}); sleeping, busy or boarded ones keep their place, as does one that just answered this walker's wake by keeping it. */
+    private static boolean yieldRequest(YukkuriEntity animal, YukkuriEntity blocker, Vec3 toward) {
+        return idleForPassage(blocker) && !blocker.life().holdsPlaceAgainst(animal) && giveWay(blocker, animal, toward);
     }
 }

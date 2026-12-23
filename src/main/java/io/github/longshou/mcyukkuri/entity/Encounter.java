@@ -360,14 +360,15 @@ public final class Encounter {
      * elsewhere for now. A body that keeps its place (asleep, busy, standing at its stand) never moves for the other; a body walking
      * itself and held up in turn may. The one that can yield, or of two the cheaper by the same rule as {@link #consider}, turns round,
      * walks to the nearest stand clear of the other (none: it stays where it is) and drops the walk it was held up on, which is not
-     * made again against that body in that place until something changed. True when it was decided; false leaves the ordinary wait
-     * (the other is in an encounter or at a nest doorway, the walk is about the other, or neither can give way).
+     * made again against that body in that place until something changed. One that has stepped aside for {@code a} and comes back to its
+     * stand before {@code a} is by has a's way to leave free, whatever that costs it. True when it was decided; false leaves the ordinary
+     * wait (the other is stepping aside or in an encounter or at a nest doorway, the walk is about the other, or neither can give way).
      */
     static boolean settle(YukkuriGroundNavigation an, YukkuriEntity a, YukkuriEntity b) {
         if (a == b || !b.isAlive() || an.encounter != null || !mobile(a) || a.careApproach().cooperatingWith(b)
                 || NestDoorway.at(b, b.position()) != null || NestDoorway.doorstep(b) != null
                 || !(b.directNavigation() instanceof YukkuriGroundNavigation bn) || bn.encounter != null
-                || a.groupInteraction().meeting(b) || opponents(a, b) || an.walksTo(b) || bn.walksTo(a)
+                || a.groupInteraction().meeting(b) || opponents(a, b) || an.walksTo(b) || bn.walksTo(a) || bn.makingRoomFor(a)
                 || bn.gaveUpWithin(YukkuriGroundNavigation.GAVE_UP_REST)) return false;
         boolean ay = canYield(a), by = able(b) && canYield(b) && bn.walking();
         if (!ay && !by) return false;
@@ -375,11 +376,12 @@ public final class Encounter {
         Found fa = ay ? search(a, u, b) : null;
         Found fb = by ? search(b, u.reverse(), a) : null;
         double ca = ay ? YieldRule.cost(cost(fa), score(a, b)) : Double.POSITIVE_INFINITY, cb = by ? YieldRule.cost(cost(fb), score(b, a)) : Double.POSITIVE_INFINITY;
-        boolean aYields = YieldRule.aYields(ay, by, ca, cb, a.getId(), b.getId());
+        boolean owes = by && bn.madeRoomFor(a);
+        boolean aYields = !owes && YieldRule.aYields(ay, by, ca, cb, a.getId(), b.getId());
         var keeper = aYields ? b : a;
         var yielder = aYields ? a : b;
         var found = aYields ? fa : fb;
-        String why = !(ay && by) ? "stays" : found.place() == null ? "no_place" : YieldRule.tie(ca, cb) ? "tie" : "cheaper";
+        String why = owes ? "made_room" : !(ay && by) ? "stays" : found.place() == null ? "no_place" : YieldRule.tie(ca, cb) ? "tie" : "cheaper";
         // No stand in reach: it stays where it is and only drops the walk (a retreat to the farthest clear station is for a body being passed).
         if (found.place() == null) found = new Found(null, yielder.position(), 0);
         double gap = a.position().subtract(b.position()).multiply(1, 0, 1).length() - Passage.halfWidth(a, u) - Passage.halfWidth(b, u);
