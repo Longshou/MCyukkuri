@@ -2808,8 +2808,8 @@ public final class YukkuriLife {
         SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), face));
     }
 
-    /** Walking to food paces with the dependent young it leads (PD-08): a tending parent matches the slowest child that walks beside it,
-     *  easing while one trails; a cold or starving one keeps the errand's own hurry. A child that has to be carried waits where it is:
+    /** Walking to food paces with the dependent young it leads (PD-08): a tending parent keeps the pace of the slowest child that walks
+     *  beside it, easing while one trails; a cold or starving one keeps the errand's own hurry. A child that has to be carried waits where it is:
      *  she does not run from it, but creeping off at its own pace would only keep it waiting longer. */
     private double foodPace() {
         if (!entity.family().adult()) return ShoreCare.HURRY_REQUEST;
@@ -2827,7 +2827,7 @@ public final class YukkuriLife {
             slowest = Math.min(slowest, BodyAbility.of(child).walkSpeed());
             lagging |= entity.distanceTo(child) > ShoreCare.LAG;
         }
-        return tended ? ShoreCare.request(decision, slowest, lagging) : ShoreCare.HURRY_REQUEST;
+        return tended ? ShoreCare.request(decision, BodyAbility.groundTravel(entity, 1), slowest, lagging) : ShoreCare.HURRY_REQUEST;
     }
 
     private void refuseDishRoute(String reason) {
