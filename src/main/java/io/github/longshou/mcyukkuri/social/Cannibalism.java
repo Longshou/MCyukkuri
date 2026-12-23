@@ -159,9 +159,10 @@ public final class Cannibalism extends DriveGoal {
     private boolean guardAttacks;
     /** How a guard's watch ended (set where it is decided, spoken and logged in {@link #end}); null while it goes on or when it was only preempted. */
     private String guardEnd;
-    /** Guard counters: puffs and strikes made, ticks to the next puff, ticks the chase has not closed in, the closest it got, ticks the eater has stayed away fleeing. */
+    /** Guard counters: puffs and strikes made, ticks to the next puff, ticks the chase has not closed in, the closest it got to the place the eater was at, ticks the eater has stayed away fleeing. */
     private int puffs, strikes, puffClock, blocked, awayTicks, witnessTicks;
     private double closest;
+    private Vec3 chasedAt;
     /** The stand beside the eater the guard is walking to because the straight way ended short of it (null on the straight way). */
     private Vec3 guardFlank;
     private int flankSide = 1;
@@ -1289,9 +1290,13 @@ public final class Cannibalism extends DriveGoal {
     }
     /** Closing in on the last perceived point of the eater, straight or round its side: a chase that gains nothing puffs fierce, then stops. */
     private void chase(ThreatEvidence.Fix fix, double distance, double reach) {
-        // A leg round its side is no gain yet, and no standstill either (its own walk ends it).
+        Vec3 eaterAt = fix.at();
+        // An eater that has moved off is closed in on from there: how near the guard once was to its last place no longer counts.
+        if (!eaterAt.equals(chasedAt)) { chasedAt = eaterAt; closest = Math.max(closest, distance); }
+        // A leg round its side is no gain yet, and no standstill either (its own walk ends it); nor is getting round a body in the way.
         boolean closing = distance < closest - .05;
-        if (closing) { closest = distance; blocked = 0; } else if (guardFlank == null) blocked++;
+        if (closing) { closest = distance; blocked = 0; }
+        else if (guardFlank == null && !(entity.getNavigation() instanceof YukkuriGroundNavigation ground && ground.passing())) blocked++;
         // An eater that is visibly fleeing out of sight or off the body, out of reach of a bite (a starving guard walks slower than a frightened eater runs), is driven off, not unreachable.
         var watched = watchedBody();
         if (blocked >= BLOCKED_STOP) {
@@ -1309,7 +1314,6 @@ public final class Cannibalism extends DriveGoal {
             Provocation.puffAt(entity, fix.live());
         }
         if (!fix.perceived() && distance <= reach) { guardTravel.stop(); return; }
-        Vec3 eaterAt = fix.at();
         long deadline = workEnds();
         BooleanSupplier contact = () -> entity.position().distanceToSqr(eaterAt) <= reach * reach;
         if (guardFlank != null) {
@@ -1438,7 +1442,7 @@ public final class Cannibalism extends DriveGoal {
         preyEvidence.clear();
         guardTravel.stop();
         huntTravel.stop();
-        guardFlank = null; bodyStand = null; smellAt = null;
+        guardFlank = null; chasedAt = null; bodyStand = null; smellAt = null;
         mode = Mode.NONE; body = null; guardDrop = null; prey = null; eater = null; away = null; avoiding = null; glance = 0; witnessTicks = 0; half = null; refuseEnd = null;
         if (wasRunning) {
             EcologyMovement.halt(entity);

@@ -244,14 +244,15 @@ public final class Walk implements Action {
         return new Running(metric, TravelMode.PASS, body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.passing());
     }
 
-    /** A walk held up on its line asks the idle bodies there to step aside, as shop staff and park pets do ({@code giveWay}); a body
-     *  that cannot (busy, asleep, carried) is not asked again by that call, and the walk's watchdog still ends a walk nothing clears. */
+    /** A walk held up on its line asks the idle bodies there to step aside, as shop staff and park pets do ({@code giveWay}), but not the
+     *  one it walks up against; a body that cannot (busy, asleep, carried) is not asked again by that call, and the walk's watchdog still
+     *  ends a walk nothing clears. */
     private void askWay(YukkuriEntity body) {
         var line = YukkuriGroundNavigation.nextStep(body, goal).subtract(body.position()).multiply(1, 0, 1);
         if (line.lengthSqr() < 1e-6) return;
         var heading = line.normalize();
         for (var other : body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(ASK_RANGE, 0, ASK_RANGE),
-                y -> y != body && y.isAlive() && !y.isPassenger() && !body.hasPassenger(y)
+                y -> y != body && !(against && y == avoid) && y.isAlive() && !y.isPassenger() && !body.hasPassenger(y)
                         && y.position().subtract(body.position()).dot(heading) >= -.1))
             YukkuriGroundNavigation.giveWay(other, body, goal);
     }
