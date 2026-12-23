@@ -133,6 +133,8 @@ public final class HumanNpc extends PathfinderMob {
     /** Created on first use: registerGoals() runs inside the Mob constructor, before field initialisers. */
     private HumanWalk walk;
     private HumanWalk walk() { if (walk == null) walk = new HumanWalk(this); return walk; }
+    private ShelterCartons cartons;
+    ShelterCartons cartons() { if (cartons == null) cartons = new ShelterCartons(this); return cartons; }
     private HumanStreet.Stroll stroll;
     private HumanStreet.Stroll stroll() { if (stroll == null) stroll = new HumanStreet.Stroll(this); return stroll; }
     public UUID walkPetId() { return animals(Custody.Role.COMPANION).stream().findFirst().map(Entity::getUUID).orElse(null); }
@@ -451,7 +453,7 @@ public final class HumanNpc extends PathfinderMob {
         goalSelector.addGoal(2, new YardClaimGoal());
         goalSelector.addGoal(2, new YardBowlGoal());
         goalSelector.addGoal(2, new RoutineGoal());
-        goalSelector.addGoal(3, new ShelterCartons(this));
+        goalSelector.addGoal(3, cartons());
         goalSelector.addGoal(3, walk().goal());
         goalSelector.addGoal(3, new StaffDoorGoal());
         goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, .85) {

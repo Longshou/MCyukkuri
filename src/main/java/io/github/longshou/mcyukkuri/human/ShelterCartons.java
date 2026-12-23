@@ -20,7 +20,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 
-/** The public bay has no reservation. The crate, hand, and world each own the carton in turn. */
+/** One volunteer at a time sees to the bay; to anyone else it stays open. The crate, hand, and world each own the carton in turn. */
 final class ShelterCartons extends Goal {
     static final String VOLUNTEER = "mcy_shelter_volunteer";
     private enum Leg { PICKUP, PLACE, RETURN, DROP }
@@ -55,7 +55,7 @@ final class ShelterCartons extends Goal {
             if (site != null && canFill() && route(Leg.PLACE, bayStand())) return true;
             return returnRoute();
         }
-        if (!npc.getMainHandItem().isEmpty() || site == null || unchanged(pickupBlocked)) return false;
+        if (!npc.getMainHandItem().isEmpty() || site == null || unchanged(pickupBlocked) || colleagueTends()) return false;
         var crate = crate();
         return stocked(crate) && canFill() && route(Leg.PICKUP, crateStand(crate));
     }
@@ -63,7 +63,19 @@ final class ShelterCartons extends Goal {
     @Override public boolean canContinueToUse() { return !finished && available(); }
     @Override public boolean requiresUpdateEveryTick() { return true; }
     @Override public void start() { finished = false; walk(); }
-    @Override public void stop() { npc.getNavigation().stop(); }
+    @Override public void stop() {
+        npc.getNavigation().stop();
+        leg = null;
+    }
+
+    /** The bay takes one carton: while a colleague of the same shelter is on this errand or still has the carton in hand, one stays. */
+    private boolean colleagueTends() {
+        return !level().getEntitiesOfClass(HumanNpc.class, site.grounds(), other -> other != npc && other.cartons().tends(site)).isEmpty();
+    }
+
+    private boolean tends(TownMarkers.ShelterSupply supply) {
+        return site != null && site.marker() == supply.marker() && (leg != null || holdsCarton(npc));
+    }
 
     private boolean canFill() {
         return !site.marker().isRemoved() && !unchanged(bayBlocked) && EventHooks.canEntityGrief(level(), npc)
