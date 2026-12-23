@@ -70,7 +70,7 @@ final class SetOut implements Intent {
     private static final double STRIDE = 6;
     /** How far under her limit a read of the hull with the last child counts as near it (a ratio). */
     private static final double NEAR = .10;
-    /** Less than this (blocks) nearer over a look is a turn or a nudge, not a young on its way. */
+    /** Less than this (blocks) nearer is a turn or a nudge, not a young on its way. */
     private static final double NEARER = .1;
 
     private final YukkuriEntity owner;
@@ -82,6 +82,9 @@ final class SetOut implements Intent {
     private final Set<BlockPos> shores = new HashSet<>();
     /** The young she saw or heard on its way since her last look ended. */
     private final Set<UUID> coming = new HashSet<>();
+    /** The nearest she saw each young come to the place she waits at: only one nearer than ever is on its way, so neither a young that
+     *  hovers nor a hull that drifts keeps her. */
+    private final Map<UUID, Double> nearest = new HashMap<>();
     /** The young the shared family call runs for now, or null when no call does. */
     private UUID called;
     /** The young she already called this setting out: one call is her try, answered or not, so no round is repeated. */
@@ -91,7 +94,8 @@ final class SetOut implements Intent {
     /** The young she already called to lift this setting out: one that did not come, or was let go on the way, is led from then on. */
     private final Set<UUID> asked = new HashSet<>();
     private final Ferry.Beckoning beckoning = new Ferry.Beckoning();
-    /** The young that did not come though she looked and called, and for what. These never exclude a child from the count. */
+    /** The young that did not come though she looked and called, and for what, until she sees them come after all. These never exclude a
+     *  child from the count. */
     private final Map<UUID, String> attempts = new LinkedHashMap<>();
     /** Told the young her hull newly left ashore (the account of every child she leaves is her headcount's own). */
     private final Consumer<Map<UUID, String>> left;
@@ -185,13 +189,15 @@ final class SetOut implements Intent {
         if (hat != null && perceived && Convoy.alongside(y, hat)) return "convoy";
         // a young she perceives already riding or carried by its other care-parent is with that parent, not left ashore
         if (perceived && withOtherParent(y, hat)) return "other_parent";
+        // she never casts off under one that is climbing aboard
+        if (climbs(y)) return null;
         var own = ownReason(y);
         if (own != null) return own;
         if (perceived) {
             if (y.life().isSleeping()) return "asleep";
             if (y.isInWaterOrBubble()) return "in_water";
         }
-        return attempts.get(y.getUUID());
+        return comes(y) ? null : attempts.get(y.getUUID());
     }
 
     /** Whether {@code y} is riding another care-parent's hat or carried by another care-parent (visible physical ride, not private intent). */
@@ -248,17 +254,36 @@ final class SetOut implements Intent {
         return hat != null && owner.family().headcount().heardConvoyFor(y.getUUID(), hat.getUUID());
     }
 
-    /** She sees it on its way: nearer than when this look began, hopping onto her hull, or, once it announced that it paddles out
-     *  beside her, going about its own hat. */
-    private boolean comes(YukkuriEntity y, Map<UUID, Double> from) {
-        if (!owner.family().headcount().perceivesNow(y)) return false;
+    /** She sees it hop onto her hull. */
+    private boolean climbs(YukkuriEntity y) {
         var hat = AquaticLife.hat(owner);
-        var action = y.motor().current();
-        if (action instanceof Hop hop && hat != null && hop.targets(hat)
-                || convoys(y, hat) && (action instanceof Walk || action instanceof PlaceProp || action instanceof Hop)) return true;
-        double gap = y.distanceTo(owner);
-        return gap < from.computeIfAbsent(y.getUUID(), id -> gap) - NEARER;
+        return hat != null && owner.family().headcount().perceivesNow(y) && y.motor().current() instanceof Hop hop && hop.targets(hat);
     }
+
+    /** She sees it on its way: nearer than ever, hopping onto her hull, or, once it announced that it paddles out beside her, going
+     *  about its own hat. */
+    private boolean comes(YukkuriEntity y) {
+        if (!owner.family().headcount().perceivesNow(y)) return false;
+        var action = y.motor().current();
+        return climbs(y) || y.distanceTo(owner) < nearest.getOrDefault(y.getUUID(), 0.0) - NEARER
+                || convoys(y, AquaticLife.hat(owner)) && (action instanceof Walk || action instanceof PlaceProp || action instanceof Hop);
+    }
+
+    /** Whom she sees on its way while she looks; one she had given up counts again. */
+    private void watch() {
+        for (var y : owner.family().headcount().perceivedNow()) {
+            var id = y.getUUID();
+            double gap = y.distanceTo(owner);
+            if (comes(y)) {
+                coming.add(id);
+                attempts.remove(id);
+                nearest.merge(id, gap, Math::min);
+            } else nearest.putIfAbsent(id, gap);
+        }
+    }
+
+    /** She goes on to another place to wait at: the way there is a new one for all but those she gave up. */
+    private void moveOn() { nearest.keySet().retainAll(attempts.keySet()); }
 
     /** Only a hull too full for the child is a reason she means to come back for it (its load changes when the hull empties); a child
      *  asleep, in the water, without a seat or that did not come is left, and what it does next is its own evidence. */
@@ -388,7 +413,10 @@ final class SetOut implements Intent {
         }
         var dependent = dependentAshore(hat);
         if (!dependent.isEmpty()) return load(hat, dependent);
-        if (!hat.settled(owner)) return Ferry.hopAboard(owner, hat, beckoning);
+        if (!hat.settled(owner)) {
+            moveOn();
+            return Ferry.hopAboard(owner, hat, beckoning);
+        }
         // One that dropped out of her sight a moment ago is looked for until she misses it.
         var awaited = awaited(hat);
         if (!awaited.isEmpty() && (!owner.family().headcount().departureDue() || awaited.stream().anyMatch(owner.family().headcount()::perceivesNow)))
@@ -426,19 +454,17 @@ final class SetOut implements Intent {
         return steps;
     }
 
-    /** One look at the young she waits for, over at once when none is left. One that did not come meanwhile is called, once; one that does
-     *  not come for that either is fetched from the bank when she can carry it, and else it is not coming. */
+    /** One look at the young she waits for, over at once when none is left. One that did not come meanwhile, in her sight or out of it,
+     *  is called, once; one that does not come for that either is fetched from the bank when she can carry it, and else it is not coming. */
     private List<Supplier<Step>> look(Supplier<List<YukkuriEntity>> waited, String missed) {
-        var from = new HashMap<UUID, Double>();
         return List.of(() -> {
             long end = owner.level().getGameTime() + Count.LOOK_TICKS;
             return new Step.Wait(() -> {
-                var young = waited.get();
-                for (var y : young) if (comes(y, from)) coming.add(y.getUUID());
-                return young.isEmpty() || owner.level().getGameTime() >= end;
+                watch();
+                return waited.get().isEmpty() || owner.level().getGameTime() >= end;
             }, Count.LOOK_TICKS + 20, owner.isPassenger() ? Behaviors.BOAT_DRIFT : null);
         }, () -> {
-            var idle = waited.get().stream().filter(y -> !coming.contains(y.getUUID()) && owner.family().headcount().perceivesNow(y)).toList();
+            var idle = waited.get().stream().filter(y -> !coming.contains(y.getUUID())).toList();
             coming.clear();
             var silent = idle.stream().filter(this::callable).min(Comparator.comparingDouble(owner::distanceToSqr)).orElse(null);
             if (silent != null) return call(silent, waited);
@@ -567,6 +593,7 @@ final class SetOut implements Intent {
     /** Too far from any water to set a hat down: walk to the nearest bank edge that carries one (the young follow her there), then
      *  set out from it. */
     private List<Supplier<Step>> toShore(Waters.Edge shore) {
+        moveOn();
         var stand = shore.stand(owner.getBbWidth());
         int suppressed = GameplayLog.admit(owner, "aquatic", "set_out.far_shore", 200);
         if (suppressed >= 0) GameplayLog.limitedEvent(owner, "aquatic", suppressed,
@@ -652,15 +679,18 @@ final class SetOut implements Intent {
         called = id;
         owner.family().beginBeckon(id);
         return new Step.Wait(() -> {
-            if (owner.family().beckonAnswered(id)) coming.add(id);
+            if (owner.family().beckonAnswered(id)) {
+                coming.add(id);
+                // it sets off from wherever it had strayed to
+                nearest.remove(id);
+            }
             return (coming.contains(id) || !waited.get().contains(child) || !owner.family().beckon(id)) && endCall();
         }, DEADLINE, Behaviors.BOAT_CALL);
     }
 
     /** A young of hers she can call now: hers to call, not called yet this setting out, and within earshot. */
     private boolean callable(YukkuriEntity y) {
-        return !callTried.contains(y.getUUID()) && owner.family().headcount().perceivesNow(y)
-                && y.isAlive() && !y.isPassenger() && !y.isInWaterOrBubble()
+        return !callTried.contains(y.getUUID()) && y.isAlive() && !y.isPassenger() && !y.isInWaterOrBubble()
                 && y.childhood().shouldStayWithParents() && owner.life().canRecognize(y)
                 && owner.distanceToSqr(y) <= 24 * 24;
     }

@@ -1060,6 +1060,12 @@ def _left_ashore_sever(window):
             for start in re.finditer(r'\[intent\][^\n]*uuid=' + owner + r' [^\n]*start id=set_out [^\n]*?hunger=(\d+) land_food=(\w+)', window):
                 if start[1] == '0' or start[2] == 'true':
                     return f'{parent}: set out for leisure though her hull cannot take both children'
+            sailed = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out complete ', window)
+            back = sailed and re.search(r'\[intent\][^\n]*uuid=' + owner + r' [^\n]* end id=come_ashore result=DONE', window[sailed.end():])
+            for kid in (_uuid_text(sid, parent + '2'), big):
+                if not back and not re.search(r'uuid=' + owner + r' [^\n]* (?:social contact ended target=' + kid + r' greeted=true|child search reunited child=' + kid
+                                              + r'|carry pickup [^\n]*child=' + kid + r')\b', window):
+                    return f'{parent}: neither did anything with {kid} ashore nor came back from the water'
             continue
         lefts = [(m.start(), int(m[1]), int(m[2])) for m in re.finditer(fam + r'overload left ashore child=' + big + r' count=(\d+) limit=(\d+)', window)]
         if not lefts:
@@ -1295,7 +1301,7 @@ def _stopped_by_her_count(window, mother, departure):
     stood = window[departure.end():end.start()]
     if re.search(rf'\[action\][^\n]*uuid={mother} [^\n]* start id=(?!await\b|face\b)|uuid={mother} [^\n]* mount host=', stood):
         return False
-    return re.search(rf'\[intent\][^\n]*uuid={mother} [^\n]* start id=count_young\b', stood) is not None
+    return re.search(rf'uuid={mother} [^\n]* headcount tally [^\n]*basis=departure\b[^\n]*\n(?:[^\n]*\n)*?[^\n]*\[intent\][^\n]*uuid={mother} [^\n]* start id=count_young\b', stood) is not None
 
 
 def shore_birth_result(window):

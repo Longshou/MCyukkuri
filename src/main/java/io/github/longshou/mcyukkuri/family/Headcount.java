@@ -286,7 +286,7 @@ public final class Headcount {
     /** The same count as she makes it, with its log line. */
     public Due atDeparture() {
         var t = tally();
-        GameplayLog.event(body(), "family", "headcount tally expected={} perceived={} cap={} exact={}",
+        GameplayLog.event(body(), "family", "headcount tally expected={} perceived={} cap={} exact={} basis=departure",
                 t.expected(), t.perceived(), t.cap(), HeadcountMath.exact(t.expected(), t.cap()));
         return gap(t, Basis.DEPARTURE);
     }
@@ -376,8 +376,19 @@ public final class Headcount {
     }
 
     /** The young she calls in to her: in view now, or still remembered near (trailing behind her back, past a wall). */
-    public List<YukkuriEntity> withinCall() {
+    List<YukkuriEntity> withinCall() {
         return loaded(id -> memory().current(id) || assess(id).protectedNear());
+    }
+
+    /** The young she has with her, by what she saw or heard of them lately (one trailing behind her back too): none that is at home
+     *  while she is out, exploring or left for good. One she left to come back for is with her again once she is back beside it. */
+    public List<YukkuriEntity> company() {
+        return withinCall().stream().filter(y -> {
+            var id = y.getUUID();
+            var account = account(id);
+            return account == Account.NONE && (assess(id).near() || !memory().entry(id).observation().home())
+                    || account == Account.LEFT_RETURN && !away(id, episode(id));
+        }).toList();
     }
 
     public void tellStay(UUID id, BlockPos at) {
