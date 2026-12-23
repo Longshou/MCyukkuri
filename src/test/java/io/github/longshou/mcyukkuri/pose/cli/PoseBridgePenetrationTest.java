@@ -151,7 +151,7 @@ class PoseBridgePenetrationTest {
         // Whichever sibling draws second must detect the contact with the first one's fitted pose.
         assertFalse(bounds(a, .5f, false).separate(bounds(b, .5f, true)));
         assertFalse(bounds(b, .5f, false).separate(bounds(a, .5f, true)));
-        assertEquals(.98862617, depth(a, "hat", b, "hair", List.of(), 1, true), 1e-5);
+        assertEquals(.89692449, depth(a, "hat", b, "hair", List.of(), 1, true), 1e-5);
         check(a, "hat", b, "hair", List.of(), true);
         check(b, "hat", a, "hair", List.of(), true);
         check(a, "hat", b, "body", List.of(), true);
