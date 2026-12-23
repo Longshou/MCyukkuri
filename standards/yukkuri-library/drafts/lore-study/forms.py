@@ -126,10 +126,11 @@ def block_band(s, slots, path, cloth, weight, lift=.10, thick=.34):
     s.put(slots,s.loft(rings,pixels),weight)
 
 
-def over_the_ears(path):
+def over_the_ears(path, back=0):
     """The same band, its last three stations drawn out over the fringe and down behind the side locks."""
     ends = [((4.95,8.80,-4.40),(5.70,9.00,-3.38),(.52,.68,-.50)),((5.92,7.95,-4.22),(6.25,8.05,-3.18),(.88,.20,-.42)),
             ((6.15,6.80,-4.00),(6.35,6.80,-2.95),(.96,0,-.28))]
+    ends = [((f[0],f[1],f[2]+back),(b[0],b[1],b[2]+back),n) for f,b,n in ends]
     left = [tuple((-p[0],*p[1:]) for p in e) for e in ends[::-1]]
     return left+list(path[3:-3])+ends
 
@@ -480,45 +481,70 @@ def pleats(path, step=.36):
 def alice(s, mount):
     """Fringe parted over the nose, round bob that turns in at the chin, red band with a white
     frill on both edges (hakkei 7607, 7038; M03-011)."""
-    dome(s,['alice_hair_cap_left','alice_hair_cap_right','alice_hair_crown'],3.6)
-    # Pointed locks fall away from the parting on both sides; the middle one hangs between the eyes.
-    locks = [(-5.72,.94,5.35,-.30,-4.70),(-3.98,.98,6.15,-.34,-5.02),(-2.12,1.02,6.62,-.40,-5.20),(-.10,1.06,5.50,.10,-5.34),
-             (2.00,1.04,6.72,.42,-5.20),(3.94,.98,6.08,.34,-5.02),(5.72,.94,5.35,.30,-4.70)]
-    for i,(x,w,y,out,z) in enumerate(locks):
-        rows = [(y,x+out*1.5,z+.05,w*.10,.22),(y+.50,x+out*1.05,z,w*.40,.36),(y+1.05,x+out*.6,z-.02,w*.74,.46),(7.95,x+out*.1,z,w*1.0,.52),
-                (8.5,x*.985,z+.16,w*1.02,.56),(9.1,x*.955,z+.48,w,.56),(9.6,x*.89,z+1.0,w*.92,.52)]
-        s.put(['alice_bang_%d'%i,'alice_bang_tip_%d'%i,'alice_bang_point_%d'%i],s.lock(rows,s.hair(i,3.7 if i%2 else 3.3,.8),(.86,.62)))
-    s.put('alice_bang_centre_point',s.lock([(7.30,0,-4.70,5.3,.30),(8.2,0,-4.68,5.2,.34),(9.0,0,-4.30,4.6,.34)],s.hair(0,1.2,0)))
-    hang = [(0,.82,.22,.28),(.60,.42,.56,.42),(1.4,.04,.86,.56),(2.6,-.26,1.02,.66),(4.1,-.28,1.04,.74),(5.7,.02,1.02,.80),
-            (7.0,.62,.99,.84),(7.9,1.40,.95,.86),(8.35,1.95,.92,.84)]
-    def fall(t,half,k):
-        y,sink = (1.62,.12) if k%2 else (1.28,0)
-        return bob_lock(s,t,half,[(y+h*(9.62-y)/8.35,inset+sink,*rest) for h,inset,*rest in hang],s.hair(k,3.2,.8),(.84,.66))
+    pointed = [(.30,3,2),(.35,2,1),(.40,1,0)]
+    crown(s,['alice_hair_cap_left','alice_hair_cap_right','alice_hair_crown'],
+          [(-5.02,.88,9.92,4.6,pointed),(-3.42,.86,10.40,3.9,[(.30,2,3),(.35,1,2),(.40,0,1)]),(-1.72,.88,10.72,4.9,pointed),(.02,.88,10.80,4.0,[(.35,2,2),(.40,1,1)]),
+           (1.76,.88,10.72,4.8,[(.30,2,3),(.35,1,2),(.40,0,1)]),(3.44,.86,10.40,4.1,pointed),(5.02,.88,9.92,4.5,[(.30,2,3),(.35,1,2),(.40,0,1)]),
+           (-2.58,.58,10.86,-6.6,[(.30,1,2),(.30,0,1)]),(-.86,.60,11.02,-5.6,[(.30,2,1),(.30,1,0)]),(.92,.58,11.04,-7.0,[(.30,1,2),(.30,0,1)]),(2.62,.60,10.84,-6.0,[(.30,2,1),(.30,1,0)])],3)
+    # Pointed locks fall away from the parting on both sides; the middle one hangs between the eyes. They stand off
+    # the forehead by their whole depth, and the dark lining looks out between their tips as their shadow.
+    s.put('alice_bang_centre_point',s.loft(s.rings([(6.75,0,-4.66,5.0,.34),(8.1,0,-4.66,5.0,.36),(9.0,0,-4.30,4.6,.34)],octagon()),s.cell(s.ramp(0))))
+    root = lambda x:along([(0,9.58),(1.4,9.58),(3.8,9.15),(4.9,8.72),(5.6,8.30)],abs(x))[0]
+    front = lambda out,x:[(5.0,out-.10,1),(6.4,out,1),(root(x)-1.25,out-.06,1),(root(x)-.6,out-.40,.99),(root(x),out-.95,.95)]
+    def tip(x, k):
+        rows = ([(.35,1,5),(.35,1,4),(.40,0,3),(.35,0,1)],[(.30,1,4),(.40,0,3),(.35,0,1)])[k%2]
+        return [(h,b,a) if x>0 else (h,a,b) for h,a,b in rows]
+    locks = [(-5.42,.80,5.05,5.20),(-3.92,.92,6.05,5.56),(-2.14,.98,6.50,5.76),(-.06,1.06,5.45,5.96),(2.02,.98,6.60,5.76),(3.84,.92,5.95,5.56),(5.42,.80,5.05,5.20)]
+    over_it = [(-4.72,.50,6.55),(-3.02,.46,7.15),(-1.22,.52,6.95),(1.14,.52,7.25),(2.96,.48,6.95),(4.66,.50,6.70),None]
+    for i,(x,w,y,out) in enumerate(locks):
+        cuts = tip(x,i) if i!=3 else [(.35,3,3),(.35,2,3),(.40,1,2),(.40,0,1)]
+        s.put(['alice_bang_%d'%i,'alice_bang_tip_%d'%i],s.block(stepped(y,x,w,cuts,front(out,x),.90),ahead,i,3,glint=8.3))
+        name = 'alice_bang_point_%d'%i
+        if over_it[i]:
+            u,half,y = over_it[i]
+            lie = along([(0,6.0),(1.2,5.94),(3,5.72),(4.7,5.44)],abs(u))[0]+.16
+            s.put(name,s.block(stepped(y,u,half,[(.30,1,2),(.30,0,1)] if u<0 else [(.30,2,1),(.30,1,0)],front(lie,u),.5),ahead,i+1,4,glint=8.3))
+        else:
+            s.study.parts[name],s.finish[name] = [],'mesh'
+    # A round bob: it swells at the ears and turns in at the hem, every lock ends in a point.
+    fall = [(1.0,-.62,1),(1.9,-.28,1),(3.2,.02,1),(5.0,.04,1),(6.5,-.22,1),(7.5,-.62,1),(8.4,-1.25,.97),(9.0,-1.85,.93),(9.3,-2.25,.90)]
+    lower = [[(.30,3,3),(.35,2,2),(.40,1,1)],[(.30,2,4),(.40,1,3),(.35,0,1)],[(.35,3,2),(.35,2,1),(.30,1,1)],[(.30,4,2),(.40,3,1),(.35,1,0)]]
+    upper = [[(.30,3,1),(.35,2,0),(.30,1,0)],[(.35,1,3),(.35,0,2)],[(.30,2,2),(.35,1,1)]]
+    long = lambda t,half,end,k:hanging(s,t,half,end,k,lower,fall,shade=4.6)
+    short = lambda t,half,end,k:hanging(s,t,half,end,k,upper,fall,.62,.30,3,1,glint=7.0)
     for sign,side in ((-1,'left'),(1,'right')):
-        rows = [(1.12,sign*5.95,-3.55,.22,.26),(1.62,sign*6.32,-3.55,.44,.52),(2.5,sign*6.78,-3.50,.66,.80),(4.0,sign*7.08,-3.45,.80,.96),
-                (5.8,sign*6.98,-3.40,.86,1.0),(7.3,sign*6.52,-3.30,.88,.96),(8.4,sign*5.90,-3.05,.86,.90),(9.2,sign*5.05,-2.80,.74,.80)]
+        # The lock before the ear comes from behind the band, falls over its end, swells and turns in to the chin.
+        line = [((5.10,9.70,-2.45),(.5,.86,0)),((6.35,8.95,-3.05),(.82,.57,0)),((7.12,7.60,-3.55),(.98,.2,0)),((7.50,5.40,-3.62),(1,0,0)),
+                ((7.42,3.60,-3.62),(1,-.05,0)),((6.98,2.10,-3.66),(.96,-.28,0)),((6.45,1.05,-3.72),(.92,-.38,0))]
+        place,way = swept([((sign*p[0],*p[1:]),(sign*n[0],*n[1:])) for p,n in line])
+        at = lambda y:-way_down(place,way,y)
+        hang = [(-t,0,f) for t,f in zip(way,(.80,.96,1.04,1.06,1.04,1,1))][::-1]
+        tris = s.block(stepped(at(1.15),0,1.04,[(.35,1,5),(.35,1,4),(.40,0,3),(.40,0,1)],hang,1.40),place,5,3,sign,True,glint=at(6.4))
+        tris += s.block(stepped(at(3.40),.10,.66,[(.35,1,3),(.35,0,2),(.40,0,1)],[k for k in hang if k[0]<-.9]+[(-.8,0,.9)],.5,.24),place,2,4,sign,glint=at(7.0))
         s.put(['alice_hair_front_'+side,'alice_hair_front_strand_'+side,*['alice_hair_front_tip%d_%s'%(k,side) for k in range(4)]],
-              s.lock(rows,s.hair(5,3.5,.8),(.72,.72)),s.rig('alice_hair_front_'+side))
-        panels = []
-        for k,t in enumerate((8.75,10.72,12.69,14.66)):
-            panels += fall(sign*t,1.12,k)
+              tris,s.rig('alice_hair_front_'+side))
+        tris = []
+        for k,(t,y) in enumerate(((8.75,1.70),(10.72,2.10),(12.69,1.60),(14.66,2.00))):
+            tris += long(sign*t,1.02,y,k)
+        for k,(t,y) in enumerate(((7.05,4.05),(9.10,4.60),(11.05,3.70),(12.95,4.50),(14.75,3.90))[sign<0:]):
+            tris += short(sign*t,(.92,.88,.92,.88,.92)[k+(sign<0)],y,k)
         s.put(['alice_hair_side_'+side,*['alice_hair_side_swell%d_%s'%(k,side) for k in range(3)],
-               *['alice_hair_side_curl%d_%s'%(k,side) for k in range(3)]],panels)
+               *['alice_hair_side_curl%d_%s'%(k,side) for k in range(3)]],tris)
     lining(s,['alice_hair_back_left','alice_hair_back_right'])
-    for i in range(7):
-        s.put(['alice_hair_back_lock_%d'%i,'alice_hair_back_hem_%d'%i,'alice_hair_back_tip_%d'%i],fall((i-3)*2.25,1.26,i))
+    for i,y in enumerate((1.95,1.50,2.05,1.40,1.95,1.55,1.90)):
+        s.put(['alice_hair_back_lock_%d'%i,'alice_hair_back_hem_%d'%i,'alice_hair_back_tip_%d'%i],long((i-3)*2.25,1.16,y,i))
+    # The band runs over the head from ear to ear, both ends under the side locks, with a white frill on both edges.
     rig = s.rig('alice_band_red_1')
-    red = ('98222e','c8343f','e25d62')
+    red = ('7d1822','a02832','c8343f','dc5056','ee7a78','f6b0aa')
     white = ('cfd2dc','f1f2f6','ffffff')
-    path = band_path((1.00,.61),(.60,.42))
-    ribbon_band(s,[n for n in s.slots('alice_band_red_','alice_band_side_') if n!=mount['part'] and 'lace' not in n],path,red,rig)
-    plate(s,mount['part'],path,badge_point(s,mount),s.cell(red[1]))
+    path = over_the_ears(band_path((1.00,.62),(.60,.45)),.18)
+    block_band(s,[n for n in s.slots('alice_band_red_','alice_band_side_') if n!=mount['part'] and 'lace' not in n],path,red,rig)
+    plate(s,mount['part'],path,badge_point(s,mount),s.cell(red[2]))
     folds = pleats(path)
     lace = s.slots('alice_lace_','alice_band_white_','alice_band_side_lace_')
     half = len(lace)//2
-    # Whole pleats only as far as the band itself shows between the locks.
-    frill(s,lace[:half],folds[8:-8],0,white,rig,.62,.20,.20,.24,.20)
-    frill(s,lace[half:],folds[4:-4],1,white,rig,.66,.20,.24,.24,.34)
+    frill(s,lace[:half],folds,0,white,rig,.50,.16,.16,.22,.16)
+    frill(s,lace[half:],folds,1,white,rig,.54,.16,.20,.22,.24)
 
 
 # ---- Patchouli ------------------------------------------------------------
