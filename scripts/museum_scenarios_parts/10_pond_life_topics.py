@@ -1311,13 +1311,18 @@ _BOAT_SMOKE_FORBID = [r'\[hat\][^\n]* scenario afloat prepared [^\n]*owner_aboar
 
 
 def _boarding_other_parent(window, left, child, parents, newborns):
-    """One captain's manifest can close while a newborn is already boarding the other hull."""
+    """One captain's manifest can close while a newborn is already boarding the other hull, or asleep beside the other parent."""
     captain, tick = left.groups()
-    if captain not in parents or f'{child}=did_not_board' not in left[0]:
+    if captain not in parents:
         return False
     other = next(parent for parent in parents if parent != captain)
     before, after = window[:left.start()], window[left.end():]
     manifest = r' set_out complete hat=(\S+) aboard=\d+/\d+ children=\[([^\]\n]*)\]'
+    # A young that dozed off after the captain stepped aboard is not lifted in its sleep: the other parent takes it once it is awake.
+    if f'{child}=asleep' in left[0]:
+        return any(child in ride[2] for ride in re.finditer(rf'uuid={other} [^\n]*' + manifest, after))
+    if f'{child}=did_not_board' not in left[0]:
+        return False
     first = re.search(rf'uuid={captain} t={tick} [^\n]*' + manifest, before)
     second = re.search(rf'uuid={other} [^\n]*' + manifest, after)
     if not first or not second or first[1] == second[1]:
@@ -1418,17 +1423,16 @@ pond('birth_boat_missed', '临产划回岸边，放下孩子再生产', '临产�
      '随后按陆地接生帽／窝／地面规则分娩。'
      '初始两只子油都坐在帽檐上，随母船返岸时各自跳上岸。'
      '每只新生儿都应戴水生圆帽、在身体外出生并落在岸上；本窗口观察出生与留岸照护。幼体完成首餐、首便、能集合后才走普通亲子装载，全部新生儿上船才算出航完成。'
-     '双亲同时出航时，先走一方未载的幼体须已在登另一方的帽，且确实随船出发。',
+     '双亲同时出航时，先走一方未载的幼体须已在登另一方的帽，且确实随船出发；登船时睡着的幼体留给还在岸上的另一方，醒后随它出航。',
      '约 3–5 分钟（先水上生活，进入临产准备后返岸，留岸继续孕程）',
      [yk('marisa', bank_dx(0), 0, 'mother', aquatic=True, yaw=-90, lead=True, **pair_ready()),
       yk('marisa', bank_dx(4), 4, 'father', aquatic=True, yaw=-90, **pair_ready()),
       *[yk('marisa', bank_dx(dz), dz, name, stage=stage, aquatic=True,
            childhood=readiness, fam=_seat_family(size, nourishment, age), also=('crew',), label=label, **pair_ready())
         for name, dz, stage, size, nourishment, age, readiness, label in (
-            ('k1', 1, 'child', .35, 147000, 144000, CHILDHOOD_CRAWLING_READY, '较大的子油'),
-            # its own size's nourishment (84000, not the 0.35 body's 147000): else it grows to 0.35 on the first tick and the
-            # two young overload her hull, so the scene shows a random too_heavy capsize instead of the shore return. With k1
-            # the two weigh 0.80 of her hull's capacity, under its load warning (0.85), so she has no reason to unload them early.
+            # Each with its own size's nourishment, else it grows on the first tick. These two weigh about 0.55 of her hull's capacity
+            # and with both newborns 0.70, so the family still fits, under the load warning (0.85), after the meals of the scene.
+            ('k1', 1, 'child', .30, 126000, 144000, CHILDHOOD_CRAWLING_READY, '较大的子油'),
             ('k2', -1, 'child', .20, 84000, 144000, CHILDHOOD_HOPPING, '会跳的小子油'))],
       item('minecraft:apple', 8, bank_dx(0) - 2, 0),
       *pond_rim_seagrass(),

@@ -449,13 +449,12 @@ final class SetOut implements Intent {
             }
             var awaited = awaitedYoung(hat);
             // Never pull the hull out from under an awaited child already on its way aboard (walking to the stand or mid-hop):
-            // one bounded grace covers its active boarding approach.
+            // one bounded grace covers its approach, the turn at the brink between the walk and the hop included.
             if (awaited.stream().anyMatch(y -> boarding(y, hat))) {
                 if (boardingUntil == 0) boardingUntil = now + WAIT_YOUNG;
                 if (now < boardingUntil) {
                     long left = Math.max(1, boardingUntil - now);
                     return List.of(() -> new Step.Wait(() -> satisfied() || !dependentAshore(hat).isEmpty()
-                            || awaitedYoung(hat).stream().noneMatch(y -> boarding(y, hat))
                             || owner.level().getGameTime() >= boardingUntil, (int) left + 20, Behaviors.BOAT_DRIFT));
                 }
             }

@@ -263,8 +263,9 @@ public final class Kindness {
             case RECEIVE -> 56 + .2 * giver.life().personality().attachment();
         };
         return Desire.offer("kindness", keyKind.name().toLowerCase(java.util.Locale.ROOT), peer.getUUID(),
-                // A young that is being taken in drops its practice or its way home and waits for the meeting.
-                pressure, giver.distanceTo(peer), kind == Act.RECEIVE && of(peer).act == Act.ADOPT ? Tier.URGENT : Tier.ORDINARY,
+                // A hungry one that sees a bite brought to it, or a young that is being taken in, drops its practice or its way
+                // home and waits for the meeting.
+                pressure, giver.distanceTo(peer), kind == Act.RECEIVE && of(peer).act != Act.COMPANY ? Tier.URGENT : Tier.ORDINARY,
                 () -> List.of(giver.blockPosition(), peer.blockPosition(), giver.getBbWidth(), peer.getBbWidth()),
                 () -> "care=" + care);
     }
@@ -290,7 +291,9 @@ public final class Kindness {
 
     private boolean invitedBy(YukkuriEntity visitor) {
         var invitation = of(visitor);
-        return (invitation.act == Act.COMPANY || invitation.act == Act.ADOPT) && invitation.guest == giver && invitation.running && !invitation.finished
+        // The way to the store is not for the guest to see: a bite is on offer from the moment it is in her mouth.
+        return invitation.act != null && invitation.act != Act.RECEIVE && invitation.pile == null && invitation.guest == giver
+                && invitation.running && !invitation.finished
                 && invitation.carton == null && visitor.isAlive() && giver.hasLineOfSight(visitor);
     }
 
@@ -304,7 +307,7 @@ public final class Kindness {
             } else {
                 if (!offerTo(target, request)) return false;
                 if (act == Act.BITE) pile = source(guest);
-                if (act == Act.COMPANY || act == Act.ADOPT) guest.drive().urgent();
+                else guest.drive().urgent();
             }
         }
         committedAct = act;
@@ -390,8 +393,10 @@ public final class Kindness {
             if (!hasFood(pile, guest) || !giver.component(YukkuriComponents.MOUTH).freeForExternalWork()) { finished = true; return; }
             if (pileContact.tick(pile)) {
                 var food = pile.take(item -> suitable(guest, item));
-                if (!food.isEmpty()) giver.component(YukkuriComponents.MOUTH).set(Purpose.KINDNESS, food);
-                else finished = true;
+                if (!food.isEmpty()) {
+                    giver.component(YukkuriComponents.MOUTH).set(Purpose.KINDNESS, food);
+                    guest.drive().urgent();
+                } else finished = true;
                 pile = null;
             }
             return;
