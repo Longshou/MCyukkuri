@@ -341,7 +341,10 @@ public final class ScenarioCommands {
                 .then(Commands.literal("shop_rental_click").requires(source -> source.hasPermission(2))
                         .then(Commands.argument("staff", EntityArgument.entity()).executes(ScenarioCommands::shopRentalClick)))
                 .then(Commands.literal("badge_lesson_click").requires(source -> source.hasPermission(2))
-                        .then(Commands.argument("target", EntityArgument.entity()).executes(ScenarioCommands::badgeLessonClick)))
+                        .then(Commands.argument("target", EntityArgument.entity())
+                                .executes(c -> badgeButtonClick(c, BadgeMenu.ButtonId.LESSON_START))
+                                .then(Commands.argument("button", IntegerArgumentType.integer(0))
+                                        .executes(c -> badgeButtonClick(c, IntegerArgumentType.getInteger(c, "button"))))))
                 .then(Commands.literal("exam_counter").requires(source -> source.hasPermission(2))
                         .then(Commands.literal("open").then(Commands.argument("staff", EntityArgument.entity())
                                 .executes(c -> examCounterOpen(c, EntityArgument.getEntity(c, "staff")))))
@@ -809,13 +812,13 @@ public final class ScenarioCommands {
         return menu.clickMenuButton(player, ShopMenu.ButtonId.RENT_TAB) && menu.clickMenuButton(player, ShopMenu.ButtonId.RENT) ? 1 : 0;
     }
 
-    private static int badgeLessonClick(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+    private static int badgeButtonClick(CommandContext<CommandSourceStack> c, int button) throws CommandSyntaxException {
         var level = c.getSource().getLevel();
         if (c.getSource().getEntity() != null || !(level.getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)
                 || !(EntityArgument.getEntity(c, "target") instanceof YukkuriEntity pet)) return 0;
-        // FakePlayer cannot open a network menu. Use the handbook's server container and its wait-lesson button.
+        // FakePlayer cannot open a network menu: a button of the handbook's server container.
         var menu = new BadgeMenu(0, player.getInventory(), pet.getId());
-        return menu.clickMenuButton(player, BadgeMenu.ButtonId.LESSON_START) ? 1 : 0;
+        return menu.clickMenuButton(player, button) ? 1 : 0;
     }
 
     private static int examCounterOpen(CommandContext<CommandSourceStack> c, Entity target) {

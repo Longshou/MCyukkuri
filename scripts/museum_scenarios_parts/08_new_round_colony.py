@@ -1603,33 +1603,25 @@ _flight_scene(_flight_hat, 'marisa', '捕食种靠近，魔理沙把赤油抱上
     note='帽檐路线：辫子托上帽檐（一只约 4.5 秒）后同样不减速地跑向下一只，抱齐后直奔窝口放下；俯冲落在抬升途中时，没抱上的一只自己走回或亲油二趟接回。', pred_z=21)
 
 # ====================================================================================================== which concern each scenario answers
-# Fresh NPC UUID on every start: confirmed death records are intentionally never reset by scene cleanup.
-_custody_lines = [human('caretaker_brother', 0, -3, 'custody_owner', 1, label='NPC主人')]
-for _kind, _dx, _role, _name, _label in (
-        ('reimu', -6, 'companion', 'custody_pet', '带章宠物'),
-        ('marisa', -3, 'stock', 'custody_stock', '库存个体'),
-        ('chen', 3, 'lost', 'custody_lost', '可先装篮'),
-        ('reimu', 6, 'companion', 'custody_buyer', '已归玩家')):
-    _commerce = f'Use:"{_role}",OwnerKind:"npc"'
-    if _role == 'stock':
-        _commerce += ',ForSaleSince:1L,StaleCuts:1,ShopCandidate:1b'
-    _custody_lines += [yk(_kind, _dx, 2, _name, label=_label, grade=1 if _role in ('companion', 'lost') else None,
-                          lead=_name == 'custody_pet', extra='NeoForgeData:{HumanCommerce:{' + _commerce + '}}'),
+# Fresh NPC UUID on every start: confirmed death records are intentionally never reset by scene cleanup. He is hurt already: one blow ends him.
+_custody_lines = [human('caretaker_brother', 0, -3, 'custody_owner', 1, label='NPC主人')[:-1] + ',Health:6f}']
+for _kind, _dx, _role, _name, _label in (('reimu', -2, 'companion', 'custody_pet', '他的宠物'), ('marisa', 2, 'stock', 'custody_stock', '他要卖的')):
+    _commerce = f'Use:"{_role}",OwnerKind:"npc"' + (',ForSaleSince:1L,StaleCuts:1,ShopCandidate:1b' if _role == 'stock' else '')
+    _custody_lines += [yk(_kind, _dx, 1, _name, label=_label, grade=1 if _role == 'companion' else None, lead=_name == 'custody_pet',
+                          extra='NeoForgeData:{HumanCommerce:{' + _commerce + '}}'),
                        f'data modify entity {sel(_name)} {OWNED}.Owner set from entity {sel("custody_owner")} UUID']
-_custody_lines += [*own('custody_buyer'),
-                  f'yukkuri status relate {sel("custody_pet")} {sel("custody_owner")} 30',
-                  yk('marisa', 9, 2, 'custody_unknown', label='UNKNOWN旧档',
-                     extra='NeoForgeData:{HumanCommerce:{Owner:' + uuid_nbt(uid('custody_death', 'unseen_owner')) + ',Use:"future_use"}}')]
+_custody_lines.append(f'yukkuri status relate {sel("custody_pet")} {sel("custody_owner")} 30')
 add('custody_death', 'town', 'NPC主人死了，宠物库存无主', 'NPC主人死了，宠物库存无主',
-    '先用篮子装“可先装篮”，再手动杀死NPC主人：现场宠物和库存转无主，玩家个体与UNKNOWN旧档保留归属。放出篮中个体，徽章仍保留',
-    '死亡后或从篮中放出时', _custody_lines, env=DAY, vantage=(0, 14), note=NEW,
-    give=['mcyukkuri:yukkuri_carrier 2', 'mcyukkuri:sleep_spray 2', 'minecraft:emerald 16'],
-    reads=[('读宠物归属', f'data get entity {sel("custody_pet")} NeoForgeData.HumanCommerce'),
-           ('读玩家归属', f'data get entity {sel("custody_buyer")} NeoForgeData.HumanCommerce'),
-           ('读旧档归属', f'data get entity {sel("custody_unknown")} NeoForgeData.HumanCommerce')],
-    smoke=dict(ticks=180, commands=[(60, f'kill {sel("custody_owner")}')],
-               expect=[r'\[custody\] reimu[^\n]*owner death cleanup completed formerOwner=[a-f0-9-]+',
-                       r'\[custody\] marisa[^\n]*owner death cleanup completed formerOwner=[a-f0-9-]+'],
+    '打倒「NPC主人」。他的宠物和他要卖的那只亲眼看见，当场哭起来；从此它们没有主人，谁都可以收养。',
+    '打倒他后几秒内', _custody_lines, env=DAY, vantage=(0, 9), give=['minecraft:iron_sword'],
+    reads=[('读宠物归属', f'data get entity {sel("custody_pet")} NeoForgeData.HumanCommerce')],
+    smoke=dict(ticks=260, commands=[
+        (10, 'yukkuri scenario tool_operator enter'),
+        (59, f'execute at {sel("custody_owner")} positioned ~ ~ ~-2 run yukkuri scenario tool_operator move'),
+        (60, f'damage {sel("custody_owner")} 6 minecraft:player_attack by {OPERATOR}'),
+        (240, 'yukkuri scenario tool_operator leave')],
+               expect=[rf'\[custody\] {_kind}[^\n]*{_row}' for _kind in ('reimu', 'marisa')
+                       for _row in ('owner death cleanup completed formerOwner=[a-f0-9-]+', 'keeper grieved owner=')],
                forbid=[r'\[body\][^\n]* invariant\b']))
 
 # The three stand on an arc in front of the arrival point (vantage below): nine to ten blocks from it and at least eight apart, so a peer

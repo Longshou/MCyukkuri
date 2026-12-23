@@ -145,8 +145,8 @@ add('resident_house_lint', 'house', '居民在家留下絮尘，家油叼絮筑�
 
 # ====================================================================================================== town
 add('social_identity', 'town', '宠物、流浪与野生四类对照', '宠物、流浪与野生四类对照',
-    '四角分别是玩家的宠物、胆大的饥饿流浪油、胆小的聚落成员、胆大的独居野生油。空手站定，转身观察迎人、辱骂索食、退避与停看。',
-    '站在四只之间，等它们自己选', [
+    '你站在四只中间：前面是饿着肚子、胆子大的流浪魔理沙和胆小的野生帕秋莉，背后是你自己的灵梦和胆大的野生橙。谁也不用你招呼，它们各自拿主意怎么对你。',
+    '约 10 秒', [
     *shed(-4, -7), *shed(-4, 7, half=1),
     # Headless observers are markers. Give the shy pair a stationary stranger in view.
     'execute if entity @s[type=minecraft:marker] run ' + human('caretaker_sister', 0, 0, 'identity_listener', 0)[:-1] + ',NoAI:1b}',
@@ -156,13 +156,11 @@ add('social_identity', 'town', '宠物、流浪与野生四类对照', '宠物�
     yk('marisa', -4, 4, 'identity_stray', label='魔理沙', nutrition=38, social_wait=0,
        boldness=95, friendliness=40, self_control=40,
        extra='YukkuriPet:{TownRoots:1b}'),
-    yk('patchouli', 4, -4, 'identity_settlement', label='帕秋莉', social_wait=0, boldness=40),
+    yk('patchouli', 4, 4, 'identity_settlement', label='帕秋莉', social_wait=0, boldness=40),
     f'yukkuri scenario community {sel("identity_settlement")} {sel("identity_settlement")}',
-    yk('chen', 4, 4, 'identity_family', label='橙', social_wait=0, boldness=95)],
+    yk('chen', 4, -4, 'identity_family', label='橙', social_wait=0, boldness=95)],
     env=DAY, vantage=(0, 0),
     late=[home('identity_pet', -4, -7), home('identity_stray', -4, 7)],
-    give=['mcyukkuri:field_notebook', 'minecraft:apple 4'],
-    note='魔理沙开口后可直接喂，或按互动键开轮盘，在「问话」中选「拒绝请求」。也可走开，等它停止请求。清场重开后可手持苹果走近，对照诱食接手。提高信任后还可收养魔理沙，或用轮盘「打理与名分」对灵梦选择「弃养」。',
     reads=[('读四只的身份', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..24]'),
            ('读魔理沙的自尊与关系', f'yukkuri status {sel("identity_stray")} raw')])
 
@@ -313,28 +311,28 @@ add('training_study', 'town', '宠物数苹果', '宠物数苹果',
         item('minecraft:apple', 3, 6, 2, 'hopper_apples', dy=.1),
         yk('marisa', 5, 0, 'counter', nutrition=96, social_wait=0, lead=True, intelligence=90, self_control=86,
            skills={'counting': 8}, cap=3), *own('counter')],
-    env=DAY, vantage=(5, 8), give=['mcyukkuri:field_notebook', 'mcyukkuri:badge_handbook'],
+    env=DAY, vantage=(5, 8),
     reads=[('读数数技能', f'data get entity {sel("counter")} YukkuriSkills'),
            ('读养育经历', f'data get entity {sel("counter")} YukkuriLife.Personality')])
 
 add('skills_magnifier', 'town', '望远镜看技能行', '望远镜看技能行',
-    '依次用望远镜看三只宠物。灵梦有等待★和如厕✓，魔理沙能数到六所以有数数✓，橙尚无技能。田野手册的技能页会写明等级和数数上限。',
+    '用望远镜依次看三只宠物，屏幕下方的「技能」一行写着它会什么、练到什么程度：· 刚会，✓ 熟练，★ 精通。',
     '随时', [
         yk('reimu', -3, 0, 'trained', stage='child', label='等待和如厕', skills={'wait': 9, 'toilet': 5}, cap=2, lead=True), *own('trained'),
         yk('marisa', 0, 0, 'counting', stage='child', label='数到六', cap=6), *own('counting'),
         yk('chen', 3, 0, 'untrained', stage='child', label='尚无技能', cap=2), *own('untrained')],
-    env=DAY, vantage=(0, 6), give=['minecraft:spyglass', 'mcyukkuri:field_notebook'],
+    env=DAY, vantage=(0, 6), give=['minecraft:spyglass'],
     smoke=dict(ticks=100, expect=[], forbid=[r'\[body\][^\n]* invariant\b']),
     reads=[(f'读{name}', f'data get entity {sel(actor)} YukkuriSkills') for name, actor in (
         ('等待和如厕', 'trained'), ('数到六', 'counting'), ('尚无技能', 'untrained'))])
 
 add('skills_got_it', 'town', '如厕后学会了', '如厕后学会了',
-    '灵梦离如厕二级还差一点，有便意，旁边就是沙厕。等它自己用完沙厕，留意欢跳、闪光、台词和操作栏提示，再用田野手册查看学会记录。',
+    '灵梦离如厕二级还差一点，有便意，旁边就是沙厕。它自己去用，用完就学会了：蹦起来、闪光、喊一句。',
     '约 10 秒', [
         block(0, 0, 0, 'mcyukkuri:yukkuri_toilet'),
         yk('reimu', 0, 2, 'learner', uuid=uid('skills_got_it', 'learner'), bladder=80, self_control=100, lead=True,
            skills={'toilet': 4}), *own('learner')],
-    env=DAY, vantage=(0, 5), give=['mcyukkuri:field_notebook', 'minecraft:spyglass'],
+    env=DAY, vantage=(0, 5), give=['minecraft:spyglass'],
     reads=[('读如厕技能', f'data get entity {sel("learner")} YukkuriSkills')],
     smoke=dict(ticks=320, expect=[r'\[needs\][^\n]* relieved source=facility',
                                   r'\[skill\][^\n]* learned ability=TOILET grade=2 source=daily'],
@@ -352,6 +350,8 @@ _rule_court = [
     *(box(-5, 0, z, 5, 0, z, 'minecraft:oak_fence[east=true,west=true]') for z in (-7, 5)),
     *(box(x, 0, -6, x, 0, 4, 'minecraft:oak_fence[north=true,south=true]') for x in (-5, 5)),
     block(0, 0, 5, 'minecraft:oak_fence_gate[facing=south]'), *shed(0, -4)]
+# The visitor stands at the gate and looks north; north of the nest he would land on its roof.
+_YARD_VIEW = (0, 4, 180, 20)
 
 
 def _owner_assign(*names):
@@ -584,7 +584,7 @@ for _sid, _title, _hint, _control in (
         *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, self_control=_control, boldness=85, extra=_RESTLESS),
         *own('rule_pet'), home('rule_pet', 0, -4), *_extra_actors],
         # A held song is worth a look of its own, so its turns are further apart.
-        late=_keeps_wanting('rule_pet', 100 if _sid == 'rule_song_sneak' else 200), env=DAY, vantage=(0, 4),
+        late=_keeps_wanting('rule_pet', 100 if _sid == 'rule_song_sneak' else 200), env=DAY, vantage=_YARD_VIEW,
         smoke=_sneak_smoke if _sid == 'rule_song_sneak' else _hold_smoke)
 
 def _behind_sneak_verify(window):
@@ -747,7 +747,7 @@ add('rule_ask_innocent', 'town', '盘问清白的宠物', '盘问清白的宠物
     '约 30 秒', [
         *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, boldness=70, intelligence=70,
                           extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:2400}'),
-        *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 4),
+        *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=_YARD_VIEW,
     smoke=dict(ticks=560, commands=_rule_innocent, verify=_innocent_questions, verify_trace=True,
                expect=[r'\[rules\][^\n]*questioned kind=ASK_GOOD state=NONE', r'\[rules\][^\n]*questioned kind=QUESTION state=NONE'],
                forbid=[r'penance begin', r'\[rules\][^\n]*caught rule=', r'disqualified cause=']))
@@ -827,7 +827,7 @@ add('rule_song_interrupt', 'town', '禁止唱歌：唱到一半被训斥', '禁�
     '给灵梦勾上「不准唱歌」，走出它的视线。它偷唱时从背后走近，趁它没唱完点「训斥」：歌立刻断，它吓一跳，认错挨罚。',
     '约 1～2 分钟', [
         *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, self_control=20, boldness=85, extra=_RESTLESS),
-        *own('rule_pet'), home('rule_pet', 0, -4)], late=_keeps_wanting('rule_pet', 100), env=DAY, vantage=(0, 4),
+        *own('rule_pet'), home('rule_pet', 0, -4)], late=_keeps_wanting('rule_pet', 100), env=DAY, vantage=_YARD_VIEW,
     smoke=dict(ticks=4000, commands=_rule_interrupt, verify=_song_interrupt, verify_trace=True,
                forbid=[r'penance abandoned', r'caught rule=no_singing evidence=sight'],
                expect=[r'\[rules\][^\n]*owner evidence kind=SAW_SECRET_ACT rule=no_singing', r'\[rules\][^\n]*secret act interrupted by=scold',
@@ -838,7 +838,7 @@ add('rule_eat_wait', 'town', '禁止擅自吃：守着食盆等主人点头', '�
         *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
         yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=40, self_control=95, boldness=10,
            skills={'wait': 9, 'food_guard': 9}), *own('rule_pet'), home('rule_pet', 0, -4)],
-    env=DAY, vantage=(0, 4), give=['minecraft:apple'],
+    env=DAY, vantage=_YARD_VIEW, give=['minecraft:apple'],
     smoke=dict(ticks=700, expect=[r'\[rules\][^\n]*permitted rule=no_eating_unasked', r'\[meal\][^\n]*swallowed item=minecraft:apple'],
                forbid=[r'\[rules\][^\n]*breach rule=no_eating_unasked'], verify=_permitted_meal,
                commands=_rule_owner(9) + [(15, 'item replace block ~ ~ ~2 container.0 with minecraft:apple 1')] +
@@ -930,7 +930,7 @@ add('rule_eat_caught', 'town', '禁止擅自吃：当场被抓', '禁止擅自�
         # Hungry enough that it seldom holds back, and not yet starving (from 10 on the rule no longer binds it).
         yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=24, self_control=20, boldness=50, attachment=80, intelligence=30),
         *own('rule_pet'), home('rule_pet', 0, -4)],
-    env=DAY, vantage=(0, 4), give=['minecraft:apple'],
+    env=DAY, vantage=_YARD_VIEW, give=['minecraft:apple'],
     smoke=dict(ticks=2400, commands=_eat_commands, verify=_eat_caught, verify_trace=True, forbid=[r'penance abandoned'],
                expect=[r'\[rules\][^\n]*breach rule=no_eating_unasked', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
 
@@ -942,7 +942,7 @@ add('rule_eat_struck', 'town', '禁止擅自吃：被抓后挨打', '禁止擅�
         yk('marisa', -2, 1, 'rule_bystander', label='旁观的胆小同伴', nutrition=85, self_control=75, boldness=15, attachment=70,
            extra='YukkuriDailyLife:{Boredom:0,Cooldown:2400}'),
         *own('rule_bystander'), home('rule_bystander', -2, 1)],
-    env=DAY, vantage=(0, 4), give=['minecraft:apple'],
+    env=DAY, vantage=_YARD_VIEW, give=['minecraft:apple'],
     smoke=dict(ticks=2400, commands=_eat_struck_commands(), verify=_eat_struck, verify_trace=True,
                forbid=[r'penance abandoned', r'\[threat\][^\n]*struck stance=(?!TAKEN)',
                r'\[home-claim\][^\n]*territory (?:offended|warn|puff) target=2d4c7192-2a6d-4da4-9f94-c82721b9de87'],
@@ -951,7 +951,9 @@ add('rule_eat_struck', 'town', '禁止擅自吃：被抓后挨打', '禁止擅�
 add('rule_yard', 'town', '禁止出院子：走到院边又回头', '不准出院子',
     '在互动轮盘中心的档案窗家规页勾选「不准出院子」。窝外八格是界线，看爱散步的魔理沙在边上张望，或趁主人转身时越界。', '约 1～2 分钟',
     [*shed(0, -4), yk('marisa', 0, 2, 'rule_pet', lead=True, self_control=85, boldness=80),
-     *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 6))
+     *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 6, 180, 20),
+    smoke=dict(ticks=2600, commands=[*_rule_owner(5, 200), (2550, 'yukkuri scenario tool_operator leave')],
+               expect=[r'\[rules\][^\n]*tempted rule=no_leaving_yard', r'\[rules\][^\n]*(?:hold reaction|breach) rule=no_leaving_yard']))
 
 
 def elopement_result(log, sid, prior_returns):
@@ -1191,7 +1193,7 @@ add(_counter_reissue, 'town', '在会馆柜台补发徽章，再给它别上', '
     '从柜台外侧右键姐姐，选灵梦并补发，再试旧铜章和新铜章。旧章保留在原处，只有新章能别回去。',
     '当面办理', [_COUNTER_HALL, counter_subject(_counter_reissue, 5), *own('pet'),
                 f'execute if entity @s[type=minecraft:player] run yukkuri scenario badge {_COUNTER_PET} bronze true'],
-    env=DAY, vantage=(-4, 0, 0, 0, 2), give=['minecraft:emerald'],
+    env=DAY, vantage=(-3, -2, 0, 10, 2), give=['minecraft:emerald'],
     reads=_CERTIFY_VIEW['reads'], smoke=counter_reissue_smoke())
 
 
@@ -1362,9 +1364,10 @@ add(_CONF, 'town', '没收自家宠物与流浪油的徽章', '没收自家宠�
         human('caretaker_sister', 1, -5, 'conf_keeper', 0, yaw=0, label='他人饲主')[:-1]
         + f',UUID:{uuid_nbt(uid(_CONF, "conf_keeper"))}}}',
         *(line for actor in _CONF_ACTORS for line in _conf_actor(*actor)),
+        *for_visitor([dread('conf_fearful', 50)]),
         yk('reimu', 1, -4, 'conf_other', uuid=uid(_CONF, 'conf_other'), label='他人的有效章宠物', grade=2, yaw=0),
         f'data modify entity {sel("conf_other")} {OWNED} set value {{Use:"companion",OwnerKind:"npc",Owner:{uuid_nbt(uid(_CONF, "conf_keeper"))}}}',
-    ], env=DAY, vantage=(-1, 0, -90, 14), give=['mcyukkuri:badge_handbook'],
+    ], env=DAY, vantage=(-5, 0, -90, 10), give=['mcyukkuri:badge_handbook'],
     reads=[(f'读{a[6]}', f'yukkuri status {sel(a[0])} raw') for a in _CONF_ACTORS]
     + [('读他人宠物', f'yukkuri status {sel("conf_other")} raw')])
 
@@ -1897,7 +1900,12 @@ add('pred_pets', 'town', '饿了的宠物捕食种：受训的忍住', '饿了�
     set_status('rem', 'needs.nutrition', 25), set_status('fla', 'needs.nutrition', 25),
     box(8, 0, -2, 12, 2, -2, 'minecraft:glass_pane'), box(8, 0, 2, 12, 2, 2, 'minecraft:glass_pane'),
     box(8, 0, -1, 8, 2, 1, 'minecraft:glass_pane'), box(12, 0, -1, 12, 2, 1, 'minecraft:glass_pane')],
-    give=['mcyukkuri:field_notebook 1'], vantage=(0, 12),
+    give=['mcyukkuri:badge_handbook'], vantage=(5, 9),
+    smoke=dict(ticks=600, commands=[
+        (100, 'yukkuri scenario tool_operator enter'), (101, f'yukkuri scenario owner_at {sel("rem")} watch'),
+        (110, f'execute at {sel("rem")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
+        (111, f'yukkuri scenario badge_lesson_click {sel("rem")} 11'), (580, 'yukkuri scenario tool_operator leave')],
+               expect=[r'\[speech\] remilia [^\n]*line event=predator_restrain ', r'\[predator\] remilia [^\n]*order accepted; player=\S+ order=PEACEFUL']),
     reads=[('读受训捕食者', f'yukkuri status {sel("rem")} raw'), ('读未训捕食者', f'yukkuri status {sel("fla")} raw')])
 
 add('transport', 'town', '装篮运输：三种容量', '装篮运输：三种容量',
@@ -1923,6 +1931,7 @@ add('basket_attitude', 'town', '运输篮：不同个体的抗拒', '运输篮�
                      friendliness=0, self_control=0, lead=True),
         street_stray('basket_attitude', 'reimu', 0, 0, 'basket_guarded', nutrition=70, boldness=0),
         street_stray('basket_attitude', 'reimu', 5, 0, 'basket_weary', nutrition=16, boldness=0),
+        *for_visitor([dread('basket_guarded', 60)]),
     ], give=['mcyukkuri:yukkuri_carrier', 'mcyukkuri:oil_grain_regular 6'], env=DAY, vantage=(0, 10),
     smoke=dict(ticks=180, forbid=[r'\[carrier\][^\n]* action=capture result=committed'], commands=[
         (50, 'yukkuri scenario basket plain'),
@@ -1946,15 +1955,21 @@ for _i, (_style, _label) in enumerate(_SWADDLE_LOOKS):
     _swaddle_wear += [f'data modify entity {sel(_pet)} YukkuriPet.Care merge value {{Swaddle:1b,SwaddleStyle:"{_style}"}}',
                       f'data modify entity {sel(_pet)} YukkuriPet.Care.WearOwner set from entity @s UUID']
 add('swaddle_worn', 'town', '八款布襁褓穿上并排，可亲手包', '八款布襁褓穿上并排，可亲手包',
-    '八只自家宠物赤油／子油（灵梦、魔理沙、爱丽丝轮流）已穿着八款襁褓并排站开，头顶名字是款式；最右一只赤油没包，右边木箱里有八款襁褓布，'
-    '手持右键它包上，按互动键开轮盘后选「取下襁褓布」，也可手持襁褓布潜行右键取回同款。看各款外观与图标同款、首字母款背后是本物种首字母、发辫尾巴在布外不穿模。'
-    '另给两块原色襁褓布和八种染料，在工作台用“襁褓布＋染料”合成改款',
+    '八只自家的赤油和子油排成两排，各穿一款襁褓，头顶写着款式；首字母款背后是它种族的首字母。最右边一只还没包，木箱里八款襁褓布各有一块；'
+    '原色的布加一种染料，在工作台上能改成别的款式。',
     '随意', [*_swaddle_pets, *_swaddle_wear,
              yk('reimu', -5, 0, 'swaddle_bare', stage='baby', grade=1, label='未包', nutrition=90, energy=100, hygiene=100), *own('swaddle_bare'),
              block(-7, 0, 3, f'minecraft:chest[facing=east]{{Items:[{_swaddle_chest}]}}')],
     give=['mcyukkuri:swaddle_cloth 2', 'minecraft:crafting_table 1',
           *[f'minecraft:{dye}_dye 1' for dye in ('white', 'pink', 'red', 'orange', 'light_blue', 'brown', 'blue', 'green')]],
-    reads=[(f'读{label}款襁褓', f'data get entity {sel("swaddle_" + style)} YukkuriPet.Care') for style, label in _SWADDLE_LOOKS], vantage=(0, 5))
+    reads=[(f'读{label}款襁褓', f'data get entity {sel("swaddle_" + style)} YukkuriPet.Care') for style, label in _SWADDLE_LOOKS], vantage=(0, 5),
+    smoke=dict(ticks=200, commands=[
+        (10, 'yukkuri scenario tool_operator enter'), (11, f'yukkuri scenario owner_at {sel("swaddle_bare")} watch'),
+        (39, f'execute at {sel("swaddle_bare")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
+        (40, f'item replace entity {OPERATOR} weapon.mainhand with mcyukkuri:swaddle_cloth[minecraft:custom_data={{SwaddleStyle:"tiger"}}]'),
+        (41, f'yukkuri scenario exam_counter open {sel("swaddle_bare")}'), (100, f'yukkuri scenario care_click {sel("swaddle_bare")} unwrap'),
+        (180, 'yukkuri scenario tool_operator leave')],
+               expect=[r'\[interaction\] reimu [^\n]*swaddle on player=\S+ style=tiger', r'\[interaction\] reimu [^\n]*swaddle off reason=owner player=\S+ style=tiger']))
 
 def lead_walk_check(window):
     """The refused lead is tried once; the owner's pet hops, is alarmed and relieved in order;
@@ -2138,8 +2153,8 @@ def street_abuser(x, z, name, **kwargs):
 
 
 add('feed_wild', 'town', '爱派居民：一份粮与空手摸头', '爱派居民：一份粮与空手摸头',
-    '东边的爱派有一份粮，西边的爱派空手。两只饿的流浪油都能靠近，另有居民牵宠散步。看粮从手中交到嘴里，吃完后可给空手的爱派捐粮。',
-    '约半分钟', [
+    '左边的爱派有一份粮，右边的爱派空着手，两人跟前各有一只饿肚子的流浪油。有粮的把粮喂到它嘴里，空手的只能摸摸它的头；你送他油粮，他就有得喂了。',
+    '开场几秒内', [
         human('caretaker_sister', 5, 0, 'street_lover', 0, grain=1, yaw=-90, label='有一份粮的爱派'),
         human('caretaker_brother', -6, 0, 'street_empty', 0, yaw=-90, label='空手的爱派'),
         street_trial('feed_wild', 'marisa', 6, 0, 'street_hungry', nutrition=34, yaw=90, lead=True),
@@ -2231,11 +2246,17 @@ add('shelter_cartons_blocked', 'town', '箱位被占，志愿者把纸箱送回'
                         f'unless entity {_shelter_holder} run say MCYSHELTER_RETURNED']))
 
 add('attack_witness', 'town', '你打灵梦：看见的逃，墙后的不知', '你打灵梦：看见的逃，墙后的不知',
-    '徒手打一下中间的灵梦：右侧陌生油能看见现场，会受惊逃开；左侧被实墙遮住的陌生油不会隔墙感知。个体仍会自由移动', '靠近后直接操作', [
+    '打一下中间的灵梦：左边的魔理沙看得见，会受惊逃开；右边的橙在石墙后面，看不见。', '打了马上看', [
         yk('reimu', 0, 0, 'attack_victim', label='被攻击者', lead=True, **pair_ready()),
         yk('marisa', 4, 0, 'attack_witness', label='看得见的旁观者', **pair_ready()),
         yk('chen', -4, 0, 'attack_hidden', label='墙后的旁观者', **pair_ready()),
         box(-2, 0, -3, -2, 2, 3, 'minecraft:stone')], env=DAY, vantage=(0, 8),
+    smoke=dict(ticks=260, commands=[
+        (10, 'yukkuri scenario tool_operator enter'),
+        (59, f'execute at {sel("attack_victim")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
+        (60, f'damage {sel("attack_victim")} 1 minecraft:player_attack by {OPERATOR}'),
+        (240, 'yukkuri scenario tool_operator leave')],
+               expect=[r'\[threat\] marisa [^\n]*response started source='], forbid=[r'\[threat\] chen [^\n]*response started source=']),
     reads=[('读可见旁观者', f'yukkuri status {sel("attack_witness")} raw'), ('读墙后旁观者', f'yukkuri status {sel("attack_hidden")} raw')])
 
 _pass_x, _pass_z = BY_ID['town'].anchor
@@ -2463,11 +2484,11 @@ add('rump_dance', 'town', '展示臀部：愿意的宠物摇臀舞', '展示臀�
         *_rule_court,
         yk('reimu', 0, 1, 'rule_pet', uuid=uid('rump_dance', 'rule_pet'), lead=True, intelligence=80, friendliness=95, self_control=20, boldness=85,
            skills={'wait': 5}, extra=_DANCE_DAILY),
-        *own('rule_pet'), home('rule_pet', 0, -4),
+        *own('rule_pet'), *for_visitor([close('rule_pet', 10)]), home('rule_pet', 0, -4),
         # Two blocks off: inside the all-round sight, so the dance is seen however the watcher's head sweeps.
         yk('marisa', 2, 1, 'dance_watch', uuid=uid('rump_dance', 'dance_watch'), yaw=90, nutrition=90, extra=_DANCE_BYSTANDER),
         home('dance_watch', 2, 1)],
-    env=DAY, vantage=(0, 4),
+    env=DAY, vantage=_YARD_VIEW,
     late=[f'yukkuri scenario bond {sel("rule_pet")} {sel("dance_watch")}'],
     smoke=dict(ticks=700, commands=[*_DANCE_OWNER, *_DANCE_STAY,
         # The watcher does not stroll off before the first shake has been seen.
@@ -2493,8 +2514,8 @@ add('rump_dance_shy', 'town', '展示臀部：害羞的只摆静止姿势', '展
         *_rule_court,
         yk('patchouli', 0, 1, 'rule_pet', uuid=uid('rump_dance_shy', 'rule_pet'), lead=True, friendliness=95, self_control=90, boldness=20,
            skills={'wait': 5}, extra=_DANCE_DAILY),
-        *own('rule_pet'), home('rule_pet', 0, -4)],
-    env=DAY, vantage=(0, 4),
+        *own('rule_pet'), *for_visitor([close('rule_pet', 10)]), home('rule_pet', 0, -4)],
+    env=DAY, vantage=_YARD_VIEW,
     smoke=dict(ticks=500, commands=[*_DANCE_OWNER,
         # Three asks, 80+ ticks apart (a still pose lasts 80 ticks): the pet strolls between them, so this covers the moments it is
         # free, and a dance on any ask would show in the log.
@@ -2510,8 +2531,8 @@ add('rump_dance_loose', 'town', '摇臀舞：自制低的憋不住拉大便', '�
         *_rule_court,
         yk('reimu', 0, 1, 'rule_pet', uuid=uid('rump_dance_loose', 'rule_pet'), lead=True, intelligence=80, friendliness=95, self_control=0, boldness=90,
            bladder=66, skills={'wait': 5}, extra=_DANCE_DAILY),
-        *own('rule_pet'), home('rule_pet', 0, -4)],
-    env=DAY, vantage=(0, 4),
+        *own('rule_pet'), *for_visitor([close('rule_pet', 10)]), home('rule_pet', 0, -4)],
+    env=DAY, vantage=_YARD_VIEW,
     smoke=dict(ticks=600, commands=[*_DANCE_OWNER, *_DANCE_STAY,
         (140, f'yukkuri scenario care_click {_rule_pet} show_rump'),
         (500, 'yukkuri scenario tool_operator leave')],
@@ -2567,7 +2588,7 @@ add('rule_dance_sneak', 'town', '禁止摇臀舞：主人不在偷偷跳，被�
         *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, friendliness=95, self_control=20, boldness=85, extra=_RESTLESS),
         *own('rule_pet'), home('rule_pet', 0, -4)],
     # The dance is only one of three things a turn may be (about one in four): the turns follow each other faster than those of a song.
-    late=_keeps_wanting('rule_pet', 60), env=DAY, vantage=(0, 4),
+    late=_keeps_wanting('rule_pet', 60), env=DAY, vantage=_YARD_VIEW,
     smoke=dict(ticks=4000, commands=_rule_dances, verify=_dance_discipline, verify_trace=True,
                forbid=[r'penance abandoned', r'caught rule=no_dancing evidence=(?:confession|scold|blow)'],
                expect=[r'\[rules\][^\n]*breach rule=no_dancing watched=false', r'\[rules\][^\n]*caught rule=no_dancing evidence=sight',
@@ -3944,21 +3965,14 @@ add('wheel_carried', 'town', '轮盘：抱在手里时的放下盘', '轮盘：�
 _VERDICT_PETS = ('timid_a', 'timid_b', 'bold_a', 'bold_b')
 
 
-def _secret_song(name, heard, owner='@s'):
-    """The pet has sung in secret against its owner's rule (``heard``: the owner heard it). Written after ``own``: it is a secret from that owner."""
-    conscience = f'data modify entity {sel(name)} YukkuriPet.Conscience'
-    return [f'{conscience} merge value {{Rule:"no_singing",Owner:[I;0,0,0,1],At:0L,Guilt:"SECRET",Evidence:{int(heard)}}}',
-            f'{conscience}.Owner set from entity {owner} UUID']
+def _sang_in_secret(name): return house_rules(name, 2, 'no_singing', shies=False)
 
 
-_OPERATOR_NEAR = '@p[name=MuseumOperator,distance=..16]'
 _verdict_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset')]
 for _i, _name in enumerate(_VERDICT_PETS):
     _p, _base = sel(_name), 30 + 240 * _i
-    # The scene writes owner and secret for the player who starts it; the check has no such player, so its observer takes that place here.
-    # Then the question to each pet, and its wheel read 150 ticks later.
-    _verdict_cmds += [(10, f'data modify entity {_p} {OWNED}.Owner set from entity {_OPERATOR_NEAR} UUID'),
-                      *((12, _line) for _line in _secret_song(_name, _name.startswith('timid'), _OPERATOR_NEAR)),
+    # The check's hand takes the pets over with their secret; then the question to each, and its wheel read 150 ticks later.
+    _verdict_cmds += [(10, f'data modify entity {_p} {OWNED}.Owner set from entity {OPERATOR} UUID'), *for_operator(12, _sang_in_secret(_name)),
                       (_base, f'yukkuri scenario owner_at {_p} watch'), (_base + 1, f'yukkuri scenario care_click {_p} question'),
                       (_base + 150, f'yukkuri scenario owner_at {_p} watch'), (_base + 151, f'yukkuri scenario wheel_open {_p}'),
                       (_base + 152, f'yukkuri scenario wheel_open {_p} full'), (_base + 153, f'yukkuri scenario wheel_open {_p}')]
@@ -3997,7 +4011,7 @@ add('wheel_verdict', 'town', '轮盘：发落盘、对峙盘与切回完整盘',
           for dx, n in ((-4, 'timid_a'), (-1, 'timid_b'))),
         *(yk('reimu', dx, 1, n, label='胆大的', boldness=100, intelligence=100, self_control=90, attachment=10, extra=_CALM)
           for dx, n in ((2, 'bold_a'), (4, 'bold_b'))),
-        *(cmd for n in _VERDICT_PETS for cmd in (*own(n), *_secret_song(n, n.startswith('timid')), home(n, 0, -4)))], env=DAY, vantage=(0, 4),
+        *(cmd for n in _VERDICT_PETS for cmd in (*own(n), *for_visitor(_sang_in_secret(n)), home(n, 0, -4)))], env=DAY, vantage=(0, 7, 180, 20),
     smoke=dict(ticks=1060, commands=_verdict_cmds, verify=_wheel_verdict_check,
                expect=[r'\[rules\][^\n]*questioned kind=QUESTION state=SECRET', r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET shown='],
                forbid=[r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:DISTANT|BOUND|GRIPPED)']))

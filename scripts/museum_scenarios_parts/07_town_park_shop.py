@@ -627,8 +627,8 @@ add('counter_buy', 'town', '在街角店向店主买货，再把货卖回柜台'
 
 add('counter_shoo', 'town', '流浪油在售货口讨食，店主挥手赶开', '流浪油在售货口讨食，店主挥手赶开',
     '看饥饿的流浪灵梦走到在岗的店主旁开口索食。店主挥手喝止，灵梦自己跑开；货箱里的食物还在。'
-    '站在街边给灵梦让路，挥手结束就能继续买东西。', '约半分钟',
-    _counter_build, give=['minecraft:emerald 2'], env={'time': 'noon', 'weather': 'clear'}, vantage=(5, -6, 40, 8),
+    '别挡住灵梦去柜台的路。', '约半分钟',
+    _counter_build, env={'time': 'noon', 'weather': 'clear'}, vantage=(5, -6, 40, 8),
     # The first social search needs grounded candidates. Allow the spawned stray to land first.
     late=[Retry(street_trial('counter_shoo', 'reimu', -2, -4, 'counter_stray', nutrition=42, social_wait=3,
                              boldness=75, friendliness=75, self_control=75, picky=10, yaw=-20, lead=True),
