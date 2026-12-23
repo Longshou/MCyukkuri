@@ -703,9 +703,12 @@ public final class ForageTrip extends DriveGoal {
             }
             travel(door); return;
         }
-        // Back from the meadow: to the mouth first (the store is inside the hill), then in to the pile.
-        if (!home.contains(entity.blockPosition()) && horizontal(outside(home)) > 2.5) { travel(outside(home)); return; }
-        if (horizontal(pile.standCell()) > 6) { travel(pile.standCell()); return; }
+        // Back from the meadow: to the mouth first (the store is inside the hill), then in to the pile. The way in may lead
+        // away from the mouth again: once begun it is walked to its end.
+        if (!pileTravel.active()) {
+            if (!home.contains(entity.blockPosition()) && horizontal(outside(home)) > 2.5) { travel(outside(home)); return; }
+            if (horizontal(pile.standCell()) > 6) { travel(pile.standCell()); return; }
+        }
         if (!contact.near(pile)) {
             travelWalk.stop();
             contact.reset();
@@ -751,7 +754,7 @@ public final class ForageTrip extends DriveGoal {
         if (pile == null || ownPile != null && ownPile.getBlockPos().equals(pile.getBlockPos())) { levy = 0; storeAim = null; return false; }
         if (level.getGameTime() >= deadline + 1200) { skipLevy("levy_late"); return false; }
         if (!pile.standCell().equals(storeAim)) { storeAim = pile.standCell(); watchBest = Double.MAX_VALUE; watchdog = 0; }
-        if (horizontal(pile.standCell()) > 14) { travel(pile.standCell()); return true; }
+        if (!pileTravel.active() && horizontal(pile.standCell()) > 14) { travel(pile.standCell()); return true; }
         if (!contact.near(pile)) {
             travelWalk.stop();
             contact.reset();
