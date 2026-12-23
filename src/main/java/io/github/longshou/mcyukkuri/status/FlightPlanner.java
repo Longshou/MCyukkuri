@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse.Direction;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -120,16 +121,16 @@ public final class FlightPlanner {
      *  so a short dead-end against a nearby wall does not outscore a longer open exit along the enclosure.
      *  Used for fixed smell sources: when boxed in so no straight-line-clear ray reaches {@code clear}, falls back
      *  to a safe walkable path curving around the smell to reach at least {@code clear} blocks away, and with no such place
-     *  to the one farthest from it. Null when the body already stands as far off as it can get. */
+     *  to about the farthest it can walk to. Null when the body already stands as far off as it can get. */
     public Path retreatClear(Vec3 danger, double clear, double reach) {
         var direct = fan(danger, reach, away(danger), null, null, FlightCourse.CLEAR_FAN, clear);
         return direct != null ? direct : clearAround(danger, clear, reach);
     }
 
-    private static final int AROUND_CANDIDATES = 12;
+    private static final int UNSAFE_TRIES = 12;
 
     /** Second pass for fixed smells when walls box in the body against the side facing away from the smell: picks the shortest safe path reaching
-     *  {@code clear} blocks from {@code danger}, else the one that gets farthest from it, by a body's width at least. */
+     *  {@code clear} blocks from {@code danger}, else goes out from it a body's width at a time as long as there is a place to walk to. */
     private Path clearAround(Vec3 danger, double clear, double reach) {
         double reachSq = reach * reach;
         var origin = body.blockPosition();
@@ -143,18 +144,24 @@ public final class FlightPlanner {
                 var floor = SurfaceApproach.retreatFloor(body, candidate);
                 if (floor != null) stands.add(floor);
             }
-        var out = firstWalkable(stands, danger, clear, Comparator.comparingDouble(p -> p.distanceToSqr(body.position())));
-        return out != null ? out : firstWalkable(stands, danger, body.position().distanceTo(danger) + body.getBbWidth(),
-                Comparator.comparingDouble(p -> -p.distanceToSqr(danger)));
+        var out = nearestWalkable(stands, danger, clear);
+        if (out != null) return out;
+        double least = body.position().distanceTo(danger) + body.getBbWidth();
+        for (Path farther; (farther = nearestWalkable(stands, danger, least)) != null; out = farther)
+            least = Math.max(least, Vec3.atBottomCenterOf(farther.getTarget()).distanceTo(danger)) + body.getBbWidth();
+        return out;
     }
 
-    /** A safe path to the first of {@code stands} in this order that lies at least {@code least} blocks from {@code danger}, or null. */
-    private Path firstWalkable(List<Vec3> stands, Vec3 danger, double least, Comparator<Vec3> order) {
-        for (var stand : stands.stream().filter(p -> p.distanceToSqr(danger) >= least * least).sorted(order).limit(AROUND_CANDIDATES).toList()) {
-            var path = body.getNavigation().createPath(BlockPos.containing(stand), 0);
-            if (path == null || !path.canReach()) continue;
-            if (Vec3.atBottomCenterOf(path.getTarget()).distanceToSqr(danger) < least * least) continue;
+    /** A safe path to the nearest on foot of the {@code stands} at least {@code least} blocks from {@code danger}, or null. One search asks for
+     *  all of them: the places behind a fence are many, and tried one by one they crowd out those inside it. */
+    private Path nearestWalkable(List<Vec3> stands, Vec3 danger, double least) {
+        var cells = new HashSet<BlockPos>();
+        for (var stand : stands) if (stand.distanceToSqr(danger) >= least * least) cells.add(BlockPos.containing(stand));
+        for (int tries = 0; tries < UNSAFE_TRIES; tries++) {
+            var path = body.getNavigation().createPath(cells, 0);
+            if (path == null || !path.canReach()) return null;
             if (SurfaceApproach.safeRetreatPath(body, path, null)) return path;
+            cells.remove(path.getTarget());
         }
         return null;
     }
