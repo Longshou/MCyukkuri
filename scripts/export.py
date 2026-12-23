@@ -71,6 +71,8 @@ TABLE = [
     ], ['placement-fit', 'motion-corrections'], note='Generated captain-relative Marisa braid sweep read by motor.geom.BraidSweep.'),
     exporter('hat-interactions', 'scripts/export_hat_interactions.py', ['art/source/hat-interactions/'], ['placement-fit'], check=None),
     exporter('rounded-attachments', 'scripts/export_rounded_attachments.py', ['standards/yukkuri-library/body-standard/'], check=None),
+    exporter('accessories', 'scripts/export_accessories.py', ['scripts/placement_fit.py', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json'],
+             ['placement-fit'], note='Detached hats, ribbons and headbands: the worn accessory off the head.'),
     exporter('wound-surfaces', 'scripts/export_wound_surfaces.cjs', ['art/source/standard-runtime/', 'art/props/body-wounds/',
              'standards/yukkuri-library/ecology/body-wounds/approval.json', 'scripts/rounded_wound_surface.cjs',
              'src/main/resources/assets/mcyukkuri/yukkuri/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json',
@@ -216,12 +218,13 @@ OUTPUTS = {
     'registries': ('art/runtime-sources.json', 'art/catalog.json'),
     'rounded': ('art/source/rounded-runtime/', ASSET_ROOT+'yukkuri/', ASSET_ROOT+'textures/entity/',
                 PRESENTATION_ROOT+'body_geometry.json', PRESENTATION_ROOT+'living.json', PRESENTATION_ROOT+'subspecies.json'),
-    'placement-fit': ('art/source/placement-fit/manifest.json', PRESENTATION_ROOT+'placement_fit.json'),
+    'placement-fit': ('art/source/placement-fit/manifest.json', 'art/source/placement-fit/swatches/', PRESENTATION_ROOT+'placement_fit.json'),
     'motion-corrections': ('art/source/motion-corrections/manifest.json', PRESENTATION_ROOT+'motion_corrections.json'),
     'braid-water-rescue': (PRESENTATION_ROOT+'braid_rescue.json',),
     'braid-sweep': (DATA_ROOT+'braid_sweep.json',),
     'hat-interactions': ('art/source/hat-interactions/', PRESENTATION_ROOT+'hat_interactions.json'),
-    'rounded-attachments': ('art/source/rounded-runtime/', ASSET_ROOT+'yukkuri_props/'),
+    'rounded-attachments': ('art/source/rounded-runtime/',),
+    'accessories': (ASSET_ROOT+'yukkuri_props/',),
     'wound-surfaces': (ASSET_ROOT+'yukkuri_wounds/', ASSET_ROOT+'textures/props/body_wounds.png', 'art/props/body-wounds/provenance.json'),
     'rounded-wounds': (ASSET_ROOT+'yukkuri_wounds/', 'art/source/rounded-runtime/'),
     'subspecies-wounds': (ASSET_ROOT+'yukkuri_wounds/', 'art/source/subspecies-runtime/'),
@@ -327,8 +330,11 @@ for row in TABLE:
 
 MODEL_OWNERS = ['rounded', 'subspecies', 'rare-forms', 'predator-assets', 'reimu-deficient',
                 'marisa-deficient', 'bean-assets', 'alice-appearance', 'house-face-motion', 'house-carry-motion']
-MODEL_READERS = ['placement-fit', 'rounded-attachments', 'wound-surfaces', 'rounded-wounds',
+MODEL_READERS = ['placement-fit', 'rounded-attachments', 'accessories', 'wound-surfaces', 'rounded-wounds',
                  'subspecies-wounds', 'hat-interactions', 'badges', 'hat-damage', 'ecology-expressions', 'house-ecology']
+# Painters of face atlases, which carry the form's hair and headwear swatches (scripts/hair_swatches.py). The model owners
+# that write atlases too run before the placement fit, which refreshes a changed sheet on every atlas itself.
+SWATCH_READERS = {'ecology-expressions', 'adult-states', 'source:standards/yukkuri-library/drafts/remains/build.py'}
 # Clip revisions carry each model's bone names, so they follow every model owner and the files they read.
 TOILET = 'standards/yukkuri-library/interactions/toilet-contact'
 INPUT_LEDGERS = {key: 'art/props/'+folder+'/provenance.json' for key, folder in [
@@ -405,7 +411,7 @@ EXTRA_SOURCE_INPUTS = {
     'source:standards/yukkuri-library/drafts/remains/build.py': [
         'standards/yukkuri-library/drafts/body-marks/hair-wounds/dry_face.py',
         'standards/yukkuri-library/tools/face_palette.py',
-        'standards/yukkuri-library/expressions/presets/',
+        'standards/yukkuri-library/expressions/presets/', PRESENTATION_ROOT+'placement_fit.json', 'scripts/placement_fit.py',
         ASSET_ROOT+'yukkuri/', PRESENTATION_ROOT+'living.json', PRESENTATION_ROOT+'subspecies.json',
     ],
     'source:standards/yukkuri-library/expressions/derived/faces.py': [
@@ -460,7 +466,12 @@ def table():
         if row['id'] == 'rounded':
             row['sources'].append('standards/yukkuri-library/assembled/')
         if row['id'] == 'badges':
-            row['after'].append('rounded-attachments')
+            row['after'] += ['rounded-attachments', 'accessories']
+        if row['id'] == 'peripheral-assets':
+            row['after'].append('accessories')
+        if row['id'] in SWATCH_READERS:
+            row['sources'] += ['art/source/placement-fit/swatches/', 'scripts/hair_swatches.py']
+            row['after'].append('placement-fit')
         if row['id'] == 'source:standards/yukkuri-library/drafts/remains/build.py':
             row['after'] += MODEL_OWNERS
         if row['id'] == HAIR_WOUNDS_BUILD:

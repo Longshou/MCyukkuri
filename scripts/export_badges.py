@@ -57,7 +57,10 @@ def mounts(only=None):
         mount=dict(recipe['variants'][base['base']])
         if 'badge' in spec:mount.update(part=spec['badge']['part'],point=spec['badge']['point'],normal=(0,0,-1))
         recipe['variants'][form]=mount
-        recipe['detached']['accessory_'+form]=recipe['detached']['accessory_'+base['base']]
+        recipe['detached']['accessory_'+form]=mount if 'badge' in spec else recipe['detached']['accessory_'+base['base']]
+    # The inventory items are the detached accessories of these forms (scripts/export_peripheral_assets.py).
+    items=json.loads((ROOT/'art/props/runtime-peripheral/recipe.json').read_text(encoding='utf-8'))['species_accessories']
+    for form,item in items.items():recipe['detached'][item]=recipe['detached']['accessory_'+form]
     previous=provenance(ASSETS/'yukkuri/badge_mounts.json')
     if only:
         if only not in recipe['variants']:raise ValueError('Unknown badge variant: '+only)

@@ -1,30 +1,6 @@
 {
   "status": "R2.3 peripheral integration authorized on 2026-09-13; selected R2.4 eggs match the subsequently approved egg standard; other standard confirmations pending",
   "files": {
-    "standards/yukkuri-library/drafts/peripheral-props/assembled/reimu_ribbon/reimu_ribbon.mesh.json": {
-      "snapshot": "art/props/runtime-peripheral/selected/reimu_ribbon/reimu_ribbon.mesh.json",
-      "sha256": "50823c8b60348a678adb4938ce1492926421106a059c3d16098c71291654c1b4"
-    },
-    "standards/yukkuri-library/drafts/peripheral-props/assembled/reimu_ribbon/reimu_ribbon.bbmodel": {
-      "snapshot": "art/props/runtime-peripheral/selected/reimu_ribbon/reimu_ribbon.bbmodel",
-      "sha256": "6721d6352d2c48d675dc7fbb6d23851855481e965d30dfbb638610c391b1a172"
-    },
-    "standards/yukkuri-library/drafts/peripheral-props/assembled/reimu_ribbon/texture.png": {
-      "snapshot": "art/props/runtime-peripheral/selected/reimu_ribbon/texture.png",
-      "sha256": "3ab104970773f942d3fb85a6cf98450ddccecfe4e7162827fb57b6f985362ba4"
-    },
-    "standards/yukkuri-library/drafts/peripheral-props/assembled/marisa_hat/marisa_hat.mesh.json": {
-      "snapshot": "art/props/runtime-peripheral/selected/marisa_hat/marisa_hat.mesh.json",
-      "sha256": "1aee61b6c882c168c34fa241d6829c6edfd22420bc3cfa4ad8d88cb0159ab7ad"
-    },
-    "standards/yukkuri-library/drafts/peripheral-props/assembled/marisa_hat/marisa_hat.bbmodel": {
-      "snapshot": "art/props/runtime-peripheral/selected/marisa_hat/marisa_hat.bbmodel",
-      "sha256": "84df514a80dda8f594010d5a1759216ce75fe0eceba498b203b3a0950fac02fa"
-    },
-    "standards/yukkuri-library/drafts/peripheral-props/assembled/marisa_hat/texture.png": {
-      "snapshot": "art/props/runtime-peripheral/selected/marisa_hat/texture.png",
-      "sha256": "af6c00936afe90d4a8d61cb2ef87a94828410415567410ff87973b295631c0c0"
-    },
     "standards/yukkuri-library/drafts/peripheral-props/assembled/orange_juice/orange_juice.mesh.json": {
       "snapshot": "art/props/runtime-peripheral/selected/orange_juice/orange_juice.mesh.json",
       "sha256": "a1a106686048e1ff5ee1c31575bd48e302987f1f586734def2ef2861d0b9a1d0",

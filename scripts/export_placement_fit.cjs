@@ -3,8 +3,8 @@
    Reads standards/yukkuri-library/presentation/placement-fit/recipe.json and the
    selected runtime models (rare forms carry their base's fit), seats hair and headwear,
    then lets styles/build.py give them their fine shapes and swatches; writes
-   yukkuri_presentation/placement_fit.json, the swatch sheets of the face atlases and the
-   source manifest. Base models are never rewritten. --check compares without
+   yukkuri_presentation/placement_fit.json, the source manifest and the swatch sheets, and
+   puts changed sheets on the runtime face atlases (scripts/hair_swatches.py). Base models are never rewritten. --check compares without
    writing; --only a,b limits the models; --out <file> writes a trial resource
    elsewhere (manifest untouched). Offline; never launches the game or a UI. */
 'use strict';
@@ -17,6 +17,8 @@ const runtime=path.join(assets,'yukkuri_presentation/placement_fit.json');
 const manifestPath=path.join(root,'art/source/placement-fit/manifest.json');
 const swatches=path.join(root,'art/source/placement-fit/swatches');
 const python=process.env.REVIEW_PYTHON||path.join(os.homedir(),'.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe');
+const pythonEnv={...process.env,PYTHONUTF8:'1',PYTHONDONTWRITEBYTECODE:'1'};
+const atlases=(...options)=>cp.execFileSync(python,[path.join(root,'scripts/hair_swatches.py'),...options],{cwd:root,stdio:'inherit',env:pythonEnv});
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const rel=p=>path.relative(root,p).split(path.sep).join('/');
 const args=process.argv.slice(2),flag=n=>args.includes(n),value=n=>{const i=args.indexOf(n);return i>=0?args[i+1]:null;};
@@ -63,7 +65,7 @@ const work=path.join(root,'.local/tmp/placement-fit-'+process.pid),sheets={};
 fs.mkdirSync(work,{recursive:true});
 try{
  fs.writeFileSync(path.join(work,'seated.json'),JSON.stringify(result.models));
- cp.execFileSync(python,[path.join(source,'styles/build.py'),work],{cwd:root,stdio:'inherit',env:{...process.env,PYTHONUTF8:'1',PYTHONDONTWRITEBYTECODE:'1'}});
+ cp.execFileSync(python,[path.join(source,'styles/build.py'),work],{cwd:root,stdio:'inherit',env:pythonEnv});
  result.models=JSON.parse(fs.readFileSync(path.join(work,'styled.json'),'utf8'));
  for(const id of Object.keys(result.models)){const file=path.join(work,id+'.png');if(fs.existsSync(file))sheets[id]=fs.readFileSync(file);}
 }finally{fs.rmSync(work,{recursive:true,force:true});}
@@ -124,11 +126,13 @@ else if(check){
  if(!fs.existsSync(runtime)||fs.readFileSync(runtime,'utf8')!==text)throw Error('Placement fit differs from the recipe; re-export');
  const old=JSON.parse(fs.readFileSync(manifestPath,'utf8'));if(old.runtime_sha256!==sha(Buffer.from(text)))throw Error('Manifest is stale');
  for(const [id,bytes] of Object.entries(sheets)){const file=path.join(root,sheet(id));if(!fs.existsSync(file)||!bytes.equals(fs.readFileSync(file)))throw Error('Swatches differ: '+id);}
+ atlases('--check');
  console.log('Placement fit matches the recipe.');
 }else{
  if(only&&!updateOnly)throw Error('Use --out with --only; the runtime resource always holds the whole recipe');
  fs.writeFileSync(runtime,text);manifest.runtime_sha256=sha(Buffer.from(text));
  fs.mkdirSync(swatches,{recursive:true});for(const [id,bytes] of Object.entries(sheets))fs.writeFileSync(path.join(root,sheet(id)),bytes);
  fs.writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+'\n');
+ atlases();
  console.log('Wrote '+rel(runtime));
 }

@@ -62,6 +62,33 @@ def fitted(path, fits=None):
     return model
 
 
+# The part that carries the badge: the fit seats it but keeps its surface (yukkuri/badge_mounts.json counts its triangles).
+BADGE_PARTS = ('bow_outer_1', 'hat_band', 'alice_band_red_2', 'patchouli_bonnet_body', 'chen_hat_lower')
+
+
+def detached(path, prefixes, fits=None):
+    """(part name, vertices) of the accessory a form wears, set back onto the seat of the base model: the fit moves the
+    whole accessory up or back on the head (measured on its badge part), and a prop off the head has no head to follow."""
+    base, worn = json.loads(Path(path).read_bytes()), fitted(path, fits)
+    def mesh(model, part):
+        return model['vertices'][part['start']*8:(part['start']+part['count'])*8]
+    def middle(values):
+        return (min(values)+max(values))/2
+    shift = [0.0, 0.0, 0.0]
+    for before, after in zip(base['parts'], worn['parts']):
+        # The kotatsu's quilt panels reuse these names on a new surface and are seated where the recipe puts them.
+        if before['name'] in BADGE_PARTS and before['name'].startswith(tuple(prefixes)) and before['count'] == after['count']:
+            old, new = mesh(base, before), mesh(worn, after)
+            shift = [0.0, *(middle(new[k::8])-middle(old[k::8]) for k in (1, 2))]
+    result = []
+    for part in worn['parts']:
+        vertices = mesh(worn, part) if part['name'].startswith(tuple(prefixes)) else []
+        if not vertices or max(vertices[0::8])-min(vertices[0::8]) < 1e-6:
+            continue  # not an accessory, or folded away by its recipe
+        result.append((part['name'], [round(v-shift[i%8], 6) if i%8 < 3 else round(v, 7) for i, v in enumerate(vertices)]))
+    return result
+
+
 def hat_drop(model='marisa'):
     """How far the fit lowers a form's own hat (the recipe's "hat worn lower" translate; model units, positive down). A prop hat
     worn in its place (the aquatic basin hat) takes its seat from this one number."""

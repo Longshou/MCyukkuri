@@ -39,8 +39,6 @@ PRESENTATION = ASSETS / 'yukkuri_presentation'
 PROPS = ASSETS / 'yukkuri_props'
 # Base variants get their own living entry (the species list); appearance subspecies go to subspecies.json.
 SPECIES_FORMS = {'myon'}
-# Accessory items of the new forms, built from the form's accessory parts.
-ACCESSORY_ITEMS = {'myon': 'myon_hairband', 'marisa_kotatsu': 'marisa_kotatsu'}
 
 
 def read(path):
@@ -137,23 +135,6 @@ def gz(value):
     return buffer.getvalue()
 
 
-def accessory_mesh(model, prefixes, texture):
-    """Detached accessory prop from the form's own accessory parts (rest pose, no collapsed parts)."""
-    vertices, parts = [], []
-    for p in model['parts']:
-        if not p['name'].startswith(tuple(prefixes)):
-            continue
-        chunk = model['vertices'][p['start'] * 8:(p['start'] + p['count']) * 8]
-        xs = chunk[0::8]
-        if max(xs) - min(xs) < 1e-6:
-            continue  # folded away by the recipe
-        parts.append({'name': p['name'], 'start': len(vertices) // 8, 'count': p['count'], 'texture': texture})
-        vertices += chunk
-    xs, ys, zs = vertices[0::8], vertices[1::8], vertices[2::8]
-    bounds = [[round(min(xs), 7), round(max(xs), 7)], [round(min(ys), 7), round(max(ys), 7)], [round(min(zs), 7), round(max(zs), 7)]]
-    return {'format': 1, 'units_per_block': 16, 'vertices': vertices, 'parts': parts, 'bounds': bounds}
-
-
 def kanroken(spec):
     """The stick sword prop: a rough shaft with a knot and a cut end, a 16x16 wood texture of its own."""
     sys.path.insert(0, str(LIB))
@@ -190,7 +171,6 @@ def outputs():
     files = {}
     staged = {name: read(PRESENTATION / (name + '.json')) for name in
               ('body_geometry', 'family', 'living', 'subspecies', 'toilet_contact')}
-    rounded_index = read(PROPS / 'rounded-index.json')
     item_index = read(PROPS / 'index.json')
     records = {}
     for form in recipe['forms']:
@@ -234,26 +214,6 @@ def outputs():
             staged['family']['variants'][form] = copy.deepcopy(staged['family']['variants'][base])
         else:
             staged['subspecies'][form] = living
-        # Detached accessory as worn by this form.
-        texture = f'mcyukkuri:textures/entity/{form}/neutral.png'
-        prefixes = living['accessory_prefixes']
-        accessory = accessory_mesh(model, prefixes, texture)
-        if not changed:
-            accessory = read(PROPS / f'accessory_{base}.json')
-            for p in accessory['parts']:
-                p['texture'] = texture
-        files[PROPS / f'accessory_{form}.json'] = text(accessory, pretty=False)
-        rounded_index[f'accessory_{form}'] = {'source_model': form}
-        if form in ACCESSORY_ITEMS:
-            item = ACCESSORY_ITEMS[form]
-            files[PROPS / f'{item}.json'] = text(accessory, pretty=False)
-            item_index[item] = {'bounds': accessory['bounds'], 'triangles': len(accessory['vertices']) // 24, 'owner': 'rare_forms'}
-            files[ASSETS / 'models/item' / f'{item}.json'] = text({
-                'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': f'mcyukkuri:entity/{form}/neutral'},
-                'display': {'gui': {'rotation': [25, 225, 0], 'translation': [0, 0, 0], 'scale': [0.85, 0.85, 0.85]},
-                            'ground': {'translation': [0, 3, 0], 'scale': [0.5, 0.5, 0.5]}, 'fixed': {'scale': [0.75, 0.75, 0.75]},
-                            'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [0.5, 0.5, 0.5]},
-                            'firstperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.6, 0.6, 0.6]}}}, pretty=False)
         records[form] = {
             'label': derived['label'], 'base_model': base, 'base_form': derived.get('base_form'),
             'source': (folder / 'runtime.model.json').relative_to(ROOT).as_posix(), 'recipe': (LIB / 'recipe.json').relative_to(ROOT).as_posix(),
@@ -276,9 +236,7 @@ def outputs():
         for key in containers[name]:
             node = node[key]
         files[PRESENTATION / (name + '.json')] = styled(PRESENTATION / (name + '.json'), value, containers[name], [f for f in forms if f in node])
-    for name, value, keys in (('rounded-index', rounded_index, [f'accessory_{f}' for f in forms]),
-                              ('index', item_index, list(ACCESSORY_ITEMS.values()) + ['kanroken'])):
-        files[PROPS / (name + '.json')] = styled(PROPS / (name + '.json'), value, (), keys)
+    files[PROPS / 'index.json'] = styled(PROPS / 'index.json', item_index, (), ['kanroken'])
     sources = read(ROOT / 'art/runtime-sources.json')
     sources['rare_forms'] = {'recipe': (LIB / 'recipe.json').relative_to(ROOT).as_posix(), 'builder': (LIB / 'build.py').relative_to(ROOT).as_posix(),
                              'exporter': 'scripts/export_rare_forms.py', 'snapshot': SNAPSHOT.relative_to(ROOT).as_posix(), 'forms': records}

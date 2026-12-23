@@ -11,8 +11,6 @@
     "yukkuri_carrier",
     "food_scrap",
     "yukkuri_waste",
-    "reimu_ribbon",
-    "marisa_hat",
     "forage_pile"
   ],
   "blocks": [
@@ -178,9 +176,13 @@
   "recipe_note": "Minecraft survival adaptations, not native U formulas. Orange juice uses available orange-colored produce; this does not add vanilla oranges. One consumed bottle may restore at most the body's 12-unit capacity.",
   "upstream_source": "standards/yukkuri-library/drafts/peripheral-props/assembled",
   "species_accessories": {
+    "reimu": "reimu_ribbon",
+    "marisa": "marisa_hat",
     "chen": "chen_hat",
     "alice": "alice_headband",
-    "patchouli": "patchouli_bonnet"
+    "patchouli": "patchouli_bonnet",
+    "myon": "myon_hairband",
+    "marisa_kotatsu": "marisa_kotatsu"
   },
   "item_sprites": "oil_grain_budget/regular/premium and orange_juice items are 16x16 item/generated sprites from scripts/export_supply_icons.py; their meshes stay as attachments for offline shop, nest and hat-cargo previews"
 }

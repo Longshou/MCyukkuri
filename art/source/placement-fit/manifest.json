@@ -7,7 +7,7 @@
   "author_sha256": "fd45ae79844f5b3033206e096eac00c2e0ad1e299f71acde07553e5f1fb55981",
   "styles": "standards/yukkuri-library/presentation/placement-fit/styles",
   "exporter": "scripts/export_placement_fit.cjs",
-  "exporter_sha256": "e2d6366639ce189c2dbb6af10147841774964ce60c775dfee74cc4adae3ef98d",
+  "exporter_sha256": "25f591f977110745ce7aa95826582357e44b2b342430e2839cf61d990d435cab",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "swatches": {
     "art/source/placement-fit/swatches/reimu.png": "486b1614213a6a81e189a8beafe76debab622b6ac9fa63551aec878baf68f28a",

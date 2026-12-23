@@ -3,7 +3,11 @@
 The placement fit draws hair and headwear from its own 16 px swatches (standards/yukkuri-library/presentation/placement-fit,
 styles/). A body has one atlas per face, so each of them carries the same sheet. Source atlases stay plain; whoever writes
 textures/entity/<form>/ passes its atlas through stamped(), whoever reads one back as a source passes it through plain().
+Run as a script it puts changed sheets on the atlases that are already there (scripts/export_placement_fit.cjs does so);
+--check only compares.
 """
+import argparse
+from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 import io
 from pathlib import Path
@@ -11,6 +15,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SHEETS = ROOT/'art/source/placement-fit/swatches'
+ATLASES = ROOT/'src/main/resources/assets/mcyukkuri/textures/entity'
 
 
 @cache
@@ -70,3 +75,27 @@ def stamped(form, data):
     buffer = io.BytesIO()
     result.save(buffer, format='PNG')
     return buffer.getvalue()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    def refresh(path):
+        old = path.read_bytes()
+        new = stamped(path.parent.name, old)
+        if new is not old and not args.check:
+            path.write_bytes(new)
+        return new is not old
+    atlases = [path for own in sorted(SHEETS.glob('*.png')) for path in sorted((ATLASES/own.stem).glob('*.png'))]
+    for path in atlases:
+        sheet(path.parent.name)  # load once, before the threads
+    with ThreadPoolExecutor() as pool:
+        stale = [path for path, changed in zip(atlases, pool.map(refresh, atlases)) if changed]
+    if args.check and stale:
+        raise SystemExit(f'{len(stale)} face atlases carry other swatches, first {stale[0].relative_to(ROOT).as_posix()}')
+    print(f'{len(atlases)} face atlases '+('carry their swatches.' if args.check else f'({len(stale)} refreshed).'))
+
+
+if __name__ == '__main__':
+    main()

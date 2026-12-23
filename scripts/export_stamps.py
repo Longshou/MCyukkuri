@@ -807,6 +807,7 @@ def _extract_ledger(snap, ledger_path, kind):
     elif kind == 'placement_fit':
         if 'runtime' in data and _is_sha256(data.get('runtime_sha256')):
             outputs[data['runtime']] = data['runtime_sha256']
+        outputs.update(data.get('swatches', {}))
         for rec in data.get('models', {}).values():
             if isinstance(rec, dict) and 'base' in rec and _is_sha256(rec.get('base_sha256')):
                 inputs[rec['base']] = rec['base_sha256']
@@ -1091,17 +1092,17 @@ def _extra_outputs(root, row, snap, outputs_map):
         forms = list(recipe.get('forms', ()))
         out = list(snap.files_under('art/source/rare-forms-runtime/'))
         out += [PRESENTATION + '/hat_seat.json', ASSETS + '/yukkuri_props/kanroken.json',
-                ASSETS + '/textures/props/kanroken.png',
-                ASSETS + '/models/item/myon_hairband.json', ASSETS + '/models/item/marisa_kotatsu.json',
-                ASSETS + '/yukkuri_props/myon_hairband.json', ASSETS + '/yukkuri_props/marisa_kotatsu.json']
+                ASSETS + '/textures/props/kanroken.png']
         for form in forms:
-            out += [f'{ASSETS}/yukkuri/{form}.json', f'{ASSETS}/yukkuri_wounds/{form}.json.gz',
-                    f'{ASSETS}/yukkuri_props/accessory_{form}.json']
+            out += [f'{ASSETS}/yukkuri/{form}.json', f'{ASSETS}/yukkuri_wounds/{form}.json.gz']
             for p in snap.files_under(f'{ASSETS}/textures/entity/{form}/'):
                 stem = Path(p).stem
                 if stem not in ('sad', 'afraid', 'afraid_b', 'squeezed_sob', 'leak_startle', 'leak_flow') and not stem.startswith('remains_'):
                     out.append(p)
         return sorted({p for p in out if snap.blob(p) is not None})
+    if ident == 'accessories':
+        index = f'{ASSETS}/yukkuri_props/rounded-index.json'
+        return sorted([index, *(f'{ASSETS}/yukkuri_props/{name}.json' for name in snap.read_json(index) or {})])
     if ident == 'factory-art':
         out = ['art/structures/human-world/factory-exports.json', DATA + '/structure/factory_plant.nbt',
                'art/props/factory-machines/manifest.json', 'art/props/factory-items/manifest.json']

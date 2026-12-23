@@ -35,7 +35,7 @@ def recipe():
 
 def owned_paths():
     spec = recipe()
-    result = {ASSETS / f'models/item/{name}.json' for name in spec['items'] + list(spec.get('recolours', {}))}
+    result = {ASSETS / f'models/item/{name}.json' for name in [*spec['items'], *spec['recolours'], *spec['species_accessories'].values()]}
     result |= {ASSETS / f'models/block/{name}.json' for name in spec['blocks']}
     result |= {DATA / f'{kind}/{name}.json' for name in spec['retired_recipes']
                for kind in ('recipe', 'advancement/recipes/misc')}
@@ -88,33 +88,17 @@ def outputs():
             texture = io.BytesIO()
             recoloured.save(texture, format='PNG')
             result[ASSETS / f'textures/props/{name}.png'] = texture.getvalue()
-    # Species accessories are selected from the same fitted triangles hidden on
-    # their owner, preserving the real bonnet/headband shape when removed.
-    living_path = ROOT / 'art/props/care-facilities/recipe.json'
-    living = json.loads(living_path.read_text(encoding='utf-8'))['presentation']['variants']
-    key = living_path.relative_to(ROOT).as_posix()
-    inputs[key] = fingerprint(living_path, living_path.read_bytes(), previous.get('inputs', {}).get(key))
-    for species, name in spec.get('species_accessories', {}).items():
-        model_path = ROOT / f'art/source/standard-runtime/{species}/runtime.model.json'
-        texture_path = ROOT / f'art/source/standard-runtime/{species}/textures/neutral.png'
-        model = json.loads(model_path.read_text(encoding='utf-8'))
-        prefixes = tuple(living[species]['accessory_prefixes'])
-        vertices, parts = [], []
-        for part in model['parts']:
-            if not part['name'].startswith(prefixes):
-                continue
-            parts.append({'name': part['name'], 'start': len(vertices)//8, 'count': part['count']})
-            vertices.extend(model['vertices'][part['start']*8:(part['start']+part['count'])*8])
-        if not vertices:
-            raise ValueError(f'No accessory geometry selected for {species}')
-        bounds = [[min(vertices[i::8]), max(vertices[i::8])] for i in range(3)]
-        emit(ASSETS / f'yukkuri_props/{name}.json', {'format': 1, 'units_per_block': 16,
-             'vertices': vertices, 'parts': parts, 'bounds': bounds})
+    # An accessory item is the form's own detached accessory (scripts/export_accessories.py), drawn from its neutral atlas.
+    for form, name in spec['species_accessories'].items():
+        mesh_path, texture_path = ASSETS / f'yukkuri_props/accessory_{form}.json', ASSETS / f'textures/entity/{form}/neutral.png'
+        mesh = json.loads(mesh_path.read_text(encoding='utf-8'))
+        mesh['parts'] = [{key: value for key, value in part.items() if key != 'texture'} for part in mesh['parts']]
+        emit(ASSETS / f'yukkuri_props/{name}.json', mesh)
         result[ASSETS / f'textures/props/{name}.png'] = texture_path.read_bytes()
-        for path in (model_path, texture_path):
+        for path in (mesh_path, texture_path):
             key = path.relative_to(ROOT).as_posix()
             inputs[key] = fingerprint(path, path.read_bytes(), previous.get('inputs', {}).get(key))
-        index[name] = {'bounds': bounds, 'triangles': len(vertices)//24}
+        index[name] = {'bounds': mesh['bounds'], 'triangles': len(mesh['vertices'])//24}
     # Entries written by other exporters (marked with an owner, e.g. export_rare_forms.py) stay in the shared index.
     shared = ASSETS / 'yukkuri_props/index.json'
     if shared.exists():
@@ -122,7 +106,7 @@ def outputs():
             if name not in index and isinstance(entry, dict) and entry.get('owner'):
                 index[name] = entry
     emit(shared, index)
-    for name in spec['items'] + list(spec.get('recolours', {})) + list(spec.get('species_accessories', {}).values()):
+    for name in [*spec['items'], *spec['recolours'], *spec['species_accessories'].values()]:
         model = block_kit.prop_item_model(name, spec.get('gui_display', {}).get(name))
         if name in ('yukkuri_carrier', 'yukkuri_carrier_fine', 'yukkuri_carrier_large'):
             # The FIXED context's +Z points into the frame backing. Turn the opening out toward the room.

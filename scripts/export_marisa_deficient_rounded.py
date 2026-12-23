@@ -362,7 +362,6 @@ def main():
     presentation=read(ASSETS/'yukkuri_presentation/subspecies.json')
     metadata=read(ASSETS/'yukkuri_presentation/body_geometry.json')
     attachments=read(ROOT/'art/source/rounded-runtime/attachments.json')
-    index=read(ASSETS/'yukkuri_props/rounded-index.json')
     base_mount=copy.deepcopy(attachments['badge_mounts']['variants'][SPECIES])
     for ident in IDS:
         model,rig,folder=author(ident)
@@ -373,15 +372,6 @@ def main():
         save(path,model)
         presentation[ident]=runtime.presentation(ident,model,presentation[ident])
         metadata['variants'][ident]=copy.deepcopy(metadata['variants'][SPECIES])
-        # These hats are identical to rounded Marisa; texture and model IDs differ.
-        prop={'format':1,'units_per_block':16,'vertices':[],'parts':[]}
-        for p in model['parts']:
-            if not p['name'].startswith(('hat_','brim_','bow_')):continue
-            prop['parts'].append(dict(name=p['name'],start=len(prop['vertices'])//8,count=p['count'],texture=f'mcyukkuri:textures/entity/{ident}/neutral.png'))
-            prop['vertices'].extend(model['vertices'][p['start']*8:(p['start']+p['count'])*8])
-        prop['bounds']=[[min(prop['vertices'][k::8]),max(prop['vertices'][k::8])] for k in range(3)]
-        save(ASSETS/'yukkuri_props'/f'accessory_{ident}.json',prop)
-        index[f'accessory_{ident}']={'source_model':ident}
         mount=copy.deepcopy(base_mount)
         mount['point'][1]+=HAT_DROPS.get(ident,0)
         if SPECIES=='reimu' and ident.endswith('_sparse'):
@@ -389,7 +379,6 @@ def main():
             mount['point']=[mount['point'][k]+offset[k] for k in range(3)]
         attachments['badge_mounts']['variants'][ident]=copy.deepcopy(mount)
         attachments['badge_mounts']['detached'][f'accessory_{ident}']=copy.deepcopy(mount)
-        attachments['detached'][f'accessory_{ident}']={'source_model':ident}
         attachments['sources'][rel(path)]=sha(path)
         record=copy.deepcopy(manifest['models'][ident])
         texture_records={}
@@ -415,7 +404,6 @@ def main():
     save(ASSETS/'yukkuri_presentation/subspecies.json',presentation,True)
     save(ASSETS/'yukkuri_presentation/body_geometry.json',metadata,True)
     save(ROOT/'art/source/rounded-runtime/attachments.json',attachments,True)
-    save(ASSETS/'yukkuri_props/rounded-index.json',index,True)
     manifest['models'].update(records);save(SELECTED/'manifest.json',manifest,True)
     ledger=read(ROOT/'art/runtime-sources.json');ledger['models'].update(records);save(ROOT/'art/runtime-sources.json',ledger,True)
     code="const fs=require('fs'),zlib=require('zlib'),crypto=require('crypto');const {roundedSurface}=require('./scripts/rounded_wound_surface.cjs');const root='src/main/resources/assets/mcyukkuri/';const pres=JSON.parse(fs.readFileSync(root+'yukkuri_presentation/subspecies.json'));for(const id of ['marisa_sparse','marisa_face']){const bytes=fs.readFileSync(root+'yukkuri/'+id+'.json');const surface=roundedSurface(JSON.parse(bytes),crypto.createHash('sha256').update(bytes).digest('hex'),pres[id]);fs.writeFileSync(root+'yukkuri_wounds/'+id+'.json.gz',zlib.gzipSync(JSON.stringify(surface),{level:9}));}"

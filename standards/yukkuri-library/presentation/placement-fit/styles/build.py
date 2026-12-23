@@ -1,7 +1,7 @@
 """Give the seated hair and headwear their final shapes and swatches: the last step of scripts/export_placement_fit.cjs.
 
 Usage: build.py <folder>. Reads <folder>/seated.json (the recipe's result, models by form) and writes <folder>/styled.json
-plus <folder>/<form>.png, the swatches every face atlas of the form carries (scripts/atlas_strip.py puts them there).
+plus <folder>/<form>.png, the swatches every face atlas of the form carries (scripts/hair_swatches.py puts them there).
 
 A kind's module owns its look: fringe, side_hair, back_hair and headwear are the places to change a shape. This file only
 binds the surfaces to the body: part names, part order, bones and the badge surface of the base model all stay.
@@ -23,6 +23,9 @@ import reimu
 import soft_reimu
 
 ROOT = Path(__file__).resolve().parents[5]
+sys.path.insert(0, str(ROOT/'scripts'))
+from placement_fit import BADGE_PARTS
+
 MODELS = ROOT/'src/main/resources/assets/mcyukkuri/yukkuri'
 FACES = ROOT/'standards/yukkuri-library/expressions/runtime.json'
 
@@ -39,11 +42,9 @@ DRESSED = ('bow_', 'brim_', 'hat_', 'chen_hat_', 'alice_band_', 'alice_lace_', '
            'rear_side_hair_', 'forehead_root_', 'tied_lock_', 'cuff_', 'lock_tip_', 'braid_lock_', 'alice_hair_', 'chen_cap',
            'chen_crown', 'chen_back', 'wasa_', 'house_hair_', 'house_bang_', 'house_temple_', 'bean_bang_', 'bean_hair_',
            'bean_braid_', 'bang_', 'back_lock_')
-# The surface that carries the badge: its triangles stay as they are (yukkuri/badge_mounts.json counts them).
-BADGE_PARTS = {'bow_outer_1', 'hat_band', 'alice_band_red_2', 'patchouli_bonnet_body', 'chen_hat_lower'}
-
 
 def badge_part(h, name):
+    """The surface that carries the badge: its triangles stay as they are."""
     return name in BADGE_PARTS or (h.form == 'marisa_kotatsu' and name == 'brim_front')
 
 
