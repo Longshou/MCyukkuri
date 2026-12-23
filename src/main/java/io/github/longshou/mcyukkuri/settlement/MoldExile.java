@@ -351,7 +351,8 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private String objection(Home address, YukkuriEntity by) {
         if (entity.isVehicle() || dependants().stream().anyMatch(child -> healthyParent(child, address, by) == null)) return "dependent_or_carry";
         var parents = guardians(address);
-        if (!parents.isEmpty() && !parents.contains(by)) return "not_guardian";
+        // Its parents are to say, not a stranger; the word of a parent that sent it off holds when that parent no longer watches it go.
+        if (!parents.isEmpty() && !Bonds.parentOf(by, entity)) return "not_guardian";
         return parents.stream().anyMatch(parent -> SeveranceVerdict.decide(verdictInputs(parent, entity, address)) == Verdict.KEEP)
                 ? "parent_keeps" : null;
     }
@@ -737,7 +738,8 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         // Its wait for the others starts once its own last line is over.
         if (!entity.quiet()) return false;
         long now = level().getGameTime();
-        if (turnExpiresAt == 0) turnExpiresAt = now + SpeechTurn.MAX_WAIT;
+        // The line now being said can be longer than the whole wait: it is heard out, or this one would be refused over it.
+        if (turnExpiresAt == 0) turnExpiresAt = Math.max(now + SpeechTurn.MAX_WAIT, entity.nextSpeech(2));
         boolean late = now >= turnExpiresAt;
         if (!late && entity.speechTurn(turnExpiresAt).defer() || !play.getAsBoolean() && !late) return false;
         turnExpiresAt = 0;
