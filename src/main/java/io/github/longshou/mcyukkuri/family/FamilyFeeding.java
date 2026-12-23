@@ -194,6 +194,12 @@ final class FamilyFeeding {
     /** Read-only: whether {@link #startCare()} would begin caring for an own child right now. */
     boolean canCare() { return careReady() && hungriestOwnChild() != null; }
 
+    /** Read-only: whether the young she would feed now is starving before her eyes or ears, and she has a meal for it. */
+    boolean canFeedStarving() {
+        var child = hungriestOwnChild();
+        return child != null && FamilyLife.urgentHunger(child) && o.headcount().perceivesNow(child) && hasOpportunity(child);
+    }
+
     /** Read-only: whether {@link #startFirstMealCare()} would begin a newborn's first meal right now. */
     boolean canFirstMealCare() { return firstMealReady() && hungriestUnfedNewborn() != null; }
 

@@ -1769,14 +1769,17 @@ public final class FamilyLife {
         // Finish collecting and depositing the real load before routine care can send the parent home again.
         if(entity.forageTrip()!=null&&entity.forageTrip().outing())return List.of();
         var offers=new ArrayList<Desire>();
+        boolean firstMeal=feeding.canFirstMealCare();
         // With food at hand it is urgent: ahead of every ordinary errand, her own way to food included, and behind any danger.
         if(feeding.firstMealAtHand())offers.add(Desire.offer("family","first_meal",null,FIRST_MEAL_URGENT,0,Tier.URGENT,()->entity.blockPosition(),()->"first_meal_at_hand"));
-        else if(feeding.canFirstMealCare())offers.add(familyOffer("first_meal",88,"first_meal"));
+        else if(firstMeal)offers.add(familyOffer("first_meal",88,"first_meal"));
         boolean land=ordinaryLandFree(entity);
         // Under way with the group, the march's carry owns only a dependent she knows needs carrying (not an unrelated lost-child search).
         if(land && searchDue())
             offers.add(familyOffer("land_search",80,entity.settlement().underway()?"migration_carry":"land_search"));
-        if(feeding.canCare())offers.add(familyOffer("feed_child",68,"feed_child"));
+        // A merely hungry young waits for the parent's next pause; a starving one she can feed takes her from her errand, the march included.
+        if(feeding.canCare())offers.add(familyOffer("feed_child",68,"feed_child")
+                .as(!firstMeal&&feeding.canFeedStarving()?Tier.URGENT:Tier.ORDINARY));
         if(land) {
             // A caring parent glances at its young: one that drifts to the band edge is called back before it is lost.
             if(tether.canWatch())offers.add(familyOffer("watch_child",50,"watch_child"));
