@@ -625,7 +625,8 @@ public final class ExpeditionDrive extends DriveGoal {
         var leader = level().getEntity(captain()) instanceof YukkuriEntity peer && peer.isAlive() ? peer : null;
         boolean sees = leader != null && Senses.sees(body, leader);
         catchingUp = gap >= 49 || catchingUp && gap > 25;
-        if (!sees && gap <= 1) {
+        // Starts at the very spot: one step short of it the corner that hid her hides her still. A nudge does not end the look round.
+        if (!sees && (SurfaceApproach.arrived(body, anchor) || roundSince >= 0 && gap <= 1)) {
             if (lookedRound() && now() - lastSeen > SIGHT_MEMORY) loseCaptain();
             return;
         }
@@ -697,7 +698,7 @@ public final class ExpeditionDrive extends DriveGoal {
             }
             case BACK -> {
                 if (seen) search(Search.WAIT);
-                else if (body.distanceToSqr(last.at) <= 1
+                else if (SurfaceApproach.arrived(body, last.at)
                         || SurfaceApproach.walkResult(body, last.at, null, 1) == SurfaceApproach.Result.BLOCKED) {
                     roundSince = -1;
                     search(Search.ROUND);
