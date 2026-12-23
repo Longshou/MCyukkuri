@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image
 
 from finish import stock
-from mesh import Sculptor, even, octagon, shades, superellipse
+from mesh import LEDGE, PX, Sculptor, even, octagon, shades, superellipse
 
 ROUND = superellipse(16,.62)
 
@@ -67,7 +67,7 @@ def _cross(a,b):
     return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 
 
-BAND = (-104,-88,-76,-66,-57,-48,-14,0,14,28,40,48,57,66,76,88,104)
+BAND = (-104,-84,-66,-48,-14,14,48,66,84,104)
 
 
 def band_path(front, back, angles=BAND):
@@ -102,6 +102,27 @@ def ribbon_band(s, slots, path, colours, weight, lift=.10, thick=.34):
         rings.append([at(0,-.25),at(-.03,lift+thick*.5),at(.10,lift+thick),
                       at(.90,lift+thick),at(1.03,lift+thick*.5),at(1,-.25)])
     s.put(slots,s.loft(rings,lambda j,i:(deep,base,base,light,deep,deep)[i]),weight)
+
+
+BLACK = ('121116','1d1b21','2b2932','44424e','62606e','b9bfca')
+
+
+def block_band(s, slots, path, cloth, weight, lift=.10, thick=.34):
+    """The band as a row of blocks that follow the head. Every second one stands a little higher and wider."""
+    tris = []
+    for k,((f,b,n),(F,B,N)) in enumerate(zip(path,path[1:])):
+        tall = k%2
+        a,c = [[(u+v)/2 for u,v in zip(p,q)] for p,q in ((f,b),(F,B))]
+        n = _unit([u+v for u,v in zip(n,N)])
+        run = _unit([v-u for u,v in zip(a,c)])
+        side = _unit(_cross(n,run))
+        long,wide = math.dist(a,c),(math.dist(f,b)+math.dist(F,B))/2
+        place = lambda x,y,o:tuple(p+r*y+t*x+m*o for p,r,t,m in zip(a,run,side,n))
+        top,w = lift+thick+.07*tall,wide/2+.05*tall
+        rows = [(-.06,0,top,w,top+.3),(long+.06,0,top,w,top+.3)]
+        front = place(1,0,0)[2]<place(0,0,0)[2]
+        tris += s.block(rows,place,k,cloth=cloth,lit=1 if front else -1)
+    s.put(slots,tris,weight)
 
 
 def frill(s, slots, path, edge, colours, weight, depth=.42, wave=.16, lift=.12, thick=.22, rise=.10):
@@ -231,66 +252,158 @@ def lining(s, slots, base=2.2):
                        s.hair(0,base,0)))
 
 
+# ---- the common hair: stepped locks in layers -----------------------------
+def along(knots, y):
+    """Piecewise linear value of every column of the knots at height y."""
+    if y<=knots[0][0]:
+        return knots[0][1:]
+    for a,b in zip(knots,knots[1:]):
+        if y<=b[0]:
+            t = (y-a[0])/(b[0]-a[0])
+            return [u+(v-u)*t for u,v in zip(a[1:],b[1:])]
+    return knots[-1][1:]
+
+
+def stepped(end, x, half, steps, knots, depth, lift=0, recede=.10):
+    """Rows of one lock. steps, tip first: (height, pixels cut off at the left, at the right).
+
+    knots: (y, outer face, width factor). Each step towards the tip also lies a little deeper."""
+    rows,y = [],end
+    for k,(tall,a,b) in enumerate(steps):
+        o,_ = along(knots,y)
+        w,mid = half-(a+b)*PX/2,x+(a-b)*PX/2
+        back = recede*(len(steps)-k)
+        rows += [(y,mid,o+lift-back,w,depth-back*.5),(y+tall-LEDGE,mid,along(knots,y+tall)[0]+lift-back,w,depth-back*.5)]
+        y += tall
+    for h in [y]+[k[0] for k in knots if k[0]>y+.25]:
+        o,wide = along(knots,h)
+        rows.append((h,x,o+lift,half*wide,depth))
+    return rows
+
+
+def ahead(x, y, o):
+    """A lock that hangs down the forehead."""
+    return x,y,-o
+
+
+def over(x, y, o):
+    """A strip that runs over the crown from the nape (low) to the brow."""
+    return x,o,-y
+
+
+def round_the_head(t, **plan):
+    """A lock on the plan of the bob, seen from outside."""
+    (px,pz),(nx,nz) = outline(t,**plan)
+    def place(x, y, o):
+        # The crown is rounder than the hem, so the corner locks have to reach further in.
+        o += 1.5*abs(nx*nz)*min(0,o+.4)
+        return px+nz*x+nx*o,y,pz-nx*x+nz*o
+    return place
+
+
+def lit_side(t):
+    """The side of a lock on the bob that faces the light, which stands in front and to her left."""
+    _,(nx,nz) = outline(t)
+    return 1 if nz*-.6-nx*-.8>0 else -1
+
+
+def terraces(s, slots, strips, base=3):
+    """The crown as steps: strips over the head, each with its own edge, over one dark shell that closes the gaps.
+
+    strips: (x, half width, height, start at the brow, width of the low front step, end of the top, end of the
+    second step)."""
+    under = [(y,x,z,max(.3,rx-.35),max(.3,rz-.35)) for y,x,z,rx,rz in ((r[0]-.42,*r[1:]) for r in CROWN)]
+    s.put(slots[0],s.loft(s.rings(under,ROUND),s.cell(s.ramp(max(0,base-2)))))
+    tris = []
+    for i,(x,w,top,front,step,back,end) in enumerate(strips):
+        rows = [(back,x,top,w,1.1),(front+step,x,top,w,1.1),(front+step-LEDGE,x,top-.36,w,.8),(front,x,top-.44,w,.8)]
+        # Every second strip has one step more on its way to the nape.
+        if i%2:
+            rows[:0] = [(end+.55,x*.98,top-.86,w*.97,.7),(end+LEDGE,x*.99,top-.72,w*.98,.8),(end,x,top-.40,w,.9),(back+LEDGE,x,top-.32,w,.9)]
+        else:
+            rows[:0] = [(end+.40,x*.98,top-.72,w*.97,.7),(back+LEDGE,x*.99,top-.46,w*.98,.8)]
+        tris += s.block([(-z,*r) for z,*r in rows],over,i+2,base,glint=(1.1,.7)[i%2],lip=0)
+    s.put(slots[1:],tris)
+
+
 # ---- Myon -----------------------------------------------------------------
 def myon(s, mount):
     """Straight-cut fringe with short slits, straight bob, one large bow at the end of the band
     (M03-011, EH25-006, EH33-004)."""
-    dome(s,['alice_hair_cap_left','alice_hair_cap_right','alice_hair_crown'],3.6)
-    # A darker sheet behind the panels turns their gaps into drawn slits.
-    s.put('alice_bang_centre_point',s.lock([(7.12,0,-4.72,4.95,.30),(8.1,0,-4.70,5.0,.34),(9.0,0,-4.30,4.6,.34)],s.hair(0,.6,0)))
+    terraces(s,['alice_hair_cap_left','alice_hair_cap_right','alice_hair_crown'],
+             [(-5.18,.76,9.92,-4.35,.25,1.9,3.9),(-3.72,.70,10.46,-3.6,1.2,2.9,3.9),(-1.98,1.02,10.84,-3.7,1.0,2.3,4.1),(-.16,.78,10.98,-3.7,1.0,3.3,4.3),
+              (1.58,.94,10.86,-3.7,1.0,2.6,4.0),(3.46,.92,10.50,-3.6,1.2,2.2,3.7),(5.16,.78,9.88,-4.35,.25,2.6,3.9)],4)
+    # The fringe: a straight edge with short slits, and a second, shorter layer that lies over the roots.
+    s.put('alice_bang_centre_point',s.loft(s.rings([(7.32,0,-4.72,4.95,.30),(8.1,0,-4.70,5.0,.34),(9.0,0,-4.30,4.6,.34)],octagon()),s.cell(s.ramp(0))))
     edges = [-6.42,-4.72,-2.86,-.98,1.10,2.92,4.72,6.42]
+    face = [5.16,5.50,5.70,5.78,5.70,5.50,5.16]
+    cuts = [[(.50,1,2),(.50,1,0)],[(.25,0,1)],[(.25,1,0)],[(.25,1,1)],[(.25,0,1)],[(.25,1,1)],[(.50,2,1),(.50,0,1)]]
     for i,(a,b) in enumerate(zip(edges,edges[1:])):
-        outer = i in (0,6)
         x,w = (a+b)/2,(b-a)/2
-        y = 5.62 if outer else 6.98+(.05 if i in (2,4) else 0)
-        z = [-4.72,-5.02,-5.20,-5.27,-5.20,-5.02,-4.72][i]
-        gap = .10 if not outer else .06
-        rows = [(y,x,z,w-gap,.40),(y+.50,x,z-.02,w-gap*.8,.46),(y+1.15,x,z,w+.01,.50),
-                (8.25,x*.995,z+.10,w+.03,.54),(8.95,x*.965,z+.42,w,.56),(9.55,x*.90,z+.98,w*.93,.52)]
-        tris = s.lock(rows,s.hair(i,3.6 if i%2 else 3.3,.7),(.90,.72))
-        s.put(['alice_bang_%d'%i,'alice_bang_tip_%d'%i,'alice_bang_point_%d'%i],tris)
-    hang = [(0,.10,.94,.44),(.50,.02,.97,.50),(2.8,0,1.0,.56),(4.9,.16,1.0,.66),(5.9,.52,1.0,.78),(6.6,1.10,.98,.86),(7.15,1.85,.92,.84)]
-    def cut(t,half,k):
-        # Every second lock lies a little deeper, which gives the straight cut its relief.
-        y,sink = (2.44,.07) if k%2 else (2.38,0)
-        return bob_lock(s,t,half,[(y+h*(9.62-y)/7.15,inset+sink,*rest) for h,inset,*rest in hang],s.hair(k,3.2,.7))
+        front = lambda out:[(5.4,out,1),(8.30,out-.06,1),(8.95,out-.40,.99),(9.55,out-1.0,.93)]
+        end = (5.62,6.98,7.10,6.90,7.06,6.98,5.62)[i]
+        tris = s.block(stepped(end,x,w-.05,cuts[i],front(face[i]+(.0 if i%2 else .10)),.85),ahead,i,4,shade=8.05,deep=False)
+        s.put(['alice_bang_%d'%i,'alice_bang_tip_%d'%i],tris)
+        short = (-4.62,-2.84,-1.16,.98,2.70,4.66,None)[i]
+        if short is not None:
+            y,half = ((7.90,.90),(8.25,.62),(7.85,.76),(8.20,.88),(7.95,.62),(8.30,.80))[i]
+            tris = s.block(stepped(y,short,half,[(.25,1,1),(.25,0,1)],front(min(face[i],face[i+1])+.26),.5),ahead,i+1,5 if i%2 else 4,glint=8.95)
+            s.put('alice_bang_point_%d'%i,tris)
+        else:
+            s.put('alice_bang_point_6',s.block(stepped(7.4,5.75,.42,[(.25,1,0)],front(5.40),.5),ahead,3,5,glint=8.95))
+    # The bob: long locks below, shorter ones over them, both cut in steps.
+    fall = [(1.2,-.12,1),(2.4,-.02,1),(4.6,-.02,1),(6.4,-.22,1),(7.5,-.62,1),(8.4,-1.25,.97),(9.0,-1.85,.93),(9.3,-2.25,.90)]
+    lower = [[(.50,2,2),(.50,1,0)],[(.50,1,3),(.25,0,1)],[(.25,2,1),(.50,1,1)],[(.50,2,2),(.50,1,1)]]
+    upper = [[(.25,2,1),(.50,1,0)],[(.50,1,2),(.25,0,1)],[(.50,2,1),(.25,1,0)]]
+    def long(t,half,end,k,base=3):
+        return s.block(stepped(end,0,half,lower[k%4],fall,.85),round_the_head(t),k,base,lit_side(t),shade=4.9)
+    def short(t,half,end,k,base=4):
+        return s.block(stepped(end,0,half,upper[k%3],fall,.62,.30),round_the_head(t),k+1,base,lit_side(t),glint=7.0)
     for sign,side in ((-1,'left'),(1,'right')):
         # The lock before the ear is the one that hangs lower. It works as a hand, so it keeps its reach.
-        rows = [(1.20,sign*6.36,-3.40,.52,.66),(1.70,sign*6.46,-3.38,.60,.76),(3.10,sign*6.62,-3.35,.68,.90),(5.2,sign*6.68,-3.34,.72,.95),
-                (7.3,sign*6.42,-3.30,.80,.92),(8.4,sign*5.85,-3.10,.80,.88),(9.2,sign*5.05,-2.85,.72,.80)]
+        hang = [(1.1,7.18,1),(3.1,7.34,1),(5.2,7.40,1),(7.3,7.20,1),(8.4,6.70,1),(9.2,5.85,.9)]
+        beside = lambda x,y,o:(sign*o,y,-3.36-sign*x)
+        tris = s.block(stepped(1.20,0,.92,[(.50,2,1),(.50,1,1),(.50,0,1)],hang,1.45),beside,5,4,sign,True,glint=6.4)
+        tris += s.block(stepped(3.60,0,.62,[(.50,1,1),(.50,1,0)],hang,.5,.24),beside,2,5,sign,glint=7.0)
         s.put(['alice_hair_front_'+side,'alice_hair_front_strand_'+side,*['alice_hair_front_tip%d_%s'%(k,side) for k in range(4)]],
-              s.lock(rows,s.hair(5,3.3,.7),(.72,.80)),s.rig('alice_hair_front_'+side))
-        panels = []
-        for k,t in enumerate((8.75,10.72,12.69,14.66)):
-            panels += cut(sign*t,1.07,k)
+              tris,s.rig('alice_hair_front_'+side))
+        tris = []
+        for k,(t,y) in enumerate(((8.75,2.20),(10.72,2.70),(12.69,2.20),(14.66,2.90))):
+            tris += long(sign*t,1.0,y,k)
+        for k,(t,y) in enumerate(((7.05,4.45),(9.10,5.00),(11.05,4.00),(12.95,4.90),(14.55,4.30))[sign<0:]):
+            tris += short(sign*t,(.92,.84,.90,.78,.72)[k+(sign<0)],y,k)
         s.put(['alice_hair_side_'+side,*['alice_hair_side_swell%d_%s'%(k,side) for k in range(3)],
-               *['alice_hair_side_curl%d_%s'%(k,side) for k in range(3)]],panels)
+               *['alice_hair_side_curl%d_%s'%(k,side) for k in range(3)]],tris)
     lining(s,['alice_hair_back_left','alice_hair_back_right'])
-    for i in range(7):
-        s.put(['alice_hair_back_lock_%d'%i,'alice_hair_back_hem_%d'%i,'alice_hair_back_tip_%d'%i],
-              cut((i-3)*2.25,1.21,i))
+    for i,(y,over_y) in enumerate(((2.40,4.5),(1.90,4.2),(2.45,5.0),(1.70,4.4),(2.40,4.9),(1.95,4.1),(2.35,4.7))):
+        tris = long((i-3)*2.25,1.14,y,i)
+        t = (-6.95,-4.95,-2.95,-.98,1.05,3.05,5.05)[i]
+        tris += short(t,(.95,.86,.90,.82,.92,.84,.88)[i],over_y,i)
+        s.put(['alice_hair_back_lock_%d'%i,'alice_hair_back_hem_%d'%i,'alice_hair_back_tip_%d'%i],tris)
     # Black band from temple to temple. alice_band_red_2 keeps the badge.
     rig = s.rig('alice_band_red_1')
     black = ('17161b','28262e','454350')
-    path = band_path((1.08,.68),(.60,.45))
+    path = band_path((1.00,.62),(.60,.45))
     band = s.slots('alice_band_red_','alice_band_side_','alice_band_white_','alice_lace_')
-    ribbon_band(s,[n for n in band if n!=mount['part']],path,black,rig)
-    plate(s,mount['part'],path,badge_point(s,mount),s.cell(black[1]))
+    block_band(s,[n for n in band if n!=mount['part']],path,BLACK,rig)
+    plate(s,mount['part'],path,badge_point(s,mount),s.cell(BLACK[2]))
     # The large bow stands at one end, so that the black shape alone tells her from Alice.
-    cloth = (*black,'b9bfca')
     at = (4.75,10.15,-4.62)
-    for sign,name,along,size in ((-1,'in',(-1,.56,.12),1.0),(1,'out',(1,-.36,.46),.94)):
-        place = frame(at,along,(-.05 if sign<0 else .30,.30,-1))
-        rows = [(.25,0,.55,.42,.15),(1.00,0,1.02,.52,.25),(2.10,.04,1.46,.50,.55),(2.70,.05,1.62,.42,.80),
-                (2.98,.05,1.68,.40,.85),(3.42,.05,1.72,.30,1)]
-        tris = outward(turned(wing(s,[(x*size,m,w*size,d,c) for x,m,w,d,c in rows],cloth,(3,)),place))
+    for sign,name,away in ((-1,'in',(-1,.56,.12)),(1,'out',(1,-.36,.46))):
+        place = frame(at,away,(-.05 if sign<0 else .30,.30,-1))
+        size = 1 if sign<0 else .94
+        # The outline widens from the knot a pixel at a time; a pale line runs before the end.
+        rows = [(.15,.56),(.62,.60),(.62,.84),(1.10,.88),(1.10,1.10),(1.62,1.14),(1.62,1.36),(2.20,1.40),(2.20,1.62),(3.42,1.70)]
+        rows = [(d*size+(LEDGE if k%2==0 and k else 0),.04,.36,w*size,.72) for k,(d,w) in enumerate(rows)]
+        tris = s.block(rows,lambda x,y,o:place(y,x,o),0 if sign<0 else 1,cloth=BLACK,lit=1,folds=6,stripe=(2,))
         s.put(['alice_band_myon_bow_loop_'+name,'alice_band_myon_bow_loop_%s_tip'%name],tris,rig)
         place = frame(at,(sign*.42+.18,-1,.02),(.1,.10,-1))
-        rows = [(.2,0,.34,.16,1),(1.3,0,.50,.17,1),(2.35,0,.66,.15,1),(2.62,0,.70,.14,1),(2.95,0,.74,.12,1)]
-        s.put('alice_band_myon_bow_tail_'+name,
-              outward(turned(wing(s,[(x,m,w,d,c) for x,m,w,d,c in rows],cloth,(2,)),place)),rig)
+        rows = [(.2,.34),(1.25,.36),(1.25,.50),(2.15,.52),(2.15,.66),(2.95,.68)]
+        rows = [(d+(LEDGE if k%2==0 and k else 0),0,.17,w,.34) for k,(d,w) in enumerate(rows)]
+        s.put('alice_band_myon_bow_tail_'+name,s.block(rows,lambda x,y,o:place(y,x,o),2,cloth=BLACK,lit=1,stripe=(2,)),rig)
     place = frame(at,(1,-.45,.12),(.1,.25,-1))
-    s.put('alice_band_myon_bow_knot',outward(turned(knot(s,0,0,.08,.52,.66,.66,cloth),place)),rig)
+    rows = [(-.62,.06,.62,.40,1.2),(-.40,.06,.66,.40,1.3),(-.40+LEDGE,.06,.74,.54,1.4),(.40,.06,.74,.54,1.4),(.40+LEDGE,.06,.66,.40,1.3),(.62,.06,.62,.40,1.2)]
+    s.put('alice_band_myon_bow_knot',s.block(rows,lambda x,y,o:place(x,y,o),1,cloth=('17161b','28262e','454350','5f5d6c','7b7a8a','454350')),rig)
 
 
 # ---- Alice ----------------------------------------------------------------
