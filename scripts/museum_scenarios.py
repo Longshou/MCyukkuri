@@ -138,8 +138,6 @@ class Scenario:
             lines = ([(f'【{self.label}】自己会演，站着看就行。时间：{self.wait}。', 'gold'), (f'看点：{self.watch}', 'aqua'),
                       (f'没反应：{self.retry}。', 'yellow')] if watch_only(self) else
                      [(f'【{self.label}】看点：{self.watch}', 'aqua'), (f'预计：{self.wait}。没反应：{self.retry}。', 'yellow')])
-            if self.note:
-                lines.append((f'注意：{self.note}', 'red'))
             said.append(['tellraw @s ' + _text(text, color) for text, color in lines])
         return said
 
