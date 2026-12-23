@@ -36,6 +36,7 @@ import java.util.UUID;
 import java.util.Locale;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -462,8 +463,11 @@ public final class IndependenceLife extends DriveGoal {
         if (standNear(parent, far, at -> true) != null) return;
         for (Vec3 way : SurfaceApproach.contactStands(entity, parent.position(), far, null, at -> true))
             if (Double.isFinite(SurfaceApproach.routeLength(entity, way, null))) {
-                Encounter.makeRoom(parent, entity, parent.position(), parent.position().subtract(entity.position()), at -> Double.isFinite(
+                // Straight along the passage: the line between the two bodies leads into its jamb.
+                var out = Direction.getNearest(parent.getX() - entity.getX(), 0, parent.getZ() - entity.getZ());
+                boolean asked = Encounter.makeRoom(parent, entity, parent.position(), Vec3.atLowerCornerOf(out.getNormal()), at -> Double.isFinite(
                         SurfaceApproach.routeLength(entity, way, parent.getBoundingBox().move(at.subtract(parent.position())))));
+                GameplayLog.event(entity, "independence", "way out asked parent={} at={} makesRoom={}", parent.getUUID(), GameplayLog.at(parent.position()), asked);
                 return;
             }
     }
