@@ -134,9 +134,11 @@ class Scenario:
                          'tellraw @s ' + _text(f'{following}。没反应：{self.retry}。', 'yellow',
                                                command=f'function mcylab:steps/{self.id}' if several else None)])
         if not said:
-            # Until every hand scene has its steps, one that hands the player an item or is listed in HANDS_ON does not claim to run by itself.
-            lines = ([(f'【{self.label}】自己会演，站着看就行。时间：{self.wait}。', 'gold'), (f'看点：{self.watch}', 'aqua'),
-                      (f'没反应：{self.retry}。', 'yellow')] if watch_only(self) else
+            # Until every hand scene has its steps, one that hands the player an item or is listed in HANDS_ON does not claim to run by
+            # itself, unless it was seen to (RUNS_ALONE).
+            spare = '给你的东西用不用都行。' if self.give else ''
+            lines = ([(f'【{self.label}】自己会演，站着看就行。{spare}时间：{self.wait}。', 'gold'), (f'看点：{self.watch}', 'aqua'),
+                      (f'没反应：{self.retry}。', 'yellow')] if watch_only(self) or self.id in RUNS_ALONE else
                      [(f'【{self.label}】看点：{self.watch}', 'aqua'), (f'预计：{self.wait}。没反应：{self.retry}。', 'yellow')])
             said.append(['tellraw @s ' + _text(text, color) for text, color in lines])
         return said
@@ -274,6 +276,12 @@ shared_body pred_noon_shade
 """.split())
 assert HANDS_ON <= {s.id for s in S}, HANDS_ON - {s.id for s in S}
 assert not any(s.give for s in S if s.id in HANDS_ON), 'an item already keeps the scene in the in-game playtest'
+# Scenes that hand the player an item or stand in HANDS_ON, yet show all their text promises to a visitor who only stands there
+# (measured with smoke_museum.py --as-played).
+RUNS_ALONE = frozenset("""
+den_mold_exile den_mold_child_exile den_mold_keep colony_mold_exile cold_stiff_negative need_tell
+""".split())
+assert RUNS_ALONE <= {s.id for s in S if not s.steps}, RUNS_ALONE - {s.id for s in S if not s.steps}
 for _scene in S:
     _scene.hands_on = _scene.id in HANDS_ON or bool(_scene.steps)
 del _scene
