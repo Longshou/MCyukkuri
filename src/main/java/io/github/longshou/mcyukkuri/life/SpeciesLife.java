@@ -235,7 +235,7 @@ public final class SpeciesLife {
         if (!entity.family().adult() || !canChat()) return;
         int children = entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(12),
                 c -> c != entity && c.isAlive() && entity.family().caresFor(c) && Recognition.recognizes(entity, c)
-                        && entity.hasLineOfSight(c)).size();
+                        && Senses.sees(entity, c)).size();
         if (children >= 2) count(SpeechCount.CHILDREN, children);
     }
 
@@ -339,12 +339,12 @@ public final class SpeciesLife {
         if (entity.getRandom().nextFloat() >= .25f) return;
         Entity best = null; double bestD = 36;
         for (var p : entity.level().players()) {
-            if (p.isSpectator() || !p.isAlive() || entity.distanceToSqr(p) >= bestD || !fresh(p.getUUID()) || !entity.hasLineOfSight(p)
+            if (p.isSpectator() || !p.isAlive() || entity.distanceToSqr(p) >= bestD || !fresh(p.getUUID()) || !Senses.sees(entity, p)
                     || !engaged(p)) continue;
             best = p; bestD = entity.distanceToSqr(p);
         }
         for (var npc : entity.level().getEntitiesOfClass(HumanNpc.class, entity.getBoundingBox().inflate(5),
-                n -> n.isAlive() && entity.distanceToSqr(n) <= 25 && fresh(n.getUUID()) && entity.hasLineOfSight(n) && engaged(n))) {
+                n -> n.isAlive() && entity.distanceToSqr(n) <= 25 && fresh(n.getUUID()) && Senses.sees(entity, n) && engaged(n))) {
             if (entity.distanceToSqr(npc) < bestD) { best = npc; bestD = entity.distanceToSqr(npc); }
         }
         if (best == null) return;
@@ -371,7 +371,7 @@ public final class SpeciesLife {
                 o -> o != entity && o.isAlive() && !o.life().isSleeping() && !o.isPanicking()
                         && o.profile().ecology() != SpeciesProfile.Ecology.PREDATOR
                         && o.status().reactions().threat().stage() == ThreatReaction.Stage.NONE
-                        && Recognition.recognizes(entity, o) && entity.hasLineOfSight(o))) {
+                        && Recognition.recognizes(entity, o) && Senses.sees(entity, o))) {
             var kin = kinAddress(entity, other);
             if (kin == null || !fresh(other.getUUID())) continue;
             if (address(other, SpeechAddress.kin(kin))) return;
@@ -417,7 +417,7 @@ public final class SpeciesLife {
                         && o.profile().ecology() != SpeciesProfile.Ecology.PREDATOR
                         && o.status().reactions().threat().stage() == ThreatReaction.Stage.NONE
                         && Bonds.sameGroupId(entity, o) && !Bonds.kin(entity, o, NOT_PEERS)
-                        && Recognition.recognizes(entity, o) && entity.hasLineOfSight(o)).size();
+                        && Recognition.recognizes(entity, o) && Senses.sees(entity, o)).size();
         if (peers >= 2) count(SpeechCount.PEERS, peers);
     }
 
@@ -425,7 +425,7 @@ public final class SpeciesLife {
         if (!entity.life().needsFood()) return;
         var level = (ServerLevel) entity.level();
         int food = level.getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(5),
-                i -> i.isAlive() && i.getItem().is(YukkuriEntity.FOOD) && entity.hasLineOfSight(i))
+                i -> i.isAlive() && i.getItem().is(YukkuriEntity.FOOD) && Senses.sees(entity, i, Cue.Need.FOOD))
                 .stream().mapToInt(i -> i.getItem().getCount()).sum();
         if (food >= 2) count(SpeechCount.FOOD, food);
     }
