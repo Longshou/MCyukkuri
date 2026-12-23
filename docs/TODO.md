@@ -94,8 +94,6 @@
 
 ### 生态与生活
 
-- 流浪油在广场白篷下搭草窝：未做。没有窝的流浪油找地方搭草窝时先挑有遮盖的（`HabitatHomes.lookSurfaceNest`），白篷下也算，搭好后就当家护着赶人；城镇标记只认得篷西侧的铺地，不认得白篷本身。完成标准：它不在广场白篷下搭窝，仍可在那里躲雨歇脚。
-
 - 含食存粮（P2a，PD-04 `cargo`）：已接入待试玩。嘴里食物存腮（`mouth_full`）说话改闷声，遇险/挨打/悲痛/警告前先吐出；出航咬住前张嘴、咬住后含满脸。12-08：「动作是对的表情是错的」「含得满发出含糊不清的语气词」「船上含食要记得低头有动作」。修法（4f1d62539）：咬住前张嘴、咬住后换 `mouth_full`。修法（e732251e9）：嘴里叼着的任何物品也按含食同款闷声（`MouthOccupancy.gripsItem`／`mufflesSpeech`，经 `MouthGates.mufflesSpeech`），遇险先吐到干地再喊（M5）。
 
 - 粮堆归属与护堆（P3，MD-38 `pile_guard`）：已接入待试玩。窝内偷粮由 `PileTheft` 按目击驱赶或含泪发抖；野外粮堆走 `HomeTerritoryGoal`；看守按数值驱赶或让步再逃。12-08：「先分食 不饿就新建粮堆。粮堆可以拆分。粮堆有基本的归属，油库里会守护自己的粮堆，跟守卫自己的领地一样，走通用逻辑」。修法（a67538f85）：`HomeTerritoryGoal` 补粮堆冒犯 → 通过。
@@ -114,7 +112,7 @@
 
 - 流浪匪帮歇脚与路上吃东西（`bandit_night`、`bandit_roam`、`bandit_melon`）：已接入待试玩。修法（wp-marisa-party2-1223）：棚口被占时改落同棚空位，走不到空位的就地歇；走进棚的时限按路程算；结队赶路时看见比赶路更要紧的吃的就停下来吃；被雨打断的旧时限不再沿用 → 三场冒烟各 3/3，不再是可选。被打断搬运（`den_raid_struck`）与读档（`den_raid_reload`）已布景并通过。
 
-- 魔理沙帽檐穿插（贴墙转身穿自己的头发、挨近时穿同伴的蝴蝶结；`marisa_explore`、`bandit_roam`、`grip_kin`）：已接入待试玩。修法（`wp-art-tail-1223`）：硬帽子不再被墙压歪，只画到墙面为止，隔着玻璃看切口也是封住的（`client/WallCut`）；挨近同伴时整顶帽子让开，规则见[功能说明](features/species-and-body.md)（`BrimTip`，`wp-brim-peers-1223`）→ 待看 `art-tail-brim-wall`、`art-brim-peers`。遗留：夹在两只魔理沙正中间、两边都要让时帽子两头为难，仍会相交；水上魔理沙的大盆帽不避让；帽檐也不避让地上的遗体。
+- 魔理沙帽檐让开同伴（挨近时穿同伴的蝴蝶结；`marisa_explore`、`bandit_roam`、`grip_kin`）：已接入待试玩。修法（`wp-brim-peers-1223`）：挨近同伴时整顶帽子让开，规则见[功能说明](features/species-and-body.md)（`BrimTip`）→ 待看 `art-brim-peers`；其中两只魔理沙贴蹭（第 2 段）12-24 不通过：「帽子没问题 但是身体穿模了啊」。
 
 - 抿嘴兜底（E3、T1）：已接入待试玩。惊吓逃跑中喘气时 `breathless` 把恐惧的脸画成 `pursed`（`pred_range_watch` 灵梦 t=7266、9950）；脸闸 `FaceRules` 最低档在情绪低谷后把 `closed_smile` 等压成 `pursed`（`rump_dance_boat` t=7251、7312、7390）。修法（944ba1ce3、420fbf92b）：演出层 `PresentationArbiter.breathless` 惊慌时保留 `panicFace`、有情绪过程时保留该阶段脸，平静才用 `teary_pant`（注册表 `exhausted` 标签）；`gate_upper` 最低一级改 `neutral`，低谷后的笑容落 `neutral`／`satisfied`／族最低档（`side_teary`、`hmph`、`confused_small`）；新演出行片段自成新拍，舞脸首刻即 `happy` → `pred_range_watch` 1/1（逃跑 887 刻无 `pursed`）、`rump_dance_boat` 1/1（舞 91/91 `happy`，脸闸 6 次替换均无 `pursed`）。
 
