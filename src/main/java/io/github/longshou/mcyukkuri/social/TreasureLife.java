@@ -6,7 +6,6 @@ import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
-import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
@@ -24,7 +23,6 @@ import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Pick;
 import io.github.longshou.mcyukkuri.motor.action.PlaceMouthItem;
-import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -426,7 +424,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
                 // it asks that body to make room and waits (the 400-tick budget). Held up short of the way in with nobody in it, it waits;
                 // already inside with nobody in it, the stand itself is the trouble and the next place round the bed is tried.
                 var home = Homes.of(entity);
-                if (home == null || !askWayIn(home) && inside(home)) nextStand();
+                if (home == null || !Homes.askWayIn(entity, home) && inside(home)) nextStand();
             }
             return;
         }
@@ -491,28 +489,6 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
     /** In its home's own space: a residential, doorway or store cell, or the cavity they span. */
     private boolean inside(ShelterBlockEntity home) {
         return home.contains(entity.blockPosition()) || home.interior().contains(entity.position());
-    }
-
-    /**
-     * A body standing in the home's one-cell way in (the mouth and the doorway cell behind it) is asked by the shared
-     * {@link Encounter#makeRoom} to step in beside the lane, far enough from where it stood that a walk it held up is no longer
-     * refused ({@link YieldRule#refusalLifted}). One that cannot (asleep, in a paired contact, no free stand) is waited for.
-     * Returns whether a body was asked.
-     */
-    private boolean askWayIn(ShelterBlockEntity home) {
-        var lane = new AABB(home.getBlockPos()).minmax(new AABB(home.entrance()));
-        var inward = Vec3.atLowerCornerOf(home.facing().getOpposite().getNormal());
-        var doorway = Vec3.atBottomCenterOf(home.getBlockPos());
-        for (var occupant : level().getEntitiesOfClass(YukkuriEntity.class, lane, o -> o != entity && o.isAlive())) {
-            var stood = occupant.position();
-            double clearance = occupant.getBbWidth() + entity.getBbWidth();
-            if (Encounter.makeRoom(occupant, entity, doorway, inward, at -> !occupant.getBoundingBox().move(at.subtract(stood)).intersects(lane)
-                    && YieldRule.refusalLifted(true, true, at.distanceTo(stood), clearance))) {
-                GameplayLog.event(entity, "treasure", "way in asked occupant={} at={}", occupant.getUUID(), GameplayLog.at(stood));
-                return true;
-            }
-        }
-        return false;
     }
 
     private static TreasureSpots.Point plan(Vec3 at) { return new TreasureSpots.Point(at.x, at.z); }

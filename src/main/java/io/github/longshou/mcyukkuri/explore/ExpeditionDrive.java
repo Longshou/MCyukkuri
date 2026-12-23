@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.explore;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Stage;
@@ -21,6 +22,7 @@ import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Hearing;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.settlement.Homes;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.DailyLife;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
@@ -730,7 +732,13 @@ public final class ExpeditionDrive extends DriveGoal {
         if (homeward == null) turn("blocked");
         // Kin fill the mouth of her den and she cannot get back out to where she set out: she is home where she stands.
         else if (body.family().atHome()) arrive();
-        else finish("home_blocked");
+        else if (!wayInClears()) finish("home_blocked");
+    }
+
+    /** Whoever stands in the way into her den steps inside when she asks; she waits outside until that is done and walks on. */
+    private boolean wayInClears() {
+        var home = body.habitat().shelter();
+        return body.getNavigation() instanceof YukkuriGroundNavigation way && way.makingRoom() || home != null && Homes.askWayIn(body, home);
     }
 
     @Override public Step advance() {
