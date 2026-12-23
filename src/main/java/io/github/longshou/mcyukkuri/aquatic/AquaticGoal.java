@@ -1122,8 +1122,11 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         if (boardingHat == hat) out.add(Desire.of(DOMAIN, "board_parent", num("follow", 65), world, parentWorldReader, why, () -> Follow.board(body, hat)));
         // A young standing on the hull leaves it by itself; one her braid carries on her head goes with her and is set down there.
         // A hull with no dry stand in this young's hop reach has no way off for it, so nothing is offered: the young waits where it
-        // stands (the hop's own search reports why) instead of failing the same jump over and over.
+        // stands (the hop's own search reports why) instead of failing the same jump over and over. The riders leave one after the other:
+        // two that hop off together make for the same place on the brim, refuse each other there and one is squeezed into the water.
         if (body.getVehicle() == hat && AquaticLife.jumper(body)
+                && (body.motor().current() instanceof Hop || hat.getPassengers().stream()
+                        .noneMatch(p -> p instanceof YukkuriEntity other && other.motor().current() instanceof Hop))
                 && (AquaticLife.ashore(parent) && !(running != null && running.intent() instanceof SetOut)
                 || running != null && running.intent() instanceof Ashore ashore && !ashore.calling())
                 && Waters.moored(hat)) {
