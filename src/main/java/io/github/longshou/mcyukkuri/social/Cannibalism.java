@@ -206,9 +206,8 @@ public final class Cannibalism extends DriveGoal {
     /** Distance (squared) from its feet to what it goes to: the body, or the centre of its half. */
     private double bodyDistanceSq() { return half == null ? entity.distanceToSqr(body) : entity.position().distanceToSqr(body.halfCentre(half)); }
     /** Contact reach (squared) at the body; a half is as wide as the living body was. */
-    private double bodyReachSq() {
-        return CARRION_CONTACT_BASE + bodyWidth() * bodyWidth();
-    }
+    private double bodyReachSq() { return contactSq(bodyWidth()); }
+    private static double contactSq(double width) { return CARRION_CONTACT_BASE + width * width; }
     private Vec3 bodyCentre() { return half == null ? body.position() : body.halfCentre(half); }
     private double bodyWidth() { return half == null ? body.getBbWidth() : body.getBbWidth() / RemainsCause.SPLIT_WIDTH_SCALE; }
     /** The nearest free place beside the body, kept until somebody stands there, the walk to it is given up or the body has moved; null when no side is free. */
@@ -1290,11 +1289,11 @@ public final class Cannibalism extends DriveGoal {
         // A leg round its side is no gain yet, and no standstill either (its own walk ends it).
         boolean closing = distance < closest - .05;
         if (closing) { closest = distance; blocked = 0; } else if (guardFlank == null) blocked++;
-        // An eater that is visibly fleeing out of sight or driven away from the body (a starving guard walks slower than a frightened eater runs) is driven off, not unreachable.
+        // An eater that is visibly fleeing out of sight or off the body, out of reach of a bite (a starving guard walks slower than a frightened eater runs), is driven off, not unreachable.
         var watched = watchedBody();
         if (blocked >= BLOCKED_STOP) {
             if (!fix.perceived()) guardEnds("driven_out", "out_of_sight");
-            else if (watched != null && fix.at().distanceToSqr(watched.position()) > GUARD_STAND_SQ && (eaterFleeing(eater) || strikes > 0))
+            else if (watched != null && fix.at().distanceToSqr(watched.position()) > contactSq(watched.getBbWidth()) && (eaterFleeing(eater) || strikes > 0))
                 guardEnds("driven_out", "fled_out_of_reach");
             else guardEnds("contact_blocked", "no_progress");
             return;
