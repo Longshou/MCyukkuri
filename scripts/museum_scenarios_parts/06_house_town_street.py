@@ -299,7 +299,7 @@ _practice_scene(
     '入夜，两只一样困的宠物身后各有一间带软窝的小棚。看灵梦和魔理沙各自去哪儿睡下。',
     '入夜开始，约 1–2 分钟',
     lambda x, name: [],
-    {'time': 'night'}, (0, 9, 180, 12),
+    {'time': 'night'}, (0, 12, 180, 12),
     [r'\[sleep\][^\n]*begin source=life'],
     energy=52)
 add('training_study', 'town', '宠物数苹果', '宠物数苹果',
@@ -1915,7 +1915,7 @@ add('transport', 'town', '装篮运输：三种容量', '装篮运输：三种�
       for i, kind in enumerate(('reimu', 'marisa', 'alice', 'chen', 'patchouli'))],
     box(-10, -1, 4, -3, -1, 7, 'minecraft:stone')],
     give=['mcyukkuri:sleep_spray 8', 'mcyukkuri:yukkuri_carrier 1', 'mcyukkuri:yukkuri_carrier_fine 1',
-          'mcyukkuri:yukkuri_carrier_large 1'], vantage=(0, 12))
+          'mcyukkuri:yukkuri_carrier_large 1'], vantage=(0, 16))
 
 add('basket_attitude', 'town', '运输篮：不同个体的抗拒', '运输篮：不同个体的抗拒',
     '持空篮分别右键强硬、胆小和很饿的流浪油，看它们的抗拒。放下篮子，先给它们喂食、熟悉后再试。',
@@ -2036,18 +2036,21 @@ add('lead_walk', 'town', '拴绳：自家的宠物与无主的个体', '拴绳�
     '挨打的那只先想逃，被绳子拽住才知道跑不掉，转身鼓脸对抗。院主的宠物拴不上。', '随意', [
         yk('reimu', -3, 0, 'lead_pet', uuid=uid('lead_walk', 'lead_pet'), lead=True, nutrition=90, energy=100, hygiene=100, label='自家的灵梦'), *own('lead_pet'),
         yk('marisa', 0, 2, 'lead_tame', uuid=uid('lead_walk', 'lead_tame'), identity='STRAY', label='温顺的流浪魔理沙',
-           friendliness=90, boldness=60, nutrition=80, energy=36),
+           friendliness=90, boldness=60, nutrition=80, energy=38),
         yk('reimu', 3, 2, 'lead_bold', uuid=uid('lead_walk', 'lead_bold'), identity='STRAY', label='胆大的流浪灵梦',
-           friendliness=40, boldness=85, nutrition=80, energy=36),
+           friendliness=40, boldness=85, nutrition=80, energy=38),
         yk('alice', 6, 2, 'lead_shy', uuid=uid('lead_walk', 'lead_shy'), identity='STRAY', label='胆小的流浪爱丽丝',
-           friendliness=90, boldness=10, nutrition=80, energy=36),
+           friendliness=90, boldness=10, nutrition=80, energy=38),
         yk('reimu', 3, 5, 'lead_brave', uuid=uid('lead_walk', 'lead_brave'), identity='STRAY', label='胆大又不稳重的流浪灵梦（挨打用）',
-           friendliness=40, boldness=85, self_control=30, nutrition=80, energy=36),
+           friendliness=40, boldness=85, self_control=30, nutrition=80, energy=38),
         human('caretaker_sister', -3, 7, 'lead_keeper', 0, yaw=0, label='院主'),
         yk('chen', -3, 4, 'lead_other', uuid=uid('lead_walk', 'lead_other'), label='院主的宠物', nutrition=80),
         f'data modify entity {sel("lead_other")} {OWNED} set value {{Use:"companion",OwnerKind:"npc"}}',
         f'data modify entity {sel("lead_other")} {OWNED}.Owner set from entity {sel("lead_keeper")} UUID',
-    ], env=DAY,
+    # The strays are worn (two or three pulls and they are spent), yet not so tired that they go off to sleep on a bench before their turn.
+    ], late=[Retry(f'execute unless data entity {sel(name)} leash run {set_status(name, "needs.energy", 38)}', sel(name), tries=1, first=tick)
+             for tick in range(300, 3600, 320) for name in ('lead_tame', 'lead_bold', 'lead_shy', 'lead_brave')],
+    env=DAY,
     give=['minecraft:lead 6', 'minecraft:apple 6'],
     reads=[('读胆大的流浪油', f'yukkuri status {sel("lead_bold")} raw')], vantage=(0, 8),
     smoke=dict(ticks=1860, verify=lead_walk_check, commands=[
@@ -2614,7 +2617,8 @@ _come_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('come_
               # One call to the whole yard: two of the three hear it; the third is in the hut behind a shut door.
               (60, f'yukkuri scenario care_click {sel("come_eager")} yard_come'),
               (240, f'yukkuri scenario care_click {sel("come_wall")} cmd_come'),
-              (270, _owner_to(6, 10)), *((280, door) for door in _call_door('true')),
+              # The shut door goes first: a half placed beside the other takes over whether that one is open.
+              (270, _owner_to(6, 10)), (279, box(6, 0, 7, 6, 1, 7, 'minecraft:air')), *((280, door) for door in _call_door('true')),
               (300, f'yukkuri scenario care_click {sel("come_wall")} cmd_come'),
               (700, 'yukkuri scenario tool_operator leave')]
 

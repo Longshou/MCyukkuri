@@ -259,7 +259,7 @@ add('pocket_park_rest', 'town', '主人带两只宠物去口袋公园，坐长�
         *(line for kind, name, x, bold, bond in _rest_pets
           for line in _lot_pet('pocket_park_rest', 'rest_keeper', kind, x, name, boldness=bold, attachment=bond, nutrition=100,
                                energy=(85, 100))),
-    ], env=DAY, vantage=(13, -8, 0, 20),
+    ], env=DAY, vantage=(13, -8, 30, 20),
     reads=[('读灵梦', f'yukkuri status {sel("rest_shy")} raw'), ('读魔理沙', f'yukkuri status {sel("rest_bold")} raw')])
 
 _park_aid = 'park_aid'
