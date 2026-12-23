@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.life;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
+import io.github.longshou.mcyukkuri.motor.geom.Detour;
 import io.github.longshou.mcyukkuri.motor.geom.NestApproach;
 import io.github.longshou.mcyukkuri.motor.surface.BedContainer;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
@@ -270,10 +271,11 @@ public final class NestDoorway {
     /** The footprint that has to pass the opening (a full-term belly squeezes through). */
     private static double passFoot(YukkuriEntity actor) { return LiveBirthGeometry.passWidth(actor) * .5; }
 
-    /** Align inside the hollow before the one straight crossing: level with the stand across the opening, at the origin's depth. */
-    public static Vec3 inner(YukkuriEntity actor, CareBlockEntity bed, Vec3 stand) {
+    /** What this body keeps off while it steps through the nest: the rim, and the shoulders of an opening it just passes at its stand's edge. */
+    public static List<Detour.Box> rim(YukkuriEntity actor, CareBlockEntity bed) {
         var d = shape(bed); var origin = bed.centre();
-        return SurfaceApproach.surface(actor,origin.add(d.offset(d.lateral(stand.subtract(origin)),0)));
+        double give = Occupancy.foot(actor.getBbWidth()) + Detour.PAST - passFoot(actor) - SurfaceApproach.ARRIVAL;
+        return NestApproach.rim(origin.x, origin.z, d.facing().getStepX(), d.facing().getStepZ(), bed.bed().levelHalf(), d.inner(), d.outer(), d.opening() + give);
     }
 
     /** The closest body-sized point outside the actual opening, with no occupant or ownership reservation. */

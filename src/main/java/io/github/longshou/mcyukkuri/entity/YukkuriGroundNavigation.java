@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
@@ -577,15 +578,23 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** Every route leaves the bed before vanilla follows its first outside node. Direct goal walks use the same exit. */
     public boolean exitBed(double speed) {
         var actor=(YukkuriEntity)mob;var bed=NestDoorway.at(actor,actor.position());
-        boolean inside=bed!=null;
         if(bed==null)bed=NestDoorway.doorstep(actor);
         if(bed==null)return false;
         var door=NestDoorway.stand(actor,bed);
         if(door==null){stop();GameplayLog.limited(actor,"home","exit_blocked",200,"nest exit stopped reason=doorway_unreachable nest={}",bed.getBlockPos());return true;}
         if(SurfaceApproach.at(actor,door))return false;
-        double lateral=NestDoorway.shape(bed).lateral(door.subtract(actor.position()));
-        step(inside&&Math.abs(lateral)>SurfaceApproach.ARRIVAL?NestDoorway.inner(actor,bed,door):door,speed);
+        bedStep(bed,door,speed);
         return true;
+    }
+
+    /** A step over a bed's floor and its low lip, outside the block route: round the bodies that lie or stand still there and inside the rim
+     *  ({@code bed}; null: a bed without one). True at {@code to}. */
+    public boolean bedStep(CareBlockEntity bed, Vec3 to, double speed) {
+        var walker = (YukkuriEntity) mob;
+        var aim = aim(to, true, bed == null ? List.of() : NestDoorway.rim(walker, bed));
+        if (aim == null || bed == null && !SurfaceApproach.supported(walker, aim)) aim = to;
+        Motor.step(walker, aim, speed);
+        return SurfaceApproach.at(walker, to);
     }
 
     /** A fixed straight step, outside the block route; retains the same walk's progress/watchdog. */
@@ -872,7 +881,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** Where to head now on the way to {@code to}: past the first footprint the straight line crosses, on the side kept ({@link Detour});
      *  null when no way round is in sight (a planned route must find one). {@code moving}: the step is being taken (it keeps the side,
      *  holds still while giving way and counts for the stall watch); otherwise only a look, with {@code to} as the goal. */
-    public Vec3 aim(Vec3 to, boolean moving) {
+    public Vec3 aim(Vec3 to, boolean moving) { return aim(to, moving, List.of()); }
+
+    private Vec3 aim(Vec3 to, boolean moving, List<Detour.Box> walls) {
         if (!(mob instanceof YukkuriEntity walker)) return to;
         var at = mob.position();
         long now = level.getGameTime();
@@ -893,9 +904,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         }
         double clear = Occupancy.foot(mob.getBbWidth());
         var end = moving ? goal(to) : to;
-        var boxes = new ArrayList<Detour.Box>();
+        var boxes = new ArrayList<>(walls);
         for (var e : near()) {
-            if (!meets(walker, e, at.y, end) || clearingForUs(e)) continue;
+            if (!meets(walker, e, at.y, null) || clearingForUs(e)) continue;
             var o = footprint(e);
             if (o.solid() || !moving(e) && !partner(o, end, clear)) boxes.add(o.box());
         }

@@ -1874,7 +1874,7 @@ public final class YukkuriLife {
                 return true;
             }
             if (yieldsToComfort()) return false;
-            // Held in place on the walk to the overflow spot: it rests where it stands, as at a seat it cannot reach.
+            // Held on the walk to the overflow spot, or without one: in the hollow it rests where it stands, as at a seat it cannot reach.
             var spot = findOverflowSpot(overflowNest, false);
             if (spot != null && !seat.refused(targetBlock, spot)) { overflowSpot = spot; task = Task.HOME; pursuitTicks = 0; return true; }
         }
@@ -1882,7 +1882,7 @@ public final class YukkuriLife {
         boolean shared = nestOccupancy != null && FamilyNest.shared(entity,targetBlock);
         boolean atPlace = shared && nestOccupancy == Occupancy.INSIDE_SUPPORTED && FamilyNest.atPlace(entity,targetBlock);
         boolean restsHere = nestOccupancy == Occupancy.INSIDE_SUPPORTED
-                && (seatWalkRefused(targetBlock) || entity.childhood().shouldStayWithParents() && (!shared || atPlace));
+                && (overflow || seatWalkRefused(targetBlock) || entity.childhood().shouldStayWithParents() && (!shared || atPlace));
         boolean bedRefused = targetBlock != null && (overflow || !mayReturnToBed(targetBlock)) && !restsHere;
         if (bedRefused) targetBlock = null;
         if (targetBlock != null && !restsHere && ( (shared ? !atPlace : entity.distanceToSqr(Vec3.atBottomCenterOf(targetBlock)) > .16) || !restable(entity.blockPosition())
@@ -2286,7 +2286,7 @@ public final class YukkuriLife {
                     stopGoal(); homeWait = 0; return;
                 }
                 if(shared && inside && !settled && entity.getNavigation() instanceof YukkuriGroundNavigation ground) {
-                    if (!seat.held(targetBlock, bedCentre)) ground.step(bedCentre,1);
+                    if (!seat.held(targetBlock, bedCentre)) ground.bedStep(NestDoorway.bed(entity, targetBlock), bedCentre, 1);
                     return;
                 }
                 if (!restingHere && !settled

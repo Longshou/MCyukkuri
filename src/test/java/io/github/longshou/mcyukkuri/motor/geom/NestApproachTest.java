@@ -1,11 +1,15 @@
 package io.github.longshou.mcyukkuri.motor.geom;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The narrow sleeper exemption: only a same-nest sleeper, inside the bed, on the final approach to the walker's own spot. */
+/** The narrow sleeper exemption (only a same-nest sleeper, inside the bed, on the final approach to the walker's own spot), and the way
+ *  through a nest: over the lip, inside the rim, round the sleepers. */
 class NestApproachTest {
     /** A large pet nest's level floor (2x2, half 14.6/16, corner 5.5/16 + 2.5/16 press). */
     private static final FloorShape BED = new FloorShape.RoundedRect(14.6 / 16, 5.5 / 16 + 2.5 / 16);
@@ -24,6 +28,48 @@ class NestApproachTest {
     @Test void anApproachFromOutsideTheNestFootprintKeepsTheSleeperSolid() {
         assertFalse(NestApproach.passesSleepingMate(true, true, BED, 1.3, 0, 0));
         assertFalse(NestApproach.passesSleepingMate(true, true, null, 0, 0, 0));
+    }
+
+    /** Steps from one point to the other round these, in a large nest that opens to the south; the smallest gap kept to each, or null when it never arrives. */
+    private static double[] walk(double x, double z, double tx, double tz, double foot, List<Detour.Box> sleepers) {
+        var boxes = new ArrayList<>(NestApproach.rim(0, 0, 0, 1, 14.6 / 16, 14.6 / 16, 1.1, .75));
+        boxes.addAll(sleepers);
+        var gaps = boxes.stream().mapToDouble(b -> Double.POSITIVE_INFINITY).toArray();
+        long id = 0;
+        int side = 0;
+        for (int tick = 0; tick < 200; tick++) {
+            var turn = Detour.steer(x, z, tx, tz, foot, boxes, id, side);
+            id = turn.id(); side = turn.side();
+            double way = Math.hypot(turn.x() - x, turn.z() - z), step = Math.min(.05, way);
+            if (way > 1e-9) { x += (turn.x() - x) / way * step; z += (turn.z() - z) / way * step; }
+            for (int i = 0; i < gaps.length; i++) gaps[i] = Math.min(gaps[i], boxes.get(i).gap(x, z));
+            if (Math.hypot(tx - x, tz - z) < 1e-6) return gaps;
+        }
+        return null;
+    }
+
+    @Test void aLatecomerGoesBetweenTheSleepersToItsPlaceBehindThem() {
+        // Two children asleep by the opening (.52 wide, as logged), the baby's place behind them on the west side.
+        var sleepers = List.of(Detour.Box.aligned(1, -.56, .07, -.04, .59), Detour.Box.aligned(2, .37, .32, .89, .84));
+        double foot = .17;
+        var gaps = walk(-.58, 1.3, -.64, -.58, foot, sleepers);
+        assertTrue(gaps != null, "arrives");
+        for (double gap : gaps) assertTrue(gap > foot - .005, "keeps its body clear of rim and sleepers: " + gap);
+    }
+
+    @Test void aBodyOffTheOpeningGoesOutPastTheShoulder() {
+        double foot = .395;
+        var gaps = walk(-.5, -.3, -.3, 1.6, foot, List.of());
+        assertTrue(gaps != null, "arrives");
+        for (double gap : gaps) assertTrue(gap > foot - .005, "keeps its body clear of the rim: " + gap);
+    }
+
+    @Test void theRimTurnsWithTheEntrance() {
+        // Opening to the east: the back lies to the west, and nothing stands in the opening.
+        var rim = NestApproach.rim(10, 20, 1, 0, .9, .9, 1.1, .7);
+        assertEquals(.1, rim.get(0).gap(9.2, 20), 1e-9);
+        for (var wall : rim) assertTrue(wall.gap(11, 20.6) >= .1 - 1e-9);
+        assertTrue(rim.stream().anyMatch(wall -> wall.gap(11, 20.8) < 0));
     }
 
     @Test void doorstepHoldsOnTheLowLipAndReleasesOnceClearOfTheShell() {

@@ -1257,18 +1257,16 @@ public final class SurfaceApproach {
                 return observed(actor, Result.MOVING);
             }
             var bed=NestDoorway.at(actor,destination);var here=NestDoorway.at(actor,actor.position());
-            // A body clipped by a side wall of the bed it is entering first steps clear of that wall toward the bed's middle, then walks on to the seat.
-            boolean clipped=false;
-            if(here==null&&bed!=null){here=NestDoorway.over(actor,bed);clipped=here!=null;}
+            // One that a side wall clips, or that stands on the low lip, is at the bed it goes into already.
+            boolean entering=bed!=null&&(here==bed||here==null&&(NestDoorway.over(actor,bed)!=null||NestDoorway.doorstep(actor)==bed));
             if((bed==null||here!=null&&here!=bed)&&ground.exitBed(speed))return observed(actor,Result.MOVING);
             if(bed!=null){
                 var door=NestDoorway.stand(actor,bed,destination);
                 if(door==null)return blocked(actor,"doorway_unreachable");
-                var inner=NestDoorway.inner(actor,bed,door);
-                // Finish the already-issued straight step; a rim position alone never starts entry.
-                if(here==bed||at(actor,door)||Double.isFinite(ground.way(inner))){
+                // Finish the entry in hand; a rim position alone never starts one.
+                if(entering||at(actor,door)||Double.isFinite(ground.way(destination))){
                     navigation.stop();current.target=null;current.lastStep=null;
-                    boolean arrived=ground.step(clipped?surface(actor,bed.centre()):here==bed?destination:inner,speed)&&here==bed&&!clipped;
+                    boolean arrived=ground.bedStep(bed,destination,speed)&&here==bed;
                     if(!arrived&&doorwayWatch.stalled(actor))return blocked(actor,"doorway_held");
                     return observed(actor,arrived?Result.ARRIVED:Result.MOVING);
                 }

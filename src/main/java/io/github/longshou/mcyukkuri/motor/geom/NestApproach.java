@@ -1,13 +1,35 @@
 package io.github.longshou.mcyukkuri.motor.geom;
 
-/** Whether a walking nest member may pass through a sleeping nest-mate on its final approach to its own resting spot. */
+import java.util.List;
+
+/** The last way to a resting spot in a nest: over the low lip, inside the rim, among the bodies already lying there. */
 public final class NestApproach {
     /** How near the walk's goal must be to the walker's assigned resting spot for the walk to be its final approach (blocks). */
     public static final double SPOT_REACH = .15;
 
     private NestApproach() {}
 
-    /** A sleeping same-nest peer is soft only while the walker stands on the bed floor (with its rim ring) and heads for its own spot. */
+    /**
+     * What a body stepping through a nest keeps off beside the bodies in it ({@link Detour}): the back and the two sides of its rim, and the
+     * shoulders beside the low lip. In the nest's frame from its centre ({@code facingX, facingZ}: toward the entrance): {@code half} the level
+     * floor's half width, {@code inner} where it ends toward the entrance, {@code outer} the shell's reach there, {@code opening} the lip's half width.
+     */
+    public static List<Detour.Box> rim(double x, double z, int facingX, int facingZ, double half, double inner, double outer, double opening) {
+        double far = outer + 2, side = (far + half) / 2, across = (far - half) / 2, shoulder = (far + opening) / 2, wide = (far - opening) / 2;
+        return List.of(
+                wall(-1, x, z, facingX, facingZ, 0, -side, far, across),
+                wall(-2, x, z, facingX, facingZ, -side, (inner - far) / 2, across, (inner + far) / 2),
+                wall(-3, x, z, facingX, facingZ, side, (inner - far) / 2, across, (inner + far) / 2),
+                wall(-4, x, z, facingX, facingZ, -shoulder, (inner + outer) / 2, wide, (outer - inner) / 2),
+                wall(-5, x, z, facingX, facingZ, shoulder, (inner + outer) / 2, wide, (outer - inner) / 2));
+    }
+
+    private static Detour.Box wall(long id, double x, double z, int facingX, int facingZ, double lateral, double depth, double a, double b) {
+        return new Detour.Box(id, x - lateral * facingZ + depth * facingX, z + lateral * facingX + depth * facingZ, a, b, -facingZ, facingX);
+    }
+
+    /** A sleeping same-nest peer is soft only while the walker stands on the bed floor (with its rim ring) and heads for its own spot: it goes
+     *  round it there, and neither plans another way in nor asks it to move. */
     public static boolean passesSleepingMate(boolean sameNest, boolean sleeping, FloorShape bed, double walkerX, double walkerZ,
                                              double goalToSpot) {
         return sameNest && sleeping && bed != null && goalToSpot <= SPOT_REACH
