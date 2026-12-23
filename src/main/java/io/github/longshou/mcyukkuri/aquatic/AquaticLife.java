@@ -123,7 +123,8 @@ public final class AquaticLife {
      *  caregiver with a hat down. Never returns an unseen parent. */
     static YukkuriEntity parent(YukkuriEntity young) {
         if (young.family().adult() || !(young.level() instanceof ServerLevel level)) return null;
-        YukkuriEntity ready = null, seenFallback = null;
+        YukkuriEntity ready = null, fallback = null;
+        boolean called = false;
         for (UUID id : young.family().caregiverIds()) {
             if (id == null || !(level.getEntity(id) instanceof YukkuriEntity p) || !p.isAlive()
                     || !p.family().careParentOf(young)) continue;
@@ -131,13 +132,17 @@ public final class AquaticLife {
             if (h == null) continue;
             if (aboard(young, h)) return p;
             if (p.distanceTo(young) > FAMILY_RANGE) continue;
-            boolean perceived = Senses.sees(young, p) || young.family().heardBeckon(p);
-            if (!perceived) continue;
-            if (seenFallback == null) seenFallback = p;
+            boolean calls = young.family().heardBeckon(p);
+            if (!calls && !Senses.sees(young, p)) continue;
+            // Whom it heard call it goes before one it only sees, who may be sailing off.
+            if (fallback == null || calls && !called) {
+                fallback = p;
+                called = calls;
+            }
             if (ready == null && afloat(h) && aboard(p, h)
                     && Waters.beside(h, young) != null && h.boardingRefusal(young) == null) ready = p;
         }
-        return ready != null ? ready : seenFallback;
+        return ready != null ? ready : fallback;
     }
 
     /** Observable approach to {@code hat}: hopping onto it or walking ashore beside it (never reads another actor's Drive). */
