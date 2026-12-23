@@ -30,7 +30,8 @@ import net.minecraft.world.phys.Vec3;
  * Clears a {@link RemainsEntity} plugging the one-wide way into a burrow by walking up to it and driving it away with the
  * shared {@link Push} action, always from the side this resident is on: from inside out of the door, from outside aside on
  * the open threshold or, deeper in the way, on into the burrow to where it can be walked round. A peer the remains would slide
- * into is asked to step aside first. Never disturbs remains while this resident is in active grief onset or peak over them.
+ * into is asked to step aside first. Never disturbs remains while this resident is in active grief onset or peak over them, and
+ * never before it has taken in whose they are.
  */
 final class DoorwayClearance implements MotorOwner {
     private static final double STAND_GAP = .10;
@@ -190,6 +191,8 @@ final class DoorwayClearance implements MotorOwner {
             float yaw = SurfaceApproach.yaw(entity.position(), target.position());
             SurfaceApproach.face(entity, yaw);
             if (Math.abs(Mth.wrapDegrees(yaw - entity.bodyYaw())) > 25) return true;
+            // It may be one of its own that it had not missed yet: it takes that in before it lays its mouth to the body.
+            if (entity.family().comeUpon(target)) return ended();
             double travel = remaining(throat, box, pushDir, clearMargin);
             Vec3 away = away(entity.position(), target, pushDir);
             if (!clearSlide(level, throat, target, away, travel, foot)) return abandoned("no_clear_slide");

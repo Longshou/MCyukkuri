@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
 import io.github.longshou.mcyukkuri.event.WildEvents;
+import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyFeedingContact;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -143,8 +144,9 @@ public final class Kindness {
         if (target == giver || target.level() != giver.level() || !target.isAlive() || target.isPassenger()) return "gone_or_carried";
         if (!withinPetRange(target.position())) return "range";
         if (target.profile().aquatic() != giver.profile().aquatic()) return "habitat";
-        // The family's own feeding covers its young only (FamilyFeeding); a grown relative goes hungry like anyone else.
-        if (!target.family().adult() && Bonds.careKin(giver, target)) return "care_kin";
+        // Family care feeds the young this giver looks after (FamilyFeeding), and its own child stays a family matter even while it
+        // refuses that care (mould, driven out). Any other relative, young or grown, goes hungry like anyone else.
+        if (giver.family().caresFor(target) || ownYoung(target)) return "own_young";
         if (target.family().isActiveFoster(giver) || giver.family().isActiveFoster(target)) return "active_foster";
         // Within a touch the ray is not what matters: a young sitting on a nest rim hides behind its own bed block from a giver beside it.
         if (giver.distanceToSqr(target) > 4 && !giver.hasLineOfSight(target)) return "no_line";
@@ -154,6 +156,11 @@ public final class Kindness {
         boolean fit = giver.status().identity() == Identity.PET
                 ? owner != null && owner.equals(target.pet().owner()) : target.status().identity().free();
         return fit ? null : "identity";
+    }
+
+    private boolean ownYoung(YukkuriEntity target) {
+        return !target.family().adult() && Bonds.careKin(giver, target)
+                && FamilyData.get(level()).children(giver.getUUID()).contains(target.getUUID());
     }
 
     private boolean lonely(YukkuriEntity target) {

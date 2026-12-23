@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.Encounter;
+import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -259,6 +260,8 @@ public final class FamilyLife {
     public Headcount headcount(){return separation.headcount();}
     public boolean kinOverdue(UUID id){return absence().overdue(id);}
     public boolean expectingMissingMate(){return absence().expectingReturn(partner());}
+    /** Before these remains: whether this body learns only now, from them, that one of its own is dead. */
+    public boolean comeUpon(RemainsEntity remains){return absence().comeUpon(remains.identity(),remains.blockPosition());}
     GlassVigil glass(){return glass;}
     void dismissAtGlass(YukkuriEntity child,String reason){separation.dismissAtGlass(child,reason);}
     // ==== child care links ====

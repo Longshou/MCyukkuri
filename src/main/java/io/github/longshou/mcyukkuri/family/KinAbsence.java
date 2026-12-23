@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.life.Duty.End;
 import io.github.longshou.mcyukkuri.life.Duty.Kind;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.perception.Cue;
@@ -43,7 +44,7 @@ final class KinAbsence {
 
     private final FamilyLife family;
     private final Map<UUID, Memory> kin = new LinkedHashMap<>(2);
-    /** Dead children whose remains this parent has already met (transient). */
+    /** The dead among its young and its mate whose loss this body has taken in already (transient). */
     private final Set<UUID> mourned = new HashSet<>();
     private UUID searching;
     private Vec3 destination;
@@ -124,7 +125,7 @@ final class KinAbsence {
     void observe() {
         var e = body();
         if (e.life().isSleeping() || e.isPassenger() || family.awaitingLanding()) return;
-        if (family.adult()) mournChildRemains();
+        if (family.adult()) meetRemains();
         if (family.adult() && FamilyProvision.home(e) == null) return;
         var mate = family.partner();
         if (family.adult()) {
@@ -145,12 +146,7 @@ final class KinAbsence {
             // Coming upon the remains (RemainsEntity.find: in sight, close) is a witness at once; the timer only gates the search.
             if (!memory.confirmed && memory.away > 0) {
                 var corpse = RemainsEntity.find(family.level(), e, entry.getKey(), 8);
-                if (corpse != null) {
-                    witness(entry.getKey(), corpse.blockPosition());
-                    e.life().personality().experienced(Trait.BOLDNESS, -3, "found_kin_remains");
-                    e.bereave(EmotionEvent.FAMILY_DEATH, entry.getKey(), corpse.blockPosition());
-                    GameplayLog.event(e, "family", "missing kin found remains kin={} at={}", entry.getKey(), corpse.blockPosition());
-                }
+                if (corpse != null) comeUpon(entry.getKey(), corpse.blockPosition());
             }
             if (memory.away > 0 && !memory.confirmed && baby() && memory.phase == Phase.MOVED_ON
                     && memory.away % 1200 == 0 && !e.hasReaction() && family.atHome()) {
@@ -161,24 +157,49 @@ final class KinAbsence {
         }
     }
 
-    /** A parent that did not see its child die (asleep, away) grieves on coming upon the remains: the same family-death course and line. */
-    private void mournChildRemains() {
+    /** A grown one that did not see its young or its mate die (asleep, away) grieves on coming upon the remains, whether or not it was waiting. */
+    private void meetRemains() {
+        var e = body();
+        var feeling = e.mind().feeling();
+        var dear = young();
+        if (family.partner() != null) dear.add(family.partner());
+        for (var id : dear) {
+            if (feeling.griefStageFor(id) != EmotionCourse.Stage.NONE) { mourned.add(id); continue; }
+            if (feeling.mourning() || !unmourned(id)) continue;
+            var corpse = RemainsEntity.find(family.level(), e, id, 8);
+            if (corpse != null && Senses.sees(e, corpse)) comeUpon(id, corpse.blockPosition());
+        }
+    }
+
+    private Set<UUID> young() {
         var e = body();
         var data = FamilyData.get(family.level());
-        var children = new LinkedHashSet<>(data.children(e.getUUID()));
-        children.addAll(family.headcount().roster());
-        for (var id : children) {
-            if (mourned.contains(id)) continue;
-            if (id.equals(e.mind().feeling().about())) { mourned.add(id); continue; }
-            if (e.mind().feeling().mourning() || !data.acknowledgesChild(e.getUUID(), id)) continue;
-            var corpse = RemainsEntity.find(family.level(), e, id, 8);
-            if (corpse == null || !Senses.sees(e, corpse)) continue;
-            mourned.add(id);
-            family.headcount().forget(id);
-            e.life().personality().experienced(Trait.BOLDNESS, -3, "found_kin_remains");
-            e.bereave(EmotionEvent.FAMILY_DEATH, id, corpse.blockPosition());
-            GameplayLog.event(e, "family", "found child remains child={} at={}", id, corpse.blockPosition());
-        }
+        var young = new LinkedHashSet<>(data.children(e.getUUID()));
+        young.addAll(family.headcount().roster());
+        young.removeIf(id -> !data.acknowledgesChild(e.getUUID(), id));
+        return young;
+    }
+
+    /** A death this body has not taken in yet: of one it waits for or, for a grown one, of its mate or young. The wait for a mate begins
+     *  only with a sighting from their home, so a mate it never waited for is still its mate. */
+    private boolean unmourned(UUID id) {
+        var memory = kin.get(id);
+        if (memory != null) return !memory.confirmed;
+        return id != null && family.adult() && !mourned.contains(id) && (id.equals(family.partner()) || young().contains(id));
+    }
+
+    /**
+     * This body is before the remains of {@code id}: it takes the death in here, once, with its own grief. False when they are a stranger's
+     * or the death is known to it already.
+     */
+    boolean comeUpon(UUID id, BlockPos at) {
+        if (!unmourned(id)) return false;
+        var e = body();
+        witness(id, at);
+        e.life().personality().experienced(Trait.BOLDNESS, -3, "found_kin_remains");
+        e.bereave(EmotionEvent.FAMILY_DEATH, id, at);
+        GameplayLog.event(e, "family", "missing kin found remains kin={} at={}", id, at);
+        return true;
     }
 
     private void observe(UUID id) {
