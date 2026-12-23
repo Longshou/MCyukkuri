@@ -185,8 +185,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
      *  comes down. */
     public Path createTravelPath(Set<BlockPos> targets) {
         if (canUpdatePath()) return travelPath(mob.blockPosition(), targets);
-        var landing = mob instanceof YukkuriEntity body ? SurfaceApproach.landingStand(body) : null;
-        return landing == null ? null : surveyTravelPath(BlockPos.containing(landing), targets);
+        if (!(mob instanceof YukkuriEntity body)) return null;
+        var landing = SurfaceApproach.landingStand(body);
+        var from = landing == null ? null : SurfaceApproach.startCell(body, landing);
+        return from == null ? null : surveyTravelPath(from, targets);
     }
 
     /** Survey terrain with this body's abilities from a known standing cell. */

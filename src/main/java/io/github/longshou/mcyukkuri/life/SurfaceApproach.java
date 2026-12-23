@@ -50,6 +50,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
@@ -610,13 +611,28 @@ public final class SurfaceApproach {
         return actor.getNavigation() instanceof YukkuriGroundNavigation ground && !ground.canPlanApproach();
     }
 
-    /** Dry supported feet beneath an airborne body, for surveying the ground it can reach on landing. */
+    /** Where the sole of an airborne body comes down on dry ground, if only on an edge, for surveying the ground it can reach from there. */
     public static Vec3 landingStand(YukkuriEntity actor) {
-        var from = actor.position();
-        var hit = actor.level().clip(new ClipContext(from, from.add(0, -actor.getMaxFallDistance(), 0),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, actor));
-        return hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == Direction.UP && stands(actor, hit.getLocation())
-                ? hit.getLocation() : null;
+        double fall = actor.getMaxFallDistance();
+        var body = actor.getBoundingBox();
+        double drop = Shapes.collide(Direction.Axis.Y, body, actor.level().getBlockCollisions(actor, body.expandTowards(0, -fall, 0)), -fall);
+        return drop > -fall && !actor.level().containsAnyLiquid(body.expandTowards(0, drop, 0)) ? actor.position().add(0, drop, 0) : null;
+    }
+
+    /** The cell a walk from this stand starts in: the nearest one whose middle the body can step to. Over an edge that need not be the cell
+     *  under its own middle. Null when there is none. */
+    public static BlockPos startCell(YukkuriEntity actor, Vec3 stand) {
+        double offset = Mth.floor(actor.getBbWidth() + 1) * .5;
+        int x = Mth.floor(stand.x - offset + .5), z = Mth.floor(stand.z - offset + .5);
+        BlockPos best = null;
+        double nearest = Double.POSITIVE_INFINITY;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            var at = floor(actor, new Vec3(x + dx + offset, stand.y, z + dz + offset));
+            if (at == null || at.distanceToSqr(stand) >= nearest || !clearLastStep(actor, stand, at)) continue;
+            nearest = at.distanceToSqr(stand);
+            best = new BlockPos(x + dx, Mth.floor(at.y + .5), z + dz);
+        }
+        return best;
     }
 
     /** Read-only planning, including the last step from a vanilla node to the exact physical stand. */
@@ -1104,8 +1120,8 @@ public final class SurfaceApproach {
         var navigation=actor.getNavigation();
         Path path;
         if(landing!=null){
-            var from=new BlockPos(Mth.floor(landing.x-offset+.5),Mth.floor(landing.y+.5),Mth.floor(landing.z-offset+.5));
-            path=((YukkuriGroundNavigation)navigation).surveyTravelPath(from,targets);
+            var from=startCell(actor,landing);
+            path=from==null?null:((YukkuriGroundNavigation)navigation).surveyTravelPath(from,targets);
         }else{
             path=navigation instanceof YukkuriGroundNavigation ground?ground.createApproachPath(targets,body,destination):navigation.createPath(targets,0);
         }
