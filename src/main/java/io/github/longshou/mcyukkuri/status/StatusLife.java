@@ -159,7 +159,8 @@ public final class StatusLife {
                 || airborneSpeechBlocked()) return;
         long now = entity.level().getGameTime();
         if (now < nextAirborneSpeech) { airborneSpoken = true; return; }
-        if (entity.speak("airborne")) {
+        // Only in the air: it is asked again each tick while the gap or a neighbour's turn is on, never left waiting past the landing.
+        if (entity.nextSpeech(2) <= now && entity.speak("airborne")) {
             airborneSpoken = true;
             nextAirborneSpeech = now + AIRBORNE_COOLDOWN;
             GameplayLog.event(entity, "status", "airborne speech height={} airborne_ticks={} dialogue={}",
