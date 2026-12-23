@@ -3233,17 +3233,17 @@ _kc_cmds = [(1, 'yukkuri scenario tool_operator enter'),
             (1080, f'yukkuri scenario hold {sel("kc_cw")} off'),
             # The parent stays until her young is back, or she would set out herself to look for it and carry it home first.
             (1250, f'yukkuri scenario hold {sel("kc_pw")} off'),
-            # The seventh is scolded, then scolded again (below) once its young has been pressed to it for some 50 ticks.
+            # The seventh is scolded, then scolded again (below) when its young has held it for a while: its tears then give way to a teary smile (rung 2).
             (559, f'yukkuri scenario owner_at {sel("kc_ps")} watch'), (560, f'yukkuri scenario care_click {sel("kc_ps")} cold'), (580, _owner_to(0, 0)),
-            (600, 'scoreboard players set #kc_pressed museum 0'),
+            (600, 'scoreboard players set #kc_held museum 0'),
             (3100, 'yukkuri scenario tool_operator leave')]
 for _tick in range(610, 2400, 10):
     _kc_cmds += [
-        (_tick, f'execute if score #kc_pressed museum matches ..4 at {sel("kc_ps")} if entity @e[tag={tag("kc_cs")},distance=..1.1] run scoreboard players add #kc_pressed museum 1'),
-        (_tick + 1, f'execute if score #kc_pressed museum matches 5 run yukkuri scenario owner_at {sel("kc_ps")} watch'),
-        (_tick + 2, f'execute if score #kc_pressed museum matches 5 run yukkuri scenario care_click {sel("kc_ps")} cold'),
-        (_tick + 2, f'execute if score #kc_pressed museum matches 7 run {_owner_to(0, 0)}'),
-        (_tick + 3, 'execute if score #kc_pressed museum matches 5..7 run scoreboard players add #kc_pressed museum 1')]
+        (_tick, f'execute if score #kc_held museum matches 0 if data entity {sel("kc_ps")} YukkuriMind.Feeling{{Rung:2}} run scoreboard players set #kc_held museum 1'),
+        (_tick + 1, f'execute if score #kc_held museum matches 1 run yukkuri scenario owner_at {sel("kc_ps")} watch'),
+        (_tick + 2, f'execute if score #kc_held museum matches 1 run yukkuri scenario care_click {sel("kc_ps")} cold'),
+        (_tick + 2, f'execute if score #kc_held museum matches 3 run {_owner_to(0, 0)}'),
+        (_tick + 3, 'execute if score #kc_held museum matches 1..3 run scoreboard players add #kc_held museum 1')]
 _kc_cmds.sort(key=lambda command: command[0])
 
 
