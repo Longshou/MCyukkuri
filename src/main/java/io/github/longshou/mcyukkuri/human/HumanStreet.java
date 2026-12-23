@@ -1079,14 +1079,24 @@ final class HumanStreet {
             GameplayLog.event(npc, "npc-care", "action=outing_plaza_choice company={} wearer={} chance={} chosen={}",
                     company, wearer, chance, chosen);
             if (!chosen) return 0;
-            int probes = 0;
-            for (var stand : site.stands(level, npc, companions.size() + 1).filter(npc::isWithinRestriction).limit(2).toList()) {
-                probes++;
-                if (!route(Vec3.atBottomCenterOf(stand), npc.standPath(stand))) continue;
-                plaza = site;
-                break;
-            }
-            return probes;
+            var stands = plazaStands(site);
+            if (routePlaza(stands)) plaza = site;
+            return stands.size();
+        }
+
+        private List<BlockPos> plazaStands(TownMarkers.BadgePlaza site) {
+            return site.stands((ServerLevel) npc.level(), npc, companions.size() + 1).filter(npc::isWithinRestriction).limit(2).toList();
+        }
+
+        private boolean routePlaza(List<BlockPos> stands) {
+            return stands.stream().anyMatch(stand -> route(Vec3.atBottomCenterOf(stand), npc.standPath(stand)));
+        }
+
+        /** Somebody has walked onto the chosen plaza stand since: another free one there serves as well. */
+        private boolean otherPlazaStand() {
+            if (plaza == null || homeward || leg != Leg.NONE || resume != null) return false;
+            var taken = npc.getBoundingBox().move(destination.subtract(npc.position()));
+            return !npc.level().getEntitiesOfClass(YukkuriEntity.class, taken, obstacle).isEmpty() && routePlaza(plazaStands(plaza));
         }
 
         private Seat pickPlazaSeat(BlockPos skip) {
@@ -1941,6 +1951,7 @@ final class HumanStreet {
                         && npc.level().getEntitiesOfClass(Player.class, ahead, player -> !player.isSpectator()).isEmpty()) return;
             }
             if (++detours <= 3 && !npc.level().isRaining()) {
+                if (otherPlazaStand()) return;
                 Vec3 side = destination.subtract(npc.position()).multiply(1, 0, 1).normalize().yRot((float) (Math.PI / 2));
                 var next = destination;
                 if (trySide(side) || trySide(side.scale(-1))) {
