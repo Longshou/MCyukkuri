@@ -14,20 +14,36 @@ add('dig', 'forage', '野生：魔理沙在土丘挖洞安家', '野生：魔理
                        r'[\s\S]*?\[sleep\] marisa #\d+ uuid=\1 [^\n]*begin source=life occupancy=INSIDE_SUPPORTED bed=\2 ']))
 
 _fm, _ff, _fc = uid('forage', 'mother'), uid('forage', 'father'), uid('forage', 'child')
+
+
+def _saw_leave(kin, dx, dz):
+    """NBT of one that saw {kin} leave for the meadow: the absence it counts, and the last point it saw it at ({dx}, {dz} from the spot)."""
+    x, z = BY_ID['forage'].spots['forage']
+    return (f'KinAbsence:[{{Kin:{uuid_nbt(kin)},Away:0,Phase:0}}]',
+            f'KnownYoung:[{{Child:{uuid_nbt(kin)},Relation:"PARENT_OR_MATE",Maternal:0b,'
+            f'NewbornCare:-1L,Dimension:"minecraft:overworld",'
+            f'X:{x + dx}d,Y:{FEET}.0d,Z:{z + dz}d,Tick:0L,'
+            'Mode:"CLEAR",Side:0.0d,Size:0.0f,Shore:0b,Home:0b,Attended:0b,'
+            'Riding:0b,Carry:0b,Vacant:0b,Cry:-1L}]')
+
+
+_father_left, _father_known = _saw_leave(_ff, 2.5, 4.5)
 add('forage', 'forage', '野生：一方外出觅食，一方照看孩子', '野生：一方外出觅食，一方照看孩子',
-    '土丘洞储粮空了。父油魔理沙去草场采草，母油灵梦在洞口两侧巡视，间或回洞看赤油。看魔理沙把草衔回粮堆，家里迎接归来，再用存粮喂赤油。',
+    '土丘洞储粮空了。开场时父油魔理沙已到草场边采草，母油灵梦在洞口两侧巡视，间或回洞看赤油。看魔理沙把草衔回粮堆，家里迎接归来，再用存粮喂赤油。',
     '数分钟（可倍速）', [
         box(9, 0, 6, 16, 0, 13, 'minecraft:short_grass', 'keep'),
-        yk('marisa', 0, 1, 'father', uuid=_ff, yaw=180, lead=True, kin=f'Partner:{uuid_nbt(_fm)}', nutrition=80, energy=100,
+        yk('marisa', 8, 5, 'father', uuid=_ff, yaw=-90, lead=True, kin=f'Partner:{uuid_nbt(_fm)}', nutrition=80, energy=100,
            boldness=60, friendliness=100, attachment=95),
-        yk('reimu', 0, -2, 'mother', uuid=_fm, yaw=0, kin=f'Partner:{uuid_nbt(_ff)}', nutrition=100, energy=100,
+        yk('reimu', 0, -2, 'mother', uuid=_fm, yaw=0, kin=f'Partner:{uuid_nbt(_ff)},{_father_left}', extra=_father_known, nutrition=100, energy=100,
            boldness=20, friendliness=100, attachment=35, affection=0),
         yk('reimu', 1, -3, 'child', stage='baby', uuid=_fc, yaw=0, nutrition=68, self_control=96,
            childhood=CHILDHOOD_CRAWLING_READY,
-           kin=f'Mother:{uuid_nbt(_fm)},Father:{uuid_nbt(_ff)}'),
+           kin=f'Mother:{uuid_nbt(_fm)},Father:{uuid_nbt(_ff)},{_father_left}', extra=_father_known),
         ],
     # Housed from the start: a mother without a home sets off for the child's food herself, and nobody stays behind.
-    at_spawn=[f'yukkuri scenario home {sel(n)} ~ ~ ~-1' for n in ('mother', 'father', 'child')],
+    # The father is already out: which parent goes is their own choice, and this scene is about the one who stays.
+    at_spawn=[*(f'yukkuri scenario home {sel(n)} ~ ~ ~-1' for n in ('mother', 'father', 'child')),
+              f'yukkuri scenario forage_out {sel("father")}'],
     env=DAY, spot='forage', vantage=(0, 9, 180, 12),
     # The baby at home welcoming a parent back from the meadow (inside the mound, so the camera follows it).
     capture=dict(shots=(1, 40, 600), sequences=((900, 2700, 6),), observe=False,
@@ -37,14 +53,8 @@ add('forage', 'forage', '野生：一方外出觅食，一方照看孩子', '野
 
 
 _absent, _stayer, _older, _baby = (uid('family_absence', n) for n in ('absent', 'stayer', 'older', 'baby'))
-_absence_x, _absence_z = BY_ID['forage'].spots['forage']
 # The family remembers the last point before Reimu turned behind the bank.
-_departure_memory = f'KinAbsence:[{{Kin:{uuid_nbt(_absent)},Away:0,Phase:0}}]'
-_departure_known = (f'KnownYoung:[{{Child:{uuid_nbt(_absent)},Relation:"PARENT_OR_MATE",Maternal:0b,'
-                    f'NewbornCare:-1L,Dimension:"minecraft:overworld",'
-                    f'X:{_absence_x + 2.5}d,Y:{FEET}.0d,Z:{_absence_z + 4.5}d,Tick:0L,'
-                    'Mode:"CLEAR",Side:0.0d,Size:0.0f,Shore:0b,Home:0b,Attended:0b,'
-                    'Riding:0b,Carry:0b,Vacant:0b,Cry:-1L}]')
+_departure_memory, _departure_known = _saw_leave(_absent, 2.5, 4.5)
 _absence_kin = f'Mother:{uuid_nbt(_absent)},Father:{uuid_nbt(_stayer)},{_departure_memory}'
 add('family_absence', 'forage', '出门采草的亲油迟迟不归', '出门采草的亲油迟迟不归',
     '开场时灵梦已在土坡后的草场采草，家人记得她离开的方向。她在家人看不到的地方死亡。'
