@@ -1250,7 +1250,7 @@ def clip_shake(action, t, c, height):
 def clip_kin_hug(action, t, c, height):
     # Project design (MD-35): a cowed parent holds her own young against her cheek, and the young pressing to her (kin_nestle). The body
     # is authored by the keyed channels for a partner on model +X and mirrored for a partner on -X; `breaths` are slow swells
-    # [start, end, share of the height] that both bodies of a pair keep on one clock. The limb that goes round the young is `wrap_keys`.
+    # [start, end, share of the height] that both bodies of a pair keep on one clock. The limb that takes the young in is `curl_limb`.
     s, r, lift, shift = height_keys(action, t, c, height)
     for a, b, amount in c.get('breaths', []):
         q = amount*bump((t-a)/(b-a)); s = [s[0]*(1+.4*q), s[1]*(1+q), s[2]*(1+.4*q)]
@@ -2203,7 +2203,7 @@ def _braid_keys_used(c, name, cfg):
     """The compiled payload reads braid_keys.py: its authored keys, a hair chain, a mood display, a lock
     flourish, or (for a front-lock model) a hand-rooted gesture the lock arc gate measures."""
     flourish = cfg['flourishes']
-    return (BRAID_KEYS['authored'](c) or 'hair_chain_keys' in c or 'wrap_keys' in c or 'appendage_keys' in c or 'display' in c
+    return (BRAID_KEYS['authored'](c) or 'hair_chain_keys' in c or 'curl_limb' in c or 'appendage_keys' in c or 'display' in c
             or any(name in flourish[k]['clips'] for k in ('braid_wave', 'sideburn_piko', 'lock_arc', 'lock_tremble'))
             or name in ('boat_gather', 'boat_drink'))
 
@@ -2414,23 +2414,22 @@ def hair_chain_tracks(model, samples, c, cfg):
 
 
 def wrap_chain(model, c):
-    """The chain that goes round the partner of a `wrap_keys` clip: (root bone name, its spec), or None when this body has no
+    """The chain that goes round the partner of a `curl_limb` clip: (root bone name, its spec), or None when this body has no
     such limb on the partner's side (Marisa's only braid is on her right)."""
-    if 'wrap_keys' not in c: return None
-    bone = 'hand_right' if c['side'] > 0 else 'hand_left'; spec = c['wrap_keys']
+    if 'curl_limb' not in c: return None
+    bone = 'hand_right' if c['side'] > 0 else 'hand_left'; spec = c['curl_limb']
     return (bone, spec) if appendage_group(model, bone)[1] == spec['group'] else None
 
 
-def wrap_tracks(model, name, samples, root_tracks, c):
-    """The limb of a `wrap_keys` clip laid round its partner by key poses (braid_keys.tracks), authored on +X in the model
-    frame, where the partner stands still, and mirrored for a partner on -X. A key pose that depends on the size of the partner
-    is authored for each size ({"small", "normal", "big"}); the clip's `partner` names its own."""
+def wrap_tracks(model, samples, c):
+    """The limb of a `curl_limb` clip taking its partner in from the tip (braid_keys.curl_tracks). The clip's `curl_keys`
+    [t, pose name, lead seconds] name the limb's `poses`; a pose that depends on the size of the partner is authored for each
+    size ({"small", "normal", "big"}), the clip's `partner` names its own."""
     wrap = wrap_chain(model, c)
     if wrap is None: return []
-    bone, spec = wrap; keys = [[k[0], k[1] if k[1] == 'rest' else k[1].get(c['partner'], k[1]), *k[2:]] for k in spec['keys']]
-    if c['side'] < 0: keys = BRAID_KEYS['mirrored'](keys)
-    return BRAID_KEYS['tracks'](model, name, {'rest_frame': 'head', 'braid_keys': keys}, samples,
-                                root_tracks, TOOLS['palette'], None if spec['group'] == 'braid_chain' else bone)
+    bone, spec = wrap; poses = {name: pose.get(c['partner'], pose) for name, pose in spec['poses'].items()}
+    keys = [[t, poses.get(name, name), *lead] for t, name, *lead in c['curl_keys']]
+    return BRAID_KEYS['curl_tracks'](model, samples, keys, c['side'], None if spec['group'] == 'braid_chain' else bone)
 
 
 def appendage_tracks(model, samples, c):
@@ -3226,7 +3225,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
         tracks += push_tracks(model, c, height)
         tracks += appendage_tracks(model, samples, c)
         tracks += hair_chain_tracks(model, samples, c, cfg)
-        tracks += wrap_tracks(model, name, samples, tracks, c)
+        tracks += wrap_tracks(model, samples, c)
         apply_rump_braid_follow(model, samples, tracks, c, height)
         wrap = wrap_chain(model, c)
         if wrap is None: lock_arc_gate(model, name, samples, tracks, c)  # a lock laid round a partner rests on it, it does not hang

@@ -207,20 +207,14 @@ def hermite(times, values, stops, t):
     return ((2*s**3-3*s**2+1)*values[i]+(s**3-2*s**2+s)*h*tangent(i)+(-2*s**3+3*s**2)*values[i+1]+(s**3-s**2)*h*tangent(i+1))
 
 
-def mirrored(keys):
-    """Key poses authored for a chain on the body's right (+X), for the same chain on its left."""
-    return [[k[0], k[1] if k[1] == 'rest' else {f: [-v[0], *v[1:]] for f, v in k[1].items()}, *k[2:]] for k in keys]
-
-
-def tracks(model, name, c, samples, root_tracks, palette, root_bone=None):
+def tracks(model, name, c, samples, root_tracks, palette):
     """Rotation tracks of the chain bones for clip `name` (its own keys, or its mirror source's played through the time map, the
     source's keys posed on this clip's root tracks read back through the same map). Every sample lays the chain on a guide whose
     tip, root and arrival directions follow C1 cubics through the keys', so the braid between keys is itself a guide-laid curve
     and the tip runs one smooth path; a "rest" key is the rest braid's own guide, its small difference from the exact rest pose
     easing out over the next key's span. A key marked "turn" is reached by turning every chain bone from the key before's laid
-    pose to its own (shortest arc, each bone eased over its share of the span, the tuft first off rest, the root first back).
-    `root_bone` names another chain than Marisa's braid (Reimu's sideburn, Patchouli's cheek lock)."""
-    chain = Chain(model, root_bone); of, c, at, back = source(name, c)
+    pose to its own (shortest arc, each bone eased over its share of the span, the tuft first off rest, the root first back)."""
+    chain = Chain(model); of, c, at, back = source(name, c)
     own = [{'bone': tr['bone'], 'channel': tr['channel'], 'keys': [[k[0], *sample_root(tr['keys'], back(k[0]))] for k in tr['keys']]}
            for tr in root_tracks] if of != name else root_tracks
     parent = model['bones'][chain.bones[0]]['parent']
@@ -230,7 +224,6 @@ def tracks(model, name, c, samples, root_tracks, palette, root_bone=None):
              'tip_curl': np.asarray(k[1].get('tip_curl', [0., 0., 0.]), float)} for k in keys]
     has_curl = any(np.linalg.norm(s['tip_curl']) > 1e-6 for s in specs)
     root_weight = float(c.get('root_weight', 1.0))
-    hangs = c.get('rest_frame') == 'head'  # a rest key is the chain hanging as authored on the head, wherever the body has turned
     body = c.get('braid_frame') == 'body'  # keys in the body's own rest frame, turning and leaning with the root
     root = next(i for i, b in enumerate(model['bones']) if b['name'] == 'root')
     def lay(spec, t, frame):
@@ -241,8 +234,6 @@ def tracks(model, name, c, samples, root_tracks, palette, root_bone=None):
     # The rest guide is laid in the chain's own rest frame; its offset from the true rest eases out away from each rest key.
     offset = -lay(rest, 0, False)
     def laid(u):
-        if hangs and all(keys[j][1] == 'rest' for j in {max(0, bisect.bisect_right(times, u)-1), min(len(keys)-1, bisect.bisect_left(times, u))}):
-            return np.zeros((len(chain.bones), 3))
         v = lay({f: hermite(times, [s[f] for s in specs], stops, u) for f in ('tip', 'root', 'arrive')}, u, True)
         for j, k in enumerate(keys):
             if k[1] != 'rest': continue
@@ -264,6 +255,61 @@ def tracks(model, name, c, samples, root_tracks, palette, root_bone=None):
         for b, x in zip(chain.bones, v):
             last[b] = braid_chain.to_euler(matrix(x), last.get(b)); rows[b].append([round(t, 8), *[round(y, 5) for y in last[b]]])
     return [{'bone': b, 'channel': 'rotation', 'keys': rows[b]} for b in chain.bones]
+
+
+def glide(times, values, t):
+    """C1 monotone cubic (Fritsch-Carlson) through `values` at `times`: it runs through a key without stopping, stands still
+    between equal keys and never swings past one."""
+    if t <= times[0]: return values[0]
+    if t >= times[-1]: return values[-1]
+    h = np.diff(times); d = np.diff(values)/h
+    def slope(j):
+        if j in (0, len(times)-1) or d[j-1]*d[j] <= 0: return 0.
+        a, b = 2*h[j]+h[j-1], h[j]+2*h[j-1]
+        return (a+b)/(a/d[j-1]+b/d[j])
+    i = bisect.bisect_right(times, t)-1; s = (t-times[i])/h[i]
+    return ((2*s**3-3*s**2+1)*values[i]+(s**3-2*s**2+s)*h[i]*slope(i)+(-2*s**3+3*s**2)*values[i+1]+(s**3-s**2)*h[i]*slope(i+1))
+
+
+def tail_chain(model, root_bone=None):
+    """A chain root to tip (Marisa's braid without a `root_bone`) with the hair tip's own bones below the tip bone."""
+    names = {b['name']: i for i, b in enumerate(model['bones'])}
+    bones = braid_chain.chain(names) if root_bone is None else braid_chain.named_chain(names, root_bone)
+    tip, k = model['bones'][bones[-1]]['name'], 2
+    while f'{tip}_{k}' in names: bones.append(names[f'{tip}_{k}']); k += 1
+    return bones
+
+
+def curl_tracks(model, samples, keys, side, root_bone=None):
+    """Rotation tracks of a hair chain that moves as an animal's tail or a hand does, from its tip. A key is [t, "rest", lead] or
+    [t, {"curl": [...], "front": [...]}, lead], one value per segment, root to tip: `curl` is how far the segment is turned out
+    of its hanging rest (degrees: 0 hangs, 90 points level away from the head on its `side`, more points up), `front` how far
+    that turn heads forward (degrees, 0 straight out to the side). Both are read in the head's own frame, so the lock rides the
+    head. The key time is the tip's: the root comes `lead` seconds later (a wanted movement: the tip goes first and the strand
+    follows it) or earlier with a negative lead (a strand let go: it falls from above and the tip trails). Every segment glides
+    through its own keys (`glide`) and the bones are turned onto the segments without twisting."""
+    bones = tail_chain(model, root_bone); n = len(bones); idx = np.arange(n)
+    V = np.array(model['vertices']).reshape(-1, 8)[:, :3]; W = np.array(model['weights'])
+    pivots = np.array([model['bones'][b]['pivot'] for b in bones], float)
+    own = V[(W[:, 0] == bones[-1]) & (W[:, 2] < .5) | (W[:, 1] == bones[-1]) & (W[:, 2] >= .5)]
+    rest = np.vstack([pivots, own[int(np.argmax(np.linalg.norm(own-pivots[-1], axis=1)))]]); seg = np.diff(rest, axis=0)
+    posed = [k for k in keys if k[1] != 'rest']; times, curl, front = [], [], []
+    for t, pose, *lead in keys:
+        # A hanging strand heads nowhere: it leaves and meets rest on the heading of the pose nearest to it.
+        if pose == 'rest': pose = {'curl': [0.]*n, 'front': min(posed, key=lambda k: abs(k[0]-t))[1]['front']}
+        if len(pose['curl']) != n or len(pose['front']) != n: raise ValueError(f'{model["id"]}: the curl key at {t} needs {n} segments')
+        times.append(t+(lead[0] if lead else 0.)*(1-idx/(n-1))); curl.append(pose['curl']); front.append(pose['front'])
+    times, curl, front = np.array(times), np.radians(np.array(curl, float)), np.radians(np.array(front, float))
+    if (np.diff(times, axis=0) <= 0).any(): raise ValueError(f'{model["id"]}: two curl keys of one segment meet')
+    rows, last = {b: [] for b in bones}, {}
+    for t in samples:
+        joints = [rest[0]]
+        for i in idx:
+            f = glide(times[:, i], front[:, i], t); heading = np.array([side*math.cos(f), 0., -math.sin(f)])
+            joints.append(joints[-1]+matrix(np.cross([0., -1., 0.], heading)*glide(times[:, i], curl[:, i], t))@seg[i])
+        for b, R in zip(bones, braid_chain.rotations(rest, np.array(joints))):
+            last[b] = braid_chain.to_euler(R, last.get(b)); rows[b].append([round(t, 8), *[round(y, 5) for y in last[b]]])
+    return [{'bone': b, 'channel': 'rotation', 'keys': rows[b]} for b in bones]
 
 
 def lock_tracks(model, root_bone, samples, duration, loop, swing, spec):
