@@ -1872,7 +1872,7 @@ def _brood_question_scene():
 
 _brood_question_scene()
 
-add('date', 'town', '中介预约相亲：带来约会对象', '中介预约相亲：带来约会对象', '昨天已经付过绿宝石，给银章灵梦订了相亲。几秒后店员把约会对象带到它身边，两只自己求偶。散场时店员把约会对象收进篮子带走；怀上的孩子由灵梦生。', '约会对象几秒后到；怀上就散场，最长约 5 分钟', [
+add('date', 'town', '中介预约相亲：带来约会对象', '中介预约相亲：带来约会对象', '昨天已经付过绿宝石，给银章灵梦订了相亲。几秒后店员把约会对象带到它身边，两只自己求偶。散场时店员把约会对象收进篮子带走。要是怀上了，孩子由灵梦生。', '约会对象几秒后到；怀上就散场，最长约 5 分钟', [
     human('caretaker_brother', 4, -4, 'keeper', 1, yaw=180, label='店方店员'), *shed(-4, -3),
     # Five is the largest ordinary live litter; two spare nests beside the mother's (centres two blocks apart, so the bolsters do not
     # overlap) cover extraCells(5) == 2 while the centre remains the mother's home.
