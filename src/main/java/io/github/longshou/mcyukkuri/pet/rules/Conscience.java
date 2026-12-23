@@ -1123,14 +1123,15 @@ public final class Conscience {
     }
 
     /**
-     * The owner's stroke, scold or blow on this young reaches each parent that is paying penance to that owner and sees both the
-     * act and the actor: the child's treatment is the parent's verdict. Once per act, at the one place each act passes (the care
+     * The owner's stroke, scold or blow on this young reaches each parent that is paying penance to that owner and sees or
+     * hears it (its face may be on the floor in a bow): the child's treatment is the parent's verdict. Once per act, at the one place each act passes (the care
      * actions, the scold, and {@link PunishmentReaction#recordHuman} for every strike); outside a penance the parent is only a witness.
      */
     public void treatedBy(LivingEntity actor, Penance.Verdict verdict, boolean blow) {
         if (!pet.isAlive() || pet.body().dying()) return;
         for (var parent : pet.level().getEntitiesOfClass(YukkuriEntity.class, pet.getBoundingBox().inflate(PARENT_RANGE),
-                e -> e != pet && e.pet().conscience().payingTo(actor) && ProtectivePuff.parentOf(pet, e) && Senses.sawHarm(e, pet, actor)))
+                e -> e != pet && e.pet().conscience().payingTo(actor) && ProtectivePuff.parentOf(pet, e)
+                        && Senses.perceives(e, pet.getEyePosition(), null, verdict == Penance.Verdict.PUNISHED ? Cue.BLOW : Cue.OWNER_ATTENDS) != null))
             parent.pet().conscience().judgedViaChild(pet, verdict, blow);
     }
 
