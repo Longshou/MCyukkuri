@@ -1394,18 +1394,24 @@ colony('colony_migrate', '族群迁徙：全族搬去东边空村', '族群迁�
               ('读新聚落状态', 'execute positioned ~64 ~ ~ run yukkuri settlement site info')],
        leader_loss=True, village='village_led_babies')
 
-def _carry_outcome_verify(log):
-    # A physical refusal may recover after replanning; count each finished Release once, by its child.
-    refusals, carried = {}, {}
-    for tick, event, child in re.findall(r'\[family\][^\n]*? t=(\d+)[^\n]* (carry (?:pickup hold=|put down reason=|put down refused )[^\n]*?)child=([0-9a-f-]{36})', log):
-        if event.startswith('carry put down refused '):
-            refusals[child] = refusals.get(child, 0) + 1
-            if refusals[child] > 2:
-                return f'child {child} exceeded 2 release refusals'
-        elif event.startswith('carry pickup '):
-            carried[child] = int(tick)
+def _carry_holds(log):
+    # Children still held when the window closes, by the tick of their current pickup.
+    held = {}
+    for tick, event, child in re.findall(r'\[family\][^\n]*? t=(\d+)[^\n]* carry (pickup hold=|put down reason=)[^\n]*?child=([0-9a-f-]{36})', log):
+        if event.startswith('pickup'):
+            held[child] = int(tick)
         else:
-            carried.pop(child, None)
+            held.pop(child, None)
+    return held
+
+
+def _carry_outcome_verify(log):
+    # A physical refusal may recover after replanning, twice at most for one child.
+    refused = re.findall(r'\[family\][^\n]* carry put down refused [^\n]*?child=([0-9a-f-]{36})', log)
+    for child in refused:
+        if refused.count(child) > 2:
+            return f'child {child} exceeded 2 release refusals'
+    carried = _carry_holds(log)
     if carried:
         # A later family retrieval or nest-rim recovery can still be under way; measure this child's current hold, not the carrier's first pickup.
         end_tick = int(re.search(r'MCYSMOKE_END_TICK (\d+)', log)[1])
@@ -1441,26 +1447,27 @@ def _carry_verify(log):
     grips = {}
     for child, seat in re.findall(r'carry grip child=\d+ uuid=([0-9a-f-]{36})\b[^\n]*brimLocal=\(([^)]+)\)', log):
         grips.setdefault(child, set()).add(seat)
-    lowered = set()
+    # A hold still under way at the end is _carry_outcome_verify's to judge.
+    held, lowered = _carry_holds(log), set()
     for match in re.finditer(r'carry lowering hold=brim child=([0-9a-f-]{36})\b[^\n]*brimLocal=\(([^)]+)\)', log):
         child, seat = match.groups()
         if child not in grips:
             continue
         if seat not in grips[child]:
             return f'brim-local seat changed for {child}: {grips[child]} -> {seat}'
-        if not re.search(rf'carry put down [^\n]*hold=brim cause=release [^\n]*child={child}\b', log[match.end():]):
+        if child not in held and not re.search(rf'carry put down [^\n]*hold=brim cause=release [^\n]*child={child}\b', log[match.end():]):
             return f'brim child {child} was not released after lowering'
         lowered.add(child)
     hopped = set(re.findall(r'carry put down [^\n]*hold=brim cause=brim_hop [^\n]*child=([0-9a-f-]{36})\b', log))
     picked = set(re.findall(r'carry pickup hold=brim\b[^\n]*child=([0-9a-f-]{36})\b', log))
-    for child in sorted(picked - lowered - hopped):
+    for child in sorted(picked - lowered - hopped - held.keys()):
         return f'brim child {child} was neither lowered by the braid nor hopped off the brim'
     return _carry_chains_verify(log) or _reimu_release_verify(log)
 
 
 def _carry_chains_verify(log):
-    # Distinct initial children carried home; autonomous STAY_HOME returns are checked by END.
-    carried = set()
+    # Distinct initial children carried home; autonomous STAY_HOME returns are checked by END, a hold still under way by _carry_outcome_verify.
+    carried, held = set(), _carry_holds(log)
     for kind, _, count, _ in _carry_families:
         for i in range(count):
             child = _uuid_text('carry_home', f'{kind}_{i}')
@@ -1472,6 +1479,8 @@ def _carry_chains_verify(log):
                 hopped = re.search(rf'carry put down reason=\S+ [^\n]*cause=brim_hop [^\n]*child={child}\b[^\n]*nest=(?:INSIDE_SUPPORTED|PARTIAL|ON_RIM)\b'
                                    rf'[\s\S]*\[action\][^\n]*uuid={child}\b[^\n]* end id=hop outcome=DONE [^\n]*centre_support=true', log[pickup.end():])
                 if not released and not hopped:
+                    if child in held:
+                        continue
                     return f'initial carried child {child} has no supported nest release'
                 carried.add(child)
     return f'fewer than two distinct initial children carried home: {len(carried)}' if len(carried) < 2 else None
