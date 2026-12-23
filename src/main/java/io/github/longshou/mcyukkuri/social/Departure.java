@@ -241,10 +241,14 @@ public final class Departure {
             return Status.RUNNING;
         }
         // Looks back at about half way and near the edge of the range (attached ones), the goodbye at the last, once it has actually walked.
+        // One that was told near the edge is beyond it before its turn has been seen or its plea is out: it says its goodbye there.
         double out = Math.sqrt(entity.position().subtract(terms.centre()).horizontalDistanceSqr()) / terms.radius();
         boolean walked = turnPos == null || entity.position().subtract(turnPos).horizontalDistanceSqr() >= LOOK_BACK_WALK * LOOK_BACK_WALK;
-        if (lookBacks > 0 && walked && ticks - turnedAt >= TURN_SHOW && out >= (lookBacks == 2 ? .45 : .8) && entity.quiet()) {
-            lookBacks--;
+        int clear = clearRange();
+        boolean beyond = entity.position().subtract(terms.centre()).horizontalDistanceSqr() >= clear * clear
+                && entity.onGround() && SurfaceApproach.stands(entity, entity.position());
+        if (lookBacks > 0 && (walked || beyond) && ticks - turnedAt >= TURN_SHOW && out >= (lookBacks == 2 ? .45 : .8) && entity.quiet()) {
+            lookBacks = beyond ? 0 : lookBacks - 1;
             lookBackTicks = 40 + entity.life().personality().attachment() / 4;
             retreatWalk.stop();
             SurfaceApproach.stopWalking(entity);
@@ -268,14 +272,13 @@ public final class Departure {
             entity.beat("sulk_mutter", spoken ? "sever_cold_mutter" : "");
             GameplayLog.event(entity, terms.category(), "{} sulk muttered out={}", terms.label(), Math.round(out * 100) / 100.0);
         }
-        int clear = clearRange();
-        if (entity.position().subtract(terms.centre()).horizontalDistanceSqr() >= clear * clear
-                && entity.onGround() && SurfaceApproach.stands(entity, entity.position())) {
-            retreatWalk.stop();
-            return Status.OUT;
-        }
         long now = entity.level().getGameTime();
         if (walkDeadline == 0) walkDeadline = now + WALK_WINDOW;
+        if (beyond) {
+            retreatWalk.stop();
+            SurfaceApproach.stopWalking(entity);
+            return lookBacks > 0 && now < walkDeadline ? Status.RUNNING : Status.OUT;
+        }
         if (now >= walkDeadline) return fail("walk_limit");
         if (destination == null && !nextRetreat()) return fail("no_dry_exit");
         var target = destination;
