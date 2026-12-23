@@ -1675,7 +1675,9 @@ for sid, title, description, traits, child_pos in (
     # The plain confession's child sits in the glass pen on the owner's side, so its pen needs no opaque screen behind the pair.
     props = ([box(1, 0, -1, 7, 2, -1, 'minecraft:oak_planks')] if hide else
              [*([box(2, 0, -1, 8, 2, -1, 'minecraft:oak_planks')] if sid != 'arc_confess' else []), *pen] if confess else [])
-    ticks = 600 if hide else 1150 if boast else 800 if confess else 450 if sid == 'arc_lie' else 320
+    # The hiding one has fed her child in private about ten seconds after its birth. Later she strolls like any mother, and a child that
+    # comes round the screen after her may be seen: that is no part of the hiding.
+    ticks = 450 if hide else 1150 if boast else 800 if confess else 450 if sid == 'arc_lie' else 320
     owner_pos = '~1.5 ~ ~-2.5' if sid in ('arc_naive', 'arc_boast') else '~0.5 ~ ~-4.5'
     smoke = dict(ticks=ticks,
                  commands=[(1, f'execute positioned {owner_pos} run yukkuri scenario tool_operator enter'),
