@@ -58,6 +58,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -606,6 +607,7 @@ public final class HumanNpc extends PathfinderMob {
                     var size = mob.getDimensions(mob.getPose());
                     if (routeBlocker != null && size.makeBoundingBox(x + .5, y, z + .5).intersects(routeBlocker)) return PathType.BLOCKED;
                     if (type != PathType.WALKABLE) return type;
+                    if (onBed(context, at) || onBed(context, at.below())) type = PathType.DANGER_OTHER;
                     // Thin overhead shapes can leave a walking node open while still clipping a human's head.
                     var above = at.above();
                     var ceiling = context.getBlockState(above).getCollisionShape(level, above);
@@ -613,6 +615,17 @@ public final class HumanNpc extends PathfinderMob {
                     var body = size.makeBoundingBox(x + .5, getFloorLevel(at), z + .5);
                     for (var part : ceiling.toAabbs()) if (part.move(above).intersects(body)) return PathType.BLOCKED;
                     return type;
+                }
+
+                /** A bed is walked round unless every other way is much longer: a step on it pushes out whoever sleeps there. */
+                private boolean onBed(PathfindingContext context, BlockPos at) {
+                    return context.getBlockState(at).getBlock() instanceof CareBlock care && care.kind() == CareBlock.Kind.NEST;
+                }
+
+                /** Past the corner of a bed it goes in two straight steps: cutting it brushes the sleeper. */
+                @Override protected boolean isDiagonalValid(Node root, Node xNode, Node zNode) {
+                    return super.isDiagonalValid(root, xNode, zNode)
+                            && xNode.type != PathType.DANGER_OTHER && zNode.type != PathType.DANGER_OTHER;
                 }
 
                 @Override public PathType getPathType(PathfindingContext context, int x, int y, int z) {
