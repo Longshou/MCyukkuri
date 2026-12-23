@@ -1605,20 +1605,6 @@ add('forage_empty','weather','没粮的饿灵梦四处找吃的','没粮的饿�
                        r'\[meal\][^\n]* swallowed item=minecraft:apple\b'],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[forage\][^\n]* search came up empty\b']))
 
-add('shared_body','weather','普通种与捕食种同一身体结构','普通种与捕食种同一身体结构',
-    '同一主人的宠物普通魔理沙、蕾米莉亚、弗兰共用身体结构。绕到背面看油菊；按钮对照佩妮佩妮和马姆马姆伸缩，再看通用行走。伸缩仍互斥，默认收回；这里只验素材，不代表行为成功',
-    '手动切换观察',[
-        yk('marisa',-9,0,'ordinary',nutrition=100,also=('sharedbody',),lead=True),
-        yk('marisa',-3,0,'second',nutrition=100,also=('sharedbody',)),
-        yk('remilia',3,0,'remilia',nutrition=100,also=('sharedbody',)),
-        yk('flandre',9,0,'flandre',nutrition=100,also=('sharedbody',)),
-        # One keeper's pets: a predator does not menace its keeper's own, so the lineup stays together.
-        *[line for name in ('ordinary','second','remilia','flandre') for line in own(name)]],env=DAY,vantage=(0,12),
-    reads=[(label,f'yukkuri action @e[tag=scn_sharedbody] {action}') for label,action in
-           [('伸出佩妮佩妮','anatomy_peni_extend'),('收回佩妮佩妮','anatomy_peni_retract'),
-            ('伸出马姆马姆','anatomy_mamu_extend'),('收回马姆马姆','anatomy_mamu_retract'),
-            ('行走片段','waddle'),('结束片段','idle')]])
-
 # Sheltered actors are a legitimate start for testing activity after the run has ended.
 _rain_life = []
 for _name, _x, _nutrition in (('ordinary', -12, 90), ('hungry', 12, 10)):
