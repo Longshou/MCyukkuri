@@ -51,7 +51,7 @@ const actors=job.actors.map(a=>{
   for(let f=0;f<job.times.length;f++){
    const c=clipAt(f);
    if(!pose.clips[c])throw Error('Unknown clip '+a.id+'/'+c);
-   if(job.times[f]>pose.clips[c].duration)throw Error('Beat time exceeds clip duration: '+a.id+'/'+c);
+   if(!pose.clips[c].loop&&job.times[f]>pose.clips[c].duration)throw Error('Beat time exceeds clip duration: '+a.id+'/'+c);
   }
  }
  return {...a,model,pose};
