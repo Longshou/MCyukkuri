@@ -572,6 +572,8 @@ public final class Encounter {
         // The pair can reach a prize or start fighting during a lane negotiation. Release it before another sidestep.
         if (keeper.groupInteraction().meeting(yielder)) { cause = "contest"; return "joined"; }
         if (opponents(keeper, yielder)) { cause = "fight"; return "joined"; }
+        // Put on a leash meanwhile it follows its holder and gives way to nobody: where the two still cross, the other one is asked.
+        if (yielder.isLeashed()) { cause = "leashed"; return "joined"; }
         // One of the two now walks to the other (to pick it up, feed or meet it): they no longer pass, and waiting would keep them apart.
         if (!makesRoom() && (keeperNav.walksTo(yielder) || yielderNav.walksTo(keeper))) { cause = "partner"; return "joined"; }
         if (keeper.isPassenger() || yielder.isPassenger()) return fail("aborted", "carried");
