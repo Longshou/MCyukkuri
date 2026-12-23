@@ -1033,7 +1033,7 @@
       "diameter": 0.11875
     },
     "marisa_hat": {
-      "model_sha256": "7fddfe0d13779aaa557fb5efe057f3426f90174fce30bfe307e62ea5c05e72f2",
+      "model_sha256": "57e3e22e0d9a510fb1bc4a9d293c1822f99536312b066812adc352ad2dbc34a1",
       "part": "hat_band",
       "triangle": 903,
       "weights": [
