@@ -39,11 +39,15 @@ final class FamilySeparation {
     /** This dependant's own previous-tick lost state, read only by its own KinAbsence for the one reunion beat. */
     boolean selfLostLastTick(){return lost;}
 
+    /** Where it was seen last, while that is near enough to go and look there. */
     Vec3 lastSeen(UUID id) {
-        var seen = count.memory().entry(id);
-        if (count.waypointTick(id) < 0) return null;
-        return o.entity().distanceToSqr(seen.lastPos()) < FamilyLife.FAMILY_SEARCH_RANGE * FamilyLife.FAMILY_SEARCH_RANGE
-                ? seen.lastPos() : null;
+        var at = remembered(id);
+        return at != null && FamilyLife.withinSearch(o.entity(), at) ? at : null;
+    }
+
+    /** Where it was seen last, however far off that is; null once she has looked there. */
+    Vec3 remembered(UUID id) {
+        return count.waypointTick(id) < 0 ? null : count.memory().entry(id).lastPos();
     }
 
     void searchedLastSight(UUID id) {

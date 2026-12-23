@@ -2214,6 +2214,20 @@ public final class FamilyLife {
         return seen != null && seen.observation().needsCarry();
     }
 
+    static boolean withinSearch(YukkuriEntity body, Vec3 at) { return body.distanceToSqr(at) < FAMILY_SEARCH_RANGE * FAMILY_SEARCH_RANGE; }
+
+    /** Arrived with the moving village, she still has a young at the far end that she could not bring along, too far off to go looking from here:
+     *  where she saw it last, which she marches back to. Null when there is none. */
+    public BlockPos youngLeftBehind() {
+        if (!adult() || carry.carrying() || !entity.settlement().migrating() || !entity.settlement().migrationLanded()) return null;
+        var memory = headcount().memory();
+        for (var id : headcount().roster()) {
+            var at = headcount().searchingAllowed(id) && !memory.current(id) ? separation.remembered(id) : null;
+            if (at != null && !withinSearch(entity, at) && memory.entry(id).observation().needsCarry()) return BlockPos.containing(at);
+        }
+        return null;
+    }
+
     private YukkuriEntity visibleChild(UUID id) {
         return headcount().memory().current(id) && level().getEntity(id) instanceof YukkuriEntity child && child.isAlive()
                 ? child : null;

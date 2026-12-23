@@ -187,10 +187,20 @@ public final class SettlementLife {
     boolean reached(SettlementData.Group group) {
         return arrivedFor == group.migrateSince && settledAt(group.migrateTo);
     }
+    /** One that has arrived is on the march again while it fetches a young it could not bring along, and until it is back from there. */
     boolean needsMarch(SettlementData.Group group) {
+        if (!reached(group)) return true;
         var carry = entity.family().carry();
-        return !reached(group) || carry.purpose() == ParentCarry.Purpose.MIGRATE && carry.carrying()
-                && !onSiteGround(entity, group.migrateTo);
+        if (carry.purpose() == ParentCarry.Purpose.MIGRATE && carry.carrying()) return !onSiteGround(entity, group.migrateTo);
+        var trip = entity.forageTrip();
+        return (trip == null || trip.phase() == ForageTrip.Phase.NONE) && !entity.blockPosition().closerThan(group.migrateTo, FamilyLife.FAMILY_SEARCH_RANGE)
+                || entity.family().youngLeftBehind() != null;
+    }
+
+    /** Where this member's march leads: back toward the young it could not bring along, else to the group's ground. */
+    private BlockPos marchTarget(SettlementData.Group group) {
+        var young = entity.family().youngLeftBehind();
+        return young != null ? young : Migration.walkTarget(group);
     }
 
     /** A walking dependent can use the group's dry route while a recognised parent is part of the move. */
@@ -479,7 +489,7 @@ public final class SettlementLife {
                 return plan("pack", null, now);
             return plan("pack_walk", pile.standCell(), now);
         }
-        var destination = Migration.walkTarget(group);
+        var destination = marchTarget(group);
         if (destination == null) return null;
         double distance = entity.distanceToSqr(Vec3.atBottomCenterOf(destination));
         // A resident already assigned to this destination may walk to its new home outside the plaza radius.
@@ -675,7 +685,7 @@ public final class SettlementLife {
         if (ParentCarry.awaitsCarrier(entity) || marching() && entity.family().youngToTakeAlong()) return false;
         if (!running.act() && group != null && group.kind == SettlementData.Kind.BANDITS && (!group.center.equals(target)
                 || level().isRaining() || level().isNight() || entity.blockPosition().distSqr(target) <= 6 * 6)) return false;
-        if (marching() && (group == null || !(Migration.moving(group) ? target.equals(Migration.walkTarget(group)) && needsMarch(group)
+        if (marching() && (group == null || !(Migration.moving(group) ? target.equals(marchTarget(group)) && needsMarch(group)
                 : straggler(group) && target.equals(group.center)))) return false;
         return !entity.independence().householdOuting() && !entity.wintering().active() && society.role() != SettlementData.Role.OUTCAST
                 && !entity.isPanicking() && !SettlementSeasons.confined(entity) && !entity.isCommandPlaying()
