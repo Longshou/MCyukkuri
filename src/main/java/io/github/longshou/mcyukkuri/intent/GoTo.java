@@ -133,8 +133,13 @@ public final class GoTo implements Intent {
             return WorldSignature.of(stand, body.position(), Encounter.occupantIds(body, stand));
         }
 
-        /** A failed source outlives its task. A different stand, route, starting place or occupant can reopen it. */
+        /**
+         * A failed source outlives its task. A different stand, route, starting place or occupant can reopen it. The walk under way to
+         * it is not asked again: a body that stands in a doorway for a moment closes the way to a fresh look, and the walk itself knows
+         * how to get past it and when to give up.
+         */
         public boolean admits(YukkuriEntity body, Vec3 stand) {
+            if (active() && ((GoTo) runner.intent()).target.distanceTo(stand) < STAND_ELSEWHERE) return true;
             var world = worldAt(body, stand);
             long now = body.level().getGameTime();
             Vec3[] probed = new Vec3[1];
