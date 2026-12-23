@@ -259,14 +259,6 @@ final class LifeHome {
     }
 
     private long nextNestSearch;
-    private final BedApproachMemory approaches = new BedApproachMemory();
-    private BedApproachMemory.Opening opening(CareBlockEntity bed) {
-        return new BedApproachMemory.Opening(o.level().dimension().location().toString(), bed.getBlockPos().asLong(), bed.entrance().get2DDataValue());
-    }
-    void refusedApproach(CareBlockEntity bed) {
-        approaches.refuse(opening(bed), o.level().getGameTime());
-        GameplayLog.event(o.entity(),"home","refused bed approach nest={} side={}",bed.getBlockPos(),bed.entrance());
-    }
     /** Whether it may look for a bed of its own now (the search itself is {@link #unclaimedSingleBed}). Reads only. */
     boolean mayLookForBed() {
         return !(home != null && !naturalHome || o.entity().habitat().hasMemory() || o.entity().habitat().roaming() || !o.entity().family().adult()
@@ -287,7 +279,7 @@ final class LifeHome {
     /** When the next bed search may run: a refused bed claim reopens when the search has been tried again. */
     long nextBedSearch() { return nextNestSearch; }
 
-    void yieldedBed() { nextNestSearch = o.level().getGameTime() + BedApproachMemory.WAIT; }
+    void yieldedBed() { nextNestSearch = o.level().getGameTime() + 1200; }
 
     private static final Comparator<BlockPos> CARE_SCAN_ORDER = Comparator.comparingInt((BlockPos pos) -> pos.getZ())
             .thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getX);
@@ -345,9 +337,8 @@ final class LifeHome {
                     case BOWL, WATERER -> o.servingRouteAvailable(Vec3.atBottomCenterOf(scan)) && ItemContact.bowlStand(entity, scan) != null;
                     case TOILET -> ToiletContact.facilitySeat(o.entity(), scan, need) != null && o.reachable(scan.above(), false);
                     case NEST -> {
-                        if (walkToClaim(scan) && !approaches.available(opening(care), level.getGameTime())) yield false;
                         Vec3 stand = entrance(scan);
-                        yield stand != null && SurfaceApproach.canApproach(o.entity(), stand);
+                        yield stand != null && o.walkable(stand) && SurfaceApproach.canApproach(o.entity(), stand);
                     }
                 };
                 if (!access) continue;
@@ -422,21 +413,9 @@ final class LifeHome {
         return knowledge != Knowledge.KNOWN_STOCKED || Senses.sees(o.entity(), water, Cue.Need.WATER);
     }
     void save(CompoundTag tag) {
-        var failed = new net.minecraft.nbt.ListTag();
-        approaches.until.forEach((key,end) -> {
-            var entry = new CompoundTag();
-            entry.putString("Dimension",key.dimension()); entry.putLong("Bed",key.bed()); entry.putInt("Side",key.side()); entry.putLong("Until",end);
-            failed.add(entry);
-        });
-        tag.put("FailedBedOpenings",failed);
         tag.putLong("NestSearchAfter", nextNestSearch); if (home != null) { tag.putString("HomeDimension", home.dimension().location().toString()); tag.putLong("HomePos",
             home.pos().asLong()); tag.putBoolean("NaturalHome", naturalHome); tag.putBoolean("HumanCareBed",humanCareBed); } }
     void load(CompoundTag tag) {
-        approaches.until.clear();
-        for (var raw : tag.getList("FailedBedOpenings",net.minecraft.nbt.Tag.TAG_COMPOUND)) {
-            var entry=(CompoundTag)raw;
-            approaches.until.put(new BedApproachMemory.Opening(entry.getString("Dimension"),entry.getLong("Bed"),entry.getInt("Side")),entry.getLong("Until"));
-        }
         nextNestSearch = tag.getLong("NestSearchAfter");
         home = null;
         ResourceLocation dimension = ResourceLocation.tryParse(tag.getString("HomeDimension"));

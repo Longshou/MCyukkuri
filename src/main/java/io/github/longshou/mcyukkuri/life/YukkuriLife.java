@@ -3468,7 +3468,7 @@ public final class YukkuriLife {
         var spot = FamilyNest.restPosition(entity, bed);
         return (spot == null || !walkable(spot)) && FamilyNest.bedOccupancy(entity, bed) != Occupancy.INSIDE_SUPPORTED;
     }
-    private boolean walkable(Vec3 spot) { return !walk.failed() || walk.admits(entity, spot); }
+    boolean walkable(Vec3 spot) { return !walk.failed() || walk.admits(entity, spot); }
     /** At its spot in this bed, wholly inside where the bed is a nest. */
     private boolean settled(BlockPos bed, Vec3 spot, boolean shared) {
         var here = FamilyNest.bedOccupancy(entity, bed);
@@ -3501,7 +3501,7 @@ public final class YukkuriLife {
             return;
         }
         var care = NestDoorway.bed(entity, bed);
-        if (care != null && (!care.canClaim(entity) || !assignHome(GlobalPos.of(level().dimension(), bed)))) home.refusedApproach(care);
+        if (care != null && care.canClaim(entity)) assignHome(GlobalPos.of(level().dimension(), bed));
     }
 
     /** A visible prize is the winner's next meal target. The loser leaves this portion for a while. */
@@ -3534,7 +3534,7 @@ public final class YukkuriLife {
                 && clearContact(targetBlock);
         if (stand == null || !atLip.getAsBoolean()) {
             if (stand == null || SurfaceApproach.at(entity, stand) || !closesIn(stand, 1, atLip)) {
-                home.refusedApproach(bed);
+                walkFailed = true;
                 stopGoal();
             }
             return;
@@ -3553,7 +3553,7 @@ public final class YukkuriLife {
             Performances.play(entity, "sad.bed_yielded", Facts.of("wait_turn").band(personality.temperament().is(Gate.WARY) ? "wary" : "boldish"));
             home.yieldedBed();
             GameplayLog.event(entity,"home","yielded contested bed nest={} rival={}",targetBlock,winner);
-        } else if (!assignHome(GlobalPos.of(level().dimension(),targetBlock))) home.refusedApproach(bed);
+        } else assignHome(GlobalPos.of(level().dimension(),targetBlock));
         stopGoal();
     }
     private boolean restable(BlockPos pos){ return home.restable(pos); }
