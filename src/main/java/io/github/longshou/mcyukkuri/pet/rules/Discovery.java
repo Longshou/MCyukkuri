@@ -9,6 +9,8 @@ import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.life.GlassSight;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.PetPrivileges;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -97,8 +99,13 @@ public final class Discovery {
         introduced = child;
         calls.clear();
         heard.clear();
-        if (HumanSight.sees(owner, parent)) heard.add(owner.getId());
-        for (var npc : nearbyStaff(parent)) if (HumanSight.sees(npc, parent)) heard.add(npc.getId());
+        if (hears(owner, parent)) heard.add(owner.getId());
+        for (var npc : nearbyStaff(parent)) if (hears(npc, parent)) heard.add(npc.getId());
+    }
+
+    /** Whom her words reach: who looks at her, or stands within earshot with the eyes elsewhere. */
+    private static boolean hears(LivingEntity judge, YukkuriEntity parent) {
+        return HumanSight.sees(judge, parent) || Senses.perceives(judge, parent, Cue.HOUSEMATE_VOICE) != null;
     }
 
     /** A confession or boast stays open through its whole performance (show, wait, owner's answer); other answers last ten seconds. */
