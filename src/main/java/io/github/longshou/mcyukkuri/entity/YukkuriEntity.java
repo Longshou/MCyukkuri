@@ -2040,9 +2040,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return "none";
     }
 
+    /** What the running line answers; a deficient body's babble answers nothing and goes by its own name. */
     private String spokenEvent() {
         var line = NativeDialogue.byKey(getDialogueKey());
-        return line == null ? "none" : line.events().getFirst();
+        return line == null ? "none" : line.events().isEmpty() ? line.id() : line.events().getFirst();
     }
 
     /**
