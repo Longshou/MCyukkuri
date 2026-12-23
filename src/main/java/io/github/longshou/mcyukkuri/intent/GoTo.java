@@ -79,13 +79,12 @@ public final class GoTo implements Intent {
     }
 
     /** The stand drifted on with the body it belongs to: the walk under way goes along without stopping. False when it has to start anew. */
-    private boolean follow(Vec3 stand, long by, BooleanSupplier reached) {
+    private boolean follow(Vec3 stand, long by) {
         if (walk == null || body.motor().current() != walk) return false;
         var leg = firstLeg(body, stand);
         if (leg == null || !walk.follow(body, leg)) return false;
         target = stand;
         deadline = by;
-        until = reached;
         return true;
     }
 
@@ -179,10 +178,11 @@ public final class GoTo implements Intent {
             // A live stand beside a body that sways or shifts moves a little every tick: that is the same stand. One that drifts on
             // takes the walk along: a walk started anew for each step of the other body would never get up to its pace.
             if (runner != null) {
-                var route = (GoTo) runner.intent();
+                // The contact is with the body where it is now, not where it was when the walk began.
+                var route = ((GoTo) runner.intent()).until(reached);
                 double moved = route.target.distanceTo(stand);
                 boolean same = route.avoid == avoid && route.against == against && route.speed == speed;
-                if (moved > STAND_DRIFT && !(same && moved < STAND_ELSEWHERE && route.follow(stand, deadline, reached))) stop();
+                if (moved > STAND_DRIFT && !(same && moved < STAND_ELSEWHERE && route.follow(stand, deadline))) stop();
             }
             if (runner == null) {
                 var world = worldAt(body, stand);
