@@ -30,6 +30,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
@@ -101,6 +102,8 @@ public final class Sanction {
     private final YukkuriEntity entity;
     private YukkuriEntity target;
     private String reason = "";
+    /** Where this body took the case up: the accused is driven off once it is {@link #CHASE_RANGE} from there. */
+    private Vec3 ground = Vec3.ZERO;
     private int ticks, actWait, declareTicks, scanWait, acts, outOfReach;
     private final GoTo.Travel chaseWalk = new GoTo.Travel();
     private boolean declared, snatched;
@@ -223,7 +226,7 @@ public final class Sanction {
         if (!(entity.level() instanceof ServerLevel level) || !(level.getEntity(open.target()) instanceof YukkuriEntity accused)
                 || executorsOf(accused) >= MAX_EXECUTORS) return false;
         // The peek already read that it would not rather hunt the accused; only the hunt's own start is committed here.
-        target = accused; reason = open.reason(); ticks = 0; actWait = 0; acts = 0; outOfReach = 0; declared = false; declareTicks = 0; snatched = false;
+        target = accused; reason = open.reason(); ground = accused.position(); ticks = 0; actWait = 0; acts = 0; outOfReach = 0; declared = false; declareTicks = 0; snatched = false;
         return true;
     }
     /** The case this body would carry out now, or null: an open case against someone in sight that it is willing and fit to carry out. Reads only. */
@@ -303,6 +306,11 @@ public final class Sanction {
         ticks++;
         entity.getLookControl().setLookAt(target, 30, 30);
         if (mustSpareTarget()) { finish(false); return; }
+        if (target.distanceToSqr(ground) >= CHASE_RANGE * CHASE_RANGE) {
+            GameplayLog.event(entity, "sanction", "accused driven off target={} from={} at={}", target.getUUID(), GameplayLog.at(ground), GameplayLog.at(target.position()));
+            finish(true);
+            return;
+        }
         double reach = (entity.getBbWidth() + target.getBbWidth()) * .5 + .45;
         double distance = entity.distanceToSqr(target);
         // The walk's arrival test outlives the case: it must not read the field finish() clears.
