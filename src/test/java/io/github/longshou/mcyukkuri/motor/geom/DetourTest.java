@@ -106,6 +106,15 @@ class DetourTest {
         assertTrue(Double.isFinite(walk(-2, 0, 2, 0, boxes)[0]));
     }
 
+    @Test void aPassageAsWideAsTheBodyIsNotClosedByTheCornerBeyondIt() {
+        // the carrion eater at a corpse with a mourner beside it: 0.865 between the two, 0.84 needed, its stand in the passage
+        var corpse = Detour.Box.aligned(1, -167.9, 500.1, -167.1, 500.9);
+        var mourner = Detour.Box.aligned(2, -166.235, 499.99, -165.435, 500.79);
+        var turn = Detour.steer(-165.37, 501.45, -166.669, 500.844, .42, List.of(corpse, mourner), 0, 0);
+        assertEquals(2, turn.id());
+        assertTrue(turn.x() < -166.6 && turn.z() > 501.2, "goes in between the two, not back round the mourner: " + turn);
+    }
+
     @Test void bodiesOverlappingBothNearCornersLeaveNoWayRoundInSight() {
         // two bodies pressed against the hat's near corners (their boxes overlap the brim): neither corner is open
         var boxes = List.of(hat(0, 0, 0), Detour.Box.aligned(6, -1.2, .55, -.35, 1.4), Detour.Box.aligned(7, -1.2, -1.4, -.35, -.55));

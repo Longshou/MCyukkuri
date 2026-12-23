@@ -188,10 +188,11 @@ public final class Detour {
         return from <= 0 || to <= 0 ? -1 : Math.max(0, Math.min(clear, Math.min(from, to)) - EPS);
     }
 
-    /** No other footprint covers one of these corners by the clearance it is kept by on this leg. */
+    /** No other footprint covers one of these corners by the clearance it is kept by on this leg. A corner lies {@link #PAST} beyond where the
+     *  body turns: a neighbour that reaches only that far into it leaves a passage as wide as the body needs. */
     private static boolean open(List<double[]> corners, List<Box> boxes, Box except, double fx, double fz, double tx, double tz, double clear) {
         for (var p : corners)
-            for (var b : boxes) if (b != except && b.gap(p[0], p[1]) < room(b, fx, fz, tx, tz, clear)) return false;
+            for (var b : boxes) if (b != except && b.gap(p[0], p[1]) < room(b, fx, fz, tx, tz, clear) - PAST) return false;
         return true;
     }
 
