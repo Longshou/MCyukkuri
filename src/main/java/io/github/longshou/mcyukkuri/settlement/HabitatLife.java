@@ -848,7 +848,8 @@ public final class HabitatLife {
             if(targetItem==null||!targetItem.isAlive()||targetItem.hasPickUpDelay()
                     ||!(targetItem.getItem().is(ModItems.WASTE.get())&&value.contains(targetItem.blockPosition())
                     ||wantsMaterial(value,targetItem.getItem())||recoverable(value,targetItem))){stop();return;}
-            if(approach(targetItem.blockPosition())&&entity.distanceToSqr(targetItem)<2.25) {
+            // A body fallen over what it carried keeps the walker off the item's own block: within reach is near enough.
+            if(approach(targetItem.blockPosition(),()->entity.distanceToSqr(targetItem)<1)&&entity.distanceToSqr(targetItem)<2.25) {
                 carry(targetItem.getItem().split(1));
                 GameplayLog.event(entity,"habitat","pickup item={} count=1 source={} remaining={} holder=mouth",
                         carrying().getItem(),targetItem.getUUID(),targetItem.getItem().getCount());
@@ -882,9 +883,10 @@ public final class HabitatLife {
             }
         }
     }
-    boolean approach(BlockPos pos) {
+    boolean approach(BlockPos pos) { return approach(pos, () -> false); }
+    private boolean approach(BlockPos pos, BooleanSupplier contact) {
         var stand = Vec3.atBottomCenterOf(pos);
-        var result = travel.tick("habitat", entity, stand, 1, travelDeadline(), () -> entity.distanceToSqr(stand) < .64);
+        var result = travel.tick("habitat", entity, stand, 1, travelDeadline(), () -> contact.getAsBoolean() || entity.distanceToSqr(stand) < .64);
         if (result == IntentRunner.Result.DONE) return true;
         if (result != IntentRunner.Result.RUNNING) stop();
         return false;

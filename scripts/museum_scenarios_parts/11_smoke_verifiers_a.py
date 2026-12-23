@@ -1536,6 +1536,10 @@ for _sid, _at, _dx, _dz in (('home_greedy', 360, 7.7, 4.6), ('den_family', 6000,
     _spec['commands'] = [(_at, yk('reimu', _dx, _dz, 'territory_intruder', uuid=_intruder, boldness=0, extra='NoAI:1b'))]
     _target = rf'target={_uuid_text(_sid, "territory_intruder")}\b'
     if _sid == 'den_family':
+        # He comes while she is at home: out gathering, or driven off by the smell of the remains, she would never meet him.
+        _spec['commands'] = [(_tick, f'execute unless entity {sel("territory_intruder", 16)} '
+                                     f'if entity @e[tag={tag("mother")},distance=..4,limit=1] run {_command}')
+                             for _, _command in _spec['commands'] for _tick in range(_at, 8500, 100)]
         # The widow answers by her own nerve (docs/features/wild-ecology.md): still bold enough she warns (and chases, see the verify),
         # frightened by the loss she gives way, shielding the child or drawing back into the nest.
         _mother = _uuid_text('den_family', 'mother')
