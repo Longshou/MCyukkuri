@@ -826,18 +826,18 @@ pond('shake_ashore', '落水灵梦爬上岸甩水', '落水灵梦爬上岸甩水
 
 def _ledge_spit():
     """A 3 x 5 sandstone spit out in the pond (stand y 64) and, hard against its east side, a broad bank one block higher (stand y 65):
-    water on three sides and a full-block ledge on the fourth, with an apple on the bank."""
+    water on three sides and a full-block ledge on the fourth, with an apple on its rim: farther in the ledge hides it from her eye."""
     x0 = bank_dx(0) + 3
     return [box(x0, -1, -2, x0 + 2, -1, 2, 'minecraft:sandstone'),
             box(x0 + 3, -1, -5, x0 + 12, 0, 5, 'minecraft:sandstone'),
             box(x0, 0, -2, x0 + 2, 3, 2, 'minecraft:air'),
             box(x0 + 3, 1, -5, x0 + 12, 4, 5, 'minecraft:air'),
-            item('minecraft:apple', 1, x0 + 8, 0, 'food', dy=1.05)]
+            item('minecraft:apple', 1, x0 + 2.6, 0, 'food', dy=1.05)]
 
 
 # A hungry body on a spit, its food on the bank a full block above: the stand it walks to lies at the food's height, so it steps up.
 pond('ledge_spit', '沙洲上的饿帕秋莉够堤上的苹果', '沙洲上的饿帕秋莉够堤上的苹果',
-     '饿着的帕秋莉站在水中一块小沙洲上，三面是水，一面是高一格的堤岸，堤上有一个苹果。看她直接走到堤边、踏上堤岸去吃苹果',
+     '饿着的帕秋莉站在水中一块小沙洲上，三面是水，一面是高一格的堤岸，堤边上放着一个苹果。看她直接走过去、踏上堤岸去吃苹果',
      '约 10–20 秒',
      [*_ledge_spit(), yk('patchouli', bank_dx(0) + 4, 0, 'a', yaw=-90, nutrition=5, energy=90, boldness=55)],
      note=NEW, vantage=(bank_dx(0) - 3, 3, -90, 15),

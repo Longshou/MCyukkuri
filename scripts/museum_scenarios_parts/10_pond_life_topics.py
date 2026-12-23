@@ -271,13 +271,10 @@ def kid_play_shelter(window):
         return 'c1 did not return to brim play after the storm passed'
 
 
-# The scripted pond strike's bolt carries this tag: the storm-clearing check reacts only to it, never to a natural or other bolt.
-_KID_STRIKE = 'kid_boat_play_strike'
-
 pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐玩耍，打雷躲避',
      '亲油坐在离岸十四格的帽船里，两只赤油都吃饱了：胆小的在舱里，胆大的在她头顶。舱里那只先跳上帽檐，辫子朝外拍水玩（亲油划桨时改成学划水）。第 8 秒起天暗下雨：胆小的受惊跳回舱里缩身；'
-     '亲油转向岸边；头顶那只从她头顶跳到帽檐上，挨着她瑟瑟发抖，她护着它继续划。远处池面落下一道雷，两只各按胆量受惊；几秒后转晴，胆大的先平静，胆小的晚一些。'
-     '靠岸停稳后两只先后跳上岸，亲油也跟着上岸。空手右击赤油看它问候',
+     '亲油转向岸边；头顶那只从她头顶跳到帽檐上，挨着她瑟瑟发抖，她护着它继续划。远处池面落下一道雷，两只各按胆量受惊，胆大的先平静，胆小的晚一些。'
+     '靠岸停稳后两只先后跳上岸，亲油也跟着上岸，几秒后雨停。空手右击赤油看它问候',
      '约 1 分钟',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, friendliness=100, boldness=100,
          uuid=uid('kid_boat_play', 'a'), **pair_ready()),
@@ -290,26 +287,22 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
       afloat_now('a', water_at(0, 14), True, sel_all('crew'), food=4, stick=False)],
      vantage=(-2, 2, -105, 16),
      late=['schedule function mcylab:util/weather_thunder 120t replace',
-           # The strike retry lands the bolt once the boat has left the 8-block radius round the strike point; its twin check runs on
-           # the very same ticks right after it (TimerQueue keeps same-tick order), sees the bolt it just summoned — tagged, so an
-           # unrelated bolt can never end the storm — and schedules the clear 100 ticks after the actual clap, replacing this
-           # fallback. The storm therefore outlasts the thunder whatever the captain's pace, and the sky clears well before the boat
-           # lands (a storm still raining on the shore would send the landed young under cover). The fallback only fires if no
-           # strike ever succeeds.
-           'schedule function mcylab:util/weather_clear 1100t replace',
-           Retry(f'execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~ {{Tags:["{_KID_STRIKE}"]}}',
+           # The strike lands once the boat has left the 8-block radius round its point. It rains until she stands on the bank: were the
+           # sky to clear earlier, she would have no reason left to land and row on. The fallback only fires if she never lands.
+           'schedule function mcylab:util/weather_clear 1600t replace',
+           Retry('execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt',
                  sel('a'), tries=16, every=50, first=300),
-           Retry(f'execute if entity @e[type=minecraft:lightning_bolt,tag={_KID_STRIKE},distance=..96] run schedule function mcylab:util/weather_clear 100t replace',
-                 sel('a'), tries=16, every=50, first=300)],
+           Retry(f'execute at {sel("a")} if block ~ ~-1 ~ #minecraft:dirt run schedule function mcylab:util/weather_clear 100t replace',
+                 sel('a'), tries=70, every=20, first=300)],
      note='日志：舱内赤油自己 hop 上帽檐 → [aquatic] play kind=kid_brim_splash start spot=brim reason=brim_water braid_out=true（亲油在划桨时是 kind=kid_mimic_paddle reason=captain_paddle，两者都是水上动作）'
           '→ 头顶那只 play kind=hat_cradle start spot=head reason=head_dry（静坐，不做水上动作）。'
           '第 8 秒转雷暴（起雨预警）：帽船露天，帽檐那只先按自己淋到的雨受惊，[aquatic] rain reaction（teary/rain_run）→ [choreo] beat=rain_hide→ 舱内还有它的空位，play return inside place=cabin reason=fear:rain 后跳回舱里缩身；亲油自己的 rain reaction（neutral/rain_run，reason=ashore）与 start id=come_ashore 同刻，头顶那只 play huddle leap（reason=fear:rain）→ play kind=kid_brim_huddle start spot=brim ... huddle，至少持续 150 tick（一整圈 7.2 秒），随后雷声里 play kind=kid_hide_behind start spot=brim reason=fear:thunder。'
-          '雨起后池塘远水真实落雷（重试从 late+300 起每 50 tick 一次，共 16 次，召出的落雷带 kid_boat_play_strike 标签；同一 tick 紧随其后的检查只认这枚标签落雷，看到它就在 100 tick 后转晴，别处的落雷不算，最迟一次尝试后的 late+1100 兜底）：[weather] thunder clap heard via=HEARD|SAW（共享感知层）→ 躲雨改成躲雷，[choreo] beat=thunder_hide（胆小 horrified/afraid，胆大 surprise/thunder）'
+          '雨起后池塘远水真实落雷（重试从 late+300 起每 50 tick 一次，共 16 次；亲油踩上岸边草地后 100 tick 转晴，late+1600 兜底）：[weather] thunder clap heard via=HEARD|SAW（共享感知层）→ 躲雨改成躲雷，[choreo] beat=thunder_hide（胆小 horrified/afraid，胆大 surprise/thunder）'
           '→ 帽檐那只舱内有空位时 play return inside place=cabin reason=fear:thunder，再 play kind=kid_hide_behind start spot=cabin；舱内无位且 head=free 时先在帽檐缩身，亲油 shelter_young → carry lowering clip=braid_head_set → seat landed place=HEAD，随后在头顶缩身。'
           '雨停转晴：头顶那只先按自己较短的雷声余量平静（happy）；舱里的胆小那只按更长的雷声余量（胆量越小越久）稍晚再平静（closed_smile）。'
           '帽船靠岸停稳后两只先后跳上岸，亲油等它们离开后跟着上岸（come_ashore result=DONE），不留下看着孩子上岸自己却划走的空档，也不为亲眼看着上岸的孩子起找娃警报（找娃计时如出现在 come_ashore DONE 之后，是她再出海离开、过了头数宽限的宽限期：不超过 HeadcountMath.grace 的近期目击窗，只有靠共享 Senses 重新看见或听见孩子才续上）。'
           '读 hat.float 的 play：各类演出开始次数、fear_* 原因次数；body.attach 看实际帽内坐标。点击赤油与点击空帽檐不同：前者问候，后者摇船；准备入座不算行为成功。' + _DESIRE_NOTE,
-     reads=[('附近落雷', f'execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt ~ ~ ~ {{Tags:["{_KID_STRIKE}"]}}'),
+     reads=[('附近落雷', 'execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt'),
             ('读舱内赤油动作与点击', f'yukkuri status {sel("c1")} raw'), ('读头顶赤油', f'yukkuri status {sel("c2")} raw'),
             ('读演出与受惊计数', f'yukkuri status {sel("a")} raw'), ('读帽子乘员', f'data get entity {_HAT} Riders')],
      capture=dict(shots=(1, 40, 2400), sequences=((40, 2400, 4),), observe=False,
@@ -659,7 +652,7 @@ pond('shore_family', '饿了带孩子划回岸边', '饿了带孩子划回岸边
      note='饥饿只在岸上有她的食物时才拉她回岸（come_ashore 的 why 中 land_food=true）。日志 come_ashore → paddle → 子油 hop（dismount cause=hop_takeoff）先上干地 → 亲油 hop → [meal] swallowed item=minecraft:apple（空帽留在岸边泊着，不收：岸上做事不必收帽）。'
           '头顶座位只给赤油坐（PlacedHatEntity.places），这只子油会跳、站在帽檐上，自己跳上干地；观察子油与亲油都真实离帽，空船留在水边。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读子油', f'yukkuri status {sel("c1")} raw'), ('读帽子', f'data get entity {_HAT}')],
-     capture=dict(shots=(1, 40, 600), sequences=((170, 260, 3),)),
+     vantage=(-4, 9, -168, 16), capture=dict(shots=(1, 40, 600), sequences=((170, 260, 3),)),
      smoke=dict(ticks=1800, expect=[r'\[hat\][^\n]* scenario afloat prepared [^\n]*young=1\b',
                                    rf'uuid={_uuid_text("shore_family", "c1")}[^\n]* dismount [^\n]*cause=hop_takeoff'
                                    rf'[\s\S]*\[action\][^\n]*uuid={_uuid_text("shore_family", "c1")}[^\n]* end id=hop outcome=DONE',
@@ -1022,7 +1015,7 @@ def _ferry_kid(slot, dz, size, nourishment):
 pond(_FERRY, '分批摆渡：帽船载不下全家，先渡一批再回头接', '分批摆渡：帽船载不下全家，先渡一批再回头接',
      '岸这边没有吃的，亲油和两个孩子都饿了；水中隔着几格有一座小岛，岛上有苹果和一张窝。亲油的帽船只载得下一个孩子：另一个留在岸边，她回头叮嘱它等着，它按性格回应，站在岸边张望。'
      '她划到岛上放下孩子，大家去吃苹果；吃完她空船划回来接上岸边那只，再划回岛上，全家团聚、一起吃',
-     '约 6–8 分钟，建议倍速',
+     '约 2–4 分钟',
      [*_ferry_island(),
       yk('marisa', bank_dx(0) - 1, 0, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid(_FERRY, 'a'), label='饿·载不下全家', nutrition=40,
          energy=100, hygiene=100, kit='minecraft:stick', **_FERRY_TRAITS),
@@ -1405,7 +1398,7 @@ def shore_birth_result(window):
 pond('birth_boat_missed', '临产划回岸边，放下孩子再生产', '临产划回岸边，放下孩子再生产',
      '水生母油先照常在水上活动，快生了才划回岸边，经帽檐下船，帽檐上的两只子油也各自跳上岸。看她在岸上生产：新生儿都戴着水生圆帽、落在岸上，之后留在岸上照护。'
      '孩子吃过第一餐、上过第一次厕所后，一家才会再上船',
-     '约 3–5 分钟（先水上生活，进入临产准备后返岸，留岸继续孕程）',
+     '约 2–3 分钟（约 40 秒时划回岸边，约 2 分钟时生产）',
      [yk('marisa', bank_dx(0), 0, 'mother', aquatic=True, yaw=-90, lead=True, **pair_ready()),
       yk('marisa', bank_dx(4), 4, 'father', aquatic=True, yaw=-90, **pair_ready()),
       *[yk('marisa', bank_dx(dz), dz, name, stage=stage, aquatic=True,
@@ -1520,7 +1513,7 @@ pond('birth_hat_own', '独自在自己帽里生下两只赤油', '独自在自�
 pond('first_voyage', '子油跳上岸，自己放帽划一圈', '子油跳上岸，自己放帽划一圈',
      '亲油与子油坐在近岸的帽船里；子油戴着自己的帽子，还没自己划过船。天气很好，子油想试试（越大胆越想）：先跳上岸，走到水边把自己的帽子放到水面上、跳进去，用木棍划到亲船旁绕一下，再划回岸边跳上岸，把帽子收回戴上。'
      '戴好帽子才算学会。路上也可能真的翻帽或滑落，那这次就失败了',
-     '约 2–4 分钟（可倍速）',
+     '约 30 秒到 1 分钟',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=0, lead=True, uuid=uid('first_voyage', 'a'), kit='minecraft:stick',
          **{**pair_ready(), 'energy': 20}),
       _aquatic_young('first_voyage', 'c1', bank_dx(1), 1, 'child', 'a', fam=_seat_family(.34), kit='minecraft:stick', boldness=75),
@@ -1547,7 +1540,7 @@ pond('first_voyage', '子油跳上岸，自己放帽划一圈', '子油跳上岸
 pond('first_voyage_brim', '子油在帽檐脱帽放水划一圈', '子油在帽檐脱帽放水划一圈',
      '亲油坐在离岸四格以外的帽船里歇着，大一点的子油站在帽檐上；子油戴着自己的帽子，还没自己划过船。它想试试（越大胆越想）：在帽檐上面向水面，脱下帽子放到亲船旁的水上，一步跳进去，用木棍划到旁边绕一下，再划回岸边跳上岸，'
      '把帽子收回戴上。戴好帽子才算学会。路上也可能真的翻帽或滑落，那这次就失败了',
-     '约 2–4 分钟（可倍速）',
+     '约 30 秒到 1 分钟',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=0, lead=True, uuid=uid('first_voyage_brim', 'a'), kit='minecraft:stick',
          **{**pair_ready(), 'energy': 20}),
       _aquatic_young('first_voyage_brim', 'c1', bank_dx(1), 1, 'child', 'a', fam=_seat_family(.34), kit='minecraft:stick', boldness=75),
@@ -1628,11 +1621,11 @@ _FG = {name: uid('frail_gait', name) for name in ('weak', 'gap')}
 add('frail_gait', 'body', '重伤爬着去吃，饿虚弱的够不到高处', '重伤爬行、虚弱不蹦跳',
     '右边：生命只有 3/10 的灵梦离苹果 5 格，改用爬行走过去吃。远处中间：很饿很虚弱的灵梦只有两格高的石柱顶上有苹果（它不再蹦跳，上不去），身边地面另有一个，看它改去吃地面的那个',
     '约 1 分钟', [
-        yk('reimu', -10, 0, 'weak', label='生命3·爬行', nutrition=40, energy=95, uuid=_FG['weak'], lead=True),
+        yk('reimu', -10, 0, 'weak', label='生命3·爬行', nutrition=22, energy=95, uuid=_FG['weak'], lead=True),
         yk('reimu', -10, 14, 'gap', label='营养5·虚弱', nutrition=5, energy=95, uuid=_FG['gap'], yaw=-90),
         block(-5, 0, 14, 'minecraft:stone'), block(-5, 1, 14, 'minecraft:stone'), item('minecraft:apple', 1, -5, 14, 'gap_food', dy=2.05),
-        # A low wall parts the two lanes: otherwise whichever finishes first walks over and takes the other one's apple.
-        box(-19, 0, 7, 2, 0, 7, 'minecraft:stone'),
+        # A fence round the far one, which the visitor sees through: otherwise whichever finishes first walks over and takes the other one's apple.
+        *(box(-14, 0, z, -2, 0, z, 'minecraft:oak_fence') for z in (9, 18)), *(box(x, 0, 9, x, 0, 18, 'minecraft:oak_fence') for x in (-14, -2)),
         item('minecraft:apple', 1, -8, 12, 'gap_ground'),],
     # The apple is put down once it is hurt, or it walks over and eats it before there is anything to crawl for.
     late=[set_status('weak', 'health.health', 3), item('minecraft:apple', 1, -5, 0, 'weak_food')],

@@ -296,7 +296,7 @@ add(_hook_scene, 'body', '亲属走近吊钩尝试救援', '亲属走近吊钩�
 
 add('learned_fire', 'body', '烫伤后看见火会退开', '烫伤后看见火会退开',
     '右边先踩一小块岩浆块，左边从普通地面开始。等右边跳离后，在安全地面的边上点燃营火。比较两个个体会不会在接触营火前退开。',
-    '等左边脱离热地板，再点燃旁边的营火', [
+    '约 5 秒后右边那只跳离热地板，再点营火', [
         block(-5,-1,0,'minecraft:magma_block'),
         block(-3,0,0,'minecraft:campfire[lit=false]'),
         block(5,0,0,'minecraft:campfire[lit=false]'),

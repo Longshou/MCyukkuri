@@ -281,7 +281,7 @@ assert not any(s.give for s in S if s.id in HANDS_ON), 'an item already keeps th
 RUNS_ALONE = frozenset("""
 den_mold_exile den_mold_child_exile den_mold_keep colony_mold_exile cold_stiff_negative need_tell nutrition_age hurt meet
 first_toilet cold_stiff_reload leaf_swaddle_neglect adult_pairing pentup_heat alice_hunt aftermath_growth aftermath_depletion
-magma_sole juice_bath park_rolling_toys leaf_swaddle family_nests graze remains_forms offering
+magma_sole juice_bath park_rolling_toys leaf_swaddle family_nests graze remains_forms offering feed sweet_hold non_yukkuri_death
 """.split())
 assert RUNS_ALONE <= {s.id for s in S if not s.steps}, RUNS_ALONE - {s.id for s in S if not s.steps}
 for _scene in S:
