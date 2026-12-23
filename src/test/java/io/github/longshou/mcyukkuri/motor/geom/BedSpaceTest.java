@@ -14,7 +14,7 @@ class BedSpaceTest {
         var east=new BedSpace.Box(.14,-1,-1,1,0,1);
         assertFalse(fits(west,east));
         assertTrue(fits(west,east,new BedSpace.Box(.12,-1,-1,.14,0,1)));
-        assertFalse(fits(west,east,new BedSpace.Box(.12,-1,-1,.14,-.02,1)));
+        assertFalse(fits(west,east,new BedSpace.Box(.12,-1,-1,.14,-.05,1)));
     }
     @Test void openFloorAndSideWallsFitTheSameWideBrim(){
         assertTrue(fits(floor));
@@ -47,6 +47,12 @@ class BedSpaceTest {
         assertTrue(fits(pad,ledge));
         assertFalse(BedSpace.fits(List.of(pad),.10,0,.8,.6,.715,.649,1.33,true));
         assertFalse(BedSpace.fits(List.of(floor,ledge),.10,0,.8,.6,.715,.649,1.33,true));
+    }
+    @Test void aStepNoBodyNoticesIsStillTheFloor(){
+        var middle=new BedSpace.Box(-.3,-1,-1,.3,0,1);
+        assertTrue(fits(middle,new BedSpace.Box(-1,-1,-1,-.3,1/64.,1),new BedSpace.Box(.3,-1,-1,1,-1/64.,1)));
+        assertFalse(fits(middle,new BedSpace.Box(-1,-1,-1,-.3,1/64.,1),new BedSpace.Box(.3,-1,-1,1,-1/16.,1)));
+        assertFalse(fits(middle,new BedSpace.Box(-1,-1,-1,-.3,1/16.,1),new BedSpace.Box(.3,-1,-1,1,-1/64.,1)));
     }
     @Test void bodyAndOverheadStillNeedClearance(){
         assertFalse(fits(floor,new BedSpace.Box(-1,1,-1,1,2,1)));

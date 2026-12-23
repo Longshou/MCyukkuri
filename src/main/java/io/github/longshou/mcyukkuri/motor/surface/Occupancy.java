@@ -14,7 +14,7 @@ public enum Occupancy {
     public boolean entered() { return this == INSIDE_SUPPORTED || this == PARTIAL; }
 
     /** Footprint radius per block of body width (the visible body is that wide: half of it each side), and a small margin (blocks). */
-    public static final double FOOT=.5, MARGIN=.02;
+    public static final double FOOT=.5, MARGIN=OccupancyMath.MARGIN;
 
     /** Broad-phase radius and walk-grid spacing; shaped hosts resolve support and collision with body-only columns. */
     public static double foot(double bbWidth) { return FOOT * bbWidth + MARGIN; }

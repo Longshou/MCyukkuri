@@ -41,11 +41,11 @@ class DockBeddingTest {
     @Test void savedShopWithOneInstalledCushionGetsItsMissingBedAtOrdinaryRestock() {
         var emptyDock = List.of(EMPTY_SLOT, EMPTY_SLOT);
         assertNull(DockBedding.plan(emptyDock, -1, 0, 64, 64, 0, DockBedding.Supply.ON_HAND));
-        var adjacent = DockBedding.plan(emptyDock, -1, 0, 64, 64, 0, DockBedding.Supply.RESTOCK);
-        assertEquals(List.of(cushions(1), EMPTY_SLOT), adjacent.received());
-        assertEquals(emptyDock, adjacent.after());
-        assertEquals(1, adjacent.deliveredCushions());
-        assertEquals(0, adjacent.deliveredWoven());
+        var small = DockBedding.plan(emptyDock, -1, 0, 64, 64, 0, DockBedding.Supply.RESTOCK);
+        assertEquals(List.of(cushions(1), EMPTY_SLOT), small.received());
+        assertEquals(emptyDock, small.after());
+        assertEquals(1, small.deliveredCushions());
+        assertEquals(0, small.deliveredWoven());
 
         var large = DockBedding.plan(emptyDock, 1, -1, 64, 64, 2, DockBedding.Supply.RESTOCK);
         assertNull(large); // The returned cushion and two incoming baskets need three places.
@@ -62,10 +62,10 @@ class DockBeddingTest {
 
     @Test void restockUsesTheDockStockFirstAndNeedsRoomToUnload() {
         var dock = List.of(cushions(1), GOODS);
-        var adjacent = DockBedding.plan(dock, -2, 0, 64, 64, 0, DockBedding.Supply.RESTOCK);
-        assertEquals(List.of(cushions(2), GOODS), adjacent.received());
-        assertEquals(List.of(EMPTY_SLOT, GOODS), adjacent.after());
-        assertEquals(1, adjacent.deliveredCushions());
+        var small = DockBedding.plan(dock, -2, 0, 64, 64, 0, DockBedding.Supply.RESTOCK);
+        assertEquals(List.of(cushions(2), GOODS), small.received());
+        assertEquals(List.of(EMPTY_SLOT, GOODS), small.after());
+        assertEquals(1, small.deliveredCushions());
         assertNull(DockBedding.plan(dock, 1, -1, 64, 64, 0, DockBedding.Supply.RESTOCK));
         assertEquals(List.of(cushions(1), GOODS), dock);
     }

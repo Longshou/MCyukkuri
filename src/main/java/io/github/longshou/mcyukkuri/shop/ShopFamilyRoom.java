@@ -9,7 +9,6 @@ import io.github.longshou.mcyukkuri.life.PetNestBlock;
 import io.github.longshou.mcyukkuri.motor.surface.BedContainer;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -28,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** A read-only preview of the family room. Only the selected arrangement is installed. */
+/** A read-only preview of the family room. Only the selected bed is installed. */
 final class ShopFamilyRoom extends PathNavigationRegion {
     private final ServerLevel server;
     private final ShopRegistry.Entry shop;
@@ -46,13 +45,9 @@ final class ShopFamilyRoom extends PathNavigationRegion {
         this.shop = shop;
         this.anchor = anchor;
         this.rotation = ShopRegistry.authoredRotation(shop);
-        this.cells = cells(anchor, rotation);
-        this.dock = new ShopBeddingDock(barrel);
-    }
-    // Opposite corners give two ribboned juveniles a full diagonal of turning clearance.
-    static List<BlockPos> cells(BlockPos anchor, Rotation rotation) {
-        return List.of(anchor, anchor.offset(new BlockPos(1, 0, 1).rotate(rotation)),
+        this.cells = List.of(anchor, anchor.offset(new BlockPos(1, 0, 1).rotate(rotation)),
                 anchor.relative(rotation.rotate(Direction.SOUTH)), anchor.relative(rotation.rotate(Direction.EAST)));
+        this.dock = new ShopBeddingDock(barrel);
     }
     @Override public BlockGetter getChunkForCollisions(int x, int z) { return this; }
     @Override public BlockState getBlockState(BlockPos pos) {
@@ -60,9 +55,10 @@ final class ShopFamilyRoom extends PathNavigationRegion {
         return state == null ? super.getBlockState(pos) : state;
     }
 
-    static List<BlockPos> prepare(ServerLevel level, ShopRegistry.Entry shop, BlockPos anchor, List<YukkuriEntity> litter,
-                                  int basketPlaces, DockBedding.Supply supply) {
-        if (shop.dock() == null || !(level.getBlockEntity(shop.dock()) instanceof Container barrel)) return List.of();
+    /** Whether the room now has a bed for the whole litter at {@code anchor}. */
+    static boolean prepare(ServerLevel level, ShopRegistry.Entry shop, BlockPos anchor, List<YukkuriEntity> litter,
+                           int basketPlaces, DockBedding.Supply supply) {
+        if (shop.dock() == null || !(level.getBlockEntity(shop.dock()) instanceof Container barrel)) return false;
         var room = new ShopFamilyRoom(level, shop, anchor, barrel);
         var bodies = litter.stream().map(y -> new ShopFamilyBed.Member(NestOccupancy.stage(y),
                 NestResting.place(y, y.position()))).toList();
@@ -70,13 +66,13 @@ final class ShopFamilyRoom extends PathNavigationRegion {
         if (choice == null) {
             GameplayLog.world(level, "shop", "action=family_bed result=refused reason=no_available_layout shop={} nest={} count={}",
                     shop.id, anchor, bodies.size());
-            return List.of();
+            return false;
         }
         room.install(choice, litter.size());
-        return choice == ShopFamilyBed.ADJACENT ? room.cells.subList(0, litter.size()) : List.of(anchor);
+        return true;
     }
 
-    private List<ShopFamilyBed.Pad> preview(ShopFamilyBed layout, List<YukkuriEntity> litter, int basketPlaces, DockBedding.Supply supply) {
+    private ShopFamilyBed.Pad preview(ShopFamilyBed layout, List<YukkuriEntity> litter, int basketPlaces, DockBedding.Supply supply) {
         planned.clear();
         for (var pos : cells) {
             var old = server.getBlockState(pos);
@@ -84,27 +80,23 @@ final class ShopFamilyRoom extends PathNavigationRegion {
                 planned.put(pos, Blocks.AIR.defaultBlockState());
         }
         boolean woven = layout == ShopFamilyBed.WOVEN;
-        var beds = layout == ShopFamilyBed.ADJACENT ? cells.subList(0, litter.size()) : List.of(anchor);
-        for (var pos : woven ? cells : beds) {
-            if (!getBlockState(pos).isAir() || !server.getWorldBorder().isWithinBounds(pos) || !NestSupport.below(server, pos)) return List.of();
+        for (var pos : woven ? cells : List.of(anchor)) {
+            if (!getBlockState(pos).isAir() || !server.getWorldBorder().isWithinBounds(pos) || !NestSupport.below(server, pos)) return null;
         }
         if (woven) {
             var state = ModBlocks.LARGE_NEST.get().shopPlacement(server, anchor, rotation);
-            if (state == null) return List.of();
+            if (state == null) return null;
             var nw = LargeNestBlock.northWest(state, anchor);
             for (int i = 0; i < 4; i++)
                 planned.put(nw.offset(i & 1, 0, i >> 1), LargeNestBlock.cellState(state, i));
         } else {
-            for (var pos : beds) planned.put(pos, ModBlocks.NEST.get().defaultBlockState());
-            for (var pos : beds) {
-                var old = server.getBlockState(pos);
-                // The two outside aisles lead to the food and water dishes. Keep the space between cushions clear.
-                var facing = rotation.rotate(pos.equals(cells.get(1)) ? Direction.EAST : Direction.WEST);
-                if (layout == ShopFamilyBed.CUSHION && old.is(ModBlocks.NEST.get())) facing = old.getValue(PetNestBlock.FACING);
-                var fitted = PetNestBlock.fitted(getBlockState(pos), server, this, pos, facing);
-                if (fitted == null) return List.of();
-                planned.put(pos, fitted);
-            }
+            planned.put(anchor, ModBlocks.NEST.get().defaultBlockState());
+            var old = server.getBlockState(anchor);
+            // The aisle on the west side leads to the food and water dishes.
+            var facing = old.is(ModBlocks.NEST.get()) ? old.getValue(PetNestBlock.FACING) : rotation.rotate(Direction.WEST);
+            var fitted = PetNestBlock.fitted(getBlockState(anchor), server, this, anchor, facing);
+            if (fitted == null) return null;
+            planned.put(anchor, fitted);
         }
         cushionsReturned = 0;
         wovenReturned = 0;
@@ -114,19 +106,15 @@ final class ShopFamilyRoom extends PathNavigationRegion {
             cushionsReturned += ShopBeddingDock.cushions(old) - ShopBeddingDock.cushions(entry.getValue());
             wovenReturned += ShopBeddingDock.woven(old) - ShopBeddingDock.woven(entry.getValue());
             if (old.getBlock() != entry.getValue().getBlock()
-                    && !server.getEntitiesOfClass(LivingEntity.class, new AABB(pos)).isEmpty()) return List.of();
+                    && !server.getEntitiesOfClass(LivingEntity.class, new AABB(pos)).isEmpty()) return null;
         }
         exchange = dock.plan(cushionsReturned, wovenReturned, basketPlaces, supply);
-        if (exchange == null) return List.of();
-        var pads = new ArrayList<ShopFamilyBed.Pad>();
-        for (var pos : beds) {
-            var state = getBlockState(pos);
-            var bed = woven ? NestResting.LARGE : PetNestBlock.bed(state);
-            var centre = woven ? Vec3.atLowerCornerOf(LargeNestBlock.northWest(state, pos)).add(1, 0, 1) : Vec3.atBottomCenterOf(pos);
-            var containers = litter.stream().map(body -> BedContainer.planned(body, this, centre, bed)).toList();
-            pads.add(new ShopFamilyBed.Pad(pos.getX(), pos.getZ(), bed, (i,p) -> containers.get(i).takesPlace(p.x(), p.z())));
-        }
-        return pads;
+        if (exchange == null) return null;
+        var state = getBlockState(anchor);
+        var bed = woven ? NestResting.LARGE : PetNestBlock.bed(state);
+        var centre = woven ? Vec3.atLowerCornerOf(LargeNestBlock.northWest(state, anchor)).add(1, 0, 1) : Vec3.atBottomCenterOf(anchor);
+        var containers = litter.stream().map(body -> BedContainer.planned(body, this, centre, bed)).toList();
+        return new ShopFamilyBed.Pad(bed, (i,p) -> containers.get(i).takesPlace(p.x(), p.z()));
     }
 
     private void install(ShopFamilyBed layout, int count) {

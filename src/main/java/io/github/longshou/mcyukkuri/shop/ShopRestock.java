@@ -132,7 +132,7 @@ public final class ShopRestock {
             var room = ShopAccess.petRoom(shop, anchor);
             for (var y : stock) {
                 if (!ShopTrade.stockOf(y, shop.id)) continue;
-                if (room != null && room.contains(y.position()) || y.life().home() != null && anchor.equals(shop.familyAnchor(y.life().home().pos()))) {
+                if (room != null && room.contains(y.position()) || y.life().home() != null && anchor.equals(y.life().home().pos())) {
                     addresses.put(y.getUUID(), anchor);
                     free.remove(anchor);
                 }
@@ -141,21 +141,12 @@ public final class ShopRestock {
         for (var litter : families.values()) {
             var atHome = litter.live().stream().map(YukkuriEntity::getUUID).filter(addresses::containsKey).map(addresses::get).findFirst();
             var bodies = litter.all();
-            List<BlockPos> beds = List.of();
-            for (var anchor : atHome.map(List::of).orElseGet(() -> List.copyOf(free))) {
-                beds = ShopFamilyRoom.prepare(level, shop, anchor, bodies, 0, supply);
-                if (!beds.isEmpty()) { free.remove(anchor); break; }
-            }
-            var open = new ArrayList<>(beds);
-            for (var y : litter.live()) {
-                var held = open.stream().filter(p -> ((CareBlockEntity)level.getBlockEntity(p)).owns(y.getUUID())).findFirst();
-                if (held.isPresent()) {
-                    if (beds.size() > 1) open.remove(held.get());
-                    continue;
-                }
-                var placed = open.stream().filter(p -> y.life().assignHome(GlobalPos.of(level.dimension(), p))).findFirst();
-                if (beds.size() > 1) placed.ifPresent(open::remove);
-            }
+            var bed = atHome.map(List::of).orElseGet(() -> List.copyOf(free)).stream()
+                    .filter(anchor -> ShopFamilyRoom.prepare(level, shop, anchor, bodies, 0, supply)).findFirst();
+            if (bed.isEmpty()) continue;
+            free.remove(bed.get());
+            for (var y : litter.live())
+                if (!((CareBlockEntity)level.getBlockEntity(bed.get())).owns(y.getUUID())) y.life().assignHome(GlobalPos.of(level.dimension(), bed.get()));
         }
         return free;
     }
@@ -295,8 +286,8 @@ public final class ShopRestock {
                 arrivals.add(animal);
             }
             if (litter != null) {
-                var room = familyRooms.stream().filter(anchor -> !ShopFamilyRoom.prepare(level, shop, anchor, arrivals,
-                        arrivals.size(), DockBedding.Supply.RESTOCK).isEmpty()).findFirst();
+                var room = familyRooms.stream().filter(anchor -> ShopFamilyRoom.prepare(level, shop, anchor, arrivals,
+                        arrivals.size(), DockBedding.Supply.RESTOCK)).findFirst();
                 if (room.isEmpty()) continue;
                 familyRooms.remove(room.get());
                 slots = ShopStaff.openDockSlots(dock);

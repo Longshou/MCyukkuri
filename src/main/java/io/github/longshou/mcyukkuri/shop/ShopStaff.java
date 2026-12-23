@@ -1182,10 +1182,9 @@ public final class ShopStaff {
             if (!(be instanceof CareBlockEntity nest) || nest.kind() != CareBlock.Kind.NEST) continue;
             var residents = nest.residentIds().stream().filter(id -> !leaving.contains(id)).toList();
             housed.addAll(residents);
-            var anchor = shop.familyAnchor(nest.getBlockPos());
-            if (anchor != null) {
-                familyRooms.add(anchor);
-                if (!residents.isEmpty()) occupiedRooms.add(anchor);
+            if (shop.familyNest(nest.getBlockPos())) {
+                familyRooms.add(nest.getBlockPos());
+                if (!residents.isEmpty()) occupiedRooms.add(nest.getBlockPos());
             } else if (!residents.isEmpty()) continue;
             else if (ShopAccess.predatorPen(shop, nest)) predators++;
             else singles++;

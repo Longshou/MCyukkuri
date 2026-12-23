@@ -43,7 +43,7 @@ public final class BedContainer implements Container {
     }
 
     /** Whether feet at {@code y} stand on this bed's level floor: on the bedding top or on the ground under it. */
-    public boolean onFloor(double y){return y<=floorY+1e-6&&y>=floorY-bedding-1e-6;}
+    public boolean onFloor(double y){return y<=floorY+OccupancyMath.MARGIN&&y>=floorY-bedding-OccupancyMath.MARGIN;}
 
     /** The nest bed at {@code bed}, or null when that block is not a nest bed. */
     public static BedContainer of(YukkuriEntity e,BlockPos bed){

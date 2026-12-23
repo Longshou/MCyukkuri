@@ -878,10 +878,10 @@ add('shop_water', 'shop', '饮水器：口渴的去喝，喝空后店员提水�
                                           criteria='从侧面看嘴贴住碟沿、水位降到零，再看店员补水。')}))
 
 _kin_room = (('kin_bold', 11.5, -3.5, 8.5, -2.0), ('kin_timid', 10.5, -3.5, 7.5, -3.0))
-add('shop_kin_room', 'shop', '同窝兄弟：护盆、等候和相邻的窝',
-    '同窝兄弟：护盆、等候和相邻的窝',
+add('shop_kin_room', 'shop', '同窝兄弟：护盆、等候和同睡一窝',
+    '同窝兄弟：护盆、等候和同睡一窝',
     '看右侧饮水器旁的两只同窝灵梦。胆大的抢先时会鼓脸，胆小的退开等空位，再走近喝水。'
-    '喝水后看两只先后吃左侧食盆里的粮，再等天黑，各自在家庭房相邻的软垫窝里睡下。',
+    '喝水后看两只先后吃左侧食盆里的粮，再等天黑，在家庭房的大编织窝里各躺一边睡下。',
     '约十几秒看护盆，约四十秒后入夜', [PET_SHOP,
         # Wholesale juvenile litters arrive in pairs. The template normally starts with three babies.
         'yukkuri clear ~8 ~2 ~-3 ~8 ~3 ~-3',
@@ -907,7 +907,7 @@ add('shop_kin_room', 'shop', '同窝兄弟：护盆、等候和相邻的窝',
     ], late=[f'yukkuri human shop restock {SHOP_STAFF}', Retry('time set midnight', sel('kin_bold'), tries=1, first=850)],
     env=DAY, vantage=(10, -9, 0, 20, 2), protagonists=['kin_bold', 'kin_timid'], demo_ticks=900,
     reads=[('读后院余水', f'data get block {YARD_WATER} Water'), ('读后院食盆', f'data get block {YARD_BOWL} Items'),
-           ('读家庭房第一只窝', f'data get block {YARD_NEST}'), ('读相邻的窝', 'data get block ~9 ~2 ~-3'),
+           ('读家庭房的窝', f'data get block {YARD_NEST}'),
            *[(f'读{label}的灵梦', f'yukkuri status {sel(name)} raw')
              for (name, *_), label in zip(_kin_room, ('胆大', '胆小'))]])
 

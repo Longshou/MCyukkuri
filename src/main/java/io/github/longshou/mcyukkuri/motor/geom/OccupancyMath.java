@@ -8,6 +8,9 @@ public final class OccupancyMath {
     /** Vertical slack to the floor, slack below the rim, and the width of the rim ring outside the floor. */
     public static final double FLOOR_SLACK=.15,RIM_SLACK=.05,RIM_RING=.25;
 
+    /** Ground no further than this above or below the floor is still the floor: a step no body notices (blocks). */
+    public static final double MARGIN=.02;
+
     private static final int PROBES=8;
 
     private OccupancyMath(){}

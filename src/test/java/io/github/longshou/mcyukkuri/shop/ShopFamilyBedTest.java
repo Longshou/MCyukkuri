@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShopFamilyBedTest {
-    private static ShopFamilyBed.Pad pad(String mesh, NestResting.Bed bed, int x, int z) {
+    private static ShopFamilyBed.Pad pad(String mesh, NestResting.Bed bed) {
         var reader = new InputStreamReader(ShopFamilyBedTest.class.getResourceAsStream(
                 "/assets/mcyukkuri/yukkuri_presentation/care_collision.json"));
         var boxes = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject(mesh).getAsJsonArray("boxes");
@@ -27,40 +27,42 @@ class ShopFamilyBedTest {
         double floor = shell.stream().filter(b -> b.x0() <= 0 && b.x1() >= 0 && b.z0() <= 0 && b.z1() >= 0)
                 .mapToDouble(BedSpace.Box::y1).max().orElseThrow();
         var space = shell.stream().map(b -> new BedSpace.Box(b.x0(), -floor, b.z0(), b.x1(), b.y1()-floor, b.z1())).toList();
-        return new ShopFamilyBed.Pad(x, z, bed, (i,p) ->
-                OccupancyMath.classify(p.x(), p.z(), 0, p.width()/2 + .02, bed.floor(), 0, 0, true) == OccupancyMath.Result.INSIDE_SUPPORTED
+        return new ShopFamilyBed.Pad(bed, (i,p) ->
+                OccupancyMath.classify(p.x(), p.z(), 0, p.width()/2 + .04, bed.floor(), 0, 0, true) == OccupancyMath.Result.INSIDE_SUPPORTED
                 && BedSpace.fits(space, p.x(), p.z(), p.width(), .45, p.reach(), .4, .65, false));
     }
 
-    private static ShopFamilyBed choose(int count, int stage, float width, double reach, int secondZ) {
-        var member = new ShopFamilyBed.Member(stage, new NestLayout.Place(0, 0, width, reach, stage == 2));
-        return choose(Collections.nCopies(count, member), secondZ);
+    private static ShopFamilyBed.Member member(int stage, float width, double reach) {
+        return new ShopFamilyBed.Member(stage, new NestLayout.Place(0, 0, width, reach, stage == 2));
     }
 
-    private static ShopFamilyBed choose(List<ShopFamilyBed.Member> members, int secondZ) {
+    private static ShopFamilyBed choose(List<ShopFamilyBed.Member> members) {
         return ShopFamilyBed.choose(members, layout -> switch (layout) {
-            case CUSHION -> List.of(pad("pet_nest_0", NestResting.CUSHION, 0, 0));
-            case WOVEN -> List.of(pad("large_yukkuri_nest", NestResting.LARGE, 0, 0));
-            case ADJACENT -> List.of(pad("pet_nest_6", NestResting.CUSHION, 0, 0),
-                    pad("pet_nest_9", NestResting.CUSHION, 1, secondZ));
+            case CUSHION -> pad("pet_nest_0", NestResting.CUSHION);
+            case WOVEN -> pad("large_yukkuri_nest", NestResting.LARGE);
         });
     }
 
-    @Test void choosesTheSmallestSupportedArrangement() {
-        assertEquals(ShopFamilyBed.CUSHION, choose(3, 0, .16f, .1373, 1));
-        assertEquals(ShopFamilyBed.WOVEN, choose(2, 1, .54f, .46, 1));
-        assertEquals(ShopFamilyBed.ADJACENT, choose(2, 1, .64f, .549, 1));
-        assertNull(choose(2, 1, .64f, .549, 0)); // Centres one block apart cannot clear both ribbons.
+    @Test void choosesTheSmallestBedThatHoldsTheWholeLitter() {
+        assertEquals(ShopFamilyBed.CUSHION, choose(Collections.nCopies(3, member(0, .16f, .1373))));
+        assertEquals(ShopFamilyBed.CUSHION, choose(Collections.nCopies(2, member(1, .46f, .40))));
+        assertEquals(ShopFamilyBed.WOVEN, choose(Collections.nCopies(2, member(1, .64f, .549))));
     }
 
-    @Test void aDelayedJuvenileKeepsItsAdjacentCushionUntilReleased() {
+    @Test void aWovenNestTakesBothGrownOnesAndTheirFourYoung() {
+        var family = new ArrayList<>(Collections.nCopies(2, member(2, .704f, .605)));
+        family.addAll(Collections.nCopies(4, member(0, .12f, .1031)));
+        assertEquals(ShopFamilyBed.WOVEN, choose(family));
+    }
+
+    @Test void aDelayedJuvenileKeepsItsRoomUntilReleased() {
         var parents = ShopLitter.template(new UUID(0, 1), 1);
-        var juvenile = new ShopFamilyBed.Member(1, new NestLayout.Place(0, 0, .64f, .549, false));
+        var juvenile = member(1, .64f, .549);
         var siblings = List.of(juvenile, juvenile);
-        assertEquals(ShopFamilyBed.CUSHION, choose(List.of(juvenile), 1));
+        assertEquals(ShopFamilyBed.CUSHION, choose(List.of(juvenile)));
         for (int live = 0; live <= siblings.size(); live++) {
             var family = ShopLitter.groups(siblings.subList(0, live), siblings.subList(live, siblings.size()), body -> parents).get(parents);
-            assertEquals(ShopFamilyBed.ADJACENT, choose(family.all(), 1));
+            assertEquals(ShopFamilyBed.WOVEN, choose(family.all()));
         }
     }
 }

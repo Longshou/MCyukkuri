@@ -1487,16 +1487,11 @@ def _verify_shop_kin_room(window, trace):
     if problem:
         return problem
     x, z = BY_ID['shop'].anchor
-    beds = [(x + 10, FEET + 2, z - 2), (x + 9, FEET + 2, z - 3)]
-    homes = {}
-    for bed in beds:
-        at = rf'x={bed[0]}, y={bed[1]}, z={bed[2]}\}}'
-        claims = set(re.findall(rf'\[home\][^\n]* uuid=(\S+)[^\n]* assigned kind=care [^\n]* home=[^\n]*{at}', window))
-        if len(claims) != 1 or not claims <= siblings:
-            return f'Expected one sibling to claim each adjacent bed, got {claims} at {bed}'
-        homes[claims.pop()] = bed
-    if homes.keys() != siblings:
-        return 'Expected different siblings to claim each adjacent bed'
+    bed = (x + 10, FEET + 2, z - 2)
+    at = rf'x={bed[0]}, y={bed[1]}, z={bed[2]}\}}'
+    claims = set(re.findall(rf'\[home\][^\n]* uuid=(\S+)[^\n]* assigned kind=care [^\n]* home=[^\n]*{at}', window))
+    if claims != siblings:
+        return f'Expected both siblings to claim the one bed, got {claims} at {bed}'
     claim = re.search(rf'\[meal\][^\n]* uuid={bold} [^\n]* dish claimed [^\n]* kind=water [^\n]* accepted=true', window)
     bold_drink = re.search(rf'\[needs\][^\n]* uuid={bold} [^\n]* drink [^\n]* kind=waterer water=[1-8] -> [0-7] dryness=55\.0 -> 25\.0', window)
     wait = re.search(rf'\[meal\][^\n]* supply guarded [^\n]* kind=water guard={bold} approacher={timid} reason=harsh', window)
@@ -1517,25 +1512,24 @@ def _verify_shop_kin_room(window, trace):
         if row['k'] == 'st' and row['u'] in siblings:
             state = row['st']
             if state.get('sleeping'):
-                if state.get('nest') != 'INSIDE_SUPPORTED' or tuple(state.get('home') or ()) != homes[row['u']]:
-                    return f'Sibling {row["u"]} slept outside its own bed at tick {row["t"]}'
+                if state.get('nest') != 'INSIDE_SUPPORTED' or tuple(state.get('home') or ()) != bed:
+                    return f'Sibling {row["u"]} slept outside the bed at tick {row["t"]}'
                 asleep.setdefault(row['t'], {})[row['u']] = state
     streak, previous = 0, None
     for tick, sleepers in sorted(asleep.items()):
         if sleepers.keys() != siblings:
             continue
         a, b = sleepers[bold], sleepers[timid]
-        dx, dz = abs(a['p'][0] - b['p'][0]), abs(a['p'][2] - b['p'][2])
-        if max(dx, dz) < (a['sleepWidth'] + b['sleepWidth']) / 2 or math.hypot(dx, dz) < a['sleepReach'] + b['sleepReach']:
-            return f'Siblings overlap in the adjacent beds at tick {tick}'
+        if max(abs(a['p'][0] - b['p'][0]), abs(a['p'][2] - b['p'][2])) < (a['sleepWidth'] + b['sleepWidth']) / 2:
+            return f'Siblings overlap in the bed at tick {tick}'
         streak = streak + 1 if previous == tick - 1 else 1
         previous = tick
         if streak >= 20:
             return None
-    return 'Expected 20 consecutive ticks asleep together inside adjacent beds'
+    return 'Expected 20 consecutive ticks asleep together inside the bed'
 
 
-_smoke('shop_kin_room', 2200, [r'\[shop\][^\n]* action=family_bed result=installed grade=adjacent ',
+_smoke('shop_kin_room', 2200, [r'\[shop\][^\n]* action=family_bed result=installed grade=woven ',
                               r'\[meal\][^\n]* dish claimed [^\n]* kind=water [^\n]* accepted=true',
                               r'\[meal\][^\n]* supply guarded [^\n]* kind=water ',
                               r'\[needs\][^\n]* drink [^\n]* kind=waterer '])

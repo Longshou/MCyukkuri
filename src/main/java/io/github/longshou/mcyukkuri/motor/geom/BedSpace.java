@@ -4,7 +4,7 @@ import io.github.longshou.mcyukkuri.pose.WallYield;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Block collision boxes relative to the bedding plane. The sole must be covered even between its corners. */
+/** Block collision boxes relative to the bedding plane, level within {@link OccupancyMath#MARGIN}. The sole must be covered even between its corners. */
 public final class BedSpace {
     public record Box(double x0,double y0,double z0,double x1,double y1,double z1) {
         boolean supportsSide(double x,double z,double bodyTop) {
@@ -32,12 +32,12 @@ public final class BedSpace {
         double r=width*.5;
         List<Rect> unsupported=List.of(new Rect(x-r,z-r,x+r,z+r));
         for(var b:boxes) {
-            if(Math.abs(b.y1)<1e-7 && !unsupported.isEmpty()){
+            if(Math.abs(b.y1)<=OccupancyMath.MARGIN && !unsupported.isEmpty()){
                 var rest=new ArrayList<Rect>();
                 for(var area:unsupported)area.subtract(b,rest);
                 unsupported=rest;
             }
-            if(b.y1<=1e-7)continue;
+            if(b.y1<=OccupancyMath.MARGIN)continue;
             if(b.y0<height && b.x0<x+r && b.x1>x-r && b.z0<z+r && b.z1>z-r)return false;
             if(b.y0<top && b.y1>brim){
                 double nearX=Math.clamp(x,b.x0,b.x1), nearZ=Math.clamp(z,b.z0,b.z1);
