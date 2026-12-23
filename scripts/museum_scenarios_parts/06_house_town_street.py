@@ -901,7 +901,7 @@ def _eat_struck_commands():
             (tick + 2, 'execute if score #eat_armed museum matches 1.. run scoreboard players add #eat_armed museum 1'),
             (tick + 3, 'execute if score #eat_blow museum matches 1.. run scoreboard players add #eat_blow museum 1'),
             (tick + 4, 'execute if score #eat_blow museum matches 28.. run yukkuri scenario tool_operator leave')]
-    return commands
+    return [*commands, (2390, 'yukkuri scenario tool_operator leave')]
 
 
 # The pet is caught breaking the eating rule with the owner in view; a stroke (one to two steps after the catch is on record) forgives it.
@@ -920,6 +920,7 @@ for _tick in range(40, 2300, 20):
         (_tick + 2, 'execute if score #eat_armed museum matches 1.. run scoreboard players add #eat_armed museum 1'),
         (_tick + 3, 'execute if score #eat_rub museum matches 1.. run scoreboard players add #eat_rub museum 1'),
         (_tick + 4, 'execute if score #eat_rub museum matches 28.. run yukkuri scenario tool_operator leave')]
+_eat_commands.append((2390, 'yukkuri scenario tool_operator leave'))
 add('rule_eat_caught', 'town', '禁止擅自吃：当场被抓', '禁止擅自吃：当场被抓',
     '勾选「不准擅自吃东西」，把苹果放进灵梦面前的食盆，站着看它。它忍不住偷吃被你当场看见，立刻吓住（那一口咽下去），随后认错发抖等你发落；摸摸它是原谅，训斥是惩罚。', '约 1 分钟', [
         *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
@@ -3232,10 +3233,17 @@ _kc_cmds = [(1, 'yukkuri scenario tool_operator enter'),
             (1080, f'yukkuri scenario hold {sel("kc_cw")} off'),
             # The parent stays until her young is back, or she would set out herself to look for it and carry it home first.
             (1250, f'yukkuri scenario hold {sel("kc_pw")} off'),
-            # The seventh is scolded, then scolded again while its young is pressed to it.
+            # The seventh is scolded, then scolded again (below) once its young has been pressed to it for some 50 ticks.
             (559, f'yukkuri scenario owner_at {sel("kc_ps")} watch'), (560, f'yukkuri scenario care_click {sel("kc_ps")} cold'), (580, _owner_to(0, 0)),
-            (929, f'yukkuri scenario owner_at {sel("kc_ps")} watch'), (930, f'yukkuri scenario care_click {sel("kc_ps")} cold'), (950, _owner_to(0, 0)),
+            (600, 'scoreboard players set #kc_pressed museum 0'),
             (3100, 'yukkuri scenario tool_operator leave')]
+for _tick in range(610, 2400, 10):
+    _kc_cmds += [
+        (_tick, f'execute if score #kc_pressed museum matches ..4 at {sel("kc_ps")} if entity @e[tag={tag("kc_cs")},distance=..1.1] run scoreboard players add #kc_pressed museum 1'),
+        (_tick + 1, f'execute if score #kc_pressed museum matches 5 run yukkuri scenario owner_at {sel("kc_ps")} watch'),
+        (_tick + 2, f'execute if score #kc_pressed museum matches 5 run yukkuri scenario care_click {sel("kc_ps")} cold'),
+        (_tick + 2, f'execute if score #kc_pressed museum matches 7 run {_owner_to(0, 0)}'),
+        (_tick + 3, 'execute if score #kc_pressed museum matches 5..7 run scoreboard players add #kc_pressed museum 1')]
 _kc_cmds.sort(key=lambda command: command[0])
 
 
