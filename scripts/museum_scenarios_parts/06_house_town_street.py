@@ -355,11 +355,25 @@ _rule_court = [
     block(0, 0, 5, 'minecraft:oak_fence_gate[facing=south]'), *shed(0, -4)]
 
 
-def _rule_owner(mask):
+def _rule_owner(mask, at=11):
     pet = sel('rule_pet')
     return [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
             (10, f'yukkuri scenario owner_at {pet} watch'),
-            (11, f'yukkuri scenario house_rules {pet} {mask}')]
+            (at, f'yukkuri scenario house_rules {pet} {mask}')]
+
+
+# The pet of a forbidden song or dance: bored from the start, and rested by the time a player has ticked the rule and walked off.
+_RESTLESS = 'YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:400}'
+
+
+def _keeps_wanting(name, every, until=4000):
+    """Late commands of a pet in an empty yard with nothing else to do: it is bored and rested again every ``every`` ticks (what it holds
+    back or does instead costs it half a minute of rest each time), so that the first forbidden song or dance comes within a minute. What
+    each turn becomes and whether it holds back stays the pet's own roll. The urge ends with the breach, and for good with its first lesson."""
+    pet = sel(name)
+    return [Retry(f'execute if data entity {pet} YukkuriPet{{Obedience:0}} unless data entity {pet} YukkuriPet.Conscience.Rule '
+                  f'run data merge entity {pet} {{YukkuriDailyLife:{{Boredom:100,Cooldown:0}}}}', pet, tries=1, first=tick)
+            for tick in range(400, until, every)]
 
 
 _PENANCE_BEAT = re.compile(r'\[rules\][^\n]*? t=(\d+) [^\n]*penance beat=(\w+) face=(\S+) line=(\S+) spoke=(\w+) '
@@ -490,41 +504,32 @@ def _permitted_meal(window):
 
 _rule_pet = sel('rule_pet')
 _rule_bystander = sel('rule_bystander')
-_rule_songs = _rule_owner(3) + [(11, f'data modify entity {_rule_bystander} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..16] UUID'),
-                               (12, f'yukkuri scenario owner_at {_rule_pet} watch'),
-                               (12, f'yukkuri scenario house_rules {_rule_bystander} 3'),
-                               (13, f'yukkuri scenario owner_at {_rule_pet} away'),
-                               (13, 'scoreboard players set #rule_scold museum 0'), (13, 'scoreboard players set #rule_armed museum 0'),
-                               (13, 'scoreboard players set #rule_heard museum 0')]
-# The observer returns during an actual song (the pet has by then broken the rule). The catch is the pet's to show: the scold comes
-# about 280 ticks after the catch is on record (the startle, the mutter and the small excuse are over, the pet stands stiff), then the
-# observer stays through the rest of the penance (the owner's answer, the settled posture) and leaves 560 ticks after the scold.
-for _tick in range(100, 6400, 20):
+_rule_songs = _rule_owner(3, 200) + [(11, f'data modify entity {_rule_bystander} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..16] UUID'),
+                                    (240, f'yukkuri scenario owner_at {_rule_pet} away'),
+                                    *((240, f'scoreboard players set #rule_{_step} museum 0') for _step in ('scold', 'armed', 'heard'))]
+# The observer comes back during the song. The catch is the pet's to show: the scold comes about 500 ticks after the catch is on record
+# (the startle, the mutter and the small excuse are over, the pet stands stiff), then the observer stays through the rest of the penance
+# (the owner's answer, the settled posture) and leaves 560 ticks after the scold.
+for _tick in range(260, 3900, 20):
     _rule_songs += [
-        # The urge the song reads stays at full pressure until the pet has broken the rule: a leisure session of another kind (an exercise)
-        # must not spend the boredom first, and every ten seconds the pet is rested for the next one (a dance, an exercise and a song it
-        # holds back each cost it 30 seconds: a song after the first 2400 ticks finds the bystander at its own leisure, and a late one
-        # finds the scene over before the scold). The beat itself (the song, the catch) is left to the pet.
-        *((_tick, f'execute if score #rule_armed museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.{_need} set value {_value}')
-          for _need, _value in (('Boredom', 100), *([('Cooldown', 0)] if _tick % 200 == 100 else []))),
-        # The observer first stands behind the pet and faces away, near enough to hear (a song carries 14 blocks): the pet does not see them,
-        # so it knows nothing and goes on singing. About 40 ticks later the observer turns up in front of it, near enough to be seen.
+        # On the way back the observer first comes within hearing behind the pet (a song carries 14 blocks): the pet does not see them, so it
+        # knows nothing and goes on singing. About 40 ticks later the observer is in front of it, near enough to be seen.
         (_tick, f'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #rule_heard museum run yukkuri scenario owner_at {_rule_pet} hear'),
         (_tick + 1, 'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 1.. run scoreboard players add #rule_heard museum 1'),
-        # Keep the bystander in clear courtyard view (outside Reimu's personal guard radius) right before the catch.
-        (_tick + 1, f'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 3 at {_rule_pet} run tp @e[tag={tag("rule_bystander")},distance=3.0..,limit=1] ~-2.2 ~ ~1.5 facing entity {_rule_pet} eyes'),
         (_tick + 2, f'execute if score #rule_armed museum matches 0 if score #rule_heard museum matches 4.. if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run yukkuri scenario owner_at {_rule_pet} watch'),
         (_tick, f'execute if score #rule_armed museum matches 26.. if score #rule_scold museum matches 0 store result score #rule_scold museum run yukkuri scenario care_click {_rule_pet} cold'),
         (_tick + 1, f'execute if score #rule_armed museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing",Guilt:"EXPOSED"}} run scoreboard players set #rule_armed museum 1'),
         (_tick + 2, 'execute if score #rule_armed museum matches 1.. run scoreboard players add #rule_armed museum 1'),
         (_tick + 3, 'execute if score #rule_scold museum matches 1.. run scoreboard players add #rule_scold museum 1'),
         (_tick + 4, 'execute if score #rule_scold museum matches 28.. run yukkuri scenario tool_operator leave')]
-_rule_songs.append((6450, 'yukkuri scenario tool_operator leave'))
+_rule_songs.append((3950, 'yukkuri scenario tool_operator leave'))
 
 def _song_hold_verify(window):
     tempted = re.search(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*tempted rule=no_singing [^\n]* choice=HOLD watched=true', window)
     if not tempted:
         return 'Missing tempted rule=no_singing choice=HOLD watched=true while the owner stands in front'
+    if re.search(r'\[rules\][^\n]*breach rule=no_singing\b', window[:tempted.start()]):
+        return 'It sang before it ever held back in front of its owner'
     pet = tempted[1]
     react = re.search(rf'\[rules\][^\n]*uuid={pet} t=(\d+) [^\n]*hold reaction rule=no_singing beat=(hold_\S+) face=(\S+) line=(rule_hold(?:_song)?) shown=true', window)
     if not react:
@@ -537,42 +542,40 @@ def _song_hold_verify(window):
     return None
 
 
-_rule_hold_cmds = _rule_owner(3) + [(100, f'data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100')]
-for _tick in range(120, 3000, 20):
-    _rule_hold_cmds.append((_tick, f'data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'))
-    # The owner keeps standing in front of it wherever it strolls, and it is rested for its next leisure every ten seconds: which
-    # pastime it takes is its own roll (song, exercise or dance), so the song needs several turns to come up.
-    _rule_hold_cmds.append((_tick + 1, f'yukkuri scenario owner_at {_rule_pet} near'))
-    if _tick % 200 == 0:
-        _rule_hold_cmds.append((_tick + 2, f'data modify entity {_rule_pet} YukkuriDailyLife.Cooldown set value 0'))
-_rule_hold_cmds.append((3150, 'yukkuri scenario tool_operator leave'))
+_rule_hold_cmds = _rule_owner(3, 200)
+# The owner keeps standing in front of it wherever it strolls.
+_rule_hold_cmds += [(_tick, f'yukkuri scenario owner_at {_rule_pet} near') for _tick in range(221, 2400, 20)]
+_rule_hold_cmds.append((2450, 'yukkuri scenario tool_operator leave'))
 
 for _sid, _title, _hint, _control in (
-        ('rule_song_hold', '禁止唱歌：想唱又憋回去', '在互动轮盘中心的档案窗家规页勾选「不准唱歌」，面对灵梦，看它露出忍住的表情并乖乖自言自语憋回去。', 95),
-        ('rule_song_sneak', '禁止唱歌：主人不在偷偷唱', '勾选「不准唱歌」，离开院子。听到歌时先绕到灵梦背后听着：它没看见你，不知道自己露馅，会照常唱下去；等你走到它面前被它看见，它才会立刻停歌惊住，随后小声辩嘟、绷着脸认错发抖，等你发落。旁观的大胆魔理沙看见同伴被抓挨训也会咽口水老实下来，小幅提升服从度与恐惧。', 20)):
+        ('rule_song_hold', '禁止唱歌：想唱又憋回去',
+         '给灵梦勾上「不准唱歌」，站在它面前看着它：它想唱又憋回去，低着头自言自语说要忍住。', 95),
+        ('rule_song_sneak', '禁止唱歌：主人不在偷偷唱',
+         '给灵梦勾上「不准唱歌」，走出它的视线。它以为你不在，偷偷唱起歌来；你跑到它面前被它看见，它才猛地停下，小声辩解，伏下等你发落。旁边的魔理沙看见同伴挨训，也老实下来。', 20)):
     _extra_actors = ([yk('marisa', -2, 1, 'rule_bystander', label='旁观的大胆同伴', boldness=80, self_control=35,
                          nutrition=85, extra='YukkuriDailyLife:{Boredom:0,Cooldown:2400}'),
                       *own('rule_bystander'), home('rule_bystander', -2, 1)] if _sid == 'rule_song_sneak' else [])
     _hold_smoke = dict(
-        ticks=3200, commands=_rule_hold_cmds, verify=_song_hold_verify,
+        ticks=2500, commands=_rule_hold_cmds, verify=_song_hold_verify,
         expect=[r'\[rules\][^\n]*tempted rule=no_singing [^\n]*choice=HOLD watched=true',
                 r'\[rules\][^\n]*held rule=no_singing\b',
                 r'\[rules\][^\n]*hold reaction rule=no_singing beat=hold_\S+ face=\S+ line=rule_hold(?:_song)? shown=true',
                 r'\[rules\][^\n]*hold speech rule=no_singing beat=hold_\S+ event=\S+ spoken=true'],
-        forbid=[r'\[rules\][^\n]*breach rule=no_singing\b',
+        # It may still sing while its back is turned to the owner (a roll it takes unwatched), never with the owner before its eyes.
+        forbid=[r'\[rules\][^\n]*breach rule=no_singing watched=true',
                 r'\[rules\][^\n]*muffled (?:hum|note)\b',
-                r'\[daily\][^\n]*session started kind=SING\b',
                 r'\[home-claim\][^\n]*territory (?:offended|warn|puff) target=2d4c7192-2a6d-4da4-9f94-c82721b9de87'])
     _sneak_smoke = dict(
-        ticks=6500, commands=_rule_songs, verify=_song_discipline, verify_trace=True,
+        ticks=4000, commands=_rule_songs, verify=_song_discipline, verify_trace=True,
         forbid=[r'\[rules\][^\n]*caught rule=no_singing evidence=confession', r'penance abandoned',
                 r'\[home-claim\][^\n]*territory (?:offended|warn|puff) target=2d4c7192-2a6d-4da4-9f94-c82721b9de87'],
         expect=[r'\[rules\][^\n]*breach rule=no_singing watched=false', r'\[rules\][^\n]*owner evidence kind=HEARD_ACT rule=no_singing',
                 r'\[rules\][^\n]*caught rule=no_singing evidence=sight'])
-    add(_sid, 'town', _title, _title, _hint, '约 1～3 分钟', [
-        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, self_control=_control, boldness=85,
-                          extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
-        *own('rule_pet'), home('rule_pet', 0, -4), *_extra_actors], env=DAY, vantage=(0, 4),
+    add(_sid, 'town', _title, _title, _hint, '约 1～2 分钟', [
+        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, self_control=_control, boldness=85, extra=_RESTLESS),
+        *own('rule_pet'), home('rule_pet', 0, -4), *_extra_actors],
+        # A held song is worth a look of its own, so its turns are further apart.
+        late=_keeps_wanting('rule_pet', 100 if _sid == 'rule_song_sneak' else 200), env=DAY, vantage=(0, 4),
         smoke=_sneak_smoke if _sid == 'rule_song_sneak' else _hold_smoke)
 
 def _behind_sneak_verify(window):
@@ -753,37 +756,36 @@ add('rule_ask_innocent', 'town', '盘问清白的宠物', '盘问清白的宠物
 _rule_lie_court = [
     box(-6, -1, -8, 6, -1, 6, 'minecraft:grass_block'),
     box(-6, 0, -8, 6, 3, 6, 'minecraft:air'),
-    *(box(-3, 0, z, 3, 0, z, 'minecraft:oak_fence[east=true,west=true]') for z in (-2, 6)),
-    *(box(x, 0, -1, x, 0, 5, 'minecraft:oak_fence[north=true,south=true]') for x in (-3, 3)),
+    box(-3, 0, -2, 3, 0, -2, 'minecraft:oak_fence[east=true,west=true]'),
+    *(box(x, 0, -1, x, 0, 2, 'minecraft:oak_fence[north=true,south=true]') for x in (-3, 3)),
     # Solid oak wall between the 5x4 covered singing yard (x=-2..2, z=-1..2: 6 clear 3x3 room() centers, no overhanging nest)
     # and the owner listening south of it (z=4.5): max eye distance <= 6.2 < 7.0 through-wall reach.
     box(-3, 0, 3, 3, 2, 3, 'minecraft:oak_planks'),
     box(-2, 3, -1, 2, 3, 2, 'minecraft:oak_planks'),
 ]
-_rule_lie = _rule_owner(3) + [(12, f'yukkuri scenario owner_at {_rule_pet} watch'), (13, f'yukkuri scenario owner_at {_rule_pet} away'),
-                              (13, 'scoreboard players set #ql_heard museum 0'), (13, 'scoreboard players set #ql_done museum 0')]
-# The observer stands behind the solid south wall (z=4.5, facing away), always within halved through-wall song reach (7.0).
-# Once the song has long been over (17 steps of 20 ticks) they return in front of the pet, question it twice, scold, and leave.
-for _tick in range(100, 6400, 20):
+_rule_lie = _rule_owner(3, 200) + [(200, 'scoreboard players set #ql_heard museum 0'),
+                                  # `tp` leaves a fake player where it is (its connection ignores teleports): the observer is placed by command.
+                                  # Behind the solid south wall (z=4.5) it stands within halved through-wall song reach (7.0) of the whole yard.
+                                  (240, 'execute positioned ~0.5 ~ ~4.5 run yukkuri scenario tool_operator move')]
+# Once the song has been heard and has long been over (17 steps of 20 ticks) the observer returns in front of the pet, questions it twice,
+# scolds, and leaves.
+for _tick in range(260, 3900, 20):
     _rule_lie += [
-        (_tick, f'execute if score #ql_heard museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
-        # `tp` leaves a fake player where it is (its connection ignores teleports), so the observer is placed by the scenario command.
-        (_tick, f'execute if score #ql_heard museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} positioned ~0.5 ~ ~4.5 store success score #ql_heard museum run yukkuri scenario tool_operator move'),
+        (_tick, f'execute if score #ql_heard museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing",Evidence:1}} run scoreboard players set #ql_heard museum 1'),
         (_tick + 1, 'execute if score #ql_heard museum matches 1.. run scoreboard players add #ql_heard museum 1'),
         (_tick + 2, f'execute if score #ql_heard museum matches 17 run yukkuri scenario owner_at {_rule_pet} watch'),
         (_tick + 3, f'execute if score #ql_heard museum matches 25 run yukkuri scenario care_click {_rule_pet} question'),
         (_tick + 3, f'execute if score #ql_heard museum matches 27 run yukkuri scenario care_click {_rule_pet} question'),
         (_tick + 3, f'execute if score #ql_heard museum matches 37 run yukkuri scenario care_click {_rule_pet} cold'),
         (_tick + 4, 'execute if score #ql_heard museum matches 66 run yukkuri scenario tool_operator leave')]
-_rule_lie.append((6450, 'yukkuri scenario tool_operator leave'))
+_rule_lie.append((3950, 'yukkuri scenario tool_operator leave'))
 
 add('rule_question_lie', 'town', '禁止唱歌：听见了歌，盘问拆穿谎话', '禁止唱歌：听见了歌，盘问拆穿谎话',
-    '勾选「不准唱歌」，离开院子。绕到南侧实木墙外背对院内听完它偷唱的歌（听见压低的哼唱声、字幕和墙边极淡音符，不透漏原歌或名字），等歌唱完后回到它面前，点「严厉盘问」：胆大机灵的灵梦多半编借口否认（偶尔直接招供，认错后再问只会缩），轮盘变成「继续逼问／训斥／弹额头／算了放过」；再点「继续逼问」，你确实听见了歌，当场拆穿，它崩溃认错，等你发落。',
-    '约 2～4 分钟', [
-        *_rule_lie_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=100, self_control=25, boldness=100, attachment=25,
-                             extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
-        *own('rule_pet')], env=DAY, vantage=(0, 5),
-    smoke=dict(ticks=6500, commands=_rule_lie, verify=_question_lie, verify_trace=True,
+    '给灵梦勾上「不准唱歌」，绕到她身后的木板墙背面听。她偷唱完，你回到她面前「严厉盘问」：她多半嘴硬；再「继续逼问」，你亲耳听见的歌当场拆穿谎话，她认错，伏下等你发落。',
+    '约 2 分钟', [
+        *_rule_lie_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=100, self_control=25, boldness=100, attachment=25, extra=_RESTLESS),
+        *own('rule_pet')], late=_keeps_wanting('rule_pet', 100), env=DAY, vantage=(0, 5),
+    smoke=dict(ticks=4000, commands=_rule_lie, verify=_question_lie, verify_trace=True,
                forbid=[r'penance abandoned', r'secret act interrupted', r'caught rule=no_singing evidence=(?:sight|scold|blow)'],
                expect=[r'\[rules\][^\n]*owner evidence kind=HEARD_ACT rule=no_singing', r'\[rules\][^\n]*questioned kind=QUESTION state=SECRET evidence=true',
                        r'\[rules\][^\n]*caught rule=no_singing evidence=(?:lie_broken|question_confess)', r'\[rules\][^\n]*penance verdict=PUNISHED by=scold']))
@@ -811,26 +813,23 @@ def _song_interrupt(window, trace):
     return _pleased_between(trace, tick, _answer_tick(window), pet)
 
 
-_rule_interrupt = _rule_owner(3) + [(12, f'yukkuri scenario owner_at {_rule_pet} watch'), (13, f'yukkuri scenario owner_at {_rule_pet} away'),
-                                    (13, 'scoreboard players set #si_step museum 0')]
+_rule_interrupt = _rule_owner(3, 200) + [(200, 'scoreboard players set #si_step museum 0'), (240, f'yukkuri scenario owner_at {_rule_pet} away')]
 # The observer takes the place behind the pet once the song has begun (the pet cannot see them), scolds it one step later while it still
 # sings, and leaves when its penance has settled (about 340 ticks after the scold).
-for _tick in range(100, 6400, 20):
+for _tick in range(260, 3900, 20):
     _rule_interrupt += [
-        (_tick, f'execute if score #si_step museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
         (_tick, f'execute if score #si_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #si_step museum run yukkuri scenario owner_at {_rule_pet} behind'),
         (_tick + 1, 'execute if score #si_step museum matches 1.. run scoreboard players add #si_step museum 1'),
         (_tick + 2, f'execute if score #si_step museum matches 3 run yukkuri scenario care_click {_rule_pet} cold'),
         (_tick + 4, 'execute if score #si_step museum matches 40 run yukkuri scenario tool_operator leave')]
-_rule_interrupt.append((6450, 'yukkuri scenario tool_operator leave'))
+_rule_interrupt.append((3950, 'yukkuri scenario tool_operator leave'))
 
 add('rule_song_interrupt', 'town', '禁止唱歌：唱到一半被训斥', '禁止唱歌：唱到一半被训斥',
-    '勾选「不准唱歌」，离开院子。灵梦偷唱时绕到它背后（它没看见你，照常唱），在歌唱到一半时点「训斥」：训斥直接当场抓住它，歌立刻断，它愣住后认错发抖，接着挨罚。',
-    '约 1～3 分钟', [
-        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, self_control=20, boldness=85,
-                          extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
-        *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 4),
-    smoke=dict(ticks=6500, commands=_rule_interrupt, verify=_song_interrupt, verify_trace=True,
+    '给灵梦勾上「不准唱歌」，走出它的视线。它偷唱时从背后走近，趁它没唱完点「训斥」：歌立刻断，它吓一跳，认错挨罚。',
+    '约 1～2 分钟', [
+        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, self_control=20, boldness=85, extra=_RESTLESS),
+        *own('rule_pet'), home('rule_pet', 0, -4)], late=_keeps_wanting('rule_pet', 100), env=DAY, vantage=(0, 4),
+    smoke=dict(ticks=4000, commands=_rule_interrupt, verify=_song_interrupt, verify_trace=True,
                forbid=[r'penance abandoned', r'caught rule=no_singing evidence=sight'],
                expect=[r'\[rules\][^\n]*owner evidence kind=SAW_SECRET_ACT rule=no_singing', r'\[rules\][^\n]*secret act interrupted by=scold',
                        r'\[rules\][^\n]*penance verdict=PUNISHED by=scold']))
@@ -889,7 +888,6 @@ def _eat_struck(window, trace):
 def _eat_struck_commands():
     commands = _rule_owner(9) + [
         (11, f'data modify entity {_rule_bystander} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..16] UUID'),
-        (12, f'yukkuri scenario house_rules {_rule_bystander} 9'),
         (12, 'scoreboard players set #eat_armed museum 0'), (12, 'scoreboard players set #eat_blow museum 0'),
         (12, 'scoreboard players set #eat_blow2 museum 0'), (15, 'item replace block ~ ~ ~2 container.0 with minecraft:apple 1'),
         # Stand south behind the bowl so Reimu faces the owner directly across it (mutual sight).
@@ -901,9 +899,6 @@ def _eat_struck_commands():
             # The observer stands in front of the pet when the blow lands (the pet may have walked to the bowl since the start).
             (tick, f'execute if score #eat_armed museum matches 16.. if score #eat_blow museum matches 0 run yukkuri scenario owner_at {_rule_pet} watch'),
             (tick, f'execute if score #eat_blow museum matches 4.. if score #eat_blow2 museum matches 0 run yukkuri scenario owner_at {_rule_pet} watch'),
-            # The timid companion must see the blow it is meant to flinch from: if its stroll has taken it out of arm's reach,
-            # bring it back beside the pet (still inside the yard) just before the first flick.
-            (tick, f'execute if score #eat_armed museum matches 16.. if score #eat_blow museum matches 0 at {_rule_pet} run tp @e[tag={tag("rule_bystander")},distance=2.5..,limit=1] ~1.2 ~ ~1.2 facing entity {_rule_pet} eyes'),
             (tick, f'execute if score #eat_armed museum matches 16.. if score #eat_blow museum matches 0 store result score #eat_blow museum run yukkuri scenario care_click {_rule_pet} flick'),
             (tick, f'execute if score #eat_blow museum matches 4.. if score #eat_blow2 museum matches 0 store result score #eat_blow2 museum run yukkuri scenario care_click {_rule_pet} flick'),
             (tick + 1, f'execute if score #eat_armed museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_eating_unasked",Guilt:"EXPOSED"}} run scoreboard players set #eat_armed museum 1'),
@@ -931,20 +926,22 @@ for _tick in range(40, 2300, 20):
         (_tick + 4, 'execute if score #eat_rub museum matches 28.. run yukkuri scenario tool_operator leave')]
 _eat_commands.append((2390, 'yukkuri scenario tool_operator leave'))
 add('rule_eat_caught', 'town', '禁止擅自吃：当场被抓', '禁止擅自吃：当场被抓',
-    '勾选「不准擅自吃东西」，把苹果放进灵梦面前的食盆，站着看它。它忍不住偷吃被你当场看见，立刻吓住（那一口咽下去），随后认错发抖等你发落；摸摸它是原谅，训斥是惩罚。', '约 1 分钟', [
+    '给灵梦勾上「不准擅自吃东西」，把苹果放进食盆，站着看它。它忍不住偷吃，一看见你就僵住，随后认错发抖，等你发落：摸摸是原谅，训斥是惩罚。', '约 1 分钟', [
         *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
-        yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=30, self_control=20, boldness=50, attachment=80, intelligence=30),
+        # Hungry enough that it seldom holds back, and not yet starving (from 10 on the rule no longer binds it).
+        yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=24, self_control=20, boldness=50, attachment=80, intelligence=30),
         *own('rule_pet'), home('rule_pet', 0, -4)],
     env=DAY, vantage=(0, 4), give=['minecraft:apple'],
     smoke=dict(ticks=2400, commands=_eat_commands, verify=_eat_caught, verify_trace=True, forbid=[r'penance abandoned'],
                expect=[r'\[rules\][^\n]*breach rule=no_eating_unasked', r'\[rules\][^\n]*caught rule=no_eating_unasked evidence=sight']))
 
 add('rule_eat_struck', 'town', '禁止擅自吃：被抓后挨打', '禁止擅自吃：被抓后挨打',
-    '勾选「不准擅自吃东西」，把苹果放进灵梦面前的食盆，站着看它。它被你当场看见后，在互动轮盘里弹它一下额头（再弹一下）：它不逃不鼓脸，吓得缩成一团老实受罚；旁边同主人的胆小魔理沙看见也会吓得缩身瞄向你、小幅提升服从与恐惧。', '约 1 分钟', [
+    '给灵梦勾上「不准擅自吃东西」，把苹果放进食盆，站着看它。它偷吃被你看见，伏下认错时弹它两下额头：它不逃也不鼓脸，缩成一团老实受罚；旁边胆小的魔理沙看见了，也吓得缩起来。', '约 1 分钟', [
         *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
-        yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=30, self_control=20, boldness=10, attachment=80, intelligence=30),
+        yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=24, self_control=20, boldness=10, attachment=80, intelligence=30),
         *own('rule_pet'), home('rule_pet', 0, -4),
-        yk('marisa', -2, 1, 'rule_bystander', label='旁观的胆小同伴', nutrition=85, self_control=75, boldness=15, attachment=70),
+        yk('marisa', -2, 1, 'rule_bystander', label='旁观的胆小同伴', nutrition=85, self_control=75, boldness=15, attachment=70,
+           extra='YukkuriDailyLife:{Boredom:0,Cooldown:2400}'),
         *own('rule_bystander'), home('rule_bystander', -2, 1)],
     env=DAY, vantage=(0, 4), give=['minecraft:apple'],
     smoke=dict(ticks=2400, commands=_eat_struck_commands(), verify=_eat_struck, verify_trace=True,
@@ -1840,32 +1837,32 @@ def _question_brood(log):
 def _brood_question_scene():
     sid = 'rule_question_brood'
     owner_pos = '~0.5 ~ ~-4.5'
-    child = sel('child')
-    commands = [(1, 'scoreboard players set #qb museum 0'), (1, f'execute positioned {owner_pos} run yukkuri scenario tool_operator enter'),
-                *((2, f'execute as @a[name=MuseumOperator,distance=..32] run {command}') for role in ('pet', 'father') for command in own(role)),
-                (3, f'tp @a[name=MuseumOperator,distance=..32] {owner_pos} facing entity {sel("pet")} eyes')]
-    commands += [(t, f'execute as @a[name=MuseumOperator,distance=..32] run {command}') for t in (6, 10, 20) for role in ('pet', 'father') for command in own(role)]
-    commands += [(t, f'tp @a[name=MuseumOperator,distance=..32] {owner_pos} facing entity {sel("pet")} eyes') for t in range(13, 500, 10)]
-    # The young appear about two seconds in and the mother starts her denial at once (the owner sees both, so holds evidence). The owner
-    # steps up in front of her and asks about 15 ticks after the young appear: before her own arc (a 40-tick sighting) has decided the brood.
-    for t in range(5, 300, 5):
+    child, mother = sel('child'), sel('pet')
+    commands = [(1, 'scoreboard players set #qb museum 0'), (1, f'execute positioned {owner_pos} run yukkuri scenario tool_operator enter')]
+    # The operator may not be selectable on the very first ticks: the (idempotent) ownership writes are repeated.
+    commands += [(t, f'execute as @a[name=MuseumOperator,distance=..32] run {command}') for t in (2, 6, 10, 20) for role in ('pet', 'father') for command in own(role)]
+    # The owner goes up to the mother and waits there. The young appears at her side and she starts her denial at once (the owner sees both,
+    # so holds evidence); the owner asks about 15 ticks later: before her own arc (a 40-tick sighting) has decided the brood.
+    commands += [(t, f'execute unless entity {child} run yukkuri scenario owner_at {mother} watch') for t in range(60, 500, 20)]
+    for t in range(5, 500, 5):
         commands += [(t, f'execute if entity {child} run scoreboard players add #qb museum 1'),
-                     (t + 1, f'execute if score #qb museum matches 3 run yukkuri scenario owner_at {sel("pet")} watch'),
-                     (t + 2, f'execute if score #qb museum matches 3 run yukkuri scenario care_click {sel("pet")} question')]
-    commands.append((1099, 'yukkuri scenario tool_operator leave'))
+                     (t + 2, f'execute if score #qb museum matches 3 run yukkuri scenario care_click {mother} question')]
+    commands += [(t, f'yukkuri scenario tool_operator look {mother}') for t in range(500, 900, 10)]
+    commands.append((1399, 'yukkuri scenario tool_operator leave'))
     add(sid, 'town', '盘问藏起孩子的母油', '盘问藏起孩子的母油',
-        '面对灵梦：她身边的小贝比酱已被你看在眼里。在她开口前点互动轮盘「问话」里的「严厉盘问」：她按性格招供、嘴瓢，或编借口被你当场拆穿，然后趴低等你发落。',
+        '走到灵梦跟前等着：十几秒后她身边多出一个瞒着你生的孩子。抢在她开口前「严厉盘问」：她按性格招供、说漏嘴，或借口被你当场拆穿，然后趴低等你发落。',
         '约 1 分钟', [
             box(-5, -1, -6, 14, -1, 7, 'minecraft:grass_block'), box(-5, 0, -6, 14, 3, 7, 'minecraft:air'), *shed(0, 5), block(2, 0, 5, 'mcyukkuri:yukkuri_nest'),
             box(10, 0, 0, 14, 1, 4, 'minecraft:oak_planks'), box(11, 0, 1, 13, 1, 3, 'minecraft:air'),
             yk('reimu', 0, 0, 'pet', grade=2, lead=True, uuid=uid(sid, 'mother'), **pair_ready(), intelligence=70, friendliness=20, attachment=30, self_control=45),
             yk('marisa', 12, 2, 'father', grade=1, uuid=uid(sid, 'father'), **pair_ready()),
             *own('pet'), *own('father'), f'yukkuri scenario bond {sel("pet")} {sel("father")}', home('pet', 0, 5)],
-        late=[f'{_PENDING_BROOD} ~1.5 ~ ~0.5',
-              f'data merge entity {child} {{YukkuriFamily:{{Age:76000L,Nourishment:76000L,Scale:0.40f,AwaitingLanding:0b}},'
-              f'YukkuriChildhood:{{{CHILDHOOD_HOPPING}}},YukkuriLife:{{Nutrition:85f}}}}'],
+        # The young comes to the mother's side where she then stands, once the player has had the time to walk up to her.
+        late=[Retry(f'execute at {mother} run {_PENDING_BROOD} ~1.5 ~ ~0.5', mother, tries=3, every=20, first=240),
+              Retry(f'data merge entity {child} {{YukkuriFamily:{{Age:76000L,Nourishment:76000L,Scale:0.40f,AwaitingLanding:0b}},'
+                    f'YukkuriChildhood:{{{CHILDHOOD_HOPPING}}},YukkuriLife:{{Nutrition:85f}}}}', child, tries=4, every=20, first=241)],
         give=['mcyukkuri:field_notebook'], env=DAY, vantage=(0, -5, 0, 9),
-        smoke=dict(ticks=1100, commands=sorted(commands, key=lambda command: command[0]), verify=_question_brood,
+        smoke=dict(ticks=1400, commands=sorted(commands, key=lambda command: command[0]), verify=_question_brood,
                    expect=[r'\[rules\][^\n]*questioned kind=QUESTION state=SECRET evidence=true', r'\[badge\][^\n]*disqualified cause='],
                    forbid=[r'penance abandoned']))
 
@@ -2025,12 +2022,15 @@ def lead_struck_check(window):
     return None
 
 
-add('lead_walk', 'town', '牵引绳：自家的宠物与无主的个体', '牵引绳：自家的宠物与无主的个体',
-    '手持原版牵引绳依次右键。先拴自家的灵梦，快步走开十来格再停下：它落后会蹦跳着追（嘴上喊「等等窝」），绳绷紧时着急惊慌，追上后松口气；'
-    '再把三只无主的流浪油拴在手上站定：它们累了一路，刚拴上时胆小的惊吓、胆大的鼓腮抗议、温顺的只是吃惊，随后不停转身往外挣、拽紧再放松，'
-    '每次挣扎都耗体力、喊「放开窝」或哭叫，挣扎越来越短越稀，力竭后只喊没力气、被拖着走不再挣；松开后胆小的跑开几步回头看、胆大的哼一声走开、温顺的留在原地；'
-    '院主的宠物会拒绝。力竭后的胆大流浪灵梦再被连打几下：先尝试逃跑，被绳拽停才发现跑不掉，之后硬撑着挣扎对抗；松绳后再挨打按没有绳重新判断。'
-    '松绳后的自家灵梦被饲主打两下再训斥：缩着发抖或哭求，不走到饲主脸前，也不对饲主鼓腮冲撞。', '随意', [
+def _by_lead(tick, name, dx, act='leash'):
+    """The player steps up beside the body and right-clicks it with the lead in hand."""
+    return [(tick, f'execute at {sel(name)} positioned ~{dx} ~ ~ run yukkuri scenario tool_operator move'),
+            (tick + 1, f'execute as @a[name=MuseumOperator,distance=..64] run yukkuri scenario {act} {sel(name)}')]
+
+
+add('lead_walk', 'town', '拴绳：自家的宠物与无主的个体', '拴绳：自家的宠物与无主的个体',
+    '拿着拴绳右键它们。自家的灵梦落后了会蹦着追，绳子绷紧时发慌，追上后松口气。无主的流浪油不停往外挣，越挣越没力气，最后只能被拖着走；松开后有的跑开，有的哼一声走开，有的留在原地。'
+    '挨打的那只先想逃，被绳子拽住才知道跑不掉，转身鼓脸对抗。院主的宠物拴不上。', '随意', [
         yk('reimu', -3, 0, 'lead_pet', uuid=uid('lead_walk', 'lead_pet'), lead=True, nutrition=90, energy=100, hygiene=100, label='自家的灵梦'), *own('lead_pet'),
         yk('marisa', 0, 2, 'lead_tame', uuid=uid('lead_walk', 'lead_tame'), identity='STRAY', label='温顺的流浪魔理沙',
            friendliness=90, boldness=60, nutrition=80, energy=36),
@@ -2047,45 +2047,36 @@ add('lead_walk', 'town', '牵引绳：自家的宠物与无主的个体', '牵�
     ], env=DAY,
     give=['minecraft:lead 6', 'minecraft:apple 6'],
     reads=[('读胆大的流浪油', f'yukkuri status {sel("lead_bold")} raw')], vantage=(0, 8),
-    smoke=dict(ticks=1200, verify=lead_walk_check, commands=[
+    smoke=dict(ticks=1860, verify=lead_walk_check, commands=[
         (10, 'yukkuri scenario tool_operator enter'),
         (11, f'execute as @a[name=MuseumOperator,distance=..32] run data modify entity {sel("lead_pet")} {OWNED} set value {{Use:"companion",OwnerKind:"player"}}'),
         (12, f'execute as @a[name=MuseumOperator,distance=..32] run data modify entity {sel("lead_pet")} {OWNED}.Owner set from entity @s UUID'),
-        # The refused lead first. Then the three strays on one hand, at once (they roam from the first tick): the player stands two blocks
-        # north of the middle one and waits while they strain until spent, and lets go.
-        (20, f'execute at {sel("lead_other")} positioned ~1 ~ ~ run yukkuri scenario tool_operator move'),
-        (21, f'execute as @a[name=MuseumOperator,distance=..32] run yukkuri scenario leash {sel("lead_other")}'),
-        (25, f'execute at {sel("lead_bold")} positioned ~ ~ ~-2 run yukkuri scenario tool_operator move'),
-        *((26 + i, f'execute as @a[name=MuseumOperator,distance=..32] run yukkuri scenario leash {sel(name)}')
-          for i, name in enumerate(('lead_tame', 'lead_bold', 'lead_shy'))),
-        (30, f'execute as @a[name=MuseumOperator,distance=..32] run yukkuri scenario leash {sel("lead_brave")}'),
-        # TN-08: the brave stray (kept apart from the three whose releases the checks above read) is struck five times while it is on the
-        # lead (it does not know it is tied until a flight pulls it up short, some 100 ticks in: the fifth blow comes after that), then
-        # once more after it is let go (a fresh judgement).
+        # The owner's pet first: the player snaps the lead on beside it, walks a dozen blocks east along the open row at a quick pace (a step
+        # each 5 ticks), stops until it has caught up, and lets it go. (A bare @a[name=...] never matches the museum's fake operator, which
+        # the level holds but the server player list does not: keep the distance cap.)
+        *_by_lead(20, 'lead_pet', -1),
+        *((40 + 5 * step, 'execute at @a[name=MuseumOperator,distance=..64] positioned ~1 ~ ~ run yukkuri scenario tool_operator move') for step in range(12)),
+        *_by_lead(260, 'lead_pet', -1, 'unleash'),
+        # Then the three strays: the player steps up to each, waits two blocks north of the middle one while they strain until spent, and
+        # steps up to each again (spent ones sit at the taut end of the lead, out of reach) to let it go.
+        *(command for i, name in enumerate(('lead_tame', 'lead_bold', 'lead_shy')) for command in _by_lead(280 + 10 * i, name, 1)),
+        (310, f'execute at {sel("lead_bold")} positioned ~ ~ ~-2 run yukkuri scenario tool_operator move'),
+        *(command for i, name in enumerate(('lead_tame', 'lead_bold', 'lead_shy')) for command in _by_lead(820 + 10 * i, name, 1, 'unleash')),
+        # TN-08: the brave stray is struck five times while it is on the lead (it does not know it is tied until a flight pulls it up short,
+        # some 100 ticks in: the fifth blow comes after that), then once more after it is let go (a fresh judgement).
+        *_by_lead(860, 'lead_brave', 1),
         *((tick, f'damage {sel("lead_brave")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]')
-          for tick in (405, 430, 455, 480, 520)),
-        (590, f'execute at {sel("lead_brave")} positioned ~1 ~ ~ run yukkuri scenario tool_operator move'),
-        (591, f'execute as @a[name=MuseumOperator,distance=..64] run yukkuri scenario unleash {sel("lead_brave")}'),
-        (614, f'damage {sel("lead_brave")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
-        # The player steps up to each stray (spent ones sit at the taut end of the lead, out of reach) and lets it go.
-        *((560 + 10 * i, f'execute at {sel(name)} positioned ~1 ~ ~ run yukkuri scenario tool_operator move')
-          for i, name in enumerate(('lead_tame', 'lead_bold', 'lead_shy'))),
-        *((561 + 10 * i, f'execute as @a[name=MuseumOperator,distance=..64] run yukkuri scenario unleash {sel(name)}')
-          for i, name in enumerate(('lead_tame', 'lead_bold', 'lead_shy'))),
-        # The owner's pet is leashed with the strays, before it can roam (so its stand is the open anchor row, never a spot it wandered to); it
-        # follows the player there. Once the strays are let go the player steps west of it and walks a dozen blocks east along the open row at
-        # a quick pace (a step each 5 ticks) and stops. (A bare @a[name=...] never matches the museum's fake operator, which the level holds
-        # but the server player list does not: keep the distance cap.)
-        (29, f'execute as @a[name=MuseumOperator,distance=..64] run yukkuri scenario leash {sel("lead_pet")}'),
-        (600, f'execute at {sel("lead_pet")} positioned ~-1 ~ ~ run yukkuri scenario tool_operator move'),
-        *((620 + 5 * step, 'execute at @a[name=MuseumOperator,distance=..64] positioned ~1 ~ ~ run yukkuri scenario tool_operator move') for step in range(12)),
-        (820, f'execute as @a[name=MuseumOperator,distance=..64] run yukkuri scenario unleash {sel("lead_pet")}'),
+          for tick in (1235, 1260, 1285, 1310, 1350)),
+        *_by_lead(1420, 'lead_brave', 1, 'unleash'),
+        (1444, f'damage {sel("lead_brave")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+        # The keeper's pet refuses the lead.
+        *_by_lead(1470, 'lead_other', 1),
         # TN-48: the owner strikes its pet twice (fear grows), then scolds it once the stance has settled: a pet that dreads its owner shrinks
         # in place (`scold cower`), never walks up to the owner's face, and the blows never make the owner a territorial intruder.
-        *((830 + 60 * i, f'yukkuri scenario care_click {sel("lead_pet")} flick') for i in range(2)), # the hand needs 50 ticks between two
-        (990, f'execute at {sel("lead_pet")} positioned ~-1 ~ ~ run yukkuri scenario tool_operator move'),
-        (1000, f'yukkuri scenario care_click {sel("lead_pet")} cold'),
-        (1100, 'yukkuri scenario tool_operator leave'),
+        *((1490 + 60 * i, f'yukkuri scenario care_click {sel("lead_pet")} flick') for i in range(2)), # the hand needs 50 ticks between two
+        (1650, f'execute at {sel("lead_pet")} positioned ~-1 ~ ~ run yukkuri scenario tool_operator move'),
+        (1660, f'yukkuri scenario care_click {sel("lead_pet")} cold'),
+        (1760, 'yukkuri scenario tool_operator leave'),
     ], forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* in wall', r'\[body\][^\n]* death settled', r'\[lead\][^\n]*hop ended reason=stuck',
                r'\[home-claim\][^\n]*territory (?:offended|warn|puff) target=2d4c7192-2a6d-4da4-9f94-c82721b9de87',
                r'\[social\][^\n]*human retreat identity=pet [^\n]*player=2d4c7192-2a6d-4da4-9f94-c82721b9de87'],
@@ -2524,13 +2515,10 @@ add('rump_dance_loose', 'town', '摇臀舞：自制低的憋不住拉大便', '�
         forbid=[rf'uuid={_dance_loose_a} [^\n]*rump dance done']),
     reads=[('读灵梦的便意', f'yukkuri status {sel("rule_pet")} raw')])
 
-_rule_dances = _rule_owner(257) + [(13, f'yukkuri scenario owner_at {_rule_pet} away'), (13, 'scoreboard players set #dance_caught museum 0'), (13, 'scoreboard players set #dance_scold museum 0')]
-for _tick in range(100, 6400, 20):
+_rule_dances = _rule_owner(257, 200) + [(240, f'yukkuri scenario owner_at {_rule_pet} away'),
+                                        (240, 'scoreboard players set #dance_caught museum 0'), (240, 'scoreboard players set #dance_scold museum 0')]
+for _tick in range(260, 3900, 20):
     _rule_dances += [
-        # The dance is one of three things a leisure round may be (about one in four), so the rounds follow each other without the usual
-        # rest until the breach is on record: the pet dances in time and does not stroll off to the fence, where the owner has no room
-        # to stand before it. What the round becomes is still the pet's own pick.
-        (_tick, f'execute if score #dance_caught museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_dancing"}} run data merge entity {_rule_pet} {{YukkuriDailyLife:{{Boredom:100,Cooldown:0}}}}'),
         # The breach is on record: the dance goes on unseen for about 100 ticks (it makes no sound, the owner is away), then the owner
         # comes back in front of the dancing pet, is seen and sees (the catch by sight). The scold follows about 280 ticks after the catch
         # (the startle, mutter and excuse are over), and the owner stays through the answer and leaves 560 ticks after the scold.
@@ -2540,7 +2528,7 @@ for _tick in range(100, 6400, 20):
         (_tick, f'execute if score #dance_caught museum matches 20.. if score #dance_scold museum matches 0 store result score #dance_scold museum run yukkuri scenario care_click {_rule_pet} cold'),
         (_tick + 3, 'execute if score #dance_scold museum matches 1.. run scoreboard players add #dance_scold museum 1'),
         (_tick + 4, 'execute if score #dance_scold museum matches 28.. run yukkuri scenario tool_operator leave')]
-_rule_dances.append((6450, 'yukkuri scenario tool_operator leave'))
+_rule_dances.append((3950, 'yukkuri scenario tool_operator leave'))
 
 
 def _dance_discipline(window, trace):
@@ -2568,18 +2556,22 @@ def _dance_discipline(window, trace):
 
 
 add('rule_dance_sneak', 'town', '禁止摇臀舞：主人不在偷偷跳，被看见当场抓住', '禁止摇臀舞：主人不在偷偷跳，被看见当场抓住',
-    '在互动轮盘中心的档案窗家规页勾选「不准跳摇臀舞」，离开院子。开朗的灵梦趁没人偷偷摇臀舞；等你走回它面前被它看见（跳舞无声，只能看见），'
-    '舞立刻断，它愣住后认错发抖，接着等你发落。', '约 1～3 分钟', [
-        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, friendliness=95, self_control=20, boldness=85,
-                          extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
-        *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 4),
-    smoke=dict(ticks=6500, commands=_rule_dances, verify=_dance_discipline, verify_trace=True,
+    '给灵梦勾上「不准跳摇臀舞」，走出它的视线。它闲不住，唱两句、动两下，没人看着就偷偷摇臀舞（没有声音，只能看见）；你跑到它面前被它看见，舞立刻断，它找着借口等你发落。',
+    '约 1～2 分钟', [
+        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, friendliness=95, self_control=20, boldness=85, extra=_RESTLESS),
+        *own('rule_pet'), home('rule_pet', 0, -4)],
+    # The dance is only one of three things a turn may be (about one in four): the turns follow each other faster than those of a song.
+    late=_keeps_wanting('rule_pet', 60), env=DAY, vantage=(0, 4),
+    smoke=dict(ticks=4000, commands=_rule_dances, verify=_dance_discipline, verify_trace=True,
                forbid=[r'penance abandoned', r'caught rule=no_dancing evidence=(?:confession|scold|blow)'],
                expect=[r'\[rules\][^\n]*breach rule=no_dancing watched=false', r'\[rules\][^\n]*caught rule=no_dancing evidence=sight',
                        r'\[rules\][^\n]*penance verdict=PUNISHED by=scold']))
 # ====================================================================================================== the owner's voice commands (P3)
 # A flat open court for the voice-command scenes: the owner (the scenario's observer) calls from across it.
 _call_court = [box(-10, -1, -12, 10, -1, 12, 'minecraft:grass_block'), box(-10, 0, -12, 10, 4, 12, 'minecraft:air')]
+# A stone hut without a door, some twelve blocks before the caller at (0, 14): its wall on the caller's side is two blocks thick, which takes
+# a call from there (16 blocks in the open) below the distance.
+_CALL_HUT = [box(3, 0, -1, 9, 2, 8, 'minecraft:stone_bricks'), box(4, 0, 0, 8, 2, 6, 'minecraft:air')]
 # The pet's own routines stay out of the way: nothing to sing about, nobody to greet.
 _CALM = 'YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:6000}'
 
@@ -2611,11 +2603,11 @@ def _ended(window, kind, pet):
 
 _come_a, _come_b, _come_w = (_uuid_text('pet_call_come', n) for n in ('eager', 'plain', 'wall'))
 _come_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('come_plain', 'come_wall', 'come_eager'),
-              (20, _owner_to(0, -4)),
-              # One call to the whole yard: two of the three hear it; the third is 8 blocks off behind a two-block wall.
+              (20, _owner_to(0, 14)),
+              # One call to the whole yard: two of the three hear it; the third is behind a two-block wall.
               (60, f'yukkuri scenario care_click {sel("come_eager")} yard_come'),
               (240, f'yukkuri scenario care_click {sel("come_wall")} cmd_come'),
-              (280, box(3, 0, -8, 4, 3, 0, 'minecraft:air')),
+              (270, _owner_to(6, 11)), (280, box(6, 0, 7, 6, 1, 8, 'minecraft:air')),
               (290, f'yukkuri scenario care_click {sel("come_wall")} cmd_come'),
               (700, 'yukkuri scenario tool_operator leave')]
 
@@ -2641,15 +2633,12 @@ def _come_check(window):
 
 
 add('pet_call_come', 'town', '隔空喊话：喊它过来', '隔空喊话：喊它过来',
-    '你站在院子这头，三只自家宠物在 8 到 12 格外。准星对着空地按互动键，点全院喊话盘的「都过来」：听得见的两只循着声音走来，黏人又不怕你的那只蹦跳着来，冷淡的那只慢步走来；'
-    '第三只隔着两格厚的墙，听不见，没有任何反应；墙拆了再单独喊它（对准它按互动键选「过来」）它才过来。',
+    '三只自家宠物都在十来格外。喊一声「都过来」：空地上的两只听见了，黏人的蹦跳着来，冷淡的慢慢走来；石屋里的那只隔着两格厚的墙听不见。在墙上拆个口子再喊它，它才过来。',
     '约 1 分钟', [
-        # A pocket east of a two-block wall, shut on its other sides too (a pet that roams off would be out of earshot, not behind a wall).
-        *_call_court, box(3, 0, -9, 4, 3, 1, 'minecraft:stone_bricks'), box(5, 0, -9, 10, 2, -9, 'minecraft:stone_bricks'),
-        box(5, 0, 1, 10, 2, 1, 'minecraft:stone_bricks'), box(10, 0, -8, 10, 2, 0, 'minecraft:stone_bricks'),
-        yk('reimu', 0, 8, 'come_eager', uuid=uid('pet_call_come', 'eager'), lead=True, boldness=60, attachment=100, intelligence=70, extra=_CALM),
-        yk('reimu', -8, 2, 'come_plain', uuid=uid('pet_call_come', 'plain'), boldness=40, attachment=10, friendliness=30, extra=_CALM),
-        yk('reimu', 8, -4, 'come_wall', uuid=uid('pet_call_come', 'wall'), boldness=50, attachment=50, extra=_CALM),
+        *_call_court, *_CALL_HUT,
+        yk('reimu', 0, 3, 'come_eager', uuid=uid('pet_call_come', 'eager'), label='黏人的', lead=True, boldness=60, attachment=100, intelligence=70, extra=_CALM),
+        yk('reimu', -7, 4, 'come_plain', uuid=uid('pet_call_come', 'plain'), label='冷淡的', boldness=40, attachment=10, friendliness=30, extra=_CALM),
+        yk('reimu', 6, 3, 'come_wall', uuid=uid('pet_call_come', 'wall'), label='石屋里的', boldness=50, attachment=50, extra=_CALM),
         *own('come_eager'), *own('come_plain'), *own('come_wall')], env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=760, commands=_come_cmds, verify=_come_check,
                expect=[r'\[command\][^\n]*given kind=COME', r'\[command\][^\n]*ended kind=COME reason=arrived'],
@@ -4105,13 +4094,23 @@ add('wheel_carried', 'town', '轮盘：抱在手里时的放下盘', '轮盘：�
                forbid=[_HELD_ENDS % 'LIFT']))
 
 _VERDICT_PETS = ('timid_a', 'timid_b', 'bold_a', 'bold_b')
+
+
+def _secret_song(name, heard, owner='@s'):
+    """The pet has sung in secret against its owner's rule (``heard``: the owner heard it). Written after ``own``: it is a secret from that owner."""
+    conscience = f'data modify entity {sel(name)} YukkuriPet.Conscience'
+    return [f'{conscience} merge value {{Rule:"no_singing",Owner:[I;0,0,0,1],At:0L,Guilt:"SECRET",Evidence:{int(heard)}}}',
+            f'{conscience}.Owner set from entity {owner} UUID']
+
+
+_OPERATOR_NEAR = '@p[name=MuseumOperator,distance=..16]'
 _verdict_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset')]
 for _i, _name in enumerate(_VERDICT_PETS):
     _p, _base = sel(_name), 30 + 240 * _i
-    # the owner takes each pet in turn (the secret is the pet's own: it is written once the owner is its keeper); the question and the wheel read 150 ticks later
-    _verdict_cmds += [(10 + _i, f'yukkuri scenario owner_at {_p} watch'),
-                      (14 + _i, f'data merge entity {_p} {{YukkuriPet:{{Conscience:{{Rule:"no_singing",Owner:{_WHEEL_OPERATOR_NBT},At:0L,Guilt:"SECRET",'
-                                f'Evidence:{1 if _name.startswith("timid") else 0},ReactAfter:0L}}}}}}'),
+    # The scene writes owner and secret for the player who starts it; the check has no such player, so its observer takes that place here.
+    # Then the question to each pet, and its wheel read 150 ticks later.
+    _verdict_cmds += [(10, f'data modify entity {_p} {OWNED}.Owner set from entity {_OPERATOR_NEAR} UUID'),
+                      *((12, _line) for _line in _secret_song(_name, _name.startswith('timid'), _OPERATOR_NEAR)),
                       (_base, f'yukkuri scenario owner_at {_p} watch'), (_base + 1, f'yukkuri scenario care_click {_p} question'),
                       (_base + 150, f'yukkuri scenario owner_at {_p} watch'), (_base + 151, f'yukkuri scenario wheel_open {_p}'),
                       (_base + 152, f'yukkuri scenario wheel_open {_p} full'), (_base + 153, f'yukkuri scenario wheel_open {_p}')]
@@ -4143,15 +4142,14 @@ def _wheel_verdict_check(window):
 
 
 add('wheel_verdict', 'town', '轮盘：发落盘、对峙盘与切回完整盘', '轮盘：发落盘、对峙盘与切回完整盘',
-    '四只背着「不准唱歌」秘密的自家宠物，依次被严厉盘问：胆小心虚的认罪后趴着等发落，轮盘是「摸摸（原谅）/ 训斥 / 弹额头 / 罚它回窝」；胆大机灵的嘴硬否认，轮盘是「继续逼问 / 训斥 / 弹额头 / 算了放过」；'
-    '两种盘的最后都有「完整盘」，点了就换成完整的互动轮盘。',
+    '四只宠物都瞒着你偷偷唱过歌。对它们「严厉盘问」：胆小的认了，趴下等你发落，轮盘变成原谅、训斥、弹额头、罚它回窝；胆大的嘴硬，轮盘变成继续逼问、训斥、弹额头、算了放过。选「完整盘」就换回平常的轮盘。',
     '约 1 分钟', [
         *_rule_court,
-        yk('reimu', -4, 1, 'timid_a', lead=True, boldness=5, intelligence=15, self_control=20, attachment=90, extra=_CALM),
-        yk('reimu', -1, 1, 'timid_b', boldness=5, intelligence=15, self_control=20, attachment=90, extra=_CALM),
-        yk('reimu', 2, 1, 'bold_a', boldness=100, intelligence=100, self_control=90, attachment=10, extra=_CALM),
-        yk('reimu', 4, 1, 'bold_b', boldness=100, intelligence=100, self_control=90, attachment=10, extra=_CALM),
-        *(cmd for n in _VERDICT_PETS for cmd in (*own(n), home(n, 0, -4)))], env=DAY, vantage=(0, 4),
+        *(yk('reimu', dx, 1, n, label='胆小的', lead=n == 'timid_a', boldness=5, intelligence=15, self_control=20, attachment=90, extra=_CALM)
+          for dx, n in ((-4, 'timid_a'), (-1, 'timid_b'))),
+        *(yk('reimu', dx, 1, n, label='胆大的', boldness=100, intelligence=100, self_control=90, attachment=10, extra=_CALM)
+          for dx, n in ((2, 'bold_a'), (4, 'bold_b'))),
+        *(cmd for n in _VERDICT_PETS for cmd in (*own(n), *_secret_song(n, n.startswith('timid')), home(n, 0, -4)))], env=DAY, vantage=(0, 4),
     smoke=dict(ticks=1060, commands=_verdict_cmds, verify=_wheel_verdict_check,
                expect=[r'\[rules\][^\n]*questioned kind=QUESTION state=SECRET', r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET shown='],
                forbid=[r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:DISTANT|BOUND|GRIPPED)']))
@@ -4269,7 +4267,7 @@ add('pet_ladder_innocent', 'house', '三问清白：困惑到委屈', '三问清
 
 _afar_a, _afar_b = (_uuid_text('wheel_afar', n) for n in ('open', 'wall'))
 _afar_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('afar_open', 'afar_wall'),
-              (20, _owner_to(0, -4)),
+              (20, _owner_to(0, 14)),
               (40, f'yukkuri scenario wheel_open {sel("afar_open")}'), (41, f'yukkuri scenario care_click {sel("afar_open")} profile'),
               (50, f'yukkuri scenario wheel_open {sel("afar_wall")}'), (51, f'yukkuri scenario care_click {sel("afar_wall")} profile'),
               (70, 'yukkuri scenario tool_operator leave')]
@@ -4293,12 +4291,11 @@ def _afar_check(window):
 
 
 add('wheel_afar', 'town', '轮盘：隔空喊话盘与只读档案', '轮盘：隔空喊话盘与只读档案',
-    '你站在院子这头，一只自家宠物在十几格外的空地上，另一只在隔着厚墙的小间里。对准它们按互动键，都是隔空喊话盘；盘里的「查看档案」在看得见它时可点，打开的档案窗只能看（家规也不能改），隔着墙看不见就是灰的。',
+    '隔着十来格对准自家宠物按住 R，出来的是喊话用的轮盘。看得见它时「查看档案」能打开，但只能看，家规改不了；石屋里那只看不见，「查看档案」是灰的。',
     '约 10 秒', [
-        *_call_court, box(3, 0, -9, 4, 3, 1, 'minecraft:stone_bricks'), box(5, 0, -9, 10, 2, -9, 'minecraft:stone_bricks'),
-        box(5, 0, 1, 10, 2, 1, 'minecraft:stone_bricks'), box(10, 0, -8, 10, 2, 0, 'minecraft:stone_bricks'),
-        yk('reimu', 0, 8, 'afar_open', uuid=uid('wheel_afar', 'open'), lead=True, boldness=60, attachment=60, extra=_CALM),
-        yk('reimu', 8, -4, 'afar_wall', uuid=uid('wheel_afar', 'wall'), boldness=50, attachment=50, extra=_CALM),
+        *_call_court, *_CALL_HUT,
+        yk('reimu', 0, 3, 'afar_open', uuid=uid('wheel_afar', 'open'), label='空地上的', lead=True, boldness=60, attachment=60, extra=_CALM),
+        yk('reimu', 6, 3, 'afar_wall', uuid=uid('wheel_afar', 'wall'), label='石屋里的', boldness=50, attachment=50, extra=_CALM),
         *own('afar_open'), *own('afar_wall')], env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=110, commands=_afar_cmds, verify=_afar_check,
                expect=[r'\[interaction\][^\n]*profile opened readonly=true', r'interaction refused; player=\S+ action=profile reason=sight'],

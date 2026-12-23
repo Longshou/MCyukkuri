@@ -650,6 +650,9 @@ public final class ScenarioCommands {
         return observerAt(c, distance, turn, facing, true);
     }
 
+    /** Straight behind, then half a right angle to either side of it: still out of the pet's own view. */
+    private static final float[] BEHIND = {0, (float) Math.PI / 4, -(float) Math.PI / 4};
+
     /** The same stand for the observer; {@code claim}: it becomes the body's owner (as the owner's scenes need), else it stays a stranger to it. */
     private static int observerAt(CommandContext<CommandSourceStack> c, double distance, float turn, boolean facing, boolean claim) throws CommandSyntaxException {
         var level = c.getSource().getLevel();
@@ -660,14 +663,15 @@ public final class ScenarioCommands {
         boolean direct = turn == 0 && facing && distance <= 4;
         double[] rings = direct ? new double[]{distance, Math.min(distance, 1.5)}
                 : facing ? new double[]{distance} : new double[]{distance, distance * .7, distance * .5};
-        // Try straight ahead (side=0) at every distance before falling back to the pet's sides or back.
-        for (int side = 0; side < (turn == 0 ? 4 : 1); side++) {
+        // Try straight ahead (side=0) at every distance before falling back to the pet's sides or back; from behind, to either shoulder.
+        for (int side = 0; side < (turn == 0 ? 4 : BEHIND.length); side++) {
             for (double ring : rings) {
                 var ahead = forward.scale(ring);
-                owner.setPos(pet.position().add(ahead.yRot(side * (float) Math.PI / 2)));
+                owner.setPos(pet.position().add(ahead.yRot(turn == 0 ? side * (float) Math.PI / 2 : BEHIND[side])));
                 owner.lookAt(EntityAnchorArgument.Anchor.EYES, facing ? pet.getEyePosition() : owner.getEyePosition().add(ahead));
-                // One who turns away to listen needs the clear line as well: every wall between them halves the sound.
-                boolean sees = HumanSight.sees(owner, pet) == facing && (facing && !direct || owner.hasLineOfSight(pet));
+                // One who turns away to listen needs the clear line as well: every wall between them halves the sound. So does one who stands
+                // behind the pet to scold it: a post across the line refuses the hand.
+                boolean sees = HumanSight.sees(owner, pet) == facing && (facing && !direct && turn == 0 || owner.hasLineOfSight(pet));
                 if (distance > 16 && facing || level.noCollision(owner) && sees) return 1;
             }
         }
