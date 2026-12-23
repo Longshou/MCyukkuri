@@ -64,7 +64,7 @@ def strands(seed, rows, glint=None, shadow=0, lip=1, deep=True):
     level = [[0]*FRONT for _ in range(rows)]
     for y in range(rows):
         # Strands are strokes of their own length, broken at most once.
-        if at+3<=y and (y-at)%11!=9:
+        if at+3<=y and (y-at)%11!=9 or 4+seed%3<=y<at-4:
             level[y][dark] = -1
         if at+5<=y<at+5+max(3,rows//4):
             level[y][light] = 1
@@ -272,7 +272,7 @@ class Sculptor:
         The pixels keep their size over the steps instead of being squeezed into the tip."""
         low,high = rows[0][0],rows[-1][0]
         # A few heights only, so that locks can share a picture.
-        tall = min((8,12,16,24,28),key=lambda n:abs(n-(high-low)/PX))
+        tall = min((8,12,16,24,28,40,56),key=lambda n:abs(n-(high-low)/PX))
         row = lambda y:None if y is None else max(0,min(tall-1,round((high-y)/(high-low)*tall)))
         ramp = tones(self.species,cloth)
         base = 2 if cloth else base
@@ -374,6 +374,7 @@ class Sculptor:
         used = sorted({key(v) for faces in study.parts.values() for t in faces for v in t},key=lambda k:(-k[3],-k[2],k[1],k[0]))
         size = sum(w*n for _,_,w,n in used)
         assert size<=128,(size,used)
+        self.used = size
         strip = Image.new('RGBA',(256,64))
         taken,move = set(),{}
         for a,b,w,n in used:
