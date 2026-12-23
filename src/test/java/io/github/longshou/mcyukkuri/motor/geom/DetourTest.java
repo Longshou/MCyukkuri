@@ -115,6 +115,24 @@ class DetourTest {
         assertTrue(turn.x() < -166.6 && turn.z() > 501.2, "goes in between the two, not back round the mourner: " + turn);
     }
 
+    @Test void aPassageNoWiderThanItsStandIsEnteredFromAfar() {
+        // the starving eater, its stand between the corpse and the mourner (0.838 apart, 0.84 with a full foot on both sides): it came as far
+        // as the mourner's north side, turned back for the way round the east, was sent again, and danced there for 400 ticks
+        var boxes = List.of(Detour.Box.aligned(1, -147.9002, 480.3264, -147.1002, 481.1264), Detour.Box.aligned(2, -146.2618, 480.6252, -145.4618, 481.4252));
+        double x = -145.2, z = 479.96;
+        long id = 0;
+        int side = 0;
+        for (int tick = 0; tick < 100 && Math.hypot(x + 146.6687, z - 480.382) > .03; tick++) {
+            var turn = Detour.steer(x, z, -146.6687, 480.382, .42, boxes, id, side);
+            assertTrue(!turn.shut() && turn.x() < -146.6, "goes in between the two, never back: " + turn);
+            id = turn.id(); side = turn.side();
+            double far = Math.hypot(turn.x() - x, turn.z() - z), step = Math.min(.03, far);
+            x += (turn.x() - x) / far * step;
+            z += (turn.z() - z) / far * step;
+        }
+        assertEquals(480.382, z, .03);
+    }
+
     @Test void bodiesOverlappingBothNearCornersLeaveNoWayRoundInSight() {
         // two bodies pressed against the hat's near corners (their boxes overlap the brim): neither corner is open
         var boxes = List.of(hat(0, 0, 0), Detour.Box.aligned(6, -1.2, .55, -.35, 1.4), Detour.Box.aligned(7, -1.2, -1.4, -.35, -.55));

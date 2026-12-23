@@ -72,16 +72,13 @@ public final class Detour {
             if (t < first) { first = t; hit = b; }
         }
         if (hit == null || depth == 0) return Turn.straight(fx, fz, tx, tz);
-        // corners (anticlockwise in its own axes) as far out as the body now is, up to its foot radius, and a little past
-        double c = Math.max(room(hit, fx, fz, tx, tz, clear), Math.min(clear, hit.gap(fx, fz) - EPS));
-        double[][] k = new double[4][];
+        // corners as far out as the body now is, up to its foot radius
+        double toTarget = room(hit, fx, fz, tx, tz, clear), c = Math.max(toTarget, Math.min(clear, hit.gap(fx, fz) - EPS));
+        double[][] k = corners(hit, c);
         boolean[] seen = new boolean[4];
         int left = -1, right = -1;
         double most = Double.NEGATIVE_INFINITY, least = Double.POSITIVE_INFINITY;
-        for (int i = 0; i < 4; i++) {
-            k[i] = hit.at((i == 0 || i == 3 ? 1 : -1) * (hit.a + c + PAST), (i < 2 ? 1 : -1) * (hit.b + c + PAST));
-            seen[i] = Double.isNaN(hit.enter(fx, fz, k[i][0], k[i][1], c));
-        }
+        for (int i = 0; i < 4; i++) seen[i] = Double.isNaN(hit.enter(fx, fz, k[i][0], k[i][1], c));
         for (int i = 0; i < 4; i++) {
             // the corner between two in sight is the one the body stands off or at: it turns on the next
             if (!seen[i] || seen[(i + 1) % 4] && seen[(i + 3) % 4]) continue;
@@ -92,18 +89,21 @@ public final class Detour {
             if (angle < least) { least = angle; right = i; }
         }
         if (left < 0) return new Turn(tx, tz, hit.id(), 0, Math.hypot(tx - fx, tz - fz), true);
-        double toTarget = room(hit, fx, fz, tx, tz, clear);
         var byLeft = around(hit, k, seen, left, tx, tz, toTarget);
         var byRight = around(hit, k, seen, right, tx, tz, toTarget);
+        // a corner inside a neighbour closes its side, the ones still out of sight too: a side taken as far as its closed second corner
+        // was left for the other and taken again from there, round and round. A side closed that far out is turned as near as the target
+        // itself is kept (it stands in that passage). With both closed there is no way round.
+        boolean openLeft = open(byLeft, boxes, hit, fx, fz, tx, tz, clear), openRight = open(byRight, boxes, hit, fx, fz, tx, tz, clear);
+        var near = corners(hit, toTarget);
+        if (!openLeft) openLeft = open(byLeft = around(hit, near, seen, left, tx, tz, toTarget), boxes, hit, fx, fz, tx, tz, clear);
+        if (!openRight) openRight = open(byRight = around(hit, near, seen, right, tx, tz, toTarget), boxes, hit, fx, fz, tx, tz, clear);
+        if (!openLeft && !openRight) return new Turn(tx, tz, hit.id(), 0, Math.hypot(tx - fx, tz - fz), true);
         double viaLeft = length(fx, fz, byLeft, tx, tz), viaRight = length(fx, fz, byRight, tx, tz);
         int side = viaLeft <= viaRight ? 1 : -1;
         if (keepId == hit.id() && keepSide != 0 && (keepSide > 0 ? viaLeft : viaRight) <= Math.min(viaLeft, viaRight) + KEEP) side = keepSide;
-        // a corner inside a neighbour closes its side, the ones still out of sight too: a side taken as far as its closed second corner
-        // was left for the other and taken again from there, round and round. With both closed there is no way round.
-        boolean openLeft = open(byLeft, boxes, hit, fx, fz, tx, tz, clear), openRight = open(byRight, boxes, hit, fx, fz, tx, tz, clear);
-        if (!openLeft && !openRight) return new Turn(tx, tz, hit.id(), 0, Math.hypot(tx - fx, tz - fz), true);
         if (!(side > 0 ? openLeft : openRight)) side = -side;
-        var aim = k[side > 0 ? left : right];
+        var aim = (side > 0 ? byLeft : byRight).getFirst();
         var next = steer(fx, fz, aim[0], aim[1], clear, boxes, keepId, keepSide, depth - 1);
         return new Turn(next.x(), next.z(), hit.id(), side, side > 0 ? viaLeft : viaRight, next.shut());
     }
@@ -121,9 +121,9 @@ public final class Detour {
             double c = room(b, fx, fz, tx, tz, clear);
             if (c < 0) continue;
             kept.add(b.grown(c));
-            double out = Math.max(c, Math.min(clear, b.gap(fx, fz) - EPS)) + PAST;
-            for (int i = 0; i < 4; i++) {
-                points.add(b.at((i == 0 || i == 3 ? 1 : -1) * (b.a + out), (i < 2 ? 1 : -1) * (b.b + out)));
+            double out = Math.max(c, Math.min(clear, b.gap(fx, fz) - EPS));
+            for (var corner : corners(b, out)) {
+                points.add(corner);
                 owners.add(b);
             }
         }
@@ -159,6 +159,13 @@ public final class Detour {
     private static boolean clear(List<Box> kept, double fx, double fz, double tx, double tz) {
         for (var b : kept) if (!Double.isNaN(b.enter(fx, fz, tx, tz, 0))) return false;
         return true;
+    }
+
+    /** The corners of a footprint (anticlockwise in its own axes) {@code out} from it, and a little past. */
+    private static double[][] corners(Box b, double out) {
+        double[][] k = new double[4][];
+        for (int i = 0; i < 4; i++) k[i] = b.at((i == 0 || i == 3 ? 1 : -1) * (b.a + out + PAST), (i < 2 ? 1 : -1) * (b.b + out + PAST));
+        return k;
     }
 
     /** The corners turned on one side: the one in sight, then corner to corner away from the body until the target shows. */
