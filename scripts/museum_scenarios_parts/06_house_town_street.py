@@ -1044,16 +1044,18 @@ for _x in (-10, 18):
 
 for _sid, _title, _returns, _pet_bond, _pet_boldness, _watch in (
         ('elope', '被勾引，偷偷私会', 0, 30, 20, '灵梦平时不爱走远，却很喜欢篱笆外的魔理沙。看魔理沙从右侧招呼、灵梦从左院溜出去贴贴，又独自回窝。'),
-        # Well past its trust in the owner, the bond makes leaving due (about 0.96 for one tryst), not a coin toss.
+        # Neglected for long, attached to nobody at home, without self-control and well past its trust in the owner in its bond: each
+        # factor of the departure chance is full, so this pet leaves at the first tryst.
         ('elope_leave', '跟野生伴侣离家', 2, 40, 95, '两只已有两次私会。看冷落已久的灵梦再次应邀越界，回望原窝，随魔理沙走向右侧远窝，再核对灵梦的原铜章和归属。')):
     _pet, _wild = sel('pet'), sel('wild')
     _wild_bond = 8 + 6 * _returns
+    _restraint, _neglect = (0, 100) if _returns else (5, 85)
     _history = ',Conscience:{Trysts:[{Partner:' + uuid_nbt(uid(_sid, 'wild')) + ',Returns:2}]}' if _returns else ''
     add(_sid, 'town', _title, _title,
         '先在互动轮盘中心的档案窗家规页告诉灵梦「不准出院子」，再退到远台。' + _watch, '约 1～5 分钟，可用倍速观察', [
             *_elope_yard,
-            yk('reimu', -7, -1, 'pet', label='家养灵梦', lead=True, uuid=uid(_sid, 'pet'), self_control=5, boldness=_pet_boldness,
-               attachment=5, kin='PentUp:100f', extra='YukkuriPet:{Neglect:85,Obedience:-50' + _history + '}', **pair_ready()),
+            yk('reimu', -7, -1, 'pet', label='家养灵梦', lead=True, uuid=uid(_sid, 'pet'), self_control=_restraint, boldness=_pet_boldness,
+               attachment=_restraint, kin='PentUp:100f', extra=f'YukkuriPet:{{Neglect:{_neglect},Obedience:-50{_history}}}', **pair_ready()),
             yk('marisa', 5, 0, 'wild', label='野生魔理沙', uuid=uid(_sid, 'wild'), boldness=90, kin='PentUp:100f,Recovery:24000', **pair_ready()),
             *own('pet'), f'yukkuri scenario badge {_pet} bronze false',
             f'yukkuri status relate {_pet} {_wild} {_pet_bond}', f'yukkuri status relate {_wild} {_pet} {_wild_bond}',
@@ -1065,7 +1067,7 @@ for _sid, _title, _returns, _pet_bond, _pet_boldness, _watch in (
                                          (2, f'yukkuri scenario owner_at {_pet} watch'), (3, f'yukkuri scenario house_rules {_pet} 5'),
                                          (4, 'execute positioned ~ ~ ~-32 run yukkuri scenario tool_operator move'),
                                          # Assigning the smoke player clears neglect for the new household.
-                                         (4, f'data modify entity {_pet} YukkuriPet.Neglect set value 85'),
+                                         (4, f'data modify entity {_pet} YukkuriPet.Neglect set value {_neglect}'),
                                          (5999, 'yukkuri scenario tool_operator leave')],
                    expect=[r'\[rules\][^\n]*tryst call pet=[^\n]*spoke=true'],
                    forbid=[r'cause=lost_contact', r'\[badge\][^\n]*revoked grade='] + ([] if _returns else [r'departure started partner=', r'cause=eloped']),
@@ -1675,9 +1677,7 @@ for sid, title, description, traits, child_pos in (
     # The plain confession's child sits in the glass pen on the owner's side, so its pen needs no opaque screen behind the pair.
     props = ([box(1, 0, -1, 7, 2, -1, 'minecraft:oak_planks')] if hide else
              [*([box(2, 0, -1, 8, 2, -1, 'minecraft:oak_planks')] if sid != 'arc_confess' else []), *pen] if confess else [])
-    # The hiding one has fed her child in private about ten seconds after its birth. Later she strolls like any mother, and a child that
-    # comes round the screen after her may be seen: that is no part of the hiding.
-    ticks = 450 if hide else 1150 if boast else 800 if confess else 450 if sid == 'arc_lie' else 320
+    ticks = 600 if hide else 1150 if boast else 800 if confess else 450 if sid == 'arc_lie' else 320
     owner_pos = '~1.5 ~ ~-2.5' if sid in ('arc_naive', 'arc_boast') else '~0.5 ~ ~-4.5'
     smoke = dict(ticks=ticks,
                  commands=[(1, f'execute positioned {owner_pos} run yukkuri scenario tool_operator enter'),
@@ -1688,14 +1688,24 @@ for sid, title, description, traits, child_pos in (
                  readout=[*_BROOD_STANDING, f'yukkuri status {sel("child")} raw'],
                  verify_readout=lambda result, grades=(['silver', 'bronze', 'none'] if hide else ['none', 'none', 'none']): brood_standing(result, grades))
     if hide or sid == 'arc_lie':
+        # Even the kindest parent turns down a meal that is not urgent one time in twenty (YukkuriPersonality.helpProbability).
+        refused = rf'uuid={mother_id} [^\n]*care decision kind=FEED [^\n]*accepted=false'
         smoke.update(expect=([rf'uuid={mother_id} .*arc style=HIDE', r'arc arrived style=HIDE .*screened=true',
-                              rf'uuid={mother_id} .*private feed brood=', rf'swallowed item=.*feeder={mother_id}',
+                              AnyOf(rf'uuid={mother_id} .*private feed brood=', refused),
+                              AnyOf(rf'swallowed item=.*feeder={mother_id}', refused),
                               r'\[rules\][^\n]*arc cooldown ticks=1200']
                              if hide else [rf'uuid={mother_id} .*arc style=LIE',
                                            *(rf'disqualified cause=lie_exposed .*parent={_uuid_text(sid, role)} ' for role in ('mother', 'father')),
                                            r'advancement=unauthorized_found', r'advancement=lie_exposed']),
                      forbid=[r'disqualified cause=|pending expired'] if hide else [r'disqualified cause=(babies|pregnancy|confession)'])
-        if not hide:
+        if hide:
+            # The owner watches until the child has eaten its apple (75 to 95), then walks off: from there on she strolls about with her
+            # child like any mother, also past the end of the screen.
+            smoke['commands'] = sorted([*smoke['commands'], *(step for t in range(150, ticks - 10, 10) for step in (
+                (t, f'execute store result score #hide_fed museum run data get entity {sel("child")} YukkuriLife.Nutrition'),
+                (t + 1, 'execute if score #hide_fed museum matches 90..96 if entity @a[name=MuseumOperator,distance=..32] '
+                        'run yukkuri scenario tool_operator leave')))], key=lambda command: command[0])
+        else:
             smoke['verify'] = arc_exchange
             # Keep the mock owner watching the mother as she steps back to deny the child (as a real watcher does).
             facing = [(t, f'yukkuri scenario tool_operator look {sel("pet")}') for t in range(13, ticks - 10, 10)]
@@ -1762,9 +1772,11 @@ for sid, title, description, traits, child_pos in (
         at_spawn=[home('pet', 0, 5)] if sid in ('arc_confess', 'arc_hide') else [],
         late=[f'{_PENDING_BROOD} {child_pos}',
               f'data merge entity {sel("child")} {{YukkuriFamily:{{Age:76000L,Nourishment:76000L,Scale:0.40f,AwaitingLanding:0b}},'
-              # The hidden child wants the apple (Reimu serves a young 8 behind herself) and is satisfied by it: one still hungry is fed
-              # again from the shed, wherever that lies, and the owner may see it there.
-              f'YukkuriChildhood:{{{CHILDHOOD_HOPPING}}},YukkuriLife:{{Nutrition:{75 if hide else 85}f}}}}',
+              f'YukkuriChildhood:{{{CHILDHOOD_HOPPING}}},YukkuriLife:{{Nutrition:{100 if hide else 85}f}}}}',
+              # The hidden child gets hungry once it stands on the ground and its mother hides: she cannot hide with one still landing, and
+              # would feed it first. It wants the apple (Reimu serves a young 8 behind herself) and is satisfied by it: one still hungry is
+              # fed again from the shed, wherever that lies, and the owner may see it there.
+              *([Retry(f'data merge entity {sel("child")} {{YukkuriLife:{{Nutrition:75f}}}}', sel('child'), tries=1, first=20)] if hide else []),
               # Face the mother toward her just-staged penned child so she sees it on the spawn tick instead of starting a lost clock.
               *([f'execute as {sel("pet")} at @s run tp @s ~ ~ ~ facing entity {sel("child")} eyes'] if sid == 'arc_confess' else []),
               # She denies the child only to an owner she sees, and looks for it when she does not see it: she faces the owner, wherever

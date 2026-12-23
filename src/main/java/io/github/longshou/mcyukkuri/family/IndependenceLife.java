@@ -6,7 +6,9 @@ import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
@@ -451,6 +453,23 @@ public final class IndependenceLife extends DriveGoal {
         task = Task.DEPART; departTicks = 0; lookBackTicks = 0; away = null;
         stands.clear();
         GameplayLog.event(entity, "independence", "departure walk parent={} lookBacks={}", parent.getUUID(), lookBacks);
+        askWayOut(parent);
+    }
+
+    /** A parent that stopped in the only way out for the goodbye makes room: a child that leaves home does not walk to its back wall. */
+    private void askWayOut(YukkuriEntity parent) {
+        double far = DEPART_DISTANCES[0];
+        if (standNear(parent, far, at -> true) != null) return;
+        for (Vec3 way : SurfaceApproach.contactStands(entity, parent.position(), far, null, at -> true))
+            if (Double.isFinite(SurfaceApproach.routeLength(entity, way, null))) {
+                Encounter.makeRoom(parent, entity, parent.position(), parent.position().subtract(entity.position()), at -> Double.isFinite(
+                        SurfaceApproach.routeLength(entity, way, parent.getBoundingBox().move(at.subtract(parent.position())))));
+                return;
+            }
+    }
+
+    private static boolean makingRoom(YukkuriEntity body) {
+        return body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.makingRoom();
     }
 
     private void depart() {
@@ -464,6 +483,7 @@ public final class IndependenceLife extends DriveGoal {
         }
         if (parent == null) { haltTask(); return; }
         if (away == null) {
+            if (makingRoom(parent)) { departTicks++; SurfaceApproach.halt(entity); return; }
             away = departureStand(parent);
             if (away == null) { haltTask(); return; }
             GameplayLog.event(entity, "independence", "farewell departure stand parent={} stand={}", visitor, away);
@@ -570,6 +590,8 @@ public final class IndependenceLife extends DriveGoal {
         return window.canListen(child.independence().beat(), window != FarewellWindow.EXCHANGE || entity.hasLineOfSight(child));
     }
     private void seeOff() {
+        // Until the child can pass, its steps and looks belong to the shared encounter.
+        if (makingRoom(entity)) return;
         var child = seen();
         var t = entity.life().personality().temperament();
         boolean attached = t.is(Gate.ATTACHED);
