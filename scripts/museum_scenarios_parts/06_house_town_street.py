@@ -618,11 +618,13 @@ _SONG_RULES = [line for n in _SONG_ROOM_PETS for line in house_rules(n, 2)]
 def _song_room(sid, **traits):
     return [
         box(-6, -1, -8, 6, -1, 6, 'minecraft:grass_block'), box(-6, 0, -8, 6, 3, 6, 'minecraft:air'),
-        *(box(-5, 0, z, 5, 2, z, 'minecraft:oak_planks') for z in (-3, 3)), *(box(x, 0, -2, x, 2, 2, 'minecraft:oak_planks') for x in (-5, 5)),
+        # Three free blocks before their faces, for whoever comes round to the front; a ceiling, so that they can live here.
+        *(box(-5, 0, z, 5, 2, z, 'minecraft:oak_planks') for z in (-5, 3)), *(box(x, 0, -4, x, 2, 2, 'minecraft:oak_planks') for x in (-5, 5)),
+        box(-5, 3, -5, 5, 3, 3, 'minecraft:oak_planks'), *(block(x, 2, -4, 'minecraft:lantern[hanging=true]') for x in (-4, 4)),
         *(block(0, y, 3, f'minecraft:oak_door[facing=north,half={half}]') for y, half in ((0, 'lower'), (1, 'upper'))),
         *(yk('reimu', dx, -1, name, uuid=uid(sid, name), lead=name == 'rule_pet', also=('song_room',), yaw=180, self_control=20,
              extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}', **traits) for name, dx in _SONG_ROOM_PETS.items()),
-        *(line for n in _SONG_ROOM_PETS for line in (*own(n), home(n, 0, -1))), *for_visitor(_SONG_RULES),
+        *(line for n in _SONG_ROOM_PETS for line in (*own(n), home(n, 0, -3))), *for_visitor(_SONG_RULES),
         f'yukkuri scenario hold {sel_all("song_room")} on']
 
 
@@ -632,6 +634,7 @@ _SONG_ROOM = dict(late=[
     *(Retry(f'execute unless entity {_SONG_BREAKER} as {sel_all("song_room")} run data merge entity @s {{YukkuriDailyLife:{{Boredom:100,Cooldown:0}}}}',
             sel('rule_pet'), tries=1, first=tick) for tick in range(440, 2000, 100))], env=DAY, vantage=(0, 5, 180, 0, 0))
 _SINGER = '@e[tag=scn_singer,distance=..48,limit=1]'
+_SONG_CAUGHT = f'{sel_all("song_room")[:-1]},nbt={{YukkuriPet:{{Conscience:{{Guilt:"EXPOSED"}}}}}},limit=1]'
 
 
 def _song_room_cmds(act):
@@ -686,9 +689,10 @@ _naive_justify_cmds = _song_room_cmds(lambda t: [
     (t + 1, f'execute if score #sr_step museum matches 2 run {_owner_to(.5, 4.5)}'),
     (t + 1, 'execute if score #sr_step museum matches 3 run yukkuri scenario shop_block_click ~0 ~ ~3 south'),
     (t + 1, f'execute if score #sr_step museum matches 4 run {_owner_to(.5, 2.6)}'),
-    (t + 1, f'execute if score #sr_step museum matches 6 run yukkuri scenario owner_at {_SINGER} watch'),
+    # In front of a singer, until one has seen him (another than the first one may turn out to face the door).
+    (t + 1, f'execute if score #sr_step museum matches 6..14 unless entity {_SONG_CAUGHT} run yukkuri scenario owner_at {_SINGER} watch'),
     # She shows off and asks for praise first; the pat comes when she waits for the answer.
-    (t + 2, f'execute if score #sr_step museum matches 36 run yukkuri scenario care_click {_SINGER} rub')])
+    (t + 2, f'execute if score #sr_step museum matches 36 run yukkuri scenario care_click {_SONG_CAUGHT} rub')])
 
 add('rule_naive_justify', 'house', '禁止唱歌：天真自辩与摸摸原谅', '禁止唱歌：天真自辩与摸摸原谅',
     '四只大胆自私、但不笨的灵梦都知道「不准唱歌」，待在屋里。你在门外听见压低的哼唱声就开门走到它面前：它被当面抓住却不顶嘴，得意地觉得「这样很能油库里，饲主先生也该理解哟」；'
