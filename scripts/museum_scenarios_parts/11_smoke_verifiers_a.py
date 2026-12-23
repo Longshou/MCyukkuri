@@ -68,10 +68,11 @@ _encounter_smoke('street_dead_end', 2200, _dead_logs, [
     rf'\[move\][^\n]*{_dead_who}[^\n]* encounter begin keeper=#\d+ yielder=#\d+ place=\S+ cost=\(\S+,\S+\) reason=nearer_place minor=false ',
     rf'\[move\][^\n]*{_dead_who}[^\n]* encounter end keeper=#\d+ yielder=#\d+ result=passed ',
     # The impatient yielder (self_control 10) stands waiting in the room mouth: one beat, its non-puff face shown.
-    rf'\[move\][^\n]*{_dead_who}[^\n]* encounter beat role=yielder beat=wait_impatient face=down_angry line=wait_impatient clip=mood_flick '],
+    rf'\[move\][^\n]*{_dead_who}[^\n]* encounter beat role=yielder beat=wait_impatient line=wait_impatient ',
+    rf'\[choreo\][^\n]*{_dead_who}[^\n]* beat=wait_impatient face=down_angry line=wait_impatient\b'],
     forbid=[rf'\[move\][^\n]*{_dead_who}[^\n]* encounter begin [^\n]* reason=(?:no_place|dead_end) ',
             rf'\[move\][^\n]*{_dead_who}[^\n]* encounter end [^\n]* result=no_place',
-            rf'\[move\][^\n]*{_dead_who}[^\n]* beat=wait_impatient [^\n]*(?:face=puff|line=request_sulk)'])
+            rf'\[choreo\][^\n]*{_dead_who}[^\n]* beat=wait_impatient [^\n]*(?:face=puff|line=request_sulk)'])
 
 
 def _encounter_verify(base_ticks, per_block, min_len=0, max_holds=1, who=None):
@@ -114,7 +115,7 @@ def _encounter_verify(base_ticks, per_block, min_len=0, max_holds=1, who=None):
         if not began:
             return 'no encounter began'
         impatience_by_pair = {}
-        for m in re.finditer(r'encounter beat role=(\w+) beat=wait_impatient face=\w+ line=\w+ clip=\w+ keeper=#(\d+) yielder=#(\d+)', window):
+        for m in re.finditer(r'encounter beat role=(\w+) beat=wait_impatient line=\w+ keeper=#(\d+) yielder=#(\d+)', window):
             role, keeper, yielder = m.groups()
             key = (keeper, yielder, role)
             impatience_by_pair[key] = impatience_by_pair.get(key, 0) + 1
@@ -304,8 +305,16 @@ _wake_smoke('yield_wake_gentle', 'GENTLE', 'polite', 0, ['joy.wake_call', 'joy.w
 _wake_smoke('yield_wake_rough', 'ROUGH', 'startled', -2, ['anger.wake_ram'], 'fear.wake_startled', 'wake_shout', 'wake_startle_peer')
 
 
+def _dead_end_verify(window, trace):
+    """The pass itself, and the clip the impatient yielder played while it waited."""
+    rows = [json.loads(line.split('[trace] ', 1)[1]) for line in trace if 'anger.wait_impatient' in line]
+    if not any(r['k'] == 'pf' and r['sem'] == 'anger.wait_impatient' and r['shown'] and r['row'].startswith('anger_mood_flick') for r in rows):
+        return f"the impatient one never played its flick (saw {[r.get('row') for r in rows]})"
+    return _encounter_verify(50, 25, min_len=5, who=_dead_who)(window, trace)
+
+
 for _scene, _verify in (('street_corridor', _encounter_verify(50, 25, who=_corridor_who)),
-                        ('street_dead_end', _encounter_verify(50, 25, min_len=5, who=_dead_who))):
+                        ('street_dead_end', _dead_end_verify)):
     next(s for s in S if s.id == _scene).smoke.update(verify=_verify, verify_trace=True)
 
 _doll_marisa = _uuid_text(_doll_carry, 'doll_marisa')

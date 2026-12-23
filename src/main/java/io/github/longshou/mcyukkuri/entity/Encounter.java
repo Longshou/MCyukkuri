@@ -58,19 +58,6 @@ public final class Encounter {
     /** The way to a passing place: waypoints (the last is the stand) and their length. */
     public record Place(List<Vec3> legs, double length) {}
     private record Found(Place place, Vec3 farthest, double farthestLength) {}
-    static final int BEAT_WAIT = 60;
-    static final class ImpatienceBeat {
-        final String role, line, reason;
-        final int keeperId, yielderId, waited, budget;
-        final long at;
-        String clip;
-        ImpatienceBeat(String role, String line, String reason, int keeperId, int yielderId, int waited, int budget, long at) {
-            this.role = role; this.line = line; this.reason = reason;
-            this.keeperId = keeperId; this.yielderId = yielderId;
-            this.waited = waited; this.budget = budget; this.at = at;
-        }
-        long at() { return at; }
-    }
     private enum Phase { NOTICE, WAKE, WALK, WATCH }
 
     private final YukkuriEntity keeper, yielder;
@@ -122,7 +109,6 @@ public final class Encounter {
         final String role;
         int waited;
         boolean played, refused;
-        ImpatienceBeat beat;
         Impatience(YukkuriEntity body, String role) { this.body = body; this.role = role; }
         int budget() { return body.life().personality().waitingTicks(); }
         boolean due() { return waited >= WaitImpatience.triggerTick(body, budget()); }
@@ -498,31 +484,12 @@ public final class Encounter {
     }
 
     /** Logs the actual face published by {@code PresentationArbiter} on the queued encounter beat. */
-    void observeFace(YukkuriEntity body, String shown, boolean bridging) {
+    void observeFace(YukkuriEntity body, String shown) {
         if (pendingBeatBody != null && body == pendingBeatBody) {
             GameplayLog.event(body, "move", "encounter face role={} beat={} shown={} line={} keeper=#{} yielder=#{} reason={}",
                     pendingBeatRole, pendingBeatName, shown, pendingBeatLine, keeper.getId(), yielder.getId(), reason);
             pendingBeatBody = null;
         }
-        observeImpatience(body, shown, yielderWait, bridging);
-        observeImpatience(body, shown, keeperWait, bridging);
-    }
-
-    private void observeImpatience(YukkuriEntity body, String shown, Impatience side, boolean bridging) {
-        if (side.beat == null || body != side.body) return;
-        var beat = side.beat;
-        // Read the clip from the body on the first tick it runs (before an encounter end can switch it back to walk).
-        if (beat.clip == null) beat.clip = body.getAnimationId();
-        if (bridging && body.level().getGameTime() - beat.at < BEAT_WAIT) return;
-        side.beat = null;
-        logImpatience(body, beat, shown);
-    }
-
-    static void logImpatience(YukkuriEntity body, ImpatienceBeat beat, String shown) {
-        GameplayLog.event(body, "move",
-                "encounter beat role={} beat=wait_impatient face={} line={} clip={} keeper=#{} yielder=#{} reason={} waited={}/{}",
-                beat.role, shown, beat.line, beat.clip == null ? body.getAnimationId() : beat.clip,
-                beat.keeperId, beat.yielderId, beat.reason, beat.waited, beat.budget);
     }
 
     /**
@@ -552,8 +519,10 @@ public final class Encounter {
         var beat = WaitImpatience.perform(side.body);
         if (beat == null) { side.refused = true; return; }
         side.played = true;
-        side.beat = new ImpatienceBeat(side.role, beat.line(), reason, keeper.getId(), yielder.getId(),
-                side.waited, side.budget(), side.body.level().getGameTime());
+        // The beat's own log (choreo) names the face that settled after its lead-in, also when the encounter is over by then.
+        side.body.beat("wait_impatient", beat.line());
+        GameplayLog.event(side.body, "move", "encounter beat role={} beat=wait_impatient line={} keeper=#{} yielder=#{} reason={} waited={}/{}",
+                side.role, beat.line(), keeper.getId(), yielder.getId(), reason, side.waited, side.budget());
     }
 
     private void logDropped(Impatience side) {
@@ -635,8 +604,6 @@ public final class Encounter {
         // own state is published this tick (a weather beat queued on this very tick must not be logged with the notice's face).
         releaseNotices(now);
         if (!minor && !lock && !makesRoom()) { logDropped(yielderWait); logDropped(keeperWait); }
-        if (yielderWait.beat != null) { yielderNav.keepImpatience(yielderWait.beat); yielderWait.beat = null; }
-        if (keeperWait.beat != null) { keeperNav.keepImpatience(keeperWait.beat); keeperWait.beat = null; }
         // A woken keeper that gave way settles the lane itself; one that keeps its place is a blocker still, so the walk is given up as for any sleeper.
         if (lock && !result.equals("joined") && (!woken || wakeSession.keepsPlace()) && canYield(yielder)) {
             yielderNav.giveUp(errand, keeper);
