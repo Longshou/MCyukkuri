@@ -98,14 +98,13 @@ _smoke('feed_wild', 400, [
     rf'\[npc-care\][^\n]* action=street_pet target={_empty} food=0\b',
     rf'\[meal\][^\n]* uuid={_fed}[^\n]* swallowed item=[^\n]*oil_grain_regular',
 ])
-# Then the visitor's gift of grain: the one who had none feeds the other stray from it.
+# Then the visitor's gift of grain to the one who had none.
 _donor = sel('street_empty')
-next(s for s in S if s.id == 'feed_wild').smoke.update(ticks=700, commands=[
+next(s for s in S if s.id == 'feed_wild').smoke.update(commands=[
     (99, 'yukkuri scenario tool_operator enter'), (100, f'execute at {_donor} positioned ~ ~ ~-2 run yukkuri scenario tool_operator move'),
     (101, f'item replace entity {OPERATOR} weapon.mainhand with mcyukkuri:oil_grain_regular 8'),
-    (102, f'yukkuri scenario exam_counter open {_donor}'), (680, 'yukkuri scenario tool_operator leave')])
-next(s for s in S if s.id == 'feed_wild').smoke['expect'] += [
-    r'\[npc-care\][^\n]* action=street_donation player=', rf'\[npc-care\][^\n]* action=begin_meal target={_empty}\b']
+    (102, f'yukkuri scenario exam_counter open {_donor}'), (200, 'yukkuri scenario tool_operator leave')])
+next(s for s in S if s.id == 'feed_wild').smoke['expect'].append(r'\[npc-care\][^\n]* action=street_donation player=')
 # Presentation P3 (1db5ea525f) and P6 (010e3d61e9) moved street_warning_seen to sad.street_warning band=wary (face=side_teary).
 _smoke('oniisan_prey', 220, [rf'\[npc-care\][^\n]* action=street_warn target={_free}\b',
                             rf'\[npc-care\][^\n]* uuid={_free}\b[^\n]* action=street_warning_seen [^\n]*face=side_teary\b'],

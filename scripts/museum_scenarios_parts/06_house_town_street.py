@@ -1890,23 +1890,22 @@ add('date', 'town', '中介预约相亲：带来约会对象', '中介预约相�
                expect=[r'\[shop\][^\n]* action=date result=arrived', r'\[shop\][^\n]* action=date result=(conceived|no_result)'],
                forbid=[r'\[shop\][^\n]* action=date result=(mate_gone|no_partner|lapsed)']))
 
-add('pred_pets', 'town', '饿了的宠物捕食种：受训的忍住', '饿了的宠物捕食种：受训的忍住', '两只捕食者都饿了：受过教育的银章蕾米莉亚面对受保护宠物忍住；未学等待的铜章芙兰不听令。可用徽章菜单下达停止／允许捕猎，观察资格差别', '约 30 秒；指令可反复操作', [
-    yk('remilia', 0, 0, 'rem', grade=2, yaw=-90, lead=True, nutrition=100), *own('rem'),
+add('pred_pets', 'town', '饿了的宠物捕食种：受训的忍住', '饿了的宠物捕食种：受训的忍住',
+    '你的蕾米莉亚饿着肚子，跟前就是你的灵梦。它是学过规矩的银章宠物，盯着灵梦看，忍住不扑。你还能用宠物手册叫它停止捕猎。', '开场几秒内', [
+    yk('remilia', 0, 0, 'rem', grade=2, yaw=-90, lead=True, nutrition=100, intelligence=90,
+       skills={'toilet': 5, 'food_guard': 5, 'greeting': 5, 'wait': 9}), *own('rem'),
     f'yukkuri scenario badge {sel("rem")} silver false',
     yk('reimu', 5, 0, 'prey', grade=1, yaw=90), *own('prey'),
     f'yukkuri scenario badge {sel("prey")} bronze false',
-    yk('flandre', 10, 0, 'fla', grade=1, yaw=90, nutrition=100, skills={'toilet': 5, 'food_guard': 5, 'greeting': 5}), *own('fla'),
-    f'yukkuri scenario badge {sel("fla")} bronze false',
-    set_status('rem', 'needs.nutrition', 25), set_status('fla', 'needs.nutrition', 25),
-    box(8, 0, -2, 12, 2, -2, 'minecraft:glass_pane'), box(8, 0, 2, 12, 2, 2, 'minecraft:glass_pane'),
-    box(8, 0, -1, 8, 2, 1, 'minecraft:glass_pane'), box(12, 0, -1, 12, 2, 1, 'minecraft:glass_pane')],
-    give=['mcyukkuri:badge_handbook'], vantage=(5, 9),
+    set_status('rem', 'needs.nutrition', 25)],
+    give=['mcyukkuri:badge_handbook'], vantage=(3, 7),
     smoke=dict(ticks=600, commands=[
         (100, 'yukkuri scenario tool_operator enter'), (101, f'yukkuri scenario owner_at {sel("rem")} watch'),
         (110, f'execute at {sel("rem")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
         (111, f'yukkuri scenario badge_lesson_click {sel("rem")} 11'), (580, 'yukkuri scenario tool_operator leave')],
-               expect=[r'\[speech\] remilia [^\n]*line event=predator_restrain ', r'\[predator\] remilia [^\n]*order accepted; player=\S+ order=PEACEFUL'], forbid=[r'\[body\][^\n]* invariant\b']),
-    reads=[('读受训捕食者', f'yukkuri status {sel("rem")} raw'), ('读未训捕食者', f'yukkuri status {sel("fla")} raw')])
+               expect=[r'\[speech\] remilia [^\n]*line event=predator_restrain ', r'\[predator\] remilia [^\n]*order accepted; player=\S+ order=PEACEFUL'],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[predator\] remilia [^\n]*prey selected ']),
+    reads=[('读受训捕食者', f'yukkuri status {sel("rem")} raw')])
 
 add('transport', 'town', '装篮运输：三种容量', '装篮运输：三种容量',
     '三种篮子装的份量不同：普通篮 4 份，高级篮 8 份，大号篮 12 份；成体占 4 份，小的占 2 份，赤油占 1 份。先用喷雾让它们睡着，再一只只装进去，到石地上逐只放出。',
@@ -1967,7 +1966,7 @@ add('swaddle_worn', 'town', '八款布襁褓穿上并排，可亲手包', '八�
         (10, 'yukkuri scenario tool_operator enter'), (11, f'yukkuri scenario owner_at {sel("swaddle_bare")} watch'),
         (39, f'execute at {sel("swaddle_bare")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
         (40, f'item replace entity {OPERATOR} weapon.mainhand with mcyukkuri:swaddle_cloth[minecraft:custom_data={{SwaddleStyle:"tiger"}}]'),
-        (41, f'yukkuri scenario exam_counter open {sel("swaddle_bare")}'), (100, f'yukkuri scenario care_click {sel("swaddle_bare")} unwrap'),
+        (41, f'yukkuri scenario exam_counter open {sel("swaddle_bare")}'), (100, f'yukkuri scenario care_click {sel("swaddle_bare")} wheel_unwrap'),
         (180, 'yukkuri scenario tool_operator leave')],
                expect=[r'\[interaction\] reimu [^\n]*swaddle on player=\S+ style=tiger', r'\[interaction\] reimu [^\n]*swaddle off reason=owner player=\S+ style=tiger'], forbid=[r'\[body\][^\n]* invariant\b']))
 
@@ -2153,7 +2152,7 @@ def street_abuser(x, z, name, **kwargs):
 
 
 add('feed_wild', 'town', '爱派居民：一份粮与空手摸头', '爱派居民：一份粮与空手摸头',
-    '左边的爱派有一份粮，右边的爱派空着手，两人跟前各有一只饿肚子的流浪油。有粮的把粮喂到它嘴里，空手的只能摸摸它的头；你送他油粮，他就有得喂了。',
+    '左边的爱派有一份粮，右边的爱派空着手，两人跟前各有一只饿肚子的流浪油。有粮的把粮喂到它嘴里，空手的只能摸摸它的头；你可以送他油粮。',
     '开场几秒内', [
         human('caretaker_sister', 5, 0, 'street_lover', 0, grain=1, yaw=-90, label='有一份粮的爱派'),
         human('caretaker_brother', -6, 0, 'street_empty', 0, yaw=-90, label='空手的爱派'),
@@ -2245,8 +2244,8 @@ add('shelter_cartons_blocked', 'town', '箱位被占，志愿者把纸箱送回'
                         f'if data block {_shelter_crate} Items[{{id:"mcyukkuri:cardboard_shelter",count:1}}] '
                         f'unless entity {_shelter_holder} run say MCYSHELTER_RETURNED']))
 
-add('attack_witness', 'town', '你打灵梦：看见的逃，墙后的不知', '你打灵梦：看见的逃，墙后的不知',
-    '打一下中间的灵梦：左边的魔理沙看得见，会受惊逃开；右边的橙在石墙后面，看不见。', '打了马上看', [
+add('attack_witness', 'town', '你打灵梦：看见的吓住，墙后的不知', '你打灵梦：看见的吓住，墙后的不知',
+    '打一下中间的灵梦，它会逃跑。左边的魔理沙看得见，当场吓得僵住；右边的橙在石墙后面，没看见。', '打了马上看', [
         yk('reimu', 0, 0, 'attack_victim', label='被攻击者', lead=True, **pair_ready()),
         yk('marisa', 4, 0, 'attack_witness', label='看得见的旁观者', **pair_ready()),
         yk('chen', -4, 0, 'attack_hidden', label='墙后的旁观者', **pair_ready()),
@@ -2256,7 +2255,8 @@ add('attack_witness', 'town', '你打灵梦：看见的逃，墙后的不知', '
         (59, f'execute at {sel("attack_victim")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
         (60, f'damage {sel("attack_victim")} 1 minecraft:player_attack by {OPERATOR}'),
         (240, 'yukkuri scenario tool_operator leave')],
-               expect=[r'\[threat\] marisa [^\n]*response started source='], forbid=[r'\[threat\] chen [^\n]*response started source=']),
+               expect=[r'\[punishment\] marisa [^\n]*witness victim=\S+ actor=\S+ incident=hurt response=FREEZE\b'],
+               forbid=[r'\[punishment\] chen [^\n]*witness victim=']),
     reads=[('读可见旁观者', f'yukkuri status {sel("attack_witness")} raw'), ('读墙后旁观者', f'yukkuri status {sel("attack_hidden")} raw')])
 
 _pass_x, _pass_z = BY_ID['town'].anchor

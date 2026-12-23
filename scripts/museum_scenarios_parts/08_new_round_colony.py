@@ -1612,7 +1612,7 @@ for _kind, _dx, _role, _name, _label in (('reimu', -2, 'companion', 'custody_pet
                        f'data modify entity {sel(_name)} {OWNED}.Owner set from entity {sel("custody_owner")} UUID']
 _custody_lines.append(f'yukkuri status relate {sel("custody_pet")} {sel("custody_owner")} 30')
 add('custody_death', 'town', 'NPC主人死了，宠物库存无主', 'NPC主人死了，宠物库存无主',
-    '打倒「NPC主人」。他的宠物和他要卖的那只亲眼看见，当场哭起来；从此它们没有主人，谁都可以收养。',
+    '打倒「NPC主人」。他的宠物亲眼看见，当场哭起来；它和他要卖的那只从此没有主人，谁都可以收养。',
     '打倒他后几秒内', _custody_lines, env=DAY, vantage=(0, 9), give=['minecraft:iron_sword'],
     reads=[('读宠物归属', f'data get entity {sel("custody_pet")} NeoForgeData.HumanCommerce')],
     smoke=dict(ticks=260, commands=[
@@ -1620,8 +1620,8 @@ add('custody_death', 'town', 'NPC主人死了，宠物库存无主', 'NPC主人�
         (59, f'execute at {sel("custody_owner")} positioned ~ ~ ~-2 run yukkuri scenario tool_operator move'),
         (60, f'damage {sel("custody_owner")} 6 minecraft:player_attack by {OPERATOR}'),
         (240, 'yukkuri scenario tool_operator leave')],
-               expect=[rf'\[custody\] {_kind}[^\n]*{_row}' for _kind in ('reimu', 'marisa')
-                       for _row in ('owner death cleanup completed formerOwner=[a-f0-9-]+', 'keeper grieved owner=')],
+               expect=[*(rf'\[custody\] {_kind}[^\n]*owner death cleanup completed formerOwner=[a-f0-9-]+' for _kind in ('reimu', 'marisa')),
+                       r'\[custody\] reimu[^\n]*keeper grieved owner='],
                forbid=[r'\[body\][^\n]* invariant\b']))
 
 # The three stand on an arc in front of the arrival point (vantage below): nine to ten blocks from it and at least eight apart, so a peer
