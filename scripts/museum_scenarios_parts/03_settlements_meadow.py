@@ -3,13 +3,13 @@ def settlement(plot, kind, seen):
     from museum_fields import BIOME_PLOTS
     entry = next(p for p in BIOME_PLOTS if p[0] == plot)
     title = entry[5]
-    where = ('洞穴挖进北侧山坡：洞口朝南对着空地，洞顶是山坡本身的土石' if entry[6]
-             else '该群系不自然生成聚落（群系适居裁定），此处用管理员命令放在平地上，只用来看寒冷／炎热季节生活，洞岸由土堆补起'
-             if plot in ('snow', 'desert') else '平地上没有山坡，洞口两侧和洞顶由土堆补起（对照）')
+    where = ('家家的洞挖进后面的山坡，洞口朝着你面前的空地' if entry[6]
+             else '这样的地方平时不会有聚落，这里摆一处，只为看寒冷／炎热时的生活；洞口两侧用土堆补起'
+             if plot in ('snow', 'desert') else '平地上没有山坡，洞口两侧和洞顶用土堆补起')
     add(f'settle_{plot}', 'biomes', seen, seen,
-        f'{title}的{"村落" if kind == "village" else "小群"}：{where}；南边低处有一处浅浅的嗯嗯坑（裸土凹地，无厕所方块）。季节随群系而定，成员、住所、仓堆随群系特色而不同',
+        f'{title}的{"村落" if kind == "village" else "小群"}：{where}；近处低一点的地方是浅浅的嗯嗯坑。看它们进出洞口、采草存粮、串门；季节、成员和住所随地方不同',
         '数分钟（可倍速）', [f'yukkuri settlement spawn {kind} ~ ~ ~', LEAD_ANY], env=DAY, spot=plot,
-        vantage=(0, 26), retry='先“清空本场地”再按一次',
+        vantage=(0, 24, 180, 12) if kind == 'village' else (0, 16, 180, 12), retry='先“清空本场地”再按一次',
         reads=[('读聚落场地与嗯嗯坑', 'yukkuri settlement site info'), ('读场地勘测', 'yukkuri settlement site check')],
         smoke=dict(ticks=3000, expect=[r'\[habitat\][^\n]* home chosen'], forbid=[r'\[body\][^\n]* invariant\b']))
 
@@ -22,12 +22,12 @@ for _plot, _kind, _seen in (('forest', 'village', '秋·森林村落，洞挖进
 
 _mixed_x, _mixed_z = BY_ID['biomes'].spots['plains']
 add('settle_mixed_dens', 'biomes', '同一聚落的山洞与平地土丘洞', '山洞与平地土丘洞',
-    '同一个聚落里，西边家洞挖进坡面，东边家洞在平地的圆土丘里。看两户从空地进出各自的洞口，在洞里休息和存粮',
+    '同一个聚落里，左边人家的洞挖进坡面，右边人家的洞在平地的圆土丘里。看两户从空地进出各自的洞口，在洞里休息和存粮',
     '数分钟（可倍速）', [
         # Keep the clearing and the east side level. The north bank backs the hall; the west bank backs one household.
         *[box(-3, y, -12, 3, y, -6 - y, 'minecraft:grass_block') for y in range(3)],
         *[box(-12, y, -2, -5 - y, y, 2, 'minecraft:grass_block') for y in range(3)],
-        'yukkuri settlement spawn demo ~ ~ ~', LEAD_ANY], env=DAY, spot='plains', vantage=(0, 17),
+        'yukkuri settlement spawn demo ~ ~ ~', LEAD_ANY], env=DAY, spot='plains', vantage=(0, 14, 180, 12),
     retry='先“清空本场地”再按一次', reads=[('读两种住所的场地勘测', 'yukkuri settlement site check')],
     smoke=dict(ticks=3000, expect=[r'\[habitat\][^\n]* home chosen',
                *[rf'\[habitat\][^\n]* home chosen [^\n]*home=BlockPos\{{x={_mixed_x + dx}, y={FEET}, z={_mixed_z}\}} bed='
@@ -643,8 +643,9 @@ add('sleep', 'meadow', '困了走回有顶的窝睡觉', '困了走回有顶的�
                readout=[f'yukkuri status {sel("a")} raw'], verify=_sleep_doorway_verify))
 
 add('fatigue', 'weather', '困极原地睡着，打盹与惊醒', '困极原地睡着，打盹与惊醒',
-    '前排胆量10／90、精力0，原地睡约12／28秒；后排精力20，缓慢并打盹1–3秒，两次间隔至少15秒、平均约32秒（“读短打盹”的 gap 为剩余间隔）。在 M 菜单的「实用」页下雨或手动轻击正在睡的个体，应立即醒来且困值最多50。睡着时捕食种靠近不会被感知，实际攻击仍唤醒',
-    '先看两只睡眠时长；再观察后排约1–2分钟，可清场后试雨或轻击', [
+    '前排两只已经累坏，原地睡着，胆小的约 12 秒、胆大的约 28 秒后醒；后排的很困，走得慢，隔一会儿打个 1～3 秒的盹。在「实用」页下雨，或轻击正在睡的那只：它立即醒来。'
+    '睡着时捕食种靠近不会被发现，真的挨打才醒',
+    '先看两只各睡多久；再看后排约 1–2 分钟', [
         yk('reimu', -5, 0, 'timid', label='胆小·困值100', energy=0, boldness=10, lead=True),
         yk('reimu', 5, 0, 'bold', label='胆大·困值100', energy=0, boldness=90),
         yk('chen', 0, 5, 'drowsy', label='困值80·短打盹', energy=20)],
@@ -696,8 +697,7 @@ add('meet', 'meadow', '熟的走近蹭蹭，生的先问候', '熟的走近蹭�
 _CLOSE_GREETERS = {name: uid('greet_close', name) for name in ('wide', 'bean')}
 
 add('greet_close', 'meadow', '贴近的豆形子油与成油打招呼', '异体型近距问候',
-    '帕秋莉成油和豆形灵梦子油站得太近。看成油先腾出一点位置，再前倾问候。'
-    '子油原地回礼，两只的脚底在问候和回礼时都应停在原处。',
+    '帕秋莉成油和豆形灵梦子油站得太近。看成油先腾出一点位置，再前倾问候，子油原地回礼。',
     '约半分钟', [
         yk('patchouli', 0, 0, 'greet_wide', yaw=-90, affection=0, attachment=95, social_wait=0,
            lead=True, uuid=_CLOSE_GREETERS['wide']),
@@ -714,9 +714,7 @@ add('greet_close', 'meadow', '贴近的豆形子油与成油打招呼', '异体�
 _SHAPES = {name: uid('nuzzle_shapes', name) for name in ('wide', 'small', 'high', 'low')}
 
 add('nuzzle_shapes', 'meadow', '大小不同的并排蹭，隔台阶的一对也凑近', '大小与台阶的贴身蹭',
-    '西边一大一小（成体与子油）是熟识的一对：大的走进小的身边并排贴蹭，看两身的侧面如何对齐、接触处有没有穿模。'
-    '东边两只同身成体都想亲近，分别站在一格高的草地台阶上下。看哪只自己换到同一层，'
-    '两只落稳、侧面贴上后再蹭，接触处有没有穿模。',
+    '右边一大一小是熟识的一对：大的走到小的身边并排贴蹭。左边两只都是成体，都想亲近，却分别站在一格高的草地台阶上下。看哪只自己换到同一层，站稳后侧面贴上再蹭。',
     '约 30–60 秒（暂停不计时）', [
         box(2, 0, -4, 6, 0, 0, 'minecraft:grass_block'),
         yk('reimu', -6, 3, 'wide', uuid=_SHAPES['wide'], yaw=-90, affection=95, attachment=80, label='成体·宽身', lead=True),
@@ -732,10 +730,9 @@ add('nuzzle_shapes', 'meadow', '大小不同的并排蹭，隔台阶的一对也
 # No nest in the scene: a bed draws every homeless body in sight toward it, the friend included. West: a bonded, friendly, bold Marisa. East: an unknown, timid, unfriendly Chen who must not come.
 _COMPANY = {name: uid('company_visit', name) for name in ('weak', 'friend', 'stranger')}
 add('company_visit', 'meadow', '累了的朋友招来陪伴，陌生的不来', '累了的朋友招来陪伴',
-    '中间的灵梦精力 38（低于 40 的预警线、高于 35 的困倦线，所以不打盹），站在一圈矮围栏里（3×3，西面留一格缺口；场上没有窝，免得朋友们都被窝引走）。西边熟识、友善、胆大的魔理沙（精力 90）看见朋友累了，'
-    '走到它面前面对面站着闭嘴微笑，灵梦的不安减轻；灵梦恢复、走开或睡着，或满约 30 秒，访问结束，之后 2 分钟内没有谁再来陪它。'
-    '东边素不相识、胆小、不友善的橙不会过来。约 10 秒内发生；一次没看到可在 M 菜单重开',
-    '约 10–40 秒', [
+    '中间的灵梦累了，待在一圈留着缺口的矮围栏里。右边熟识、友善、胆大的魔理沙看见朋友累了，走到它面前面对面站着闭嘴微笑，灵梦没那么不安了；灵梦恢复、走开或睡着，或满约 30 秒，它就离开，之后 2 分钟内没有谁再来陪它。'
+    '左边素不相识、胆小、不友善的橙不会过来。',
+    '约 10–40 秒；没看到可按 M 重开', [
         # A low fence pen (3x3 inside, one gap facing the friend) keeps the tired guest from wandering off before contact.
         box(-2, 0, -2, 2, 0, 2, 'minecraft:oak_fence'), box(-1, 0, -1, 1, 0, 1, 'minecraft:air'), block(-2, 0, 0, 'minecraft:air'),
         yk('reimu', 0, 0, 'weak', uuid=_COMPANY['weak'], label='累了·精力38', energy=38, yaw=-90, lead=True),
@@ -755,10 +752,9 @@ add('company_visit', 'meadow', '累了的朋友招来陪伴，陌生的不来', 
 # the pen to forage, so the pair never stood together again (the makeup needs the peer near, in sight and without an urgent need).
 _QUARREL = {name: uid('quarrel_makeup', name) for name in ('claimer', 'rival', 'foe_claimer', 'foe_rival')}
 add('quarrel_makeup', 'meadow', '抢食吵架后，温和的走去和好；敌对的不来', '抢食吵架后和好',
-    '北边饿着的灵梦（自制极低、友善）一见脚边的苹果就护食抢下，旁边不太饿、同样自制极低的灵梦（友善）也在抢，先到嘴的护食，另一只被抢，双方各记下这次吵架。吃完后它们闲下来，温和的一方会走过去问候，'
-    '另一方好感不低于 -10，回应问候，双方好感回升；若对方不领情则只转头看着、保持距离。每次吵架至多试一次。'
-    '南边同样的抢食发生在互相敌对（好感 -60）的两只之间：有吵架记录，但谁也不会走近。约 2 分钟内发生；一次没看到可在 M 菜单重开',
-    '约 1–2 分钟', [
+    '近处两只贪吃但友善的灵梦抢同一个苹果，先到嘴的护食，另一只被抢，两只就此吵架。吃完后它们闲下来，温和的一方走过去问候，另一方回应，又好了起来；'
+    '对方不领情时只转头看着、保持距离。远处同样的抢食发生在互相讨厌的两只之间：谁也不会走近。',
+    '约 1–2 分钟；没看到可按 M 重开', [
         # North pen (6x3 inside, one gap on the far north side): the pair cannot wander out of sight of each other before one makes up.
         box(-5, 0, -10, 2, 0, -6, 'minecraft:oak_fence'), box(-4, 0, -9, 1, 0, -7, 'minecraft:air'), block(-1, 0, -10, 'minecraft:air'),
         yk('reimu', -3, -8, 'claimer', uuid=_QUARREL['claimer'], label='饿·自制极低·友善', nutrition=38, self_control=5, friendliness=85,
@@ -932,7 +928,8 @@ def _two_lickers(window):
 
 
 add('hurt', 'meadow', '受伤后伴侣和亲油来舔伤', '受伤后伴侣和亲油来舔伤',
-    '北边的橙身上有一处磕伤，旁边是认得它的伴侣爱丽丝；南边小橙磕伤了，旁边是它的亲油灵梦。惊慌过去后，伴侣和亲油都会走近舔舐：完整舔舐让最老的一处 1–2 级伤降一级并回 2 血，三级伤只安抚。橙汁治伤补满血；面粉糊只修疤',
+    '远处的橙身上有一处磕伤，旁边是认得它的伴侣爱丽丝；近处小橙磕伤了，旁边是它的亲油灵梦。惊慌过去后，伴侣和亲油都会走近舔舐：轻伤好一些、恢复一点血，重伤只能安抚。'
+    '你也可以用橙汁治伤，留了疤再用面粉糊',
     '先看舔舐；橙汁治伤，若愈合留疤再用面粉糊', [
         *shed(0, -4, half=1), *shed(4, -4, half=1),
         yk('chen', 0, 0, 'a', uuid=_hurt_victims['a'], lead=True),
@@ -1053,7 +1050,7 @@ _choice_scene(
 
 # The toilet has room for one more portion: the nearer remilia fills it, so the flandre arriving after her uses the ground.
 add('pred_toilet', 'meadow', '捕食种上厕所与地面排便', '捕食种上厕所与地面排便',
-    '蕾米莉亚和芙兰都有强烈便意，右边的厕所只剩一份空位：近处的蕾米莉亚先坐上去排满，后到的芙兰改在旁边的干地排便。看翅膀、帽子和身体不穿进厕所或地面，身体贴着厕所与地面',
+    '蕾米莉亚和芙兰都急着上厕所，右边的厕所只剩一份空位：近处的蕾米莉亚先坐上去，厕所满了，后到的芙兰改在旁边的干地上解决。',
     '约 1 分钟', [
         block(6, 0, 0, 'mcyukkuri:yukkuri_toilet'), 'data merge block ~6 ~ ~ {Waste:7.0d}',
         yk('remilia', 0, 0, 'rem', bladder=95, nutrition=100, energy=100, yaw=-90, lead=True),

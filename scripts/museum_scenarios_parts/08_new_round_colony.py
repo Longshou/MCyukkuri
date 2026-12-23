@@ -403,9 +403,8 @@ for _label, _partner_slot, _mate_slot, _eater_slot, _x, _z, _friend, _control, _
     _carrion_allow.append(dict(kind='death', who=f'uuid={_uuid_text("carrion", _partner_slot)} ', match=r'core hurt \(status\)',
                                why='the partner is the scene: its core is hurt on purpose so the survivors witness a fresh death'))
 add('carrion', 'body', '伴侣新死：三档哀悼、忍臭试吃与见动再护', '伴侣新死：三档哀悼、忍臭试吃与见动再护',
-    '开场约 6 秒三栏伴侣真实死去，约 9 秒东侧来饿灵梦（闻臭缩步、贴尸试吃后守尸才出手）：'
-    '右后（西栏）深哀大胆追撞驱逐并回尸旁；正前（北栏）深哀胆小含泪连噗逼退并回尸旁；'
-    '左后（东栏）冷淡同胞不哭嫌臭走远、浅哀伴侣短暂垂头只惊退旁观、饿灵梦忍臭不情愿地啃吃。',
+    '开场约 6 秒三对伴侣里各有一只死去，约 9 秒来了几只饿着的灵梦，闻到臭味缩步、贴上去试吃，活着的伴侣这时才出手。右后方：深爱伴侣又胆大的追撞驱逐，再回到遗体旁。'
+    '正前方：深爱伴侣但胆小的含泪连连噗咕逼退，再回到遗体旁。左后方：冷淡的同胞不哭，嫌臭走远；感情浅的伴侣短暂垂头，只在一旁看着，饿灵梦忍臭不情愿地啃吃。',
     '约 6 秒死亡，约 10–15 秒见冷淡离场与浅哀对照，约 30–60 秒见闻臭试吃与护尸（3 分钟新鲜期内完成）',
     _carrion_lines, late=_carrion_late, note=NEW, vantage=(5, 27),
     reads=[
@@ -805,8 +804,8 @@ next(s for s in S if s.id == 'cannibal_hunt').smoke['verify'] = _verify_cannibal
 
 _lw = {k: uid('last_words', k) for k in ('dying', 'mate', 'kid')}
 add('last_words', 'body', '濒死灵梦对家人留遗言', '濒死灵梦对家人留遗言',
-    '约 6 秒后灵梦中枢受损、濒死 4 秒：先说临终台词，再对伴侣和孩子说遗言；亲属含泪围拢；死后孩子得到“家人去世”（不安 +30）',
-    '约 10 秒（6 秒后触发，等亲缘登记）', [
+    '约 6 秒后灵梦受了致命伤，濒死几秒：先说临终的话，再对伴侣和孩子说遗言，家人含泪围拢；它死后孩子难过不安',
+    '约 6 秒后开始，约 10 秒看完', [
         # A 9x9 fence pen: the released mate roams on her own and, unpenned, walked 12 blocks off before the death, beyond the
         # 10-block hearing of the dying cry (Cue.DYING_CRY), so she never witnessed it. Inside the pen every kin stays within earshot.
         box(-5, 0, -5, 5, 0, -5, 'minecraft:oak_fence'), box(-5, 0, 5, 5, 0, 5, 'minecraft:oak_fence'),
@@ -1006,7 +1005,7 @@ add('sacrifice_lure', 'weather', '亲油引开捕食种（孩子抱不到）', '
 
 MYON = 'YukkuriMyon:{SpeechQuirk:"%s",Kanroken:%s,Initialized:1b}'
 add('myon_brave', 'weather', '持棍妖梦迎战饥饿芙兰', '持棍妖梦迎战饥饿芙兰',
-    '持棍妖梦接触且有视线才打：1.5伤、间隔1.6秒。胆小的个体避战，退战比例=0.65−0.0055×胆量；读myon_combat与predator（芙兰受击转战斗态，俯冲命中1.5伤、间隔不少于2秒，拉开时妖梦够不着，战斗不增加其饱食）。旁边灵梦照常逃，可用按钮调整双方胆量后重观；战斗到死亡不应卡死',
+    '拿着棍子的妖梦碰上芙兰：胆大的贴上去打，打一下要歇一会儿；胆小的避开不战。芙兰挨打后转身战斗，俯冲咬它，拉开距离时妖梦够不着。旁边的灵梦照常逃。',
     '约 30 秒', [
         yk('myon', 0, 0, 'myon', yaw=-90, lead=True, extra=MYON % ('miyo', '1b'), **pair_ready()),
         yk('reimu', 0, 3, 'a', yaw=-90, **pair_ready()),
@@ -1209,7 +1208,7 @@ add('chen_speed', 'species', '橙和灵梦赛跑抢苹果', '橙和灵梦赛跑�
     env=DAY, spot='race', note=NEW, vantage=(0, 10), reads=[('读橙速度', f'yukkuri status {sel("chen")} raw')])
 
 add('marisa_sumo', 'species', '魔理沙相扑，总赢帕琪和橙', '魔理沙相扑，总赢帕琪和橙',
-    '三对要好的成体。生成时立即按普通相扑规则确定首局，之后的靠近、推挤、胜负与冷却照常发生；魔理沙×帕琪、魔理沙×橙交手时，总是魔理沙把对方推出去（力气 1.1 对 0.8／0.75）',
+    '三对要好的成体，一开场就开始相扑，之后还会靠近、推挤、分胜负、歇一会儿再来。魔理沙对帕琪、魔理沙对橙时，总是魔理沙把对方推出去',
     '首局立即；之后约 10–60 秒', [
         yk('marisa', -8, 0, 'm1', yaw=-90, lead=True, **pair_ready()), yk('marisa', -6, 0, 'm2', yaw=90, **pair_ready()),
         yk('marisa', -1, 0, 'm3', yaw=-90, **pair_ready()), yk('patchouli', 1, 0, 'pa', yaw=90, **pair_ready()),
@@ -1317,7 +1316,7 @@ add('colony_mold_exile', 'colony', '聚落驱逐油霉成员', '聚落驱逐油�
         *[f'yukkuri scenario bond {sel(n)} {sel("molded")}' for n in ('leader', 'witness')],
         set_status('molded', 'health.mold', 5)],
     late=[f'yukkuri scenario home {sel("leader")} ~-6 ~ ~-3', f'yukkuri scenario home {sel("witness")} ~6 ~ ~-3'],
-    give=['mcyukkuri:mold_remover'], env=DAY, spot='colony', vantage=(0, 28),
+    give=['mcyukkuri:mold_remover'], env=DAY, spot='colony', vantage=(0, 24, 180, 12),
     note='等成员回头被拒后，可用去霉药，再看认识它的成员是否友好接纳。',
     reads=[('读成员名册', 'yukkuri settlement info'),
            ('读患病成员与住所', f'yukkuri status {sel("molded")} raw')])
@@ -1362,7 +1361,7 @@ def colony(sid, title, hint, watch, wait, late, env=DAY, lines=(), note='', read
                   'tag @e[type=mcyukkuri:patchouli,distance=..40,limit=1,sort=nearest] add scn_lead']
     add(sid, 'colony', title, hint, watch, wait,
         [*lines, *population, *controls],
-        env=env, spot='colony', vantage=(0, 26), late=late, note=NEW + note, reads=reads, retry='先“清空本场地”再按一次')
+        env=env, spot='colony', vantage=(0, 24, 180, 12), late=late, note=NEW + note, reads=reads, retry='先“清空本场地”再按一次')
 
 
 def _colony_meadow():
@@ -1375,7 +1374,7 @@ def _colony_meadow():
 
 
 colony('colony_hunt', '族长召集狩猎，猎物上缴公仓', '族长召集狩猎，猎物上缴公仓',
-       '有族长（帕琪）的村落：2 秒后族长召集公共狩猎，集合→出发→每只割 6 株草→返回；收获一部分上缴公仓（狩猎 1/3、家庭觅食 1/5）',
+       '有族长（帕琪）的村落：2 秒后族长召集大家去狩猎，集合、出发，每只割 6 株草再回来，一部分上缴公仓',
        '约 2–3 分钟', # The leader may be out on her own household trip when first asked (up to about 1200 ticks).
        [Retry('yukkuri settlement rules hunt', COLONY_LEAD, tries=40)],
        lines=_colony_meadow(),
@@ -1387,7 +1386,7 @@ colony('colony_ration', '黄昏族长给缺粮户分粮', '黄昏族长给缺粮
 _migration_young = '@e[type=#mcylab:yukkuri,distance=..40,sort=nearest,limit=4,nbt={YukkuriFamily:{Stage:"BABY"}}]'
 _migration_babies = '@e[type=#mcylab:yukkuri,tag=scn_migrant_baby,distance=..110]'
 colony('colony_migrate', '族群迁徙：全族搬去东边空村', '族群迁徙：全族搬去东边空村',
-       '族长决定迁徙：讨论 30 秒→准备 30 秒→先锋（有魔理沙时由魔理沙担任，体弱的帕琪不领队）先行，其余稍后跟上。看几户亲油如何把四只赤油带到东边 64 格外的空聚落，落地后如何认领新窝。',
+       '族长决定迁徙：先商量 30 秒、准备 30 秒，再由先锋（有魔理沙时是魔理沙）先走，其余稍后跟上。看几户亲油怎样把四只赤油带到右边 64 格外的空聚落，到了后怎样认领新窝。',
        '约 2–5 分钟', [f'tag {_migration_young} add scn_migrant_baby',
                        Retry('yukkuri settlement migrate', COLONY_LEAD)],
        lines=['yukkuri settlement site vacant village ~64 ~ ~'],

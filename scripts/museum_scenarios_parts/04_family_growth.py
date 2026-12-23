@@ -425,7 +425,7 @@ add('birth_nest_safe', 'family', '母油走进大窝生产，赤油落垫上', '
     reads=[('读自然产程', f'yukkuri status {sel("mother")} raw'), ('读所有赤油', f'yukkuri status {NEWBORNS} raw')])
 
 add('birth_nest_stem', 'family', '大窝里茎生，实子落在垫上', '大窝里茎生，实子落在垫上',
-    '灵梦母油从窝外走进野生大草窝，沿窝垫的长轴摆正五果，实子成熟后从真实挂点脱落。看落在垫面和偏到窝外的区别。',
+    '灵梦母油从窝外走进野生大草窝，把五颗果实摆在窝垫上方，果实熟了各自脱落：有的落在垫子上，有的偏到窝外。',
     '约 20 秒成熟', [*shed(0, 0, half=4), *large_nest(0, 0, 'mcyukkuri:large_wild_nest'),
     yk('reimu', .5, 2, 'mother', yaw=180, lead=True, **pair_ready()),
     yk('reimu', 3, 2, 'father', **pair_ready()),
@@ -610,7 +610,7 @@ add('night_hungry_child', 'family', '夜里赤油饿了，睡着的亲油起来�
     reads=[('读亲油与孩子的需要', f'yukkuri status @e[tag=scn,distance=..48] raw')])
 
 add('infant_starvation', 'family', '饿极赤油：胆大的自己爬去吃草', '饿极赤油：胆大的自己爬去吃草',
-    '三只赤油：普通饥饿不能自食；极饿胆大者自行走出3格范围取食；极饿胆小低智者拒绝冒险。每只前方8格有一株真实草，可读决策与营养变化',
+    '三只赤油前面各有一株草：普通饥饿的那只不会自己吃；饿极又胆大的自己爬过去吃；饿极但胆小的不敢冒险。',
     '约 1–3 分钟', [
     *[yk('reimu',-8+i*8,0,f'infant{i}',stage='baby',nutrition=25 if i==0 else 5,
          boldness=5 if i==2 else 95,intelligence=5 if i==2 else 95,self_control=95 if i==2 else 20,

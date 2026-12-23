@@ -39,9 +39,8 @@ add('den_family', 'den', '一家三口住进土丘洞', '一家三口住进土�
 
 _em, _ef, _ec, _eg = (uid('den_mold_exile', name) for name in ('healthy', 'molded', 'baby', 'grandparent'))
 add('den_mold_exile', 'den', '油霉亲油离巢', '油霉亲油离巢',
-    '健康亲油（冷淡、不友善）先吓一跳「霉菌先生」，鼓脸警告，再辱骂着上前推；年长亲油（依恋高）含泪道歉、不推。'
-    '患病亲油（依恋高、胆小）先愣住，再央求「我还能油库里」，被推开后转身离开，途中两次回头、最后一次道别；赤油看见它转身时会哭喊「别走」，留在健康亲油照护下。'
-    '患病亲油出了家的范围后先坐着哀悼一阵，之后回来央求一次，被拒后离开。',
+    '健康的亲油冷淡、不友善，先吓一跳「霉菌先生」，鼓脸警告，再辱骂着上前推；年长的亲油含泪道歉、不推。患病的亲油黏人又胆小，先愣住，再央求「我还能油库里」，被推开后转身离开，途中两次回头、最后一次道别；'
+    '赤油看见它转身时会哭喊「别走」，留下由健康的亲油照顾。患病的亲油走远后先坐着哀悼一阵，之后回来央求一次，被拒后离开。',
     '约 3–4 分钟', [
         yk('reimu', 0, 1, 'healthy', uuid=_em, yaw=0, label='健康亲油', friendliness=24, boldness=35,
            attachment=28, skills={'mold_lore': 2}, kin=f'Partner:{uuid_nbt(_ef)}', **pair_ready()),
@@ -248,9 +247,9 @@ for _lane, _dx, _teen_dx, _parent_z, _teen_z, _attach, _label in (('warm', 0, 0,
                *[f'yukkuri scenario home {sel(f"{_lane}_{who}")} ~{_dx} ~ ~-1' for who in ('parent', 'teen')]]
 _indep += [box(38, 0, 1, 42, 3, 5, 'minecraft:stone_bricks'), box(39, 0, 2, 41, 2, 4, 'minecraft:air')]
 add('indep_near', 'den', '亚成离巢：亲油在就告别', '亚成离巢：亲油在就告别',
-    '三只亚成同时到了独立的时候。中间的洞里（依恋高）：亚成走到亲油跟前含泪说要去找自己的家，亲油哭着「要常回来看看」，两只贴脸好一会儿，亚成说「我走了」后离开，途中两次回头、最后喊「要保重」。'
-    '送别时亲油会抽泣，孩子走远后则含泪微笑看着道路。左边（依恋低）：亚成爽快告别，亲油祝福，亚成鞠个躬就走，不回头，亲油看一眼就回去过日子。右边亲油被关在远处，约 3 分钟后亚成不告别直接离开。'
-    '之后各自去找空洞或挖穴，亲缘与好感保留',
+    '三只亚成同时到了独立的时候。中间的洞里：黏人的亚成走到亲油跟前含泪说要去找自己的家，亲油哭着「要常回来看看」，两只贴脸好一会儿，亚成说「我走了」后离开，途中两次回头、最后喊「要保重」；'
+    '亲油抽泣着看它走远，再含泪微笑。左边不黏人的一家：亚成爽快告别，亲油祝福，亚成鞠个躬就走，不回头。右边亲油被关在远处，约 3 分钟后亚成不告别直接离开。'
+    '之后它们各自去找空洞或挖穴',
     '约 3 分钟内离开（可倍速）', _indep, env=DAY, spot='indep', retry='先“清空本场地”（洞口格要空）', vantage=(0, 16),
     # The far parent leaves only once the home is hers: a teen whose parents own another home is not yet of the family den.
     late=[f'tp {sel("far_parent")} ~40 ~ ~3'],
@@ -262,8 +261,7 @@ add('indep_near', 'den', '亚成离巢：亲油在就告别', '亚成离巢：�
 # A waterlogged floor makes the old den unsafe while its doorway remains dry enough to leave.
 _sm, _sf, _sc = uid('den_move', 'mother'), uid('den_move', 'father'), uid('den_move', 'child')
 add('den_move', 'den', '石洞进水，一家自行搬家', '石洞进水，一家自行搬家',
-    '一家三口先住在小石洞。洞底进水，但洞口仍干燥；看亲油带子油沿地面去东边空土洞，到了新家鼓脸说出住家宣言。'
-    '读三只的住所，确认一家都住到新洞；走进洞口可看领地反应。',
+    '一家三口先住在右边的小石洞。洞底进水，但洞口仍干燥；看亲油带子油沿地面去左边的空土洞，到了新家鼓脸说出住家宣言。走近洞口可以看它们怎样护着新家。',
     '约 1 分钟', [
         # The store alcove behind the doorway; the three-wide cavity still leaves fourteen beds deeper in.
         box(0, 0, -6, 0, 1, -6, 'minecraft:air'),

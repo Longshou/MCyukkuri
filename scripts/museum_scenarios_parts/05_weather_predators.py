@@ -1,6 +1,6 @@
 # ====================================================================================================== weather and predators
 add('rain_shelter', 'weather', '下雨跑去远处石顶下躲雨', '下雨跑去远处石顶下躲雨',
-    '三只性格各异的油库里在石顶东侧淋雨（旧16格范围外），按个性先后起跑（胆小的先动、胆大的多淋一会）：胆小灵梦往顶内深处躲，中等魔理沙居于中段，胆大橙停在偏外侧，彼此错格并排；到顶下后朝雨外安顿，不卡人也不重放奔跑动作',
+    '三只性格各异的油库里在石顶右侧淋雨，按个性先后起跑：胆小的灵梦最先，往顶内深处躲；魔理沙居中；胆大的橙多淋一会儿，停在靠外的地方。彼此错开并排，到顶下后朝着外面的雨安顿下来',
     '约 30 秒', [
         yk('reimu', 17, -1, 'a', yaw=90, boldness=5, lead=True, uuid=uid('rain_shelter', 'a')),
         yk('marisa', 18, 1, 'b', yaw=90, boldness=50, uuid=uid('rain_shelter', 'b')),
@@ -118,7 +118,7 @@ next(s for s in S if s.id == 'rain_shelter').smoke.update(verify=_verify_rain_sh
 
 
 add('rain_shelter_full', 'weather', '满顶躲雨：先到者往里让位，无位者另找掩体', '满顶躲雨让位与另找掩体',
-    '两格深的一格宽石檐下：先到的大胆橙停在入口格；后到的灵梦要进入口格，请它往里挪（让位表情台词，橙转身后走进内格、不倒退），灵梦接着站进入口格；第三只魔理沙见两格都占满，才跑去北侧备用小顶躲雨，不滞留雨中',
+    '一格宽、两格深的石檐下：先到的大胆橙停在入口格；后到的灵梦要进来，请它往里挪，橙转身走进内格，灵梦接着站进入口；第三只魔理沙见两格都占满，跑去后面的小顶躲雨，不留在雨中',
     '约 30 秒', [
         # 2-cell deep, 1-cell wide stone alcove open to the east (+x): covered stands at (0,0) and (-1,0)
         box(-2, 0, -1, 0, 1, -1, 'minecraft:stone_bricks'),
@@ -198,7 +198,8 @@ add('rain_shelter_family', 'weather', '下雨带赤油去石顶下躲雨', '下�
 # No roof in reach: two dry ones search while running; two already near-soaked ones (wetness 97 and 98.5, +3 a second in rain)
 # show the damage that only comes at 100.
 add('rain_open', 'weather', '空地淋雨找掩体，湿透掉血', '空地淋雨找掩体，湿透掉血',
-    '下雨时附近没有屋顶：北边两只边跑边找，发现可达屋顶后转向避雨，雨停后抖掉水。南边两只湿度 97 与 98.5 起步，下雨每秒 +3，满 100 才掉血；伤害不弹起不横移。可中途搭顶或放晴，干燥后雨伤停止；不管它们，找不到屋顶的会湿透致死',
+    '下雨时附近没有屋顶：近处两只边跑边找，发现够得着的屋顶后转过去避雨，雨停后抖掉水。远处两只已经快湿透，湿透后才开始掉血。可以中途给它们搭个顶或放晴，干了就不再掉血；'
+    '不管它们，找不到屋顶的会死',
     '约 30 秒看雨伤；找掩体持续', [
         yk('reimu', 0, 0, 'a', yaw=-90, lead=True), yk('marisa', 2, 3, 'b', yaw=-90),
         yk('reimu', -3, 7, 'wet_ordinary', label='湿度97', nutrition=90, energy=90, uuid=uid('rain_open', 'wet_ordinary')),
@@ -415,7 +416,7 @@ def _range_pursuit(window, trace):
 
 
 add('pred_range', 'weather', '饥饿芙兰远远飞来追猎灵梦', '饥饿芙兰远远飞来追猎灵梦',
-    '芙兰与灵梦相距 48 格：芙兰站稳后开始饥饿，观察远处发现、起飞追击、猎物逃跑和接触咬击，咬到灵梦倒下，再吃她的遗体',
+    '芙兰与灵梦相距 48 格：芙兰站稳后开始饥饿，张望、发现远处的灵梦、起飞追来；灵梦发现后逃跑，被追上咬倒，芙兰再吃她的遗体',
     '约 1–2 分钟', [
         yk('reimu', -24, 0, 'range_prey', uuid=uid('pred_range', 'range_prey'), yaw=-90, **pair_ready()),
         yk('flandre', 24, 0, 'range_pred', yaw=90, lead=True, nutrition=100, energy=100)],
@@ -686,7 +687,7 @@ def _verify_relish_contrast(window):
 
 
 add('pred_relish_contrast', 'grove', '对照：甜与不甜的猎物，吃起来更满足', '对照：吃甜猎物更满足，营养不变',
-    '林地两端各有一只不太饿的蕾米莉亚，身边都是刚死不久的完整遗体：左边的遗体平淡，右边的遗体生前被吓得发甜。看两边吞糜的表情是否不同，同样的一口分量，营养是否完全一样',
+    '林地两端各有一只不太饿的蕾米莉亚，身边都是刚死不久的完整遗体：左边的遗体平淡，右边的遗体生前被吓得发甜。看两边吃的时候表情有什么不同',
     '约 20–30 秒', [*_relish_lane(-10, 'plain', 0), *_relish_lane(10, 'sweet', 65)],
     spot='spawn', vantage=(0, 18, 180, 6),
     reads=[('读左侧（平淡）', f'yukkuri status {sel("plain")} raw'), ('读右侧（发甜）', f'yukkuri status {sel("sweet")} raw')],
@@ -1204,7 +1205,7 @@ def _verify_feeding_home(window):
 
 
 add('pred_nest_feeding', 'grove', '育雏：叼小猎物回巢', '亲油叼小猎物回枝巢，赤油在巢里吃糜',
-    '从坡上看树下的幼小遗体与枝巢上的两只赤油。看亲油在哪里叼起猎物、从哪边着枝、放下后怎样嚼糜对嘴喂食',
+    '抬头看枝巢上的两只赤油，树下有一具幼小的遗体。看亲油在哪里叼起猎物、从哪边落到枝上、放下后怎样嚼成糜对嘴喂食',
     '约一至两分钟', [*_feeding_parents,
                    remains(4.41, 4, 'small_prey', age='juvenile', scale=.4, dimensions=(.30, .138), food=3, capacity=3),
                    yk('reimu', 9, 6, 'forager', stage='child', uuid=uid('pred_nest_feeding', 'forager'), childhood=CHILDHOOD_CRAWLING_READY)],
@@ -1219,7 +1220,7 @@ add('pred_nest_feeding', 'grove', '育雏：叼小猎物回巢', '亲油叼小�
                verify=_verify_feeding_home))
 
 add('pred_fledging', 'grove', '雏鸟学飞：扑翅、跳枝、首飞', '枝巢里的两只子油试着起飞',
-    '七格高的巢垫上，两只子油已有同样的练习进度。看大胆的一只何时离枝、胆小的一只还练多久；失足后观察亲油是否落到树下守护',
+    '七格高的巢垫上，两只子油都练过几次扑翅。看大胆的一只何时离枝、胆小的一只还要练多久；失足掉下去时，看亲油会不会飞到树下守护',
     '约一至两分钟', _fledge_parent, late=_fledge_young, protagonists=['bold', 'timid'],
     spot='spawn', vantage=(7, 8, 145, 2), env={'time': 'dawn'},
     reads=[('读大胆子油', f'yukkuri status {sel("bold")} raw'), ('读胆小子油', f'yukkuri status {sel("timid")} raw')],
@@ -1268,7 +1269,7 @@ def _verify_predator_birth(window):
 
 
 add('pred_birth', 'grove', '捕食种在树冠上胎生', '蕾米莉亚在枝巢旁生下一到两只赤油',
-    '七格高的枝巢，蕾米莉亚怀着孕站在巢垫旁的枝台上、芙兰在树下。看她足月后就地（脚下托不住出口与落点时飞到附近干燥空地）生下一到两只赤油，只有胎生、不再结茎',
+    '七格高的枝巢，蕾米莉亚怀着孕站在巢旁的枝台上、芙兰在树下。看她足月后生下一到两只赤油（脚下放不稳孩子时飞到附近干燥的空地上生）',
     '约一至两分钟', _birth_tree('pred_birth'), at_spawn=_birth_commands(),
     spot='spawn', vantage=(7, 8, 145, 2), env={'time': 'dawn'},
     reads=[('读母油产程', f'yukkuri status {sel("mother")} raw')],
@@ -1331,7 +1332,7 @@ def _verify_family_night(window):
 
 
 add('pred_family_night', 'grove', '傍晚转雨：全家分头飞回，共眠巢中', '傍晚转雨：母/父从枝头与树下飞回，与巢内两只赤油各自安顿共眠',
-    '西橡树的 2×2 大巢：两只赤油已在巢内；傍晚转雨，母亲从邻枝、父亲从树下分头飞回认领各自睡位。巢格本身是实心方块，不漏雨：看四个睡位各自安顿，谁都没被雨惊醒',
+    '橡树上的大巢里已有两只赤油；傍晚转雨，母亲从邻枝、父亲从树下分头飞回，各自找到自己的睡位，四只一起睡下，谁都没被雨惊醒',
     '约 1 分钟（傍晚渐暗转雨）', [
         # Headroom and side room first (the grove's natural terrain is not pre-cleared): adults and their hats need real space
         # above and around the four cells, or BedContainer.spaceFits turns them away.

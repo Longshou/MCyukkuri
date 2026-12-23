@@ -850,8 +850,8 @@ def _grounded_smoke():
 
 _GC = 'hat_grounded_capsized'
 pond(_GC, '落水掀翻帽子与帽子搁浅', '落水掀翻帽子与帽子搁浅',
-     '浅溪边三条并排的水道。中间一条：船主带着一只子油和四份苹果坐在帽上随流漂下（不带木棍，只随水漂），帽子所在一格落下一片水把它掀翻：两名乘员被甩进水里，余粮漂散；倒扣的帽体继续漂到水浅处落底，变成帽主的头饰，她游过去碰到就戴上。'
-     '一侧水道里一顶倒扣的空帽顺流漂到下游浅水，水不再托住帽体时变成一件真实头饰，帽主在干岸上。另一侧是静水湖：船主坐在帽上，头顶落下一片真实的水冲击水面，帽子先猛烈摇摆再翻覆，船主落水',
+     '浅溪边三条并排的水道。中间一条：船主带着一只子油和四份苹果坐在帽上随流漂下，一片水落下来把帽子掀翻，两只都掉进水里，苹果漂散；倒扣的帽子漂到浅处搁住，她游过去碰到就戴上。'
+     '旁边一条：一顶倒扣的空帽漂到下游浅水搁住，帽主站在干岸上。另一边是静水：一片水砸在船主头顶，帽子先猛烈摇摆再翻覆，船主落水',
      '约 1 分钟',
      [*flow_channel(0, 4, lake=(-4,)),
       captain(dx=bank_dx(0) - 5, social_wait=100, uuid=uid(_GC, 'a')),
@@ -969,7 +969,7 @@ pond('shake_capsize', '右击晃翻帽子，船主游回扶正', '右击晃翻�
                 verify=water_aftermath, readout=_HULL_READOUT))
 
 pond('self_rescue', '落水后游回自己的帽子', '落水后游回自己的帽子',
-     '水生魔理沙的帽子在离岸 12 格的水面上，她自己下水：她朝自己的帽子游（一阵用力一阵歇，花体力），嘴或辫梢够到帽檐就停，咬住帽檐、按片段节拍把自己拉进帽腔坐好；在帽里不再算落水',
+     '水生魔理沙的帽子漂在离岸 12 格的水面上，她自己落在水里：她朝帽子游，用力一阵歇一阵，嘴或辫梢够到帽檐就咬住，把自己拉进帽里坐好',
      '约 30 秒',
      [captain(dx=bank_dx(0)), afloat_now('a', water_at(0, 12), False)],
      note='长泳消耗体力；向帽子游超过 600 tick 或用尽办法才转向近岸。日志：[intent] start id=escape_water → [method] pick method=own_hat → [action] end id=swim … detail=grip → [action] start id=climb（rise、climbRise、grip）→ [body] mount cause=climb → [intent] end result=DONE。读 water.distress 的阶段，读 hat.float 看固定水线与翻覆状态。',
@@ -1015,7 +1015,7 @@ def _ledge_spit():
 
 # A hungry body on a spit, its food on the bank a full block above: the stand it walks to lies at the food's height, so it steps up.
 pond('ledge_spit', '沙洲上的饿帕秋莉够堤上的苹果', '沙洲上的饿帕秋莉够堤上的苹果',
-     '饿着的帕秋莉站在水中一块 3×5 的沙洲上，三面是水，东面是比沙洲高一格的堤岸，堤上有一个苹果。看她直接走到堤边、踏上堤岸去吃苹果，而不是在沙洲上原地"没有路"地发呆',
+     '饿着的帕秋莉站在水中一块小沙洲上，三面是水，一面是高一格的堤岸，堤上有一个苹果。看她直接走到堤边、踏上堤岸去吃苹果',
      '约 10–20 秒',
      [*_ledge_spit(), yk('patchouli', bank_dx(0) + 4, 0, 'a', yaw=-90, nutrition=5, energy=90, boldness=55)],
      note=NEW, vantage=(bank_dx(0) - 3, 3, -90, 15),
@@ -1033,7 +1033,7 @@ def reclaim_facing_once(window):
 
 
 pond('shore_capsized', '岸边用辫子拨回漂远的帽子', '岸边用辫子拨回漂远的帽子',
-     '船主的帽子倒扣漂在离岸不到三格的静水里：她站在岸边面向帽子，侧身探出岸沿用辫梢一下一下拨水（片段的水下拨动段才推动帽子，其余时间帽子顺水面的阻力和真实水流滑行），把帽子拨到辫梢／嘴够得着的地方后咬住帽檐推正，再收回戴上；拨水够得到就不下水',
+     '船主的帽子倒扣漂在离岸不到三格的水里：她站在岸边侧身探出去，用辫梢一下一下拨水，把帽子拨近，咬住帽檐推正，再收回戴上；拨水够得到就不下水',
      '约 20–40 秒',
      [captain(dx=bank_dx(0)), afloat_now('a', water_at(0, 2.5), False)],
      late=[f'data merge entity {_HAT} {{Roll:180f,Inverted:1b,Motion:{{Phase:"INVERTED"}}}}'],
@@ -1053,7 +1053,8 @@ pond('shore_capsized', '岸边用辫子拨回漂远的帽子', '岸边用辫子�
                 verify=reclaim_facing_once, readout=_HULL_READOUT + [f'data get entity {_HAT} Pos']))
 
 pond('shore_hat_beckon', '岸上拨水把近岸够不到的帽子引过来', '岸上拨水把近岸够不到的帽子引过来',
-     '船主的帽子倒扣漂在离岸约三格、岸边嘴和辫子够不到的静水里：她站在岸边面向帽子，侧身探出岸沿用辫梢一下一下拨水（片段的水下拨动段才推动帽子，其余时间帽子顺水面阻力和真实水流滑行），把帽子拨到辫梢／嘴够得着的地方后咬住帽檐推正，再收回戴上；够到之前不走进水里，帽子不再靠近或漂远就改游过去或等它漂近',
+     '船主的帽子倒扣漂在离岸约三格的水里，嘴和辫子都够不到：她站在岸边侧身探出去，用辫梢一下一下拨水，帽子慢慢漂近，够得着后咬住帽檐推正，再收回戴上；'
+     '帽子不再靠近或漂远了，她就改游过去，或等它漂近',
      '约 20–40 秒',
      [captain(dx=bank_dx(0)), afloat_now('a', water_at(0, 3.2), False)],
      late=[f'data merge entity {_HAT} {{Roll:180f,Inverted:1b,Motion:{{Phase:"INVERTED"}}}}'],
@@ -1073,7 +1074,7 @@ pond('shore_hat_beckon', '岸上拨水把近岸够不到的帽子引过来', '�
                 verify=reclaim_facing_once, readout=_HULL_READOUT + [f'data get entity {_HAT} Pos']))
 
 pond('shore_capsized_far', '远处的帽子游过去扶正', '远处的帽子游过去扶正',
-     '离岸 8 格的水面上，船主的帽子倒扣漂着，岸边拨水够不着（拨水范围随体型，满体型约四格）：她从岸上走进水里（普通走路跨过岸沿落水，不跳跃），游到帽檐外侧，咬住帽檐按一段片段的推帽标记把帽子推正，帽子正过来后再爬进去；扶正时播咬檐推帽的动作，泡水伤不打断',
+     '离岸 8 格的水面上，船主的帽子倒扣漂着，站在岸上够不着：她走进水里，游到帽子旁，咬住帽檐把它推正，再爬进去坐好',
      '约 30–60 秒',
      [captain(dx=bank_dx(0)), afloat_now('a', water_at(0, 8), False)],
      late=[f'data merge entity {_HAT} {{Roll:180f,Inverted:1b,Motion:{{Phase:"INVERTED"}}}}'],
@@ -1092,7 +1093,7 @@ pond('shore_capsized_far', '远处的帽子游过去扶正', '远处的帽子游
                         r'\[body\][^\n]* death settled into remains'], verify=water_aftermath, readout=_HULL_READOUT))
 
 pond('worn_hat_boat', '戴着的帽子摘下当船自救', '戴着的帽子摘下当船自救',
-     '戴着帽子、已经初航过且已离巢独立的水生魔理沙子油（亲油仍在世）从岸旁水面上方落下：她先把自己的帽子摘下放到身旁的开阔水面上，帽子展开漂着，再游到帽檐、咬住爬进帽里坐好；高友善亲油只在附近面向她含泪围观，不再把她救上亲船。回到自帽后没有木棍也用辫子划水',
+     '戴着帽子、已经独立的水生魔理沙子油从岸边落水：她先把自己的帽子摘下放到身旁的水面上，再游到帽檐、咬住爬进帽里坐好，没有木棍也用辫子划；亲油在附近含泪看着她，不再把她救上自己的船',
      '约 30–90 秒',
      [yk('marisa', bank_dx(3), 3, 'p', aquatic=True, friendliness=100, uuid=uid('worn_hat_boat', 'p'), **pair_ready()),
       yk('marisa', bank_dx(0) + 3, 0, 'c', dy=1, stage='child', aquatic=True, yaw=-90, lead=True, skills={'sailing': 2},
@@ -1373,8 +1374,9 @@ pond('hat_larder', '捞苹果存进帽里，再取食', '捞苹果存进帽里�
                 readout=[f'yukkuri status {sel("a")} raw', f'yukkuri status {sel("k2")} raw', f'data get entity {_HAT} Motion']))
 
 pond('hat_swap', '陆地帽与水生帽并排比大小', '陆地帽与水生帽并排比大小',
-     '岸上并排站着戴帽的陆地魔理沙和水生魔理沙，另有两位成体与一只子油把各自的空帽放在面前的水面上。成体水生帽是陆地帽的 1.4 倍；子油帽按自己的体型缩小；戴着的与放下的同样大小；水生空帽倒扣漂着时仍同大，陆地帽落水会下沉，不作帽船',
-     '约 30 秒',
+     '岸上并排站着戴帽的陆地魔理沙和水生魔理沙，前面的水面上还漂着两位成体和一只子油的空帽。水生魔理沙的帽子比陆地的大四成；子油的帽子随自己的个头变小；'
+     '戴着的与放下的同样大小；陆地魔理沙的帽子落水会下沉，不能当船',
+     '一进来就能看',
      [yk('marisa', -4, -1, 'land_worn', yaw=-90, lead=True, label='陆地·戴着', **pair_ready()),
       yk('marisa', -4, 1, 'aqua_worn', aquatic=True, yaw=-90, label='水生·戴着', **pair_ready()),
       yk('marisa', bank_dx(-3), -3, 'land_owner', yaw=-90, label='陆地·放下', **pair_ready()),

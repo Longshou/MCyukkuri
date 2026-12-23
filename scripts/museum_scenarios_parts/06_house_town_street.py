@@ -7,17 +7,17 @@ def house_pair(sid='house_pair', ax=-1, bx=1, dz=1):
 
 
 HOUSE_ACTIVITY = 'yukkuri household activity 24000 false true'
-add('house_empty', 'house', '空屋住人一天后，家油搬进来', '空屋住人一天后，家油搬进来', '屋里没有家油：按“模拟人类活动”相当于住了一天（落下絮尘和食屑），随后有一只家油搬进来、选墙角、筑巢',
+add('house_empty', 'house', '空屋住人一天后，家油搬进来', '空屋住人一天后，家油搬进来', '屋里还没有家油，像是有人住了一天，留下絮尘和食屑；随后有一只家油搬进来、选墙角、筑巢',
     '搬入几十秒，筑巢数分钟', [say('按 M，在「实用」页选“模拟人类活动”，再用“推进”快进。', 'gold')], env=DAY, vantage=(0, 8, 180, 10),
     reads=[('读家油现状', 'yukkuri household status')])
-add('house_pair', 'house', '一对家油挑墙角叼絮筑窝', '一对家油挑墙角叼絮筑窝', '从夜晚开始，屋内已有真实人类活动留下的絮尘和食屑：家油挑墙角、叼絮铺窝、储食；按“正午”对照白天躲窝休息',
+add('house_pair', 'house', '一对家油挑墙角叼絮筑窝', '一对家油挑墙角叼絮筑窝', '从夜晚开始，屋里有人住过，留下絮尘和食屑：家油挑墙角、叼絮铺窝、储食。在「实用」页按“正午”，看它们白天躲在窝里休息',
     '数分钟（可倍速）', [*house_pair(), HOUSE_ACTIVITY], env={'time': 'night'}, vantage=(0, 5, 180, 15, 0),
     reads=[('读家油现状', 'yukkuri household status')],
     smoke=dict(ticks=6000, expect=[r'\[house\][^\n]* corner chosen site=', r'\[house\][^\n]* deposit home='],
                forbid=[r'\[body\][^\n]* invariant']))
 
 HNEST = 'mcyukkuri:house_dust_nest{Materials:6,Food:8,Arrivals:2,Entrance:"south"%s}'
-add('house_eggs', 'house', '窝脏了，家油把卵叼去新窝', '窝脏了，家油把卵叼去新窝', '先建立真实卵生胎次，再让原窝变脏（Dirt 8）；东侧有一个干净新窝，家油逐只叼卵搬过去照看',
+add('house_eggs', 'house', '窝脏了，家油把卵叼去新窝', '窝脏了，家油把卵叼去新窝', '家油生下一窝卵后，原来的窝脏了；另一边有一个干净的新窝，看它一颗颗叼着卵搬过去照看',
     '数分钟（可倍速）', [block(-5, 0, -2, HNEST % ''), block(5, 0, -2, HNEST % ''),
                        *house_pair('house_eggs', -4, -5, -1), HOUSE_ACTIVITY,
                        f'yukkuri scenario home {sel("a")} ~-5 ~ ~-2', f'yukkuri scenario home {sel("b")} ~-5 ~ ~-2',
