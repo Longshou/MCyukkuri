@@ -9,12 +9,16 @@ def _den_family_death():
     father = sel('father', 64)
     # Let the family choose its own home and wait for a separation the attached mother can actually close. He must also be clear of
     # the one-wide doorway: a body there shuts the mother out with the food she brings (nobody inside is big enough to push it out).
+    # However often it was fed until then, the child is hungry at the death: grief takes the appetite away (EmotionCourse.appetiteLoss:
+    # 60 or less eats while it eases), and it must eat what the mother brings before the smell of the remains drives it from the store.
     mother = f'@e[tag={tag("mother")},distance=1.5..5,limit=1]'
     for x, y, z in field.doorways.values():
         doorway = f'~{x - origin_x} ~{y - FEET} ~{z - origin_z}'
         claims = ' '.join(f'if data block {doorway} Residents[{{Id:{uuid_nbt(member)}}}]' for member in (_dm, _df, _dc))
-        yield Retry(f'execute {claims} positioned {doorway} align xz positioned ~.5 ~ ~.5 as {father} unless entity @s[distance=..2] '
-                    f'at @s if entity {mother} run kill @s', father, tries=80, every=20, first=400)
+        ready = (f'execute {claims} positioned {doorway} align xz positioned ~.5 ~ ~.5 as {father} unless entity @s[distance=..2] '
+                 f'at @s if entity {mother}')
+        for act in (f'as {sel("child", 64)} run yukkuri status set @s needs.nutrition 50', 'run kill @s'):
+            yield Retry(f'{ready} {act}', father, tries=80, every=20, first=400)
 
 
 add('den_family', 'den', '一家三口住进土丘洞', '一家三口住进土丘洞',
@@ -25,9 +29,8 @@ add('den_family', 'den', '一家三口住进土丘洞', '一家三口住进土�
     '入住约半分钟到一分钟，之后再看数分钟（可五倍速）', [
         yk('reimu', 0, 3, 'mother', uuid=_dm, yaw=180, lead=True, kin=f'Partner:{uuid_nbt(_df)}', **pair_ready()),
         yk('marisa', 2, 3, 'father', uuid=_df, yaw=180, kin=f'Partner:{uuid_nbt(_dm)}', **pair_ready()),
-        # Hungry from the start: grief takes the appetite away (EmotionCourse.appetiteLoss: 60 or less eats while it eases). Even with one
-        # meal from a parent before the death, the child eats what the mother brings before the father's smell drives it from the store.
-        yk('reimu', 1, 4, 'child', stage='child', uuid=_dc, yaw=180, nutrition=40, kin=f'Mother:{uuid_nbt(_dm)},Father:{uuid_nbt(_df)}'),
+        # Starts above appetite, so that the family moves in before anybody has to fetch it a meal.
+        yk('reimu', 1, 4, 'child', stage='child', uuid=_dc, yaw=180, nutrition=80, kin=f'Mother:{uuid_nbt(_dm)},Father:{uuid_nbt(_df)}'),
         box(-7, 0, 1, 7, 1, 8, 'minecraft:air', 'replace minecraft:short_grass')],
     env=DAY, spot='family', vantage=(0, 12),
     late=list(_den_family_death()),

@@ -1214,7 +1214,8 @@ _smoke('den_family', 9000, [r'\[habitat\] reimu [^\n]* home chosen', r'\[habitat
                             r'\[forage\] reimu [^\n]* begin role=',
                             rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* course begun kind=grief\b',
                             rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* course stage kind=grief stage=easing\b',
-                            rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* mourn focus target=remains[^\n]* approach=true\b',
+                            # From round the corner of the mound she saw him fall but does not see the low body: she goes to the place.
+                            rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* mourn focus target=(?:remains|place)[^\n]* approach=true\b',
                             rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* grief vow event=vow_partner_young [^\n]*spoken=true\b',
                             # The spoken line itself: a vow that waited for its turn is logged as not said yet when it is asked for.
                             rf'\[speech\][^\n]*uuid={_uuid_text("den_family", "child")} [^\n]* line event=(?:vow_to_father|vow_blame_parent) '],
@@ -1240,7 +1241,7 @@ def _den_family_verify(log):
     if not homes[0] or len(set(homes)) != 1:
         return 'den family: parents and child did not claim one home before the death'
 
-    focus = events(mother, 'emotion', r'mourn focus target=remains distance=(\S+) approach=true pull=(\S+) yawError=(\S+)')
+    focus = events(mother, 'emotion', r'mourn focus target=(?:remains|place) distance=(\S+) approach=true pull=(\S+) yawError=(\S+)')
     if len(focus) != 1:
         return f'den family: expected one maternal approach to the remains, saw {focus}'
     distance, pull, yaw_error = map(float, focus[0][1])
