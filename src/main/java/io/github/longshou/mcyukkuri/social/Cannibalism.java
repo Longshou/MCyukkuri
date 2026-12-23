@@ -1297,12 +1297,12 @@ public final class Cannibalism extends DriveGoal {
         boolean closing = distance < closest - .05;
         if (closing) { closest = distance; blocked = 0; }
         else if (guardFlank == null && !(entity.getNavigation() instanceof YukkuriGroundNavigation ground && ground.passing())) blocked++;
-        // An eater that is visibly fleeing out of sight or off the body, out of reach of a bite (a starving guard walks slower than a frightened eater runs), is driven off, not unreachable.
+        // The watch began with the eater at the body: one now out of sight or out of reach of a bite is driven off, not unreachable (a starving guard walks slower than it).
         var watched = watchedBody();
         if (blocked >= BLOCKED_STOP) {
             if (!fix.perceived()) guardEnds("driven_out", "out_of_sight");
-            else if (watched != null && fix.at().distanceToSqr(watched.position()) > contactSq(watched.getBbWidth()) && (eaterFleeing(eater) || strikes > 0))
-                guardEnds("driven_out", "fled_out_of_reach");
+            else if (watched != null && fix.at().distanceToSqr(watched.position()) > contactSq(watched.getBbWidth()))
+                guardEnds("driven_out", "out_of_reach");
             else guardEnds("contact_blocked", "no_progress");
             return;
         }
