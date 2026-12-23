@@ -84,7 +84,7 @@ final class BrimHuddle {
 
     /** A young on its parent's head that a huddle seat is open to: no cabin place for it, nobody huddling yet, and the leap is its own. */
     static boolean wanted(YukkuriEntity young, PlacedHatEntity hat) {
-        return AquaticLife.jumper(young) && hat.places(young, SeatTarget.Kind.CABIN, 1).isEmpty() && huddler(hat) == null
+        return AquaticLife.jumper(young) && huddler(hat) == null && hat.places(young, SeatTarget.Kind.CABIN, 1).isEmpty()
                 && seat(young, hat) != null;
     }
 

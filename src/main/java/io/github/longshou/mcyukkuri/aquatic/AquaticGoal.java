@@ -586,7 +586,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean heavy = overladen(body, hat);
         // A hungry head rider with no free cabin place is out of her mouth's reach: she is fed on dry ground.
         boolean headFeed = young.stream().anyMatch(y -> y.getVehicle() == body && ParentCarry.hold(body, y) == ParentCarry.Hold.HEAD
-                && hat.places(y, SeatTarget.Kind.CABIN, 1).isEmpty() && hungryYoung(body, y, hat));
+                && hungryYoung(body, y, hat) && hat.places(y, SeatTarget.Kind.CABIN, 1).isEmpty());
         boolean verdictAshore = !saving && LeaveBehind.wantsAshore(body);
         double pull = Math.max(verdictAshore ? num("leave_want", 100) : 0,
                 Math.max(Math.max(Math.max(fed ? 0 : landHunger, toHave ? num("stick_need", 50) : 0), Math.max(heavy ? num("load_need", 70) : 0, tired)),
@@ -731,7 +731,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean heavy = overladen(body, hat);
         boolean headFeed = hat != null && young.stream().anyMatch(y -> y.getVehicle() == body
                 && ParentCarry.hold(body, y) == ParentCarry.Hold.HEAD
-                && hat.places(y, SeatTarget.Kind.CABIN, 1).isEmpty() && hungryYoung(body, y, hat));
+                && hungryYoung(body, y, hat) && hat.places(y, SeatTarget.Kind.CABIN, 1).isEmpty());
         boolean verdictAshore = !saving(AquaticLife.splashing(body)) && LeaveBehind.wantsAshore(body);
         return afloatFacts(regionOrEmpty(hat), stick, young.size(), ashore, birth, heavy, floor(tired) > 0, nightAshore,
                 landFood, headFeed, verdictAshore, headcount.summary());

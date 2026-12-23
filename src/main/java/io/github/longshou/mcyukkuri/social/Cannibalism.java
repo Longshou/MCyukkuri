@@ -154,6 +154,9 @@ public final class Cannibalism extends DriveGoal {
     /** Guard counters: puffs and strikes made, ticks to the next puff, ticks the chase has not closed in, the closest it got, ticks the eater has stayed away fleeing. */
     private int puffs, strikes, puffClock, blocked, awayTicks, witnessTicks;
     private double closest;
+    /** The flank stand a blocked guard chase holds while walking round the corpse/eater (null when chasing the eater straight). */
+    private Vec3 guardFlank;
+    private int flankSide = 1;
     /** Whether the bold guard is in its stand-off (reach, with hysteresis) rather than chasing; set in {@link #strike()}, read there only. */
     private boolean standing;
     /** The smell it is walking out of (null for a leaf swaddle) and how badly it wants out: set at AVOID's start, they set its pace, face and next wait. */
@@ -1227,7 +1230,7 @@ public final class Cannibalism extends DriveGoal {
         }
         guardTravel.stop();
         standing = true;
-        blocked = 0; closest = Double.MAX_VALUE;
+        blocked = 0; closest = Double.MAX_VALUE; guardFlank = null;
         EcologyMovement.halt(entity);
         lastReason = "guard_standoff";
         // The blow itself still needs the real 3D reach (no hysteresis margin) and the eater down, so the standoff's wider hold radius never
@@ -1251,7 +1254,7 @@ public final class Cannibalism extends DriveGoal {
     }
     /** Closing in on the last perceived point of the eater: a chase that gains nothing tries its flank, then puffs fierce, then stops. */
     private void chase(ThreatEvidence.Fix fix, double distance, double reach) {
-        if (distance < closest - .05) { closest = distance; blocked = 0; } else blocked++;
+        if (distance < closest - .05) { closest = distance; blocked = 0; guardFlank = null; } else blocked++;
         // An eater that is visibly fleeing out of sight or away from the body (a starving guard walks slower than a frightened eater runs) is driven off, not unreachable.
         var watched = watchedBody();
         if (blocked >= BLOCKED_STOP) {
@@ -1267,20 +1270,62 @@ public final class Cannibalism extends DriveGoal {
             entity.beat("corpse_guard_puff", "");
             Provocation.puffAt(entity, fix.live());
         }
-        Vec3 goal = fix.at();
-        if (blocked >= FLANK_FROM && blocked < FIERCE_AT) {
-            Vec3 across = goal.subtract(entity.position());
-            if (across.horizontalDistanceSqr() > 1e-6) {
-                Vec3 side = new Vec3(-across.z, 0, across.x).normalize().scale(blocked / 8 % 2 == 0 ? 1.5 : -1.5);
-                Vec3 flank = goal.add(side);
-                if (guardTravel.admits(entity, flank)) goal = flank;
+        Vec3 target = fix.at();
+        if (!fix.perceived() && distance <= reach) { guardTravel.stop(); guardFlank = null; return; }
+        // Keep one flank leg until reached or dropped instead of flipping sides mid-walk (which restarted guard_chase every few ticks).
+        if (guardFlank == null && blocked >= FLANK_FROM && blocked < FIERCE_AT) guardFlank = pickFlank(target, reach);
+        if (guardFlank == null && blocked >= FIERCE_AT) guardFlank = null;
+        if (guardFlank != null) {
+            if (entity.position().distanceToSqr(guardFlank) <= reach * reach) guardFlank = null;
+            else {
+                var res = guardTravel.tick("guard_chase", entity, guardFlank, 1.25, level().getGameTime() + 80,
+                        () -> entity.position().distanceToSqr(target) <= reach * reach || entity.position().distanceToSqr(guardFlank) <= .35 * .35);
+                if (res == IntentRunner.Result.DONE || res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) {
+                    guardFlank = null;
+                    flankSide = -flankSide;
+                }
+                return;
             }
         }
-        if (!fix.perceived() && distance <= reach) { guardTravel.stop(); return; }
-        Vec3 destination = goal;
-        if (!guardTravel.admits(entity, destination)) return;
-        guardTravel.tick("guard_chase", entity, destination, 1.25, level().getGameTime() + 80,
-                () -> entity.position().distanceToSqr(destination) <= reach * reach);
+        // When a corpse sits between guard and eater, SurfaceApproach.stand can snap the eater's point back onto the guard's own feet.
+        // Walk a clear flank around the corpse instead of completing a zero-length walk every tick.
+        var stand = SurfaceApproach.stand(entity, target);
+        if (stand == null || (stand.subtract(entity.position()).horizontalDistance() <= .2 && Math.abs(entity.getY() - stand.y) < .15)) {
+            Vec3 flank = pickFlank(target, reach);
+            if (flank != null) {
+                guardFlank = flank;
+                guardTravel.tick("guard_chase", entity, flank, 1.25, level().getGameTime() + 80,
+                        () -> entity.position().distanceToSqr(target) <= reach * reach || entity.position().distanceToSqr(flank) <= .35 * .35);
+            }
+            return;
+        }
+        if (!guardTravel.admits(entity, target)) return;
+        var res = fix.perceived()
+                ? guardTravel.tickAgainst("guard_chase", entity, target, 1.25, level().getGameTime() + 80,
+                        () -> entity.position().distanceToSqr(target) <= reach * reach, fix.live())
+                : guardTravel.tick("guard_chase", entity, target, 1.25, level().getGameTime() + 80,
+                        () -> entity.position().distanceToSqr(target) <= reach * reach);
+        if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) {
+            Vec3 flank = pickFlank(target, reach);
+            if (flank != null) guardFlank = flank;
+        }
+    }
+    /** A reachable flank beside {@code target} that neither falls back onto the guard's own spot nor sits inside the corpse's clearance box. */
+    @Nullable private Vec3 pickFlank(Vec3 target, double reach) {
+        Vec3 across = target.subtract(entity.position());
+        if (across.horizontalDistanceSqr() <= 1e-6) return null;
+        Vec3 perp = new Vec3(-across.z, 0, across.x).normalize();
+        for (int s : new int[]{flankSide, -flankSide}) {
+            Vec3 raw = target.add(perp.scale(s * 1.5));
+            Vec3 stand = SurfaceApproach.stand(entity, raw);
+            if (stand == null) continue;
+            if (stand.subtract(entity.position()).horizontalDistance() <= .35) continue;
+            if (guardTravel.admits(entity, stand)) {
+                flankSide = s;
+                return stand;
+            }
+        }
+        return null;
     }
     /** What the watch's end says, and how long before the guard looks again; the eater sets its own hesitation from its own fear. */
     private void endGuard() {
@@ -1382,6 +1427,7 @@ public final class Cannibalism extends DriveGoal {
         preyEvidence.clear();
         guardTravel.stop();
         huntTravel.stop();
+        guardFlank = null;
         mode = Mode.NONE; body = null; guardDrop = null; prey = null; eater = null; away = null; avoiding = null; glance = 0; witnessTicks = 0; half = null; refuseEnd = null;
         if (wasRunning) {
             EcologyMovement.halt(entity);

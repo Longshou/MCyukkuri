@@ -81,6 +81,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
 
     private final YukkuriEntity entity;
     private ItemEntity target;
+    private final ItemContact.Stand itemStand = new ItemContact.Stand();
     private BlockPos blockedDropAt;
     /** Where this owner last saw each of its displays: a theft it did not witness shows as a bare place it later looks at. */
     private final KeptLook kept = new KeptLook();
@@ -255,7 +256,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
             double d = entity.distanceToSqr(item);
             if (d >= bestDist) continue;
             if (JunkHeadwear.isItem(item.getItem())) {
-                if (d > 36 || !entity.hasLineOfSight(item) || !SurfaceApproach.canApproach(entity, ItemContact.approach(entity, item.position()))) continue;
+                if (d > 36 || !entity.hasLineOfSight(item) || ItemContact.reachable(entity, item.position()) == null) continue;
             } else if (looking && !Senses.sees(entity, item) || !entity.life().reachable(item.blockPosition(), false)) continue;
             best = item; bestDist = d;
         }
@@ -287,12 +288,12 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
             double d = entity.distanceToSqr(item);
             if (d >= bestDist) continue;
             if (JunkHeadwear.isItem(item.getItem())) {
-                if (d > 36 || !entity.hasLineOfSight(item) || !SurfaceApproach.canApproach(entity, ItemContact.approach(entity, item.position()))) continue;
+                if (d > 36 || !entity.hasLineOfSight(item) || ItemContact.reachable(entity, item.position()) == null) continue;
             } else if (looking && !Senses.sees(entity, item) || !entity.life().reachable(item.blockPosition(), false)) continue;
             best = item; bestDist = d;
         }
         if (best == null) return false;
-        target = best; elapsed = 0;
+        target = best; itemStand.clear(); elapsed = 0;
         announce = looking && treasure(best.getItem()) && !best.getUUID().equals(spotted);
         return true;
     }
@@ -342,7 +343,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
             if (carried().isEmpty()) { stop(); return; }
             GameplayLog.event(entity, "treasure", "picked up drop={} item={} remaining={} holder=mouth", target.getUUID(),
                     carried().getItem(), target.isAlive() ? target.getItem().getCount() : 0);
-            target = null; elapsed = 0;
+            target = null; itemStand.clear(); elapsed = 0;
             entity.expedition().foundTreasure();
             return;
         }
@@ -372,10 +373,11 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
                     mouth.set(Purpose.FIND, stack.split(1));
                     GameplayLog.event(entity, "treasure", "picked up drop={} item={} remaining={} holder=mouth", target.getUUID(), carried().getItem(), stack.getCount());
                     if (stack.isEmpty()) target.discard(); else target.setItem(stack);
-                    target = null; elapsed = 0;
+                    target = null; itemStand.clear(); elapsed = 0;
                     SurfaceApproach.stopWalking(entity);
                 } else {
-                    var stand = ItemContact.approach(entity, target.position());
+                    var stand = itemStand.by(entity, target.position());
+                    if (stand == null) { stop(); return; }
                     SurfaceApproach.walk(entity, stand, 1);
                     if (SurfaceApproach.lastResult(entity, stand) == SurfaceApproach.Result.BLOCKED) stop();
                 }
@@ -397,8 +399,8 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
                 if (started) picking = true; else stop();
                 return;
             }
-            var stand = ItemContact.approach(entity, target.position());
-            if (SurfaceApproach.walkResult(entity, stand, null, 1.0) == SurfaceApproach.Result.BLOCKED) stop();
+            var stand = itemStand.by(entity, target.position());
+            if (stand == null || SurfaceApproach.walkResult(entity, stand, null, 1.0) == SurfaceApproach.Result.BLOCKED) stop();
             return;
         }
         if (JunkHeadwear.isItem(carried)) {
@@ -549,7 +551,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         placeAction = null;
         spot = null; aim = null; standIdx = 0;
         releaseFind();
-        target = null; elapsed = 0; SurfaceApproach.stopWalking(entity);
+        target = null; itemStand.clear(); elapsed = 0; SurfaceApproach.stopWalking(entity);
     }
 
     private void releaseFind() {
@@ -665,7 +667,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         var tag = new CompoundTag(); tag.putInt("Cooldown", cooldown); return tag;
     }
     public void load(CompoundTag tag) {
-        target = null; blockedDropAt = null; kept.clear(); listedAt = NEVER; listed = List.of();
+        target = null; itemStand.clear(); blockedDropAt = null; kept.clear(); listedAt = NEVER; listed = List.of();
         cooldown = Math.clamp(tag.getInt("Cooldown"), 0, 24000);
     }
 }

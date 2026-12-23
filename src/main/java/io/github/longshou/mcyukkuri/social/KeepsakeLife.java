@@ -83,6 +83,7 @@ public final class KeepsakeLife implements MotorOwner {
     private final YukkuriEntity entity;
     private Phase phase = Phase.IDLE;
     private PlacedDollEntity target;
+    private final ItemContact.Stand itemStand = new ItemContact.Stand();
     private DropSpot dropSpot;
     private PlaceMouthItem placeAction;
     private BlockPos blockedDropAt;
@@ -327,7 +328,7 @@ public final class KeepsakeLife implements MotorOwner {
                         && !Keepsakes.isWithSomeone(level(), doll, entity)
                         && doll.position().distanceTo(bed.centre()) <= maxCarry
                         && (ContactGeometry.inMouthReach(entity, doll)
-                            || SurfaceApproach.canApproach(entity, ItemContact.approach(entity, doll.position()))))
+                            || ItemContact.reachable(entity, doll.position()) != null))
                 .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
         if (best == null) return false;
         if (entity.getRandom().nextDouble() >= chance) return false;
@@ -339,6 +340,7 @@ public final class KeepsakeLife implements MotorOwner {
         }
 
         target = best;
+        itemStand.clear();
         dropSpot = spot;
         phase = Phase.CARRY_OFF;
         elapsed = 0;
@@ -596,8 +598,8 @@ public final class KeepsakeLife implements MotorOwner {
             if (started) picking = true; else stop();
             return;
         }
-        Vec3 approach = ItemContact.approach(entity, item.position());
-        if (SurfaceApproach.walkResult(entity, approach, null, 1.0) == SurfaceApproach.Result.BLOCKED) stop();
+        Vec3 approach = itemStand.by(entity, item.position());
+        if (approach == null || SurfaceApproach.walkResult(entity, approach, null, 1.0) == SurfaceApproach.Result.BLOCKED) stop();
     }
 
     /** The doll has changed holders: the victim's shared theft aftermath, then the taker's own smug beat as it walks off. */
@@ -773,8 +775,8 @@ public final class KeepsakeLife implements MotorOwner {
             }
             return;
         }
-        Vec3 approach = ItemContact.approach(entity, target.position());
-        var result = SurfaceApproach.walkResult(entity, approach, null, 1.0);
+        Vec3 approach = itemStand.by(entity, target.position());
+        var result = approach == null ? SurfaceApproach.Result.BLOCKED : SurfaceApproach.walkResult(entity, approach, null, 1.0);
         if (result == SurfaceApproach.Result.BLOCKED) {
             cooldown = REFUSED_COOLDOWN;
             stop();
@@ -1006,6 +1008,7 @@ public final class KeepsakeLife implements MotorOwner {
         }
         phase = Phase.IDLE;
         target = null;
+        itemStand.clear();
         dropSpot = null;
         elapsed = 0;
         noticeTicks = 0;

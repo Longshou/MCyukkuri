@@ -70,12 +70,18 @@ public final class HullSurface implements HatSurface {
     }
     /** {@link #room} with the captain's envelope and the other riders' hats read once for the whole search. */
     @Override public Predicate<Vec3> roomAt(PlacedHatEntity hat, YukkuriEntity body) {
+        var profile = hat.profile();
+        double unit = hat.unit();
+        return roomAt(hat, body, profile, unit, body.getBbHeight() / unit);
+    }
+    private static Predicate<Vec3> roomAt(PlacedHatEntity hat, YukkuriEntity body, HullProfile profile, double unit, double tall) {
         float yaw = Floor.yaw(hat, body);
-        double tall = body.getBbHeight() / hat.frame().unit();
         boolean owner = body.getUUID().equals(hat.ownerYukkuri());
         var around = owner ? null : roomAround(hat, body);
+        double floorMargin = Occupancy.MARGIN / unit;
         return local -> hat.shapedRoom(body, local, local.y + tall, yaw)
-                && (owner || !hat.insideFloor(body, local) || around.clear(hatDisc(hat, body, local)));
+                && (owner || !(profile.inOpening(local.x, local.z) && local.y - profile.floor() <= floorMargin)
+                        || around.clear(hatDisc(hat, body, local)));
     }
     @Override public boolean stepRoom(PlacedHatEntity hat, YukkuriEntity body, Vec3 from, Vec3 to) {
         if (!hat.shapedRoom(body, to, to.y + body.getBbHeight() / hat.unit(), Floor.yaw(hat, body))) return false;
@@ -170,20 +176,29 @@ public final class HullSurface implements HatSurface {
             anchor = anchor.add(new Vec(x * reach, 0, z * reach));
         }
         double range = HullBounds.MOUTH / HullBounds.UNIT + anchor.hlen();
-        var room = roomAt(hat, body);
+        var profile = hat.profile();
+        double unit = hat.unit();
+        double floorY = profile.floor();
+        double margin = Occupancy.MARGIN / unit;
+        double gap = hat.roomGap();
+        double width = body.getBbWidth() / unit, tall = body.getBbHeight() / unit;
+        var baseFootprint = BodyFootprint.of(body.assetId(), width, tall, 0);
+        var turnEnvelope = BodyFootprint.envelope(body.assetId(), width, tall, 0);
+        var room = roomAt(hat, body, profile, unit, tall);
         // A place is one the rider can also turn round on and so leave: its hair, swept round, stays off the wall (PlacedHatEntity.turnable).
         var turnless = new int[1];
         var candidates = FloorSearch.spots((x,z,fp) -> {
-                    if (!hat.profile().inOpening(x,z)) return Double.NaN;
-                    double y = hat.profile().support(x,z,fp);
+                    if (!profile.inOpening(x,z)) return Double.NaN;
+                    double y = profile.support(x,z,fp);
+                    if (!Double.isFinite(y) || y - floorY > margin) return Double.NaN;
                     var at = new Vec3(x, y, z);
-                    if (!hat.insideFloor(at) || !room.test(at)) return Double.NaN;
-                    if (hat.turnable(at, body)) return y;
+                    if (!room.test(at)) return Double.NaN;
+                    if (profile.turnable(x, z, baseFootprint, turnEnvelope, margin)) return y;
                     turnless[0]++;
                     return Double.NaN;
                 },
-                hat.profile().floor(), Occupancy.MARGIN / hat.unit(), shape, Floor.others(hat, body), anchor,
-                range, true, hat.roomGap(), limit);
+                floorY, margin, shape, Floor.others(hat, body), anchor,
+                range, true, gap, limit);
         for (var p : candidates) {
             var target = new SeatTarget(hat, Floor.point(p));
             if (!out.contains(target)) out.add(target);

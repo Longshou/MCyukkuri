@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.PoopBlockEntity;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -57,6 +58,7 @@ public final class PitSlave {
     private final Set<BlockPos> rejectedHeaps = new HashSet<>();
     private int ticks;
     private final GoTo.Travel walk = new GoTo.Travel(), stayWalk = new GoTo.Travel(), mealWalk = new GoTo.Travel();
+    private double bestReturnDistSq = Double.POSITIVE_INFINITY;
     private BlockPos stayCell;
     private String mode = "";
     private record MealChoice(BlockPos cell, Vec3 stand, boolean ground) {}
@@ -138,9 +140,9 @@ public final class PitSlave {
             }
         }
         if (!inPit) {
-            var nearest = nearestCell();
-            out.add(Desire.offer("pit", "return", nearest, RETURN_DESIRE, 0, Tier.ORDINARY,
-                    () -> List.of(entity.blockPosition(), nearest), () -> "return=" + nearest));
+            var target = returnCell();
+            out.add(Desire.offer("pit", "return", target, RETURN_DESIRE, 0, Tier.ORDINARY,
+                    () -> List.of(entity.blockPosition(), target), () -> "return=" + target));
         } else {
             out.add(Desire.offer("pit", "stay", null, STAY_DESIRE, 0, Tier.ORDINARY,
                     () -> List.of(entity.blockPosition(), cells.size()), () -> "phase=" + phase));
@@ -178,10 +180,11 @@ public final class PitSlave {
             }
             case "return" -> {
                 if (inPit(entity.blockPosition())) return false;
-                var nearest = nearestCell();
-                mode = intent; phase = Phase.RETURN; destination = nearest; walk.stop();
+                var target = offer.desire().target() instanceof BlockPos pos && cells.contains(pos) ? pos : returnCell();
+                mode = intent; phase = Phase.RETURN; destination = target; walk.stop();
+                bestReturnDistSq = target.distSqr(entity.blockPosition());
                 GameplayLog.limited(entity, "settlement", "pit_return", 600, "pit slave return start pit={} distance={} cause=outside_pit nutrition={}", () -> new Object[]{
-                        nearest, String.format("%.1f", Math.sqrt(nearest.distSqr(entity.blockPosition()))), entity.life().nutrition()});
+                        target, String.format("%.1f", Math.sqrt(bestReturnDistSq)), entity.life().nutrition()});
                 return true;
             }
             case "stay" -> {
@@ -233,10 +236,15 @@ public final class PitSlave {
     }
 
     private ExecutorGate.Step returnToPit() {
-        if (destination == null) destination = nearestCell();
+        if (destination == null) destination = returnCell();
         var stand = Vec3.atBottomCenterOf(destination);
-        var result = walk.tick("pit_return", entity, stand, 1.0, level().getGameTime() + 600, () -> entity.distanceToSqr(stand) < 1);
+        double distSq = entity.distanceToSqr(stand);
+        boolean progressed = distSq < bestReturnDistSq - .25;
+        if (progressed) bestReturnDistSq = distSq;
+        long budget = Math.clamp((long)(Math.sqrt(distSq) / Math.max(.01, BodyAbility.of(entity).walkSpeed()) * 2) + 200, 600, 2400);
+        var result = walk.tick("pit_return", entity, stand, 1.0, level().getGameTime() + budget, () -> entity.distanceToSqr(stand) < 1);
         if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) {
+            if (progressed) return ExecutorGate.Step.DONE;
             retryAt = level().getGameTime() + RETRY_TICKS;
             GameplayLog.limited(entity, "settlement", "pit_return_failed", 600, "pit slave return failed reason=no_path pit={} distance={}", () -> new Object[]{
                     destination, String.format("%.1f", Math.sqrt(destination.distSqr(entity.blockPosition())))});
@@ -247,6 +255,15 @@ public final class PitSlave {
     private BlockPos nearestCell() {
         var here = entity.blockPosition();
         return cells.stream().min(Comparator.comparingDouble(c -> c.distSqr(here))).orElseThrow();
+    }
+    /** Nearest pit cell with an admitted path right now, falling back to {@link #nearestCell()} when none is reachable. */
+    private BlockPos returnCell() {
+        var here = entity.blockPosition();
+        var sorted = cells.stream().sorted(Comparator.comparingDouble(c -> c.distSqr(here))).toList();
+        for (var cell : sorted) {
+            if (walk.admits(entity, Vec3.atBottomCenterOf(cell))) return cell;
+        }
+        return sorted.getFirst();
     }
 
     private ExecutorGate.Step stepEat() {
