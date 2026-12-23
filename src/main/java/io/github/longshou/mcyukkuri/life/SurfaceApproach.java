@@ -1253,6 +1253,11 @@ public final class SurfaceApproach {
             haltInput(actor);current.target=null;current.lastStep=null;
             return observed(actor,Result.ARRIVED);
         }
+        if(!retreat&&navigation instanceof YukkuriGroundNavigation refused){
+            if(refused.declineIfRefused(destination))return blocked(actor,"given_up",false);
+            // Blocker moved, left, or died: reopen immediately instead of waiting out the stale retry window.
+            if("given_up".equals(current.why)){current.retryAt=0;current.why=null;}
+        }
         var active=current.target==null?null:navigation.getPath();
         boolean completed=active!=null&&active.isDone()&&active.canReach()&&current.target.equals(active.getTarget());
         boolean ready=!(navigation instanceof YukkuriGroundNavigation ground)||ground.canPlanApproach();

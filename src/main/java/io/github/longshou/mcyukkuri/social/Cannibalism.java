@@ -198,9 +198,21 @@ public final class Cannibalism extends DriveGoal {
         double width = half == null ? body.getBbWidth() : body.getBbWidth() / RemainsCause.SPLIT_WIDTH_SCALE;
         return CARRION_CONTACT_BASE + width * width;
     }
-    private SurfaceApproach.Result approachBody() { return approachBody(1); }
     private SurfaceApproach.Result approachBody(double speed) {
         return half == null ? EcologyMovement.approachResult(entity, body, speed) : SurfaceApproach.walkResult(entity, body.halfCentre(half), null, speed);
+    }
+    private boolean walkRefused(Vec3 target) {
+        return entity.getNavigation() instanceof io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation g && g.refuses(target);
+    }
+    private boolean approachOrFail(double speed) {
+        var move = approachBody(speed);
+        if (move == SurfaceApproach.Result.ARRIVED) return true;
+        if (move == SurfaceApproach.Result.BLOCKED) {
+            Vec3 target = half == null ? body.position() : body.halfCentre(half);
+            lastReason = "given_up".equals(SurfaceApproach.why(entity, target)) ? "approach_given_up" : "approach_blocked";
+            failed = true;
+        } else lastReason = "approaching_contact";
+        return false;
     }
     public boolean active() { return mode != Mode.NONE; }
     /** Status observation: what it is doing and why not. */
@@ -568,7 +580,7 @@ public final class Cannibalism extends DriveGoal {
                 double peakExcess = stench == null ? 0 : stench.excess(meal.position());
                 boolean blockedByStench = meal.getUUID().equals(stenchRefusedBody)
                         && !CannibalDrive.stenchRetryAllowed(stenchRefusedNutrition, nutrition, stenchRefusedPeakExcess, peakExcess);
-                if (!blockedByStench) {
+                if (!blockedByStench && !walkRefused(meal.position())) {
                     var drive = carrionDrive(meal, guardFear(meal), excess);
                     logDecision("carrion", meal, drive, true);
                     if (drive.willing()) out.add(want(CARRION, meal.getUUID(), drive.strength(), Tier.ORDINARY, meal.getUUID(), nutritionBand()));
@@ -952,7 +964,7 @@ public final class Cannibalism extends DriveGoal {
                         body.getUUID(), entity.position().distanceTo(body.position()), excess, desire, flinchTicks, face, Performances.clip("sad.carrion_flinch", facts));
                 return;
             }
-            if (approachBody(CannibalDrive.approachSpeed(desire)) != SurfaceApproach.Result.ARRIVED) lastReason = "approaching_contact";
+            approachOrFail(CannibalDrive.approachSpeed(desire));
             return;
         }
         EcologyMovement.halt(entity);
@@ -991,7 +1003,7 @@ public final class Cannibalism extends DriveGoal {
         // The half it was eating is empty: the next mouthful comes from the other (no bite ever spills across).
         if (half != null && CorpseFood.half(body.data(), half) <= 0) half = pickHalf(body);
         if (bodyDistanceSq() > bodyReachSq()) {
-            if (approachBody() != SurfaceApproach.Result.ARRIVED) lastReason = "approaching_contact";
+            approachOrFail(1);
             return;
         }
         EcologyMovement.halt(entity);
@@ -1089,7 +1101,7 @@ public final class Cannibalism extends DriveGoal {
     private void refuse() {
         entity.getLookControl().setLookAt(body, 30, 30);
         if (bodyDistanceSq() > bodyReachSq()) {
-            if (approachBody() != SurfaceApproach.Result.ARRIVED) lastReason = "approaching_contact";
+            approachOrFail(1);
             return;
         }
         EcologyMovement.halt(entity);

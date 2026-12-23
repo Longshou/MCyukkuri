@@ -778,9 +778,11 @@ public final class DailyLife {
      * One motor turn of the whole body toward {@code other}: the look control only tilts the head, so a body left facing away
      * answers with its back to the one it answers. Requested once per missing facing, at the ability's turn rate.
      */
-    private boolean turnToFace(Entity other) {
+    private boolean turnToFace(Entity other) { return turnToFace(other, Face.FACE_ARRIVED); }
+    /** Wait/hold variant: re-aims only past {@code tolerance} (e.g. {@link RumpDance#REAIM}) so a passing peer does not trigger micro-turns. */
+    private boolean turnToFace(Entity other, double tolerance) {
         float yaw = SurfaceApproach.yaw(entity.position(), other.position());
-        if (Math.abs(Mth.wrapDegrees(yaw - entity.yBodyRot)) <= Face.FACE_ARRIVED) return true;
+        if (Math.abs(Mth.wrapDegrees(yaw - entity.yBodyRot)) <= tolerance) return true;
         if (entity.motor().current() instanceof Face) return false;
         GameplayLog.limited(entity, "daily", "greet_face." + other.getUUID(), 200,
                 "greet face turn to={} yaw={} bodyYaw={}", () -> new Object[]{other.getUUID(), Math.round(yaw * 10) / 10.0,
@@ -846,7 +848,7 @@ public final class DailyLife {
     }
 
     private void greetPeer(Session current, YukkuriEntity peer, String greeting, boolean onlyGreeting) {
-        if (current.leader != entity) { SurfaceApproach.halt(entity); turnToFace(peer); return; }
+        if (current.leader != entity) { SurfaceApproach.halt(entity); entity.getLookControl().setLookAt(peer, 30, 30); turnToFace(peer, RumpDance.REAIM); return; }
         var arrival = GreetingStance.approach(entity, peer, NUZZLE_WALK_SPEED, LEAN);
         if (arrival == SurfaceApproach.Result.BLOCKED) {
             if (onlyGreeting) stop();
@@ -875,7 +877,8 @@ public final class DailyLife {
         var peer = (YukkuriEntity)current.companion;
         if (current.greetHold > 0) {
             SurfaceApproach.halt(entity);
-            turnToFace(other);
+            entity.getLookControl().setLookAt(other, 30, 30);
+            turnToFace(other, RumpDance.REAIM);
             if (lead) current.greetHold--;
             else if (current.greetHold == ClipMarkers.of("greet").length()
                     && GreetingStance.inReach(entity, other, LEAN))
@@ -965,7 +968,8 @@ public final class DailyLife {
             if (current.invitationOpen()) {
                 current.elapsed++;
                 SurfaceApproach.halt(entity);
-                turnToFace(current.companion);
+                entity.getLookControl().setLookAt(current.companion, 30, 30);
+                turnToFace(current.companion, RumpDance.REAIM);
                 return;
             }
             current.unanswered();

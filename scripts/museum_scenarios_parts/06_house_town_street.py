@@ -514,21 +514,54 @@ for _tick in range(100, 6400, 20):
         (_tick + 4, 'execute if score #rule_scold museum matches 28.. run yukkuri scenario tool_operator leave')]
 _rule_songs.append((6450, 'yukkuri scenario tool_operator leave'))
 
+def _song_hold_verify(window):
+    tempted = re.search(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*tempted rule=no_singing [^\n]* choice=HOLD watched=true', window)
+    if not tempted:
+        return 'Missing tempted rule=no_singing choice=HOLD watched=true while the owner stands in front'
+    pet = tempted[1]
+    react = re.search(rf'\[rules\][^\n]*uuid={pet} t=(\d+) [^\n]*hold reaction rule=no_singing beat=(hold_\S+) face=(\S+) line=(rule_hold(?:_song)?) shown=true', window)
+    if not react:
+        return f'Missing shown hold reaction for {pet}'
+    if react[3] in _PLEASED_OR_POUTING:
+        return f'Hold reaction showed wrong face {react[3]} (beat={react[2]})'
+    speech = re.search(rf'\[rules\][^\n]*uuid={pet} t=\d+ [^\n]*hold speech rule=no_singing beat={react[2]} event=\S+ spoken=true', window)
+    if not speech:
+        return f'Hold restraint line was not spoken for {pet} (beat={react[2]})'
+    return None
+
+
+_rule_hold_cmds = _rule_owner(3) + [(100, f'data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100')]
+for _tick in range(120, 1400, 20):
+    _rule_hold_cmds.append((_tick, f'data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'))
+_rule_hold_cmds.append((1550, 'yukkuri scenario tool_operator leave'))
+
 for _sid, _title, _hint, _control in (
         ('rule_song_hold', '禁止唱歌：想唱又憋回去', '在互动轮盘中心的档案窗家规页勾选「不准唱歌」，面对灵梦，看它露出忍住的表情并乖乖自言自语憋回去。', 95),
         ('rule_song_sneak', '禁止唱歌：主人不在偷偷唱', '勾选「不准唱歌」，离开院子。听到歌时先绕到灵梦背后听着：它没看见你，不知道自己露馅，会照常唱下去；等你走到它面前被它看见，它才会立刻停歌惊住，随后小声辩嘟、绷着脸认错发抖，等你发落。旁观的大胆魔理沙看见同伴被抓挨训也会咽口水老实下来，小幅提升服从度与恐惧。', 20)):
     _extra_actors = ([yk('marisa', -2, 1, 'rule_bystander', label='旁观的大胆同伴', boldness=80, self_control=35,
                          nutrition=85, extra='YukkuriDailyLife:{Boredom:0,Cooldown:2400}'),
                       *own('rule_bystander'), home('rule_bystander', -2, 1)] if _sid == 'rule_song_sneak' else [])
+    _hold_smoke = dict(
+        ticks=1600, commands=_rule_hold_cmds, verify=_song_hold_verify,
+        expect=[r'\[rules\][^\n]*tempted rule=no_singing [^\n]*choice=HOLD watched=true',
+                r'\[rules\][^\n]*held rule=no_singing\b',
+                r'\[rules\][^\n]*hold reaction rule=no_singing beat=hold_\S+ face=\S+ line=rule_hold(?:_song)? shown=true',
+                r'\[rules\][^\n]*hold speech rule=no_singing beat=hold_\S+ event=\S+ spoken=true'],
+        forbid=[r'\[rules\][^\n]*breach rule=no_singing\b',
+                r'\[rules\][^\n]*muffled (?:hum|note)\b',
+                r'\[daily\][^\n]*session started kind=SING\b',
+                r'\[home-claim\][^\n]*territory (?:offended|warn|puff) target=2d4c7192-2a6d-4da4-9f94-c82721b9de87'])
+    _sneak_smoke = dict(
+        ticks=6500, commands=_rule_songs, verify=_song_discipline, verify_trace=True,
+        forbid=[r'\[rules\][^\n]*caught rule=no_singing evidence=confession', r'penance abandoned',
+                r'\[home-claim\][^\n]*territory (?:offended|warn|puff) target=2d4c7192-2a6d-4da4-9f94-c82721b9de87'],
+        expect=[r'\[rules\][^\n]*breach rule=no_singing watched=false', r'\[rules\][^\n]*owner evidence kind=HEARD_ACT rule=no_singing',
+                r'\[rules\][^\n]*caught rule=no_singing evidence=sight'])
     add(_sid, 'town', _title, _title, _hint, '约 1～3 分钟', [
         *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, self_control=_control, boldness=85,
                           extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
         *own('rule_pet'), home('rule_pet', 0, -4), *_extra_actors], env=DAY, vantage=(0, 4),
-        smoke=dict(ticks=6500, commands=_rule_songs, verify=_song_discipline, verify_trace=True, forbid=[r'\[rules\][^\n]*caught rule=no_singing evidence=confession', r'penance abandoned',
-                           r'\[home-claim\][^\n]*territory (?:offended|warn|puff) target=2d4c7192-2a6d-4da4-9f94-c82721b9de87'],
-                   expect=[r'\[rules\][^\n]*breach rule=no_singing watched=false', r'\[rules\][^\n]*owner evidence kind=HEARD_ACT rule=no_singing',
-                           r'\[rules\][^\n]*caught rule=no_singing evidence=sight'])
-        if _sid == 'rule_song_sneak' else None)
+        smoke=_sneak_smoke if _sid == 'rule_song_sneak' else _hold_smoke)
 
 def _behind_sneak_verify(window):
     saw = re.search(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*owner evidence kind=SAW_SECRET_ACT rule=no_singing', window)

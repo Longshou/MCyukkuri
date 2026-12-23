@@ -251,14 +251,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private boolean moveTo(Path requested,double speed,boolean retreat,Vec3 errand){
         refusedStart=false;
         if(requested==null){stop();return false;}
-        if(!retreat&&declines(errand!=null?errand:requested.getTarget().getCenter())){
-            stop();refusedStart=true;
-            // Said once per given-up walk: the owning goal asks again every few ticks while the same blocker stays.
-            if(!declinedTold)GameplayLog.event(mob,"move","walk refused target={} reason=given_up blocker=#{} at={}",
-                    GameplayLog.at(declined.errand()),declined.blocker(),GameplayLog.at(declined.at()));
-            declinedTold=true;
-            return false;
-        }
+        if(!retreat&&declineIfRefused(errand!=null?errand:requested.getTarget().getCenter()))return false;
         if(!entityMove&&level.getGameTime()-goalTick>2)contactPeer=null;
         retreating=retreat;
         var planned=queries.get(requested);
@@ -738,6 +731,17 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
      * walk). A walk to another place goes without lifting the refusal, so coming back to the refused target is still refused.
      */
     public boolean refuses(Vec3 walk) { return declines(walk); }
+    /** Same refusal check as {@link #moveTo}, logging once per given-up walk so callers never steer straight in or replan. */
+    public boolean declineIfRefused(Vec3 walk) {
+        if (!declines(walk)) return false;
+        stop();
+        refusedStart = true;
+        // Said once per given-up walk: the owning goal asks again every few ticks while the same blocker stays.
+        if (!declinedTold) GameplayLog.event(mob, "move", "walk refused target={} reason=given_up blocker=#{} at={}",
+                GameplayLog.at(declined.errand()), declined.blocker(), GameplayLog.at(declined.at()));
+        declinedTold = true;
+        return true;
+    }
     private boolean declines(Vec3 walk) {
         var d = declined;
         if (d == null) return false;
