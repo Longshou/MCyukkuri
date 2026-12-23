@@ -129,7 +129,7 @@ def _mold_family(sid, keep):
         give=['mcyukkuri:mold_remover'], env={'time': 'night'} if keep else DAY, spot='family',
         vantage=(0, -1, 180, 24, 0) if keep else (0, 8, 180, 8),
         reads=[('读全家身体与住所', 'yukkuri status @e[tag=scn,distance=..48] raw')],
-        smoke=dict(ticks=40 + last_dawn + 200 if keep else 1400, expect=expect, forbid=forbid))
+        smoke=dict(ticks=40 + last_dawn + 600 if keep else 1400, expect=expect, forbid=forbid))
 
     if keep:
         def verify_nights(window, trace):
@@ -193,11 +193,12 @@ def _mold_family(sid, keep):
                     infected.add(who)
             if infected != family.keys():
                 return 'Missing contact infection by second dawn: ' + ', '.join(sorted(family.keys() - infected))
-        # Dig one edge after the family's second dawn. Check the core and both real drops before a resident can collect them.
+        # Those who caught the mould in the second night speak of it one after another once they are up, the mother first. Then dig one edge
+        # of the nest, and check the core and both real drops before a resident can collect them.
         smoke = S[-1].smoke
         smoke.update(verify_trace=True, verify=verify_nights, commands=[
-            (5000, 'setblock ~1 ~-1 ~-4 minecraft:air'),
-            (5001, 'execute if block ~ ~ ~-1 mcyukkuri:forest_burrow unless data block ~ ~ ~-1 LargeBeds[0] '
+            (5400, 'setblock ~1 ~-1 ~-4 minecraft:air'),
+            (5401, 'execute if block ~ ~ ~-1 mcyukkuri:forest_burrow unless data block ~ ~ ~-1 LargeBeds[0] '
                    'unless data block ~ ~ ~-1 Residents[{Bed:0}] positioned ~0.5 ~ ~-2.5 '
                    'if entity @e[type=item,distance=..2,nbt={Item:{id:"minecraft:oak_leaves",count:1}}] '
                    'if entity @e[type=item,distance=..2,nbt={Item:{id:"minecraft:short_grass",count:1}}] '
