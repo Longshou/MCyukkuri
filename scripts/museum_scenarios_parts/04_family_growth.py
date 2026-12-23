@@ -62,10 +62,9 @@ def _birth_family_ring(sid, far):
     bf = {k: uid(key, k) for k in ('mother', 'father', 'warm', 'cold', 'far')}
     mother_kin = f'Mother:{uuid_nbt(bf["mother"])},Father:{uuid_nbt(bf["father"])}'
     title = '母油临产，全家按亲疏围上来' + ('' if far else '（孩子都在身边）')
-    text = ('灵梦母油在软垫窝临产，灵梦父油没有帽子、不接生。听见她生产的家人按各自亲疏走来：亲近黏人的孩子和父油贴近围一圈（亲近的离得近），冷淡的孩子留在原地；'
-            + ('最远处还有一个黏人的孩子：它走失在外，父油先去找它（找人先于围圈），找回再看；父油看见孩子在母油身边就安心，没看见它回去时仍可能去旧地点找。' if far else
-               '所有孩子都在母油身边，没有走失的：父油直接站进圈里（围圈先于窝边的筑巢等日常）。')
-            + '圈子留出她的出口。新生儿落地后各按性情反应（欢喜、好奇、吃醋或无动于衷）。读日志 [family] birth attendance 看谁来、站多近、怎么迎接。')
+    text = ('棚下大窝里的灵梦母油快生了。家人听见动静，自己走过来：黏她的孩子和父油贴近围成一圈，盯着她等；冷淡的孩子留在原地，不凑过来。'
+            + ('右边远处还有一只走散的黏人孩子，父油可能先去把它找回来，再一起等。' if far else '')
+            + '孩子落地后，围着的家人各按性情迎接：欢喜、好奇、吃醋，或者没什么反应。')
 
     def verify(log):
         # The mate attends above habitat upkeep (goal priority 3); only a young that is really lost is searched for first, and nobody
@@ -137,7 +136,7 @@ def _birth_family_ring(sid, far):
         if not lines('father', 'birth attendance begun ') and not (far and lines('father', 'family search started ')):
             return 'the father neither attended nor searched for the missing young'
 
-    add(sid, 'family', title, title, text, '约 1–2 分钟临产，之后看迎接', [
+    add(sid, 'family', title, title, text, '约 1 分钟后家人围上来，再过十几秒孩子落地', [
             *shed(8, 0, half=4), *large_nest(8, 0, 'mcyukkuri:large_yukkuri_nest'),
             yk_on_nest('reimu', 8, 0, 'mother', large=True, uuid=bf['mother'], yaw=-90, lead=True, **pair_ready()),
             yk('reimu', 4, 1, 'father', uuid=bf['father'], yaw=-90, **pair_ready()),
@@ -359,8 +358,8 @@ def _family_pane_verify(log):
 
 
 add('family_search', 'family', '走散亲子：绕墙重逢', '走散亲子：绕墙重逢',
-    '亲油上次在石墙南端看见子油。子油走到墙后，亲油朝记得的位置呼唤；隔墙听不见时，亲油也能绕过去看见孩子，走近重逢后恢复自由活动。',
-    '约 20–60 秒', [
+    '左边的亲油找不到孩子了：孩子就在石墙右边的夹道里，隔着墙互相看不见。亲油一路呼唤，朝最后看见它的地方找，绕过墙头看见孩子，走近重逢。',
+    '约 10 秒开始呼唤，半分钟左右重逢', [
         yk('reimu', -15, -4, 'search_parent', uuid=_fs['parent'], label='寻子亲油·友善95', friendliness=95, lead=True,
            extra=_fs_sighting, **pair_ready()),
         yk('reimu', 4, -5, 'search_child', uuid=_fs['child'], stage='child', label='走散子油', boldness=40,
@@ -371,7 +370,7 @@ add('family_search', 'family', '走散亲子：绕墙重逢', '走散亲子：�
         box(1, 0, -12, 6, 1, -12, 'minecraft:stone_bricks'),
         box(6, 0, -11, 6, 1, 11, 'minecraft:stone_bricks'),
         box(0, 0, 12, 6, 0, 12, 'minecraft:oak_fence')],
-    env=DAY, spot='hurt_kin', vantage=(0, 14),
+    env=DAY, spot='hurt_kin', vantage=(1, 16, 180, 12),   # from the lane's open end: the mother, the child and where they meet
     # The calls: once following the warm parent (in front of her face while she calls), once following the north child.
     capture=dict(shots=(1, 40, 600), sequences=((100, 340, 3),), observe=False,
                  views={'parent': dict(follow=f'@e[tag={tag("search_parent")},limit=1]', offset=(0, .9, 2.4), criteria='亲油的呼唤、伸长身体和左右张望能看清；不要求这一机位同时看见远处孩子。'),
@@ -534,8 +533,8 @@ def _nest_overflow_verify(log):
 
 
 add('nest_overflow', 'family', '大家庭大窝坐满，多出的成员睡在窝边', '大家庭大窝溢出睡窝边',
-    '1.2 倍亲油与伴侣加四只赤油共用一只大窝（顶棚下）：先占到垫面的成员进窝睡，大窝坐满后多出的家庭成员不再被拒住址或游荡触发驱赶，而是保留家址并走到棚下大窝边缘外干燥空地睡到天亮（日志 overflow=true、nest overflow sleep、cause=rested_dawn）',
-    '整夜约2分钟，天亮后自动醒', [*shed(0, 0, half=4), *large_nest(0, 0, 'mcyukkuri:large_yukkuri_nest'),
+    '夜里，一对亲油带着四只赤油回棚下的大窝睡觉。窝里挤不下全家：先到的睡进窝，多出来的不闹也不走，挨着窝边在棚下躺倒，一起睡到天亮。',
+    '几秒内就睡下；整夜约 2 分钟，天亮自己醒', [*shed(0, 0, half=4), *large_nest(0, 0, 'mcyukkuri:large_yukkuri_nest'),
     yk('reimu', -1, -.5, 'mother', uuid=_overflow_ids['mother'], adult_scale=1.2, energy=100, nutrition=100, rest_wait=60, lead=True),
     yk('marisa', 2, 2, 'father', uuid=_overflow_ids['father'], adult_scale=1.0, energy=100, nutrition=100, rest_wait=60),
     f'yukkuri scenario bond {sel("mother")} {sel("father")}',

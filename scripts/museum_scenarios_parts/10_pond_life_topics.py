@@ -1249,9 +1249,9 @@ def _kid_sails_independent(window):
 
 
 pond('kid_sails_independent', '独立的子油自己出航，没离巢的仍跟着家', '独立的子油自己出航，没离巢的仍跟着家',
-     '岸上的亲油带着两只会操帽的子油：一只已经离巢独立（存档里写着独立），一只没有。独立的那只按成体那样自己放帽出航、自己决定去留，不再跟着亲油选并行或挤上船；'
-     '没离巢的那只仍是家里的孩子，跟着亲油出航。两只都有帽子和木棍',
-     '约 2–4 分钟（可倍速）',
+     '岸上的亲油带着两只会划船的子油，名牌写着谁是谁。「已独立」的那只已经离家：自己把帽子放上水、自己划走，想去哪去哪。'
+     '「没离巢」的那只还是家里的孩子：跟着亲油一起出航。',
+     '几秒后开始下水，前两分钟看点最多',
      [*_sailing_family('kid_sails_independent', (('没离巢', 'dep', dict(boldness=90, attachment=10)),
                                                   ('已独立', 'ind', dict(boldness=70, attachment=30, extra='YukkuriIndependence:{Independent:1b}'))))],
      vantage=(bank_dx(0) - 2, 1, -90, 18),
