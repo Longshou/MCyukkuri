@@ -66,7 +66,8 @@ public final class RoamingGoal extends Goal {
     /** The nearest unweaned young this parent's own stroll orbits instead of the home stand, else null (see {@code FamilyLife.tendsUnweaned}). */
     private BlockPos nurseAnchor;
     private int radius, homeRadius, elapsed, drawRadius;
-    private long nextWalk, nextPlaza, nextPlayground, nextPlazaNotice;
+    /** {@code nextWalk}: no stroll of any kind before it. {@code nextIdle}: the rest after a plain stroll, which only the next plain one waits for. */
+    private long nextWalk, nextIdle, nextPlaza, nextPlayground, nextPlazaNotice;
     private TownMarkers.BadgePlaza plaza;
     private PlayBlockEntity playground;
     private int plazaPause;
@@ -76,8 +77,8 @@ public final class RoamingGoal extends Goal {
     private long ringPauseUntil;
     /** What drew the stray to the ring was its envy (hungry and friendly), not its cockiness: it looks wistfully, it does not sneer. */
     private boolean browsingEnvy;
-    /** A stroll for company: it is over as soon as company comes up to greet the stroller. */
-    private boolean forCompany;
+    /** What the stroll is for: "idle" for the plain Goal, else the intent of the destination it was begun for. */
+    private String purpose = "idle";
     private boolean active;
     private String result = "none";
     private Vec3 progressPosition;
@@ -116,7 +117,7 @@ public final class RoamingGoal extends Goal {
     private boolean outsideFoundShelter(BlockPos pos) { return ShelterBlock.foundInterior(animal.level(), pos) == null; }
     /** No stroll, plain or to a destination, goes off from those the body still has a line to say to. Concrete destinations compete through DestinationGoal. */
     @Override public boolean canUse() {
-        return !active && animal.level().getGameTime() >= nextWalk && !animal.hasDelayedLine() && available();
+        return !active && animal.level().getGameTime() >= Math.max(nextWalk, nextIdle) && !animal.hasDelayedLine() && available();
     }
 
     private Desire offer(String purpose, BlockPos at, double score) {
@@ -185,13 +186,12 @@ public final class RoamingGoal extends Goal {
 
     private boolean plan(Desire choice) {
         long now = animal.level().getGameTime();
-        String purpose = choice == null ? "idle" : choice.intentId();
+        purpose = choice == null ? "idle" : choice.intentId();
         BlockPos aim = choice == null ? null : (BlockPos) choice.target();
         nextWalk = now + 80 + animal.getRandom().nextInt(80);
         origin = animal.blockPosition().immutable();
         radius = TravelRange.stroll(animal);
         plaza = null; playground = null; browsing = false; ringPauseUntil = 0;
-        forCompany = purpose.equals("companion");
         elapsed = 0;
         // A dependent young strolls around its family anchor in its comfort band; a street draw never takes it away from kin.
         leash = animal.settlement().underway() ? null : animal.family().roamingLeash();
@@ -545,7 +545,8 @@ public final class RoamingGoal extends Goal {
         if (!active || !available() || !outsideFoundShelter(destination) || detour != null && !outsideFoundShelter(detour)
                 || elapsed >= 600) return false;
         if (!animal.family().allowsIdleWalk(Vec3.atBottomCenterOf(destination))) return false;
-        if (forCompany && animal.social().greetingComes()) return false;
+        // A stroll for company is over as soon as company comes up to greet the stroller.
+        if (purpose.equals("companion") && animal.social().greetingComes()) return false;
         if (plaza != null && (!plazaReady() || !animal.level().isDay() || animal.level().isRaining())) return false;
         if (playground != null && (playground.isRemoved() || !animal.level().isDay() || animal.level().isRaining()
                 || animal.life().nutrition() < 40 || !PlayWant.wants(animal))) return false;
@@ -665,8 +666,11 @@ public final class RoamingGoal extends Goal {
             result = elapsed >= 600 ? "timeout" : "interrupted";
             // The short retry backoff for a refused
             // start; a stroll that actually ran needs a real rest afterward too, or an equal-priority idle goal
-            // (WildLookAroundGoal) never gets a turn between strolls that can run up to 600 ticks.
-            nextWalk = Math.max(nextWalk, animal.level().getGameTime() + restTicks());
+            // (WildLookAroundGoal) never gets a turn between strolls that can run up to 600 ticks. A plain stroll is broken
+            // off for a destination that draws the body: its rest must not take that destination away again.
+            long rested = animal.level().getGameTime() + restTicks();
+            if (purpose.equals("idle")) nextIdle = rested;
+            else nextWalk = Math.max(nextWalk, rested);
         }
         active = false; playground = null; leash = null; SurfaceApproach.halt(animal);
     }

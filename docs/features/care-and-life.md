@@ -45,7 +45,7 @@
 - 配置：`mcyukkuri-server.toml`（`life.hungerInterval` 240、`energyInterval` 160、`hygieneInterval` 300、`wetDamageThreshold` 100、`discovery.naturalSpawns` true、`localSpawnCap` 8、`debug.entitySaveViews` false）；`mcyukkuri-family.toml`（`gestationTicks` 6000、`reproductionRecoveryTicks` 12000、`eggIncubationTicks` 4000、`houseArrivalTicks` 600、`localPopulationCap` 16、`naturalPairing` true、`aging`、`offspringSizeInfluence` 0.70）；`mcyukkuri-human-world.toml`。
 ## 日常生态
 
-- 每只油库里按自己的体力、性格、关系和眼前环境，在休闲、问候、和好、帮助同伴、有目的地的出行和水上活动之间选择。只有选中且实际取得行动机会才会发出邀请、决定是否答应或开始走路。无目的闲逛与环顾排在这些活动之后。唱歌、做操和赴约途中都能让位给已接受的命令。问候与回礼的短动作只在紧急情况下中断。同伴婉拒或没来时，邀请者会独自唱歌、做操，害羞的舞者会脸红收场。求和须当面得到对方回应，陪伴须双方停下并面对面接触才生效。看见同伴正在打架时不会上前送食或陪伴。
+- 每只油库里按自己的体力、性格、关系和眼前环境，在休闲、问候、和好、帮助同伴、有目的地的出行和水上活动之间选择。只有选中且实际取得行动机会才会发出邀请、决定是否答应或开始走路。无目的闲逛与环顾排在这些活动之后；闲逛途中看上了广场、游具、街心或同伴，就转而走去那里。唱歌、做操和赴约途中都能让位给已接受的命令。问候与回礼的短动作只在紧急情况下中断。同伴婉拒或没来时，邀请者会独自唱歌、做操，害羞的舞者会脸红收场。求和须当面得到对方回应，陪伴须双方停下并面对面接触才生效。看见同伴正在打架时不会上前送食或陪伴。
 
 演出符号（项目设计）：短促符号显示在头顶上方，随身体大小缩放；16 格内以正常与淡色透视通道绘制，屋顶遮挡时仍能看见淡色符号，不寻找空位或避开其他个体。符号仅在演出第一轮每步开始后最多两秒显示，循环动作不会把它变成常驻标记。
 
