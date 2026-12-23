@@ -60,6 +60,12 @@ public final class TravelRange {
         return babyDestination(animal, destination, BABY_RADIUS);
     }
 
+    /** Whether a way ends in its own bed. Such a way may leave the baby's range: a den's mouth can lie farther from the bed than that. */
+    public static boolean toBed(YukkuriEntity animal, Vec3 destination) {
+        BlockPos home = animal.life().homeStand();
+        return home != null && BlockPos.containing(destination).distSqr(home) <= 2;
+    }
+
     /** A visible refuge can draw a homeless baby farther than it would wander in search. */
     public static boolean babyDestination(YukkuriEntity animal, BlockPos destination, int openRange) {
         if (animal.family().stage() != Stage.BABY || animal.family().emergencyForaging()) return true;

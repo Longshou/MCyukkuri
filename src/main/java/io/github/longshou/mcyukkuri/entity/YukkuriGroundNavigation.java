@@ -422,7 +422,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 pathTypes.clear();
                 super.prepare(region, mob);
                 keepDry = mob instanceof YukkuriEntity animal && WeatherReaction.keepDry(animal);
-                keepHome = mob instanceof YukkuriEntity animal && TravelRange.keepBabyHome(animal);
+                keepHome = mob instanceof YukkuriEntity animal && TravelRange.keepBabyHome(animal)
+                        && (planGoal == null || !TravelRange.toBed(animal, planGoal));
                 setCanPassDoors(!(mob instanceof YukkuriEntity animal && TravelRange.staysBehindDoors(animal)));
                 avoidedPit = mob instanceof YukkuriEntity animal ? GroupPits.avoidedCells(animal) : List.of();
             }

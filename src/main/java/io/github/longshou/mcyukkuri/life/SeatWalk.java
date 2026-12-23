@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,8 +14,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The walk to a body's own sleeping place, and the one memory of having given it up. Held up there, the body takes another place in the bed
  * that leaves every nest-mate its own, waits for one who is up and in the way (and asks one who only stands there to step aside), and squeezes
- * in anywhere it can when only sleepers are left in the way. It gives the walk up when none of these helps, and walks again once it stands
- * elsewhere or the others lie differently.
+ * in anywhere it can when only sleepers are left in the way. Each of the two places is taken once from where it stands. It gives the walk up
+ * when none of these helps, and walks again once it stands elsewhere or the others lie differently.
  */
 final class SeatWalk {
     /** Ticks between two looks for a way back to a bed given up. */
@@ -22,10 +23,13 @@ final class SeatWalk {
     private static final double SAME_SQ = .0625, TOUCH = .02;
 
     private record Peer(Vec3 at, boolean asleep) {}
-    private record GivenUp(BlockPos bed, Vec3 place, Vec3 from, Map<Integer, Peer> peers) {}
+    /** Where the body stood on the way to a bed, and how the others round it were. */
+    private record Stand(BlockPos bed, Vec3 at, Map<Integer, Peer> peers) {}
+    private record GivenUp(Vec3 place, Stand from) {}
 
     private final YukkuriEntity body;
     private final StepWatch watch = new StepWatch();
+    private final Map<NestLayout.Fit, Stand> reseated = new EnumMap<>(NestLayout.Fit.class);
     private GivenUp givenUp;
     private long triedAt = -StepWatch.TICKS, recheckAt;
     private boolean helped, open;
@@ -63,7 +67,10 @@ final class SeatWalk {
         return true;
     }
 
+    /** From the same stand, with the others as they were, the answer is the same: it is asked once. */
     private boolean reseat(BlockPos bed, Vec3 place, NestLayout.Fit fit) {
+        if (unchanged(bed, reseated.get(fit))) return false;
+        reseated.put(fit, new Stand(bed, body.position(), peers()));
         if (!FamilyNest.reseat(body, bed, fit)) return false;
         GameplayLog.event(body, "home", "bed place changed reason=held bed={} fit={} from={} to={} at={}", bed, fit, GameplayLog.at(place),
                 GameplayLog.at(FamilyNest.restPosition(body, bed)), GameplayLog.at(body.position()));
@@ -91,7 +98,7 @@ final class SeatWalk {
 
     /** {@code place} is null when the bed has no place for it now. */
     void giveUp(BlockPos bed, Vec3 place, String reason) {
-        givenUp = new GivenUp(bed, place, body.position(), peers());
+        givenUp = new GivenUp(place, new Stand(bed, body.position(), peers()));
         open = false;
         recheckAt = 0;
         GameplayLog.event(body, "home", "bed walk given up reason={} bed={} place={} at={}", reason, bed,
@@ -99,19 +106,22 @@ final class SeatWalk {
     }
 
     /** Whether the last walk given up was to this bed. */
-    boolean gaveUp(BlockPos bed) { return givenUp != null && givenUp.bed.equals(bed); }
+    boolean gaveUp(BlockPos bed) { return givenUp != null && givenUp.from.bed.equals(bed); }
 
     /** Whether the walk to this place stays given up. */
     boolean refused(BlockPos bed, Vec3 place) {
         if (!gaveUp(bed)) return false;
-        if (place == null || givenUp.place != null && place.distanceToSqr(givenUp.place) <= SAME_SQ
-                && body.position().distanceToSqr(givenUp.from) < body.getBbWidth() * body.getBbWidth() && samePeers(givenUp.peers)) return true;
+        if (place == null || givenUp.place != null && place.distanceToSqr(givenUp.place) <= SAME_SQ && unchanged(bed, givenUp.from)) return true;
         long now = body.level().getGameTime();
         if (now >= recheckAt) {
             recheckAt = now + RECHECK;
             open = SurfaceApproach.canApproach(body, place);
         }
         return !open;
+    }
+
+    private boolean unchanged(BlockPos bed, Stand was) {
+        return was != null && was.bed.equals(bed) && body.position().distanceToSqr(was.at) < body.getBbWidth() * body.getBbWidth() && samePeers(was.peers);
     }
 
     private boolean samePeers(Map<Integer, Peer> was) {
