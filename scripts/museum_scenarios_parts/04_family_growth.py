@@ -364,11 +364,12 @@ add('family_search', 'family', '走散亲子：绕墙重逢', '走散亲子：�
            extra=_fs_sighting, **pair_ready()),
         yk('reimu', 4, -5, 'search_child', uuid=_fs['child'], stage='child', label='走散子油', boldness=40,
            kin=f'Mother:{uuid_nbt(_fs["parent"])}', **pair_ready()),
-        box(0, 0, -12, 0, 1, 5, 'minecraft:stone_bricks'),
+        # Open only at the south end of the west wall, out of view from where the mother calls: a child that strays out meets her
+        # on the way. The fence cannot be hopped (a low wall is a step up onto the high one).
+        box(0, 0, -12, 0, 1, 8, 'minecraft:stone_bricks'),
         box(1, 0, -12, 6, 1, -12, 'minecraft:stone_bricks'),
-        # Open only toward the side the mother comes from: a child that strays out again meets her on the way.
         box(6, 0, -11, 6, 1, 11, 'minecraft:stone_bricks'),
-        box(0, 0, 12, 6, 0, 12, 'minecraft:stone_bricks')],
+        box(0, 0, 12, 6, 0, 12, 'minecraft:oak_fence')],
     env=DAY, spot='hurt_kin', vantage=(0, 14),
     # The calls: once following the warm parent (in front of her face while she calls), once following the north child.
     capture=dict(shots=(1, 40, 600), sequences=((100, 340, 3),), observe=False,
