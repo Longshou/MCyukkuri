@@ -2050,7 +2050,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
      * The one way a line is said: now, later from {@link #waitingLine}, or not at all. Whoever asked hears the end exactly once; true only when it is said now.
      * A cry (rank 3 and up) breaks in or is lost, chatter needs a free moment. A beat waits for this body's own gap and its neighbours' turn, an answer
      * to a person only for its own gap and another such answer, one to the owner's act only until the running line has been heard for a moment. None waits past
-     * {@code deadline}: a beat that belongs to a held face, or that its asker gave the floor of one, is then said over the neighbours' talk, any other is lost.
+     * {@code deadline}: a beat that was already waiting, or that its asker gave the floor of one, is then said over the neighbours' talk, any other is lost.
      * One whose asker reads the answer at once and gave a floor has chosen its moment itself and does not wait at all.
      */
     private boolean say(Utterance asked, SpeechMode mode, long deadline) {
