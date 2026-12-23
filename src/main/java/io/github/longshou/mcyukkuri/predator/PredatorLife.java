@@ -1162,7 +1162,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             want(out, spotPlan("perch", roost, Task.PERCH, () -> PerchSearch.find(animal, home == null ? animal.blockPosition() : home,
                     lastPerch, previousPerch, roost)), Tier.ORDINARY, PredatorNeeds.perch(lastIdle == Task.PATROL));
         if (restless && order() != Order.RETURN && animal.family().adult() && energy > 45 && !dark)
-            want(out, spotPlan("patrol", null, Task.PATROL, () -> patrolSpot(home)), Tier.ORDINARY, PredatorNeeds.patrol(lastIdle == Task.PERCH));
+            want(out, spotPlan("patrol", null, Task.PATROL, () -> patrolSpot(home)), Tier.ORDINARY, PredatorNeeds.patrol(lastIdle == Task.PERCH),
+                    () -> List.of(animal.blockPosition(), restlessAt)); // After a rest it draws another way out, also from where it stands.
         prowlOffer(out);
     }
 
@@ -1173,10 +1174,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
 
     private Vec3 patrolSpot(BlockPos home) {
         var center = home == null ? animal.position() : Vec3.atBottomCenterOf(home);
-        double angle = animal.getRandom().nextDouble() * 2 * Math.PI;
-        double distance = 12 + animal.getRandom().nextDouble() * (PATROL_RADIUS - 12);
-        var pos = BlockPos.containing(center.add(Math.cos(angle) * distance, 2 + animal.getRandom().nextInt(2), Math.sin(angle) * distance));
-        return canFlyTo(pos) ? Vec3.atCenterOf(pos) : null;
+        for (int tries = 0; tries < 4; tries++) {
+            double angle = animal.getRandom().nextDouble() * 2 * Math.PI;
+            double distance = 12 + animal.getRandom().nextDouble() * (PATROL_RADIUS - 12);
+            var pos = BlockPos.containing(center.add(Math.cos(angle) * distance, 2 + animal.getRandom().nextInt(2), Math.sin(angle) * distance));
+            if (canFlyTo(pos)) return Vec3.atCenterOf(pos);
+        }
+        return null;
     }
 
     /** Hunting, scavenging and taking drops compete by hunger; fetching a kill for the young is its own want. */
@@ -1336,8 +1340,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private boolean chooseProwl() {
         if (!hungry() || order() == Order.RETURN || !dryLanded() || spent() && animal.life().wantsRest()) return false;
-        var spot = spent() ? prowlRestSpot() : LandRandomPos.getPos(animal, PROWL_RADIUS, 3);
-        if (spot == null || !SurfaceApproach.canApproach(animal, spot)) return false;
+        Vec3 spot = null;
+        for (int tries = spent() ? 3 : 0; tries < 4 && spot == null; tries++) {
+            var pick = spent() ? prowlRestSpot() : LandRandomPos.getPos(animal, PROWL_RADIUS, 3);
+            if (pick != null && SurfaceApproach.canApproach(animal, pick)) spot = pick;
+        }
+        if (spot == null) return false;
         destination = spot; prowlPause = 0;
         task = Task.PROWL;
         return true;
