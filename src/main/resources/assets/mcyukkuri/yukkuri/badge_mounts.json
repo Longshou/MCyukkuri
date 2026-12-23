@@ -991,7 +991,7 @@
       "diameter": 0.09375
     },
     "accessory_marisa_kotatsu": {
-      "model_sha256": "ba4bbabd0140b098278743ab04887243a5dcbd1d32533567b8443c28146541bb",
+      "model_sha256": "2d1a0d123984634fc61433c6537ebfafd490537ebee1a496663ffb2202bc449e",
       "part": "brim_front",
       "triangle": 402,
       "weights": [

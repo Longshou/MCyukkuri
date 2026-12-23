@@ -53,7 +53,7 @@ def registry():
             if n==body or n.startswith('face_') or p.get('anatomy') or n.startswith(('mamu_','peni_')):continue
             if n.startswith(tuple(entry['accessory_prefixes'])) or any(s in n for s in ['cuff','ribbon','bow_','ponytail_tie','earring','crystal','bean_braid_tie','bean_braid_rim']):ornaments.append(n)
             elif n.startswith(('chen_ear_','chen_tail_','predator_membrane','predator_wing_','house_rump','rounded_rump','puff_','bean_rear')):extra.append(n)
-            elif n.startswith(('crown','hair_','back_','bang_','centre_bang','rear_side','side_hair','tied_lock','lock_tip','braid_lock','wasa_','house_hair','house_temple','house_bang','alice_','chen_','patchouli_','predator_hair','predator_bang','predator_side_lock','predator_rear','predator_ponytail','bean_hair','bean_bang','bean_braid')):hair.append(n)
+            elif n.startswith(('crown','hair_','back_','bang_','centre_bang','rear_side','side_hair','tied_lock','lock_tip','braid_lock','forehead_root','wasa_','house_hair','house_temple','house_bang','alice_','chen_','patchouli_','predator_hair','predator_bang','predator_side_lock','predator_rear','predator_ponytail','bean_hair','bean_bang','bean_braid')):hair.append(n)
             else:other.append(n)
         if other:raise ValueError(f'Unclassified visible parts for {name}: {other}')
         # Existing two reviewed receivers keep their exact boundary registration.
