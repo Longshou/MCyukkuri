@@ -10,7 +10,7 @@
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "deb26d5cd620f19fa7950e92db344995099b9d8c",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "ad32577b522f766a4db68ac21e749f15c6251dce",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
@@ -50,7 +50,7 @@
       "src/main/resources/assets/mcyukkuri/textures/effects/leak_puddle.png": "c1d48c333ff6df08f3c725f1c713a76c5ce9c3cc",
       "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/leak_wet.png": "571fb3bdf458a7f3f9fd421eb4fc33fc999108e9",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "deb26d5cd620f19fa7950e92db344995099b9d8c",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "ad32577b522f766a4db68ac21e749f15c6251dce",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
@@ -81,8 +81,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/expressions/derived/manifest.json",
     "kind": "derived_faces",
-    "blob": "01276eb1c96ed6e5000a4ca3c2861d71935521a6",
+    "blob": "f8562cf5021cd155c008f3c0dd52aeefdfd87f44",
     "inputs_digest": "d1679891d9a0bedc6ef54b3bc12c48489c2b581b283e23309606d2a83fe5f110",
-    "outputs_digest": "bf884122cb5c5fbf5728aad5b6ff2f7bd71d15b3b5bb837d7bc8bae5368741d9"
+    "outputs_digest": "5c3d73d722a219f6b92b436d81cdc0550455202ef0c4e0353dc34cae64d74071"
   }
 }

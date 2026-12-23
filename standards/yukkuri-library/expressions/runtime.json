@@ -1088,14 +1088,14 @@
         "satisfied": "art/source/rounded-runtime/reimu_deibu/textures/chewing.png",
         "sleepy": "art/source/rounded-runtime/reimu_deibu/textures/sleep.png",
         "remains_burned": "art/source/remains/textures/reimu_deibu/remains_burned.png",
-        "remains_crushed": "art/source/remains/textures/reimu/remains_crushed.png",
+        "remains_crushed": "art/source/remains/textures/reimu_deibu/remains_crushed.png",
         "remains_dissolving": "art/source/remains/textures/reimu_deibu/remains_dissolving.png",
         "remains_drowned": "art/source/remains/textures/reimu_deibu/remains_drowned.png",
         "remains_frozen": "art/source/remains/textures/reimu_deibu/remains_frozen.png",
         "remains_natural": "art/source/remains/textures/reimu_deibu/remains_natural.png",
         "remains_sick": "art/source/remains/textures/reimu_deibu/remains_sick.png",
         "remains_starved": "art/source/remains/textures/reimu_deibu/remains_starved.png",
-        "remains_violent": "art/source/remains/textures/reimu/remains_violent.png"
+        "remains_violent": "art/source/remains/textures/reimu_deibu/remains_violent.png"
       }
     },
     "reimu_face": {
@@ -1250,14 +1250,14 @@
         "satisfied": "art/source/rounded-runtime/reimu/textures/satisfied.png",
         "sleepy": "art/source/rounded-runtime/reimu/textures/sleepy.png",
         "remains_burned": "art/source/remains/textures/reimu_wasa/remains_burned.png",
-        "remains_crushed": "art/source/remains/textures/reimu/remains_crushed.png",
+        "remains_crushed": "art/source/remains/textures/reimu_wasa/remains_crushed.png",
         "remains_dissolving": "art/source/remains/textures/reimu_wasa/remains_dissolving.png",
         "remains_drowned": "art/source/remains/textures/reimu_wasa/remains_drowned.png",
         "remains_frozen": "art/source/remains/textures/reimu_wasa/remains_frozen.png",
         "remains_natural": "art/source/remains/textures/reimu_wasa/remains_natural.png",
         "remains_sick": "art/source/remains/textures/reimu_wasa/remains_sick.png",
         "remains_starved": "art/source/remains/textures/reimu_wasa/remains_starved.png",
-        "remains_violent": "art/source/remains/textures/reimu/remains_violent.png"
+        "remains_violent": "art/source/remains/textures/reimu_wasa/remains_violent.png"
       }
     },
     "reimu_wasa_deibu": {
@@ -1317,14 +1317,14 @@
         "satisfied": "art/source/rounded-runtime/reimu_deibu/textures/chewing.png",
         "sleepy": "art/source/rounded-runtime/reimu_deibu/textures/sleep.png",
         "remains_burned": "art/source/remains/textures/reimu_wasa_deibu/remains_burned.png",
-        "remains_crushed": "art/source/remains/textures/reimu/remains_crushed.png",
-        "remains_dissolving": "art/source/remains/textures/reimu_wasa/remains_dissolving.png",
-        "remains_drowned": "art/source/remains/textures/reimu_wasa/remains_drowned.png",
-        "remains_frozen": "art/source/remains/textures/reimu_wasa/remains_frozen.png",
-        "remains_natural": "art/source/remains/textures/reimu_wasa/remains_natural.png",
-        "remains_sick": "art/source/remains/textures/reimu_wasa/remains_sick.png",
-        "remains_starved": "art/source/remains/textures/reimu_wasa/remains_starved.png",
-        "remains_violent": "art/source/remains/textures/reimu/remains_violent.png"
+        "remains_crushed": "art/source/remains/textures/reimu_wasa_deibu/remains_crushed.png",
+        "remains_dissolving": "art/source/remains/textures/reimu_wasa_deibu/remains_dissolving.png",
+        "remains_drowned": "art/source/remains/textures/reimu_wasa_deibu/remains_drowned.png",
+        "remains_frozen": "art/source/remains/textures/reimu_wasa_deibu/remains_frozen.png",
+        "remains_natural": "art/source/remains/textures/reimu_wasa_deibu/remains_natural.png",
+        "remains_sick": "art/source/remains/textures/reimu_wasa_deibu/remains_sick.png",
+        "remains_starved": "art/source/remains/textures/reimu_wasa_deibu/remains_starved.png",
+        "remains_violent": "art/source/remains/textures/reimu_wasa_deibu/remains_violent.png"
       }
     },
     "remilia": {

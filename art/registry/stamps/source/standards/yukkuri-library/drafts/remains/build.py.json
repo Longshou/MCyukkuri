@@ -4,36 +4,41 @@
   "path": "standards/yukkuri-library/drafts/remains/build.py",
   "args": [],
   "code": {
+    "scripts/hair_swatches.py": "312a005d59ba5520fc0a99885a38a51097c9d2a5",
+    "scripts/placement_fit.py": "2fd0a8da68541f6e2a68dccdfb09d1bdd39c9c2a",
+    "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/dry_face.py": "67be5667a130f536680b9de1365996e78699a4b8",
-    "standards/yukkuri-library/drafts/remains/build.py": "2416b168d25807d43e9e9444b9bd85fcadc71b73",
+    "standards/yukkuri-library/drafts/remains/build.py": "3b8dbd7dd52dd7b4b898dacbd1b7c520b07bb197",
     "standards/yukkuri-library/tools/face_palette.py": "8db4a83fb9f98a149d0c53db7162da92a7d13614"
   },
   "inputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "6d74c2b52d142a7d401482d8579f5446c5a034aa8bf21239ad34df7e734b9f02",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "8dd26675d044d5ce5462722f6eb3bf9b31a1d96b9c12b717c42a21577c3b8443",
+      "art/source/placement-fit/swatches/": "e606a787502ac8ff9a5d15911478df8e789d770d03ad9f0c92f001942de5e7aa",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "94eccd101fb6f6dd9e09270fbda639977ad9dcf03862645dbfbc942717d6f252",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "c70a7f67717407f358ba6662124f5151470b1002fd2763f942240a6d4ac8fa5f",
       "standards/yukkuri-library/drafts/remains/": "bd69364bc3580b8745c55b4a3da64e69589e9a4c4bbadc3cba88c65c58a8f8d4",
       "standards/yukkuri-library/expressions/presets/": "b45080e2b9fc6ed3e15b7e11817a7e79338e3e1760720b1c42ae8626e2022302"
     }
   },
   "outputs": {
     "buckets": {
-      "standards/yukkuri-library/drafts/remains/assembled/": "cedaa08267604046d4fe307b83c7ecb4126cc75212a86b2439def947cfb8f9d6",
-      "standards/yukkuri-library/drafts/remains/assembled/alice/": "63b86c23488d3e93f375dd2828f5858564b5a3db99c4a8300eaa4ed4f87c7a43",
-      "standards/yukkuri-library/drafts/remains/assembled/chen/": "cbf78bbc4459068f2875884c5732c81d50f1c2a6636342aa8cf381d23583f298",
+      "standards/yukkuri-library/drafts/remains/assembled/": "2b8005c68b383aab27a76c4f76705331c81b6fc6c0c36a12b16b7fc3595521f9",
+      "standards/yukkuri-library/drafts/remains/assembled/alice/": "7823aee9b7eebca36298ac7dbf4c5be7b4b8489566411e1433aab4cdbbd1c15c",
+      "standards/yukkuri-library/drafts/remains/assembled/chen/": "8908241a172e68f18df6d90ac1374e18672f1ab624d2521cda7c14793fa6dd91",
       "standards/yukkuri-library/drafts/remains/assembled/flandre/": "fcab82d32ca4cf7d012f0dd212ef1e4339003c46e4b80e6318b6105c4cf1ba06",
-      "standards/yukkuri-library/drafts/remains/assembled/marisa/": "f9e1b5ad6c9ced7c466ae3739c23abead0618001b9f8c2207ee56467c4ab6c36",
-      "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/": "2107e9ab0e74ed8c65215cf2dd19aab88acf6ddd761f9b20506fd2fc53585402",
-      "standards/yukkuri-library/drafts/remains/assembled/patchouli/": "dcd304da7f4a88fed538c59e0e23c0ddbf3a5221109f82edd7cc1610f0ce9f1b",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu/": "3c4c57a0ad4ebef3f4f713133c85f06bea367c4b2ea1d3d79c29ef07df19c4d8",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/": "2915efb2feecef369231fb80f863646f2c2bdd69ecce3037ddce522f918ac593",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/": "81e2588db8490f0f38c6a9657fb95efbd75272fcfd565cbc0fd3b441e8ab71ff",
-      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/": "1076369f7f421a323f7dca036599e66482eac2286fdad5dab1bc722dd1ab13e9",
+      "standards/yukkuri-library/drafts/remains/assembled/marisa/": "682f42a79aa81e562103ef8f27b4c1bfcad35a7b95f06dccf66bbb83354c6a77",
+      "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/": "de77f9ad4fe6e50ce6b9d1dc458145a1eccfb1d0b47a2fa263d5bd0cb569e6ed",
+      "standards/yukkuri-library/drafts/remains/assembled/patchouli/": "ba710e5745f21e55c6649dfc60a8b9854e3ea679e722abd6e7b7e3f40d54a942",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu/": "002d9771d093dc175ab908fb6d87624e4a2ced5d7ce7a627a1a9ee9a8b9362c1",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/": "53bf2ef1b59fcc4e2bf46b08a7eb7ba2f7289fc85794350db05150f017801f80",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/": "76da4e7f64fd73adabe63b2a52b21c537244916ee862f76603c496f19559c8da",
+      "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/": "4f6aecc92aa1154bde1030b00a7ab185c0678ea3c7b3365b33ada1c8395069f1",
       "standards/yukkuri-library/drafts/remains/assembled/remilia/": "5400e731e3bccef61da30ae52a2f9367445b7a406d65406711ac1ef6ee21c525",
       "standards/yukkuri-library/drafts/remains/assembled/shared/": "154ddb44b6d0faeaeda0d23f4350ad4d2d3adc9b799acf9548d861a4634842ae"
     }
   },
   "read_patterns": [
+    "art/source/placement-fit/swatches/",
     "src/main/resources/assets/mcyukkuri/textures/entity/alice/ashamed.png",
     "src/main/resources/assets/mcyukkuri/textures/entity/alice/dry_dead.png",
     "src/main/resources/assets/mcyukkuri/textures/entity/chen/ashamed.png",
@@ -64,6 +69,7 @@
     "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json",
     "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/subspecies.json",
     "standards/yukkuri-library/assembled/alice/textures/blank_cry.png",
     "standards/yukkuri-library/assembled/alice/textures/cold.png",
@@ -200,9 +206,10 @@
   ],
   "reads": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "6c00b0e899dc9f562897b24fdba729863a91f5ae06bc0830e154c321a70c41bc",
+      "art/source/placement-fit/swatches/": "e606a787502ac8ff9a5d15911478df8e789d770d03ad9f0c92f001942de5e7aa",
+      "src/main/resources/assets/mcyukkuri/textures/": "c6491d911c983d95631d44d843e9eb5c0f43eeb3bb11a5ca7ca1b9d6e840a77b",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "722528e7cb1b6b060992047c286b1b1ec01968fd80da64240c846602831f39ff",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "8dd26675d044d5ce5462722f6eb3bf9b31a1d96b9c12b717c42a21577c3b8443",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "c70a7f67717407f358ba6662124f5151470b1002fd2763f942240a6d4ac8fa5f",
       "standards/yukkuri-library/": "83292a53b29775ec5319a5cfaa4ec5b99d535caa67df9b03ae1ad91dd7dc8e25",
       "standards/yukkuri-library/assembled/alice/textures/": "32190a2d5d3fe9b3cf17d3f82ee539c7cc9cb587aef60a1c116a01e7b2f3574d",
       "standards/yukkuri-library/assembled/chen/textures/": "98beebadbb006bcfdc8e5a9f123540bdcaa1435fa5027c3659b56665951130d8",
@@ -226,8 +233,9 @@
   "listed": {},
   "producers": {
     "alice-appearance": "ed36eeba875979f5",
+    "placement-fit": "925da30d03c6e2f8",
     "predator-assets": "d82f1cfa93a1639c",
-    "rare-forms": "fe54e8a3cfe08fa5",
-    "subspecies": "be52e4df724f9513"
+    "rare-forms": "142995d86561125a",
+    "subspecies": "18ab2ed7bee775eb"
   }
 }

@@ -3,6 +3,7 @@
 The placement fit draws hair and headwear from its own 16 px swatches (standards/yukkuri-library/presentation/placement-fit,
 styles/). A body has one atlas per face, so each of them carries the same sheet. Source atlases stay plain; whoever writes
 textures/entity/<form>/ passes its atlas through stamped(), whoever reads one back as a source passes it through plain().
+The remains (remains_*.png) carry the sheet in the colours of the death, painted by drafts/remains/build.py: they stay as they are.
 Run as a script it puts changed sheets on the atlases that are already there (scripts/export_placement_fit.cjs does so);
 --check only compares.
 """
@@ -16,6 +17,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 SHEETS = ROOT/'art/source/placement-fit/swatches'
 ATLASES = ROOT/'src/main/resources/assets/mcyukkuri/textures/entity'
+GRADED = 'remains_'
 
 
 @cache
@@ -87,7 +89,8 @@ def main():
         if new is not old and not args.check:
             path.write_bytes(new)
         return new is not old
-    atlases = [path for own in sorted(SHEETS.glob('*.png')) for path in sorted((ATLASES/own.stem).glob('*.png'))]
+    atlases = [path for own in sorted(SHEETS.glob('*.png')) for path in sorted((ATLASES/own.stem).glob('*.png'))
+               if not path.name.startswith(GRADED)]
     for path in atlases:
         sheet(path.parent.name)  # load once, before the threads
     with ThreadPoolExecutor() as pool:

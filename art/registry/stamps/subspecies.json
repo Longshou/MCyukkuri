@@ -9,9 +9,10 @@
     "scripts/FaceUsage.java": "bf5615efd57da84ad7af59c95d229aeadc394702",
     "scripts/check_face_parts.py": "7c90ef894b93f04ea2016ac82553174a9767022f",
     "scripts/export_ecology_expressions.py": "f6efb362648515f9a019fc5358f7cbb67cd1ca02",
-    "scripts/export_subspecies.py": "22b3243d7fea8228f7b36e69f021b70b88aac66f",
+    "scripts/export_subspecies.py": "eb9c447288e448dbc2a15200daa2b76ad64085d2",
     "scripts/face_usage.py": "9de5201e8bf26eeb3d739afcaca7313241db84e2",
-    "scripts/runtime_face_library.py": "993a60c36f1a8a21b0d77008e5fc62d1dcf9b9a0",
+    "scripts/hair_swatches.py": "312a005d59ba5520fc0a99885a38a51097c9d2a5",
+    "scripts/runtime_face_library.py": "7bc167baabf7d3dd41a6ac0837bc91ef9f6de24b",
     "standards/yukkuri-library/subspecies/deficient/bean_face.py": "cd63ee2acb03620ba851abb0160ae67ec71d18f8",
     "standards/yukkuri-library/subspecies/deficient/bean_hair.py": "29726e4fd52fc773d61d270c88f8c861849a2bd3"
   },
@@ -42,6 +43,10 @@
     "art/source/ecology/textures/house_reimu/closed_smile.png",
     "art/source/ecology/textures/house_reimu/open_smile.png",
     "art/source/ecology/textures/house_reimu/satisfied.png",
+    "art/source/placement-fit/swatches/house_marisa.png",
+    "art/source/placement-fit/swatches/house_reimu.png",
+    "art/source/placement-fit/swatches/marisa_bean.png",
+    "art/source/placement-fit/swatches/reimu_bean.png",
     "art/source/standard-runtime/marisa/",
     "art/source/standard-runtime/reimu/",
     "art/source/subspecies-runtime/marisa_bean/",
@@ -63,6 +68,7 @@
     "buckets": {
       "art/source/ecology/textures/house_marisa/": "96803f9ba83522e851f4a347b2747fab5aec43dfc9a24e5271a141f1c1215711",
       "art/source/ecology/textures/house_reimu/": "44162f9520f92c5c8d0f1fdd2bc4013d51416330b6488867a9e90aea31fb6d34",
+      "art/source/placement-fit/swatches/": "bd57a0c621e05625dd733480d2d5b1e3e1fae65223776e3d8d375c4ecd2f995b",
       "art/source/standard-runtime/marisa/": "88bf656f85963659a59b48fa1555058f2bbade557800b2e4da48729915da87ad",
       "art/source/standard-runtime/marisa/textures/": "d2db11144ee264893a50f85b492bb11373a8a899bbdc888516a7f255b257ad8d",
       "art/source/standard-runtime/reimu/": "67940a799caeb315e03a9fa11c536b02dd615e453965a606b0da7c9f097fe96a",
@@ -70,8 +76,8 @@
       "art/source/subspecies-runtime/marisa_bean/": "9b05b3c740091185b89f2d92cac4f4184f019756b108f9a635dde5b51b6d680a",
       "art/source/subspecies-runtime/marisa_bean/textures/": "71c5d61060ec2f8d7fc222fe4e4d07e3e217c4ec6ffc5f265b78dd473e8b5f8b",
       "art/source/subspecies-runtime/reimu_bean/": "3a9800510a55d1a294ed3d19dcb9858ed68429e7d98a6ba67df4a0c7dab37d7f",
-      "art/source/subspecies-runtime/reimu_bean/textures/": "e046cf3615d26b9cad0edcdc92be04af33ea336f1ea4301efff175c2405e6259",
-      "src/main/resources/assets/mcyukkuri/textures/": "bebfeda573ede18e7f45f706ad45f44e32f904854bcf262bbdfc217c372c8011",
+      "art/source/subspecies-runtime/reimu_bean/textures/": "7acb894962276ec553d07b73284ce75d0e9f60e58f762515a16a5a80509308db",
+      "src/main/resources/assets/mcyukkuri/textures/": "9c1ee5b451a0553b720037b45b3863614c06904ac06d12669af00a5f8b18a82a",
       "standards/yukkuri-library/": "83292a53b29775ec5319a5cfaa4ec5b99d535caa67df9b03ae1ad91dd7dc8e25",
       "standards/yukkuri-library/ecology/house-yukkuri/": "efcc23c62c615c81d2721ef10993c9dc28f22301a64eb0c55804318a57cd5041",
       "standards/yukkuri-library/expressions/": "93cc0fc6b58ac4d301852e15843e63fcde2103a13b09b3e8ebb1279e8b480fc8",
@@ -84,8 +90,8 @@
   "ledger": {
     "path": "art/source/subspecies-runtime/manifest.json",
     "kind": "subspecies_textures",
-    "blob": "52f68a49bdd1106ae1a2639fc39382102611d31f",
+    "blob": "2121be1793db81f2fd64ac044b31b54ec4bc4c83",
     "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "outputs_digest": "98867bfd9fbd32bae85765318553d79a7a72cf2e67b87e0a0054320dcf1b7dd6"
+    "outputs_digest": "531293060b05c3baa2ac8a0d0114455d4b5e3af8b0ab0a6513f3bc34282279ad"
   }
 }

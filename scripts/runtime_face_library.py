@@ -125,7 +125,8 @@ def outputs(bases=False):
             continue
         model = read(ROOT/row['model'])
         for name, source in row['retained_textures'].items():
-            files[ASSETS/'textures/entity'/ident/(name+'.png')] = hair_swatches.stamped(ident, (ROOT/source).read_bytes())
+            data = (ROOT/source).read_bytes()
+            files[ASSETS/'textures/entity'/ident/(name+'.png')] = data if name.startswith(hair_swatches.GRADED) else hair_swatches.stamped(ident, data)
         patches = {}
         for name, preset in faces.items():
             assert preset['status'] == 'accepted', name

@@ -9,10 +9,11 @@
     "scripts/check_face_parts.py": "7c90ef894b93f04ea2016ac82553174a9767022f",
     "scripts/export_ecology_expressions.py": "f6efb362648515f9a019fc5358f7cbb67cd1ca02",
     "scripts/export_living_assets.py": "b70be46266b5b3dca4ba585ab5541c9fa28a4436",
-    "scripts/export_peripheral_assets.py": "501ee7b811ff0b9cbce9d8e79adbcbd422717e05",
-    "scripts/export_rounded_runtime.py": "5bf3e7f81a98b076c0bfdcb7c017928abed72bbf",
+    "scripts/export_peripheral_assets.py": "697b4b6905a14f8ca61c7bc52f25440b08cd4e89",
+    "scripts/export_rounded_runtime.py": "916f59a080818f65587b5604498c34002e5e0ff1",
     "scripts/face_usage.py": "9de5201e8bf26eeb3d739afcaca7313241db84e2",
-    "scripts/runtime_face_library.py": "993a60c36f1a8a21b0d77008e5fc62d1dcf9b9a0",
+    "scripts/hair_swatches.py": "312a005d59ba5520fc0a99885a38a51097c9d2a5",
+    "scripts/runtime_face_library.py": "7bc167baabf7d3dd41a6ac0837bc91ef9f6de24b",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "standards/yukkuri-library/drafts/block-props/kit.py": "f930ce1a25aca48a3019fac9924a0033e93f3319",
     "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
@@ -32,7 +33,7 @@
   ],
   "reads": {
     "files": {
-      "art/props/runtime-peripheral/recipe.json": "76a2c1f0e9d4232cb85f051cf1e211a34b1d9c63"
+      "art/props/runtime-peripheral/recipe.json": "da0ae09509fcf50072249f366eada7111af8d4c2"
     }
   },
   "listed": {},
@@ -40,8 +41,8 @@
   "ledger": {
     "path": "art/props/care-facilities/provenance.json",
     "kind": "provenance",
-    "blob": "3344901f8e623474a2604320d9fe6cbc23f8cc35",
-    "inputs_digest": "2f0eb665f8d69a3ca6b5fd518a7e101b8ecd996dc007f5389257c564cfa52161",
+    "blob": "ce04ee24c022fd6b802f07fbd708c009d43b6918",
+    "inputs_digest": "90d19a274f4f965d388045412d101d909e39c128526c44962c55af91d9075fed",
     "outputs_digest": "b9149537396ba1b47e79e24423861f6862dc864847210581dc45e04a9cf596b4"
   }
 }
