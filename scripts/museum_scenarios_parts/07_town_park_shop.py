@@ -1265,20 +1265,19 @@ def _held_pressure(log):
         return f'expected the held adult to gain two pressure up to the cap: {matches}'
 
 
-for _sid, _title, _instruction, _control, _shift in (
-        ('pentup_hold', '禁止素鸡立：想却忍住', '面对这对宠物，看它们脸红、回望又退开，手账里的积压更高。', 85, 45),
-        ('pentup_breach', '主人不在就偷偷素鸡立', '离开院子或躲到遮挡后，等它们自行决定是否靠近；完成后回来比较两本手账。', 25, -45)):
+for _sid, _title, _show, _wait, _control, _shift in (
+        ('pentup_hold', '禁止素鸡立：想却忍住', '站在它们面前看着：两只想亲近，脸红、回头望，又退开忍住了。', '几秒到半分钟', 85, 45),
+        ('pentup_breach', '主人不在就偷偷素鸡立', '你站得远，它们看不见你，就自己凑到一起偷偷素鸡立；走近了就会忍住。分开以后，两只的积压都降了。', '约 1～3 分钟', 25, -45)):
     _holding = _sid == 'pentup_hold'
     # Give the smoke owner the player's standing point inside the glass. Telling each pet faces it from that point.
     _commands = [(1, 'execute positioned ~0.5 ~ ~2.5 run yukkuri scenario tool_operator enter')]
+    # A new owner's pets already keep this rule: nobody ticks it.
     for _tick, _name in ((8, 'rule_pet'), (10, 'mate')):
-        _commands.extend([
-            (_tick, f'data modify entity {sel(_name)} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..16] UUID'),
-            (_tick + 1, f'yukkuri scenario house_rules {sel(_name)} 1')])
+        _commands.append((_tick, f'data modify entity {sel(_name)} {OWNED}.Owner set from entity @p[name=MuseumOperator,distance=..16] UUID'))
     if not _holding:
         _commands.append((12, f'yukkuri scenario owner_at {sel("rule_pet")} away'))
     _ticks = 1800 if _holding else 5400
-    add(_sid, 'town', _title, _title, '在家规中勾选「不准繁殖（素鸡立）」。' + _instruction, '约半分钟至数分钟', [
+    add(_sid, 'town', _title, _title, '家规「不准繁殖（素鸡立）」已经勾好。' + _show, _wait, [
         box(-3, -1, -3, 3, -1, 3, 'minecraft:grass_block'), box(-3, 0, -3, 3, 3, 3, 'minecraft:air'),
         *(box(-3, 0, z, 3, 1, z, 'minecraft:glass') for z in (-3, 3)),
         *(box(x, 0, -2, x, 1, 2, 'minecraft:glass') for x in (-3, 3)),
@@ -1288,7 +1287,7 @@ for _sid, _title, _instruction, _control, _shift in (
             yk(kind, x, 0, name, lead=x < 0, uuid=uid(_sid, name), self_control=_control, intelligence=70,
                kin='PentUp:80f', extra=f'YukkuriPet:{{Obedience:{_shift}}}', **pair_ready()), *own(name), home(name, x, -2))),
         f'yukkuri scenario bond {sel("rule_pet")} {sel("mate")}', f'yukkuri scenario mate {sel("rule_pet")} {sel("mate")}'],
-        env=DAY, vantage=(0, 2 if _holding else 18, 180, 15), give=['mcyukkuri:field_notebook'],
+        env=DAY, vantage=(0, 2 if _holding else 18, 180, 15), give=[] if _holding else ['mcyukkuri:field_notebook'],
         reads=[('读' + label + '的积压', f'data get entity {sel(name)} YukkuriFamily.PentUp') for name, label in (('rule_pet', '灵梦'), ('mate', '魔理沙'))],
         smoke=dict(ticks=_ticks, commands=_commands + [(_ticks - 1, 'yukkuri scenario tool_operator leave')],
                    expect=[r'held rule=no_sukkiri', r'tempted rule=no_sukkiri [^\n]*choice=HOLD watched=true'] if _holding else [r'courtship contact ended [^\n]*unauthorized=true', r'breach rule=no_sukkiri watched=false'],
