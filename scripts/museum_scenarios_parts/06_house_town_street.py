@@ -1358,9 +1358,7 @@ def _conf_actor(name, kind, x, z, grade, stray, label, values):
 
 
 add(_CONF, 'town', '没收自家宠物与流浪油的徽章', '没收自家宠物与流浪油的徽章',
-    '手持徽章手册潜行右键（或用互动轮盘「打理与名分」摘下徽章）：可没收自家三只宠物和两只作废章流浪油的徽章，徽章立刻进手里/物品栏且头上不再显示；'
-    '骄傲宠物先抗议再赌气、依恋宠物哀求低头、怕主人的宠物发抖缩身、倔强流浪鼓脸后走开、胆小流浪哭着逃开；北侧他人宠物被拒绝。',
-    '当面操作', [
+    '按 R 从自家三只宠物和两只流浪油身上摘下徽章：徽章回到你手里，头上不再有。骄傲的抗议后赌气，依恋的哀求低头，怕主人的发抖，倔强的流浪油鼓起脸，胆小的哭着躲开。别人的宠物摘不了。', '当面操作', [
         'place template mcyukkuri:village/plains/badge_hall ~-13 ~-1 ~-11',
         human('caretaker_sister', 1, -5, 'conf_keeper', 0, yaw=0, label='他人饲主')[:-1]
         + f',UUID:{uuid_nbt(uid(_CONF, "conf_keeper"))}}}',
@@ -1904,7 +1902,7 @@ add('pred_pets', 'town', '饿了的宠物捕食种：受训的忍住', '饿了�
     reads=[('读受训捕食者', f'yukkuri status {sel("rem")} raw'), ('读未训捕食者', f'yukkuri status {sel("fla")} raw')])
 
 add('transport', 'town', '装篮运输：三种容量', '装篮运输：三种容量',
-    '喷雾后用普通篮装子油与两只赤油，试装第三只。蓝篮可装成体加四只赤油。绿篮可装三只成体。看物品提示，再到西侧石地右键逐只放出。',
+    '三种篮子装的份量不同：普通篮 4 份，高级篮 8 份，大号篮 12 份；成体占 4 份，小的占 2 份，赤油占 1 份。先用喷雾让它们睡着，再一只只装进去，到石地上逐只放出。',
     '喷雾后约 5 秒；每次右键干地选一只放出', [
     yk('reimu', 0, 0, 'pet', grade=1, yaw=-90, lead=True), *own('pet'),
     box(6, 0, -3, 10, 1, -3, 'minecraft:oak_fence'), box(6, 0, 1, 10, 1, 1, 'minecraft:oak_fence'),
