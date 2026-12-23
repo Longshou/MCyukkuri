@@ -2909,7 +2909,10 @@ def _discipline_check(window):
     if not scolded or not broken or not mourned:
         return f'An ornament broken during an aftermath must still be mourned (grief course), got scold={scolded} broken={broken} grief={mourned}'
     torn_welcomes = [(t, _field(m, 'kind')) for u, t, m in _dc_rows(window, 'greet', 'welcome owner=') if u == _dc_torn]
-    if not torn_welcomes or any(k != 'torn' for _, k in torn_welcomes) or any(b[0] - a[0] < 600 for a, b in zip(torn_welcomes, torn_welcomes[1:])):
+    # Once she has seen the owner strike another she fears him more (36 to 47) and may hang back the next time he returns.
+    afraid = min((t for u, t, _ in _dc_rows(window, 'threat', 'fear learned ') if u == _dc_torn), default=math.inf)
+    if not torn_welcomes or any(k != 'torn' and (k != 'hang_back' or t < afraid) for t, k in torn_welcomes) \
+            or torn_welcomes[0][1] != 'torn' or any(b[0] - a[0] < 600 for a, b in zip(torn_welcomes, torn_welcomes[1:])):
         return f'The torn pet (attached yet afraid) must welcome with kind=torn (at most once per 600t absence), got {torn_welcomes}'
     torn_stop = [m for u, _, m in _dc_rows(window, 'pet', 'owner return torn ') if u == _dc_torn]
     if not torn_stop or any(float(_field(m, 'distance')) > 3.6 for m in torn_stop):
