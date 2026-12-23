@@ -797,13 +797,8 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         Vec3 delta = c.subtract(p).multiply(1, 0, 1);
         double dist = delta.length();
         Vec3 u = dist > 1e-4 ? delta.scale(1 / dist) : Vec3.directionFromRotation(0, parent.getYRot()).multiply(1, 0, 1).normalize();
+        // Right before her: a walk may end a little short of its place, and she must still reach the sibling there.
         double minParent = (parent.getBbWidth() + sibling.getBbWidth()) * .5 + .12;
-        double minChild = (child.getBbWidth() + sibling.getBbWidth()) * .5 + .12;
-        if (dist >= minParent + minChild) {
-            double mid = Math.clamp(dist * .5, minParent, Math.min(dist - minChild, minParent + .20));
-            var hit = validStepInStand(sibling, parent, p.add(u.scale(mid)), dryBank);
-            if (hit != null) return hit;
-        }
         var front = validStepInStand(sibling, parent, p.add(u.scale(minParent)), dryBank);
         if (front != null) return front;
         for (double deg : SHIELD_ANGLES) {
