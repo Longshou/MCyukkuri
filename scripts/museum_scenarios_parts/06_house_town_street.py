@@ -1203,7 +1203,7 @@ _PLAZA = 'badge_plaza'
 _PLAZA_TITLE = '佩章的油库里逛到广场停一停'
 _PLAZA_KEEPER, _PLAZA_YARD_PET = 'plaza_keeper', 'plaza_yard_pet'
 # kind, name, x, grade, z, and the x of its nest up the lane
-_PLAZA_WEARERS = [('reimu', 'plaza_reimu', 2, 4, -2, -4), ('marisa', 'plaza_marisa', 2, 3, 0, -9)]
+_PLAZA_WEARERS = [('reimu', 'plaza_reimu', 2, 4, -2), ('marisa', 'plaza_marisa', 2, 3, 0)]
 
 
 def _plaza_pos(x, z):
@@ -1257,11 +1257,8 @@ add(_PLAZA, 'town', _PLAZA_TITLE, _PLAZA_TITLE,
     '约 1 分钟', [
         'place template mcyukkuri:village/plains/badge_hall ~-13 ~-1 ~-11',
         *_plaza_yard(),
-        # The wearers live up the lane. Without a home of their own they take the plaza's canopy for one and puff everybody off it.
-        *(line for _, _, _, _, _, x in _PLAZA_WEARERS for line in shed(x, -15, half=1)),
-        *(line for *wearer, _ in _PLAZA_WEARERS for line in _plaza_wearer(*wearer)),
+        *(line for wearer in _PLAZA_WEARERS for line in _plaza_wearer(*wearer)),
     ], env=DAY, vantage=(-1, 1, -102, 10),
-    late=[Retry(home(name, x, -15), sel(name), tries=3, every=20, first=20) for _, name, _, _, _, x in _PLAZA_WEARERS],
     reads=[('读灵梦的徽章档案', f'data get entity {sel("plaza_reimu")} YukkuriPet'),
            ('读魔理沙的徽章档案', f'data get entity {sel("plaza_marisa")} YukkuriPet'),
            ('读院宠的牵引与状态', f'yukkuri status {sel(_PLAZA_YARD_PET)} raw')])

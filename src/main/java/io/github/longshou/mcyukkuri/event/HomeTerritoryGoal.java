@@ -101,6 +101,9 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
         var bed = body.life().homeStand();
         if (bed == null) return null;
         var den = body.habitat().shelter();
+        // A roof an owned one merely stands under is cover, not a home: others may shelter there too. A wild one has no other
+        // roof for an address than the house its family declared its own.
+        if (den == null && body.life().naturalHome() && !body.habitat().wildLiver()) return null;
         boolean soft = body.level().getBlockEntity(bed) instanceof CareBlockEntity care && care.kind() == CareBlock.Kind.NEST;
         return den == null ? new Home(bed, bed, bed, false, soft)
                 : new Home(den.getBlockPos(), den.entrance(), bed, DenBarrier.sealed(den), false);
