@@ -7,10 +7,11 @@ import java.util.Objects;
 
 /** The choosing rule without Minecraft types: {@code score = clamp(desire, 0, 100) * weight - cost}; offers rank by {@link Tier}, then
  *  score, then the incumbent on an exact tie, then stable key order for equal new choices; a more pressing class takes the body at once,
- *  an urgent offer beats a weaker urgent one at once, and an ordinary want needs the held commitment's margin on ten evaluations running. */
+ *  an urgent offer beats a weaker urgent one at once, and an ordinary want yields once it has been beaten by the held commitment's margin on ten
+ *  evaluations running, whichever others beat it, to the best one of the tenth. */
 public final class DriveMath {
     public static final double SWITCH_FACTOR = 1.15, SWITCH_SLACK = 5, SOFT_FACTOR = 2, DESIRE_MAX = 100;
-    /** Consecutive evaluations the margin must hold (evaluations, not ticks); ticks between two evaluations. */
+    /** Consecutive evaluations the held choice must be beaten by the margin (evaluations, not ticks); ticks between two evaluations. */
     public static final int SUSTAIN_EVALUATIONS = 10, EVALUATE_EVERY = 10;
 
     private DriveMath() {}
@@ -77,23 +78,6 @@ public final class DriveMath {
         if (c == Commitment.HARD) return Verdict.HOLD;
         double factor = c == Commitment.SOFT ? SOFT_FACTOR : SWITCH_FACTOR;
         return candidate >= held * factor + SWITCH_SLACK ? Verdict.SUSTAIN : Verdict.HOLD;
-    }
-
-    /** The ten-evaluation sustain: which candidate has beaten the current choice, for how many evaluations running. */
-    public static final class Sustain {
-        private Key candidate;
-        private int streak;
-
-        /** Counts one evaluation; a different candidate starts over. True once the streak reaches ten. */
-        public boolean observe(Key candidateKey) {
-            streak = candidateKey != null && candidateKey.equals(candidate) ? streak + 1 : 1;
-            candidate = candidateKey;
-            return streak >= SUSTAIN_EVALUATIONS;
-        }
-
-        public Key candidate() { return candidate; }
-        public int streak() { return streak; }
-        public void reset() { candidate = null; streak = 0; }
     }
 
     /** The choices that ended EXHAUSTED or LOST, each with the facts it was refused on: it competes again only once its offer is read

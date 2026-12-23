@@ -99,7 +99,7 @@ class DriveMathTest {
     }
 
     @Test
-    void sameIdDifferentTargetsAreDistinctForSustainAndRefusal() {
+    void sameIdDifferentTargetsAreDistinctForRefusalAndShareOneSustain() {
         var e = new StubExecutor();
         var c = chooser(e);
         e.offers = List.of(
@@ -119,24 +119,32 @@ class DriveMathTest {
         assertEquals("itemB", second.key().target());
         c.commit(e, second);
 
-        // Changing challenger target on the same intent ID restarts sustain rather than carrying the streak over.
-        e.offers = List.of(
-                offer("aquatic", "forage", "itemB", 20, Tier.ORDINARY, "r1"),
-                offer("aquatic", "forage", "itemC", 80, Tier.ORDINARY, "r1"));
-        for (int i = 1; i < DriveMath.SUSTAIN_EVALUATIONS; i++) {
-            assertNull(c.shouldRelease(e, 100 + i * 10L, 0, false));
+        // Two stronger wants taking turns still wear the weak held one down: the count is the held choice's, not a challenger's.
+        for (int i = 1; i <= DriveMath.SUSTAIN_EVALUATIONS; i++) {
+            e.offers = List.of(
+                    offer("aquatic", "forage", "itemB", 20, Tier.ORDINARY, "r1"),
+                    offer("aquatic", "forage", i % 2 == 0 ? "itemD" : "itemC", 80, Tier.ORDINARY, "r1"));
+            String release = c.shouldRelease(e, 100 + i * 10L, 0, false);
+            if (i < DriveMath.SUSTAIN_EVALUATIONS) assertNull(release);
+            else assertTrue(release.contains("itemD"), release);
         }
-        // Switch challenger to itemD before the 10th sample: streak resets to 1.
-        e.offers = List.of(
-                offer("aquatic", "forage", "itemB", 20, Tier.ORDINARY, "r1"),
-                offer("aquatic", "forage", "itemD", 80, Tier.ORDINARY, "r1"));
+    }
+
+    @Test
+    void anEvaluationThatDoesNotBeatTheHeldChoiceEnoughStartsTheCountOver() {
+        var e = new StubExecutor();
+        var c = chooser(e);
+        e.offers = List.of(offer("daily", "stroll", null, 30, Tier.ORDINARY, "w"));
+        c.commit(e, c.nextToStart(e, 100, 0));
+        var beaten = List.of(offer("daily", "stroll", null, 30, Tier.ORDINARY, "w"), offer("daily", "meal", null, 70, Tier.ORDINARY, "w"));
+        var level = List.of(offer("daily", "stroll", null, 30, Tier.ORDINARY, "w"), offer("daily", "meal", null, 35, Tier.ORDINARY, "w"));
+        e.offers = beaten;
+        for (int i = 1; i < DriveMath.SUSTAIN_EVALUATIONS; i++) assertNull(c.shouldRelease(e, 100 + i * 10L, 0, false));
+        e.offers = level;
         assertNull(c.shouldRelease(e, 200, 0, false));
-        for (int i = 2; i < DriveMath.SUSTAIN_EVALUATIONS; i++) {
-            assertNull(c.shouldRelease(e, 200 + (i - 1) * 10L, 0, false));
-        }
-        String release = c.shouldRelease(e, 290, 0, false);
-        assertNotNull(release);
-        assertTrue(release.contains("itemD"));
+        e.offers = beaten;
+        for (int i = 1; i < DriveMath.SUSTAIN_EVALUATIONS; i++) assertNull(c.shouldRelease(e, 200 + i * 10L, 0, false));
+        assertNotNull(c.shouldRelease(e, 300, 0, false));
     }
 
     @Test

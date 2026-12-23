@@ -36,7 +36,8 @@ public final class Chooser<E> {
     private final Consumer<TopChange<E>> onTopChange;
 
     private final List<E> executors = new ArrayList<>();
-    private final DriveMath.Sustain sustain = new DriveMath.Sustain();
+    /** Fresh evaluations running on which the held choice has been beaten by enough, whichever offer beat it. */
+    private int beaten;
     private final DriveMath.Refusals refusals = new DriveMath.Refusals();
     private List<Offer<E>> offered = List.of(), ranked = List.of();
     private long rankedAt = Long.MIN_VALUE, evalSeq = 0, decidedSeq = -1;
@@ -128,7 +129,7 @@ public final class Chooser<E> {
         if (offer == null || offer.executor() != executor) return;
         held = offer;
         decidedSeq = evalSeq;
-        sustain.reset();
+        beaten = 0;
         releaseReason = null;
         nextWinner = null;
         blocked = null;
@@ -140,7 +141,7 @@ public final class Chooser<E> {
         held = null;
         releaseReason = null;
         nextWinner = null;
-        sustain.reset();
+        beaten = 0;
         blocked = null;
         urgent = true;
     }
@@ -154,7 +155,7 @@ public final class Chooser<E> {
         held = null;
         releaseReason = null;
         nextWinner = null;
-        sustain.reset();
+        beaten = 0;
         blocked = null;
         refusals.refuse(key, atFailure);
         evaluateNow(now);
@@ -168,7 +169,7 @@ public final class Chooser<E> {
         held = null;
         releaseReason = null;
         nextWinner = null;
-        sustain.reset();
+        beaten = 0;
         refusals.clear();
         blocked = null;
         urgent = true;
@@ -232,7 +233,7 @@ public final class Chooser<E> {
             decidedSeq = evalSeq;
             releaseReason = "drive_invalid:" + held.key();
             nextWinner = ranked.isEmpty() ? null : ranked.getFirst();
-            sustain.reset();
+            beaten = 0;
             return;
         }
         if (decidedSeq == evalSeq) return;
@@ -241,20 +242,20 @@ public final class Chooser<E> {
         nextWinner = null;
         var key = held.key();
         Offer<E> best = ranked.isEmpty() ? null : ranked.getFirst();
-        if (best == null || best.key().equals(key)) { sustain.reset(); return; }
+        if (best == null || best.key().equals(key)) { beaten = 0; return; }
         Offer<E> liveHeld = find(ranked, key);
         var verdict = DriveMath.verdict(best.tier(), best.score(), liveHeld == null ? Tier.ORDINARY : liveHeld.tier(),
                 liveHeld == null ? 0 : liveHeld.score(), commitmentCheck.apply(executor));
         switch (verdict) {
-            case HOLD -> sustain.reset();
+            case HOLD -> beaten = 0;
             case SUSTAIN -> {
-                if (sustain.observe(best.key())) {
+                if (++beaten >= DriveMath.SUSTAIN_EVALUATIONS) {
                     releaseReason = "drive_switch:" + best.key();
                     nextWinner = best;
                 }
             }
             case SWITCH -> {
-                sustain.reset();
+                beaten = 0;
                 releaseReason = "drive_switch:" + best.key();
                 nextWinner = best;
             }
