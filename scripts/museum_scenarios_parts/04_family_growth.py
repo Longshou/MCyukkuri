@@ -39,7 +39,8 @@ def land_birth(sid, title, hint, outcome, father_kind, watch, spot, smoke=None, 
         f'yukkuri scenario bond {sel("mother")} {sel("father")}',
         # Both live in this nest: a homeless father would build a second one in the wait and the newborn would land on its cushion.
         home('mother', 8, 0), home('father', 8, 0),
-        f'yukkuri scenario birth {sel("mother")} {sel("father")} {outcome}{sizes}'], spot=spot, vantage=(4, 12),
+        f'yukkuri scenario birth {sel("mother")} {sel("father")} {outcome}{sizes}'], spot=spot,
+        vantage=(-3, -6, -90, 14),  # From the side: the mother walks out of the shed's north side, up to a dozen blocks on.
         reads=[('读母油产程', f'yukkuri status {sel("mother")} raw'), ('读父油托帽', f'yukkuri status {sel("father")} raw'),
                ('读所有赤油', f'yukkuri status {NEWBORNS} raw')], smoke=smoke, capture=capture)
 
@@ -193,7 +194,7 @@ add('feed', 'family', '饿赤油求食，亲油找粮嚼糜喂', '饿赤油求�
                        r'\[meal\][^\n]*swallowed item=[^\n]*feeder=[0-9a-f-]{36}\b'],
                forbid=[r'\[body\][^\n]* invariant\b']))
 
-add('first_toilet', 'family', '新生儿吃第一口后才首次排便', '新生儿吃第一口后才首次排便', '新生赤油尚未吃过第一餐：先观察它求食而不排便，再把手里的苹果丢到亲油身边。亲油嚼糜、近身递喂，孩子实际吞下后才请求首便辅助', '丢下苹果后约 1.5 分钟', [
+add('first_toilet', 'family', '新生儿吃第一口后才首次排便', '新生儿吃第一口后才首次排便', '新生赤油尚未吃过第一餐，会求食但不排便。亲油自己去找草，嚼碎了凑近喂给它；孩子吃下第一口后才请求首便，亲油马上过来帮忙。也可以把手里的苹果丢到亲油身边，看它改喂苹果', '约 20 秒吃上第一口，接着就是首便', [
     yk('chen', 0, 0, 'mom', yaw=-90, **pair_ready()),
     yk('reimu', 3, 0, 'baby', stage='baby', nutrition=32, bladder=30, yaw=90, lead=True),
     f'yukkuri scenario kin {sel("mom")} {sel("baby")} true'], give=['minecraft:apple 3'], spot='first_toilet', vantage=(0, 10),

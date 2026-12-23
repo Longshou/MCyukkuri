@@ -279,7 +279,7 @@ assert not any(s.give for s in S if s.id in HANDS_ON), 'an item already keeps th
 # Scenes that hand the player an item or stand in HANDS_ON, yet show all their text promises to a visitor who only stands there
 # (measured with smoke_museum.py --as-played).
 RUNS_ALONE = frozenset("""
-den_mold_exile den_mold_child_exile den_mold_keep colony_mold_exile cold_stiff_negative need_tell nutrition_age hurt meet
+den_mold_exile den_mold_child_exile den_mold_keep colony_mold_exile cold_stiff_negative need_tell nutrition_age hurt meet first_toilet
 cold_stiff_reload
 """.split())
 assert RUNS_ALONE <= {s.id for s in S if not s.steps}, RUNS_ALONE - {s.id for s in S if not s.steps}

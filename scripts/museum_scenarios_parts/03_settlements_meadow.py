@@ -996,7 +996,7 @@ _choice_scene(
 
 _choice_scene(
     'choice_food', '向拿苹果的人讨食：骂人索要或软声讨',
-    '中间的人手里拿着一个苹果，两边各有一只同样饿的魔理沙。左边胆大不友善的流浪油骂着要吃的，右边友善的宠物软声讨食。'
+    '中间的人手里拿着一个苹果，两边各有一只同样饿的魔理沙。左边胆大不友善的流浪油骂着要吃的；右边友善的是你的宠物，含泪软声讨食，多半走过来向你讨。'
     '也可站到左边等流浪油向你开口，打一下，观察它逃跑或噗咕还击时的声音。',
     # Residents put away or eat a main-hand apple as picnic food. An offhand apple stays visible to both visitors.
     [human('caretaker_sister', 0, 0, 'apple_holder', 0, label='拿苹果的人', attitude=2)[:-1]
