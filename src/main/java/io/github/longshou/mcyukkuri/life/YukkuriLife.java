@@ -2309,7 +2309,7 @@ public final class YukkuriLife {
                     // Awake arrival ends the trip, even while rain continues above the roof.
                     else { task = Task.NONE; targetBlock = null; planWait = 0; }
                 } else if (pursuitTicks > 60 && SurfaceApproach.lastResult(entity, bedCentre) == SurfaceApproach.Result.BLOCKED
-                        && entity.distanceToSqr(bedCentre) > 4 && !reachable(targetBlock, false)) {
+                        && !seat.atSeat(bedCentre) && !reachable(targetBlock, false)) {
                     seat.giveUp(targetBlock, bedCentre, "blocked");
                     stopGoal();
                 }

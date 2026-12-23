@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.EnumMap;
@@ -12,7 +13,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The walk to a body's own sleeping place, and the one memory of having given it up. Held up there, the body takes another place in the bed
+ * The last steps to a body's own sleeping place, and the one memory of having given it up. Further off, a body in its way is the
+ * navigation's to pass ({@link YukkuriGroundNavigation}). Held up at its place, the body takes another place in the bed
  * that leaves every nest-mate its own, waits for one who is up and in the way (and asks one who only stands there to step aside), and squeezes
  * in anywhere it can when only sleepers are left in the way. Each of the two places is taken once from where it stands. It gives the walk up
  * when none of these helps, and walks again once it stands elsewhere or the others lie differently.
@@ -21,6 +23,8 @@ final class SeatWalk {
     /** Ticks between two looks for a way back to a bed given up. */
     private static final int RECHECK = 20;
     private static final double SAME_SQ = .0625, TOUCH = .02;
+    /** Across a large hollow from outside its edge. */
+    private static final double AT_SEAT_SQ = 4;
 
     private record Peer(Vec3 at, boolean asleep) {}
     /** Where the body stood on the way to a bed, and how the others round it were. */
@@ -36,9 +40,12 @@ final class SeatWalk {
 
     SeatWalk(YukkuriEntity body) { this.body = body; }
 
-    /** Call every tick the walk is issued; true once the body is held on it and nothing it can do helps, which gives it up. */
+    boolean atSeat(Vec3 place) { return body.distanceToSqr(place) <= AT_SEAT_SQ; }
+
+    /** Call every tick the walk is issued; true once the body is held at its place and nothing it can do helps, which gives the walk up. */
     boolean held(BlockPos bed, Vec3 place) {
         if (gaveUp(bed) && givenUp.place != null && place.distanceToSqr(givenUp.place) <= SAME_SQ) givenUp = null; // it walks there again
+        if (!atSeat(place)) { watch.restart(); return false; }
         if (!watch.stalled(body, place) || !gaveUpOn(bed, place, null)) return false;
         watch.restart();
         return true;
