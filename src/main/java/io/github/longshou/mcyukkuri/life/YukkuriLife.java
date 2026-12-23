@@ -1600,7 +1600,8 @@ public final class YukkuriLife {
             if (nest != null) want(out, Want.RAIN_HOME, 68, "rain", nest, comfortDue(), isNestOverflow(nest), covered(nest), mayReturnToBed(nest));
         }
         float pressure = toiletPressure();
-        if (pressure >= 40 && !entity.isPassenger() && !entity.leafSwaddle().wrapped() && toiletTripWorthIt())
+        if (pressure >= 40 && !entity.isPassenger() && !entity.leafSwaddle().wrapped() && toiletTripWorthIt()
+                && !entity.status().reactions().threat().seal().opensForToilet())
             // A trip that ended in a crowd is tried again when the company around it has changed.
             want(out, Want.RELIEF, NeedDesire.relief(pressure), "pressure=" + Math.round(pressure), band(pressure), leadingToiletNeed(),
                     Encounter.hostBlockers(entity, entity));
@@ -2049,6 +2050,8 @@ public final class YukkuriLife {
         return entity.skills().attempt(ability) == Attempt.DONE;
     }
     /** Whether either urge has somewhere to go: a toilet it can use, or a hold already so hard that the ground will do. Reads only. */
+    /** A need for which even a resident that shut itself in goes out. */
+    public boolean toiletCalls() { return toiletPressure() >= 70 && !entity.isPassenger() && toiletTripWorthIt(); }
     private boolean toiletTripWorthIt() {
         boolean pet = Custody.view(entity).owner() != null || home() != null && !naturalHome();
         for (var kind : ToiletNeeds.Kind.values()) {

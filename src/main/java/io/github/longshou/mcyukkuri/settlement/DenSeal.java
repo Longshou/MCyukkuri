@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.Tier;
+import io.github.longshou.mcyukkuri.life.NeedDesire;
 import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.life.Duty.End;
 import io.github.longshou.mcyukkuri.life.Duty.Kind;
@@ -92,6 +93,11 @@ public final class DenSeal {
     public boolean active() { return phase != Phase.IDLE; }
     public boolean finishingThreatSeal() {
         return (active() && dangerId != null || opening.active()) && y.level().getGameTime() - lastDrive <= RECHECK;
+    }
+    /** Shut in with a pressing need it opens the mouth first; the way out comes after. */
+    public boolean opensForToilet() {
+        return y.level() instanceof ServerLevel level && y.life().toiletCalls() && !y.isPanicking() && available()
+                && opening.forToilet(level, y.habitat().shelter());
     }
     public boolean pressing() { return phase == Phase.WORK || opening.active() && opening.phase == OpeningPhase.REMOVE; }
     public String describe() { return phase == Phase.IDLE ? (threatDecision == ThreatDecision.DONE ? "done" : "idle") : phase.name().toLowerCase() + ":" + ticks; }
@@ -527,6 +533,11 @@ public final class DenSeal {
             return home.holds(y) && hasCaller(level, screen);
         }
 
+        /** Pure peek: whether the need that calls this resident out is why the mouth is, or can be, opened from inside. */
+        boolean forToilet(ServerLevel level, ShelterBlockEntity home) {
+            return home != null && home.contains(y.blockPosition()) && (active() || canStart(level, home));
+        }
+
         /** Pure peek: whether a heard caller outside waits to be let in (calm call vs reopening after danger passed). */
         boolean answeringCall(ServerLevel level, ShelterBlockEntity home) {
             if (home == null) return false;
@@ -745,8 +756,8 @@ public final class DenSeal {
             boolean urgent = opening && seal().opening.urgentOpen(level, home);
             var t = y.life().personality().temperament();
             double want = opening
-                    ? openWant(urgent, seal().opening.answeringCall(level, home), t.attached(), t.caring(), t.timid(),
-                            y.body().healthRatio(), y.life().nutrition())
+                    ? Math.max(openWant(urgent, seal().opening.answeringCall(level, home), t.attached(), t.caring(), t.timid(),
+                            y.body().healthRatio(), y.life().nutrition()), seal().opensForToilet() ? NeedDesire.relief(y.life().toiletPressure()) : 0)
                     : sealWant(t.attached(), t.timid(), t.patient());
             return List.of(Desire.offer("home", opening ? "den_open" : "den_seal",
                     home == null ? null : home.getBlockPos(), want, 0,

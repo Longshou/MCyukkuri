@@ -51,7 +51,9 @@ public final class DenBarrierBlockEntity extends BlockEntity {
     boolean calm() { return absent.isEmpty() && calm >= CALM_TICKS; }
 
     String familyReason(YukkuriEntity resident, ShelterBlockEntity home) {
-        if (absent.isEmpty() || resident.family().adult()) return null;
+        if (absent.isEmpty()) return null;
+        if (resident.life().toiletCalls()) return "toilet";
+        if (resident.family().adult()) return null;
         if (resident.life().nutrition() < 30 && home.food() == 0) return "child_hungry";
         return absent.stream().anyMatch(resident.family()::kinOverdue) ? "parent_overdue" : null;
     }
