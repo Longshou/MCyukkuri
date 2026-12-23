@@ -66,6 +66,8 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private static final int SIGHT = 6;
     private static final int UNAWARE_RELIEF = 12; // Spots alone lack the fear of catching it.
     private static final int REACTION = 60;
+    /** Long enough to hear out the line being said and one asked for before its own. */
+    private static final int TURN_WAIT = 2 * SpeechTurn.MAX_WAIT;
     /** Pauses after a resident's beats: the start at the sight, the warning before the scorn, the look after an answer. */
     private static final int NOTICE = 30, SCORN_AFTER = 50, WATCH_HOLD = 80;
     /** An answered sight rests this long before the resident looks at it again: one it lets stay, one it warned off that is still about. */
@@ -758,10 +760,9 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         // Its wait for the others starts once its own last line is over.
         if (!entity.quiet()) return false;
         long now = level().getGameTime();
-        // The line now being said can be longer than the whole wait: it is heard out, or this one would be refused over it.
-        if (turnExpiresAt == 0) turnExpiresAt = Math.max(now + SpeechTurn.MAX_WAIT, entity.nextSpeech(2));
+        if (turnExpiresAt == 0) turnExpiresAt = now + TURN_WAIT;
         boolean late = now >= turnExpiresAt;
-        if (!late && entity.speechTurn(turnExpiresAt).defer() || !play.getAsBoolean() && !late) return false;
+        if (!late && !entity.speechTurn(Long.MAX_VALUE).speakNow() || !play.getAsBoolean() && !late) return false;
         turnExpiresAt = 0;
         return true;
     }
