@@ -25,8 +25,8 @@
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json": "b37e56ee9c3bc9fade3593a308e91c78e880263f",
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/sources.json": "92ef2f025cf2522a6f30f6db7dead8fb4e796c43",
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.cjs": "62d48ec622cd9a57d9454414fadbd6c8b14c1b80",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.json": "5eb85f789f7722ae3dfac4e2433abad5174f52c2",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.py": "5febb760e56d97dca9da72662b9acde3c133e157",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.json": "dcc80ab814b9fd465b2493ff72c599aa34ce558d",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.py": "99c4bdaf6c401ae40240c85887e9adf69ac874e3",
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/thermal.cjs": "84e912154992aeb625f82b290a3955395579fd62",
     "standards/yukkuri-library/drafts/body-marks/preview.py": "5cafa124fb50fedb3ada68353d58d0d3e2e08448",
     "standards/yukkuri-library/drafts/body-marks/preview_cavity.cjs": "49134db5309678a4073ebc8d697b5cefe7e67700",
@@ -93,13 +93,13 @@
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "43c561c9b2ae"
   },
   "producers": {
-    "alice-appearance": "ed36eeba875979f5",
-    "ecology-expressions": "06d9a5dff7009f03",
-    "motion-corrections": "e7318d663f257f34",
-    "placement-fit": "925da30d03c6e2f8",
+    "alice-appearance": "f6c05ff60eec49cd",
+    "ecology-expressions": "33466861216e3a57",
+    "motion-corrections": "1de11eb8d957dac9",
+    "placement-fit": "329b9d4b8a84b26f",
     "predator-assets": "d82f1cfa93a1639c",
-    "rare-forms": "fe54e8a3cfe08fa5",
-    "subspecies": "be52e4df724f9513"
+    "rare-forms": "142995d86561125a",
+    "subspecies": "18ab2ed7bee775eb"
   },
   "untraced": [
     "java"
@@ -107,8 +107,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "285a807ead1af3e37cdeff015f85c3973ba3cfb1",
-    "inputs_digest": "bc2cf05c02c36652b0c630e34f4e14a2299403a2d4fb6d0e468c6913a1009ee6",
-    "outputs_digest": "dcf967bde78946e2f3d5b5b6659554cf5b4479184e710cf4eebcf09df7cb7dcb"
+    "blob": "f5cd3d944bbcb7bd4ca9e7e5ac18adb2af33d53b",
+    "inputs_digest": "f390d07c7f5080605d66a8190888293cfbe70f3c48eb80d36623707172b2a3e4",
+    "outputs_digest": "0e0d0a088dfbd72341371cd3b863a9a9c76fc05b31f7347e73296374561ebd3f"
   }
 }

@@ -4,7 +4,8 @@
   "path": "scripts/export_alice_appearance.py",
   "args": [],
   "code": {
-    "scripts/export_alice_appearance.py": "4114ab452b417639eff680b9dad408c9ee4a1cf7"
+    "scripts/export_alice_appearance.py": "1c2cc3a4d6b84801807af719524b588f15935560",
+    "scripts/hair_swatches.py": "e2e9fe50f5dea06647873b745493f1dd81fb3f74"
   },
   "inputs": {
     "files": {
@@ -22,7 +23,7 @@
       "art/source/rounded-runtime/alice/": "36f56eeb485077ae4a8c9f90bef2f2e77a2b8cacb9a3a1b92a97c51b8479fbe1",
       "art/source/rounded-runtime/alice/selected/": "d29f3b7cceb7070373e89599fae5faf68756e538b8a274e4ce67f47618db434b",
       "art/source/rounded-runtime/alice/textures/": "24603215b7f3851800df30d60e6d3e5d504a380ab4cb95f498d0d2e33cb69618",
-      "src/main/resources/assets/mcyukkuri/textures/": "826f306977fc897524a907ae2938461d19ecdfb7cf9cca65132e30c8e45fa072",
+      "src/main/resources/assets/mcyukkuri/textures/": "73d911915c6dede4f86b56d5027316ef984a5b53de6c75ea28bd83fad1a057cd",
       "standards/yukkuri-library/assembled/alice/": "5fbfba0d834574dfe78ea118b4da256c8b35b86e9548179e81d578fe8bf0d28f",
       "standards/yukkuri-library/assembled/alice/textures/": "b85d5feda04850bc6e0ce5f3c24f26454f75c08ec2a45c0975696b610a3e8071",
       "standards/yukkuri-library/drafts/rapem-alice/variant/": "a5ef68638373a221793a8e29b4a0f9b17453e7ff74d1e812d1ffe390890353b7"
@@ -31,6 +32,7 @@
   "read_patterns": [
     "art/props/care-facilities/provenance.json",
     "art/source/adult-states/",
+    "art/source/placement-fit/swatches/alice.png",
     "art/source/rounded-runtime/alice/textures/open_drool.png",
     "art/source/rounded-runtime/alice/textures/squeezed_cry_tears.png",
     "art/source/rounded-runtime/alice/textures/state_recover.png",
@@ -68,11 +70,12 @@
   ],
   "reads": {
     "buckets": {
-      "art/props/care-facilities/": "d55c0c3178ce8af7ba22dd9420be0ada7c4b36cefced06a08f9f8d766cf09ea7",
+      "art/props/care-facilities/": "dfcdf5d91e89e0cacc21db4877052a88d71e0e7bb06001c482691f1a1b55e6b9",
       "art/source/adult-states/": "2078b6810d5ba305a7667f9a6859d9b7c227c8728021cc4686dc8eb70292cf71",
-      "art/source/rounded-runtime/": "cea2639aa22890d81d0f8cc53639317eaad89acf0fc942b835b1bc85416f1992",
+      "art/source/placement-fit/swatches/": "4ceeb8349dc17d7d56e887ab0872949f631214244684ecd2a97d4e6e21710abf",
+      "art/source/rounded-runtime/": "00a7a9c6a755be721f81dce4c2fcce20d35fe9a597a16764acbdd534a1662cf9",
       "art/source/rounded-runtime/alice/textures/": "290ab88a34e62f771509f71cd0af5d3ee528c2caa6516e008fdeb06c4bec060b",
-      "src/main/resources/assets/mcyukkuri/textures/": "70a13ac10db09f50790ef79df3ce11135af154c530b320669608713d121b4686",
+      "src/main/resources/assets/mcyukkuri/textures/": "36a3b48e6bdbe1600d3c61250c2fed321742b54489f0e7a3acb8b6f5966c0c15",
       "standards/yukkuri-library/": "1eab733f916bf1d040ced036031927c41c10d16442275e94ac3f60582659749d",
       "standards/yukkuri-library/assembled/alice/textures/": "218d2c0eaa0c434400167f8e0879caabf2951ff4ab2beec772f8c8f76fde133d",
       "standards/yukkuri-library/bindings/": "8910bb210602f29c7767e71981183b49ed7df9e780f3224e9f06bbb56804e663",
@@ -82,7 +85,7 @@
       "standards/yukkuri-library/drafts/rapem-alice/overlays/": "36d8e671cfe7ef0ae2927000e7b609933c11fda62d25a8e459f69fc239036df7",
       "standards/yukkuri-library/drafts/rapem-alice/preview/": "f9a49b41235cc8502a2d9bf633da31ccd6bf73042a47bb5280a815458597785c",
       "standards/yukkuri-library/drafts/rapem-alice/variant/": "36e672fa123cdcc40bc940000e758b100b8f793aaab6b8b7cde3312a0c48b74f",
-      "standards/yukkuri-library/expressions/": "93cc0fc6b58ac4d301852e15843e63fcde2103a13b09b3e8ebb1279e8b480fc8",
+      "standards/yukkuri-library/expressions/": "1f5e280a4db0edd8f86992ca1c68886b15a78efe0bbe6e88933cf06d1a2f2f50",
       "standards/yukkuri-library/provenance/": "78dbeccccadffc5afe98f47c7a0bdc93c614efd4e11e033918f8c3aa74d53ee7",
       "standards/yukkuri-library/tools/": "afaf5ea7005cf9823a6727e852cef0ef1b172cc2de614d379c98347e3e2f6512"
     }
