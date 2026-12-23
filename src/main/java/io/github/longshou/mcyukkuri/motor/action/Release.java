@@ -408,9 +408,16 @@ public final class Release implements Action, MotorOwner {
     }
 
     private boolean admits(YukkuriEntity carrier, Vec3 stand, Vec3 at) {
-        var room = room(carrier, stand, facing(carrier, stand, at), at);
+        var room = !stand.equals(carrier.position()) && taken(carrier, stand) ? Feasibility.of(Reason.NO_ROOM, 0, "stand_taken")
+                : room(carrier, stand, facing(carrier, stand, at), at);
         if (!room.ok()) refused.merge(room.detail().split(" ")[0], 1, Integer::sum);
         return room.ok();
+    }
+
+    /** Somebody else lies or stands where she would stand: she does not lower a child standing in another body. */
+    private boolean taken(YukkuriEntity carrier, Vec3 stand) {
+        var body = carrier.getBoundingBox().move(stand.subtract(carrier.position())).deflate(SurfaceApproach.ARRIVAL, 0, SurfaceApproach.ARRIVAL);
+        return !carrier.level().getEntitiesOfClass(YukkuriEntity.class, body, y -> y != carrier && y != child && y.isAlive() && !y.isPassenger()).isEmpty();
     }
 
     private static boolean near(List<Vec3> failed, Vec3 at, double radius) {
