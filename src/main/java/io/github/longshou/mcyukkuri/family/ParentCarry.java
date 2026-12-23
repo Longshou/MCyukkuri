@@ -1806,12 +1806,13 @@ public final class ParentCarry {
     /**
      * True while this parent's threat flight is gathering and {@code child} is the one it is reaching for, or one it will still fetch
      * within its patience: the child stands still for the lift ({@link #bracingForPickup}), so the stand does not move away and nobody
-     * runs off during a long brim lift. Non-threat callers (rain, flood, relocation) do not pin children.
+     * runs off during a long brim lift. On the way out of rain or flood only a young that crawls or has not learned to move yet
+     * waits, and only while she is coming for it: it would creep away from her hold; the others keep moving on their own.
      */
     public boolean reachingInFlight(YukkuriEntity child) {
-        if (!flightThreat || flightUntil == 0 || callUntil != 0) return false;
-        if (child.getUUID().equals(flightTarget)) return true;
-        return carrier.level().getGameTime() < flightUntil && carrier.distanceToSqr(child) <= FLIGHT_GATHER_RANGE * FLIGHT_GATHER_RANGE
+        if (flightUntil == 0 || callUntil != 0) return false;
+        if (child.getUUID().equals(flightTarget)) return flightThreat || child.canCrawlNow() || child.childhood().needsCare();
+        return flightThreat && carrier.level().getGameTime() < flightUntil && carrier.distanceToSqr(child) <= FLIGHT_GATHER_RANGE * FLIGHT_GATHER_RANGE
                 && capable(child) && !blocked(child) && !fetchedByOther(child);
     }
 
