@@ -163,6 +163,7 @@ public final class Walk implements Action {
     public boolean follow(YukkuriEntity body, Vec3 to) {
         var stand = host == null ? SurfaceApproach.stand(body, to) : null;
         if (stand == null) return false;
+        measured(body); // the steps made toward the old point count
         target = to;
         goal = stand;
         progress.leave();

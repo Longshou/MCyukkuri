@@ -23,6 +23,17 @@ class RouteProgressTest {
         assertTrue(progress.along("way", 6) < before);
     }
 
+    @Test void walkingAfterAPointThatDriftsOnAsFastCounts() {
+        var progress = new RouteProgress();
+        double before = progress.along("chase", 1.5);
+        for (int i = 0; i < 10; i++) {
+            progress.along("chase", 1.4); // one step nearer, measured before the point moves on by as much
+            progress.leave();
+            progress.along("chase", 1.5);
+        }
+        assertEquals(before - 1, progress.left(), 1e-9);
+    }
+
     @Test void changingRoutesOnTheSpotNeverCounts() {
         var progress = new RouteProgress();
         double before = progress.along(null, 6);
