@@ -2074,7 +2074,8 @@ add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '同伴死亡�
         box(-32, 0, -10, 36, 0, -10, 'minecraft:oak_fence'), box(-32, 0, 13, 36, 0, 13, 'minecraft:oak_fence'),
         box(-32, 0, -10, -32, 0, 13, 'minecraft:oak_fence'), box(36, 0, -10, 36, 0, 13, 'minecraft:oak_fence'),
         # Too hungry and impatient to play with its prey, too tired to patrol; the one it catches fills it and it sleeps where it ate.
-        yk('remilia', 24, 2, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, boldness=40, friendliness=10,
+        # Far enough out that it takes them in the open: beside the hedge it cannot stoop low enough and tires before it has one.
+        yk('remilia', 30, 2, 'hunter', label='饿着的蕾米', uuid=uid(_loss, 'hunter'), yaw=90, boldness=40, friendliness=10,
            self_control=20, nutrition=22, energy=41)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("captain")} 15'],
