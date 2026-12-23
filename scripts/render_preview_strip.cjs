@@ -21,7 +21,7 @@ const facePath=path.join(assets,'yukkuri_presentation/face_library.json');
 const faces=fs.existsSync(facePath)?read(facePath):null;
 const livingPath=path.join(assets,'yukkuri_presentation/living.json');
 const livingFile=fs.existsSync(livingPath)?read(livingPath):{variants:{}},living=livingFile.variants;
-const actors=job.actors.map(a=>{
+const actors=job.actors.map((a,index)=>{
  const model=read(a.path);
  if(!a.prop&&faces)model.expression_patches={...model.expression_patches,...faces.models[a.id].expression_patches};
  if(!a.prop&&a.draftFace)model.expression_patches={...model.expression_patches,[a.face]:a.draftFace};
@@ -51,7 +51,8 @@ const actors=job.actors.map(a=>{
   for(let f=0;f<job.times.length;f++){
    const c=clipAt(f);
    if(!pose.clips[c])throw Error('Unknown clip '+a.id+'/'+c);
-   if(!pose.clips[c].loop&&job.times[f]>pose.clips[c].duration)throw Error('Beat time exceeds clip duration: '+a.id+'/'+c);
+   // The clock is the first actor's; a partner's looping clip goes round on it.
+   if(!(index&&pose.clips[c].loop)&&job.times[f]>pose.clips[c].duration)throw Error('Beat time exceeds clip duration: '+a.id+'/'+c);
   }
  }
  return {...a,model,pose};
