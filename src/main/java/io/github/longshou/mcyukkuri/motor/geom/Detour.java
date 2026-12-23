@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.motor.geom;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
@@ -105,6 +106,59 @@ public final class Detour {
         var aim = k[side > 0 ? left : right];
         var next = steer(fx, fz, aim[0], aim[1], clear, boxes, keepId, keepSide, depth - 1);
         return new Turn(next.x(), next.z(), hit.id(), side, side > 0 ? viaLeft : viaRight, next.shut());
+    }
+
+    /**
+     * The shortest way from (fx, fz) to (tx, tz) among all these footprints at once, corner to corner, on a floor closed in on every side (a
+     * nest's hollow): no block route leads there, so it is found here or {@code shut}. Each footprint is kept by its {@link #room} on this leg.
+     */
+    public static Turn through(double fx, double fz, double tx, double tz, double clear, List<Box> boxes) {
+        var kept = new ArrayList<Box>();
+        var points = new ArrayList<double[]>(List.of(new double[]{tx, tz}));
+        var owners = new ArrayList<Box>();
+        owners.add(null);
+        for (var b : boxes) {
+            double c = room(b, fx, fz, tx, tz, clear);
+            if (c < 0) continue;
+            kept.add(b.grown(c));
+            double out = Math.max(c, Math.min(clear, b.gap(fx, fz) - EPS)) + PAST;
+            for (int i = 0; i < 4; i++) {
+                points.add(b.at((i == 0 || i == 3 ? 1 : -1) * (b.a + out), (i < 2 ? 1 : -1) * (b.b + out)));
+                owners.add(b);
+            }
+        }
+        if (clear(kept, fx, fz, tx, tz)) return Turn.straight(fx, fz, tx, tz);
+        // the way left from each point, settled outward from the target
+        double[] left = new double[points.size()];
+        Arrays.fill(left, 1, left.length, Double.POSITIVE_INFINITY);
+        boolean[] done = new boolean[left.length];
+        int next = -1;
+        double way = Double.POSITIVE_INFINITY;
+        while (true) {
+            int at = -1;
+            for (int i = 0; i < left.length; i++) if (!done[i] && (at < 0 || left[i] < left[at])) at = i;
+            if (at < 0 || left[at] >= way) break;
+            done[at] = true;
+            var p = points.get(at);
+            double here = left[at] + Math.hypot(p[0] - fx, p[1] - fz);
+            if (at > 0 && here < way && clear(kept, fx, fz, p[0], p[1])) { way = here; next = at; }
+            for (int i = 1; i < left.length; i++) {
+                var q = points.get(i);
+                double via = left[at] + Math.hypot(q[0] - p[0], q[1] - p[1]);
+                if (!done[i] && via < left[i] && clear(kept, q[0], q[1], p[0], p[1])) left[i] = via;
+            }
+        }
+        if (next < 0) return new Turn(tx, tz, 0, 0, Math.hypot(tx - fx, tz - fz), true);
+        var corner = points.get(next);
+        var round = owners.get(next);
+        double cross = (round.x - fx) * (corner[1] - fz) - (round.z - fz) * (corner[0] - fx);
+        return new Turn(corner[0], corner[1], round.id(), cross >= 0 ? 1 : -1, way, false);
+    }
+
+    /** Whether nothing of these lies on the line. */
+    private static boolean clear(List<Box> kept, double fx, double fz, double tx, double tz) {
+        for (var b : kept) if (!Double.isNaN(b.enter(fx, fz, tx, tz, 0))) return false;
+        return true;
     }
 
     /** The corners turned on one side: the one in sight, then corner to corner away from the body until the target shows. */

@@ -35,11 +35,9 @@ class NestApproachTest {
         var boxes = new ArrayList<>(NestApproach.rim(0, 0, 0, 1, 14.6 / 16, 14.6 / 16, 1.1, .75));
         boxes.addAll(sleepers);
         var gaps = boxes.stream().mapToDouble(b -> Double.POSITIVE_INFINITY).toArray();
-        long id = 0;
-        int side = 0;
         for (int tick = 0; tick < 200; tick++) {
-            var turn = Detour.steer(x, z, tx, tz, foot, boxes, id, side);
-            id = turn.id(); side = turn.side();
+            var turn = Detour.through(x, z, tx, tz, foot, boxes);
+            if (turn.shut()) return null;
             double way = Math.hypot(turn.x() - x, turn.z() - z), step = Math.min(.05, way);
             if (way > 1e-9) { x += (turn.x() - x) / way * step; z += (turn.z() - z) / way * step; }
             for (int i = 0; i < gaps.length; i++) gaps[i] = Math.min(gaps[i], boxes.get(i).gap(x, z));
@@ -55,6 +53,11 @@ class NestApproachTest {
         var gaps = walk(-.58, 1.3, -.64, -.58, foot, sleepers);
         assertTrue(gaps != null, "arrives");
         for (double gap : gaps) assertTrue(gap > foot - .005, "keeps its body clear of rim and sleepers: " + gap);
+    }
+
+    @Test void sleepersAcrossTheWholeOpeningLeaveNoWayIn() {
+        var sleepers = List.of(Detour.Box.aligned(1, -.6, .1, -.02, .6), Detour.Box.aligned(2, .02, .1, .6, .6));
+        assertTrue(walk(0, 1.4, 0, -.5, .17, sleepers) == null, "shut");
     }
 
     @Test void aBodyOffTheOpeningGoesOutPastTheShoulder() {

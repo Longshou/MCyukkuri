@@ -911,7 +911,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             if (o.solid() || !moving(e) && !partner(o, end, clear)) boxes.add(o.box());
         }
         if (boxes.isEmpty()) return to;
-        var turn = Detour.steer(at.x, at.z, to.x, to.z, clear, boxes, turnId, now - turnTick <= KEEP_TICKS ? turnSide : 0);
+        var turn = !walls.isEmpty() ? Detour.through(at.x, at.z, to.x, to.z, clear, boxes)
+                : Detour.steer(at.x, at.z, to.x, to.z, clear, boxes, turnId, now - turnTick <= KEEP_TICKS ? turnSide : 0);
         if (turn.shut()) return null;
         if (turn.side() == 0) return to;
         if (moving) {
