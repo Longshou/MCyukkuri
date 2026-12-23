@@ -606,10 +606,11 @@ def _behind_sneak_verify(window):
         return f'Song must keep going while sneaked up on and stop within 3 ticks of scold ({catch_t}), got {stops[:2]}'
     return None
 
-# A walled room with one door on the owner's side. Three pets know the rule and stand with their backs to the door until 18 s after the start,
-# when the player has read the steps; then boredom drives each of them. Which one gives in, and to a song or to exercise, is its own roll
-# (about 0.45 each): with three of them the first song mostly comes at once. The song is heard through the wall before anyone is seen.
-_SONG_ROOM_PETS = ('rule_pet', 'rule_pet_b', 'rule_pet_c')
+# A walled room with one door on the owner's side. Four pets know the rule and stand with their backs to the door until 18 s after the start,
+# when the player has read the steps; then boredom drives each of them. Which one gives in, and to a song, a dance or exercise, is its own
+# roll (a song about 0.4 each): with four of them the first song mostly comes at once, with the back still to the door; the next tries come
+# 30 s later. The song is heard through the wall before anyone is seen.
+_SONG_ROOM_PETS = {'rule_pet': -1, 'rule_pet_b': -3, 'rule_pet_c': 1, 'rule_pet_d': 3}
 _SONG_RULES = [line for n in _SONG_ROOM_PETS for line in house_rules(n, 2)]
 
 
@@ -618,9 +619,9 @@ def _song_room(sid, **traits):
         box(-6, -1, -8, 6, -1, 6, 'minecraft:grass_block'), box(-6, 0, -8, 6, 3, 6, 'minecraft:air'),
         *(box(-5, 0, z, 5, 2, z, 'minecraft:oak_planks') for z in (-3, 3)), *(box(x, 0, -2, x, 2, 2, 'minecraft:oak_planks') for x in (-5, 5)),
         *(block(0, y, 3, f'minecraft:oak_door[facing=north,half={half}]') for y, half in ((0, 'lower'), (1, 'upper'))),
-        *(yk('reimu', dx, 0, name, uuid=uid(sid, name), lead=name == 'rule_pet', also=('song_room',), yaw=180, self_control=20,
-             extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}', **traits) for name, dx in zip(_SONG_ROOM_PETS, (0, -3, 3))),
-        *(line for n, dx in zip(_SONG_ROOM_PETS, (0, -3, 3)) for line in (*own(n), home(n, dx, 0))), *for_visitor(_SONG_RULES),
+        *(yk('reimu', dx, -1, name, uuid=uid(sid, name), lead=name == 'rule_pet', also=('song_room',), yaw=180, self_control=20,
+             extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}', **traits) for name, dx in _SONG_ROOM_PETS.items()),
+        *(line for n in _SONG_ROOM_PETS for line in (*own(n), home(n, 0, -1))), *for_visitor(_SONG_RULES),
         f'yukkuri scenario hold {sel_all("song_room")} on']
 
 
@@ -651,8 +652,8 @@ _behind_sneak_cmds = _song_room_cmds(lambda t: [
     (t + 3, 'execute if score #sr_step museum matches 10 run yukkuri scenario tool_operator sneak false')])
 
 add('rule_behind_sneak', 'house', '禁止唱歌：潜行绕后不被发现', '潜行绕后不被发现',
-    '三只灵梦都知道「不准唱歌」，背对着门待在屋里。你在门外等：总有一只憋不住，先听见压低的哼唱声。按住 Shift 开门走到它背后：它看不见也听不见脚步，歌照常唱；直到你开口训斥，歌才立刻停下，它被抓个正着。', '约半分钟到一分钟', [
-        *_song_room('rule_behind_sneak', intelligence=80, boldness=85, friendliness=40)], **_SONG_ROOM,
+    '四只灵梦都知道「不准唱歌」，背对着门待在屋里。你在门外等：总有一只憋不住，先听见压低的哼唱声。按住 Shift 开门走到它背后：它看不见也听不见脚步，歌照常唱；直到你开口训斥，歌才立刻停下，它被抓个正着。', '约半分钟到一分钟', [
+        *_song_room('rule_behind_sneak', intelligence=80, boldness=85, friendliness=15)], **_SONG_ROOM,
     smoke=dict(ticks=3050, commands=_behind_sneak_cmds, verify=_behind_sneak_verify,
                expect=[r'\[rules\][^\n]*muffled hum heard rule=no_singing [^\n]*through_wall=true',
                        r'\[rules\][^\n]*owner evidence kind=SAW_SECRET_ACT rule=no_singing',
@@ -685,7 +686,7 @@ _naive_justify_cmds = _song_room_cmds(lambda t: [
     (t + 2, f'execute if score #sr_step museum matches 36 run yukkuri scenario care_click {_SINGER} rub')])
 
 add('rule_naive_justify', 'house', '禁止唱歌：天真自辩与摸摸原谅', '禁止唱歌：天真自辩与摸摸原谅',
-    '三只大胆自私、但不笨的灵梦都知道「不准唱歌」，待在屋里。你在门外听见压低的哼唱声就开门走到它面前：它被当面抓住却不顶嘴，得意地觉得「这样很能油库里，饲主先生也该理解哟」；'
+    '四只大胆自私、但不笨的灵梦都知道「不准唱歌」，待在屋里。你在门外听见压低的哼唱声就开门走到它面前：它被当面抓住却不顶嘴，得意地觉得「这样很能油库里，饲主先生也该理解哟」；'
     '摸摸它，它当成夸奖而欢喜；训斥或弹额头则打破幻想，它才认错。', '约一分钟', [
         *_song_room('rule_naive_justify', intelligence=65, boldness=90, friendliness=15)], **_SONG_ROOM,
     smoke=dict(ticks=3050, commands=_naive_justify_cmds, verify=_naive_justify_verify,
@@ -2869,11 +2870,11 @@ def _dc_rows(window, category, prefix):
 
 def _discipline_check(window):
     pets = {_dc_t: 'timid', _dc_b: 'bold', _dc_c: 'clingy'}
-    # Log ticks are game time: the owner's fear setup is scene tick 30, every window below counts from the scene start.
-    setup = [t for u, t, _ in _dc_rows(window, 'scenario', 'action=fear_owner') if u == _dc_t]
+    # Log ticks are game time: the timid pet's first scold is scene tick 60 and its offset, every window below counts from the scene start.
+    setup = [t for u, t, _ in _dc_rows(window, 'course', 'disciplined beat=') if u == _dc_t]
     if not setup:
-        return 'The timid pet must be set up to dread its owner (care_click fear_owner)'
-    start = setup[0] - 30
+        return 'The first scold must open an aftermath in the timid pet'
+    start = setup[0] - 60 - _DC_NAMES['dc_timid']
     beats = {u: [] for u in pets}
     for u, t, m in _dc_rows(window, 'course', 'disciplined beat='):
         if u in beats:
