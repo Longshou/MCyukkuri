@@ -16,7 +16,7 @@ shows main failing the same way), `KNOWN(<id>)` or `NEW` from `scripts/smoke_kno
 unless `--strict`), appends every run to `.local/smoke/flake-ledger.jsonl` (`smoke_flakes.py`), and writes `--repeat` /
 `--baseline` / `--compare` summaries under main `.local/smoke/{results,baseline}/`. `--as-played` runs a scene the way a
 visitor gets it from the menu: one creative player stands at the scene's view point the whole time and the scene's own
-``smoke['commands']`` stay out; it prints when every expected beat came, never reruns and stays out of the flake ledger. `--layout` checks spawn support,
+``smoke['commands']`` stay out; it prints when and where in its look every expected beat came, never reruns and stays out of the flake ledger. `--layout` checks spawn support,
 collision and field bounds on the generated world (`*.layout.json`).
 """
 import argparse
@@ -26,6 +26,7 @@ import hashlib
 import importlib
 import inspect
 import json
+import math
 import os
 if os.name == 'nt':
     import msvcrt
@@ -400,7 +401,8 @@ VISITOR_UUID = '2d4c7192-2a6d-4da4-9f94-c82721b9de87'
 
 
 def enter_visitor(st, scene, builder):
-    """Put the visitor where the menu puts whoever picks the scene: at its view point, looking along it, in creative mode."""
+    """Put the visitor where the menu puts whoever picks the scene: at its view point, looking along it, in creative mode.
+    Returns that view: x, y, z, yaw, pitch."""
     server.run_cmd(st, 'yukkuri scenario tool_operator leave')
     server.run_cmd(st, f'execute as @e[tag=mcyv,limit=1] run function {builder.NS}:view/{scene.id}')
     server.run_cmd(st, 'execute at @e[tag=mcyv,limit=1] run yukkuri scenario tool_operator enter')
@@ -408,19 +410,26 @@ def enter_visitor(st, scene, builder):
     server.run_cmd(st, 'yukkuri scenario tool_operator look @e[tag=mcyv_aim,limit=1]')
     server.run_cmd(st, 'kill @e[tag=mcyv_aim]')
     server.run_cmd(st, f'gamemode creative @a[name={VISITOR},distance=0..]')
+    return [float(number) for path in ('Pos', 'Rotation') for number in
+            re.findall(r'(-?\d[\d.E-]*)[df]\b', server.run_cmd(st, f'data get entity @e[tag=mcyv,limit=1] {path}'))]
 
 
-def beats(smoke, window, released):
-    """One (seconds after the release or None, expectation) per expected pattern of an as-played run: when it first came."""
+def beats(smoke, window, released, view):
+    """One (seconds after the release or None, where, expectation) per expected pattern of an as-played run: when it first came, and
+    how far from the visitor and how far from the middle of its look (a 16:9 screen shows 51 degrees to each side; walls between are not read)."""
     found = []
     for expectation in smoke['expect']:
         hit = smoke_expect.match(expectation, window)
-        at = None
+        at, where = None, ''
         if hit is not None:
             line_end = window.find('\n', hit.end())
             ticks = re.findall(r'(?<=[ \]])t=(\d+)\b', window[max(0, hit.start() - 4000):line_end])
             at = round((int(ticks[-1]) - released) / 20, 1) if ticks else -1
-        found.append((at, str(expectation)))
+            if place := re.search(r' pos=(-?\d+), -?\d+, (-?\d+) ', window[window.rfind('\n', 0, hit.end()) + 1:line_end]):
+                dx, dz = int(place[1]) + .5 - view[0], int(place[2]) + .5 - view[2]
+                aside = abs((math.degrees(math.atan2(-dx, dz)) - view[3] + 180) % 360 - 180)
+                where = f'{math.hypot(dx, dz):.0f} blocks {aside:.0f} deg' + (' OUT OF VIEW' if aside > 51 else '')
+        found.append((at, where, str(expectation)))
     return found
 
 
@@ -440,7 +449,7 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
     # The run's seed before the scene's own actors exist, inside this run's window so its log names its seed.
     server.run_cmd(st, f'yukkuri status seed {seed}')
     if as_played:
-        enter_visitor(st, scene, builder)
+        view = enter_visitor(st, scene, builder)
         server.run_cmd(st, f'execute as @a[name={VISITOR},distance=0..,limit=1] run function mcylab:start/{scene.id}')
         released = int(re.search(r'\d+', server.run_cmd(st, 'time query gametime'))[0]) + hold_ticks(builder)
     else:
@@ -521,9 +530,9 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
         problems += gated_problems(reports, gating_checks)
         checks = {item['check']: item['verdict'] for report in reports if report.get('scene') == scene.id
                   for item in report['summary']}
-        came = beats(scene.smoke, window, released) if as_played else []
-        for at, expectation in came:
-            print(f'BEAT {scene.id}: {"never" if at is None else f"{at:.1f} s"} {expectation}', flush=True)
+        came = beats(scene.smoke, window, released, view) if as_played else []
+        for at, where, expectation in came:
+            print(f'BEAT {scene.id}: {"never" if at is None else f"{at:.1f} s"} {f"({where}) " if where else ""}{expectation}', flush=True)
         if as_played:
             met = {}
             for category in re.findall(rf'\]: \[(?!layout\])([\w-]+)\][^\n]*{VISITOR_UUID}', window):

@@ -852,11 +852,11 @@ def parse_smoke_log_timestamps(latest_log):
     return out
 
 
-def strip_trace(src, dst):
+def strip_trace(src, dst, rows=('[trace]',)):
     dst.parent.mkdir(parents=True, exist_ok=True)
     with src.open('r', encoding='utf-8', errors='replace') as fin, dst.open('w', encoding='utf-8') as fout:
         for line in fin:
-            if '[trace]' not in line:
+            if not any(row in line for row in rows):
                 fout.write(line)
 
 
@@ -1120,15 +1120,16 @@ def run_smoke_job(job, job_dir, tree, actual, timing):
         shutil.copy2(results_path, stage / 'results.json')
         for run_entry in results_data.get('runs', []):
             obs = Path(run_entry['observations'])
-            if obs.is_file():
+            as_played = 'beats' in run_entry  # its log is read whether it passed or not; its timeline is not
+            if obs.is_file() and not as_played:
                 dst_obs = stage / 'checks' / f'{run_entry["scene"]}-{run_entry["index"]}.checks.json'
                 dst_obs.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(obs, dst_obs)
-            if not run_entry['passed'] and run_entry.get('log'):  # a session-abort entry has an empty log
+            if (as_played or not run_entry['passed']) and run_entry.get('log'):  # a session-abort entry has an empty log
                 log_path = Path(run_entry['log'])
                 if log_path.is_file():
                     dst_log = stage / 'failed' / f'{run_entry["scene"]}-{run_entry["index"]}.notrace.log'
-                    strip_trace(log_path, dst_log)
+                    strip_trace(log_path, dst_log, ('[trace]', '[move]', '[layout]', ' travel at=') if as_played else ('[trace]',))
                     failed_files.append(dst_log.relative_to(stage).as_posix())
                 readout = log_path.with_suffix('.readout.txt')
                 if readout.is_file() and readout.stat().st_size > 0:
