@@ -2057,17 +2057,18 @@ add('lead_walk', 'town', '拴绳：自家的宠物与无主的个体', '拴绳�
         (10, 'yukkuri scenario tool_operator enter'),
         (11, f'execute as @a[name=MuseumOperator,distance=..32] run data modify entity {sel("lead_pet")} {OWNED} set value {{Use:"companion",OwnerKind:"player"}}'),
         (12, f'execute as @a[name=MuseumOperator,distance=..32] run data modify entity {sel("lead_pet")} {OWNED}.Owner set from entity @s UUID'),
-        # The owner's pet first: the player snaps the lead on beside it, walks a dozen blocks east along the open row at a quick pace (a step
-        # each 5 ticks), stops until it has caught up, and lets it go. (A bare @a[name=...] never matches the museum's fake operator, which
-        # the level holds but the server player list does not: keep the distance cap.)
-        *_by_lead(20, 'lead_pet', -1),
-        *((100 + 5 * step, 'execute at @a[name=MuseumOperator,distance=..64] positioned ~1 ~ ~ run yukkuri scenario tool_operator move') for step in range(12)),
-        *_by_lead(265, 'lead_pet', -1, 'unleash'),
-        # Then the three strays: the player steps up to each, waits two blocks north of the middle one while they strain until spent, and
-        # steps up to each again (spent ones sit at the taut end of the lead, out of reach) to let it go.
-        *(command for i, name in enumerate(('lead_tame', 'lead_bold', 'lead_shy')) for command in _by_lead(280 + 10 * i, name, 1)),
-        (310, f'execute at {sel("lead_bold")} positioned ~ ~ ~-2 run yukkuri scenario tool_operator move'),
-        *(command for i, name in enumerate(('lead_tame', 'lead_bold', 'lead_shy')) for command in _by_lead(820 + 10 * i, name, 1, 'unleash')),
+        # The three strays first, while they still stand together: the player steps up to each, waits two blocks north of the middle one while
+        # they strain until spent, and steps up to each again (spent ones sit at the taut end of the lead, out of reach) to let it go.
+        # (A bare @a[name=...] never matches the museum's fake operator, which the level holds but the server player list does not: keep the
+        # distance cap.)
+        *(command for i, name in enumerate(('lead_tame', 'lead_bold', 'lead_shy')) for command in _by_lead(20 + 10 * i, name, 1)),
+        (50, f'execute at {sel("lead_bold")} positioned ~ ~ ~-2 run yukkuri scenario tool_operator move'),
+        *(command for i, name in enumerate(('lead_tame', 'lead_bold', 'lead_shy')) for command in _by_lead(560 + 10 * i, name, 1, 'unleash')),
+        # Then the owner's pet: the player snaps the lead on beside it, walks a dozen blocks east along the open row at a quick pace (a step
+        # each 5 ticks, a moment's halt after the fifth), stops until it has caught up, and lets it go.
+        *_by_lead(595, 'lead_pet', -1),
+        *((675 + 5 * step + (10 if step > 4 else 0), 'execute at @a[name=MuseumOperator,distance=..64] positioned ~1 ~ ~ run yukkuri scenario tool_operator move') for step in range(12)),
+        *_by_lead(845, 'lead_pet', -1, 'unleash'),
         # TN-08: the brave stray is struck five times while it is on the lead (it does not know it is tied until a flight pulls it up short,
         # some 100 ticks in: the fifth blow comes after that), then once more after it is let go (a fresh judgement).
         *_by_lead(860, 'lead_brave', 1),
