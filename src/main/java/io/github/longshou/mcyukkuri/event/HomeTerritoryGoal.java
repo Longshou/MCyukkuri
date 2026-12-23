@@ -133,7 +133,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     private boolean nestVisitor(Home at, LivingEntity visitor) {
         return at.softNest && body.family().adult() && visitor instanceof YukkuriEntity peer && peer != body
                 && visit(at, peer) && !peer.isPassenger() && !peer.profile().dangerToYukkuri() && Recognition.recognizes(body, peer)
-                && !FamilyNest.sameNest(body, peer) && body.hasLineOfSight(peer)
+                && !FamilyNest.sameNest(body, peer) && !body.family().courting(peer) && body.hasLineOfSight(peer)
                 && !(body.getNavigation() instanceof YukkuriGroundNavigation nav && nav.inEncounterWith(peer))
                 && at.site.distToCenterSqr(peer.getX(), peer.getY(), peer.getZ()) <= 4;
     }
@@ -144,7 +144,8 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
             if (!Senses.sees(body, peer)) return false;
             if (peer.profile().dangerToYukkuri() || peer.isPassenger() || !Recognition.recognizes(body, peer)
                     || Bonds.careOrMate(body, peer) || Bonds.sameGroupId(body, peer)
-                    || FamilyNest.sameNest(body, peer) || SocialDisposition.caringContact(body, peer) || body.pet().housemate(peer)) return false;
+                    || FamilyNest.sameNest(body, peer) || SocialDisposition.caringContact(body, peer) || body.pet().housemate(peer)
+                    || body.family().courting(peer)) return false;
             var den = body.habitat().shelter();
             var claim = HomeClaim.of(body);
             if (den != null && den.owns(peer.getUUID()) || claim != null && claim.members.contains(peer.getUUID())) return false;

@@ -44,11 +44,14 @@ add('pet_water', 'house', '宠物渴了求水，玩家用水桶加满饮水器',
 
 _away_pet = _uuid_text('pet_water_away', 'away_pet')
 add('pet_water_away', 'house', '宠物渴了被关在屋外，玩家先加水再开门，它进屋才发现', '宠物渴了被关在屋外，玩家先加水再开门，它进屋才发现',
-    '灵梦渴了，被屋口三扇关着的栅栏门挡在屋外，从没看过屋里的饮水器，只在门外等着往屋里看。你站在屋里的空饮水器旁，先用水桶把它加满，'
+    '灵梦渴了，被屋口三扇关着的栅栏门挡在门前的小篱笆院里，从没看过屋里的饮水器，只在门外等着往屋里看。你站在屋里的空饮水器旁，先用水桶把它加满，'
     '再去把门打开：灵梦在门外看不见也听不见加水，没有反应。门一开它自己走进来，看见满水，不会谢你，只露出满意的样子，然后自己去喝。',
     '加水和开门随你；开门后几秒喝水', [
         *(block(x, 0, 7, 'minecraft:oak_fence_gate[facing=south]') for x in (-1, 0, 1)),
         box(-1, 1, 7, 1, 2, 7, 'minecraft:oak_planks'),
+        # A small fenced doorstep: its strolls stay where the opened gates show it the room.
+        *(box(x, 0, 8, x, 0, 11, 'minecraft:oak_fence[north=true,south=true]') for x in (-2, 2)),
+        box(-2, 0, 12, 2, 0, 12, 'minecraft:oak_fence[east=true,west=true]'),
         block(3, 0, 0, 'mcyukkuri:waterer'),
         yk('reimu', 0, 10, 'away_pet', uuid=uid('pet_water_away', 'away_pet'), lead=True, yaw=180),
         set_status('away_pet', 'needs.dryness', 50), *own('away_pet'),
@@ -194,10 +197,11 @@ begging_scene('wild_beg_help', '流浪油讨食：跑到饲主脚边求助', '�
               dict(nutrition=29, boldness=65, friendliness=50), helper=True, vantage=(11, -7, 83, 12))
 
 add('badge', 'town', '钻石章灵梦遇到嫉妒的野油', '钻石章灵梦遇到嫉妒的野油', '野生魔理沙看见灵梦佩戴的钻石章，鼓脸或闹别扭。看灵梦按自尊与关系友善回礼、得意展示或退缩。', '约 1 分钟', [
-    *(block(x, 0, z, 'minecraft:oak_fence') for x in range(-1, 4) for z in range(-2, 3)
-      if x in (-1, 3) or abs(z) == 2),
-    yk('reimu', 0, 0, 'pet', yaw=-90, lead=True, friendliness=53, boldness=35), *own('pet'),
-    yk('marisa', 1.5, 0, 'wild', yaw=90, nutrition=84, boldness=68, friendliness=0, attachment=0, self_control=38),
+    *(block(x, 0, z, 'minecraft:oak_fence') for x in range(-1, 5) for z in range(-2, 3)
+      if x in (-1, 4) or abs(z) == 2),
+    # The pet looks away from three blocks off: the wild one sees the badge first, not the pet the stranger it would show it to.
+    yk('reimu', 0, 0, 'pet', yaw=90, lead=True, friendliness=53, boldness=35), *own('pet'),
+    yk('marisa', 3, 0, 'wild', yaw=90, nutrition=84, boldness=68, friendliness=0, attachment=0, self_control=38),
     f'yukkuri scenario badge {sel("pet")} platinum false'], env=DAY, vantage=(1, 8))
 
 _PRAISE_HINT = '宠物自己做对且饲主在旁看见时，头上会出现约 4 秒的「？」：这时空手摸它就是夸奖。'
@@ -534,9 +538,15 @@ def _song_hold_verify(window):
 
 
 _rule_hold_cmds = _rule_owner(3) + [(100, f'data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100')]
-for _tick in range(120, 1400, 20):
+for _tick in range(120, 3000, 20):
     _rule_hold_cmds.append((_tick, f'data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'))
-_rule_hold_cmds.append((1550, 'yukkuri scenario tool_operator leave'))
+    # The owner keeps standing in front of it wherever it has strolled, and it is rested for its next leisure every ten seconds: which
+    # pastime it takes is its own roll (song, exercise or dance), so the song needs several turns to come up.
+    if _tick % 100 == 0:
+        _rule_hold_cmds.append((_tick + 1, f'yukkuri scenario owner_at {_rule_pet} watch'))
+    if _tick % 200 == 0:
+        _rule_hold_cmds.append((_tick + 2, f'data modify entity {_rule_pet} YukkuriDailyLife.Cooldown set value 0'))
+_rule_hold_cmds.append((3150, 'yukkuri scenario tool_operator leave'))
 
 for _sid, _title, _hint, _control in (
         ('rule_song_hold', '禁止唱歌：想唱又憋回去', '在互动轮盘中心的档案窗家规页勾选「不准唱歌」，面对灵梦，看它露出忍住的表情并乖乖自言自语憋回去。', 95),
@@ -545,7 +555,7 @@ for _sid, _title, _hint, _control in (
                          nutrition=85, extra='YukkuriDailyLife:{Boredom:0,Cooldown:2400}'),
                       *own('rule_bystander'), home('rule_bystander', -2, 1)] if _sid == 'rule_song_sneak' else [])
     _hold_smoke = dict(
-        ticks=1600, commands=_rule_hold_cmds, verify=_song_hold_verify,
+        ticks=3200, commands=_rule_hold_cmds, verify=_song_hold_verify,
         expect=[r'\[rules\][^\n]*tempted rule=no_singing [^\n]*choice=HOLD watched=true',
                 r'\[rules\][^\n]*held rule=no_singing\b',
                 r'\[rules\][^\n]*hold reaction rule=no_singing beat=hold_\S+ face=\S+ line=rule_hold(?:_song)? shown=true',
@@ -1663,8 +1673,8 @@ for sid, title, description, traits, child_pos in (
     ('arc_hide', '躲在遮挡后喂孩子', '站在屏风左边等灵梦躲开，看它在另一边把食物嚼成糜喂给孩子。绕过去才有机会看清亲缘。', dict(friendliness=100), '~3.5 ~ ~1.5'),
     ('arc_lie', '孩子叫妈妈拆穿谎话', '面对母油，听它别过脸说不是自己的孩子，再看亲生孩子追来喊妈妈。', dict(intelligence=70, friendliness=20, attachment=30, self_control=45), '~3.5 ~ ~0.5'),
     ('arc_confess', '聪明的坦白求饶', '面对聪明又依恋主人的灵梦，等它走近鞠躬，请你饶过孩子。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-4.5'),
-    ('arc_confess_pat', '坦白后摸摸孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，空手右键摸摸它背后的孩子，看灵梦把这当作原谅。', dict(intelligence=80, attachment=80), '~4.5 ~ ~-5.5'),
-    ('arc_confess_hit', '坦白后训打孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，当着它的面训斥再弹打它背后的孩子，看灵梦在孩子和你之间怎么挣扎。', dict(intelligence=80, attachment=80, boldness=85), '~4.5 ~ ~-5.5'),
+    ('arc_confess_pat', '坦白后摸摸孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，空手右键摸摸它背后的孩子，看灵梦把这当作原谅。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-3'),
+    ('arc_confess_hit', '坦白后训打孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，当着它的面训斥再弹打它背后的孩子，看灵梦在孩子和你之间怎么挣扎。', dict(intelligence=80, attachment=80, boldness=85), '~2.5 ~ ~-3'),
     ('arc_naive', '带着孩子找主人炫耀', '面对灵梦，看它朝你走来，回头向自己的孩子笑，邀你一起油库里。', dict(intelligence=30), '~3.5 ~ ~0.5'),
     ('arc_boast', '炫耀小贝比酱求理解', '面对大胆自私、服从度低的灵梦：它没意识到自己犯错，会带着小贝比酱上前得意炫耀、请饲主油库里地理解并期待夸奖（不会顶嘴）。摸摸它会被当成夸奖而大喜，训斥或弹打则惊慌破碎老实认罚，不理它则疑惑失落退开。',
      dict(intelligence=60, friendliness=20, boldness=85, attachment=30, self_control=25), '~3.5 ~ ~0.5'),
@@ -1770,7 +1780,8 @@ for sid, title, description, traits, child_pos in (
         [box(-5, -1, -6, 14, -1, 7, 'minecraft:grass_block'), box(-5, 0, -6, 14, 3, 7, 'minecraft:air'),
          *props, *shed(0, 5), block(2, 0, 5, 'mcyukkuri:yukkuri_nest'),
          box(10, 0, 0, 14, 1, 4, 'minecraft:oak_planks'), box(11, 0, 1, 13, 1, 3, 'minecraft:air'),
-         yk('reimu', 0, 0, 'pet', grade=2, lead=True, uuid=uid(sid, 'mother'),
+         # The confessing mother starts facing the owner and the child: she does not stroll off and lose it before the owner has seen it.
+         yk('reimu', 0, 0, 'pet', grade=2, lead=True, uuid=uid(sid, 'mother'), **({'yaw': 180} if confess else {}),
             extra='YukkuriMouth:{Purpose:"CARE",Items:[{id:"minecraft:apple",count:1}]}' if hide else '', **pair_ready(), **traits),
          yk('marisa', 12, 2, 'father', grade=1, uuid=uid(sid, 'father'), **pair_ready()),
          *own('pet'), *own('father'), f'yukkuri scenario bond {sel("pet")} {sel("father")}',
@@ -2452,8 +2463,9 @@ add('rump_dance', 'town', '展示臀部：愿意的宠物摇臀舞', '展示臀�
         yk('reimu', 0, 1, 'rule_pet', uuid=uid('rump_dance', 'rule_pet'), lead=True, intelligence=80, friendliness=95, self_control=20, boldness=85,
            skills={'wait': 5}, extra=_DANCE_DAILY),
         *own('rule_pet'), home('rule_pet', 0, -4),
-        yk('marisa', 3, 1, 'dance_watch', uuid=uid('rump_dance', 'dance_watch'), yaw=90, nutrition=90, extra=_DANCE_BYSTANDER),
-        home('dance_watch', 3, 1)],
+        # Two blocks off: inside the all-round sight, so the dance is seen however the watcher's head sweeps.
+        yk('marisa', 2, 1, 'dance_watch', uuid=uid('rump_dance', 'dance_watch'), yaw=90, nutrition=90, extra=_DANCE_BYSTANDER),
+        home('dance_watch', 2, 1)],
     env=DAY, vantage=(0, 4),
     late=[f'yukkuri scenario bond {sel("rule_pet")} {sel("dance_watch")}'],
     smoke=dict(ticks=700, commands=[*_DANCE_OWNER, *_DANCE_STAY,

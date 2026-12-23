@@ -188,11 +188,13 @@ public final class PetScenes {
             y.pet().expectBeat("confiscate_react", fReactLine, finalStyle);
         });
         // Beat 3 (Ending): sulk / droop / cower, or turn round and walk/run away for a stray.
-        // Wait for Beat 2's reaction line (possibly deferred by SpeechTurn) to finish so rule 4 never drops the closing face.
+        // Wait for Beat 2's reaction line (possibly deferred by SpeechTurn) to finish so rule 4 never drops the closing face. A silent
+        // ending needs no more than that; one with a line of its own also waits out the gap after the last.
         long endFrom = y.level().getGameTime() + 57, endDeadline = y.level().getGameTime() + 240;
         await(y, endFrom, endDeadline, expired -> {
             if (!y.isAlive() || y.isRemoved() || y.hurtTime > 0 || y.isPanicking()) return true;
-            if (!expired && (!y.quiet() || y.hasDelayedLine())) return false;
+            if (!expired && (y.hasDelayedLine() || (fEndLine.isEmpty() ? y.speechEnd() > y.level().getGameTime() : !y.quiet())))
+                return false;
             act(y, fEndAction, fEndFace, fEndLine, 40, fStepAway ? null : actor, FaceRules.Tier.MEDIUM);
             y.pet().expectBeat("confiscate_end", fEndLine, finalStyle);
             if (fStepAway && actor != null && actor.isAlive() && y.distanceToSqr(actor) <= 144) {

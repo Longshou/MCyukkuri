@@ -1839,7 +1839,7 @@ _smoke('widow_repair', 3600, [r'\[family\][^\n]* court refused reason=partner_al
                                 r'\[body\][^\n]* death settled[^\n]*cause=genericKill\b',
                                 r'\[family\][^\n]* partnership formed [^\n]*allowWidow=true', *_pair_release,
                                 r'\[family\][^\n]* courtship contact ended [^\n]*conceived=true'])
-next(s for s in S if s.id == 'widow_repair').smoke['commands'] = [(600, f'kill {sel("old_partner")}')]
+next(s for s in S if s.id == 'widow_repair').smoke['commands'] = [(900, f'kill {sel("old_partner")}')]
 next(s for s in S if s.id == 'widow_repair').smoke['readout'] = [f'yukkuri status {sel("widow")} raw',
                                                                  f'yukkuri status {sel("new_partner")} raw']
 _smoke('aftermath_growth', 3600, [r'\[family\][^\n]* stem drain stage', r'\[family\][^\n]* stem sprouted ',

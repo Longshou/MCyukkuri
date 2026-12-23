@@ -823,10 +823,14 @@ def _tease_chase_faces(window, pred):
 def _verify_tease_nip(window):
     """NIP's own corner: as low a boldness as a hunter can be and still hunt at all (boldness=36, just clear of
     Temperament.Gate.TIMID's 35 cutoff), friendly, low self-control, close to its own floor; with those numbers a first
-    pass picks the nip about 94% of the time per lane (PredatorPlayMoveTest), so each lane's FIRST hit must be a nip."""
+    pass picks the nip about 94% of the time per lane (PredatorPlayMoveTest). Every feasible move keeps a floor weight, so
+    one lane may open with another move (it must still be mostly nipping); the scene's FIRST hit must be a nip in one lane."""
     pairs = _lane_pairs('pred_tease_nip')
+    openings = [_first_hit_is_nip(window, pred) for pred, _ in pairs]
+    if all(openings):
+        return openings[0]
     for pred, prey in pairs:
-        err = _first_choice_is(window, pred, 'NIP') or _first_hit_is_nip(window, pred)
+        err = _first_choice_is(window, pred, 'NIP')
         if err:
             return err
         # `n` counts every landed play hit (a swat or pin between two nips takes the n=2 slot), so a repeat is a second
