@@ -112,9 +112,9 @@ public final class RoamingGoal extends Goal {
         return action == YukkuriAction.JOY_JUMP || action != null && action.sumoEnd();
     }
     private boolean outsideFoundShelter(BlockPos pos) { return ShelterBlock.foundInterior(animal.level(), pos) == null; }
-    /** The plain Goal only strolls. Concrete destinations compete through DestinationGoal. */
+    /** The plain Goal only strolls, and not off from those it still has a line to say to. Concrete destinations compete through DestinationGoal. */
     @Override public boolean canUse() {
-        return !active && animal.level().getGameTime() >= nextWalk && available();
+        return !active && animal.level().getGameTime() >= nextWalk && !animal.hasDelayedLine() && available();
     }
 
     private Desire offer(String purpose, BlockPos at, double score) {
