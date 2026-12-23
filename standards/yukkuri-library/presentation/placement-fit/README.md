@@ -69,6 +69,6 @@ node scripts/export_placement_fit.cjs
 <py> scripts/export.py --changed origin/main --check
 ```
 
-第二条列出过期的导出族，`<py> scripts/export.py --family <族> --write` 按依赖顺序重建。掉落与手持的头饰由 `accessories` 从佩戴网格生成，帽托与摘戴由 `hat-interactions` 重测，伤口、遗体、徽章挂点、杂物头饰和动作修订都读适配后的模型。焦干脸图集带着整张身体图集但不在导出表里：色块条变动后用 `drafts/body-marks/hair-wounds/adapt.py --faces <表情,...>` 重画全部表情，再跑同目录的 `select_runtime.py`。改完用 `node scripts/verify_placement_fit.cjs` 做回归。
+第二条列出过期的导出族，`<py> scripts/export.py --family <族> --write` 按依赖顺序重建。掉落与手持的头饰由 `accessories` 从佩戴网格生成，帽托与摘戴由 `hat-interactions` 重测，伤口、遗体、徽章挂点、杂物头饰和动作修订都读适配后的模型。焦干脸图集带着整张身体图集但不在导出表里：色块条变动后用 `drafts/body-marks/hair-wounds/adapt.py --faces <表情,...>` 重画全部表情，再跑同目录的 `select_runtime.py`。增减或改名头发部件后，先跑同目录的 `species.py` 更新伤口用的部件登记。改完用 `node scripts/verify_placement_fit.cjs` 做回归。
 
 `export_placement_fit.cjs --check` 只核对；`--only id,... --out 文件` 将单项输出写到指定文件。果实悬挂点在 `art/props/family-life/recipe.json` 中按魔理沙帽子与橙帽子的位移手工同步（魔理沙 −1.5、橙 −0.0839），改变帽子位移时须一并更新。

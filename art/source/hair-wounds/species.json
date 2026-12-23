@@ -1138,22 +1138,20 @@
         "side_hair_loose_tip_1_house_fit_0",
         "side_hair_loose_tip_1_house_fit_1",
         "braid_lock_root_house_fit_0",
-        "braid_lock_root_house_fit_1",
-        "braid_lock_root_house_fit_2",
         "braid_lock_root_outer_house_fit_0",
-        "braid_lock_root_outer_house_fit_1",
         "braid_lock_core_house_fit_0",
         "braid_lock_core_house_fit_1",
-        "braid_lock_core_house_fit_2",
-        "braid_lock_core_house_fit_3",
-        "braid_lock_core_house_fit_4",
-        "braid_lock_core_house_fit_5",
-        "braid_lock_core_house_fit_6",
-        "braid_lock_core_house_fit_7",
-        "braid_lock_core_house_fit_8",
-        "braid_lock_core_house_fit_9",
+        "braid_lock_core_1_house_fit_0",
+        "braid_lock_core_1_house_fit_1",
+        "braid_lock_core_2_house_fit_0",
+        "braid_lock_core_2_house_fit_1",
+        "braid_lock_core_3_house_fit_0",
+        "braid_lock_core_3_house_fit_1",
+        "braid_lock_core_4_house_fit_0",
+        "braid_lock_core_4_house_fit_1",
+        "braid_lock_core_5_house_fit_0",
+        "braid_lock_core_5_house_fit_1",
         "braid_lock_lobe_0_house_fit_0",
-        "braid_lock_lobe_0_house_fit_1",
         "braid_lock_lobe_1_house_fit_0",
         "braid_lock_lobe_1_house_fit_1",
         "braid_lock_lobe_2_house_fit_0",
@@ -2887,20 +2885,25 @@
         "predator_bang_4",
         "predator_bang_5",
         "predator_bang_6",
-        "predator_side_lock_-1",
-        "predator_side_lock_1",
-        "predator_rear_underlayer",
-        "predator_rear_lock_0",
-        "predator_rear_lock_1",
-        "predator_rear_lock_2",
-        "predator_rear_lock_3",
-        "predator_rear_lock_4",
-        "predator_rear_lock_5",
-        "predator_rear_lock_6"
+        "predator_hair_cheek_left",
+        "predator_hair_side_left_0",
+        "predator_hair_side_left_1",
+        "predator_hair_side_left_2",
+        "predator_hair_side_left_3",
+        "predator_hair_cheek_right",
+        "predator_hair_side_right_0",
+        "predator_hair_side_right_1",
+        "predator_hair_side_right_2",
+        "predator_hair_side_right_3",
+        "predator_hair_back_0",
+        "predator_hair_back_1",
+        "predator_hair_back_2",
+        "predator_hair_back_3",
+        "predator_hair_back_4",
+        "predator_hair_back_5",
+        "predator_hair_back_6"
       ],
-      "core_tunnel_parts": [
-        "predator_rear_underlayer"
-      ],
+      "core_tunnel_parts": [],
       "thermal_extra_hair_parts": [
         "rounded_rump_mark",
         "predator_membrane_left",
@@ -2909,40 +2912,40 @@
         "predator_wing_ridge_left_2",
         "predator_wing_ridge_left_3",
         "predator_wing_ridge_left_4",
+        "predator_wing_claw_left",
         "predator_wing_finger_left_0",
         "predator_wing_finger_left_1",
         "predator_wing_finger_left_2",
-        "predator_wing_finger_left_3",
         "predator_membrane_right",
         "predator_wing_ridge_right_0",
         "predator_wing_ridge_right_1",
         "predator_wing_ridge_right_2",
         "predator_wing_ridge_right_3",
         "predator_wing_ridge_right_4",
+        "predator_wing_claw_right",
         "predator_wing_finger_right_0",
         "predator_wing_finger_right_1",
-        "predator_wing_finger_right_2",
-        "predator_wing_finger_right_3"
+        "predator_wing_finger_right_2"
       ],
       "protected_parts": [
-        "predator_cap_ruffle",
-        "predator_cap_crown",
+        "predator_cap_brim_base",
         "predator_cap_band",
-        "predator_cap_bow_-1",
-        "predator_cap_tail_-1",
-        "predator_cap_bow_1",
-        "predator_cap_tail_1",
-        "predator_cap_knot"
+        "predator_cap_crown",
+        "predator_cap_knot",
+        "predator_cap_bow_left",
+        "predator_cap_tail_left",
+        "predator_cap_bow_right",
+        "predator_cap_tail_right"
       ],
       "hair_edge": [
         110,
-        128,
-        156
+        130,
+        159
       ],
       "hair_highlight": [
         178,
-        206,
-        249
+        208,
+        254
       ],
       "fit": {
         "scale": [
@@ -2976,14 +2979,14 @@
       "max_health": 10.0,
       "stage_health": null,
       "thermal_accessories": {
-        "predator_cap_ruffle": "char",
-        "predator_cap_crown": "char",
+        "predator_cap_brim_base": "char",
         "predator_cap_band": "char",
-        "predator_cap_bow_-1": "char",
-        "predator_cap_tail_-1": "char",
-        "predator_cap_bow_1": "char",
-        "predator_cap_tail_1": "char",
-        "predator_cap_knot": "char"
+        "predator_cap_crown": "char",
+        "predator_cap_knot": "char",
+        "predator_cap_bow_left": "char",
+        "predator_cap_tail_left": "char",
+        "predator_cap_bow_right": "char",
+        "predator_cap_tail_right": "char"
       },
       "sample_sites": {
         "hair": {
@@ -2996,14 +2999,14 @@
         }
       },
       "rigid_groups": {
-        "predator_cap_ruffle": "main_accessory",
-        "predator_cap_crown": "main_accessory",
+        "predator_cap_brim_base": "main_accessory",
         "predator_cap_band": "main_accessory",
-        "predator_cap_bow_-1": "main_accessory",
-        "predator_cap_tail_-1": "main_accessory",
-        "predator_cap_bow_1": "main_accessory",
-        "predator_cap_tail_1": "main_accessory",
-        "predator_cap_knot": "main_accessory"
+        "predator_cap_crown": "main_accessory",
+        "predator_cap_knot": "main_accessory",
+        "predator_cap_bow_left": "main_accessory",
+        "predator_cap_tail_left": "main_accessory",
+        "predator_cap_bow_right": "main_accessory",
+        "predator_cap_tail_right": "main_accessory"
       }
     },
     "flandre": {
@@ -3019,40 +3022,53 @@
         "predator_bang_4",
         "predator_bang_5",
         "predator_bang_6",
-        "predator_side_lock_-1",
-        "predator_side_lock_1",
-        "predator_rear_underlayer",
-        "predator_rear_lock_0",
-        "predator_rear_lock_1",
-        "predator_rear_lock_2",
-        "predator_rear_lock_3",
-        "predator_rear_lock_4",
-        "predator_rear_lock_5",
-        "predator_rear_lock_6",
+        "predator_hair_cheek_left",
+        "predator_hair_side_left_0",
+        "predator_hair_side_left_1",
+        "predator_hair_side_left_2",
+        "predator_hair_side_left_3",
+        "predator_hair_cheek_right",
+        "predator_hair_side_right_0",
+        "predator_hair_side_right_1",
+        "predator_hair_side_right_2",
+        "predator_hair_side_right_3",
+        "predator_hair_back_0",
+        "predator_hair_back_1",
+        "predator_hair_back_2",
+        "predator_hair_back_3",
+        "predator_hair_back_4",
+        "predator_hair_back_5",
+        "predator_hair_back_6",
         "predator_ponytail"
       ],
-      "core_tunnel_parts": [
-        "predator_rear_underlayer"
-      ],
+      "core_tunnel_parts": [],
       "thermal_extra_hair_parts": [
         "rounded_rump_mark",
         "predator_wing_frame_left_0",
         "predator_wing_frame_left_1",
         "predator_wing_frame_left_2",
+        "predator_wing_frame_left_3",
+        "predator_wing_frame_left_4",
+        "predator_wing_frame_left_5",
+        "predator_wing_spur_left",
         "predator_wing_frame_right_0",
         "predator_wing_frame_right_1",
-        "predator_wing_frame_right_2"
+        "predator_wing_frame_right_2",
+        "predator_wing_frame_right_3",
+        "predator_wing_frame_right_4",
+        "predator_wing_frame_right_5",
+        "predator_wing_spur_right"
       ],
       "protected_parts": [
         "predator_ponytail_tie",
-        "predator_cap_ruffle",
-        "predator_cap_crown",
+        "predator_cap_brim_base",
         "predator_cap_band",
-        "predator_cap_bow_-1",
-        "predator_cap_tail_-1",
-        "predator_cap_bow_1",
-        "predator_cap_tail_1",
+        "predator_cap_crown",
         "predator_cap_knot",
+        "predator_cap_bow_left",
+        "predator_cap_tail_left",
+        "predator_cap_bow_right",
+        "predator_cap_tail_right",
         "predator_crystal_link_left_0",
         "predator_crystal_left_0",
         "predator_crystal_link_left_1",
@@ -3073,12 +3089,12 @@
       "hair_edge": [
         168,
         137,
-        58
+        64
       ],
       "hair_highlight": [
         255,
         220,
-        97
+        107
       ],
       "fit": {
         "scale": [
@@ -3113,14 +3129,14 @@
       "stage_health": null,
       "thermal_accessories": {
         "predator_ponytail_tie": "char",
-        "predator_cap_ruffle": "char",
-        "predator_cap_crown": "char",
+        "predator_cap_brim_base": "char",
         "predator_cap_band": "char",
-        "predator_cap_bow_-1": "char",
-        "predator_cap_tail_-1": "char",
-        "predator_cap_bow_1": "char",
-        "predator_cap_tail_1": "char",
+        "predator_cap_crown": "char",
         "predator_cap_knot": "char",
+        "predator_cap_bow_left": "char",
+        "predator_cap_tail_left": "char",
+        "predator_cap_bow_right": "char",
+        "predator_cap_tail_right": "char",
         "predator_crystal_link_left_0": "soot",
         "predator_crystal_left_0": "soot",
         "predator_crystal_link_left_1": "soot",
@@ -3150,14 +3166,14 @@
       },
       "rigid_groups": {
         "predator_ponytail_tie": "predator_ponytail_tie",
-        "predator_cap_ruffle": "main_accessory",
-        "predator_cap_crown": "main_accessory",
+        "predator_cap_brim_base": "main_accessory",
         "predator_cap_band": "main_accessory",
-        "predator_cap_bow_-1": "main_accessory",
-        "predator_cap_tail_-1": "main_accessory",
-        "predator_cap_bow_1": "main_accessory",
-        "predator_cap_tail_1": "main_accessory",
+        "predator_cap_crown": "main_accessory",
         "predator_cap_knot": "main_accessory",
+        "predator_cap_bow_left": "main_accessory",
+        "predator_cap_tail_left": "main_accessory",
+        "predator_cap_bow_right": "main_accessory",
+        "predator_cap_tail_right": "main_accessory",
         "predator_crystal_link_left_0": "crystal_left_0",
         "predator_crystal_left_0": "crystal_left_0",
         "predator_crystal_link_left_1": "crystal_left_1",
@@ -3564,7 +3580,9 @@
         "braid_lock_tuft_0",
         "braid_lock_tuft_1",
         "braid_lock_tuft_point_out",
-        "braid_lock_tuft_point_in"
+        "braid_lock_tuft_point_in",
+        "hair_temple_left",
+        "hair_temple_right"
       ],
       "core_tunnel_parts": [],
       "thermal_extra_hair_parts": [
@@ -7887,7 +7905,9 @@
         "side_hair_-1",
         "tied_lock_1",
         "lock_tip_1",
-        "side_hair_1"
+        "side_hair_1",
+        "forehead_root_left",
+        "forehead_root_right"
       ],
       "core_tunnel_parts": [],
       "thermal_extra_hair_parts": [
@@ -8506,7 +8526,9 @@
         "braid_lock_tuft_0",
         "braid_lock_tuft_1",
         "braid_lock_tuft_point_out",
-        "braid_lock_tuft_point_in"
+        "braid_lock_tuft_point_in",
+        "hair_temple_left",
+        "hair_temple_right"
       ],
       "core_tunnel_parts": [],
       "thermal_extra_hair_parts": [
@@ -9010,7 +9032,9 @@
         "hair_deibu_pointed_scalp_14",
         "hair_deibu_pointed_scalp_15",
         "hair_deibu_pointed_scalp_16",
-        "hair_deibu_pointed_scalp_17"
+        "hair_deibu_pointed_scalp_17",
+        "forehead_root_left",
+        "forehead_root_right"
       ],
       "core_tunnel_parts": [],
       "thermal_extra_hair_parts": [
@@ -10458,7 +10482,9 @@
         "braid_lock_tuft_0",
         "braid_lock_tuft_1",
         "braid_lock_tuft_point_out",
-        "braid_lock_tuft_point_in"
+        "braid_lock_tuft_point_in",
+        "hair_temple_left",
+        "hair_temple_right"
       ],
       "core_tunnel_parts": [],
       "thermal_extra_hair_parts": [

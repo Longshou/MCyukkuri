@@ -136,6 +136,12 @@ def bevel(rows, cut, crown, lip):
     return [(*p, *rows[0][3:]) for a, b, c, e in quads for p in (a, b, c, a, c, e)]
 
 
+def seated(rows):
+    """Let a block reach a little into the one it stands on, so that no two faces lie on one plane."""
+    foot = min(axes(rows)[1])
+    return [(x, y-.04 if y == foot else y, z, *etc) for x, y, z, *etc in rows]
+
+
 def pinch(rows, knot):
     """Gather a loop at its knot, leaving both sides of the hinge seated."""
     xmid, ymid = [(min(a)+max(a))/2 for a in axes(rows)[:2]]

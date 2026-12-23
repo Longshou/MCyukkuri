@@ -571,7 +571,7 @@
       "diameter": 0.11875
     },
     "accessory_marisa": {
-      "model_sha256": "7f8c8dc7f7a10273f3fe4089914884e7d0819f354f31f3a39efb7cfb24d63adc",
+      "model_sha256": "f67622b033359093e31b1d615a985255b091965077d94b531e19bcd8cea7528c",
       "part": "hat_band",
       "triangle": 903,
       "weights": [
@@ -823,7 +823,7 @@
       "diameter": 0.1
     },
     "accessory_marisa_sparse": {
-      "model_sha256": "7a7cfdecda075b483a3510ed6d806ef2288051ce310e86c1af2f104f833e4449",
+      "model_sha256": "89a649826cba8bf38f804264e1eeada8a4bf60d97e32a7d8380432a9c5e67b3e",
       "part": "hat_band",
       "triangle": 903,
       "weights": [
@@ -844,7 +844,7 @@
       "diameter": 0.11875
     },
     "accessory_marisa_face": {
-      "model_sha256": "545bad0eab16f13e690fd3bbd4836e1d64d5b63212ace62368bb816c710a22cf",
+      "model_sha256": "d7b6b97e390795df6944fd7c7ce7d28ced96c13bb87433eff412189346219a8a",
       "part": "hat_band",
       "triangle": 903,
       "weights": [

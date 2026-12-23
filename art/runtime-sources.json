@@ -3634,7 +3634,7 @@
       "snapshot": "art/source/rounded-runtime/alice/selected/alice.bbmodel",
       "retargeting": {
         "source_weights_preserved": true,
-        "runtime_scale_normalization": 1.0,
+        "runtime_scale_normalization": 1,
         "missing_actions_filled_from": "reimu"
       },
       "shape_status": "selected_rounded_standard",

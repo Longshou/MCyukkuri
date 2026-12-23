@@ -52,7 +52,7 @@ def headwear(h, name, rows):
         return kit.taper_end(rows)
     if kit.is_box(rows):
         if name.startswith('hat_taper_'):
-            return kit.bevel(rows, .52, .84, 1)
+            return kit.seated(kit.bevel(rows, .52, .84, 1))
         if name.startswith(('hat_tip', 'hat_base', 'brim_')):
             return kit.bevel(rows, .48, .98 if name.startswith('hat_tip') else 1, .85)
         if name.startswith(('bow_', 'braid_lock_bow')):
