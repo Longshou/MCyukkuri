@@ -15,10 +15,10 @@
 | `<py> scripts/motion_diff.py <REV> [--changed-clips]` | 逐键比对两版 `motion_corrections.json` |
 | `<py> scripts/face_part_impact.py <部件\|表情>` | 查改表情部件或脸的影响半径与对比页 |
 | `<py> scripts/asset_index.py --check [--pages]` | 核对表情/动作/演出唯一中文名与关系 |
-| `<py> scripts/colab_smoke.py [--worktree P] [场景...]` | Colab 热池跑冒烟（默认 `highmem`） |
+| `<py> scripts/colab_smoke.py [--worktree P] [场景...]` | Colab 热池跑冒烟（默认 `highmem`）；`--as-played` 像玩家那样进场、不执行冒烟自带命令，逐条打印每个期望在第几秒出现 |
 | `<py> scripts/colab_capture.py capture\|demo <场景...>` | Colab L4 跑截图或带字幕交互录像 |
 | `<py> scripts/colab_pool.py status\|stop` | 查看 Colab 热池状态或手动停机 |
-| `<py> scripts/smoke_museum.py [--worktree P] [场景...]` | 本机冒烟（`--repeat --compare`／`--layout`） |
+| `<py> scripts/smoke_museum.py [--worktree P] [场景...]` | 本机冒烟（`--repeat --compare`／`--layout`／`--as-played`） |
 | `<py> scripts/smoke_baseline.py --lookup <场景>` | 只读查 `origin/main` 缓存冒烟基线 |
 | `<py> scripts/smoke_flakes.py --report [--days 7] [--scene ID]` | 偶发台账报告：主线／分支通过率与常见原因（`--backfill` 补录） |
 | `<py> scripts/preview.py faces\|video <主题> --before-rev REV` | 生成标准改前/改后表情或动作对比页 |
@@ -73,7 +73,7 @@
 
 ## 试玩场生成
 
-- 根目录 `启动动作博物馆.cmd` 调 `launch_museum.ps1`：缺失或过期时经 `build_museum_full.py --install` 整库重建 `.local/experimental-map/museum`，开场前用 `playtest_list.py` 刷游戏内「待看」清单（只留亲手操作场景，看点取 `playtest_watch.json`）。
+- 根目录 `启动动作博物馆.cmd` 调 `launch_museum.ps1`：缺失或过期时经 `build_museum_full.py --install` 整库重建 `.local/experimental-map/museum`，开场前用 `playtest_list.py` 刷游戏内「待看」清单（只留亲手操作场景，提示取 `museum_steps.json` 的步骤，没有步骤的取 `playtest_watch.json`）。
 - 地形在 `museum_fields.py`（加工所见 `museum_plant_slice.py`），场景拆在 `scripts/museum_scenarios_parts/` 经 `museum_scenarios.py` 暴露，词汇在 `museum_dsl.py`，动作目录读 `viewer_catalog.json`（`museum_actions.py`）。
 - 编号记 `museum_scene_numbers.json` 只按场地末尾追加；`museum_scenarios.py` 与 `check_museum_pack.py` 离线核对编号、命令树与观察点。
 

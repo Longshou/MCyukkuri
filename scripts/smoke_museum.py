@@ -526,7 +526,7 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
             print(f'BEAT {scene.id}: {"never" if at is None else f"{at:.1f} s"} {expectation}', flush=True)
         if as_played:
             met = {}
-            for category in re.findall(rf'\]: \[([\w-]+)\][^\n]*{VISITOR_UUID}', window):
+            for category in re.findall(rf'\]: \[(?!layout\])([\w-]+)\][^\n]*{VISITOR_UUID}', window):
                 met[category] = met.get(category, 0) + 1
             print(f'VISITOR {scene.id}: ' + (' '.join(f'{key}={count}' for key, count in met.items()) or 'nobody took notice'), flush=True)
         tick_stats = next((r.get('tick_stats') for r in reports if r.get('scene') == scene.id and r.get('tick_stats')), None)
