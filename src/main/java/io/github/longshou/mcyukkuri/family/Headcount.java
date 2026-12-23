@@ -264,13 +264,22 @@ public final class Headcount {
 
     public boolean counted(UUID id) { return assess(id).counted(); }
 
-    public Tally tally() {
+    /** She left it lying on dry ground at a place she has not found empty: she knows where it is, however long ago she saw it. */
+    boolean lying(UUID id) {
+        var e = memory().entry(id);
+        return memory().local(e) && !memory().vacant(id) && e.observation().lying();
+    }
+
+    /** Whom she has with her: what a departure counts. */
+    public Tally tally() { return tally(this::counted); }
+
+    private Tally tally(Predicate<UUID> accounted) {
         int expected = 0, perceived = 0;
         var missing = new ArrayList<UUID>();
         for (var id : roster()) {
             if (account(id) != Account.NONE) continue;
             expected++;
-            if (counted(id)) perceived++;
+            if (accounted.test(id)) perceived++;
             else missing.add(id);
         }
         int cap = body().skills().cap();
@@ -313,9 +322,10 @@ public final class Headcount {
             if (!missing(id)) continue;
             var seen = memory().entry(id);
             if (memory().local(seen) && HeadcountMath.cryDue(now(), seen.cry(), e == null ? -1 : e.noticedAt)) return new Due(id, Basis.CRY);
-            if (seen.lastTick() >= 0 && seen.age(now()) >= notice && (e == null || e.noticedAt < 0 || now() - e.noticedAt >= notice)) watch = true;
+            if (!lying(id) && seen.lastTick() >= 0 && seen.age(now()) >= notice
+                    && (e == null || e.noticedAt < 0 || now() - e.noticedAt >= notice)) watch = true;
         }
-        return watch ? gap(tally(), Basis.WATCH) : null;
+        return watch ? gap(tally(id -> counted(id) || lying(id)), Basis.WATCH) : null;
     }
 
     public void noticed(UUID id, List<UUID> missing, Basis basis) {

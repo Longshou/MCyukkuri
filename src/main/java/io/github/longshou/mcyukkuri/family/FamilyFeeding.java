@@ -51,6 +51,8 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 /** Real parent food reservation, mouth preparation and handoff. The owner retains the goal state. */
 final class FamilyFeeding {
     private static final int RETRY_TICKS = 200, MAX_RETRIES = 64;
+    /** How far off a parent goes for a portion, and brings one back to a newborn (blocks). */
+    private static final int FOOD_REACH = 24;
     /** How long a parent chews a portion into mash (ticks). */
     static final int CHEW_TICKS = 40;
     private final FamilyLife o;
@@ -192,8 +194,11 @@ final class FamilyFeeding {
     /** Read-only: whether {@link #startCare()} would begin caring for an own child right now. */
     boolean canCare() { return careReady() && hungriestOwnChild() != null; }
 
-    /** Read-only: whether {@link #startFirstMealCare()} would begin an adjacent newborn's first meal right now. */
+    /** Read-only: whether {@link #startFirstMealCare()} would begin a newborn's first meal right now. */
     boolean canFirstMealCare() { return firstMealReady() && hungriestUnfedNewborn() != null; }
+
+    /** Read-only: that meal and food for it she knows of. While she knows of none, her own way to food may come first. */
+    boolean firstMealAtHand() { return firstMealReady() && hasOpportunity(hungriestUnfedNewborn()); }
 
     /** The first meal is the urgent part of a birth: she gives it on the reserve a meal already begun goes on with. With the ordinary
      *  reserve a hungry mother could neither feed her newborn nor leave it to look for food of her own. */
@@ -205,16 +210,18 @@ final class FamilyFeeding {
         return child!=null&&stockedShelter(child)!=null;
     }
 
-    /** Select an adjacent perceived unfed newborn directly, so a hungrier already-fed juvenile or distant child cannot mask its first meal. */
+    /** Select an unfed newborn she sees, or left lying where she knows it to be, directly, so a hungrier already-fed juvenile cannot mask
+     *  its first meal. */
     private YukkuriEntity hungriestUnfedNewborn() {
-        return o.level().getEntitiesOfClass(YukkuriEntity.class, o.entity().getBoundingBox().inflate(3),
-                        child -> hungryOwnChild(child) && !child.childhood().firstMealDone() && Senses.sees(o.entity(), child)).stream()
+        return o.level().getEntitiesOfClass(YukkuriEntity.class, o.entity().getBoundingBox().inflate(FOOD_REACH),
+                        child -> hungryOwnChild(child) && !child.childhood().firstMealDone()
+                                && (Senses.sees(o.entity(), child) || o.headcount().lying(child.getUUID()))).stream()
                 .filter(child -> !retryBlocked(child) && !o.careDecisions().refused(child, CareDecisionLedger.Need.FEED))
                 .min(Comparator.comparingDouble((YukkuriEntity child) -> child.life().nutrition())
                         .thenComparingDouble(o.entity()::distanceToSqr)).orElse(null);
     }
 
-    /** Start feeding an adjacent perceived unfed newborn ahead of routine child searches. */
+    /** Start feeding an unfed newborn ahead of routine child searches. */
     boolean startFirstMealCare() {
         if (!firstMealReady()) return false;
         var newborn = hungriestUnfedNewborn();
@@ -344,7 +351,7 @@ final class FamilyFeeding {
     private ItemEntity droppedFood(YukkuriEntity child) {
         if(!EventHooks.canEntityGrief(o.level(),o.entity()))return null;
         boolean outside=FamilyProvision.canFetchOutside(o.entity()), mother=o.entity().getUUID().equals(child.family().mother());
-        return o.level().getEntitiesOfClass(ItemEntity.class,o.entity().getBoundingBox().inflate(24),item->item.isAlive()&&!item.hasPickUpDelay()
+        return o.level().getEntitiesOfClass(ItemEntity.class,o.entity().getBoundingBox().inflate(FOOD_REACH),item->item.isAlive()&&!item.hasPickUpDelay()
                         &&(outside||FamilyProvision.nearHome(o.entity(),item.blockPosition()))
                         &&o.entity().life().acceptsFood(item.getItem())&&child.life().canReceiveCareFood(item.getItem())
                         &&Senses.sees(o.entity(),item,Cue.Need.FOOD))
@@ -363,7 +370,7 @@ final class FamilyFeeding {
      *  dry stand counts, so one afloat out of reach never takes the place of food that really lies at hand. */
     private void selectLarder() {
         var hat=PlacedHatEntity.find(o.entity());
-        if(hat==null||hat.isRemoved()||o.entity().distanceToSqr(hat)>24*24)return;
+        if(hat==null||hat.isRemoved()||o.entity().distanceToSqr(hat)>FOOD_REACH*FOOD_REACH)return;
         var stand=SurfaceApproach.beside(o.entity(),hat,o.entity().getBbWidth()/2+.2,ContactGeometry.GRAB_HEIGHT);
         if(stand==null||!ContactGeometry.inMouthReach(o.entity(),hat)&&!travel.admits(o.entity(),stand))return;
         hatLarder=hat;hatLarderStand=stand;
@@ -410,7 +417,8 @@ final class FamilyFeeding {
         if(o.task()==Task.FEED_CHILD&&o.target()==child&&careContinuationReady()
                 &&(!carrying().isEmpty()||foodSource!=null&&foodSource.isAlive()||foodStore!=null||plantSource!=null))return true;
         boolean ration=o.entity().habitat().hasMoveFoodFor(child);
-        if(!careReady(mouthAvailable||ration)||o.careDecisions().refused(child,CareDecisionLedger.Need.FEED))return false;
+        boolean ready=careReady(mouthAvailable||ration)||!child.childhood().firstMealDone()&&careContinuationReady();
+        if(!ready||o.careDecisions().refused(child,CareDecisionLedger.Need.FEED))return false;
         if(!carrying().isEmpty()||ration)return true;
         if(o.entity().getVariant().isPredator())return o.entity().predator().careSource(child)!=null;
         if(stockedShelter(child)!=null)return true;
@@ -529,7 +537,7 @@ final class FamilyFeeding {
                 return;
             }
             if(hatLarder!=null){
-                if(hatLarder.isRemoved()||!hatLarder.isAlive()||o.entity().distanceToSqr(hatLarder)>24*24){travel.stop();hatLarder=null;hatLarderStand=null;return;}
+                if(hatLarder.isRemoved()||!hatLarder.isAlive()||o.entity().distanceToSqr(hatLarder)>FOOD_REACH*FOOD_REACH){travel.stop();hatLarder=null;hatLarderStand=null;return;}
                 if(!ContactGeometry.inMouthReach(o.entity(),hatLarder)){
                     if(hatLarderStand==null)hatLarderStand=SurfaceApproach.beside(o.entity(),hatLarder,o.entity().getBbWidth()/2+.2,ContactGeometry.GRAB_HEIGHT);
                     if(hatLarderStand==null){stopSearch("larder_unreachable");return;}

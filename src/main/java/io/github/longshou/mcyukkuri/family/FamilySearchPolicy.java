@@ -41,6 +41,8 @@ public final class FamilySearchPolicy {
                 // A child she saw in its own home stays there until she sees it elsewhere: the nest's own walls hiding it from her
                 // (past the retention time, or when she looks at the spot it has since moved off inside the nest) are no news.
                 || observed.home()
+                // One she left lying is where she left it: no time makes it lost, only a cry (heard) or the empty place (vacant).
+                || !vacant && observed.lying()
                 || recent && observed.riding();
         boolean remembered = recent && distanceSq <= 64;
         boolean counted = current || side || convoy || recent && age <= 12;

@@ -147,6 +147,8 @@ public final class FamilyLife {
     }
     /** Above a corpse's avoidance for any ordinary stench, below a young's protection (85): a child in danger still breaks it. */
     private static final double COURT_CLIMAX_DESIRE = 80;
+    /** Among urgent wants only: below the mildest retreat from a danger (50) and a young's protection (85). */
+    private static final double FIRST_MEAL_URGENT = 45;
     /** Above watch_child (50), hat chores (58) and roaming/leisure; below feeding (68), home watch (72), absence (78) and search (80). */
     private static final double COURT_MEETING_DESIRE = 65;
     private final YukkuriEntity entity;
@@ -1764,7 +1766,9 @@ public final class FamilyLife {
         // Finish collecting and depositing the real load before routine care can send the parent home again.
         if(entity.forageTrip()!=null&&entity.forageTrip().outing())return List.of();
         var offers=new ArrayList<Desire>();
-        if(feeding.canFirstMealCare())offers.add(familyOffer("first_meal",88,"first_meal"));
+        // With food at hand it is urgent: ahead of every ordinary errand, her own way to food included, and behind any danger.
+        if(feeding.firstMealAtHand())offers.add(Desire.offer("family","first_meal",null,FIRST_MEAL_URGENT,0,Tier.URGENT,()->entity.blockPosition(),()->"first_meal_at_hand"));
+        else if(feeding.canFirstMealCare())offers.add(familyOffer("first_meal",88,"first_meal"));
         boolean land=ordinaryLandFree(entity);
         // Under way with the group, the march's carry owns only a dependent she knows needs carrying (not an unrelated lost-child search).
         if(land && searchDue())
@@ -2201,7 +2205,7 @@ public final class FamilyLife {
      *  One she saw leave exploring is where it meant to go. */
     private boolean bedtimeGather(UUID id, FamilySearchPolicy.Assessment a) {
         var seen = headcount().memory().entry(id);
-        return entity.life().drowsy() && !a.visible() && a.protectedNear() && seen != null && !seen.observation().home()
+        return entity.life().drowsy() && !a.visible() && (a.protectedNear() || headcount().lying(id)) && seen != null && !seen.observation().home()
                 && !headcount().out(id);
     }
 

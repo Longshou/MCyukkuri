@@ -57,7 +57,18 @@ class ChildKnowledgeTest {
         assertFalse(landed.contact());
         assertFalse(HeadcountMath.reunited(true, landed.contact(), true, true, true));
         assertTrue(assess(BANK, 120, 10, false).settled());
-        assertFalse(assess(BANK, 400, 10, false).settled());
+    }
+
+    @Test void aYoungLeftLyingIsNotLostUntilItCriesOrItsPlaceIsFoundEmpty() {
+        var left = assess(BANK, 4000, 20, false);
+        assertTrue(left.settled());
+        assertFalse(left.counted(), "a departure still fetches it");
+        assertFalse(assess(BANK.heard(), 0, 20, false).settled());
+        assertFalse(FamilySearchPolicy.assess(BANK, 4000, 400, false, true, 100, 400, false, false, false).settled());
+
+        // One that walks on its own, or was carried or afloat when last seen, may be anywhere by now.
+        assertFalse(assess(new Observation(Mode.CLEAR, 3.5, true, null, false, false, false, false, .3f), 400, 20, false).settled());
+        assertFalse(assess(new Observation(Mode.CONTACT, 3.5, false, null, false, false, true, true, .2f), 400, 20, false).settled());
     }
 
     @Test void cryBeforeFirstCountCanRedirectWithoutRenewingVisualDetails() {

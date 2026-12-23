@@ -44,6 +44,9 @@ public final class CompanionMath {
             return new Observation(Mode.HEARD, 0, false, null, false, false, false, false, 0);
         }
 
+        /** Seen lying on dry ground, unable to walk off: it stays there until a sound or the empty place says otherwise. */
+        public boolean lying() { return (mode == Mode.CLEAR || mode == Mode.CONTACT) && shore && needsCarry; }
+
         /** A heard position says nothing about the current surroundings. Body knowledge survives. */
         public Observation heard() {
             return new Observation(Mode.HEARD, side, false, null, false, false, false, needsCarry, size);
