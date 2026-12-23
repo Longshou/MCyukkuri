@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.motor.action;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
@@ -106,7 +107,8 @@ public final class Push implements Action {
             Motor.face(body, SurfaceApproach.yaw(body.position(), target.position()));
             shove(body);
         } else follow(body, target);
-        return new Running(left, TravelMode.PASS);
+        // While it lets another body pass on its step after the target, that has its own end: the watchdog waits for it, as for a walk.
+        return new Running(left, TravelMode.PASS, body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.passing());
     }
 
     /** The same contact the single push needs: a live body free on the floor, or remains resting on the floor within mouth reach of a

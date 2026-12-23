@@ -1152,7 +1152,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     }
 
     /** The pair keeps its line. A passer-by can take the same step aside from both bodies' contact space. */
-    public static void giveWayForContact(YukkuriEntity blocker, YukkuriEntity anchor, YukkuriEntity mover, Vec3 feet) {
+    public static void giveWayForContact(YukkuriEntity blocker, YukkuriEntity anchor, Entity mover, Vec3 feet) {
         var heading = feet.subtract(anchor.position()).multiply(1, 0, 1).normalize();
         var side = right(heading);
         double width = Math.max(Passage.halfWidth(anchor, side), Passage.halfWidth(mover, side));

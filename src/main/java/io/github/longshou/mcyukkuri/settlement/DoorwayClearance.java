@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
@@ -10,8 +11,10 @@ import io.github.longshou.mcyukkuri.motor.action.Push;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,14 +29,17 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Clears a {@link RemainsEntity} plugging the one-wide way into a burrow by walking up to it and driving it away with the
  * shared {@link Push} action, always from the side this resident is on: from inside out of the door, from outside aside on
- * the open threshold or, deeper in the way, on into the burrow to where it can be walked round. Never disturbs remains while
- * this resident is in active grief onset or peak over them.
+ * the open threshold or, deeper in the way, on into the burrow to where it can be walked round. A peer the remains would slide
+ * into is asked to step aside first. Never disturbs remains while this resident is in active grief onset or peak over them.
  */
 final class DoorwayClearance implements MotorOwner {
     private static final double STAND_GAP = .10;
     private static final double ARRIVAL = .25;
     /** Extra momentum glide beyond the clearance line (three contact shoves at 0.8 drag travel ~1.5 blocks). */
     private static final double GLIDE_CUSHION = 1.50;
+    private static final double SLIDE_STEP = .5;
+    /** Whoever is this near ahead of the remains is asked to step aside; one farther in is asked when they come to it. */
+    private static final double ASK_AHEAD = 2;
     private static final int APPROACH_LIMIT = 160;
     private static final int BACKOFF_TICKS = 200;
 
@@ -43,6 +49,7 @@ final class DoorwayClearance implements MotorOwner {
     private final Map<Attempt, Long> retryAfter = new HashMap<>();
     private RemainsEntity target;
     private Direction pushDir;
+    private DoorwayThroat throat;
     private Push push;
     private int ticks;
 
@@ -118,8 +125,7 @@ final class DoorwayClearance implements MotorOwner {
         BlockPos entrance = home.entrance();
         Direction facing = home.facing();
         DoorwayThroat throat = throat(home);
-        double foot = Occupancy.foot(entity.getBbWidth());
-        double clearMargin = foot + DoorwayThroat.CLEAR_BUFFER;
+        double foot = foot(), clearMargin = foot + DoorwayThroat.CLEAR_BUFFER;
         var area = new AABB(entrance).inflate(4, 1, 4);
         for (var remains : level.getEntitiesOfClass(RemainsEntity.class, area)) {
             if (!remains.isAlive() || !remains.onGround()) continue;
@@ -153,6 +159,7 @@ final class DoorwayClearance implements MotorOwner {
         retryAfter.values().removeIf(until -> until <= entity.level().getGameTime());
         target = found.remains();
         pushDir = found.dir();
+        throat = throat(home);
         push = null;
         ticks = 0;
         GameplayLog.event(entity, "habitat", "doorway clearance started home={} remains={} dir={} travel={} stand={}",
@@ -164,47 +171,19 @@ final class DoorwayClearance implements MotorOwner {
     /** Advances the current doorway clearance; returns true while still active, false once finished or abandoned. */
     boolean tick(ShelterBlockEntity home) {
         if (!active()) return false;
-        if (home == null || !(entity.level() instanceof ServerLevel level)) { stop(); return false; }
-        DoorwayThroat throat = throat(home);
-        double foot = Occupancy.foot(entity.getBbWidth());
-        double clearMargin = foot + DoorwayThroat.CLEAR_BUFFER;
-        if (push != null) {
-            if (grievingActively(target)) { stop(); return false; }
-            if (entity.motor().current() == push) return true;
-            var done = target;
-            boolean cleared = !done.isAlive() || !blocks(throat, done.getBoundingBox(), foot);
-            if (!cleared) retryAfter.put(new Attempt(done.getUUID(), pushDir), level.getGameTime() + BACKOFF_TICKS);
-            GameplayLog.event(entity, "habitat", "doorway clearance finished home={} remains={} cleared={} at={}",
-                    home.getBlockPos(), done.getUUID(), cleared, GameplayLog.at(done.position()));
-            push = null;
-            target = null;
-            pushDir = null;
-            ticks = 0;
-            return false;
-        }
-        if (!target.isAlive() || !target.onGround() || !entity.onGround() || entity.isCrawling()
-                || entity.isPassenger() || entity.isInWaterOrBubble() || grievingActively(target)) {
-            stop();
-            return false;
-        }
+        if (home == null || !(entity.level() instanceof ServerLevel level) || !target.isAlive() || grievingActively(target)) return ended();
+        double foot = foot(), clearMargin = foot + DoorwayThroat.CLEAR_BUFFER;
         var box = target.getBoundingBox();
-        if (!blocks(throat, box, foot)) {
-            stop();
-            return false;
+        if (push != null) {
+            if (entity.motor().current() != push) return ended();
+            askAside(level, target, away(entity.position(), target, pushDir), remaining(throat, box, pushDir, clearMargin));
+            return true;
         }
-        if (++ticks > APPROACH_LIMIT) {
-            retryAfter.put(new Attempt(target.getUUID(), pushDir), level.getGameTime() + BACKOFF_TICKS);
-            GameplayLog.event(entity, "habitat", "doorway clearance abandoned home={} remains={} dir={} reason=approach_timeout",
-                    home.getBlockPos(), target.getUUID(), pushDir.getName());
-            stop();
-            return false;
-        }
+        if (!target.onGround() || !entity.onGround() || entity.isCrawling() || entity.isPassenger() || entity.isInWaterOrBubble()
+                || !blocks(throat, box, foot)) return ended();
+        if (++ticks > APPROACH_LIMIT) return abandoned("approach_timeout");
         Vec3 stand = pushStand(home, target, pushDir);
-        if (stand == null) {
-            retryAfter.put(new Attempt(target.getUUID(), pushDir), level.getGameTime() + BACKOFF_TICKS);
-            stop();
-            return false;
-        }
+        if (stand == null) return abandoned("no_stand");
         if (entity.position().subtract(stand).horizontalDistance() <= ARRIVAL
                 && ContactGeometry.inMouthReach(entity, target)) {
             SurfaceApproach.halt(entity);
@@ -212,39 +191,56 @@ final class DoorwayClearance implements MotorOwner {
             SurfaceApproach.face(entity, yaw);
             if (Math.abs(Mth.wrapDegrees(yaw - entity.bodyYaw())) > 25) return true;
             double travel = remaining(throat, box, pushDir, clearMargin);
-            if (!clearSlide(level, throat, target, away(entity.position(), target, pushDir), travel, foot)) {
-                retryAfter.put(new Attempt(target.getUUID(), pushDir), level.getGameTime() + BACKOFF_TICKS);
-                stop();
-                return false;
-            }
+            Vec3 away = away(entity.position(), target, pushDir);
+            if (!clearSlide(level, throat, target, away, travel, foot)) return abandoned("no_clear_slide");
+            if (askAside(level, target, away, travel)) return true;
             var body = target;
             var dir = pushDir;
-            var action = new Push(body, () -> remaining(throat, body.getBoundingBox(), dir, clearMargin));
-            if (entity.motor().run(this, action)) {
-                push = action;
-                return true;
-            }
-            retryAfter.put(new Attempt(target.getUUID(), pushDir), level.getGameTime() + BACKOFF_TICKS);
-            stop();
-            return false;
+            var way = throat;
+            var action = new Push(body, () -> remaining(way, body.getBoundingBox(), dir, clearMargin));
+            if (!entity.motor().run(this, action)) return abandoned("push_refused");
+            push = action;
+            return true;
         }
-        if (SurfaceApproach.walkToContact(entity, stand, target, .85) == SurfaceApproach.Result.BLOCKED) {
-            retryAfter.put(new Attempt(target.getUUID(), pushDir), level.getGameTime() + BACKOFF_TICKS);
-            GameplayLog.event(entity, "habitat", "doorway clearance abandoned home={} remains={} dir={} reason=stand_blocked",
-                    home.getBlockPos(), target.getUUID(), pushDir.getName());
-            stop();
-            return false;
-        }
-        return true;
+        return SurfaceApproach.walkToContact(entity, stand, target, .85) != SurfaceApproach.Result.BLOCKED || abandoned("stand_blocked");
     }
 
+    /** This attempt came to nothing: the same push is not tried again until its rest is over. */
+    private boolean abandoned(String reason) {
+        rest();
+        GameplayLog.event(entity, "habitat", "doorway clearance abandoned remains={} dir={} reason={}",
+                target.getUUID(), pushDir.getName(), reason);
+        return ended();
+    }
+
+    private void rest() {
+        retryAfter.put(new Attempt(target.getUUID(), pushDir), entity.level().getGameTime() + BACKOFF_TICKS);
+    }
+
+    private boolean ended() {
+        stop();
+        return false;
+    }
+
+    /** Ends the attempt; one that got to the push says whether the way is open now, whoever ended it. */
     void stop() {
-        if (push != null && entity.motor().current() == push) entity.motor().cancel(this, "doorway_clear_stopped");
+        if (push != null) {
+            boolean cut = entity.motor().current() == push;
+            if (cut) entity.motor().cancel(this, "doorway_clear_stopped");
+            boolean cleared = !target.isAlive() || !blocks(throat, target.getBoundingBox(), foot());
+            if (!cleared && !cut) rest();
+            GameplayLog.event(entity, "habitat", "doorway clearance finished remains={} cleared={} at={}",
+                    target.getUUID(), cleared, GameplayLog.at(target.position()));
+        }
         push = null;
         target = null;
         pushDir = null;
+        throat = null;
         ticks = 0;
     }
+
+    /** Half the room this resident takes up on the floor. */
+    private double foot() { return Occupancy.foot(entity.getBbWidth()); }
 
     private boolean grievingActively(RemainsEntity remains) {
         var data = remains.data();
@@ -272,22 +268,42 @@ final class DoorwayClearance implements MotorOwner {
         return way.lengthSqr() < 1e-8 ? new Vec3(dir.getStepX(), 0, dir.getStepZ()) : way.normalize();
     }
 
-    /** Slid {@code travel} along {@code unitDir} the remains leave the way clear, on dry floor all the way and into nobody. */
+    /** Slid {@code travel} along {@code unitDir} the remains leave the way clear, on dry floor all the way and into nothing that stays put. */
     private boolean clearSlide(ServerLevel level, DoorwayThroat throat, RemainsEntity remains, Vec3 unitDir, double travel, double clearance) {
-        AABB box = remains.getBoundingBox();
-        Vec3 slid = Entity.collideBoundingBox(remains, unitDir.scale(travel + .05), box, level, List.of());
-        if (blocks(throat, box.move(slid), clearance)) return false;
+        if (blocks(throat, remains.getBoundingBox().move(slid(level, remains, unitDir, travel + .05)), clearance)) return false;
         // Account for post-shove momentum glide (plus any residual velocity) up to the first solid wall or GLIDE_CUSHION.
         double residual = remains.getDeltaMovement().horizontalDistance() * 5.0;
-        Vec3 glideStep = unitDir.scale(travel + GLIDE_CUSHION + residual);
-        Vec3 actualGlide = Entity.collideBoundingBox(remains, glideStep, box, level, List.of());
-        double glideDist = actualGlide.horizontalDistance();
-        for (double d = .5; d < glideDist; d += .5) {
+        Vec3 glide = slid(level, remains, unitDir, travel + GLIDE_CUSHION + residual);
+        for (double d = SLIDE_STEP; d < glide.horizontalDistance(); d += SLIDE_STEP) {
             if (!supportedDry(level, remains.position().add(unitDir.scale(d)))) return false;
         }
-        if (!supportedDry(level, remains.position().add(actualGlide))) return false;
-        return level.getEntities(remains, box.expandTowards(actualGlide),
-                other -> other != entity && (other instanceof LivingEntity || other instanceof RemainsEntity)).isEmpty();
+        return supportedDry(level, remains.position().add(glide))
+                && inTheWay(level, remains, unitDir, travel).stream().allMatch(DoorwayClearance::yields);
+    }
+
+    private static Vec3 slid(ServerLevel level, RemainsEntity remains, Vec3 unitDir, double distance) {
+        return Entity.collideBoundingBox(remains, unitDir.scale(distance), remains.getBoundingBox(), level, List.of());
+    }
+
+    /** Whom the remains would slide over on the way. */
+    private Set<Entity> inTheWay(ServerLevel level, RemainsEntity remains, Vec3 unitDir, double travel) {
+        var met = new LinkedHashSet<Entity>();
+        for (double d = 0; d < travel + SLIDE_STEP; d += SLIDE_STEP) {
+            met.addAll(level.getEntities(remains, remains.getBoundingBox().move(slid(level, remains, unitDir, Math.min(d, travel))),
+                    other -> other != entity && (other instanceof LivingEntity || other instanceof RemainsEntity)));
+        }
+        return met;
+    }
+
+    /** Another yukkuri yields to a push and bars no slide ({@link SurfaceApproach#beside} says the same of a stand). */
+    private static boolean yields(Entity other) { return other instanceof YukkuriEntity yukkuri && yukkuri.nudgeable(); }
+
+    /** Asks whoever stands where the remains come next to step aside; true while somebody is still there. */
+    private boolean askAside(ServerLevel level, RemainsEntity remains, Vec3 unitDir, double travel) {
+        var near = inTheWay(level, remains, unitDir, Math.min(travel, ASK_AHEAD));
+        for (var other : near) if (other instanceof YukkuriEntity peer)
+            YukkuriGroundNavigation.giveWayForContact(peer, entity, remains, remains.position());
+        return !near.isEmpty();
     }
 
     private static boolean supportedDry(ServerLevel level, Vec3 at) {
