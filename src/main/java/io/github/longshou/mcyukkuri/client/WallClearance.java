@@ -131,17 +131,21 @@ final class WallClearance {
         brim = null;
         push = null;
         if (projection != null) {
-            boolean worn = wearsBrim(entity) && !entity.isPassenger() && ParentCarry.riders(entity, ParentCarry.Hold.BRIM).isEmpty();
+            boolean worn = givesWay(entity);
             int partner = entity.nuzzlePartnerId();
             if (partner < 0) partner = projection.lastPartner;
             var peer = partner < 0 ? null : entity.yukkuriView(partner);
             var face = peer == null || PoseNeighbors.projection(peer) == null ? null : partnerFace(entity, peer, mover, partial, bounds);
             PoseNeighbors.beside(source, partial, bounds, this, partner, face, worn);
+            now = entity.level().getGameTime() + (double)partial;
             if (besideCount > 0 || !projection.push.settled()) {
                 brim = model.brim();
                 push = projection.push;
                 stand = rubOffset;
-                now = entity.level().getGameTime() + (double)partial;
+            } else {
+                // A level hat keeps its clock running, so it follows softly when a neighbour turns up.
+                projection.push.begin();
+                projection.push.follow(now);
             }
         }
         originX = origin.m30();
@@ -154,6 +158,16 @@ final class WallClearance {
     private static boolean wearsBrim(YukkuriView entity) {
         return entity.hasVisibleAccessory() && entity.subspeciesKind().hatProp() == null
                 && Headwear.visualJunk(entity.visibleHeadwear()) == null && YukkuriModel.get(entity.assetId()).brim() != null;
+    }
+
+    /** Whether a body's hat is free to give way: worn on its own head, with no young riding the brim. */
+    private static boolean givesWay(YukkuriView entity) {
+        return wearsBrim(entity) && !entity.isPassenger()
+                && (!entity.isVehicle() || ParentCarry.riders(entity, ParentCarry.Hold.BRIM).isEmpty());
+    }
+
+    private static double hatSize(YukkuriView entity) {
+        return entity.growthScale() * entity.getScale() * HatScale.factor(entity.subspeciesFlags());
     }
 
     private Boolean collectShape(BlockPos pos, VoxelShape shape) {
@@ -246,7 +260,8 @@ final class WallClearance {
         return face;
     }
 
-    /** A neighbour drawn beside a worn brim. Of two brims only the one that lies over the other gives way to the other's hat. */
+    /** A neighbour drawn beside a worn brim. Of two brims only the one that lies over the other gives way to the other's hat;
+     *  a hat that is not free to move is given way to. */
     void brimBeside(YukkuriView entity, YukkuriView peer, Vec3 delta, WallYield.Face face) {
         var at = PoseNeighbors.projection(peer);
         if (!at.posed) return;
@@ -256,8 +271,8 @@ final class WallClearance {
         boolean worn = peer.hasVisibleAccessory() && peer.subspeciesKind().hatProp() == null;
         beside.crowns[0] = model.crown(YukkuriModel.Crown.HAIR);
         beside.crowns[1] = worn ? model.crown(YukkuriModel.Crown.ORNAMENT) : null;
-        beside.crowns[2] = worn && (!wearsBrim(peer) || BrimTip.over(entity.growthScale() * entity.getScale(), entity.getId(),
-                peer.growthScale() * peer.getScale(), peer.getId())) ? model.crown(YukkuriModel.Crown.HAT) : null;
+        beside.crowns[2] = worn && (!givesWay(peer) || BrimTip.over(hatSize(entity), entity.getId(), hatSize(peer), peer.getId()))
+                ? model.crown(YukkuriModel.Crown.HAT) : null;
         beside.at = at;
         beside.face = face;
         beside.x = (float)delta.x;
