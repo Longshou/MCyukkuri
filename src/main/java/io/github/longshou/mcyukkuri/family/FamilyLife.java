@@ -2582,7 +2582,6 @@ public final class FamilyLife {
         if(catchAnchor==null||catchAnchor.distanceToSqr(mom.position())>.25){
             catchAnchor=mom.position();
             catchWaiting=false;
-            route.stop();
             catchSite=LiveBirth.findMeetingSite(mom,entity,b,live,true);
             catchStand=catchSite!=null?catchSite.b()
                     :SurfaceApproach.beside(entity,mom.position(),Math.max(1.8,mom.getBbWidth()+entity.getBbWidth()),at->true);

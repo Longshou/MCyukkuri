@@ -528,7 +528,8 @@ final class LiveBirth extends Choreography {
                 why=refusal(m,c,b,live,at,pose,stand);
                 if(why!=null)continue;
                 if(routes++>=12)break;
-                if((radius==0||SurfaceApproach.canApproach(m,at))&&SurfaceApproach.canApproach(c,stand.at())){
+                // He walks round her: a stand he only gets to through her is refused by his walk at once, and the catch with it.
+                if((radius==0||SurfaceApproach.canApproach(m,at))&&Double.isFinite(SurfaceApproach.routeLength(c,stand.at(),m.getBoundingBox()))){
                     if(log)GameplayLog.event(c,"family","catch site selected brood={} mother={} station={} yaw={} helper={} checked={}",b.id,m.getUUID(),at,yaw,stand.at(),checked);
                     return new Rendezvous.Site(at,yaw,stand.at(),stand.yaw());
                 }
