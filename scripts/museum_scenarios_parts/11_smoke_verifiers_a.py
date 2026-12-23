@@ -1214,6 +1214,9 @@ _smoke('den_family', 10200, [r'\[habitat\] reimu [^\n]* home chosen', r'\[habita
                             r'\[forage\] reimu [^\n]* begin role=',
                             rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* course begun kind=grief\b',
                             rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* course stage kind=grief stage=easing\b',
+                            # He lies in the doorway and she is outside: she pushes him in, past the place where the way opens.
+                            rf'\[habitat\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* doorway clearance started [^\n]* dir=north ',
+                            rf'\[habitat\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* doorway clearance finished [^\n]* cleared=true ',
                             # From round the corner of the mound she saw him fall but does not see the low body: she goes to the place.
                             rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* mourn focus target=(?:remains|place)[^\n]* approach=true\b',
                             rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* grief vow event=vow_partner_young [^\n]*spoken=true\b',
