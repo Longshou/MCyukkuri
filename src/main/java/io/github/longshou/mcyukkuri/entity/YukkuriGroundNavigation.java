@@ -939,6 +939,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** Whether this walker is getting round a body in its way: an {@link Encounter} (with its own deadline) or the rounds of {@link #watch}.
      *  A walk does not count that time as standing still. */
     public boolean passing() { return encounter != null || blockedWindows > 0 && blockedWindows <= PASS_ROUNDS; }
+    /** Whether those rounds are over and the body in its way still holds it up. */
+    public boolean stuckBehind() { return encounter == null && blockedWindows > PASS_ROUNDS; }
 
     private static String kind(Entity e) { return e instanceof PlacedHatEntity ? "hat" : e instanceof RemainsEntity ? "remains" : "yukkuri"; }
 
