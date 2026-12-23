@@ -964,10 +964,10 @@ add('bandit_melon', 'den', '匪帮吃刚打碎的西瓜', '饿着的匪帮会马
      yk('marisa', 0, 6, 'raider', uuid=uid('bandit_melon', 'raider'), label='匪帮·饿着', nutrition=28, energy=100, boldness=65,
         also=('band',), lead=True)],
     at_spawn=[f'yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
-    env=DAY, spot='family', vantage=(0, 15, 180, 8), protagonists=('raider',), demo_ticks=600,
+    late=[Retry('setblock ~ ~ ~3 minecraft:air destroy', sel('raider'), tries=1, first=1)],
+    env=DAY, spot='family', vantage=(0, 10, 180, 12), protagonists=('raider',), demo_ticks=600,
     reads=[('读匪帮魔理沙', f'yukkuri status {sel("raider")} raw')],
-    # Broken while the bandit still faces it: a body only goes for food it has seen, and a hungry one starts its search at once.
-    smoke=dict(ticks=800, commands=[(1, 'setblock ~ ~ ~3 minecraft:air destroy')], verify_trace=True, verify=_melon_beats,
+    smoke=dict(ticks=800, verify_trace=True, verify=_melon_beats,
                expect=[r'pickup item=minecraft:melon_slice count=1 '], forbid=_CARRY_FORBID))
 
 # A selfish, tired owner and its sister fill a two-bed burrow. The owner (friendliness 5, self control 10: top selfish gate; energy 45 < 50)
