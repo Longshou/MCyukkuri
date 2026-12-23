@@ -647,7 +647,7 @@ public final class TraceRecorder {
             if (Double.isFinite(action.metric())) value.addProperty("metric", action.metric());
             else value.add("metric", JsonNull.INSTANCE);
             value.addProperty("win", action.window());
-            if (runner == null) value.add("deadline", JsonNull.INSTANCE);
+            if (runner == null || runner.intent().deadline() == Long.MAX_VALUE) value.add("deadline", JsonNull.INSTANCE);
             else value.addProperty("deadline", runner.intent().deadline());
             out.add("act", value);
         }

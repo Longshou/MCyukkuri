@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.Duty.End;
 import io.github.longshou.mcyukkuri.life.Duty.Kind;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -35,7 +37,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 final class KinAbsence {
     private enum Phase { WAIT, DOOR, CALL, SEARCH, RETURN, MOVED_ON }
     private static final class Memory {
-        int away, legTicks;
+        int away;
         Phase phase = Phase.WAIT;
         boolean confirmed;
         /** Where she was at the last sighting is the home, or she was heading into it (not out of it): this body believes she is there. */
@@ -51,6 +53,7 @@ final class KinAbsence {
     private boolean callStarted;
     private List<Vec3> sweep = List.of();
     private int index, pause;
+    private final GoTo.Travel travel = new GoTo.Travel();
 
     KinAbsence(FamilyLife family) {
         this.family = family;
@@ -334,7 +337,7 @@ final class KinAbsence {
 
     private void beginSweep(BlockPos home, Memory memory) {
         sweep = List.of();
-        index = pause = memory.legTicks = 0;
+        index = pause = 0;
         destination = null;
         if (home == null) return;
         var last = lastSeen(searching);
@@ -370,12 +373,10 @@ final class KinAbsence {
             if (++pause > EcologyPresentation.duration(Behaviors.CALL_LISTEN) && !calling) nextWaypoint(memory);
             return;
         }
-        var result = destination == null ? SurfaceApproach.Result.BLOCKED : SurfaceApproach.walkResult(e, destination, null, .9);
-        boolean timeout = ++memory.legTicks > 460;
-        if (!timeout && result != SurfaceApproach.Result.ARRIVED && result != SurfaceApproach.Result.BLOCKED) return;
+        var result = walk();
+        if (result == IntentRunner.Result.RUNNING) return;
         GameplayLog.event(e, "family", "kin search waypoint kin={} index={}/{} at={} result={}",
-                searching, index + 1, sweep.size(), GameplayLog.at(destination == null ? sweep.get(index) : destination),
-                timeout ? "TIMEOUT" : result);
+                searching, index + 1, sweep.size(), GameplayLog.at(destination == null ? sweep.get(index) : destination), result);
         if (destination == null) {
             nextWaypoint(memory);
             return;
@@ -385,21 +386,28 @@ final class KinAbsence {
         if (index % 2 == 0) family.call().beginAbsence(searching, sweep.get(index));
     }
 
+    /** The walk of the leg in hand; one that is only interrupted goes on. */
+    private IntentRunner.Result walk() {
+        var stand = destination;
+        if (stand == null) return IntentRunner.Result.EXHAUSTED;
+        var result = travel.tick("kin_absence", body(), stand, .9, () -> SurfaceApproach.arrived(body(), stand));
+        return result == IntentRunner.Result.INTERRUPTED ? IntentRunner.Result.RUNNING : result;
+    }
+
     private void nextWaypoint(Memory memory) {
         if (++index == sweep.size()) advance(memory, Phase.RETURN);
         else {
-            memory.legTicks = pause = 0;
+            pause = 0;
             destination = searchStand(sweep.get(index));
         }
     }
 
     void tick() {
-        var e = body();
         var memory = kin.get(searching);
         if (memory.phase == Phase.CALL) {
             if (!callStarted) {
                 var last = seenPoint(searching);
-                var toward = last != null ? last : e.position();
+                var toward = last != null ? last : body().position();
                 family.call().beginAbsence(searching, toward);
                 callStarted = true;
             }
@@ -411,9 +419,7 @@ final class KinAbsence {
             tickSweep(memory);
             return;
         }
-        // Bounded physical walks. The same wall is not re-requested after the shared movement reports a refusal.
-        var result = destination == null ? SurfaceApproach.Result.BLOCKED : SurfaceApproach.walkResult(e, destination, null, .9);
-        if (++memory.legTicks <= 460 && result != SurfaceApproach.Result.BLOCKED && result != SurfaceApproach.Result.ARRIVED) return;
+        if (walk() == IntentRunner.Result.RUNNING) return;
         advance(memory, switch (memory.phase) {
             case DOOR -> Phase.CALL;
             case RETURN -> Phase.MOVED_ON;
@@ -423,9 +429,9 @@ final class KinAbsence {
 
     private void advance(Memory memory, Phase next) {
         var e = body();
+        travel.stop();
         SurfaceApproach.halt(e);
         memory.phase = next;
-        memory.legTicks = 0;
         if (next == Phase.SEARCH) beginSweep(FamilyProvision.home(e), memory);
         else {
             sweep = List.of();
@@ -458,6 +464,7 @@ final class KinAbsence {
             destination = null;
         }
         callStarted = false;
+        travel.stop();
     }
 
     void save(CompoundTag tag) {
@@ -467,7 +474,6 @@ final class KinAbsence {
             value.putUUID("Kin", id);
             value.putInt("Away", memory.away);
             value.putInt("Phase", memory.phase.ordinal());
-            value.putInt("LegTicks", memory.legTicks);
             value.putBoolean("Confirmed", memory.confirmed);
             value.putBoolean("Home", memory.home);
             list.add(value);
@@ -483,7 +489,6 @@ final class KinAbsence {
             var memory = new Memory();
             memory.away = Math.clamp(value.getInt("Away"), 0, 1_000_000);
             memory.phase = Phase.values()[Math.clamp(value.getInt("Phase"), 0, Phase.values().length - 1)];
-            memory.legTicks = Math.clamp(value.getInt("LegTicks"), 0, 460);
             memory.confirmed = value.getBoolean("Confirmed");
             memory.home = value.getBoolean("Home");
             kin.put(value.getUUID("Kin"), memory);

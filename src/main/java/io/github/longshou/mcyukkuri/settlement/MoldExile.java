@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.body.BodySigns;
@@ -74,8 +75,8 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private static final int KEPT_REST = 2400, WARNED_REST = 600;
     /** Blocks it keeps walking beyond the home range after the departure is settled, out of sight of the home. */
     private static final int TRUDGE = 6;
-    // The visit walk limit leaves time to try another dry stand and cover the colony return radius at a crawl.
-    private static final int WALK_LIMIT = 900;
+    /** How long a harsh driver keeps after one that does not go (ticks). */
+    private static final int DRIVE_TICKS = 900;
     /** The gap at which a driver steps aside for the one it sent off. */
     private static final double ASIDE_GAP = 1;
     /** The pace at which a harsh driver goes after one that already walks out: an adult's own is slower than an angry child's. */
@@ -165,6 +166,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private Home home;
     private final Departure departure;
     private Vec3 destination;
+    private final GoTo.Travel travel = new GoTo.Travel();
     /** Where the case was when the walk after it was aimed; where its last shove ended. */
     private Vec3 aimedAt, shovedAt;
     private int ticks, hold, searched;
@@ -653,6 +655,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             return;
         }
         if (destination != null) {
+            travel.stop();
             SurfaceApproach.stopWalking(entity);
             destination = null;
         }
@@ -712,12 +715,23 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             aimedAt = current.at;
             destination = SurfaceApproach.beside(entity, current.at, entity.getBbWidth() + .1, at -> true);
         }
-        var outcome = destination == null || ticks >= WALK_LIMIT ? SurfaceApproach.Result.BLOCKED : SurfaceApproach.walkResult(entity, destination, null, 1);
-        if (outcome != SurfaceApproach.Result.BLOCKED && (outcome != SurfaceApproach.Result.ARRIVED || ++searched <= NOTICE)) return;
+        var outcome = walk();
+        if (outcome == SurfaceApproach.Result.MOVING || outcome == SurfaceApproach.Result.ARRIVED && ++searched <= NOTICE) return;
         current.waiting = true;
         GameplayLog.event(entity, "settlement", "mold lost sight of subject={} at={} reason={}", current.subject, GameplayLog.at(current.at),
                 outcome == SurfaceApproach.Result.BLOCKED ? "unreachable" : "not_there");
         end();
+    }
+
+    /** The walk to {@code destination}; one that is only interrupted goes on. */
+    private SurfaceApproach.Result walk() {
+        var stand = destination;
+        return stand == null ? SurfaceApproach.Result.BLOCKED
+                : switch (travel.tick("mold_walk", entity, stand, 1, () -> SurfaceApproach.arrived(entity, stand))) {
+                    case DONE -> SurfaceApproach.Result.ARRIVED;
+                    case RUNNING, INTERRUPTED -> SurfaceApproach.Result.MOVING;
+                    default -> SurfaceApproach.Result.BLOCKED;
+                };
     }
 
     /** The stance it takes at the sight, held until the sick one is out, or until it has been answered and is looked at again. */
@@ -822,6 +836,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         }
         if (current.harsh && hold > 0) return;
         if (canPush(subject)) {
+            travel.stop();
             SurfaceApproach.stopWalking(entity);
             var address = home;
             if (entity.motor().run(this, new Push(subject, () -> address.leftToLeave(subject)))) {
@@ -831,7 +846,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             return;
         }
         if (hold > 0) return;
-        if (!current.harsh || ticks >= WALK_LIMIT) {
+        if (!current.harsh || ticks >= DRIVE_TICKS) {
             again(current, WARNED_REST);
             end();
             return;
@@ -841,7 +856,8 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         double spacing = (entity.getBbWidth() + subject.getBbWidth()) * .5 + .1;
         var stand = SurfaceApproach.beside(entity, subject, spacing, ContactGeometry.GRAB_HEIGHT, Double.POSITIVE_INFINITY,
                 at -> ContactGeometry.inMouthReach(entity, at, subject) && dryOutwardStep(subject, at) && SurfaceApproach.roomAt(entity, at, subject));
-        if (stand != null) SurfaceApproach.walkToContact(entity, stand, subject, subject.moldExile().walksOut() ? CHASE : 1);
+        if (stand != null && travel.admits(entity, stand))
+            travel.tick("mold_drive", entity, stand, subject.moldExile().walksOut() ? CHASE : 1, () -> SurfaceApproach.arrived(entity, stand), subject);
     }
 
     /** It has told the sick one to go and stands on its way out, in the doorway for one: it steps aside, and shoves it on once it has come by. */
@@ -959,9 +975,8 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     }
 
     private boolean arrivedAtHome() {
-        if (ticks >= WALK_LIMIT || destination == null) { fail("visit_unreachable"); return false; }
-        var outcome = SurfaceApproach.walkResult(entity, destination, null, 1);
-        if (outcome == SurfaceApproach.Result.BLOCKED) { fail("visit_blocked"); return false; }
+        var outcome = walk();
+        if (outcome == SurfaceApproach.Result.BLOCKED) fail("visit_blocked");
         return outcome == SurfaceApproach.Result.ARRIVED;
     }
 
@@ -1010,7 +1025,6 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         var stand = seen == null ? null : SurfaceApproach.beside(entity, seen.position(), entity.getBbWidth() + 1, at -> true);
         if (stand == null) return false;
         destination = stand;
-        ticks = 0;
         GameplayLog.event(entity, "settlement", "mold exile goes on to resident={} at={}", seen.getUUID(), GameplayLog.at(seen.position()));
         return true;
     }
@@ -1044,6 +1058,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         if (trudging) headHome();
         departure.stop();
         entity.motor().cancel(this, "mold_exile_end");
+        travel.stop();
         SurfaceApproach.stopWalking(entity);
         task = null;
         current = null;

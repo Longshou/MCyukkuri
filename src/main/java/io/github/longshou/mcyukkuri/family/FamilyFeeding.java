@@ -604,7 +604,7 @@ final class FamilyFeeding {
     }
 
     private boolean reach(Vec3 stand, double speed, java.util.function.BooleanSupplier contact) {
-        var result=stand==null&&!contact.getAsBoolean()?IntentRunner.Result.EXHAUSTED:travel.tick("feed_source",o.entity(),stand,speed,o.level().getGameTime()+1200-o.taskTicks(),contact);
+        var result=stand==null&&!contact.getAsBoolean()?IntentRunner.Result.EXHAUSTED:travel.tick("feed_source",o.entity(),stand,speed,contact);
         if(result==IntentRunner.Result.DONE)return true;
         if(result!=IntentRunner.Result.RUNNING)stopSearch("source_unreachable");
         return false;

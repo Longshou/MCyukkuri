@@ -61,8 +61,6 @@ public final class Departure {
 
     /** Ticks it keeps walking beyond the range once a caller extends it; ticks a turned-away pleader still stands after a rebuff. */
     private static final int EXIT_CLEARANCE = 1, REBUFF_HOLD = 30, APPROACH_AFTER = 10, REBUFF_WAIT = 40;
-    /** Total deadline window (ticks) for a pleader closing in on its driver (60 s: the 16 blocks she watches it from). */
-    private static final long APPROACH_WINDOW = 1200;
     /** The temper a shove adds (a pleader with boldness 45 and self-control 70 sits at .23 and flares at .5; one with boldness 30 never does). */
     private static final double SHOVE_ANGER = .3;
     /** Ticks its turning-away face is kept before a look back or mid-walk mutter may replace it; blocks it must walk before either. */
@@ -72,8 +70,6 @@ public final class Departure {
     private static final double LOOK_BACK_WALK = 2.0;
     /** Speech priority for severance/departure beats so a line is not muted by the beat that just ended. */
     private static final int SAY_PRIORITY = 4;
-    /** Total deadline window (ticks) for the walk out. Progress failures come from {@link GoTo.Travel}. */
-    private static final long WALK_WINDOW = 4000;
     private static final int[] EXIT_ANGLES = {0, 45, -45, 90, -90, 135, -135, 180};
 
     private final YukkuriEntity entity;
@@ -85,7 +81,7 @@ public final class Departure {
     private final Deque<Vec3> exits = new ArrayDeque<>();
     private Vec3 surveyedAt;
     private int ticks, extra, shockTicks, answerTicks, lookBacks, lookBackTicks, atDriver, turnedAt = -TURN_SHOW;
-    private long turnExpiresAt, approachDeadline, walkDeadline;
+    private long turnExpiresAt;
     private boolean resists, pleads, turned, rebuffed, listened, muttered, approachGaveUp;
     private Answer answer;
     private String failure = "";
@@ -100,7 +96,7 @@ public final class Departure {
         var t = entity.life().personality().temperament();
         ticks = extra = lookBackTicks = atDriver = 0;
         forgetExits();
-        turnExpiresAt = approachDeadline = walkDeadline = 0;
+        turnExpiresAt = 0;
         approachWalk.stop();
         retreatWalk.stop();
         turned = rebuffed = listened = muttered = approachGaveUp = false;
@@ -131,7 +127,7 @@ public final class Departure {
         this.terms = terms;
         ticks = turned ? answerTicks : 0;
         turnedAt = -TURN_SHOW;
-        turnExpiresAt = approachDeadline = walkDeadline = 0;
+        turnExpiresAt = 0;
         listened = approachGaveUp = false;
         lookBackTicks = atDriver = 0;
         forgetExits();
@@ -270,22 +266,15 @@ public final class Departure {
             entity.beat("sulk_mutter", spoken ? "sever_cold_mutter" : "");
             GameplayLog.event(entity, terms.category(), "{} sulk muttered out={}", terms.label(), Math.round(out * 100) / 100.0);
         }
-        long now = entity.level().getGameTime();
-        if (walkDeadline == 0) walkDeadline = now + WALK_WINDOW;
         if (beyond) {
             retreatWalk.stop();
             SurfaceApproach.stopWalking(entity);
-            return lookBacks > 0 && now < walkDeadline ? Status.RUNNING : Status.OUT;
+            return lookBacks > 0 ? Status.RUNNING : Status.OUT;
         }
-        if (now >= walkDeadline) return fail("walk_limit");
         if (destination == null && !nextRetreat()) return fail("no_dry_exit");
         var target = destination;
-        var outcome = retreatWalk.tick("departure_retreat", entity, target, 1, walkDeadline,
-                () -> SurfaceApproach.arrived(entity, target));
-        if (outcome == IntentRunner.Result.DONE) destination = null;
-        else if (outcome == IntentRunner.Result.EXHAUSTED || outcome == IntentRunner.Result.LOST) {
-            destination = null;
-        }
+        var outcome = retreatWalk.tick("departure_retreat", entity, target, 1, () -> SurfaceApproach.arrived(entity, target));
+        if (outcome != IntentRunner.Result.RUNNING && outcome != IntentRunner.Result.INTERRUPTED) destination = null;
         return Status.RUNNING;
     }
 
@@ -352,17 +341,14 @@ public final class Departure {
         double spacing = (entity.getBbWidth() + driver.getBbWidth()) * .5 + .1;
         var stand = SurfaceApproach.beside(entity, driver, spacing, ContactGeometry.GRAB_HEIGHT, Double.POSITIVE_INFINITY);
         if (stand == null) return;
-        long now = entity.level().getGameTime();
-        if (approachDeadline == 0) approachDeadline = now + APPROACH_WINDOW;
-        var result = approachWalk.tick("departure_approach", entity, stand, 1, approachDeadline,
-                () -> ContactGeometry.inMouthReach(driver, entity), driver);
+        var result = approachWalk.tick("departure_approach", entity, stand, 1, () -> ContactGeometry.inMouthReach(driver, entity), driver);
         if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) {
             approachGaveUp = true;
             GameplayLog.event(entity, terms.category(), "{} pleader gave up short of parent driver={} distance={}",
                     terms.label(), driver.getUUID(), Math.round(entity.distanceTo(driver) * 100) / 100.0);
             return;
         }
-        if (now < approachDeadline && ticks >= answerTicks) answerTicks = ticks + 1;
+        if (ticks >= answerTicks) answerTicks = ticks + 1;
     }
 
     /** It turns to go: the hurt of it, by character, and whatever the caller does with the answer (an onlooker's cry). */

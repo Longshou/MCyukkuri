@@ -29,7 +29,6 @@ import net.minecraft.world.phys.Vec3;
  * own clearance/sight/blocked facts rather than a timer.
  */
 public final class BadgeArcGoal extends DriveGoal {
-    private static final int APPROACH_LEG_TICKS = 200, RETREAT_LEG_TICKS = 260;
 
     private final YukkuriEntity entity;
     private final GoTo.Travel travel = new GoTo.Travel();
@@ -130,7 +129,6 @@ public final class BadgeArcGoal extends DriveGoal {
                 var stand = Vec3.atBottomCenterOf(target.blockPosition());
                 if (travel.admits(entity, stand)) {
                     travel.tick(step.intentId(), entity, stand, step.speed(),
-                            level.getGameTime() + APPROACH_LEG_TICKS,
                             () -> !target.isAlive() || entity.distanceToSqr(target) <= stopSqr);
                 } else {
                     travel.stop();
@@ -153,7 +151,6 @@ public final class BadgeArcGoal extends DriveGoal {
                 var stand = Vec3.atBottomCenterOf(home.pos());
                 if (travel.admits(entity, stand)) {
                     travel.tick(step.intentId(), entity, stand, step.speed(),
-                            level.getGameTime() + APPROACH_LEG_TICKS,
                             () -> entity.blockPosition().distSqr(home.pos()) <= stopSqr);
                 } else {
                     travel.stop();
@@ -189,7 +186,6 @@ public final class BadgeArcGoal extends DriveGoal {
             return ExecutorGate.Step.DONE;
         }
         var result = travel.tick(step.intentId(), entity, retreatStand, step.speed(),
-                level.getGameTime() + RETREAT_LEG_TICKS,
                 () -> BadgeArcs.retreatDone(scene, entity, from, step.clearance()));
         if (result == IntentRunner.Result.DONE || result == IntentRunner.Result.EXHAUSTED) {
             BadgeArcs.noteRetreatEnded(scene.id, entity.getUUID());

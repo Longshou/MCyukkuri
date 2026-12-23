@@ -164,7 +164,7 @@ public final class WoundComfort implements CareGoal.Work {
     private static final class Seek {
         final YukkuriEntity parent;
         final Vec3 at, stand;
-        int walked, listened;
+        int listened;
         float yaw;
         boolean listening;
         Seek(YukkuriEntity parent, Vec3 at, Vec3 stand) { this.parent = parent; this.at = at; this.stand = stand; }
@@ -590,8 +590,8 @@ public final class WoundComfort implements CareGoal.Work {
             return;
         }
         if (!s.listening) {
-            var walked = SurfaceApproach.walkResult(entity, s.stand, null, 1.0);
-            if (walked == SurfaceApproach.Result.ARRIVED || walked == SurfaceApproach.Result.BLOCKED || ++s.walked > APPROACH_LIMIT) {
+            var walked = approach.tick("comfort_seek", entity, s.stand, 1.0, () -> SurfaceApproach.arrived(entity, s.stand));
+            if (walked != IntentRunner.Result.RUNNING) {
                 s.listening = true;
                 s.yaw = entity.getYRot();
                 SurfaceApproach.halt(entity);
@@ -625,6 +625,7 @@ public final class WoundComfort implements CareGoal.Work {
 
     private void endSeek() {
         seek = null;
+        approach.stop();
         SurfaceApproach.halt(entity);
     }
 
@@ -812,7 +813,7 @@ public final class WoundComfort implements CareGoal.Work {
             if (beside) { walkToSide(s); return; }
             var spot = FamilyFeedingContact.approachSpot(entity, victim);
             if (spot == null) { failed("no_reachable_meeting"); return; }
-            var route = approach.tick("comfort", entity, spot, .9, level().getGameTime() + APPROACH_LIMIT - s.elapsed,
+            var route = approach.tick("comfort", entity, spot, .9,
                     () -> SurfaceApproach.arrived(entity, spot), victim);
             if (route == IntentRunner.Result.DONE) FamilyFeedingContact.faceEachOther(entity, victim);
             else if (route != IntentRunner.Result.RUNNING) { failed("no_reachable_meeting"); return; }
@@ -862,7 +863,7 @@ public final class WoundComfort implements CareGoal.Work {
         SurfaceApproach.Result walked;
         if (left > GoTo.CONTACT_ARRIVED) {
             entity.getLookControl().setLookAt(s.victim, 30, 30);
-            var route = approach.tickAgainst("comfort", entity, stand, .9, level().getGameTime() + APPROACH_LIMIT - s.elapsed,
+            var route = approach.tickAgainst("comfort", entity, stand, .9,
                     () -> entity.position().subtract(stand).horizontalDistance() <= GoTo.CONTACT_ARRIVED, s.victim);
             walked = route == IntentRunner.Result.RUNNING || route == IntentRunner.Result.DONE ? SurfaceApproach.Result.MOVING : SurfaceApproach.Result.BLOCKED;
         } else {

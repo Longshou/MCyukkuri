@@ -870,8 +870,6 @@ public final class Cannibalism extends DriveGoal {
     }
 
     private int limit() { return mode == Mode.AVOID ? 240 : mode == Mode.GUARD ? GUARD_LIMIT : 600; }
-    /** The game time the held work ends by: a chase walks on till then, however slow a hungry body is, and ends sooner only by its own standstill. */
-    private long workEnds() { return level().getGameTime() - elapsed + limit(); }
     /** Whether the held work still stands (a watch over its own conditions, the rest while calm); false ends it. */
     @Override public boolean stillValid() {
         if (!active()) return true;
@@ -1224,7 +1222,7 @@ public final class Cannibalism extends DriveGoal {
      * guard puffs fierce from where it stands and gives up.
      */
     private void strike(ThreatEvidence.Fix fix, Entity watched) {
-        var chase = closeIn.tick(fix, 1.25, workEnds());
+        var chase = closeIn.tick(fix, 1.25);
         if (chase == CloseIn.Result.CLOSING) return;
         if (chase != CloseIn.Result.READY) {
             if (!fix.perceived()) guardEnds("driven_out", "out_of_sight");
@@ -1273,7 +1271,7 @@ public final class Cannibalism extends DriveGoal {
     private void hunt() {
         var fix = closeIn.watch(prey);
         if (entity.life().mealTicks() > 0) return;
-        var chase = closeIn.tick(fix, 1.25, workEnds());
+        var chase = closeIn.tick(fix, 1.25);
         if (chase == CloseIn.Result.CLOSING) return;
         if (chase != CloseIn.Result.READY) { end("hunt_unreachable"); return; }
         if (!entity.life().canAcceptBodyFood()) return;

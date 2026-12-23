@@ -14,7 +14,6 @@ import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.PoopBlockEntity;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
-import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -236,9 +235,7 @@ public final class PitSlave {
     private ExecutorGate.Step returnToPit() {
         if (destination == null) destination = returnCell();
         var stand = Vec3.atBottomCenterOf(destination);
-        // A starved one walks slowly: twice the time the way takes it.
-        long budget = Math.clamp((long)(Math.sqrt(entity.distanceToSqr(stand)) / Math.max(.01, BodyAbility.of(entity).walkSpeed()) * 2) + 200, 600, 2400);
-        var result = walk.tick("pit_return", entity, stand, 1.0, level().getGameTime() + budget, () -> entity.distanceToSqr(stand) < 1);
+        var result = walk.tick("pit_return", entity, stand, 1.0, () -> entity.distanceToSqr(stand) < 1);
         if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) {
             retryAt = level().getGameTime() + RETRY_TICKS;
             GameplayLog.limited(entity, "settlement", "pit_return_failed", 600, "pit slave return failed reason=no_path pit={} distance={}", () -> new Object[]{
@@ -265,8 +262,7 @@ public final class PitSlave {
         var cell = heap.getBlockPos();
         var heapCentre = Vec3.atBottomCenterOf(cell);
         if (!canReachHeap(entity.position(), heapCentre)) {
-            var move = mealWalk.tick("pit_meal", entity, mealStand, 1.0, level().getGameTime() + 600,
-                    () -> canReachHeap(entity.position(), heapCentre));
+            var move = mealWalk.tick("pit_meal", entity, mealStand, 1.0, () -> canReachHeap(entity.position(), heapCentre));
             if (move == IntentRunner.Result.RUNNING || move == IntentRunner.Result.DONE) return ExecutorGate.Step.RUNNING;
             refuseHeap(cell);
             SurfaceApproach.halt(entity);
@@ -352,7 +348,7 @@ public final class PitSlave {
         phase = Phase.STAY;
         if (stayCell != null) {
             var stand = Vec3.atBottomCenterOf(stayCell);
-            if (entity.dailyLife().active() || stayWalk.tick("pit_stay", entity, stand, .7, level().getGameTime() + 200, () -> entity.distanceToSqr(stand) < 1) != IntentRunner.Result.RUNNING) {
+            if (entity.dailyLife().active() || stayWalk.tick("pit_stay", entity, stand, .7, () -> entity.distanceToSqr(stand) < 1) != IntentRunner.Result.RUNNING) {
                 stayWalk.stop(); stayCell = null;
             }
         } else if (ticks % STAY_MOVE_TICKS == 0 && cells.size() > 1 && entity.getNavigation().isDone() && !entity.dailyLife().active()) {

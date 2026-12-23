@@ -62,7 +62,7 @@ public final class ShopWindow implements MotorOwner {
     private static final double RANGE = 8, KEEP = 9, HEIGHT = 4, SALE_RANGE = 10;
     /** A glass stand nearer than STAND_NEAR is already there; GoTo stops once within STAND_REACH (glass) or RETREAT_REACH (shy). */
     private static final double STAND_NEAR = .6, STAND_REACH = Walk.STAND_ARRIVED, RETREAT_REACH = .4;
-    private static final int SCAN_TICKS = 10, NOTICE_TICKS = 20, GONE_TICKS = 40, APPROACH_TICKS = 120;
+    private static final int SCAN_TICKS = 10, NOTICE_TICKS = 20, GONE_TICKS = 40;
     /** A plea shorter than this was not yet a plea: the customer leaving then is no rejection. */
     private static final int MIN_PLEA = 60;
     /** Moment lengths of the after-beats (droop 4 s, ignore 1.6 s) so a loop never restarts on screen. */
@@ -98,7 +98,7 @@ public final class ShopWindow implements MotorOwner {
     private Vec3 approachGoal;
     private String approachId;
     private boolean moving, pressed;
-    private long sessionStart, noticeUntil, performStart, afterUntil, approachDeadline, lastSeen, witnessUntil, departedAt;
+    private long sessionStart, noticeUntil, performStart, afterUntil, lastSeen, witnessUntil, departedAt;
 
     public ShopWindow(YukkuriEntity entity) { this.entity = entity; }
 
@@ -468,45 +468,44 @@ public final class ShopWindow implements MotorOwner {
         switch (mode) {
             case APPEAL, SHOW_OFF -> {
                 entity.speak("shop_appeal");
-                if (!toGlass(now) && !startGlassPress()) beginPerformance(now);
+                if (!toGlass() && !startGlassPress()) beginPerformance(now);
             }
             case POLITE -> { entity.speak("hello"); beginPerformance(now); }
             case PROUD -> { if (BadgeSocial.visibleRank(entity).id() > 0) entity.speak("badge_proud"); beginPerformance(now); }
-            case SHY -> { entity.speak("shy"); if (!retreat(now)) beginPerformance(now); }
+            case SHY -> { entity.speak("shy"); if (!retreat()) beginPerformance(now); }
             case SULK -> { entity.speak("request_sulk"); beginPerformance(now); }
             case INSOLENT, NUMB -> beginPerformance(now);
         }
     }
 
     /** Moves to the body's side of the glass pane via the shared {@link GoTo.Travel}; false when already there or in the open. */
-    private boolean toGlass(long now) {
+    private boolean toGlass() {
         var hit = GlassSight.glassBetween(entity, entity.getEyePosition(), customer);
         if (hit == null) return false;
         glass = hit.getBlockPos().immutable();
         var stand = GlassSight.stand(entity, customer, glass);
         if (stand == null || entity.distanceToSqr(stand) <= STAND_NEAR * STAND_NEAR) return false;
-        return startApproach("window_glass", stand, now);
+        return startApproach("window_glass", stand);
     }
 
     /** A shy one backs away inside its pen via the shared {@link GoTo.Travel}; otherwise it hides its face where it is. */
-    private boolean retreat(long now) {
+    private boolean retreat() {
         var away = DefaultRandomPos.getPosAway(entity, 3, 1, customer.position());
         if (away == null || entity.distanceToSqr(away) <= 1) return false;
-        return startApproach("window_retreat", away, now);
+        return startApproach("window_retreat", away);
     }
 
-    private boolean startApproach(String id, Vec3 to, long now) {
+    private boolean startApproach(String id, Vec3 to) {
         if (!travel.admits(entity, to)) return false;
         approachId = id;
         approachGoal = to;
-        approachDeadline = now + APPROACH_TICKS;
         moving = true;
         return true;
     }
 
     private boolean tickApproach(long now) {
         double reach = "window_glass".equals(approachId) ? STAND_REACH : RETREAT_REACH;
-        var result = travel.tick(approachId, entity, approachGoal, 1.1, approachDeadline,
+        var result = travel.tick(approachId, entity, approachGoal, 1.1,
                 () -> entity.position().subtract(approachGoal).horizontalDistanceSqr() <= reach * reach
                         && Math.abs(entity.getY() - approachGoal.y) <= .25);
         if (result == IntentRunner.Result.RUNNING) return true;
@@ -554,7 +553,7 @@ public final class ShopWindow implements MotorOwner {
             var hit = GlassSight.glassBetween(entity, entity.getEyePosition(), customer);
             if (hit != null && !hit.getBlockPos().equals(glass)) {
                 var stand = GlassSight.stand(entity, customer, hit.getBlockPos());
-                if (stand != null && entity.distanceToSqr(stand) > 1 && startApproach("window_glass", stand, now)) {
+                if (stand != null && entity.distanceToSqr(stand) > 1 && startApproach("window_glass", stand)) {
                     glass = hit.getBlockPos().immutable();
                 }
             }
@@ -708,7 +707,6 @@ public final class ShopWindow implements MotorOwner {
         pressed = false;
         noticeUntil = 0;
         afterUntil = 0;
-        approachDeadline = 0;
         witnessUntil = 0;
         departedAt = -1;
     }

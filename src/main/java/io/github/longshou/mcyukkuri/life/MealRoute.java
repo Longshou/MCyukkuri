@@ -27,15 +27,6 @@ public record MealRoute(String id, ClipMarkers.Clip clip, float yaw, Vec3 stand)
 
     static boolean braidIntact(YukkuriEntity body) { return (body.body().hairLoss() & TUFT_LOSS) == 0; }
 
-    public SurfaceApproach.Result approach(YukkuriEntity body, double speed) {
-        if (SurfaceApproach.arrived(body, stand)) {
-            SurfaceApproach.halt(body);
-            return SurfaceApproach.Result.ARRIVED;
-        }
-        return SurfaceApproach.tryStraightStep(body, stand, speed) ? SurfaceApproach.Result.MOVING
-                : SurfaceApproach.walkToContact(body, stand, null, speed);
-    }
-
     public static MealRoute choose(YukkuriEntity body, Vec3 contact, float yaw, boolean bin) {
         String id = bin ? Behaviors.BRAID_EAT_BIN : Behaviors.BRAID_EAT;
         if (!ClipMarkers.tipped(body.assetId(), id) || !braidIntact(body) || Braid.use(body) != Braid.Use.FREE || !Braid.mouthFree(body)) return null;

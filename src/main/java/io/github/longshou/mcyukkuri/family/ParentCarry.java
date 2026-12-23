@@ -15,6 +15,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.entity.component.SyncSlot;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
+import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.WorldSignature;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
@@ -1394,8 +1395,9 @@ public final class ParentCarry {
     }
 
     /** A dry child stops its own movement while its parent's accepted Grab is reaching for it, a young that has to be carried already
-     *  while she walks to the stand beside it (it would crawl into that stand), and while it lies low beside a parent
-     *  hiding with it from a danger (a young keeps still as its mother does; a blow on it frees it). */
+     *  while she walks to the stand beside it (it would crawl into that stand; after a failed pickup it comes to her instead),
+     *  and while it lies low beside a parent hiding with it from a danger (a young keeps still as its mother does; a blow on it
+     *  frees it). */
     public static boolean bracingForPickup(YukkuriEntity child) {
         if (!(child.level() instanceof ServerLevel level) || child.family().adult() || !pickupFree(child)
                 || child.isOnFire() || child.hurtTime > 0) return false;
@@ -1403,7 +1405,7 @@ public final class ParentCarry {
             if (id != null && level.getEntity(id) instanceof YukkuriEntity parent) {
                 var carry = parent.family().carry();
                 boolean reaching = parent.motor().current() instanceof Grab grab && grab.target() == child
-                        || parent.motor().current() instanceof Walk walk && walk.partner() == child && needsCarry(child);
+                        || parent.motor().current() instanceof Walk walk && walk.partner() == child && needsCarry(child) && !carry.blocked(child);
                 // A parent running for this child in a flight is reaching for it from the first step: the stand must not move away.
                 if (reaching && (!child.isPanicking() || carry.protectiveGrip(child)) || carry.reachingInFlight(child) || carry.hidingWith(child)) return true;
             }
@@ -1643,17 +1645,17 @@ public final class ParentCarry {
     boolean lifting() { return lifting != null; }
     /** One tick of walking to the child, standing over it and lifting it with the shared Grab (into the hold it chooses). A failed
      *  pickup leaves the child alone a while ({@link #HOLD_TICKS}): it comes home by itself, and the next try starts from where it is. */
-    Step tickPickup(YukkuriEntity child) {
-        return tickPickup(child, purposeFor(child));
+    Step tickPickup(YukkuriEntity child, GoTo.Travel way) {
+        return tickPickup(child, purposeFor(child), way);
     }
 
-    private Step tickPickup(YukkuriEntity child, Purpose intent) {
-        var step = pickupStep(child, intent);
+    private Step tickPickup(YukkuriEntity child, Purpose intent, GoTo.Travel way) {
+        var step = pickupStep(child, intent, way);
         if (step == Step.FAILED)
             pauses.put(child.getUUID(), new Pause(carrier.level().getGameTime() + HOLD_TICKS, "pickup_failed", pickupFacts(child), null));
         return step;
     }
-    private Step pickupStep(YukkuriEntity child, Purpose intent) {
+    private Step pickupStep(YukkuriEntity child, Purpose intent, GoTo.Travel way) {
         if (child.getUUID().equals(lifting)) {
             // This carrier's own Grab is the pickup: still lifting, or finished with an outcome to read here.
             if (carrier.motor().current() instanceof Grab) return Step.WORKING;
@@ -1671,7 +1673,7 @@ public final class ParentCarry {
         }
         if (child.life().mealTicks() > 0 || !urgent && child.isPanicking() || child.isInWaterOrBubble() || child.operations().active())
             return Step.FAILED;
-        return lift(child, owner, intent, flightUntil != 0 && flightThreat ? URGENT_GAIT : 1.1);
+        return lift(child, owner, intent, flightUntil != 0 && flightThreat ? URGENT_GAIT : 1.1, way);
     }
 
     /** A flying parent chooses the departure and landing. On the ground it uses the same lift. */
@@ -1684,7 +1686,7 @@ public final class ParentCarry {
             flightLift = null;
             return carrier.hasPassenger(child) ? Step.WORKING : grabOutcome(child);
         }
-        var step = lift(child, flight, null, 1);
+        var step = lift(child, flight, null, 1, null);
         if (step == Step.WORKING && carrier.motor().current() instanceof Grab grab && grab.target() == child) flightLift = child.getUUID();
         return step;
     }
@@ -1692,17 +1694,25 @@ public final class ParentCarry {
     private UUID flightLift;
     private long flightLiftSeen;
 
-    private Step lift(YukkuriEntity child, MotorOwner executor, Purpose intent, double speed) {
+    /** {@code way} is the caller's walk up to the child, null where the caller itself counts the time it gives this child. */
+    private Step lift(YukkuriEntity child, MotorOwner executor, Purpose intent, double speed, GoTo.Travel way) {
         if (carrier.motor().current() instanceof Grab active && active.target() == child) return Step.WORKING;
-        if (carrier.motor().current() != null) return Step.FAILED;
+        if (carrier.motor().current() != null && (way == null || !way.active())) return Step.FAILED;
         var grip = new Grab(child).grip(carrier);
         carrier.getLookControl().setLookAt(child, 30, 30);
         if (grip.stand() != null) {
-            var result = SurfaceApproach.walkResult(carrier, grip.stand(), child, speed);
+            var stand = grip.stand();
+            var result = way == null ? SurfaceApproach.walkResult(carrier, stand, child, speed)
+                    : switch (way.tick("child_lift", carrier, stand, speed, () -> SurfaceApproach.arrived(carrier, stand), child)) {
+                        case RUNNING -> SurfaceApproach.Result.MOVING;
+                        case DONE -> SurfaceApproach.Result.ARRIVED;
+                        default -> SurfaceApproach.Result.BLOCKED;
+                    };
             if (result == SurfaceApproach.Result.MOVING || result == SurfaceApproach.Result.WAITING) return Step.WORKING;
             if (result == SurfaceApproach.Result.BLOCKED) return Step.FAILED;
             grip = new Grab(child).grip(carrier);
         }
+        if (way != null) way.stop();
         SurfaceApproach.halt(carrier);
         if (!grip.check().ok()) {
             GameplayLog.limited(carrier, "family", "carry.grab", 100, "carry grab refused child={} reason={} {}",
@@ -1877,7 +1887,7 @@ public final class ParentCarry {
             }
             reachFacing = false;
         }
-        if (tickPickup(next, Purpose.PROTECT) == Step.WORKING) return true;
+        if (tickPickup(next, Purpose.PROTECT, null) == Step.WORKING) return true;
         flightTarget = null;
         reachFacing = false;
         return leaveBehind(threat);
@@ -2643,7 +2653,7 @@ public final class ParentCarry {
         if (more != null && !more.getUUID().equals(gathering)) SurfaceApproach.stopWalking(more);
         gathering = more == null ? null : more.getUUID();
         if (more != null) {
-            tickPickup(more);
+            tickPickup(more, null);
             return true;
         }
         var home = destination(child);

@@ -820,8 +820,7 @@ public final class Headwear implements MotorOwner {
         } else {
             lickTicks = 0;
             var drop = target;
-            var walk = shardWalk.tick("shard_gather", entity, drop.position(), 1, entity.level().getGameTime() + 200,
-                    () -> entity.distanceToSqr(drop) < 1.4);
+            var walk = shardWalk.tick("shard_gather", entity, drop.position(), 1, () -> entity.distanceToSqr(drop) < 1.4);
             if (walk == IntentRunner.Result.EXHAUSTED || walk == IntentRunner.Result.LOST) {
                 GameplayLog.limited(entity,"headwear","shard_path_failed",100,"shard gathering interrupted reason=no_path drop={}",target.getUUID());
                 target = null;

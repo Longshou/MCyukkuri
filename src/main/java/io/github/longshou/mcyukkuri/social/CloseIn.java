@@ -67,8 +67,8 @@ public final class CloseIn {
     /** Their boxes meet: a walk gets no nearer, though corner to corner the feet are farther apart than face to face. */
     private boolean against(LivingEntity other) { return entity.getBoundingBox().inflate(Occupancy.MARGIN).intersects(other.getBoundingBox()); }
 
-    /** One tick of it; {@code until} is the game time the owner's act is over at the latest. */
-    public Result tick(ThreatEvidence.Fix fix, double speed, long until) {
+    /** One tick of it. */
+    public Result tick(ThreatEvidence.Fix fix, double speed) {
         if (fix == null) return ended(Result.GONE, null);
         var other = fix.live();
         boolean near = other != null && reaches(other) && entity.hasLineOfSight(other);
@@ -81,8 +81,8 @@ public final class CloseIn {
         if (falling(entity) || other != null && falling(other)) return Result.CLOSING;
         var at = SurfaceApproach.floor(entity, fix.at());
         if (at != null && travel.admits(entity, at)) {
-            var walk = other == null ? travel.tick("close_in", entity, at, speed, until, () -> SurfaceApproach.arrived(entity, at))
-                    : travel.tickAgainst("close_in", entity, at, speed, until, () -> against(other), other);
+            var walk = other == null ? travel.tick("close_in", entity, at, speed, () -> SurfaceApproach.arrived(entity, at))
+                    : travel.tickAgainst("close_in", entity, at, speed, () -> against(other), other);
             if (walk != IntentRunner.Result.EXHAUSTED && walk != IntentRunner.Result.LOST) return Result.CLOSING;
         }
         return near ? Result.CLOSING : ended(Result.NO_WAY, fix);

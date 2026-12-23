@@ -51,7 +51,7 @@ import net.minecraft.world.phys.Vec3;
  * falls the other way only if the shove beats its load. A fallen bin is rummaged at its open mouth.
  */
 public final class GarbageSearch implements MotorOwner {
-    private static final int RADIUS = 8, RAMS = 3, APPROACH_TICKS = 280;
+    private static final int RADIUS = 8, RAMS = 3;
     /** Width of the selected adult body export (12.8 units, body_geometry.json): a shove's mass is relative to it. */
     private static final double ADULT_WIDTH = .8;
     /** Extra run-up from the adjacent stand so the collision stroke reads before recoil. */
@@ -158,7 +158,7 @@ public final class GarbageSearch implements MotorOwner {
         point = found;
         aim = point.approach();
         travel.stop();
-        phase = Phase.WALK; deadline = now() + APPROACH_TICKS; rams = 0;
+        phase = Phase.WALK; rams = 0;
         GameplayLog.event(body, "forage", "garbage approach point={} tipped={}", point.bin().getBlockPos(), point.fall() == null);
         return true;
     }
@@ -220,7 +220,7 @@ public final class GarbageSearch implements MotorOwner {
 
     public boolean tick() {
         if (phase == Phase.CARRY || phase == Phase.RETREAT) {
-            if (aim != null && now() < deadline) {
+            if (aim != null && (phase == Phase.CARRY || now() < deadline)) {
                 var move = walk();
                 if (move == SurfaceApproach.Result.MOVING || move == SurfaceApproach.Result.WAITING) return true;
             }
@@ -244,7 +244,6 @@ public final class GarbageSearch implements MotorOwner {
             if (!body.habitat().carryingGarbage()) { stop(); return false; }
             travel.stop();
             phase = Phase.CARRY;
-            deadline = now() + 100;
             aim = DefaultRandomPos.getPosAway(body, 3, 1, Vec3.atCenterOf(pos));
             return true;
         }
@@ -268,10 +267,8 @@ public final class GarbageSearch implements MotorOwner {
                             && (y.distanceToSqr(aim) < body.distanceToSqr(aim) || y.distanceToSqr(aim) == body.distanceToSqr(aim) && y.getId() < body.getId()));
             if (!winner.isEmpty()) { decline("other_at_mouth"); return false; }
             var move = walk();
-            // Coming down off a fallen bin it hopped onto, the last step is refused until the body lands beside the stand and
-            // the route is planned again; the leg's deadline still ends a stand that stays out of reach.
-            boolean landing = body.getY() > aim.y + .1 || body.position().subtract(aim).horizontalDistanceSqr() < 1;
-            if (now() >= deadline || move == SurfaceApproach.Result.BLOCKED && !landing) { decline("no_route"); return false; }
+            // Coming down off a fallen bin it hopped onto, the way is only planned again once it has landed.
+            if (move == SurfaceApproach.Result.BLOCKED && body.onGround()) { decline("no_route"); return false; }
             if (move != SurfaceApproach.Result.ARRIVED) return true;
             SurfaceApproach.halt(body);
             float yaw = point.yaw();
@@ -283,8 +280,8 @@ public final class GarbageSearch implements MotorOwner {
             return true;
         }
         if (phase == Phase.BRAID_APPROACH) {
-            var move = braid.approach(body, 1);
-            if (move != SurfaceApproach.Result.BLOCKED && now() < deadline) {
+            var move = walk();
+            if (move != SurfaceApproach.Result.BLOCKED) {
                 if (move != SurfaceApproach.Result.ARRIVED) return true;
                 SurfaceApproach.face(body, braid.yaw());
                 if (Math.abs(Mth.wrapDegrees(braid.yaw() - body.yBodyRot)) > Face.FACE_ARRIVED) return true;
@@ -310,7 +307,7 @@ public final class GarbageSearch implements MotorOwner {
                 braid = MealRoute.choose(body, braidContact, SurfaceApproach.yaw(Vec3.ZERO, outward.reverse()), true);
                 if (braid != null) {
                     phase = Phase.BRAID_APPROACH;
-                    deadline = now() + APPROACH_TICKS;
+                    aim = braid.stand();
                     GameplayLog.event(body, "forage", "garbage nose_in point={} holder=braid", pos);
                     return true;
                 }
@@ -353,7 +350,7 @@ public final class GarbageSearch implements MotorOwner {
         braid = null;
         aim = next.approach();
         travel.stop();
-        phase = Phase.WALK; deadline = now() + APPROACH_TICKS;
+        phase = Phase.WALK;
         GameplayLog.event(body, "forage", "garbage reroute point={} to={} why={}", next.bin().getBlockPos(), next.stand().toShortString(), why);
     }
 
@@ -438,7 +435,7 @@ public final class GarbageSearch implements MotorOwner {
     private SurfaceApproach.Result walk() {
         if (phase == Phase.RETREAT) return SurfaceApproach.retreatResult(body, aim, null, 1);
         var goal = aim;
-        return switch (travel.tick("garbage_walk", body, goal, 1, deadline, () -> SurfaceApproach.arrived(body, goal))) {
+        return switch (travel.tick("garbage_walk", body, goal, 1, () -> SurfaceApproach.arrived(body, goal))) {
             case DONE -> SurfaceApproach.Result.ARRIVED;
             case RUNNING -> SurfaceApproach.Result.MOVING;
             default -> SurfaceApproach.Result.BLOCKED;

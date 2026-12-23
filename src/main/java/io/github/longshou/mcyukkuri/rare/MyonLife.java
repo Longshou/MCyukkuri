@@ -329,7 +329,7 @@ public final class MyonLife {
         @Override public void tick() {
             var target = foeEntity();
             if (target == null) return;
-            var chase = closeIn.tick(closeIn.watch(target), 1.5, entity.level().getGameTime() + foeTicks);
+            var chase = closeIn.tick(closeIn.watch(target), 1.5);
             if (chase == CloseIn.Result.READY) strike(target);
             // In sight, but in the air or behind a fence: it stands its ground until a way opens or a need of its own presses harder.
             else if (chase == CloseIn.Result.NO_WAY && !entity.life().hasUrgentNeed()) foeTicks = FOE_MEMORY;

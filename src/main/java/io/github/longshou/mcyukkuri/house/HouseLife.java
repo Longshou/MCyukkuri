@@ -839,7 +839,6 @@ public final class HouseLife implements EcologyRoutine {
 
     // ------------------------------------------------------------------------------------------------ patrol and hiding
     private void tickScout(HouseNestBlockEntity value) {
-        if (ticks >= 600) { scoutFail(Reason.NO_PROGRESS, "timeout"); return; }
         if (scoutTarget == null) {
             scoutTarget = pickScoutCell();
             if (scoutTarget == null) { scoutFail(Reason.NO_PATH, "no_cell"); return; }

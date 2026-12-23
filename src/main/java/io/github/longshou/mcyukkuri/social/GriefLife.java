@@ -332,7 +332,6 @@ public final class GriefLife {
                     if (approach.admits(entity, stand)) {
                         var target = challenger;
                         var res = approach.tick("grief_protect", entity, stand, 1.15,
-                                entity.level().getGameTime() + Math.max(1, 160 - protectTicks),
                                 () -> Senses.sees(entity, target) && entity.position().subtract(target.position()).horizontalDistanceSqr() <= 36);
                         if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) {
                             decision = "approach_blocked";

@@ -296,14 +296,9 @@ public final class ToiletContact {
             return facilityContact(actor, pos, kind);
         }
         // Once on the low tray, close the last centimetres straight: ground steering circles a point this close.
-        if (actor.onGround() && Math.abs(actor.getY() - seat.y) < .08
-                && actor.position().subtract(seat).horizontalDistanceSqr() < .36) {
-            stopWalk.run();
-            actor.getNavigation().stop();
-            SurfaceApproach.tryStraightStep(actor, seat, .55);
-        } else {
-            walker.accept(seat);
-        }
+        if (Math.abs(actor.getY() - seat.y) < .08 && actor.position().subtract(seat).horizontalDistanceSqr() < .36
+                && SurfaceApproach.tryStraightStep(actor, seat, .55)) stopWalk.run();
+        else walker.accept(seat);
         return false;
     }
 

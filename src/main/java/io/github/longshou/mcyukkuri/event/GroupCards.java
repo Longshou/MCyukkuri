@@ -64,7 +64,7 @@ public final class GroupCards {
         var stand = Vec3.atBottomCenterOf(goal);
         if (e.distanceToSqr(stand) <= distance * distance) { travel.stop(); e.getNavigation().stop(); return; }
         // A walk that ran out of ways stays a fact: the owner waits where it is until the stand, its start or the occupants change.
-        if (travel.admits(e, stand)) travel.tick("scene_wait", e, stand, .7, e.level().getGameTime() + 400, () -> e.distanceToSqr(stand) <= distance * distance);
+        if (travel.admits(e, stand)) travel.tick("scene_wait", e, stand, .7, () -> e.distanceToSqr(stand) <= distance * distance);
         else travel.stop();
     }
 

@@ -384,7 +384,7 @@ final class Courtship {
             }
             var rear=reachableRear(mother,father);
             if(court.courtContactTicks==0) {
-                var result=walk.tickAgainst("court_rear",father,rear,.8,father.level().getGameTime()+ROUND_TICKS,()->rearAligned(mother,father),mother);
+                var result=walk.tickAgainst("court_rear",father,rear,.8,()->rearAligned(mother,father),mother);
                 if(result==IntentRunner.Result.EXHAUSTED) {
                     court.courtStopped("rear_path_failed");
                     self.stop();
@@ -549,7 +549,7 @@ final class Courtship {
         var nominal=peer.position().add((toward.lengthSqr()<1e-6?Vec3.ZERO:toward.normalize()).scale(ContactStand.courtRear(peer.getBbWidth(),me.getBbWidth())));
         var ground=SurfaceApproach.floor(me,nominal);
         var stand=reachableStand(peer,me,ground==null?nominal:ground,1.0,2.25);
-        var result=approachWalk.tickAgainst("court_approach",me,stand,.8,me.level().getGameTime()+ROUND_TICKS,
+        var result=approachWalk.tickAgainst("court_approach",me,stand,.8,
                 ()->me.distanceToSqr(peer)<=2.25&&me.hasLineOfSight(peer),peer);
         if(result==IntentRunner.Result.EXHAUSTED){courtStopped("path_failed");o.stop();}
     }

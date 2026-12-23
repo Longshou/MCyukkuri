@@ -24,7 +24,6 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.motor.Action;
-import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
@@ -118,7 +117,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  */
 public final class FoundShelter implements MotorOwner {
     // ==== state ====
-    private static final int RADIUS = 8, CONTEST_REST = 1200, BLOCKED_REST = 2400, WALK_BASE = 320;
+    private static final int RADIUS = 8, CONTEST_REST = 1200, BLOCKED_REST = 2400;
     private static final int UPGRADE_SCAN_TICKS = 40;
     private static final float LEAVE_HUNGRY = 25, SEEK_HUNGRY = 30, EXHAUSTED_PAPER_SLEEP_ENERGY = 15;
     private static final double SNIFF_REACH = .4;
@@ -160,8 +159,6 @@ public final class FoundShelter implements MotorOwner {
     private Vec3 aim;
     private Phase phase;
     private long nextScan, deadline, began;
-    /** Ticks the present walk may take from {@link #began}: a base plus what its distance needs, so a far roof is not given up on the way. */
-    private int walkBudget = WALK_BASE;
     private int failures;
     private boolean failed;
     private UUID yieldingRival;
@@ -234,7 +231,6 @@ public final class FoundShelter implements MotorOwner {
                 var invitation = body.kindness().liveShelterOffer();
                 if (invitation == null || !body.life().freeToAnswerShelter()) yield false;
                 phase = Phase.REPLY;
-                began = now();
                 yield true;
             }
             case "cover" -> plan();
@@ -392,7 +388,6 @@ public final class FoundShelter implements MotorOwner {
             if (aim != null) {
                 travel.stop();
                 phase = Phase.ENTER;
-                startWalk();
                 failures = 0;
                 GameplayLog.event(body, "habitat", "found shift to spot shelter={} spot={}", home.getBlockPos(), GameplayLog.at(aim));
                 return true;
@@ -460,7 +455,6 @@ public final class FoundShelter implements MotorOwner {
         shelter = carton;
         aim = Vec3.atBottomCenterOf(carton.entrance());
         phase = Phase.APPROACH;
-        startWalk();
         GameplayLog.event(body, "habitat", "found approach shelter={} kind={}", carton.getBlockPos(), carton.kind());
     }
 
@@ -739,7 +733,7 @@ public final class FoundShelter implements MotorOwner {
         benchLaunch = street.launch();
         aim = street.stand();
         phase = Phase.ENTER;
-        startWalk();
+        began = now();
         GameplayLog.event(body, "habitat", "street approach spot={} at={}", streetSpot, gap.toShortString());
     }
 
@@ -1028,7 +1022,6 @@ public final class FoundShelter implements MotorOwner {
             drapeAction = null;
             aim = flank;
             phase = Phase.DRAPE_CHILD;
-            began = now();
             failures = 0;
             GameplayLog.event(body, "habitat", "baby paper cover approach child={} stand={} gap={}",
                     baby.getUUID(), GameplayLog.at(flank), baby.blockPosition());
@@ -1047,7 +1040,6 @@ public final class FoundShelter implements MotorOwner {
         drapeAction = null;
         aim = lay;
         phase = Phase.DRAPE_CHILD;
-        began = now();
         failures = 0;
         GameplayLog.event(body, "habitat", "baby paper lay fallback approach child={} stand={} gap={}",
                 baby.getUUID(), GameplayLog.at(lay), baby.blockPosition());
@@ -1164,7 +1156,6 @@ public final class FoundShelter implements MotorOwner {
         }
         aim = Vec3.atBottomCenterOf(gap);
         phase = Phase.ENTER;
-        startWalk();
         failures = 0;
         return Step.ACTIVE;
     }
@@ -1173,7 +1164,6 @@ public final class FoundShelter implements MotorOwner {
         placeAction = new PlaceMouthItem(MouthOccupancy.Purpose.PAPER, new PaperSite(gap));
         if (body.motor().run(this, placeAction)) {
             phase = Phase.PLACE_PAPER;
-            began = now();
             return Step.ACTIVE;
         }
         placeAction = null;
@@ -1375,8 +1365,6 @@ public final class FoundShelter implements MotorOwner {
                 }
                 return abortPullAttempt("paper_tug_failed");
             }
-            if (now() - began > 240)
-                return abortPullAttempt("paper_approach_timeout");
             if (loosePaper != null) return tickLoosePaperFetch();
             if (!canPullFromStack(body, paperStand.block()))
                 return abortPullAttempt("paper_source_unavailable");
@@ -1443,8 +1431,8 @@ public final class FoundShelter implements MotorOwner {
                 triedChildDrape.add(drapeChild);
                 return returnFromChildDrape();
             }
-            var approach = SurfaceApproach.walkToContact(body, aim, baby, 1);
-            if (approach == SurfaceApproach.Result.BLOCKED || now() - began > 200) return declineChildDrape();
+            var approach = route(aim, baby);
+            if (approach == SurfaceApproach.Result.BLOCKED) return declineChildDrape();
             if (approach != SurfaceApproach.Result.ARRIVED || !body.onGround()) return Step.ACTIVE;
             if (!SurfaceApproach.at(body, aim)) return declineChildDrape();
             if (!drapeLayFallback && body.position().subtract(aim).horizontalDistanceSqr() > PAPER_CONTACT_STEP * PAPER_CONTACT_STEP)
@@ -1477,11 +1465,9 @@ public final class FoundShelter implements MotorOwner {
                 : benchLaunch == null ? walk() : climbBench();
         if (result == SurfaceApproach.Result.BLOCKED && approachingPlainGap() && restsWhereItStands())
             result = SurfaceApproach.Result.ARRIVED;
-        boolean late = now() > walkDeadline();
-        if (streetSpot == StreetSpot.BENCH && atBenchSeat()
-                && (result == SurfaceApproach.Result.BLOCKED || late) && fallBackToBenchFoot())
+        if (streetSpot == StreetSpot.BENCH && atBenchSeat() && result == SurfaceApproach.Result.BLOCKED && fallBackToBenchFoot())
             return Step.ACTIVE;
-        if (result == SurfaceApproach.Result.BLOCKED || late
+        if (result == SurfaceApproach.Result.BLOCKED
                 || result == SurfaceApproach.Result.ARRIVED && phase == Phase.ENTER && shelter != null
                         && !shelter.contains(body.blockPosition())) {
             if (++failures >= 2 || shelter == null) {
@@ -1494,7 +1480,6 @@ public final class FoundShelter implements MotorOwner {
             }
             if (aim == null) { remember(target(), BLOCKED_REST, "no_rest_space"); stop(); return Step.ENDED; }
             travel.stop();
-            startWalk();
             return Step.ACTIVE;
         }
         if (result != SurfaceApproach.Result.ARRIVED) return Step.ACTIVE;
@@ -1583,7 +1568,7 @@ public final class FoundShelter implements MotorOwner {
         if (aim == null) {
             remember(target(), BLOCKED_REST, "no_rest_space"); stop(); return Step.ENDED;
         }
-        phase = Phase.ENTER; startWalk(); failures = 0;
+        phase = Phase.ENTER; failures = 0;
         return Step.ACTIVE;
     }
 
@@ -1640,7 +1625,7 @@ public final class FoundShelter implements MotorOwner {
         aim = foot;
         benchLaunch = null;
         benchHop = null;
-        startWalk();
+        began = now();
         return true;
     }
 
@@ -1648,12 +1633,7 @@ public final class FoundShelter implements MotorOwner {
 
     private SurfaceApproach.Result climbBench() {
         if (benchHop != null) return hopToBenchAim();
-        var approach = switch (travel.tick("found_cover_bench", body, benchLaunch, 1, Math.max(now() + 40, walkDeadline() + 10),
-                () -> SurfaceApproach.arrived(body, benchLaunch))) {
-            case DONE -> SurfaceApproach.Result.ARRIVED;
-            case RUNNING -> SurfaceApproach.Result.MOVING;
-            default -> SurfaceApproach.Result.BLOCKED;
-        };
+        var approach = route(benchLaunch, null);
         return approach == SurfaceApproach.Result.ARRIVED ? hopToBenchAim() : approach;
     }
 
@@ -1827,16 +1807,9 @@ public final class FoundShelter implements MotorOwner {
                 .add(forward.scale(clearance - .5 + SurfaceApproach.ARRIVAL));
     }
 
-    /** Starts the clock of a walk to {@code aim}. */
-    private void startWalk() {
-        began = now();
-        walkBudget = WALK_BASE + BodyAbility.walkTicks(body, body.position().distanceTo(aim), 1);
-    }
-    private long walkDeadline() { return began + walkBudget; }
-
-    /** The open-ground leg to {@code aim} (carton, street spot, gap or paper stand) is one route; only the lip and the lane inside a carton are stepped. */
-    private SurfaceApproach.Result route() {
-        return switch (travel.tick("found_cover", body, aim, 1, Math.max(now() + 40, walkDeadline() + 10), () -> SurfaceApproach.arrived(body, aim))) {
+    /** Every leg on foot is one route; only the lip and the lane inside a carton are stepped. */
+    private SurfaceApproach.Result route(Vec3 stand, YukkuriEntity around) {
+        return switch (travel.tick("found_cover", body, stand, 1, () -> SurfaceApproach.arrived(body, stand), around)) {
             case DONE -> SurfaceApproach.Result.ARRIVED;
             case RUNNING -> SurfaceApproach.Result.MOVING;
             default -> SurfaceApproach.Result.BLOCKED;
@@ -1862,26 +1835,26 @@ public final class FoundShelter implements MotorOwner {
             var forward = Vec3.atLowerCornerOf(shelter.facing().getNormal());
             // Align on the pavement, then cross the lip in the same lane as the checked rest stand.
             if (body.position().subtract(lane).dot(forward) >= -SurfaceApproach.ARRIVAL && !SurfaceApproach.at(body, lane)) {
-                var approach = SurfaceApproach.walkResult(body, lane, null, 1);
+                var approach = route(lane, null);
                 return approach == SurfaceApproach.Result.ARRIVED ? SurfaceApproach.Result.MOVING : approach;
             }
             if (SurfaceApproach.tryStraightStep(body, aim, 1)) return SurfaceApproach.Result.MOVING;
         }
-        if (shelter == null || !shelter.contains(body.blockPosition())) return route();
+        if (shelter == null || !shelter.contains(body.blockPosition())) return route(aim, null);
         // A newly placed or lifted body has not landed yet. Its short step can be checked once its feet are down.
         if (!body.onGround()) return SurfaceApproach.Result.WAITING;
         if (SurfaceApproach.at(body, aim)) {
             SurfaceApproach.halt(body);
             return SurfaceApproach.Result.ARRIVED;
         }
-        if (SurfaceApproach.tryStraightStep(body, aim, 1)) return SurfaceApproach.Result.MOVING;
-        if (shelter.overlapsCartonShell(body.getBoundingBox().deflate(.005))
-                && SurfaceApproach.tryStepOutOfOverlap(body, aim, 1)) return SurfaceApproach.Result.MOVING;
-        if (phase == Phase.EXIT) {
-            var step = insideOpening(shelter);
-            if (!SurfaceApproach.at(body, step) && SurfaceApproach.tryStraightStep(body, step, 1)) return SurfaceApproach.Result.MOVING;
+        var step = phase == Phase.EXIT ? insideOpening(shelter) : aim;
+        if (SurfaceApproach.tryStraightStep(body, aim, 1)
+                || shelter.overlapsCartonShell(body.getBoundingBox().deflate(.005)) && SurfaceApproach.tryStepOutOfOverlap(body, aim, 1)
+                || !SurfaceApproach.at(body, step) && SurfaceApproach.tryStraightStep(body, step, 1)) {
+            travel.stop();
+            return SurfaceApproach.Result.MOVING;
         }
-        return SurfaceApproach.walkResult(body, aim, null, 1);
+        return route(aim, null);
     }
     private boolean refusing(BlockPos pos) { return refused.getOrDefault(pos, 0L) > now(); }
     private void remember(BlockPos pos, int duration, String reason) {

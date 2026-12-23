@@ -41,7 +41,7 @@ public final class Walk implements Action {
     private Vec3 target;
     private final SurfaceHost host;
     private final Vec3 local;
-    private final double speed;
+    private double speed;
     private final double arrive;
     /** A body the route must go around instead of through, or null (the shared {@code SurfaceApproach.walkAround}). */
     private final Entity avoid;
@@ -158,6 +158,9 @@ public final class Walk implements Action {
         if (crawl) body.syncCrawl(true);
     }
 
+    /** The pace its caller asks for now. */
+    public void speed(double value) { speed = value; }
+
     /** The point drifted on with the body it belongs to: the walk goes along without stopping, and what that added to the way counts neither
      *  for nor against its progress. False when the body cannot stand there. */
     public boolean follow(YukkuriEntity body, Vec3 to) {
@@ -170,9 +173,10 @@ public final class Walk implements Action {
         return true;
     }
 
-    /** Whether {@code body} is where this walk to {@code to} ends though {@code to} lies elsewhere: a hat's brim hangs over it, and the stand is beside. */
+    /** Whether {@code body} is where this walk to {@code to} ends though {@code to} lies elsewhere: it comes no nearer to a contact stand, or
+     *  a hat's brim hangs over the point and the stand is beside. */
     public boolean endsBeside(YukkuriEntity body, Vec3 to) {
-        return goal != null && to.equals(target) && goal.subtract(target).horizontalDistance() > STAND_ARRIVED
+        return goal != null && to.equals(target) && (arrive > 0 || goal.subtract(target).horizontalDistance() > STAND_ARRIVED)
                 && body.position().subtract(goal).horizontalDistance() <= Math.max(arrive, STAND_ARRIVED);
     }
 

@@ -1986,7 +1986,6 @@ public final class FamilyLife {
         var evidence = headcount().assess(child);
         if (!evidence.settled() || evidence.sight() == Sight.Line.GLASS || coldCry)
             headcount().episode(child).apart = true;
-        // The last-sighting walk has a 1200-tick cap.
         entity.duty().replace(Kind.SEARCH,1400,0,coldCry ? "child_cold" : "child_lost",Kind.WATCH,Kind.RULES);
         task=Task.SEARCH;searchChild=child;target=visibleChild(child);searchAt=separation.lastSeen(child);taskTicks=0;
         Performances.play(entity, "sad.search_child", Facts.of("wait_family"));return true;
@@ -2115,10 +2114,9 @@ public final class FamilyLife {
                 && level().getEntitiesOfClass(YukkuriEntity.class, body,
                         other -> other != entity && other != child && other.isAlive() && other.isPushable() && !other.isPassenger()).isEmpty();
     }
-    private Vec3 reunionStand(YukkuriEntity child, Vec3 blocked) {
+    private Vec3 reunionStand(YukkuriEntity child) {
         double reach = reunionRadius(child) - SurfaceApproach.ARRIVAL;
-        return SurfaceApproach.beside(entity, child, reach, reach, reach, at -> !at.equals(blocked)
-                && reunionStandFree(child, at)
+        return SurfaceApproach.beside(entity, child, reach, reach, reach, at -> reunionStandFree(child, at)
                 && level().clip(new ClipContext(at.add(0, entity.getEyeHeight(), 0), child.getEyePosition(),
                         ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getType() == HitResult.Type.MISS);
     }
@@ -2443,7 +2441,7 @@ public final class FamilyLife {
         double followRange = task == Task.FOLLOW && familyTravelling() ? FAMILY_SEARCH_RANGE * FAMILY_SEARCH_RANGE : 256;
         int timeCap = switch (task) {
             case COURT, RECEIVE_COURT -> courtship.roundTimeCap();
-            case FOLLOW -> familyTravelling() ? 1200 : 240;
+            case FOLLOW, SEARCH -> Integer.MAX_VALUE; // the walk ends itself
             case WATCH_LEAVE -> FamilyTether.watchLeaveTicks();
             default -> 240;
         };
@@ -2507,8 +2505,7 @@ public final class FamilyLife {
                 var other=target;  // the walk's test outlives this task: it must not read the field stop() clears
                 // Only avoid the body when walking to an offset gathering stand; other.position() itself lies inside its inflated box.
                 var avoid=gatherAt(other)!=null?other:null;
-                var result=route.tick("follow",entity,stand,1.15,level().getGameTime()+(familyTravelling()?1200:240)-taskTicks,
-                        ()->followReached(other,stand),avoid);
+                var result=route.tick("follow",entity,stand,1.15,()->followReached(other,stand),avoid);
                 if(result!=IntentRunner.Result.RUNNING)stop();
             }
             case STAY_HOME -> {
@@ -2550,7 +2547,7 @@ public final class FamilyLife {
                 else {
                     if(searchAt==null||entity.distanceToSqr(searchAt)<2){stop();return;}
                     var at=searchAt;
-                    var result=route.tick("search_walk",entity,at,.9,level().getGameTime()+240-taskTicks,()->entity.distanceToSqr(at)<2);
+                    var result=route.tick("search_walk",entity,at,.9,()->entity.distanceToSqr(at)<2);
                     if(result!=IntentRunner.Result.RUNNING)stop();
                 }
             }
@@ -2569,8 +2566,7 @@ public final class FamilyLife {
             else face(site.yaw());
             return;
         }
-        var result=route.tick("birth_site",entity,site.at(),1.0,level().getGameTime()+Math.max(LiveBirth.PAUSE,1200-taskTicks),
-                ()->SurfaceApproach.arrived(entity,site.at()));
+        var result=route.tick("birth_site",entity,site.at(),1.0,()->SurfaceApproach.arrived(entity,site.at()));
         if(result==IntentRunner.Result.RUNNING)return;
         if(result==IntentRunner.Result.DONE){
             if(Float.isNaN(site.yaw())||GoTo.at(entity,site.at(),site.yaw())){birthSiteTarget=null;birthSiteFailed=null;}
@@ -2600,8 +2596,7 @@ public final class FamilyLife {
             return;
         }
         var stand=catchStand;
-        var result=route.tick("catch_approach",entity,stand,1.0,level().getGameTime()+600,
-                ()->SurfaceApproach.arrived(entity,stand),mom);
+        var result=route.tick("catch_approach",entity,stand,1.0,()->SurfaceApproach.arrived(entity,stand),mom);
         if(result==IntentRunner.Result.RUNNING)return;
         if(result==IntentRunner.Result.DONE){
             catchWaiting=true;catchBirthFailed=null;
@@ -2619,27 +2614,22 @@ public final class FamilyLife {
         boolean visible=sight!=Sight.Line.HIDDEN;
         searchAt=separation.lastSeen(searchChild);
         if(!visible)reunionAt=null;
-        // The walk to where she last saw it is over once she sees it: left running, it would hold the body against the pickup.
-        else route.stop();
         if(glass.active()&&glass.tick(sight))return;
         if(sight==Sight.Line.GLASS&&!carry.lifting()&&taskTicks%10==1&&separation.admission(searchChild,target,entity.duty().holds(Kind.WATCH)).startsVigil()){
+            route.stop();
             glass.start(target);
             return;
         }
         if(carry.lifting()) {
             // A Grab in progress owns the child through the custody transfer.
-            if(carry.tickPickup(target)==ParentCarry.Step.FAILED)endChildSearch(End.FAILED,"pickup_failed");
+            if(carry.tickPickup(target,route)==ParentCarry.Step.FAILED)endChildSearch(End.FAILED,"pickup_failed");
             return;
         }
         if(searchAt==null){endChildSearch(End.FAILED,"sighting_lost");return;}
-        if(taskTicks>=1200){
-            if(!visible)separation.searchedLastSight(searchChild);
-            endChildSearch(End.FAILED,"search_limit");return;
-        }
         if(call.tickParent(searchChild,searchAt,visible))return;
         if(visible) {
             if(sight==Sight.Line.CLEAR&&carry.pickupWanted(target)){
-                if(carry.tickPickup(target)==ParentCarry.Step.FAILED)endChildSearch(End.FAILED,"pickup_failed");
+                if(carry.tickPickup(target,route)==ParentCarry.Step.FAILED)endChildSearch(End.FAILED,"pickup_failed");
                 return;
             }
             if(sight==Sight.Line.CLEAR&&reached(target)){reuniteWithChild(FamilySeparation.Reunion.SIGHT);return;}
@@ -2647,13 +2637,11 @@ public final class FamilyLife {
             entity.getLookControl().setLookAt(target,20,20);
             if(!supported())return;
             if(reunionAt==null||taskTicks%10==1||!reunionStandFree(target,reunionAt)||!SurfaceApproach.supported(entity,reunionAt))
-                reunionAt=reunionStand(target,null);
+                reunionAt=reunionStand(target);
             if(reunionAt==null){endChildSearch(End.FAILED,"no_reunion_stand");return;}
-            var result=SurfaceApproach.walkResult(entity,reunionAt,target,1.1);
-            if(result==SurfaceApproach.Result.BLOCKED) {
-                reunionAt=reunionStand(target,reunionAt);
-                if(reunionAt==null)endChildSearch(End.FAILED,"no_reunion_route");
-            }
+            var at=reunionAt;
+            if(route.tick("child_reunion",entity,at,1.1,()->SurfaceApproach.arrived(entity,at),target)==IntentRunner.Result.EXHAUSTED)
+                endChildSearch(End.FAILED,"no_reunion_route");
             return;
         }
         // Play the warning before leaving for the last sight. The shared walk ends at the sight or a real obstruction.
@@ -2664,7 +2652,7 @@ public final class FamilyLife {
             sightStand=SurfaceApproach.lookStand(entity,searchAt);
         }
         var stand=sightStand==null?searchAt:sightStand;
-        var result=route.tick("child_search",entity,stand,1.1,level().getGameTime()+Math.max(1,1200-taskTicks),()->SurfaceApproach.arrived(entity,stand));
+        var result=route.tick("child_search",entity,stand,1.1,()->SurfaceApproach.arrived(entity,stand));
         boolean stopped=result==IntentRunner.Result.EXHAUSTED||result==IntentRunner.Result.LOST;
         if(result==IntentRunner.Result.DONE||stopped&&entity.distanceToSqr(searchAt)<=36&&Senses.sees(entity,searchAt.add(0,.3,0),BlockPos.containing(searchAt),null)) {
             GameplayLog.event(entity,"family","child search checked last sight child={} at={} outcome={}",searchChild,GameplayLog.at(searchAt),result);

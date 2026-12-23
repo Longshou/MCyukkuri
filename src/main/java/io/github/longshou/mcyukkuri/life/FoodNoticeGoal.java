@@ -134,7 +134,7 @@ public final class FoodNoticeGoal extends DriveGoal {
             Vec3 stand = holder.position();
             Player target = holder;
             if (!approach.admits(owner, stand)) { gaveUpPath = true; return Step.DONE; }
-            var res = approach.tick("food_notice", owner, stand, 1.15, owner.level().getGameTime() + GIVE_UP,
+            var res = approach.tick("food_notice", owner, stand, 1.15,
                     () -> owner.distanceTo(target) <= CONTACT || crowded && owner.distanceTo(target) <= HANG_BACK);
             if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) { gaveUpPath = true; return Step.DONE; }
             return Step.RUNNING;

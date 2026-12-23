@@ -30,8 +30,8 @@ public final class CareApproach {
     private record Places(Vec3 child, Vec3 parent) {}
     private record Refusal(long until, Places failedAt) {}
     private static final int RETRY_MEMORY = 16;
-    /** Absolute deadline window for one meeting leg or post-arrival contact wait (ticks). */
-    private static final long LEG_TICKS = 400, CONTACT_WAIT_TICKS = 70;
+    /** How long both wait at the meeting for the contact itself (ticks). */
+    private static final long CONTACT_WAIT_TICKS = 70;
     /** A changed approach must start appreciably elsewhere, past arrival error and ordinary collision jitter. */
     private static final double NEW_START_SQR = .25 * .25;
     private final YukkuriEntity owner;
@@ -49,7 +49,7 @@ public final class CareApproach {
     private Places places;
     private List<Vec3> floorRoute;
     private int retries, bodyContacts;
-    private long lease, started, legDeadline, contactDeadline;
+    private long lease, started, contactDeadline;
 
     public CareApproach(YukkuriEntity owner) { this.owner = owner; }
     /** Observe the existing incoming agreement without validating or cancelling it. */
@@ -162,7 +162,7 @@ public final class CareApproach {
         }
         if (session.places==null || owner.life().mealTicks()>0) { receiverWalk.stop(); SurfaceApproach.halt(owner); }
         else {
-            var res = session.walkToMeeting(owner, session.places.child(), session.owner, .65, receiverWalk, "care_receive", session.legDeadline);
+            var res = session.walkToMeeting(owner, session.places.child(), session.owner, .65, receiverWalk, "care_receive");
             if (res == WalkState.ARRIVED) {
                 float yaw = SurfaceApproach.yaw(owner.position(), session.owner.position());
                 SurfaceApproach.face(owner, session.kind==Kind.REAR ? yaw+180 : yaw);
@@ -210,16 +210,12 @@ public final class CareApproach {
         // line-of-sight, mouth separation and facing checks, plus full actual floor support.
         if (kind==Kind.FEED && supportedContact) {
             places=new Places(child.position(), owner.position());
-            legDeadline=owner.level().getGameTime()+LEG_TICKS;
             walk.stop();
             SurfaceApproach.halt(owner); SurfaceApproach.halt(child);
             bodyContacts=0; contactDeadline=0;
         }
         if (places!=null && (!SurfaceApproach.supported(owner, places.parent()) || !SurfaceApproach.supported(child, places.child()))) replan("support_lost");
-        if (places==null) {
-            if ((places=choosePlaces())==null) return fail("no_reachable_meeting");
-            legDeadline=owner.level().getGameTime()+LEG_TICKS;
-        }
+        if (places==null && (places=choosePlaces())==null) return fail("no_reachable_meeting");
         // Vanilla paths do not route around this cooperating receiver. At a ledge they can
         // approach a valid far-side stand through the child, whose real collision then pushes
         // both bodies back and forth. That motion is not route progress. Reject this meeting
@@ -235,7 +231,7 @@ public final class CareApproach {
         if (child.position().distanceToSqr(places.child())>16) return fail("child_left_meeting");
         boolean ready = SurfaceApproach.arrived(child, places.child());
         if (!ready) { walk.stop(); SurfaceApproach.halt(owner); return Result.APPROACHING; }
-        var walking = walkToMeeting(owner, places.parent(), child, .9, walk, "care_approach", legDeadline);
+        var walking = walkToMeeting(owner, places.parent(), child, .9, walk, "care_approach");
         if (walking == WalkState.FAILED) {
             if (kind == Kind.FEED) {
                 replan("route_blocked");
@@ -265,14 +261,14 @@ public final class CareApproach {
     }
 
     private WalkState walkToMeeting(YukkuriEntity walker, Vec3 stand, YukkuriEntity peer, double speed,
-                                    GoTo.Travel travel, String id, long deadline) {
+                                    GoTo.Travel travel, String id) {
         if (kind==Kind.FEED && FamilyFeedingContact.atCanopyRim(owner,child) && !SurfaceApproach.at(walker,stand)
                 && !SurfaceApproach.crossesBody(walker,walker.position(),stand,peer.getBoundingBox())
                 && SurfaceApproach.tryStraightStep(walker,stand,speed)) {
             travel.stop();
             return WalkState.MOVING;
         }
-        var result = travel.tick(id, walker, stand, speed, deadline, () -> SurfaceApproach.arrived(walker, stand), peer);
+        var result = travel.tick(id, walker, stand, speed, () -> SurfaceApproach.arrived(walker, stand), peer);
         return switch (result) {
             case DONE -> WalkState.ARRIVED;
             case EXHAUSTED, LOST -> WalkState.FAILED;
@@ -305,7 +301,7 @@ public final class CareApproach {
     private void replan(String reason) {
         logBoundary("replan",reason);
         if (places!=null) rejected.add(places.parent());
-        places=null; bodyContacts=0; legDeadline=contactDeadline=0;
+        places=null; bodyContacts=0; contactDeadline=0;
         walk.stop();
         SurfaceApproach.halt(owner);
     }
@@ -327,7 +323,7 @@ public final class CareApproach {
         if (child!=null) SurfaceApproach.halt(owner);
         contact.clear();
         walk.stop();
-        child=null; kind=null; places=null; floorRoute=null; rejected.clear(); retries=bodyContacts=0; legDeadline=contactDeadline=0;
+        child=null; kind=null; places=null; floorRoute=null; rejected.clear(); retries=bodyContacts=0; contactDeadline=0;
         blocked.values().removeIf(refusal -> refusal.failedAt() == null && refusal.until() <= owner.level().getGameTime());
     }
     private void logBoundary(String boundary,String reason){

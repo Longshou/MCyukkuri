@@ -547,8 +547,7 @@ public final class AgitationLife {
         }
         if (entity.hasLineOfSight(target)) {
             lostSightTicks = 0;
-            hunt.tickAgainst("hunt_rear", entity, rear, 1.7, entity.level().getGameTime() + APPROACH_LIMIT - phaseTicks,
-                    () -> candidate.withinReach(entity), target);
+            hunt.tickAgainst("hunt_rear", entity, rear, 1.7, () -> candidate.withinReach(entity), target);
             // No way up to it just now: the walk reopens when either body moves; the stall count ends a hunt that stays shut.
         } else {
             hunt.stop();

@@ -583,7 +583,7 @@ public final class HomeClaim {
         var at=stand(y,c);
         if(at==null)return false;
         if(c.occupation) { SurfaceApproach.walkResult(y,at,null,1); return true; }
-        var result=travel.tick("home_claim_return",y,at,1.0,y.level().getGameTime()+600,()->!away(y,c,true));
+        var result=travel.tick("home_claim_return",y,at,1.0,()->!away(y,c,true));
         return result==IntentRunner.Result.RUNNING||result==IntentRunner.Result.DONE;
     }
     /** The pathfinder only plans short hops, so flee toward the far anchor ten blocks at a time. */

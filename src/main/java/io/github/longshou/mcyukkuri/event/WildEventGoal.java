@@ -57,12 +57,11 @@ public final class WildEventGoal extends DriveGoal {
             }
             if(retreatGoal!=null) {
                 var stand=Vec3.atBottomCenterOf(retreatGoal);
-                travel.tick("event_retreat",entity,stand,.7,level.getGameTime()+120,()->entity.distanceToSqr(stand)<=1);
+                travel.tick("event_retreat",entity,stand,.7,()->entity.distanceToSqr(stand)<=1);
             }
         } else if(entity.distanceToSqr(target)>9) {
             Entity follow=target;
-            var move=travel.tick("event_follow",entity,follow.position(),.75,level.getGameTime()+200,
-                    ()->entity.distanceToSqr(follow)<=9);
+            var move=travel.tick("event_follow",entity,follow.position(),.75,()->entity.distanceToSqr(follow)<=9);
             if(move==IntentRunner.Result.EXHAUSTED||move==IntentRunner.Result.LOST)
                 WildEvents.finish(level,scene,WildEventData.Phase.INTERRUPTED,"unreachable_player");
         } else {travel.stop();entity.getNavigation().stop();}

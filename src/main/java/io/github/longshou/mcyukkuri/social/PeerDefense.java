@@ -340,7 +340,7 @@ public final class PeerDefense extends Goal {
         var target = attacker;
         var fix = closeIn.watch(target);
         if (puffBack) { EcologyMovement.halt(entity); return; }
-        var chase = closeIn.tick(fix, 1.2, until);
+        var chase = closeIn.tick(fix, 1.2);
         if (chase == CloseIn.Result.CLOSING) return;
         if (chase != CloseIn.Result.READY) { decision = "out_of_reach"; stop(); return; }
         closeIn.breathe(30);

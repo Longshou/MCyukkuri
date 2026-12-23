@@ -54,9 +54,8 @@ public final class PlayLife {
     private static final int IMPATIENCE_FINISH_TICKS = 60;
     /** A body that lost a station contest plays nowhere for this long: half the 600-tick session cap, so the winner is well into its first round. */
     private static final int LOSS_COOLDOWN = 300;
-    /** What an approach has beyond the ticks its way takes at the body's own pace, and the window of one interior waypoint (ticks).
-     *  Progress failures come from {@link GoTo.Travel}. */
-    private static final long APPROACH_SLACK_TICKS = 200, INTERIOR_WAYPOINT_TICKS = 100;
+    /** The window of one interior waypoint (ticks). */
+    private static final long INTERIOR_WAYPOINT_TICKS = 100;
     /** The aside is a suggested clear spot: pressed this long within a body width of it, the body stands where it is. */
     private static final int ASIDE_ARRIVE_TICKS = 10;
     /** A walk that ends within three blocks of the owner is not routed round the owner's body (its stand lies beside it). */
@@ -930,10 +929,8 @@ public final class PlayLife {
         // Approach phase (up to the standoff in front of the mouth): walk via GoTo.Travel around the shell, giving the
         // escorting owner's body a berth. The mouth and the interior are the body's own gait below.
         if (waypoint <= entryAt) {
-            long now = entity.level().getGameTime();
-            if (waypointDeadline == 0) waypointDeadline = now + APPROACH_SLACK_TICKS + BodyAbility.walkTicks(entity, distance, 1.0);
             Vec3 aim = target;
-            var res = approachWalk.tick("play_approach", entity, aim, 1.0, waypointDeadline,
+            var res = approachWalk.tick("play_approach", entity, aim, 1.0,
                     () -> aim.subtract(entity.position()).horizontalDistance() < arriveDist && Math.abs(entity.getY() - aim.y) < .6,
                     routeAroundOwner(aim));
             if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) {

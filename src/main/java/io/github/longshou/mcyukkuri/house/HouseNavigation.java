@@ -44,8 +44,7 @@ final class HouseNavigation {
         clear = false;
         progressPosition = entity.position(); progressTick = now;
         // The route is the shared walk; a stand it cannot reach or make progress toward is the attempt's failure, reported at once.
-        var result = walk.tick("house_walk", entity, point, speed, entity.level().getGameTime() + 400,
-                () -> SurfaceApproach.arrived(entity, point));
+        var result = walk.tick("house_walk", entity, point, speed, () -> SurfaceApproach.arrived(entity, point));
         if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) { stop(); return false; }
         return true;
     }

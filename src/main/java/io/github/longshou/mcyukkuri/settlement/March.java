@@ -28,8 +28,8 @@ import net.minecraft.world.phys.Vec3;
 final class March {
     /** What a body tries, in this order: the new ground, its other side, the last place it had a way from, a companion's track, the old centre. */
     private enum Means { DIRECT, OTHER_SIDE, BACK, COMPANION, CENTRE }
-    /** Path nodes between two places of a trail, and the ticks a body gets from one to the next. */
-    private static final int PLACE_GAP = 8, PLACE_TICKS = 1200;
+    /** Path nodes between two places of a trail. */
+    private static final int PLACE_GAP = 8;
     private static final double AT_PLACE = 1.5, PAST = 8, COMPANION_SIGHT = 16;
 
     private final YukkuriEntity entity;
@@ -38,7 +38,6 @@ final class March {
     private final Deque<BlockPos> trail = new ArrayDeque<>();
     private BlockPos destination;
     private Means means;
-    private long deadline;
     private boolean skipped;
     /** The last place of a trail it stood on. */
     private BlockPos reached;
@@ -79,7 +78,6 @@ final class March {
                 lay(route);
                 if (companion != null) companion.followOn(trail);
                 skipped = false;
-                deadline = level.getGameTime() + PLACE_TICKS;
                 if (means != Means.DIRECT) GameplayLog.event(entity, "settlement", "march tries another way group={} destination={} means={} places={} stuck={} reason={}",
                         group.id, destination, means, trail.size(), stuckAt, refusal);
                 return true;
@@ -127,28 +125,25 @@ final class March {
 
     /** One tick of the walk. {@code DONE} at the end of the trail: the next look sets out again from there. */
     ExecutorGate.Step advance(SettlementData.Group group) {
-        long now = entity.level().getGameTime();
-        while (!trail.isEmpty() && at(trail.peekFirst(), AT_PLACE)) arrived(now);
+        while (!trail.isEmpty() && at(trail.peekFirst(), AT_PLACE)) arrived();
         if (trail.isEmpty()) return ExecutorGate.Step.DONE;
         var place = trail.peekFirst();
-        var result = travel.tick("settlement_march", entity, Vec3.atBottomCenterOf(place), 1.0, deadline, () -> at(place, AT_PLACE));
-        if (result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST && now < deadline) return ExecutorGate.Step.RUNNING;
+        var result = travel.tick("settlement_march", entity, Vec3.atBottomCenterOf(place), 1.0, () -> at(place, AT_PLACE));
+        if (result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST) return ExecutorGate.Step.RUNNING;
         // Someone sits on that place, or the ground there changed: the one behind it may still be open.
         if (!skipped && trail.size() > 1) {
             skipped = true;
             travel.stop();
             trail.removeFirst();
-            deadline = now + PLACE_TICKS;
             return ExecutorGate.Step.RUNNING;
         }
-        blocked(group, now < deadline ? "no_progress" : "timeout");
+        blocked(group, "no_progress");
         return ExecutorGate.Step.FAILED;
     }
 
-    private void arrived(long now) {
+    private void arrived() {
         reached = trail.removeFirst();
         skipped = false;
-        deadline = now + PLACE_TICKS;
         if (stuckAt == null) return;
         // Well past the place where it was stuck. A way back or a companion's track opens the first question again from here.
         if (leadsOn() && !reached.closerThan(stuckAt, PAST)) forget();

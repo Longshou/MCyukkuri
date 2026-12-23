@@ -434,8 +434,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
             }
         } else {
             var peer = (YukkuriEntity) intruder;
-            var move = chaseWalk.tick("territory_chase", body, peer.position(), 1.2, body.level().getGameTime() + 120,
-                    () -> body.distanceToSqr(peer) < 2.25);
+            var move = chaseWalk.tick("territory_chase", body, peer.position(), 1.2, () -> body.distanceToSqr(peer) < 2.25);
             boolean blocked = move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST;
             if (!chaseLogged) {
                 chaseLogged = true;
@@ -510,7 +509,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
         }
         BlockPos refuge = home.refuge;
         var result = refugeTravel.tick("home_refuge", body, Vec3.atBottomCenterOf(refuge), 1,
-                body.level().getGameTime() + 200, () -> body.blockPosition().distSqr(refuge) <= 2);
+                () -> body.blockPosition().distSqr(refuge) <= 2);
         if ((result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST)
                 && body.blockPosition().distSqr(home.refuge) > 2
                 && intruder instanceof YukkuriEntity peer) body.fleeFrom(peer);

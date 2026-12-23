@@ -61,17 +61,13 @@ public final class HabitatLife {
     enum Task {
         NONE(0), DIG(900), ROAM(700), FOOD(400), PICKUP(400), HARVEST(400), DEPOSIT(400), CLEAN(400), SHARE(400),
         STAY(0), SIESTA(1200), NEST_PICKUP(600), NEST_HARVEST(600), NEST_BUILD(600), SURFACE_NEST(400),
-        GRAIN_TAKE(400), GRAIN_PUT(400), RATION(400), RELOCATE(1200), CHECK_PILE(0),
+        GRAIN_TAKE(400), GRAIN_PUT(400), RATION(400), RELOCATE(0), CHECK_PILE(0),
         /** The executor's slices of a household move (placing the burrow, assigning each mover) and of a vagrant's registered-home search. */
         RELOCATE_ASSIGN(900), FIND_HOME(600);
 
         private final int limit;
         Task(int limit) { this.limit = limit; }
         boolean expired(int elapsed) { return limit > 0 && elapsed >= limit; }
-        long travelDeadline(long now, int elapsed) {
-            // Winter confinement has no expiry. Only a new walk to the bed uses the usual rest approach allowance.
-            return now + (this == STAY ? SIESTA.limit : limit - elapsed);
-        }
     }
     private final YukkuriEntity entity;
     private GlobalPos home;
@@ -868,17 +864,14 @@ public final class HabitatLife {
     boolean approach(BlockPos pos) { return approach(pos, () -> false); }
     private boolean approach(BlockPos pos, BooleanSupplier contact) {
         var stand = Vec3.atBottomCenterOf(pos);
-        var result = travel.tick("habitat", entity, stand, 1, travelDeadline(), () -> contact.getAsBoolean() || entity.distanceToSqr(stand) < .64);
+        var result = travel.tick("habitat", entity, stand, 1, () -> contact.getAsBoolean() || entity.distanceToSqr(stand) < .64);
         if (result == IntentRunner.Result.DONE) return true;
         if (result != IntentRunner.Result.RUNNING) stop();
         return false;
     }
-    private long travelDeadline() {
-        return task.travelDeadline(level().getGameTime(), ticks);
-    }
     IntentRunner.Result relocate(BlockPos bed, ShelterBlockEntity home) {
         var stand = Vec3.atBottomCenterOf(bed);
-        return travel.tick("relocate", entity, stand, 1, travelDeadline(),
+        return travel.tick("relocate", entity, stand, 1,
                 () -> entity.distanceToSqr(stand) <= 1 && home.contains(entity.blockPosition()));
     }
     void startRelocationTravel(BlockPos bed) {

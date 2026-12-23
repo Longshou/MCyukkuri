@@ -215,8 +215,7 @@ public final class HomeClaimGoal extends DriveGoal implements MotorOwner {
         } else {
             cropLook = 0;
             BlockPos goal = crop;
-            var result = travel.tick("claim_crop", entity, Vec3.atBottomCenterOf(goal), 1,
-                    entity.level().getGameTime() + 200, () -> Grazing.reachesCrop(entity, goal));
+            var result = travel.tick("claim_crop", entity, Vec3.atBottomCenterOf(goal), 1, () -> Grazing.reachesCrop(entity, goal));
             if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) { crop=null; travel.stop(); cropAt=entity.level().getGameTime()+60; }
         }
     }

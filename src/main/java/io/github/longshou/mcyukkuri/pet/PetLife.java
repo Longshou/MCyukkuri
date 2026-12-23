@@ -610,7 +610,6 @@ public final class PetLife {
         private BlockPos destination;
         private boolean pleaded;
         private final GoTo.Travel travel = new GoTo.Travel();
-        private long deadline;
 
         public VigilGoal(YukkuriEntity animal) {
             super(animal);
@@ -646,8 +645,7 @@ public final class PetLife {
             pleaded = false;
             if (animal.blockPosition().distSqr(drop) > 36 && animal.life().dryStand(drop) && !WeatherReaction.rainAt(animal, drop)) {
                 destination = drop;
-                deadline = animal.level().getGameTime() + 600;
-                var result = travel.tick("pet_vigil", animal, Vec3.atBottomCenterOf(drop), .6, deadline,
+                var result = travel.tick("pet_vigil", animal, Vec3.atBottomCenterOf(drop), .6,
                         () -> animal.blockPosition().distSqr(drop) <= 36);
                 if (result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST) {
                     GameplayLog.event(animal, "pet", "vigil return started site={}", destination);
@@ -666,7 +664,7 @@ public final class PetLife {
             if (pleaded) return ExecutorGate.Step.DONE;
             if (!keepsVigil() || !animal.level().hasChunkAt(destination) || WeatherReaction.rainAt(animal, destination))
                 return ExecutorGate.Step.DONE;
-            var result = travel.tick("pet_vigil", animal, Vec3.atBottomCenterOf(destination), .6, deadline,
+            var result = travel.tick("pet_vigil", animal, Vec3.atBottomCenterOf(destination), .6,
                     () -> animal.blockPosition().distSqr(destination) <= 36);
             return result == IntentRunner.Result.RUNNING ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
         }
@@ -779,13 +777,13 @@ public final class PetLife {
             var pet = animal.pet();
             if (pendingStep()) {
                 var stand = pet.stepStand;
-                var result = travel.tick("pet_step_away", animal, stand, pet.stepSpeed, pet.stepUntil, () -> SurfaceApproach.arrived(animal, stand));
+                var result = travel.tick("pet_step_away", animal, stand, pet.stepSpeed, () -> SurfaceApproach.arrived(animal, stand));
                 return result == IntentRunner.Result.RUNNING ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
             }
             var target = chasingTarget();
             if (target == null) return ExecutorGate.Step.DONE;
             Vec3 pos = target.position();
-            var result = travel.tick("pet_abandon_chase", animal, pos, 0.9, pet.chaseUntil,
+            var result = travel.tick("pet_abandon_chase", animal, pos, 0.9,
                     () -> animal.distanceToSqr(target) <= 1.8 * 1.8 || animal.distanceToSqr(target) >= 18 * 18);
             return result == IntentRunner.Result.RUNNING ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
         }

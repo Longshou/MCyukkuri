@@ -33,7 +33,7 @@ public final class PlantBedding {
     private final YukkuriEntity entity;
     private final GoTo.Travel travel = new GoTo.Travel();
     private Site target;
-    private int contactTicks, elapsed;
+    private int contactTicks;
     private int candidates, supportedSites, reachableSites;
     public PlantBedding(YukkuriEntity entity){this.entity=entity;}
     private boolean refused;
@@ -53,7 +53,7 @@ public final class PlantBedding {
     public boolean harvesting(){return contactTicks>0;}
     public CompoundTag debug(){
         var tag=new CompoundTag();tag.putInt("Candidates",candidates);tag.putInt("Supported",supportedSites);tag.putInt("Reachable",reachableSites);
-        tag.putInt("Contact",contactTicks);tag.putInt("Elapsed",elapsed);
+        tag.putInt("Contact",contactTicks);
         if(target!=null){
             tag.putString("Source",target.block().toShortString());tag.putString("Stand",target.stand().toString());
             tag.putBoolean("Arrived",SurfaceApproach.arrived(entity,target.stand()));
@@ -68,7 +68,7 @@ public final class PlantBedding {
     }
     private void clearTarget(){
         travel.stop();
-        target=null;contactTicks=elapsed=0;
+        target=null;contactTicks=0;
     }
     public static ItemStack material(BlockState state){
         if(state.is(BlockTags.LEAVES))return new ItemStack(state.getBlock());
@@ -125,12 +125,11 @@ public final class PlantBedding {
     public ItemStack tick(){
         if(target==null)return ItemStack.EMPTY;
         var level=(ServerLevel)entity.level();
-        if(++elapsed>300||ForageThreat.threatZone(entity,target.block())
+        if(ForageThreat.threatZone(entity,target.block())
                 ||!EventHooks.canEntityGrief(level,entity)||!level.hasChunkAt(target.block())
                 ||!level.getBlockState(target.block()).equals(target.state())||!SurfaceApproach.supported(entity,target.stand())){stop();return ItemStack.EMPTY;}
         var stand=target.stand();
-        var route=travel.tick("gather_plant",entity,stand,.65,level.getGameTime()+300-elapsed,
-                ()->SurfaceApproach.arrived(entity,stand));
+        var route=travel.tick("gather_plant",entity,stand,.65,()->SurfaceApproach.arrived(entity,stand));
         if(route!=IntentRunner.Result.DONE){
             contactTicks=0;
             if(route!=IntentRunner.Result.RUNNING)stop();

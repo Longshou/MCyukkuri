@@ -1441,12 +1441,10 @@ public final class EmotionCourse {
     // ---- body --------------------------------------------------------------------------------------------------------------------
     /** One look/approach per course, shared across the peak and easing goals and their interruptions. */
     private static final class GriefFocus {
-        /** The walk to a slot ends after a minute at most (a slow child still gets there) or once it has gained no ground for this long (stuck). */
-        private static final int WALK_CAP = 1200, STALL = 100;
+        private final GoTo.Travel way = new GoTo.Travel();
         private RemainsEntity remains;
         private Vec3 stand;
-        private long nextSearch, walkUntil, lastGain;
-        private double nearest;
+        private long nextSearch;
         private boolean peakSeen;
         /** Called back to the body after guarding it: the walk back may be planned in the easing too (a peak spent elsewhere plans none there). */
         private boolean recalled;
@@ -1463,7 +1461,7 @@ public final class EmotionCourse {
             return point != null && y.distanceToSqr(point) <= 16 * 16 ? point : null;
         }
 
-        private void plan(YukkuriEntity y, EmotionCourse f, Vec3 point, long now) {
+        private void plan(YukkuriEntity y, EmotionCourse f, Vec3 point) {
             peakSeen = true;
             // The family tableau: whoever is drawn by its tie and character walks to a slot round the body, the closest kin closest;
             // the cold stay where they stand (shared rule, family/FamilyTableau).
@@ -1485,24 +1483,20 @@ public final class EmotionCourse {
                 }
                 stand = body == null ? SurfaceApproach.beside(y, point, stop, allowed)
                         : FamilyTableau.slot(y, point, body, ring, allowed);
-                if (stand != null) { walkUntil = now + WALK_CAP; lastGain = now; nearest = Double.MAX_VALUE; }
             }
             GameplayLog.event(y, "emotion", "mourn focus target={} distance={} approach={} pull={} yawError={}",
                     point == null ? "none" : body == null ? "place" : "remains", distance, stand != null, Math.round(pull * 100) / 100.0, yawError(y, point));
         }
 
-        private void walk(YukkuriEntity y, Vec3 point, long now) {
-            double left = y.position().distanceTo(stand);
-            if (left < nearest - .05) { nearest = left; lastGain = now; }
-            if (now >= walkUntil || now - lastGain > STALL) result = "timeout";
-            else if (point == null) result = "blocked";
-            else {
-                var outcome = SurfaceApproach.walkResult(y, stand, remains != null && !remains.isRemoved() ? remains : null, .7);
-                if (outcome == SurfaceApproach.Result.ARRIVED) result = "arrived";
-                if (outcome == SurfaceApproach.Result.BLOCKED) result = "blocked";
-            }
+        private void walk(YukkuriEntity y, Vec3 point) {
+            var at = stand;
+            var outcome = point == null ? IntentRunner.Result.EXHAUSTED : way.tick("mourn", y, at, .7,
+                    () -> SurfaceApproach.arrived(y, at), remains != null && !remains.isRemoved() ? remains : null);
+            if (outcome == IntentRunner.Result.DONE) result = "arrived";
+            if (outcome == IntentRunner.Result.EXHAUSTED) result = "blocked";
             if (result == null) return;
             stand = null;
+            way.stop();
             SurfaceApproach.halt(y);
         }
 
@@ -1513,6 +1507,7 @@ public final class EmotionCourse {
         }
 
         private void stop(YukkuriEntity y) {
+            way.stop();
             if (stand != null || result != null) {
                 stand = null;
                 GameplayLog.event(y, "emotion", "mourn approach interrupted walkResult={}", result);
@@ -1563,7 +1558,6 @@ public final class EmotionCourse {
         private boolean committedLegHug, committedAftermath;
         private int ticks;
         private BlockPos homeWalk;
-        private long homeWalkDeadline, withdrawDeadline;
         private Vec3 withdrawTarget, hugTarget;
         private boolean withdrew;
         private GriefFocus watched;
@@ -1653,7 +1647,6 @@ public final class EmotionCourse {
         private void beginHomeWalk(BlockPos target) {
             travel.stop();
             homeWalk = target;
-            homeWalkDeadline = y.level().getGameTime() + 200;
         }
 
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
@@ -1676,7 +1669,6 @@ public final class EmotionCourse {
             if (committedAftermath) {
                 Vec3 awayFrom = place(f);
                 withdrawTarget = y.status().reactions().threat().flight().destination(awayFrom == null ? y.position() : awayFrom, 2.8);
-                withdrawDeadline = y.level().getGameTime() + 80;
             }
             if (f.kind == Kind.TERROR && stage == Stage.PEAK) {
                 var home = y.life().homeStand();
@@ -1715,8 +1707,8 @@ public final class EmotionCourse {
             }
             if (f.aftermathWithdrawn && committedStage == Stage.EASING) {
                 if (!withdrew) {
-                    if (withdrawTarget != null && y.level().getGameTime() <= withdrawDeadline) {
-                        var res = travel.tick("emotion_withdraw", y, withdrawTarget, 0.7, withdrawDeadline,
+                    if (withdrawTarget != null) {
+                        var res = travel.tick("emotion_withdraw", y, withdrawTarget, 0.7,
                                 () -> SurfaceApproach.arrived(y, withdrawTarget));
                         if (res == IntentRunner.Result.RUNNING) return Step.RUNNING;
                     }
@@ -1744,7 +1736,7 @@ public final class EmotionCourse {
             }
             if (homeWalk != null) {
                 var target = homeWalk;
-                var res = travel.tick("emotion_stroll", y, Vec3.atBottomCenterOf(target), 1.1, homeWalkDeadline,
+                var res = travel.tick("emotion_stroll", y, Vec3.atBottomCenterOf(target), 1.1,
                         () -> target.distSqr(y.blockPosition()) <= 2);
                 if (res != IntentRunner.Result.RUNNING) {
                     travel.stop();
@@ -1758,9 +1750,9 @@ public final class EmotionCourse {
                 long now = y.level().getGameTime();
                 Vec3 point = watched.target(y, f, now);
                 if (watched.stand == null) face(y, point);
-                if ((f.stage() == Stage.PEAK || f.stage() == Stage.EASING && watched.recalled) && !watched.peakSeen) watched.plan(y, f, point, now);
+                if ((f.stage() == Stage.PEAK || f.stage() == Stage.EASING && watched.recalled) && !watched.peakSeen) watched.plan(y, f, point);
                 if (watched.stand != null) {
-                    watched.walk(y, point, now);
+                    watched.walk(y, point);
                     if (watched.stand != null) return Step.RUNNING;
                     face(y, point);
                 }

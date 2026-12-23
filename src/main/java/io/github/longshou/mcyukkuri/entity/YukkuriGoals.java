@@ -231,7 +231,6 @@ final class YukkuriGoals {
                             Player target = player;
                             if (teaseTravel.admits(owner, target.position())) {
                                 teaseTravel.tick("tease_lunge", owner, target.position(), 1.15,
-                                        owner.level().getGameTime() + 60,
                                         () -> owner.distanceToSqr(target) <= 1.5 * 1.5 || owner.distanceToSqr(target) >= 6.25);
                             }
                         } else {

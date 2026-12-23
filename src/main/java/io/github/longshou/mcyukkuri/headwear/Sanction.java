@@ -321,7 +321,7 @@ public final class Sanction {
             return;
         }
         if (declareTicks > 0) { declareTicks--; return; }
-        var chase = closeIn.tick(seen, declared ? 1.25 : 1.15, entity.level().getGameTime() + GIVE_UP_TICKS - ticks);
+        var chase = closeIn.tick(seen, declared ? 1.25 : 1.15);
         if (chase == CloseIn.Result.CLOSING) return;
         if (chase != CloseIn.Result.READY) { finish(false); return; }
         closeIn.breathe(ACT_INTERVAL);

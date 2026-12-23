@@ -505,8 +505,7 @@ public final class ChildhoodLife implements CareGoal.Work {
         if (practiceTarget == null) practiceTarget = nextPracticeTarget();
         if (practiceTarget == null) { stop(); return; }
         var stand = Vec3.atBottomCenterOf(practiceTarget);
-        var result = crawl.tick("crawl", entity, stand, .40, entity.level().getGameTime() + PRACTICE_TICKS - taskTicks,
-                () -> entity.distanceToSqr(stand) < .09);
+        var result = crawl.tick("crawl", entity, stand, .40, () -> entity.distanceToSqr(stand) < .09);
         if (result == IntentRunner.Result.DONE) practiceTarget = null;
         else if (result != IntentRunner.Result.RUNNING) stop();
     }

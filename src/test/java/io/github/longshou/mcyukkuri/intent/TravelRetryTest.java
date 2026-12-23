@@ -52,6 +52,23 @@ class TravelRetryTest {
     }
 
     @Test
+    void aStandThatFlickersToAndFroEndsTheWalkAndOneThatMovesOnDoesNot() {
+        var retry = new TravelRetry();
+        retry.setOut();
+        assertTrue(retry.leadsOn(0, 64, 0));
+        assertFalse(retry.leadsOn(0, 64, 0), "from where it already set out");
+
+        retry.setOut();
+        assertTrue(retry.leadsOn(0, 64, 0));
+        assertTrue(retry.leadsOn(.4, 64, 0));
+        assertFalse(retry.leadsOn(0, 64, 0), "there and back again");
+
+        retry.setOut();
+        for (double x = 0; x < 6; x += .15)
+            assertTrue(retry.leadsOn(x, 64, 0), "behind a body that goes on, at " + x);
+    }
+
+    @Test
     void reopensWhenRouteProbeFindsDifferentLegAndClearsOnDone() {
         var retry = new TravelRetry();
         retry.failed(HERE, null, 100);

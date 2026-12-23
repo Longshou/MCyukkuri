@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
@@ -16,12 +17,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
-/** Get to a stand: walk there (around a partner body when named), turn to the stand's yaw, then one closing action; arrival and facing are shared facts, the deadline the caller's. */
+/** Get to a stand: walk there (around a partner body when named), turn to the stand's yaw, then one closing action; arrival and facing are shared facts, a deadline is the caller's. */
 public final class GoTo implements Intent {
     private final String id;
     private final YukkuriEntity body;
     private Vec3 target;
-    private long deadline;
+    private final long deadline;
     private Walk walk;
     private Entity avoid;
     private boolean against;
@@ -33,14 +34,17 @@ public final class GoTo implements Intent {
     private Supplier<Action> then;
 
     public GoTo(String id, YukkuriEntity body, Vec3 target, long deadline) {
-        if (deadline == Long.MAX_VALUE) throw new IllegalArgumentException("GoTo needs a finite deadline");
         this.id = id;
         this.body = body;
         this.target = target;
         this.deadline = deadline;
     }
 
-    public GoTo speed(double value) { speed = value; return this; }
+    public GoTo speed(double value) {
+        speed = value;
+        if (walk != null) walk.speed(value);
+        return this;
+    }
 
     public GoTo around(Entity other) { avoid = other; return this; }
 
@@ -79,12 +83,11 @@ public final class GoTo implements Intent {
     }
 
     /** The stand drifted on with the body it belongs to: the walk under way goes along without stopping. False when it has to start anew. */
-    private boolean follow(Vec3 stand, long by) {
+    private boolean follow(Vec3 stand) {
         if (walk == null || body.motor().current() != walk) return false;
         var leg = firstLeg(body, stand);
         if (leg == null || !walk.follow(body, leg)) return false;
         target = stand;
-        deadline = by;
         return true;
     }
 
@@ -121,12 +124,13 @@ public final class GoTo implements Intent {
             return new Step.Do(then.get());
         }
     }
-    /** A goal following a live stand keeps its walk until the stand changes or the actual contact is met. */
+    /**
+     * A goal following a live stand keeps its walk until the stand changes or the actual contact is met. It ends {@code DONE} there and
+     * {@code EXHAUSTED} once walking brings the body no nearer, so its caller keeps no clock beside it.
+     */
     public static final class Travel {
         /** How far a followed stand may drift from the one the walk was planned to before it is another stand (blocks). */
         private static final double STAND_DRIFT = .25;
-        /** A stand this far from the one walked to (blocks) is another place, not the same one drifting on. */
-        private static final double STAND_ELSEWHERE = 1;
         private IntentRunner runner;
         private final TravelRetry retry = new TravelRetry();
 
@@ -140,7 +144,7 @@ public final class GoTo implements Intent {
          * how to get past it and when to give up.
          */
         public boolean admits(YukkuriEntity body, Vec3 stand) {
-            if (active() && ((GoTo) runner.intent()).target.distanceTo(stand) < STAND_ELSEWHERE) return true;
+            if (active() && ((GoTo) runner.intent()).target.distanceTo(stand) < TravelRetry.ELSEWHERE) return true;
             var world = worldAt(body, stand);
             long now = body.level().getGameTime();
             Vec3[] probed = new Vec3[1];
@@ -158,57 +162,67 @@ public final class GoTo implements Intent {
         /** Whether a walk has failed that nothing has reopened yet: only then is {@link #admits} worth its probe. */
         public boolean failed() { return retry.active(); }
 
-        public IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, long deadline,
-                                        BooleanSupplier reached) {
-            return tick(id, body, stand, speed, deadline, reached, null);
+        public IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, BooleanSupplier reached) {
+            return tick(id, body, stand, speed, reached, null);
         }
 
-        public IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, long deadline,
-                                        BooleanSupplier reached, Entity avoid) {
-            return tick(id, body, stand, speed, deadline, reached, avoid, false);
+        public IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, BooleanSupplier reached, Entity avoid) {
+            return tick(id, body, stand, speed, reached, avoid, false);
         }
 
         /** The same walk to a contact stand pressed against {@code partner}'s body. */
-        public IntentRunner.Result tickAgainst(String id, YukkuriEntity body, Vec3 stand, double speed, long deadline,
-                                               BooleanSupplier reached, Entity partner) {
-            return tick(id, body, stand, speed, deadline, reached, partner, true);
+        public IntentRunner.Result tickAgainst(String id, YukkuriEntity body, Vec3 stand, double speed, BooleanSupplier reached,
+                                               Entity partner) {
+            return tick(id, body, stand, speed, reached, partner, true);
         }
 
-        private IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, long deadline,
-                                         BooleanSupplier reached, Entity avoid, boolean against) {
+        private IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, BooleanSupplier reached, Entity avoid,
+                                         boolean against) {
             if (reached.getAsBoolean()) {
                 stop();
                 retry.clear();
                 return IntentRunner.Result.DONE;
             }
             // A live stand beside a body that sways or shifts moves a little every tick: that is the same stand. One that drifts on
-            // takes the walk along: a walk started anew for each step of the other body would never get up to its pace.
-            if (runner != null) {
+            // takes the walk along: a walk started anew for each step of the other body would never get up to its pace. A stand beside
+            // one body is the same errand on whichever side of it the stand lies now.
+            if (runner == null) retry.setOut();
+            else {
                 // The contact is with the body where it is now, not where it was when the walk began.
-                var route = ((GoTo) runner.intent()).until(reached);
+                var route = ((GoTo) runner.intent()).until(reached).speed(speed);
                 double moved = route.target.distanceTo(stand);
-                boolean same = route.avoid == avoid && route.against == against && route.speed == speed;
+                boolean same = route.avoid == avoid && route.against == against;
                 // At the place it set out for while the stand has shifted a little since: the rest is a new walk, not a failed one.
                 boolean beside = body.motor().current() != route.walk
                         && SurfaceApproach.arrived(body, route.target) && !SurfaceApproach.arrived(body, stand);
-                if (beside || moved > STAND_DRIFT && !(same && moved < STAND_ELSEWHERE && route.follow(stand, deadline))) stop();
+                if (beside || moved > STAND_DRIFT && !(same && (avoid != null || moved < TravelRetry.ELSEWHERE) && route.follow(stand))) {
+                    stop();
+                    if (!same || moved >= TravelRetry.ELSEWHERE) retry.setOut();
+                    else if (!retry.leadsOn(body.getX(), body.getY(), body.getZ())) {
+                        GameplayLog.event(body, "intent", "no nearer id={} stand={}", id, GameplayLog.at(stand));
+                        return exhausted(body, stand);
+                    }
+                }
             }
             if (runner == null) {
                 var world = worldAt(body, stand);
                 if (!retry.allowsWalk(world, body.level().getGameTime(), () -> firstLeg(body, stand)))
                     return IntentRunner.Result.EXHAUSTED;
-                var route = new GoTo(id, body, stand, deadline).speed(speed).until(reached);
+                var route = new GoTo(id, body, stand, Long.MAX_VALUE).speed(speed).until(reached);
                 if (against) route.against(avoid); else route.around(avoid);
                 runner = new IntentRunner(body, route, id);
                 runner.start();
             }
             runner.tick();
             var result = runner.result();
-            if (result == IntentRunner.Result.EXHAUSTED)
-                retry.failed(worldAt(body, stand), firstLeg(body, stand), body.level().getGameTime());
             if (result == IntentRunner.Result.DONE) retry.clear();
             if (!runner.active()) runner = null;
-            return result;
+            return result == IntentRunner.Result.EXHAUSTED ? exhausted(body, stand) : result;
+        }
+
+        private IntentRunner.Result exhausted(YukkuriEntity body, Vec3 stand) {
+            retry.failed(worldAt(body, stand), firstLeg(body, stand), body.level().getGameTime());
+            return IntentRunner.Result.EXHAUSTED;
         }
 
         public void stop() {

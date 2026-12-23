@@ -84,7 +84,6 @@ public final class TemperatureLife {
     private int thawTicks;
     private BlockPos target, targetFire, temporarySleepSite, checkedTarget;
     private final GoTo.Travel walk = new GoTo.Travel();
-    private long walkDeadline;
     private boolean seekingWarmth, basking;
 
     public TemperatureLife(YukkuriEntity entity) { this.entity = entity; }
@@ -686,7 +685,6 @@ public final class TemperatureLife {
     private String continueGate() {
         if (!active()) return "inactive";
         if (!available()) return "unavailable";
-        if (taskTicks >= 400) return "elapsed";
         if (restTicks >= (basking ? BASK_TICKS : 200) && !shieldingChildAtFire()) return "rested";
         boolean arrived = reached(target, FamilyNest.bedOccupancy(entity, target), targetFire != null);
         if (!safeStand(target, arrived ? entity.getBoundingBox() : bodyAt(Vec3.atBottomCenterOf(target)))) return "unsafe_stand";
@@ -706,7 +704,7 @@ public final class TemperatureLife {
         return null;
     }
     private boolean shieldingChildAtFire() {
-        if (targetFire == null || taskTicks >= 380) return false;
+        if (targetFire == null || restTicks >= 380) return false;
         var child = entity.family().coldChildNearby();
         return child != null && targetFire.equals(child.life().temperature().targetFire);
     }
@@ -737,7 +735,6 @@ public final class TemperatureLife {
         if (!target.equals(checkedTarget)) {
             if (safePath(target) == null) { stop(); return false; }
             checkedTarget = target;
-            walkDeadline = level().getGameTime() + 400;
         }
         // A nest refuge admits only a whole footprint inside it: the last two blocks go onto the place its claim assigned.
         boolean closeNest = occupancy != null && entity.distanceToSqr(Vec3.atBottomCenterOf(target)) <= 4;
@@ -747,7 +744,7 @@ public final class TemperatureLife {
         double speed = closeNest || lastStep ? 1.15 : 1.0;
         BlockPos refuge = target;
         boolean atFire = targetFire != null;
-        var res = walk.tick("temperature_refuge", entity, stand, speed, walkDeadline,
+        var res = walk.tick("temperature_refuge", entity, stand, speed,
                 () -> reached(refuge, FamilyNest.bedOccupancy(entity, refuge), atFire));
         if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) { stop(); return false; }
         return true;
@@ -775,7 +772,7 @@ public final class TemperatureLife {
         GameplayLog.limited(entity, "temperature", "refuge.sleep", 1200,
                 "refuge handed to sleep site={} felt={} restTicks={}", target, at.felt(), restTicks);
         walk.stop();
-        target = targetFire = checkedTarget = null; taskTicks = restTicks = 0; walkDeadline = 0; basking = false; cooldown = Math.max(cooldown, 60);
+        target = targetFire = checkedTarget = null; taskTicks = restTicks = 0; basking = false; cooldown = Math.max(cooldown, 60);
         return true;
     }
     public boolean hasTemporarySleepSite() { return temporarySleepSite != null; }
@@ -796,7 +793,7 @@ public final class TemperatureLife {
         if ("rested".equals(gate) && basking) baskCooldown = BASK_REST;
         cooldown = "lost_refuge".equals(gate) ? 0 : Math.max(cooldown, 60);
         walk.stop();
-        target = targetFire = temporarySleepSite = checkedTarget = null; taskTicks = restTicks = 0; walkDeadline = 0; basking = false;
+        target = targetFire = temporarySleepSite = checkedTarget = null; taskTicks = restTicks = 0; basking = false;
     }
 
     public Component observation() {

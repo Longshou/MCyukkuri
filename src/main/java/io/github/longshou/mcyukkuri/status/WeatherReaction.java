@@ -547,7 +547,7 @@ public final class WeatherReaction {
                 boolean legDone = false;
                 if (searchLeg) {
                     var stand = Vec3.atBottomCenterOf(searchTarget);
-                    legDone = searchWalk.tick("rain_search", y, stand, sky == Sky.STORM ? 1.7 : 1.4, level.getGameTime() + 400,
+                    legDone = searchWalk.tick("rain_search", y, stand, sky == Sky.STORM ? 1.7 : 1.4,
                             () -> SurfaceApproach.arrived(y, stand)) != IntentRunner.Result.RUNNING;
                 }
                 if (legDone) {

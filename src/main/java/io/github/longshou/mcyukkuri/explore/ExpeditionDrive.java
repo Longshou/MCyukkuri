@@ -52,8 +52,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class ExpeditionDrive extends DriveGoal {
     private static final int SIGHT_MEMORY = 240;
-    /** Bounds of walking toward a seen/remembered companion before the rally call (ticks and blocks). */
-    private static final int APPROACH_TICKS = 300;
+    /** How far it walks toward a seen/remembered companion before the rally call (blocks). */
     private static final double APPROACH_DISTANCE = 16;
     /** The rally is a call to someone, ahead of ambient chatter ({@link Facts#priority}). */
     private static final int CALL_PRIORITY = 2;
@@ -534,6 +533,7 @@ public final class ExpeditionDrive extends DriveGoal {
         var peer = companion(approachId);
         if (peer == null) { approachGaveUp("gone", null); return; }
         if (canCall(peer)) {
+            route.stop();
             SurfaceApproach.stopWalking(body);
             Motor.face(body, SurfaceApproach.yaw(body.position(), peer.position()));
             if (!clearToCall()) return;
@@ -545,18 +545,17 @@ public final class ExpeditionDrive extends DriveGoal {
             rally();
             return;
         }
-        long elapsed = now() - approachStart;
-        if (elapsed >= APPROACH_TICKS) { approachGaveUp("timeout", peer); return; }
         if (body.position().distanceTo(approachFrom) > APPROACH_DISTANCE) { approachGaveUp("too_far", peer); return; }
         if (Senses.sees(body, peer)) approachPoint = peer.position();
         else if (sightings.get(approachId) != null) approachPoint = sightings.get(approachId).at;
         Motor.face(body, SurfaceApproach.yaw(body.position(), approachPoint));
         double gap = body.position().distanceTo(approachPoint);
-        if (SurfaceApproach.walkResult(body, approachPoint, null, gap >= 7 ? 1.25 : 1.0) == SurfaceApproach.Result.BLOCKED)
+        if (route.tick("recruit_approach", body, approachPoint, gap >= 7 ? 1.25 : 1.0, () -> canCall(peer)) == IntentRunner.Result.EXHAUSTED)
             approachGaveUp("blocked", peer);
     }
 
     private void approachGaveUp(String reason, YukkuriEntity peer) {
+        route.stop();
         SurfaceApproach.stopWalking(body);
         GameplayLog.event(body, "explore", "recruit approach gave up companion={} reason={} distance={} ticks={} walked={}",
                 approachId, reason, peer == null ? -1 : Math.round(body.distanceTo(peer) * 10) / 10.0,
@@ -726,7 +725,7 @@ public final class ExpeditionDrive extends DriveGoal {
     }
 
     private void walk(BlockPos target, int reach) {
-        var result = route.tick("expedition_leg", body, Vec3.atBottomCenterOf(target), .85, deadline,
+        var result = route.tick("expedition_leg", body, Vec3.atBottomCenterOf(target), .85,
                 () -> body.blockPosition().distSqr(target) <= reach);
         if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) blocked();
     }

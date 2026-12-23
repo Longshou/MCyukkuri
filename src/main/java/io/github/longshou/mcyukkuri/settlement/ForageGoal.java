@@ -269,7 +269,7 @@ public final class ForageGoal extends DriveGoal {
                 var stand = near.position();
                 // A hand with no route to it is given up like a hand that did not answer; a started walk is not surveyed again each tick.
                 if (!holderWalking && !holderWalk.admits(entity, stand)) { abandonHolder(holder, now, nutrition, "no_route"); return false; }
-                var walk = holderWalk.tick("forage_holder", entity, stand, 1.15, now + 600, () -> entity.distanceToSqr(near) <= 2.25);
+                var walk = holderWalk.tick("forage_holder", entity, stand, 1.15, () -> entity.distanceToSqr(near) <= 2.25);
                 holderWalking = walk == IntentRunner.Result.RUNNING;
                 if (walk == IntentRunner.Result.EXHAUSTED || walk == IntentRunner.Result.LOST) { abandonHolder(holder, now, nutrition, "no_progress"); return false; }
             } else {
@@ -458,8 +458,7 @@ public final class ForageGoal extends DriveGoal {
             stop();
         } else {
             Vec3 stand = Vec3.atBottomCenterOf(target);
-            var move = targetWalk.tick("forage_plant", entity, stand, searchSpeed(),
-                    level().getGameTime() + 400, () -> entity.distanceToSqr(stand) < 1);
+            var move = targetWalk.tick("forage_plant", entity, stand, searchSpeed(), () -> entity.distanceToSqr(stand) < 1);
             if (move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST) {
                 GameplayLog.limited(entity, "forage", "blocked_food", 200, "food path blocked target={} stalled={}", target, move);
                 stalledPlant = target;

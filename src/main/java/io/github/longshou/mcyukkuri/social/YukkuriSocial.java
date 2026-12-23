@@ -1009,7 +1009,7 @@ public final class YukkuriSocial implements MotorOwner {
             if(motor.owner()==this&&motor.current()!=null)return;
             var dryStand=item.isInWater()||entity.isInWaterOrBubble()?null:itemStand.by(entity,item.position());
             if(dryStand!=null){
-                var result=itemTravel.tick("fetch_hat",entity,dryStand,1,entity.level().getGameTime()+ACCESSORY,()->ContactGeometry.inMouthReach(entity,item));
+                var result=itemTravel.tick("fetch_hat",entity,dryStand,1,()->ContactGeometry.inMouthReach(entity,item));
                 if(result==IntentRunner.Result.EXHAUSTED){
                     GameplayLog.limited(entity,"headwear","accessory_no_way",200,"loose accessory retrieval ended item={} reason=no_way",item.getUUID());
                     accessoryFailed=true;stop();

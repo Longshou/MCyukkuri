@@ -59,9 +59,6 @@ public final class IntentRunner implements MotorOwner {
             throw new IllegalArgumentException("An intent runner needs a body, an intent and an owner id");
         }
         if (intent.methods() == null) throw new IllegalArgumentException("Intent " + intent.id() + " has no methods");
-        if (intent.deadline() == Long.MAX_VALUE) {
-            throw new IllegalArgumentException("Intent " + intent.id() + " needs a finite deadline");
-        }
         this.body = body;
         this.intent = intent;
         this.ownerId = ownerId;
@@ -83,8 +80,8 @@ public final class IntentRunner implements MotorOwner {
         active = true;
         tickedAt = now();
         result = Result.RUNNING;
-        GameplayLog.event(body, "intent", "start id={} deadline=+{} commitment={} {}", intent.id(), intent.deadline() - now(),
-                intent.commitment(), why);
+        GameplayLog.event(body, "intent", "start id={} deadline={} commitment={} {}", intent.id(),
+                intent.deadline() == Long.MAX_VALUE ? "none" : "+" + (intent.deadline() - now()), intent.commitment(), why);
     }
 
     /** Called by the owning Goal once per decision tick, inside {@link BodyDriver#deciding()}. */

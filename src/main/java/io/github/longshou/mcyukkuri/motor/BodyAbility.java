@@ -95,15 +95,10 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
         return temperament(body) * carrying(body) * AbilityModifier.of(body).factor("walk_speed");
     }
 
-    /** The dry ground this body covers in one tick at {@code request} (blocks), for a walk's own time budget. */
+    /** The dry ground this body covers in one tick at {@code request} (blocks). */
     public static double groundTravel(YukkuriEntity body, double request) {
         double attribute = body.getAttributeValue(Attributes.MOVEMENT_SPEED);
         return attribute == 0 ? 0 : Gait.travel(attribute * request, groundPaceFactor(body));
-    }
-
-    /** Ticks this body needs for {@code distance} blocks of open dry ground at {@code request}: the part of a walk's budget that grows with the way. */
-    public static int walkTicks(YukkuriEntity body, double distance, double request) {
-        return (int) Math.ceil(distance / Math.max(.005, groundTravel(body, request)));
     }
 
     public static double flightPace(YukkuriEntity body, double request) {

@@ -30,8 +30,7 @@ public final class WinteringLife {
     private final GoTo.Travel travel = new GoTo.Travel();
     private final GoTo.Travel mealTravel = new GoTo.Travel();
     private static final long STAY_TICKS = 400;
-    private final TaskDeadline<BlockPos> budget = new TaskDeadline<>();
-    private long startedAt, deadline;
+    private long startedAt, stayUntil;
     private int mealTicks, yieldLeft;
     private long nextStay, nextMeal, probeAt;
     private BlockPos probed;
@@ -107,7 +106,6 @@ public final class WinteringLife {
         if (!bed.equals(probe())) { probeAt = 0; nextStay = level().getGameTime() + 100; return false; }
         long now = level().getGameTime();
         target = bed; running = true; staying = false; startedAt = now;
-        deadline = budget.take(bed, now, STAY_TICKS);
         GameplayLog.limited(entity, "winter", "shelter.start", 1200, "shelter started bed={} nutrition={} energy={}",
                 target, entity.life().nutrition(), entity.life().energy());
         return true;
@@ -120,19 +118,16 @@ public final class WinteringLife {
     }
     public ExecutorGate.Step advance() {
         if (!canContinue()) { stop(); return ExecutorGate.Step.DONE; }
-        if (level().getGameTime() >= deadline) {
-            boolean wasStaying = staying;
-            budget.clear();
-            stop();
-            return wasStaying ? ExecutorGate.Step.DONE : ExecutorGate.Step.FAILED;
-        }
         staying = reached(target);
-        if (staying) { travel.stop(); entity.getNavigation().stop(); }
-        else {
+        if (staying) {
+            travel.stop();
+            entity.getNavigation().stop();
+            if (stayUntil == 0) stayUntil = level().getGameTime() + STAY_TICKS;
+            else if (level().getGameTime() >= stayUntil) { stop(); return ExecutorGate.Step.DONE; }
+        } else {
             BlockPos bed = target;
-            var move = travel.tick("winter_shelter", entity, Vec3.atBottomCenterOf(bed), 1,
-                    deadline, () -> reached(bed));
-            if (move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST) { budget.clear(); stop(); return ExecutorGate.Step.FAILED; }
+            var move = travel.tick("winter_shelter", entity, Vec3.atBottomCenterOf(bed), 1, () -> reached(bed));
+            if (move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST) { stop(); return ExecutorGate.Step.FAILED; }
         }
         return ExecutorGate.Step.RUNNING;
     }
@@ -140,8 +135,7 @@ public final class WinteringLife {
         if (running) GameplayLog.limited(entity, "winter", "shelter.stop", 1200,
                 "shelter stopped bed={} staying={} elapsed={} nutrition={} energy={}",
                 target, staying, level().getGameTime() - startedAt, entity.life().nutrition(), entity.life().energy());
-        if (staying) budget.clear();
-        running = staying = false; target = null; startedAt = deadline = 0;
+        running = staying = false; target = null; startedAt = stayUntil = 0;
         nextStay = level().getGameTime() + 200;
         travel.stop();
         entity.getNavigation().stop();
@@ -194,8 +188,7 @@ public final class WinteringLife {
         // The stock is a pile outside the sleeping place: walk to its feeding side and touch it with the mouth first.
         if (!mealContact.near(pile)) {
             mealContact.reset();
-            var result = mealTravel.tick("winter_meal", entity, Vec3.atBottomCenterOf(pile.standCell()), 1.15,
-                    level().getGameTime() + Math.max(1, 240 - mealTicks), () -> mealContact.near(pile));
+            var result = mealTravel.tick("winter_meal", entity, Vec3.atBottomCenterOf(pile.standCell()), 1.15, () -> mealContact.near(pile));
             return result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST;
         }
         mealTravel.stop();
@@ -234,7 +227,7 @@ public final class WinteringLife {
     }
     public void load(CompoundTag tag) {
         yielded = tag.getBoolean("Yielded"); yieldLeft = yielded ? Math.clamp(tag.getInt("YieldLeft"), 0, 40) : 0;
-        mealRoute = running = staying = false; target = null; budget.clear(); startedAt = deadline = 0; mealTicks = 0; nextStay = nextMeal = 0; pileSeen.forget(); travel.stop(); mealTravel.stop();
+        mealRoute = running = staying = false; target = null; startedAt = stayUntil = 0; mealTicks = 0; nextStay = nextMeal = 0; pileSeen.forget(); travel.stop(); mealTravel.stop();
     }
     public Component observation() {
         String state = !usesWinterStores() ? "inactive" : mealRoute ? "meal" : running ? staying ? "staying" : "returning" : "available";

@@ -610,7 +610,7 @@ public final class IndependenceLife extends DriveGoal {
     private void seeOff() {
         if (aside != null) {
             var stand = aside;
-            if (approachWalk.tick("see_off_aside", entity, stand, .8, level().getGameTime() + FAREWELL_LIMIT,
+            if (approachWalk.tick("see_off_aside", entity, stand, .8,
                     () -> SurfaceApproach.arrived(entity, stand)) == IntentRunner.Result.RUNNING) return;
             aside = null;
         }
@@ -718,7 +718,7 @@ public final class IndependenceLife extends DriveGoal {
     private void approach(YukkuriEntity parent) {
         Vec3 stand = target;
         var result = approachWalk.tick("independence_approach", entity, stand, .8,
-                level().getGameTime() + FAREWELL_LIMIT, () -> SurfaceApproach.arrived(entity, stand), parent);
+                () -> SurfaceApproach.arrived(entity, stand), parent);
         if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) reject(stand, "stalled");
         else if (result == IntentRunner.Result.DONE) {
             stands.refuse(stand);
