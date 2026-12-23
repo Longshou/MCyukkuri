@@ -649,7 +649,7 @@ def small_bow(s, slots, at, face, cloth, weight, size=1.0, tilt=0):
 
 
 SIDELOCK = [(.1,8.55,-5.10,2.05,1.50),(1.5,8.52,-5.12,2.30,1.66),(3.0,8.34,-4.98,2.22,1.62),(4.6,8.02,-4.72,1.96,1.46),
-            (6.2,7.56,-4.38,1.62,1.28),(7.8,7.06,-3.96,1.30,1.10),(9.0,6.66,-3.56,1.02,.94),(9.8,6.45,-3.30,.86,.82)]
+            (6.2,7.56,-4.38,1.62,1.28),(7.8,7.06,-3.96,1.30,1.10),(8.9,6.28,-3.05,.96,.85),(9.8,6.00,-2.80,.80,.70)]
 
 
 def around(sign, angle):
@@ -703,8 +703,8 @@ def patchouli(s, mount):
         s.put(s.slots('patchouli_cheek_curtain_%s_'%side),panels)
         # The lock on the hand bones is her mark: as thick as in the approved model, wide at the hem and away from
         # the face, built of strands that stand round it in two layers.
-        chain = s.chain('patchouli_cheek_lock_'+side,'patchouli_resting_tuft_'+side)
-        width = lambda half:[(y,0,half*f) for y,f in ((.1,.97),(1.5,1.04),(3.0,1),(4.6,.90),(6.2,.76),(7.8,.62),(9.0,.50),(9.8,.42))]
+        chain = s.chain('patchouli_cheek_lock_'+side)
+        width = lambda half:[(y,0,half*f) for y,f in ((.1,.97),(.8,1.01),(1.5,1.04),(2.2,1.03),(3.0,1),(3.8,.95),(4.6,.90),(6.2,.76),(7.8,.62),(8.9,.48),(9.8,.40))]
         tris = []
         for k,(angle,half,end) in enumerate(((-62,.98,.62),(-24,1.12,.12),(22,1.16,.42),(62,1.10,.10),(102,1.06,.50),(146,1.10,.22),(198,1.20,.45),(250,1.10,.40))):
             knots = [(y,o,f/half) for y,o,f in width(half)]
