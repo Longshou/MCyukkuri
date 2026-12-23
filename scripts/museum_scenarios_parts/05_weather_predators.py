@@ -1838,8 +1838,8 @@ def _explore_trace(window, trace):
             return 'no parent or timid welcomed the captain with joy.kin_return after the treasure was stored'
         if ('parent', 'fear.explore_family_watch') in required:
             watch = seen['parent', 'fear.explore_family_watch']
-            if not call <= watch < pickup:
-                return f'parent see-off {watch} outside call {call} to pickup {pickup}'
+            if not call_start <= watch < pickup:
+                return f'parent see-off {watch} outside call {call_start} to pickup {pickup}'
         if not all(walked(name, pickup) for name in team):
             return 'the captain (and the scout, if it joined) must walk east before the find'
         shard = [{'item': 'minecraft:amethyst_shard', 'n': 1}]
