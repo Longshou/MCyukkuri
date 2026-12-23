@@ -363,10 +363,10 @@ def rain_ashore_result(window):
     if landed is None:
         return 'the rain landing never completed'
     landing = window[started.end(): started.end() + landed.start()]
-    # A newborn hops from birth: it leaves the hull by its own hop. A hop the crowded brim refuses (NO_ROOM: no room to turn) is the
-    # geometry's answer, and then her braid takes it ashore; never a brim walk.
+    # A newborn hops from birth: it leaves the hull by its own hop. A hop the crowded brim refuses (NO_ROOM: no room to turn) or a bank
+    # beyond its reach from any brim is the geometry's answer, and then she takes it ashore herself; never a brim walk.
     hopped = re.search(rf'\[action\][^\n]*uuid={c1}[^\n]* end id=hop outcome=DONE\b', landing)
-    carried = re.search(rf'\[action\][^\n]*uuid={c1}[^\n]* end id=hop outcome=BLOCKED reason=NO_ROOM\b[\s\S]*'
+    carried = re.search(rf'(?:\[action\][^\n]*uuid={c1}[^\n]* end id=hop outcome=BLOCKED reason=NO_ROOM\b|\[aquatic\][^\n]*uuid={c1}[^\n]* hop ashore unavailable\b)[\s\S]*'
                         rf'\[family\][^\n]*uuid={a}[^\n]* carry grip [^\n]*uuid={c1}\b', landing)
     if not hopped and not carried:
         return 'the newborn neither hopped off the hull nor was taken ashore after a refused hop on the rain landing'
@@ -398,7 +398,7 @@ def rain_ashore_result(window):
 
 
 pond('rain_ashore', '雨中湿透的亲油把全家带上岸躲雨', '雨中湿透的亲油把全家带上岸躲雨',
-     '雨天，胆小的亲油一开始是干的，和一只刚出生的赤油坐在近岸水面的帽船上，帽里有木棍和四份苹果。雨还在下，亲油按自己淋到的雨（`status/RainShelter` 的区间，不是固定数）露出受惊表情、生出去岸的欲望（`wet_need` 压过水上闲游）：把帽靠到最近岸，刚出生的赤油天生会跳，自己小跳上岸（不在帽檐上平移），她收回帽子戴上。上陆后共享的陆上避雨（`status/Reactions`）把湿透的她带到岸边树冠下的干地，在树下安顿（WAIT 30 刻）；雨还下着，她只走干地，不踏回雨里',
+     '雨天，胆小的亲油一开始是干的，和一只刚出生的赤油坐在近岸水面的帽船上，帽里有木棍和四份苹果。雨还在下，亲油按自己淋到的雨（`status/RainShelter` 的区间，不是固定数）露出受惊表情、生出去岸的欲望（`wet_need` 压过水上闲游）：把帽靠到最近岸，刚出生的赤油天生会跳，自己小跳上岸（不在帽檐上平移；离岸稍远、跳不过去时由亲油带着一起跳上岸），她收回帽子戴上。上陆后共享的陆上避雨（`status/Reactions`）把湿透的她带到岸边树冠下的干地，在树下安顿（WAIT 30 刻）；雨还下着，她只走干地，不踏回雨里',
      '约 1 分钟',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, boldness=25,
          uuid=uid('rain_ashore', 'a'), **pair_ready()),
