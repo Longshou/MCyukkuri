@@ -402,7 +402,7 @@ public final class ForageTrip extends DriveGoal {
             var inside = shelter();
             if (inside == null || !inside.getBlockPos().equals(home)) { giveUp("home_lost"); return false; }
             // Sent home (rain, dusk) and already indoors with nothing to deliver: the trip is over; it must not hold the next one back.
-            if (phase == Phase.BACK && load().isEmpty() && inside.contains(entity.blockPosition())) { finish(false); return false; }
+            if (phase == Phase.BACK && load().isEmpty() && inside.holds(entity)) { finish(false); return false; }
             return true;
         }
         var hunt = wild() ? CommonHunt.drafted(entity) : null;
@@ -835,7 +835,7 @@ public final class ForageTrip extends DriveGoal {
     private boolean leavingHome(ShelterBlockEntity home) {
         BlockPos at = entity.blockPosition();
         BlockPos entrance = home.entrance();
-        return home.contains(at) || at.equals(entrance) || at.equals(entrance.relative(home.facing()));
+        return home.holds(entity) || at.equals(entrance) || at.equals(entrance.relative(home.facing()));
     }
     private void arrived() {
         delivered++;

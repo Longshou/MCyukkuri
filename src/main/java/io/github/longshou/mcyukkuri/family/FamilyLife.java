@@ -2318,7 +2318,7 @@ public final class FamilyLife {
         if(entity.settlement().familyMarching()&&entity.settlement().underway())return false;
         if(FamilyNest.sameNest(entity,child)&&FamilyNest.atAssignedNest(child))return true;
         var home=entity.habitat().shelter();
-        return home!=null&&home==child.habitat().shelter()&&home.usable(child)&&home.contains(child.blockPosition())
+        return home!=null&&home==child.habitat().shelter()&&home.usable(child)&&home.holds(child)
                 &&!child.isPanicking()&&!child.isInWaterOrBubble()&&!child.isOnFire();
     }
     public boolean hasDependentYoung() { return FamilyData.get(level()).dependents(entity) > 0; }

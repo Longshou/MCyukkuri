@@ -556,14 +556,14 @@ final class DenRaid implements MotorOwner {
         return carryUntil != 0;
     }
 
-    /** Living adult yukkuri of the den seen by the thief now that stand as its defenders: owners, or bodies actually inside the shelter's own cells. */
+    /** Living adult yukkuri of the den seen by the thief now that stand as its defenders: owners, or bodies inside it. */
     private int visibleDefenders() {
         if (!(level().getBlockEntity(den) instanceof ShelterBlockEntity shelter)) return 0;
         var group = body.settlement().groupId();
         return level().getEntitiesOfClass(YukkuriEntity.class, new AABB(den).inflate(SIGHT, 4, SIGHT),
                 y -> y != body && y.isAlive() && y.family().adult()
                         && (group == null || !group.equals(y.settlement().groupId()))
-                        && (shelter.owns(y.getUUID()) || shelter.contains(y.blockPosition()))
+                        && (shelter.owns(y.getUUID()) || shelter.holds(y))
                         && Senses.sees(body, y)).size();
     }
 

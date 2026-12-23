@@ -159,7 +159,7 @@ final class HabitatHomes {
             if(body.status().reactions().threat().perceived() instanceof YukkuriEntity predator
                     && predator.profile().dangerToYukkuri()
                     && predator.distanceToSqr(Vec3.atBottomCenterOf(den.entrance()))<16
-                    && (predator.predator().pursuing(body)||den.contains(predator.blockPosition())))denFound=true;
+                    && (predator.predator().pursuing(body)||den.holds(predator)))denFound=true;
         }
         releaseLostHome();
         if(pendingDig!=null&&(!pendingDig.equals(digContext())||!o.vagrant()
@@ -779,7 +779,7 @@ final class HabitatHomes {
     private boolean routeFromGround(YukkuriEntity body, BlockPos target) {
         if(routeFrom(body,body.blockPosition(),target))return true;
         var den=relocationSearch==null?null:relocationSearch.oldCore;
-        return den!=null&&den.contains(body.blockPosition())&&routeFrom(body,den.entrance(),target);
+        return den!=null&&den.holds(body)&&routeFrom(body,den.entrance(),target);
     }
     private static boolean routeFrom(YukkuriEntity body, BlockPos here, BlockPos target) {
         for(int down=0;down<=2;down++) {

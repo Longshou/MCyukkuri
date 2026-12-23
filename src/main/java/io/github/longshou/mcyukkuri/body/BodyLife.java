@@ -612,7 +612,7 @@ public final class BodyLife {
     }
 
     private static boolean atDen(YukkuriEntity resident, ShelterBlockEntity den) {
-        return den.contains(resident.blockPosition()) || resident.distanceToSqr(Vec3.atCenterOf(den.entrance())) <= 9;
+        return den.holds(resident) || resident.distanceToSqr(Vec3.atCenterOf(den.entrance())) <= 9;
     }
 
     private void sampleMoldContact() {

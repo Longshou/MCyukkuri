@@ -245,7 +245,7 @@ public final class HabitatLife {
     }
     public boolean leaking() {
         var value=shelter();
-        return value!=null&&value.moisture()>=60&&value.contains(entity.blockPosition());
+        return value!=null&&value.moisture()>=60&&value.holds(entity);
     }
     public boolean choose(ShelterBlockEntity value) {
         return choose(value, null);
@@ -317,7 +317,7 @@ public final class HabitatLife {
         homes.clock();
         seasonal.clock();
         if(entity.tickCount%100!=0)return;
-        var value=shelter();boolean inside=value!=null&&value.contains(entity.blockPosition());
+        var value=shelter();boolean inside=value!=null&&value.holds(entity);
         int wet=inside&&value.moisture()>=60?3:0;
         int hygiene=inside&&value.dirt()>=50?2:0;
         entity.life().applyEnvironment(wet,hygiene+(value==null&&vagrant()&&!entity.life().isSleeping()?1:0),0);

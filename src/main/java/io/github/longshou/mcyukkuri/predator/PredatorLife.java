@@ -648,7 +648,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (respect && obedient() && HumanCommerce.protectedAnimal(target)) return false;
         if (animal.family().caresFor(target) || target.getUUID().equals(animal.family().partner())) return false;
         var shelter = target.habitat().shelter();
-        if (shelter != null && shelter.owns(target.getUUID()) && shelter.sound() && shelter.contains(target.blockPosition())) return false;
+        if (shelter != null && shelter.owns(target.getUUID()) && shelter.sound() && shelter.holds(target)) return false;
         // A den whose mouth is screened with twigs shelters everyone inside it, residents or not (settlement/DenSeal).
         var screened = DenBarrier.shielding(target);
         if (screened != null) {

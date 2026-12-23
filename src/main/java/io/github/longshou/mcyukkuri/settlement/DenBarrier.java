@@ -40,7 +40,7 @@ public final class DenBarrier {
         BlockPos at = target.blockPosition();
         for (var den : LoadedShelters.within(level, at.offset(-NaturalShelter.RADIUS, -3, -NaturalShelter.RADIUS),
                 at.offset(NaturalShelter.RADIUS, 3, NaturalShelter.RADIUS)))
-            if (den.kind() == ShelterBlock.Kind.BURROW && den.contains(at) && sealed(den)) return den;
+            if (den.kind() == ShelterBlock.Kind.BURROW && den.holds(target) && sealed(den)) return den;
         return null;
     }
 }

@@ -760,7 +760,7 @@ public final class MindLife {
 
     private boolean atHome(Identity identity) {
         var shelter = entity.habitat().shelter();
-        if (shelter != null && shelter.contains(entity.blockPosition())) return true;
+        if (shelter != null && shelter.holds(entity)) return true;
         var stand = entity.life().homeStand();
         if (stand != null && entity.blockPosition().distSqr(stand) <= 9) return true;
         if (identity == Identity.HOUSE && entity.house().homeStand() != null && entity.blockPosition().distSqr(entity.house().homeStand()) <= 16) return true;

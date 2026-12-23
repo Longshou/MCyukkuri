@@ -485,7 +485,7 @@ public final class SettlementLife {
             var home = entity.habitat().shelter();
             // Close enough to put the mouth to the store (inside the burrow or at its feeding side).
             if (entity.distanceToSqr(Vec3.atCenterOf(pile.getBlockPos())) <= 3.5 * 3.5
-                    || home.contains(entity.blockPosition()) && entity.distanceToSqr(Vec3.atCenterOf(pile.getBlockPos())) <= 6 * 6)
+                    || home.holds(entity) && entity.distanceToSqr(Vec3.atCenterOf(pile.getBlockPos())) <= 6 * 6)
                 return plan("pack", null, now);
             return plan("pack_walk", pile.standCell(), now);
         }

@@ -512,7 +512,7 @@ public final class ShelterBlockEntity extends BlockEntity {
     public boolean feedResident(Player player, InteractionHand hand, ItemStack food) {
         if (!(level instanceof ServerLevel server)) return false;
         for (var id : residents.keySet()) {
-            if (!(server.getEntity(id) instanceof YukkuriEntity y) || !y.isAlive() || !contains(y.blockPosition())
+            if (!(server.getEntity(id) instanceof YukkuriEntity y) || !y.isAlive() || !holds(y)
                     || player.distanceToSqr(y) > 16 || !player.hasLineOfSight(y)) continue;
             if (!y.life().acceptsFood(food) && !y.life().canReceiveCareFood(food)) continue;
             return y.interact(player, hand) != InteractionResult.PASS;
