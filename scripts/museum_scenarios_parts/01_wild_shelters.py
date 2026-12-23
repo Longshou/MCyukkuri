@@ -460,23 +460,23 @@ _collapse_scene()
 
 
 def _den_guard(name, spot):
-    """The hunter arrives while the resident is in the five-by-five cavity behind the notch."""
+    """The hunter arrives while the resident is in the five-by-five cavity behind the notch and faces its mouth: flown off
+    before she looked, it is nothing to her, and she goes out to gather."""
     x0, door_z = BY_ID['den'].spots[spot]
-    return f'@e[tag={tag(name)},x={x0 - 2},y={FEET},z={door_z - 5},dx=4,dy=1,dz=4]'
+    return f'@e[tag={tag(name)},x={x0 - 2},y={FEET},z={door_z - 5},dx=4,dy=1,dz=4,y_rotation=-60..60]'
 
 
 add('den_barrier_predator', 'den', '会封洞的灵梦躲避捕食种', '会封洞的灵梦躲避捕食种',
-    '会封洞的灵梦带着 2 根洞口枝条。灵梦进洞后，南面出现饥饿蕾米莉亚。看它察觉危险后封洞，等附近没有捕食种再拆开。',
+    '会封洞的灵梦带着 2 根洞口枝条。灵梦进洞后，南面出现饥饿蕾米莉亚。看它察觉危险后封洞，缓过惊惧后从枝缝往外看，看不见捕食种才拆开。',
     '约 1–2 分钟，可倍速', [
         box(-9, 0, -5, 9, 0, 14, 'minecraft:air', 'replace minecraft:short_grass'),
-        yk('reimu', 0, -1, 'wise', label='会封洞的灵梦', boldness=20, self_control=100, skills=_seal_skill, lead=True, **pair_ready()),
+        yk('reimu', 0, -1, 'wise', label='会封洞的灵梦', yaw=0, boldness=20, self_control=100, skills=_seal_skill, lead=True, **pair_ready()),
         home('wise', 0, -1), f'yukkuri scenario twigs {sel("wise")} 2'],
     late=[Retry(yk('remilia', 0, 12, 'hunter', label='饥饿捕食种', nutrition=48, energy=95, boldness=80),
-                _den_guard('wise', 'indep'), tries=20, every=20, first=1)],
+                _den_guard('wise', 'indep'), tries=40, every=10, first=1)],
     env=DAY, spot='indep', vantage=(4, 12),
     reads=[('读灵梦', f'yukkuri status {sel("wise")} raw'), ('读捕食种', f'yukkuri status {sel("hunter")} raw')],
-    # The hunter keeps prowling and perching near the mound for a while; the screen rightly stands until it has gone (below the
-    # 4800-tick decay, which would not show the calm opening).
+    # Her fright eases long before the 4800-tick decay, which would not show the calm opening.
     smoke=dict(ticks=3600, expect=[r'\[home\][^\n]* den seal completed [^\n]* danger=[0-9a-f-]{36} absent=\[\]',
                                    r'den barrier removed [^\n]* reason=danger_passed [^\n]*twig_returned=true'],
                forbid=[r'\[body\][^\n]* invariant\b']))
@@ -492,7 +492,7 @@ def _seal_threat_press(_window, trace):
 
 add('den_barrier_threat', 'den', '会封洞的灵梦被居民打回家封洞', '会封洞的灵梦被居民打回家封洞',
     '会封洞的灵梦叼着两份草，在洞外挨了居民一下，掉下草后立即转身逃回洞里，用洞口枝条封住。'
-    '居民还在近旁时屏一直挡着；它自己忍过一阵后拆屏、把枝条还回粮堆。',
+    '它在屏后缩着，自己忍过惊惧后拆屏、把枝条还回粮堆。',
     '约 1 分钟，可倍速', [
         box(-9, 0, -7, 9, 0, 16, 'minecraft:air', 'replace minecraft:short_grass'),
         yk('reimu', 0, 2, 'wise', uuid=uid('den_barrier_threat', 'wise'), label='会封洞的灵梦',

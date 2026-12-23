@@ -347,7 +347,8 @@ public final class ForageTrip extends DriveGoal {
         if (wild() && CommonHunt.drafted(entity) != null) return true;
         if (entity.tickCount < scanAfter) return false;
         var home = shelter();
-        if (home == null || doorHeld(home)) return false;
+        // Shut in behind the twigs it opens the mouth first (DenSeal).
+        if (home == null || doorHeld(home) || home.holds(entity) && DenBarrier.sealed(home)) return false;
         if (!load().isEmpty()) return true;
         if (!familyConditions()) return false;
         var household = household(home);

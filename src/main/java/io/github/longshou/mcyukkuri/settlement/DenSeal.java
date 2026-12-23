@@ -388,7 +388,7 @@ public final class DenSeal {
         for (var cell : cells) {
             if (!level.setBlock(cell, ModBlocks.DEN_BARRIER.get().defaultBlockState(), 3)) break;
             home.takeBranch();
-            ((DenBarrierBlockEntity) level.getBlockEntity(cell)).lay(y, home, absent, danger == null ? null : danger.getUUID());
+            ((DenBarrierBlockEntity) level.getBlockEntity(cell)).lay(y, home, absent);
             level.playSound(null, cell, SoundType.GRASS.getPlaceSound(), SoundSource.BLOCKS, 1f, .9f);
             placed++;
         }
@@ -437,6 +437,8 @@ public final class DenSeal {
         return level.getEntitiesOfClass(YukkuriEntity.class, home.interior(),
                 other -> other.isAlive() && home.owns(other.getUUID()) && home.holds(other));
     }
+
+    private static boolean grown(YukkuriEntity y) { return y.family().adult() || y.family().subadult(); }
 
     private static YukkuriEntity resident(ServerLevel level, ShelterBlockEntity home, UUID id) {
         return id != null && home.owns(id) && level.getEntity(id) instanceof YukkuriEntity other && other.isAlive() ? other : null;
@@ -547,16 +549,25 @@ public final class DenSeal {
             return hasCaller(level, screen);
         }
 
+        /**
+         * The fright is over for this resident and it holds no danger in mind: it goes to the screen, and what it makes out through
+         * the twigs decides whether they come out. The young leave that to a grown one.
+         */
+        private boolean dares(ServerLevel level, ShelterBlockEntity home, DenBarrierBlockEntity screen) {
+            return screen.againstDanger() && !y.isPanicking() && y.status().reactions().threat().remembered() == null
+                    && y.mind().feeling().untilEased() == 0
+                    && (grown(y) || residents(level, home).stream().noneMatch(DenSeal::grown));
+        }
+
         /** Pure peek: whether this resident sees a barrier at its den mouth with a live reason to open it. */
         boolean canStart(ServerLevel level, ShelterBlockEntity home) {
             if (home == null || !home.owns(y.getUUID())
                     || !(level.getBlockEntity(home.entrance()) instanceof DenBarrierBlockEntity screen)
                     || screen == refusedBarrier && y.blockPosition().equals(refusedFrom)) return false;
             if (home.holds(y)) {
-                return hasCaller(level, screen) || screen.calm() || screen.familyReason(y, home) != null;
+                return hasCaller(level, screen) || dares(level, home, screen) || screen.familyReason(y, home) != null;
             }
-            if (!(y.family().adult() || y.family().subadult()) || y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR)
-                return false;
+            if (!grown(y) || y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR) return false;
             var threat = y.status().reactions().threat();
             if (threat.flight().shieldsHomeFrom(threat.evidence() == null ? null : threat.evidence().id())) return false;
             return emergency() || !y.getUUID().equals(screen.owner()) || departure(level, home, RETURN_SQR).isEmpty();
@@ -598,11 +609,10 @@ public final class DenSeal {
                         return false;
                     }
                     why = "answered_call";
-                } else why = screen.calm() ? "danger_passed" : screen.familyReason(y, home);
+                } else why = dares(level, home, screen) ? "danger_passed" : screen.familyReason(y, home);
                 if (why == null) return false;
             } else {
-                if (!(y.family().adult() || y.family().subadult()) || y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR)
-                    return false;
+                if (!grown(y) || y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR) return false;
                 var threat = y.status().reactions().threat();
                 if (threat.flight().shieldsHomeFrom(fleeingFrom != null ? fleeingFrom.getUUID() : threat.evidence() == null ? null : threat.evidence().id())) return false;
                 if (fleeingFrom != null || emergency()) why = "emergency";
@@ -694,6 +704,11 @@ public final class DenSeal {
                 }
                 phase = OpeningPhase.REMOVE;
                 elapsed = 0;
+            }
+            if ("danger_passed".equals(reason) && y.status().reactions().threat().remembered() != null) {
+                GameplayLog.event(y, "home", "den barrier stays reason=danger_outside mouth={}", barrier.getBlockPos());
+                stop();
+                return false;
             }
             if (elapsed == 0 && !y.forageTrip().load().isEmpty()) forage = y.forageTrip().putDownLoad();
             if (!mouthFree()) { refuse(barrier, "mouth_busy"); return false; }

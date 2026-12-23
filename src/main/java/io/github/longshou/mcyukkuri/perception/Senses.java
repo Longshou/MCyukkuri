@@ -96,6 +96,12 @@ public final class Senses {
         return GlassSight.glassHit(body, eye, end, hit) != null ? Sight.Line.GLASS : Sight.Line.HIDDEN;
     }
 
+    /** An entity seen now when the cells matched by {@code gaps} hide nothing: a loose screen the body stands right behind. */
+    public static boolean seesPast(YukkuriEntity body, Entity target, Predicate<BlockPos> gaps) {
+        return body.level() == target.level() && inView(body, target.getBoundingBox().getCenter(), null)
+                && GlassSight.clearPast(body, target.getEyePosition(), gaps);
+    }
+
     /** The one sight test for harm done to a body: the observer sees both the victim and the one who did it (a null actor needs only the victim). */
     public static boolean sawHarm(YukkuriEntity observer, Entity victim, Entity actor) {
         return sees(observer, victim) && (actor == null || sees(observer, actor));

@@ -80,6 +80,15 @@ public final class GlassSight {
         return past.getType() == HitResult.Type.MISS || accept.test(past.getBlockPos());
     }
 
+    /** Whether nothing but the cells matched by {@code gaps} stands between the observer's eye and {@code end}. */
+    public static boolean clearPast(LivingEntity observer, Vec3 end, Predicate<BlockPos> gaps) {
+        return observer.level().clip(new ClipContext(observer.getEyePosition(), end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, observer) {
+            @Override public VoxelShape getBlockShape(BlockState block, BlockGetter world, BlockPos pos) {
+                return gaps.test(pos) ? Shapes.empty() : super.getBlockShape(block, world, pos);
+            }
+        }).getType() == HitResult.Type.MISS;
+    }
+
     /** As {@link #clearTo(LivingEntity, Vec3, BlockPos)}, but a ray that ends on {@code site} counts only within {@code slack} blocks of {@code end}
      *  (a solid box seen at the rim where it is touched, not through its body). */
     public static boolean clearTo(LivingEntity observer, Vec3 end, BlockPos site, double slack) {

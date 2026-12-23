@@ -24,6 +24,7 @@ import io.github.longshou.mcyukkuri.perception.ThreatEvidence.Fix;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.perception.VigilanceMath;
 import io.github.longshou.mcyukkuri.predator.PreyEyes;
+import io.github.longshou.mcyukkuri.settlement.DenBarrier;
 import io.github.longshou.mcyukkuri.settlement.DenSeal;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.HookRescueGoal;
@@ -205,7 +206,8 @@ public final class ThreatReaction {
         var owner = y.pet().owner();
         if (owner != null && owner.equals(p.pet().owner())) return false;
         if (p.predator().obedient() && HumanCommerce.protectedAnimal(y)) return false;   // an educated predator honours a protected pet
-        return Senses.sees(y, p);   // noticed by sight only: awake, in range and view cone, no wall between
+        // Noticed by sight only: awake, in range and view cone, no wall between but the twigs it peeps through.
+        return Senses.sees(y, p) || DenBarrier.peeks(y, p);
     }
     /** Observe a real street act, independent of the resident's appearance or attitude alone. */
     private boolean menacing(HumanNpc person) {
