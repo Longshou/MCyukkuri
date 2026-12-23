@@ -526,13 +526,14 @@ def _verify_ny_course(window, trace):
 add('non_yukkuri_course', 'body', '非油症：发作后脸不变、原地发抖与僵直交替、不进食', '非油症：发作后一张发疯脸，原地发抖和僵直交替',
     '左边的灵梦（你的宠物）不安已顶满：约一分钟后发作成非油症，不再闪「云朵眼」，脸直接变成失神眼加张大嘴的发疯脸，之后一直是这张脸。'
     '它原地发抖（只在发抖时尖叫）和僵直（静止不出声）交替，不走动。约 30 秒后：抱起它、放下、摸它、弹它、打它一下、递给它谷粒和酸奶——脸都不变，递的东西不被拿走、不演拒绝。'
-    '右边玻璃围栏里的灵梦也发作，饿着肚子；约 25 秒后在它脚边放一个苹果：它不去吃。左边木围栏里和它同住的那只平静的灵梦听到尖叫，会不安起来，但最多到「有点不安」，不会跟着崩溃。'
+    '右边玻璃围栏里的灵梦也发作，饿着肚子；约 25 秒后在它脚边放一个苹果：它不去吃。木围栏隔壁那只平静的灵梦听到尖叫，会不安起来，但最多到「有点不安」，不会跟着崩溃。'
     '日志：[mind] non-yukkuri onset；[speech] line（只在发抖时）；[interaction] … food refused … reason=non_yukkuri；[mind] heard non-yukkuri scream。',
     '约 3 分钟', [
-        # Both live in one small pen: a scream carries eight blocks, and a free witness has strolled off by the time of the onset.
-        *(box(-9, 0, z, -2, 0, z, 'minecraft:oak_fence[east=true,west=true]') for z in (-3, 4)),
-        *(box(x, 0, -2, x, 0, 3, 'minecraft:oak_fence[north=true,south=true]') for x in (-9, -2)),
-        yk('reimu', -6, 0, 'broken', label='发作的宠物', uuid=_NYC['broken'], self_control=0, lead=True),
+        # Two small pens side by side: a scream carries eight blocks, and a free witness has strolled off by the time of the onset. The
+        # fence between them keeps it from settling against the broken one, which it would then push about.
+        *(box(-10, 0, z, -2, 0, z, 'minecraft:oak_fence[east=true,west=true]') for z in (-3, 4)),
+        *(box(x, 0, -2, x, 0, 3, 'minecraft:oak_fence[north=true,south=true]') for x in (-10, -5, -2)),
+        yk('reimu', -7, 0, 'broken', label='发作的宠物', uuid=_NYC['broken'], self_control=0, lead=True),
         yk('reimu', -4, 2, 'witness', label='平静的旁观者', uuid=_NYC['witness'], self_control=70),
         *_glass_pen(10),
         yk('reimu', 10, 0, 'hungry', label='发作·饿', uuid=_NYC['hungry'], self_control=0, nutrition=30),
