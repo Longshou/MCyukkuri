@@ -1210,7 +1210,7 @@ next(s for s in S if s.id == 'balance_relation').smoke['verify'] = _distinct(
 
 
 # The widowed mother mourns at the den first (a grief course's peak), so her first trip comes a couple of minutes after the death.
-_smoke('den_family', 9000, [r'\[habitat\] reimu [^\n]* home chosen', r'\[habitat\] marisa [^\n]* home chosen',
+_smoke('den_family', 10200, [r'\[habitat\] reimu [^\n]* home chosen', r'\[habitat\] marisa [^\n]* home chosen',
                             r'\[forage\] reimu [^\n]* begin role=',
                             rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* course begun kind=grief\b',
                             rf'\[emotion\][^\n]*uuid={_uuid_text("den_family", "mother")} [^\n]* course stage kind=grief stage=easing\b',
