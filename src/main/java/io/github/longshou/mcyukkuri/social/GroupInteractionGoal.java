@@ -114,7 +114,8 @@ public final class GroupInteractionGoal {
         return !WildEvents.reserved(e) && !e.groupInteraction().defense().active() && e.isAlive()&&!e.isRemoved()&&!e.isPanicking()&&!e.isCommandPlaying()&&!e.operations().active()
                 &&!e.life().isSleeping()&&e.life().mealTicks()==0&&e.body().condition().readyForGroupPlay()
                 &&!e.dailyLife().active()&&!e.playLife().active()&&!e.family().active()&&!e.house().active()
-                &&!e.independence().active()&&!e.forageTrip().outing()&&!e.settlement().active()&&!e.settlement().duties().active();
+                &&!e.independence().active()&&!e.forageTrip().outing()&&!e.settlement().active()&&!e.settlement().duties().active()
+                &&!e.moldExile().active();
     }
     private static boolean available(YukkuriEntity e) {
         return free(e)
