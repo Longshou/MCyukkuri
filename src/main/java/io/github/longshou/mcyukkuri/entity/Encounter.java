@@ -697,6 +697,15 @@ public final class Encounter {
         if (leg < legs.size() && !retreating && leg == legs.size() - 1 && occupied(me, legs.getLast())) replace(now);
         if (leg >= legs.size()) {
             if (minor) {
+                // On beside the lane until the two are level: back on its own way sooner it meets the keeper again where the lane narrows (a
+                // doorway). With no room to go on there it waits. A goal of its own before that point is its own to reach.
+                double level = me.position().subtract(keeper.position()).dot(axis) * .5;
+                if (level > ARRIVED && (errand == null || me.position().subtract(errand).dot(axis) > level)) {
+                    Vec3 on = me.position().subtract(axis.scale(level));
+                    if (standFree(me, on)) { legs = List.of(on); leg = 0; }
+                    else { phase = Phase.WATCH; watchYaw = me.yBodyRot; }
+                    return true;
+                }
                 // The veer is done: the yielder walks on by itself; the encounter stays (no second decision for the pair) until the keeper has passed.
                 released = true;
                 yielderNav.resumed();
