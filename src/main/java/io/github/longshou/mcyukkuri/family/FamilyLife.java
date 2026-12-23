@@ -1798,9 +1798,10 @@ public final class FamilyLife {
         return b!=null&&b.kind==FamilyData.BirthKind.LIVE&&b.elapsed>=b.duration-LiveBirth.APPROACH_LEAD
                 &&!cabinBirth()&&!shoreLanding();
     }
-    /** The last ticks before a live labour are spent at the birth site: an errand now would stop the pregnancy clock and lead her catcher away. */
+    /** The last ticks before a live labour are spent at the birth site: an errand now would stop the pregnancy clock and lead her catcher away.
+     *  Where her belly has no room the clock stands still, so she is not held there. */
     private boolean awaitsTerm(FamilyData.Brood b){
-        return b.kind==FamilyData.BirthKind.LIVE&&b.elapsed>=b.duration-LiveBirth.NEST_GRACE&&deliveryGrounded();
+        return b.kind==FamilyData.BirthKind.LIVE&&b.elapsed>=b.duration-LiveBirth.NEST_GRACE&&deliveryGrounded()&&bellyRoom(b);
     }
     /** Pre-labour offer for an expectant mother to choose, walk to and wait at her birth site (pure read). */
     private Desire motherPrepOffer(){
