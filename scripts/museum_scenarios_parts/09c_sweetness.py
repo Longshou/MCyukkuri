@@ -363,7 +363,11 @@ add('sweet_edge', 'body', '甜度：崩溃前眼神发直、喃喃自语；刚�
         set_status('edge', 'mood.unease', 85), set_status('low', 'mood.unease', 70), set_status('high', 'mood.unease', 70),
         set_status('betrayed', 'mood.unease', 10)],
     env=DAY, vantage=(-3, 14), note=NEW, give=['minecraft:spyglass'],
-    late=[_pin('low'), _pin('high'), Retry(_pin('edge'), sel('edge'), tries=1, first=_SE_PIN)],
+    # The pin goes through the ribbon seven times in ten, and a frayed ribbon weighs as much as the pair's breaking points differ: both
+    # get the same frayed ribbon and the same unease after the pin, so only the self-control tells them apart.
+    late=[_pin('low'), _pin('high'), *(Retry(set_status(name, key, value), sel(name), tries=1, first=first) for name in ('low', 'high')
+                                       for key, value, first in (('accessory.damage', 1, 5), ('mood.unease', 78, 10))),
+          Retry(_pin('edge'), sel('edge'), tries=1, first=_SE_PIN)],
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (('edge', '预警带的'), ('low', '自制低的'), ('high', '自制高的'), ('betrayed', '挨打的'))],
     smoke=dict(ticks=_SE_TICKS, commands=_se_commands,
                forbid=[r'\[body\][^\n]* invariant'],
