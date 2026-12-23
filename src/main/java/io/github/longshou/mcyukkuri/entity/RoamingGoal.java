@@ -84,6 +84,8 @@ public final class RoamingGoal extends Goal {
     private Vec3 progressPosition;
     private BlockPos detour;
     private int stuckTicks, detourTicks;
+    /** The stroll stands aside for another ({@link Encounter}), which drops the route in hand: it is asked for again afterwards. */
+    private boolean gaveWay;
 
     public RoamingGoal(YukkuriEntity animal) {
         this.animal = animal;
@@ -523,7 +525,7 @@ public final class RoamingGoal extends Goal {
 
     private void depart(boolean growth) {
         active = true; result = "outbound";
-        progressPosition = animal.position(); detour = null; stuckTicks = detourTicks = 0;
+        progressPosition = animal.position(); detour = null; stuckTicks = detourTicks = 0; gaveWay = false;
         if (plaza != null) GameplayLog.event(animal, "badge", "plaza {} origin={} stand={} grade={}", browsing ? "ring_walk" : "walk",
                 origin.toShortString(), destination.toShortString(), animal.pet().humanRank());
         if (!growth && !animal.life().navigate(destination,1,false)) result = "path_failed";
@@ -589,6 +591,11 @@ public final class RoamingGoal extends Goal {
                 active = false;
             }
             return;
+        }
+        if (animal.getNavigation() instanceof YukkuriGroundNavigation nav && nav.yielding()) { gaveWay = true; return; }
+        if (gaveWay) {
+            gaveWay = false; detour = null; stuckTicks = 0;
+            if (!animal.life().navigate(destination,1,false)) result = "path_failed";
         }
         if (elapsed % 20 == 0) {
             stuckTicks = animal.position().distanceToSqr(progressPosition) < .04 ? stuckTicks + 20 : 0;
