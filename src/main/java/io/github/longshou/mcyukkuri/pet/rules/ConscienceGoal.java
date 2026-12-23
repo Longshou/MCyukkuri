@@ -291,7 +291,7 @@ public final class ConscienceGoal extends DriveGoal {
             pet.pet().discovery().beginExchange(pet, brood, APPROACH_TICKS);
         switch (style) {
             case HIDE -> {
-                memory().look(child);
+                if (child != null) memory().look(child);
                 // Join a child that already has cover. A mobile child in the open can follow a short retreat.
                 stand = childCovered() ? besideChild()
                         : CoverSearch.escapeStand(pet, owner, 6, at -> screened(at) && (childAt() == null || childAt().distanceToSqr(at) <= 36));
@@ -415,7 +415,7 @@ public final class ConscienceGoal extends DriveGoal {
             return;
         }
         if (brood != null && (style == ArcStyle.HIDE || style == ArcStyle.LIE)) {
-            if (style == ArcStyle.HIDE) memory().look(child);
+            if (style == ArcStyle.HIDE && child != null) memory().look(child);
             boolean sheltered = style == ArcStyle.HIDE && reachedCover();
             if (style == ArcStyle.HIDE && !sheltered && childCovered() && childAt().distanceToSqr(stand) > BESIDE_CHILD * BESIDE_CHILD) {
                 // She sees (or hears) that the child moved on behind its cover: she hides beside it there.
