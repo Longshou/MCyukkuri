@@ -953,7 +953,7 @@ add('rule_yard', 'town', '禁止出院子：走到院边又回头', '不准出�
     [*shed(0, -4), yk('marisa', 0, 2, 'rule_pet', lead=True, self_control=85, boldness=80),
      *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 6, 180, 20),
     smoke=dict(ticks=2600, commands=[*_rule_owner(5, 200), (2550, 'yukkuri scenario tool_operator leave')],
-               expect=[r'\[rules\][^\n]*tempted rule=no_leaving_yard', r'\[rules\][^\n]*(?:hold reaction|breach) rule=no_leaving_yard']))
+               expect=[r'\[rules\][^\n]*tempted rule=no_leaving_yard', r'\[rules\][^\n]*(?:hold reaction|breach) rule=no_leaving_yard'], forbid=[r'\[body\][^\n]* invariant\b']))
 
 
 def elopement_result(log, sid, prior_returns):
@@ -1905,7 +1905,7 @@ add('pred_pets', 'town', '饿了的宠物捕食种：受训的忍住', '饿了�
         (100, 'yukkuri scenario tool_operator enter'), (101, f'yukkuri scenario owner_at {sel("rem")} watch'),
         (110, f'execute at {sel("rem")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
         (111, f'yukkuri scenario badge_lesson_click {sel("rem")} 11'), (580, 'yukkuri scenario tool_operator leave')],
-               expect=[r'\[speech\] remilia [^\n]*line event=predator_restrain ', r'\[predator\] remilia [^\n]*order accepted; player=\S+ order=PEACEFUL']),
+               expect=[r'\[speech\] remilia [^\n]*line event=predator_restrain ', r'\[predator\] remilia [^\n]*order accepted; player=\S+ order=PEACEFUL'], forbid=[r'\[body\][^\n]* invariant\b']),
     reads=[('读受训捕食者', f'yukkuri status {sel("rem")} raw'), ('读未训捕食者', f'yukkuri status {sel("fla")} raw')])
 
 add('transport', 'town', '装篮运输：三种容量', '装篮运输：三种容量',
@@ -1969,7 +1969,7 @@ add('swaddle_worn', 'town', '八款布襁褓穿上并排，可亲手包', '八�
         (40, f'item replace entity {OPERATOR} weapon.mainhand with mcyukkuri:swaddle_cloth[minecraft:custom_data={{SwaddleStyle:"tiger"}}]'),
         (41, f'yukkuri scenario exam_counter open {sel("swaddle_bare")}'), (100, f'yukkuri scenario care_click {sel("swaddle_bare")} unwrap'),
         (180, 'yukkuri scenario tool_operator leave')],
-               expect=[r'\[interaction\] reimu [^\n]*swaddle on player=\S+ style=tiger', r'\[interaction\] reimu [^\n]*swaddle off reason=owner player=\S+ style=tiger']))
+               expect=[r'\[interaction\] reimu [^\n]*swaddle on player=\S+ style=tiger', r'\[interaction\] reimu [^\n]*swaddle off reason=owner player=\S+ style=tiger'], forbid=[r'\[body\][^\n]* invariant\b']))
 
 def lead_walk_check(window):
     """The refused lead is tried once; the owner's pet hops, is alarmed and relieved in order;
