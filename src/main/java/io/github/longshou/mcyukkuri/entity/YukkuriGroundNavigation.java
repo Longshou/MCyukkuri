@@ -1065,12 +1065,14 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         final boolean person;
         /** This body's awe of the person, or its eagerness to clear a peer's line. */
         final double deference;
-        boolean stepped, done;
+        /** The walker's way at the ask (a unit vector), and whether it has since gone by the place this body stood in. */
+        final Vec3 heading;
+        boolean stepped, done, passed;
         Vec3 last;
         double maxStep;
 
         Yield(UUID walker, Vec3 start, Vec3 stand, long began, int notice, int limit, double pace, boolean mayInterruptWalk,
-              boolean person, double deference) {
+              boolean person, double deference, Vec3 heading) {
             this.walker = walker;
             this.start = start;
             this.stand = stand;
@@ -1081,6 +1083,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             this.mayInterruptWalk = mayInterruptWalk;
             this.person = person;
             this.deference = deference;
+            this.heading = heading;
             this.done = stand == null;
         }
     }
@@ -1089,7 +1092,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** Whether this body is stepping aside for {@code walker} now, as it was asked. */
     boolean makingRoomFor(YukkuriEntity walker) { return passage != null && !passage.done && passage.walker.equals(walker.getUUID()); }
     /** Whether this body has stepped aside for {@code walker}, which has not gone on yet. */
-    boolean madeRoomFor(YukkuriEntity walker) { return passage != null && passage.done && passage.stepped && passage.walker.equals(walker.getUUID()); }
+    boolean madeRoomFor(YukkuriEntity walker) { return passage != null && passage.done && passage.stepped && !passage.passed && passage.walker.equals(walker.getUUID()); }
 
     /** The server player moves via packets. Sample actual positions instead of using server velocity. */
     public static void playerPassage(PlayerTickEvent.Post event) {
@@ -1242,14 +1245,14 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         // A hurt or heavy body walks its step slower than a peer's quick step; the cap ends only a step that cannot finish.
         int limit = YIELD_LIMIT;
         if (person && stand != null) limit = (int)Math.ceil(notice + turn + 2 * stand.distanceTo(start) / stepPace) + 20;
-        nav.passage = new Yield(walker.getUUID(), start, stand, blocker.level().getGameTime(), notice, limit, stepPace, mayInterruptWalk, person, deference);
+        nav.passage = new Yield(walker.getUUID(), start, stand, blocker.level().getGameTime(), notice, limit, stepPace, mayInterruptWalk, person, deference, heading);
         return stand != null;
     }
 
     /** A person was noticed but does not awe this body (or the pet chose not to obey): no step, and the pass is remembered. */
     private static void refuse(YukkuriGroundNavigation nav, YukkuriEntity body, Entity walker, double deference,
                                String cause, RulesMath.Choice choice) {
-        nav.passage = new Yield(walker.getUUID(), body.position(), null, body.level().getGameTime(), 0, YIELD_LIMIT, 0, false, true, deference);
+        nav.passage = new Yield(walker.getUUID(), body.position(), null, body.level().getGameTime(), 0, YIELD_LIMIT, 0, false, true, deference, Vec3.ZERO);
         GameplayLog.event(body, "move", "action=give_way_refused walker={} walker_type={} beat=refused face=none line=none cause={} choice={} deference={}",
                 walker.getUUID(), walker.getType(), cause, choice == null ? "none" : choice, deference);
     }
@@ -1262,6 +1265,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             passage = null;
             return;
         }
+        if (walker.position().subtract(passage.start).dot(passage.heading)
+                > Passage.halfWidth(body, passage.heading) + Passage.halfWidth(walker, passage.heading)) passage.passed = true;
         if (passage.done) return;
         long elapsed = level.getGameTime() - passage.began;
         // A person's step is this drive's own ordinary walk, so the idle check (meant for a body that has started its own

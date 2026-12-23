@@ -43,6 +43,7 @@ import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
+import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -121,6 +122,8 @@ public final class Cannibalism extends DriveGoal {
     private Vec3 smellAt;
     /** Where it stands at the body it goes to ({@link #bodyStand()}). */
     private Vec3 bodyStand;
+    /** The places at the body it could not get to while it went for it: not tried again. */
+    private final List<Vec3> blockedStands = new ArrayList<>();
     private int elapsed, biteClock, bites, scanWait, smellWait;
     /** Ticks still to look at a refused body before walking out of its smell (AVOID only; the body is {@link #body}). */
     private int glance;
@@ -220,7 +223,8 @@ public final class Cannibalism extends DriveGoal {
         return bodyStand;
     }
     private boolean freeAtBody(Vec3 at) {
-        return at.distanceToSqr(bodyCentre()) <= bodyReachSq() && !Encounter.occupied(entity, at) && !walkRefused(at);
+        return at.distanceToSqr(bodyCentre()) <= bodyReachSq() && !Encounter.occupied(entity, at) && !walkRefused(at)
+                && blockedStands.stream().noneMatch(b -> b.distanceToSqr(at) < Walk.STAND_ARRIVED * Walk.STAND_ARRIVED);
     }
     private boolean walkRefused(Vec3 target) {
         return entity.getNavigation() instanceof YukkuriGroundNavigation g && g.refuses(target);
@@ -232,8 +236,8 @@ public final class Cannibalism extends DriveGoal {
         var move = stand == null ? SurfaceApproach.Result.BLOCKED : SurfaceApproach.walkResult(entity, stand, null, speed);
         if (move == SurfaceApproach.Result.ARRIVED) return true;
         if (move == SurfaceApproach.Result.BLOCKED) {
-            bodyStand = null; // on to a side it can still get to from here
-            if (stand == null || stand.equals(bodyStand())) {
+            if (stand != null) blockedStands.add(stand);
+            if (bodyStand() == null) { // no other side it can still get to from here
                 lastReason = stand == null ? "no_free_side" : "approach_blocked";
                 failed = true;
             }
@@ -1447,7 +1451,7 @@ public final class Cannibalism extends DriveGoal {
         preyEvidence.clear();
         guardTravel.stop();
         huntTravel.stop();
-        guardFlank = null; chasedAt = null; bodyStand = null; smellAt = null;
+        guardFlank = null; chasedAt = null; bodyStand = null; blockedStands.clear(); smellAt = null;
         mode = Mode.NONE; body = null; guardDrop = null; prey = null; eater = null; away = null; avoiding = null; glance = 0; witnessTicks = 0; half = null; refuseEnd = null;
         if (wasRunning) {
             EcologyMovement.halt(entity);

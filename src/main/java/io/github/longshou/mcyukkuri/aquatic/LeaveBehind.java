@@ -212,7 +212,7 @@ final class LeaveBehind implements Intent {
         var memo = MEMOS.get(parent);
         if (memo == null) return;
         if (!steady || !(((ServerLevel) parent.level()).getEntity(memo.child) instanceof YukkuriEntity child)
-                || !(memo.ordered && DrivenOut.intercessionActive(parent, child))
+                || !(memo.ordered && seesPleader(parent, child))
                 && (parent.distanceTo(child) > SIGHT || !Senses.sees(parent, child))) return;
         if (memo.ordered) {
             if (child.drivenOut().phase() == DrivenOut.Phase.NONE || child.isInWaterOrBubble() || child.species().catchingBreath()) return;
@@ -335,6 +335,12 @@ final class LeaveBehind implements Intent {
                 child.getUUID(), memo.verdict, child.isInWaterOrBubble());
     }
 
+    /** Whether she sees a sibling standing up for the child, on its way to her or before her. */
+    private static boolean seesPleader(YukkuriEntity parent, YukkuriEntity child) {
+        var sibling = DrivenOut.intercedingSibling(parent, child);
+        return sibling != null && Senses.sees(parent, sibling);
+    }
+
     /** Hand off on the outgoing beat's last tick so a background course cannot flash between two sad poses. */
     private static void sustainGrief(YukkuriEntity parent) {
         if (parent.isPanicking() || parent.life().isSleeping()) return;
@@ -370,7 +376,7 @@ final class LeaveBehind implements Intent {
             return !child.isAlive() || !parent.getUUID().equals(child.drivenOut().driver())
                     || child.drivenOut().phase() == DrivenOut.Phase.NONE
                     || !child.drivenOut().holding() && child.drivenOut().phase() != DrivenOut.Phase.WAITING
-                            && !DrivenOut.intercessionActive(parent, child)
+                            && !seesPleader(parent, child)
                             && (parent.distanceTo(child) > SIGHT || !parent.hasLineOfSight(child));
         }
         @Override public List<Method> methods() { return List.of(Plan.of("watch_leave", this::derive)); }

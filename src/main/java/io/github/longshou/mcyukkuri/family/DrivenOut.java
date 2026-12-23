@@ -238,12 +238,14 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         stepInFallbackReason = null;
     }
 
-    /** Whether this sibling is actively stepping in, holding its plea, or yielding aside after the parent's answer for {@code (parent, child)}. */
+    /** Whether this sibling is actively stepping in, holding its plea, or yielding aside after the parent's answer for {@code (parent, child)}.
+     *  A walk in that was halted for a breath goes on after it; one halted for good (panic, sleep, a need of its own) holds nobody up. */
     public boolean isIntercedingFor(YukkuriEntity parent, YukkuriEntity child) {
-        return phase == Phase.NONE && (stepIn == StepIn.WALKING || stepIn == StepIn.PLEADING || stepIn == StepIn.STEP_ASIDE)
+        return phase == Phase.NONE && watchAvailable()
+                && (stepIn == StepIn.WALKING && (committed() || entity.species().catchingBreath()) || stepIn == StepIn.PLEADING || stepIn == StepIn.STEP_ASIDE)
                 && parent != null && child != null
                 && parent.getUUID().equals(watchParent) && child.getUUID().equals(watchChild)
-                && entity.isAlive() && !entity.isInWaterOrBubble() && !entity.isPassenger() && !child.drivenOut().turned();
+                && !entity.isPassenger() && !child.drivenOut().turned();
     }
 
     /** Whether this sibling has reached the parent, spoken its plea and held it long enough for the parent to answer. */
