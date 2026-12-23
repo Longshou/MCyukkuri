@@ -74,6 +74,7 @@ public final class HouseLife implements EcologyRoutine {
     private UUID nestIdentity;
     private HouseholdEcology.Den den;
     private SupplyPileBlockEntity supplyTarget;
+    private final ItemContact.Stand itemStand = new ItemContact.Stand();
     /** A real food item lying on the floor that a hungry resident walks to and nibbles (one item per bite). */
     private ItemEntity foodTarget;
     private int wait, ticks, careWait, sleepTicks, startledTicks, lostTicks;
@@ -543,7 +544,7 @@ public final class HouseLife implements EcologyRoutine {
         return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(supplyTarget.getBlockPos());
     }
     private ItemStack takeSource() { return supplyTarget.takeOne(); }
-    private void clearSource() { supplyTarget = null; foodTarget = null; }
+    private void clearSource() { supplyTarget = null; foodTarget = null; itemStand.clear(); }
     /** The best real food portion within the hunger-driven reach: plain food only (no grass or droppings), taste first, then nearness. */
     private void findFood() {
         clearSource();
@@ -1131,7 +1132,9 @@ public final class HouseLife implements EcologyRoutine {
     }
     private void approachSource(Vec3 point) {
         // Far away route to the actual block; close in, aim the mouth at the item with the shared contact rule.
-        route(entity.distanceToSqr(point) < 2.25 ? ItemContact.approach(entity, point) : point, .8);
+        if (entity.distanceToSqr(point) >= 2.25) { route(point, .8); return; }
+        var stand = itemStand.by(entity, point);
+        route(stand != null ? stand : ItemContact.approach(entity, point), .8);
     }
     /** Pickup requires physical mouth contact, evaluated after the resident has turned towards the pile. */
     private boolean mouthTouchesSource() { return ItemContact.reaches(entity, sourcePosition().add(0, .05, 0), .10); }

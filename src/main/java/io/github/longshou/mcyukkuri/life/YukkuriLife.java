@@ -182,6 +182,7 @@ public final class YukkuriLife {
     private boolean outingRest;
     private Task task = Task.NONE;
     private ItemEntity targetFood;
+    private final ItemContact.Stand itemStand = new ItemContact.Stand();
     private Entity foodGlassTarget;
     private Vec3 foodGlassStand;
     private BlockPos foodGlassPane;
@@ -3248,6 +3249,7 @@ public final class YukkuriLife {
         targetBlock = bowl;
         useBowlNicely = bowl != null && followsRule(Ability.FOOD_GUARD);
         targetFood = useBowlNicely && entity.pet().isPet() ? null : food;
+        itemStand.clear();
         bowlStand = null;
         bowlBiteTicks = 0;
         resetDishGuardState();
@@ -3369,7 +3371,9 @@ public final class YukkuriLife {
                 }
             } else {
                 Vec3 source = targetFood.position();
-                approachFood(source, ItemContact.approach(entity, source), source);
+                // A stand a way leads to, held while the food lies still; none right now (mid-step, on a brink) leaves the plain one.
+                var stand = itemStand.by(entity, source);
+                approachFood(source, stand != null ? stand : ItemContact.approach(entity, source), source);
             }
         } else if (targetBlock != null && !avoidsField(targetBlock)
                 && level().getBlockEntity(targetBlock) instanceof CareBlockEntity bowl
