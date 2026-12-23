@@ -547,7 +547,10 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         if (sick) {
             if (exile.stage == Stage.WITHDREW || exile.stage == Stage.AWAY && entity.mind().feeling().stricken()) return false;
             if (exile.stage == Stage.AWAITING_REPLY) return beginTask(Task.APPEAL, address);
-            if (exile.stage == Stage.WITHDRAWING) return beginTask(Task.LEAVE, address);
+            if (exile.stage == Stage.WITHDRAWING) {
+                peer = driver();
+                return beginTask(Task.LEAVE, address);
+            }
         }
         if (!level().hasChunkAt(address.range().pos())) return false;
         if (!sick && (address.colony() ? reunionPeer() != null : !denStillPresent(address))) return false;
@@ -670,7 +673,14 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             case SIGHT -> act(this::startle, Beat.ANSWER, NOTICE);
             case ANSWER -> act(() -> answer(subject), !current.driving ? Beat.WATCH : current.harsh && current.verdict != Verdict.DRIVE_TEARFUL
                     ? Beat.SCORN : Beat.DRIVE, current.harsh ? SCORN_AFTER : WATCH_HOLD);
-            case SCORN -> act(this::scorn, Beat.DRIVE, 0);
+            case SCORN -> {
+                if (current.verdict == null) act(this::scorn, Beat.DRIVE, 0);
+                // A cold parent says nothing more: it waits for its own warning to end, not for a turn to speak.
+                else if (level().getGameTime() >= entity.speechEnd()) {
+                    scorn();
+                    current.beat = Beat.DRIVE;
+                }
+            }
             default -> { again(current, KEPT_REST); end(); }
         }
     }
@@ -975,10 +985,9 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
                     y -> y != entity && y.isAlive() && y.moldExile().answering(entity)).isEmpty()) exile.replyTicks--;
             return;
         }
+        // Going is offered anew, as urgent as the first time: as part of the plea a housemate's nuzzle would come before it.
         exile.stage = Stage.WITHDRAWING;
-        peer = driver();
-        SurfaceApproach.stopWalking(entity);
-        beginTask(Task.LEAVE, home);
+        end();
     }
 
     private boolean pleadToReturn() {
