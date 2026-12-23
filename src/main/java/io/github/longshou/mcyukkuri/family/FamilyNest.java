@@ -155,12 +155,16 @@ public final class FamilyNest {
         var home=e.habitat().shelter();
         return home!=null&&bed.equals(home.bed(e.getUUID()))?Vec3.atBottomCenterOf(bed).add(home.restOffset(e.getUUID())):Vec3.atBottomCenterOf(bed);
     }
-    /** Another place in the bed this body shares, planned round those in it now ({@link NestResting#reseat}); false when there is none.
-     *  One that squeezes in does not mind shutting others off from theirs. */
-    public static boolean reseat(YukkuriEntity e,BlockPos bed,boolean squeeze){
+    /** Another place in the bed this body shares, planned round those in it now ({@link NestResting#reseat}); false when there is none. */
+    public static boolean reseat(YukkuriEntity e,BlockPos bed,NestLayout.Fit fit){
         if(!shared(e,bed))return false;
         var c=care(e);
-        return c!=null?c.reseat(e,squeeze):e.habitat().shelter().reseat(e,squeeze);
+        return c!=null?c.reseat(e,fit):e.habitat().shelter().reseat(e,fit);
+    }
+    /** One that falls asleep in the hollow of its shared bed, off its own place, has its place there from now on. */
+    public static void lieDown(YukkuriEntity e){
+        var bed=e.life().homeStand();
+        if(bed!=null&&shared(e,bed)&&bedOccupancy(e,bed)==Occupancy.INSIDE_SUPPORTED&&!atPlace(e,bed))reseat(e,bed,NestLayout.Fit.HERE);
     }
     /** Feet fully inside the assigned large bed, not on its rim or entrance shoulders (one rule for every nest arrival). */
     public static boolean onLargeFloor(YukkuriEntity e){

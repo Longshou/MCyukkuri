@@ -71,7 +71,7 @@ public final class NestResting {
      * New places for the residents of this bed, whose places now are {@code places}, when {@code e} is held up on the way to its own
      * ({@link NestLayout#reseat}); null when there is no other for it. {@code first}: a body already in the hollow comes before one that is not.
      */
-    public static Map<UUID,Place> reseat(YukkuriEntity e,Bed bed,Vec3 centre,Map<UUID,Place> places,Function<YukkuriEntity,BedContainer> hollow,boolean squeeze,boolean first){
+    public static Map<UUID,Place> reseat(YukkuriEntity e,Bed bed,Vec3 centre,Map<UUID,Place> places,Function<YukkuriEntity,BedContainer> hollow,NestLayout.Fit fit,boolean first){
         var level=(ServerLevel)e.level();
         Map<UUID,Place> lying=new LinkedHashMap<>(),standing=new LinkedHashMap<>();
         var hollows=new HashMap<UUID,BedContainer>();
@@ -88,7 +88,7 @@ public final class NestResting {
             else if(takes.test(id,at))lying.put(id,at);
             else standing.put(id,at);
         }
-        var plan=NestLayout.reseat(e.getUUID(),at(e,centre),bed.levelHalf(),places,lying,standing,takes,squeeze,
+        var plan=NestLayout.reseat(e.getUUID(),at(e,centre),bed.levelHalf(),places,lying,standing,takes,fit,
                 first&&Occupancy.of(e,hollows.get(e.getUUID()))!=Occupancy.OUTSIDE,SurfaceApproach.ARRIVAL);
         if(plan!=null)plan.keySet().removeIf(id->!id.equals(e.getUUID())&&!places.containsKey(id));
         return plan;

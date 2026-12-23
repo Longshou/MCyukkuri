@@ -44,7 +44,7 @@ class NestLayoutTest {
     private static NestLayout.Place body(double scale,double x,double z){return new NestLayout.Place(x,z,(float)(.8*scale),.6875*scale);}
 
     private Map<UUID,NestLayout.Place> reseat(int member,NestLayout.Place at,Map<UUID,NestLayout.Place> lying,Map<UUID,NestLayout.Place> standing,boolean squeeze){
-        var plan=NestLayout.reseat(new UUID(0,member),at,HALF,occupants,lying,standing,(id,p)->takes(p),squeeze,squeeze,ARRIVAL);
+        var plan=NestLayout.reseat(new UUID(0,member),at,HALF,occupants,lying,standing,(id,p)->takes(p),squeeze?NestLayout.Fit.SQUEEZE:NestLayout.Fit.CONSIDERATE,squeeze,ARRIVAL);
         if(plan!=null)for(var a:plan.entrySet())for(var b:plan.entrySet())if(!a.getKey().equals(b.getKey()))
             assertTrue(a.getValue().gap(b.getValue())>=2*ARRIVAL,a+" "+b);
         return plan;

@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 final class SeatWalk {
     /** Ticks between two looks for a way back to a bed given up. */
     private static final int RECHECK = 20;
-    private static final double SAME_SQ = .0625, TOUCH = .35;
+    private static final double SAME_SQ = .0625, TOUCH = .02;
 
     private record Peer(Vec3 at, boolean asleep) {}
     private record GivenUp(BlockPos bed, Vec3 place, Vec3 from, Map<Integer, Peer> peers) {}
@@ -35,53 +35,53 @@ final class SeatWalk {
     /** Call every tick the walk is issued; true once the body is held on it and nothing it can do helps, which gives it up. */
     boolean held(BlockPos bed, Vec3 place) {
         if (gaveUp(bed) && givenUp.place != null && place.distanceToSqr(givenUp.place) <= SAME_SQ) givenUp = null; // it walks there again
-        if (!watch.stalled(body) || !gaveUpOn(bed, place, "held")) return false;
+        if (!watch.stalled(body) || !gaveUpOn(bed, place, null)) return false;
         watch.restart();
         return true;
     }
 
-    /** The walk found its way shut: true when nothing the body can do helps, which gives it up. */
-    boolean gaveUpOn(BlockPos bed, Vec3 place, String reason) {
+    /** The walk is held up, or has no route for {@code noRoute}: true when nothing the body can do helps, which gives it up. */
+    boolean gaveUpOn(BlockPos bed, Vec3 place, String noRoute) {
         long now = body.level().getGameTime();
         if (now - triedAt >= StepWatch.TICKS) {
             triedAt = now;
-            helped = otherwise(bed, place);
+            helped = otherwise(bed, place, noRoute != null);
         }
         if (helped) return false;
-        giveUp(bed, place, reason);
+        giveUp(bed, place, noRoute != null ? noRoute : "held");
         return true;
     }
 
     /** What a body held up at its bed does before it gives up. */
-    private boolean otherwise(BlockPos bed, Vec3 place) {
-        if (reseat(bed, place, false)) return true;
+    private boolean otherwise(BlockPos bed, Vec3 place, boolean noRoute) {
         var inWay = inWay(place);
-        if (inWay == null || inWay.life().isSleeping()) return reseat(bed, place, true);
+        // Nobody lies or stands on its way: it walks on.
+        if (inWay == null && !noRoute || reseat(bed, place, NestLayout.Fit.CONSIDERATE)) return true;
+        if (inWay == null || inWay.life().isSleeping()) return reseat(bed, place, NestLayout.Fit.SQUEEZE);
         // One that is up is waited for: it will lie down or walk on, and the caller's own patience ends the walk.
         if (inWay.getNavigation().isDone()) Encounter.makeRoom(inWay, body, place, inWay.position().subtract(body.position()), at -> true);
         return true;
     }
 
-    private boolean reseat(BlockPos bed, Vec3 place, boolean squeeze) {
-        if (!FamilyNest.reseat(body, bed, squeeze)) return false;
-        GameplayLog.event(body, "home", "bed place changed reason=held bed={} squeeze={} from={} to={} at={}", bed, squeeze, GameplayLog.at(place),
+    private boolean reseat(BlockPos bed, Vec3 place, NestLayout.Fit fit) {
+        if (!FamilyNest.reseat(body, bed, fit)) return false;
+        GameplayLog.event(body, "home", "bed place changed reason=held bed={} fit={} from={} to={} at={}", bed, fit, GameplayLog.at(place),
                 GameplayLog.at(FamilyNest.restPosition(body, bed)), GameplayLog.at(body.position()));
         return true;
     }
 
-    /** The first body on the straight way to the place, one it already touches there included; a sleeper before one that is up. */
+    /** The first body on the straight way to the place and on the place itself; a sleeper before one that is up. */
     private YukkuriEntity inWay(Vec3 place) {
         var way = place.subtract(body.position()).multiply(1, 0, 1);
-        var box = body.getBoundingBox();
+        var box = body.getBoundingBox().inflate(TOUCH, 0, TOUCH);
+        int steps = Math.max(1, (int) Math.ceil(way.length() * 8));
         YukkuriEntity first = null;
-        double nearest = Double.POSITIVE_INFINITY;
+        int nearest = steps + 1;
         for (var other : near(TOUCH + way.length())) {
             if (other.position().subtract(body.position()).dot(way) <= 0) continue;
-            var there = other.getBoundingBox();
-            double at = there.inflate(TOUCH, 0, TOUCH).intersects(box) ? 0 : Double.POSITIVE_INFINITY;
-            for (int i = 1, steps = (int) Math.ceil(way.length() * 8); at > i && i <= steps; i++)
-                if (there.intersects(box.move(way.scale((double) i / steps)))) at = i;
-            if (at < nearest || at == nearest && at < Double.POSITIVE_INFINITY && other.life().isSleeping()) {
+            int at = 1;
+            while (at <= steps && !other.getBoundingBox().intersects(box.move(way.scale((double) at / steps)))) at++;
+            if (at < nearest || at == nearest && first != null && other.life().isSleeping()) {
                 nearest = at;
                 first = other;
             }

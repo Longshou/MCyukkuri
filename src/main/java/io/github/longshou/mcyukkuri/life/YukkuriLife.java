@@ -2391,7 +2391,10 @@ public final class YukkuriLife {
                 if (temperature.hasTemporarySleepSite() && !temperature.canSleepAtRefuge()) { stopGoal(); break; }
                 if(level().isRainingAt(entity.blockPosition())){doses.clearDrugSleep();stopGoal();homeWait=0;break;}
                 entity.getNavigation().stop(); sleepTicks++;
-                if (sleepTicks == 1) entity.speak("sleep");
+                if (sleepTicks == 1) {
+                    FamilyNest.lieDown(entity);
+                    entity.speak("sleep");
+                }
                 entity.keepsake().onSleepTick(sleepTicks, wakeAt > 0);
                 boolean drugged = drugSleep() > 0;
                 if(drugged){doses.tickDrugSleep();sleepTicks=Math.min(sleepTicks,600);}
@@ -3483,8 +3486,8 @@ public final class YukkuriLife {
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getBlockPos().equals(pos)
                 || entity.blockPosition().distManhattan(pos) <= 1;
     }
-    /** A dependent of a shared bed that has given up the walk to its own seat, itself ({@link SeatWalk}) or by its navigation
-     *  ({@link YukkuriGroundNavigation#refuses}): HOME lets it rest where it stands and SLEEP keeps it there, until the others move. */
+    /** Whether the walk to its own place in this bed is given up, by the body ({@link SeatWalk}) or by its navigation
+     *  ({@link YukkuriGroundNavigation#refuses}): inside the hollow it then rests where it stands. */
     private boolean seatWalkRefused(BlockPos bed) {
         var place = FamilyNest.restPosition(entity, bed);
         return place != null && (seat.refused(bed, place)

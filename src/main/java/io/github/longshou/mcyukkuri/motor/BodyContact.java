@@ -32,7 +32,7 @@ public final class BodyContact {
     private long lastRecoil = Long.MIN_VALUE;
     /** The gait's own stride, kept across a contact-clipped move so the body does not restart from a standstill at its neighbour's heels. */
     private Vec3 pressedStride;
-    private long pressedTick = Long.MIN_VALUE;
+    private long pressedTick = Long.MIN_VALUE, turnTick = Long.MIN_VALUE;
     private AABB lastBox, queryBox;
     private double lastReach, lastHeight;
 
@@ -110,6 +110,7 @@ public final class BodyContact {
             for (int i = 0; i < scan.neighbours.size(); i++) {
                 if (scan.neighbours.get(i) instanceof YukkuriEntity peer && body.bedTurn(bed, distance, peer) == Turn.WAIT && !sharesStand(peer)) {
                     motion = new Vec3(0, motion.y, 0);
+                    turnTick = body.level().getGameTime();
                     break;
                 }
             }
@@ -157,6 +158,9 @@ public final class BodyContact {
 
     /** True while a shove's coast is still carrying the body: its travel is contact, not the body's own walk. */
     public boolean recoiling() { return lastRecoil != Long.MIN_VALUE; }
+
+    /** True while the body stands still at a bed to let a nest-mate nearer its own place go first. */
+    public boolean awaitsTurn(long tick) { return turnTick >= tick - 2; }
 
     /** True when this tick's ground step was shifted by a neighbour instead of being the body's own motion. */
     public boolean pushedThisTick(long tick) { return pressedTick == tick; }

@@ -78,15 +78,18 @@ public final class NestLayout {
     /** Other places tried for a body held up at its bed; the nearest nearly always serves. */
     private static final int RESEAT_TRIES = 24;
 
+    /** How a body takes another place: one that leaves every standing nest-mate a way to its own, any it can get to, or the spot it lies on. */
+    public enum Fit { CONSIDERATE, SQUEEZE, HERE }
+
     /**
      * New places for a bed where {@code id}, now standing at {@code at}, is held up on the way to its own: it takes the nearest spot that
      * clears the bodies there now and that it can walk straight to, and the places of the others are planned round it. Those {@code lying}
-     * keep the spot they lie on; those {@code standing} are only in the way for now, and it leaves each of them a way straight to its place.
-     * One that has to {@code squeeze} in does not mind the ways of others, and with {@code first} it takes the nearest spot even when that
-     * leaves somebody without a place. Null when it finds no spot.
+     * keep the spot they lie on; those {@code standing} are only in the way for now. With {@code first}, one that is not {@link Fit#CONSIDERATE}
+     * takes its spot even when that leaves somebody without a place. Null when it finds no spot.
      */
     static Map<UUID,Place> reseat(UUID id, Place at, double half, Map<UUID,Place> places, Map<UUID,Place> lying, Map<UUID,Place> standing,
-                                  BiPredicate<UUID,Place> supported, boolean squeeze, boolean first, double arrival) {
+                                  BiPredicate<UUID,Place> supported, Fit fit, boolean first, double arrival) {
+        if (fit == Fit.HERE) return around(id, at, half, places, lying, Map.of(), supported, first, arrival);
         double limit = half - at.width * .5 - arrival;
         if (limit < 0) return null;
         var spots = new ArrayList<Place>();
@@ -99,12 +102,12 @@ public final class NestLayout {
         for (var spot : spots) {
             if (!free(id, spot, lying, arrival) || !free(id, spot, standing, arrival)
                     || !straight(at, spot, lying.values()) || !straight(at, spot, standing.values()) || !supported.test(id, spot)) continue;
-            var plan = around(id, spot, half, places, lying, squeeze ? Map.of() : standing, supported, false, arrival);
+            var plan = around(id, spot, half, places, lying, fit == Fit.SQUEEZE ? Map.of() : standing, supported, false, arrival);
             if (plan != null) return plan;
             if (nearest == null) nearest = spot;
             if (++tries >= RESEAT_TRIES) break;
         }
-        return squeeze && first && nearest != null ? around(id, nearest, half, places, lying, Map.of(), supported, true, arrival) : null;
+        return fit == Fit.SQUEEZE && first && nearest != null ? around(id, nearest, half, places, lying, Map.of(), supported, true, arrival) : null;
     }
 
     private static Map<UUID,Place> around(UUID id, Place spot, double half, Map<UUID,Place> places, Map<UUID,Place> lying, Map<UUID,Place> standing,
