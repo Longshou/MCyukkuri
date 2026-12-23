@@ -60,9 +60,10 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
     private static final int WATCH_CAP = BUDGET;
     /** The range it is driven out of (blocks round where she stood), the sight it counts as gone from, and the distance that is gone anyway. */
     private static final int RANGE = 7, GONE_NEAR = 8, GONE_FAR = 16, SIBLING_SIGHT = 12, SAY_PRIORITY = 4;
-    /** Finite budgets (ticks) for a sibling stepping in: walking to the stand, holding its plea for the parent to hear,
-     *  waiting for the parent's answer, and reacting/stepping aside afterwards. Every step falls back cleanly when its budget runs out. */
-    private static final int STEPIN_WALK_CAP = 200, PLEA_HEAR_TICKS = 35, STEPIN_PLEA_CAP = 300, STEPIN_ASIDE_CAP = 80;
+    /** Finite budgets (ticks) for a sibling that has stepped in: holding its plea for the parent to hear, waiting for the parent's answer,
+     *  and reacting/stepping aside afterwards. Every step falls back cleanly when its budget runs out; the walk up to them, however far
+     *  the sibling stood, ends by itself when it gets no nearer. */
+    private static final int PLEA_HEAR_TICKS = 35, STEPIN_PLEA_CAP = 300, STEPIN_ASIDE_CAP = 80;
     /** Read-only public cue emitted by a child when its departure finishes and the tie is cut. */
     public record DepartedCue(UUID parent, UUID child, long at) {}
     /** Ticks a finished departure cue stays readable for nearby watching siblings. */
@@ -501,7 +502,6 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         stepIn = StepIn.WALKING;
         watchFace = "teary_frown";
         stepInStartedAt = now;
-        stepInDeadline = now + STEPIN_WALK_CAP;
         pleaSpokenAt = pleaTurnExpiresAt = 0;
         stepInArrived = stepInRetargeted = stepInAfterDone = stepInAsideMoved = false;
         stepInFallbackReason = null;
@@ -650,11 +650,9 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
             if (child.isInWaterOrBubble() || child.species().catchingBreath() || !parent.onGround()) {
                 SurfaceApproach.stopWalking(entity);
                 entity.getLookControl().setLookAt(parent, 30, 30);
-                if (stepInAction == null) stepInDeadline = now + STEPIN_WALK_CAP;
                 if (watchFace != null) entity.showReaction(watchFace, "", FaceRules.Tier.MEDIUM);
                 return;
             }
-            if (now > stepInDeadline) { endStepIn("walk_timeout"); return; }
             if (stepInArrived) {
                 stepInArrived = false;
                 if (ContactGeometry.inMouthReach(parent, entity)) enterPleading(parent, now);

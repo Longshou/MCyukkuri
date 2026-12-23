@@ -61,8 +61,6 @@ public final class Departure {
 
     /** Ticks it keeps walking beyond the range once a caller extends it; ticks a turned-away pleader still stands after a rebuff. */
     private static final int EXIT_CLEARANCE = 1, REBUFF_HOLD = 30, APPROACH_AFTER = 10, REBUFF_WAIT = 40;
-    /** Maximum window (ticks) a driven child delays turning while a bold sibling steps in, pleads, and yields (a plea, never a veto). */
-    private static final long INTERCEDE_WINDOW = 360;
     /** Total deadline window (ticks) for a pleader closing in on its driver (60 s: the 16 blocks she watches it from). */
     private static final long APPROACH_WINDOW = 1200;
     /** The temper a shove adds (a pleader with boldness 45 and self-control 70 sits at .23 and flares at .5; one with boldness 30 never does). */
@@ -87,7 +85,7 @@ public final class Departure {
     private final Deque<Vec3> exits = new ArrayDeque<>();
     private Vec3 surveyedAt;
     private int ticks, extra, shockTicks, answerTicks, lookBacks, lookBackTicks, atDriver, turnedAt = -TURN_SHOW;
-    private long turnExpiresAt, intercedeUntil, approachDeadline, walkDeadline;
+    private long turnExpiresAt, approachDeadline, walkDeadline;
     private boolean resists, pleads, turned, rebuffed, listened, muttered, approachGaveUp;
     private Answer answer;
     private String failure = "";
@@ -102,7 +100,7 @@ public final class Departure {
         var t = entity.life().personality().temperament();
         ticks = extra = lookBackTicks = atDriver = 0;
         forgetExits();
-        turnExpiresAt = intercedeUntil = approachDeadline = walkDeadline = 0;
+        turnExpiresAt = approachDeadline = walkDeadline = 0;
         approachWalk.stop();
         retreatWalk.stop();
         turned = rebuffed = listened = muttered = approachGaveUp = false;
@@ -133,7 +131,7 @@ public final class Departure {
         this.terms = terms;
         ticks = turned ? answerTicks : 0;
         turnedAt = -TURN_SHOW;
-        turnExpiresAt = intercedeUntil = approachDeadline = walkDeadline = 0;
+        turnExpiresAt = approachDeadline = walkDeadline = 0;
         listened = approachGaveUp = false;
         lookBackTicks = atDriver = 0;
         forgetExits();
@@ -319,15 +317,12 @@ public final class Departure {
                 entity.beat(resists ? "resist" : pleads ? "plead" : "stare", line);
         }
         if (pleads && terms.approach() && driver != null && !rebuffed && ticks >= shockTicks + APPROACH_AFTER) stepUp(driver);
-        // While a bold sibling is actively stepping in and pleading, hold before turning so the parent can answer it (bounded by one deadline).
+        // While a bold sibling is actively stepping in and pleading, hold before turning so the parent can answer it (each step of the plea has its own end).
         if (holdForInterceding() && ticks >= answerTicks) answerTicks = ticks + 1;
     }
 
     private boolean holdForInterceding() {
-        if (!terms.severance() || terms.repeat() || rebuffed || !terms.interceding().getAsBoolean()) return false;
-        long now = entity.level().getGameTime();
-        if (intercedeUntil == 0) intercedeUntil = now + INTERCEDE_WINDOW;
-        return now < intercedeUntil;
+        return terms.severance() && !terms.repeat() && !rebuffed && terms.interceding().getAsBoolean();
     }
 
     private void playBeat(String beat, YukkuriAction clip, String face, String line, FaceRules.Tier tier, String style) {
