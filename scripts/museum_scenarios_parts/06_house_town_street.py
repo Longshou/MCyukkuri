@@ -82,7 +82,7 @@ add('pet_food_empty', 'house', '饿坏的宠物走到墙后，看见食盆是空
 
 _return_pet = _uuid_text('pet_door_return', 'return_pet')
 add('pet_door_return', 'house', '困倦的院宠穿门回屋睡觉', '困倦的院宠穿门回屋睡觉',
-    '灵梦在南门外，自己的窝在屋里。你只要站着看，它会自己走：从斜侧走到敞开的橡木门前，挪进门缝，再走进自己的窝睡下。', '约半分钟', [
+    '灵梦在南门外，自己的窝在屋里。看它从斜侧走到敞开的橡木门前，挪进门缝，再走进自己的窝睡下。', '约半分钟', [
         *(box(x, 0, 7, x, 2, 7, 'minecraft:oak_planks') for x in (-1, 1)),
         block(0, 2, 7, 'minecraft:oak_planks'),
         *(block(0, dy, 7, f'minecraft:oak_door[facing=south,hinge=left,half={half},open=true]')
@@ -2985,7 +2985,7 @@ def _discipline_check(window):
 
 add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝面壁与台阶回暖', '管教余波：连训、弹额头、回窝面壁与台阶回暖',
     '本场要你自己操作：对准头顶有标签的宠物按住 R 开轮盘。① 对前排「胆小」「胆大」「黏人」各训斥三次（每次隔几秒）：第一句缩身含泪或压眉忍着，第二句捂脸大哭，第三句压扁抽泣；② 再各摸两下、夸三句：一级级缓过来（痛哭→侧泪→含泪小笑→闭眼笑→开心）；③ 对「胆大」训斥后弹额头，再选「回窝去」：它一步三回头，进窝背对你面壁；④ 弹一下最左「极胆小」的额头：它逃回自己窝门口缩着不出来；⑤ 对「黏人」连训连弹各六次：反应逐次变弱；⑥ 对后排「普通」「胆小敏感」一分钟内连问十二次：越来越不安但不崩溃。快捷栏里的廉价油粮、高级油粮可在训完「胆小」后喂它看吃相；⑦ 最后打开右边石墙小院的木门：「矛盾·怕却想近」想迎上来，走到一半停住，含泪偷看你。',
-    '手动随点随看（自动录像全程约 4 分钟：约 1 分 15 秒胆大回窝面壁、约 2 分钟极胆小逃回窝门口）', [
+    '随点随看，全部做完约 4 分钟', [
         *_call_court, box(11, -1, -4, 22, -1, 6, 'minecraft:grass_block'), box(11, 0, -4, 22, 4, 6, 'minecraft:air'),
         *_dc_screen('minecraft:stone_bricks'),
         *(b for nx, nz in _DC_NESTS.values() for b in _dc_shed(nx, nz)),
