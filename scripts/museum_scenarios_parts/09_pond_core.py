@@ -311,7 +311,7 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
             return f'{parent}: parting line fired at {early[1]}, before the child was gone at {departed}'
     sib2 = _uuid_text(scene, parent + '2')
     sib2_dead = re.search(r'\[body\][^\n]*uuid=' + sib2 + r' t=(\d+)[^\n]* death settled', window)
-    cries = re.findall(r'\[family\][^\n]* t=(\d+) [^\n]*driven out (?:sibling cries|sibling missed departure) child=' + child, later)
+    cries = re.findall(r'\[family\][^\n]* t=(\d+) [^\n]*driven out sibling cries child=' + child, later)
     if not cries and not (sib2_dead and int(sib2_dead[1]) <= turned):
         return f'{parent}: no sibling reacted when the child turned to go'
     if any(int(t) < begins for t in cries):
@@ -366,14 +366,6 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
         far = _uuid_text(scene, far_actor)
         if re.search(r'\[family\][^\n]*uuid=' + owner + r'[^\n]* parent dismissed child=' + far + r'\b', window):
             return f'{parent}: the far sibling behind the wall was severed (e.g. search_abandoned)'
-        if not re.search(r'\[family\][^\n]*uuid=' + far + r' t=\d+[^\n]* driven out sibling missed departure child=' + child + r' reason=out_of_range', later):
-            # DrivenOut only weighs siblings inside a 24-block box round the parent; she lands where her own cruise had drifted the hull
-            # to, so a far sibling beyond that box is never weighed and logs nothing (the reaction check below still holds).
-            # Both positions are read on the tick of her cut (the parent's own line carries hers), not each side's first line.
-            a = re.search(r'uuid=' + owner + r' t=(\d+) dim=\S+ pos=(-?\d+), (-?\d+), (-?\d+) parent dismissed child=' + child, later)
-            b = a and re.search(r'uuid=' + far + r' t=' + a[1] + r' dim=\S+ pos=(-?\d+), (-?\d+), (-?\d+)', later)
-            if not (a and b and max(abs(int(a[2]) - int(b[1])), abs(int(a[4]) - int(b[3]))) > 24):
-                return f'{parent}: the far sibling did not log missing the departure (out_of_range)'
         if re.search(r'uuid=' + far + r'[^\n]*(?:driven out sibling (?:cries|parts|witnessed|detached|stepin|stepped)|beat=sibling_(?:verdict|rebuff|cry|part_detached|stepin)|beat=parting_begins|course begun kind=parting)', later):
             return f'{parent}: the far sibling reacted to a departure it never perceived'
     # witness rule: a sibling that missed the departure must never get PARTING about this child

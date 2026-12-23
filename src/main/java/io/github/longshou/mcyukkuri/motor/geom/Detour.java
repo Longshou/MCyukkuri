@@ -211,8 +211,9 @@ public final class Detour {
         return outside(tx, tz, clear, boxes, tx, tz);
     }
 
-    /** As {@link #outside(double, double, double, List)}, the exits ordered by their distance from (fromX, fromZ): a target in the middle
-     *  of a footprint is stood at on the side the body comes from, not on a side picked by the target's own offset. */
+    /** As {@link #outside(double, double, double, List)}, the exits ordered by the way from (fromX, fromZ) and, twice as heavy, by how far
+     *  they lie off the target: a target in the middle of a footprint is stood at on the side the body comes from, not on a side picked by
+     *  the target's own offset, but one at an edge (a body standing by a corpse) at that edge, also from across. */
     public static List<double[]> outside(double tx, double tz, double clear, List<Box> boxes, double fromX, double fromZ) {
         var out = new ArrayList<double[]>();
         for (var b : boxes) {
@@ -225,7 +226,7 @@ public final class Detour {
         }
         if (out.isEmpty()) return List.of(new double[]{tx, tz});
         out.removeIf(p -> boxes.stream().anyMatch(b -> b.gap(p[0], p[1]) < clear));
-        out.sort(Comparator.comparingDouble(p -> Math.hypot(p[0] - fromX, p[1] - fromZ)));
+        out.sort(Comparator.comparingDouble(p -> Math.hypot(p[0] - fromX, p[1] - fromZ) + 2 * Math.hypot(p[0] - tx, p[1] - tz)));
         return out;
     }
 }

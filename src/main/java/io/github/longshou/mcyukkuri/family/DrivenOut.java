@@ -89,7 +89,7 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
     private StepIn stepIn = StepIn.NONE;
     private Action stepInAction;
     private long watchUntil, watchOrderBy, stepInDeadline, stepInStartedAt, pleaSpokenAt, pleaTurnExpiresAt;
-    private long listeningVerdictAt, seenVerdictAt, seenRebuffAt, seenTurnAt, seenMissedTurnAt, seenDepartedAt;
+    private long listeningVerdictAt, seenVerdictAt, seenRebuffAt, seenTurnAt, seenDepartedAt;
     private Vec3 stepInParentStart, stepInChildStart;
     private boolean sawDeparture, stepInArrived, stepInRetargeted, stepInAfterDone, stepInAsideMoved;
 
@@ -559,7 +559,6 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
             seenTurnAt = turned;
             var via = Senses.perceives(entity, child.getEyePosition(), null, Cue.DEPARTURE_CRY);
             if (via == null) {
-                seenMissedTurnAt = turned;
                 String missed = entity.distanceToSqr(child) > SIBLING_SIGHT * SIBLING_SIGHT ? "out_of_range" : "not_perceived";
                 GameplayLog.event(entity, "family", "driven out sibling missed departure child={} reason={}", child.getUUID(), missed);
             } else {
@@ -829,24 +828,6 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
                     && SurfaceApproach.roomAt(sibling, at, parent) && SurfaceApproach.canApproach(sibling, at)) return at;
         }
         return null;
-    }
-
-    /** Diagnostic-only self-check: records when this sibling was out of range/perception for a sibling's departure cry. */
-    void observeMissedDeparture() {
-        if (phase != Phase.NONE || watchChild != null || entity.family().adult()) return;
-        for (var parent : level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(32),
-                p -> p != entity && p.isAlive() && Bonds.parentOf(p, entity))) {
-            for (var c : level().getEntitiesOfClass(YukkuriEntity.class, parent.getBoundingBox().inflate(24),
-                    y -> y != entity && y != parent && y.isAlive() && y.drivenOut().turnedAt() > 0
-                            && parent.getUUID().equals(y.drivenOut().driver())
-                            && y.drivenOut().turnedAt() != seenMissedTurnAt)) {
-                long turned = c.drivenOut().turnedAt();
-                if (Senses.perceives(entity, c.getEyePosition(), null, Cue.DEPARTURE_CRY) != null) continue;
-                seenMissedTurnAt = turned;
-                String missed = entity.distanceToSqr(c) > SIBLING_SIGHT * SIBLING_SIGHT ? "out_of_range" : "not_perceived";
-                GameplayLog.event(entity, "family", "driven out sibling missed departure child={} reason={}", c.getUUID(), missed);
-            }
-        }
     }
 
     private void haltGoal() {

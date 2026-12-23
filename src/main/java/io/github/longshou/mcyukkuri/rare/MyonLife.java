@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.life.CombatCourage;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.social.CloseIn;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import java.util.EnumSet;
@@ -66,12 +67,13 @@ public final class MyonLife {
     private final YukkuriEntity entity;
     private String quirk;
     private boolean kanroken, initialized;
-    private int strikeCooldown, searchCooldown, foeTicks, pulling;
+    private int searchCooldown, foeTicks, pulling;
+    private final CloseIn closeIn;
     private UUID foe;
     private record Twig(BlockPos stand, BlockPos branch) {}
     private Twig twig;
 
-    public MyonLife(YukkuriEntity entity) { this.entity = entity; }
+    public MyonLife(YukkuriEntity entity) { this.entity = entity; closeIn = new CloseIn(entity); }
 
     public static AttributeSupplier.Builder attributes(YukkuriVariant variant) {
         var builder = YukkuriEntity.createAttributes();
@@ -120,7 +122,6 @@ public final class MyonLife {
         if (entity.level().isClientSide || !entity.isAlive()) return;
         if (!initialized) initialize();
         if (!myon()) return;
-        if (strikeCooldown > 0) strikeCooldown--;
         if (foeTicks > 0 && --foeTicks == 0) foe = null;
         if (searchCooldown > 0) searchCooldown--;
         // The clip (a command, which sends the goals away) owns the body; the twig is in the mouth at its pull marker.
@@ -205,15 +206,9 @@ public final class MyonLife {
         var found = level.getEntity(foe);
         return found instanceof LivingEntity living && living.isAlive() && living.distanceToSqr(entity) < 256 ? living : null;
     }
-    /** Same body-contact reach as a predator bite; a stick does not confer a long-range knockback attack. */
-    private double strikeReach(LivingEntity target) {
-        return (entity.getBbWidth() + target.getBbWidth()) * .5 + .18;
-    }
-    /** Strike only a visible foe in body contact. Rejected hits do not push it out of retaliation range. */
+    /** Rejected hits do not push the foe out of retaliation range. */
     private void strike(LivingEntity target) {
-        double reach = strikeReach(target);
-        if (strikeCooldown > 0 || entity.distanceToSqr(target) > reach * reach || !entity.hasLineOfSight(target)) return;
-        strikeCooldown = STRIKE_COOLDOWN;
+        closeIn.breathe(STRIKE_COOLDOWN);
         entity.lookAt(target, 30, 30);
         float before=target.getHealth();
         boolean accepted=target.hurt(entity.damageSources().mobAttack(entity),kanroken?STICK_DAMAGE:BARE_DAMAGE);
@@ -334,20 +329,13 @@ public final class MyonLife {
         @Override public void tick() {
             var target = foeEntity();
             if (target == null) return;
-            entity.getLookControl().setLookAt(target, 30, 30);
-            double reach = strikeReach(target);
-            if (entity.distanceToSqr(target) > reach * reach || !entity.hasLineOfSight(target)) {
-                if (!Senses.sees(entity, target)) return;
-                var stand = SurfaceApproach.beside(entity, target, reach - SurfaceApproach.ARRIVAL, reach, reach);
-                if (stand == null || SurfaceApproach.walkToContact(entity, stand, target, 1.5) == SurfaceApproach.Result.BLOCKED) {
-                    GameplayLog.event(entity, "myon", "fight ended foe={} reason=no_approach", foe);
-                    foeTicks = 0;
-                }
-            } else { entity.getNavigation().stop(); strike(target); }
+            var chase = closeIn.tick(closeIn.watch(target), 1.5, entity.level().getGameTime() + foeTicks);
+            if (chase == CloseIn.Result.READY) strike(target);
+            else if (chase != CloseIn.Result.CLOSING) foeTicks = 0;
         }
         @Override public void stop() {
             GameplayLog.event(entity,"myon","fight goal stopped; foe={} memory={} brave={} health={}/{}",foe,foeTicks,brave(),entity.getHealth(),entity.getMaxHealth());
-            entity.getNavigation().stop();
+            closeIn.stop();
         }
     }
 
@@ -362,9 +350,9 @@ public final class MyonLife {
         LivingEntity target = foeEntity();
         return "target=" + (target == null ? "none" : "#" + target.getId())
                 + " brave=" + brave() + " boldness=" + entity.life().personality().boldness() + " retreatRatio=" + CombatCourage.retreatRatio(entity) + " damage=" + (kanroken ? STICK_DAMAGE : BARE_DAMAGE)
-                + " cooldown=" + strikeCooldown + "/" + STRIKE_COOLDOWN
+                + " cooldown=" + closeIn.breath() + "/" + STRIKE_COOLDOWN
                 + (target == null ? "" : " distance=" + Math.round(entity.distanceTo(target) * 100) / 100f
-                        + " reach=" + Math.round(strikeReach(target) * 100) / 100f
+                        + " reach=" + Math.round(closeIn.reach(target) * 100) / 100f
                         + " sight=" + entity.hasLineOfSight(target));
     }
 }

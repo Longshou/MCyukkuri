@@ -439,7 +439,7 @@ add('carrion', 'body', '伴侣新死：三档哀悼、忍臭试吃与见动再�
         rf'\[social\][^\n]*uuid={_uuid_text("carrion", "starving_refuse")} [^\n]* puff response=(?:puff_back|flinch|flee)\b',
         rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_brief")} [^\n]* guard witness '],
         forbid=[r'\[body\][^\n]* invariant\b',
-                rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_guard")} [^\n]* guard ended end=contact_blocked\b',
+                rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_guard")} [^\n]* guard ended end=no_way\b',
                 rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "mate_brief")} [^\n]* started mode=(?:CARRION|GUARD)\b',
                 rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion", "kin_cold")} [^\n]* started mode=(?:CARRION|GUARD)\b',
                 rf'\[emotion\][^\n]*uuid={_uuid_text("carrion", "kin_cold")} [^\n]* course (?:begun|renewed) kind=grief\b']))

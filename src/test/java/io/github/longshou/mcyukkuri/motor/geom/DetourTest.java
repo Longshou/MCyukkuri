@@ -201,6 +201,15 @@ class DetourTest {
         assertTrue(turned.gap(A + .01, B) > 0);
     }
 
+    /** Somebody stands by the corner of remains, a little inside the clearance a walker keeps from them: the way to it ends at its side. */
+    @Test void aTargetByTheEdgeOfRemainsIsStoodAtByThatEdgeAlsoFromAcross() {
+        var kept = List.of(Detour.Box.aligned(7, -.375, -.375, .375, .375).grown(FOOT));
+        for (var from : new double[][]{{-3, -3}, {-3, .6}, {.6, -3}, {3, 3}}) {
+            var stand = Detour.outside(.6, .55, 0, kept, from[0], from[1]).get(0);
+            assertTrue(Math.hypot(stand[0] - .6, stand[1] - .55) < .375 + FOOT, "beside it, not across the remains");
+        }
+    }
+
     /** Remains: a 0.75-square box kept clear by a 0.75 body's foot radius; the body comes from +x. */
     @Test void aTargetInTheMiddleOfRemainsIsStoodAtOnTheSideTheBodyComesFromJustOutsideContact() {
         var remains = Detour.Box.aligned(7, -.375, -.375, .375, .375);

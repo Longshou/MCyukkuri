@@ -900,7 +900,6 @@ public final class FamilyLife {
         FamilyData.get(level()).importPartner(entity);
         if(!entity.isAlive()){if(entity.isVehicle())entity.motor().interrupt("carrier_dead");return;}
         carry.tick();
-        if(entity.tickCount%10==0&&entity.drivenOut()!=null)entity.drivenOut().observeMissedDeparture();
         // The drain look fades with her recovery, not with the brood.
         if(stemDrained&&drainStage()==0)stemDrained=false;
         var finished=brood();

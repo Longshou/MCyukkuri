@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.social.Bonds;
+import io.github.longshou.mcyukkuri.social.CloseIn;
 import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
@@ -16,7 +17,6 @@ import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.settlement.SettlementSociety;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
-import java.util.function.BooleanSupplier;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -37,7 +37,6 @@ import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.DriveWeights;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
-import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.List;
 import io.github.longshou.mcyukkuri.mind.MindLife;
@@ -96,16 +95,14 @@ public final class Sanction {
     /** Ticks between acts; acts per executor before it drives the accused off; give up after; executors at most; chase range. */
     public static final int ACT_INTERVAL = 30, ACTS = 5, GIVE_UP_TICKS = 2400, MAX_EXECUTORS = 3, CHASE_RANGE = 24;
     public static final int RESPITE_TICKS = 6000;
-    /** How long the anger lasts while there is no way to the accused. */
-    private static final int OUT_OF_REACH_TICKS = 100;
 
     private final YukkuriEntity entity;
     private YukkuriEntity target;
     private String reason = "";
     /** Where this body took the case up: the accused is driven off once it is {@link #CHASE_RANGE} from there. */
     private Vec3 ground = Vec3.ZERO;
-    private int ticks, actWait, declareTicks, scanWait, acts, outOfReach;
-    private final GoTo.Travel chaseWalk = new GoTo.Travel();
+    private int ticks, declareTicks, scanWait, acts;
+    private final CloseIn closeIn;
     private boolean declared, snatched;
     /** The case this body carried out last (its accused and the case's start): it does not take the same case up again. */
     private UUID servedTarget;
@@ -118,6 +115,7 @@ public final class Sanction {
 
     public Sanction(YukkuriEntity entity) {
         this.entity = entity;
+        closeIn = new CloseIn(entity);
         goal = new Executor();
         scanWait = 100 + entity.getRandom().nextInt(200);
     }
@@ -226,7 +224,7 @@ public final class Sanction {
         if (!(entity.level() instanceof ServerLevel level) || !(level.getEntity(open.target()) instanceof YukkuriEntity accused)
                 || executorsOf(accused) >= MAX_EXECUTORS) return false;
         // The peek already read that it would not rather hunt the accused; only the hunt's own start is committed here.
-        target = accused; reason = open.reason(); ground = accused.position(); ticks = 0; actWait = 0; acts = 0; outOfReach = 0; declared = false; declareTicks = 0; snatched = false;
+        target = accused; reason = open.reason(); ground = accused.position(); ticks = 0; acts = 0; declared = false; declareTicks = 0; snatched = false;
         return true;
     }
     /** The case this body would carry out now, or null: an open case against someone in sight that it is willing and fit to carry out. Reads only. */
@@ -304,20 +302,15 @@ public final class Sanction {
     private void step() {
         if (!valid()) return;
         ticks++;
-        entity.getLookControl().setLookAt(target, 30, 30);
+        var seen = closeIn.watch(target);
         if (mustSpareTarget()) { finish(false); return; }
         if (target.distanceToSqr(ground) >= CHASE_RANGE * CHASE_RANGE) {
             GameplayLog.event(entity, "sanction", "accused driven off target={} from={} at={}", target.getUUID(), GameplayLog.at(ground), GameplayLog.at(target.position()));
             finish(true);
             return;
         }
-        double reach = (entity.getBbWidth() + target.getBbWidth()) * .5 + .45;
-        double distance = entity.distanceToSqr(target);
-        // The walk's arrival test outlives the case: it must not read the field finish() clears.
-        var accused = target;
-        if (!declared) {
-            if (distance > 9 || !Senses.sees(entity, target)) { chase(1.15, () -> entity.distanceToSqr(accused) <= 9 && Senses.sees(entity, accused)); return; }
-            declared = true; declareTicks = 30; chaseWalk.stop(); entity.getNavigation().stop();
+        if (!declared && seen != null && seen.perceived() && seen.distanceSqr(entity) <= 9) {
+            declared = true; declareTicks = 30; closeIn.stop();
             String declareLine = reason.equals("monster") ? "hatless_monster" : hatlessReason() ? "hatless_sanction" : "settlement_drive";
             var declare = Facts.of(declareLine);
             if (Performances.play(entity, "anger.sanction_declare", declare))
@@ -327,19 +320,12 @@ public final class Sanction {
             Provocation.puffAt(entity, target);
             return;
         }
-        if (declareTicks > 0) { declareTicks--; entity.getNavigation().stop(); return; }
-        if (distance > reach * reach || !Senses.sees(entity, target)) { chase(1.25, () -> entity.distanceToSqr(accused) <= reach * reach && Senses.sees(entity, accused)); return; }
-        chaseWalk.stop();
-        entity.getNavigation().stop();
-        if (--actWait > 0) return;
-        actWait = ACT_INTERVAL;
+        if (declareTicks > 0) { declareTicks--; return; }
+        var chase = closeIn.tick(seen, declared ? 1.25 : 1.15, entity.level().getGameTime() + GIVE_UP_TICKS - ticks);
+        if (chase == CloseIn.Result.CLOSING) return;
+        if (chase != CloseIn.Result.READY) { finish(false); return; }
+        closeIn.breathe(ACT_INTERVAL);
         act((ServerLevel) entity.level());
-    }
-    /** Walks toward the accused's stand until {@code near} holds; with no way to it for a while the case is dropped. */
-    private void chase(double speed, BooleanSupplier near) {
-        var stand = target.position();
-        if (chaseWalk.admits(entity, stand)) { chaseWalk.tick("sanction_chase", entity, stand, speed, entity.level().getGameTime() + 200, near); outOfReach = 0; }
-        else { chaseWalk.stop(); if (++outOfReach >= OUT_OF_REACH_TICKS) finish(false); }
     }
     /** One act of bullying; the last one tries to drive the accused away. */
     private void act(ServerLevel level) {
@@ -408,7 +394,7 @@ public final class Sanction {
     /** Ends this body's part in the case, whoever asks (the cover answered the grounds, the accused escaped, a fight began). */
     public void halt() {
         if (target != null) finish(false);
-        chaseWalk.stop();
+        closeIn.stop();
         entity.getNavigation().stop();
     }
     /** {@code done}: the full round was carried out and the accused driven off. */

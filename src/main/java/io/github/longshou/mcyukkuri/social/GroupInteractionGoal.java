@@ -101,7 +101,7 @@ public final class GroupInteractionGoal {
                 +" contact="+bout.contactTicks+" elapsed="+bout.ticks) + " " + defense.detail();
     }
     public void clock() {
-        defense.clock();
+        defense.checkOpponent();
         if(cooldown>0)cooldown--;if(scanWait>0)scanWait--;
         if(active()&&!valid())stop();
         else if(bout!=null&&bout.ended)leave(bout);

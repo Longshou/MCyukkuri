@@ -35,16 +35,13 @@ import io.github.longshou.mcyukkuri.perception.ThreatEvidence;
 import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
-import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
-import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
-import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -55,7 +52,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.EnumSet;
 import java.util.UUID;
-import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -104,12 +100,8 @@ public final class Cannibalism extends DriveGoal {
     private YukkuriEntity prey;
     /** The corpse eater being guarded against or witnessed (ordinary yukkuri, predator yukkuri, or any other living creature). */
     private LivingEntity eater;
-    /** The guard's own record of the eater (live only while perceived, else the last perceived point). */
-    private static final int EATER_MEMORY = 80;
-    private final ThreatEvidence eaterEvidence = new ThreatEvidence();
-    private final ThreatEvidence preyEvidence = new ThreatEvidence();
-    private final GoTo.Travel guardTravel = new GoTo.Travel();
-    private final GoTo.Travel huntTravel = new GoTo.Travel();
+    /** How it gets at the eater it guards against, or at its prey. */
+    private final CloseIn closeIn;
     /** Short glance-back window after hearing {@link Cue#CARRION_ATTEMPT} with clear line of sight so a listener facing away can turn and verify by sight. */
     @Nullable private LivingEntity heardEater;
     @Nullable private Entity heardBody;
@@ -163,15 +155,8 @@ public final class Cannibalism extends DriveGoal {
     private boolean guardAttacks;
     /** How a guard's watch ended (set where it is decided, spoken and logged in {@link #end}); null while it goes on or when it was only preempted. */
     private String guardEnd;
-    /** Guard counters: puffs and strikes made, ticks to the next puff, ticks the chase has not closed in, the closest it got to the place the eater was at, ticks the eater has stayed away fleeing. */
-    private int puffs, strikes, puffClock, blocked, awayTicks, witnessTicks;
-    private double closest;
-    private Vec3 chasedAt;
-    /** The stand beside the eater the guard is walking to because the straight way ended short of it (null on the straight way). */
-    private Vec3 guardFlank;
-    private int flankSide = 1;
-    /** Whether the bold guard is in its stand-off (reach, with hysteresis) rather than chasing; set in {@link #strike()}, read there only. */
-    private boolean standing;
+    /** Guard counters: puffs and strikes made, ticks to the next puff, ticks the eater has stayed away fleeing. */
+    private int puffs, strikes, puffClock, awayTicks, witnessTicks;
     /** The smell it is walking out of (null for a leaf swaddle) and how badly it wants out: set at AVOID's start, they set its pace, face and next wait. */
     private RemainsRot.Source avoiding;
     private double avoidDesire, avoidSpeed;
@@ -189,22 +174,15 @@ public final class Cannibalism extends DriveGoal {
      */
     private static final double BOLD_AWAY_SQ = 20.25;
     private static final int TIMID_AWAY_TICKS = 40, BOLD_AWAY_TICKS = 80;
-    /** A bold guard whose chase has not closed in for this many ticks puffs fierce, at the second it stops. */
-    private static final int FIERCE_AT = 40, BLOCKED_STOP = 80;
-    /** Once standing at reach, the bold guard keeps standing until the eater drifts this much further out horizontally: enough to absorb the
-     * eater's own slow flee over one blow's 30-tick cooldown (observed ~0.01-0.02 blocks/tick, so up to ~0.3-0.6 blocks) without flipping every
-     * tick. A knockback with no horizontal component (the body and eater at the same x/z, so the knockback pops the eater straight up) never
-     * crosses this margin on its own, since the standoff/chase decision reads only the horizontal gap. */
-    private static final double STANDOFF_MARGIN = .4;
-    /** The guard's looks: kept after it gave up, after it only stared, after a chase it could not close, after driving the eater out. */
-    private static final int GAVE_UP_COOLDOWN = 300, WITNESS_COOLDOWN = 400, BLOCKED_COOLDOWN = 200, RELENT_COOLDOWN = 100;
+    /** The guard's looks: kept after it gave up, after it only stared, after finding no way to the eater, after driving the eater out. */
+    private static final int GAVE_UP_COOLDOWN = 300, WITNESS_COOLDOWN = 400, NO_WAY_COOLDOWN = 200, RELENT_COOLDOWN = 100;
     /** The witness stands back from the eater by about a block, then stares a while. */
     private static final int WITNESS_STAND = 20;
     /** The whole watch, bold or timid, ends by this many ticks (decided in {@link #guard()} so it is spoken and cooled down). */
     private static final int GUARD_LIMIT = 900;
 
     public Cannibalism(YukkuriEntity entity) {
-        super(entity); this.entity = entity; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        super(entity); this.entity = entity; closeIn = new CloseIn(entity); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
     private ServerLevel level() { return (ServerLevel) entity.level(); }
@@ -248,7 +226,6 @@ public final class Cannibalism extends DriveGoal {
     /** Status observation: what it is doing and why not. */
     // Same contact boundaries as carrion()/hunt(); observation never performs another bite.
     private static final double CARRION_CONTACT_BASE = 1.6;
-    private static final double HUNT_CONTACT_MARGIN = .18;
 
     /** Current phase only; the presentation arbiter separately requires this exact Goal to be running. */
     @Nullable public String activity() {
@@ -264,8 +241,7 @@ public final class Cannibalism extends DriveGoal {
             case WITNESS -> eater != null && eater.isAlive() ? Behaviors.CANNIBAL_WAIT : null;
             case HUNT -> {
                 if (prey == null || !prey.isAlive()) yield null;
-                double reach = (entity.getBbWidth() + prey.getBbWidth()) * .5 + HUNT_CONTACT_MARGIN;
-                yield reaches(prey, reach) ? Behaviors.CANNIBAL_WAIT : Behaviors.CANNIBAL_HUNT;
+                yield closeIn.reaches(prey) ? Behaviors.CANNIBAL_WAIT : Behaviors.CANNIBAL_HUNT;
             }
             default -> null;
         };
@@ -787,8 +763,8 @@ public final class Cannibalism extends DriveGoal {
         body = s.corpse() instanceof RemainsEntity remains ? remains : null;
         guardDrop = s.corpse() instanceof ItemEntity drop ? drop : null;
         eater = eaterNow; guardEnd = null;
-        eaterEvidence.perceive(eaterNow, level().getGameTime(), EATER_MEMORY, false, false, false);
-        puffs = strikes = blocked = awayTicks = 0; puffClock = FIRST_PUFF; closest = Double.MAX_VALUE; standing = false;
+        closeIn.perceive(eaterNow);
+        puffs = strikes = awayTicks = 0; puffClock = FIRST_PUFF;
         GameplayLog.event(entity, "cannibal", "carrion perceived via={} kind={} eater={} body={} eaterDistance={} willing={} score={}",
                 s.via().name().toLowerCase(), s.biting() ? "bite" : "probe", eaterNow.getUUID(), s.corpse().getUUID(),
                 Math.sqrt(eaterNow.distanceToSqr(s.corpse())), guard, Math.round(drive.score()));
@@ -864,7 +840,7 @@ public final class Cannibalism extends DriveGoal {
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getType() == HitResult.Type.MISS;
     }
     private boolean enter(Mode next, String reason) {
-        mode = next; elapsed = 0; bites = 0; biteClock = 20; lastReason = reason; hesitation = 0; arrived = false;
+        mode = next; elapsed = 0; bites = 0; biteClock = 20; closeIn.breathe(20); lastReason = reason; hesitation = 0; arrived = false;
         stenchFlinched = false; probeCueSent = false; flinchTicks = 0; probeTotal = 0; carrionStench = null; carrionStenchExcess = 0;
         return true;
     }
@@ -1192,20 +1168,13 @@ public final class Cannibalism extends DriveGoal {
         entity.getLookControl().setLookAt(eater, 30, 30);
         if (elapsed > WITNESS_STAND) EcologyMovement.halt(entity);
     }
-    private ThreatEvidence.Fix eaterFix() {
-        long now = level().getGameTime();
-        if (Senses.sees(entity, eater)) eaterEvidence.perceive(eater, now, EATER_MEMORY, false, false, false);
-        return eaterEvidence.fix(now);
-    }
     /** One tick of the watch: how it ends is decided here (the eater out of 7 blocks, cowering, hurt, or the guard's own limit), the rest is the timid or bold way. */
     private void guard() {
         if (guardEnd != null) return; // decided (here or by the eater's flight); the goal ends before its next tick
         var watched = watchedBody();
         if (watched == null) return;
-        var fix = eaterFix();
+        var fix = closeIn.watch(eater);
         if (fix == null) { guardEnds("driven_out", "out_of_sight"); return; }
-        if (fix.perceived()) entity.getLookControl().setLookAt(fix.live(), 30, 30);
-        else entity.getLookControl().setLookAt(fix.at().x, fix.at().y, fix.at().z, 30, 30);
         var p = entity.life().personality();
         double eaterAt = fix.at().distanceToSqr(watched.position());
         boolean fleeing = fix.perceived() && eaterFleeing(eater);
@@ -1221,7 +1190,7 @@ public final class Cannibalism extends DriveGoal {
         else if (elapsed >= (guardAttacks ? GUARD_LIMIT : CannibalDrive.persistence(p.attachment(), p.selfControl())))
             guardEnds(CannibalDrive.guardSeesEaterAtBody(fix.perceived(), fleeing, eaterAt, INTRUSION_SQ) ? "gave_up" : "driven_out", "persistence");
         if (guardEnd != null) return;
-        if (guardAttacks) strike(fix); else protest(fix);
+        if (guardAttacks) strike(fix, watched); else protest(fix);
     }
     private void guardEnds(String end, String why) {
         guardEnd = end;
@@ -1250,34 +1219,26 @@ public final class Cannibalism extends DriveGoal {
                 puffs, fix.id(), answer, tearful, Math.sqrt(fix.at().distanceToSqr(watched.position())));
     }
     /**
-     * The bold guard chases the eater and strikes it each time it is in reach, however far each blow throws it, until it is out of 7 blocks or
-     * cowers. Beyond reach it keeps moving toward the eater in a continuous gait; once it has closed to reach (including through a knockback that
-     * pops the eater straight up without moving it sideways) it holds a standoff there instead of flickering between a halt and a step — a little
-     * hysteresis against the eater's own horizontal drift, until the next blow is ready and the eater is down, keeps a small bounce from flipping
-     * it back and forth — and freezes only to land the blow itself, never striking an eater still in the air or genuinely out of reach.
+     * The bold guard closes in on the eater and strikes it each time it is in reach, however far each blow throws it, until it is out of 7
+     * blocks or cowers. With no way to it, an eater out of sight or out of reach of a bite has been driven off; at one still at the body the
+     * guard puffs fierce from where it stands and gives up.
      */
-    private void strike(ThreatEvidence.Fix fix) {
-        double reach = (entity.getBbWidth() + eater.getBbWidth()) * .5 + .18;
-        // The standoff/chase decision reads only the horizontal gap: a strike's knockback can pop the eater straight up with no x/z change at
-        // all, and that vertical rise alone must not read as "fled past the margin" and start a chase.
-        Vec3 at = fix.at();
-        double dx = entity.getX() - at.x, dz = entity.getZ() - at.z;
-        double horizontalGap = dx * dx + dz * dz;
-        double standoff = standing && (biteClock > 0 || !eater.onGround()) ? reach + STANDOFF_MARGIN : reach;
-        if (horizontalGap > standoff * standoff && !against(eater) || !fix.perceived() || !entity.hasLineOfSight(fix.live())) {
-            standing = false;
-            chase(fix, Math.sqrt(horizontalGap), reach);
+    private void strike(ThreatEvidence.Fix fix, Entity watched) {
+        var chase = closeIn.tick(fix, 1.25, workEnds());
+        if (chase == CloseIn.Result.CLOSING) return;
+        if (chase != CloseIn.Result.READY) {
+            if (!fix.perceived()) guardEnds("driven_out", "out_of_sight");
+            else if (fix.at().distanceToSqr(watched.position()) > contactSq(watched.getBbWidth())) guardEnds("driven_out", "out_of_reach");
+            else {
+                Performances.play(entity, "anger.corpse_guard_chase", Facts.of(""));
+                entity.beat("corpse_guard_puff", "");
+                Provocation.puffAt(entity, fix.live());
+                guardEnds("no_way", "eater_at_body");
+            }
             return;
         }
-        guardTravel.stop();
-        standing = true;
-        blocked = 0; closest = Double.MAX_VALUE; guardFlank = null;
-        EcologyMovement.halt(entity);
-        lastReason = "guard_standoff";
-        // The blow itself still needs the real 3D reach (no hysteresis margin) and the eater down, so the standoff's wider hold radius never
-        // lands a hit the eater could not actually be touched by.
-        if (!eater.onGround() || !reaches(eater, reach) || biteClock > 0 || !entity.life().spendEnergy(2)) return;
-        biteClock = 30;
+        if (!entity.life().spendEnergy(2)) return;
+        closeIn.breathe(30);
         strikes++;
         String line = strikes == 1 ? "corpse_guard_drive" : "";
         var blow = Facts.of(line);
@@ -1285,72 +1246,13 @@ public final class Cannibalism extends DriveGoal {
         entity.beat("corpse_guard_strike", line);
         float before = eater.getHealth();
         boolean accepted = eater.hurt(entity.damageSources().mobAttack(entity), 1);
-        var watched = watchedBody();
-        if (accepted && watched != null) {
+        if (accepted) {
             eater.knockback(.35, watched.getX() - eater.getX(), watched.getZ() - eater.getZ());
             eater.hurtMarked = true;
         }
         GameplayLog.event(entity, "cannibal", "guard strike n={} target={} body={} accepted={} health={} -> {}",
-                strikes, eater.getUUID(), watched == null ? null : watched.getUUID(), accepted, before, eater.getHealth());
+                strikes, eater.getUUID(), watched.getUUID(), accepted, before, eater.getHealth());
     }
-    /** Closing in on the last perceived point of the eater, straight or round its side: a chase that gains nothing puffs fierce, then stops. */
-    private void chase(ThreatEvidence.Fix fix, double distance, double reach) {
-        Vec3 eaterAt = fix.at();
-        // An eater that has moved off is closed in on from there: how near the guard once was to its last place no longer counts.
-        if (!eaterAt.equals(chasedAt)) { chasedAt = eaterAt; closest = Math.max(closest, distance); }
-        // A leg round its side is no gain yet, and no standstill either (its own walk ends it); nor is getting round a body in the way.
-        boolean closing = distance < closest - .05;
-        if (closing) { closest = distance; blocked = 0; }
-        else if (guardFlank == null && !(entity.getNavigation() instanceof YukkuriGroundNavigation ground && ground.passing())) blocked++;
-        // The watch began with the eater at the body: one now out of sight or out of reach of a bite is driven off, not unreachable (a starving guard walks slower than it).
-        var watched = watchedBody();
-        if (blocked >= BLOCKED_STOP) {
-            if (!fix.perceived()) guardEnds("driven_out", "out_of_sight");
-            else if (watched != null && fix.at().distanceToSqr(watched.position()) > contactSq(watched.getBbWidth()))
-                guardEnds("driven_out", "out_of_reach");
-            else guardEnds("contact_blocked", "no_progress");
-            return;
-        }
-        lastReason = "guard_approach";
-        if (!closing && guardFlank == null && blocked == FIERCE_AT && fix.perceived()) {
-            var fiercePuff = Facts.of("");
-            Performances.play(entity, "anger.corpse_guard_chase", fiercePuff);
-            entity.beat("corpse_guard_puff", "");
-            Provocation.puffAt(entity, fix.live());
-        }
-        if (!fix.perceived() && distance <= reach) { guardTravel.stop(); return; }
-        long deadline = workEnds();
-        BooleanSupplier contact = () -> entity.position().distanceToSqr(eaterAt) <= reach * reach || fix.perceived() && against(fix.live());
-        if (guardFlank != null) {
-            Vec3 flank = guardFlank;
-            var walk = guardTravel.tick("guard_chase", entity, flank, 1.25, deadline, () -> contact.getAsBoolean() || SurfaceApproach.arrived(entity, flank));
-            if (walk != IntentRunner.Result.RUNNING) guardFlank = null;
-            return;
-        }
-        // Straight at the eater. The walk ends short of it when the remains or a step lie between them: then round its side, one whole leg.
-        var walk = !guardTravel.admits(entity, eaterAt) ? IntentRunner.Result.EXHAUSTED
-                : fix.perceived() ? guardTravel.tickAgainst("guard_chase", entity, eaterAt, 1.25, deadline, contact, fix.live())
-                : guardTravel.tick("guard_chase", entity, eaterAt, 1.25, deadline, contact);
-        if (walk != IntentRunner.Result.RUNNING && !contact.getAsBoolean()) guardFlank = flankOf(eaterAt);
-    }
-    /** A stand beside the eater the guard can walk to, on the side it has not just tried when it can. */
-    @Nullable private Vec3 flankOf(Vec3 eaterAt) {
-        Vec3 across = eaterAt.subtract(entity.position());
-        if (across.horizontalDistanceSqr() <= 1e-6) return null;
-        Vec3 side = new Vec3(-across.z, 0, across.x).normalize().scale(1.5);
-        for (int s : new int[]{flankSide, -flankSide}) {
-            Vec3 stand = SurfaceApproach.stand(entity, eaterAt.add(side.scale(s)));
-            if (stand != null && !SurfaceApproach.arrived(entity, stand) && guardTravel.admits(entity, stand)) {
-                flankSide = -s;
-                return stand;
-            }
-        }
-        return null;
-    }
-    /** Near enough to land a blow or a bite. */
-    private boolean reaches(LivingEntity other, double reach) { return entity.distanceToSqr(other) <= reach * reach || against(other); }
-    /** Their boxes touch: a walk gets no nearer than this, though corner to corner the feet are farther apart than face to face. */
-    private boolean against(LivingEntity other) { return entity.getBoundingBox().inflate(Occupancy.MARGIN).intersects(other.getBoundingBox()); }
     /** What the watch's end says, and how long before the guard looks again; the eater sets its own hesitation from its own fear. */
     private void endGuard() {
         switch (guardEnd == null ? "" : guardEnd) {
@@ -1360,7 +1262,7 @@ public final class Cannibalism extends DriveGoal {
             }
             case "gave_up" -> { say(guardAttacks ? "teary" : "cry", "corpse_guard_give_up"); guardCooldown = GAVE_UP_COOLDOWN; }
             case "yielded" -> guardCooldown = GAVE_UP_COOLDOWN; // its flight spoke for it (PeerDefense)
-            case "contact_blocked" -> guardCooldown = BLOCKED_COOLDOWN;
+            case "no_way" -> guardCooldown = NO_WAY_COOLDOWN;
             default -> { }
         }
     }
@@ -1369,33 +1271,11 @@ public final class Cannibalism extends DriveGoal {
         entity.beat("corpse_guard_end", line);
     }
     private void hunt() {
-        long now = level().getGameTime();
-        if (Senses.sees(entity, prey)) preyEvidence.perceive(prey, now, EATER_MEMORY, false, false, false);
-        var fix = preyEvidence.fix(now);
-        if (fix == null) { huntTravel.stop(); return; }
-        if (fix.perceived()) entity.getLookControl().setLookAt(fix.live(), 30, 30);
-        else entity.getLookControl().setLookAt(fix.at().x, fix.at().y, fix.at().z, 30, 30);
-        double reach = (entity.getBbWidth() + prey.getBbWidth()) * .5 + .18;
+        var fix = closeIn.watch(prey);
         if (entity.life().mealTicks() > 0) return;
-        if (!fix.perceived()) {
-            Vec3 destination = fix.at();
-            if (entity.position().distanceToSqr(destination) <= reach * reach) { huntTravel.stop(); return; }
-            if (!huntTravel.admits(entity, destination)) { end("hunt_unreachable"); return; }
-            var res = huntTravel.tick("hunt_chase", entity, destination, 1.25, workEnds(),
-                    () -> entity.position().distanceToSqr(destination) <= reach * reach);
-            if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) end("hunt_unreachable");
-            return;
-        }
-        if (!reaches(prey, reach) || !entity.hasLineOfSight(prey)) {
-            Vec3 destination = fix.at();
-            if (!huntTravel.admits(entity, destination)) { end("hunt_unreachable"); return; }
-            var res = huntTravel.tickAgainst("hunt_chase", entity, destination, 1.25, workEnds(),
-                    () -> entity.distanceToSqr(destination) <= reach * reach || against(fix.live()), fix.live());
-            if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) end("hunt_unreachable");
-            return;
-        }
-        huntTravel.stop();
-        if (biteClock > 0) return;
+        var chase = closeIn.tick(fix, 1.25, workEnds());
+        if (chase == CloseIn.Result.CLOSING) return;
+        if (chase != CloseIn.Result.READY) { end("hunt_unreachable"); return; }
         if (!entity.life().canAcceptBodyFood()) return;
         float healthBefore = prey.getHealth();
         BodyFood.Bite bite = prey.hurtBite(level().damageSources().mobAttack(entity), 2);
@@ -1403,9 +1283,9 @@ public final class Cannibalism extends DriveGoal {
             GameplayLog.limited(entity, "cannibal", "hunt.refused", 200,
                     "hunt meal refused prey={} health={} -> {} portions={} reason={}",
                     prey.getUUID(), healthBefore, prey.getHealth(), bite.portions(), bite.isEmpty() ? "empty_bite" : "meal_rejected");
-            biteClock = 20; return;
+            closeIn.breathe(20); return;
         }
-        bites++; biteClock = 35;
+        bites++; closeIn.breathe(35);
         GameplayLog.event(entity, "cannibal", "hunt meal handed off prey={} health={} -> {} bite={} portions={}",
                 prey.getUUID(), healthBefore, prey.getHealth(), bites, bite.portions());
         if (!prey.isAlive()) bites = 99;
@@ -1447,11 +1327,8 @@ public final class Cannibalism extends DriveGoal {
         offeredBody = false;
         guardEnd = null;
         stenchFlinched = false; probeCueSent = false; flinchTicks = 0; probeTotal = 0; carrionStench = null; carrionStenchExcess = 0;
-        eaterEvidence.clear();
-        preyEvidence.clear();
-        guardTravel.stop();
-        huntTravel.stop();
-        guardFlank = null; chasedAt = null; bodyStand = null; blockedStands.clear(); smellAt = null;
+        closeIn.stop();
+        bodyStand = null; blockedStands.clear(); smellAt = null;
         mode = Mode.NONE; body = null; guardDrop = null; prey = null; eater = null; away = null; avoiding = null; glance = 0; witnessTicks = 0; half = null; refuseEnd = null;
         if (wasRunning) {
             EcologyMovement.halt(entity);
