@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Contest {
     static final int VERDICT_LAG = 10;
     /** A winner's smug beat is seen for this long before it reaches for the prize (the low end of a short face hold), so the prize's own first face cannot paint over it.
-     *  The wait stands still while the claim itself waits for the loser's words. */
+     *  The wait does not end while the claim itself still waits for its turn. */
     public static final int GLOAT_TICKS = 30;
     private static final int SHOVE_ENERGY = 2;
     /** The polite bow and the winner's thanks, then the prize is taken. */
@@ -701,15 +701,16 @@ public final class Contest {
         deferredBeat(winner, YukkuriAction.PROUD, "contest_won", face, prize.winLine(), FaceRules.Tier.LONG, style, notBefore);
     }
 
-    /** The contest push-out end: a yield line that matches the loser's real pushed face, then the claim that matches the prize. */
+    /** The contest push-out end: resource-claim and yield lines matching the prize and the loser's real pushed face. */
     private void sumoEnd() {
         var lp = loser.life().personality();
         String endFace = ContestOdds.sumoPushedFace(lp.boldness(), lp.selfControl(), lastPushedFace, loser.getRandom().nextDouble());
         lastPushedFace = endFace;
         String winStyle = winner.life().personality().boldness() >= 50 ? "proud" : "plain";
-        deferredBeat(loser, YukkuriAction.SUMO_PUSH_OUT, "sumo_push_out", endFace, "contest_yield_complain", FaceRules.Tier.MEDIUM,
+        // The winner claims first and is off to its prize; the loser's longer hold leaves room for its complaint after that.
+        deferredBeat(winner, YukkuriAction.SUMO_WIN, "sumo_win", "smug", prize.winLine(), FaceRules.Tier.MEDIUM, winStyle);
+        deferredBeat(loser, YukkuriAction.SUMO_PUSH_OUT, "sumo_push_out", endFace, "contest_yield_complain", FaceRules.Tier.LONG,
                 FaceRules.Mood.lineStyle(endFace));
-        deferredBeat(winner, YukkuriAction.SUMO_WIN, "sumo_win", "smug", prize.winLine(), FaceRules.Tier.LONG, winStyle);
         GameplayLog.event(winner, "social", "sumo completed prize={} winner={} loser={} winnerHealth={} loserHealth={} loserFace={}",
                 prize.kind(), winner.getUUID(), loser.getUUID(), winner.getHealth(), loser.getHealth(), endFace);
     }

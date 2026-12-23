@@ -1220,7 +1220,7 @@ public final class YukkuriLife {
         if(exerciseReliefTicks>0)exerciseReliefTicks--;
         if (socialWait > 0) socialWait--;
         if (restWait > 0) restWait--;
-        if (planWait > 0 && !(task == Task.FOOD && entity.hasDelayedLine())) planWait--; // a contest winner claims its portion first
+        if (planWait > (task == Task.FOOD && entity.hasDelayedLine() ? 1 : 0)) planWait--; // a contest winner claims its portion first
         if (homeWait > 0) homeWait--;
         doses.tickSpice();
         emotionTick();
