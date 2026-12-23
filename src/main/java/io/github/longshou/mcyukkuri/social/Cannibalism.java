@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
@@ -202,7 +203,7 @@ public final class Cannibalism extends DriveGoal {
         return half == null ? EcologyMovement.approachResult(entity, body, speed) : SurfaceApproach.walkResult(entity, body.halfCentre(half), null, speed);
     }
     private boolean walkRefused(Vec3 target) {
-        return entity.getNavigation() instanceof io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation g && g.refuses(target);
+        return entity.getNavigation() instanceof YukkuriGroundNavigation g && g.refuses(target);
     }
     private boolean approachOrFail(double speed) {
         var move = approachBody(speed);
