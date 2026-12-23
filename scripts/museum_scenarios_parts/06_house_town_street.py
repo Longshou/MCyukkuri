@@ -608,8 +608,9 @@ def _behind_sneak_verify(window):
 
 # A walled room with one door on the owner's side. Four pets know the rule and stand with their backs to the door until 18 s after the start,
 # when the player has read the steps; then boredom drives each of them. Which one gives in, and to a song, a dance or exercise, is its own
-# roll (a song about 0.4 each): with four of them the first song mostly comes at once, with the back still to the door; the next tries come
-# 30 s later. The song is heard through the wall before anyone is seen.
+# roll (a song about 0.4 each): with four of them the first song mostly comes at once, with the back still to the door. Until one has sung
+# they are bored and rested again every 5 s, so nobody waits half a minute for the next roll. The song is heard through the wall before
+# anyone is seen.
 _SONG_ROOM_PETS = {'rule_pet': -1, 'rule_pet_b': -3, 'rule_pet_c': 1, 'rule_pet_d': 3}
 _SONG_RULES = [line for n in _SONG_ROOM_PETS for line in house_rules(n, 2)]
 
@@ -625,7 +626,11 @@ def _song_room(sid, **traits):
         f'yukkuri scenario hold {sel_all("song_room")} on']
 
 
-_SONG_ROOM = dict(late=[Retry(f'yukkuri scenario hold {sel_all("song_room")} off', sel('rule_pet'), tries=1, first=320)], env=DAY, vantage=(0, 5, 180, 0))
+_SONG_BREAKER = f'{sel_all("song_room")[:-1]},nbt={{YukkuriPet:{{Conscience:{{Rule:"no_singing"}}}}}},limit=1]'
+_SONG_ROOM = dict(late=[
+    Retry(f'yukkuri scenario hold {sel_all("song_room")} off', sel('rule_pet'), tries=1, first=320),
+    *(Retry(f'execute unless entity {_SONG_BREAKER} as {sel_all("song_room")} run data merge entity @s {{YukkuriDailyLife:{{Boredom:100,Cooldown:0}}}}',
+            sel('rule_pet'), tries=1, first=tick) for tick in range(440, 2000, 100))], env=DAY, vantage=(0, 5, 180, 0))
 _SINGER = '@e[tag=scn_singer,distance=..48,limit=1]'
 
 
@@ -636,7 +641,7 @@ def _song_room_cmds(act):
             (21, _owner_to(.5, 5.5)), (21, 'scoreboard players set #sr_step museum 0')]
     for tick in range(300, 3000, 10):
         cmds += [(tick, 'execute if score #sr_step museum matches 1..200 run scoreboard players add #sr_step museum 1'),
-                 (tick, f'execute if score #sr_step museum matches 0 as {sel_all("song_room")[:-1]},nbt={{YukkuriPet:{{Conscience:{{Rule:"no_singing"}}}}}},limit=1] '
+                 (tick, f'execute if score #sr_step museum matches 0 as {_SONG_BREAKER} '
                         'store success score #sr_step museum run tag @s add scn_singer'),
                  *act(tick)]
     return [*cmds, (3020, 'yukkuri scenario tool_operator leave')]
