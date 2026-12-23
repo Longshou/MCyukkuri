@@ -1868,12 +1868,8 @@ def _explore_trace(window, trace):
         captain_at = min(samples['captain'], key=lambda ts: abs(ts[0] - arrival), default=None) if arrival else None
         close = parent_at and captain_at and abs(parent_at[0] - arrival) <= 40 and abs(captain_at[0] - arrival) <= 40 and \
             (parent_at[1]['p'][0] - captain_at[1]['p'][0]) ** 2 + (parent_at[1]['p'][2] - captain_at[1]['p'][2]) ** 2 <= 25
-        parent_greeted = any(actor == 'parent' and tick >= deposit for actor, sem, tick in greetings) \
-            and event('parent', 'explore', r'welcome captain=')
-        # A parent already beside her says hello face to face (and may rub cheeks) instead of taking a place in the ring.
-        hello = any(int(t) >= deposit for t in re.findall(
-            rf'\[social\] \S+ #\d+ uuid={_uuid_text(scene, "parent")} t=(\d+) [^\n]* greet from=\S+ to={captain_id} why=reunion\b', window))
-        if close and not parent_greeted and not hello:
+        parent_greeted = any(actor == 'parent' and tick >= deposit for actor, sem, tick in greetings)
+        if close and (not parent_greeted or not event('parent', 'explore', r'welcome captain=')):
             return f'the parent stood within 5 blocks of the captain at her arrival {arrival} but gave no welcome'
         # The scout waits outside while the captain is inside her den, out of sight: she either greets the return (still with the captain)
         # or, after her sight memory ran out, goes home alone (lost_captain) -- never stays out.

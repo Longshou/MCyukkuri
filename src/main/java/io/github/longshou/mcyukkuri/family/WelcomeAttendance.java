@@ -95,8 +95,8 @@ final class WelcomeAttendance implements TableauAttendee {
         var e = me();
         long now = e.level().getGameTime();
         if (c == null || e.distanceToSqr(c) > 24 * 24 || now - begun >= LIMIT) return false;
-        if (meeting.arrived() && played) return e.hasReaction() || now - playedAt < 15;
-        return now - c.expedition().returnedAt() <= WINDOW;
+        // The window only decides who is still drawn: one already on her way finishes the welcome, however long she had to make way.
+        return !played || e.hasReaction() || now - playedAt < 15;
     }
 
     @Override public void tick() {
