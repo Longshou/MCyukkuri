@@ -81,7 +81,7 @@
   "reads": {
     "buckets": {
       "scripts/": "3d9046cc3a7bd22141f6a0d1a3ad7871b3ace465d793f1ca4056f3b5f64ae00b",
-      "src/main/java/io/github/longshou/": "95741d54844f7fc5626ea0bc1ecf68f58910eec4e65fd75020489650f385c465",
+      "src/main/java/io/github/longshou/": "4b7e188bd74cfa802bb2e87d80662e4a85c7f2cdc0216f730d46355db89099b2",
       "wiki/art-references/ehentai/images/EH16/": "c7d56a790cd4253535ef4708bc866988bfd20bb11241ee6511fe4105d3de626d"
     }
   },
