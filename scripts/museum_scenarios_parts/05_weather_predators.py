@@ -1998,8 +1998,10 @@ add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '停下来吃�
     '妹妹吃完回到最后看见队长的地方，四面张望仍不见她，知道自己走散了，哭喊着独自回家。',
     '约两分钟', [
         *_trip_den,
-        # The mother keeps house, rested and hardly fuller than her hungry child (she would fetch it food): she sees them off and waits.
-        yk('reimu', -18, -3, 'parent', label='亲油', uuid=uid(_lost, 'parent'), yaw=0, boldness=18, attachment=95, nutrition=56, energy=100),
+        # The mother keeps house, rested and hardly fuller than her hungry child (she would fetch it food), with no wish to cuddle and not
+        # one to tag along after them: she sees them off and waits.
+        yk('reimu', -18, -3, 'parent', label='亲油', uuid=uid(_lost, 'parent'), yaw=0, boldness=18, attachment=60, nutrition=56, energy=100,
+           extra='YukkuriDailyLife:{Boredom:20,Affection:0}'),
         # A bold captain who minds others little (low attachment, friendliness and wits): she hardly looks back.
         yk('marisa', -18, 2, 'captain', uuid=uid(_lost, 'captain'), lead=True, label='队长', yaw=-90, stage='child',
            boldness=95, intelligence=38, friendliness=40, attachment=15, self_control=60, kin=kin_of(Mother=uid(_lost, 'parent')),
