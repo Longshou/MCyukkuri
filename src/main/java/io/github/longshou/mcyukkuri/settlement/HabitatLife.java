@@ -25,6 +25,7 @@ import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
@@ -555,7 +556,7 @@ public final class HabitatLife {
         }
         if(entity.forageTrip().provisioningFirst())return out;
         var clearance=doorway.peek(value);
-        if(clearance!=null)out.add(plan("clear_door",clearance.remains().getUUID(),()->clearance.remains().isAlive()&&housedNow(),()->{
+        if(clearance!=null&&Senses.sees(entity,clearance.remains()))out.add(plan("clear_door",clearance.remains().getUUID(),()->clearance.remains().isAlive()&&housedNow(),()->{
             if(!doorway.begin(value,clearance))return false;
             task=Task.CLEAR_DOOR;ticks=0;return true;}));
         boolean outing=entity.independence().householdOuting();

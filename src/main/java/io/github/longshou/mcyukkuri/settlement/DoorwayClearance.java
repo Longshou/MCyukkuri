@@ -19,13 +19,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Clears a {@link RemainsEntity} plugging a burrow's one-wide doorway throat by walking to the open
- * push side and driving it aside with the shared {@link Push} action. Never pushes inward into the
- * burrow and never disturbs remains while this resident is in active grief onset or peak over them.
+ * Clears a {@link RemainsEntity} plugging the one-wide way into a burrow by walking up to it and driving it away with the
+ * shared {@link Push} action, always from the side this resident is on: from inside out of the door, from outside aside on
+ * the open threshold or, deeper in the way, on into the burrow to where it can be walked round. Never disturbs remains while
+ * this resident is in active grief onset or peak over them.
  */
 final class DoorwayClearance implements MotorOwner {
     private static final double STAND_GAP = .10;
@@ -50,29 +52,55 @@ final class DoorwayClearance implements MotorOwner {
 
     @Override public boolean active() { return target != null; }
 
-    static boolean blocksThroat(BlockPos entrance, Direction facing,
-                                double minX, double minZ, double maxX, double maxZ, double clearance) {
-        return DoorwayThroat.blocks(entrance.getX() + .5, entrance.getZ() + .5,
-                facing.getStepX(), facing.getStepZ(), minX, minZ, maxX, maxZ, clearance);
+    private static DoorwayThroat throat(ShelterBlockEntity home) {
+        BlockPos entrance = home.entrance();
+        Direction facing = home.facing();
+        return new DoorwayThroat(entrance.getX() + .5, entrance.getZ() + .5, facing.getStepX(), facing.getStepZ(), firstWideCell(home));
     }
 
-    static double remaining(BlockPos entrance, Direction facing, Direction pushDir,
-                            double minX, double minZ, double maxX, double maxZ, double clearMargin) {
-        return DoorwayThroat.remaining(entrance.getX() + .5, entrance.getZ() + .5,
-                facing.getStepX(), facing.getStepZ(), pushDir.getStepX(), pushDir.getStepZ(),
-                minX, minZ, maxX, maxZ, clearMargin);
+    /** How many cells in from the entrance the floor first opens to a side: 1 behind a mere notch, more where a passage was dug. */
+    private static int firstWideCell(ShelterBlockEntity home) {
+        Direction side = home.facing().getClockWise();
+        BlockPos cell = home.getBlockPos();
+        int cells = 1;
+        while (cells < NaturalShelter.RADIUS && walled(home.getLevel(), cell.relative(side))
+                && walled(home.getLevel(), cell.relative(side.getOpposite()))) {
+            cell = cell.relative(home.facing().getOpposite());
+            cells++;
+        }
+        return cells;
     }
 
-    /** Candidate push directions (never inward): outward first inside the walled notch, lateral first on the open threshold. */
-    static Direction[] candidateDirections(BlockPos entrance, Direction facing, Vec3 remainsPos, Vec3 actorPos) {
-        double u = DoorwayThroat.along(entrance.getX() + .5, entrance.getZ() + .5,
-                facing.getStepX(), facing.getStepZ(), remainsPos.x, remainsPos.z);
+    private static boolean walled(Level level, BlockPos cell) {
+        return level.getBlockState(cell).isCollisionShapeFullBlock(level, cell);
+    }
+
+    private static boolean blocks(DoorwayThroat throat, AABB box, double clearance) {
+        return throat.blocks(box.minX, box.minZ, box.maxX, box.maxZ, clearance);
+    }
+
+    private static double remaining(DoorwayThroat throat, AABB box, Direction dir, double clearMargin) {
+        return throat.remaining(dir.getStepX(), dir.getStepZ(), box.minX, box.minZ, box.maxX, box.maxZ, clearMargin);
+    }
+
+    /** This resident is in the burrow or its doorway, deeper in than {@code remains}: out is the way to push them. */
+    private boolean behind(ShelterBlockEntity home, DoorwayThroat throat, RemainsEntity remains) {
+        return (home.holds(entity) || entity.blockPosition().equals(home.entrance()))
+                && throat.along(entity.getX(), entity.getZ()) < throat.along(remains.getX(), remains.getZ());
+    }
+
+    /** Push directions to try, best first. From inside: out of the walled notch, aside on the open threshold. From outside: aside while
+     *  the remains lie at the mouth, else further in. */
+    private static Direction[] candidateDirections(DoorwayThroat throat, Direction facing, boolean inside, Vec3 remainsPos, Vec3 actorPos) {
+        double u = throat.along(remainsPos.x, remainsPos.z);
         Direction cw = facing.getClockWise();
         Direction ccw = facing.getCounterClockWise();
-        boolean cwFirst = DoorwayThroat.preferClockwise(facing.getStepX(), facing.getStepZ(),
-                remainsPos.x, remainsPos.z, actorPos.x, actorPos.z);
+        boolean cwFirst = throat.preferClockwise(remainsPos.x, remainsPos.z, actorPos.x, actorPos.z);
         Direction firstSide = cwFirst ? cw : ccw;
         Direction secondSide = cwFirst ? ccw : cw;
+        if (!inside) return u > -.5
+                ? new Direction[] { firstSide, secondSide, facing.getOpposite() }
+                : new Direction[] { facing.getOpposite() };
         return u < 1.35
                 ? new Direction[] { facing, firstSide, secondSide }
                 : new Direction[] { firstSide, secondSide, facing };
@@ -89,6 +117,7 @@ final class DoorwayClearance implements MotorOwner {
         long now = level.getGameTime();
         BlockPos entrance = home.entrance();
         Direction facing = home.facing();
+        DoorwayThroat throat = throat(home);
         double foot = Occupancy.foot(entity.getBbWidth());
         double clearMargin = foot + DoorwayThroat.CLEAR_BUFFER;
         var area = new AABB(entrance).inflate(4, 1, 4);
@@ -98,13 +127,13 @@ final class DoorwayClearance implements MotorOwner {
             if (entity.getBbWidth() < remains.getBbWidth() * .75) continue;
             if (grievingActively(remains)) continue;
             var box = remains.getBoundingBox();
-            if (!blocksThroat(entrance, facing, box.minX, box.minZ, box.maxX, box.maxZ, foot)) continue;
-            for (var dir : candidateDirections(entrance, facing, remains.position(), entity.position())) {
+            if (!blocks(throat, box, foot)) continue;
+            for (var dir : candidateDirections(throat, facing, behind(home, throat, remains), remains.position(), entity.position())) {
                 if (now < retryAfter.getOrDefault(new Attempt(remains.getUUID(), dir), 0L)) continue;
-                double travel = remaining(entrance, facing, dir, box.minX, box.minZ, box.maxX, box.maxZ, clearMargin);
-                if (travel <= 0 || !Double.isFinite(travel)) continue;
-                Vec3 stand = pushStand(remains, dir);
-                if (stand == null || !clearSlide(level, remains, dir, travel)) continue;
+                double travel = remaining(throat, box, dir, clearMargin);
+                if (travel <= 0) continue;
+                Vec3 stand = pushStand(home, remains, dir);
+                if (stand == null || !clearSlide(level, throat, remains, away(stand, remains, dir), travel, foot)) continue;
                 return new Clearance(remains, dir, travel, stand);
             }
         }
@@ -136,17 +165,14 @@ final class DoorwayClearance implements MotorOwner {
     boolean tick(ShelterBlockEntity home) {
         if (!active()) return false;
         if (home == null || !(entity.level() instanceof ServerLevel level)) { stop(); return false; }
-        BlockPos entrance = home.entrance();
-        Direction facing = home.facing();
+        DoorwayThroat throat = throat(home);
         double foot = Occupancy.foot(entity.getBbWidth());
         double clearMargin = foot + DoorwayThroat.CLEAR_BUFFER;
         if (push != null) {
             if (grievingActively(target)) { stop(); return false; }
             if (entity.motor().current() == push) return true;
             var done = target;
-            boolean cleared = !done.isAlive()
-                    || !blocksThroat(entrance, facing, done.getBoundingBox().minX, done.getBoundingBox().minZ,
-                            done.getBoundingBox().maxX, done.getBoundingBox().maxZ, foot);
+            boolean cleared = !done.isAlive() || !blocks(throat, done.getBoundingBox(), foot);
             if (!cleared) retryAfter.put(new Attempt(done.getUUID(), pushDir), level.getGameTime() + BACKOFF_TICKS);
             GameplayLog.event(entity, "habitat", "doorway clearance finished home={} remains={} cleared={} at={}",
                     home.getBlockPos(), done.getUUID(), cleared, GameplayLog.at(done.position()));
@@ -162,7 +188,7 @@ final class DoorwayClearance implements MotorOwner {
             return false;
         }
         var box = target.getBoundingBox();
-        if (!blocksThroat(entrance, facing, box.minX, box.minZ, box.maxX, box.maxZ, foot)) {
+        if (!blocks(throat, box, foot)) {
             stop();
             return false;
         }
@@ -173,7 +199,7 @@ final class DoorwayClearance implements MotorOwner {
             stop();
             return false;
         }
-        Vec3 stand = pushStand(target, pushDir);
+        Vec3 stand = pushStand(home, target, pushDir);
         if (stand == null) {
             retryAfter.put(new Attempt(target.getUUID(), pushDir), level.getGameTime() + BACKOFF_TICKS);
             stop();
@@ -185,19 +211,15 @@ final class DoorwayClearance implements MotorOwner {
             float yaw = SurfaceApproach.yaw(entity.position(), target.position());
             SurfaceApproach.face(entity, yaw);
             if (Math.abs(Mth.wrapDegrees(yaw - entity.bodyYaw())) > 25) return true;
-            double travel = remaining(entrance, facing, pushDir, box.minX, box.minZ, box.maxX, box.maxZ, clearMargin);
-            Vec3 contactDir = target.position().subtract(entity.position()).multiply(1, 0, 1);
-            Vec3 actualDir = contactDir.lengthSqr() < 1e-8 ? new Vec3(pushDir.getStepX(), 0, pushDir.getStepZ()) : contactDir.normalize();
-            if (!clearSlide(level, target, actualDir, travel)) {
+            double travel = remaining(throat, box, pushDir, clearMargin);
+            if (!clearSlide(level, throat, target, away(entity.position(), target, pushDir), travel, foot)) {
                 retryAfter.put(new Attempt(target.getUUID(), pushDir), level.getGameTime() + BACKOFF_TICKS);
                 stop();
                 return false;
             }
             var body = target;
             var dir = pushDir;
-            var action = new Push(body, () -> remaining(entrance, facing, dir,
-                    body.getBoundingBox().minX, body.getBoundingBox().minZ,
-                    body.getBoundingBox().maxX, body.getBoundingBox().maxZ, clearMargin));
+            var action = new Push(body, () -> remaining(throat, body.getBoundingBox(), dir, clearMargin));
             if (entity.motor().run(this, action)) {
                 push = action;
                 return true;
@@ -231,9 +253,14 @@ final class DoorwayClearance implements MotorOwner {
         return stage == EmotionCourse.Stage.ONSET || stage == EmotionCourse.Stage.PEAK;
     }
 
-    private Vec3 pushStand(RemainsEntity remains, Direction dir) {
+    private Vec3 pushStand(ShelterBlockEntity home, RemainsEntity remains, Direction dir) {
         double spacing = (entity.getBbWidth() + remains.getBbWidth()) * .5 + STAND_GAP;
         Vec3 raw = remains.position().subtract(dir.getStepX() * spacing, 0, dir.getStepZ() * spacing);
+        if (dir == home.facing().getOpposite()) {
+            // On the way in there is only the middle of the one-wide passage to stand on, however the remains lie before it.
+            Vec3 middle = Vec3.atBottomCenterOf(home.entrance());
+            raw = dir.getAxis() == Direction.Axis.X ? new Vec3(raw.x, raw.y, middle.z) : new Vec3(middle.x, raw.y, raw.z);
+        }
         Vec3 stand = SurfaceApproach.floor(entity, raw);
         if (stand == null || Math.abs(stand.y - remains.getY()) > .5) return null;
         if (!SurfaceApproach.stands(entity, stand) || !SurfaceApproach.roomAt(entity, stand, remains)
@@ -241,15 +268,17 @@ final class DoorwayClearance implements MotorOwner {
         return stand;
     }
 
-    private boolean clearSlide(ServerLevel level, RemainsEntity remains, Direction dir, double travel) {
-        return clearSlide(level, remains, new Vec3(dir.getStepX(), 0, dir.getStepZ()), travel);
+    /** The horizontal way a shove from {@code stand} sends the remains ({@code dir} when it stands right over them). */
+    private static Vec3 away(Vec3 stand, RemainsEntity remains, Direction dir) {
+        Vec3 way = remains.position().subtract(stand).multiply(1, 0, 1);
+        return way.lengthSqr() < 1e-8 ? new Vec3(dir.getStepX(), 0, dir.getStepZ()) : way.normalize();
     }
 
-    private boolean clearSlide(ServerLevel level, RemainsEntity remains, Vec3 unitDir, double travel) {
-        double needed = travel + .05;
-        Vec3 clearStep = unitDir.scale(needed);
+    /** Slid {@code travel} along {@code unitDir} the remains leave the way clear, on dry floor all the way and into nobody. */
+    private boolean clearSlide(ServerLevel level, DoorwayThroat throat, RemainsEntity remains, Vec3 unitDir, double travel, double clearance) {
         AABB box = remains.getBoundingBox();
-        if (Entity.collideBoundingBox(remains, clearStep, box, level, List.of()).distanceToSqr(clearStep) > 1e-6) return false;
+        Vec3 slid = Entity.collideBoundingBox(remains, unitDir.scale(travel + .05), box, level, List.of());
+        if (blocks(throat, box.move(slid), clearance)) return false;
         // Account for post-shove momentum glide (plus any residual velocity) up to the first solid wall or GLIDE_CUSHION.
         double residual = remains.getDeltaMovement().horizontalDistance() * 5.0;
         Vec3 glideStep = unitDir.scale(travel + GLIDE_CUSHION + residual);
