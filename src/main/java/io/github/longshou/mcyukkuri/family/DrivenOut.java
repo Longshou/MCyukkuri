@@ -671,7 +671,12 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
                     return;
                 }
                 var stand = betweenStand(entity, parent, child);
-                if (stand == null) { endStepIn("no_stand"); return; }
+                if (stand == null) {
+                    // Water or her moored hat takes every place right before her: one already between the two pleads from where it stands.
+                    if (inCorridor(entity.position(), parent.position(), child.position())) enterPleading(parent, now);
+                    else endStepIn("no_stand");
+                    return;
+                }
                 stepInParentStart = parent.position();
                 stepInChildStart = child.position();
                 var walk = Walk.stand(stand, 1.0, Walk.STAND_ARRIVED);
