@@ -488,7 +488,7 @@ def alice(s, mount):
            (-2.58,.58,10.86,-6.6,[(.30,1,2),(.30,0,1)]),(-.86,.60,11.02,-5.6,[(.30,2,1),(.30,1,0)]),(.92,.58,11.04,-7.0,[(.30,1,2),(.30,0,1)]),(2.62,.60,10.84,-6.0,[(.30,2,1),(.30,1,0)])],3)
     # Pointed locks fall away from the parting on both sides; the middle one hangs between the eyes. They stand off
     # the forehead by their whole depth, and the dark lining looks out between their tips as their shadow.
-    s.put('alice_bang_centre_point',s.loft(s.rings([(6.75,0,-4.66,5.0,.34),(8.1,0,-4.66,5.0,.36),(9.0,0,-4.30,4.6,.34)],octagon()),s.cell(s.ramp(0))))
+    s.put('alice_bang_centre_point',s.loft(s.rings([(6.75,0,-4.66,5.0,.34),(8.1,0,-4.66,5.0,.36),(9.0,0,-4.30,4.6,.34)],octagon()),s.cell(s.ramp(1))))
     root = lambda x:along([(0,9.58),(1.4,9.58),(3.8,9.15),(4.9,8.72),(5.6,8.30)],abs(x))[0]
     front = lambda out,x:[(5.0,out-.10,1),(6.4,out,1),(root(x)-1.25,out-.06,1),(root(x)-.6,out-.40,.99),(root(x),out-.95,.95)]
     def tip(x, k):
