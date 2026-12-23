@@ -629,7 +629,7 @@ public final class ForageTrip extends DriveGoal {
         }
         else { watchdog = 0; watchBest = d; }
     }
-    /** Stepwise travel through the shared dry-leg walker, with door clearing and failure handling kept at the boundary. A walk has the
+    /** Stepwise travel through the shared dry-leg walker, with failure handling kept at the boundary. A walk has the
      *  whole trip's time: how long it takes is a matter of the distance and the pace, and one that comes no nearer is the watchdog's. */
     private void travel(BlockPos goal) {
         travel(goal, () -> horizontal(goal) <= 2.5);
