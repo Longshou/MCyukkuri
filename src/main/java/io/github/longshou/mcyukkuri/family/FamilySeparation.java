@@ -138,7 +138,7 @@ final class FamilySeparation {
                 // Its own memory only: one it last saw at (or going into) the home it stands at or near is where it is, so it is not lost.
                 expectsParent|=KinSightingMath.expectsAway(absence.gone(id),absence.placedAtHome(id),nearHome);
                 if(o.level().getEntity(id) instanceof YukkuriEntity parent&&parent.isAlive()&&!parent.body().dying()){
-                    nearby|=KinReunion.nearby(near(e,parent),absence.present(id));sameNest|=FamilyNest.sameNest(e,parent);
+                    nearby|=KinReunion.nearby(near(e,parent),absence.present(id),count.assess(id).remembered());sameNest|=FamilyNest.sameNest(e,parent);
                 }
             }
             lost=KinReunion.lost(expectsParent,nearby,atHome(e),o.tether().waiting(),e.predator().practisingFirstFlight(),

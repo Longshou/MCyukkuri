@@ -5,13 +5,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class KinReunionTest {
     @Test void aCaregiverPresentWithinSixteenBlocksIsWithTheChild() {
-        assertTrue(KinReunion.nearby(false, true), "seen within 16 blocks: with the child even outside the 8-block near band");
-        assertTrue(KinReunion.nearby(true, false), "near in sight: with the child");
-        assertFalse(KinReunion.nearby(false, false), "neither near nor present: lost");
+        assertTrue(KinReunion.nearby(false, true, false), "seen within 16 blocks: with the child even outside the 8-block near band");
+        assertTrue(KinReunion.nearby(true, false, false), "near in sight: with the child");
+        assertTrue(KinReunion.nearby(false, false, true), "a post came between them a moment ago: still with the child");
+        assertFalse(KinReunion.nearby(false, false, false), "neither near, present nor just seen: lost");
     }
 
     @Test void aChildThatSeesItsCaregiverIsNotLost() {
-        assertFalse(KinReunion.lost(true, KinReunion.nearby(false, true), false, false, false, false, false),
+        assertFalse(KinReunion.lost(true, KinReunion.nearby(false, true, false), false, false, false, false, false),
                 "present within 16 blocks: no lost cry");
         assertTrue(KinReunion.lost(true, false, false, false, false, false, false),
                 "expecting a caregiver with none nearby: lost");
@@ -26,7 +27,7 @@ class KinReunionTest {
     @Test void oneReunionBeatForADependentChildSeenCrying() {
         // The audit pair: lost last tick, caregiver now seen within 16 blocks -> not lost, and no kin_return (family_reunion plays instead).
         boolean lostLastTick = true;
-        boolean nearbyNow = KinReunion.nearby(false, true);
+        boolean nearbyNow = KinReunion.nearby(false, true, false);
         boolean lostNow = KinReunion.lost(true, nearbyNow, false, false, false, false, false);
         assertFalse(lostNow, "the caregiver is seen: the lost cry does not repeat");
         assertFalse(KinReunion.greetsReturn(false, false, false, lostLastTick),

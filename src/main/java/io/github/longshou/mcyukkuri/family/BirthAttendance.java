@@ -123,7 +123,6 @@ final class BirthAttendance implements TableauAttendee {
         var e = me();
         var m = mother();
         long now = e.level().getGameTime();
-        if (Senses.perceives(e, m.getEyePosition(), null, Cue.LABOUR) != null) o.absence().sighted(m);
         var birth = m.family().liveBirth();
         var hello = birth.welcome(now);
         YukkuriEntity newborn = hello != null && o.level().getEntity(hello.baby()) instanceof YukkuriEntity b && b.isAlive() ? b : null;

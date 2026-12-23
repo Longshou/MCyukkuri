@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
@@ -100,13 +101,15 @@ final class KinAbsence {
         return KinSightingMath.gone(present(id), memory != null && memory.confirmed, memory != null && memory.phase == Phase.MOVED_ON);
     }
 
+    /** Perceived now: seen, heard inside a shared home, or heard crying out in labour behind whatever hides her. */
     boolean present(UUID id) {
         return id != null && family.level().getEntity(id) instanceof YukkuriEntity peer && peer.isAlive()
                 && body().distanceToSqr(peer) <= 16 * 16 && body().life().canRecognize(peer)
-                && (body().hasLineOfSight(peer) || FamilySeparation.near(body(), peer));
+                && (body().hasLineOfSight(peer) || FamilySeparation.near(body(), peer)
+                || peer.family().laboring() && Senses.hears(body(), peer.getEyePosition(), null, Cue.LABOUR));
     }
 
-    /** Keep the place of a companion this body is perceiving now (attending a mother in labour) fresh in its first-hand memory. */
+    /** Keep the place of a companion this body is perceiving now fresh in its first-hand memory. */
     void sighted(YukkuriEntity peer) {
         if (peer == null) return;
         family.headcount().memory().look(peer);
