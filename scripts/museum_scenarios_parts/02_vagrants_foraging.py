@@ -130,7 +130,7 @@ add('food_sill_window', 'forage', '窗台高的窗：远远望着窗里的苹果
         *(block(0, y, -2, f'minecraft:oak_door[facing=north,half={half}]') for y, half in ((0, 'lower'), (1, 'upper'))),
         yk('reimu', 0, 7, 'sill_beggar', uuid=_sill_beggar, nutrition=45, yaw=180, boldness=60, lead=True,
            extra='YukkuriPet:{TownRoots:1b}')],
-    give=['minecraft:apple'], env=DAY, spot='forage', vantage=(0, 1, 0, 10), note='待验证：新场景，尚未在游戏里实测。',
+    give=['minecraft:apple'], env=DAY, spot='forage', vantage=(0, 1, 0, 10, 0), note='待验证：新场景，尚未在游戏里实测。',
     reads=[('读窗外灵梦', f'yukkuri status {sel("sill_beggar")} raw')])
 
 # One-cell glass niches, three deep, with their glass back toward the visitor and open to the south (a yukkuri cannot see through
