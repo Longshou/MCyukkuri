@@ -432,7 +432,7 @@ public final class PresentationArbiter {
         String clip=e.getAnimationId();
         long start=e.getAnimationStartTick();
         // While the pane squashes the face (the clip's own span) the press's look stands: no mood, line or resting face changes it.
-        if(e.motor().current() instanceof GlassPress press&&clip.equals(GlassPress.CLIP)
+        if(!e.body().dying()&&e.motor().current() instanceof GlassPress press&&clip.equals(GlassPress.CLIP)
                 &&!ExpressionClips.sample(e.assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"").isEmpty()){
             overrideNow=true;
             return physicalFace(from("activity",GlassPress.LOOK,press.look()));
