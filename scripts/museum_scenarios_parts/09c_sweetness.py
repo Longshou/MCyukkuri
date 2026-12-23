@@ -525,9 +525,9 @@ def _verify_ny_course(window, trace):
 
 
 add('non_yukkuri_course', 'body', '非油症：发作后脸不变、原地发抖与僵直交替、不进食', '非油症：发作后一张发疯脸，原地发抖和僵直交替',
-    '左边的灵梦（你的宠物）不安已顶满：约一分钟后发作成非油症，不再闪「云朵眼」，脸直接变成失神眼加张大嘴的发疯脸，之后一直是这张脸。'
+    '右边木栏里的灵梦（你的宠物）不安已顶满：约一分钟后发作成非油症，不再闪「云朵眼」，脸直接变成失神眼加张大嘴的发疯脸，之后一直是这张脸。'
     '它原地发抖（只在发抖时尖叫）和僵直（静止不出声）交替，不走动。约 30 秒后：抱起它、放下、摸它、弹它、打它一下、递给它谷粒和酸奶——脸都不变，递的东西不被拿走、不演拒绝。'
-    '右边玻璃围栏里的灵梦也发作，饿着肚子；约 25 秒后在它脚边放一个苹果：它不去吃。木围栏隔壁那只平静的灵梦听到尖叫，会不安起来，但最多到「有点不安」，不会跟着崩溃。'
+    '左边玻璃围栏里的灵梦也发作，饿着肚子；约 25 秒后在它脚边放一个苹果：它不去吃。木围栏隔壁那只平静的灵梦听到尖叫，会不安起来，但最多到「有点不安」，不会跟着崩溃。'
     '日志：[mind] non-yukkuri onset；[speech] line（只在发抖时）；[interaction] … food refused … reason=non_yukkuri；[mind] heard non-yukkuri scream。',
     '约 3 分钟', [
         # Two small pens side by side: a scream carries eight blocks, and a free witness has strolled off by the time of the onset. The

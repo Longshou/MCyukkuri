@@ -147,7 +147,7 @@ add(_punishment_scene, 'body', '制裁反馈：顶嘴、僵住、哭求', '制�
 _leak_subjects = ('v0', 'v1', 'v2', 'v3', 'v4')
 _leak_actors = [rf'uuid={_uuid_text("wound_leak", name)} [^\n]*' for name in (*_leak_subjects, 'healthy_grazer')]
 add('wound_leak', 'body', '伤口漏馅，橙汁止漏', '伤口漏馅，橙汁止漏',
-    '从２级背部刺伤侧后方看馅粒外落、泪眼和喊痛。橙汁闭伤补血止漏。另有轻伤、大裂口、多处大裂口和低血露核对照；右侧无伤灵梦照常吃草',
+    '从２级背部刺伤侧后方看馅粒外落、泪眼和喊痛。橙汁闭伤补血止漏。另有轻伤、大裂口、多处大裂口和低血露核对照；左侧无伤灵梦照常吃草',
     '先等 10 秒读血量，再用橙汁；随后再等 10 秒确认止漏', [
         *[yk('reimu', -8 + 4 * i, 0, name, yaw=180, lead=i == 1, label=label, nutrition=60, energy=95,
              uuid=uid('wound_leak', name)) for i, (name, label) in
