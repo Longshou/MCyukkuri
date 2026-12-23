@@ -9,14 +9,14 @@
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/layout.py": "d30bea7f06c8f0dd9d8920fa44f83d4223a765b70c439a61e9a6463b4cb296e7",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "a97abccdc5116606aefca01d4178a93a8978d0197369b4d3d2b3603543035870",
     "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "1b8f63ce2d969681b78dd720f3460d4080a1ac25e2814184e4409783293b8a6a",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "7547353f84e21bf0fde8ba1ba199eedf4efae31be61bf9f7d9e4e598039439de",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "84fa4bc333094f01b2867be3c3b6d2a9edf12c7af6611dbed3b36f91d492a037",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json": "972aa980b3fa27ec23535d45478047971ea77695d1fc0c7648aef12d1caf799a"
   },
   "outputs": {
     "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "91116fb25877026359d86d18331f8ca306cb56e25679db46c0ceba8023419b71",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat_turned.json": "2da81c1d28eaf2cc8ceef944a76809093f7f7812627234edc3838cf87ab2c707",
     "src/main/resources/assets/mcyukkuri/textures/props/aquatic_basin_hat_stores.png": "4911f365477c15e4cbc937d5ca3b1b0e9ec32328c75b92fad98567cc963d154b",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json": "7637660ea7e79203d4ba50733eec5e6f88da5cbbf74644afce063de928a6fc69",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json": "191318311112b92208d6659707da6c8f54c38e12d8de2b1d8089677b52db97ab",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/subspecies-index.json": "ff9c80a527071b9f5e7d57ca1629d4948e5b0e6ef63384947dc23648d0f4101b",
     "art/source/aquatic-basin-hat/recipe.json": "7a75938378ff227615a6a58fd901901c4989d13ce44507402f43fe156145be04",
     "art/source/aquatic-basin-hat/aquatic_basin_hat_stores.png": "4911f365477c15e4cbc937d5ca3b1b0e9ec32328c75b92fad98567cc963d154b"
