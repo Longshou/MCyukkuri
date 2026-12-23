@@ -126,11 +126,12 @@ public final class Encounter {
         this.keeperWait = new Impatience(keeper, "keeper");
         this.pace = Math.min(1.4, Math.max(1.2 + .2 * eagerness(yielder), yielderNav.requestedSpeed()));
         List<Vec3> way = retreating ? (found.farthestLength() > 0 ? List.of(found.farthest()) : List.of()) : found.place().legs();
-        // A short detour is a veer on the way it was walking: aside and a little farther ahead (under 40 degrees, inside the turn limit), no turn round, no pause.
-        Vec3 heading = yielderNav.heading();
-        boolean veer = !retreating && !lock && heading != null && found.place().length() < MINOR && found.place().legs().size() == 1;
+        // A short detour is a veer on the way it was walking: aside and a little farther ahead along the lane (under 40 degrees off it), no turn
+        // round, no pause. Its own next step may lead across the lane, where it would stand in the keeper's way after all.
+        boolean veer = !retreating && !lock && !makesRoom() && yielderNav.heading() != null
+                && found.place().length() < MINOR && found.place().legs().size() == 1;
         if (veer) {
-            Vec3 stand = found.place().legs().getFirst(), ahead = stand.add(heading.scale(Math.max(.8, 1.25 * stand.distanceTo(yielder.position()))));
+            Vec3 stand = found.place().legs().getFirst(), ahead = stand.subtract(axis.scale(Math.max(.8, 1.25 * stand.distanceTo(yielder.position()))));
             if (standFree(yielder, yielder.position(), ahead)) way = List.of(ahead); else veer = false;
         }
         this.legs = way;
