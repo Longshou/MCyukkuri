@@ -41,11 +41,13 @@ public final class FamilyNest {
         var shelter=a.habitat().shelter();
         return shelter!=null&&shelter==b.habitat().shelter()&&shelter.bed(a.getUUID())!=null&&shelter.bed(a.getUUID()).equals(shelter.bed(b.getUUID()));
     }
-    /** The one hearing rule between nest-mates: within three blocks, or four when {@code b} is at home, or six when both are. */
+    /** The one hearing rule between those who share a nest or a burrow (its walls and rims break sight): within three blocks, or four
+     *  when {@code b} is at home, or six when both are. */
     public static boolean hears(YukkuriEntity a,YukkuriEntity b){
         if(a.level()!=b.level())return false;
         double near=a.distanceToSqr(b);
-        return near<=36&&(near<=9||FamilySeparation.atHome(b)&&(near<=16||FamilySeparation.atHome(a)))&&sameNest(a,b);
+        return near<=36&&(near<=9||FamilySeparation.atHome(b)&&(near<=16||FamilySeparation.atHome(a)))
+                &&(sameNest(a,b)||a.habitat().shelter()!=null&&a.habitat().shelter()==b.habitat().shelter());
     }
     public static boolean atAssignedNest(YukkuriEntity e){
         var c=care(e);var wild=c==null?e.habitat().shelter():null;

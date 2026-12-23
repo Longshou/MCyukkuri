@@ -119,6 +119,32 @@ class DetourTest {
         assertTrue(Double.isFinite(walk(-2, 0, 2, 0, pair)[0]));
     }
 
+    @Test void aNeighbourBehindTheSecondCornerClosesThatSide() {
+        // a mother in a den's passage and a sister behind her on the one side: the young that wants past turned back at the first corner
+        // and came again, circling in the doorway. The long way round is still open here, so it is taken at once and kept.
+        var mother = Detour.Box.aligned(7, -.4, -.4, .4, .4);
+        var sister = Detour.Box.aligned(8, .4, -.84, .72, -.52);
+        double foot = .18, x = .45, z = .95;
+        long id = 0;
+        int side = 0, changes = 0;
+        for (int tick = 0; tick < 200 && Math.hypot(x, z + 1) > .03; tick++) {
+            var turn = Detour.steer(x, z, 0, -1, foot, List.of(mother, sister), id, side);
+            assertTrue(!turn.shut());
+            if (turn.side() != 0) {
+                if (side != 0 && turn.side() != side) changes++;
+                id = turn.id();
+                side = turn.side();
+            }
+            double dx = turn.x() - x, dz = turn.z() - z, d = Math.hypot(dx, dz), step = Math.min(.03, d);
+            x += dx / d * step;
+            z += dz / d * step;
+        }
+        assertEquals(0, changes, "never turns back");
+        assertTrue(Math.hypot(x, z + 1) <= .03, "arrives");
+        // with a sister behind her on both sides there is no way round, seen before the first corner is reached
+        assertTrue(Detour.steer(.45, .95, 0, -1, foot, List.of(mother, sister, Detour.Box.aligned(9, -.72, -.84, -.4, -.52)), 0, 0).shut());
+    }
+
     @Test void aTargetUnderTheBrimMovesToTheNearestClearPoint() {
         var exits = Detour.outside(.2, .1, FOOT, List.of(hat(0, 0, 0)));
         var p = exits.get(0);

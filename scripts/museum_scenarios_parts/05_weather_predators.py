@@ -1796,8 +1796,11 @@ def _explore_trace(window, trace):
         return f'out of order call={call_start} join={join} reply={reply} departure={depart}'
 
     def walked(name, until):
+        # More than a block of the way east by her own steps, past where the captain set out: a member who had strolled ahead of the call
+        # comes back to meet the captain first, then goes on with her.
         path = [s['p'][0] for t, s in samples[name] if max(depart, reply) <= t < until]
-        return path and max(path) - path[0] > 1
+        start = min(samples['captain'], key=lambda ts: abs(ts[0] - depart))[1]['p'][0]
+        return path and max(path) - min(path) > 1 and max(path) - start > 1
 
     if danger:
         if not any((name, 'fear.explore_danger') in seen for name in team):
@@ -1991,7 +1994,7 @@ def _explore_lost_trace(window, trace):
 
 _lost = 'marisa_explore_lost'
 add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '停下来吃东西的队员与粗心的队长',
-    '两只小子油魔理沙结伴离开洞口向东走，亲油在家等着。肚子饿的妹妹绕过第一道土埂，看见埂后掉着瓜果，便停下来吃；粗心的队长没有回头，绕过后面两道土埂走远了。'
+    '两只小子油魔理沙结伴离开洞口向东走，亲油在家等着。肚子饿的妹妹绕过第一道土埂，看见埂后角落里掉着瓜果，便跑过去吃；粗心的队长没有回头，绕过后面两道土埂走远了。'
     '妹妹吃完回到最后看见队长的地方，四面张望仍不见她，知道自己走散了，哭喊着独自回家。',
     '约两分钟', [
         *_trip_den,
@@ -2004,17 +2007,18 @@ add(_lost, 'weather', '子油魔理沙探险走散哭喊回家', '停下来吃�
         yk('marisa', -17, 2, 'scout', uuid=uid(_lost, 'scout'), label='走散的魔理沙', yaw=90, stage='child',
            boldness=60, intelligence=60, self_control=92, kin=kin_of(Mother=uid(_lost, 'parent')), nutrition=49, energy=100,
            extra='YukkuriDailyLife:{Boredom:60,Affection:10}'),
-        # Windfall behind the first ridge, out of sight from the den: the hungry follower stops for it, the sated captain walks on past.
-        item('minecraft:melon_slice', 1, -8, 1, 'melon_a'), item('minecraft:melon_slice', 1, -7, 0, 'melon_b'),
-        item('minecraft:melon_slice', 1, -8, -1, 'melon_c'), item('minecraft:apple', 1, -7, 2, 'apple_d'),
+        # Windfall in the far corner behind the first ridge, out of sight from the den: the hungry follower runs over to it, the sated
+        # captain walks on round two more corners in the meantime.
+        item('minecraft:apple', 1, -8, -6, 'apple_d'), item('minecraft:melon_slice', 1, -7, -7, 'melon_a'),
+        item('minecraft:melon_slice', 1, -8, -7, 'melon_b'), item('minecraft:melon_slice', 1, -9, -7, 'melon_c'),
         box(-27, 0, -9, 30, 0, -9, 'minecraft:oak_fence'),
         box(-27, 0, -9, -27, 0, 15, 'minecraft:oak_fence'),
         box(-27, 0, 15, 30, 0, 15, 'minecraft:oak_fence'),
         box(30, 0, -9, 30, 0, 15, 'minecraft:oak_fence'),
         # Three earth ridges: the way east goes round the south end of the first, the north end of the second and the south end of the third.
         box(-10, 0, -9, -10, 2, 6, 'minecraft:dirt'), box(-10, 3, -9, -10, 3, 6, 'minecraft:grass_block'),
-        box(-4, 0, -2, -4, 2, 15, 'minecraft:dirt'), box(-4, 3, -2, -4, 3, 15, 'minecraft:grass_block'),
-        box(0, 0, -9, 0, 2, 2, 'minecraft:dirt'), box(0, 3, -9, 0, 3, 2, 'minecraft:grass_block')],
+        box(-6, 0, 2, -6, 2, 15, 'minecraft:dirt'), box(-6, 3, 2, -6, 3, 15, 'minecraft:grass_block'),
+        box(-3, 0, -9, -3, 2, 4, 'minecraft:dirt'), box(-3, 3, -9, -3, 3, 4, 'minecraft:grass_block')],
     at_spawn=[home('parent', -18, -1), home('captain', -18, -1), home('scout', -18, -1),
               f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("captain")} {sel("parent")} 15',
