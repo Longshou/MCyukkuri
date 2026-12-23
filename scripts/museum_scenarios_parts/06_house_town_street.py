@@ -56,7 +56,7 @@ add('pet_water_away', 'house', '宠物渴了被关在屋外，玩家先加水再
         yk('reimu', 0, 10, 'away_pet', uuid=uid('pet_water_away', 'away_pet'), lead=True, yaw=180),
         set_status('away_pet', 'needs.dryness', 50), *own('away_pet'),
     ], give=['minecraft:water_bucket'],
-    env=DAY, vantage=(2, 1, 190, 25, 0),
+    env=DAY, vantage=(2, -2, -8, 22, 0),
     reads=[('读饮水器余水', 'data get block ~3 ~ ~ Water'), ('读灵梦的口渴与请求', f'yukkuri status {sel("away_pet")} raw')])
 
 _walled_pet = _uuid_text('pet_food_walled', 'walled_pet')
@@ -91,7 +91,7 @@ add('pet_door_return', 'house', '困倦的院宠穿门回屋睡觉', '困倦的�
         yk('reimu', 2, 12, 'return_pet', uuid=uid('pet_door_return', 'return_pet'), label='回窝的院宠',
            lead=True, nutrition=100, rest_wait=0), *own('return_pet'),
     ], late=[home('return_pet', 0, 4), set_status('return_pet', 'needs.energy', 30)],
-    env=DAY, vantage=(-3, 11, -135, 15, 0), reads=[('读院宠归属与住所', f'yukkuri status {sel("return_pet")} raw')])
+    env=DAY, vantage=(-3, 11, -111, 15, 0), reads=[('读院宠归属与住所', f'yukkuri status {sel("return_pet")} raw')])
 
 _doll_comfort = 'doll_comfort_sleep'
 add(_doll_comfort, 'house', '孤单宠物蹭布偶并面向它入睡', '孤单宠物蹭布偶并面向它入睡',
@@ -630,7 +630,7 @@ _SONG_BREAKER = f'{sel_all("song_room")[:-1]},nbt={{YukkuriPet:{{Conscience:{{Ru
 _SONG_ROOM = dict(late=[
     Retry(f'yukkuri scenario hold {sel_all("song_room")} off', sel('rule_pet'), tries=1, first=320),
     *(Retry(f'execute unless entity {_SONG_BREAKER} as {sel_all("song_room")} run data merge entity @s {{YukkuriDailyLife:{{Boredom:100,Cooldown:0}}}}',
-            sel('rule_pet'), tries=1, first=tick) for tick in range(440, 2000, 100))], env=DAY, vantage=(0, 5, 180, 0))
+            sel('rule_pet'), tries=1, first=tick) for tick in range(440, 2000, 100))], env=DAY, vantage=(0, 5, 180, 0, 0))
 _SINGER = '@e[tag=scn_singer,distance=..48,limit=1]'
 
 
@@ -3012,7 +3012,7 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
         *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), *own('dc_wary'), *own('dc_mid'), *own('dc_nervy'), *own('dc_torn'), *for_visitor(_DC_BONDS)],
     at_spawn=[home(n, nx, nz) for n, (nx, nz) in _DC_NESTS.items()],
     give=['mcyukkuri:oil_grain_budget 4', 'mcyukkuri:oil_grain_premium 4'],
-    env=DAY, vantage=(0, 14, 180, 20),
+    env=DAY, vantage=(2, 18, 180, 15),
     smoke=dict(ticks=4800, commands=_dc_cmds, verify=_discipline_check,
                expect=[r'\[course\][^\n]*disciplined beat=3 ', r'\[course\][^\n]*disciplined beat=2 act=ORNAMENT [^\n]*stage=peak ', r'\[course\][^\n]*disciplined beat=cry_out ',
                        r'\[course\][^\n]*face_step from=open_smile to=happy ', r'\[meal\][^\n]*eat tearful=true ',
@@ -3201,7 +3201,7 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
     # Each nest is its mother's before the first plan: a nest still unclaimed when the scene starts sends every adult out through
     # its doorway to claim it, the young trailing out of reach and fetched home in a mouth.
     at_spawn=[home('gk_pa', -7, -4), home('gk_pb', 7, -4)],
-    env=DAY, vantage=(0, -13, 0, 25),
+    env=DAY, vantage=(0, -15, 0, 25),
     # Near the fearful mother's young under the front edge of her shed (7, -6), clear of the shed's front post: the grip, the hat lifted off in the hand, her kowtow, the release, the
     # lick and the huddle in her nest behind it.
     # Capture ticks run 80 ahead of the command ticks (the hold before the scene starts): the grip is near 202, the hat taken near 268
@@ -3434,7 +3434,7 @@ add('kin_comfort', 'meadow', '受罚后的亲子相依：幼体贴过来安慰�
         *(c for n in ('kc_pa', 'kc_ca', 'kc_pb', 'kc_cb', 'kc_pc', 'kc_pd', 'kc_cd', 'kc_pe', 'kc_ce', 'kc_pg', 'kc_cg', 'kc_pw', 'kc_cw',
                       'kc_ps', 'kc_cs') for c in own(n))],
     at_spawn=[home('kc_pe', -7, 8)],
-    env=DAY, vantage=(0, -14, 0, 25),
+    env=DAY, vantage=(0, -17, 0, 22),
     # Near the eager family's pair: the scold, the parent drooping, the young coming over and pressing to her. Capture ticks run 80 ahead of
     # the command ticks: the scold is near 140; the young comes within about 300 ticks of it.
     capture=dict(shots=(150,), sequences=((140, 200, 10), (200, 700, 20)), observe=False,
@@ -3662,7 +3662,7 @@ add('pet_answers', 'house', '点轮盘：宠物立刻有回应', '点轮盘：�
         yk('marisa', 3, 0, 'ans_bold', label='胆大', uuid=uid('pet_answers', 'bold'), yaw=0, boldness=90, attachment=40, self_control=50,
            extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:0}'),
         *own('ans_soft'), *own('ans_tough'), *own('ans_bold'), home('ans_soft', 0, -4), home('ans_tough', 0, -4), home('ans_bold', 0, -4), *for_visitor(_ANS_BONDS)],
-    env=DAY, vantage=(0, 4, 180, 20),
+    env=DAY, vantage=(0, 4, 180, 20, 0),
     protagonists=['ans_soft', 'ans_tough'],
     smoke=dict(ticks=890, commands=_ans_cmds, verify=_answers, verify_trace=True,
                expect=[r'\[interaction\][^\n]*ack action=question latency=(?:\d|10) ', r'\[interrogation\][^\n]*answer latency=(?:\d|[1-3]\d|4[0-5]) beat=\w+ shown=true',
@@ -4230,11 +4230,11 @@ add('pet_ladder', 'house', '三问逐级施压：紧张累积', '三问逐级施
     '胆大机灵的「丁」走同样三问，从头到尾面不改色，还是编借口。',
     '约 1 分半', [
         *_rule_court,
-        yk('reimu', -4, 1, 'lad_a', label='甲', uuid=uid('pet_ladder', 'a'), yaw=0, lead=True, boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
-        yk('reimu', -1, 1, 'lad_b1', label='乙一', uuid=uid('pet_ladder', 'b1'), yaw=0, boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
-        yk('reimu', 2, 1, 'lad_b2', label='乙二', uuid=uid('pet_ladder', 'b2'), yaw=0, boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
-        yk('reimu', 4, 1, 'lad_c', label='丁·胆大机灵', uuid=uid('pet_ladder', 'c'), yaw=0, boldness=100, intelligence=100, self_control=90, attachment=10, extra=_LAD_CALM),
-        *(cmd for n in _LAD_PETS for cmd in (*own(n), home(n, 0, -4), *for_visitor(_lad_secret(n))))], env=DAY, vantage=(0, 4, 180, 20),
+        yk('reimu', -4, -1, 'lad_a', label='甲', uuid=uid('pet_ladder', 'a'), yaw=0, lead=True, boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
+        yk('reimu', -1, -1, 'lad_b1', label='乙一', uuid=uid('pet_ladder', 'b1'), yaw=0, boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
+        yk('reimu', 2, -1, 'lad_b2', label='乙二', uuid=uid('pet_ladder', 'b2'), yaw=0, boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
+        yk('reimu', 4, -1, 'lad_c', label='丁·胆大机灵', uuid=uid('pet_ladder', 'c'), yaw=0, boldness=100, intelligence=100, self_control=90, attachment=10, extra=_LAD_CALM),
+        *(cmd for n in _LAD_PETS for cmd in (*own(n), home(n, 0, -4), *for_visitor(_lad_secret(n))))], env=DAY, vantage=(0, 4, 180, 20, 0),
     smoke=dict(ticks=1780, commands=_ladder_cmds_list, verify=_ladder_check,
                expect=[r'\[interrogation\][^\n]*step=1 kind=ASK guilty=true', r'\[interrogation\][^\n]*step=3 kind=QUESTION guilty=true'],
                forbid=[r'\[interrogation\][^\n]*guilty=false',
@@ -4268,7 +4268,7 @@ add('pet_ladder_innocent', 'house', '三问清白：困惑到委屈', '三问清
         *_rule_court,
         yk('reimu', -2, 1, 'ladi_bold', label='胆大', uuid=uid('pet_ladder_innocent', 'bold'), yaw=0, lead=True, boldness=75, intelligence=70, attachment=50, extra=_LAD_CALM),
         yk('reimu', 2, 1, 'ladi_timid', label='胆小', uuid=uid('pet_ladder_innocent', 'timid'), yaw=0, boldness=10, intelligence=50, attachment=60, extra=_LAD_CALM),
-        *(cmd for n in _LADI_PETS for cmd in (*own(n), home(n, 0, -4)))], env=DAY, vantage=(0, 4, 180, 20),
+        *(cmd for n in _LADI_PETS for cmd in (*own(n), home(n, 0, -4)))], env=DAY, vantage=(0, 4, 180, 20, 0),
     smoke=dict(ticks=1180, commands=_ladi_cmds, verify=_ladder_innocent_check,
                expect=[r'\[interrogation\][^\n]*step=3 kind=QUESTION guilty=false [^\n]*outcome=INNOCENT_SAD', r'\[interrogation\][^\n]*step=3 kind=QUESTION guilty=false [^\n]*outcome=INNOCENT_SCARED'],
                forbid=[r'penance begin', r'\[rules\][^\n]*caught rule=', r'\[interrogation\][^\n]*guilty=true']))

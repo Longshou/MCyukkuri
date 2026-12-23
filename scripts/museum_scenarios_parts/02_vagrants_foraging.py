@@ -1209,7 +1209,7 @@ add('cold_stiff_mined', 'forage', '流浪：冻僵的被镐、拳、剑凿，镐
                      label='戴垃圾头饰灵梦'),
         f'data merge entity {sel("mine_junk")} {{YukkuriLife:{{HatCustody:{{State:"LOST",JunkHeadwear:"paper_box"}}}}}}',
         set_status('mine_junk', 'needs.cold_exposure', 2250),
-    ], give=['minecraft:spyglass', 'minecraft:iron_pickaxe', 'minecraft:iron_sword'], env={'time': 'night'}, spot='street', vantage=(0, 9, 180, 15),
+    ], give=['minecraft:spyglass', 'minecraft:iron_pickaxe', 'minecraft:iron_sword'], env={'time': 'night'}, spot='street', vantage=(-3, 14, 180, 15),
     note='待验证：新场景，尚未在游戏里实测。',
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in
            (('mine_pick', '挨镐灵梦'), ('mine_hand', '挨拳灵梦'), ('mine_sword', '挨剑灵梦'), ('mine_junk', '戴垃圾头饰灵梦'))],
@@ -1272,7 +1272,7 @@ add('cold_stiff_witness', 'forage', '流浪：伴侣眼前冻僵的被凿碎，�
         set_status('far_body', 'needs.cold_exposure', 2390),
         yk('marisa', 14, -12, 'far_mate', uuid=_cw_far_mate_id, yaw=0, nutrition=80, energy=100, rest_wait=2400, label='东边伴侣',
            kin=f'Partner:{uuid_nbt(_cw_far_id)}'),
-    ], give=['minecraft:spyglass', 'minecraft:iron_pickaxe'], env={'time': 'night'}, spot='street', vantage=(0, 9, 180, 15),
+    ], give=['minecraft:spyglass', 'minecraft:iron_pickaxe'], env={'time': 'night'}, spot='street', vantage=(3, 16, 180, 15),
     note='待验证：新场景，尚未在游戏里实测。',
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in
            (('witness_body', '西边冻僵灵梦'), ('witness_mate', '西边伴侣'), ('far_body', '东边冻僵灵梦'), ('far_mate', '东边伴侣'))],
@@ -1324,7 +1324,7 @@ add('cold_stiff_rewarm_fire', 'forage', '流浪：篮子端起冻僵的放到篝
         set_status('lift_body', 'needs.cold_exposure', 2250),
         street_stray('cold_stiff_rewarm_fire', 'reimu', 6, 14, 'left_body', nutrition=60, energy=70, rest_wait=0, yaw=180, label='留在冷处的灵梦'),
         set_status('left_body', 'needs.cold_exposure', 2250),
-    ], give=['minecraft:spyglass', 'mcyukkuri:yukkuri_carrier'], env={'time': 'night'}, spot='street', vantage=(0, 9, 180, 15),
+    ], give=['minecraft:spyglass', 'mcyukkuri:yukkuri_carrier'], env={'time': 'night'}, spot='street', vantage=(-3, 19, 195, 15),
     note='待验证：新场景，尚未在游戏里实测。',
     reads=[('读被端起的灵梦', f'yukkuri status {sel("lift_body")} raw'), ('读留在冷处的灵梦', f'yukkuri status {sel("left_body")} raw')],
     smoke=dict(ticks=1300,
