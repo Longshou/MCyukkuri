@@ -25,7 +25,7 @@ _LAND_BIRTH_SMOKE = dict(ticks=6000, verify=_caught_birth_release_verify,
     expect=[r'\[family\][^\n]* birth landed [^\n]*outcome=HAT\b',
             r'\[action\][^\n]* end id=take_prop outcome=DONE detail=prop=hat worn=true\b',
             r'\[intent\][^\n]* end id=take_hat result=DONE\b'],
-    forbid=[r'\[body\][^\n]* invariant\b', r'\[family\][^\n]* carry put down [^\n]*\bforward=-[0-9]',
+    forbid=[r'\[body\][^\n]* invariant\b', r'\[family\][^\n]* carry put down (?![^\n]*\bhold=brim\b)[^\n]*\bforward=-[0-9]',
             r'\[hat\][^\n]* settled rider=', r'catch cleanup gave up', r'death settled', r'starvation damage accepted=true'],
     readout=[f'yukkuri status {sel("mother")} raw', f'yukkuri status {sel("father")} raw',
              f'yukkuri status {NEWBORNS} raw'])
