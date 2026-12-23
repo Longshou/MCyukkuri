@@ -1572,6 +1572,10 @@ def arc_confession_child(log, trace, mother, punished):
     admission = re.search(rf'uuid={mother} t=(\d+) [^\n]*arc spoke=confess\b', log)
     if not admission:
         return 'Missing admission from the mother'
+    early = re.search(rf'uuid={mother} t=(\d+) [^\n]*child search clock started', log)
+    ending = re.search(rf'uuid={mother} t=(\d+) [^\n]*penance end ', log)
+    if early and (not ending or int(early[1]) <= int(ending[1])):
+        return f'The mother lost her child before her penance ended, at {early[1]}'
     verdicts = re.findall(rf'uuid={mother} t=(\d+) [^\n]*penance verdict=(\w+) by=(\w+) phase=\w+ after=\d+ via=(\w+) child=(\S+)', log)
     if len(verdicts) != 1 or verdicts[0][3] != 'child' or verdicts[0][4] == '-':
         return f'Expected one penance verdict that names the treated child, got {verdicts}'
@@ -1673,7 +1677,7 @@ for sid, title, description, traits, child_pos in (
     ('arc_lie', '孩子叫妈妈拆穿谎话', '面对母油，听它别过脸说不是自己的孩子，再看亲生孩子追来喊妈妈。', dict(intelligence=70, friendliness=20, attachment=30, self_control=45), '~3.5 ~ ~0.5'),
     ('arc_confess', '聪明的坦白求饶', '面对聪明又依恋主人的灵梦，等它走近鞠躬，请你饶过孩子。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-4.5'),
     ('arc_confess_pat', '坦白后摸摸孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，空手右键摸摸它背后的孩子，看灵梦把这当作原谅。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-3'),
-    ('arc_confess_hit', '坦白后训打孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，当着它的面训斥再弹打它背后的孩子，看灵梦在孩子和你之间怎么挣扎。', dict(intelligence=80, attachment=80, boldness=85), '~4.5 ~ ~-5.5'),
+    ('arc_confess_hit', '坦白后训打孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，当着它的面训斥再弹打它背后的孩子，看灵梦在孩子和你之间怎么挣扎。', dict(intelligence=80, attachment=80, boldness=85), '~2.5 ~ ~-3'),
     ('arc_naive', '带着孩子找主人炫耀', '面对灵梦，看它朝你走来，回头向自己的孩子笑，邀你一起油库里。', dict(intelligence=30), '~3.5 ~ ~0.5'),
     ('arc_boast', '炫耀小贝比酱求理解', '面对大胆自私、服从度低的灵梦：它没意识到自己犯错，会带着小贝比酱上前得意炫耀、请饲主油库里地理解并期待夸奖（不会顶嘴）。摸摸它会被当成夸奖而大喜，训斥或弹打则惊慌破碎老实认罚，不理它则疑惑失落退开。',
      dict(intelligence=60, friendliness=20, boldness=85, attachment=30, self_control=25), '~3.5 ~ ~0.5'),
@@ -1743,9 +1747,9 @@ for sid, title, description, traits, child_pos in (
                              *(rf'disqualified cause={cause} .*parent={_uuid_text(sid, role)} .*observed=40' for role in ('mother', 'father'))],
                      forbid=[rf'disqualified cause=(?!{cause}\b)', r'penance abandoned',
                              *([r'arc cooldown'] if confess else []),
-                             # The pen scene keeps these two for the confession itself (checked up to the penance end in arc_confession): once
-                             # she has withdrawn she wanders and may lose the pen's one-layer glass line, which starts an ordinary search.
-                             *([rf'uuid={mother_id} [^\n]*child search clock started'] if confess and sid != 'arc_confess' else [])],
+                             # A lost-child clock is checked for the confession itself, up to the penance end (arc_confession,
+                             # arc_confession_child): once it is over she strolls off as any mother may, and an ordinary search may start.
+                             ],
                      verify=lambda log, line=line, cause=cause, mother=mother_id: arc_response(log, line, cause, mother))
         if confess:
             # The observer keeps facing the mother while she gets ready to come (as a player watching her would), so the
@@ -1779,8 +1783,8 @@ for sid, title, description, traits, child_pos in (
         [box(-5, -1, -6, 14, -1, 7, 'minecraft:grass_block'), box(-5, 0, -6, 14, 3, 7, 'minecraft:air'),
          *props, *shed(0, 5), block(2, 0, 5, 'mcyukkuri:yukkuri_nest'),
          box(10, 0, 0, 14, 1, 4, 'minecraft:oak_planks'), box(11, 0, 1, 13, 1, 3, 'minecraft:air'),
-         # Here the mother starts facing the owner and the child: she does not stroll off and lose it before the owner has seen it.
-         yk('reimu', 0, 0, 'pet', grade=2, lead=True, uuid=uid(sid, 'mother'), **({'yaw': 180} if sid == 'arc_confess_pat' else {}),
+         # Where the owner answers through the child, the mother starts facing the owner and the child: she does not stroll off and lose it before the owner has seen it.
+         yk('reimu', 0, 0, 'pet', grade=2, lead=True, uuid=uid(sid, 'mother'), **({'yaw': 180} if sid in ('arc_confess_pat', 'arc_confess_hit') else {}),
             extra='YukkuriMouth:{Purpose:"CARE",Items:[{id:"minecraft:apple",count:1}]}' if hide else '', **pair_ready(), **traits),
          yk('marisa', 12, 2, 'father', grade=1, uuid=uid(sid, 'father'), **pair_ready()),
          *own('pet'), *own('father'), f'yukkuri scenario bond {sel("pet")} {sel("father")}',
