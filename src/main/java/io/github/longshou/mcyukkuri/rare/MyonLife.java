@@ -331,8 +331,8 @@ public final class MyonLife {
             if (target == null) return;
             var chase = closeIn.tick(closeIn.watch(target), 1.5, entity.level().getGameTime() + foeTicks);
             if (chase == CloseIn.Result.READY) strike(target);
-            // In sight, but in the air or behind a fence: it stands its ground, and goes in when a way opens.
-            else if (chase == CloseIn.Result.NO_WAY) foeTicks = FOE_MEMORY;
+            // In sight, but in the air or behind a fence: it stands its ground until a way opens or a need of its own presses harder.
+            else if (chase == CloseIn.Result.NO_WAY && !entity.life().hasUrgentNeed()) foeTicks = FOE_MEMORY;
         }
         @Override public void stop() {
             GameplayLog.event(entity,"myon","fight goal stopped; foe={} memory={} brave={} health={}/{}",foe,foeTicks,brave(),entity.getHealth(),entity.getMaxHealth());
