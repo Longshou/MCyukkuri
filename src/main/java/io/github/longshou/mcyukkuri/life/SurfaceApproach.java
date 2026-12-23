@@ -569,11 +569,13 @@ public final class SurfaceApproach {
         return Math.abs(actor.getY()-destination.y)<.08 && actor.position().subtract(destination).horizontalDistanceSqr()<ARRIVAL*ARRIVAL;
     }
 
-    /** Keep each long approach on the surveyed dry path, including turns and changes of level.
-     * The last leg always uses the caller's exact stand. */
+    /** Keep each long approach on the surveyed dry path, including turns and changes of level. A place in a nest is surveyed to the
+     * nest's doorway, as the last leg enters it. The last leg always uses the caller's exact stand. */
     public static Vec3 dryLeg(YukkuriEntity actor, Vec3 stand) {
         if (actor.distanceToSqr(stand) <= 12 * 12) return stand;
-        var goal = BlockPos.containing(stand);
+        var bed = NestDoorway.at(actor, stand);
+        var door = bed == null ? null : NestDoorway.stand(actor, bed, stand);
+        var goal = BlockPos.containing(door == null ? stand : door);
         var path = actor.life().dryTravelPath(Set.of(goal));
         // A raised fixture (toilet, waterer) is not pathfindable as a ground node; route the long leg to its dry neighbours,
         // and let the final short leg step onto the fixture itself.
