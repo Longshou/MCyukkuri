@@ -324,15 +324,31 @@ def before_checkout(value, stage, models=None):
     return _archive_git_rev(value, work, models=models, flag='--before')
 
 
+# The two sides of the game's nuzzle. The strip renderer stands the pair as the game does.
+NUZZLE = {'snuggle_left': 'snuggle_right', 'snuggle_right': 'snuggle_left'}
+
+
+def partner_spec(args):
+    """The clip and the offset of --partner: a mirrored nuzzle has no offset of its own."""
+    clip = getattr(args, 'partner_clip', None) or NUZZLE.get(args.clip, args.clip)
+    if NUZZLE.get(args.clip) == clip:
+        if args.partner_offset or getattr(args, 'partner_to', None) or getattr(args, 'partner_yaw', 0):
+            raise ValueError('The game places a nuzzling pair: drop --partner-offset, --partner-to and --partner-yaw')
+    elif args.clip in NUZZLE:
+        raise ValueError(f'The partner of {args.clip} plays {NUZZLE[args.clip]}, not {clip}')
+    return clip, args.partner_offset or [20, 0, 0]
+
+
 def render_strip(args, stage, times, before=False, unyielded=False):
     source_root = Path(args.before).resolve() if before else ROOT
     # A before reference is another checkout's actual model, fit and motion inputs.
     actors, textures, paper_slots, leash_slot, ice_slot = [], [], None, None, None
     specs = [(args.model, args.prop, [0, 0, 0], getattr(args, 'scale', None))]
     if args.partner:
-        specs.append((args.partner, None, args.partner_offset, getattr(args, 'partner_scale', None)))
+        partner_clip, partner_offset = partner_spec(args)
+        specs.append((args.partner, None, partner_offset, getattr(args, 'partner_scale', None)))
     for index, (model, prop, offset, custom_scale) in enumerate(specs):
-        clip_id = (getattr(args, 'before_clip', None) or args.clip) if (before and index == 0) else (index and getattr(args, 'partner_clip', None) or args.clip)
+        clip_id = partner_clip if index else before and getattr(args, 'before_clip', None) or args.clip
         a, images = actor(model, prop, clip_id, offset, source_root)
         if custom_scale is not None:
             a['scale'] = custom_scale
@@ -1919,8 +1935,8 @@ def parser():
             time = p.add_mutually_exclusive_group()
             time.add_argument('--times', default='0s,0.25s,0.5s,0.75s')
             time.add_argument('--beats', help='one time (seconds or ticks), then optional label per line')
-            p.add_argument('--partner'); p.add_argument('--partner-offset', type=float, nargs=3, default=[20, 0, 0])
-            p.add_argument('--partner-clip', help='clip the partner plays on the same clock (default: --clip), e.g. the mirrored side of a pair')
+            p.add_argument('--partner'); p.add_argument('--partner-offset', type=float, nargs=3, help='model units, default 20 0 0; the game places a nuzzling pair itself')
+            p.add_argument('--partner-clip', help='clip the partner plays on the same clock (default: --clip, or the other side of a nuzzle)')
             p.add_argument('--scale', type=float, help='growth/body scale of --model (e.g. 0.42 for a baby)')
             p.add_argument('--partner-scale', type=float, help='growth/body scale of --partner')
             p.add_argument('--partner-yaw', type=float, default=0, help='degrees the --partner is turned against --model')
@@ -2064,8 +2080,8 @@ def parser():
     vd.add_argument('--hull', help='seat the model on the captain seat of this hull_bounds form (e.g. aquatic_basin_hat_turned), own hat hidden')
     vd.add_argument('--hull-rock', action='store_true', help='rock the --hull and its rider as the game does for a rump dance aboard (aquatic_hull.json dance_rock_*)')
     vd.add_argument('--partner', help='second model in the same frame (single clips only)')
-    vd.add_argument('--partner-offset', type=float, nargs=3, default=[20, 0, 0])
-    vd.add_argument('--partner-clip', help='clip the partner plays on the same clock (default: the clip)')
+    vd.add_argument('--partner-offset', type=float, nargs=3, help='model units, default 20 0 0; the game places a nuzzling pair itself')
+    vd.add_argument('--partner-clip', help='clip the partner plays on the same clock (default: the clip, or the other side of a nuzzle)')
     vd.add_argument('--partner-scale', type=float, help='growth/body scale of --partner')
     vd.add_argument('--partner-yaw', type=float, default=0, help='degrees the --partner is turned against --model')
     vd.add_argument('--partner-to', type=float, nargs=3, help='offset the --partner has moved to by the end, at an even pace')

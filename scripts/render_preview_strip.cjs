@@ -2,6 +2,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const {RuntimePose}=require('../preview/review/pose.js');
+const {request}=require('./pose_client.cjs');
 const job=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 const raster={};
 vm.runInNewContext(fs.readFileSync(path.join(job.root,'standards/yukkuri-library/runtime/render.js'),'utf8'),raster);
@@ -29,7 +30,7 @@ const actors=job.actors.map((a,index)=>{
  const pose=a.prop?null:new RuntimePose(model,a.scale,revised(a.id,model),fits[a.id]);
  // A worn prop hat (the aquatic basin hat): the game hides the model's own hat and draws the prop on hat_follow at its form's size.
  if(pose&&a.hat){
-  const {fit}=require('./pose_client.cjs').request({op:'prop',mesh:a.hat.mesh,form:a.hat.form});
+  const {fit}=request({op:'prop',mesh:a.hat.mesh,form:a.hat.form});
   pose.wornHat={scale:fit.scale,anchor:fit.anchor,accessories:living[a.id].accessory_prefixes};
   a.hat.model=read(a.hat.path);
  }
@@ -66,9 +67,27 @@ const neighbours=a=>{
  a.pose.beside=actors.filter(b=>b!==a&&b.pose).map(b=>({id:b.pose.id,scale:b.scale,yaw:b.yaw||0,offset:b.offset.map((v,i)=>v-a.offset[i])}));
 };
 const together=!job.wall&&actors.filter(a=>a.pose).length>1;
+// Two in the game's nuzzle, one holding still and the other pressed to its left cheek: every tick has its own distance, at which the
+// skins just touch, and the loose hair of both lies flat between them (SideContact.snuggleStand, WallClearance.partnerFace).
+const still=actors.find(a=>a.clip==='snuggle_left'),mover=actors.find(a=>a.clip==='snuggle_right');
+const stands=!still||!mover?null:job.times.map(t=>{
+ const time=Math.floor(t*20+1e-6)/20;
+ const side=(a,clip)=>({id:a.pose.id,action:clip,time,expression:'neutral',scale:a.scale});
+ const pair=request({op:'render',...side(still,'snuggle_left'),partner:side(mover,'snuggle_right')}),spacing=pair.partnerSpacing;
+ const reach=(a,vertices,sign)=>{
+  const skin=a.model.parts.find(p=>p.name.endsWith('_body_surface'));let far=0;
+  for(let i=skin.start;i<skin.start+skin.count;i++)far=Math.max(far,sign*vertices[i*8]);
+  return far;
+ };
+ const left=reach(still,pair.vertices,-1),right=reach(mover,pair.partnerVertices,1);
+ // WallYield.partnerFace, in model units.
+ const face=(x,own,peer)=>({yaw:0,yield:true,faces:[[x,0,Math.max(0,Math.min(spacing-peer,(spacing+own-peer)/2)/16-1/1024),-1,4]]});
+ return {time,offset:[actors[1]===still?spacing:-spacing,0,0],walls:[[still,face(-1,left,right)],[mover,face(1,right,left)]]};
+});
 const frames=job.times.map((t,frame)=>{
  const vertices=[],translucent=[];
  stand(frame);
+ if(stands){t=stands[frame].time;actors[1].offset=stands[frame].offset;for(const [a,wall] of stands[frame].walls)a.pose.wall=wall;}
  // Each hat answers the other as last drawn: a still frame, and the first one of a video, is drawn settled.
  if(together&&(!job.step||frame===0))for(let pass=0;pass<3;pass++)for(const a of actors)if(a.pose){neighbours(a);a.pose.step=null;a.pose.frame(a.clipSchedule?a.clipSchedule[frame]:a.clip,t);}
  for(const a of actors){
