@@ -732,8 +732,9 @@ class ShoreBirthDeparture(unittest.TestCase):
     """She may set out for a newborn she has lost sight of only as far as the count that sends her back to look for it."""
     _log = (f'[intent] marisa #1 uuid={PARENT} t=9 start id=set_out source=drive:aquatic\n'
             f'[action] marisa #1 uuid={PARENT} t=9 start id=await owner=drive:aquatic\n'
-            f'[intent] marisa #1 uuid={PARENT} t=10 end id=set_out result=INTERRUPTED reasons=[]\n'
-            f'[intent] marisa #1 uuid={PARENT} t=11 start id=count_young source=drive:aquatic why=child=null basis=DEPARTURE\n')
+            f'[intent] marisa #1 uuid={PARENT} t=10 start id=count_young deadline=+6000 commitment=SOFT\n'
+            f'[intent] marisa #1 uuid={PARENT} t=51 end id=count_young result=INTERRUPTED reasons=[]\n'
+            f'[intent] marisa #1 uuid={PARENT} t=51 end id=set_out result=INTERRUPTED reasons=[]\n')
 
     def _stopped(self, log):
         return _stopped_by_her_count(log, PARENT, re.search(r'start id=set_out\b', log))
@@ -743,7 +744,7 @@ class ShoreBirthDeparture(unittest.TestCase):
 
     def test_a_departure_that_moves_or_goes_on_is_not_excused(self):
         for broken in (self._log.replace('id=await', 'id=walk'), self._log.replace('INTERRUPTED', 'DONE'),
-                       self._log.replace('basis=DEPARTURE', 'basis=WATCH'), self._log.replace('count_young', 'roam')):
+                       self._log.replace('count_young', 'roam')):
             self.assertFalse(self._stopped(broken))
 
 

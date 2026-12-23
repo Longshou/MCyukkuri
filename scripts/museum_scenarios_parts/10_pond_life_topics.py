@@ -123,12 +123,12 @@ pond('afloat_family', '亲油用辫子抱赤油上帽船', '亲油用辫子抱�
                 readout=_HULL_READOUT + [f'yukkuri status {sel("c1")} raw']))
 
 pond('afloat_family_gather', '内陆赤油爬不来，亲油抱去上船', '内陆赤油爬不来，亲油抱去上船',
-     '亲油在南岸泊位旁，螺壳形态的赤油（不会跳）在岸边内陆、来不及在集合期爬到：亲油先走到泊位呼叫，再走近抱回赤油，在泊位放下后放帽、跳上近侧帽檐把它托入前座，最后自己到船长座位；帽子漂远时先招帽',
+     '亲油在南岸泊位旁，螺壳形态的赤油（不会跳）在岸边内陆，离泊位太远、自己爬会落后：亲油先走到泊位呼叫，再走近抱回赤油，在泊位放下后放帽、跳上近侧帽檐把它托入前座，最后自己到船长座位；帽子漂远时先招帽',
      '约 1–2 分钟',
      [yk('marisa', bank_dx(0) - 1, 0, 'a', aquatic=True, yaw=90, lead=True, uuid=uid('afloat_family_gather', 'a'), **pair_ready()),
       _aquatic_young('afloat_family_gather', 'c1', bank_dx(-4) - 10, -4, 'baby', 'a', childhood=_FED_NEWBORN, form='SHELL_MARISA'),
       item('minecraft:stick', 1, bank_dx(0) - 1, -1, 'stick')],
-     vantage=(-9, 9, -140, 12), note='日志先有 set_out gather start、set_out carry … purpose=to_water、carry grip、gathered、release DONE，再有 placed、亲油 mount、carry grip、seat landed、亲油 hop 与 set_out complete aboard=1/1；集合超时不丢下爬不来的孩子。' + _DESIRE_NOTE,
+     vantage=(-9, 9, -140, 12), note='日志先有 set_out gather start、set_out carry … purpose=to_water、carry grip、gathered、release DONE，再有 placed、亲油 mount、carry grip、seat landed、亲油 hop 与 set_out complete aboard=1/1；爬不来的孩子不会被丢下。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读赤油', f'yukkuri status {sel("c1")} raw'),
             ('读帽子', f'data get entity {_HAT}')],
      smoke=dict(ticks=3600, expect=[r'\[aquatic\][^\n]* set_out gather start\b', r'\[aquatic\][^\n]* set_out gathered\b',
@@ -982,7 +982,7 @@ def _ferry_trips(window):
 # A clever, cautious parent (read error sigma .043) reads the two children together (1.16 of the hull's capacity) as past her limit
 # (warning .85 plus her margin .175 = 1.025) and either alone as within it. Attached and friendly, she never severs the child she
 # leaves (SeveranceVerdict.leftAshoreLimit is 0: resolve at most .15+.06+.35-.45+.15 = .26 < .40), so the left child is waited for, not dismissed, and
-# once the family is together on the island she does not set out again for the same refusal (Headcount.noRoomHeld).
+# once the family is together on the island she does not set out for leisure with children her hull cannot take.
 _FERRY_TRAITS = dict(intelligence=90, boldness=30, attachment=80, friendliness=95)
 
 
@@ -1027,13 +1027,14 @@ pond(_FERRY, '分批摆渡：帽船载不下全家，先渡一批再回头接', 
 # Left ashore again and again (FEATURES 超载断亲, PD-43): three families on the west bank, each with a child too big for the hull on its own
 # (1.25 of capacity) and a small sibling it does carry. The parent has already left the big one ashore on earlier departures (the
 # scenario `lefts` seeds that history, since each real departure is minutes apart): the first has one to go before her limit (the visible
-# last warning), the second is at it (she turns back, lands and severs), the third is a kind, attached parent who never severs.
+# last warning), the second is at it (she turns back, lands and severs); the third is a kind, attached parent whose patience never ends:
+# for leisure she does not set out without the child, so she stays ashore with both.
 _LEFT_BIG = (.43, 180500)
 _LEFT_FAMILIES = (
     # parent, dz, label, seeded departures, traits
     ('last', -8, '冷淡寡情·上限前最后一次', 1, dict(intelligence=60, friendliness=0, boldness=30, attachment=0, self_control=80)),
     ('cut', 0, '冷淡寡情·到上限断亲', 2, dict(intelligence=60, friendliness=0, boldness=30, attachment=0, self_control=80)),
-    ('keep', 5, '友善依恋·永远等着', 7, dict(intelligence=60, friendliness=85, boldness=20, attachment=60, self_control=45)))
+    ('keep', 5, '友善依恋·陪着不出航', 0, dict(intelligence=60, friendliness=85, boldness=20, attachment=60, self_control=45)))
 
 
 def _left_family(sid, parent, dz, label, **traits):
@@ -1050,6 +1051,14 @@ def _left_ashore_sever(window):
     for parent, _dz, _label, seeded, _traits in _LEFT_FAMILIES:
         owner, big = _uuid_text(sid, parent), _uuid_text(sid, parent + '3')
         fam = r'\[family\][^\n]*uuid=' + owner + r' [^\n]* '
+        if parent == 'keep':
+            if re.search(fam + r'(?:overload verdict|parent dismissed) child=', window):
+                return f'{parent}: a kind attached parent played a severance'
+            # Hungry with nothing to eat ashore she still crosses to look for food (dd4c5cd46a); any other departure is the fault.
+            for start in re.finditer(r'\[intent\][^\n]*uuid=' + owner + r' [^\n]*start id=set_out [^\n]*?hunger=(\d+) land_food=(\w+)', window):
+                if start[1] == '0' or start[2] == 'true':
+                    return f'{parent}: set out for leisure though her hull cannot take both children'
+            continue
         lefts = [(m.start(), int(m[1]), int(m[2])) for m in re.finditer(fam + r'overload left ashore child=' + big + r' count=(\d+) limit=(\d+)', window)]
         if not lefts:
             return f'{parent}: never set out leaving the big child ashore'
@@ -1057,23 +1066,6 @@ def _left_ashore_sever(window):
             return f'{parent}: first departure counted {lefts[0][1]}, expected the seeded {seeded} plus one'
         verdicts = [m.start() for m in re.finditer(fam + r'overload verdict child=' + big + r' [^\n]*cause=left_ashore count=(\d+) limit=(\d+)', window)]
         cuts = re.findall(fam + r'parent dismissed child=' + big + r' [^\n]*direction=both', window)
-        if parent == 'keep':
-            if lefts[0][2] != 0:
-                return f'{parent}: a kind attached parent has a severing limit {lefts[0][2]}'
-            if re.search(fam + r'overload verdict child=', window) or cuts:
-                return f'{parent}: a kind attached parent played a severance'
-            if not re.search(fam + r'overload left ashore AGAIN child=' + big, window):
-                return f'{parent}: no heavier look back at a child left again'
-            # Hungry with nothing to eat ashore she still crosses to look for food (dd4c5cd46a); any other later departure is the fault.
-            starts = [(m.start(), int(m[1]), m[2]) for m in re.finditer(
-                r'\[intent\][^\n]*uuid=' + owner + r' [^\n]*start id=set_out [^\n]*?hunger=(\d+) land_food=(\w+)', window)]
-            for at, _count, _limit in lefts[1:]:
-                errand = [s for s in starts if s[0] < at]
-                if not errand or errand[-1][1] == 0 or errand[-1][2] == 'true':
-                    return f'{parent}: a parent who never severs set out again for the same refusal ({len(lefts)} departures)'
-            if not re.search(fam + r'overload beat start child=' + big + r' verdict=KEEP ferry=true', window):
-                return f'{parent}: left the big child ashore without looking back at it'
-            continue
         limit = lefts[0][2]
         if limit < 3 or limit > 6:
             return f'{parent}: severing limit {limit} outside 3..6'
@@ -1101,21 +1093,21 @@ def _left_ashore_sever(window):
 
 
 pond('hat_left_ashore_sever', '一次次留岸的最大孩子：数到上限就断亲', '一次次留岸的最大孩子：数到上限就断亲',
-     '三位亲油都在岸边准备出航，各自最大的孩子已经太重，一只帽子载不下，前几次都被留在岸上。左边冷淡的那位还差一次就忍到头：这次回头看它的神情比以前更久更沉，是最后一次警告。'
-     '中间冷淡的那位这次已经忍到头：她回头靠岸，带全家上岸，冷冷地对它说帽子满了、自己想办法，孩子按性格答话、走远，从此断亲。右边友善的那位再多次也不断亲：回头叮嘱它等着，回岸后带全家在岸上等它长大，不再反复出航',
-     '约 15 秒三家先后出航，约 1–2 分钟看完',
+     '三位亲油都在岸边准备出航，各自最大的孩子已经太重，一只帽子载不下；左、中两家前几次都把它留在了岸上。左边冷淡的那位还差一次就忍到头：这次回头看它的神情比以前更久更沉，是最后一次警告。'
+     '中间冷淡的那位这次已经忍到头：她回头靠岸，带全家上岸，冷冷地对它说帽子满了、自己想办法，孩子按性格答话、走远，从此断亲。右边友善的那位不会丢下它：帽子载不下全家，她就不出航，陪两个孩子待在岸上',
+     '约 15 秒左、中两家先后出航，约 1–2 分钟看完',
      [y for parent, dz, label, _seeded, traits in _LEFT_FAMILIES for y in _left_family('hat_left_ashore_sever', parent, dz, label, **traits)],
      late=[Retry(f'yukkuri scenario lefts {sel(parent)} {sel(parent + "3")} {seeded}', sel(parent), tries=4, every=20, first=20)
-           for parent, _dz, _label, seeded, _traits in _LEFT_FAMILIES],
+           for parent, _dz, _label, seeded, _traits in _LEFT_FAMILIES if seeded],
      vantage=(-10, -1, -90, 14),
-     note='三家同一布置（0.43 体型的大孩子单独就超过载重上限，0.20 的小孩子载得下），亲油此前已把大孩子留岸若干次（场景用 `yukkuri scenario lefts` 写入历次留岸，真实的每次出航相隔数分钟）。日志 [family] overload left ashore child=… count=… limit=…（limit 由她的自利、耐性、依恋与对孩子的好感算出，3 到 6；0 即永不断亲）。'
+     note='三家同一布置（0.43 体型的大孩子单独就超过载重上限，0.20 的小孩子载得下），左、中两位亲油此前已把大孩子留岸若干次（场景用 `yukkuri scenario lefts` 写入历次留岸，真实的每次出航相隔数分钟）。日志 [family] overload left ashore child=… count=… limit=…（limit 由她的自利、耐性、依恋与对孩子的好感算出，3 到 6；0 即永不断亲）。'
           '北侧：count=limit-1 → overload left ashore LAST → overload beat start … ferry=true（久而沉的回头看）。中间：count=limit → overload verdict … cause=left_ashore → 靠岸卸人 → overload beat start … verdict=DRIVE_COLD ferry=false → overload orders child out → … → parent dismissed … direction=both。'
-          '南侧：limit=0，只有一次 AGAIN 的回头看，回岸后不再为它出航（孩子没长大 10%），没有 overload verdict。整窗不得有人饿死或溺水。' + _DESIRE_NOTE,
+          '南侧：她永不断亲，帽载不下身边的孩子就不为闲情出航，没有 set_out，也没有 overload verdict。整窗不得有人饿死或溺水。' + _DESIRE_NOTE,
      reads=[(f'读{name}亲油', f'yukkuri status {sel(p)} raw') for p, name in (('last', '北侧'), ('cut', '中间'), ('keep', '南侧'))]
            + [('读中间亲油的大孩子', f'yukkuri status {sel("cut3")} raw')],
      capture=dict(shots=(1, 600, 2400, 5400), sequences=((600, 5400, 200),)),
      smoke=dict(ticks=7200,
-                expect=[rf'\[family\][^\n]*uuid={_uuid_text("hat_left_ashore_sever", p)} [^\n]* overload left ashore child=\S+ count=\d+ limit=\d+' for p in ('last', 'cut', 'keep')],
+                expect=[rf'\[family\][^\n]*uuid={_uuid_text("hat_left_ashore_sever", p)} [^\n]* overload left ashore child=\S+ count=\d+ limit=\d+' for p in ('last', 'cut')],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[needs\][^\n]* starvation damage accepted=true',
                         r'\[hat\][^\n]* capsized cause=(?:shake|turbulence)\b',
                         r'\[body\][^\n]* death settled'],
@@ -1294,15 +1286,14 @@ def _boarding_other_parent(window, left, child, parents, newborns):
 
 
 def _stopped_by_her_count(window, mother, departure):
-    """A newborn her companion memory has let go of no longer holds her ashore: the count before she casts off does (aquatic-marisa.md)."""
+    """A newborn her companion memory has let go of no longer holds her ashore: the count before the hat goes down does (aquatic-marisa.md)."""
     end = re.compile(rf'\[intent\][^\n]*uuid={mother} [^\n]* end id=set_out result=(\w+)').search(window, departure.end())
     if 'id=set_out' not in departure[0] or end is None or end[1] != 'INTERRUPTED':
         return False
     stood = window[departure.end():end.start()]
     if re.search(rf'\[action\][^\n]*uuid={mother} [^\n]* start id=(?!await\b|face\b)|uuid={mother} [^\n]* mount host=', stood):
         return False
-    then = re.compile(rf'\[intent\][^\n]*uuid={mother} [^\n]* start id=(\S+)[^\n]*').search(window, end.end())
-    return then is not None and then[1] == 'count_young' and 'basis=DEPARTURE' in then[0]
+    return re.search(rf'\[intent\][^\n]*uuid={mother} [^\n]* start id=count_young\b', stood) is not None
 
 
 def shore_birth_result(window):
