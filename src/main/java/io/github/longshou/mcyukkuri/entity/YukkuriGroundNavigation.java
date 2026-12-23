@@ -77,7 +77,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** A blocker planned round, solid until {@code until}; {@code asked}: this round's give-way step is done. */
     private record Blocker(Obstacle obstacle, long until, boolean asked) {}
     /** The last stall sample, where the last step was aimed, the surface approach's exact goal, and the goal of a search running. */
-    private Vec3 sample, aimed, goal, planGoal;
+    private Vec3 sample, sampleAim, aimed, goal, planGoal;
+    private double sampleLeft;
     /** The entity this walk is explicitly approaching for contact (null for non-contact walks to a place/cover/food). */
     private UUID contactPeer;
     private boolean entityMove;
@@ -86,7 +87,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private double way;
     private long gaveUpAt = -1000;
     private long sampleTick, turnId, turnTick = -1000, steerTick = -1000, stallTick = -1000, goalTick = -1000, scanTick = -1000, encounterScan = -1000;
-    private int blockedWindows, turnSide, replans, solidPlanned;
+    private int blockedWindows, turnSide, solidPlanned;
     private final Map<Long, Blocker> blockers = new LinkedHashMap<>();
     /** The encounter this walker is in (as keeper or yielder), the body it waits for, and whether it holds for it now. */
     Encounter encounter;
@@ -698,9 +699,6 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** An encounter beat of this body waits for its face, so the arbiter shows a new beat's face at once. */
     public boolean beatPending() { return encounter != null && encounter.beatPending((YukkuriEntity) mob); }
 
-    /** A walk's Walk watchdog window restarts when the encounter decided how the pair passes. */
-    void restarted() { replans++; }
-
     /** Where the walk in hand goes (the surface approach's goal, else the route's target), or null when it goes nowhere. */
     Vec3 errand() { return aimed != null ? goal(aimed) : walkingTarget == null ? null : Vec3.atBottomCenterOf(walkingTarget); }
 
@@ -920,8 +918,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** The way left to {@code to} by the turn just taken (a walk's honest metric while it steers round a footprint), or NaN when it is not being steered there. */
     public double way(Vec3 to) { return aimed != null && aimed.distanceToSqr(to) < 1e-6 && level.getGameTime() - steerTick <= 2 ? way : Double.NaN; }
 
-    /** How many times a stall made this walker plan round a blocker: a walk that sees it grow restarts its watchdog window. */
-    public int replans() { return replans; }
+    /** The rounds {@link #watch} spends on one body in the way: plan round it, ask it to move, settle the pair. */
+    private static final int PASS_ROUNDS = 3;
+    /** Whether this walker is getting round a body in its way: an {@link Encounter} (with its own deadline) or the rounds of {@link #watch}.
+     *  A walk does not count that time as standing still. */
+    public boolean passing() { return encounter != null || blockedWindows > 0 && blockedWindows <= PASS_ROUNDS; }
 
     private static String kind(Entity e) { return e instanceof PlacedHatEntity ? "hat" : e instanceof RemainsEntity ? "remains" : "yukkuri"; }
 
@@ -940,12 +941,14 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             resetBlock();
             return;
         }
-        if (sample == null) { sample = animal.position(); sampleTick = now; return; }
-        if (now - sampleTick < WINDOW) return;
-        double moved = Math.hypot(animal.getX() - sample.x, animal.getZ() - sample.z);
-        sample = animal.position(); sampleTick = now;
+        if (sample != null && now - sampleTick < WINDOW) return;
         // A route can be held before move control issues its next steer. Do not sample a stale aim from the previous route.
-        Vec3 target = now - steerTick <= 2 ? aimed : path.getNextEntityPos(animal);
+        Vec3 target = now - steerTick <= 2 ? aimed : path.getNextEntityPos(animal), was = sample, aim = sampleAim;
+        double steered = way(target), left = Double.isNaN(steered) ? animal.position().distanceTo(target) : steered, leftThen = sampleLeft;
+        sample = animal.position(); sampleAim = target; sampleLeft = left; sampleTick = now;
+        if (was == null) return;
+        // Toward the same point only coming closer counts: neighbours can shove a held-up body to and fro.
+        double moved = target.equals(aim) ? leftThen - left : sample.subtract(was).horizontalDistance();
         if (moved >= (animal.isCrawling() ? .02 : .12) || animal.position().distanceTo(target) < ARRIVING) {
             blockedWindows = 0;
             return;
@@ -1002,15 +1005,13 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         blockers.values().removeIf(s -> s.until() <= now);
         if (blockers.size() >= SOLID_MAX) return false;
         blockers.put(blocker.box().id(), new Blocker(new Obstacle(blocker.entity(), blocker.box(), blocker.y(), true), now + SOLID_TICKS, false));
-        if (path == null || path.isDone()) { stallTick = now; replans++; return true; }
+        if (path == null || path.isDone()) { stallTick = now; return true; }
         BlockPos target = getTargetPos();
         if (target == null) return false;
         var detour = rebuildPath(target);
-        if (detour == null || !detour.canReach() || detour.sameAs(path)
-                || retreating && !SurfaceApproach.safeRetreatPath((YukkuriEntity)mob,detour,null)
-                || !moveTo(detour, speedModifier, retreating, null)) return false;
-        replans++;
-        return true;
+        return detour != null && detour.canReach() && !detour.sameAs(path)
+                && (!retreating || SurfaceApproach.safeRetreatPath((YukkuriEntity)mob,detour,null))
+                && moveTo(detour, speedModifier, retreating, null);
     }
 
     private static Vec3 right(Vec3 heading) { return new Vec3(-heading.z, 0, heading.x); }

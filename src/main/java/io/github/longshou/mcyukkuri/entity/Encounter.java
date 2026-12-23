@@ -407,7 +407,6 @@ public final class Encounter {
         yielderNav.encounter = this;
         // A keeper already passing someone keeps that encounter and its wait; this one only adds a yielder.
         if (keeperNav.encounter == null) { keeperNav.encounter = this; keeperNav.waitFor(yielder); }
-        yielderNav.restarted(); keeperNav.restarted();
         GameplayLog.event(yielder, "move", "encounter begin keeper=#{} yielder=#{} place={} cost=({},{}) reason={} minor={} legs={} gap={} len={}",
                 keeper.getId(), yielder.getId(), retreating ? "none" : GameplayLog.at(legs.getLast()), format(yielderCost), format(keeperCost), reason, minor, legs.size(), format(gap), format(length));
         if (minor) {

@@ -15,6 +15,7 @@ import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.Running;
 import io.github.longshou.mcyukkuri.motor.TravelMode;
 import io.github.longshou.mcyukkuri.motor.geom.GridPath;
+import io.github.longshou.mcyukkuri.motor.geom.RouteProgress;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
 import io.github.longshou.mcyukkuri.motor.surface.Floor;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -55,18 +56,11 @@ public final class Walk implements Action {
     private static final double ASK_RANGE = 1.75;
     private double best = Double.MAX_VALUE;
     private int stall;
-    /** Replans that may restart the watchdog window in one walk; after them NO_PROGRESS fires as usual. */
-    private static final int REPLAN_RESETS = 3;
-    /** Where the ground walk actually goes (the target, or just clear of a hat's brim it lies under), the navigation's replans seen so far, and the window restarts used. */
+    /** Where the ground walk actually goes: the target, or just clear of a hat's brim it lies under. */
     private Vec3 goal;
     private boolean navDone;
-    private int nodesLeft, replans, resets;
-    /** Offset between the direct approach's first samples and the first installed route's longer distance. */
-    private double groundRouteOffset;
-    private boolean measuredGroundRoute;
-    /** The ground walk's last progress metric, and whether an encounter has moved the body aside since it was measured. */
-    private double metric;
-    private boolean steppedAside;
+    private int nodesLeft;
+    private final RouteProgress progress = new RouteProgress();
     /** The host route's waypoints (hat units, the target last) and the one being walked to. */
     private List<double[]> route = List.of();
     private int leg;
@@ -160,7 +154,6 @@ public final class Walk implements Action {
         pace = BodyAbility.of(body).walkSpeed() * BodyAbility.carrying(body);
         from = body.position();
         if (goal == null) goal = target;
-        replans = replans(body);
         crawl = host != null && body.crawler();
         if (crawl) body.syncCrawl(true);
     }
@@ -170,13 +163,9 @@ public final class Walk implements Action {
     public boolean follow(YukkuriEntity body, Vec3 to) {
         var stand = host == null ? SurfaceApproach.stand(body, to) : null;
         if (stand == null) return false;
-        double before = remaining(body);
         target = to;
         goal = stand;
-        double shift = remaining(body) - before;
-        groundRouteOffset += shift;
-        best += shift;
-        measuredGroundRoute = false;
+        progress.leave();
         return true;
     }
 
@@ -209,8 +198,8 @@ public final class Walk implements Action {
         // A negotiated detour owns the feet until the keeper passes. It has its own failure and deadline.
         // Do not steer back into the keeper or count movement to the side as a stalled approach.
         if (body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.yielding()) {
-            steppedAside = measuredGroundRoute;
-            return new Running(steppedAside ? metric : remaining(body), TravelMode.PASS, true);
+            progress.leave();
+            return new Running(progress.left(), TravelMode.PASS, true);
         }
         // Already at the stand, or within STAND_ARRIVED of it: a walk with that tolerance is done there; one without closes the last
         // centimetres with a straight step (the route planner makes no progress on three). It must not end BLOCKED or stall at its goal.
@@ -221,9 +210,9 @@ public final class Walk implements Action {
                 SurfaceApproach.halt(body);
                 return new Outcome.Done(String.format(Locale.ROOT, "at=%s settled", GameplayLog.at(body.position())));
             }
-            return new Running(near - groundRouteOffset, TravelMode.PASS, false);
+            return new Running(measured(body), TravelMode.PASS, false);
         }
-        double beforeRoute = measuredGroundRoute ? 0 : remaining(body);
+        if (best == Double.MAX_VALUE) measured(body);
         boolean arrived = avoid == null
                 ? SurfaceApproach.walk(body, target, speed)
                 : against ? SurfaceApproach.walkAgainst(body, target, avoid, speed) == SurfaceApproach.Result.ARRIVED
@@ -233,36 +222,19 @@ public final class Walk implements Action {
         double flat = body.position().subtract(goal).horizontalDistance();
         double left = remaining(body);
         readNavigation(body);
-        // A route around a corner can be longer than the direct distance measured while leaving a bed.
-        // Measure it from the same origin so planning a detour neither earns nor erases physical progress.
-        if (!measuredGroundRoute && !navDone) {
-            double detour = Math.max(0, left - beforeRoute);
-            groundRouteOffset += detour;
-            best += detour;
-            measuredGroundRoute = true;
-        } else if (steppedAside && !navDone) {
-            // Stepping aside for the keeper is a detour too: the walk goes on from the metric it had, not from its best before it gave way.
-            groundRouteOffset = left - metric;
-            best = left;
-            steppedAside = false;
-        }
+        double metric = measured(body);
         if (arrived || arrive > 0 && flat <= arrive) {
             if (!arrived) SurfaceApproach.halt(body);
             return new Outcome.Done(String.format(Locale.ROOT, "at=%s flat=%.2f", GameplayLog.at(body.position()), flat));
         }
-        if (left < best - .01) {
-            best = left;
+        if (metric < best - .01) {
+            best = metric;
             stall = 0;
         } else if (++stall >= STALL_ASK) askWay(body);
         if (SurfaceApproach.lastResult(body, target) == SurfaceApproach.Result.BLOCKED)
             return Outcome.of(Reason.NO_PATH, left, String.format(Locale.ROOT, "left=%.2f route=blocked why=%s", left, SurfaceApproach.why(body, target)));
-        // A route planned round what held the body up restarts the watchdog window (best metric kept), at most REPLAN_RESETS times.
-        int seen = replans(body);
-        boolean fresh = seen != replans && resets < REPLAN_RESETS;
-        if (fresh) resets++;
-        replans = seen;
-        metric = left - groundRouteOffset;
-        return new Running(metric, TravelMode.PASS, fresh);
+        // While the navigation gets round a body in the way, that has its own end: the watchdog waits for it.
+        return new Running(metric, TravelMode.PASS, body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.passing());
     }
 
     /** A walk held up on its line asks the idle bodies there to step aside, as shop staff and park pets do ({@code giveWay}); a body
@@ -277,8 +249,13 @@ public final class Walk implements Action {
             YukkuriGroundNavigation.giveWay(other, body, goal);
     }
 
-    private static int replans(YukkuriEntity body) {
-        return body.getNavigation() instanceof YukkuriGroundNavigation ground ? ground.replans() : 0;
+    /** What is left on the way in hand, measured on across the routes of this walk. */
+    private double measured(YukkuriEntity body) {
+        var path = body.getNavigation().getPath();
+        // Without a route it goes straight, or is steered round a footprint: two ways as well.
+        Object way = path != null && !path.isDone() ? path
+                : body.getNavigation() instanceof YukkuriGroundNavigation ground && Double.isFinite(ground.way(goal));
+        return progress.along(way, remaining(body));
     }
 
     /** Plans the host route on its walk grid, both ends snapped to a supported cell: no route is {@code NO_PATH} with the straight distance; a replan keeps off other riders. */
@@ -384,6 +361,6 @@ public final class Walk implements Action {
                 GameplayLog.at(host == null ? target : host.frame().toWorld(local)),
                 host == null ? "ground" : host.entity().getUUID(),
                 navigation.isDone(), nodes, owner == null ? "none" : owner.ownerId(),
-                String.format(Locale.ROOT, "%.2f", host == null ? remaining(body) - groundRouteOffset : routeLeft(host.riders().local(body.getUUID()))));
+                String.format(Locale.ROOT, "%.2f", host == null ? progress.left() : routeLeft(host.riders().local(body.getUUID()))));
     }
 }
