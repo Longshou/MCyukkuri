@@ -191,7 +191,12 @@ public final class ForageTrip extends DriveGoal {
 
     private boolean readyForHousehold(ShelterBlockEntity home, boolean covered) {
         return shelter() == home && body() && familyConditions() && !entity.bereaving()
-                && due(home, covered);
+                && due(home, covered) && !someoneMovesIn(home);
+    }
+
+    /** One of this home is still on its way in after a move: the doorway is its own first, and food is fetched once all are in. */
+    private boolean someoneMovesIn(ShelterBlockEntity home) {
+        return home.residentIds().stream().anyMatch(id -> level().getEntity(id) instanceof YukkuriEntity peer && peer != entity && peer.habitat().movingHome());
     }
 
     /** A missing mate may still come home. Only immediate pressure from the young displaces that search. */
