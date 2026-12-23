@@ -104,20 +104,20 @@ def ribbon_band(s, slots, path, colours, weight, lift=.10, thick=.34):
     s.put(slots,s.loft(rings,lambda j,i:(deep,base,base,light,deep,deep)[i]),weight)
 
 
-def frill(s, slots, path, edge, colours, weight, depth=.42, wave=.16, lift=.12, thick=.22):
-    """A gathered strip along one edge of the band. Every second station is a valley."""
+def frill(s, slots, path, edge, colours, weight, depth=.42, wave=.16, lift=.12, thick=.22, rise=.10):
+    """A gathered strip along one edge of the band: two stations on each fold, two in each valley."""
     shade,base,light = [s.cell(c) for c in colours]
     rings = []
     for k,(f,b,n) in enumerate(path):
         away = _unit([u-v for u,v in zip(f,b)] if edge==0 else [v-u for u,v in zip(f,b)])
         origin = f if edge==0 else b
-        fold = k%2
+        fold = k%4 in (0,3)
         out = depth-(wave if fold else 0)
         def at(t,h):
             return tuple(o+a*t+w*h for o,a,w in zip(origin,away,n))
-        rise = lift+(.10 if not fold else 0)
-        rings.append([at(-.12,lift-.1),at(-.12,lift+thick),at(out,rise+thick*.8),at(out,rise-.02)])
-    s.put(slots,s.loft(rings,lambda j,i:(base,light if j%2 else base,shade,shade)[i]),weight)
+        up = lift+(rise if not fold else 0)
+        rings.append([at(-.12,lift-.1),at(-.12,lift+thick),at(out,up+thick*.8),at(out,up-.02)])
+    s.put(slots,s.loft(rings,lambda j,i:(base,light if j%4==1 else shade if j%4==3 else base,shade,shade)[i]),weight)
 
 
 def wing(s, rows, colours, stripe=None):
@@ -255,8 +255,8 @@ def myon(s, mount):
         y,sink = (2.44,.07) if k%2 else (2.38,0)
         return bob_lock(s,t,half,[(y+h*(9.62-y)/7.15,inset+sink,*rest) for h,inset,*rest in hang],s.hair(k,3.2,.7))
     for sign,side in ((-1,'left'),(1,'right')):
-        # The lock before the ear is cut level with the chin.
-        rows = [(2.60,sign*6.62,-3.35,.58,.86),(3.10,sign*6.66,-3.35,.66,.92),(5.2,sign*6.68,-3.34,.72,.95),
+        # The lock before the ear is the one that hangs lower. It works as a hand, so it keeps its reach.
+        rows = [(1.20,sign*6.36,-3.40,.52,.66),(1.70,sign*6.46,-3.38,.60,.76),(3.10,sign*6.62,-3.35,.68,.90),(5.2,sign*6.68,-3.34,.72,.95),
                 (7.3,sign*6.42,-3.30,.80,.92),(8.4,sign*5.85,-3.10,.80,.88),(9.2,sign*5.05,-2.85,.72,.80)]
         s.put(['alice_hair_front_'+side,'alice_hair_front_strand_'+side,*['alice_hair_front_tip%d_%s'%(k,side) for k in range(4)]],
               s.lock(rows,s.hair(5,3.3,.7),(.72,.80)),s.rig('alice_hair_front_'+side))
@@ -291,6 +291,66 @@ def myon(s, mount):
               outward(turned(wing(s,[(x,m,w,d,c) for x,m,w,d,c in rows],cloth,(2,)),place)),rig)
     place = frame(at,(1,-.45,.12),(.1,.25,-1))
     s.put('alice_band_myon_bow_knot',outward(turned(knot(s,0,0,.08,.52,.66,.66,cloth),place)),rig)
+
+
+# ---- Alice ----------------------------------------------------------------
+def pleats(path, step=.36):
+    """Stations at even distances along the band, whole pleats of four."""
+    way = [0]
+    for (a,b,_),(c,d,_) in zip(path,path[1:]):
+        way.append(way[-1]+math.dist([(u+v)/2 for u,v in zip(a,b)],[(u+v)/2 for u,v in zip(c,d)]))
+    n = round(way[-1]/step/4)*4+3
+    out = []
+    for i in range(n+1):
+        t = way[-1]*i/n
+        k = max(j for j in range(len(path)-1) if way[j]<=t+1e-9)
+        f = (t-way[k])/(way[k+1]-way[k])
+        out.append(tuple([u+(v-u)*f for u,v in zip(p,q)] for p,q in zip(path[k],path[k+1])))
+    return out
+
+
+def alice(s, mount):
+    """Fringe parted over the nose, round bob that turns in at the chin, red band with a white
+    frill on both edges (hakkei 7607, 7038; M03-011)."""
+    dome(s,['alice_hair_cap_left','alice_hair_cap_right','alice_hair_crown'],3.6)
+    # Pointed locks fall away from the parting on both sides; the middle one hangs between the eyes.
+    locks = [(-5.72,.94,5.35,-.30,-4.70),(-3.98,.98,6.15,-.34,-5.02),(-2.12,1.02,6.62,-.40,-5.20),(-.10,1.06,5.50,.10,-5.34),
+             (2.00,1.04,6.72,.42,-5.20),(3.94,.98,6.08,.34,-5.02),(5.72,.94,5.35,.30,-4.70)]
+    for i,(x,w,y,out,z) in enumerate(locks):
+        rows = [(y,x+out*1.5,z+.05,w*.10,.22),(y+.50,x+out*1.05,z,w*.40,.36),(y+1.05,x+out*.6,z-.02,w*.74,.46),(7.95,x+out*.1,z,w*1.0,.52),
+                (8.5,x*.985,z+.16,w*1.02,.56),(9.1,x*.955,z+.48,w,.56),(9.6,x*.89,z+1.0,w*.92,.52)]
+        s.put(['alice_bang_%d'%i,'alice_bang_tip_%d'%i,'alice_bang_point_%d'%i],s.lock(rows,s.hair(i,3.7 if i%2 else 3.3,.8),(.86,.62)))
+    s.put('alice_bang_centre_point',s.lock([(7.30,0,-4.70,5.3,.30),(8.2,0,-4.68,5.2,.34),(9.0,0,-4.30,4.6,.34)],s.hair(0,1.2,0)))
+    hang = [(0,.82,.22,.28),(.60,.42,.56,.42),(1.4,.04,.86,.56),(2.6,-.26,1.02,.66),(4.1,-.28,1.04,.74),(5.7,.02,1.02,.80),
+            (7.0,.62,.99,.84),(7.9,1.40,.95,.86),(8.35,1.95,.92,.84)]
+    def fall(t,half,k):
+        y,sink = (1.62,.12) if k%2 else (1.28,0)
+        return bob_lock(s,t,half,[(y+h*(9.62-y)/8.35,inset+sink,*rest) for h,inset,*rest in hang],s.hair(k,3.2,.8),(.84,.66))
+    for sign,side in ((-1,'left'),(1,'right')):
+        rows = [(1.12,sign*5.95,-3.55,.22,.26),(1.62,sign*6.32,-3.55,.44,.52),(2.5,sign*6.78,-3.50,.66,.80),(4.0,sign*7.08,-3.45,.80,.96),
+                (5.8,sign*6.98,-3.40,.86,1.0),(7.3,sign*6.52,-3.30,.88,.96),(8.4,sign*5.90,-3.05,.86,.90),(9.2,sign*5.05,-2.80,.74,.80)]
+        s.put(['alice_hair_front_'+side,'alice_hair_front_strand_'+side,*['alice_hair_front_tip%d_%s'%(k,side) for k in range(4)]],
+              s.lock(rows,s.hair(5,3.5,.8),(.72,.72)),s.rig('alice_hair_front_'+side))
+        panels = []
+        for k,t in enumerate((8.75,10.72,12.69,14.66)):
+            panels += fall(sign*t,1.12,k)
+        s.put(['alice_hair_side_'+side,*['alice_hair_side_swell%d_%s'%(k,side) for k in range(3)],
+               *['alice_hair_side_curl%d_%s'%(k,side) for k in range(3)]],panels)
+    lining(s,['alice_hair_back_left','alice_hair_back_right'])
+    for i in range(7):
+        s.put(['alice_hair_back_lock_%d'%i,'alice_hair_back_hem_%d'%i,'alice_hair_back_tip_%d'%i],fall((i-3)*2.25,1.26,i))
+    rig = s.rig('alice_band_red_1')
+    red = ('98222e','c8343f','e25d62')
+    white = ('cfd2dc','f1f2f6','ffffff')
+    path = band_path((1.00,.61),(.60,.42))
+    ribbon_band(s,[n for n in s.slots('alice_band_red_','alice_band_side_') if n!=mount['part'] and 'lace' not in n],path,red,rig)
+    plate(s,mount['part'],path,badge_point(s,mount),s.cell(red[1]))
+    folds = pleats(path)
+    lace = s.slots('alice_lace_','alice_band_white_','alice_band_side_lace_')
+    half = len(lace)//2
+    # Whole pleats only as far as the band itself shows between the locks.
+    frill(s,lace[:half],folds[8:-8],0,white,rig,.62,.20,.20,.24,.20)
+    frill(s,lace[half:],folds[4:-4],1,white,rig,.66,.20,.24,.24,.34)
 
 
 # ---- Patchouli ------------------------------------------------------------
@@ -379,7 +439,7 @@ def patchouli(s, mount):
         z = [-4.62,-5.12,-5.28,-5.12,-4.62][i]
         gap = .06 if outer else .08
         rows = [(y,x+(.10 if i<2 else -.10),z,w*.90,.40),(y+.30,x,z-.02,w-gap,.46),(y+1.1,x,z-.02,w,.52),
-                (8.3,x*.995,z+.08,w+.03,.56),(9.2,x*.97,z+.40,w,.56),(10.0,x*.92,z+.95,w*.95,.52)]
+                (8.3,x*.995,z+.08,w+.03,.56),(9.0,x*.97,z+.40,w,.56),(9.45 if outer else 10.0,x*.92,z+.95,w*.95,.52)]
         s.put([n for n in s.slots('patchouli_soft_fringe_%d_'%i)],s.lock(rows,s.hair(i,3.3 if i%2 else 3.0,.9),(.92,.74)))
     s.put(s.slots('patchouli_fringe_soft_sheen_'),s.lock([(7.0,0,-4.70,5.4,.28),(8.2,0,-4.70,5.6,.32),(9.2,0,-4.3,5.0,.34)],s.hair(0,.4,0)))
     hang = [(0,-.52,.90,.46),(.45,-.56,.97,.54),(1.3,-.46,1.0,.60),(3.2,-.10,1.0,.68),(5.2,.12,1.0,.76),
@@ -434,6 +494,126 @@ def patchouli(s, mount):
     moon(s,s.slots('patchouli_crescent_'),(3.05,12.10,-6.20),(.10,.16,-1),rig)
 
 
+# ---- Reimu ----------------------------------------------------------------
+def scallops(s, path, colours, depth=.52, thick=.30, wave=.13, step=.30):
+    """A gathered white edge along a flat path of ((x,y), outward (x,y), z): two stations on each fold, two in each valley."""
+    shade,base,light = [s.cell(c) for c in colours]
+    way = [0]
+    for (a,*_),(b,*_) in zip(path,path[1:]):
+        way.append(way[-1]+math.dist(a,b))
+    n = round(way[-1]/step/4)*4+3
+    rings = []
+    for i in range(n+1):
+        t = way[-1]*i/n
+        k = max(j for j in range(len(path)-1) if way[j]<=t+1e-9)
+        f = (t-way[k])/(way[k+1]-way[k])
+        (x,y),(nx,ny),z = [[u+(v-u)*f for u,v in zip(p,q)] if isinstance(p,tuple) else p+(q-p)*f for p,q in zip(path[k],path[k+1])]
+        nx,ny = _unit((nx,ny))
+        fold = i%4 in (1,2)
+        out = depth*(1 if fold else .72)
+        push = wave if fold else -wave
+        rings.append([(x-.12*nx,y-.12*ny,z-thick*.7),(x+out*nx,y+out*ny,z+push-thick*.55),
+                      (x+out*nx,y+out*ny,z+push+thick*.55),(x-.12*nx,y-.12*ny,z+thick*.7)])
+    def paint(j,i):
+        return light if i in (0,2) and j%4==1 else shade if j%4==3 else base
+    return outward(s.loft(rings,paint))
+
+
+def ribbon_bow(s, mount):
+    """The big bow at the back: two loops that open outwards from one knot, white line and gathered white edge,
+    two broad tails (hakkei 7017, M04-001, the user's house picture). Place and size are the approved ones."""
+    box = s.box('bow_outer_-1')
+    dy,dz = sum(box[1])/2-9.375,sum(box[2])/2-5.61
+    move = lambda x,y,z:(x,y+dy,z+dz)
+    red = ('8f1720','b3202a','cf3a40','f4f1ee')
+    white = ('c9c8cf','f1f0f2','ffffff')
+    for sign,side in ((-1,'left'),(1,'right')):
+        key = '_%d'%sign
+        rig = s.rig('bow_hem'+key)
+        rows = [(.35,9.05,.78,.52,.10),(1.30,9.08,1.02,.62,.25),(2.90,9.16,1.60,.62,.45),(4.70,9.26,2.12,.56,.70),
+                (6.30,9.35,2.38,.46,.90),(6.72,9.36,2.42,.45,.95),(7.05,9.37,2.44,.44,.95),(7.75,9.38,2.46,.40,1),(8.02,9.38,2.40,.34,1)]
+        loop = turned(wing(s,rows,red,(5,)),lambda x,y,z:move(sign*x,y,5.61+z))
+        edge = [((7.05,6.95),(0,-1),5.61),((7.80,6.98),(.35,-1),5.61),((8.00,7.20),(1,-.35),5.61),((8.04,9.38),(1,0),5.61),
+                ((8.00,11.56),(1,.35),5.61),((7.80,11.78),(.35,1),5.61),((7.05,11.81),(0,1),5.61)]
+        hem = turned(scallops(s,edge,white),lambda x,y,z:move(sign*x,y,z))
+        slots = [n for n in s.slots('bow_inner'+key,'bow_middle'+key,'bow_outer'+key,'bow_hem'+key,'bow_edge'+key,'bow_fold_0'+key,'bow_fold_1'+key)
+                 if not mount or n!=mount['part']]
+        s.put(slots,outward(loop),rig)
+        s.put([n for n in s.slots('bow_frill_') if n.endswith(key)],outward(hem),rig)
+        # Tails run along the old path down to the same hem.
+        place = frame((sign*.55,8.75,6.02),(sign*2.62,-4.10,.42),(0,.1,1))
+        size = math.hypot(2.62,4.10)
+        tail = wing(s,[(0,0,.52,.24,.4),(1.3,0,.74,.24,.5),(3.2,0,.88,.22,.6),(size-.62,0,.96,.20,.6),(size-.36,0,.97,.20,.6),(size,0,.98,.18,.6)],red,(3,))
+        fringe = scallops(s,[((size-.05,-.95),(1,0),0.),((size-.05,.95),(1,0),0.)],white,.40,.26,.10,.24)
+        tris = turned(outward(tail),lambda x,y,z:move(*place(x,y,z)))+turned(outward(fringe),lambda x,y,z:move(*place(x,y,z)))
+        half = len(tail)
+        s.put(['bow_tail_top'+key,'bow_tail_mid'+key,'bow_tail_end'+key,'bow_tail_hem'+key],outward(tris[:half])+outward(tris[half:]),rig)
+    knob = knot(s,0,9.05,5.52,.86,1.08,.78,red)
+    folds = knot(s,.30,9.05,6.20,.13,.86,.16,(red[0],red[0],red[1],red[3]))
+    s.put(['bow_knot','bow_knot_fold'],turned(knob,move)+turned(folds,move),s.rig('bow_knot'))
+    if mount:
+        seat(s,mount,move(6.45,11.24,5.10),(0,0,-1),(.4,.4),s.cell(red[2]))
+
+
+def reimu(s, mount):
+    """Bow for every form; the full heads also get a rounded crown. Fringe, tubes and locks are the approved ones."""
+    ribbon_bow(s,mount)
+    if s.form in ('reimu','reimu_face'):
+        dome(s,['hair_cap','crown'],2.2)
+        s.put(['back_hair','back_hair_lower'],s.lock([(3.72,0,5.05,6.1,.55),(5.2,0,5.08,6.3,.62),(7.2,0,4.95,6.2,.75),(8.6,0,4.2,5.4,.85),(9.4,0,3.4,4.5,.9)],s.hair(0,1.2,0)))
+
+
+# ---- Chen -----------------------------------------------------------------
+def ear(s, sign, colours):
+    """A solid cat ear: dark back that tapers to the tip, hollow front with a pale rim of fur and pink inside."""
+    deep,base,light,cream,pink = [s.cell(c) for c in colours]
+    tip,root = (sign*8.42,11.05,-4.80),(sign*6.28,8.15,-4.42)
+    axis = [a-b for a,b in zip(tip,root)]
+    size = math.sqrt(sum(a*a for a in axis))
+    place = frame(root,axis,(sign*.16,.05,-1))
+    rows = [(0,1.30,.78,.62),(.16,1.42,.80,.80),(.40,1.12,.66,.80),(.66,.70,.47,.65),(.88,.28,.27,.3),(1,.07,.10,0)]
+    rings = []
+    for t,w,d,hollow in rows:
+        rings.append([place(t*size,w*u,d*v) for u,v in (
+            (-1,.35),(-.74,1),(-.50,1-.35*hollow),(-.16,1-1.15*hollow),(.16,1-1.15*hollow),(.50,1-.35*hollow),(.74,1),(1,.35),
+            (.80,-.55),(.30,-1),(-.30,-1),(-.80,-.55))])
+    lit = (base,cream,cream,pink,cream,cream,base,light,light,base,deep,deep)
+    return outward(s.loft(rings,lambda j,i:(deep if i in (9,10,11) else base) if j==4 else lit[i]))
+
+
+def chen(s, mount):
+    """Soft pillow cap that sits on the hair, solid ears with a dark back, dark tails with white tips
+    (hakkei 7487, 8369; EH01-007). The hair is the approved one."""
+    dome(s,['chen_cap','chen_crown'],3)
+    s.put('chen_back',s.lock([(4.55,0,5.05,6.1,.56),(5.6,0,5.05,6.2,.62),(7.2,0,4.9,6.0,.75),(8.6,0,4.2,5.4,.85),(9.4,0,3.4,4.5,.9)],s.hair(0,2,0)))
+    rig = s.rig('chen_hat_upper')
+    green = ('23672b','37862f','4ba73a','68c04f')
+    rows = [(9.75,5.2,3.9,0,1),(9.26,5.95,4.50,.13,1),(9.22,6.32,4.80,.17,1),(9.55,6.36,4.83,.17,1),(9.86,5.86,4.40,.08,.6),
+            (10.14,5.62,4.20,.02,.3),(10.44,5.98,4.50,.10,.2),(10.95,6.24,4.70,.05,0),(11.62,6.08,4.58,0,0),
+            (12.24,5.20,3.92,0,0),(12.64,3.70,2.78,0,0),(12.84,1.40,1.05,0,0)]
+    mob_cap(s,[n for n in s.slots('chen_hat_') if n!=mount['part']],rows,.22,s.tile(cloth(green)),('c9b88c','fff6d4','fffbe8'),rig,
+            lobes=11,lift=.42,drop=.30,power=.68)
+    seat(s,mount,(2.56,11.28,-4.42),(.10,.10,-1),(.4,.4),s.cell(green[2]))
+    dark = ('241c1c','362a29','4d3d3a','f6e7c8','e29994')
+    for sign,side in ((-1,'left'),(1,'right')):
+        slots = [n for n in s.slots('chen_ear_') if n.startswith('chen_ear_') and side in n and 'earring' not in n]
+        s.put(slots,ear(s,sign,dark),s.rig('chen_ear_block_%s0'%side))
+    # Same tails, other fur: dark with a white end.
+    for side in ('left','right'):
+        segments = s.slots('chen_tail_'+side)
+        for k,name in enumerate(segments):
+            rows = stock(s.raw[name],s.fits.get(name),s.model)
+            faces = []
+            for i in range(0,len(rows),3):
+                t = rows[i:i+3]
+                n = _cross([b-a for a,b in zip(t[0][:3],t[1][:3])],[b-a for a,b in zip(t[0][:3],t[2][:3])])
+                rgb = ('d9d4c8','f3f0e6','ffffff') if k>=len(segments)*.7 else dark[:3]
+                c = s.cell(rgb[2 if n[1]>.5*max(map(abs,n)) else 0 if n[1]<-.5*max(map(abs,n)) else 1])
+                faces.append([(*r[:3],c[0]/256,(192+c[1])/256,*r[5:]) for r in t])
+            s.study.parts[name] = faces
+            s.finish[name] = 'mesh'
+
+
 def moon(s, slots, at, face, weight, radius=1.72, turn=0):
     """A crescent with two sharp tips and a rounded rim, open towards the upper outside."""
     deep,base,light = s.cell('c79a2c'),s.cell('f0cc45'),s.cell('fff0a0')
@@ -452,12 +632,13 @@ def moon(s, slots, at, face, weight, radius=1.72, turn=0):
 
 MOUNTS = json.loads((Path(__file__).resolve().parents[4]/'src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json')
                     .read_text(encoding='utf-8'))
-KINDS = {'myon':myon,'patchouli':patchouli}
+KINDS = {'reimu':reimu,'myon':myon,'alice':alice,'chen':chen,'patchouli':patchouli}
 
 
 def refine(study, model, fits, mount, form):
     family = form.split('_')[0]
     s = Sculptor(study,model,fits)
+    s.form = form
     if family not in KINDS or form.startswith('house_') or form.endswith('_bean'):
         return {}
     KINDS[family](s,MOUNTS['variants'][form] if form in MOUNTS['variants'] else None)
