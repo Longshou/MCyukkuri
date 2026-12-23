@@ -138,6 +138,24 @@ class EmotionCourseTest {
     }
 
     @Test
+    void anEasingGriefHasOneFirstLineAcrossReload() {
+        var clock = new LineClock();
+        clock.begin(Kind.GRIEF, false);
+        clock.scheduleNext(Kind.GRIEF, Stage.PEAK, 300);
+        assertFalse(clock.firstLineSaid);
+        clock.waitForCalm();
+        assertFalse(clock.firstLineSaid);
+        clock.scheduleNext(Kind.GRIEF, Stage.EASING, 600);
+        var saved = new HashMap<String, Integer>();
+        clock.save(saved::put);
+        clock = new LineClock();
+        clock.load(key -> saved.getOrDefault(key, 0), true);
+        assertTrue(clock.firstLineSaid);
+        clock.begin(Kind.GRIEF, false);
+        assertFalse(clock.firstLineSaid);
+    }
+
+    @Test
     void griefHoldsAMourningMateThroughHungerByBondAndAttachment() {
         // A mate (closeness 1) stays however hungry once attachment reaches 65; at 60 it breaks only when nearly starved (nutrition 2 stays).
         assertEquals(0f, EmotionCourse.GriefHold.breakLine(1, 65), 1e-4);

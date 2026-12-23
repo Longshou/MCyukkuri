@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
@@ -166,8 +167,6 @@ public final class EmotionCourse {
     private static final float PEAK_END = .25f, EASING_END = .65f;
     /** One easing-joy dance reaction: two 2.4 s loops of the dance (inside the medium face hold); the line comes round again for the next. */
     private static final int DANCE_REACTION_TICKS = 96;
-    // The first easing line can become a vow; the next line is already outside its window.
-    private static final int VOW_WINDOW = 600;
 
     private final YukkuriEntity entity;
     private Kind kind;
@@ -1214,7 +1213,7 @@ public final class EmotionCourse {
     }
 
     private int interval(Stage stage) {
-        int base = switch (stage) { case PEAK -> 300; case EASING -> VOW_WINDOW; default -> 100000; };
+        int base = switch (stage) { case PEAK -> 300; case EASING -> 600; default -> 100000; };
         return base + entity.getRandom().nextInt(base * 2 / 3 + 1);
     }
 
@@ -1223,7 +1222,7 @@ public final class EmotionCourse {
 
     private boolean calm() {
         return !entity.hasReaction() && !entity.life().isSleeping() && !entity.isPanicking() && entity.life().mealTicks() == 0
-                && entity.level().getGameTime() >= entity.speechEnd() && !entity.body().dying();
+                && entity.level().getGameTime() >= entity.speechEnd() && !entity.hasDelayedLine() && !entity.body().dying();
     }
 
     /** A stage's own line: sobs at the peak of grief, a sigh of missing later; the shaking, the huff and the glow likewise. */
@@ -1239,7 +1238,8 @@ public final class EmotionCourse {
         if (kind == Kind.PARTING && !partedFromAbout(16)) return false;
         if (!calm()) return false;
         boolean peak = stage == Stage.PEAK;
-        if (kind == Kind.GRIEF && !shallowGrief() && !peak && elapsed - easingStart() < VOW_WINDOW && about != null) {
+        // The first easing line can become a vow. It waits for its own moment: not mumbled over a mouthful, not given up for one.
+        if (kind == Kind.GRIEF && !shallowGrief() && !peak && !lineClock.firstLineSaid && about != null) {
             var data = FamilyData.get((ServerLevel)entity.level());
             var person = data.person(about);
             // Social hurt and exile also use GRIEF. A vow addresses a confirmed death.
@@ -1247,7 +1247,8 @@ public final class EmotionCourse {
                 var lost = Bonds.lostRelation(entity, about, null);
                 var t = entity.life().personality().temperament();
                 String event = GriefVow.event(lost, t.is(Gate.SELFISH), hasDependants());
-                if (event != null) return vow(event, lost, GriefVow.style(t.is(Gate.ATTACHED), t.is(Gate.STOIC), t.is(Gate.BOLD)));
+                if (event != null) return !entity.component(YukkuriComponents.MOUTH).mufflesSpeech()
+                        && vow(event, lost, GriefVow.style(t.is(Gate.ATTACHED), t.is(Gate.STOIC), t.is(Gate.BOLD)));
             }
         }
         // Alone it sulks wordlessly.
@@ -1298,12 +1299,15 @@ public final class EmotionCourse {
         return person != null && person.status == FamilyData.Status.DEAD;
     }
 
+    /** Whether the vow is said now. One that waits for its turn counts when it is said, so it is not asked for a second time. */
     private boolean vow(String event, Lost lost, String style) {
         if (style.equals("proud")) Performances.play(entity, "joy.heart_content", Facts.of(""));
         else Performances.play(entity, "bittersweet.grief_vow", Facts.of(""));
-        boolean spoken = entity.speakCue(event, style);
-        GameplayLog.event(entity, "emotion", "grief vow event={} style={} lost={} spoken={}", event, style, lost, spoken);
-        return spoken;
+        entity.speakCueThen(event, style, () -> {
+            lineClock.scheduleNext(Kind.GRIEF, Stage.EASING, interval(Stage.EASING));
+            GameplayLog.event(entity, "emotion", "grief vow event={} style={} lost={} spoken=true", event, style, lost);
+        });
+        return lineClock.firstLineSaid;
     }
 
     /** Midway through a fading grief it remembers once: looks around, teary, and says so. */
@@ -1351,35 +1355,36 @@ public final class EmotionCourse {
     // ---- save --------------------------------------------------------------------------------------------------------------------
     static final class LineClock {
         private int ticks;
-        private boolean joyPeakSpent;
+        /** The one line of a joy's peak, or the first of an easing grief, has been said. */
+        boolean firstLineSaid;
 
         void begin(Kind kind, boolean renewal) {
             if (kind == Kind.JOY && renewal) return;
             ticks = ONSET_TICKS + 40;
-            joyPeakSpent = false;
+            firstLineSaid = false;
         }
 
         void stageChanged() { ticks = Math.min(ticks, 40); }
 
         boolean due(Kind kind, Stage stage) {
-            return !(kind == Kind.JOY && stage == Stage.PEAK && joyPeakSpent) && --ticks <= 0;
+            return !(kind == Kind.JOY && stage == Stage.PEAK && firstLineSaid) && --ticks <= 0;
         }
 
         void scheduleNext(Kind kind, Stage stage, int delay) {
             ticks = delay;
-            if (kind == Kind.JOY && stage == Stage.PEAK) joyPeakSpent = true;
+            if (kind == Kind.JOY && stage == Stage.PEAK || kind == Kind.GRIEF && stage == Stage.EASING) firstLineSaid = true;
         }
 
         void waitForCalm() { ticks = 40; }
 
         void save(ObjIntConsumer<String> putInt) {
             putInt.accept("LineClock", ticks);
-            if (joyPeakSpent) putInt.accept("JoyPeakLineSpent", 1);
+            if (firstLineSaid) putInt.accept("FirstLineSaid", 1);
         }
 
         void load(ToIntFunction<String> getInt, boolean hasLineClock) {
             ticks = hasLineClock ? getInt.applyAsInt("LineClock") : 200;
-            joyPeakSpent = getInt.applyAsInt("JoyPeakLineSpent") != 0;
+            firstLineSaid = getInt.applyAsInt("FirstLineSaid") != 0;
         }
     }
 
