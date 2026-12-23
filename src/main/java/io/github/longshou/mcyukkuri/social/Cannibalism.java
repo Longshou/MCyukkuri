@@ -43,6 +43,7 @@ import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
+import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -260,7 +261,7 @@ public final class Cannibalism extends DriveGoal {
             case HUNT -> {
                 if (prey == null || !prey.isAlive()) yield null;
                 double reach = (entity.getBbWidth() + prey.getBbWidth()) * .5 + HUNT_CONTACT_MARGIN;
-                yield entity.distanceToSqr(prey) > reach * reach ? Behaviors.CANNIBAL_HUNT : Behaviors.CANNIBAL_WAIT;
+                yield reaches(prey, reach) ? Behaviors.CANNIBAL_WAIT : Behaviors.CANNIBAL_HUNT;
             }
             default -> null;
         };
@@ -1259,7 +1260,7 @@ public final class Cannibalism extends DriveGoal {
         double dx = entity.getX() - at.x, dz = entity.getZ() - at.z;
         double horizontalGap = dx * dx + dz * dz;
         double standoff = standing && (biteClock > 0 || !eater.onGround()) ? reach + STANDOFF_MARGIN : reach;
-        if (horizontalGap > standoff * standoff || !fix.perceived() || !entity.hasLineOfSight(fix.live())) {
+        if (horizontalGap > standoff * standoff && !against(eater) || !fix.perceived() || !entity.hasLineOfSight(fix.live())) {
             standing = false;
             chase(fix, Math.sqrt(horizontalGap), reach);
             return;
@@ -1271,7 +1272,7 @@ public final class Cannibalism extends DriveGoal {
         lastReason = "guard_standoff";
         // The blow itself still needs the real 3D reach (no hysteresis margin) and the eater down, so the standoff's wider hold radius never
         // lands a hit the eater could not actually be touched by.
-        if (!eater.onGround() || entity.distanceToSqr(eater) > reach * reach || biteClock > 0 || !entity.life().spendEnergy(2)) return;
+        if (!eater.onGround() || !reaches(eater, reach) || biteClock > 0 || !entity.life().spendEnergy(2)) return;
         biteClock = 30;
         strikes++;
         String line = strikes == 1 ? "corpse_guard_drive" : "";
@@ -1315,7 +1316,7 @@ public final class Cannibalism extends DriveGoal {
         }
         if (!fix.perceived() && distance <= reach) { guardTravel.stop(); return; }
         long deadline = workEnds();
-        BooleanSupplier contact = () -> entity.position().distanceToSqr(eaterAt) <= reach * reach;
+        BooleanSupplier contact = () -> entity.position().distanceToSqr(eaterAt) <= reach * reach || fix.perceived() && against(fix.live());
         if (guardFlank != null) {
             Vec3 flank = guardFlank;
             var walk = guardTravel.tick("guard_chase", entity, flank, 1.25, deadline, () -> contact.getAsBoolean() || SurfaceApproach.arrived(entity, flank));
@@ -1342,6 +1343,10 @@ public final class Cannibalism extends DriveGoal {
         }
         return null;
     }
+    /** Near enough to land a blow or a bite. */
+    private boolean reaches(LivingEntity other, double reach) { return entity.distanceToSqr(other) <= reach * reach || against(other); }
+    /** Their boxes touch: a walk gets no nearer than this, though corner to corner the feet are farther apart than face to face. */
+    private boolean against(LivingEntity other) { return entity.getBoundingBox().inflate(Occupancy.MARGIN).intersects(other.getBoundingBox()); }
     /** What the watch's end says, and how long before the guard looks again; the eater sets its own hesitation from its own fear. */
     private void endGuard() {
         switch (guardEnd == null ? "" : guardEnd) {
@@ -1377,11 +1382,11 @@ public final class Cannibalism extends DriveGoal {
             if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) end("hunt_unreachable");
             return;
         }
-        if (entity.distanceToSqr(prey) > reach * reach || !entity.hasLineOfSight(prey)) {
+        if (!reaches(prey, reach) || !entity.hasLineOfSight(prey)) {
             Vec3 destination = fix.at();
             if (!huntTravel.admits(entity, destination)) { end("hunt_unreachable"); return; }
             var res = huntTravel.tickAgainst("hunt_chase", entity, destination, 1.25, workEnds(),
-                    () -> entity.distanceToSqr(destination) <= reach * reach, fix.live());
+                    () -> entity.distanceToSqr(destination) <= reach * reach || against(fix.live()), fix.live());
             if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) end("hunt_unreachable");
             return;
         }
