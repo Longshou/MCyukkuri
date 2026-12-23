@@ -530,9 +530,10 @@ add('pred_spent', 'weather', '饥饿又疲惫的芙兰：慢步巡游，体力�
                readout=[f'yukkuri status {sel("spent_pred")} raw']))
 
 add('pred_spawn_nest', 'grove', '捕食种自然生成，带着巢出现在树冠', '捕食种自然生成，带着巢出现在树冠',
-    '抬头看正前方的大橡树：蕾米莉亚刚在林子里出现，就自己选好树枝，和一个枝巢一起停在树冠里。飞近可以看清它站着的枝巢',
+    '看林子那头正前方的大橡树：蕾米莉亚刚在林子里出现，就自己选好树枝，和一个枝巢一起停在树冠里。飞近可以看清它站着的枝巢',
     '一进来就能看到', [yk('remilia', 0, 0, 'spawn_pred', nutrition=100, energy=100, lead=True,
-                     extra='YukkuriPredator:{NaturalSpawn:1b}')], env=DAY, spot='spawn', vantage=(7, 8, 132, -14),
+    # She brings a nest along only while no player is within 32 blocks of the place she appears at (PredatorLife.playerNear).
+                     extra='YukkuriPredator:{NaturalSpawn:1b}')], env=DAY, spot='spawn', vantage=(20, 28, 142, -8),
     reads=[('读枝巢住所', f'yukkuri status {sel("spawn_pred")} raw')],
     smoke=dict(ticks=100, expect=[r'\[predator\] remilia [^\n]* spawn nest placed site=[^\n]* tree_height=(?:[4-9]|1[0-2])\b',
                                   r'\[home\] remilia [^\n]* assigned kind=care',
@@ -597,7 +598,7 @@ add('pred_build_nest', 'grove', '无巢捕食种选树、衔枝筑巢', '无巢�
                     block(-28, 6, 22, 'mcyukkuri:predator_nest_frame[twigs=4]'),
                     yk('remilia', -27, 26, 'adopt_pred', nutrition=100, energy=100, uuid=uid('pred_build_nest', 'adopter')),
                     item('minecraft:stick', 4, -28, 25, name='adopt_sticks')],
-    env=DAY, spot='build', vantage=(2, 20, 133, -10), reads=[
+    env=DAY, spot='build', vantage=(2, 20, 128, -10), reads=[
         ('读筑巢活动与住所', f'yukkuri status {sel("build_pred")} raw'),
         ('读接手巢架的蕾米莉亚', f'yukkuri status {sel("adopt_pred", 100)} raw')],
     smoke=dict(ticks=3000, expect=[r'\[predator\] flandre [^\n]* nest survey begin',
