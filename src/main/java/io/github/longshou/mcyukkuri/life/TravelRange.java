@@ -40,7 +40,7 @@ public final class TravelRange {
                 : (int)Math.round(20 * animal.life().personality().exploreMultiplier());
     }
 
-    /** How far a parent that tends unweaned young ({@code FamilyLife.tendsUnweaned}) may stroll from the nearest one, shifted
+    /** How far an adult may stroll from its nearest unweaned young or near-term mate ({@code FamilyLife.strollAnchor}), shifted
      *  between {@link #NURSE_RADIUS_HIGH} (loose) and {@link #NURSE_RADIUS_LOW} (clingy) by attachment. */
     public static int nurseRadius(YukkuriEntity animal) {
         double attachment = animal.life().personality().attachment() / 100.0;

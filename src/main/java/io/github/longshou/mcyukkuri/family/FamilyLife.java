@@ -1693,7 +1693,7 @@ public final class FamilyLife {
         // as-is so a fresh admission (this body's own task, not yet held by this executor) picks it up at once, exactly as the
         // deleted first-match chain's own "task != NONE" first line did. Once held, wants() re-offers this same key every tick.
         // A passive errand gives way to a call this body itself perceives (its own decision, not a poke from the caller).
-        boolean callingErrand=errand()&&!searchDue()&&call.heard()==null&&offeringAttendance.pick()!=null;
+        boolean callingErrand=errand()&&!searchDue()&&call.heard()==null&&(offeringAttendance.pick()!=null||birthAttendance.pick()!=null);
         if(task!=Task.NONE&&!callingErrand)return List.of(familyOffer("resume",97,"resume_"+task.name().toLowerCase(Locale.ROOT)));
         if(comfortTicks>0&&adult())return List.of(familyOffer("comfort",97,"comfort"));
         var motherPrep=motherPrepOffer();
@@ -2324,9 +2324,17 @@ public final class FamilyLife {
     public boolean tendsUnweaned() {
         return nearestUnweanedYoung()!=null;
     }
-    /** The closest of this parent's own unweaned BABY young at the same home stand, else null (see {@link #tendsUnweaned}):
-     *  the stroll anchor a nursing parent's idle roam keeps within {@link io.github.longshou.mcyukkuri.life.TravelRange#nurseRadius}. */
-    public BlockPos nearestUnweanedYoung() {
+    /** Whom an idle adult keeps within {@link io.github.longshou.mcyukkuri.life.TravelRange#nurseRadius}: its nearest unweaned young, else its
+     *  mate in the last ticks before her labour, where it last saw her. The young that follow it are then at hand when she cries out. */
+    public BlockPos strollAnchor() {
+        var young=nearestUnweanedYoung();
+        if(young!=null)return young;
+        var mate=partner();
+        return mate!=null&&level().getEntity(mate) instanceof YukkuriEntity mother&&mother.isAlive()&&mother.family().nearTermPrep(mother.family().brood())
+                ?absence().lastSeen(mate):null;
+    }
+    /** The closest of this parent's own unweaned BABY young at the same home stand, else null (see {@link #tendsUnweaned}). */
+    private BlockPos nearestUnweanedYoung() {
         if(!adult())return null;
         var home=entity.life().homeStand();
         if(home==null)return null;

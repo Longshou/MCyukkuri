@@ -63,7 +63,7 @@ public final class RoamingGoal extends Goal {
     private BlockPos draw;
     /** The family anchor and comfort band of a dependent young this stroll orbits, else null. */
     private Leash leash;
-    /** The nearest unweaned young this parent's own stroll orbits instead of the home stand, else null (see {@code FamilyLife.tendsUnweaned}). */
+    /** The unweaned young or near-term mate this adult's own stroll orbits instead of the home stand, else null ({@code FamilyLife.strollAnchor}). */
     private BlockPos nurseAnchor;
     private int radius, homeRadius, elapsed, drawRadius;
     /** {@code nextWalk}: no stroll of any kind before it. {@code nextIdle}: the rest after a plain stroll, which only the next plain one waits for. */
@@ -140,7 +140,7 @@ public final class RoamingGoal extends Goal {
         var p = animal.life().personality();
         var origin = animal.blockPosition();
         var leash = animal.family().roamingLeash();
-        var nurse = animal.family().nearestUnweanedYoung();
+        var nurse = animal.family().strollAnchor();
         boolean band = animal.habitat().roaming();
         var anchor = band ? animal.settlement().group().center : nurse != null ? nurse
                 : leash != null ? leash.anchor() : animal.life().homeStand();
@@ -199,9 +199,9 @@ public final class RoamingGoal extends Goal {
             radius = leash.far();
             animal.family().tetherEdge(leash);
         }
-        // A parent of unweaned young strolls around the nearest one (never the home stand, which it may have left on its own
-        // nurse errand); other adults with a home stroll around it outside migration.
-        nurseAnchor = animal.family().nearestUnweanedYoung();
+        // A parent of unweaned young strolls around the nearest one, and one whose mate is about to give birth around her (never the
+        // home stand, which it may have left on its own nurse errand); other adults with a home stroll around it outside migration.
+        nurseAnchor = animal.family().strollAnchor();
         homeRadius = nurseAnchor != null ? TravelRange.nurseRadius(animal) : radius;
         draw = null;
         if (streetUntil > 0 && (now >= streetUntil || !VillageStrays.walksStreet(animal) || StreetDraw.daylight(animal.level().getDayTime()) == 0))
