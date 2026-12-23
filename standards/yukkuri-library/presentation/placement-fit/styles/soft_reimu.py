@@ -131,9 +131,11 @@ def cut(h):
         for sign in ('-1', '1'):
             chain = h.slots(f'{prefix}{sign}_taper_')
             spans = [(min(xs), max(xs)) for xs in (kit.axes(h.rows(n))[0] for n in chain)]
+            joint = [*spans[:1], *(tuple((a+b)/2 for a, b in zip(*pair)) for pair in zip(spans, spans[1:])), *spans[-1:]]
+            if chain and prefix == 'tied_lock_':
+                joint[1] = spans[1]  # its lower corner is the lock's farthest point, from which the clips measure the lock's reach
             for i, name in enumerate(chain):
-                h.joins[name] = [tuple((a+b)/2 for a, b in zip(spans[i], spans[j]))
-                                 for j in (max(i-1, 0), min(i+1, len(chain)-1))]
+                h.joins[name] = joint[i:i+2]
 
 
 def headwear(h, name, rows):
