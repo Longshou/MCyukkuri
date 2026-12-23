@@ -206,12 +206,14 @@ final class LeaveBehind implements Intent {
 
     /** Offered while a verdict is owed, the parent stands on support (dry ground for capsize drive verdicts so the child can step up and
      *  be rebuffed) and the child is in sight; a tearful driver waits until the child stands ashore, a keeper or a cold one does not. Once
-     *  the order is given, offered again as the watch over the child's departure, while it is on its way. */
+     *  the order is given, offered again as the watch over the child's departure, while it is on its way or a sibling still stands up for
+     *  it before her: that one is owed her answer, whether or not she can still make out the child she sent off. */
     static void offer(List<Desire> out, YukkuriEntity parent, boolean steady) {
         var memo = MEMOS.get(parent);
         if (memo == null) return;
         if (!steady || !(((ServerLevel) parent.level()).getEntity(memo.child) instanceof YukkuriEntity child)
-                || parent.distanceTo(child) > SIGHT || !Senses.sees(parent, child)) return;
+                || !(memo.ordered && DrivenOut.intercessionActive(parent, child))
+                && (parent.distanceTo(child) > SIGHT || !Senses.sees(parent, child))) return;
         if (memo.ordered) {
             if (child.drivenOut().phase() == DrivenOut.Phase.NONE || child.isInWaterOrBubble() || child.species().catchingBreath()) return;
             out.add(Desire.of(AquaticGoal.DOMAIN, "watch_leave", AquaticGoal.num("leave_want", 100), () -> List.of(memo.child, memo.tries),
@@ -368,6 +370,7 @@ final class LeaveBehind implements Intent {
             return !child.isAlive() || !parent.getUUID().equals(child.drivenOut().driver())
                     || child.drivenOut().phase() == DrivenOut.Phase.NONE
                     || !child.drivenOut().holding() && child.drivenOut().phase() != DrivenOut.Phase.WAITING
+                            && !DrivenOut.intercessionActive(parent, child)
                             && (parent.distanceTo(child) > SIGHT || !parent.hasLineOfSight(child));
         }
         @Override public List<Method> methods() { return List.of(Plan.of("watch_leave", this::derive)); }

@@ -2241,12 +2241,16 @@ public final class FamilyLife {
     }
 
     private boolean canSearchForChild(UUID id) {
-        if (!headcount().searchingAllowed(id)) return false;
+        if (!headcount().searchingAllowed(id) || sentOff(id)) return false;
         if (!headcount().memory().current(id)) return !carry.carrying();
         var child = visibleChild(id);
         if (child == null) return false;
         return ordinaryLandFree(child) && carry.canSearchWhileCarrying(child) && escortsMigratingChild(child)
                 && !safeInSharedHome(child);
+    }
+    /** She told this young herself to go and it is on its way: out of her sight is where she sent it, not lost. */
+    private boolean sentOff(UUID id) {
+        return level().getEntity(id) instanceof YukkuriEntity child && entity.getUUID().equals(child.drivenOut().driver());
     }
     private boolean followingOnMarch(YukkuriEntity child) {
         return child.family().familyTravelling() && child.family().task == Task.FOLLOW
