@@ -188,7 +188,7 @@ public final class NestDoorway {
     private static boolean opening(YukkuriEntity actor, CareBlockEntity bed, Vec3 point) {
         var d=shape(bed);var p=point.subtract(bed.centre());
         double depth=d.depth(p);
-        return Math.abs(d.lateral(p))+passFoot(actor)<=d.opening()+SurfaceApproach.ARRIVAL
+        return Math.abs(d.lateral(p))<=passes(actor,d)
                 &&depth>0&&depth<=d.outer()+actor.getBbWidth()*.5+.05+SurfaceApproach.ARRIVAL;
     }
 
@@ -284,11 +284,16 @@ public final class NestDoorway {
     /** The footprint that has to pass the opening (a full-term belly squeezes through). */
     private static double passFoot(YukkuriEntity actor) { return LiveBirthGeometry.passWidth(actor) * .5; }
 
+    /** How far to either side of the opening's middle this body goes through it, a little past its stand's edge. */
+    private static double passes(YukkuriEntity actor, Doorway d) {
+        return d.opening() - passFoot(actor) - SurfaceApproach.ARRIVAL + Detour.PAST;
+    }
+
     /** What this body keeps off while it steps through the nest: the rim, and the shoulders of an opening it just passes at its stand's edge. */
     public static List<Detour.Box> rim(YukkuriEntity actor, CareBlockEntity bed) {
         var d = shape(bed); var origin = bed.centre();
-        double give = Occupancy.foot(actor.getBbWidth()) + Detour.PAST - passFoot(actor) - SurfaceApproach.ARRIVAL;
-        return NestApproach.rim(origin.x, origin.z, d.facing().getStepX(), d.facing().getStepZ(), bed.bed().levelHalf(), d.inner(), d.outer(), d.opening() + give);
+        double opening = passes(actor, d) + Occupancy.foot(actor.getBbWidth());
+        return NestApproach.rim(origin.x, origin.z, d.facing().getStepX(), d.facing().getStepZ(), bed.bed().levelHalf(), d.inner(), d.outer(), opening);
     }
 
     /** Whether a body of this width lying at {@code at} leaves a standard adult the way into the bed. */
