@@ -222,9 +222,9 @@ public final class CareBlockEntity extends BlockEntity implements Container {
     }
     /** Plans the bed anew round a resident that nest-mates hold up on the way to its place; whoever it leaves over sleeps beside the nest tonight.
      *  An aerie's seats are reserved by class and stay. */
-    public boolean reseat(YukkuriEntity entity) {
+    public boolean reseat(YukkuriEntity entity,boolean squeeze) {
         if(canopyNest()||!owns(entity.getUUID()))return false;
-        var plan=NestResting.reseat(entity,bed(),centre(),resting,y->BedContainer.of(y,worldPosition),largeNest());
+        var plan=NestResting.reseat(entity,bed(),centre(),resting,y->BedContainer.of(y,worldPosition),squeeze,largeNest());
         if(plan==null)return false;
         resting.clear();
         resting.putAll(plan);

@@ -43,8 +43,8 @@ class NestLayoutTest {
 
     private static NestLayout.Place body(double scale,double x,double z){return new NestLayout.Place(x,z,(float)(.8*scale),.6875*scale);}
 
-    private Map<UUID,NestLayout.Place> reseat(int member,NestLayout.Place at,Map<UUID,NestLayout.Place> lying,Map<UUID,NestLayout.Place> standing,boolean first){
-        var plan=NestLayout.reseat(new UUID(0,member),at,HALF,occupants,lying,standing,(id,p)->takes(p),first,ARRIVAL);
+    private Map<UUID,NestLayout.Place> reseat(int member,NestLayout.Place at,Map<UUID,NestLayout.Place> lying,Map<UUID,NestLayout.Place> standing,boolean squeeze){
+        var plan=NestLayout.reseat(new UUID(0,member),at,HALF,occupants,lying,standing,(id,p)->takes(p),squeeze,squeeze,ARRIVAL);
         if(plan!=null)for(var a:plan.entrySet())for(var b:plan.entrySet())if(!a.getKey().equals(b.getKey()))
             assertTrue(a.getValue().gap(b.getValue())>=2*ARRIVAL,a+" "+b);
         return plan;
@@ -81,6 +81,23 @@ class NestLayoutTest {
         var plan=reseat(0,inside,Map.of(),Map.of(),true);
         assertEquals(java.util.Set.of(new UUID(0,0)),plan.keySet());
         assertNull(reseat(0,inside,Map.of(new UUID(0,1),body(1.2,-.3,-.3)),Map.of(),true));
+    }
+
+    @Test void aNewPlaceDoesNotShutAStandingOneOffUnlessTheBodyHasToSqueezeIn(){
+        // den_mold_keep: the father stood in the baby's corner, and the baby lay down across his way to his own.
+        occupants.put(new UUID(0,0),body(.88,-.51,-.45));
+        occupants.put(new UUID(0,1),body(.18,.64,-.73));
+        var baby=body(.18,.42,-.6);
+        var lying=Map.of(new UUID(0,2),body(.88,.36,.48));
+        var father=Map.of(new UUID(0,0),body(.88,.87,-1.02));
+        var plan=reseat(1,baby,lying,father,false);
+        assertTrue(plan==null||clearWay(father.get(new UUID(0,0)),plan.get(new UUID(0,0)),plan.get(new UUID(0,1))),String.valueOf(plan));
+        assertNotNull(reseat(1,baby,lying,father,true));
+    }
+
+    private static boolean clearWay(NestLayout.Place from,NestLayout.Place to,NestLayout.Place other){
+        for(int i=0;i<=40;i++)if(from.at(from.x()+(to.x()-from.x())*i/40,from.z()+(to.z()-from.z())*i/40).apart(other)<-1e-6)return false;
+        return true;
     }
 
     @Test void realWidthCanFillTheLargePadAlone(){

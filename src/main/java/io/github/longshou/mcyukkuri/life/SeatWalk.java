@@ -12,11 +12,12 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The walk to a body's own sleeping place, and the one memory of having given it up. Held up there, the body takes another place in the bed
- * round those who are in it now, or asks one who only stands in the way to step aside, and gives the walk up when neither helps. It stays
- * given up while the body stands where it stood and the others are as they were, and until the place is free with a way to it.
+ * that leaves every nest-mate its own, waits for one who is up and in the way (and asks one who only stands there to step aside), and squeezes
+ * in anywhere it can when only sleepers are left in the way. It gives the walk up when none of these helps, and walks again once it stands
+ * elsewhere or the others lie differently.
  */
 final class SeatWalk {
-    /** A sleeper's ordinary bed and ground checks run at this cadence too. */
+    /** Ticks between two looks for a way back to a bed given up. */
     private static final int RECHECK = 20;
     private static final double SAME_SQ = .0625, TOUCH = .35;
 
@@ -26,8 +27,8 @@ final class SeatWalk {
     private final YukkuriEntity body;
     private final StepWatch watch = new StepWatch();
     private GivenUp givenUp;
-    private long recheckAt, triedAt = -StepWatch.TICKS;
-    private boolean open, helped;
+    private long triedAt = -StepWatch.TICKS, recheckAt;
+    private boolean helped, open;
 
     SeatWalk(YukkuriEntity body) { this.body = body; }
 
@@ -53,31 +54,46 @@ final class SeatWalk {
 
     /** What a body held up at its bed does before it gives up. */
     private boolean otherwise(BlockPos bed, Vec3 place) {
-        if (FamilyNest.reseat(body, bed)) {
-            GameplayLog.event(body, "home", "bed place changed reason=held bed={} from={} to={} at={}", bed, GameplayLog.at(place),
-                    GameplayLog.at(FamilyNest.restPosition(body, bed)), GameplayLog.at(body.position()));
-            return true;
-        }
-        var way = place.subtract(body.position()).multiply(1, 0, 1);
-        YukkuriEntity inWay = null;
-        double nearest = Double.POSITIVE_INFINITY;
-        for (var other : near(TOUCH)) {
-            var to = other.position().subtract(body.position()).multiply(1, 0, 1);
-            if (other.life().isSleeping() || to.dot(way) <= 0 || to.lengthSqr() >= nearest) continue;
-            nearest = to.lengthSqr();
-            inWay = other;
-        }
-        if (inWay == null) return false;
-        // One that will not move now is waited for: it is up and about, and the caller's own patience ends the walk.
+        if (reseat(bed, place, false)) return true;
+        var inWay = inWay(place);
+        if (inWay == null || inWay.life().isSleeping()) return reseat(bed, place, true);
+        // One that is up is waited for: it will lie down or walk on, and the caller's own patience ends the walk.
         if (inWay.getNavigation().isDone()) Encounter.makeRoom(inWay, body, place, inWay.position().subtract(body.position()), at -> true);
         return true;
+    }
+
+    private boolean reseat(BlockPos bed, Vec3 place, boolean squeeze) {
+        if (!FamilyNest.reseat(body, bed, squeeze)) return false;
+        GameplayLog.event(body, "home", "bed place changed reason=held bed={} squeeze={} from={} to={} at={}", bed, squeeze, GameplayLog.at(place),
+                GameplayLog.at(FamilyNest.restPosition(body, bed)), GameplayLog.at(body.position()));
+        return true;
+    }
+
+    /** The first body on the straight way to the place, one it already touches there included; a sleeper before one that is up. */
+    private YukkuriEntity inWay(Vec3 place) {
+        var way = place.subtract(body.position()).multiply(1, 0, 1);
+        var box = body.getBoundingBox();
+        YukkuriEntity first = null;
+        double nearest = Double.POSITIVE_INFINITY;
+        for (var other : near(TOUCH + way.length())) {
+            if (other.position().subtract(body.position()).dot(way) <= 0) continue;
+            var there = other.getBoundingBox();
+            double at = there.inflate(TOUCH, 0, TOUCH).intersects(box) ? 0 : Double.POSITIVE_INFINITY;
+            for (int i = 1, steps = (int) Math.ceil(way.length() * 8); at > i && i <= steps; i++)
+                if (there.intersects(box.move(way.scale((double) i / steps)))) at = i;
+            if (at < nearest || at == nearest && at < Double.POSITIVE_INFINITY && other.life().isSleeping()) {
+                nearest = at;
+                first = other;
+            }
+        }
+        return first;
     }
 
     /** {@code place} is null when the bed has no place for it now. */
     void giveUp(BlockPos bed, Vec3 place, String reason) {
         givenUp = new GivenUp(bed, place, body.position(), peers());
         open = false;
-        recheckAt = body.level().getGameTime() + RECHECK;
+        recheckAt = 0;
         GameplayLog.event(body, "home", "bed walk given up reason={} bed={} place={} at={}", reason, bed,
                 place == null ? "none" : GameplayLog.at(place), GameplayLog.at(body.position()));
     }
@@ -88,27 +104,14 @@ final class SeatWalk {
     /** Whether the walk to this place stays given up. */
     boolean refused(BlockPos bed, Vec3 place) {
         if (!gaveUp(bed)) return false;
-        if (place == null) return true;
-        if (givenUp.place != null && place.distanceToSqr(givenUp.place) <= SAME_SQ
+        if (place == null || givenUp.place != null && place.distanceToSqr(givenUp.place) <= SAME_SQ
                 && body.position().distanceToSqr(givenUp.from) < body.getBbWidth() * body.getBbWidth() && samePeers(givenUp.peers)) return true;
         long now = body.level().getGameTime();
         if (now >= recheckAt) {
             recheckAt = now + RECHECK;
-            open = open(place);
+            open = SurfaceApproach.canApproach(body, place);
         }
         return !open;
-    }
-
-    /** The place is free, nobody lies across the way straight to it, and there is a way. */
-    private boolean open(Vec3 place) {
-        if (Encounter.occupied(body, place)) return false;
-        var here = body.getBoundingBox();
-        var way = place.subtract(body.position());
-        int steps = (int) Math.ceil(way.length() * 4);
-        for (int i = 1; i < steps; i++)
-            if (!body.level().getEntitiesOfClass(YukkuriEntity.class, here.move(way.scale((double) i / steps)),
-                    o -> o != body && o.life().isSleeping() && !o.getBoundingBox().intersects(here)).isEmpty()) return false;
-        return SurfaceApproach.canApproach(body, place);
     }
 
     private boolean samePeers(Map<Integer, Peer> was) {

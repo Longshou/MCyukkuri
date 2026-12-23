@@ -13,6 +13,8 @@ public final class SeparationStep {
     }
     // Lateral coordinate of the last closed flank of this pair. Recheck it before reversing into that pocket.
     private double blockedFlank = Double.NaN;
+    /** The side this body passes the pair's face on, picked once and kept while it is pressed there; 0 when none is picked. */
+    private double flank;
     private boolean acrossX;
 
     // A quarter model unit of daylight before releasing a pair. Re-entry requires actual body contact.
@@ -33,7 +35,7 @@ public final class SeparationStep {
     public Vec step(Turn turn, double x, double z, double width, boolean pressed, int order, double yield,
                     Vec wanted, Predicate<Vec> walkable) {
         boolean faceX = Math.abs(x) >= Math.abs(z);
-        if (!pressed || acrossX != faceX) blockedFlank = Double.NaN;
+        if (!pressed || acrossX != faceX) { blockedFlank = Double.NaN; flank = 0; }
         acrossX = faceX;
         if (clear(x, z, turn.clearance(width, pressed), wanted.x(), wanted.z())) return wanted;
         double gap = Math.max(Math.abs(x), Math.abs(z));
@@ -84,8 +86,9 @@ public final class SeparationStep {
         double slide = tangent == 0 ? (acrossX ? outward : -outward) * pace : Math.copySign(pace, tangent);
         double side = acrossX ? z : x;
         if (crowd != null) {
-            if (!Double.isNaN(crowd.blockedFlank)) slide = Math.copySign(pace, side - crowd.blockedFlank);
-            else if (side != 0) slide = Math.copySign(pace, side);
+            // A walk that already steers along the face has chosen its way round; one that heads straight in takes the nearer flank.
+            if (crowd.flank == 0) crowd.flank = Math.abs(tangent) > Math.abs(acrossX ? wanted.x() : wanted.z()) || side == 0 ? slide : side;
+            slide = Math.copySign(pace, Double.isNaN(crowd.blockedFlank) ? crowd.flank : side - crowd.blockedFlank);
         }
         var along = lateral(acrossX, slide, wanted.y());
         var opposite = lateral(acrossX, -slide, wanted.y());

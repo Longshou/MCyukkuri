@@ -101,6 +101,20 @@ class SeparationStepTest {
         }
     }
 
+    @Test void aWalkSteeringRoundASleeperKeepsTheSideItChose() {
+        // den_mold_keep: the father walked west round a baby by its north face, and the contact pushed him back east each time.
+        double width = .424, x = .309, z = -.438;
+        for (int tick = 0; tick < 40 && x > -width - .01; tick++) {
+            var wanted = new Vec(-.042, -.08, .018);
+            var step = body.step(SeparationStep.Turn.AROUND, x, z, width, tick > 0, 1, 1, wanted, s -> true);
+            assertTrue(step.x() < 0, "tick " + tick + " " + step);
+            x += step.x();
+            z += step.z();
+            assertTrue(Math.max(Math.abs(x), Math.abs(z)) >= width - 1e-9);
+        }
+        assertTrue(x <= -width);
+    }
+
     @Test void aBoxedBodyCanReverseWhenThePreviouslyClosedSideOpens() {
         var inward = new Vec(-.1, 0, 0);
         assertEquals(.1, body.crowd(.86, 0, .8, false, 1, 1, inward, s -> s.z() >= 0).z());

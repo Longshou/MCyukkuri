@@ -84,10 +84,10 @@ public final class ShelterBlockEntity extends BlockEntity {
         return places;
     }
     /** Plans the bed anew round a resident that nest-mates hold up on the way to its place; every one of them keeps a place. */
-    public boolean reseat(YukkuriEntity entity){
+    public boolean reseat(YukkuriEntity entity,boolean squeeze){
         var at=bed(entity.getUUID());
         if(at==null||!sharesBed(entity.getUUID()))return false;
-        var plan=NestResting.reseat(entity,hollow(at),restSpot(at),placesAt(at),y->BedContainer.of(y,this,at),false);
+        var plan=NestResting.reseat(entity,hollow(at),restSpot(at),placesAt(at),y->BedContainer.of(y,this,at),squeeze,false);
         if(plan==null)return false;
         resting.putAll(plan);setChanged();
         return true;

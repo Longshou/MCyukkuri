@@ -81,11 +81,12 @@ public final class NestLayout {
     /**
      * New places for a bed where {@code id}, now standing at {@code at}, is held up on the way to its own: it takes the nearest spot that
      * clears the bodies there now and that it can walk straight to, and the places of the others are planned round it. Those {@code lying}
-     * keep the spot they lie on; those {@code standing} are only in the way for now. With {@code first}, a body that finds no spot leaving
-     * every other one a place still takes the nearest, and whoever is left over has none. Null when it finds no spot.
+     * keep the spot they lie on; those {@code standing} are only in the way for now, and it leaves each of them a way straight to its place.
+     * One that has to {@code squeeze} in does not mind the ways of others, and with {@code first} it takes the nearest spot even when that
+     * leaves somebody without a place. Null when it finds no spot.
      */
     static Map<UUID,Place> reseat(UUID id, Place at, double half, Map<UUID,Place> places, Map<UUID,Place> lying, Map<UUID,Place> standing,
-                                  BiPredicate<UUID,Place> supported, boolean first, double arrival) {
+                                  BiPredicate<UUID,Place> supported, boolean squeeze, boolean first, double arrival) {
         double limit = half - at.width * .5 - arrival;
         if (limit < 0) return null;
         var spots = new ArrayList<Place>();
@@ -98,24 +99,27 @@ public final class NestLayout {
         for (var spot : spots) {
             if (!free(id, spot, lying, arrival) || !free(id, spot, standing, arrival)
                     || !straight(at, spot, lying.values()) || !straight(at, spot, standing.values()) || !supported.test(id, spot)) continue;
-            var plan = around(id, spot, half, places, lying, supported, false, arrival);
+            var plan = around(id, spot, half, places, lying, squeeze ? Map.of() : standing, supported, false, arrival);
             if (plan != null) return plan;
             if (nearest == null) nearest = spot;
             if (++tries >= RESEAT_TRIES) break;
         }
-        return first && nearest != null ? around(id, nearest, half, places, lying, supported, true, arrival) : null;
+        return squeeze && first && nearest != null ? around(id, nearest, half, places, lying, Map.of(), supported, true, arrival) : null;
     }
 
-    private static Map<UUID,Place> around(UUID id, Place spot, double half, Map<UUID,Place> places, Map<UUID,Place> lying,
+    private static Map<UUID,Place> around(UUID id, Place spot, double half, Map<UUID,Place> places, Map<UUID,Place> lying, Map<UUID,Place> standing,
                                           BiPredicate<UUID,Place> supported, boolean leftOver, double arrival) {
         var plan = new LinkedHashMap<>(lying);
         plan.put(id, spot);
+        var settled = List.copyOf(plan.values());
         var others = places.entrySet().stream().filter(e -> !plan.containsKey(e.getKey()))
                 .sorted(Comparator.comparingDouble(e -> -e.getValue().width)).toList();
         for (var other : others) {
             var kept = other.getValue();
-            var place = free(other.getKey(), kept, plan, arrival) ? kept
-                    : find(other.getKey(), kept, half, plan, p -> supported.test(other.getKey(), p), false, arrival);
+            var from = standing.get(other.getKey());
+            Predicate<Place> way = p -> from == null || straight(from, p, settled);
+            var place = free(other.getKey(), kept, plan, arrival) && way.test(kept) ? kept
+                    : find(other.getKey(), kept, half, plan, p -> supported.test(other.getKey(), p) && way.test(p), false, arrival);
             if (place != null) plan.put(other.getKey(), place);
             else if (!leftOver) return null;
         }
