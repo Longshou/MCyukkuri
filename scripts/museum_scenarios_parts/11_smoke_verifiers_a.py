@@ -705,7 +705,8 @@ def _verify_doll_snatch(window):
                 return f'{thief}: leave came {leave[0] - grab[0]} ticks after the grab, expected the 45-tick delay'
             if down[0] - grab[0] > 600:
                 return f'{thief}: carry took {down[0] - grab[0]} ticks (>600)'
-            if (leave[2], leave[3], leave[4]) != ('happy', 'none', 'mouth'):
+            # Still gloating while its claim is being said, pleased with the doll once it has said it.
+            if leave[2] not in ('happy', 'smug') or (leave[3], leave[4]) != ('none', 'mouth'):
                 return f'{thief}: leave does not show the doll still carried: {leave}'
             if (down[2], down[3], down[4]) != ('satisfied', 'thing_san', 'bed'):
                 return f'{thief}: set_down is not the doll left at its own nest: {down}'

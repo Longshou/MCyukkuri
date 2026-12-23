@@ -268,8 +268,10 @@ public final class Cannibalism extends DriveGoal {
     private boolean calm() {
         return eligibleBase() && !entity.bereaving() && !entity.isPanicking();
     }
-    private boolean eligibleBase() {
-        return entity.isAlive() && !entity.inert() && !entity.isCommandPlaying()
+    private boolean eligibleBase() { return able() && !entity.isCommandPlaying(); }
+    /** Fit to notice an eater and to hold ground from it: a one-shot clip (the shock at a death) does not close its eyes, the guard itself starts when the clip is over. */
+    private boolean able() {
+        return entity.isAlive() && !entity.inert()
                 && !entity.profile().houseBody() && !entity.profile().dangerToYukkuri() && !entity.life().isSleeping()
                 && !entity.body().dying() && !entity.operations().active() && !entity.isPassenger()
                 && !entity.playLife().active() && !entity.isInWaterOrBubble() && !entity.mind().nonYukkuri();
@@ -288,7 +290,7 @@ public final class Cannibalism extends DriveGoal {
     }
     /** Sight-panic from {@code candidate} itself and fresh bereavement shock do not hard-veto guarding a kin's body, while pins, low health against danger, real strikes before starting, or any second attacker preserve flight. */
     private boolean eligibleForGuard(LivingEntity candidate, boolean dangerous, boolean boldRunningGuard) {
-        if (!eligibleBase()) return false;
+        if (!able()) return false;
         var hurtBy = entity.getLastHurtByMob();
         boolean fleeingOther = entity.isPanicking() && (hurtBy != candidate || entity.isOnFire());
         return CannibalDrive.guardFlightAllows(dangerous, entity.isPanicking(), Pin.predatorHeld(entity) != null,
@@ -876,7 +878,7 @@ public final class Cannibalism extends DriveGoal {
     @Override public boolean stillValid() {
         if (!active()) return true;
         boolean ok = mode == Mode.GUARD
-                ? eater != null && eligibleForGuard(eater, isDangerousEater(eater), running && guardAttacks)
+                ? eater != null && !entity.isCommandPlaying() && eligibleForGuard(eater, isDangerousEater(eater), running && guardAttacks)
                 : calm();
         if (!ok || elapsed > (mode == Mode.AVOID ? 240 : mode == Mode.GUARD ? GUARD_LIMIT : 600)) return false;
         var watched = watchedBody();

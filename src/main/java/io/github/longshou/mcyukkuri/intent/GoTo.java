@@ -20,8 +20,9 @@ import net.minecraft.world.phys.Vec3;
 public final class GoTo implements Intent {
     private final String id;
     private final YukkuriEntity body;
-    private final Vec3 target;
-    private final long deadline;
+    private Vec3 target;
+    private long deadline;
+    private Walk walk;
     private Entity avoid;
     private boolean against;
     /** How near a contact stand counts as reached by the walk itself (blocks). */
@@ -77,6 +78,17 @@ public final class GoTo implements Intent {
         return leg != null && (SurfaceApproach.arrived(body, stand) || SurfaceApproach.canApproach(body, leg)) ? leg : null;
     }
 
+    /** The stand drifted on with the body it belongs to: the walk under way goes along without stopping. False when it has to start anew. */
+    private boolean follow(Vec3 stand, long by, BooleanSupplier reached) {
+        if (walk == null || body.motor().current() != walk) return false;
+        var leg = firstLeg(body, stand);
+        if (leg == null || !walk.follow(body, leg)) return false;
+        target = stand;
+        deadline = by;
+        until = reached;
+        return true;
+    }
+
     private final class Route implements Method {
         private final Entity around;
         private boolean acted;
@@ -99,7 +111,7 @@ public final class GoTo implements Intent {
                 acted = false;
                 if (leg == null) leg = SurfaceApproach.dryLeg(body, target);
                 if (leg == null || SurfaceApproach.arrived(body, leg)) return null;
-                var walk = against ? Walk.against(leg, speed, CONTACT_ARRIVED, around) : Walk.to(leg, speed, around);
+                walk = against ? Walk.against(leg, speed, CONTACT_ARRIVED, around) : Walk.to(leg, speed, around);
                 leg = null;
                 return new Step.Do(walk);
             }
@@ -113,6 +125,8 @@ public final class GoTo implements Intent {
     public static final class Travel {
         /** How far a followed stand may drift from the one the walk was planned to before it is another stand (blocks). */
         private static final double STAND_DRIFT = .25;
+        /** A stand this far from the one walked to (blocks) is another place, not the same one drifting on. */
+        private static final double STAND_ELSEWHERE = 1;
         private IntentRunner runner;
         private final TravelRetry retry = new TravelRetry();
 
@@ -156,9 +170,14 @@ public final class GoTo implements Intent {
                 retry.clear();
                 return IntentRunner.Result.DONE;
             }
-            // A live stand beside a body that sways or shifts moves a little every tick: that is the same stand, and a walk
-            // restarted each tick would never leave the place. A stand that moved farther is another one.
-            if (runner != null && ((GoTo) runner.intent()).target.distanceToSqr(stand) > STAND_DRIFT * STAND_DRIFT) stop();
+            // A live stand beside a body that sways or shifts moves a little every tick: that is the same stand. One that drifts on
+            // takes the walk along: a walk started anew for each step of the other body would never get up to its pace.
+            if (runner != null) {
+                var route = (GoTo) runner.intent();
+                double moved = route.target.distanceTo(stand);
+                boolean same = route.avoid == avoid && route.against == against && route.speed == speed;
+                if (moved > STAND_DRIFT && !(same && moved < STAND_ELSEWHERE && route.follow(stand, deadline, reached))) stop();
+            }
             if (runner == null) {
                 var world = worldAt(body, stand);
                 if (!retry.allowsWalk(world, body.level().getGameTime(), () -> firstLeg(body, stand)))

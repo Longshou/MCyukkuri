@@ -37,7 +37,7 @@ public final class Walk implements Action {
     /** Ticks between two {@code walk.sample} detail lines. */
     private static final int SAMPLE_TICKS = 20;
 
-    private final Vec3 target;
+    private Vec3 target;
     private final SurfaceHost host;
     private final Vec3 local;
     private final double speed;
@@ -165,6 +165,21 @@ public final class Walk implements Action {
         if (crawl) body.syncCrawl(true);
     }
 
+    /** The point drifted on with the body it belongs to: the walk goes along without stopping, and what that added to the way counts neither
+     *  for nor against its progress. False when the body cannot stand there. */
+    public boolean follow(YukkuriEntity body, Vec3 to) {
+        var stand = host == null ? SurfaceApproach.stand(body, to) : null;
+        if (stand == null) return false;
+        double before = remaining(body);
+        target = to;
+        goal = stand;
+        double shift = remaining(body) - before;
+        groundRouteOffset += shift;
+        best += shift;
+        measuredGroundRoute = false;
+        return true;
+    }
+
     @Override public Progress tick(YukkuriEntity body) {
         sample(body);
         if (host == null) return groundTick(body);
@@ -221,7 +236,7 @@ public final class Walk implements Action {
         // A route around a corner can be longer than the direct distance measured while leaving a bed.
         // Measure it from the same origin so planning a detour neither earns nor erases physical progress.
         if (!measuredGroundRoute && !navDone) {
-            groundRouteOffset = Math.max(0, left - beforeRoute);
+            groundRouteOffset += Math.max(0, left - beforeRoute);
             measuredGroundRoute = true;
         } else if (steppedAside && !navDone) {
             // Stepping aside for the keeper is a detour too: the walk goes on from the metric it had, not from its best before it gave way.
