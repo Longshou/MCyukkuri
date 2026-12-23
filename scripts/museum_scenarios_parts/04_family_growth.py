@@ -37,7 +37,8 @@ def land_birth(sid, title, hint, outcome, father_kind, watch, spot, smoke=None, 
         yk_on_nest('reimu', 8, 0, 'mother', yaw=-90, lead=True, **pair_ready()),
         yk(father_kind, 4, 1, 'father', yaw=-90, **pair_ready()),
         f'yukkuri scenario bond {sel("mother")} {sel("father")}',
-        home('mother', 8, 0),
+        # Both live in this nest: a homeless father would build a second one in the wait and the newborn would land on its cushion.
+        home('mother', 8, 0), home('father', 8, 0),
         f'yukkuri scenario birth {sel("mother")} {sel("father")} {outcome}{sizes}'], spot=spot, vantage=(4, 12),
         reads=[('读母油产程', f'yukkuri status {sel("mother")} raw'), ('读父油托帽', f'yukkuri status {sel("father")} raw'),
                ('读所有赤油', f'yukkuri status {NEWBORNS} raw')], smoke=smoke, capture=capture)

@@ -1806,7 +1806,9 @@ for sid, title, description, traits, child_pos in (
               # she has strolled to, and the young stands in front of her to one side, a few hops from calling her.
               *([f'execute as {sel("pet")} at @s run tp @s ~ ~ ~ facing entity @p[distance=..32] eyes',
                  f'execute as {sel("child")} at {sel("pet")} rotated ~ 0 positioned ^1 ^ ^2 run tp @s ~ ~ ~ facing entity {sel("pet")} eyes']
-                if sid == 'arc_lie' else [])],
+                if sid == 'arc_lie' else []),
+              # She shows her young off to an owner she sees: turned away, she is found out by the one behind her before she knows of them.
+              *([f'execute as {sel("pet")} at @s run tp @s ~ ~ ~ facing entity @p[distance=..32] eyes'] if sid in ('arc_naive', 'arc_boast') else [])],
         give=['mcyukkuri:field_notebook'], smoke=smoke, env=DAY, vantage=(0, -5, 0, 9),
         # The plain confession films mother and owner together from the first recorded tick: a front-quarter side two-shot west of
         # the mother that follows her walk to the owner, keeps both faces and the glass-penned child in frame, and holds through
