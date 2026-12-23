@@ -538,6 +538,7 @@ _devoted_parent_txt = _uuid_text('stray_paper_young', 'devoted_parent')
 _devoted_baby_txt = _uuid_text('stray_paper_young', 'devoted_baby')
 _self_parent_txt = _uuid_text('stray_paper_young', 'self_parent')
 _self_baby_txt = _uuid_text('stray_paper_young', 'self_baby')
+_paper_young_covered = ' '.join(f'if data entity {sel(mother)} YukkuriLife.PaperCover' for mother in ('devoted_parent', 'self_parent'))
 def _paper_young_fire_phases(log):
     """Check the covers at the lighting boundary and the baby's sleep only after reaching the fire."""
     lighting = log.find('MCYPAPER_YOUNG_FIRE_LIT')
@@ -556,12 +557,15 @@ add('stray_paper_young', 'forage', '流浪：亲油抽报纸先盖赤油，自�
     '雪原冬夜，东西两处矮木板檐缝各歇着一户母子，中央有两捆报纸。西侧重亲情的魔理沙先叼一张给赤油披上，再逐张叼三张盖自己。东侧自利的灵梦先盖自己。听赤油哭诉，披好纸后点亮西侧篝火，观察赤油朝火、亲油靠外。',
     '约一分钟', [
         'fillbiome ~-20 56 ~-18 ~20 71 ~19 minecraft:snowy_plains',
-        box(-6, 0, -2, 6, 1, -2, 'minecraft:spruce_planks'),
-        box(-5, 1, -1, -2, 1, -1, 'minecraft:spruce_slab[type=top]'),
-        box(2, 1, -1, 5, 1, -1, 'minecraft:spruce_slab[type=top]'),
-        box(-6, 0, -1, -6, 1, -1, 'minecraft:spruce_planks'),
-        box(6, 0, -1, 6, 1, -1, 'minecraft:spruce_planks'),
-        block(0, 0, 0, 'mcyukkuri:newspaper_stack[bundles=2,facing=south,taken=0]'),
+        # Three places under each eave: whichever two the family takes, the mother lies between her young and the paper.
+        box(-5, 0, -2, 5, 1, -2, 'minecraft:spruce_planks'),
+        box(-4, 1, -1, -2, 1, -1, 'minecraft:spruce_slab[type=top]'),
+        box(2, 1, -1, 4, 1, -1, 'minecraft:spruce_slab[type=top]'),
+        box(-5, 0, -1, -5, 1, -1, 'minecraft:spruce_planks'),
+        box(5, 0, -1, 5, 1, -1, 'minecraft:spruce_planks'),
+        # A bundle each, so the two mothers do not queue for one while the young chill.
+        block(-1, 0, 0, 'mcyukkuri:newspaper_stack[bundles=1,facing=south,taken=0]'),
+        block(1, 0, 0, 'mcyukkuri:newspaper_stack[bundles=1,facing=south,taken=0]'),
         block(-3, 0, 3, 'minecraft:campfire[lit=false]'),
         street_stray('stray_paper_young', 'marisa', -2, 2, 'devoted_parent', intelligence=90, boldness=65, attachment=85, friendliness=85,
                      energy=88, rest_wait=0, yaw=180, label='重亲情魔理沙', lead=True),
@@ -580,9 +584,14 @@ add('stray_paper_young', 'forage', '流浪：亲油抽报纸先盖赤油，自�
     capture=dict(shots=(1, 140, 240, 500), sequences=((80, 300, 4),), observe=False,
                  views={'side': dict(position=(-2.4, .75, 1.35), look_at=(-3.55, .28, -.5))}),
     smoke=dict(ticks=1620,
-               commands=[(1050, 'execute if block ~ ~ ~ mcyukkuri:newspaper_stack[bundles=1,taken=3] run say MCYPAPER_YOUNG_ONE_LEFT'),
-                         (1250, block(-3, 0, 3, 'minecraft:campfire[lit=true]')),
-                         (1251, 'execute if block ~-3 ~ ~3 minecraft:campfire[lit=true] run say MCYPAPER_YOUNG_FIRE_LIT')],
+               # The fire is lit when both mothers lie covered, as the text has it: at a fixed time a slow family was still
+               # fetching paper, or its young was already close to going stiff on its way to the fire.
+               commands=[(tick, f'execute if block ~-3 ~ ~3 minecraft:campfire[lit=false] {_paper_young_covered} run {command}')
+                         for tick in range(1000, 1300, 10) for command in (
+                             'execute if block ~-1 ~ ~ minecraft:air if block ~1 ~ ~ mcyukkuri:newspaper_stack[bundles=1,taken=3]'
+                             ' run say MCYPAPER_YOUNG_ONE_LEFT',
+                             'say MCYPAPER_YOUNG_FIRE_LIT',
+                             block(-3, 0, 3, 'minecraft:campfire[lit=true]'))],
                readout=[f'yukkuri status {sel("devoted_parent")} raw', f'yukkuri status {sel("devoted_baby")} raw',
                         f'yukkuri status {sel("self_parent")} raw', f'yukkuri status {sel("self_baby")} raw'],
                forbid=[r'\[habitat\][^\n]* home chosen ', r'\[sleep\][^\n]* woken by danger reason=environment',
