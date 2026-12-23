@@ -3210,7 +3210,7 @@
         "braid_lock_tuft_1_house_fit_1",
         "braid_lock_tuft_point_out_house_fit_0",
         "braid_lock_tuft_point_in_house_fit_0",
-        "brim_center",
+        "hat_taper_1",
         "bow_left_outer",
         "bow_left_inner",
         "bow_right_inner",
@@ -3382,7 +3382,7 @@
         "side_hair_loose_house_fit_8",
         "side_hair_loose_house_fit_9",
         "side_hair_loose_house_fit_10",
-        "brim_center",
+        "hat_taper_1",
         "bow_left_outer",
         "bow_left_inner",
         "bow_right_inner",
@@ -5712,5 +5712,5 @@
       ]
     }
   },
-  "runtime_sha256": "84fa4bc333094f01b2867be3c3b6d2a9edf12c7af6611dbed3b36f91d492a037"
+  "runtime_sha256": "02abc0b4b31d3d43aa14b46ef0418344677c9337f7105a3b18b4c3be013c04c5"
 }

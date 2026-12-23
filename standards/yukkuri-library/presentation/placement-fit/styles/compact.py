@@ -137,14 +137,17 @@ def hat_bow(h):
                            (4.304, -.255, -1.428, .155, .11)], kit.swatch((249, 240, 222), 'trim'), (.84, .6), place, True)
 
 
-def brim_lining(h):
-    """The stock brim of the house hat with a small inset below it, which stays in the hair when the head stretches."""
-    rows = [r[:5] for r in h.rows('brim_center')]
-    assert len(rows) == 36
-    low = min(r[1] for r in rows)
-    rows += [(.65*x, low+(.06 if y > low else -.175), .62*z, u, v) for x, y, z, u, v in rows]
-    h.stock_uv['brim_center'] = [rows[i:i+3] for i in range(0, len(rows), 3)]
-    h.rigid.add('brim_center')
+def hat_lining(h):
+    """A small inset under the brim of the house hat, which stays in the hair when the head stretches.
+
+    It belongs to the crown block of its own width: the wide blocks keep their stock boxes, which braids pass under.
+    """
+    rows, brim = ([r[:5] for r in h.rows(n)] for n in ('hat_taper_1', 'brim_center'))
+    assert len(rows) == len(brim) == 36
+    low = min(r[1] for r in brim)
+    rows += [(.65*x, low+(.06 if y > low else -.175), .62*z, u, v) for x, y, z, u, v in brim]
+    h.stock_uv['hat_taper_1'] = [rows[i:i+3] for i in range(0, len(rows), 3)]
+    h.rigid.add('hat_taper_1')
 
 
 def ribbon(h):
@@ -202,7 +205,7 @@ def cut(h):
     if h.kind is marisa:
         hat_bow(h)
         if not bean(h):
-            brim_lining(h)
+            hat_lining(h)
     else:
         ribbon(h)
 

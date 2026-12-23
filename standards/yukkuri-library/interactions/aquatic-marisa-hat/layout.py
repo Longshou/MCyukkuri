@@ -21,6 +21,7 @@ B = S.B; P = S.P
 GAP = .03                 # model units between two bodies' columns
 BABY, SMALL, CHILD = .20, .30, .45
 BASIN_YOUNG = .38         # rest-pose bangs and braid tuft clear the mouth lip (aq-clips-b)
+HAIR_LEAN = 2             # grid cells (.25 model units) her loose back hair may lean into the soft wall behind her seat
 CHAIN = S.BRAID['braid_chain_length']                  # the braid's joints end to end (adult model units)
 ROOT_AT = np.array(S.BRAID['braid_root'], float)       # its root on the body (adult rest pose)
 MOUTH_AT = np.array(S.BRAID['mouth_root'], float)
@@ -38,13 +39,22 @@ def young_shape(scale, yaw=0.): return S.Shape.posed('boat_drift', 1.2, 'closed_
 def captain(hull, scale=1.):
     """Her seat (x, z, lift): from the middle toward the stern (+z) as far as she goes without rising off the floor, her
     hair clear of the hull, turned within the paddle's captain_yaw."""
-    sh = captain_shape(scale); base = sh.rest(hull.field, 0, 0); seat = (0., 0., base)
+    sh = captain_shape(scale); base = sh.rest(hull.field, 0, 0); seat = (0., 0., base); wall = yielding(hull.field, HAIR_LEAN)
     turns = [captain_shape(scale, yaw) for yaw in (-YAW, YAW)]
     for z in np.arange(.25, 8.01, .25):
         y = sh.rest(hull.field, 0, z)
-        if y is None or y > base+.08 or not all(clear(t, hull.field, 0, z, y) for t in [sh]+turns): break
+        if y is None or y > base+.08 or not all(clear(t, wall, 0, z, y) for t in [sh]+turns): break
         seat = (0., float(z), y)
     return sh, seat
+
+
+def yielding(field, cells):
+    """The field with every wall standing back by this many grid cells."""
+    f = np.where(np.isfinite(field), field, np.inf); out = f
+    for di in range(-cells, cells+1):
+        for dj in range(-cells, cells+1):
+            if di*di+dj*dj <= cells*cells: out = np.minimum(out, np.roll(f, (di, dj), (0, 1)))
+    return out
 
 
 def clear(sh, field, x, z, y):
