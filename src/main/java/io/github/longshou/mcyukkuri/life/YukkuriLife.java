@@ -3747,8 +3747,10 @@ public final class YukkuriLife {
         if (route == null || !route.canReach()) return null;
         for (int i = 0; i < route.getNodeCount(); i++) {
             var node = route.getNodePos(i);
-            if (!level().hasChunkAt(node) || !level().getFluidState(node).isEmpty()
-                    || !level().getFluidState(node.below()).isEmpty()) return null;
+            var floor = node.below();
+            // A soaked but solid floor (a flooded den's) carries it dry-shod; only water it would stand in or float on is no way.
+            if (!level().hasChunkAt(node) || !level().getFluidState(node).isEmpty() || !level().getFluidState(floor).isEmpty()
+                    && !level().getBlockState(floor).isFaceSturdy(level(), floor, Direction.UP)) return null;
         }
         return route;
     }
