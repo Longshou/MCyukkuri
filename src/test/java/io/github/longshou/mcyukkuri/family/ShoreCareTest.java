@@ -48,5 +48,10 @@ class ShoreCareTest {
         assertTrue(lagged > 0, "the walk still goes on");
         assertEquals(ShoreCare.HURRY_REQUEST, hurried, 1e-9);
         assertTrue(ShoreCare.request(tending, .10, false) > tended, "a faster child lets the parent walk faster");
+
+        // Only babies that wait to be carried: nobody walks along, so nothing slows her, and she still does not run from them.
+        double alone = ShoreCare.request(tending, Double.POSITIVE_INFINITY, false);
+        assertTrue(alone >= ShoreCare.request(tending, .10, false), "a baby that waits does not slow the walk");
+        assertTrue(!Gait.isRunning(false, true, alone, false), "a tending parent does not run from a waiting baby");
     }
 }

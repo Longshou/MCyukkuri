@@ -2834,23 +2834,26 @@ public final class YukkuriLife {
         SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), face));
     }
 
-    /** Walking to food paces with the dependent young it leads (PD-08): a tending parent matches the slowest child beside it,
-     *  easing while one trails; a cold or starving one keeps the errand's own hurry. */
+    /** Walking to food paces with the dependent young it leads (PD-08): a tending parent matches the slowest child that walks beside it,
+     *  easing while one trails; a cold or starving one keeps the errand's own hurry. A child that has to be carried waits where it is:
+     *  she does not run from it, but creeping off at its own pace would only keep it waiting longer. */
     private double foodPace() {
         if (!entity.family().adult()) return ShoreCare.HURRY_REQUEST;
         var personality = entity.life().personality();
         var decision = ShoreCare.decide(personality.attachment(), personality.friendliness(), entity.life().nutrition());
         if (decision.disposition() != ShoreCare.Disposition.TEND) return ShoreCare.HURRY_REQUEST;
         double slowest = Double.POSITIVE_INFINITY;
-        boolean lagging = false;
+        boolean tended = false, lagging = false;
         for (var child : level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(ShoreCare.LAG + 5),
                 child -> child != entity && child.isAlive() && !child.isPassenger() && !child.isInWaterOrBubble()
                         && !child.life().isSleeping() && entity.family().caresFor(child)
                         && child.childhood().shouldStayWithParents() && entity.life().canRecognize(child))) {
-            slowest = Math.min(slowest, child.crawler() ? child.crawlSpeed() : BodyAbility.of(child).walkSpeed());
+            tended = true;
+            if (ParentCarry.needsCarry(child)) continue;
+            slowest = Math.min(slowest, BodyAbility.of(child).walkSpeed());
             lagging |= entity.distanceTo(child) > ShoreCare.LAG;
         }
-        return Double.isFinite(slowest) ? ShoreCare.request(decision, slowest, lagging) : ShoreCare.HURRY_REQUEST;
+        return tended ? ShoreCare.request(decision, slowest, lagging) : ShoreCare.HURRY_REQUEST;
     }
 
     private void refuseDishRoute(String reason) {
