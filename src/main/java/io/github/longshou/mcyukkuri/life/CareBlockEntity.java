@@ -45,8 +45,6 @@ import net.minecraft.network.Connection;
 public final class CareBlockEntity extends BlockEntity implements Container {
     private final NonNullList<ItemStack> items;
     private final LinkedHashMap<UUID,Integer> residents=new LinkedHashMap<>();
-    private final LinkedHashMap<UUID,NestLayout.Place> resting=new LinkedHashMap<>();
-    public Vec3 restOffset(UUID id){var p=resting.get(id);return p==null?new Vec3(0,.1,0):new Vec3(p.x(),.1,p.z());}
     private double wasteVolume;
     private int water;
     private ItemStack displayFood = ItemStack.EMPTY;
@@ -82,7 +80,6 @@ public final class CareBlockEntity extends BlockEntity implements Container {
     public double padTop(){return padTop(canopyNest());}
     /** Pure form of {@link #padTop()} (no block entity needed) for unit tests. */
     public static double padTop(boolean canopyNest){return canopyNest?3.3/16:2.1/16;}
-    public boolean hasRestingPlace(UUID id){return resting.containsKey(id);}
     /** The side the entrance (the low lip) faces; the predator's ledge has none and reports north. */
     public Direction entrance(){
         var state=getBlockState();
@@ -183,98 +180,30 @@ public final class CareBlockEntity extends BlockEntity implements Container {
             }
         }
     }
-    /** Residency admission (never released here) and tonight's sleeping slot are separate: {@code REFUSED} is not even
-     *  eligible to live here and loses its address; {@code NO_SPACE_TONIGHT} keeps its address (an overflow body sleeps
-     *  beside the nest instead, see PredatorLife.needsRoost) but has no supported place this call; {@code ADMITTED} has
-     *  a real place in {@link #resting}. */
-    public enum Claim { ADMITTED, NO_SPACE_TONIGHT, REFUSED }
-    public Claim claim(UUID id) {
-        if(!(level instanceof ServerLevel server)||!(server.getEntity(id) instanceof YukkuriEntity entity))return Claim.REFUSED;
+    /** Whether this body lives here, admitted now if it is new. Where it sleeps tonight is not asked: a large nest that already holds residents
+     *  takes an eligible one without room on its floor too, which then rests beside it ({@link NestOverflow}). */
+    public boolean claim(YukkuriEntity entity) {
+        if(!(level instanceof ServerLevel server))return false;
         reconcileGrowth(server);
-        if(!canClaim(entity))return Claim.REFUSED;
+        if(!canClaim(entity))return false;
         residents.keySet().removeIf(member->{var person=FamilyData.get(server).person(member);return person!=null&&person.status!=FamilyData.Status.ALIVE;});
-        resting.keySet().retainAll(residents.keySet());
-        int stage=NestOccupancy.stage(entity);
-        var place=supportedPlace(entity);
-        if(place==null){
+        var id=entity.getUUID();
+        if(!owns(id)&&!(largeNest()&&!residents.isEmpty())&&!hasRoomFor(entity)){
             GameplayLog.limited(entity,"home","nest_no_body_space",200,"nest claim refused reason=no_supported_body_space nest={} block={} bodyWidth={} occupants={}", () -> new Object[]{
                     worldPosition,blockId(),entity.getBbWidth(),residents.size()});
-            // A shared large nest that already holds residents still admits an eligible family member's residency
-            // without a floor slot tonight so it keeps its home address and rests beside the nest instead of wandering homeless.
-            if(NestOverflow.allowsOverflowResidency(largeNest(),residents.size())){
-                boolean removedSeat=resting.remove(id)!=null;
-                Integer previous=residents.put(id,stage);
-                if(removedSeat||previous==null||previous!=stage)changed();
-            }
-            return Claim.NO_SPACE_TONIGHT;
+            return false;
         }
-        if(!place.equals(resting.put(id,place)))changed();
-        Integer previous=residents.put(id,stage);if(previous==null||previous!=stage)changed();return Claim.ADMITTED;
-    }
-    public NestLayout.Place supportedPlace(YukkuriEntity entity) {
-        var container=BedContainer.of(entity,worldPosition);
-        Predicate<NestLayout.Place> supported=p->container.takesPlace(p.x(),p.z());
-        if(canopyNest()&&!expecting(entity)){
-            boolean young=dependentYoung(entity);
-            return NestResting.choose(entity,bed(),aerieReservedSeats(young),supported,young);
-        }
-        return NestResting.choose(entity,bed(),resting,supported,prefersCentre(entity));
-    }
-    /** Plans the bed anew round a resident that nest-mates hold up on the way to its place; whoever it leaves over sleeps beside the nest tonight.
-     *  An aerie's seats are reserved by class and stay. */
-    public boolean reseat(YukkuriEntity entity,NestLayout.Fit fit) {
-        if(canopyNest()||!owns(entity.getUUID()))return false;
-        var plan=NestResting.reseat(entity,bed(),centre(),resting,y->BedContainer.of(y,worldPosition),fit,largeNest());
-        if(plan==null)return false;
-        resting.clear();
-        resting.putAll(plan);
-        changed();
+        int stage=NestOccupancy.stage(entity);
+        Integer previous=residents.put(id,stage);if(previous==null||previous!=stage)changed();
         return true;
+    }
+    /** Whether this body and the residents can all lie in this bed. */
+    public boolean hasRoomFor(YukkuriEntity entity) {
+        return NestResting.fits(bed(),residents.keySet().stream(),entity,y->BedContainer.of(y,worldPosition));
     }
     /** A mother carrying an unfinished brood lies in the middle of her bed (she gives birth there). */
     public static boolean expecting(YukkuriEntity entity){var brood=entity.family().brood();return brood!=null&&!brood.cancelled&&!brood.complete();}
-    /** A dependent young (not yet adult or subadult, and not itself an expecting mother) in a predator aerie. */
-    private static boolean dependentYoung(YukkuriEntity entity){return !expecting(entity)&&NestOccupancy.stage(entity)<2;}
-    /** This body's seating bias in the bed's real layout search (user 12-07): an expecting mother always claims the
-     *  true centre in any large bed; a predator aerie additionally seats its dependent young (not yet adult or
-     *  subadult) toward the centre, so the ordinary "most free space" rule for everyone else naturally pushes the
-     *  two adults to opposite sides around them instead of stacking everyone on one edge. Not a role table: this is
-     *  the one predicate every seat in the bed reads, by the body's own stage, not an assigned slot. */
-    public boolean prefersCentre(YukkuriEntity entity){return expecting(entity)||canopyNest()&&NestOccupancy.stage(entity)<2;}
-    /** Half-width of the aerie's one canonical ordinary adult and dependent young (docs/features/species-and-body.md:
-     *  adult .80, red young .40); the two reservations below are sized to these, not to whichever real body happens
-     *  to be seating tonight. */
-    private static final double AERIE_ADULT_HALF=.40,AERIE_YOUNG_HALF=.20;
-    /** Distance from the aerie's centre to each of its two side seats: the real max reach of a lone canonical adult
-     *  on NestResting.PREDATOR_AERIE's own floor (levelHalf minus her own half-width and one arrival gap) -- the same
-     *  point the "most free space" search already drives a lone adult to, not a separately chosen number. */
-    private static final double AERIE_ADULT_SIDE=NestResting.PREDATOR_AERIE.levelHalf()-AERIE_ADULT_HALF-SurfaceApproach.ARRIVAL;
-    /** Distance from the aerie's centre to each of its two young seats: the least a young can sit off-axis from a
-     *  side seat and still clear a canonical adult there (their combined half-width plus one arrival gap on each
-     *  side), with a hair of slack against float rounding at that exact boundary. */
-    private static final double AERIE_YOUNG_SIDE=AERIE_ADULT_HALF+AERIE_YOUNG_HALF+2*SurfaceApproach.ARRIVAL+1/64.0;
-    private static final UUID AERIE_SEAT_A=new UUID(0,-1001),AERIE_SEAT_B=new UUID(0,-1002);
-    /** Reserves the aerie's seats by body class (user 12-07), removing the order dependence a plain centre bias
-     *  still left (NestLayoutTest): a dependent young's search runs against two fixed adult-sized placeholders on
-     *  the nest's own X axis, and an ordinary adult's search runs against two fixed young-sized placeholders on the
-     *  Z axis -- so whichever class arrives first still settles on the axis the OTHER class will need, every night,
-     *  instead of however the first arrival's own "most free space" search happened to break ties. An expecting
-     *  mother is not reserved for or against: she keeps the plain real-occupant search (and her designed overflow of
-     *  the father, CareBlockEntity.claim NO_SPACE_TONIGHT). */
-    private Map<UUID,NestLayout.Place> aerieReservedSeats(boolean young){
-        var seats=new LinkedHashMap<>(resting);
-        if(young){
-            var adult=new NestLayout.Place(0,0,(float)(2*AERIE_ADULT_HALF),AERIE_ADULT_HALF);
-            seats.put(AERIE_SEAT_A,adult.at(AERIE_ADULT_SIDE,0));
-            seats.put(AERIE_SEAT_B,adult.at(-AERIE_ADULT_SIDE,0));
-        } else {
-            var youngBody=new NestLayout.Place(0,0,(float)(2*AERIE_YOUNG_HALF),AERIE_YOUNG_HALF);
-            seats.put(AERIE_SEAT_A,youngBody.at(0,AERIE_YOUNG_SIDE));
-            seats.put(AERIE_SEAT_B,youngBody.at(0,-AERIE_YOUNG_SIDE));
-        }
-        return seats;
-    }
-    public void release(UUID id) { if(residents.remove(id)!=null){resting.remove(id);changed();} }
+    public void release(UUID id) { if(residents.remove(id)!=null)changed(); }
     void releaseResidents(ServerLevel server) {
         for(var id:residentIds())if(server.getEntity(id) instanceof YukkuriEntity resident){
             var address=resident.life().home();
@@ -369,7 +298,6 @@ public final class CareBlockEntity extends BlockEntity implements Container {
         tag.putDouble("Waste", wasteVolume);
         if (kind() == CareBlock.Kind.WATERER) tag.putInt("Water", water);
         if (resident() != null) {tag.putUUID("Resident", resident());tag.putInt("ResidentStage",residents.get(resident()));}
-        tag.put("RestingPlaces",NestResting.save(resting));
         if(!pattern.isEmpty())tag.putString("Pattern",pattern);
         var guests=new ListTag();for(var entry:residents.entrySet())if(!entry.getKey().equals(resident())){
             var guest=new CompoundTag();guest.putUUID("Id",entry.getKey());guest.putInt("Stage",entry.getValue());guests.add(guest);
@@ -380,7 +308,6 @@ public final class CareBlockEntity extends BlockEntity implements Container {
         items.clear(); ContainerHelper.loadAllItems(tag, items, registries);
         wasteVolume = Poops.loadVolume(tag, "Waste", "WastePortions", registries);
         if (kind() == CareBlock.Kind.WATERER) water = Math.clamp(tag.getInt("Water"), 0, WaterPortions.CAPACITY);
-        NestResting.load(tag.getList("RestingPlaces",Tag.TAG_COMPOUND),resting);
         String saved=tag.getString("Pattern");pattern=CareStyles.valid(blockId(),saved)?saved:"";
         residents.clear();if(tag.hasUUID("Resident"))residents.put(tag.getUUID("Resident"),tag.contains("ResidentStage")?Math.clamp(tag.getInt("ResidentStage"),0,2):2);
         for(var raw:tag.getList("NestGuests",Tag.TAG_COMPOUND)){var guest=(CompoundTag)raw;if(guest.hasUUID("Id")&&(canopyNest()||residents.size()<6))residents.put(guest.getUUID("Id"),Math.clamp(guest.getInt("Stage"),0,2));}

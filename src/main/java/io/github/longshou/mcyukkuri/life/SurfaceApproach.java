@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.life;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
+import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
@@ -657,6 +658,7 @@ public final class SurfaceApproach {
             if(NestDoorway.at(actor,actor.position())==bed)return actor.position().distanceTo(goal);
             goal=NestDoorway.stand(actor,bed,goal);
         }
+        if(goal!=null&&obstacle==null&&FamilyNest.stepsIn(actor,goal)!=null)return actor.position().distanceTo(goal);
         var route=goal==null?null:plan(actor,goal,obstacle,true);
         return route==null||retreat&&!safeRetreatPath(actor,route.path(),goal)?Double.POSITIVE_INFINITY:route.length();
     }
@@ -1348,6 +1350,11 @@ public final class SurfaceApproach {
         if(arrived(actor,destination)){
             haltInput(actor);current.target=null;current.lastStep=null;
             return observed(actor,Result.ARRIVED);
+        }
+        var stepsIn=other==null?FamilyNest.stepsIn(actor,destination):null;
+        if(stepsIn!=null&&navigation instanceof YukkuriGroundNavigation ground){
+            ground.leaveRoute();current.target=null;current.lastStep=null;
+            return observed(actor,ground.bedStep(FamilyNest.rim(actor,stepsIn),destination,speed)?Result.ARRIVED:Result.MOVING);
         }
         if(!retreat&&navigation instanceof YukkuriGroundNavigation refused){
             if(refused.declineIfRefused(destination))return blocked(actor,"given_up",false);

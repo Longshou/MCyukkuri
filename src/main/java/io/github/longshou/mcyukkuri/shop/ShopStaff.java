@@ -1249,7 +1249,7 @@ public final class ShopStaff {
         BlockPos best = null; double bestD = Double.MAX_VALUE;
         for (var be : blockEntities(level, shop)) {
             if (!(be instanceof CareBlockEntity nest) || nest.kind() != CareBlock.Kind.NEST || UNREACHABLE.active(nest.getBlockPos(), now)
-                    || !shop.acceptsStock(level, nest, body.getUUID(), stage, predator, litter) || nest.supportedPlace(body) == null) continue;
+                    || !shop.acceptsStock(level, nest, body.getUUID(), stage, predator, litter) || !nest.hasRoomFor(body)) continue;
             boolean shared = nest.resident() != null;
             double d = nest.getBlockPos().getCenter().distanceToSqr(near);
             if (shared && !withKin || shared == withKin && d < bestD) { bestD = d; best = nest.getBlockPos(); withKin = shared; }

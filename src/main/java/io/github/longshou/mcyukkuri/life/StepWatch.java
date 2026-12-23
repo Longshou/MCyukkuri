@@ -5,7 +5,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import net.minecraft.world.phys.Vec3;
 
 /** Watches a walk into a nest: a body that has not left a quarter block in {@link #TICKS} ticks of walking on end, or off any route has come
- *  no nearer by as much in {@link #WANDER}, with the same bodies within a block and a half of it, is held by nest-mates on its seat or in its
+ *  no nearer by as much in {@link #WANDER}, with the same bodies within a block and a half of it, is held by nest-mates in its
  *  way. Time it spent not walking does not count. */
 final class StepWatch {
     static final int TICKS = 24;

@@ -117,7 +117,7 @@
 
 - 护尸（BD-17 `carrion`、`carrion_predator`）：已接入待试玩。12-07 `f5b85409e`：「BD17 这些场景触发条件太苛刻了 这里留个todo 其他生物来食用尸体的时候也有类似护尸反应」。修法（wp-carrion-other-eaters）：抽共享入口 `Cannibalism.notifyCarrionAttempt` 并将护尸／见证目标放宽到任意 `LivingEntity` 食尸者；捕食种食尸（`PredatorLife`）与喂雏取肉（`FamilyFeeding`）同发 `Cue.CARRION_ATTEMPT`；`CannibalDrive.guard` 与 `CannibalDrive.guardAttacks` 对危险食尸者按胆量与恐惧加重畏惧惩罚并抬高肉搏门槛（中等胆量深哀伴侣守尸含泪连噗、极大胆深哀伴侣勇敢迎前并承受真实反击、低亲密／胆小退避或逃离；捕食种不噗咕回击）；新增场景 `carrion_predator`；胆大者改用共享的 `CloseIn` 逼近食尸者（wp-close-in-1224）。
 
-- 大家庭窝位溢出（FM-34 `nest_overflow`、`night_sleep`）：已接入待试玩。1.2 倍亲油与伴侣及多只幼油共用大窝时，此前 `CareBlockEntity.claim` 返回 `NO_SPACE_TONIGHT` 仍未记入居民且 `LifeHome.assignHome` 当作 `claim_failed` 拒绝对方住址，普通油库里也缺少窝边溢出睡眠，导致溢出成员无家游荡、误触发归家守望或驱赶。修法（wp-nest-overflow-sleep）：`NestOverflow` 定义仅已有居民的共享大窝才在无垫面位时保留住址（`overflow=true`）与窝边安全睡点规则（优先棚下、严格在窝沿外且避开同伴）；`FamilyNest.atAssignedNest`/`restPosition`/`overflowSpot` 与 `YukkuriLife` 接入普通油库里窝边溢出睡眠与雨天回棚，新增 `nest_overflow` 场景并删 `smoke_known.json` #8。
+- 大家庭窝位溢出（FM-34 `nest_overflow`、`night_sleep`）：已接入待试玩。1.2 倍亲油与伴侣及多只幼油共用大窝时，放不下的那只曾无家游荡、误触发归家守望或驱赶。现在已有居民的大窝照样收下它的住址（日志 `overflow=true`），它在窝边睡（`NestOverflow`：优先棚下、窝沿外、避开同伴）；窝里不留位子，困了的各挑走得到的空处躺下（wp-bed-place-1224，`BedSpot`、`NestLayout`）。
 
 - 哺乳期离巢相扑（`marisa_sumo`、`marisa_explore`）：已接入待试玩。`marisa_explore` 布景曾出现哺乳母油丢下幼油去和邻居相扑。修法（wp-nursing-sumo-guard）：`ContestOdds.sumoEligible` 与 `GroupInteractionGoal.challenge` 排除照料未断奶幼油（`FamilyLife.tendsUnweaned`）或孕期（`FamilyLife.pregnant`，不含已产入窝的蛋）的成体，进行中 `Kind.SUMO` 也复核双方的照料与孕期状态，体力仍按原有局中规则判断，资源争抢 `Kind.CONTEST` 不受影响。
 
@@ -161,7 +161,7 @@
 
 - 台词仲裁（`lead_walk`、`toy_contest`）：部分接入。第一片已接入（wp-speech-outcome-1223）：每只油库里同时只留一句待说的台词，每句要么说出，要么把没说成的原因告诉提出它的一方并记 `[arbiter] speech lost`（冒烟报告以 `LOST=n` 计数），对人说的话不等同伴闲聊；规则见[台词编写](DIALOGUE_WRITING.md)。待试听：`lead_walk` 牵绳各拍的台词都说全，`toy_contest` 赢家宣告说出口就去拿奖品、败方等它说完再抱怨。余下：旁观家规的台词（`Conscience.tryBeat`，见 `wheel_verdict`）仍自己等空当，人多时等不到就只露表情；其余各片（表情拍排队、带着决定等待）见本机 `.local/refactor/designs/arbitration-1215.md`，挡住当前模块时再接。
 
-- 聚落与驱逐场景（`den_mold_keep`、`den_mold_exile`、`den_mold_child_exile`、`colony_mold_exile`、`colony_migrate`、`settle_pit`、`settle_pit_drive`）：已接入待试玩。修法（wp-red-settle3-1223）：油霉见闻与驱逐令改为每只病者一份记录，说到哪一步、谁来赶都不会被打断忘掉（`MoldExile`）；大窝的睡位、让路、挤睡由一处安排（`SeatWalk`、`NestLayout`），窝里绕着睡着的同窝和窝沿走；行军逐站走、走不通换办法，亲油先接幼体再上路（`March`）；走路的进度、绕人、让路各归一处判断（`Walk`、`RouteProgress`）。完成标准：试玩场里各场演出自然、没有成员停在半路或站在窝沿过夜。遗留：有孕的母油夜里在坐满的大窝边守着不睡（护胎优先于作息）；`colony_mold_exile` 偶发失败，被赶者第二次离开时因油霉变虚弱、在场景时限内走不出范围。
+- 聚落与驱逐场景（`den_mold_keep`、`den_mold_exile`、`den_mold_child_exile`、`colony_mold_exile`、`colony_migrate`、`settle_pit`、`settle_pit_drive`）：已接入待试玩。修法（wp-red-settle3-1223）：油霉见闻与驱逐令改为每只病者一份记录，说到哪一步、谁来赶都不会被打断忘掉（`MoldExile`）；大窝里躺哪儿由一处决定（`BedSpot`、`NestLayout`），窝里绕着睡着的同窝和窝沿走；行军逐站走、走不通换办法，亲油先接幼体再上路（`March`）；走路的进度、绕人、让路各归一处判断（`Walk`、`RouteProgress`）。完成标准：试玩场里各场演出自然、没有成员停在半路或站在窝沿过夜。遗留：有孕的母油夜里在坐满的大窝边守着不睡（护胎优先于作息）；`colony_mold_exile` 偶发失败，被赶者第二次离开时因油霉变虚弱、在场景时限内走不出范围。
 
 ## 流程与工具
 

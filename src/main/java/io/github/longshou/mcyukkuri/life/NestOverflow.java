@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.life;
 
 /**
  * Pure placement rules for ordinary large-family nest overflow: when a shared 2x2 nest already holds family members
- * and has no supported floor space left tonight ({@link CareBlockEntity.Claim#NO_SPACE_TONIGHT}), an eligible member
+ * and has no floor space left tonight ({@link CareBlockEntity#claim}), an eligible member
  * keeps residency at the family address and rests on dry ground beside the nest rim instead of wandering homeless.
  */
 public final class NestOverflow {
@@ -13,14 +13,6 @@ public final class NestOverflow {
     private static final double UNCOVERED_PENALTY = 1000.0;
 
     private NestOverflow() {}
-
-    /**
-     * Only a shared large nest that already has residents admits an eligible family member's residency without a
-     * floor slot tonight. Single beds and empty nests still reject bodies that cannot fit on them at all.
-     */
-    public static boolean allowsOverflowResidency(boolean largeNest, int existingResidents) {
-        return largeNest && existingResidents > 0;
-    }
 
     /**
      * Offsets from the nest centre must clear the footprint horizontally and stay within the family's

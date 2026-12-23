@@ -2424,28 +2424,25 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return pos -> outsideTerritories(zones, Vec3.atBottomCenterOf(pos));
     }
 
-    /** Night or rain, and: homeless, or the shared aerie has no supported sleeping slot for this one tonight
-     *  (CareBlockEntity.claim's NO_SPACE_TONIGHT; an admitted resident shares the real nest instead, see FamilyNest). */
+    /** Night or rain, and: homeless, or the shared aerie has no room left for this one tonight. */
     private boolean needsRoost(BlockPos home) {
         if (!(level().isNight() || level().isRaining())) return false;
         if (home == null || animal.life().naturalHome()) return true;
-        var care = FamilyNest.care(animal);
-        return care == null || !care.hasRestingPlace(animal.getUUID());
+        return !hasNestSeat();
     }
 
     private boolean hasNestSeat() {
         var care = FamilyNest.care(animal);
-        return care != null && care.hasRestingPlace(animal.getUUID());
+        return care != null && FamilyNest.restPosition(animal, care) != null;
     }
 
-    /** A resident with a seat in its nest, not on that floor, finds no landing there (nestLanding) while a nestmate on the floor is
-     *  still awake: the floor is only covered for now (the young settle on their own seats when they go to sleep), so it waits on a
+    /** A resident away from its nest that would find room there finds no landing (nestLanding) while a nestmate on the floor is
+     *  still awake: the floor is only covered for now (the young lie down when they go to sleep), so it waits on a
      *  branch beside the nest (perch) and flies home the moment the floor has room, instead of giving its night to another plan.
      *  Once every body on the floor sleeps and it still has no room, waiting changes nothing and it is over. */
     private boolean waitsForRoom(BlockPos home) {
         var care = FamilyNest.care(animal);
-        if (home == null || care == null || !care.hasRestingPlace(animal.getUUID()) || atHome(home) || landingFeet(home) != null)
-            return false;
+        if (home == null || !hasNestSeat() || atHome(home) || landingFeet(home) != null) return false;
         return !level().getEntitiesOfClass(YukkuriEntity.class, care.footprint(),
                 body -> body != animal && body.isAlive() && !body.life().isSleeping()).isEmpty();
     }
@@ -3040,10 +3037,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var feet = SurfaceApproach.restingFloor(animal, at);
         return feet != null && freeStand(feet, peer) ? feet : null;
     }
-    /** A nest resident lands on its own seat and nowhere else on the floor: it cannot reach that seat on foot from just anywhere
-     *  (on the aerie the young asleep across the middle split the floor into two halves an adult cannot pass), so while its seat
-     *  is covered it waits beside the nest instead (waitsForRoom). One freeStand test admits the landing and the touchdown alike.
-     *  Without a seat tonight it keeps to its seat point alone (overflow sleeps beside the nest). */
+    /** A nest resident lands on the spot it would sleep on and nowhere else on the floor: it cannot walk there from just anywhere
+     *  (on the aerie the young asleep across the middle split the floor into two halves an adult cannot pass), so while that spot
+     *  is covered it waits beside the nest instead (waitsForRoom). One freeStand test admits the landing and the touchdown alike. */
     private Vec3 nestLanding(CareBlockEntity nest, YukkuriEntity peer) {
         var seat = FamilyNest.restPosition(animal, nest);
         return seat != null && freeStand(seat, peer) ? seat : null;

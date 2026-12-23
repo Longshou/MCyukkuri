@@ -173,7 +173,7 @@ public final class YukkuriLife {
     private static final int SLEEP_TICKS = 620;
     private final LifeMeal meal = new LifeMeal(this);
     private final LifeHome home = new LifeHome(this);
-    private final SeatWalk seat;
+    final BedSpot bedSpot;
     private int homeWait, planWait, restWait = 200, sleepTicks, toiletTicks;
     /** Project design: the {@link #sleepTicks} at which the wake clip has run out and the body gets up; 0 while the sleep is still asleep. */
     private int wakeAt;
@@ -221,7 +221,7 @@ public final class YukkuriLife {
     /** Only rejected food destinations in reach of the present approach origin. */
     private final Map<BlockPos, Vec3> refusedServings = new HashMap<>();
     private Vec3 refusedServingFrom;
-    /** Dry stand beside an occupied shared large nest when this resident has no floor slot tonight (NO_SPACE_TONIGHT). */
+    /** Dry stand beside its large nest when it finds no room there tonight. */
     private Vec3 overflowSpot;
     private int pursuitTicks, queueTicks, queueBudget, winterNeedCheckAt;
     private boolean useBowlNicely;
@@ -289,7 +289,7 @@ public final class YukkuriLife {
 
     public YukkuriLife(YukkuriEntity entity) {
         this.entity = entity;
-        seat = new SeatWalk(entity);
+        bedSpot = new BedSpot(entity);
         // Hat custody captures the owner during construction, so bind the entity first.
         accessory = new LifeAccessory(this);
         temperature = new TemperatureLife(entity);
@@ -633,34 +633,22 @@ public final class YukkuriLife {
     /** Read the live final walk (or the sleep it handed off to) only on the resident's occupied bedding. */
     public float boardingDistance(BlockPos bed) {
         if (bed == null) return NestLayout.INACTIVE;
-        boolean settling = goingToSleep();
+        if (goingToSleep()) return NestLayout.SETTLED;
         var ground = entity.getNavigation() instanceof YukkuriGroundNavigation nav ? nav : null;
         boolean homeStep = task == Task.HOME && bed.equals(targetBlock) && ground != null && ground.walking();
         var walk = approach.walkingStand(entity);
-        if (!settling && !homeStep && walk == null) return NestLayout.INACTIVE;
+        if (!homeStep && walk == null) return NestLayout.INACTIVE;
         var stand = FamilyNest.restPosition(entity, bed);
         if (stand == null) return NestLayout.INACTIVE;
-        if (settling) return SurfaceApproach.at(entity, stand) ? NestLayout.SETTLED : NestLayout.INACTIVE;
         if (homeStep && Double.isFinite(ground.way(stand))
                 || walk != null && walk.distanceToSqr(stand) < SurfaceApproach.ARRIVAL * SurfaceApproach.ARRIVAL)
             return (float)entity.distanceToSqr(stand.x, entity.getY(), stand.z);
         return NestLayout.INACTIVE;
     }
 
-    public boolean mayReturnToBed(BlockPos bed) {
-        return !seat.gaveUp(bed) || !seat.refused(bed, FamilyNest.restPosition(entity, bed));
-    }
+    /** Its free spot in this bed of its own ({@link FamilyNest#restPosition}). */
+    public Vec3 bedSpot(BlockPos bed, CareBlockEntity care) { return bedSpot.in(bed, care); }
 
-    public boolean walkToBed(BlockPos bed, Vec3 position, double speed) {
-        // Held up by nest-mates or without a way, and no other place helps: the walk is given up. A grown one waits a moment first.
-        if (seat.held(bed, position)) {
-            SurfaceApproach.halt(entity);
-            return false;
-        }
-        SurfaceApproach.walk(entity, position, speed);
-        return !entity.childhood().shouldStayWithParents() || SurfaceApproach.lastResult(entity, position) != SurfaceApproach.Result.BLOCKED
-                || !seat.gaveUpOn(bed, position, SurfaceApproach.why(entity, position));
-    }
     void finishMeal() {
         if (task == Task.RAID) denRaid.mealFinished();
         else finishConsumption();
@@ -1687,7 +1675,7 @@ public final class YukkuriLife {
         if (!entity.isPassenger() && rainOutside() && !covered(entity.blockPosition()) && nutrition >= 30 && !entity.settlement().underway()
                 && !ParentCarry.awaitsCarrier(entity) && !comfortDue()) {
             var nest = homeStand();
-            if (nest != null) want(out, Want.RAIN_HOME, "rain", nest, comfortDue(), isNestOverflow(nest), covered(nest), mayReturnToBed(nest));
+            if (nest != null) want(out, Want.RAIN_HOME, "rain", nest, comfortDue(), covered(nest), shutOut(nest));
         }
         float pressure = toiletPressure();
         if (pressure >= 40 && !entity.isPassenger() && !entity.leafSwaddle().wrapped() && toiletTripWorthIt()
@@ -1814,15 +1802,12 @@ public final class YukkuriLife {
     private boolean startRainHome() {
         if (yieldsToComfort()) return false;
         targetBlock = homeStand();
-        if (targetBlock != null && isNestOverflow(targetBlock)) {
-            var spot = findOverflowSpot(FamilyNest.care(entity), true);
-            if (spot != null) { overflowSpot = spot; task = Task.HOME; pursuitTicks = 0; return true; }
-            targetBlock = null;
-        } else if (targetBlock != null && covered(targetBlock) && mayReturnToBed(targetBlock)) {
-            task = Task.HOME; pursuitTicks = 0;
-            return true;
-        }
-        return false;
+        if (targetBlock == null) return false;
+        boolean bedRefused = shutOut(targetBlock);
+        if (bedRefused) overflowSpot = findOverflowSpot(FamilyNest.care(entity), true);
+        if (bedRefused ? overflowSpot == null : !covered(targetBlock)) return false;
+        task = Task.HOME; pursuitTicks = 0;
+        return true;
     }
 
     /** What the meal search found: a loose portion and/or a bowl to walk to, else a window to beg at. */
@@ -1933,26 +1918,25 @@ public final class YukkuriLife {
         if (awaitsCarrier && energy > 10) return false;
         targetBlock = penned || awaitsCarrier ? null : homeStand();
         if (targetBlock != null && entity.family().homeCarryDue()) return false;
-        boolean overflow = targetBlock != null && isNestOverflow(targetBlock);
-        if (overflow) {
-            var overflowNest = FamilyNest.care(entity);
-            if (FamilyNest.onOverflowSpot(entity, overflowNest) && !level().isRainingAt(entity.blockPosition())
+        boolean bedRefused = targetBlock != null && shutOut(targetBlock);
+        if (bedRefused) {
+            var nest = FamilyNest.care(entity);
+            if (FamilyNest.onOverflowSpot(entity, nest) && !level().isRainingAt(entity.blockPosition())
                     && quietSite(entity.blockPosition())) {
                 SurfaceApproach.halt(entity);
-                sleepBeside(overflowNest);
+                sleepBeside(nest);
                 return true;
             }
             if (yieldsToComfort()) return false;
-            // Held on the walk to the overflow spot, or without one: in the hollow it rests where it stands, as at a seat it cannot reach.
-            var spot = findOverflowSpot(overflowNest, false);
-            if (spot != null && !seat.refused(targetBlock, spot)) { overflowSpot = spot; task = Task.HOME; pursuitTicks = 0; return true; }
+            var beside = findOverflowSpot(nest, false);
+            if (beside != null && walkable(beside)) { overflowSpot = beside; task = Task.HOME; pursuitTicks = 0; return true; }
         }
         var nestOccupancy = targetBlock == null ? null : FamilyNest.bedOccupancy(entity, targetBlock);
         boolean shared = nestOccupancy != null && FamilyNest.shared(entity,targetBlock);
-        boolean atPlace = shared && nestOccupancy == Occupancy.INSIDE_SUPPORTED && FamilyNest.atPlace(entity,targetBlock);
+        var spot = nestOccupancy == null ? null : FamilyNest.restPosition(entity, targetBlock);
+        boolean atPlace = spot != null && nestOccupancy == Occupancy.INSIDE_SUPPORTED && SurfaceApproach.at(entity, spot);
         boolean restsHere = nestOccupancy == Occupancy.INSIDE_SUPPORTED
-                && (overflow || seatWalkRefused(targetBlock) || entity.childhood().shouldStayWithParents() && (!shared || atPlace));
-        boolean bedRefused = targetBlock != null && (overflow || !mayReturnToBed(targetBlock)) && !restsHere;
+                && (spot == null || entity.childhood().shouldStayWithParents() && (!shared || atPlace));
         if (bedRefused) targetBlock = null;
         if (targetBlock != null && !restsHere && ( (shared ? !atPlace : entity.distanceToSqr(Vec3.atBottomCenterOf(targetBlock)) > .16) || !restable(entity.blockPosition())
                 || nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED)) {
@@ -1964,8 +1948,7 @@ public final class YukkuriLife {
         // time: dry ground is all it has.
         boolean penSleep = (penned || targetBlock == null && entity.status().identity() == Identity.STOCK)
                 && dryStand(entity.blockPosition()) && !level().isRainingAt(entity.blockPosition());
-        boolean restShort = bedRefused && (!shared || nestOccupancy == Occupancy.OUTSIDE || FamilyNest.care(entity) == null)
-                && SurfaceApproach.supportedGround(entity, entity.position()) && !level().isRainingAt(entity.blockPosition());
+        boolean restShort = bedRefused && SurfaceApproach.supportedGround(entity, entity.position()) && !level().isRainingAt(entity.blockPosition());
         if (targetBlock != null && !restsHere && settleIntoBed()) {
             if (targetBlock == null) return false;
             task = Task.HOME; pursuitTicks = 0; return true;
@@ -2091,11 +2074,15 @@ public final class YukkuriLife {
         long now = level().getGameTime();
         boolean recent = bedLook != null && bedLook.bed().equals(bed.getBlockPos())
                 && bedLook.grade() == bed.grade() && now - bedLook.tick() < BED_LOOK_MEMORY;
-        if (recent && !bedLook.refused()) return now - bedLook.tick() < bedLook.delay();
+        if (recent && !bedLook.refused()) return looksOver(targetBlock);
         var look = NestComfort.settle(entity, bed, recent, energy);
         bedLook = new BedLook(bed.getBlockPos(), bed.grade(), now, look.delay(), look.refused());
         if (look.refused()) { restWait = look.delay(); targetBlock = null; }
         return look.delay() > 0;
+    }
+    /** That look is under way: the body has its place in this bed, where it came to in it. */
+    boolean looksOver(BlockPos bed) {
+        return bedLook != null && !bedLook.refused() && bedLook.bed().equals(bed) && level().getGameTime() - bedLook.tick() < bedLook.delay();
     }
     /** Unmet needs are not prohibitions on food: only an executable higher-priority plan takes over. */
     private boolean planWinterPriority() {
@@ -2306,81 +2293,54 @@ public final class YukkuriLife {
             case HOME -> {
                 if (entity.isPassenger()) { stopGoal(); homeWait = 0; return; }
                 boolean passing = entity.getNavigation() instanceof YukkuriGroundNavigation g && g.passing();
+                // Under way as at the start it goes first for a young that waits to be carried in: that one may stand in the way in.
+                if (targetBlock == null || hungerCalls() && !passing || pursuitTicks % 10 == 1 && entity.family().homeCarryDue()) {
+                    stopGoal(); homeWait = 0; return;
+                }
                 if (overflowSpot != null) {
                     var care = FamilyNest.care(entity);
                     var spotCell = BlockPos.containing(overflowSpot);
-                    if (targetBlock == null || care == null || !care.getBlockPos().equals(targetBlock) || !care.largeNest() || care.canopyNest()
-                            || hungerCalls() && !passing || pursuitTicks > 400 && !passing
-                            || level().isRainingAt(spotCell) || !quietSite(spotCell)) {
+                    if (care == null || !care.getBlockPos().equals(targetBlock) || level().isRainingAt(spotCell) || !quietSite(spotCell)) {
                         stopGoal(); homeWait = 0; return;
                     }
-                    if (!isNestOverflow(targetBlock)) {
-                        overflowSpot = null;
-                    } else if (SurfaceApproach.at(entity, overflowSpot) && FamilyNest.onOverflowSpot(entity, care)) {
+                    if (SurfaceApproach.at(entity, overflowSpot) && FamilyNest.onOverflowSpot(entity, care)) {
+                        walk.stop();
                         SurfaceApproach.halt(entity);
                         if (wantsOrdinarySleep()) sleepBeside(care);
                         else {
                             SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), care.centre()));
                             task = Task.NONE; targetBlock = null; overflowSpot = null; planWait = 0;
                         }
-                        return;
-                    } else if (seat.held(targetBlock, overflowSpot) || SurfaceApproach.arrived(entity, overflowSpot) || FamilyNest.crowdedOverflowSpot(entity, overflowSpot)
-                            || SurfaceApproach.walkResult(entity, overflowSpot, null, 1.0) == SurfaceApproach.Result.BLOCKED) {
-                        stopGoal(); homeWait = 0; return;
-                    } else {
-                        return;
+                    } else if (SurfaceApproach.arrived(entity, overflowSpot) || FamilyNest.crowdedOverflowSpot(entity, overflowSpot)
+                            || !leads(overflowSpot, 1, () -> SurfaceApproach.arrived(entity, overflowSpot))) {
+                        stopGoal(); homeWait = 0;
                     }
+                    return;
                 }
-                if (targetBlock == null || !restable(targetBlock) || hungerCalls() && !passing) { stopGoal(); homeWait = 0; return; }
                 var nestOccupancy = FamilyNest.bedOccupancy(entity, targetBlock);
-                boolean inside = nestOccupancy == null || nestOccupancy == Occupancy.INSIDE_SUPPORTED;
-                // Inside the bed, a body whose walk to its own seat is given up (someone holds the only way in, e.g. between two parents)
-                // curls up where it stands; so does a dependent in a bed it shares with nobody.
-                boolean shared = nestOccupancy != null && FamilyNest.shared(entity,targetBlock);
-                boolean restingHere = nestOccupancy == Occupancy.INSIDE_SUPPORTED
-                        && (seatWalkRefused(targetBlock) || !shared && entity.childhood().shouldStayWithParents());
-                if (!restingHere && !shared && !dryStand(targetBlock)) { stopGoal(); homeWait = 0; return; }
+                boolean inBed = nestOccupancy == Occupancy.INSIDE_SUPPORTED, shared = nestOccupancy != null && FamilyNest.shared(entity,targetBlock);
+                var spot = FamilyNest.restPosition(entity,targetBlock);
+                // In the bed without room to move, a body curls up where it stands; so does a dependent in a bed it shares with nobody.
+                boolean restingHere = inBed && (spot == null || !shared && entity.childhood().shouldStayWithParents());
+                if (!restable(targetBlock) || !restingHere && (spot == null || !shared && !dryStand(targetBlock))) { stopGoal(); homeWait = 0; return; }
                 // Vanilla pathing ends up to ~0.55 block short of the last node, so the final step is steered
                 // on the supported surface; otherwise the 0.4-block arrival test below could never be met.
-                Vec3 bedCentre = restingHere ? entity.position() : FamilyNest.restPosition(entity,targetBlock);
-                if(bedCentre==null){
-                    if (shared) seat.giveUp(targetBlock, null, "no_place");
-                    if(!inside) GameplayLog.limited(entity, "home", "nest_not_inside", 200,
-                            "home walk stopped reason=nest_not_inside nest={} occupancy={} cause=no_rest_place", targetBlock, nestOccupancy);
-                    stopGoal();return;
+                if (!restingHere && !settled(targetBlock, spot, shared)) {
+                    if (leads(spot, 1.15, () -> settled(targetBlock, spot, shared))) return;
+                    // Held up in the bed it lies down where it is; else it looks again for a place to rest, now shut out of the bed.
+                    if (!inBed) { stopGoal(); return; }
                 }
-                boolean settled = inside && (shared ? SurfaceApproach.at(entity,bedCentre) : entity.distanceToSqr(bedCentre) < .16);
-                if (!settled && pursuitTicks > 600 && !passing) {
-                    seat.giveUp(targetBlock, bedCentre, "too_long");
-                    if (!inside) GameplayLog.limited(entity, "home", "nest_not_inside", 200,
-                            "home walk stopped reason=nest_not_inside nest={} occupancy={} pursuitTicks={}", targetBlock, nestOccupancy, pursuitTicks);
-                    stopGoal(); homeWait = 0; return;
+                if (!restingHere && !restable(entity.blockPosition())) { stopGoal(); return; }
+                walk.stop();
+                SurfaceApproach.halt(entity);
+                if (wantsOrdinarySleep()) {
+                    if (planBedClaim(penned(), true)) return;
+                    // Arrived to sleep: it looks its own bed over first (it may stay up a while, see settleIntoBed).
+                    if (!settleIntoBed()) { task = Task.SLEEP; resetSleep(); }
+                    else if (targetBlock == null) { task = Task.NONE; planWait = 0; }
                 }
-                if(shared && inside && !settled && entity.getNavigation() instanceof YukkuriGroundNavigation ground) {
-                    ground.stop();
-                    if (!seat.held(targetBlock, bedCentre)) ground.bedStep(FamilyNest.rim(entity, targetBlock), bedCentre, 1);
-                    return;
-                }
-                if (!restingHere && !settled
-                        && (!mayReturnToBed(targetBlock) || !walkToBed(targetBlock, bedCentre, 1.15))) {
-                    stopGoal();
-                    return;
-                }
-                if (restingHere || settled && restable(entity.blockPosition())) {
-                    SurfaceApproach.halt(entity);
-                    if (wantsOrdinarySleep()) {
-                        if (planBedClaim(penned(), true)) return;
-                        // Arrived to sleep: it looks its own bed over first (it may stay up a while, see settleIntoBed).
-                        if (!settleIntoBed()) { task = Task.SLEEP; resetSleep(); }
-                        else if (targetBlock == null) { task = Task.NONE; planWait = 0; }
-                    }
-                    // Awake arrival ends the trip, even while rain continues above the roof.
-                    else { task = Task.NONE; targetBlock = null; planWait = 0; }
-                } else if (pursuitTicks > 60 && !passing && SurfaceApproach.lastResult(entity, bedCentre) == SurfaceApproach.Result.BLOCKED
-                        && !seat.atSeat(bedCentre) && !reachable(targetBlock, false)) {
-                    if (shared) seat.giveUp(targetBlock, bedCentre, "blocked");
-                    stopGoal();
-                }
+                // Awake arrival ends the trip, even while rain continues above the roof.
+                else { task = Task.NONE; targetBlock = null; planWait = 0; }
             }
             case CLAIM_BED -> {
                 if (entity.isPassenger()) { stopGoal(); return; }
@@ -2465,8 +2425,6 @@ public final class YukkuriLife {
                 if(level().isRainingAt(entity.blockPosition())){doses.clearDrugSleep();stopGoal();homeWait=0;break;}
                 entity.getNavigation().stop(); sleepTicks++;
                 if (sleepTicks == 1) entity.speak("sleep");
-                // It can still be sliding to rest as it falls asleep, or be pushed later.
-                if (sleepTicks % 5 == 1) FamilyNest.lieDown(entity);
                 entity.keepsake().onSleepTick(sleepTicks, wakeAt > 0);
                 boolean drugged = drugSleep() > 0;
                 if(drugged){doses.tickDrugSleep();sleepTicks=Math.min(sleepTicks,600);}
@@ -2475,9 +2433,9 @@ public final class YukkuriLife {
                 var site = targetBlock != null ? targetBlock : entity.blockPosition();
                 boolean sampleBed = sleepTicks % 20 == 0;
                 if (sampleBed && !drugged && !quietSite(entity.blockPosition())) { stopGoal(); break; }
-                var ownBed = sampleBed && targetBlock == null ? homeStand() : null;
-                boolean shortOfBed = ownBed != null && seat.gaveUp(ownBed);
-                var nestOccupancy = sampleBed && !shortOfBed ? FamilyNest.bedOccupancy(entity, site) : null;
+                var nestOccupancy = sampleBed ? FamilyNest.bedOccupancy(entity, site) : null;
+                // One that found no room lies as close to its bed as it got.
+                if (targetBlock == null && nestOccupancy != Occupancy.INSIDE_SUPPORTED && homeStand() != null) nestOccupancy = null;
                 if (nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED) {
                     GameplayLog.limited(entity, "home", "nest_not_inside", 200,
                             "sleep stopped reason=nest_not_inside nest={} occupancy={} ticks={}", site, nestOccupancy, sleepTicks);
@@ -2488,8 +2446,8 @@ public final class YukkuriLife {
                     bedRead = bed != null && bed.getBlockPos().equals(site) && bed.grade() > 0 ? NestComfort.read(entity, bed.grade()) : null;
                 }
                 if (sleepTicks == 20) {
-                    GameplayLog.event(entity,"sleep","begin source=life occupancy={} bed={} energy={} nutrition={} drugTicks={} reason={}",
-                            nestOccupancy == null ? "none" : nestOccupancy.name(), nestOccupancy == null ? "none" : site,
+                    GameplayLog.event(entity,"sleep","begin source=life occupancy={} bed={} at={} energy={} nutrition={} drugTicks={} reason={}",
+                            nestOccupancy == null ? "none" : nestOccupancy.name(), nestOccupancy == null ? "none" : site, GameplayLog.at(entity.position()),
                             energy,nutrition,drugSleep(),restTime()?"rest_time":"energy");
                 }
                 if (sleepTicks >= 20 && wakeAt == 0) {
@@ -3480,13 +3438,6 @@ public final class YukkuriLife {
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getBlockPos().equals(pos)
                 || entity.blockPosition().distManhattan(pos) <= 1;
     }
-    /** Whether the walk to its own place in this bed is given up, by the body ({@link SeatWalk}) or by its navigation
-     *  ({@link YukkuriGroundNavigation#refuses}): inside the hollow it then rests where it stands. */
-    private boolean seatWalkRefused(BlockPos bed) {
-        var place = FamilyNest.restPosition(entity, bed);
-        return place != null && (seat.refused(bed, place)
-                || entity.getNavigation() instanceof YukkuriGroundNavigation walker && walker.refuses(place));
-    }
     // ==== home and paths ====
     public void stopGoal() {
         // A bout that took the body is about the raid's own mouthful: the raid waits for the verdict, so the out-puffed thief
@@ -3512,18 +3463,22 @@ public final class YukkuriLife {
         entity.getNavigation().stop();
     }
 
-    /** The large nest has no place for it tonight, or none it can get to: it sleeps beside the nest. */
-    private boolean isNestOverflow(BlockPos bed) {
-        var care = FamilyNest.care(entity);
-        return care != null && care.getBlockPos().equals(bed) && care.largeNest() && !care.canopyNest()
-                && (!care.hasRestingPlace(entity.getUUID())
-                || !mayReturnToBed(bed) && FamilyNest.bedOccupancy(entity, bed) != Occupancy.INSIDE_SUPPORTED);
+    /** It is not in this bed, and there is no room for it or its walk there got nowhere: it sleeps beside it. */
+    private boolean shutOut(BlockPos bed) {
+        var spot = FamilyNest.restPosition(entity, bed);
+        return (spot == null || !walkable(spot)) && FamilyNest.bedOccupancy(entity, bed) != Occupancy.INSIDE_SUPPORTED;
+    }
+    private boolean walkable(Vec3 spot) { return !walk.failed() || walk.admits(entity, spot); }
+    /** At its spot in this bed, wholly inside where the bed is a nest. */
+    private boolean settled(BlockPos bed, Vec3 spot, boolean shared) {
+        var here = FamilyNest.bedOccupancy(entity, bed);
+        return (here == null || here == Occupancy.INSIDE_SUPPORTED) && (shared ? SurfaceApproach.at(entity, spot) : entity.distanceToSqr(spot) < .16);
     }
 
     private void sleepBeside(CareBlockEntity nest) {
         SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), nest.centre()));
         GameplayLog.event(entity, "home", "nest overflow sleep nest={} at={} reason={}", nest.getBlockPos(),
-                GameplayLog.at(entity.position()), nest.hasRestingPlace(entity.getUUID()) ? "shut_out" : "no_space_tonight");
+                GameplayLog.at(entity.position()), FamilyNest.restPosition(entity, nest) == null ? "no_space_tonight" : "shut_out");
         targetBlock = null; overflowSpot = null; task = Task.SLEEP; resetSleep();
     }
 

@@ -340,10 +340,6 @@ public final class PetCommandGoal extends DriveGoal {
                 lost("no_nest");
                 return;
             }
-            if (!pet.life().mayReturnToBed(stand)) {
-                lost("bed_refused");
-                return;
-            }
             var occ = bedtime ? FamilyNest.bedOccupancy(pet, stand) : null;
             boolean inside = !bedtime || occ == null || occ == Occupancy.INSIDE_SUPPORTED;
             if (inside && pet.distanceToSqr(bed) < .16) {
@@ -368,8 +364,7 @@ public final class PetCommandGoal extends DriveGoal {
                 GameplayLog.event(pet, "command", "nest reached hold={} scolded={} after={} lookback={}", hold, scolded, now - startedAt, lookbacks);
                 return;
             }
-            pet.life().walkToBed(stand, bed, CommandMath.nestSpeed(scolded));
-            if (SurfaceApproach.lastResult(pet, bed) == SurfaceApproach.Result.BLOCKED) {
+            if (SurfaceApproach.walkResult(pet, bed, null, CommandMath.nestSpeed(scolded)) == SurfaceApproach.Result.BLOCKED) {
                 lost("unreachable");
                 return;
             }

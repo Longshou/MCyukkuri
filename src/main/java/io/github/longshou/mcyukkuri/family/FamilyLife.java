@@ -1717,7 +1717,7 @@ public final class FamilyLife {
         var pregnancy=brood();
         // Early pregnancy: home to tend the brood; the last APPROACH_LEAD ticks belong to pre-labour site prep and birth.
         if(pregnant(pregnancy)&&!entity.getVariant().isPredator()&&!birth.active()&&!nearTermPrep(pregnancy)
-                &&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy))
+                &&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy)&&broodPlace())
             return List.of(familyOffer("brood",75,"brood"));
         return !adult() ? childOffers(heard) : adultOffers();
     }
@@ -2303,12 +2303,18 @@ public final class FamilyLife {
         var home=entity.habitat().shelter();
         return home!=null&&home.usable(entity)?home.bed(entity.getUUID()):null;
     }
+    /** The nest has room for her, or she is in it already: a full one she does not press into. */
+    private boolean broodPlace() {
+        var home=nestStand();
+        return home==null||FamilyNest.restPosition(entity,home)!=null||FamilyNest.bedOccupancy(entity,home)==Occupancy.INSIDE_SUPPORTED;
+    }
     private boolean needsBedReturn(BlockPos home) {
         // A canopy learner returns from its practice branch by hopping or flying.
         if (entity.childhood().nestling() && level().getBlockState(home).is(ModBlocks.PREDATOR_NEST.get())) return false;
         var occupancy=FamilyNest.bedOccupancy(entity,home);
-        return entity.life().mayReturnToBed(home)&&(occupancy==null
-                ? entity.distanceToSqr(Vec3.atBottomCenterOf(home))>4 : occupancy!=Occupancy.INSIDE_SUPPORTED);
+        if(occupancy==null?entity.distanceToSqr(Vec3.atBottomCenterOf(home))<=4:occupancy==Occupancy.INSIDE_SUPPORTED)return false;
+        var at=FamilyNest.restPosition(entity,home);
+        return at!=null&&(!route.failed()||route.admits(entity,at));
     }
     /** Dependent walkers follow their real family on the march and on an aborted move's return route. */
     public boolean familyTravelling() {
@@ -2424,7 +2430,7 @@ public final class FamilyLife {
         if(task==Task.ATTEND)return activeAttendee!=null&&call.heard()==null&&activeAttendee.canContinue()&&(taskTicks%40!=39||!searchDue());
         // Early nest tending yields to a booked exam (the pet lock) and to near-term birth site preparation.
         if(task==Task.BROOD){var pregnancy=brood();return pregnancy!=null&&!pregnancy.cancelled&&!pregnancy.complete()&&!birth.active()
-                &&motherPrepOffer()==null&&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy);}
+                &&motherPrepOffer()==null&&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy)&&broodPlace();}
         if((task==Task.FOLLOW||task==Task.SEARCH||task==Task.STAY_HOME)&&ParentCarry.awaitsCarrier(entity)) {
             GameplayLog.limited(entity,"family","wait.carrier",1200,"baby waits for parent carry task={} ticks={}",task,taskTicks);
             return false;
@@ -2493,9 +2499,7 @@ public final class FamilyLife {
                 var shelter=entity.habitat().shelter();
                 if(shelter!=null&&shelter.prepareLargeBed(entity)){SurfaceApproach.halt(entity);entity.showReaction("pursed","",FaceRules.Tier.SHORT);return;}
                 if(home==null){stop();return;}
-                // Her place may not stand right now (another body, a growing belly): the bed's middle, never wherever she is on its rim.
                 var resting=FamilyNest.restPosition(entity,home);
-                if(resting==null)resting=FamilyNest.bedMiddle(entity,home);
                 if(resting!=null&&entity.distanceToSqr(resting)>.04) { SurfaceApproach.walk(entity,resting,.9); }
                 else {
                     entity.getNavigation().stop();
@@ -2525,8 +2529,7 @@ public final class FamilyLife {
                 if(home==null){stop();return;}
                 var at=FamilyNest.restPosition(entity,home);
                 if(at==null){stop();return;}
-                if(!entity.life().walkToBed(home,at,1)){stop();return;}
-                if(SurfaceApproach.lastResult(entity,at)==SurfaceApproach.Result.BLOCKED){stop();wait=200;}
+                if(route.tick("stay_home",entity,at,1,()->SurfaceApproach.arrived(entity,at))!=IntentRunner.Result.RUNNING)stop();
             }
             case FEED_CHILD -> feeding.tickCare();
             case ABSENCE -> absence().tick();

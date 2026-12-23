@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.life.NestResting;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import io.github.longshou.mcyukkuri.motor.surface.BedContainer;
 import io.github.longshou.mcyukkuri.motor.geom.Detour;
 import io.github.longshou.mcyukkuri.motor.geom.OccupancyMath;
@@ -19,7 +20,6 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
-import java.util.UUID;
 import java.util.HashSet;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
@@ -55,8 +55,11 @@ public final class FamilyNest {
     public static boolean atAssignedNest(YukkuriEntity e){
         var c=care(e);var wild=c==null?e.habitat().shelter():null;
         BlockPos pos=c!=null?c.getBlockPos():wild!=null?wild.bed(e.getUUID()):null;
-        double reach=c!=null&&c.largeNest()&&!c.hasRestingPlace(e.getUUID())?NestOverflow.BESIDE_REACH:1.5;
-        return pos!=null&&e.distanceToSqr(c!=null?c.centre():Vec3.atBottomCenterOf(pos))<reach*reach&&!e.isInWaterOrBubble()&&!e.isOnFire();
+        if(pos==null||e.isInWaterOrBubble()||e.isOnFire())return false;
+        double away=e.distanceToSqr(c!=null?c.centre():Vec3.atBottomCenterOf(pos));
+        // One that finds no room in the large nest sleeps beside it.
+        return away<1.5*1.5||c!=null&&c.largeNest()&&away<NestOverflow.BESIDE_REACH*NestOverflow.BESIDE_REACH
+                &&(e.life().isSleeping()||restPosition(e,c)==null);
     }
     /** The resident's own bed, only while its feet overlap the bedding or its rim. */
     public static BlockPos occupiedBed(YukkuriEntity e) {
@@ -85,13 +88,10 @@ public final class FamilyNest {
         var den=e.habitat().shelter();
         return den!=null&&bed.equals(den.bed(e.getUUID()))&&den.sharesBed(e.getUUID());
     }
-    public static boolean atPlace(YukkuriEntity e, BlockPos bed) {
-        var spot=restPosition(e,bed);
-        return spot!=null&&SurfaceApproach.at(e,spot);
-    }
+    /** Where this body lies in this nest, or would lie down now: null when it finds no room, and in the large nest of others. */
     public static Vec3 restPosition(YukkuriEntity e,CareBlockEntity c){
-        if(c.largeNest()&&!c.hasRestingPlace(e.getUUID()))return null;
-        return SurfaceApproach.restingFloor(e,c.centre().add(c.restOffset(e.getUUID())));
+        if(c==care(e))return e.life().bedSpot(c.getBlockPos(),c);
+        return c.largeNest()?null:SurfaceApproach.restingFloor(e,c.centre().add(0,.1,0));
     }
     /** Whether {@code e} already stands on a dry, clear, unoccupied beside-nest overflow spot for {@code nest}, off the way in. */
     public static boolean onOverflowSpot(YukkuriEntity e, CareBlockEntity nest) {
@@ -157,25 +157,24 @@ public final class FamilyNest {
     public static Vec3 restPosition(YukkuriEntity e,BlockPos bed){
         var c=care(e);if(c!=null&&c.getBlockPos().equals(bed))return restPosition(e,c);
         var home=e.habitat().shelter();
-        return home!=null&&bed.equals(home.bed(e.getUUID()))?Vec3.atBottomCenterOf(bed).add(home.restOffset(e.getUUID())):Vec3.atBottomCenterOf(bed);
+        return home!=null&&home.kind()==ShelterBlock.Kind.BURROW&&bed.equals(home.bed(e.getUUID()))?e.life().bedSpot(bed,null):Vec3.atBottomCenterOf(bed);
     }
-    /** What a walk inside the hollow of this body's bed keeps off: its rim, or the edge of one that has none. */
+    /** The body's shared bed without a doorway while it is in it and {@code to} lies there too: no block route leads on, its walk goes step by
+     *  step round those who lie there. Null otherwise. */
+    public static BlockPos stepsIn(YukkuriEntity e,Vec3 to){
+        var bed=occupiedBed(e);
+        if(bed==null||!shared(e,bed)||NestDoorway.bed(e,bed)!=null)return null;
+        var hollow=BedContainer.of(e,bed);
+        return Occupancy.of(e,hollow).entered()&&Occupancy.at(hollow,to,e.getBbWidth(),true)==Occupancy.INSIDE_SUPPORTED?bed:null;
+    }
+    /** What a walk in this body's bed keeps off: its rim, or the edge of one that has none. Who is not wholly on bedding that lies on the
+     *  ground may step round outside it; off an aerie it would fall. */
     public static List<Detour.Box> rim(YukkuriEntity e,BlockPos bed){
         var walled=NestDoorway.bed(e,bed);
         if(walled!=null)return NestDoorway.rim(e,walled);
-        var hollow=BedContainer.of(e,bed);
-        return hollow==null?List.of():hollow.edge();
-    }
-    /** Another place in the bed this body shares, planned round those in it now ({@link NestResting#reseat}); false when there is none. */
-    public static boolean reseat(YukkuriEntity e,BlockPos bed,NestLayout.Fit fit){
-        if(!shared(e,bed))return false;
-        var c=care(e);
-        return c!=null?c.reseat(e,fit):e.habitat().shelter().reseat(e,fit);
-    }
-    /** One asleep in the hollow of its shared bed, off its own place, has its place there from now on. */
-    public static void lieDown(YukkuriEntity e){
-        var bed=e.life().homeStand();
-        if(bed!=null&&shared(e,bed)&&bedOccupancy(e,bed)==Occupancy.INSIDE_SUPPORTED&&!atPlace(e,bed))reseat(e,bed,NestLayout.Fit.HERE);
+        var hollow=BedContainer.of(e,bed);var c=care(e);
+        boolean kept=hollow!=null&&(c!=null&&c.canopyNest()||Occupancy.of(e,hollow)==Occupancy.INSIDE_SUPPORTED);
+        return kept?hollow.edge():List.of();
     }
     /** Feet fully inside the assigned large bed, not on its rim or entrance shoulders (one rule for every nest arrival). */
     public static boolean onLargeFloor(YukkuriEntity e){
@@ -297,21 +296,14 @@ public final class FamilyNest {
                 if (join && shared.canClaim(e) && e.life().assignHome(mate.life().home())) c = shared;
             }
         }
-        // An overflow resident already asleep beside its large nest skips per-tick floor re-claims until it wakes.
-        if(c!=null&&(!e.life().isSleeping()||c.hasRestingPlace(e.getUUID()))){
-            var result=c.claim(e.getUUID());
-            if(result==CareBlockEntity.Claim.REFUSED){
-                // claim() may already have turned a grown child out and given it a new bed; only an address still on this nest is released here.
-                var address=e.life().home();
-                if(address==null||address.pos().equals(c.getBlockPos())){
-                    GameplayLog.event(e,"home","nest no longer fits stage/body old={} stage={}",c.getBlockPos(),e.family().stage());
-                    e.life().releaseHome();
-                }
-                c=null;
-            } else if(result==CareBlockEntity.Claim.NO_SPACE_TONIGHT){
-                // The address is kept: the overflow body sleeps beside the nest tonight (PredatorLife.needsRoost), not evicted.
-                GameplayLog.limited(e,"home","nest_overflow_tonight",200,"nest keeps address, no slot tonight nest={}",c.getBlockPos());
+        if(c!=null&&!c.claim(e)){
+            // claim() may already have turned a grown child out and given it a new bed; only an address still on this nest is released here.
+            var address=e.life().home();
+            if(address==null||address.pos().equals(c.getBlockPos())){
+                GameplayLog.event(e,"home","nest no longer fits stage/body old={} stage={}",c.getBlockPos(),e.family().stage());
+                e.life().releaseHome();
             }
+            c=null;
         }
         // The design's rain claim (a body on the aerie is not rained on: the nest block itself tops its column) checked against
         // the real isRainingAt/rainOnBody of a body actually on its bed, not one sheltering beneath the platform.
@@ -341,7 +333,7 @@ public final class FamilyNest {
                     SurfaceApproach.face(e,yaw);
                     var aerie=c;
                     if(aerie!=null&&aerie.canopyNest())GameplayLog.limited(e,"home","aerie_sleep_facing",400,
-                            "aerie sleep facing seat={} yaw={} front={} nest={}",() -> new Object[]{aerie.restOffset(e.getUUID()),yaw,front,aerie.getBlockPos()});
+                            "aerie sleep facing seat={} yaw={} front={} nest={}",() -> new Object[]{e.position().subtract(centre),yaw,front,aerie.getBlockPos()});
                 }
             }
         }

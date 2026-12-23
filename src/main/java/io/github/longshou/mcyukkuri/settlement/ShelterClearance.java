@@ -81,7 +81,7 @@ final class ShelterClearance {
             var bed = home.bed(id);
             if (bed != null) {
                 var atBed = body.move(Vec3.atBottomCenterOf(bed).subtract(entry));
-                if (build.crowds(atBed) || build.crowds(atBed.move(home.restOffset(id)))) return true;
+                if (build.crowds(atBed)) return true;
             }
         }
         return false;
@@ -93,7 +93,7 @@ final class ShelterClearance {
             var resident = level.getEntity(id);
             var body = standingBox(resident, origin);
             double width = body.getXsize();
-            var rest = SurfaceApproach.top(level, resident, width, origin.add(nest.restOffset(id)));
+            var rest = SurfaceApproach.top(level, resident, width, origin.add(0, .1, 0));
             if (rest != null && (build.takes(BlockPos.containing(rest)) || build.crowds(body.move(rest.subtract(origin))))) return true;
             if (nest.bed() == NestResting.LEDGE) {
                 if (NestDoorway.openSide(nest.getBlockPos(),

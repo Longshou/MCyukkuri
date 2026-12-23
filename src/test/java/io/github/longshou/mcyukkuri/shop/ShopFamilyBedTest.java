@@ -33,7 +33,7 @@ class ShopFamilyBedTest {
     }
 
     private static ShopFamilyBed choose(int count, int stage, float width, double reach, int secondZ) {
-        var member = new ShopFamilyBed.Member(stage, new NestLayout.Place(0, 0, width, reach));
+        var member = new ShopFamilyBed.Member(stage, new NestLayout.Place(0, 0, width, reach, stage == 2));
         return choose(Collections.nCopies(count, member), secondZ);
     }
 
@@ -48,14 +48,14 @@ class ShopFamilyBedTest {
 
     @Test void choosesTheSmallestSupportedArrangement() {
         assertEquals(ShopFamilyBed.CUSHION, choose(3, 0, .16f, .1373, 1));
-        assertEquals(ShopFamilyBed.WOVEN, choose(2, 1, .46f, .40, 1));
+        assertEquals(ShopFamilyBed.WOVEN, choose(2, 1, .54f, .46, 1));
         assertEquals(ShopFamilyBed.ADJACENT, choose(2, 1, .64f, .549, 1));
         assertNull(choose(2, 1, .64f, .549, 0)); // Centres one block apart cannot clear both ribbons.
     }
 
     @Test void aDelayedJuvenileKeepsItsAdjacentCushionUntilReleased() {
         var parents = ShopLitter.template(new UUID(0, 1), 1);
-        var juvenile = new ShopFamilyBed.Member(1, new NestLayout.Place(0, 0, .64f, .549));
+        var juvenile = new ShopFamilyBed.Member(1, new NestLayout.Place(0, 0, .64f, .549, false));
         var siblings = List.of(juvenile, juvenile);
         assertEquals(ShopFamilyBed.CUSHION, choose(List.of(juvenile), 1));
         for (int live = 0; live <= siblings.size(); live++) {

@@ -136,8 +136,7 @@ public final class NestDoorway {
     }
 
     private static boolean over(YukkuriEntity actor, CareBlockEntity bed, Vec3 point) {
-        var at = Occupancy.at(BedContainer.of(actor,bed.getBlockPos()),point,actor.getBbWidth(),true);
-        return at == Occupancy.INSIDE_SUPPORTED || at == Occupancy.PARTIAL;
+        return Occupancy.at(BedContainer.of(actor,bed.getBlockPos()),point,actor.getBbWidth(),true).entered();
     }
 
     public static CareBlockEntity at(YukkuriEntity actor, Vec3 point) {

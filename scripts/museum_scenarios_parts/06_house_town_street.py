@@ -3558,7 +3558,7 @@ add('pet_call_nest', 'town', '回窝去：挨了骂的垂头丧气面壁', '回�
         *own('nest_scold'), *own('nest_plain'), home('nest_scold', -5, -6), home('nest_plain', 5, -6)], env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=2260, commands=_nest_cmds, verify=_nest_check,
                expect=[r'\[command\][^\n]*started kind=NEST', r'\[command\][^\n]*nest reached', r'\[command\][^\n]*ended kind=NEST reason=deadline'],
-               forbid=[r'\[command\][^\n]*ended kind=NEST reason=(?:no_nest|bed_refused|unreachable|danger|need|unanswered|asleep|busy)']))
+               forbid=[r'\[command\][^\n]*ended kind=NEST reason=(?:no_nest|unreachable|danger|need|unanswered|asleep|busy)']))
 # ====================================================================================================== every wheel click gets an answer
 # `[interaction] ack action=<verb> latency=<ticks> ... escalated=<bool>` is the pet's "I heard you" beat; `[interaction] event <id> reason=...`
 # the refusal or praise it plays by its numbers; `[interrogation] answer latency=<ticks>` how long the stern question's answer took.

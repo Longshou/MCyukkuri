@@ -1312,8 +1312,10 @@ def _verify_family_night(window):
         u = _family_night_uuid(role)
         if not re.search(rf'\[home\][^\n]* uuid={u} [^\n]* assigned kind=care', window):
             return f'{role} never claimed the shared aerie as its home'
-        if re.search(rf'\[home\][^\n]* uuid={u} [^\n]* (?:nest_no_body_space|nest no longer fits|nest_overflow_tonight)\b', window):
-            return f'{role} overflowed or was refused the aerie it should fit in'
+        if re.search(rf'\[home\][^\n]* uuid={u} [^\n]* (?:nest_no_body_space|nest no longer fits)\b', window):
+            return f'{role} was refused the aerie it should fit in'
+        if re.search(rf'\[sleep\][^\n]* uuid={u} [^\n]* begin source=life occupancy=(?!INSIDE_SUPPORTED)', window):
+            return f'{role} slept beside the aerie it should fit in'
         if not re.search(rf'\[home\][^\n]* uuid={u} [^\n]* aerie rain check isRainingAt=false rainOnBody=false', window):
             return f'{role} was not confirmed dry (isRainingAt=false rainOnBody=false) once the rain started'
         if re.search(rf'\[sleep\][^\n]* uuid={u} [^\n]* woken by danger reason=environment', window):

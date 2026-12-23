@@ -20,6 +20,8 @@ public final class OccupancyMath {
 
     /** Classifies a footprint of radius {@code r} centred at plane point (x,z) with its feet at {@code y}. */
     public static Result classify(double x,double z,double y,double r,FloorShape floor,double floorY,double rimY,boolean supported){
+        // Under a nest in a tree is not in it.
+        if(y<floorY-FLOOR_SLACK)return Result.OUTSIDE;
         boolean centre=floor.contains(x,z);
         int inside=centre?1:0;
         boolean ring=false;

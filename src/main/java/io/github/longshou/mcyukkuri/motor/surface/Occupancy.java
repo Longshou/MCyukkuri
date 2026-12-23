@@ -10,6 +10,9 @@ import net.minecraft.world.phys.Vec3;
 public enum Occupancy {
     INSIDE_SUPPORTED, ON_RIM, PARTIAL, OUTSIDE;
 
+    /** At least part of the body is over the floor: it steps on from there and is not routed to the container any more. */
+    public boolean entered() { return this == INSIDE_SUPPORTED || this == PARTIAL; }
+
     /** Footprint radius per block of body width (the visible body is that wide: half of it each side), and a small margin (blocks). */
     public static final double FOOT=.5, MARGIN=.02;
 
@@ -40,7 +43,8 @@ public enum Occupancy {
         Vec3 p = c.toPlane(feet);
         return switch (OccupancyMath.classify(p.x, p.z, p.y, foot(bbWidth), c.floor(), c.floorY(), c.rimY(), supported)) {
             case INSIDE_SUPPORTED -> c instanceof BedContainer bed && !bed.spaceFits(p.x,p.z) ? PARTIAL : INSIDE_SUPPORTED;
-            case ON_RIM -> ON_RIM;
+            // Bedding on a flat floor has no rim to stand on.
+            case ON_RIM -> c instanceof BedContainer bed && bed.onFloor(p.y) ? PARTIAL : ON_RIM;
             case PARTIAL -> PARTIAL;
             case OUTSIDE -> OUTSIDE;
         };

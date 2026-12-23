@@ -446,9 +446,9 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     private boolean walkHome(long now) {
         var bed = body.life().homeStand();
         var rest = bed == null ? null : FamilyNest.restPosition(body, bed);
-        if (rest == null || now - homeFrom >= HOME_TICKS || !body.life().mayReturnToBed(bed)) return true;
+        if (rest == null || now - homeFrom >= HOME_TICKS) return true;
         if (body.distanceToSqr(rest) < .16) return true;
-        if (!body.life().walkToBed(bed, rest, .9) || SurfaceApproach.lastResult(body, rest) == SurfaceApproach.Result.BLOCKED) {
+        if (SurfaceApproach.walkResult(body, rest, null, .9) == SurfaceApproach.Result.BLOCKED) {
             GameplayLog.event(body, "kin", "huddle home unreachable parent={} nest={}", body.getId(), bed.toShortString());
             return true;
         }

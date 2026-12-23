@@ -42,7 +42,7 @@ enum ShopFamilyBed {
             var body = litter.get(i).body();
             var pad = pads.get(i);
             if (!pad.supports().test(i, body)) return false;
-            var centre = new NestLayout.Place(pad.x(), pad.z(), body.width(), body.reach());
+            var centre = new NestLayout.Place(pad.x(), pad.z(), body.width(), body.reach(), body.grown());
             if (places.stream().anyMatch(other -> centre.gap(other) < 2 * SurfaceApproach.ARRIVAL)) return false;
             places.add(centre);
         }

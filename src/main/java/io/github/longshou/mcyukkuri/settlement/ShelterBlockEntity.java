@@ -50,10 +50,7 @@ import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.headwear.HeadTop;
 import io.github.longshou.mcyukkuri.life.NestOccupancy;
 import io.github.longshou.mcyukkuri.life.NestResting;
-import io.github.longshou.mcyukkuri.life.NestLayout;
 import io.github.longshou.mcyukkuri.life.NestSupport;
-import io.github.longshou.mcyukkuri.life.SurfaceApproach;
-import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.house.SupplyPiles;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -75,32 +72,7 @@ public final class ShelterBlockEntity extends BlockEntity {
     /** Residents that have spent real bedding to make a small, personal nest in this natural burrow. */
     private final Set<UUID> privateNests=new LinkedHashSet<>();
     private final Set<BlockPos> largeBeds=new LinkedHashSet<>();
-    private final Map<UUID,NestLayout.Place> resting=new LinkedHashMap<>();
-    public Vec3 restOffset(UUID id){var p=resting.get(id);return p==null?Vec3.ZERO:new Vec3(p.x(),0,p.z());}
-    private NestResting.Bed hollow(BlockPos bed){return largeBed(bed)?NestResting.LARGE:NestResting.LEAF_BED;}
-    private Map<UUID,NestLayout.Place> placesAt(BlockPos bed){
-        var places=new LinkedHashMap<UUID,NestLayout.Place>();
-        resting.forEach((id,place)->{if(bed.equals(bed(id)))places.put(id,place);});
-        return places;
-    }
-    /** Plans the bed anew round a resident that nest-mates hold up on the way to its place; every one of them keeps a place. */
-    public boolean reseat(YukkuriEntity entity,NestLayout.Fit fit){
-        var at=bed(entity.getUUID());
-        if(at==null||!sharesBed(entity.getUUID()))return false;
-        var plan=NestResting.reseat(entity,hollow(at),restSpot(at),placesAt(at),y->BedContainer.of(y,this,at),fit,false);
-        if(plan==null)return false;
-        resting.putAll(plan);setChanged();
-        return true;
-    }
-    private boolean chooseResting(YukkuriEntity entity){
-        var at=bed(entity.getUUID());if(at==null)return false;
-        var peers=placesAt(at);
-        var container=BedContainer.of(entity,at);
-        if(container==null)return false;
-        var place=NestResting.choose(entity,hollow(at),peers,p->container.takesPlace(p.x(),p.z()),CareBlockEntity.expecting(entity));
-        if(place!=null && !place.equals(resting.put(entity.getUUID(),place)))setChanged();
-        return place!=null;
-    }
+    public NestResting.Bed hollow(BlockPos bed){return largeBed(bed)?NestResting.LARGE:NestResting.LEAF_BED;}
     private final Map<BlockPos,Integer> largeBedWork=new LinkedHashMap<>();
     private static final class NestProject {
         final List<ItemStack> materials=new ArrayList<>();
@@ -345,7 +317,7 @@ public final class ShelterBlockEntity extends BlockEntity {
         Integer slot=residents.get(entity.getUUID());if(slot==null)return;
         if(entity.family().partner()!=null&&residents.containsKey(entity.family().partner())){
             int mateSlot=residents.get(entity.family().partner());
-            if(mateSlot!=slot&&largeBeds.contains(beds().get(mateSlot))&&acceptsAt(mateSlot,entity)){
+            if(mateSlot!=slot&&entity.tickCount%20==0&&largeBeds.contains(beds().get(mateSlot))&&acceptsAt(mateSlot,entity)){
                 if(takeSlot(entity,mateSlot)){
                     slot=mateSlot;
                     GameplayLog.event(entity,"home","joined partner large nest bed={}",beds().get(mateSlot));
@@ -356,8 +328,8 @@ public final class ShelterBlockEntity extends BlockEntity {
         if(largeBed(entity.getUUID())&&NestOccupancy.stage(entity)!=1&&level instanceof ServerLevel server)
             for(UUID id:List.copyOf(residents.keySet()))if(!id.equals(entity.getUUID())&&slot.equals(residents.get(id))
                     &&server.getEntity(id) instanceof YukkuriEntity child&&NestOccupancy.stage(child)==1)enforceBedCapacity(child);
-        if(acceptsAt(slot,entity)&&chooseResting(entity))return;
-        if(!separate(entity)||!chooseResting(entity)){
+        if(acceptsAt(slot,entity))return;
+        if(!separate(entity)){
             GameplayLog.event(entity,"home","no separate bed fitting stage/body shelter={} oldBed={}",worldPosition,bed(entity.getUUID()));
             entity.habitat().release();
         }else GameplayLog.event(entity,"home","separate bed after growth shelter={} bed={}",worldPosition,bed(entity.getUUID()));
@@ -437,13 +409,12 @@ public final class ShelterBlockEntity extends BlockEntity {
         var id=entity.getUUID();
         var previous=residents.get(id);
         if(previous!=null && previous!=slot && entity.life().isSleeping())return false;
+        var bed=beds().get(slot);
+        if(!NestResting.fits(hollow(bed),residents.entrySet().stream().filter(entry->entry.getValue()==slot).map(Map.Entry::getKey),entity,
+                y->BedContainer.of(y,this,bed)))return false;
         residents.put(id,slot);
-        if(chooseResting(entity)){
-            if(previous!=null && previous!=slot && privateNests.remove(id))dropBedMaterials(beds().get(previous));
-            changed();return true;
-        }
-        if(previous==null)residents.remove(id);else residents.put(id,previous);
-        return false;
+        if(previous!=null && previous!=slot && privateNests.remove(id))dropBedMaterials(beds().get(previous));
+        changed();return true;
     }
 
     boolean related(UUID a, UUID b) {
@@ -546,7 +517,6 @@ public final class ShelterBlockEntity extends BlockEntity {
     }
     public void release(UUID id) {
         dropNestProject(id);
-        resting.remove(id);
         boolean removedPrivate=privateNests.remove(id);
         if(removedPrivate)dropBedMaterials(bed(id));
         boolean released=residents.remove(id)!=null;
@@ -1039,7 +1009,6 @@ public final class ShelterBlockEntity extends BlockEntity {
         return portions;
     }
     private void saveResidents(CompoundTag tag,HolderLookup.Provider registries) {
-        tag.put("RestingPlaces",NestResting.save(resting));
         tag.putLongArray("LargeBeds",largeBeds.stream().mapToLong(BlockPos::asLong).toArray());
         var largeWork=new ListTag();largeBedWork.forEach((pos,work)->{var entry=new CompoundTag();entry.putLong("Pos",pos.asLong());entry.putInt("Work",work);largeWork.add(entry);});tag.put("LargeBedWork",largeWork);
         ListTag residentsTag=new ListTag();residents.forEach((id,slot)->{var entry=new CompoundTag();entry.putUUID("Id",id);entry.putInt("Bed",slot);residentsTag.add(entry);});
@@ -1052,7 +1021,6 @@ public final class ShelterBlockEntity extends BlockEntity {
         });tag.put("NestProjects",projects);
     }
     private void loadResidents(CompoundTag tag,HolderLookup.Provider registries) {
-        NestResting.load(tag.getList("RestingPlaces",Tag.TAG_COMPOUND),resting);
         largeBeds.clear();for(long pos:tag.getLongArray("LargeBeds"))if(largeBeds.size()<16)largeBeds.add(BlockPos.of(pos));
         largeBedWork.clear();for(var raw:tag.getList("LargeBedWork",Tag.TAG_COMPOUND)){var entry=(CompoundTag)raw;if(largeBedWork.size()<16)largeBedWork.put(BlockPos.of(entry.getLong("Pos")),Math.clamp(entry.getInt("Work"),0,120));}
         residents.clear();for(Tag raw:tag.getList("Residents",Tag.TAG_COMPOUND)){var entry=(CompoundTag)raw;int slot=entry.getInt("Bed");if(entry.hasUUID("Id")&&slot>=0

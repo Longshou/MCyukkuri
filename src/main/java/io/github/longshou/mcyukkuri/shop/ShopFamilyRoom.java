@@ -1,9 +1,7 @@
 package io.github.longshou.mcyukkuri.shop;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.headwear.HeadTop;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
-import io.github.longshou.mcyukkuri.life.NestLayout;
 import io.github.longshou.mcyukkuri.life.NestOccupancy;
 import io.github.longshou.mcyukkuri.life.NestResting;
 import io.github.longshou.mcyukkuri.life.NestSupport;
@@ -67,7 +65,7 @@ final class ShopFamilyRoom extends PathNavigationRegion {
         if (shop.dock() == null || !(level.getBlockEntity(shop.dock()) instanceof Container barrel)) return List.of();
         var room = new ShopFamilyRoom(level, shop, anchor, barrel);
         var bodies = litter.stream().map(y -> new ShopFamilyBed.Member(NestOccupancy.stage(y),
-                new NestLayout.Place(0, 0, y.getBbWidth(), HeadTop.reach(y)))).toList();
+                NestResting.place(y, y.position()))).toList();
         var choice = ShopFamilyBed.choose(bodies, layout -> room.preview(layout, litter, basketPlaces, supply));
         if (choice == null) {
             GameplayLog.world(level, "shop", "action=family_bed result=refused reason=no_available_layout shop={} nest={} count={}",

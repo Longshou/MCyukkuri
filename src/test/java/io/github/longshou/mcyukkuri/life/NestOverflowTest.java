@@ -6,14 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NestOverflowTest {
-    @Test void overflowResidencyAppliesOnlyToOccupiedLargeNests() {
-        assertFalse(NestOverflow.allowsOverflowResidency(false, 0));
-        assertFalse(NestOverflow.allowsOverflowResidency(false, 1));
-        assertFalse(NestOverflow.allowsOverflowResidency(true, 0));
-        assertTrue(NestOverflow.allowsOverflowResidency(true, 1));
-        assertTrue(NestOverflow.allowsOverflowResidency(true, 3));
-    }
-
     @Test void overflowSpotRequiresClearanceOutsideRimAndWithinBesideReach() {
         // Adjacent cell centre beside a 2x2 nest at centre (1, 1) is (-0.5, 0.5): dx=-1.5, dz=-0.5.
         assertTrue(NestOverflow.isOverflowSpot(-1.5, 0, -0.5, 0.88, true));

@@ -48,6 +48,11 @@ class OccupancyMathTest {
         assertEquals(OccupancyMath.Result.OUTSIDE,classify(1.35,0,FLOOR_Y,BOWL,true));
     }
 
+    @Test void underneathANestInATreeIsOutside(){
+        assertEquals(OccupancyMath.Result.OUTSIDE,classify(0,0,FLOOR_Y-6,BOWL,true));
+        assertEquals(OccupancyMath.Result.INSIDE_SUPPORTED,classify(0,0,FLOOR_Y-.11,BOWL,true));
+    }
+
     @Test void footprintInTheRimRingIsOnTheRim(){
         assertEquals(OccupancyMath.Result.ON_RIM,classify(1.35,0,RIM_Y,BOWL,true));
     }
