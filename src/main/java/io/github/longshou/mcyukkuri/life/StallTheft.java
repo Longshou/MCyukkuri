@@ -8,6 +8,9 @@ import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.human.ProduceCrateBlock;
 import io.github.longshou.mcyukkuri.human.ProduceCrateBlockEntity;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
@@ -22,8 +25,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,18 +36,18 @@ import net.neoforged.neoforge.event.EventHooks;
 /** A street meal sought at an open crate, with the pull owned by the normal body driver. */
 public final class StallTheft implements MotorOwner {
     private static final MouthOccupancy.Purpose FOOD = MouthOccupancy.Purpose.STALL_FOOD;
-    private static final int SEARCH = 6, ROUTE_TICKS = 200;
-    // A failed visit releases the food goal. A scold keeps the stray away for an ordinary street-care interval.
-    private static final int FAILED_VISIT = 1200, SCOLDED_VISIT = 2400;
+    private static final int SEARCH = 6;
+    // It leaves the stalls alone for a while after a take; a scold keeps the stray away for an ordinary street-care interval.
+    private static final int TAKEN_REST = 1200, SCOLDED_REST = 2400;
     private static final int WATCH_TICKS = ClipMarkers.of(YukkuriAction.LOOK_AROUND.id()).length();
 
-    private record Pause(long until, LivingEntity watcher) {}
-
     private final YukkuriEntity body;
-    private final Map<BlockPos, Pause> pauses = new HashMap<>();
+    private final GoTo.Travel walk = new GoTo.Travel();
     private BlockPull.Stand stand;
     private Action pull;
-    private long routeUntil, watchUntil;
+    private long nextVisit, watchUntil;
+    /** It gave this crate up: the chooser refuses the errand on {@link #facts}. */
+    private boolean failed;
     private BlockPos refusedDrop;
 
     StallTheft(YukkuriEntity body) { this.body = body; }
@@ -63,24 +65,30 @@ public final class StallTheft implements MotorOwner {
                 && EventHooks.canEntityGrief(level(), body);
     }
 
-    /** A hungry street body with a crate it can see and stand at. Reads only, so the offer exists only when there is one. */
-    boolean wants() { return wantedStand() != null; }
-    BlockPull.Stand wantedStand() { return eligible() && mouth().freeForExternalWork() ? findStand() : null; }
-
-    private boolean paused(BlockPos pos) {
-        var pause = pauses.get(pos);
-        return pause != null && !(now() >= pause.until() && (pause.watcher() == null || !watching(pause.watcher())));
+    /** The crate a hungry street body can see and stand at. Reads only, so the offer exists only when there is one. */
+    BlockPos wantedCrate() {
+        var found = eligible() && mouth().freeForExternalWork() ? findStand() : null;
+        return found == null ? null : found.block();
     }
+    /** What giving up the crate at {@code pos} turns on: its own hunger, what lies in front, and who watches it. */
+    Object facts(BlockPos pos) {
+        var person = nearbyPerson();
+        return List.of(YukkuriLife.band(body.life().nutrition()),
+                level().getBlockEntity(pos) instanceof ProduceCrateBlockEntity crate ? crate.frontItem().getItem() : "gone",
+                person != null && watching(person) ? person.getUUID() : "unwatched");
+    }
+    boolean failed() { return failed; }
 
     private BlockPull.Stand findStand() {
         var person = nearbyPerson();
-        if (person != null && tooRisky(person)) return null;
+        if (now() < nextVisit || person != null && tooRisky(person)) return null;
         var origin = body.blockPosition();
         double best = Double.POSITIVE_INFINITY;
         BlockPull.Stand found = null;
         for (var pos : BlockPos.betweenClosed(origin.offset(-SEARCH, -1, -SEARCH), origin.offset(SEARCH, 1, SEARCH))) {
             double distance = body.distanceToSqr(pos.getCenter());
-            if (distance > SEARCH * SEARCH || distance >= best || paused(pos) || !available(pos)) continue;
+            if (distance > SEARCH * SEARCH || distance >= best || !available(pos)
+                    || body.drive().refused(new DriveMath.Key(YukkuriLife.DOMAIN, "stall", pos), facts(pos))) continue;
             var front = level().getBlockState(pos).getValue(ProduceCrateBlock.FACING);
             var candidate = BlockPull.stand(body, pos, EnumSet.complementOf(EnumSet.of(front)));
             if (candidate == null) continue;
@@ -95,10 +103,8 @@ public final class StallTheft implements MotorOwner {
         if (!eligible() || !mouth().freeForExternalWork()) return false;
         var found = findStand();
         if (found == null) return false;
-        pauses.values().removeIf(pause -> now() >= pause.until() && (pause.watcher() == null || !watching(pause.watcher())));
         stand = found;
         var person = nearbyPerson();
-        routeUntil = now() + ROUTE_TICKS;
         if (person != null) body.getLookControl().setLookAt(person, 30, 30);
         GameplayLog.event(body, "forage", "stall approach crate={} mode={} nutrition={}",
                 stand.block().toShortString(), cautious() ? "sneak" : "rush", body.life().nutrition());
@@ -113,30 +119,28 @@ public final class StallTheft implements MotorOwner {
         if (pull != null) {
             if (body.motor().current() == pull) return true;
             pull = null;
-            if (!carrying()) return decline("pull_failed", null);
+            if (!carrying()) return decline("pull_failed");
         }
         if (carrying()) return finishCarry();
-        if (now() >= routeUntil || !available(stand.block()) || !eligible()) return decline("visit_ended", null);
+        if (!available(stand.block()) || !eligible()) return false;
         // The crate approach starts from actual footing. A route from a falling spawn can finish its first node before landing.
         if (!body.onGround()) return true;
         var person = nearbyPerson();
-        if (person != null && tooRisky(person)) return decline("person_near", person);
+        if (person != null && tooRisky(person)) return decline("person_near");
         if (person != null && cautious() && watching(person)) {
             if (watchUntil == 0) watchUntil = now() + WATCH_TICKS;
-            if (now() >= watchUntil) return decline("watched", person);
+            if (now() >= watchUntil) return decline("watched");
+            walk.stop();
             SurfaceApproach.halt(body);
             body.getLookControl().setLookAt(person, 30, 30);
             return true;
         }
-        if (BlockPull.reaches(body, stand)) {
-            pull = BlockPull.action(stand, FOOD, (y, pos) -> validPull(pos),
-                    (level, pos) -> ((ProduceCrateBlockEntity) level.getBlockEntity(pos)).takeOne(), this::committed);
-            if (!body.motor().run(this, pull)) return decline("pull_refused", null);
-            return true;
-        }
-        if (SurfaceApproach.walkResult(body, stand.feet(), null, cautious() ? .7 : 1.2) == SurfaceApproach.Result.BLOCKED)
-            return decline("stand_blocked", null);
-        return true;
+        var way = walk.tick("stall_walk", body, stand.feet(), cautious() ? .7 : 1.2, () -> BlockPull.reaches(body, stand));
+        if (way == IntentRunner.Result.RUNNING) return true;
+        if (way != IntentRunner.Result.DONE) return decline("stand_blocked");
+        pull = BlockPull.action(stand, FOOD, (y, pos) -> validPull(pos),
+                (level, pos) -> ((ProduceCrateBlockEntity) level.getBlockEntity(pos)).takeOne(), this::committed);
+        return body.motor().run(this, pull) || decline("pull_refused");
     }
 
     private boolean validPull(BlockPos pos) {
@@ -157,7 +161,7 @@ public final class StallTheft implements MotorOwner {
         // The witness drives the thief off through the one shared expulsion helper; the item stays in its mouth.
         var keeper = HumanNpc.witnessedStallTake(body, pos, stand.contact());
         if (keeper != null) body.life().personality().relationshipChanged(keeper.getUUID(), -2, 8);
-        pauses.put(pos, new Pause(now() + (keeper == null ? FAILED_VISIT : SCOLDED_VISIT), null));
+        nextVisit = now() + (keeper == null ? TAKEN_REST : SCOLDED_REST);
         refusedDrop = null;
         GameplayLog.event(body, "forage", "stall pickup crate={} item={} count={} holder=mouth witness={}",
                 pos.toShortString(), item.getItem(), item.getCount(), keeper == null ? null : keeper.getUUID());
@@ -197,8 +201,8 @@ public final class StallTheft implements MotorOwner {
         return SocialDisposition.foodTheftDrive(body) < .65;
     }
 
-    private boolean decline(String reason, LivingEntity watcher) {
-        pauses.put(stand.block(), new Pause(now() + FAILED_VISIT, watcher));
+    private boolean decline(String reason) {
+        failed = true;
         GameplayLog.event(body, "forage", "stall gave_up crate={} reason={}", stand.block().toShortString(), reason);
         return false;
     }
@@ -213,9 +217,10 @@ public final class StallTheft implements MotorOwner {
     void stop() {
         if (stand == null) return;
         body.motor().cancel(this, "stall_visit_ended");
-        SurfaceApproach.stopWalking(body);
+        walk.stop();
         stand = null;
         pull = null;
+        failed = false;
         watchUntil = 0;
     }
 }

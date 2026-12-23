@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -14,6 +15,7 @@ import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.PoopBlockEntity;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -21,7 +23,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -46,15 +47,13 @@ public final class PitSlave {
     /** The existing distance to a heap. A stand can lean across the pit's one-block lip. */
     private static final double MEAL_REACH = .6;
     private static final double RETURN_DESIRE = 78, STAY_DESIRE = 70;
-    private static final int REFRESH_TICKS = 100, STAY_MOVE_TICKS = 160, RETRY_TICKS = 200, BEG_TICKS = 600;
+    private static final int REFRESH_TICKS = 100, STAY_MOVE_TICKS = 160, BEG_TICKS = 600;
     private final YukkuriEntity entity;
     private Phase phase = Phase.NONE;
     private List<BlockPos> cells = List.of();
-    private long cellsAt = Long.MIN_VALUE, retryAt, begAt, begUntil;
+    private long cellsAt = Long.MIN_VALUE, begAt, begUntil;
     private BlockPos destination;
     private Vec3 mealStand;
-    private BlockPos rejectedFrom;
-    private final Set<BlockPos> rejectedHeaps = new HashSet<>();
     private int ticks;
     private final GoTo.Travel walk = new GoTo.Travel(), stayWalk = new GoTo.Travel(), mealWalk = new GoTo.Travel();
     private BlockPos stayCell;
@@ -103,8 +102,7 @@ public final class PitSlave {
 
     /** Competing read-only offers: known pit/ground food, pleading when empty, returning when out, or staying inside. */
     public List<Desire> offers() {
-        long now = level().getGameTime();
-        if (!penned() || now < retryAt || !ready() || entity.settlement().duties().workPending()) return List.of();
+        if (!penned() || !ready() || entity.settlement().duties().workPending()) return List.of();
         var out = new ArrayList<Desire>(4);
         boolean inPit = inPit(entity.blockPosition());
         float nutrition = entity.life().nutrition();
@@ -139,8 +137,9 @@ public final class PitSlave {
         }
         if (!inPit) {
             var target = phase == Phase.RETURN && cells.contains(destination) ? destination : returnCell();
-            out.add(Desire.offer("pit", "return", target, RETURN_DESIRE, 0, Tier.ORDINARY,
-                    () -> List.of(entity.blockPosition(), target), () -> "return=" + target));
+            // Out here it stands where it is until the way opens, or it is hungrier than when the walk failed.
+            out.add(Desire.offer("pit", "return", target, RETURN_DESIRE, 0, Tier.ORDINARY, () -> List.of(entity.blockPosition(), target,
+                    walk.admits(entity, Vec3.atBottomCenterOf(target)), YukkuriLife.band(entity.life().nutrition())), () -> "return=" + target));
         } else {
             out.add(Desire.offer("pit", "stay", null, STAY_DESIRE, 0, Tier.ORDINARY,
                     () -> List.of(entity.blockPosition(), cells.size()), () -> "phase=" + phase));
@@ -149,7 +148,7 @@ public final class PitSlave {
     }
 
     public boolean begin(Chooser.Offer<Drive.Executor> offer) {
-        if (!penned() || level().getGameTime() < retryAt || !ready() || entity.settlement().duties().workPending()) return false;
+        if (!penned() || !ready() || entity.settlement().duties().workPending()) return false;
         String intent = offer.desire().intentId();
         ticks = 0;
         switch (intent) {
@@ -159,7 +158,6 @@ public final class PitSlave {
                 if (ground && entity.life().nutrition() >= BEG_BELOW) return false;
                 var choice = findMeal(ground ? groundHeaps() : cells, ground);
                 if (choice == null || !choice.cell().equals(offer.desire().target())) return false;
-                if (!entity.blockPosition().equals(rejectedFrom)) { rejectedFrom = entity.blockPosition(); rejectedHeaps.clear(); }
                 mode = intent; phase = Phase.EAT; destination = choice.cell(); mealStand = choice.stand(); mealWalk.stop();
                 return true;
             }
@@ -194,7 +192,7 @@ public final class PitSlave {
     }
 
     public boolean stillValid() {
-        if (!penned() || level().getGameTime() < retryAt || !ready() || entity.settlement().duties().workPending()) return false;
+        if (!penned() || !ready() || entity.settlement().duties().workPending()) return false;
         return switch (mode) {
             case "eat_pit", "eat_ground" -> destination != null && entity.life().nutrition() <= HUNGRY_AT && entity.life().canEat()
                     && level().getBlockEntity(destination) instanceof PoopBlockEntity current && current.count() > 0;
@@ -237,7 +235,6 @@ public final class PitSlave {
         var stand = Vec3.atBottomCenterOf(destination);
         var result = walk.tick("pit_return", entity, stand, 1.0, () -> entity.distanceToSqr(stand) < 1);
         if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) {
-            retryAt = level().getGameTime() + RETRY_TICKS;
             GameplayLog.limited(entity, "settlement", "pit_return_failed", 600, "pit slave return failed reason=no_path pit={} distance={}", () -> new Object[]{
                     destination, String.format("%.1f", Math.sqrt(destination.distSqr(entity.blockPosition())))});
             return ExecutorGate.Step.FAILED;
@@ -264,7 +261,9 @@ public final class PitSlave {
         if (!canReachHeap(entity.position(), heapCentre)) {
             var move = mealWalk.tick("pit_meal", entity, mealStand, 1.0, () -> canReachHeap(entity.position(), heapCentre));
             if (move == IntentRunner.Result.RUNNING || move == IntentRunner.Result.DONE) return ExecutorGate.Step.RUNNING;
-            refuseHeap(cell);
+            Performances.play(entity, "sad.pit_heap_unreachable", Facts.of(""));
+            GameplayLog.limited(entity, "settlement", "pit_heap_unreachable", 200,
+                    "pit slave contact blocked reason=no_reachable_stand heap={} nutrition={}", cell, entity.life().nutrition());
             SurfaceApproach.halt(entity);
             phase = Phase.NONE;
             return ExecutorGate.Step.FAILED;
@@ -288,9 +287,8 @@ public final class PitSlave {
         if (pool.isEmpty() || !entity.onGround()) return null;
         var here = entity.position();
         var skipped = new HashSet<BlockPos>();
-        if (entity.blockPosition().equals(rejectedFrom)) skipped.addAll(rejectedHeaps);
         for (int i = 0; i < 16; i++) {
-            var candidates = pool.stream().filter(cell -> !skipped.contains(cell)).toList();
+            var candidates = pool.stream().filter(cell -> !skipped.contains(cell) && !refused(cell, ground)).toList();
             if (candidates.isEmpty()) return null;
             var heap = Poops.richest(level(), candidates, here);
             if (heap == null) return null;
@@ -336,12 +334,9 @@ public final class PitSlave {
                         ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getType() == HitResult.Type.MISS;
     }
 
-    private void refuseHeap(BlockPos cell) {
-        if (rejectedHeaps.add(cell)) {
-            Performances.play(entity, "sad.pit_heap_unreachable", Facts.of(""));
-            GameplayLog.limited(entity, "settlement", "pit_heap_unreachable", 200,
-                    "pit slave contact blocked reason=no_reachable_stand heap={} nutrition={}", cell, entity.life().nutrition());
-        }
+    /** Whether it gave up the meal at this heap from the block it stands on: the next richest is looked at instead. */
+    private boolean refused(BlockPos cell, boolean ground) {
+        return entity.drive().refused(new DriveMath.Key("pit", ground ? "eat_ground" : "eat_pit", cell), List.of(entity.blockPosition(), cell));
     }
 
     private void stay() {

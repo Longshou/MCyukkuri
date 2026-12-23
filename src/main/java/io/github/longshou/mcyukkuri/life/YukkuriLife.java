@@ -72,6 +72,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
@@ -1462,7 +1463,7 @@ public final class YukkuriLife {
             return null;
         }
     }
-    private static int band(float meter) { return Math.round(meter / 5); }
+    public static int band(float meter) { return Math.round(meter / 5); }
 
     public boolean eligibleBase() {
         // A broken mind keeps no ordinary life: no errand to a bowl, a toilet or a bed (it stays where it stands until it dies).
@@ -1560,7 +1561,7 @@ public final class YukkuriLife {
             drinkWant(out, doing);
             if (!homeProvider().routineDue(this)) foodWants(out, doing);
         }
-        out.add(Desire.offer(DOMAIN, doing.id(), null, strength(doing), 0, Tier.ORDINARY,
+        out.add(Desire.offer(DOMAIN, doing.id(), doing == Want.RESUME ? null : entity.drive().held().key().target(), strength(doing), 0, Tier.ORDINARY,
                 () -> List.of(task, entity.blockPosition()), () -> "task=" + task));
         return out;
     }
@@ -1609,8 +1610,10 @@ public final class YukkuriLife {
     /** The same for a thing whose place it knows, that far aside as a share of its search reach. */
     private void wantAt(Vec3 place, List<Desire> out, Want want, String why, Object... facts) {
         want(out, want, why, facts);
-        out.add(out.removeLast().aside(Math.min(1, entity.position().distanceTo(place) / TravelRange.search(entity, 8))));
+        out.add(out.removeLast().aside(aside(place)));
     }
+
+    private double aside(Vec3 place) { return Math.min(1, entity.position().distanceTo(place) / TravelRange.search(entity, 8)); }
 
     /** How many blocks aside the thing of a want may lie and still take this body from the want it follows ({@code doing}, null while it follows
      *  none): the chooser's own rule read backwards, so nothing is looked for that would not be gone to. 0 when none can. */
@@ -1654,13 +1657,18 @@ public final class YukkuriLife {
         }
         if (entity.family().followsShelterLead()) return;
         if (!entity.forageTrip().provisioningFirst() && reachOf(Want.STALL, doing) > 0) {
-            var stand = stallTheft.wantedStand();
-            if (stand != null) wantAt(stand.feet(), out, Want.STALL, "stall", band(nutrition), stand.block(), stand.side());
+            var crate = stallTheft.wantedCrate();
+            if (crate != null) errand(out, Want.STALL, "stall", crate, () -> stallTheft.facts(crate));
         }
         if (reachOf(Want.GARBAGE, doing) > 0) {
             var bin = garbage.wantedTarget();
-            if (bin != null) wantAt(Vec3.atBottomCenterOf(bin.get(1)), out, Want.GARBAGE, "bin", band(nutrition), bin.get(0), bin.get(1));
+            if (bin != null) errand(out, Want.GARBAGE, "bin", bin, () -> garbage.facts(bin));
         }
+    }
+
+    /** An errand to the one thing at {@code at}: given up, it is refused apart from the others of its kind, for as long as {@code facts} hold. */
+    private void errand(List<Desire> out, Want want, String why, BlockPos at, Supplier<Object> facts) {
+        out.add(Desire.offer(DOMAIN, want.id(), at, strength(want), 0, Tier.ORDINARY, facts, () -> why).aside(aside(Vec3.atBottomCenterOf(at))));
     }
 
     private void collectWants(List<Desire> out) {
@@ -2266,7 +2274,7 @@ public final class YukkuriLife {
         if (walkingToToilet()) tickUrge();
         switch (task) {
             case GARBAGE -> { if (!garbage.tick()) stopGoal(); }
-            case STALL -> { if (!stallTheft.tick()) stopGoal(); }
+            case STALL -> { if (!stallTheft.tick()) { walkFailed = stallTheft.failed(); stopGoal(); } }
             case RAID -> { if (!denRaid.tick()) stopGoal(); }
             case CROP -> {
                 if (!Grazing.streetForager(entity) || !canEat() || !Grazing.cropAt(entity, targetBlock)) {

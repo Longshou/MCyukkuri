@@ -32,14 +32,10 @@ import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.social.Cannibalism;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Comparator;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
@@ -50,7 +46,6 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /** Real parent food reservation, mouth preparation and handoff. The owner retains the goal state. */
 final class FamilyFeeding {
-    private static final int RETRY_TICKS = 200, MAX_RETRIES = 64;
     /** How far off a parent goes for a portion, and brings one back to a newborn (blocks). */
     private static final int FOOD_REACH = 24;
     /** How long a parent chews a portion into mash (ticks). */
@@ -73,8 +68,8 @@ final class FamilyFeeding {
     private Vec3 searchStand;
     private final ItemContact.Stand itemStand = new ItemContact.Stand();
     private CareReleaseSite refusedIdleRelease;
-    /** Food-search failures are local to this route and do not change the parent's care decision. */
-    private final Map<UUID, Long> retryUntil = new HashMap<>();
+    /** The meal of this tick could not begin or ended because no food is in reach: the chooser refuses it on {@link #facts}. */
+    private boolean failed;
 
     FamilyFeeding(FamilyLife o) { this.o=o; }
 
@@ -113,29 +108,10 @@ final class FamilyFeeding {
     void save(CompoundTag tag) {
         tag.putInt("CareFoodTicks",careCarryTicks);
         tag.putInt("CareChewTicks",careChewTicks);
-        long now=o.level().getGameTime();
-        trimRetries(now);
-        var retries=new ListTag();
-        retryUntil.forEach((child, until) -> {
-            long remaining=until-now;
-            if(remaining<=0)return;
-            var entry=new CompoundTag();
-            entry.putUUID("Child",child);entry.putInt("Remaining",(int)Math.min(remaining,RETRY_TICKS));
-            retries.add(entry);
-        });
-        tag.put("CareRetry",retries);
     }
     void load(CompoundTag tag) {
         careCarryTicks=Math.clamp(tag.getInt("CareFoodTicks"),0,200);
         careChewTicks=Math.clamp(tag.getInt("CareChewTicks"),0,CHEW_TICKS);
-        retryUntil.clear();
-        long now=o.level().getGameTime();
-        for(var raw:tag.getList("CareRetry",Tag.TAG_COMPOUND)){
-            if(!(raw instanceof CompoundTag entry)||!entry.hasUUID("Child"))continue;
-            int remaining=Math.clamp(entry.getInt("Remaining"),0,RETRY_TICKS);
-            if(remaining>0)retryUntil.put(entry.getUUID("Child"),now+remaining);
-        }
-        trimRetries(now);
     }
 
     private boolean careContextReady() {
@@ -187,12 +163,25 @@ final class FamilyFeeding {
 
     YukkuriEntity hungriestOwnChild() {
         return o.level().getEntitiesOfClass(YukkuriEntity.class,o.entity().getBoundingBox().inflate(12),this::hungryOwnChild).stream()
-                .filter(child->!retryBlocked(child)&&!o.careDecisions().refused(child,CareDecisionLedger.Need.FEED))
+                .filter(child->!o.careDecisions().refused(child,CareDecisionLedger.Need.FEED))
                 .min(Comparator.comparingDouble((YukkuriEntity child)->child.life().nutrition()).thenComparingDouble(o.entity()::distanceToSqr)).orElse(null);
     }
 
     /** Read-only: whether {@link #startCare()} would begin caring for an own child right now. */
-    boolean canCare() { return careReady() && hungriestOwnChild() != null; }
+    boolean canCare() { return careReady() && canServe(hungriestOwnChild()); }
+
+    /** Her mouth is free for a portion, or the move food she carries has one for this child. */
+    private boolean canServe(YukkuriEntity child) {
+        return child != null && (canHoldCarePortion() || o.entity().habitat().hasMoveFoodFor(child));
+    }
+
+    /** What a meal that found no food turns on: whom it is for and how hungry it is, whether she knows of food, and the part of the
+     *  land she looked in. */
+    Object facts(boolean firstMeal) {
+        var child = firstMeal ? hungriestUnfedNewborn() : hungriestOwnChild();
+        var at = o.entity().blockPosition();
+        return child == null ? "none" : List.of(child.getUUID(), (int) child.life().nutrition() / 10, hasOpportunity(child), at.getX() >> 3, at.getZ() >> 3);
+    }
 
     /** Read-only: whether the young she would feed now is starving before her eyes or ears, and she has a meal for it. */
     boolean canFeedStarving() {
@@ -201,7 +190,7 @@ final class FamilyFeeding {
     }
 
     /** Read-only: whether {@link #startFirstMealCare()} would begin a newborn's first meal right now. */
-    boolean canFirstMealCare() { return firstMealReady() && hungriestUnfedNewborn() != null; }
+    boolean canFirstMealCare() { return firstMealReady() && canServe(hungriestUnfedNewborn()); }
 
     /** Read-only: that meal and food for it she knows of. While she knows of none, her own way to food may come first. */
     boolean firstMealAtHand() { return firstMealReady() && hasOpportunity(hungriestUnfedNewborn()); }
@@ -222,7 +211,7 @@ final class FamilyFeeding {
         return o.level().getEntitiesOfClass(YukkuriEntity.class, o.entity().getBoundingBox().inflate(FOOD_REACH),
                         child -> hungryOwnChild(child) && !child.childhood().firstMealDone()
                                 && (Senses.sees(o.entity(), child) || o.headcount().lying(child.getUUID()))).stream()
-                .filter(child -> !retryBlocked(child) && !o.careDecisions().refused(child, CareDecisionLedger.Need.FEED))
+                .filter(child -> !o.careDecisions().refused(child, CareDecisionLedger.Need.FEED))
                 .min(Comparator.comparingDouble((YukkuriEntity child) -> child.life().nutrition())
                         .thenComparingDouble(o.entity()::distanceToSqr)).orElse(null);
     }
@@ -283,21 +272,11 @@ final class FamilyFeeding {
         foodSource=null;foodStore=null;
         clearPlant();searchTicks=0;
         boolean ration=o.entity().habitat().hasMoveFoodFor(o.target());
-        if (!ration && !canHoldCarePortion()) {
-            // The peek cannot see that the mouth is taken and the move food is not receivable by this child: leave the fact
-            // so the offer lapses for a while instead of repeating every evaluation.
-            long now=o.level().getGameTime();
-            retryUntil.put(child.getUUID(),now+RETRY_TICKS);trimRetries(now);
-            o.target(null);return false;
-        }
         if(carrying().isEmpty()&&!ration)selectFoodSource();
         if (o.entity().getVariant().isPredator() && carrying().isEmpty() && preySource==null) { o.target(null); return false; }
         if(carrying().isEmpty()&&!ration&&!sourceChosen()&&FamilyProvision.home(o.entity())!=null
                 &&(o.entity().habitat().shelter()!=null||!FamilyProvision.canFetchOutside(o.entity()))){
-            // The peek cannot see that no food is reachable: leave the fact so the offer lapses for a while instead of repeating.
-            long now=o.level().getGameTime();
-            retryUntil.put(child.getUUID(),now+RETRY_TICKS);trimRetries(now);
-            o.target(null);return false;
+            failed=true;o.target(null);return false;
         }
         if(!acceptsCare(o.target())){clearPlant();o.target(null);return false;}
         if(carrying().isEmpty()&&ration){
@@ -421,7 +400,7 @@ final class FamilyFeeding {
     }
 
     private boolean hasOpportunity(YukkuriEntity child, boolean mouthAvailable) {
-        if(child==null||!hungryOwnChild(child)||retryBlocked(child))return false;
+        if(child==null||!hungryOwnChild(child))return false;
         if(o.task()==Task.FEED_CHILD&&o.target()==child&&careContinuationReady()
                 &&(!carrying().isEmpty()||foodSource!=null&&foodSource.isAlive()||foodStore!=null||plantSource!=null))return true;
         boolean ration=o.entity().habitat().hasMoveFoodFor(child);
@@ -610,11 +589,11 @@ final class FamilyFeeding {
         return false;
     }
     private void stopSearch(String reason) {
-        long now=o.level().getGameTime();
-        retryUntil.put(o.target().getUUID(),now+RETRY_TICKS);
-        trimRetries(now);
+        failed=true;
         endCare(reason);
     }
+    /** Whether this tick's meal found no food in reach; asked once. */
+    boolean takeFailed() { var was=failed;failed=false;return was; }
 
     /** The one held portion changes form in the mouth, then changes hands only on joint contact. */
     Serving serve(YukkuriEntity child) {
@@ -660,19 +639,5 @@ final class FamilyFeeding {
                 "feed interrupted child={} reason={} carrying={} ticks={}",
                 o.target()==null?null:o.target().getUUID(),reason,carrying(),o.taskTicks());
         o.stop();
-    }
-    private boolean retryBlocked(YukkuriEntity child) {
-        long now=o.level().getGameTime();
-        long until=retryUntil.getOrDefault(child.getUUID(),0L);
-        if(until<=now){retryUntil.remove(child.getUUID());return false;}
-        return true;
-    }
-    private void trimRetries(long now) {
-        retryUntil.entrySet().removeIf(entry->entry.getValue()<=now);
-        while(retryUntil.size()>MAX_RETRIES){
-            var oldest=retryUntil.entrySet().stream().min(Comparator.comparingLong(Map.Entry::getValue)).map(Map.Entry::getKey).orElse(null);
-            if(oldest==null)return;
-            retryUntil.remove(oldest);
-        }
     }
 }

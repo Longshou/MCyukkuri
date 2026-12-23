@@ -866,6 +866,7 @@ final class YukkuriGoals {
             return owner.family().offers();
         }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.family().begin(offer.desire()); }
+        @Override public boolean refusesWhenDeclined() { return owner.family().takeFailed(); }
         @Override public boolean stillValid() { return owner.family().canContinue(); }
         // A child in the mouth or mid-lift (not one riding a migration) is an indivisible stretch: the chooser may not evict it for a higher-scoring want
         // the way it could a never-started one (the same guard CareGoal keeps for its own in-contact work). Not while a
@@ -879,7 +880,7 @@ final class YukkuriGoals {
         @Override public Commitment commitment() {
             return owner.family().bound() || owner.family().awaited() ? Commitment.HARD : owner.family().active() ? Commitment.SOFT : Commitment.NONE;
         }
-        @Override public Step advance() { owner.family().tickGoal(); return Step.RUNNING; }
+        @Override public Step advance() { owner.family().tickGoal(); return owner.family().takeFailed() ? Step.FAILED : Step.RUNNING; }
         @Override public void end(String reason) { owner.family().stopGoal(); }
     }
     /**

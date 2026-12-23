@@ -12,11 +12,13 @@ import io.github.longshou.mcyukkuri.family.FamilyLife.Stage;
 import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
 import io.github.longshou.mcyukkuri.human.GarbageBinBlock;
 import io.github.longshou.mcyukkuri.human.GarbageBinBlockEntity;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.life.MealRoute;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.Toxins;
 import io.github.longshou.mcyukkuri.life.TravelRange;
+import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.Outcome;
@@ -29,7 +31,6 @@ import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -70,15 +71,15 @@ public final class GarbageSearch implements MotorOwner {
         }
     }
     private final YukkuriEntity body;
-    private final LinkedHashMap<BlockPos, Long> refused = new LinkedHashMap<>();
     private Point point;
-    /** The bin stand the clock's look found (a memory the offer is made from); {@code plan} only takes it. */
+    /** The bin stand the clock's look found (a memory the offer is made from), good while the bin has something for it; {@code plan} only takes it. */
     private Point sighted;
-    private long sightedUntil;
     private BlockPos refusedDrop;
     private Vec3 aim;
     private Phase phase;
     private long nextScan, nextTake, deadline;
+    /** It gave this bin up: the chooser refuses the errand on {@link #facts} once it ends, also when something else stops the retreat. */
+    private boolean failed;
     private int rams;
     private MealRoute braid;
     private Vec3 braidContact;
@@ -119,18 +120,19 @@ public final class GarbageSearch implements MotorOwner {
         return person == null || person.status != FamilyData.Status.DEAD && person.status != FamilyData.Status.REMOVED;
     }
 
-    /** Whether a bin stand is already known and it could go through it now. Reads only. */
-    public boolean wants() { return wantedTarget() != null; }
-    /** Bin and stand cell for refusal facts when a bin stand is already known and usable, else null. Reads only. */
-    public List<BlockPos> wantedTarget() {
-        return sighted != null && now() < sightedUntil && stillThere(sighted)
-                ? List.of(sighted.bin().getBlockPos(), sighted.stand()) : null;
+    /** The bin it could go through now when a stand at one is already known, else null. Reads only. */
+    public BlockPos wantedTarget() {
+        return sighted != null && stillThere(sighted) ? sighted.bin().getBlockPos() : null;
+    }
+    /** What giving up the bin at {@code pos} turns on: its own hunger, and how the bin lies and what is left in it. */
+    public Object facts(BlockPos pos) {
+        return level().getBlockEntity(pos) instanceof GarbageBinBlockEntity bin
+                ? List.of(YukkuriLife.band(body.life().nutrition()), bin.tipped(), bin.load()) : "gone";
     }
 
     /** The passive clock's look (YukkuriLife.tick): remember a bin stand it can walk to, so the errand is only offered once one is known. */
     public void look() {
-        if (sighted != null && now() >= sightedUntil) sighted = null;
-        if (body.tickCount % 10 != 0 || sighted != null || phase != null || now() < nextScan || now() < nextTake || !eligible()) return;
+        if (body.tickCount % 10 != 0 || phase != null || now() < nextScan || now() < nextTake || !eligible() || wantedTarget() != null) return;
         nextScan = now() + 80;
         var here = body.blockPosition();
         var options = new ArrayList<Point>();
@@ -141,13 +143,13 @@ public final class GarbageSearch implements MotorOwner {
                 for (var candidate : chunk.getBlockEntities().values()) {
                     if (!(candidate instanceof GarbageBinBlockEntity bin) || bin.isRemoved()) continue;
                     var pos = bin.getBlockPos();
-                    if (here.distSqr(pos) > RADIUS * RADIUS || refused.getOrDefault(pos, 0L) > now() || serving(bin) < 0) continue;
+                    if (here.distSqr(pos) > RADIUS * RADIUS || serving(bin) < 0
+                            || body.drive().refused(new DriveMath.Key(YukkuriLife.DOMAIN, "garbage", pos), facts(pos))) continue;
                     for (var point : points(bin)) if (allowedByFamily(point.stand()) && body.life().dryStand(point.stand())) options.add(point);
                 }
             }
         sighted = options.stream().sorted(Comparator.comparingDouble(p -> here.distSqr(p.stand()))).limit(4)
                 .filter(p -> SurfaceApproach.canApproach(body, p.approach())).findFirst().orElse(null);
-        sightedUntil = now() + 100;
     }
 
     /** Take the stand the look found and start for it; false when it has gone stale (the bin emptied, broken or refused meanwhile). */
@@ -164,8 +166,7 @@ public final class GarbageSearch implements MotorOwner {
     }
     /** The sighted bin is still there with something worth taking, and the body may go (the cheap part; the route was found by the look). */
     private boolean stillThere(Point found) {
-        return now() >= nextTake && eligible() && !found.bin().isRemoved() && refused.getOrDefault(found.bin().getBlockPos(), 0L) <= now()
-                && serving(found.bin()) >= 0;
+        return now() >= nextTake && eligible() && !found.bin().isRemoved() && serving(found.bin()) >= 0;
     }
     private boolean wants0(Point found) { return stillThere(found) && SurfaceApproach.canApproach(body, found.approach()); }
 
@@ -224,7 +225,7 @@ public final class GarbageSearch implements MotorOwner {
                 var move = walk();
                 if (move == SurfaceApproach.Result.MOVING || move == SurfaceApproach.Result.WAITING) return true;
             }
-            stop(); return false;
+            return false;
         }
         if (point == null) return false;
         var bin = point.bin();
@@ -240,7 +241,7 @@ public final class GarbageSearch implements MotorOwner {
         }
         if (rummaging()) {
             if (body.motor().current() == stroke) return true;
-            if (!(body.motor().last() instanceof Outcome.Done)) { decline("rummage_obstructed"); return false; }
+            if (!(body.motor().last() instanceof Outcome.Done)) return giveUp("rummage_obstructed");
             if (!body.habitat().carryingGarbage()) { stop(); return false; }
             travel.stop();
             phase = Phase.CARRY;
@@ -250,14 +251,14 @@ public final class GarbageSearch implements MotorOwner {
         if (!eligible() || !allowedByFamily(point.stand())) { stop(); return false; }
         if (active()) {
             if (body.motor().current() == stroke) return true;
-            if (!(body.motor().last() instanceof Outcome.Done)) { decline("ram_obstructed"); return false; }
+            if (!(body.motor().last() instanceof Outcome.Done)) return giveUp("ram_obstructed");
             if (phase == Phase.RAM_TIPPED && bin.tipped()) Performances.play(body, "fear.bin_tipped", Facts.of(""));
         }
         // Someone stood the bin up, or it fell meanwhile: work from where the bin now is.
         if (bin.tipped() != (point.fall() == null)) {
             var next = points(bin).stream().filter(p -> body.life().dryStand(p.stand()))
                     .min(Comparator.comparingDouble(p -> body.distanceToSqr(Vec3.atBottomCenterOf(p.stand())))).orElse(null);
-            if (next == null) { decline("bin_blocked"); return false; }
+            if (next == null) return giveUp("bin_blocked");
             walkTo(next, phase == Phase.RAM_TIPPED && bin.tipped() ? "knocked_over" : "bin_changed");
             return true;
         }
@@ -265,10 +266,10 @@ public final class GarbageSearch implements MotorOwner {
             var winner = level().getEntitiesOfClass(YukkuriEntity.class, new AABB(point.stand()).inflate(1),
                     y -> y != body && y.life().usingGarbage(pos) && y.distanceToSqr(aim) <= 1
                             && (y.distanceToSqr(aim) < body.distanceToSqr(aim) || y.distanceToSqr(aim) == body.distanceToSqr(aim) && y.getId() < body.getId()));
-            if (!winner.isEmpty()) { decline("other_at_mouth"); return false; }
+            if (!winner.isEmpty()) return giveUp("other_at_mouth");
             var move = walk();
             // Coming down off a fallen bin it hopped onto, the way is only planned again once it has landed.
-            if (move == SurfaceApproach.Result.BLOCKED && body.onGround()) { decline("no_route"); return false; }
+            if (move == SurfaceApproach.Result.BLOCKED && body.onGround()) return giveUp("no_route");
             if (move != SurfaceApproach.Result.ARRIVED) return true;
             SurfaceApproach.halt(body);
             float yaw = point.yaw();
@@ -314,12 +315,12 @@ public final class GarbageSearch implements MotorOwner {
             }
             return noseIn(bin);
         }
-        if (rams == RAMS) { decline("too_heavy"); return false; }
+        if (rams == RAMS) return giveUp("too_heavy");
         phase = Phase.RAM;
         stroke = new Shove(pos, fall.getOpposite(), RamContact.CLIP, "impact", "impact",
                 () -> present(bin) && !bin.tipped(),
                 travel -> { shove(bin, fall, travel); return true; });
-        if (!body.motor().run(this, stroke)) { decline("ram_refused"); return false; }
+        if (!body.motor().run(this, stroke)) return giveUp("ram_refused");
         return true;
     }
 
@@ -370,7 +371,7 @@ public final class GarbageSearch implements MotorOwner {
         stroke = new Shove(pos, facing, clip, "contact", "pull",
                 () -> present(bin) && bin.tipped() && bin.getBlockState().getValue(GarbageBinBlock.FACING) == facing,
                 travel -> take(bin, travel));
-        if (!body.motor().run(this, stroke)) { decline("rummage_refused"); return false; }
+        if (!body.motor().run(this, stroke)) return giveUp("rummage_refused");
         GameplayLog.event(body, "forage", "garbage nose_in point={} tail={}", pos, tail);
         return true;
     }
@@ -417,7 +418,7 @@ public final class GarbageSearch implements MotorOwner {
     }
 
     private void retreat(Vec3 from, String reason) {
-        remember(reason);
+        giveUp(reason);
         body.motor().cancel(this, "garbage_retreat");
         if (rummaging()) putDownScrap();
         Performances.play(body, "fear.garbage_retreat", Facts.of(""));
@@ -425,12 +426,10 @@ public final class GarbageSearch implements MotorOwner {
         phase = Phase.RETREAT; deadline = now() + 100;
         aim = body.status().reactions().threat().flight().destination(from, 5);
     }
-    private void decline(String reason) { remember(reason); stop(); }
-    private void remember(String reason) {
-        var pos = point.bin().getBlockPos();
-        if (refused.size() >= 16) refused.pollFirstEntry();
-        refused.put(pos, now() + 2400);
-        GameplayLog.event(body, "forage", "garbage gave_up point={} reason={} rams={} cooldown=2400", pos, reason, rams);
+    private boolean giveUp(String reason) {
+        failed = true;
+        GameplayLog.event(body, "forage", "garbage gave_up point={} reason={} rams={}", point.bin().getBlockPos(), reason, rams);
+        return false;
     }
     private SurfaceApproach.Result walk() {
         if (phase == Phase.RETREAT) return SurfaceApproach.retreatResult(body, aim, null, 1);
@@ -454,6 +453,8 @@ public final class GarbageSearch implements MotorOwner {
     }
     public void stop() {
         if (phase == null) return;
+        if (failed) body.drive().refuse(body.drive().held());
+        failed = false;
         body.motor().cancel(this, "garbage_ended");
         if (phase == Phase.CARRY || rummaging()) putDownScrap();
         travel.stop();

@@ -1732,7 +1732,7 @@ public final class FamilyLife {
         }
         if(emergencyForaging())return List.of();
         if(heard!=null&&heardBeckon(heard))return List.of(familyOffer("answer_call",74,"beckon"));
-        if(subadult() && feeding.canCare())return List.of(familyOffer("child_feed",70,"sibling_feed"));
+        if(subadult() && feeding.canCare())return List.of(mealOffer("child_feed",70,Tier.ORDINARY,"sibling_feed"));
         if(absence().canStart())return List.of(familyOffer("absence",78,"kin_overdue"));
         if(ordinaryLandFree(entity) && watch.canStart())return List.of(familyOffer("watch_home",72,"watch_home"));
         if(seekingFamilyHelp() && !familyTravelling() && closestParent()==null && closestFamilyHelp()!=null)
@@ -1775,15 +1775,14 @@ public final class FamilyLife {
         var offers=new ArrayList<Desire>();
         boolean firstMeal=feeding.canFirstMealCare();
         // With food at hand it is urgent: ahead of every ordinary errand, her own way to food included, and behind any danger.
-        if(feeding.firstMealAtHand())offers.add(Desire.offer("family","first_meal",null,FIRST_MEAL_URGENT,0,Tier.URGENT,()->entity.blockPosition(),()->"first_meal_at_hand"));
-        else if(firstMeal)offers.add(familyOffer("first_meal",88,"first_meal"));
+        if(feeding.firstMealAtHand())offers.add(mealOffer("first_meal",FIRST_MEAL_URGENT,Tier.URGENT,"first_meal_at_hand"));
+        else if(firstMeal)offers.add(mealOffer("first_meal",88,Tier.ORDINARY,"first_meal"));
         boolean land=ordinaryLandFree(entity);
         // Under way with the group, the march's carry owns only a dependent she knows needs carrying (not an unrelated lost-child search).
         if(land && searchDue())
             offers.add(familyOffer("land_search",80,entity.settlement().underway()?"migration_carry":"land_search"));
         // A merely hungry young waits for the parent's next pause; a starving one she can feed takes her from her errand, the march included.
-        if(feeding.canCare())offers.add(familyOffer("feed_child",68,"feed_child")
-                .as(!firstMeal&&feeding.canFeedStarving()?Tier.URGENT:Tier.ORDINARY));
+        if(feeding.canCare())offers.add(mealOffer("feed_child",68,!firstMeal&&feeding.canFeedStarving()?Tier.URGENT:Tier.ORDINARY,"feed_child"));
         if(land) {
             // A caring parent glances at its young: one that drifts to the band edge is called back before it is lost.
             if(tether.canWatch())offers.add(familyOffer("watch_child",50,"watch_child"));
@@ -1840,6 +1839,12 @@ public final class FamilyLife {
     private Desire familyOffer(String intentId,double desire,String why) {
         return Desire.offer("family",intentId,null,desire,0,Tier.ORDINARY,()->entity.blockPosition(),()->why);
     }
+    /** A young's meal: one that found no food in reach is not looked for again on the same facts. */
+    private Desire mealOffer(String intentId,double desire,Tier tier,String why) {
+        return Desire.offer("family",intentId,null,desire,0,tier,()->feeding.facts("first_meal".equals(intentId)),()->why);
+    }
+    /** Whether the family act of this tick failed on the facts its offer carried; asked once. */
+    public boolean takeFailed() { return feeding.takeFailed(); }
     /** Commits the one offer {@link #offers} chose: re-derives its target through the same pure finders used to peek
      *  it (same tick, so no staleness) and performs the exact mutation the deleted first-match chain used to. */
     public boolean begin(Desire offer) {
