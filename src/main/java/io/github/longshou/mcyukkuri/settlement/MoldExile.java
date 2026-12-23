@@ -76,6 +76,8 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private static final int WALK_LIMIT = 900;
     /** The gap at which a driver steps aside for the one it sent off. */
     private static final double ASIDE_GAP = 1;
+    /** The pace at which a harsh driver goes after one that already walks out: an adult's own is slower than an angry child's. */
+    private static final double CHASE = 1.5;
     /** Rings (blocks) round the home centre searched for a stand when the centre itself is held. */
     private static final int HOME_STAND_RINGS = 3;
 
@@ -820,7 +822,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         double spacing = (entity.getBbWidth() + subject.getBbWidth()) * .5 + .1;
         var stand = SurfaceApproach.beside(entity, subject, spacing, ContactGeometry.GRAB_HEIGHT, Double.POSITIVE_INFINITY,
                 at -> ContactGeometry.inMouthReach(entity, at, subject) && dryOutwardStep(subject, at) && SurfaceApproach.roomAt(entity, at, subject));
-        if (stand != null) SurfaceApproach.walkToContact(entity, stand, subject, 1);
+        if (stand != null) SurfaceApproach.walkToContact(entity, stand, subject, subject.moldExile().walksOut() ? CHASE : 1);
     }
 
     /** It has told the sick one to go and stands on its way out, in the doorway for one: it steps aside, and shoves it on once it has come by. */
