@@ -491,7 +491,7 @@ public final class YukkuriSocial implements MotorOwner {
         var reunion = regular ? entity.moldExile().reunionPeer() : null;
         if (reunion != null && contactReady(reunion)) offers.add(peerOffer("reunion", reunion, 54));
         for (var peer : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8), this::visiblePeer)) {
-            if (approachedBy(peer) && freeToAnswer(peer)) {
+            if (answers(peer)) {
                 offers.add(peerOffer("answer", peer, 72 + .17 * personality().friendliness()));
                 continue;
             }
@@ -1471,6 +1471,12 @@ public final class YukkuriSocial implements MotorOwner {
         return sender.task == Task.PEER && sender.target == entity && !sender.retreat && !"crowd".equals(sender.greetWhy)
                 && (!sender.greeted || sender.greetWhy != null && sender.greeting()
                         && lastContact.getOrDefault(peer.getUUID(), Long.MIN_VALUE) < sender.greetStart());
+    }
+    private boolean answers(YukkuriEntity peer) { return approachedBy(peer) && freeToAnswer(peer); }
+    /** Whether someone it sees is walking up to greet it and it is free to stop for that one. */
+    public boolean greetingComes() {
+        return !active() && availableForSocial() && !entity.level().getEntitiesOfClass(YukkuriEntity.class,
+                entity.getBoundingBox().inflate(8), peer -> peer.social().target == entity && answers(peer)).isEmpty();
     }
     private boolean freeToAnswer(YukkuriEntity from) {
         return !entity.level().isClientSide && entity.isAlive() && !entity.inert() && !entity.life().isSleeping() && !entity.isPanicking()

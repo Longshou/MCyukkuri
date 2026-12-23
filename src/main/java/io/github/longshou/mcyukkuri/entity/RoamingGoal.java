@@ -76,6 +76,8 @@ public final class RoamingGoal extends Goal {
     private long ringPauseUntil;
     /** What drew the stray to the ring was its envy (hungry and friendly), not its cockiness: it looks wistfully, it does not sneer. */
     private boolean browsingEnvy;
+    /** A stroll for company: it is over as soon as company comes up to greet the stroller. */
+    private boolean forCompany;
     private boolean active;
     private String result = "none";
     private Vec3 progressPosition;
@@ -112,7 +114,7 @@ public final class RoamingGoal extends Goal {
         return action == YukkuriAction.JOY_JUMP || action != null && action.sumoEnd();
     }
     private boolean outsideFoundShelter(BlockPos pos) { return ShelterBlock.foundInterior(animal.level(), pos) == null; }
-    /** The plain Goal only strolls, and not off from those it still has a line to say to. Concrete destinations compete through DestinationGoal. */
+    /** No stroll, plain or to a destination, goes off from those the body still has a line to say to. Concrete destinations compete through DestinationGoal. */
     @Override public boolean canUse() {
         return !active && animal.level().getGameTime() >= nextWalk && !animal.hasDelayedLine() && available();
     }
@@ -133,7 +135,7 @@ public final class RoamingGoal extends Goal {
         if (space != null) out.add(offer("growth", space, 42));
         var level = (ServerLevel)animal.level();
         long now = level.getGameTime();
-        if (now < nextWalk || animal.settlement().underway()) return out;
+        if (now < nextWalk || animal.settlement().underway() || animal.hasDelayedLine()) return out;
         var p = animal.life().personality();
         var origin = animal.blockPosition();
         var leash = animal.family().roamingLeash();
@@ -189,6 +191,7 @@ public final class RoamingGoal extends Goal {
         origin = animal.blockPosition().immutable();
         radius = TravelRange.stroll(animal);
         plaza = null; playground = null; browsing = false; ringPauseUntil = 0;
+        forCompany = purpose.equals("companion");
         elapsed = 0;
         // A dependent young strolls around its family anchor in its comfort band; a street draw never takes it away from kin.
         leash = animal.settlement().underway() ? null : animal.family().roamingLeash();
@@ -539,6 +542,7 @@ public final class RoamingGoal extends Goal {
         if (!active || !available() || !outsideFoundShelter(destination) || detour != null && !outsideFoundShelter(detour)
                 || elapsed >= 600) return false;
         if (!animal.family().allowsIdleWalk(Vec3.atBottomCenterOf(destination))) return false;
+        if (forCompany && animal.social().greetingComes()) return false;
         if (plaza != null && (!plazaReady() || !animal.level().isDay() || animal.level().isRaining())) return false;
         if (playground != null && (playground.isRemoved() || !animal.level().isDay() || animal.level().isRaining()
                 || animal.life().nutrition() < 40 || !PlayWant.wants(animal))) return false;
