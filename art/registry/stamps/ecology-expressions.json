@@ -40,7 +40,7 @@
       "art/source/remains/textures/reimu_wasa_deibu/": "bac1e8c9ea74c2df12799daf88cd04e8024e09afc13e842fb7977a81c35d6857",
       "art/source/remains/textures/remilia/": "9c066eb16c55d34130488bf3b8b743a8f5e6bc4592776c44e38e801b80291427",
       "scripts/": "fa5ddc98166bd2bcef1ea14cf0db451c61fccc65947483fe95e8720118f70913",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "e1b10e88f3466b1ed72ac94c15dc248b32169dd62d69a84469934554879120bd",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "8d451fdcfee786f7f6dbd4f9ebabe536c0f97d43b8a6e5003304a69c64b5ed68",
       "standards/yukkuri-library/expressions/": "049955b67018d4c48c1688e269c8f9fbbce7e883962e0a269734c6aff51c2187",
       "standards/yukkuri-library/expressions/derived/": "6934a0657ad12dbc4591fb9f4f0b64d2ded112b8fac08a4ee756393c6353e23c",
       "standards/yukkuri-library/expressions/parts/": "1f3ac05172f594c6aab6ac0524ba8a01438d9eb9edae8cade6e9a6288686321c",
@@ -210,7 +210,7 @@
       "art/source/standard-runtime/house_reimu/": "f57b4f43734d5e1cc62d9ea6531b2c45bd5dc8888a54c289f40504963db036dc",
       "art/source/standard-runtime/remilia/": "00b667c979b6e6bd14c8c63c6f4dca2ff3194c2c0c6281435b922819b5b8ef34",
       "scripts/": "fa5ddc98166bd2bcef1ea14cf0db451c61fccc65947483fe95e8720118f70913",
-      "src/main/resources/assets/": "aad6c27aee340a4dafb118e0fbcbc86a391abd0b77bd030e4ba2238985770408",
+      "src/main/resources/assets/": "2d83218e9f471a575fc11c345b1a35d7bcfe9eacd99e8435abd23e6b7b43a320",
       "standards/yukkuri-library/": "83292a53b29775ec5319a5cfaa4ec5b99d535caa67df9b03ae1ad91dd7dc8e25",
       "standards/yukkuri-library/assembled/alice/": "a3d0fa4ff61a4f985d749bf76db4e02e0a94efc1d3af341c2c9a70d4cb2a55ff",
       "standards/yukkuri-library/assembled/chen/": "fb102fc058a872e49e5fb6976443639969d5367a34dc3ceb6d26e2fcf2390627",
@@ -243,7 +243,7 @@
     "standards/yukkuri-library/expressions/parts": "8accbc48fd13"
   },
   "producers": {
-    "alice-appearance": "ed36eeba875979f5",
+    "alice-appearance": "f6c05ff60eec49cd",
     "placement-fit": "329b9d4b8a84b26f",
     "predator-assets": "d82f1cfa93a1639c",
     "rare-forms": "142995d86561125a",

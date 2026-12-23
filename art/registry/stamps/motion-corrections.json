@@ -91,7 +91,7 @@
   "inputs": {
     "files": {
       "art/source/motion-corrections/README.md": "f985fd66931be100eea07624640869a2f93c15e7",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "6cbc3eeb9d3a5fab3713f847872dc53c9b34f4e8",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "1792241d368d2c473e29e82aa1fc3a229afa9e8f",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "79cd86563971d12084fe05928934ab823684e1b2",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
@@ -167,7 +167,7 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "6cbc3eeb9d3a5fab3713f847872dc53c9b34f4e8",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "1792241d368d2c473e29e82aa1fc3a229afa9e8f",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "79cd86563971d12084fe05928934ab823684e1b2",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json": "b3ae9153896530a5d3bcfcb619f41045dce12009",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",

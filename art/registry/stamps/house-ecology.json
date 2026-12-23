@@ -11,7 +11,7 @@
       "art/source/house-ecology-presentation/README.md": "d79c6ced4484c8154757e15d51b1e99ae42bcae2",
       "art/source/house-ecology-presentation/recipe.json": "a3da8f86aec0a68dd2676cd95b5995a1ed2a7019",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "6cbc3eeb9d3a5fab3713f847872dc53c9b34f4e8",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "1792241d368d2c473e29e82aa1fc3a229afa9e8f",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
@@ -56,7 +56,7 @@
   },
   "listed": {},
   "producers": {
-    "alice-appearance": "ed36eeba875979f5",
+    "alice-appearance": "f6c05ff60eec49cd",
     "predator-assets": "d82f1cfa93a1639c",
     "rare-forms": "142995d86561125a",
     "subspecies": "18ab2ed7bee775eb"

@@ -32,7 +32,7 @@
       "art/source/standard-runtime/reimu/textures/": "c6d3b1836a90cf0855ff26350ba393be047a8ff5aaa99574f97270dd7108718b",
       "art/source/standard-runtime/remilia/": "7ae6896b33a3a1599cb4107431fa97c03c3841a6f56a440ace6a3c6caf38e0e9",
       "art/source/standard-runtime/remilia/textures/": "3dd1bd27123347136529206aadddd9bf1bb73aced3d1ebd16b87a44de266671d",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "ecfe3d7f3e2d52470568496764f63bf314ffc48a7c70d4d2b12a3432051e10e6",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "f177429a690f61f089798d7aee800a5834ab398a2b53858043476a3826f15526",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "69857dc89897e446c3891a923b0071a231e8649a00694116bb6b927169bc8d1e",
       "standards/yukkuri-library/ecology/body-wounds/": "f09b4d45568c0e160386f773c6a220554588e238ba505cb583b6c8534eead421"
     }
@@ -68,7 +68,7 @@
   "reads": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "6cbc3eeb9d3a5fab3713f847872dc53c9b34f4e8",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "1792241d368d2c473e29e82aa1fc3a229afa9e8f",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
@@ -116,7 +116,7 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_wounds": "341eee39af61"
   },
   "producers": {
-    "alice-appearance": "ed36eeba875979f5",
+    "alice-appearance": "f6c05ff60eec49cd",
     "predator-assets": "d82f1cfa93a1639c",
     "rare-forms": "142995d86561125a",
     "subspecies": "18ab2ed7bee775eb"

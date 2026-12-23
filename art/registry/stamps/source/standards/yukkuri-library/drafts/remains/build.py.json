@@ -14,7 +14,7 @@
   "inputs": {
     "buckets": {
       "art/source/placement-fit/swatches/": "e606a787502ac8ff9a5d15911478df8e789d770d03ad9f0c92f001942de5e7aa",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "e1b10e88f3466b1ed72ac94c15dc248b32169dd62d69a84469934554879120bd",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "8d451fdcfee786f7f6dbd4f9ebabe536c0f97d43b8a6e5003304a69c64b5ed68",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "8df8a6a0213af45a85c4c0b0198645354e0af22149b0f55e8b5225d857ab06a8",
       "standards/yukkuri-library/drafts/remains/": "bd69364bc3580b8745c55b4a3da64e69589e9a4c4bbadc3cba88c65c58a8f8d4",
       "standards/yukkuri-library/expressions/presets/": "b45080e2b9fc6ed3e15b7e11817a7e79338e3e1760720b1c42ae8626e2022302"
@@ -232,7 +232,7 @@
   },
   "listed": {},
   "producers": {
-    "alice-appearance": "ed36eeba875979f5",
+    "alice-appearance": "f6c05ff60eec49cd",
     "placement-fit": "329b9d4b8a84b26f",
     "predator-assets": "d82f1cfa93a1639c",
     "rare-forms": "142995d86561125a",
