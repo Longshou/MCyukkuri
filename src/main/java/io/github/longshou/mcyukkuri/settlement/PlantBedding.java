@@ -39,6 +39,14 @@ public final class PlantBedding {
     private boolean refused;
     /** The last {@link #find} gave up only because the shared per-tick search budget was spent; asking again later is fine. */
     public boolean refused(){return refused;}
+    /** Where this body looked and found nothing it could reach, and until when that look stands. */
+    private BlockPos barrenAt;
+    private long barrenUntil;
+    public void noteBarren(int ticks){barrenAt=entity.blockPosition();barrenUntil=entity.level().getGameTime()+ticks;}
+    /** It remembers looking in vain within {@code radius} of where it stands now, and it is not yet time to look again. */
+    public boolean barren(int radius){
+        return barrenAt!=null&&entity.level().getGameTime()<barrenUntil&&barrenAt.closerThan(entity.blockPosition(),radius);
+    }
     public boolean active(){return target!=null;}
     /** The plant block currently being approached or harvested, for logs; null without a target. */
     public BlockPos source(){return target==null?null:target.block();}
