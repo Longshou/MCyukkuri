@@ -1,5 +1,12 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
+import io.github.longshou.mcyukkuri.intent.Tier;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -40,6 +47,88 @@ class NeedDesireTest {
         assertTrue(NeedDesire.rest(10, false) > NeedDesire.rest(35, false));
         assertEquals(48, NeedDesire.rest(90, true), 1e-9);
         assertEquals(25, NeedDesire.rest(90, false), 1e-9);
+    }
+
+    /** No errand for food is ever stronger than the food it sees, so a body on its way to the food does not go back to the errand. */
+    @Test
+    void foodInSightOutweighsEveryErrandForFood() {
+        for (float n = 0; n <= 60; n += 1)
+            for (double errand : new double[] {NeedDesire.garbageErrand(n, 0), NeedDesire.stallErrand(n, 1, 0), NeedDesire.raidErrand(n, 1, 1),
+                    NeedDesire.cropErrand(n, 1), NeedDesire.begErrand(n, 1, 1), NeedDesire.graze(n, true, true)})
+                assertTrue(NeedDesire.meal(n) > errand, "nutrition " + n);
+    }
+
+    /** Which held wants an apple in sight ends, by hunger and by the way aside in blocks (reach 16). */
+    private static boolean leavesFor(float nutrition, double blocks, double held, Commitment commitment) {
+        return DriveMath.verdict(Tier.ORDINARY, NeedDesire.meal(nutrition), blocks / 16, Tier.ORDINARY, held, commitment) == DriveMath.Verdict.SWITCH;
+    }
+
+    @Test
+    void hungerDecidesHowFarABodyLeavesItsWayForFoodInSight() {
+        // A young walking home (42, soft): a little hungry it finishes the walk unless the food lies beside its way.
+        assertTrue(leavesFor(65, 2, 42, Commitment.SOFT));
+        assertFalse(leavesFor(65, 6, 42, Commitment.SOFT));
+        assertTrue(leavesFor(45, 8, 42, Commitment.SOFT));
+        assertTrue(leavesFor(20, 15, 42, Commitment.SOFT));
+        // A greeting under way between two (72 and more, by friendliness): the mildly hungry one finishes it, the starving one does not.
+        assertFalse(leavesFor(50, 2, 80, Commitment.NONE));
+        assertTrue(leavesFor(20, 2, 80, Commitment.NONE));
+        // An idle walk or a greeting nobody has answered yet holds no hungry body.
+        assertTrue(leavesFor(70, 10, 18, Commitment.NONE));
+        // A child in danger or a birth (95 and more) holds even a starving one.
+        assertFalse(leavesFor(5, 2, 95, Commitment.SOFT));
+    }
+
+    @Test
+    void aBodyNearItsLimitDoesNotLeaveTheWayToTheToiletForAnApple() {
+        for (float pressure = 90; pressure <= 100; pressure++) {
+            double walk = NeedDesire.relief(pressure);
+            for (float n = 15; n < LifeMeal.FULL; n++) assertFalse(leavesFor(n, 1, walk, Commitment.SOFT), "pressure " + pressure + " nutrition " + n);
+            // A starving one takes only what lies beside its way.
+            assertFalse(leavesFor(0, 3, walk, Commitment.SOFT), "pressure " + pressure);
+        }
+        // An urge that can wait lets the food come first.
+        assertTrue(leavesFor(30, 6, NeedDesire.relief(45), Commitment.SOFT));
+    }
+
+    /** What a body turns to on its way between its bed (at 0) and a full bowl: a block per evaluation, a portion gives 10, hunger and tiredness grow. */
+    private static List<String> evening(float nutrition, float energy, double here, double bowl) {
+        var offers = new ArrayList<Desire>();
+        var chooser = new Chooser<List<Desire>>(body -> List.copyOf(body), (domain, intent) -> 1, body -> Commitment.SOFT, body -> true, body -> false, null);
+        chooser.bind(List.of(offers));
+        var turns = new ArrayList<String>();
+        for (int step = 0; step < 200; step++) {
+            offers.clear();
+            offers.add(Desire.offer("life", "rest", null, NeedDesire.rest(energy, true), 0, Tier.ORDINARY, () -> "", () -> ""));
+            if (nutrition < LifeMeal.FULL) offers.add(Desire.offer("life", "meal", null, NeedDesire.meal(nutrition), 0, Tier.ORDINARY, () -> "", () -> "")
+                    .aside(Math.min(1, Math.abs(bowl - here) / 16)));
+            long now = step * 10L;
+            if (chooser.held() != null && chooser.shouldRelease(offers, now, 0, false) != null) chooser.released(offers);
+            if (chooser.held() == null && chooser.selected(offers, now, 0)) chooser.commit(offers, chooser.nextToStart(offers, now, 0));
+            var doing = chooser.held().key().intentId();
+            if (turns.isEmpty() || !turns.getLast().equals(doing)) turns.add(doing);
+            double to = doing.equals("meal") ? bowl : 0;
+            here += Math.clamp(to - here, -1, 1);
+            nutrition -= .1f;
+            energy -= .1f;
+            if (here != to) continue;
+            if (doing.equals("rest")) return turns;
+            nutrition += 10;
+            chooser.released(offers);
+        }
+        return turns;
+    }
+
+    @Test
+    void aTiredBodyDoesNotWanderBetweenBedAndBowl() {
+        for (float nutrition = 5; nutrition < 100; nutrition += 5)
+            for (float energy = 0; energy <= 80; energy += 5)
+                for (double bowl : new double[] {2, 6, 12})
+                    for (double start : new double[] {0.5, .5 * bowl, bowl}) {
+                        var turns = evening(nutrition, energy, start, bowl);
+                        assertEquals("rest", turns.getLast(), turns + " nutrition " + nutrition + " energy " + energy);
+                        assertTrue(turns.stream().filter("meal"::equals).count() <= 1, turns + " nutrition " + nutrition + " energy " + energy);
+                    }
     }
 
     @Test

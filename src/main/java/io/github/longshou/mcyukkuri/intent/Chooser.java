@@ -244,7 +244,7 @@ public final class Chooser<E> {
         Offer<E> best = ranked.isEmpty() ? null : ranked.getFirst();
         if (best == null || best.key().equals(key)) { beaten = 0; return; }
         Offer<E> liveHeld = find(ranked, key);
-        var verdict = DriveMath.verdict(best.tier(), best.score(), liveHeld == null ? Tier.ORDINARY : liveHeld.tier(),
+        var verdict = DriveMath.verdict(best.tier(), best.score(), best.desire().aside(), liveHeld == null ? Tier.ORDINARY : liveHeld.tier(),
                 liveHeld == null ? 0 : liveHeld.score(), commitmentCheck.apply(executor));
         switch (verdict) {
             case HOLD -> beaten = 0;

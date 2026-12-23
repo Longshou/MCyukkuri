@@ -544,7 +544,11 @@ final class YukkuriGoals {
         @Override public Commitment commitment() { return owner.life().commitment(); }
         @Override protected boolean interruptible() { return owner.life().interruptible(); }
         @Override public Step advance() { return owner.life().advance(); }
-        @Override public void end(String reason) { owner.life().stopGoal(); }
+        @Override public void end(String reason) {
+            owner.life().stopGoal();
+            // Given up for a stronger want, which may be its own: only a task that failed or ended by itself waits before the next plan.
+            if (reason.startsWith("drive_switch")) owner.life().replanNow();
+        }
     }
     private final class FoundShelterExecutor extends DriveGoal {
         FoundShelterExecutor() {
@@ -695,7 +699,6 @@ final class YukkuriGoals {
         @Override protected List<Desire> wants() { return owner.social().peerOffers(); }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.social().beginPeer(offer.desire()); }
         @Override public boolean stillValid() { return owner.social().peerTask() && owner.social().canContinue(); }
-        @Override public Commitment commitment() { return owner.social().greeting() ? Commitment.HARD : Commitment.NONE; }
         @Override protected boolean interruptible() { return !owner.social().greeting() || BehaviorContinuity.emergency(owner); }
         @Override public Step advance() { return owner.social().stepPeer(); }
         @Override public void end(String reason) { owner.social().endFromGoal(); }
@@ -874,7 +877,7 @@ final class YukkuriGoals {
         }
         @Override protected boolean interruptible() { return BehaviorContinuity.emergency(owner) || !owner.family().bound(); }
         @Override public Commitment commitment() {
-            return owner.family().bound() ? Commitment.HARD : owner.family().active() ? Commitment.SOFT : Commitment.NONE;
+            return owner.family().bound() || owner.family().awaited() ? Commitment.HARD : owner.family().active() ? Commitment.SOFT : Commitment.NONE;
         }
         @Override public Step advance() { owner.family().tickGoal(); return Step.RUNNING; }
         @Override public void end(String reason) { owner.family().stopGoal(); }

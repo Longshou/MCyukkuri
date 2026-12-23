@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.life.NeedDesire;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
+import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
@@ -33,7 +34,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.HungerFace;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -44,6 +44,7 @@ import io.github.longshou.mcyukkuri.rare.MyonLife;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
+import io.github.longshou.mcyukkuri.perception.VigilanceMath;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.VanillaGameEvent;
@@ -225,9 +226,8 @@ public final class ForageGoal extends DriveGoal {
         return "none";
     }
     /**
-     * The search is one state: a wander whose purpose is food. Food that shows up during it is acted on at once, not at
-     * the next life plan: a player holding food in sight is walked to (the hand feeds it), and loose food or a stocked
-     * bowl makes the life goal plan its meal this tick.
+     * The search is one state: a wander whose purpose is food. A player holding food in sight is walked to (the hand feeds it);
+     * food lying in sight takes the body through the chooser, as a stronger want at a known place.
      */
     private void abandonHolder(Player holder, long now, float nutrition, String why) {
         int selfControl = entity.life().personality().selfControl();
@@ -259,10 +259,6 @@ public final class ForageGoal extends DriveGoal {
                 stop();
                 return true;
             }
-            if (entity.life().canBegNearbyPlayer()) {
-                entity.life().replanNow();
-                return true;
-            }
             entity.getLookControl().setLookAt(holder, 20, 20);
             if (entity.distanceToSqr(holder) > 2.25) {
                 var near = holder;
@@ -291,25 +287,15 @@ public final class ForageGoal extends DriveGoal {
                     holder.getGameProfile().getName(), Math.round(entity.distanceTo(holder) * 10) / 10.0, nutrition);
             return true;
         }
-        if (elapsed % 10 == 3 && entity.life().canBegNearbyPlayer()) {
-            entity.life().replanNow();
-            return false;
-        }
-        // Food that only just fell counts too: it lies in its short drop delay, and the search would have turned away by the end of it.
-        var items = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(TravelRange.search(entity, 8)),
-                item -> item.isAlive() && (!item.hasPickUpDelay() || item.getAge() < 40) && entity.life().seeksFood(item.getItem()) && !entity.life().foodRejected(item));
-        var seen = items.stream().filter(item -> Senses.sees(entity, item, Cue.Need.FOOD))
-                .min(java.util.Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
-        if (seen != null) {
-            // Head for it: the meal takes over only after staying on offer a while, and walking on would turn our back on the food.
-            var at = seen.blockPosition();
-            if (entity.life().reachableAndBack(at) && entity.life().navigate(at, searchSpeed(), false)) searchSpot = at;
-            entity.life().replanNow();
-            GameplayLog.limited(entity, "forage", "item_food", 400, "search saw loose food item={} count={} handoff=life nutrition={}", () -> new Object[]{
-                        seen.getItem().getHoverName().getString(), items.size(), entity.life().nutrition()});
-        }
         return false;
     }
+    /** On a sweep walk the head goes from side to side: food beside the way is found only by looking there. */
+    private void lookAbout() {
+        double yaw = entity.bodyYaw() + VigilanceMath.sweepOffset(elapsed % LOOK, entity.life().personality().boldness(), 1);
+        var at = entity.getEyePosition().add(Vec3.directionFromRotation(0, (float) yaw).scale(8));
+        entity.getLookControl().setLookAt(at.x, at.y, at.z);
+    }
+    private static final int LOOK = ClipMarkers.of("look_around").length();
     /**
      * A starving village stray's far sweep legs head for people instead of random ground: a food holder past the reach of
      * {@link #attendFood}, else the village bell while its street spell runs. Within {@value #PULL_FROM} blocks of the aim the legs
@@ -402,6 +388,7 @@ public final class ForageGoal extends DriveGoal {
                 searchSpot = null;
                 entity.getNavigation().stop();
             }
+            if (searchSpot != null) lookAbout();
             // A sweep walk is walked to its end, not re-aimed every few blocks: a destination down the slope is then really
             // reached (re-aiming six blocks into every leg left a member circling a bare hill top until it starved).
             if (searchSpot == null || entity.getNavigation().isDone()) {
@@ -440,12 +427,6 @@ public final class ForageGoal extends DriveGoal {
                             reach, attempts, entity.life().nutrition(), tell);
                 }
             }
-            return;
-        }
-        if (elapsed % 10 == 3 && entity.life().looseMealWaits()) {
-            entity.life().replanNow();
-            GameplayLog.limited(entity, "forage", "item_food", 400, "grazing left for loose food handoff=life nutrition={}", () -> new Object[]{entity.life().nutrition()});
-            stop();
             return;
         }
         if (entity.distanceToSqr(Vec3.atBottomCenterOf(target)) < 1) {

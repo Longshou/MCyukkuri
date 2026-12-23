@@ -55,23 +55,88 @@ class DriveMathTest {
 
     @Test
     void ordinaryVerdictsPreserveCommitmentMargins() {
-        assertEquals(DriveMath.Verdict.SUSTAIN, DriveMath.verdict(Tier.ORDINARY, 120, Tier.ORDINARY, 100, Commitment.NONE));
-        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 119.9, Tier.ORDINARY, 100, Commitment.NONE));
-        assertEquals(DriveMath.Verdict.SUSTAIN, DriveMath.verdict(Tier.ORDINARY, 5, Tier.ORDINARY, 0, Commitment.NONE));
-        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 4.9, Tier.ORDINARY, 0, Commitment.NONE));
-        assertEquals(DriveMath.Verdict.SUSTAIN, DriveMath.verdict(Tier.ORDINARY, 205, Tier.ORDINARY, 100, Commitment.SOFT));
-        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 204.9, Tier.ORDINARY, 100, Commitment.SOFT));
-        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 1_000, Tier.ORDINARY, 100, Commitment.HARD));
+        assertEquals(DriveMath.Verdict.SUSTAIN, DriveMath.verdict(Tier.ORDINARY, 120, 1, Tier.ORDINARY, 100, Commitment.NONE));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 119.9, 1, Tier.ORDINARY, 100, Commitment.NONE));
+        assertEquals(DriveMath.Verdict.SUSTAIN, DriveMath.verdict(Tier.ORDINARY, 5, 1, Tier.ORDINARY, 0, Commitment.NONE));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 4.9, 1, Tier.ORDINARY, 0, Commitment.NONE));
+        assertEquals(DriveMath.Verdict.SUSTAIN, DriveMath.verdict(Tier.ORDINARY, 205, 1, Tier.ORDINARY, 100, Commitment.SOFT));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 204.9, 1, Tier.ORDINARY, 100, Commitment.SOFT));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 1_000, 1, Tier.ORDINARY, 100, Commitment.HARD));
+    }
+
+    @Test
+    void aThingAtAKnownPlaceIsHeldOffOnlyByACommitmentAndByHowFarAsideItLies() {
+        for (double aside : new double[] {0, .5, .99}) {
+            assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.ORDINARY, 60.1, aside, Tier.ORDINARY, 60, Commitment.NONE));
+            assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 60, aside, Tier.ORDINARY, 60, Commitment.NONE));
+            assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 100, aside, Tier.ORDINARY, 1, Commitment.HARD));
+            assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 100, aside, Tier.URGENT, 1, Commitment.NONE));
+        }
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.ORDINARY, 60, .25, Tier.ORDINARY, 40, Commitment.SOFT));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 60, .5, Tier.ORDINARY, 40, Commitment.SOFT));
+    }
+
+    /** One body walking on a line towards what it holds; the others stay where they lie. Reach 16, one evaluation per block walked. */
+    private static List<String> walked(StubExecutor body, List<Desire> things, double[] at, int steps) {
+        var c = chooser(body);
+        var taken = new java.util.ArrayList<String>();
+        double here = 0;
+        for (int step = 0; step < steps; step++) {
+            var offers = new java.util.ArrayList<Desire>();
+            for (int i = 0; i < at.length; i++) offers.add(things.get(i).aside(Math.min(1, Math.abs(at[i] - here) / 16)));
+            body.offers = offers;
+            long now = step * 10L;
+            if (c.held() != null && c.shouldRelease(body, now, 0, false) != null) c.released(body);
+            if (c.held() == null && c.selected(body, now, 0)) {
+                c.commit(body, c.nextToStart(body, now, 0));
+                taken.add(c.held().key().intentId());
+            }
+            for (int i = 0; i < at.length; i++) if (things.get(i).key().equals(c.held().key())) here += Math.clamp(at[i] - here, -1, 1);
+        }
+        return taken;
+    }
+
+    @Test
+    void twoThingsAboutAsFarAndAsStrongDoNotPullABodyToAndFro() {
+        for (var commitment : new Commitment[] {Commitment.NONE, Commitment.SOFT}) {
+            var body = new StubExecutor();
+            body.commitment = commitment;
+            var alike = List.of(offer("life", "left", null, 70, Tier.ORDINARY, "w"), offer("life", "right", null, 70, Tier.ORDINARY, "w"));
+            assertEquals(1, walked(body, alike, new double[] {-5, 5}, 20).size(), "alike under " + commitment);
+            var nearly = List.of(offer("life", "left", null, 70, Tier.ORDINARY, "w"), offer("life", "right", null, 71, Tier.ORDINARY, "w"));
+            assertEquals(List.of("right"), walked(body, nearly, new double[] {-5, 5.5}, 20), "nearly alike under " + commitment);
+        }
+    }
+
+    @Test
+    void aBodyTurnsOnceForTheStrongerThingInSightAndStaysWithIt() {
+        var body = new StubExecutor();
+        body.commitment = Commitment.SOFT;
+        var c = chooser(body);
+        var bin = offer("life", "garbage", null, 60, Tier.ORDINARY, "w");
+        body.offers = List.of(bin.aside(.5));
+        assertTrue(c.selected(body, 0, 0));
+        c.commit(body, c.nextToStart(body, 0, 0));
+        var apple = offer("life", "meal", null, 85, Tier.ORDINARY, "w");
+        body.offers = List.of(bin, apple.aside(0));
+        assertEquals("drive_switch:life:meal", c.shouldRelease(body, 10, 0, false));
+        c.released(body);
+        assertTrue(c.selected(body, 10, 0));
+        c.commit(body, c.nextToStart(body, 10, 0));
+        for (int i = 2; i < 40; i++) {
+            body.offers = List.of(bin.aside(0), apple);
+            assertNull(c.shouldRelease(body, i * 10L, 0, false), "evaluation " + i);
+        }
     }
 
     @Test
     void tieredUrgentAndControlPreemptImmediatelyWithoutSustain() {
-        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 1, Tier.ORDINARY, 100, Commitment.HARD));
-        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 1, Tier.ORDINARY, 100, Commitment.SOFT));
-        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.CONTROL, 1, Tier.URGENT, 100, Commitment.HARD));
-        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 100, Tier.URGENT, 1, Commitment.NONE));
-        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 95, Tier.URGENT, 70, Commitment.HARD));
-        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.URGENT, 95, Tier.URGENT, 95, Commitment.NONE));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 1, 1, Tier.ORDINARY, 100, Commitment.HARD));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 1, 1, Tier.ORDINARY, 100, Commitment.SOFT));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.CONTROL, 1, 1, Tier.URGENT, 100, Commitment.HARD));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 100, 1, Tier.URGENT, 1, Commitment.NONE));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 95, 1, Tier.URGENT, 70, Commitment.HARD));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.URGENT, 95, 1, Tier.URGENT, 95, Commitment.NONE));
     }
 
     @Test

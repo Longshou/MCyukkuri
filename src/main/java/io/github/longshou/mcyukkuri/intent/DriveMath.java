@@ -7,8 +7,9 @@ import java.util.Objects;
 
 /** The choosing rule without Minecraft types: {@code score = clamp(desire, 0, 100) * weight - cost}; offers rank by {@link Tier}, then
  *  score, then the incumbent on an exact tie, then stable key order for equal new choices; a more pressing class takes the body at once,
- *  an urgent offer beats a weaker urgent one at once, and an ordinary want yields once it has been beaten by the held commitment's margin on ten
- *  evaluations running, whichever others beat it, to the best one of the tenth. */
+ *  an urgent offer beats a weaker urgent one at once, a stronger want for a thing at a known place takes an ordinary one at once unless a
+ *  commitment holds it, the harder the farther aside the thing lies, and any other ordinary want takes it once the held one has been beaten by its
+ *  commitment's margin on ten evaluations running, whichever others beat it, to the best one of the tenth. */
 public final class DriveMath {
     public static final double SWITCH_FACTOR = 1.15, SWITCH_SLACK = 5, SOFT_FACTOR = 2, DESIRE_MAX = 100;
     /** Consecutive evaluations the held choice must be beaten by the margin (evaluations, not ticks); ticks between two evaluations. */
@@ -67,15 +68,18 @@ public final class DriveMath {
     /**
      * Whether {@code candidate} takes the body from the held choice. A more pressing class switches at once, whatever the commitment;
      * a less pressing one holds. Between two urgent (or control) offers the stronger switches at once, an exact tie keeps the incumbent.
-     * Between ordinary wants NONE needs {@code held * 1.15 + 5}, SOFT {@code * 2 + 5} on {@link #SUSTAIN_EVALUATIONS} evaluations
-     * running, and HARD holds. A held choice no longer offered is passed in as an ordinary 0.
+     * Between ordinary wants HARD holds. A thing at a known place ({@code aside} below 1, see {@link Desire#aside}) is no passing whim, and
+     * walking on may lose it: it switches at once when it is stronger than NONE, or than SOFT by {@code held * (1 + aside)}. Any other want
+     * needs {@code held * 1.15 + 5} against NONE and {@code * 2 + 5} against SOFT on {@link #SUSTAIN_EVALUATIONS} evaluations running.
+     * A held choice no longer offered is passed in as an ordinary 0.
      */
-    public static Verdict verdict(Tier candidateTier, double candidate, Tier heldTier, double held, Commitment commitment) {
+    public static Verdict verdict(Tier candidateTier, double candidate, double aside, Tier heldTier, double held, Commitment commitment) {
         if (candidateTier.ordinal() < heldTier.ordinal()) return Verdict.SWITCH;
         if (candidateTier.ordinal() > heldTier.ordinal()) return Verdict.HOLD;
         if (candidateTier != Tier.ORDINARY) return candidate > held ? Verdict.SWITCH : Verdict.HOLD;
         Commitment c = commitment == null ? Commitment.NONE : commitment;
         if (c == Commitment.HARD) return Verdict.HOLD;
+        if (aside < 1) return candidate > held * (c == Commitment.SOFT ? 1 + aside : 1) ? Verdict.SWITCH : Verdict.HOLD;
         double factor = c == Commitment.SOFT ? SOFT_FACTOR : SWITCH_FACTOR;
         return candidate >= held * factor + SWITCH_SLACK ? Verdict.SUSTAIN : Verdict.HOLD;
     }

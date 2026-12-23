@@ -473,11 +473,21 @@ public final class YukkuriSocial implements MotorOwner {
                 () -> "trust=" + personality().trust(peer.getUUID()));
     }
 
+    /** A greeting between two is worth as much to the one that gives it as to the one that answers: only a stronger want ends it. */
+    private double answerWant() { return 72 + .17 * personality().friendliness(); }
+
+    /** The greeting is spoken, or the other has already turned to it. */
+    private boolean greetedBack() {
+        return greeting() || target instanceof YukkuriEntity peer && peer.social().task == Task.ANSWER && peer.social().target == entity;
+    }
+
     /** No roll, peer writes, contact consumption or motion until this body's own executor wins. */
     public List<Desire> peerOffers() {
         if (peerTask()) {
             var held = entity.drive().held();
-            return canContinue() && held != null ? List.of(held.desire()) : List.of();
+            if (!canContinue() || held == null) return List.of();
+            return List.of(greetedBack() && held.desire().desire() < answerWant()
+                    ? peerOffer(held.desire().intentId(), (YukkuriEntity) target, answerWant()) : held.desire());
         }
         if (active() || !entity.childhood().canLearn() || !availableForSocial() || entity.isPassenger()) return List.of();
         var offers = new ArrayList<Desire>();
@@ -492,7 +502,7 @@ public final class YukkuriSocial implements MotorOwner {
         if (reunion != null && contactReady(reunion)) offers.add(peerOffer("reunion", reunion, 54));
         for (var peer : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8), this::visiblePeer)) {
             if (answers(peer)) {
-                offers.add(peerOffer("answer", peer, 72 + .17 * personality().friendliness()));
+                offers.add(peerOffer("answer", peer, answerWant()));
                 continue;
             }
             if (!regular || !contactReady(peer) || remembersQuarrelWith(peer) || SettlementSociety.avoids(entity, peer)) continue;

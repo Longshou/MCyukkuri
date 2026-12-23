@@ -303,6 +303,9 @@ final class LifeHome {
         return nearestCare(kind, requireFood, TravelRange.search(o.entity(), 8), kind == CareBlock.Kind.TOILET ? o.leadingToiletNeed() : null, knowledge);
     }
 
+    /** A bowl with food in it, by what the body believes. */
+    BlockPos nearestBowl(int radius) { return nearestCare(CareBlock.Kind.BOWL, true, radius, null, Knowledge.WORTH_A_LOOK); }
+
     BlockPos nearestToilet(ToiletNeeds.Kind need) {
         return nearestCare(CareBlock.Kind.TOILET, false, TravelRange.search(o.entity(), 8), need, Knowledge.WORTH_A_LOOK);
     }
@@ -390,12 +393,17 @@ final class LifeHome {
         return water.is(FluidTags.WATER) && (!FoundShelter.streetUser(o.entity()) || water.isSource());
     }
 
+    /** A known settlement pool extends the search for water to this many blocks. */
+    private static final int POOL_REACH = 32;
+
     BlockPos nearestDrink(boolean includeWaterers) { return nearestDrink(includeWaterers, Knowledge.WORTH_A_LOOK); }
 
     /** A waterer counts by belief; open water is geography and always a place to drink, except that a known one must be in sight. */
-    BlockPos nearestDrink(boolean includeWaterers, Knowledge knowledge) {
+    BlockPos nearestDrink(boolean includeWaterers, Knowledge knowledge) { return nearestDrink(includeWaterers, POOL_REACH, knowledge); }
+
+    BlockPos nearestDrink(boolean includeWaterers, int reach, Knowledge knowledge) {
         var here = o.entity().blockPosition();
-        int radius = TravelRange.search(o.entity(), 6);
+        int radius = Math.min(reach, TravelRange.search(o.entity(), 6));
         BlockPos best = includeWaterers ? nearestCare(CareBlock.Kind.WATERER, false, radius, null, knowledge) : null;
         double distance = best == null ? Double.POSITIVE_INFINITY : o.entity().distanceToSqr(Vec3.atCenterOf(best));
         for(var water:BlockPos.betweenClosed(here.offset(-radius,-2,-radius),here.offset(radius,1,radius))){
@@ -403,10 +411,10 @@ final class LifeHome {
             double d=o.entity().distanceToSqr(Vec3.atCenterOf(water));
             if(d<distance&&drinkStand(water)!=null&&inSight(water,knowledge)){best=water.immutable();distance=d;}
         }
-        // A known settlement pool extends the search to 32 blocks, under the same drinking rules.
+        // Under the same drinking rules.
         var site = SiteLife.of(o.entity());
         var water = site == null ? null : SiteLife.water(site, here);
-        if (water != null && water.distSqr(here) <= 32 * 32 && o.entity().distanceToSqr(Vec3.atCenterOf(water)) < distance
+        if (water != null && water.distSqr(here) <= reach * reach && o.entity().distanceToSqr(Vec3.atCenterOf(water)) < distance
                 && TravelRange.babyDestination(o.entity(), water) && o.level().hasChunkAt(water)
                 && drinkableWater(water) && drinkStand(water) != null && inSight(water, knowledge)) return water;
         return best;

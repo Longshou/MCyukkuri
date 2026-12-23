@@ -100,10 +100,11 @@ public final class Grazing {
     }
 
     /** Free street foragers use the same crop and bite as home claimants. No POI is needed for a real cultivated plot. */
-    public static BlockPos nearbyCrop(YukkuriEntity body) {
+    public static BlockPos nearbyCrop(YukkuriEntity body, int reach) {
         var here = body.blockPosition();
         var crops = new ArrayList<BlockPos>();
-        for (var at : BlockPos.betweenClosed(here.offset(-6, -1, -6), here.offset(6, 1, 6)))
+        int radius = Math.min(reach, 6);
+        for (var at : BlockPos.betweenClosed(here.offset(-radius, -1, -radius), here.offset(radius, 1, radius)))
             if (cropAt(body, at)) crops.add(at.immutable());
         return crops.stream().sorted(Comparator.comparingDouble(at -> body.distanceToSqr(Vec3.atBottomCenterOf(at))))
                 .limit(4).filter(at -> reachesCrop(body, at) || body.life().reachable(at, false)).findFirst().orElse(null);

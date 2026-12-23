@@ -296,6 +296,9 @@ public final class ExpeditionDrive extends DriveGoal {
     @Override public void end(String reason) {
         SurfaceApproach.stopWalking(body);
         route.stop();
+        // A member that leaves the walk to eat: the others notice, or do not.
+        if (reason.equals("drive_switch:life:meal"))
+            GameplayLog.event(body, "explore", "stops for food captain={} nutrition={}", captain(), body.life().nutrition());
         if (opening != null) finish("interrupted_call");
     }
 
@@ -744,12 +747,6 @@ public final class ExpeditionDrive extends DriveGoal {
     }
 
     @Override public Step advance() {
-        // On the way out food in sight stops a hungry member at once; the others notice, or do not.
-        if (seeking() && now() % DriveMath.EVALUATE_EVERY == 0 && body.life().looseMealOutranksWalk()) {
-            GameplayLog.event(body, "explore", "stops for food captain={} nutrition={}", captain(), body.life().nutrition());
-            body.life().replanNow();
-            return Step.DONE;
-        }
         stepBody();
         return active() && free() ? Step.RUNNING : Step.DONE;
     }

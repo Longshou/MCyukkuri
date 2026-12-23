@@ -16,7 +16,6 @@ import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
-import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -698,11 +697,6 @@ public final class SettlementLife {
         if (running.act()) return ExecutorGate.Step.DONE;
         if (marching()) return march.advance(group());
         var target = running.destination;
-        if (level().getGameTime() % DriveMath.EVALUATE_EVERY == 0 && entity.life().looseMealOutranksWalk()) {
-            GameplayLog.event(entity, "settlement", "walk left for loose food destination={} nutrition={}", target, entity.life().nutrition());
-            entity.life().replanNow();
-            return ExecutorGate.Step.DONE;
-        }
         var stand = Vec3.atBottomCenterOf(target);
         if (meeting() && entity.distanceToSqr(stand) <= 2.25) {
             travel.stop();

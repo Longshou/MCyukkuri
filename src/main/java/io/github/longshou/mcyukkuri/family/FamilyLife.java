@@ -141,7 +141,7 @@ public final class FamilyLife {
         // (an emergency) breaks it and a corpse's smell, a bed or a meal does not.
         if (courtship.finishingContact())
             return Desire.offer("family", held.intentId(), null, COURT_CLIMAX_DESIRE, 0, Tier.URGENT, () -> entity.blockPosition(), () -> "court_climax");
-        // Both sides chose to enter this meeting: each holds it by its own decision against lesser wants while yielding to feeding, search, home watch and danger.
+        // Both sides chose to enter this meeting: each holds it by its own decision against every ordinary want ({@link #awaited()}) while yielding to danger.
         if (courtship.inMeeting())
             return familyOffer(held.intentId(), COURT_MEETING_DESIRE, "court_meeting");
         return searchingFood() && !"first_meal".equals(held.intentId()) ? familyOffer(held.intentId(), 45, "feed_search") : held;
@@ -694,6 +694,11 @@ public final class FamilyLife {
     public boolean bound() {
         return laboring()||inBirthBeat()||launchInFlight()||carry.lifting()||glass.finishing()
                 ||comfortTicks>0||courtship.finishingContact();
+    }
+    /** Another waits for what it does now, its partner in a courtship or the parent whose call it answers: no ordinary want of its own takes it away. */
+    public boolean awaited() {
+        var held=entity.drive().held();
+        return courtship.inMeeting()||task==Task.SEARCH&&searchChild==null||held!=null&&held.key().intentId().equals("answer_call");
     }
     // ==== birth staging ====
     public String activity() {
