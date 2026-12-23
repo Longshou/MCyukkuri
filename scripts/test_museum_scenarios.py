@@ -3,7 +3,7 @@ import json
 import re
 import unittest
 
-from museum_scenarios import BY_ID, FEET, S, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _reunion_once, _uuid_text, _verify_carrion, _verify_tease_nip, _verify_tease_swat, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
+from museum_scenarios import BY_ID, FEET, S, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _reunion_once, _stopped_by_her_count, _uuid_text, _verify_carrion, _verify_tease_nip, _verify_tease_swat, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
 from museum_scenarios import _contest_apple, _contest_facing, _contest_impact_ticks, _puff_bout
 from smoke_fate import fates
 
@@ -712,6 +712,25 @@ class TeaseMovesStandApart(unittest.TestCase):
                                                               'body supine slide start cause=predator_swat attempts=9')
         error = _verify_tease_swat(self._lanes('pred_tease_swat', lane))
         self.assertIn('outside 1..5', error)
+
+
+class ShoreBirthDeparture(unittest.TestCase):
+    """She may set out for a newborn she has lost sight of only as far as the count that sends her back to look for it."""
+    _log = (f'[intent] marisa #1 uuid={PARENT} t=9 start id=set_out source=drive:aquatic\n'
+            f'[action] marisa #1 uuid={PARENT} t=9 start id=await owner=drive:aquatic\n'
+            f'[intent] marisa #1 uuid={PARENT} t=10 end id=set_out result=INTERRUPTED reasons=[]\n'
+            f'[intent] marisa #1 uuid={PARENT} t=11 start id=count_young source=drive:aquatic why=child=null basis=DEPARTURE\n')
+
+    def _stopped(self, log):
+        return _stopped_by_her_count(log, PARENT, re.search(r'start id=set_out\b', log))
+
+    def test_her_count_stops_her_where_she_stands(self):
+        self.assertTrue(self._stopped(self._log))
+
+    def test_a_departure_that_moves_or_goes_on_is_not_excused(self):
+        for broken in (self._log.replace('id=await', 'id=walk'), self._log.replace('INTERRUPTED', 'DONE'),
+                       self._log.replace('basis=DEPARTURE', 'basis=WATCH'), self._log.replace('count_young', 'roam')):
+            self.assertFalse(self._stopped(broken))
 
 
 class MarisaSumoSetup(unittest.TestCase):

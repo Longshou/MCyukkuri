@@ -1347,6 +1347,18 @@ def _boarding_other_parent(window, left, child, parents, newborns):
     return bool(attachments) and attachments[-1].start() < boarded and attachments[-1][1] == f'mount host={second[1]}'
 
 
+def _stopped_by_her_count(window, mother, departure):
+    """A newborn her companion memory has let go of no longer holds her ashore: the count before she casts off does (aquatic-marisa.md)."""
+    end = re.compile(rf'\[intent\][^\n]*uuid={mother} [^\n]* end id=set_out result=(\w+)').search(window, departure.end())
+    if 'id=set_out' not in departure[0] or end is None or end[1] != 'INTERRUPTED':
+        return False
+    stood = window[departure.end():end.start()]
+    if re.search(rf'\[action\][^\n]*uuid={mother} [^\n]* start id=(?!await\b|face\b)|uuid={mother} [^\n]* mount host=', stood):
+        return False
+    then = re.compile(rf'\[intent\][^\n]*uuid={mother} [^\n]* start id=(\S+)[^\n]*').search(window, end.end())
+    return then is not None and then[1] == 'count_young' and 'basis=DEPARTURE' in then[0]
+
+
 def shore_birth_result(window):
     """Every child is aquatic, born clear on land after the mother's exit, and survives."""
     problem = water_aftermath(window)
@@ -1404,7 +1416,8 @@ def shore_birth_result(window):
     if not re.search(rf'uuid={mother}[^\n]* set_out held reason=newborn_care', postpartum):
         return 'mother did not remain ashore for newborn care'
     for departure in re.finditer(rf'uuid={mother}[^\n]* start id=(?:set_out|resolve_own_hat)\b', postpartum):
-        if any(not re.search(rf'uuid={child}[^\n]* first toilet completed', postpartum[:departure.start()]) for child, _ in born):
+        if any(not re.search(rf'uuid={child}[^\n]* first toilet completed', postpartum[:departure.start()]) for child, _ in born) \
+                and not _stopped_by_her_count(postpartum, mother, departure):
             return 'mother tried to leave the newborn care phase for her boat'
         if 'id=resolve_own_hat' in departure[0]:
             for child, _ in born:
