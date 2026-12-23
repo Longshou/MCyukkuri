@@ -542,7 +542,7 @@ for _tick in range(120, 3000, 20):
     _rule_hold_cmds.append((_tick, f'data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'))
     # The owner keeps standing in front of it wherever it strolls, and it is rested for its next leisure every ten seconds: which
     # pastime it takes is its own roll (song, exercise or dance), so the song needs several turns to come up.
-    _rule_hold_cmds.append((_tick + 1, f'yukkuri scenario owner_at {_rule_pet} watch'))
+    _rule_hold_cmds.append((_tick + 1, f'yukkuri scenario owner_at {_rule_pet} near'))
     if _tick % 200 == 0:
         _rule_hold_cmds.append((_tick + 2, f'data modify entity {_rule_pet} YukkuriDailyLife.Cooldown set value 0'))
 _rule_hold_cmds.append((3150, 'yukkuri scenario tool_operator leave'))
@@ -1673,7 +1673,7 @@ for sid, title, description, traits, child_pos in (
     ('arc_lie', '孩子叫妈妈拆穿谎话', '面对母油，听它别过脸说不是自己的孩子，再看亲生孩子追来喊妈妈。', dict(intelligence=70, friendliness=20, attachment=30, self_control=45), '~3.5 ~ ~0.5'),
     ('arc_confess', '聪明的坦白求饶', '面对聪明又依恋主人的灵梦，等它走近鞠躬，请你饶过孩子。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-4.5'),
     ('arc_confess_pat', '坦白后摸摸孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，空手右键摸摸它背后的孩子，看灵梦把这当作原谅。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-3'),
-    ('arc_confess_hit', '坦白后训打孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，当着它的面训斥再弹打它背后的孩子，看灵梦在孩子和你之间怎么挣扎。', dict(intelligence=80, attachment=80, boldness=85), '~2.5 ~ ~-3'),
+    ('arc_confess_hit', '坦白后训打孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，当着它的面训斥再弹打它背后的孩子，看灵梦在孩子和你之间怎么挣扎。', dict(intelligence=80, attachment=80, boldness=85), '~4.5 ~ ~-5.5'),
     ('arc_naive', '带着孩子找主人炫耀', '面对灵梦，看它朝你走来，回头向自己的孩子笑，邀你一起油库里。', dict(intelligence=30), '~3.5 ~ ~0.5'),
     ('arc_boast', '炫耀小贝比酱求理解', '面对大胆自私、服从度低的灵梦：它没意识到自己犯错，会带着小贝比酱上前得意炫耀、请饲主油库里地理解并期待夸奖（不会顶嘴）。摸摸它会被当成夸奖而大喜，训斥或弹打则惊慌破碎老实认罚，不理它则疑惑失落退开。',
      dict(intelligence=60, friendliness=20, boldness=85, attachment=30, self_control=25), '~3.5 ~ ~0.5'),
@@ -1779,8 +1779,8 @@ for sid, title, description, traits, child_pos in (
         [box(-5, -1, -6, 14, -1, 7, 'minecraft:grass_block'), box(-5, 0, -6, 14, 3, 7, 'minecraft:air'),
          *props, *shed(0, 5), block(2, 0, 5, 'mcyukkuri:yukkuri_nest'),
          box(10, 0, 0, 14, 1, 4, 'minecraft:oak_planks'), box(11, 0, 1, 13, 1, 3, 'minecraft:air'),
-         # The confessing mother starts facing the owner and the child: she does not stroll off and lose it before the owner has seen it.
-         yk('reimu', 0, 0, 'pet', grade=2, lead=True, uuid=uid(sid, 'mother'), **({'yaw': 180} if confess else {}),
+         # Here the mother starts facing the owner and the child: she does not stroll off and lose it before the owner has seen it.
+         yk('reimu', 0, 0, 'pet', grade=2, lead=True, uuid=uid(sid, 'mother'), **({'yaw': 180} if sid == 'arc_confess_pat' else {}),
             extra='YukkuriMouth:{Purpose:"CARE",Items:[{id:"minecraft:apple",count:1}]}' if hide else '', **pair_ready(), **traits),
          yk('marisa', 12, 2, 'father', grade=1, uuid=uid(sid, 'father'), **pair_ready()),
          *own('pet'), *own('father'), f'yukkuri scenario bond {sel("pet")} {sel("father")}',
