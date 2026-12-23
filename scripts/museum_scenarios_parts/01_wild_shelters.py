@@ -459,14 +459,22 @@ def _collapse_scene():
 _collapse_scene()
 
 
+def _den_cell(dx, dz, spot='family'):
+    x, z = BY_ID['den'].spots[spot]
+    return f'{((x + dx) << 38) | (((z + dz) & 0x3ffffff) << 12) | FEET}L'
+
+
 add('den_barrier_predator', 'den', '会封洞的灵梦躲避捕食种', '会封洞的灵梦躲避捕食种',
     '会封洞的灵梦待在自己的洞里，备着 2 根洞口枝条，南面来了饥饿的蕾米莉亚。看它朝洞外望见后封洞，缓过惊惧后从枝缝往外看，看不见捕食种才拆开。',
     '约 1–2 分钟，可倍速', [
         box(-9, 0, -5, 9, 0, 14, 'minecraft:air', 'replace minecraft:short_grass'),
         yk('reimu', 0, -1, 'wise', label='会封洞的灵梦', yaw=0, boldness=20, self_control=100, skills=_seal_skill, lead=True, **pair_ready()),
-        yk('remilia', 0, 12, 'hunter', label='饥饿捕食种', nutrition=48, energy=95, boldness=80)],
-    # At home from the first tick on: a vagrant until the late commands, she walked out past the hunter to gather.
-    at_spawn=[home('wise', 0, -1), f'yukkuri scenario twigs {sel("wise")} 2'],
+        yk('remilia', 0, 12, 'hunter', label='饥饿捕食种', nutrition=48, energy=95, boldness=80),
+        block(-2, 0, -4, f'mcyukkuri:forage_pile{{Owner:{_den_cell(0, -1, "indep")},Approach:3,'
+                         'Items:[{Slot:0b,id:"minecraft:short_grass",count:12}]}')],
+    # At home from the first tick on, with food in: a vagrant, or one with an empty pile, walks out past the hunter to gather.
+    at_spawn=[home('wise', 0, -1), f'data merge block ~ ~ ~-1 {{Pile:{_den_cell(-2, -4, "indep")}}}',
+              f'yukkuri scenario twigs {sel("wise")} 2'],
     env=DAY, spot='indep', vantage=(4, 12),
     reads=[('读灵梦', f'yukkuri status {sel("wise")} raw'), ('读捕食种', f'yukkuri status {sel("hunter")} raw')],
     # Her fright eases long before the 4800-tick decay, which would not show the calm opening.

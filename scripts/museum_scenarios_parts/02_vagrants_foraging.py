@@ -624,11 +624,6 @@ add('stray_paper_young', 'forage', '流浪：亲油抽报纸先盖赤油，自�
 # whole capacity, so two residents fill it. The pile is a real forage pile the burrow adopts at its store cell. Lining and
 # branches are preset full: a resident that still wants bedding leaves the burrow to gather grass and its habitat errand holds
 # the body for hundreds of ticks, which keeps a scene that wants it at home (or free for its own drama) from ever catching it in.
-def _den_cell(dx, dz):
-    x, z = BY_ID['den'].spots['family']
-    return f'{((x + dx) << 38) | (((z + dz) & 0x3ffffff) << 12) | FEET}L'
-
-
 def _two_bed_burrow(stock):
     beds = f'{_den_cell(-1, -3)},{_den_cell(1, -3)}'
     lines = [block(0, 0, -1, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,Lining:4,Branches:3,NaturalBeds:[L;{beds}],'
