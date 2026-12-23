@@ -535,7 +535,7 @@ public final class DenSeal {
 
         /** Pure peek: whether the need that calls this resident out is why the mouth is, or can be, opened from inside. */
         boolean forToilet(ServerLevel level, ShelterBlockEntity home) {
-            return home != null && home.contains(y.blockPosition()) && (active() || canStart(level, home));
+            return home != null && home.holds(y) && (active() || canStart(level, home));
         }
 
         /** Pure peek: whether a heard caller outside waits to be let in (calm call vs reopening after danger passed). */

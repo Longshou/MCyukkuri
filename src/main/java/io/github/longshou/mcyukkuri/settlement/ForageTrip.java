@@ -706,7 +706,7 @@ public final class ForageTrip extends DriveGoal {
         // Back from the meadow: to the mouth first (the store is inside the hill), then in to the pile. The way in may lead
         // away from the mouth again: once begun it is walked to its end.
         if (!pileTravel.active()) {
-            if (!home.contains(entity.blockPosition()) && horizontal(outside(home)) > 2.5) { travel(outside(home)); return; }
+            if (!home.holds(entity) && horizontal(outside(home)) > 2.5) { travel(outside(home)); return; }
             if (horizontal(pile.standCell()) > 6) { travel(pile.standCell()); return; }
         }
         if (!contact.near(pile)) {

@@ -92,7 +92,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         /** The way out of a family den leads through its doorway, the range's centre. */
         private boolean indoors(YukkuriEntity subject) {
             var shelter = colony ? null : ShelterBlock.shelter(subject.level(), den);
-            return shelter != null && shelter.contains(subject.blockPosition());
+            return shelter != null && shelter.holds(subject);
         }
         /** The direction out of this home from where {@code subject} is. */
         Vec3 outward(YukkuriEntity subject) {
