@@ -1281,7 +1281,7 @@ public final class Cannibalism extends DriveGoal {
         if (guardFlank != null) {
             Vec3 flank = guardFlank;
             var walk = guardTravel.tick("guard_chase", entity, flank, 1.25, deadline, () -> contact.getAsBoolean() || SurfaceApproach.arrived(entity, flank));
-            if (walk != IntentRunner.Result.RUNNING) { guardFlank = null; flankSide = -flankSide; }
+            if (walk != IntentRunner.Result.RUNNING) guardFlank = null;
             return;
         }
         // Straight at the eater. The walk ends short of it when the remains or a step lie between them: then round its side, one whole leg.
@@ -1294,10 +1294,13 @@ public final class Cannibalism extends DriveGoal {
     @Nullable private Vec3 flankOf(Vec3 eaterAt) {
         Vec3 across = eaterAt.subtract(entity.position());
         if (across.horizontalDistanceSqr() <= 1e-6) return null;
-        Vec3 side = new Vec3(-across.z, 0, across.x).normalize().scale(1.5 * flankSide);
-        for (Vec3 at : List.of(eaterAt.add(side), eaterAt.subtract(side))) {
-            Vec3 stand = SurfaceApproach.stand(entity, at);
-            if (stand != null && !SurfaceApproach.arrived(entity, stand) && guardTravel.admits(entity, stand)) return stand;
+        Vec3 side = new Vec3(-across.z, 0, across.x).normalize().scale(1.5);
+        for (int s : new int[]{flankSide, -flankSide}) {
+            Vec3 stand = SurfaceApproach.stand(entity, eaterAt.add(side.scale(s)));
+            if (stand != null && !SurfaceApproach.arrived(entity, stand) && guardTravel.admits(entity, stand)) {
+                flankSide = -s;
+                return stand;
+            }
         }
         return null;
     }

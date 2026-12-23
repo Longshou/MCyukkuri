@@ -236,7 +236,9 @@ public final class Walk implements Action {
         // A route around a corner can be longer than the direct distance measured while leaving a bed.
         // Measure it from the same origin so planning a detour neither earns nor erases physical progress.
         if (!measuredGroundRoute && !navDone) {
-            groundRouteOffset += Math.max(0, left - beforeRoute);
+            double detour = Math.max(0, left - beforeRoute);
+            groundRouteOffset += detour;
+            best += detour;
             measuredGroundRoute = true;
         } else if (steppedAside && !navDone) {
             // Stepping aside for the keeper is a detour too: the walk goes on from the metric it had, not from its best before it gave way.
