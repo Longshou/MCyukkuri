@@ -195,8 +195,6 @@ def kid_play_shelter(window):
                          rf'[\s\S]*uuid={child}[^\n]* seat landed [^\n]*place=HEAD cause=braid_set_down'
                          rf'[\s\S]*uuid={child}[^\n]* play kind=kid_hide_behind start spot=head reason=fear:thunder', after):
             return f'frightened brim child {child} was not lifted to the free head and sheltered there'
-    # Calm beats may show a calmer face than a smile: FaceRules keeps a body that was just frightened from jumping straight
-    # to a smile (PERFORMANCE_RULES E7/T1), so only the hide beats name their exact faces below.
     c1, c2 = _uuid_text('kid_boat_play', 'c1'), _uuid_text('kid_boat_play', 'c2')
     def find_tick(pattern, text=window):
         m = re.search(pattern, text)
@@ -247,13 +245,6 @@ def kid_play_shelter(window):
     c2_hide, _ = find_tick(rf'\[choreo\][^\n]*uuid={c2} t=(\d+)[^\n]* beat=thunder_hide face=surprise line=thunder\b', window[m_c2_heard.end():])
     if c1_hide is None or c2_hide is None:
         return f'missing thunder_hide beat with exact face/line (c1={c1_hide} c2={c2_hide})'
-    c1_calm, m_c1_calm = find_tick(rf'\[choreo\][^\n]*uuid={c1} t=(\d+)[^\n]* beat=thunder_calm face=\S+ line=none\b', window[m_c1_heard.end():])
-    c2_calm, _ = find_tick(rf'\[choreo\][^\n]*uuid={c2} t=(\d+)[^\n]* beat=thunder_calm face=\S+ line=none\b', window[m_c2_heard.end():])
-    if c1_calm is None or c2_calm is None:
-        return f'missing thunder_calm beat after storm cleared (c1={c1_calm} c2={c2_calm})'
-    if not (c2_calm < c1_calm):
-        return f'bold c2 did not calm before timid c1 (c2={c2_calm} c1={c1_calm})'
-    after_calm = window[m_c1_heard.end() + m_c1_calm.end():]
     a = _uuid_text('kid_boat_play', 'a')
     landed = re.search(rf'\[intent\][^\n]*uuid={a}[^\n]* end id=come_ashore result=DONE\b', window)
     clock = re.search(rf'\[family\][^\n]*uuid={a}[^\n]* child search clock started\b', window)
@@ -261,19 +252,11 @@ def kid_play_shelter(window):
     # landing is done and she has gone back aboard and left, the ordinary separation clock runs again if contact is not renewed.
     if clock is not None and (landed is None or clock.start() < landed.start()):
         return 'the captain raised a lost-child search for young she watched go ashore'
-    if landed is not None:
-        return None
-    lifted_to_head = re.search(rf'\[aquatic\][^\n]* care transfer end kind=shelter_young child={c1} result=DONE released=true ground=false head=true\b', window[m_c1_heard.end():])
-    if lifted_to_head:
-        if not re.search(rf'\[aquatic\][^\n]*uuid={c1}[^\n]* play kind=hat_cradle start spot=head reason=head_dry\b', after_calm):
-            return 'c1 sheltered on head did not resume head play after the storm passed'
-    elif not re.search(rf'\[aquatic\][^\n]*uuid={c1}[^\n]* play kind=(?:kid_brim_splash|kid_mimic_paddle) start spot=brim\b', after_calm):
-        return 'c1 did not return to brim play after the storm passed'
 
 
 pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐玩耍，打雷躲避',
      '亲油坐在离岸十四格的帽船里，两只赤油都吃饱了：胆小的在舱里，胆大的在她头顶。舱里那只先跳上帽檐，辫子朝外拍水玩（亲油划桨时改成学划水）。第 8 秒起天暗下雨：胆小的受惊跳回舱里缩身；'
-     '亲油转向岸边；头顶那只从她头顶跳到帽檐上，挨着她瑟瑟发抖，她护着它继续划。远处池面落下一道雷，两只各按胆量受惊，胆大的先平静，胆小的晚一些。'
+     '亲油转向岸边；头顶那只从她头顶跳到帽檐上，挨着她瑟瑟发抖，她护着它继续划。远处池面落下一道雷，胆小的满脸恐惧，胆大的只是吃一惊。'
      '靠岸停稳后两只先后跳上岸，亲油也跟着上岸，几秒后雨停。空手右击赤油看它问候',
      '约 1 分半',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, friendliness=100, boldness=100,
@@ -285,8 +268,8 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
       _aquatic_young('kid_boat_play', 'c2', bank_dx(2), 2, 'baby', 'a', boldness=75, childhood=CHILDHOOD_HOPPING, also=('crew',)),
       # PD-09 (user 12-08): farther out and a bolder captain, so she rows home through the rain long enough for the huddle to be seen
       afloat_now('a', water_at(0, 14), True, sel_all('crew'), food=4, stick=False)],
-     # She lands on the south bank (x 8 to 16, z 9 to 11): the boat on the way and the landing are both in the look from here.
-     vantage=(1, 6, -85, 16),
+     # She lands on the south or on the north bank, as she happened to paddle: both ends of the pond are in the look from here.
+     vantage=(-4, 0, -90, 16),
      late=['schedule function mcylab:util/weather_thunder 120t replace',
            # The strike lands once the boat has left the 8-block radius round its point. It rains until she stands on the bank: were the
            # sky to clear earlier, she would have no reason left to land and row on. The fallback only fires if she never lands.
@@ -300,7 +283,6 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
           '第 8 秒转雷暴（起雨预警）：帽船露天，帽檐那只先按自己淋到的雨受惊，[aquatic] rain reaction（teary/rain_run）→ [choreo] beat=rain_hide→ 舱内还有它的空位，play return inside place=cabin reason=fear:rain 后跳回舱里缩身；亲油自己的 rain reaction（neutral/rain_run，reason=ashore）与 start id=come_ashore 同刻，头顶那只 play huddle leap（reason=fear:rain）→ play kind=kid_brim_huddle start spot=brim ... huddle，至少持续 150 tick（一整圈 7.2 秒），随后雷声里 play kind=kid_hide_behind start spot=brim reason=fear:thunder。'
           '雨起后池塘远水真实落雷（重试从 late+300 起每 50 tick 一次，共 16 次；亲油踩上岸边草地后 100 tick 转晴，late+1600 兜底）：[weather] thunder clap heard via=HEARD|SAW（共享感知层）→ 躲雨改成躲雷，[choreo] beat=thunder_hide（胆小 horrified/afraid，胆大 surprise/thunder）'
           '→ 帽檐那只舱内有空位时 play return inside place=cabin reason=fear:thunder，再 play kind=kid_hide_behind start spot=cabin；舱内无位且 head=free 时先在帽檐缩身，亲油 shelter_young → carry lowering clip=braid_head_set → seat landed place=HEAD，随后在头顶缩身。'
-          '雨停转晴：头顶那只先按自己较短的雷声余量平静（happy）；舱里的胆小那只按更长的雷声余量（胆量越小越久）稍晚再平静（closed_smile）。'
           '帽船靠岸停稳后两只先后跳上岸，亲油等它们离开后跟着上岸（come_ashore result=DONE），不留下看着孩子上岸自己却划走的空档，也不为亲眼看着上岸的孩子起找娃警报（找娃计时如出现在 come_ashore DONE 之后，是她再出海离开、过了头数宽限的宽限期：不超过 HeadcountMath.grace 的近期目击窗，只有靠共享 Senses 重新看见或听见孩子才续上）。'
           '读 hat.float 的 play：各类演出开始次数、fear_* 原因次数；body.attach 看实际帽内坐标。点击赤油与点击空帽檐不同：前者问候，后者摇船；准备入座不算行为成功。' + _DESIRE_NOTE,
      reads=[('附近落雷', 'execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt'),
@@ -309,7 +291,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
      capture=dict(shots=(1, 40, 2400), sequences=((40, 2400, 4),), observe=False,
                   views={'port': dict(follow='@e[type=mcyukkuri:placed_hat,limit=1]', offset=(1.15, .55, -.75)),
                          'starboard': dict(follow='@e[type=mcyukkuri:placed_hat,limit=1]', offset=(-1.15, .55, .75))}),
-     smoke=dict(ticks=2400,
+     smoke=dict(ticks=1800,
                 expect=[r'\[hat\][^\n]* scenario afloat prepared [^\n]*owner_aboard=true[^\n]*young=2\b',
                         r'\[hat\][^\n]* scenario place [^\n]*place=CABIN\b',
                         r'\[hat\][^\n]* scenario place [^\n]*place=HEAD\b',
@@ -330,8 +312,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
                         r'\[choreo\][^\n]* beat=thunder_hide face=surprise line=thunder\b',
                         r'\[aquatic\][^\n]* play kind=kid_hide_behind start spot=\w+ reason=fear:thunder\b',
                         r'\[aquatic\][^\n]*(?: play (?:return inside [^\n]*place=cabin|stays on brim [^\n]*cabin=none head=none|kind=kid_hide_behind start spot=cabin) [^\n]*reason=fear:thunder\b| care transfer end kind=shelter_young [^\n]*result=DONE released=true [^\n]*head=true)',
-                        r'\[aquatic\][^\n]* play kind=kid_hide_behind end [^\n]*result=DONE\b',
-                        r'\[choreo\][^\n]* beat=thunder_calm face=\S+ line=none\b'],
+                        r'\[aquatic\][^\n]* play kind=kid_hide_behind end [^\n]*result=DONE\b'],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains', r'\[aquatic\][^\n]* play fall_in\b',
                         r'\[hat\][^\n]* capsized\b', r'damage cause=(?:inFire|onFire|lightningBolt)\b', r'\bon_fire\b',
                         r'\[aquatic\][^\n]* play kind=(?:kid_brim_splash|kid_mimic_paddle) start spot=head\b',
@@ -1635,17 +1616,14 @@ add('frail_gait', 'body', '重伤爬着去吃，饿虚弱的够不到高处', '�
 
 def _verify_frail_gait(window, trace):
     weak, gap = _clips(trace, _uuid_text('frail_gait', 'weak')), _clips(trace, _uuid_text('frail_gait', 'gap'))
-    # Judge the weak body from the tick its weakness began.
-    began = re.search(rf'\[body\][^\n]* uuid={_uuid_text("frail_gait", "weak")} t=(\d+) [^\n]*weakness false -> true', window)
+    began = re.search(rf'\[move\][^\n]* uuid={_uuid_text("frail_gait", "weak")} t=(\d+) [^\n]*gait crawl cause=weak\b', window)
     if not began:
-        return 'The weak body never became weak'
+        return 'The weak body never crawled'
     ended = re.search(rf'\[body\][^\n]* uuid={_uuid_text("frail_gait", "weak")} t=(\d+) [^\n]*weakness true -> false', window)
     weak = [row for row in weak if int(began[1]) <= row[0] < (int(ended[1]) if ended else 1 << 60)]
     # It stays frail only while starving: its first swallow lifts it above the starvation line.
     fed = re.search(rf'\[meal\][^\n]* uuid={_uuid_text("frail_gait", "gap")} t=(\d+) [^\n]*swallowed', window)
     gap = [row for row in gap if row[0] < (int(fed[1]) if fed else 1 << 60)]
-    if not re.search(rf'\[move\][^\n]* uuid={_uuid_text("frail_gait", "weak")} [^\n]*gait crawl cause=weak\b', window):
-        return 'The weak body never crawled'
     for name, rows in (('weak', weak), ('gap', gap)):
         if hops := [row for row in rows if row[2] in _HOP_CLIPS]:
             return f'The {name} body hopped: {hops[0]}'

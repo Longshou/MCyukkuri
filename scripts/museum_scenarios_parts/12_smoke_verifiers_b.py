@@ -470,7 +470,8 @@ def _shop_window_verify(window, trace):
     return None
 
 
-_smoke('shop_window', 1200, [],
+_smoke('shop_window', 1200, [rf'\[shop\] {kind} [^\n]* window start mode={mode} '  # what the steps promise at each window
+                             for kind, mode in (('alice', 'PROUD'), ('chen', 'POLITE'), ('remilia', 'SULK'), ('flandre', 'PROUD'))],
        forbid=[r'\[shop\][^\n]* action=job result=failed '],
        readout=[f'yukkuri status {BOOTH.format(kind, grade)} raw' for kind, grade in (('chen', 0), ('alice', 4), ('remilia', 2), ('flandre', 0))])
 # Use clear wool floor behind the glass. From farther back, the rising eye ray crosses only one glass cell.
@@ -482,6 +483,7 @@ _window_smoke['commands'] = [
     (70, f'yukkuri status relate {CHEN} {_window_west} 20'),
     (70, _window_customer(-0.5, 'customer_flandre')),
     (70, _window_customer(3.5, 'customer_remilia')),
+    (70, _window_customer(17.5, 'customer_alice')),
     (270, f'tp {_window_west} ~13.5 ~ ~25.5'),
     (330, _window_customer(13.5, 'customer_wary')),
     (330, f'yukkuri status fear {CHEN} {_window_wary} 60')]
