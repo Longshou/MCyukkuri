@@ -10,9 +10,8 @@ public final class Duty {
 
     private Duty() {}
 
-    /** {@code ownNeed}: a need of its own keeps the body from this duty; held on, the duty would keep it from that need as well. */
-    static End lapse(long now, long deadline, boolean emergency, boolean ownNeed) {
-        return emergency ? End.EMERGENCY : ownNeed ? End.YIELDED : now >= deadline ? End.DEADLINE : null;
+    static End lapse(long now, long deadline, boolean emergency) {
+        return emergency ? End.EMERGENCY : now >= deadline ? End.DEADLINE : null;
     }
 
     static long coolUntil(End end, long now, int failCooldown) {

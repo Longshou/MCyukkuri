@@ -8,15 +8,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class DutyTest {
     @Test
     void emergencyTakesPrecedenceOverTheDeadline() {
-        assertNull(Duty.lapse(99, 100, false, false));
-        assertEquals(End.DEADLINE, Duty.lapse(100, 100, false, false));
-        assertEquals(End.EMERGENCY, Duty.lapse(100, 100, true, false));
-        assertEquals(End.EMERGENCY, Duty.lapse(99, 100, true, true));
-    }
-
-    @Test
-    void aNeedOfItsOwnEndsTheDutyBeforeTheDeadline() {
-        assertEquals(End.YIELDED, Duty.lapse(1, 100, false, true));
+        assertNull(Duty.lapse(99, 100, false));
+        assertEquals(End.DEADLINE, Duty.lapse(100, 100, false));
+        assertEquals(End.EMERGENCY, Duty.lapse(100, 100, true));
+        assertEquals(End.EMERGENCY, Duty.lapse(99, 100, true));
     }
 
     @Test

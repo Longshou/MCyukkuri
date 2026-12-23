@@ -80,8 +80,8 @@ public final class DutyClaim {
 
     public void tick() {
         if (body.level().isClientSide || !claimed()) return;
-        End end = Duty.lapse(now(), deadline, body.pet().conscience().endangered(), kind == Kind.SEARCH && body.family().urgentNeed());
-        if (end != null) release(kind, end, end == End.EMERGENCY ? "emergency" : end == End.YIELDED ? "own_need" : "deadline");
+        End end = Duty.lapse(now(), deadline, body.pet().conscience().endangered());
+        if (end != null) release(kind, end, end == End.EMERGENCY ? "emergency" : "deadline");
     }
 
     public String describe() {
