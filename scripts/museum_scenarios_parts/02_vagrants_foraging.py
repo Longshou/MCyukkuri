@@ -1,6 +1,6 @@
 # ====================================================================================================== vagrants and foraging
 add('dig', 'forage', '野生：魔理沙在土丘挖洞安家', '野生：魔理沙在土丘挖洞安家', '没有家的野生成体走到土丘边，先挖通地面，再向上挖内部第二层。入口一格高、内部两格高，每块约 6 秒。',
-    '约 3–6 分钟（可倍速）', [
+    '约 10 秒后开挖，约一分半挖通（可倍速）', [
         yk('marisa', 0, 0, 'vagrant', yaw=180, lead=True, **pair_ready()),
         'gamerule mobGriefing true'], env=DAY, spot='dig', vantage=(0, 6, 180),
     reads=[('读挖穴阶段', f'yukkuri status {sel("vagrant")} raw')],
@@ -175,7 +175,7 @@ add('wall_tuck', 'forage', '贴墙收拢：辫子、翅膀、尾巴', '贴墙收
         *[item(_tuck_food(kind), 1, x + .3 if name == 'tuck_chen' else x, 2 if name == 'tuck_chen' else 1, f'{name}_inner') for kind, x, name, _ in _TUCK_ROW],
         # Outer food sits at z=8 (7 blocks from z=1), inside LifeMeal's 8-block loose-food scan so every body walks straight out to its own portion.
         *[item(_tuck_food(kind), 1, x, 8, f'{name}_outer') for kind, x, name, _ in _TUCK_ROW]],
-    env=DAY, spot='wall_tuck', vantage=(1, -3, 9, 12), note='待验证：新场景，尚未在游戏里实测。',
+    env=DAY, spot='wall_tuck', vantage=(-1, -7, 0, 12), note='待验证：新场景，尚未在游戏里实测。',
     capture=dict(shots=(1, 500), sequences=((2, 360, 4),), observe=False,
                  views={'': {}, 'locks': dict(position=(5.5, 1.9, -1.2), look_at=(5.5, .3, 2)),
                         # Chen in profile through the front glass at about 4.5 blocks, and from behind over the screen wall.
@@ -960,12 +960,14 @@ add('den_raid_reload', 'den', '匪帮叼着苹果跑时存档重载', '叼着偷
 
 add('bandit_melon', 'den', '匪帮吃刚打碎的西瓜', '饿着的匪帮会马上吃打碎的西瓜吗？',
     '西瓜在饿着的匪帮魔理沙面前碎开，瓜片一能拾取它就叼起来吃。', '约十秒',
-    [block(0, 0, 3, 'minecraft:melon'),
+    # A hungry bandit starts its search at once: the pen keeps it in sight of the melon, which breaks two seconds after the start.
+    [*(box(x, 0, 1, x, 0, 9, 'minecraft:oak_fence') for x in (-3, 3)), *(box(-3, 0, z, 3, 0, z, 'minecraft:oak_fence') for z in (1, 9)),
+     block(0, 0, 3, 'minecraft:melon'),
      yk('marisa', 0, 6, 'raider', uuid=uid('bandit_melon', 'raider'), label='匪帮·饿着', nutrition=28, energy=100, boldness=65,
         also=('band',), lead=True)],
     at_spawn=[f'yukkuri scenario community {sel("raider")} {sel_all("band")} bandits'],
     late=[Retry('setblock ~ ~ ~3 minecraft:air destroy', sel('raider'), tries=1, first=1)],
-    env=DAY, spot='family', vantage=(0, 10, 180, 12), protagonists=('raider',), demo_ticks=600,
+    env=DAY, spot='family', vantage=(0, 12, 180, 14), protagonists=('raider',), demo_ticks=600,
     reads=[('读匪帮魔理沙', f'yukkuri status {sel("raider")} raw')],
     smoke=dict(ticks=800, verify_trace=True, verify=_melon_beats,
                expect=[r'pickup item=minecraft:melon_slice count=1 '], forbid=_CARRY_FORBID))
