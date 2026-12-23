@@ -229,9 +229,12 @@ public final class Cannibalism extends DriveGoal {
         var stand = bodyStand();
         var move = stand == null ? SurfaceApproach.Result.BLOCKED : SurfaceApproach.walkResult(entity, stand, null, speed);
         if (move == SurfaceApproach.Result.ARRIVED) return true;
-        if (move == SurfaceApproach.Result.BLOCKED && (stand == null || !walkRefused(stand))) {
-            lastReason = stand == null ? "no_free_side" : "approach_blocked";
-            failed = true;
+        if (move == SurfaceApproach.Result.BLOCKED) {
+            bodyStand = null; // on to a side it can still get to from here
+            if (stand == null || stand.equals(bodyStand())) {
+                lastReason = stand == null ? "no_free_side" : "approach_blocked";
+                failed = true;
+            }
         }
         return false;
     }
