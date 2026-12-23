@@ -155,6 +155,19 @@ public final class NestDoorway {
         return container != null && Occupancy.of(actor, container) == Occupancy.PARTIAL ? bed : null;
     }
 
+    /** The bed this body leaves by the opening before it follows any route: it stands inside, on the low lip, or where a side wall clips it on
+     *  its way round a nest-mate. */
+    public static CareBlockEntity leaving(YukkuriEntity actor) {
+        var bed = at(actor, actor.position());
+        if (bed == null) bed = doorstep(actor);
+        if (bed != null) return bed;
+        for (var pos : BlockPos.betweenClosed(actor.blockPosition().offset(-1, -1, -1), actor.blockPosition().offset(1, 0, 1))) {
+            bed = bed(actor, pos);
+            if (bed != null && over(actor, bed) != null) return bed;
+        }
+        return null;
+    }
+
     /** A stand must be a supported doorway goal or clear the ordinary route exclusion with its whole body. */
     public static CareBlockEntity rimAt(YukkuriEntity actor, Vec3 point) {
         var interior = at(actor, point);

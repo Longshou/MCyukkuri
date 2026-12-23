@@ -441,8 +441,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             @Override public Node getStart(){
                 if(surveyStart!=null)return getStartNode(surveyStart);
                 if(mob instanceof YukkuriEntity actor){
-                    var bed=NestDoorway.at(actor,actor.position());
-                    if(bed==null)bed=NestDoorway.doorstep(actor);
+                    var bed=NestDoorway.leaving(actor);
                     var door=bed==null?null:NestDoorway.stand(actor,bed);
                     if(door!=null){
                         // The node on the stand's side of the opening: rounded outward along the entrance axis.
@@ -585,8 +584,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
     /** Every route leaves the bed before vanilla follows its first outside node. Direct goal walks use the same exit. */
     public boolean exitBed(double speed) {
-        var actor=(YukkuriEntity)mob;var bed=NestDoorway.at(actor,actor.position());
-        if(bed==null)bed=NestDoorway.doorstep(actor);
+        var actor=(YukkuriEntity)mob;var bed=NestDoorway.leaving(actor);
         if(bed==null)return false;
         var door=NestDoorway.stand(actor,bed);
         if(door==null){stop();GameplayLog.limited(actor,"home","exit_blocked",200,"nest exit stopped reason=doorway_unreachable nest={}",bed.getBlockPos());return true;}
