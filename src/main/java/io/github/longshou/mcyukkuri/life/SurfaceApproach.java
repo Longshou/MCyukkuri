@@ -596,6 +596,12 @@ public final class SurfaceApproach {
         return Double.isFinite(routeLength(actor,destination,null));
     }
 
+    /** Whether the ground itself leads there from where the actor stands, whoever is in the way just now. */
+    public static boolean groundLeadsTo(YukkuriEntity actor, Vec3 destination) {
+        var stand = outside(actor, destination, null);
+        return canApproach(actor, destination) || stand != null && plan(actor, stand, null, true, actor.position()) != null;
+    }
+
     /** A terrain access survey for a claim made during a jump. It does not start a walk or move the actor. */
     static boolean canApproachAfterLanding(YukkuriEntity actor, Vec3 destination) {
         if (!(actor.getNavigation() instanceof YukkuriGroundNavigation ground) || ground.canPlanApproach()

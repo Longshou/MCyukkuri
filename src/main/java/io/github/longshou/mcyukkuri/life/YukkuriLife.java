@@ -62,6 +62,7 @@ import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.SceneHold;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality;
@@ -1600,7 +1601,9 @@ public final class YukkuriLife {
         }
         float pressure = toiletPressure();
         if (pressure >= 40 && !entity.isPassenger() && !entity.leafSwaddle().wrapped() && toiletTripWorthIt())
-            want(out, Want.RELIEF, NeedDesire.relief(pressure), "pressure=" + Math.round(pressure), band(pressure), leadingToiletNeed());
+            // A trip that ended in a crowd is tried again when the company around it has changed.
+            want(out, Want.RELIEF, NeedDesire.relief(pressure), "pressure=" + Math.round(pressure), band(pressure), leadingToiletNeed(),
+                    Encounter.hostBlockers(entity, entity));
         // The house body's own routine outranks every errand of the day; a body that cannot sleep as it is warms first.
         boolean routine = homeProvider().routineDue(this);
         if (temperature.wantsRefuge() && (!routine || temperature.unsafeSleep()))
@@ -2465,9 +2468,9 @@ public final class YukkuriLife {
         return !penned() && !ParentCarry.awaitsCarrier(entity) && !entity.family().active()
                 && !thirstUrgent() && !toiletUrgent() && !foundCover.seekingStreetRoof();
     }
-    /** A walk stopped by someone on the stand only picks another next time; any other failure gives the pit up for a while. */
+    /** Only a missing way gives the pit up for a while. Bodies in the lane or on the stand move on: the next trip may find it open. */
     private void pitWalkFailed() {
-        if (!GroupPits.taken(entity, targetBlock)) GroupPits.refuse(entity, "no_path", targetBlock);
+        if (!SurfaceApproach.groundLeadsTo(entity, Vec3.atBottomCenterOf(targetBlock))) GroupPits.refuse(entity, "no_path", targetBlock);
     }
     /**
      * The pit trip's last steps: reach the bank cell, step to its brink and turn the back to the pit. False while still on the way
