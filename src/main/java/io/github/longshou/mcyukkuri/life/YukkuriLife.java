@@ -2343,6 +2343,13 @@ public final class YukkuriLife {
                     if (++toiletTicks >= ToiletContact.RELEASE_TICKS) stopGoal();
                     return;
                 }
+                // Another one gets to that edge first: it goes to a free one.
+                if (toiletPit && toiletTicks == 0 && pursuitTicks % 20 == 0 && GroupPits.taken(entity, targetBlock)
+                        && GroupPits.spot(entity) instanceof GroupPits.Spot free) {
+                    walk.stop();
+                    targetBlock = free.stand(); toiletPitCell = free.pit(); pitEdgeTicks = 0;
+                    GameplayLog.event(entity, "needs", "toilet pit stand changed pit={} stand={}", toiletPitCell, targetBlock);
+                }
                 if (toiletPit && toiletPitCell != null && !pitBankReady()) { toiletTicks = 0; return; }
                 if (toiletPit && toiletPitCell != null || pursuitTicks >= URGE_TICKS && entity.onGround() && SurfaceApproach.supported(entity, entity.position()) && atGroundStand()) {
                     SurfaceApproach.halt(entity);
@@ -2486,6 +2493,8 @@ public final class YukkuriLife {
         SurfaceApproach.face(entity, away);
         return Math.abs(Mth.wrapDegrees(entity.getYRot() - away)) <= 6;
     }
+    /** The bank cell of the group's pit it is going to or stands on, or null. */
+    public BlockPos pitStand() { return task == Task.GROUND_TOILET && toiletPit ? targetBlock : null; }
     /** A slave kept in its group's waste pit lives on what lies there (settlement/PitSlave): no food or bed errands outside it. */
     private boolean penned() { return entity.settlement().duties().pit().penned(); }
 

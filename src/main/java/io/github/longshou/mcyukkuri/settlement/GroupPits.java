@@ -153,24 +153,29 @@ public final class GroupPits {
         boolean resident = entity.settlement().duties().pit().slave();
         if (resident) ordered.sort(Comparator.comparingDouble(c -> c.distSqr(here)));
         int tried = 0;
-        boolean anyEdge = false;
+        boolean anyEdge = false, anyTaken = false;
         for (var cell : ordered) {
             if (!level.hasChunkAt(cell)) continue;
             var stand = resident ? entity.life().dryStand(cell) ? cell : null : bank(level, entity, cells, cell);
             if (stand == null) continue;
             anyEdge = true;
-            if (taken(entity, stand)) continue;
+            if (taken(entity, stand)) { anyTaken = true; continue; }
             if (stand.distSqr(here) > NEAR * NEAR || entity.life().reachable(stand, false)) return new Spot(cell, stand);
             if (++tried >= 4) break;
         }
-        refuse(entity, !anyEdge ? "no_edge" : "unreachable", nearest);
+        // The others will be done soon: a full bank is no reason to think badly of the pit.
+        if (tried > 0 || !anyTaken) refuse(entity, !anyEdge ? "no_edge" : "unreachable", nearest);
         return null;
     }
 
-    /** It sees another body standing on that bank cell. */
+    /** It sees another body standing on that bank cell, or one going there that is nearer to it. */
     public static boolean taken(YukkuriEntity entity, BlockPos stand) {
-        var other = Encounter.standingOccupant(entity, Vec3.atBottomCenterOf(stand));
-        return other != null && Senses.sees(entity, other);
+        var at = Vec3.atBottomCenterOf(stand);
+        var other = Encounter.standingOccupant(entity, at);
+        if (other != null && Senses.sees(entity, other)) return true;
+        double own = entity.distanceToSqr(at);
+        return !entity.level().getEntitiesOfClass(YukkuriEntity.class, AABB.ofSize(at, 2 * NEAR, NEAR, 2 * NEAR), o -> o != entity && o.isAlive()
+                && stand.equals(o.life().pitStand()) && o.distanceToSqr(at) < own && Senses.sees(entity, o)).isEmpty();
     }
 
     /** Closest dry rim cell above and beside {@code pit}, outside the dip footprint. */
