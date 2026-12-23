@@ -338,7 +338,10 @@ public final class RoamingGoal extends Goal {
                 double wary = SocialDisposition.wariness(animal, bond);
                 double company = peer == null ? 0 : .15 + .20 * SocialDisposition.ramp(bond.closeness(), 0, 20);
                 double leisure = (animal.dailyLife().boredom() + personality.friendliness()) / 200.0;
-                if (animal.getRandom().nextDouble() < (.10 + .45 * leisure + company) * (1 - wary)) {
+                double chance = (.10 + .45 * leisure + company) * (1 - wary);
+                double roll = animal.getRandom().nextDouble();
+                GameplayLog.limited(animal, "badge", "plaza_roll", 200, "plaza visit weighed chance={} roll={} company={} wary={}", chance, roll, company, wary);
+                if (roll < chance) {
                     nextPlaza = level.getGameTime() + PLAZA_INTERVAL;
                     Predicate<BlockPos> local = pos -> allowed.test(pos) && origin.distSqr(pos) <= radius * radius
                             && (anchor == null || pos.distSqr(anchor) <= homeRadius * homeRadius)

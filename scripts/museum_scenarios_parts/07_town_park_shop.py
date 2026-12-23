@@ -86,17 +86,17 @@ add('park_stray_play', 'park', '流浪油去公园玩', '流浪油去公园玩',
     '两只无聊的流浪油在草坪北侧约十一格处看见游具：胆大轻巧的魔理沙走向蹦床或滑梯，胆小的灵梦走向陶管，各自按自己的玩兴玩够后离开。',
     '约 2 分钟', [
         # Both strays sit ~11b north of their preferred toys (inside timid's 15.5b Senses sight range, outside PlayLife's 8b stray scan)
-        # with home nests 4b aside on open grass so HabitatGoal does not pre-empt the walk and SPAWN stays clear.
-        block(-6, 0, -11, 'mcyukkuri:yukkuri_nest[facing=south]'),
-        block(16, 0, -11, 'mcyukkuri:yukkuri_nest[facing=south]'),
+        # with their homes 4b aside: covered nests (an open one is refused as a home), theirs from the first tick, so neither is a
+        # vagrant that looks for a nest before it looks at the toys.
+        *shed(-6, -11, half=1), *shed(16, -11, half=1),
         street_trial('park_stray_play', 'marisa', -2, -11, 'stray_bold', boldness=95, intelligence=75,
                      adult_scale=.9, nutrition=95, energy=95, yaw=0, label='胆大流浪魔理沙',
                      extra='YukkuriDailyLife:{Boredom:95,Affection:20}'),
         street_trial('park_stray_play', 'reimu', 12, -11, 'stray_timid', boldness=5, intelligence=75,
                      adult_scale=1.15, nutrition=95, energy=95, yaw=0, label='胆小流浪灵梦',
                      extra='YukkuriDailyLife:{Boredom:95,Affection:20}'),
-        home('stray_bold', -6, -11), home('stray_timid', 16, -11),
-    ], env=DAY, spot='trampoline', vantage=(6, 6, 180, 18),
+    ], at_spawn=[home('stray_bold', -6, -11), home('stray_timid', 16, -11)],
+    env=DAY, spot='trampoline', vantage=(6, 6, 180, 18),
     reads=[('读魔理沙', f'yukkuri status {sel("stray_bold")} raw'),
            ('读灵梦', f'yukkuri status {sel("stray_timid")} raw')])
 

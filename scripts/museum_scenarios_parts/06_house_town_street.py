@@ -1193,7 +1193,8 @@ add(_counter_reissue, 'town', '在会馆柜台补发徽章，再给它别上', '
 _PLAZA = 'badge_plaza'
 _PLAZA_TITLE = '佩章的油库里逛到广场停一停'
 _PLAZA_KEEPER, _PLAZA_YARD_PET = 'plaza_keeper', 'plaza_yard_pet'
-_PLAZA_WEARERS = [('reimu', 'plaza_reimu', 2, 4, -2), ('marisa', 'plaza_marisa', 2, 3, 0)]
+# kind, name, x, grade, z, and the x of its nest up the lane
+_PLAZA_WEARERS = [('reimu', 'plaza_reimu', 2, 4, -2, -4), ('marisa', 'plaza_marisa', 2, 3, 0, -9)]
 
 
 def _plaza_pos(x, z):
@@ -1247,8 +1248,11 @@ add(_PLAZA, 'town', _PLAZA_TITLE, _PLAZA_TITLE,
     '约 1 分钟', [
         'place template mcyukkuri:village/plains/badge_hall ~-13 ~-1 ~-11',
         *_plaza_yard(),
-        *(line for wearer in _PLAZA_WEARERS for line in _plaza_wearer(*wearer)),
+        # The wearers live up the lane. Without a home of their own they take the plaza's canopy for one and puff everybody off it.
+        *(line for _, _, _, _, _, x in _PLAZA_WEARERS for line in shed(x, -15, half=1)),
+        *(line for *wearer, _ in _PLAZA_WEARERS for line in _plaza_wearer(*wearer)),
     ], env=DAY, vantage=(-1, 1, -102, 10),
+    late=[Retry(home(name, x, -15), sel(name), tries=3, every=20, first=20) for _, name, _, _, _, x in _PLAZA_WEARERS],
     reads=[('读灵梦的徽章档案', f'data get entity {sel("plaza_reimu")} YukkuriPet'),
            ('读魔理沙的徽章档案', f'data get entity {sel("plaza_marisa")} YukkuriPet'),
            ('读院宠的牵引与状态', f'yukkuri status {sel(_PLAZA_YARD_PET)} raw')])
@@ -2505,8 +2509,10 @@ add('rump_dance_loose', 'town', '摇臀舞：自制低的憋不住拉大便', '�
 _rule_dances = _rule_owner(257) + [(13, f'yukkuri scenario owner_at {_rule_pet} away'), (13, 'scoreboard players set #dance_caught museum 0'), (13, 'scoreboard players set #dance_scold museum 0')]
 for _tick in range(100, 6400, 20):
     _rule_dances += [
-        # Only the boredom that opens a leisure round is topped up until the breach is on record; the dance itself reads the pet's eagerness.
-        (_tick, f'execute if score #dance_caught museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_dancing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
+        # The dance is one of three things a leisure round may be (about one in four), so the rounds follow each other without the usual
+        # rest until the breach is on record: the pet dances in time and does not stroll off to the fence, where the owner has no room
+        # to stand before it. What the round becomes is still the pet's own pick.
+        (_tick, f'execute if score #dance_caught museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_dancing"}} run data merge entity {_rule_pet} {{YukkuriDailyLife:{{Boredom:100,Cooldown:0}}}}'),
         # The breach is on record: the dance goes on unseen for about 100 ticks (it makes no sound, the owner is away), then the owner
         # comes back in front of the dancing pet, is seen and sees (the catch by sight). The scold follows about 280 ticks after the catch
         # (the startle, mutter and excuse are over), and the owner stays through the answer and leaves 560 ticks after the scold.
