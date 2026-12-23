@@ -446,9 +446,12 @@ public final class SettlementLife {
 
     private Plan regroupPlan(SettlementData.Group group, double distance, long now) {
         if (distance <= 8 * 8) return null; // tick() records ground arrival.
-        if (distance > 96 * 96 && !returnEligible() || !march.possible()) return null;
+        if (distance > 96 * 96 && !returnEligible() || !setsOut()) return null;
         return plan("regroup", group.center, now);
     }
+
+    /** A family moves together: a parent first takes along the young that has to be carried, then walks on. */
+    private boolean setsOut() { return march.possible() && !entity.family().youngToTakeAlong(); }
 
     /**
      * Migration: everyone gathers at the old centre to hear the leader, packs a mouthful from its own store, then the
@@ -488,7 +491,7 @@ public final class SettlementLife {
         if (scout != null && scout != entity
                 && now < Migration.marchAt(group) + Migration.VANGUARD_HEAD_START
                 && entity.distanceToSqr(Vec3.atBottomCenterOf(group.center)) <= 14 * 14) return null;
-        return march.possible() ? plan("march", destination, now) : null;
+        return setsOut() ? plan("march", destination, now) : null;
     }
 
     public List<Desire> offers() {
@@ -669,7 +672,7 @@ public final class SettlementLife {
         if (meeting()) return target.equals(LeaderSuccession.meetingTarget(entity));
         if (staysInFamilyNest() && !Migration.underway(entity)) return false;
         var group = group();
-        if (ParentCarry.awaitsCarrier(entity)) return false;
+        if (ParentCarry.awaitsCarrier(entity) || marching() && entity.family().youngToTakeAlong()) return false;
         if (!running.act() && group != null && group.kind == SettlementData.Kind.BANDITS && (!group.center.equals(target)
                 || level().isRaining() || level().isNight() || entity.blockPosition().distSqr(target) <= 6 * 6)) return false;
         if (marching() && (group == null || !(Migration.moving(group) ? target.equals(Migration.walkTarget(group)) && needsMarch(group)

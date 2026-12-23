@@ -1676,6 +1676,8 @@ public final class FamilyLife {
     }
     /** An adult with a dependent young out of reach goes to find it before standing round a labour. */
     private boolean searchDue() { return childSearchCandidate()!=null; }
+    /** A young this parent still has to pick up before the family moves on: taking it along is part of the march, not a rival of it. */
+    public boolean youngToTakeAlong() { return searchDue(); }
     // ==== goal hub ====
     /** Pure: the next family errand this body would take up, highest priority first (at most one, since every branch here is
      *  mutually exclusive); empty while none applies. Mirrors the deleted first-match chain and {@code AttendGoal} exactly,
@@ -1765,7 +1767,7 @@ public final class FamilyLife {
         if(feeding.canFirstMealCare())offers.add(familyOffer("first_meal",88,"first_meal"));
         boolean land=ordinaryLandFree(entity);
         // Under way with the group, the march's carry owns only a dependent she knows needs carrying (not an unrelated lost-child search).
-        if(land && (entity.settlement().underway()?scanChildSearch(true)!=null:searchDue()))
+        if(land && searchDue())
             offers.add(familyOffer("land_search",80,entity.settlement().underway()?"migration_carry":"land_search"));
         if(feeding.canCare())offers.add(familyOffer("feed_child",68,"feed_child"));
         if(land) {
@@ -1856,7 +1858,7 @@ public final class FamilyLife {
             case "first_meal" -> feeding.startFirstMealCare();
             case "land_search" -> {
                 if(!ordinaryLandFree(entity))yield false;
-                var candidate=entity.settlement().underway()?scanChildSearch(true):childSearchCandidate();
+                var candidate=childSearchCandidate();
                 yield candidate!=null&&startLandChildSearch(candidate.child());
             }
             case "watch_child" -> startWatchChild();
@@ -2161,7 +2163,8 @@ public final class FamilyLife {
         if(childSearch==null&&now<childSearchChecked+CHILD_SEARCH_SCAN_INTERVAL)return null;
         if(childSearchChecked!=now){
             childSearchChecked=now;
-            childSearch=scanChildSearch(false);
+            // Under way with the group, only a young that has to be taken along is gone after.
+            childSearch=scanChildSearch(entity.settlement().underway());
         }
         return childSearch;
     }
@@ -2205,7 +2208,8 @@ public final class FamilyLife {
     /** While the village moves, a dependent she knows needs carrying (remembered by her own memory, not visible now) is the
      *  move's carry: on the march, and after her own arrival too, when she could bring only some of them. */
     private boolean migrationGather(UUID id, FamilySearchPolicy.Assessment a) {
-        if (!(entity.settlement().familyMarching() || entity.settlement().migrating()) || a.visible()) return false;
+        var move = entity.settlement();
+        if (!(move.familyMarching() || move.migrating() && move.migrationLanded()) || a.visible()) return false;
         var seen = headcount().memory().entry(id);
         return seen != null && seen.observation().needsCarry();
     }
@@ -2581,6 +2585,8 @@ public final class FamilyLife {
         boolean visible=sight!=Sight.Line.HIDDEN;
         searchAt=separation.lastSeen(searchChild);
         if(!visible)reunionAt=null;
+        // The walk to where she last saw it is over once she sees it: left running, it would hold the body against the pickup.
+        else route.stop();
         if(glass.active()&&glass.tick(sight))return;
         if(sight==Sight.Line.GLASS&&!carry.lifting()&&taskTicks%10==1&&separation.admission(searchChild,target,entity.duty().holds(Kind.WATCH)).startsVigil()){
             glass.start(target);
