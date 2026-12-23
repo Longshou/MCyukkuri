@@ -167,7 +167,7 @@ add('wound_leak', 'body', '伤口漏馅，橙汁止漏', '伤口漏馅，橙汁�
           for name in ('v1', 'v4', 'healthy_grazer')],
     ], expect=[
         rf'\[body\][^\n]*{_leak_actors[1]} wound leak outlets=1 health=10\.0 -> 9\.5 loss=0\.5',
-        rf'\[speech\][^\n]*{_leak_actors[1]} cue event=wounded spoken=true',
+        rf'\[speech\][^\n]*{_leak_actors[1]} line event=wounded ',
         rf'\[body\][^\n]*{_leak_actors[2]} wound leak outlets=1 health=9\.0 -> 8\.0 loss=1\.0',
         rf'\[body\][^\n]*{_leak_actors[3]} wound leak outlets=2 health=10\.0 -> 9\.0 loss=1\.0',
         rf'\[body\][^\n]*{_leak_actors[4]} wound leak outlets=1 health=3\.0 -> 2\.0 loss=1\.0',

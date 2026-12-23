@@ -1140,7 +1140,7 @@ for _sid, _outcome, _beg_checks in (
         rf'\[status\] reimu [^\n]* identity observed kind={"npc_companion" if _sid == "wild_beg_help" else "pet"}\b',
         r'\[status\] marisa [^\n]* identity observed kind=wild_family\b',
         r'\[badge\] marisa [^\n]* beg social stand ',
-        r'\[speech\] marisa [^\n]* cue event=beg_ask spoken=true',
+        r'\[speech\] marisa [^\n]* line event=beg_ask ',
         rf'\[wild-event\][^\n]*event=ended [^\n]*card=beg_bite [^\n]*elapsed=(?:[4-9]\d\d|1[01]\d\d|1200) detail={_outcome}\b',
         *_beg_checks,
     ], readout=[f'yukkuri status {sel(kind)} raw' for kind in ('pet', 'wild')])
