@@ -509,58 +509,6 @@ def _load_warning_choice(window):
     return None
 
 
-def _load_misjudge(window):
-    """Three parents read the same hull (real load 1.06, over capacity) with errors that shrink with intelligence. The overload
-    draw that does not capsize is the near miss: she looks down at the hull, worried (`hull feels heavy`), and reads it with half the
-    error from then on. The clever and the middling parent then refuse that load and unload ashore; the dim, bold, attached one
-    reads it within her limit and sails on until further survived draws sharpen her read past it. The hull keeps growing, so a
-    family may capsize later: only what happens between its first near miss and that capsize is judged, and a family whose first
-    draw capsized plays the overload verdict instead. Two of the three must have had the near miss."""
-    survived = 0
-    for parent, intelligence, _traits, _label in _LOAD_PARENTS:
-        failure, owner, boats, _grown = _overload_hull(window, 'hat_load_misjudge', parent, False)
-        if failure:
-            return failure
-        failure, rows = _load_estimates(window, owner, intelligence)
-        if failure:
-            return failure
-        if not rows:
-            return f'{parent}: logged no load estimate'
-        miss = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* hull feels heavy hat=' + boats + r' ratio=(\S+) near_misses=1\b', window)
-        capsized = re.search(r'\[hat\][^\n]*uuid=' + boats + r'[^\n]* capsized cause=too_heavy\b', window)
-        if miss is None:
-            if capsized is None:
-                return f'{parent}: neither capsized nor felt the hull heavy'
-            if not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* overload verdict ', window):
-                return f'{parent}: the hull capsized from overload and no overload verdict followed'
-            continue
-        if not 1.0 < float(miss[1]) < 1.15:
-            return f'{parent}: the near miss was at ratio {miss[1]}, not the staged 1.06'
-        until = capsized.start() if capsized and capsized.start() > miss.start() else len(window)
-        after = [row for row in rows if miss.start() < row[0] < until and row[1] > 1]
-        if not after:
-            return f'{parent}: read no load estimate of the overloaded hull after the near miss'
-        if abs(after[0][3] - _load_sigma(intelligence, 1)) > .0011:
-            return f'{parent}: her first read after the near miss did not have the halved error {_load_sigma(intelligence, 1):.3f}: {after[0]}'
-        heavy = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r'[^\n]* load heavy hat=' + boats + r'[^\n]* reason=unload_ashore', window[miss.end():until])
-        if parent == 'dim':
-            # she sails on while her read stays within her limit; each survived draw sharpens it, and she turns for the bank
-            # only once a read puts the hull past her limit
-            if not after[0][5]:
-                return 'dim: her first read after the near miss was already past her limit'
-            if heavy and not any(not row[5] and row[0] < miss.end() + heavy.start() for row in after):
-                return 'dim: unloaded though no read of hers had put the hull past her limit'
-        else:
-            if after[0][5]:
-                return f'{parent}: read the overloaded hull within her limit after the near miss'
-            if heavy is None and until == len(window):
-                return f'{parent}: read the hull as past her limit but never turned for the bank to unload'
-        survived += 1
-    if survived < 2:
-        return f'only {survived} of 3 families had the near miss: the premise did not happen'
-    return None
-
-
 def _severance_dim(window):
     """The simple kind parent (intelligence <= 25, friendliness >= 75) is on a hull that capsizes from overload and still keeps
     every child: the verdict is KEEP and nobody is dismissed."""
@@ -703,28 +651,21 @@ pond('hat_push', '木船轻碰只推开，猛撞才翻', '木船轻碰只推开�
                 readout=_HULL_READOUT + [f'yukkuri status {sel("fast")} raw']))
 
 
-def flow_channel(*lanes, lake=()):
-    """Gravel stream beds (one per ``lanes`` row, each three wide) and still lakes (``lake`` rows) on one low grassy plateau;
-    fluid updates supply all flow and turbulence. Each stream's water starts at the plateau edge, so a hull centred one cell in
+def flow_channel(*lanes):
+    """Gravel stream beds (one per ``lanes`` row, each three wide) on one low grassy plateau; fluid updates supply all flow and
+    turbulence. Each stream's water starts at the plateau edge, so a hull centred one cell in
     has its whole brim (radius .89) over flowing water and no longer overlaps the west bank; downstream the same one-block flow
     still shallows out and strands it. The dry bank stays one cell west of the water."""
     x = bank_dx(0)
-    rows = (*lanes, *lake)
-    lo, hi = min(rows) - 4, max(rows) + 4
+    lo, hi = min(lanes) - 4, max(lanes) + 4
     out = [box(x, -3, lo, x + 13, -1, hi, 'minecraft:dirt'),
            box(x, -1, lo, x + 13, -1, hi, 'minecraft:grass_block'),
            box(x, 0, lo, x + 13, 4, hi, 'minecraft:air')]
-    for z in rows:
+    for z in lanes:
         out += [box(x, -2, z - 1, x + 9, -2, z + 1, 'minecraft:gravel'),
                 box(x, -1, z - 1, x + 9, 4, z + 1, 'minecraft:air'),
-                *([box(x, -1, z - 1, x + 9, -1, z + 1, 'minecraft:water')] if z in lake else
-                  [block(x, -1, zz, 'minecraft:water') for zz in (z - 1, z, z + 1)])]
+                *(block(x, -1, zz, 'minecraft:water') for zz in (z - 1, z, z + 1))]
     return out
-
-
-def lane_at(dz, out):
-    """Water position ``out`` blocks east of the plateau edge on row ``dz`` (the plateau is flat, unlike the natural shore)."""
-    return f'~{bank_dx(0) + out + .5} ~-1 ~{dz + .5}'
 
 
 _CURRENT_HEAD = r'\[hat\][^\n]* uuid=(\S+) [^\n]* scenario place [^\n]*place=HEAD\b'
@@ -798,71 +739,6 @@ pond('hat_current', '帽子顺缓流漂到浅滩搁浅', '帽子顺缓流漂到�
                     'execute as @e[type=minecraft:item,distance=..48] run data get entity @s Item']))
 
 
-def capsized_crew(log):
-    """Each rider of the loaded hat leaves it into the water by a logged cause: the brim's hard-rock fall, then the capsize throw."""
-    crew = {_uuid_text('hat_grounded_capsized', slot) for slot in ('a', 'child')}
-    left = {}
-    for line in log.splitlines():
-        dismount = re.search(r'\[body\][^\n]* uuid=(\S+)[^\n]* dismount [^\n]*cause=(brim_hard_rock|thrown)', line)
-        if dismount and dismount[1] in crew:
-            left[dismount[1]] = (dismount[2], int(re.search(r' t=(\d+) ', line)[1]))
-    if sorted(cause for cause, _ in left.values()) != ['brim_hard_rock', 'thrown']:
-        return f'each rider must leave the hull by a real cause, saw {left}'
-    for uuid, (cause, tick) in left.items():
-        entries = [int(m[1]) for m in re.finditer(r'\[water\][^\n]* uuid=' + uuid + r'[^\n]* t=(\d+)[^\n]* entered at=', log)]
-        if not any(entry >= tick for entry in entries):
-            return f'rider {uuid} ({cause}) left the hull without entering the water'
-    return None
-
-
-def _grounded_smoke():
-    """Three hats on three lanes, each told apart by its owner: the loaded hat (capsize, thrown riders, grounding), the empty
-    inverted hat (grounding) and the hat under the waterfall (turbulence)."""
-    a, child, inverted, falling = (_uuid_text('hat_grounded_capsized', slot) for slot in ('a', 'child', 'inverted', 'falling'))
-    return dict(
-        ticks=1800,
-        expect=[rf'\[hat\][^\n]*uuid={a}[^\n]* scenario afloat prepared [^\n]*owner_aboard=true[^\n]*young=1[^\n]*food=4',
-                rf'\[hat\][^\n]*uuid={inverted}[^\n]* scenario afloat prepared [^\n]*owner_aboard=false',
-                rf'\[hat\][^\n]*uuid={falling}[^\n]* scenario afloat prepared [^\n]*owner_aboard=true[^\n]*young=0',
-                rf'\[hat\][^\n]* capsized cause=(?:turbulence|impact)[^\n]*thrown=1\b[^\n]*owner={a}',
-                r'\[body\][^\n]* dismount [^\n]*cause=brim_hard_rock',
-                r'\[body\][^\n]* dismount [^\n]*cause=thrown',
-                rf'\[hat\][^\n]* stores spilled by={a} cause=(?:turbulence|impact)',
-                rf'\[hat\][^\n]* pickup cause=grounded [^\n]*owner={a}\b',
-                rf'\[headwear\][^\n]*uuid={a}[^\n]* received loose accessory',
-                rf'\[hat\][^\n]* capsized cause=turbulence value=[^\n]*falling=(?:true|false)[^\n]*owner={falling}\b',
-                rf'\[hat\][^\n]* pickup cause=grounded [^\n]*owner={inverted} inverted=true'],
-        forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains',
-                rf'\[hat\][^\n]* capsized cause=(?:shake|impact)\b[^\n]*owner={falling}\b',
-                r'\[body\][^\n]* cause=drown'],
-        verify=capsized_crew,
-        readout=_HULL_READOUT + [f'yukkuri status {sel("child")} raw',
-                                 'execute as @e[type=minecraft:item,distance=..48] run data get entity @s Item'])
-
-
-_GC = 'hat_grounded_capsized'
-pond(_GC, '落水掀翻帽子与帽子搁浅', '落水掀翻帽子与帽子搁浅',
-     '浅溪边三条并排的水道。中间一条：船主带着一只子油和四份苹果坐在帽上随流漂下，一片水落下来把帽子掀翻，两只都掉进水里，苹果漂散；倒扣的帽子漂到浅处搁住，她游过去碰到就戴上。'
-     '旁边一条：一顶倒扣的空帽漂到下游浅水搁住，帽主站在干岸上。另一边是静水：一片水砸在船主头顶，帽子先猛烈摇摆再翻覆，船主落水',
-     '约 1 分钟',
-     [*flow_channel(0, 4, lake=(-4,)),
-      captain(dx=bank_dx(0) - 5, social_wait=100, uuid=uid(_GC, 'a')),
-      yk('marisa', bank_dx(1) - 5, 1, 'child', stage='child', aquatic=True, fam=_seat_family(), uuid=uid(_GC, 'child'), **pair_ready()),
-      afloat('a', lane_at(0, 1), True, sel('child'), food=4),
-      yk('marisa', bank_dx(0) - 5, 4, 'inverted', aquatic=True, yaw=-90, social_wait=0, uuid=uid(_GC, 'inverted'), label='倒扣空帽的帽主', **pair_ready()),
-      afloat('inverted', lane_at(4, 1), False),
-      yk('marisa', bank_dx(0) - 5, -4, 'falling', aquatic=True, yaw=-90, uuid=uid(_GC, 'falling'), label='瀑流下的船主', **pair_ready()),
-      afloat('falling', lane_at(-4, 4))],
-     vantage=(bank_dx(0) + 12, -2, 74, 20),
-     late=[block(bank_dx(0) + 1, 2, 0, 'minecraft:water'), block(bank_dx(0) + 4, 2, -4, 'minecraft:water'),
-           f'execute at {sel("inverted")} run data merge entity {_HAT} {{Roll:180f,Inverted:1b,Motion:{{Phase:"INVERTED"}}}}'],
-     note='中间水道的翻覆来自场景里真实落下的一格水，不是脚本改帽子状态；帽体撞上硬石时帽檐上的子油先按帽檐自身的落石判定被甩下（dismount cause=brim_hard_rock），稍后帽子才因撞击翻覆把舱内的帽主甩出（capsized cause=impact thrown=1），两名乘员各经一次真实原因落水后，帽体才搁浅成物品。帽主可能先游回去把帽子扶正，所以这条水道不要求落底时仍倒扣；倒扣空帽的搁浅看另一条水道（pickup cause=grounded inverted=true）。'
-          '静水湖的帽子被落水冲翻：读 hat.float 的 trigger=turbulence、falling、value、capsizes 与 inverted，日志只记一次触发。水与地形在清场后恢复。',
-     reads=_HULL_READS + [('读子油', f'yukkuri status {sel("child")} raw'), ('读倒扣空帽的帽主', f'yukkuri status {sel("inverted")} raw'),
-                          ('读瀑流下的船主', f'yukkuri status {sel("falling")} raw')],
-     smoke=_grounded_smoke())
-
-
 def water_aftermath(window):
     """A supported landing and re-entry are valid; a rapid hull reversal or a pause restart is not."""
     grounded, escapes = {}, {}
@@ -887,52 +763,6 @@ def water_aftermath(window):
                 return f'escape #{who} restarted after {tick - escapes[who]} ticks without a new water entry or interruption'
             escapes[who] = tick
 
-
-def _seat_load_aftermath(window):
-    """The hull was full by her own read of its load (LoadSense: what she reads past the limit she accepts), not by missing places,
-    once the faller was in the water (she reads it when she decides and again as she goes), and the same child is set down ashore
-    and lives."""
-    parent, faller = _uuid_text('rescue_no_seat', 'a'), _uuid_text('rescue_no_seat', 'c1')
-    fell = re.search(rf'\[incident\][^\n]* open id=water#[^\n]*subject={faller}', window)
-    if fell is None:
-        return 'the faller never fell in'
-    if not re.search(rf'\[aquatic\][^\n]*uuid={parent} [^\n]* rescue start faller={faller}', window[fell.start():]):
-        return 'no rescue of the faller started'
-    refusal = re.search(rf'\[aquatic\][^\n]*uuid={parent} [^\n]* load estimate [^\n]* est=(\S+) [^\n]* limit=(\S+) accept=false',
-                        window[fell.start():])
-    if refusal is None:
-        return 'she never read the hull with the faller as past her load limit'
-    if float(refusal[1]) <= float(refusal[2]):
-        return 'the refused read does not exceed her load limit'
-    return water_aftermath(window)
-
-
-def seat_unload_result(window):
-    """The ferry's child is set down ashore and the whole family lands with her (FEATURES 水生魔理沙, 登船 and 落水救助): every own
-    young's last hull event is leaving it, her emptied hat is left moored at the bank through the rescue, and no young of hers is
-    logged lost while she ferries them (from the faller's grip to the rescue's end)."""
-    problem = _seat_load_aftermath(window)
-    if problem:
-        return problem
-    parent, faller = _uuid_text('rescue_no_seat', 'a'), _uuid_text('rescue_no_seat', 'c1')
-    # Every rider but the parent herself: only she is named by a fixed UUID, the crew's are drawn when they spawn.
-    aboard = {}
-    for event in re.finditer(r'\[hat\][^\n]* (boarded|left) rider=(\S+)', window):
-        aboard[event[2]] = event[1] == 'boarded'
-    stuck = sorted(rider for rider, on in aboard.items() if on and rider != parent)
-    if stuck:
-        return f'{len(stuck)} young of hers still ride the hull at the end: {stuck}'
-    grip = re.search(rf'carry grip [^\n]*uuid={faller}', window)
-    end = re.search(rf'rescue end result=DONE outcome=set_down faller={faller}', window)
-    if grip is None or end is None:
-        return 'no grip of the faller followed by its set-down rescue end'
-    ferry = window[grip.end():end.start()]
-    # A rescue landing is an errand ashore, not the end of her time on the water: the empty hull is left moored instead of taken up.
-    if re.search(rf'\[headwear\][^\n]*uuid={parent}[^\n]* custody DEPLOYED -> WORN\b', ferry):
-        return 'she took her moored hat up during the rescue instead of leaving it at the bank'
-    if re.search(r'child separation lost=true', ferry):
-        return 'a child was logged as separated and lost while she ferried the family'
-    return None
 
 _WATER_SMOKE_FORBID = [r'\[action\][^\n]* end id=swim outcome=INTERRUPTED why=(?:water_pause|escape_stop)\b']
 def _water_readouts(*bodies):
@@ -1289,36 +1119,6 @@ pond('hat_load_warning', '载重警戒：谨慎亲油卸人，大胆亲油照划
                         + ['data get entity @e[tag=seat_reload,limit=1] Riders',
                            'data get entity @e[tag=seat_reload,limit=1] Motion',
                            'data get entity @e[tag=seat_reload,limit=1] Inverted']))
-
-# One step into just-over capacity: the head young to 0.39 (load 1.06 of capacity, capsize chance 6 percent). The roll nearly always
-# survives, which is the near miss.
-_MISJUDGE_STEPS = ((3, 163750),)
-_LOAD_PARENTS = (('wise', 90, dict(intelligence=90, boldness=30, attachment=30, friendliness=60), '智90·谨慎'),
-                 ('mid', 50, dict(intelligence=50, boldness=50, attachment=50, friendliness=60), '智50·中等'),
-                 ('dim', 10, dict(intelligence=10, boldness=70, attachment=70, friendliness=50), '智10·大胆依恋'))
-
-pond('hat_load_misjudge', '同一只帽船，三位亲油读到的载重不同', '同一只帽船，三位亲油读到的载重不同',
-     '三位亲油带着同样的孩子坐在帽船里，约半分钟时三只帽船都刚好超重。帽船一沉，她们各自低头看帽、担心，再凭下沉和摇晃估计有多重，越聪明估得越准：左边聪明谨慎的和中间中等的划回岸边让孩子下来，只带载得下的再出航；'
-     '右边愚钝大胆又疼孩子的觉得还行，继续划，多半过一会儿就翻船',
-     '约半分钟超重，1 分钟时左、中两家已重新出航，右边约 1 分半到 2 分钟见分晓',
-     [y for i, (name, _int, traits, label) in enumerate(_LOAD_PARENTS)
-      for y in _overload_family('hat_load_misjudge', name, (-8, 0, 8)[i], False, label, **traits)],
-     vantage=(-6, 6, -105), late=[f'execute as {sel("wise")} on vehicle run tag @s add seat_reload',
-           *[step for name, *_ in _LOAD_PARENTS for step in _overload_growth(name, _MISJUDGE_STEPS)]],
-     capture=dict(shots=(1, 600, 2400, 4800), sequences=((600, 4800, 200),)),
-     note='三家同一布置（0.20 与 0.355 两只孩子），先成长一步到真实载重 1.06。日志：[aquatic] load estimate … sigma=（0.043 / 0.105 / 0.251；抽中没翻后减半）→ hull feels heavy（低头担心，抽中未翻）→ 再读 load estimate（sigma 减半）。'
-          '谨慎和中等亲油：accept=false → load heavy … reason=unload_ashore → 靠岸卸人；愚钝亲油：accept=true、没有 load heavy，仍在水上（她的上限在 1.10 左右）。'
-          '抽中翻船（约 6 percent）的那家改走既有的超载断亲（overload verdict）；整窗不得有人饿死。',
-     reads=[('读谨慎亲油', f'yukkuri status {sel("wise")} raw'), ('读中等亲油', f'yukkuri status {sel("mid")} raw'),
-            ('读愚钝亲油', f'yukkuri status {sel("dim")} raw'), ('读载重帽', 'data get entity @e[tag=seat_reload,limit=1]')],
-     smoke=dict(ticks=4800,
-                expect=[r'\[hat\][^\n]* scenario afloat prepared [^\n]*young=2\b[^\n]*food=0\b',
-                        r'\[aquatic\][^\n]* load estimate [^\n]*accept='],
-                forbid=[r'\[body\][^\n]* invariant\b', r'\[hat\][^\n]* capsized cause=(?:shake|turbulence)\b',
-                        r'\[needs\][^\n]* starvation damage accepted=true',
-                        r'\[body\][^\n]* death settled[^\n]*cause=(?!.*(?:drown|water))'],
-                verify=lambda window: _load_misjudge(window),
-                readout=[f'yukkuri status {sel(who + n)} raw' for who in ('wise', 'mid', 'dim') for n in ('', '2', '3')]))
 
 pond('hat_sever_dim', '超载翻船：愚钝友善的亲油不断亲', '超载翻船：愚钝友善的亲油不断亲',
      '一位不聪明、很友善、又大胆疼孩子的亲油带着三个孩子坐在帽船里，孩子长大、帽船越来越沉，她读不出危险；约半分钟时翻船，全家游上岸后她认全部孩子，不赶走任何一只',

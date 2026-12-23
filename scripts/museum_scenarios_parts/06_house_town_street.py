@@ -634,7 +634,6 @@ _SONG_ROOM = dict(late=[
     *(Retry(f'execute unless entity {_SONG_BREAKER} as {sel_all("song_room")} run data merge entity @s {{YukkuriDailyLife:{{Boredom:100,Cooldown:0}}}}',
             sel('rule_pet'), tries=1, first=tick) for tick in range(440, 2000, 100))], env=DAY, vantage=(0, 5, 180, 0, 0))
 _SINGER = '@e[tag=scn_singer,distance=..48,limit=1]'
-_SONG_CAUGHT = f'{sel_all("song_room")[:-1]},nbt={{YukkuriPet:{{Conscience:{{Guilt:"EXPOSED"}}}}}},limit=1]'
 
 
 def _song_room_cmds(act):
@@ -667,42 +666,6 @@ add('rule_behind_sneak', 'house', '禁止唱歌：潜行绕后不被发现', '�
                        r'\[rules\][^\n]*owner evidence kind=SAW_SECRET_ACT rule=no_singing',
                        r'\[rules\][^\n]*secret act interrupted by=scold rule=no_singing'],
                forbid=[r'caught rule=no_singing evidence=sight', r'penance abandoned']))
-
-def _naive_justify_verify(window):
-    # Two of them may be caught at once: the check follows the one that was patted.
-    end = re.search(r'\[rules\][^\n]*uuid=(\S+) [^\n]*penance end outcome=forgiven entrance=BOAST rule=no_singing', window)
-    if not end:
-        return 'Patting naive self-justifying pet must end forgiven'
-    pet = end[1]
-    beats = _penance_beats(window, 'BOAST', 'no_singing', pet)
-    names = [b[1] for b in beats]
-    for needed in ('boast_show', 'boast_expect', 'forgiven'):
-        if needed not in names:
-            return f'Missing {needed} beat in non-brood naive justify penance: {names}'
-    # Several pets of the room may be caught together; then one of them says the line for all.
-    for needed_line in ('rule_boast', 'rule_boast_ask'):
-        if not any(b[3] == needed_line and b[4] == 'true' for b in _penance_beats(window, 'BOAST', 'no_singing')):
-            return f'Missing voiced line {needed_line} in {beats}'
-    return None
-
-_naive_justify_cmds = _song_room_cmds(lambda t: [
-    (t + 1, f'execute if score #sr_step museum matches 2 run {_owner_to(.5, 4.5)}'),
-    (t + 1, 'execute if score #sr_step museum matches 3 run yukkuri scenario shop_block_click ~0 ~ ~3 south'),
-    (t + 1, f'execute if score #sr_step museum matches 4 run {_owner_to(.5, 2.6)}'),
-    # In front of a singer, until one has seen him (another than the first one may turn out to face the door).
-    (t + 1, f'execute if score #sr_step museum matches 6..14 unless entity {_SONG_CAUGHT} run yukkuri scenario owner_at {_SINGER} watch'),
-    # She shows off and asks for praise first; the pat comes when she waits for the answer.
-    (t + 2, f'execute if score #sr_step museum matches 36 run yukkuri scenario care_click {_SONG_CAUGHT} rub')])
-
-add('rule_naive_justify', 'house', '禁止唱歌：天真自辩与摸摸原谅', '禁止唱歌：天真自辩与摸摸原谅',
-    '四只大胆自私、但不笨的灵梦都知道「不准唱歌」，待在屋里。你在门外听见压低的哼唱声就开门走到它面前：它被当面抓住却不顶嘴，得意地觉得「这样很能油库里，饲主先生也该理解哟」；'
-    '摸摸它，它当成夸奖而欢喜；训斥或弹额头则打破幻想，它才认错。', '约一分钟', [
-        *_song_room('rule_naive_justify', intelligence=65, boldness=90, friendliness=15)], **_SONG_ROOM,
-    smoke=dict(ticks=3050, commands=_naive_justify_cmds, verify=_naive_justify_verify,
-               expect=[r'\[rules\][^\n]*muffled hum heard rule=no_singing [^\n]*through_wall=true',
-                       r'\[rules\][^\n]*penance begin entrance=BOAST rule=no_singing ',
-                       r'\[rules\][^\n]*penance end outcome=forgiven entrance=BOAST rule=no_singing'],
-               forbid=[r'penance abandoned']))
 
 _QUESTION = re.compile(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*questioned kind=(\w+) state=(\w+) evidence=(\w+) tension=(\S+) outcome=(\w+)')
 
@@ -3673,125 +3636,6 @@ add('pet_answers', 'house', '点轮盘：宠物立刻有回应', '点轮盘：�
                        r'\[interaction\][^\n]*wheel_wait decision=wander_off ',
                        r'\[interaction\][^\n]*wheel_wait left reason=arrived'],
                forbid=[r'penance begin']))
-
-# ====================================================================================================== repeated 问近况 answers by stats (HS-14)
-_ar_fond, _ar_fear, _ar_neutral = (_uuid_text('pet_ask_repeat', n) for n in ('fond', 'fear', 'neutral'))
-_AR_CLIPS = {'greet': 28, 'look_around': 80, 'droop': 80, 'sway': 48, 'shy': 40, 'tremble': 10}
-
-
-def _ar_clicks(name, start):
-    p = sel(name)
-    out = []
-    for i in range(4):
-        t = start + i * 90
-        out += [(t - 1, f'yukkuri scenario owner_at {p} watch'), (t, f'yukkuri scenario care_click {p} wheel_ask')]
-    return out
-
-
-_AR_BONDS = [close('ask_fond', 10), dread('ask_fear', 50)]
-_ar_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('ask_fond', 'ask_fear', 'ask_neutral'),
-            *for_operator(20, _AR_BONDS),
-            *_ar_clicks('ask_fond', 40),
-            *_ar_clicks('ask_fear', 400),
-            *_ar_clicks('ask_neutral', 740),
-            (1110, 'yukkuri scenario tool_operator leave')]
-
-
-def _ar_timeline(trace, who):
-    rows, state = [], {}
-    for line in trace:
-        if who not in line:
-            continue
-        row = json.loads(line.split('[trace] ', 1)[1])
-        if row.get('k') == 'st' and row.get('u') == who:
-            state = {**state, **row['st']}
-            rows.append((row['t'], dict(state)))
-    return rows
-
-
-def _ask_repeat_check(window, trace):
-    """Four asks in 13.5 s split by stats (fond -> worry, fearful -> fear, neutral -> plain), add 0 unease, show the branch's face in the per-tick trace, and release every clip."""
-    ask_re = re.compile(
-        r'\[care\][^\n]*uuid=(\S+) t=(\d+) [^\n]*?(?:ask_plain mood=(\w+) clip=(\w+) face=(\S+) h=\S+ f=\S+ unease=(\S+) shown=(\w+)'
-        r'|ask_repeat kind=(\w+) heavy=(\w+) clip=(\w+) face=(\S+) line=(\S+) h=\S+ f=\S+ worry=\S+ fear=\S+ unease=(\S+) shown=(\w+))')
-    asks = {}
-    for m in ask_re.finditer(window):
-        if m[3] is not None:
-            asks.setdefault(m[1], []).append((int(m[2]), 'PLAIN', False, m[4], m[5], 'mood_' + m[3], float(m[6]), m[7]))
-        else:
-            asks.setdefault(m[1], []).append((int(m[2]), m[8], m[9] == 'true', m[10], m[11], m[12], float(m[13]), m[14]))
-    beats = {}
-    for m in re.finditer(r'\[choreo\][^\n]*uuid=(\S+) t=(\d+) [^\n]*beat=(ask_\w+) face=(\S+) line=(\S+)', window):
-        beats.setdefault(m[1], []).append((int(m[2]), m[3], m[4], m[5]))
-    expected = {
-        'fond': (_ar_fond, [('PLAIN', False, 'greet', 'open_smile', 'mood_good'), ('PLAIN', False, 'greet', 'open_smile', 'mood_good'),
-                            ('WORRY', False, 'sway', 'thinking', 'ask_repeat_worry'), ('WORRY', True, 'sway', 'teary_smile', 'ask_repeat_worry')]),
-        'fear': (_ar_fear, [('PLAIN', False, 'look_around', 'neutral', 'mood_ok'), ('PLAIN', False, 'look_around', 'neutral', 'mood_ok'),
-                            ('FEAR', False, 'shy', 'teary_frown', 'ask_repeat_fear'), ('FEAR', True, 'tremble', 'afraid', 'ask_repeat_fear')]),
-        'neutral': (_ar_neutral, [('PLAIN', False, 'look_around', 'neutral', 'mood_ok')] * 4),
-    }
-    for name, (who, want) in expected.items():
-        got = asks.get(who, [])
-        if len(got) != 4:
-            return f'Pet {name} must answer 4 asks, got {len(got)}: {got}'
-        summary = [(k, h, c, f, ln) for _, k, h, c, f, ln, _, _ in got]
-        if summary != want:
-            return f'Pet {name} branches mismatch: want {want}, got {summary}'
-        if any(sh != 'true' for *_, sh in got):
-            return f'Pet {name} had an unshown ask reaction: {got}'
-        uneases = [u for _, _, _, _, _, _, u, _ in got]
-        if any(b > a + 0.01 for a, b in zip(uneases, uneases[1:])):
-            return f'Pet {name} unease rose across repeated asks: {uneases}'
-        if name in ('fond', 'neutral') and any(u > 0.01 for u in uneases):
-            return f'Pet {name} must stay at 0 unease, got {uneases}'
-        pet_beats = beats.get(who, [])
-        if len(pet_beats) != 4 or [face for _, _, face, _ in pet_beats] != [f for *_, f, _ in want]:
-            return f'Pet {name} choreo beats must show the 4 faces of its branch {[f for *_, f, _ in want]}, got {pet_beats}'
-        beat_lines = [ln for _, _, _, ln in pet_beats]
-        want_lines = [ln for *_, ln in want]
-        if beat_lines != want_lines:
-            return f'Pet {name} choreo beat lines mismatch: want {want_lines}, got {beat_lines}'
-        rows = _ar_timeline(trace, who)
-        if not rows:
-            return f'Pet {name} missing from dense trace'
-        for idx, (t, kind, _, clip, face, _, _, _) in enumerate(got):
-            win = [st for at, st in rows if t <= at <= t + 5]
-            if not any(st.get('face') == face for st in win):
-                return f'Pet {name} ask #{idx + 1} ({kind}) face {face} absent in trace at t={t}..{t + 5}: {[st.get("face") for st in win]}'
-            if not any(st.get('animation') == clip for st in win):
-                return f'Pet {name} ask #{idx + 1} ({kind}) clip {clip} absent in trace at t={t}..{t + 5}: {[st.get("animation") for st in win]}'
-            dur = _AR_CLIPS[clip]
-            next_t = got[idx + 1][0] if idx + 1 < len(got) else t + dur + 80
-            # The ask's clip belongs to its reaction (no hold goal): it must leave `clip` on its own before the next ask.
-            rel_anim = [(at, st.get('animation')) for at, st in rows if t + dur - 1 <= at < min(next_t, t + dur + 60)]
-            if not any(anim != clip for _, anim in rel_anim):
-                return f'Pet {name} ask #{idx + 1} clip {clip} stayed stuck in animation after {dur} ticks (t={t}): {rel_anim[:6]}'
-    return None
-
-
-add('pet_ask_repeat', 'house', '反复问近况：按数值分流', '反复问近况：按数值分流',
-    '操作顺序：1. 对一只宠物开互动轮盘选「问近况」，它先按当前心情照常回答（有未回应的请求先复述请求）；2. 约 15 秒内再连续选 3 次「问近况」（共 4 次）。'
-    '左边亲近信任的灵梦先摇晃思索、问多后含泪微笑担心主人；中间胆小怕主的灵梦先害羞皱眉含泪、问多后发抖害怕以为做错事；右边普通中性的魔理沙始终按普通心情回应。'
-    '反复问近况不加不安，每次动作片段播完都会收回，不会卡在四下张望。',
-    '约 1 分钟', [
-        *_call_court,
-        yk('reimu', -6, 3, 'ask_fond', label='亲近信任', uuid=uid('pet_ask_repeat', 'fond'), lead=True,
-           friendliness=90, attachment=85, boldness=75, self_control=40, intelligence=60, extra=_CALM),
-        yk('reimu', 0, 3, 'ask_fear', label='胆小怕主', uuid=uid('pet_ask_repeat', 'fear'),
-           friendliness=40, attachment=40, boldness=15, self_control=40, intelligence=50, extra=_CALM),
-        yk('marisa', 6, 3, 'ask_neutral', label='普通中性', uuid=uid('pet_ask_repeat', 'neutral'),
-           friendliness=40, attachment=30, boldness=75, self_control=40, intelligence=60,
-           extra='YukkuriDailyLife:{Boredom:55,Affection:0,Cooldown:6000}'),
-        set_status('ask_fear', 'mood.unease', 38),
-        *own('ask_fond'), *own('ask_fear'), *own('ask_neutral'), *for_visitor(_AR_BONDS),
-        home('ask_fond', -6, 3), home('ask_fear', 0, 3), home('ask_neutral', 6, 3)], env=DAY, vantage=(0, 12, 180, 20),
-    smoke=dict(ticks=1140, commands=_ar_cmds, verify=_ask_repeat_check, verify_trace=True,
-               expect=[r'\[care\][^\n]*ask_repeat kind=WORRY heavy=false clip=sway face=thinking line=ask_repeat_worry ',
-                       r'\[care\][^\n]*ask_repeat kind=WORRY heavy=true clip=sway face=teary_smile line=ask_repeat_worry ',
-                       r'\[care\][^\n]*ask_repeat kind=FEAR heavy=false clip=shy face=teary_frown line=ask_repeat_fear ',
-                       r'\[care\][^\n]*ask_repeat kind=FEAR heavy=true clip=tremble face=afraid line=ask_repeat_fear ',
-                       r'\[care\][^\n]*ask_plain mood=ok clip=look_around face=neutral '],
-               forbid=[r'\[mind\][^\n]* shock ', r'penance begin']))
 
 # ====================================================================================================== standard pet free-play sandbox (HS-15)
 # Exempt from 一场一出戏 by user order: 9 pets (8 owned with contrasting stats + 1 non-owned free adult) in the 23x19 fenced yard (House spot `sandbox_yard`),

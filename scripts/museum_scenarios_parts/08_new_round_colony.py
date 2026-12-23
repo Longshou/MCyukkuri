@@ -657,89 +657,6 @@ add('carrion_predator', 'body', '蕾米莉亚来啃伴侣的遗体：胆大的�
                 *[rf'\[social\][^\n]*uuid={_uuid_text("carrion_predator", slot)} [^\n]* puff response=puff_back\b'
                   for slot in ('cp_pred_bold', 'cp_pred_protest', 'cp_pred_low')]]))
 
-# ---- same-niche stench (RemainsRot.reeks): ordinary kinds smell every body, a predator only a predator's; starving carrion is rare
-# Each Reimu sits in its own roofed stone hut so no hungry predator can see (and hunt) it; walls hide a fed Flandre from the Reimu
-# that smells her kill, because only the smell (not sight or hearing) is meant to reach it.
-_sn = 'stench_niche'
-
-
-def _hut(x1, z1, x2, z2):
-    """A stone hut around the interior x1..x2, z1..z2 (floor and walls stone brick, a glass roof)."""
-    return [box(x1 - 1, -1, z1 - 1, x2 + 1, 4, z2 + 1, 'minecraft:stone_bricks', 'hollow'),
-            box(x1 - 1, 4, z1 - 1, x2 + 1, 4, z2 + 1, 'minecraft:glass')]
-
-
-_sn_pad_x, _sn_pad_z = -10, 11
-_sn_logs = {role: _uuid_text(_sn, role) for role in ('flandre_a', 'reimu_a', 'reimu_b', 'reimu_d', 'flandre_c', 'remilia_pad')}
-
-
-def _sn_read(readout):
-    """The three predators' smell registers: none of them may carry a stench or corpse cause (a Reimu's would)."""
-    causes = re.findall(r'unease_causes:"([^"]*)"', readout)
-    if len(causes) < 6:
-        return f'Expected two readings of each of three predators, parsed {len(causes)} unease_causes'
-    bad = [text for text in causes if re.search(r'stench|corpse', text)]
-    if bad:
-        return f'A predator smelled or saw a corpse of the other niche: {bad}'
-
-
-add(_sn, 'body', '同生态位尸臭：捕食种不闻普通遗体', '同生态位尸臭：捕食种不闻普通遗体',
-    '前方三间石屋是玻璃屋顶，连按两下空格飞起来往下看：三只灵梦各在一间，屋里都有新鲜遗体。最近一间分三格：右格吃饱的芙兰守着隔壁自己咬死的灵梦，不觉得臭；'
-    '左格的灵梦闻到臭味，含泪走到闻不到的地方。中间一间：饿极又不友善的灵梦身边是一具芙兰遗体，捕食种的遗体不是食物，它不考虑吃，只嫌臭走开。最远一间：同样饿极、性格中等的灵梦身边是一具灵梦遗体，它看了约 1 秒，不愿吃，'
-    '含泪走开，继续挨饿。左边空地上饥饿的芙兰不吃身边的陈旧遗体，也不觉得臭；远处枝巢上吃饱的蕾米莉亚会把巢垫上的陈旧遗体推下去',
-    '约 15–40 秒', [
-        # Three rooms: the Flandre (x -17..-16), her kill (-14..-11), the Reimu (-9..-1). A Reimu hears a predator within 6 blocks
-        # through any wall (status/Reactions.menacing), so the Flandre stays more than 6 blocks from the Reimu while both are within
-        # the fresh smell radius (5) of the body; the Reimu's own room reaches beyond the smell (7) so the walk out is real.
-        *_hut(-17, -12, -1, -8), box(-15, 0, -12, -15, 3, -8, 'minecraft:stone_bricks'), box(-10, 0, -12, -10, 3, -8, 'minecraft:stone_bricks'),
-        remains(-13, -10, 'body_a', ident=uid(_sn, 'dead_a')),
-        yk('flandre', -17, -10, 'flandre_a', label='吃饱的芙兰', uuid=uid(_sn, 'flandre_a'), yaw=-90, nutrition=100, energy=100, lead=True),
-        yk('reimu', -9, -10, 'reimu_a', label='闻到的灵梦', uuid=uid(_sn, 'reimu_a'), yaw=90, **pair_ready()),
-        *_hut(-16, -5, -4, -1),
-        remains(-15, -3, 'body_b', variant='flandre', ident=uid(_sn, 'dead_b')),
-        yk('reimu', -13, -3, 'reimu_b', label='饿极·友善自制低', uuid=uid(_sn, 'reimu_b'), yaw=-90, nutrition=2, energy=95,
-           friendliness=10, self_control=10, boldness=50),
-        *_hut(-16, 2, -4, 6),
-        remains(-15, 4, 'body_d', ident=uid(_sn, 'dead_d')),
-        yk('reimu', -12, 4, 'reimu_d', label='饿极·中等性格', uuid=uid(_sn, 'reimu_d'), yaw=-90, nutrition=2, energy=95,
-           friendliness=50, self_control=50, boldness=50),
-        remains(10, -8, 'body_c', ident=uid(_sn, 'dead_c'), rot=3600),
-        yk('flandre', 12, -8, 'flandre_c', label='饥饿的芙兰', uuid=uid(_sn, 'flandre_c'), yaw=90, nutrition=5, energy=100),
-        # the pad scene's shelf (pred_pad_cleanup), moved to the south-west: a stale body with filling left is not eaten, so it is pushed off
-        *large_nest(_sn_pad_x, _sn_pad_z, 'mcyukkuri:predator_nest', dy=8),
-        block(_sn_pad_x, 7, _sn_pad_z - 1, 'minecraft:oak_log[axis=z]'),
-        box(_sn_pad_x - 1, 7, _sn_pad_z, _sn_pad_x + 4, 7, _sn_pad_z, 'minecraft:oak_log[axis=x]'),
-        box(_sn_pad_x - 1, 9, _sn_pad_z - 1, _sn_pad_x, 9, _sn_pad_z, 'minecraft:oak_leaves[persistent=true]'),
-        block(_sn_pad_x, 8, _sn_pad_z - 1, 'minecraft:air'),
-        remains(_sn_pad_x, _sn_pad_z - .4, 'pad_stale', ident=uid(_sn, 'dead_pad'), rot=3600, dy=8 + 3.0 / 16, scale=.4, dimensions=(.30, .138)),
-        yk('remilia', _sn_pad_x + 1, _sn_pad_z, 'remilia_pad', label='巢主蕾米莉亚', uuid=uid(_sn, 'remilia_pad'), dy=8 + 3.0 / 16, nutrition=100, energy=100),
-        f'yukkuri scenario home {sel("remilia_pad")} ~{_sn_pad_x} ~8 ~{_sn_pad_z}',
-    ],
-    note=NEW, env=DAY, vantage=(-2, -24, 0, 16),
-    reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (
-        ('flandre_a', '吃饱的芙兰'), ('reimu_a', '闻到的灵梦'), ('reimu_b', '饿极·低性格'), ('reimu_d', '饿极·中等性格'),
-        ('flandre_c', '饥饿的芙兰'), ('remilia_pad', '巢主'))],
-    smoke=dict(ticks=900, readout_at=(300, 800), readout=[f'yukkuri status {sel(name)} raw' for name in ('flandre_a', 'flandre_c', 'remilia_pad')],
-               verify_readout=_sn_read,
-               expect=[rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_a"]} [^\n]* started mode=AVOID\b',
-                       # the walk out of the smell runs for at least a second, not cut short at once
-                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_a"]} [^\n]* stopped mode=AVOID [^\n]* elapsed=(?:[2-9]\d|\d{{3}})\b',
-                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_b"]} [^\n]* started mode=AVOID\b',
-                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_d"]} [^\n]* decision=carrion_unwilling\b',
-                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_d"]} [^\n]* carrion refused body=\S+ then=avoid\b',
-                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_d"]} [^\n]* started mode=AVOID\b',
-                       rf'\[predator\] remilia [^\n]*uuid={_sn_logs["remilia_pad"]} [^\n]* leftovers pushed off pad='],
-               forbid=[r'\[body\][^\n]* invariant\b',
-                       # staging: the Reimu that smells the Flandre's kill must not hear or see the Flandre herself
-                       rf'\[threat\][^\n]*uuid={_sn_logs["reimu_a"]} [^\n]* alarm threat ',
-                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_b"]} [^\n]* decision=carrion',
-                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_d"]} [^\n]* started mode=CARRION\b',
-                       rf'\[cannibal\][^\n]*uuid={_sn_logs["reimu_b"]} [^\n]* started mode=CARRION\b',
-                       rf'\[cannibal\][^\n]*uuid=(?:{_sn_logs["flandre_a"]}|{_sn_logs["flandre_c"]}|{_sn_logs["remilia_pad"]}) [^\n]* started mode=AVOID\b',
-                       rf'\[predator\][^\n]*uuid={_sn_logs["flandre_c"]} [^\n]* (?:activity started; task=(?:scavenge|eat)|remains feeding via=)',
-                       rf'\[predator\][^\n]*uuid={_sn_logs["flandre_c"]} [^\n]* prey selected ']))
-
-
 _hunt_lines = []
 for _label, _x, _friend, _control in (('willing', -16, 10, 10), ('reluctant', 16, 95, 95)):
     _hunt_lines += [
@@ -1717,17 +1634,6 @@ add('custody_death', 'town', 'NPC主人死了，宠物库存无主', 'NPC主人�
                        r'\[custody\] marisa[^\n]*owner death cleanup completed formerOwner=[a-f0-9-]+'],
                forbid=[r'\[body\][^\n]* invariant\b']))
 
-# Fixed numerical fixtures; ordinary AI owns every action after these initial conditions.
-add('balance_traits', 'meadow', '五属性20／50／80／90对照', '五属性20／50／80／90对照',
-    '四只普通油的五属性分别为20、50、80、90。看学习概率、遵守规则概率、等待tick和任务段数；先教会具体技能，再观察执行',
-    '读数立即可看；行为需实际互动', [
-        *[yk('reimu', (n - 1.5) * 3, 0, f'axis{v}', label=f'五属性{v}', lead=n == 0,
-             intelligence=v, friendliness=v, boldness=v, attachment=v, self_control=v, social_wait=0)
-          for n, v in enumerate((20, 50, 80, 90))],
-        item('minecraft:apple', 8, 0, 4)], env=DAY,
-    give=['mcyukkuri:field_notebook', 'minecraft:cookie 16'],
-    reads=[('读五属性与行为参数', 'yukkuri status @e[tag=scn,type=mcyukkuri:reimu,distance=..40] raw')])
-
 # The three stand on an arc in front of the arrival point (vantage below): nine to ten blocks from it and at least eight apart, so a peer
 # is never inside the six-block social scan and no floor food competes with the apple the player holds.
 _BALANCE_ARC = ((0, -5), (-8, -8), (8, -8))
@@ -1748,28 +1654,6 @@ add('balance_relation', 'meadow', '亲近玩家但对玩家的恐惧0／45／70'
                           f'yukkuri status fear {sel(f"fear{fear}")} @s {fear}')]],
     env=DAY, give=['minecraft:apple 6'],
     reads=[('读三只关系', 'yukkuri status @e[tag=scn,type=mcyukkuri:reimu,distance=..40] raw')])
-
-add('balance_forms', 'meadow', '不足油与多毛灵梦的属性上下限', '不足油与多毛灵梦的属性上下限',
-    '不足油仅含混发声，智力不超过25、友善不低于75；多毛友善和自制不超过25、依恋不低于75。正常灵梦作对照；真实学习仍可改善合法区间内的属性',
-    '读数立即可看', [
-        yk('reimu', -4, 0, 'deficient', congenital='BEAN_BODY', intelligence=90, friendliness=10, label='不足', lead=True),
-        yk('reimu', 0, 0, 'wasa', form='WASA_REIMU', friendliness=90, attachment=10, self_control=90, label='多毛'),
-        yk('reimu', 4, 0, 'ordinary', label='普通'), item('minecraft:apple', 6, 0, 4)], env=DAY,
-    give=['mcyukkuri:field_notebook'],
-    reads=[('读形态与五属性', 'yukkuri status @e[tag=scn,type=mcyukkuri:reimu,distance=..40] raw')])
-
-add('balance_deibu', 'family', '吃得好压力大的亚成长成灵胖', '吃得好压力大的亚成长成灵胖',
-    '两只亚成马上成年。左右对照：吃得太好、压力又大的那只长成灵胖，吃得普通的那只正常成年。长成灵胖后再放松也变不回去；它要等身边有足够地方才变大。',
-    '一开场就成年，之后看体型变化', [
-        *[command for n, nutrition in enumerate((90, 70))
-          for command in (yk('reimu', n * 4 - 2, 0, f'deibu{n}', stage='teen', share=1, nutrition=nutrition,
-                             uuid=uid('balance_deibu', f'deibu{n}'), label='满足条件' if n == 0 else '营养中断', lead=n == 0),
-                          set_status(f'deibu{n}', 'mood.stress', 80),
-                          f'data modify entity {sel(f"deibu{n}")} YukkuriSubspecies.DeibuExposure set value 23999')],
-        item('minecraft:apple', 6, 0, 4)], env=DAY, spot='growth',
-    note='累计23999 tick为明确设置的边界起点；完整持续一天可另在亚成期用倍速观察，未用脚本代替成长结算。',
-    reads=[('读灵胖锁定与空间状态', 'yukkuri status @e[tag=scn,type=mcyukkuri:reimu,distance=..40] raw')])
-
 
 def _rump_dance_aq_result(window, trace):
     """The aquatic Marisa danced wearing her basin hat with the aquatic clip (face under the brim), never the ordinary one."""

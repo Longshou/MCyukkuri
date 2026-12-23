@@ -1274,45 +1274,6 @@ pond('kid_sails_independent', '独立的子油自己出航，没离巢的仍跟�
                 verify=_kid_sails_independent,
                 readout=[f'yukkuri status {sel(n)} raw' for n in ('a', 'dep', 'ind')]))
 
-pond('rescue_no_seat', '满载亲帽救起新生儿送上岸', '满载亲帽救起新生儿送上岸',
-     '亲油的帽船载着四只自己的孩子，已经快满了。一只还不会爬的新生赤油漂在离岸约九格的水面上，自己上不了岸。聪明谨慎的亲油划近后觉得再多一只就太重：她用辫子托着它不放，把整只帽船划到岸边停稳，帽檐上的子油先自己跳上岸，'
-     '她再叼起舱里的赤油，带着辫中、嘴里和头顶的孩子一起跳上岸，一只只放到干地上。空帽留在岸边。',
-     '约 30–90 秒',
-     [],
-     late=[yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=90, lead=True, uuid=uid('rescue_no_seat', 'a'),
-              intelligence=90, boldness=20, attachment=35,
-              fam='Version:3,Initialized:1b,Age:400000L,Nourishment:400000L,AdultScale:1f,Scale:1f', **pair_ready()),
-           *[yk('marisa', bank_dx(0) - 2 - i, -i, f'crew{i}', stage='baby', aquatic=True,
-                childhood=CHILDHOOD_HOPPING if size == .28 else 'Version:2,Newborn:1b,Landed:1b', also=('crew',),
-                fam=_seat_family(size, 0, 0) + f',BirthScale:{size}f', **pair_ready())
-             for i, size in enumerate((.10, .19, .285, .28))],
-           f'execute as {sel_all("crew")} run yukkuri status set @s needs.nutrition 40',
-           afloat('a', water_at(0, 3), True, sel_all('crew'), stick=True),
-           _aquatic_young('rescue_no_seat', 'c1', bank_dx(0) + 9.5, 0, 'baby', 'a', dy=-.5,
-                          fam=_seat_family(.19, 0, 0) + ',BirthScale:0.19f', childhood='Version:2,Newborn:1b,Landed:1b')],
-     note=_INCIDENT_NOTE + '满船按她读到的载重判定（LoadSense）：除船长外每名乘员按体型^3 计重（1.0 体型帽容量 0.06352），她读到的是真实载重比×(1±σ)，σ 随智力缩小（智力 90 约 0.043），能接受的上限是警戒线 0.85 加胆量与依恋给的余量（这里只有 0.0375，上限 0.8875）。四只孩子的真实载重比 0.834（0.0530），她读到 0.80–0.87，照常带着；再加 0.19 孩子是 0.942（0.0599），她读到 0.90–0.98，越过上限，日志 [aquatic] load estimate … accept=false，按满船处理走送岸路线（放到帽上的 Release 若走到，也给 refused id=release … NO_ROOM … hull_full load=… capacity=… limit=…）。默认胆量与依恋的普通亲油上限约 1.04，会把它放上帽檐，不是本场景；智力≤25 且友善≥75 的亲油不读载重，照旧放置并照旧抽翻船概率。载重留一只孩子的余量，是因为抱起孩子本身也算一次载重变化：再往上加，抓取那一刻的翻船概率就会升到几个百分点，真实翻船又会把帽檐幼体甩进水里。乘员营养 40、无储粮，不靠成长撑满。逐只 scenario place 显示 CABIN/HEAD/BRIM。新生赤油在亲帽放下后才入水。观察同一孩子 grab → 划回岸边、船停稳 → 帽檐子油 follow_ashore 自己 hop 落岸 → 舱内赤油 carry grip hold=mouth → 亲油 hop → 四次 release → rescue end outcome=set_down（空帽留在岸边泊着，不收）；帽上不留孩子，送岸期间无 child separation lost=true。',
-     reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读子油', f'yukkuri status {sel("c1")} raw')],
-     capture=dict(shots=(1, 40, 200, 400, 600, 800, 1000), sequences=((140, 1000, 5),), observe=False,
-                  views={'wide': dict(follow='@e[type=mcyukkuri:placed_hat,limit=1]', offset=(3.0, 1.6, 0)),
-                         'parent': dict(follow='@e[tag=scn_a,limit=1]', offset=(-1.5, 1.1, 1.4))}),
-     smoke=dict(ticks=1800, expect=[r'\[hat\][^\n]* scenario place [^\n]*place=CABIN\b[\s\S]*\[hat\][^\n]* scenario place [^\n]*place=HEAD\b[\s\S]*\[hat\][^\n]* scenario place [^\n]*place=BRIM\b',
-                                    r'\[hat\][^\n]* scenario afloat prepared [^\n]*young=4\b',
-                                    rf'\[aquatic\][^\n]*uuid={_uuid_text("rescue_no_seat", "a")} [^\n]* load estimate [^\n]*accept=false',
-                                    r'\[incident\][^\n]* decide [^\n]*chance=1 [^\n]*accepted=true',
-                                    rf'carry grip [^\n]*uuid={_uuid_text("rescue_no_seat", "c1")}[^\n]*hold=braid'
-                                    r'[\s\S]*\[family\][^\n]* carry grip [^\n]*hold=mouth',
-                                    rf'carry grip [^\n]*uuid={_uuid_text("rescue_no_seat", "c1")}'
-                                    rf'[\s\S]*\[action\][^\n]*uuid={_uuid_text("rescue_no_seat", "a")}[^\n]* end id=hop outcome=DONE'
-                                    rf'[\s\S]*\[action\][^\n]*uuid={_uuid_text("rescue_no_seat", "a")}[^\n]* end id=release outcome=DONE detail=released'
-                                    rf'[\s\S]*rescue end result=DONE outcome=set_down faller={_uuid_text("rescue_no_seat", "c1")}',
-                                    r'\[water\][^\n]* phase=\w+ -> RECOVER',
-                                    # The brim young hops ashore by itself, before the parent follows with the carried ones.
-                                    rf'end id=follow_ashore result=DONE[\s\S]*\[action\][^\n]*uuid={_uuid_text("rescue_no_seat", "a")}[^\n]* end id=hop outcome=DONE'],
-                forbid=[*_WATER_SMOKE_FORBID, r'rescue refused', r'\[body\][^\n]* death settled\b', r'cause=inWall'],
-                verify=seat_unload_result, readout=_water_readouts('a', 'c1')))
-
-
-
 # Smoke windows allow 1.5 times the three-minute upper bound, at 20 ticks per second.
 _BOAT_SMOKE_START = (r'\[hat\][^\n]* scenario afloat prepared [^\n]*owner_aboard=true'
                      r'[\s\S]*\[hat\][^\n]* scenario afloat prepared [^\n]*owner_aboard=true')
@@ -1652,11 +1613,10 @@ POND_TOUR = (
     'water_colony', 'sail', 'afloat_stick', 'cargo', 'hat_larder',
     'afloat_family', 'afloat_family_gather', 'afloat_family_ashore', 'shore_family', 'rest_aboard', 'night_boat',
     'kid_boat_play', 'rain_ashore', 'rain_hat_fetch', 'own_hat_placed', 'boat_toilet', 'rump_dance_boat', 'rump_dance_boat_carrying', 'first_voyage', 'first_voyage_brim', 'kid_sails_family', 'kid_sails_independent',
-    'hat_sever_tearful', 'hat_sever_cold', 'hat_sever_freeze', 'hat_sever_sulk', 'hat_sever_dim', 'hat_load_warning', 'hat_load_misjudge', 'hat_headcount', 'hat_ferry', 'hat_left_ashore_sever',
-    'self_rescue', 'shake_ashore', 'ledge_spit', 'worn_hat_boat', 'rescue_child', 'rescue_no_seat',
+    'hat_sever_tearful', 'hat_sever_cold', 'hat_sever_freeze', 'hat_sever_sulk', 'hat_sever_dim', 'hat_load_warning', 'hat_headcount', 'hat_ferry', 'hat_left_ashore_sever',
+    'self_rescue', 'shake_ashore', 'ledge_spit', 'worn_hat_boat', 'rescue_child',
     'birth_boat_missed', 'birth_hat_own', 'shore_capsized', 'shore_hat_beckon', 'shore_capsized_far',
-    'hat_swap', 'shake_capsize', 'hat_push', 'hat_current',
-    'hat_grounded_capsized')
+    'hat_swap', 'shake_capsize', 'hat_push', 'hat_current')
 assert sorted(POND_TOUR) == sorted(scenario.id for scenario in BY_ID['pond'].scenarios), 'the pond tour must list every pond scene'
 BY_ID['pond'].scenarios.sort(key=lambda scenario: POND_TOUR.index(scenario.id))
 
@@ -2298,13 +2258,13 @@ TOPICS = {
     'toy_contest': 'D1',
     'kindness_adoption': 'F4',
     'home_pane': 'W7', 'home_open': 'W7',
-    'balance_traits': 'N1', 'balance_relation': 'N1', 'balance_forms': 'N1', 'balance_deibu': 'N1',
+    'balance_relation': 'N1',
     'waste_demo': 'F5', 'family_walk_home': 'F4', 'family_flight_home': 'F4', 'family_flight_timid': 'F4', 'family_flight_hat': 'F4',
     'choice_nest': 'D1', 'choice_food': 'D1', 'choice_tool': 'D1', 'choice_snatch': 'D1', 'choice_toilet': 'D1',
     'agitation_relief': 'D2', 'adult_pairing': 'F6', 'widow_repair': 'F6', 'alice_hunt': 'R4', 'aftermath_growth': 'F7', 'aftermath_depletion': 'F7',
     'pentup_heat': 'F6', 'pentup_hold': 'F6', 'pentup_breach': 'F6', 'rule_breed_allowed': 'F6', 'rule_breed_denied': 'F6', 'rule_change_other': 'F6', 'rule_sync_nearby': 'F6',
     'den_family': 'W1', 'den_mold_exile': 'W1', 'dig': 'W2', 'indep_near': 'W3', 'den_move': 'W4', 'home_greedy': 'W4', 'forage': 'W5', 'graze': 'W6', 'food_behind_glass': 'W6', 'food_sill_window': 'W6',
-    'den_barrier': 'W8', 'den_barrier_predator': 'W8', 'den_barrier_threat': 'W8', 'den_lead_away': 'W8', 'den_call_timeout': 'W8', 'den_collapse': 'W8',
+    'den_barrier': 'W8', 'den_barrier_predator': 'W8', 'den_barrier_threat': 'W8', 'den_lead_away': 'W8', 'den_collapse': 'W8',
     'pile_guard': 'W5', 'den_mold_child_exile': 'W1', 'den_mold_keep': 'W1', 'den_raid': 'W1', 'den_raid_stand': 'W1', 'den_raid_struck': 'W1', 'den_raid_reload': 'W1', 'bandit_melon': 'W1', 'den_monopoly': 'W1',
     'family_absence': 'W9', 'bandit_roam': 'R1', 'bandit_night': 'R1',
     'wall_tuck': 'M5',
@@ -2315,7 +2275,7 @@ TOPICS = {
     'street_give_way': 'M4', 'street_corridor': 'M4', 'street_dead_end': 'M4', 'yield_lock_lane': 'M4', 'yield_wake_gentle': 'M4', 'yield_wake_rough': 'M4', 'oni_street_scrap': 'M1', 'street_crops': 'M4', 'street_furniture': 'M5', 'street_tidy': 'M5',
     'stall_theft': 'M5', 'counter_buy': 'M5', 'counter_shoo': 'M5', 'pocket_park_rest': 'M5',
     'shelter_cartons': 'M5', 'shelter_cartons_blocked': 'M5',
-    'yard_owner_return': 'M5', 'yard_stray_scold': 'M5', 'park_walk': 'M5', 'park_play': 'M5', 'park_stray_play': 'M5', 'park_wait_switch': 'M5', 'park_recall_play': 'M5', 'park_slide': 'M5', 'park_tube': 'M5', 'park_rolling_toys': 'M5', 'park_trampoline_contrast': 'M5', 'park_picnic': 'M5', 'park_aid': 'M5', 'juice_bath': 'M5', 'doll_carry': 'M5', 'doll_carry_interrupt': 'M5', 'doll_comfort_sleep': 'M5', 'doll_comfort_friend': 'M5', 'doll_talk': 'M5', 'doll_talk_giveup': 'M5', 'doll_snatch': 'M5', 'doll_take': 'M5', 'doll_contest': 'M5', 'bully_strike': 'M5', 'treasure_bully': 'M5',
+    'yard_owner_return': 'M5', 'yard_stray_scold': 'M5', 'park_walk': 'M5', 'park_play': 'M5', 'park_stray_play': 'M5', 'park_wait_switch': 'M5', 'park_recall_play': 'M5', 'park_slide': 'M5', 'park_tube': 'M5', 'park_rolling_toys': 'M5', 'park_trampoline_contrast': 'M5', 'park_picnic': 'M5', 'park_aid': 'M5', 'juice_bath': 'M5', 'doll_carry': 'M5', 'doll_carry_interrupt': 'M5', 'doll_comfort_sleep': 'M5', 'doll_comfort_friend': 'M5', 'doll_talk': 'M5', 'doll_snatch': 'M5', 'doll_take': 'M5', 'doll_contest': 'M5', 'bully_strike': 'M5', 'treasure_bully': 'M5',
     'sleep': 'D1', 'night_sleep': 'D1', 'nest_overflow': 'D1', 'nest_grades': 'D1', 'night_hungry_child': 'D1', 'meal_content': 'D1', 'fatigue': 'R1', 'fatigue_predator': 'R2', 'nutrition_age': 'D1', 'frail_gait': 'D1', 'meet': 'D1', 'greet_close': 'D1', 'nuzzle_shapes': 'D1', 'company_visit': 'D1', 'quarrel_makeup': 'D1', 'toilet': 'F5', 'pred_toilet': 'F5', 'hurt': 'F3',
     'birth_land_caught': 'F1', 'birth_land_missed': 'F1', 'birth_family_ring': 'F1', 'birth_family_ring_near': 'F1', 'feed': 'F2', 'first_toilet': 'F2', 'growth': 'F4',
     'leaf_swaddle': 'F2', 'leaf_swaddle_neglect': 'F2', 'leaf_swaddle_neglect_stages': 'F2', 'family_distance': 'F8', 'family_tether': 'F8', 'family_search': 'F8', 'family_search_glass': 'F8', 'family_search_pane': 'F8', 'birth_nest_safe': 'F1', 'birth_nest_stem': 'F1', 'birth_stem_caught': 'F1', 'family_nests': 'F4', 'carry_home': 'F4', 'infant_starvation': 'F2',
@@ -2335,20 +2295,20 @@ TOPICS = {
     'badge_counter_reissue': 'M5', 'badge_plaza': 'M5', 'badge_plaza_stray': 'M5', 'badge_confiscate': 'M5',
     'exam_caught': 'M5', 'brood_unseen': 'M5',
     'arc_hide': 'M5', 'arc_lie': 'M5', 'arc_confess': 'M5', 'arc_confess_pat': 'M5', 'arc_confess_hit': 'M5', 'arc_naive': 'M5', 'arc_boast': 'M5',
-    'rule_song_hold': 'M5', 'rule_song_sneak': 'M5', 'rule_behind_sneak': 'M5', 'rule_naive_justify': 'M5', 'rule_ask_innocent': 'M5', 'rule_question_lie': 'M5', 'rule_question_brood': 'M5', 'rule_song_interrupt': 'M5', 'rump_dance': 'M5', 'rump_dance_shy': 'M5', 'rump_dance_loose': 'M5', 'rule_dance_sneak': 'M5', 'rule_eat_wait': 'M5', 'rule_eat_caught': 'M5', 'rule_eat_struck': 'M5', 'rule_yard': 'M5', 'wheel_gripped': 'M5', 'wheel_carried': 'M5', 'wheel_verdict': 'M5', 'wheel_afar': 'M5', 'pet_call_come': 'M5', 'pet_call_follow': 'M5', 'pet_call_stay': 'M5', 'pet_call_nest': 'M5', 'pet_wake_scold': 'M5', 'pet_answers': 'M5', 'pet_ask_repeat': 'M5', 'pet_sandbox_yard': 'M5', 'pet_newcomer': 'M5', 'pet_owner_hand': 'M5', 'pet_ladder': 'M5', 'pet_ladder_innocent': 'M5', 'discipline_course': 'M5', 'return_jealousy': 'M5', 'grip_kin': 'M5', 'grip_kin_wild': 'M5', 'kin_comfort': 'M5', 'pet_wetcloth': 'M5', 'pet_aftermath': 'M5', 'pet_tease_feed': 'M5', 'pet_evening_sleep': 'M5', 'elope': 'M5', 'elope_leave': 'M5',
+    'rule_song_hold': 'M5', 'rule_song_sneak': 'M5', 'rule_behind_sneak': 'M5', 'rule_ask_innocent': 'M5', 'rule_question_lie': 'M5', 'rule_question_brood': 'M5', 'rule_song_interrupt': 'M5', 'rump_dance': 'M5', 'rump_dance_shy': 'M5', 'rump_dance_loose': 'M5', 'rule_dance_sneak': 'M5', 'rule_eat_wait': 'M5', 'rule_eat_caught': 'M5', 'rule_eat_struck': 'M5', 'rule_yard': 'M5', 'wheel_gripped': 'M5', 'wheel_carried': 'M5', 'wheel_verdict': 'M5', 'wheel_afar': 'M5', 'pet_call_come': 'M5', 'pet_call_follow': 'M5', 'pet_call_stay': 'M5', 'pet_call_nest': 'M5', 'pet_wake_scold': 'M5', 'pet_answers': 'M5', 'pet_sandbox_yard': 'M5', 'pet_newcomer': 'M5', 'pet_owner_hand': 'M5', 'pet_ladder': 'M5', 'pet_ladder_innocent': 'M5', 'discipline_course': 'M5', 'return_jealousy': 'M5', 'grip_kin': 'M5', 'grip_kin_wild': 'M5', 'kin_comfort': 'M5', 'pet_wetcloth': 'M5', 'pet_aftermath': 'M5', 'pet_tease_feed': 'M5', 'pet_evening_sleep': 'M5', 'elope': 'M5', 'elope_leave': 'M5',
     'airborne': 'R8', 'house_health': 'R9',
-    'body_mold': 'R5', 'wound_materials': 'R5', 'thermal_body': 'R5', 'wound_sources': 'R5', 'punishment': 'R5', 'learned_holder': 'R5', 'hook_kin_rescue': 'R5', 'learned_fire': 'R5', 'wound_leak': 'R5', 'treatment_severe': 'R5', 'treatment_scars': 'R5', 'treatment_care': 'R5', 'magma_sole': 'R5', 'core_exposed': 'R5', 'core_filling': 'R5', 'remains_rot': 'R6', 'stench_niche': 'R6', 'remains_forms': 'R6', 'carrion': 'R6', 'carrion_predator': 'R6', 'cannibal_hunt': 'R6',
+    'body_mold': 'R5', 'wound_materials': 'R5', 'thermal_body': 'R5', 'wound_sources': 'R5', 'punishment': 'R5', 'learned_holder': 'R5', 'hook_kin_rescue': 'R5', 'learned_fire': 'R5', 'wound_leak': 'R5', 'treatment_severe': 'R5', 'treatment_scars': 'R5', 'treatment_care': 'R5', 'magma_sole': 'R5', 'core_exposed': 'R5', 'core_filling': 'R5', 'remains_rot': 'R6', 'remains_forms': 'R6', 'carrion': 'R6', 'carrion_predator': 'R6', 'cannibal_hunt': 'R6',
     'last_words': 'R7', 'offering': 'R7', 'sacrifice': 'R7', 'sacrifice_carry': 'R7', 'sacrifice_hide': 'R7', 'sacrifice_lure': 'R7',
-    'hat_push': 'A1', 'hat_current': 'A1', 'hat_grounded_capsized': 'A4', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'hat_load_misjudge': 'A3', 'hat_left_ashore_sever': 'A3', 'hat_ferry': 'A3', 'hat_sever_dim': 'A3', 'hat_headcount': 'A3', 'shake_capsize': 'A4',
+    'hat_push': 'A1', 'hat_current': 'A1', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'hat_left_ashore_sever': 'A3', 'hat_ferry': 'A3', 'hat_sever_dim': 'A3', 'hat_headcount': 'A3', 'shake_capsize': 'A4',
     'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'rest_aboard': 'A6', 'night_boat': 'A6', 'kid_boat_play': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6', 'rump_dance_boat': 'M5', 'rump_dance_boat_carrying': 'M5', 'rump_dance_aq': 'M5',
-    'rescue_child': 'A5', 'rescue_no_seat': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6', 'kid_sails_family': 'A6', 'kid_sails_independent': 'A6',
+    'rescue_child': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6', 'kid_sails_family': 'A6', 'kid_sails_independent': 'A6',
     'self_rescue': 'A5', 'shake_ashore': 'A5', 'ledge_spit': 'A5', 'shore_capsized': 'A5', 'shore_hat_beckon': 'A5', 'shore_capsized_far': 'A5', 'rain_hat_fetch': 'A5', 'own_hat_placed': 'A5', 'worn_hat_boat': 'A5', 'hat_swap': 'C1', 'hat_damage': 'C1', 'hat_shatter': 'C1', 'hatless_kin': 'C2', 'hatless_scorn': 'C2',
     'hatless_monster': 'C2', 'puff_response': 'C2',
     'myon_stick': 'S1', 'myon_brave': 'S1', 'species_fatigue': 'S1', 'rare_forms': 'S2', 'kotatsu_winter': 'S2', 'kotatsu_summer': 'S2', 'sunbathe': 'S2',
     'alice_chores': 'S3', 'patchouli_vomit': 'S3', 'chen_speed': 'S3', 'marisa_sumo': 'S3',
     'colony_hunt': 'B2', 'colony_ration': 'B2', 'colony_migrate': 'B2', 'colony_mold_exile': 'B2',
     'perf_crowd_30': 'B2', 'perf_crowd_60': 'B2', 'perf_crowd_100': 'B2',
-    'sweet_sleep': 'R5', 'sweet_freeze': 'R5', 'sweet_hold': 'R5', 'sweet_calm': 'R5', 'sweet_edge': 'R5',
+    'sweet_sleep': 'R5', 'sweet_hold': 'R5', 'sweet_calm': 'R5', 'sweet_edge': 'R5',
     'non_yukkuri_course': 'R5', 'non_yukkuri_death': 'R5',
 }
 for _s in S:

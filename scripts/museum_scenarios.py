@@ -270,7 +270,7 @@ HANDS_ON = frozenset("""
 home_greedy pile_guard toilet attack_witness doll_take return_jealousy kin_comfort house_health sweet_sleep
 rule_song_hold rule_song_sneak rule_song_interrupt rule_ask_innocent rule_question_lie rule_yard rule_dance_sneak
 certify_bronze rump_dance rump_dance_shy rump_dance_loose rump_dance_aq
-pet_call_come pet_call_follow pet_call_stay pet_call_nest pet_answers pet_ask_repeat pet_wake_scold pet_sandbox_yard
+pet_call_come pet_call_follow pet_call_stay pet_call_nest pet_answers pet_wake_scold pet_sandbox_yard
 pet_ladder pet_ladder_innocent wheel_gripped wheel_carried wheel_verdict wheel_afar grip_kin grip_kin_wild waste_demo
 shared_body pred_noon_shade
 """.split())

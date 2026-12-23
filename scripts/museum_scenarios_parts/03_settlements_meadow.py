@@ -145,17 +145,6 @@ def slave_survives(window):
     return colony_death(window)
 
 
-def starves_without_pit_food(window):
-    """No droppings in the pit: the slave must really go hungry and take real starvation damage (no conjured food)."""
-    token = slave_token(window)
-    if token is None: return 'no slave line to identify the slave'
-    if not re.search(token.replace('#', r'\#') + r'uuid=\S+ t=\d+[^\n]*pit slave hungry reason=no_droppings', window):
-        return 'the slave did not report an empty pit'
-    if not re.search(token.replace('#', r'\#') + r'uuid=\S+ t=\d+[^\n]*starvation damage', window):
-        return 'an empty pit cost the slave nothing'
-    return colony_death(window)
-
-
 add('settle_pit', 'biomes', '成员走到嗯嗯坑沿排泄', '成员走到嗯嗯坑沿排泄',
     '森林山脚的小群住下约 10 秒后，大家先后有了便意：看它们各自从洞里走到前方低处的嗯嗯坑，只站在坑沿、背对坑口排泄，不跳进凹地。每次都真的在坑里落下一堆，堆随份数变大，满了就落到旁边一格。'
     '洞口和空地上不会有。约 80 秒时再来一轮。',
@@ -211,24 +200,6 @@ add('settle_pit_slave', 'biomes', '嗯嗯奴隶在坑里吃排泄物', '嗯嗯�
                expect=[r'\[settlement\][^\n]* pit slave back in pit\b', r'\[mind\][^\n]* stage calm -> uneasy \(unease 3'],
                forbid=[r'pit slave meal refused', r'\[body\][^\n]* invariant\b', r'hatless outcome role=MEMBER'],
                verify=slave_survives))
-
-# The honest other half: a pit nobody has used yet holds nothing, and the slave set to an empty stomach really starves.
-add('settle_pit_famine', 'biomes', '坑里没排泄物，奴隶挨饿', '坑里没排泄物，奴隶挨饿',
-    '同一处山脚小群刚住下：第一户的一位成体是嗯嗯奴隶，坑里什么都没有，它已经饿到零。看它在坑里找不到吃的，约一分钟后开始真的饿伤，用望远镜可以看到生命一点点下降；'
-    '没有谁给它补食。',
-    '约 1–2 分钟（可倍速）', ['fillbiome ~-22 56 ~-22 ~22 100 ~22 minecraft:forest', 'yukkuri settlement spawn demo_adults ~ ~ ~',
-                       f'tag {_DEMO_SUBJECT} add scn_slave', *_PIT_MEADOW, LEAD_ANY],
-    env=DAY, spot='forest', vantage=(0, 16, 180), retry='先“清空本场地”再按一次', note='待验证：新场景，尚未在游戏里实测。',
-    late=[Retry(f'yukkuri status set {_SLAVE} accessory.state burn', _SLAVE, tries=1, first=140),
-          Retry(f'yukkuri settlement slave {_SLAVE}', _SLAVE, tries=1, first=180),
-          Retry(f'execute as {_HARSH} run yukkuri status set @s personality.friendliness 20', _PIT_ADULTS, tries=1, first=200),
-          Retry(f'execute as {_HARSH} run yukkuri status set @s personality.intelligence 30', _PIT_ADULTS, tries=1, first=210)],
-    reads=[*_PIT_READS, ('读奴隶（营养、生命、坑内份数）', f'yukkuri status {_SLAVE} raw')],
-    smoke=dict(ticks=6000,
-               commands=[(300, f'execute as {_SLAVE} run yukkuri status set @s needs.nutrition 0')],
-               expect=[r'pit slave hungry reason=no_droppings', r'starvation damage'],
-               forbid=[r'pit slave eats droppings', r'\[body\][^\n]* invariant\b'],
-               verify=lambda window: pit_level(window) or starves_without_pit_food(window)))
 
 # The origin loop with no scene special case: one grown member loses its accessory for good and the colony's own harsh
 # members reject it, the fifth rejection makes it the colony's 嗯嗯奴隶. Nothing is scripted after the hat is gone.

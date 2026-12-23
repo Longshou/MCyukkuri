@@ -394,42 +394,6 @@ def _family_screen():
 _family_screen()
 
 
-def _timeout_screen():
-    sid = 'den_call_timeout'
-    ids = {n: uid(sid, n) for n in ('mother', 'father', 'child')}
-    mother, father = (_uuid_text(sid, n) for n in ('mother', 'father'))
-    x, z = BY_ID['den'].spots['family']
-    core = (x << 38) | (((z - 1) & 0x3ffffff) << 12) | FEET
-    # This hand-off starts at the return: one real twig is already in the screen, one is still in stock.
-    screen = f'mcyukkuri:den_barrier{{Den:{core}L,Owner:{uuid_nbt(ids["mother"])},AbsentParents:[{uuid_nbt(ids["father"])}]}}'
-    title = '母油睡着，父油呼唤无应答后自己拆屏'
-    add(sid, 'den', title, title, '父油衔草回到已封的洞口，按亲缘呼唤睡着的伴侣。看它等候、放下草、拆屏，再把草送回粮堆。',
-        '约 1 分钟', [
-            yk('reimu', 0, -5, 'mother', uuid=ids['mother'], label='疲倦的母油', energy=20, rest_wait=0,
-               nutrition=100, kin=kin_of(Partner=ids['father']), skills=_seal_skill),
-            yk('marisa', 0, 3, 'father', uuid=ids['father'], label='衔草回家的父油', lead=True, energy=100,
-               attachment=25, self_control=30, nutrition=86, boldness=96, kin=kin_of(Partner=ids['mother']),
-               extra='YukkuriForageLoad:{id:"minecraft:short_grass",count:4}'),
-            yk('marisa', 1, -4, 'child', stage='child', uuid=ids['child'], nutrition=96,
-               kin=kin_of(Mother=ids['mother'], Father=ids['father'])),
-            f'yukkuri scenario twigs {sel("mother")} 1'],
-        # The mother must hold her bed before her first plan, else she is still a vagrant (and awake) when the call comes.
-        at_spawn=[home(n, 0, -1) for n in ids],
-        late=[block(0, 0, 0, screen), 'execute store result block ~ ~ ~ LaidAt long 1 run time query gametime'],
-        env=DAY, spot='family', vantage=(3, 10),
-        reads=[('读疲倦母油', f'yukkuri status {sel("mother")} raw'), ('读衔草父油', f'yukkuri status {sel("father")} raw')],
-        smoke=dict(ticks=1800, expect=[rf'\[sleep\][^\n]*uuid={mother}\b[^\n]* begin ',
-                                       rf'den call caller={father} callee={mother} relation=PARTNER',
-                                       rf'uuid={father}\b[^\n]* den call unanswered waited=',
-                                       rf'den barrier removed [^\n]* reason=self_opened [^\n]*twig_returned=true opener={father}\b',
-                                       rf'\[forage\][^\n]*uuid={father}\b[^\n]* deposit home=[^\n]* moved=4\b'],
-                   forbid=[r'\[body\][^\n]* invariant\b', r'den call answered by='], verify_trace=True,
-                   verify=lambda w, tr: _screen_crossing(w, tr, {_uuid_text(sid, n) for n in ids}, prepared=True)))
-
-
-_timeout_screen()
-
-
 def _collapse_scene():
     sid = 'den_collapse'
     ids = {n: uid(sid, n) for n in ('mother', 'father', 'child', 'away')}

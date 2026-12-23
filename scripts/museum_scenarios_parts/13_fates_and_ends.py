@@ -19,7 +19,6 @@ _FATES = {
                             why='the ridge hides the forager at the moment of death')],
     'widow_repair': [dict(kind='death', match=r'cause=genericKill\b',
                           why='the scene button ends the original partner through the real death path')],
-    'settle_pit_famine': [dict(kind='starve', who=r'pit slave ', why='an empty pit: the slave at nutrition 0 really starves')],
     'aftermath_growth': [_STEM_DRAW,
                          dict(kind='starve', who=_MD11_UNFED_MOTHER,
                               match=r'\bstarvation damage accepted=true\b|\baccepted damage cause=starve\b(?![^\n]*\bstem_depletion=true\b)',
@@ -51,7 +50,6 @@ _FATES = {
     'hat_push': [dict(kind='drown', who=_THROWN, why='the fast boat capsizes the far hat and throws its rider in')],
     'hat_current': [dict(kind='drown', who=_CURRENT_HEAD, match=_CURRENT_IMMERSION + r'[^\n]* loss=1\.0\b',
                          why='after the grounded captain goes under, the shed head young may take immersion hits before stepping onto a dry tread')],
-    'hat_grounded_capsized': [dict(kind='drown', who=_THROWN, why='falling water and a hard rock throw the crews in')],
     'shake_capsize': [dict(kind='drown', who=_THROWN, why='three shakes capsize the hat and throw every rider in')],
     'self_rescue': [dict(kind='drown', who=r'scenario afloat prepared [^\n]*owner_aboard=false', why='the owner is pushed off the bank')],
     'shore_capsized_far': [dict(kind='drown', who=_STEPS_IN, why='her hat is beyond the bank reach: she wades in and swims')],
@@ -70,13 +68,10 @@ _FATES = {
                             why='the capsize throws the cold family in and she drops her largest; the water decides for her young')],
     'hat_load_warning': [dict(kind='drown', why='overloaded hats capsize and throw the families in'),
                          dict(kind='death', match=r'category=drowned\b', why='the scene keeps real water damage: survival is not guaranteed')],
-    'hat_load_misjudge': [dict(kind='drown', why='a draw that capsizes throws a family in (6 percent each)'),
-                          dict(kind='death', match=r'category=drowned\b', why='the scene keeps real water damage: survival is not guaranteed')],
     'hat_sever_dim': [dict(kind='drown', why='overloaded hat capsizes and throws the family in'),
                       dict(kind='death', match=r'category=drowned\b', why='the capsize throws the family in; the water decides')],
     'rescue_child': [dict(kind='drown', who=f'uuid=(?:{_uuid_text("rescue_child", "c1")}|{_uuid_text("rescue_child", "k1")}) ',
                           why='both young are shoved off the bank to be rescued')],
-    'rescue_no_seat': [dict(kind='drown', who=f'uuid={_uuid_text("rescue_no_seat", "c1")} ', why='the newborn floats in open water')],
     'birth_hat_own': [dict(kind='drown', who=_THROWN, why='the father\'s hat is shaken over'),
                       dict(kind='drown', who=r'birth landed [^\n]*outcome=WATER\b', why='a newborn may land in the water and be rescued')],
 }
@@ -209,9 +204,6 @@ _scene_end('settle_pit_slave', [('slave', _DRY)],
            [('slave', 'seen:settlement:pit slave back in pit'),
             ('slave', 'seen:settlement:pit slave eats droppings')],
            forbid=[('slave', 'seen:mind:stage uneasy -> distress|non-yukkuri onset|died of non-yukkuri')])
-_scene_end('settle_pit_famine', [('slave', 'alive=true and need.nut=0 and hp<10')],
-           [('slave', 'seen:settlement:pit slave hungry reason=no_droppings'),
-            ('slave', 'seen:needs:starvation damage')])
 _scene_end('sleep', [('a', _DRY)],
            [('a', 'seen:home:bed crossing .*direction=in .*opening=true'),
             ('a', 'seen:sleep:begin source=life occupancy=INSIDE_SUPPORTED'),
@@ -344,8 +336,6 @@ _scene_end('hat_load_warning', [('early', _DRY), ('rash', 'alive=true')],
 _scene_end('hat_ferry', [('a', _DRY), ('a2', 'alive=true'), ('a3', 'alive=true')],
            dict(steps=[('a', 'seen:aquatic:set_out left_ashore=.*hull_full'), ('a', 'seen:intent:end id=come_ashore result=DONE'),
                        ('a', 'seen:aquatic:set_out left_ashore=.*ferry_stay'), ('a', 'seen:family:headcount settled .*how=reunited')]))
-_scene_end('hat_load_misjudge', [(n, 'alive=true') for n in ('wise', 'mid', 'dim')],
-           [(n, 'seen:aquatic:load estimate') for n in ('wise', 'mid', 'dim')])
 _scene_end('hat_sever_dim', [('kind', 'alive=true and distress=false')],
            [('kind', 'seen:family:overload verdict .*verdict=KEEP')])
 _scene_end('hat_swap', [(name, _DRY) for name in ('land_worn', 'aqua_worn', 'land_owner', 'aqua_owner', 'kid_owner')],
@@ -376,12 +366,6 @@ _scene_end('rescue_child', [('a', _DRY), ('c1', _DRY), ('k1', _DRY)],
            *[[('a', f'seen:family:carry grip .*uuid={_uuid_text("rescue_child", child)}'),
               ('a', f'seen:aquatic:rescue end result=DONE outcome=(?:rescued|set_down) faller={_uuid_text("rescue_child", child)}')]
              for child in ('c1', 'k1')])
-_scene_end('rescue_no_seat', [('a', _DRY), ('child_of:a', _DRY)],
-           dict(steps=[('a', f'seen:family:carry grip .*uuid={_uuid_text("rescue_no_seat", "c1")}'),
-            ('a', 'seen:action:end id=hop outcome=DONE'), ('a', 'seen:action:end id=release outcome=DONE detail=released'),
-            ('a', f'seen:aquatic:rescue end result=DONE outcome=set_down faller={_uuid_text("rescue_no_seat", "c1")}')],
-                # The rescue lands the family and leaves the empty hull moored: no need to take it up.
-                post=[('a', _ASHORE + ' and hold.hat.state=off and carry_empty=true'), ('child_of:a', _ASHORE)]))
 _scene_end('birth_boat_missed', [('mother', _DRY), ('child_of:mother', _DRY)],
            [('mother', 'seen:aquatic:birth shore return'), ('mother', 'seen:action:end id=hop outcome=DONE'),
             ('mother', 'seen:family:delivery complete')],

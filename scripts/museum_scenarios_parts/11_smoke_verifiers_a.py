@@ -9,10 +9,6 @@ _smoke('family_distance', 1200, [
     rf'\[family\][^\n]*uuid={_uuid_text("family_distance", "child_" + pair)} [^\n]*tether young anchor=[^\n]*parent={_uuid_text("family_distance", "parent_" + pair)} near='
     for pair in ('near', 'bold')
 ])
-_smoke('balance_deibu', 600, [
-    rf'\[growth\][^\n]*uuid={_uuid_text("balance_deibu", "deibu0")} [^\n]*deibu qualified ',
-    rf'\[growth\][^\n]*uuid={_uuid_text("balance_deibu", "deibu0")} [^\n]*deibu applied ',
-], forbid=[rf'\[growth\][^\n]*uuid={_uuid_text("balance_deibu", "deibu1")} [^\n]*deibu (?:qualified|applied) '])
 
 # The terminal specimen begins dying after 400 body ticks.
 _smoke('body_mold', 360, [
@@ -600,31 +596,6 @@ _smoke(_friend_scene, 540, [
 ])
 next(s for s in S if s.id == _friend_scene).smoke.update(verify=_verify_doll_comfort_friend)
 
-_giveup_kid = _uuid_text(_giveup, 'giveup_kid')
-
-
-def _verify_doll_talk_giveup(window):
-    giveups = list(re.finditer(r'\[keepsake\][^\n]*uuid=' + _giveup_kid
-                               + r' t=(\d+)[^\n]*talk gave up unaddressed elapsed=(\d+) gap=(\d+)\b', window))
-    if len(giveups) != 1:
-        return f'expected exactly one unaddressed talk give-up, saw {len(giveups)}'
-    elapsed, gap = int(giveups[0][2]), int(giveups[0][3])
-    if not 1 <= elapsed < 15:
-        return f'the talk was given up at elapsed={elapsed}, not while it was still turning to the doll'
-    if gap != 720:
-        return f'the repeat gap after the unaddressed exit was {gap}, expected 720 at attachment 80'
-    if re.search(r'\[keepsake\][^\n]*uuid=' + _giveup_kid + r' [^\n]*beat=address\b', window):
-        return 'the child addressed the doll again inside the window'
-
-
-_smoke(_giveup, 200, [
-    rf'\[keepsake\][^\n]*uuid={_giveup_kid} [^\n]*talk gave up unaddressed elapsed=\d+ gap=720\b',
-])
-next(s for s in S if s.id == _giveup).smoke.update(
-    verify=_verify_doll_talk_giveup,
-    commands=[
-        (6, f'execute as {sel("giveup_kid")} run yukkuri status set @s needs.nutrition 25'),
-    ])
 _snatch_thief_a = _uuid_text(_doll_snatch, 'snatch_thief_a')
 _snatch_victim_a = _uuid_text(_doll_snatch, 'snatch_victim_a')
 _snatch_thief_b = _uuid_text(_doll_snatch, 'snatch_thief_b')

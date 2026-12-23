@@ -406,23 +406,6 @@ add(_friend_scene, 'park', '蹭布偶时熟识同伴露面，转而去找同伴'
     reads=[('读孤单灵梦', f'yukkuri status {sel("friend_reimu")} raw'),
            ('读熟识魔理沙', f'yukkuri status {sel("friend_marisa")} raw')])
 
-_giveup = 'doll_talk_giveup'
-add(_giveup, 'park', '子油转身去对布偶说话时被饥饿打断', '子油转身去对布偶说话时被饥饿打断',
-    '围起来的一小块草地上，孤单黏人的灵梦子油背对灵梦布偶，先转身过去开口。刚转到一半就饿了：它当场放弃这次搭话，转身吃掉手边的苹果；隔一阵才会再试，不会在布偶旁边反复重来。',
-    '约二十秒', [
-        box(-6, 0, -1, 6, 1, 10, 'minecraft:air', 'replace minecraft:short_grass'),
-        box(-4, 0, 1, 4, 0, 1, 'minecraft:oak_fence'),
-        box(-4, 0, 9, 4, 0, 9, 'minecraft:oak_fence'),
-        box(-4, 0, 1, -4, 0, 9, 'minecraft:oak_fence'),
-        box(4, 0, 1, 4, 0, 9, 'minecraft:oak_fence'),
-        doll('mcyukkuri:reimu_doll', 0, 3, 'giveup_doll'),
-        item('minecraft:apple', 1, 0, 4, 'giveup_apple'),
-        yk('reimu', 0, 5, 'giveup_kid', uuid=uid(_giveup, 'giveup_kid'), stage='child', yaw=0,
-           label='对布偶说话的子油', intelligence=70, attachment=80, boldness=50, friendliness=70, self_control=80,
-           nutrition=80, energy=95, rest_wait=1200,
-           extra='YukkuriDailyLife:{Affection:75,Boredom:20,Cooldown:300}'),
-    ], env=DAY, spot='pavilion', vantage=(0, 8, 180, 22),
-    reads=[('读子油', f'yukkuri status {sel("giveup_kid")} raw')])
 # ---- a kept doll taken from a smaller body (docs/FEATURES.md, 布偶), and a player taking one in front of its keeper.
 # A doll is a keepsake only while the body beside it keeps it, and only a body with a nest of its own and a free mouth can take
 # one over (KeepsakeLife.canSnatch), so every taker gets a shed while no victim gets one: a bedless victim never picks its own

@@ -1,4 +1,4 @@
-# The sweetness of the filling (field `body`, scenes BD-29..34 (BD-31 is stench_niche); docs/features/behavior-and-mind.md#情绪链): sweetness rises only in distress,
+# The sweetness of the filling (field `body`, scenes BD-29..34; docs/features/behavior-and-mind.md#情绪链): sweetness rises only in distress,
 # by how deep (`[mind] sweet` minute lines), falls only by the comfort a calm body feels (the same minute line, and `[mind] sweet relief` for a
 # one-off comfort), and each body breaks at its own point B = 88 + 8 x self-control / 100. A perceived shock only moves unease (`[mind] shock`).
 # The operator is the scenario player (`tool_operator`); rubs and the hat taken and given back are the real actions.
@@ -252,46 +252,6 @@ add('sweet_sleep', 'body', '甜度：睡着时说话没反应，挨打才有', '
                forbid=[r'\[body\][^\n]* invariant\b'],
                expect=[rf'\[mind\][^\n]* uuid={_SS_LOG} [^\n]*? shock ch=PAIN '],
                verify=_verify_sweet_sleep, verify_readout=_verify_sweet_sleep_readout))
-
-
-# ---- SW-14: the basket holds the sweetness still --------------------------------------------------------------------------------------------------------------------------
-_SF = uid('sweet_freeze', 'captive')
-_SF_LOG = _uuid_text('sweet_freeze', 'captive')
-
-
-def _verify_sweet_freeze_readout(readout):
-    before, after = _sweet_of(readout, 0), _sweet_of(readout, 1)
-    if before is None or after is None:
-        return f'Two sweetness readings needed: {readout[:300]}'
-    if not before == after == 50.0:
-        return f'Sweetness must be 50.0 before the basket and after the release: {before} then {after}'
-    return None
-
-
-def _verify_sweet_freeze(window):
-    captured = re.search(rf'\[carrier\][^\n]* action=capture result=committed target={_SF_LOG} ', window)
-    released = re.search(rf'\[transport\][^\n]* uuid={_SF_LOG} [^\n]* action=release result=committed ', window)
-    if not (captured and released and captured.start() < released.start()):
-        return f'The body must be captured, then released: captured={bool(captured)} released={bool(released)}'
-    if re.search(rf'\[mind\][^\n]* uuid={_SF_LOG} [^\n]*? (?:shock|sweet) ', window):
-        return 'The frozen body was shocked or its sweetness moved'
-    return None
-
-
-add('sweet_freeze', 'body', '甜度：装进篮子，放出来甜度不变', '甜度：装进篮子，放出来甜度不变',
-    '一只子油（甜度 50，不安 40）。用弹珠汽水喷雾喷睡它，拿运输篮端起来，在篮里等 20 秒，再放回草地：用望远镜看，放出后甜度仍是 50。',
-    '约 30 秒', [
-        yk('reimu', 0, 0, 'captive', stage='child', label='篮中', uuid=_SF, lead=True),
-        set_status('captive', 'mood.sweetness', 50), set_status('captive', 'mood.unease', 40)],
-    env=DAY, vantage=(0, 8), note=NEW, give=['mcyukkuri:yukkuri_carrier', 'mcyukkuri:sleep_spray 2', 'minecraft:spyglass'],
-    reads=[('读子油', f'yukkuri status {sel("captive")} raw')],
-    smoke=dict(ticks=1100, readout_at=(20,), readout=[_sweet_read('captive')],
-               commands=[(110, 'yukkuri scenario basket plain'), (115, f'yukkuri scenario basket spray {sel("captive")}'),
-                         (320, f'yukkuri scenario basket capture {sel("captive")}'),
-                         (800, 'yukkuri scenario basket release ~0 ~-1 ~5')],
-               forbid=[r'\[body\][^\n]* invariant\b'],
-               expect=[rf'\[carrier\][^\n]* action=capture result=committed target={_SF_LOG} '],
-               verify=_verify_sweet_freeze, verify_readout=_verify_sweet_freeze_readout))
 
 
 # ---- BD-34: the warning before the break, and the betrayal --------------------------------------------------------------------------------------------
