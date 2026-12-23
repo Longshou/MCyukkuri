@@ -353,7 +353,7 @@ class ExecutorGateTest {
         var chooser = wire(clock, motorBusy, aquatic);
 
         var setOut = offer("aquatic", "set_out", null, 60, Tier.ORDINARY, () -> "shore");
-        var countGap = offer("aquatic", "count_young", "far", 75, Tier.URGENT, () -> "gap");
+        var labour = offer("aquatic", "come_ashore", null, 75, Tier.URGENT, () -> "labour");
         aquatic.commitment = Commitment.SOFT;
         aquatic.offers = List.of(setOut);
 
@@ -362,15 +362,15 @@ class ExecutorGateTest {
         aquatic.gate.tick(true);
         assertEquals(setOut.key(), chooser.held().key());
 
-        // A departure gap opens as an urgent offer on the same executor: it must end set_out and begin count_young on the same tick.
-        aquatic.offers = List.of(setOut, countGap);
+        // Labour falls due as an urgent offer on the same executor: it must end set_out and begin come_ashore on the same tick.
+        aquatic.offers = List.of(setOut, labour);
         chooser.urgent();
         clock.set(101);
         assertTrue(aquatic.gate.canContinueToUse(true));
         aquatic.log.clear();
         aquatic.gate.tick(true);
-        assertEquals(List.of("end:drive_switch:aquatic:count_young@far", "begin:aquatic:count_young@far", "tick"), aquatic.log);
-        assertEquals(countGap.key(), chooser.held().key());
+        assertEquals(List.of("end:drive_switch:aquatic:come_ashore", "begin:aquatic:come_ashore", "tick"), aquatic.log);
+        assertEquals(labour.key(), chooser.held().key());
     }
 
     @Test

@@ -40,7 +40,6 @@ public final class Headcount {
         int tried, lefts, worry, glass;
         boolean seek, apart, dismissed;
         long leftAt, noticedAt = -1, searchedAt = -1, triedRegion = Long.MIN_VALUE;
-        float fullSize;
         BlockPos toldStayAt;
 
         void clear() {
@@ -53,10 +52,11 @@ public final class Headcount {
         }
     }
 
-    private static final int CONVOY_HEARD = 2400, RETRY = 2400;
+    private static final int CONVOY_HEARD = 2400;
     private final FamilyLife family;
     private final Map<UUID, Episode> episodes = new LinkedHashMap<>();
-    private long fetchedAt = Long.MIN_VALUE / 2;
+    /** Her energy when her full hull last left a child ashore. */
+    private float leftEnergy;
     private long anonymousLook = -1;
 
     Headcount(FamilyLife family) { this.family = family; }
@@ -180,8 +180,6 @@ public final class Headcount {
         var roster = roster();
         episodes.keySet().removeIf(id -> m.entry(id) != null && !m.entry(id).dependent()
                 || !FamilyData.get(family.level()).acknowledgesChild(body().getUUID(), id));
-        boolean aboard = body().isPassenger() && roster.stream().allMatch(id ->
-                account(id) == Account.HOME || account(id) == Account.LEFT_FINAL || assess(id).contact());
         for (var id : roster) {
             // A young she sees walking out with its party is on its way exploring, whether or not she took in the call.
             if (family.level().getEntity(id) instanceof YukkuriEntity child && child.expedition().seeking() && assess(id).visible()) sawOut(child);
@@ -192,7 +190,6 @@ public final class Headcount {
             if (a.contact()) {
                 episode.toldStayAt = null;
                 if (body().isPassenger()) episode.lefts = 0;
-                if (aboard) episode.fullSize = 0;
             }
             var at = lastSeen(id);
             long region = region(id);
@@ -249,7 +246,6 @@ public final class Headcount {
     boolean close(UUID id) {
         var e = episodes.get(id);
         if (e == null || !e.apart) return false;
-        if (e.account == Account.LEFT_RETURN) fetchedAt = now();
         e.clear();
         GameplayLog.event(body(), "family", "headcount settled child={} how=reunited at={}", id, lastSeen(id));
         return true;
@@ -286,11 +282,10 @@ public final class Headcount {
         return new Tally(expected, perceived, cap, HeadcountMath.exact(expected, cap) ? List.copyOf(missing) : List.of());
     }
 
-    public boolean departureDue() { return departureGap() != null; }
+    /** Pure: a child is missing at departure, and an unnamed gap was not looked into just now. */
+    public boolean departureDue() { return gap(tally(), Basis.DEPARTURE) != null; }
 
-    /** Pure: the child missing at departure (or null if none or unnamed gap recently checked), without logging. */
-    public Due departureGap() { return gap(tally(), Basis.DEPARTURE); }
-
+    /** The same count as she makes it, with its log line. */
     public Due atDeparture() {
         var t = tally();
         GameplayLog.event(body(), "family", "headcount tally expected={} perceived={} cap={} exact={}",
@@ -456,7 +451,7 @@ public final class Headcount {
         kid.seek = false;
         kid.toldStayAt = null;
         if ("hull_full".equals(reason)) {
-            kid.fullSize = memory().entry(id).observation().size();
+            leftEnergy = body().life().energy();
             kid.lefts++;
         }
         kid.triedRegion = region(id);
@@ -494,30 +489,8 @@ public final class Headcount {
         return roster().stream().filter(id -> account(id) == Account.NONE && assess(id).ashore()).toList();
     }
 
-    /** A child her hull refused is not left behind for again at once (the same refusal after she lands the family is not a reason to set
-     *  out): she waits with the family until the child has grown. Only a parent whose patience with it can run out ({@code wearsOut}) sets out
-     *  again for the same refusal, {@link #RETRY} ticks after she left it (each try is counted, see {@link #lefts}, and ends at her limit);
-     *  one who would never sever it just waits, whether or not she has it in sight just now. She reads the child's size as she last saw it. */
-    public boolean noRoomHeld(Predicate<YukkuriEntity> wearsOut, Predicate<List<YukkuriEntity>> hullTakes) {
-        // Having just gone back for a child, with the family together again and her hull unable to take them all, she does not set out
-        // again to leave one (the other, this time) ashore: nothing changed since the refusal that sent her back, so the outing has
-        // no errand. It is not the same child each cycle, so the per-child hold below cannot see it.
-        if (now() - fetchedAt < RETRY && !hullTakes.test(withHer())) return true;
-        for (var entry : episodes.entrySet()) {
-            var kid = entry.getValue();
-            if (kid.fullSize > 0 && (kid.account == Account.NONE || kid.account == Account.LEFT_RETURN) && !away(entry.getKey(), kid)
-                    && family.level().getEntity(entry.getKey()) instanceof YukkuriEntity child
-                    && memory().local(memory().entry(entry.getKey())) && memory().entry(entry.getKey()).observation().size() < kid.fullSize * 1.1f
-                    && (now() - kid.leftAt < RETRY || !wearsOut.test(child))) {
-                // what the hull refused is the child with the children who are with her now: it refuses the same family again only if it
-                // still cannot take them all (the siblings she left across the water are no reason to leave this one again)
-                var with = new ArrayList<>(withHer());
-                if (!with.contains(child)) with.add(child);
-                if (!hullTakes.test(with)) return true;
-            }
-        }
-        return false;
-    }
+    /** She has slept or rested off the outing on which she last left a child her full hull refused. */
+    public boolean restedSinceLeaving() { return body().life().energy() >= leftEnergy; }
 
     /** The children she counts at her side now (on her, on her hull, or a few blocks off), alive and loaded. */
     public List<YukkuriEntity> withHer() { return loaded(id -> assess(id).near()); }
@@ -563,7 +536,7 @@ public final class Headcount {
     // ---------------------------------------------------------------------------------------------- saving
 
     void save(CompoundTag tag) {
-        if (now() - fetchedAt < RETRY) tag.putLong("FetchedAt", fetchedAt);
+        tag.putFloat("LeftEnergy", leftEnergy);
         var list = new ListTag();
         episodes.forEach((id, kid) -> {
             if (memory().entry(id) == null || !memory().entry(id).dependent()) return;
@@ -579,7 +552,6 @@ public final class Headcount {
             value.putInt("Account", kid.account.ordinal());
             value.putInt("Tried", kid.tried);
             value.putLong("LeftAt", kid.leftAt);
-            value.putFloat("FullSize", kid.fullSize);
             value.putInt("Lefts", kid.lefts);
             value.putBoolean("Seek", kid.seek);
             value.putBoolean("Apart", kid.apart);
@@ -589,7 +561,7 @@ public final class Headcount {
     }
 
     void load(CompoundTag tag) {
-        fetchedAt = tag.contains("FetchedAt") ? tag.getLong("FetchedAt") : Long.MIN_VALUE / 2;
+        leftEnergy = tag.getFloat("LeftEnergy");
         episodes.clear();
         for (var raw : tag.getList("ChildEpisodes", Tag.TAG_COMPOUND)) {
             var value = (CompoundTag) raw;
@@ -605,7 +577,6 @@ public final class Headcount {
             kid.account = Account.values()[Math.clamp(value.getInt("Account"), 0, Account.values().length - 1)];
             kid.tried = Math.clamp(value.getInt("Tried"), 0, 3);
             kid.leftAt = value.getLong("LeftAt");
-            kid.fullSize = value.getFloat("FullSize");
             kid.lefts = value.getInt("Lefts");
             kid.seek = value.getBoolean("Seek");
             kid.apart = value.getBoolean("Apart");

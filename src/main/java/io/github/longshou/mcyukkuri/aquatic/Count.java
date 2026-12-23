@@ -33,7 +33,9 @@ import net.minecraft.world.phys.Vec3;
 final class Count implements Intent {
     private enum Stage { LOOK, NOTICE, CALL, DECIDE, WALKED, FINISH, END }
 
-    private static final int LOOK_TICKS = 40, REACT_TICKS = 30, BACK_TICKS = 60, DEADLINE = 6000;
+    /** How long one look round lasts. */
+    static final int LOOK_TICKS = 40;
+    private static final int REACT_TICKS = 30, BACK_TICKS = 60, DEADLINE = 6000;
 
     private final YukkuriEntity owner;
     private final UUID target;
@@ -49,8 +51,6 @@ final class Count implements Intent {
         this.basis = basis;
         this.pressure = pressure;
         started = owner.level().getGameTime();
-        // A departure count commits the tally log once when the executor starts it, never while collecting offers.
-        if (basis == Headcount.Basis.DEPARTURE) headcount().atDeparture();
         // the child she has already decided to go to is not looked for round the corner again
         stage = basis == Headcount.Basis.SEEK ? Stage.DECIDE : Stage.LOOK;
     }
