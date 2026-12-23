@@ -1248,8 +1248,8 @@ public final class Cannibalism extends DriveGoal {
      * The bold guard chases the eater and strikes it each time it is in reach, however far each blow throws it, until it is out of 7 blocks or
      * cowers. Beyond reach it keeps moving toward the eater in a continuous gait; once it has closed to reach (including through a knockback that
      * pops the eater straight up without moving it sideways) it holds a standoff there instead of flickering between a halt and a step — a little
-     * hysteresis against the eater's own horizontal drift keeps a small bounce from flipping it back and forth — and freezes only to land the
-     * blow itself, never striking an eater still in the air or genuinely out of reach.
+     * hysteresis against the eater's own horizontal drift, until the next blow is ready and the eater is down, keeps a small bounce from flipping
+     * it back and forth — and freezes only to land the blow itself, never striking an eater still in the air or genuinely out of reach.
      */
     private void strike(ThreatEvidence.Fix fix) {
         double reach = (entity.getBbWidth() + eater.getBbWidth()) * .5 + .18;
@@ -1258,7 +1258,7 @@ public final class Cannibalism extends DriveGoal {
         Vec3 at = fix.at();
         double dx = entity.getX() - at.x, dz = entity.getZ() - at.z;
         double horizontalGap = dx * dx + dz * dz;
-        double standoff = standing ? reach + STANDOFF_MARGIN : reach;
+        double standoff = standing && (biteClock > 0 || !eater.onGround()) ? reach + STANDOFF_MARGIN : reach;
         if (horizontalGap > standoff * standoff || !fix.perceived() || !entity.hasLineOfSight(fix.live())) {
             standing = false;
             chase(fix, Math.sqrt(horizontalGap), reach);
