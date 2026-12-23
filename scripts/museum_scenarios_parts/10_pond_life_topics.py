@@ -2047,8 +2047,10 @@ add('bed_contest_even', 'family', '两个同样胆大的成油争一个窝', '�
     '棚内只有一个空窝。两个同样胆大的成油（分属两位饲主）同时走到窝前，数值相当，先面对面对峙，再贴身相扑三轮：互相推挤，最后一推把输的推出窝边。'
     '赢的得意认窝，输的按性格表态。一分钟后棚里添一个空窝，落选者改去那里。',
     '约 1 分半钟', [*shed(0, 0, half=4),
+        # Neither may find out about den sealing as it appears: its remark about that would still sound over the first beat of the bout.
         *[line for name, x in [('a', -.65), ('b', .65)] for line in
-          (yk('reimu', x, -2.3, name, uuid=uid('bed_contest_even', name), boldness=85, label='甲' if name == 'a' else '乙', lead=name == 'b'),)],
+          (yk('reimu', x, -2.3, name, uuid=uid('bed_contest_even', name), boldness=85, label='甲' if name == 'a' else '乙', lead=name == 'b',
+              extra=_seal_assessed),)],
         # Two homeless pets of two different hands: owned, so the habitat does not take the loser, and not one hand's, so they may tussle.
         *own('a'), f'data modify entity {sel("b")} {OWNED} set value {{Use:"companion",Owner:[I;2,2,2,2]}}'],
     late=[Retry(block(2, 0, 0, 'mcyukkuri:yukkuri_nest'), sel('b'), tries=1, first=1250)],
