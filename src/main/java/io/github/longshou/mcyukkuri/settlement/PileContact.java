@@ -9,7 +9,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The last steps of depositing at or withdrawing from a forage pile: walk to the feeding side, face the heap and keep the
- * mouth on it for {@link #TICKS}. Only one animal stands at the pile at a time; the others wait a little way off.
+ * mouth on it for {@link #TICKS}. Only one animal stands at the pile at a time; the others wait a little way off. One that is done
+ * there and only stands about is in the way like any other idle body: the next one walks up and it steps aside.
  */
 public final class PileContact {
     public static final int TICKS = 20;
@@ -33,7 +34,7 @@ public final class PileContact {
         if (near(stand)) {
             // The feeding side is held by whoever physically stands on it; the others wait a little way off.
             var other = SurfaceApproach.occupant(entity, stand);
-            if (other != null && atStand(other, pile.standPoint(other))) {
+            if (other != null && atStand(other, pile.standPoint(other)) && atWork(other)) {
                 SurfaceApproach.halt(entity);
                 SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), pile.touchPoint()));
                 return SurfaceApproach.Result.WAITING;
@@ -50,6 +51,11 @@ public final class PileContact {
         if (Math.abs(Mth.wrapDegrees(yaw - entity.getYRot())) > 15) return SurfaceApproach.Result.WAITING;
         return ItemContact.clear(entity, MouthPlacement.position(entity), touch)
                 ? SurfaceApproach.Result.ARRIVED : SurfaceApproach.Result.BLOCKED;
+    }
+
+    private static boolean atWork(YukkuriEntity body) {
+        var task = body.moveOwner();
+        return task != null && !body.isIdleMoveOwner(task);
     }
 
     private static boolean atStand(YukkuriEntity body, Vec3 stand) {
