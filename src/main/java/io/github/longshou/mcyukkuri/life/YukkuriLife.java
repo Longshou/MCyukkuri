@@ -221,8 +221,6 @@ public final class YukkuriLife {
     /** Only rejected food destinations in reach of the present approach origin. */
     private final Map<BlockPos, Vec3> refusedServings = new HashMap<>();
     private Vec3 refusedServingFrom;
-
-
     /** Dry stand beside an occupied shared large nest when this resident has no floor slot tonight (NO_SPACE_TONIGHT). */
     private Vec3 overflowSpot;
     private int pursuitTicks, queueTicks, queueBudget, winterNeedCheckAt;
@@ -1311,7 +1309,6 @@ public final class YukkuriLife {
         }
     }
     public boolean beginCarriedMeal(MouthOccupancy.Purpose source) { return meal.beginCarriedMeal(source); }
-
     /** A player can offer an already prepared serving, but a dependent child still cannot pick it up alone. */
     public boolean beginPreparedMeal(ItemStack prepared, UUID fromPlayer){ return meal.beginPreparedMeal(prepared, fromPlayer); }
     public boolean beginStaffMeal(ItemStack portion, UUID staff){ return meal.beginStaffMeal(portion, staff); }
@@ -2049,9 +2046,9 @@ public final class YukkuriLife {
         if (!entity.pet().isPet() || nutrition < 15 || energy < 15) return true;
         return entity.skills().attempt(ability) == Attempt.DONE;
     }
-    /** Whether either urge has somewhere to go: a toilet it can use, or a hold already so hard that the ground will do. Reads only. */
     /** A need for which even a resident that shut itself in goes out. */
     public boolean toiletCalls() { return toiletPressure() >= 70 && !entity.isPassenger() && toiletTripWorthIt(); }
+    /** Whether either urge has somewhere to go: a toilet it can use, or a hold already so hard that the ground will do. Reads only. */
     private boolean toiletTripWorthIt() {
         boolean pet = Custody.view(entity).owner() != null || home() != null && !naturalHome();
         for (var kind : ToiletNeeds.Kind.values()) {
