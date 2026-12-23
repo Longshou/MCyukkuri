@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse.Direction;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -118,7 +119,8 @@ public final class FlightPlanner {
     /** A dry retreat route that keeps clear of {@code danger} and ends at least {@code clear} blocks away from it,
      *  so a short dead-end against a nearby wall does not outscore a longer open exit along the enclosure.
      *  Used for fixed smell sources: when boxed in so no straight-line-clear ray reaches {@code clear}, falls back
-     *  to a safe walkable path curving around the smell to reach at least {@code clear} blocks away. */
+     *  to a safe walkable path curving around the smell to reach at least {@code clear} blocks away, and with no such place
+     *  to the one farthest from it. Null when the body already stands as far off as it can get. */
     public Path retreatClear(Vec3 danger, double clear, double reach) {
         var direct = fan(danger, reach, away(danger), null, null, FlightCourse.CLEAR_FAN, clear);
         return direct != null ? direct : clearAround(danger, clear, reach);
@@ -126,9 +128,9 @@ public final class FlightPlanner {
 
     private static final int AROUND_CANDIDATES = 12;
 
-    /** Second pass for fixed smells when walls box in the body against the side facing away from the smell: picks the shortest safe path reaching {@code clear} blocks from {@code danger}. */
+    /** Second pass for fixed smells when walls box in the body against the side facing away from the smell: picks the shortest safe path reaching
+     *  {@code clear} blocks from {@code danger}, else the one that gets farthest from it, by a body's width at least. */
     private Path clearAround(Vec3 danger, double clear, double reach) {
-        double clearSq = clear * clear;
         double reachSq = reach * reach;
         var origin = body.blockPosition();
         int span = (int) Math.ceil(reach);
@@ -138,15 +140,20 @@ public final class FlightPlanner {
                 double d2 = dx * dx + dz * dz;
                 if (d2 < 4 || d2 > reachSq) continue;
                 var candidate = new Vec3(origin.getX() + .5 + dx, body.getY(), origin.getZ() + .5 + dz);
-                if (candidate.distanceToSqr(danger) < clearSq) continue;
                 var floor = SurfaceApproach.retreatFloor(body, candidate);
-                if (floor != null && floor.distanceToSqr(danger) >= clearSq) stands.add(floor);
+                if (floor != null) stands.add(floor);
             }
-        stands.sort(Comparator.comparingDouble(p -> p.distanceToSqr(body.position())));
-        for (int i = 0; i < Math.min(AROUND_CANDIDATES, stands.size()); i++) {
-            var path = body.getNavigation().createPath(BlockPos.containing(stands.get(i)), 0);
+        var out = firstWalkable(stands, danger, clear, Comparator.comparingDouble(p -> p.distanceToSqr(body.position())));
+        return out != null ? out : firstWalkable(stands, danger, body.position().distanceTo(danger) + body.getBbWidth(),
+                Comparator.comparingDouble(p -> -p.distanceToSqr(danger)));
+    }
+
+    /** A safe path to the first of {@code stands} in this order that lies at least {@code least} blocks from {@code danger}, or null. */
+    private Path firstWalkable(List<Vec3> stands, Vec3 danger, double least, Comparator<Vec3> order) {
+        for (var stand : stands.stream().filter(p -> p.distanceToSqr(danger) >= least * least).sorted(order).limit(AROUND_CANDIDATES).toList()) {
+            var path = body.getNavigation().createPath(BlockPos.containing(stand), 0);
             if (path == null || !path.canReach()) continue;
-            if (Vec3.atBottomCenterOf(path.getTarget()).distanceToSqr(danger) < clearSq) continue;
+            if (Vec3.atBottomCenterOf(path.getTarget()).distanceToSqr(danger) < least * least) continue;
             if (SurfaceApproach.safeRetreatPath(body, path, null)) return path;
         }
         return null;

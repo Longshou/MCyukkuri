@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.body.RemainsCause;
 import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -40,6 +41,7 @@ import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.Tier;
+import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -48,6 +50,7 @@ import net.minecraft.world.phys.HitResult;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.EnumSet;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -55,6 +58,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.pathfinder.Path;
@@ -110,7 +114,12 @@ public final class Cannibalism extends DriveGoal {
     private boolean heardBiting;
     private long heardUntil;
     private static final int HEARD_LOOK_TICKS = 20;
+    /** The way out of the smell it walks (AVOID); null once it has gone as far as it can. */
     private Path away;
+    /** The point it leaves (AVOID). */
+    private Vec3 smellAt;
+    /** Where it stands at the body it goes to ({@link #bodyStand()}). */
+    private Vec3 bodyStand;
     private int elapsed, biteClock, bites, scanWait, smellWait;
     /** Ticks still to look at a refused body before walking out of its smell (AVOID only; the body is {@link #body}). */
     private int glance;
@@ -129,8 +138,6 @@ public final class Cannibalism extends DriveGoal {
     private static final int GLANCE_TICKS = 20;
     /** After leaving (or bearing) a smell the next errand is not a second walk at once. */
     private static final int SMELL_WAIT = 600;
-    /** With no way out of a smell it does not look for one again at once. */
-    private static final int NO_ROUTE_WAIT = 60;
     /** Remaining loaded ticks, so unloading pauses the cooldown just as it did before persistence. */
     private static final String HUNT_COOLDOWN = "CannibalHuntCooldown";
     private int huntCooldown() { return entity.getPersistentData().getInt(HUNT_COOLDOWN); }
@@ -200,23 +207,33 @@ public final class Cannibalism extends DriveGoal {
     private double bodyDistanceSq() { return half == null ? entity.distanceToSqr(body) : entity.position().distanceToSqr(body.halfCentre(half)); }
     /** Contact reach (squared) at the body; a half is as wide as the living body was. */
     private double bodyReachSq() {
-        double width = half == null ? body.getBbWidth() : body.getBbWidth() / RemainsCause.SPLIT_WIDTH_SCALE;
-        return CARRION_CONTACT_BASE + width * width;
+        return CARRION_CONTACT_BASE + bodyWidth() * bodyWidth();
     }
-    private SurfaceApproach.Result approachBody(double speed) {
-        return half == null ? EcologyMovement.approachResult(entity, body, speed) : SurfaceApproach.walkResult(entity, body.halfCentre(half), null, speed);
+    private Vec3 bodyCentre() { return half == null ? body.position() : body.halfCentre(half); }
+    private double bodyWidth() { return half == null ? body.getBbWidth() : body.getBbWidth() / RemainsCause.SPLIT_WIDTH_SCALE; }
+    /** The nearest free place beside the body, kept until somebody stands there, the walk to it is given up or the body has moved; null when no side is free. */
+    @Nullable private Vec3 bodyStand() {
+        if (bodyStand == null || !freeAtBody(bodyStand))
+            bodyStand = SurfaceApproach.beside(entity, bodyCentre(), (entity.getBbWidth() + bodyWidth()) * .5 + .1,
+                    at -> freeAtBody(at) && at.equals(SurfaceApproach.stand(entity, at)));
+        return bodyStand;
+    }
+    private boolean freeAtBody(Vec3 at) {
+        return at.distanceToSqr(bodyCentre()) <= bodyReachSq() && !Encounter.occupied(entity, at) && !walkRefused(at);
     }
     private boolean walkRefused(Vec3 target) {
         return entity.getNavigation() instanceof YukkuriGroundNavigation g && g.refuses(target);
     }
     private boolean approachOrFail(double speed) {
-        var move = approachBody(speed);
+        lastReason = "approaching_contact";
+        if (SurfaceApproach.airborne(entity)) return false;
+        var stand = bodyStand();
+        var move = stand == null ? SurfaceApproach.Result.BLOCKED : SurfaceApproach.walkResult(entity, stand, null, speed);
         if (move == SurfaceApproach.Result.ARRIVED) return true;
-        if (move == SurfaceApproach.Result.BLOCKED) {
-            Vec3 target = half == null ? body.position() : body.halfCentre(half);
-            lastReason = "given_up".equals(SurfaceApproach.why(entity, target)) ? "approach_given_up" : "approach_blocked";
+        if (move == SurfaceApproach.Result.BLOCKED && (stand == null || !walkRefused(stand))) {
+            lastReason = stand == null ? "no_free_side" : "approach_blocked";
             failed = true;
-        } else lastReason = "approaching_contact";
+        }
         return false;
     }
     public boolean active() { return mode != Mode.NONE; }
@@ -230,7 +247,7 @@ public final class Cannibalism extends DriveGoal {
         if (mode == Mode.NONE) return null;
         if (entity.life().mealTicks() > 0) return entity.life().activity();
         return switch (mode) {
-            case AVOID -> away == null ? null : glance > 0 ? Behaviors.CANNIBAL_WAIT : Behaviors.CANNIBAL_AVOID;
+            case AVOID -> away == null || glance > 0 ? Behaviors.CANNIBAL_WAIT : Behaviors.CANNIBAL_AVOID;
             case CARRION -> body == null || !body.isAlive() ? null
                     : flinchTicks > 0 || bodyDistanceSq() <= bodyReachSq() ? Behaviors.CANNIBAL_WAIT : Behaviors.CANNIBAL_APPROACH;
             case REFUSE -> body == null || !body.isAlive() ? null
@@ -731,31 +748,20 @@ public final class Cannibalism extends DriveGoal {
         enter(Mode.HUNT, "hunt");
         return true;
     }
-    /** Finds the way out of the smell; with none it reacts once in place and bears it (smellWait keeps it from asking again at once). */
+    /** Finds the way out of the smell, or as far off as it can get. */
     private boolean beginAvoid(AvoidKey key) {
         var smell = smelled();
         if (smell == null) return false;
         double clear = smell.worst() == null ? 5 : RemainsRot.leaveDistance(smell.worst().tolerance(), smell.worst().progress(), smell.desire());
-        var route = entity.status().reactions().threat().flight().retreatClear(smell.at(), clear, clear + 2);
-        boolean out = route != null && Vec3.atBottomCenterOf(route.getTarget()).distanceToSqr(smell.at()) >= clear * clear;
+        away = entity.status().reactions().threat().flight().retreatClear(smell.at(), clear, clear + 2);
         var turnedDown = key.turnedDown() != null && level().getEntity(key.turnedDown()) instanceof RemainsEntity r ? r : null;
         if (smell.worst() != null) GameplayLog.limited(entity, "cannibal", "avoid.decide", 100,
                 "stench body={} rot={} distance={} intensity={} tolerance={} excess={} desire={} leaveTo={} route={}", () -> new Object[]{
                     smell.source().getUUID(), RemainsRot.id(smell.source().stage()), entity.position().distanceTo(smell.at()),
-                    smell.worst().intensity(entity.position()), smell.worst().tolerance(), smell.excess(), smell.desire(), clear, out ? "found" : "none"});
-        if (turnedDown != null) GameplayLog.limited(entity, "cannibal", "carrion.turned_down", 200, "carrion refused body={} then={}", () -> new Object[]{
-                    turnedDown.getUUID(), out ? "avoid" : "stay"});
-        if (!out) {
-            Performances.play(entity, "sad.stench_refused", Facts.of("stench"));
-            Vec3 awayDir = entity.position().subtract(smell.at()).multiply(1, 0, 1);
-            if (awayDir.lengthSqr() > 1e-6) {
-                Vec3 lookAt = entity.position().add(awayDir.normalize().scale(2));
-                entity.getLookControl().setLookAt(lookAt.x, entity.getEyeY(), lookAt.z, 30, 30);
-            }
-            smellWait = turnedDown != null ? SMELL_WAIT : NO_ROUTE_WAIT;
-            return false;
-        }
-        away = route; avoiding = smell.worst();
+                    smell.worst().intensity(entity.position()), smell.worst().tolerance(), smell.excess(), smell.desire(), clear,
+                    away == null ? "none" : String.format(Locale.ROOT, "%.1f", Vec3.atBottomCenterOf(away.getTarget()).distanceTo(smell.at()))});
+        if (turnedDown != null) GameplayLog.limited(entity, "cannibal", "carrion.turned_down", 200, "carrion refused body={} then=avoid", turnedDown.getUUID());
+        avoiding = smell.worst(); smellAt = smell.at();
         avoidDesire = smell.desire(); avoidSpeed = smell.worst() == null ? 1.1 : RemainsRot.leaveSpeed(smell.desire());
         enter(Mode.AVOID, "stench");
         if (turnedDown != null) { body = turnedDown; glance = GLANCE_TICKS; }
@@ -879,18 +885,19 @@ public final class Cannibalism extends DriveGoal {
                 .min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
     }
 
+    private int limit() { return mode == Mode.AVOID ? 240 : mode == Mode.GUARD ? GUARD_LIMIT : 600; }
+    /** The game time the held work ends by: a chase walks on till then, however slow a hungry body is, and ends sooner only by its own standstill. */
+    private long workEnds() { return level().getGameTime() - elapsed + limit(); }
     /** Whether the held work still stands (a watch over its own conditions, the rest while calm); false ends it. */
     @Override public boolean stillValid() {
         if (!active()) return true;
         boolean ok = mode == Mode.GUARD
                 ? eater != null && !entity.isCommandPlaying() && eligibleForGuard(eater, isDangerousEater(eater), running && guardAttacks)
                 : calm();
-        if (!ok || elapsed > (mode == Mode.AVOID ? 240 : mode == Mode.GUARD ? GUARD_LIMIT : 600)) return false;
+        if (!ok || elapsed > limit()) return false;
         var watched = watchedBody();
         return switch (mode) {
-            // It stops walking where the smell has fallen to what it bears, which lies short of the destination (leaveDistance adds room): no flapping at the edge.
-            case AVOID -> glance > 0 || !entity.getNavigation().isDone() && entity.getNavigation().getPath() == away
-                    && (elapsed % 10 != 0 || RemainsRot.worst(RemainsRot.sources(entity, entity.position(), 0), entity.position()) != null);
+            case AVOID -> true;
             case CARRION -> body != null && body.isAlive() && mayEat(body);
             case REFUSE -> body != null && body.isAlive() && mayEat(body) && refuseEnd == null;
             case HUNT -> prey != null && prey.isAlive() && !prey.body().dying() && bites < 6 && entity.life().nutrition() < 30
@@ -923,7 +930,7 @@ public final class Cannibalism extends DriveGoal {
         elapsed++;
         if (biteClock > 0) biteClock--;
         switch (mode) {
-            case AVOID -> { if (glance > 0) lookAtRefused(); }
+            case AVOID -> avoid();
             case CARRION -> carrion();
             case REFUSE -> refuse();
             case HUNT -> hunt();
@@ -940,9 +947,31 @@ public final class Cannibalism extends DriveGoal {
         if (--glance == 0) retreat();
     }
     private void retreat() {
+        if (away == null) { bearsSmell(); return; }
         Performances.play(entity, "sad.stench_retreat", Facts.of("stench").band(avoidDesire >= .4 ? "tearful" : "plain"));
         SurfaceApproach.startRetreat(entity, away, avoidSpeed);
-        away = entity.getNavigation().getPath();
+    }
+    /** As far off as it could go, and the smell is still there. */
+    private void bearsSmell() { Performances.play(entity, "sad.stench_refused", Facts.of("stench")); }
+    /**
+     * It looks at the body it turned down, walks off, and turns its back on a smell that still reaches it there. It stops walking where the
+     * smell has fallen to what it bears, which lies short of the destination (leaveDistance adds room): no flapping at the edge.
+     */
+    private void avoid() {
+        if (glance > 0) { lookAtRefused(); return; }
+        if (away != null) {
+            boolean walking = !entity.getNavigation().isDone();
+            if (walking && elapsed % 10 != 0) return;
+            boolean smells = smelled() != null;
+            if (walking && smells) return;
+            away = null;
+            EcologyMovement.halt(entity);
+            if (!smells) { finished = true; return; }
+            bearsSmell();
+        }
+        float back = SurfaceApproach.yaw(smellAt, entity.position());
+        SurfaceApproach.face(entity, back);
+        finished = Math.abs(Mth.wrapDegrees(back - entity.getYRot())) <= Face.FACE_ARRIVED;
     }
     private void carrion() {
         entity.getLookControl().setLookAt(body, 30, 30);
@@ -1049,20 +1078,16 @@ public final class Cannibalism extends DriveGoal {
         stenchRefusedNutrition = entity.life().nutrition();
         stenchRefusedPeakExcess = peakExcess;
         int backoff = CannibalDrive.stenchBackoff(desire);
-        double clear = stench == null ? 5 : RemainsRot.leaveDistance(stench.tolerance(), stench.progress(), desire);
-        var route = entity.status().reactions().threat().flight().retreatClear(target.position(), clear, clear + 2);
-        boolean out = route != null && Vec3.atBottomCenterOf(route.getTarget()).distanceToSqr(target.position()) >= clear * clear;
         boolean tearful = entity.life().personality().boldness() < 35 && desire >= .5;
-        GameplayLog.event(entity, "cannibal", "carrion stench_retreat body={} distance={} excess={} desire={} score={} nutrition={} backoff={} route={}",
-                target.getUUID(), entity.position().distanceTo(target.position()), excess, desire, score, entity.life().nutrition(), backoff, out ? "found" : "none");
+        GameplayLog.event(entity, "cannibal", "carrion stench_retreat body={} distance={} excess={} desire={} score={} nutrition={} backoff={}",
+                target.getUUID(), entity.position().distanceTo(target.position()), excess, desire, score, entity.life().nutrition(), backoff);
         lastReason = "stench_retreat";
         finished = true;
         scanWait = Math.max(scanWait, backoff);
         var walk = Facts.of("stench").band(tearful ? "tearful" : "plain");
         Performances.play(entity, "sad.carrion_stench_walk", walk);
         entity.beat("carrion_stench_retreat", "stench");
-        // The walk out of the smell is its own want next (offered at once); with no way out it bears it for a while.
-        if (!out) smellWait = Math.max(smellWait, stench == null ? SMELL_WAIT : RemainsRot.leaveWait(desire));
+        // The walk out of the smell is its own want next (offered at once).
     }
 
     private void emitAttemptCue(boolean biting) {
@@ -1262,7 +1287,9 @@ public final class Cannibalism extends DriveGoal {
     }
     /** Closing in on the last perceived point of the eater, straight or round its side: a chase that gains nothing puffs fierce, then stops. */
     private void chase(ThreatEvidence.Fix fix, double distance, double reach) {
-        if (distance < closest - .05) { closest = distance; blocked = 0; } else blocked++;
+        // A leg round its side is no gain yet, and no standstill either (its own walk ends it).
+        boolean closing = distance < closest - .05;
+        if (closing) { closest = distance; blocked = 0; } else if (guardFlank == null) blocked++;
         // An eater that is visibly fleeing out of sight or driven away from the body (a starving guard walks slower than a frightened eater runs) is driven off, not unreachable.
         var watched = watchedBody();
         if (blocked >= BLOCKED_STOP) {
@@ -1273,7 +1300,7 @@ public final class Cannibalism extends DriveGoal {
             return;
         }
         lastReason = "guard_approach";
-        if (blocked == FIERCE_AT && fix.perceived()) {
+        if (!closing && guardFlank == null && blocked == FIERCE_AT && fix.perceived()) {
             var fiercePuff = Facts.of("");
             Performances.play(entity, "anger.corpse_guard_chase", fiercePuff);
             entity.beat("corpse_guard_puff", "");
@@ -1281,7 +1308,7 @@ public final class Cannibalism extends DriveGoal {
         }
         if (!fix.perceived() && distance <= reach) { guardTravel.stop(); return; }
         Vec3 eaterAt = fix.at();
-        long deadline = level().getGameTime() + 80;
+        long deadline = workEnds();
         BooleanSupplier contact = () -> entity.position().distanceToSqr(eaterAt) <= reach * reach;
         if (guardFlank != null) {
             Vec3 flank = guardFlank;
@@ -1339,7 +1366,7 @@ public final class Cannibalism extends DriveGoal {
             Vec3 destination = fix.at();
             if (entity.position().distanceToSqr(destination) <= reach * reach) { huntTravel.stop(); return; }
             if (!huntTravel.admits(entity, destination)) { end("hunt_unreachable"); return; }
-            var res = huntTravel.tick("hunt_chase", entity, destination, 1.25, now + 80,
+            var res = huntTravel.tick("hunt_chase", entity, destination, 1.25, workEnds(),
                     () -> entity.position().distanceToSqr(destination) <= reach * reach);
             if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) end("hunt_unreachable");
             return;
@@ -1347,7 +1374,7 @@ public final class Cannibalism extends DriveGoal {
         if (entity.distanceToSqr(prey) > reach * reach || !entity.hasLineOfSight(prey)) {
             Vec3 destination = fix.at();
             if (!huntTravel.admits(entity, destination)) { end("hunt_unreachable"); return; }
-            var res = huntTravel.tickAgainst("hunt_chase", entity, destination, 1.25, now + 80,
+            var res = huntTravel.tickAgainst("hunt_chase", entity, destination, 1.25, workEnds(),
                     () -> entity.distanceToSqr(destination) <= reach * reach, fix.live());
             if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) end("hunt_unreachable");
             return;
@@ -1409,7 +1436,7 @@ public final class Cannibalism extends DriveGoal {
         preyEvidence.clear();
         guardTravel.stop();
         huntTravel.stop();
-        guardFlank = null;
+        guardFlank = null; bodyStand = null; smellAt = null;
         mode = Mode.NONE; body = null; guardDrop = null; prey = null; eater = null; away = null; avoiding = null; glance = 0; witnessTicks = 0; half = null; refuseEnd = null;
         if (wasRunning) {
             EcologyMovement.halt(entity);
