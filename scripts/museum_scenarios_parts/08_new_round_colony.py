@@ -16,7 +16,8 @@ add('body_mold', 'body', '油霉1／3／6／8级与去霉药', '油霉1／3／6�
     reads=[(f'读油霉{level}', f'yukkuri status {sel(f"mold{i}")} raw') for i, level in enumerate((1, 3, 6, 8))])
 
 add('airborne', 'body', '抛起时普通油惊叫，飞行种不叫', '抛起时普通油惊叫，飞行种不叫',
-    '左侧灵梦对照高抛与小跳，右侧蕾米莉亚和弗兰同样高抛；石墙隔开视线，避免捕食威胁打断普通组。普通高抛只感叹一次，小跳与两种原生会飞捕食种不说飞起感叹；落地后仍按普通规则活动',
+    '右侧灵梦对照高抛与小跳，左侧蕾米莉亚和弗兰同样高抛；石墙隔开视线，避免捕食威胁打断普通组。普通高抛只感叹一次，小跳与两种原生会飞捕食种不说飞起感叹；'
+    '落地后仍按普通规则活动',
     '生成后约 2–6 秒', [
         box(-10, -1, -4, 12, -1, 4, 'minecraft:hay_block'),
         box(1,0,-28,1,5,28,'minecraft:stone'),
@@ -193,8 +194,9 @@ add('treatment_severe', 'body', '重伤不自愈，橙汁治好留疤', '重伤�
                           + [('读旧包扎值', f'data get entity {sel("v4")} YukkuriBody.Bandage')])
 
 add('treatment_scars', 'body', '伤口自愈留疤，面粉糊去疤', '伤口自愈留疤，面粉糊去疤',
-    '北排五只：前两只都有疤 1、三级凹伤、血 6：左先面粉糊，只去疤不改伤血；右先橙汁，清伤补满血、保留旧疤并新增三级伤原位疤，再交换用药。第三只二级裂伤概率留疤；第四只健康无疤，两药都无效；第五只有油霉2级与轻伤，橙汁可治伤但油霉等级不变。'
-    '南排是干净、脏污、疤痕外观对照和一只一级裂伤：衣食充足时自然闭合，再按原伤级概率留疤；面粉糊只去已有疤痕，不治未闭合伤口',
+    '前排五只，从右到左数：前两只都有疤 1、三级凹伤、血 6：右先面粉糊，只去疤不改伤血；左先橙汁，清伤补满血、保留旧疤并新增三级伤原位疤，再交换用药。'
+    '第三只二级裂伤概率留疤；第四只健康无疤，两药都无效；第五只有油霉2级与轻伤，橙汁可治伤但油霉等级不变。后排是干净、脏污、疤痕外观对照和一只一级裂伤：衣食充足时自然闭合，再按原伤级概率留疤；'
+    '面粉糊只去已有疤痕，不治未闭合伤口',
     '先读数再用药；自然愈合约 40 秒。核对扣料请切生存，创造模式不耗物品', [
         yk('reimu', -6, 0, 'paste_first', label='先去疤', lead=True, nutrition=60, energy=100),
         yk('reimu', -2, 0, 'orange_first', label='先治伤', nutrition=60, energy=100),
@@ -255,7 +257,8 @@ add('core_exposed', 'body', '深伤露出中枢，瞄准才打中', '深伤露�
         ('读窄刺', 'pointed'), ('读尖锥', 'cone'), ('读烧伤', 'burnt'), ('读头顶深伤', 'hairline'))])
 
 add('magma_sole', 'body', '踩岩浆块烫脚，跳着逃开', '踩岩浆块烫脚，跳着逃开',
-    '左边位于半径4格岩浆块区中心，右边普通石头对照；不预置伤口。热地板伤害沿用玩家相同的原版判定与受伤冷却；每次实际受伤跳起，高度约为此前高跳的一半，并连续逃向安全地面。健康个体应活着离开；离开后橙汁治伤，核对脚底疤和烤足',
+    '右边位于半径4格岩浆块区中心，左边普通石头对照；不预置伤口。热地板伤害沿用玩家相同的原版判定与受伤冷却；每次实际受伤跳起，高度约为此前高跳的一半，并连续逃向安全地面。'
+    '健康个体应活着离开；离开后橙汁治伤，核对脚底疤和烤足',
     '先观察数秒；离开过快可清场重开', [
         box(-13, -1, -4, -5, -1, 4, 'minecraft:magma_block'),
         box(3, -1, -2, 7, -1, 2, 'minecraft:stone'),
@@ -288,7 +291,7 @@ add(_hook_scene, 'body', '亲属走近吊钩尝试救援', '亲属走近吊钩�
     reads=[('读孩子状态',f'yukkuri status {sel("hook_child")} raw'),('读亲油状态',f'yukkuri status {sel("hook_parent")} raw')])
 
 add('learned_fire', 'body', '烫伤后看见火会退开', '烫伤后看见火会退开',
-    '左边先踩一小块岩浆块，右边从普通地面开始。等左边跳离后，在安全地面的边上点燃营火。比较两个个体会不会在接触营火前退开。',
+    '右边先踩一小块岩浆块，左边从普通地面开始。等右边跳离后，在安全地面的边上点燃营火。比较两个个体会不会在接触营火前退开。',
     '等左边脱离热地板，再点燃旁边的营火', [
         block(-5,-1,0,'minecraft:magma_block'),
         block(-3,0,0,'minecraft:campfire[lit=false]'),
@@ -305,7 +308,7 @@ add('remains_rot', 'body', '遗体腐败发臭，旁人走开', '遗体腐败发
         remains(-16, 0, 'fresh', ident=_rot[0]), remains(0, 0, 'stale', ident=_rot[1], rot=3600), remains(16, 0, 'rotten', ident=_rot[2], rot=10800),
         yk('reimu', -14, 0, 'o1', lead=True, uuid=uid('remains_rot', 'o1'), **pair_ready()),
         yk('marisa', 2, 0, 'o2', uuid=uid('remains_rot', 'o2'), **pair_ready()), yk('chen', 18, 0, 'o3', uuid=uid('remains_rot', 'o3'), **pair_ready())],
-    note=NEW, vantage=(0, 14), reads=[('读闻臭者', f'yukkuri status {sel("o2")}')],
+    note=NEW, vantage=(2, 17), reads=[('读闻臭者', f'yukkuri status {sel("o2")}')],
     smoke=dict(ticks=700, expect=[rf'\[cannibal\][^\n]*uuid={_uuid_text("remains_rot", who)} [^\n]* started mode=AVOID\b' for who in ('o1', 'o2', 'o3')],
                forbid=[r'\[body\][^\n]* invariant\b']))
 
@@ -341,7 +344,7 @@ add('remains_forms', 'body', '九种死因遗体，溶化与立碑', '九种死�
     '观察点前方约 5 格偏右，一只饿死的赤油已安葬：小土冢头端立着小石碑，正面朝北对着你；右键土冢或石碑，像告示牌一样读出“无名之墓”、种类与年龄段、死因和安葬日。'
     '给了一把铁锹：在草地上右键其他遗体即可安葬，石碑正面朝向你，生前有名字（这里是头顶的标签）的写作“某某之墓”。退出重进后读到的仍是同一死者',
     '约 30–60 秒；泡软与溶化也可等真实浸水 5／20 分钟', _form_lines,
-    give=['minecraft:iron_shovel'], note=NEW, vantage=(0, 12),
+    give=['minecraft:iron_shovel'], note=NEW, vantage=(-2, -21, 0, 14),
     late=[f'{_buried_at} run data modify entity {_buried_remains} {_legacy_remains_path} set value '
           + uuid_nbt(uid('remains_forms', 'legacy_factory')),
           f'{_buried_at} rotated 0 0 run yukkuri body bury {_buried_remains}'],
@@ -680,10 +683,9 @@ def _sn_read(readout):
 
 
 add(_sn, 'body', '同生态位尸臭：捕食种不闻普通遗体', '同生态位尸臭：捕食种不闻普通遗体',
-    '三只灵梦各在自己的石屋里，屋里的遗体都是新鲜的。西北屋分三间：西间吃饱的芙兰守着隔壁自己咬死的灵梦遗体，东间离遗体 4 格的灵梦闻到臭味，含泪走到气味外；'
-    '芙兰自己不觉得臭、不发闷。中间屋：饿极又低友善低自制的灵梦（营养 2）身边是一具芙兰遗体：捕食种遗体不是食物，不考虑吃，只闻到臭味走开。'
-    '西南屋：同样饿极但友善与自制都是中等的灵梦（营养 2）身边是一具灵梦遗体：它考虑后不愿吃，先看那具遗体约 1 秒，再含泪走出气味，之后继续挨饿。'
-    '东边空地：饥饿的芙兰（营养 5）身边是一具陈旧灵梦遗体：捕食种不吃陈遗体，也不觉得臭；南边枝巢上的吃饱蕾米莉亚会把巢垫上的陈遗体推下去',
+    '前方三间石屋是玻璃屋顶，连按两下空格飞起来往下看：三只灵梦各在一间，屋里都有新鲜遗体。最近一间分三格：右格吃饱的芙兰守着隔壁自己咬死的灵梦，不觉得臭；'
+    '左格的灵梦闻到臭味，含泪走到闻不到的地方。中间一间：饿极又不友善的灵梦身边是一具芙兰遗体，捕食种的遗体不是食物，它不考虑吃，只嫌臭走开。最远一间：同样饿极、性格中等的灵梦身边是一具灵梦遗体，它看了约 1 秒，不愿吃，'
+    '含泪走开，继续挨饿。左边空地上饥饿的芙兰不吃身边的陈旧遗体，也不觉得臭；远处枝巢上吃饱的蕾米莉亚会把巢垫上的陈旧遗体推下去',
     '约 15–40 秒', [
         # Three rooms: the Flandre (x -17..-16), her kill (-14..-11), the Reimu (-9..-1). A Reimu hears a predator within 6 blocks
         # through any wall (status/Reactions.menacing), so the Flandre stays more than 6 blocks from the Reimu while both are within
@@ -712,7 +714,7 @@ add(_sn, 'body', '同生态位尸臭：捕食种不闻普通遗体', '同生态�
         yk('remilia', _sn_pad_x + 1, _sn_pad_z, 'remilia_pad', label='巢主蕾米莉亚', uuid=uid(_sn, 'remilia_pad'), dy=8 + 3.0 / 16, nutrition=100, energy=100),
         f'yukkuri scenario home {sel("remilia_pad")} ~{_sn_pad_x} ~8 ~{_sn_pad_z}',
     ],
-    note=NEW, env=DAY, vantage=(0, 14),
+    note=NEW, env=DAY, vantage=(-2, -24, 0, 16),
     reads=[(f'读{label}', f'yukkuri status {sel(name)} raw') for name, label in (
         ('flandre_a', '吃饱的芙兰'), ('reimu_a', '闻到的灵梦'), ('reimu_b', '饿极·低性格'), ('reimu_d', '饿极·中等性格'),
         ('flandre_c', '饥饿的芙兰'), ('remilia_pad', '巢主'))],
@@ -746,8 +748,9 @@ for _label, _x, _friend, _control in (('willing', -16, 10, 10), ('reluctant', 16
         yk('marisa', _x + 2, 0, 'prey_' + _label, accessory=False, boldness=40, energy=0, nutrition=100,
            uuid=uid('cannibal_hunt', 'prey_' + _label))]
 add('cannibal_hunt', 'body', '饿油捕食没头饰的同类', '饿油捕食没头饰的同类',
-    '两只灵梦的营养都是8，各自面前有一只正因疲倦入睡的失饰魔理沙。左边的灵梦友善和自制都低，饥饿压过鄙视，会追咬取食；魔理沙惊醒后朝远离它的方向跑。右边的灵梦友善和自制都高，会放弃猎食。读猎食判分、伤口和营养，吃下咬出的馅料后营养才会上升',
-    '约10–60秒；饥饿继续加深时意愿也会改变', _hunt_lines, note=NEW, vantage=(0, 12),
+    '两只灵梦的营养都是8，各自面前有一只正因疲倦入睡的失饰魔理沙。右边的灵梦友善和自制都低，饥饿压过鄙视，会追咬取食；魔理沙惊醒后朝远离它的方向跑。'
+    '左边的灵梦友善和自制都高，会放弃猎食。读猎食判分、伤口和营养，吃下咬出的馅料后营养才会上升',
+    '约10–60秒；饥饿继续加深时意愿也会改变', _hunt_lines, note=NEW, vantage=(1, 19),
     reads=[(f'读{role}·{label}', f'yukkuri status {sel(role + "_" + label)} raw')
            for label in ('willing','reluctant') for role in ('hunter','prey')],
     smoke=dict(ticks=900, expect=[
@@ -867,11 +870,12 @@ _offering_lines += [
 _offering_uuid = {role: _uuid_text('offering', role) for role in (
     'desperate_parent', 'desperate_b_parent', 'waver_parent', 'dedicate_parent', 'reluctant_parent', 'ordinary_parent')}
 add('offering', 'body', '绝境亲油请孩子吃了自己', '绝境亲油请孩子吃了自己',
-    '六组各在无食物的围栏里。正中前排是主演出栏（亲油朝南面向你）：连续六次检查绝境孩子并抽中后，依次演接近→哀求（不饿的伴侣与同亲子油按亲疏围成一圈，留出正面与左右劈分空间）→坚持（至多两只近亲哭求劝阻）→最后嘱托并从正中劈成左右两半；受赠子油受惊、短暂哀悼后各选一半逐口吃下并缩小对应半边。'
-    '左前为胆量 40 的犹豫亲油（哀求更久，坚持中途有概率动摇收手）；左后子油极黏人胆小，先伏地大哭拒食、直到血量更低时求生本能才让它进食；右后约 6 秒后中枢受损触发濒死献身同样劈分；右前低友善、中后非绝境均不发起。投喂可中止',
+    '六组各在没有食物的围栏里，表情和对话最多的是正前方这一栏：亲油见孩子快饿死，约半分钟到四十秒后走近它哀求（不饿的伴侣与另一个孩子围成一圈，最多两只近亲哭着劝阻），最后嘱托几句，从正中劈成左右两半；'
+    '孩子们受惊、短暂哀悼后各选一半逐口吃下，那一半越来越小。左前是犹豫的亲油：哀求更久，中途可能动摇收手；左后的孩子极黏人胆小，先伏地大哭拒食，直到快死时才吃；'
+    '右后的亲油约 6 秒后重伤濒死，同样献身；右前不友善、中后不算绝境，都不会发起。喂苹果可以中止',
     '约30–40秒首次抽签，约50秒见正中劈分与分半进食；未中可重开', _offering_lines,
     late=[Retry(set_status('parent_dedicate', 'health.core', 'damage'), sel('parent_dedicate'), tries=1, first=120)],
-    give=['minecraft:apple 4'], note=NEW, vantage=(2, 7),
+    give=['minecraft:apple 4'], note=NEW, vantage=(0, 13, 180, 18),
     reads=[(f'读{role}·{label}', f'yukkuri status {sel(role + "_" + label)} raw')
            for label in ('desperate', 'waver', 'desperate_b', 'dedicate', 'reluctant', 'ordinary') for role in ('parent', 'child')]
           + [('读同亲子油', f'yukkuri status {sel("other_child")} raw'), ('读伴侣', f'yukkuri status {sel("mate_desperate")} raw')],
@@ -976,7 +980,7 @@ add('sacrifice_hide', 'weather', '亲油带赤油躲进草丛', '亲油带赤油
         yk('reimu', -0.8, 0.6, 'baby', stage='baby', uuid=uid('sacrifice_hide', 'baby'), yaw=-90, label='赤油',
            kin=kin_of(Mother=_hide_parent), childhood=CHILDHOOD_HOPPING),
         _protect_hunter('sacrifice_hide', 45, 15)],
-    env=DAY, spot='pred', vantage=(-8, 24), protagonists=('parent', 'baby'), demo_ticks=1400,
+    env=DAY, spot='pred', vantage=(-8, -24, -20, 10), protagonists=('parent', 'baby'), demo_ticks=1400,
     demo_stop=(rf'\[threat\] \S+ #\d+ uuid={_uuid_text("sacrifice_hide", "parent")} t=(\d+) [^\n]* family alarm settled\b', 80),
     capture=dict(offset=(-0.6, 1.35, 2.0)),
     note='待验证：体型×草高的隐蔽对比。同一片蕨（PreyEyes.margin／concealment），赤油沉得深、只在约 1 格内被发现，静伏的亲油约 4.8 格内被发现；躲藏只按亲油自己的感知结束，不看捕食种的内部状态。',
@@ -1129,7 +1133,7 @@ add('species_fatigue', 'species', '妖梦、灵梦、帕琪体力消耗对照', 
            (('myon','读妖梦代谢'),('neutral','读中性代谢'),('frail','读体弱代谢'))])
 
 add('myon_stick', 'species', '妖梦捡木棍或折树枝当剑', '妖梦捡木棍或折树枝当剑',
-    '两只还没有楼观剑的妖梦：左边脚下有根木棍，马上捡起来当楼观剑（开心台词）；右边只有一棵树，过一阵从树上折一根（平均约 20 秒）。两只口癖不同',
+    '两只还没有楼观剑的妖梦：右边脚下有根木棍，马上捡起来当楼观剑（开心台词）；左边只有一棵树，过一阵从树上折一根（平均约 20 秒）。两只口癖不同',
     '立即／约 20 秒', [
         yk('myon', -4, 0, 'm1', yaw=180, lead=True, extra=MYON % ('miyo', '0b'), **pair_ready()), item('minecraft:stick', 1, -4, 0, name='stick'),
         yk('myon', 4, 0, 'm2', yaw=180, extra=MYON % ('kinbao', '0b'), **pair_ready()),
@@ -1139,7 +1143,7 @@ add('myon_stick', 'species', '妖梦捡木棍或折树枝当剑', '妖梦捡木�
                forbid=[r'\[body\][^\n]* invariant']))
 
 add('rare_forms', 'species', '稀有形态：长尾橙、红眼妖梦等', '稀有形态：长尾橙、红眼妖梦等',
-    '从左到右：普通橙、长尾橙、圆尾橙；普通妖梦、红眼妖梦；普通魔理沙、暖桌魔理沙。长尾、圆尾只是外观；红眼妖梦被聚落成员看见是凶兆；暖桌魔理沙的冬夏见右边两个场景',
+    '从右到左：普通橙、长尾橙、圆尾橙；普通妖梦、红眼妖梦；普通魔理沙、暖桌魔理沙。长尾、圆尾只是外观；红眼妖梦被聚落成员看见是凶兆；暖桌魔理沙的冬夏另有两个场景',
     '随意', [
         yk('chen', -9, 0, 'chen', yaw=180, lead=True, label='普通橙', **pair_ready()),
         yk('chen', -6, 0, 'longtail', yaw=180, form='LONGTAIL_CHEN', label='长尾橙', **pair_ready()),
@@ -1516,7 +1520,7 @@ def _reimu_release_verify(log):
 
 add('carry_home', 'family', '亲油把走远的赤油带回窝', '亲油把走远的赤油带回窝',
     '三家各有自己的大窝，赤油在约 8 格外：魔理沙（4 只）、灵梦（3 只）、橙（2 只）各自走去，先把身边够得着、承托还放得下的孩子一只只都抬起，再一起带回窝内；魔理沙用辫子托上帽檐，灵梦口含，橙两尾各托一只，到窝后一只一只放下（灵梦张嘴放出约 1.6 秒）',
-    '约 30 秒内开始抬起', _carry_lines, env=DAY, spot='carry_home', vantage=(.5, 14, 180, 25),
+    '约 30 秒内开始抬起', _carry_lines, env=DAY, spot='carry_home', vantage=(0.5, 21, 180, 20),
     # Housed from the start: a parent only fetches a young from outside a home it has, and the babies set out for it on their own as well.
     at_spawn=_carry_homes,
     note='孩子离窝超过 4 格即触发找回（purpose=RETRIEVE）；是否接起由亲油自己的照护决定，不指定 Goal。离开前一趟抬起几只看 carry pickup 的 aboard=（橙 2；魔理沙按帽檐空间再口含一只；灵梦按口腔容量），放不下的留给下一趟。可右键问候／按互动键开轮盘、攻击被抬着的孩子（灵梦口里看不见的除外）：孩子不会因此被放下，也不会自己走；攻击亲油则每次受击掷一次摔落（概率＝伤害占最大生命的比例×（1−自制/100），日志 [family] carry hit drop chance= roll= dropped=），命中则最后抱上的一只在原处掉到地面。日志 [family] carry lift started／carry pickup hold=brim／mouth／tail_left／tail_right／carry put down。',

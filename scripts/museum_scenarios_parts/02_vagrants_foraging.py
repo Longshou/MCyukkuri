@@ -44,7 +44,7 @@ add('forage', 'forage', '野生：一方外出觅食，一方照看孩子', '野
     # The father is already out: which parent goes is their own choice, and this scene is about the one who stays.
     at_spawn=[*(f'yukkuri scenario home {sel(n)} ~ ~ ~-1' for n in ('mother', 'father', 'child')),
               f'yukkuri scenario forage_out {sel("father")}'],
-    env=DAY, spot='forage', vantage=(0, 9, 180, 12),
+    env=DAY, spot='forage', vantage=(0, 9, -150, 12),
     # The baby at home welcoming a parent back from the meadow (inside the mound, so the camera follows it).
     capture=dict(shots=(1, 40, 600), sequences=((900, 2700, 6),), observe=False,
                  views={'child': dict(follow=f'@e[tag={tag("child")},limit=1]', offset=(.5, 1.2, 1.2))}),
@@ -89,8 +89,8 @@ _taste_actors = (
     ('picky', 'reimu', 4, 56, 95, 'REFUSE'),
 )
 add('graze', 'forage', '舌肥：同一份粗粮，五种反应', '舌肥：同一份粗粮，五种反应',
-    '五只成体脚前各有一份预算粮。从左到右看开心蹦跳、平静吃完、嫌弃着慢嚼、饿得含泪吃下、抿嘴转开把粮留在地上。'
-    '后两只舌肥都是 95，开场营养分别为 22 和 56。生存模式下也可进围栏亲手喂最右边那只，看它把粮含住再吐回地上。',
+    '五只成体脚前各有一份预算粮。从右到左看开心蹦跳、平静吃完、嫌弃着慢嚼、饿得含泪吃下、抿嘴转开把粮留在地上。最左边两只舌肥都是 95，开场营养分别为 22 和 56。'
+    '生存模式下也可进围栏亲手喂最左边那只，看它把粮含住再吐回地上。',
     '约 15–60 秒', [
         box(-13, 0, -1, 5, 0, 1, 'minecraft:air'),
         *(box(x, 0, -2, x, 0, 2, 'minecraft:oak_fence') for x in range(-14, 7, 4)),
@@ -175,7 +175,7 @@ add('wall_tuck', 'forage', '贴墙收拢：辫子、翅膀、尾巴', '贴墙收
         *[item(_tuck_food(kind), 1, x + .3 if name == 'tuck_chen' else x, 2 if name == 'tuck_chen' else 1, f'{name}_inner') for kind, x, name, _ in _TUCK_ROW],
         # Outer food sits at z=8 (7 blocks from z=1), inside LifeMeal's 8-block loose-food scan so every body walks straight out to its own portion.
         *[item(_tuck_food(kind), 1, x, 8, f'{name}_outer') for kind, x, name, _ in _TUCK_ROW]],
-    env=DAY, spot='wall_tuck', vantage=(1, -3, 0, 12), note='待验证：新场景，尚未在游戏里实测。',
+    env=DAY, spot='wall_tuck', vantage=(1, -3, 9, 12), note='待验证：新场景，尚未在游戏里实测。',
     capture=dict(shots=(1, 500), sequences=((2, 360, 4),), observe=False,
                  views={'': {}, 'locks': dict(position=(5.5, 1.9, -1.2), look_at=(5.5, .3, 2)),
                         # Chen in profile through the front glass at about 4.5 blocks, and from behind over the screen wall.
@@ -412,7 +412,8 @@ add('stray_rubbish', 'forage', '流浪：翻垃圾桶，胆大的撞倒、胆小
 
 _junk_scene = 'stray_junk_headwear'
 add(_junk_scene, 'forage', '流浪：用垃圾顶替失去的头饰', '流浪：垃圾头饰',
-    '左边低自尊的叼起假帽戴上并鞠躬道谢，后方中等自尊的先叼着低头犹豫，再戴上。中间戴瓶盖的被邻居嘲笑时含泪忍着，右后方的骄横油会把纸盒摇掉。拿手里的假帽右键骄横失饰者，它会鼓腹回绝并回嘴。也可用互动轮盘取下，或换回真饰。',
+    '右前方两只还没戴：外侧低自尊的叼起假帽戴上并鞠躬道谢，旁边中等自尊的先叼着低头犹豫，再戴上。正前方戴瓶盖的被邻居嘲笑时含泪忍着，左边骄横的会把头上的纸盒摇掉。'
+    '左后方是骄横的失饰者：拿手里的假帽右键它，它会鼓腹回绝并回嘴。也可用互动轮盘取下，或换回真饰。',
     '手动试戴与取回', [
         item('mcyukkuri:junk_headwear', 1, -15, 5, name='junk_supply'),
         # The lowly one has its own fenced nook with the piece in it, so its treasure scan finds the piece before it wanders off.
@@ -1060,7 +1061,7 @@ add('cold_stiff_stray', 'forage', '流浪：雪夜冻僵，无人管冻死，点
         street_stray('cold_stiff_stray', 'reimu', 8, 3, 'stiff_warmed', nutrition=60, energy=70, rest_wait=0, yaw=180,
                      label='火边灵梦'),
         set_status('stiff_warmed', 'needs.cold_exposure', 2250),
-    ], give=['minecraft:campfire', 'minecraft:flint_and_steel', 'minecraft:spyglass'], env={'time': 'night'}, spot='street', vantage=(0, 9, 180, 15),
+    ], give=['minecraft:campfire', 'minecraft:flint_and_steel', 'minecraft:spyglass'], env={'time': 'night'}, spot='street', vantage=(0, 13, 180, 12),
     note='待验证：新场景，尚未在游戏里实测。',
     reads=[('读孤零零灵梦', f'yukkuri status {sel("stiff_alone")} raw'), ('读火边灵梦', f'yukkuri status {sel("stiff_warmed")} raw')],
     smoke=dict(ticks=1900,
@@ -1129,7 +1130,7 @@ add('cold_stiff_negative', 'forage', '流浪：暖处不冻僵，冻僵的不动
         street_stray('cold_stiff_negative', 'reimu', -8, 3, 'stiff_hungry', nutrition=45, energy=70, rest_wait=0, yaw=180,
                      label='冻僵灵梦', lead=True),
         set_status('stiff_hungry', 'needs.cold_exposure', 2250),
-    ], give=['minecraft:spyglass'], env={'time': 'night'}, spot='street', vantage=(0, 9, 180, 15),
+    ], give=['minecraft:spyglass'], env={'time': 'night'}, spot='street', vantage=(0, 13, 180, 12),
     note='待验证：新场景，尚未在游戏里实测。', protagonists=['stiff_hungry', 'stiff_fire'],
     reads=[('读火边灵梦', f'yukkuri status {sel("stiff_fire")} raw'), ('读冻僵灵梦', f'yukkuri status {sel("stiff_hungry")} raw')],
     smoke=dict(ticks=900,
@@ -1312,9 +1313,8 @@ def _cs_rewarm_verify(log):
 
 
 add('cold_stiff_rewarm_fire', 'forage', '流浪：篮子端起冻僵的放到篝火边解冻，不放进火里，留在冷处的仍僵', '流浪：端到火边解冻',
-    '雪原冬夜，两只成年灵梦冷暴露预设到快冻僵，开场约 6 秒后冻僵。篝火点在北边，西边一只离火很远；玩家用篮子端起西边那只'
-    '（它不跳进篮子、不笑、不道谢），先试着放进西南角的一格火焰里（被拒绝，仍在篮里），再放在篝火边：它仍僵着，几十秒后壳化开解冻，继续发抖找暖。'
-    '东边那只离火八九格，留在原处一直僵着。',
+    '雪夜里两只成年灵梦都快冻僵了，约 6 秒后冻成冰块。正前方点着一堆篝火，左边那只离火很远：用运输篮把它端起来（它不跳进篮子、不笑、不道谢），先试着放进左前方单独烧着的那格火里（放不进去，它还在篮里），再放到篝火边：'
+    '它先还僵着，十来秒后冰壳化开，抖着缓过来。右边那只离火八九格，留在原处一直僵着。',
     '开场约 6 秒冻僵，端起放下在约 6 秒后，之后看半分钟', [
         _CS_FIELD,
         block(0, 0, 8, 'minecraft:campfire[lit=true]'),

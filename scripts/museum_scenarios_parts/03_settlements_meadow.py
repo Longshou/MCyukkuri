@@ -670,7 +670,8 @@ add('fatigue_predator', 'weather', '睡着时捕食种靠近，咬了才醒', '�
     reads=[('读睡者',f'yukkuri status {sel("sleeper")} raw'),('读捕食者',f'yukkuri status {sel("hunter")} raw')])
 
 add('nutrition_age', 'body', '各年龄饿得快慢，饿到0变虚弱', '各年龄饿得快慢，饿到0变虚弱',
-    '前排赤／子／亚成／成体均营养50，无食物；同一代谢周期扣0.12／0.36／1／2。后排同种同体型灵梦对照：左营养0获得虚弱I与缓慢II（移速属性减30%），右营养100。左每60秒掉1血但不受击惊跳；补食后效果自然到期。读移速属性、原版效果与需求倍率；不要拿天生较快的橙和灵梦比较',
+    '前排赤／子／亚成／成体均营养50，无食物；同一代谢周期扣0.12／0.36／1／2。后排同种同体型灵梦对照：右营养0获得虚弱I与缓慢II（移速属性减30%），左营养100。'
+    '右每60秒掉1血但不受击惊跳；补食后效果自然到期。读移速属性、原版效果与需求倍率；不要拿天生较快的橙和灵梦比较',
     '12秒比较代谢；至少60秒看饥饿掉血', [
         *[yk('reimu', -9+6*i, 0, 'age_'+stage, label=label, stage=stage, nutrition=50, energy=95, lead=i==0)
           for i,(stage,label) in enumerate((('baby','赤油'),('child','子油'),('teen','亚成体'),('adult','成体')))],
@@ -680,7 +681,7 @@ add('nutrition_age', 'body', '各年龄饿得快慢，饿到0变虚弱', '各年
         item('minecraft:apple', 1, -12, 12, 'tired_food'),
         yk('reimu', 12, 14, 'tired_ctl', label='精力95·健康对照', nutrition=40, energy=95, uuid=uid('nutrition_age', 'tired_ctl')),
         item('minecraft:apple', 1, 12, 12, 'tired_ctl_food')],
-    env=DAY, give=['minecraft:apple 4', 'minecraft:spyglass'], vantage=(0, 16),
+    env=DAY, give=['minecraft:apple 4', 'minecraft:spyglass'], vantage=(0, 10),
     reads=[(f'读{stage}',f'yukkuri status {sel("age_"+stage)} raw') for stage in ('baby','child','teen','adult')]
         + [('读饥饿者',f'yukkuri status {sel("starving")} raw'),('读同种对照',f'yukkuri status {sel("fed")} raw'),('读原版效果',f'data get entity {sel("starving")} active_effects')])
 
@@ -918,8 +919,8 @@ def _meal_content_verify(log):
 
 
 add('meal_content', 'meadow', '吃饱了原地瘫软一会儿', '吃饱了原地瘫软一会儿',
-    '三只脚边各有一个苹果：左边营养 60 的成年灵梦吃下后营养过了 75（饱了），原地慢慢压扁、眯眼满足一会儿再起身；中间营养相同的子油也会；'
-    '右边自制 95 的稳重灵梦吃饱后只做普通的饭后表情、不瘫软。刚瘫软过的个体隔一会儿才会再瘫软；苦草、辣、有毒或坐在帽船里吃饱不瘫软',
+    '三只脚边各有一个苹果：右边营养 60 的成年灵梦吃下后营养过了 75（饱了），原地慢慢压扁、眯眼满足一会儿再起身；中间营养相同的子油也会；左边自制 95 的稳重灵梦吃饱后只做普通的饭后表情、不瘫软。'
+    '刚瘫软过的个体隔一会儿才会再瘫软；苦草、辣、有毒或坐在帽船里吃饱不瘫软',
     '约 10–30 秒', [
         yk('reimu', -3, 0, 'adult', uuid=_content_ids['adult'], label='成年·自制70', nutrition=60, lead=True),
         item('minecraft:apple', 1, -3, -1, name='apple_adult'),

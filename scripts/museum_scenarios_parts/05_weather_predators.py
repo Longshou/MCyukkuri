@@ -5,7 +5,7 @@ add('rain_shelter', 'weather', '下雨跑去远处石顶下躲雨', '下雨跑�
         yk('reimu', 17, -1, 'a', yaw=90, boldness=5, lead=True, uuid=uid('rain_shelter', 'a')),
         yk('marisa', 18, 1, 'b', yaw=90, boldness=50, uuid=uid('rain_shelter', 'b')),
         yk('chen', 17, 2, 'c', yaw=90, boldness=90, uuid=uid('rain_shelter', 'c'))],
-    env={'time': 'noon', 'weather': 'rain'}, spot='roof', vantage=(11, 6, 180, 12),
+    env={'time': 'noon', 'weather': 'rain'}, spot='roof', vantage=(9, 14, 180, 12),
     reads=[('读反应（behavior.reaction）', f'yukkuri status {sel("a")} raw')],
     smoke=dict(ticks=750,
                expect=[r'\[weather\][^\n]* shelter response started ',
@@ -421,7 +421,7 @@ add('pred_range', 'weather', '饥饿芙兰远远飞来追猎灵梦', '饥饿芙�
         yk('reimu', -24, 0, 'range_prey', uuid=uid('pred_range', 'range_prey'), yaw=-90, **pair_ready()),
         yk('flandre', 24, 0, 'range_pred', yaw=90, lead=True, nutrition=100, energy=100)],
     late=[set_status('range_pred', 'needs.nutrition', 10)],
-    env=DAY, spot='pred', vantage=(0, 18),
+    env=DAY, spot='pred', vantage=(-8, -26, -10, 8),
     reads=[('读远猎', f'yukkuri status {sel("range_pred")} raw'), ('读远猎猎物', f'yukkuri status {sel("range_prey")} raw')])
 
 
@@ -487,7 +487,7 @@ add('pred_range_watch', 'weather', '张望只看远正前方：前面来的先�
     # it starts the moment the scenario hold ends (it is registered before RoamingGoal, so a due look goes before the first
     # stroll). The hungry Flandres lock their prey as the hold ends too, so the hunts begin while the looks are sweeping.
     at_spawn=[f'yukkuri scenario look_around {sel("watch_prey")}', f'yukkuri scenario look_around {sel("turn_prey")}'],
-    env=DAY, spot='pred', vantage=(0, 0), protagonists=['watch_prey', 'turn_prey'],
+    env=DAY, spot='pred', vantage=(-24, 0, -90, 8), protagonists=['watch_prey', 'turn_prey'],
     reads=[('读面朝芙兰的灵梦', f'yukkuri status {sel("watch_prey")} raw'), ('读背对芙兰的灵梦', f'yukkuri status {sel("turn_prey")} raw')],
     smoke=dict(ticks=600, expect=[], forbid=[r'\[body\][^\n]* invariant\b'], verify=_verify_watch_cone,
                allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_range_watch", prey)} ',
@@ -530,9 +530,9 @@ add('pred_spent', 'weather', '饥饿又疲惫的芙兰：慢步巡游，体力�
                readout=[f'yukkuri status {sel("spent_pred")} raw']))
 
 add('pred_spawn_nest', 'grove', '捕食种自然生成，带着巢出现在树冠', '捕食种自然生成，带着巢出现在树冠',
-    '从东南坡看林间大橡树：蕾米莉亚从自然生成起点自行选枝，出生时和枝巢一起出现在树冠。读住所，再飞近看它站的枝巢',
-    '开场即见', [yk('remilia', 0, 0, 'spawn_pred', nutrition=100, energy=100, lead=True,
-                     extra='YukkuriPredator:{NaturalSpawn:1b}')], env=DAY, spot='spawn', vantage=(36, 32, 131, -7),
+    '抬头看正前方的大橡树：蕾米莉亚刚在林子里出现，就自己选好树枝，和一个枝巢一起停在树冠里。飞近可以看清它站着的枝巢',
+    '一进来就能看到', [yk('remilia', 0, 0, 'spawn_pred', nutrition=100, energy=100, lead=True,
+                     extra='YukkuriPredator:{NaturalSpawn:1b}')], env=DAY, spot='spawn', vantage=(7, 8, 132, -14),
     reads=[('读枝巢住所', f'yukkuri status {sel("spawn_pred")} raw')],
     smoke=dict(ticks=100, expect=[r'\[predator\] remilia [^\n]* spawn nest placed site=[^\n]* tree_height=(?:[4-9]|1[0-2])\b',
                                   r'\[home\] remilia [^\n]* assigned kind=care',
@@ -582,7 +582,8 @@ def _verify_predator_build(window, trace):
 
 
 add('pred_build_nest', 'grove', '无巢捕食种选树、衔枝筑巢', '无巢捕食种选树、衔枝筑巢',
-    '无巢芙兰盘旋选树，捡完三根木棍后落到叶上啄细枝；困了休息，醒后回原架续搭，第八枝落下认巢。林地西南角的蕾米莉亚从弃置的四枝巢架继续搭',
+    '右边大橡树下没有巢的芙兰先绕着树冠盘旋选树，捡起地上的三根木棍搭架，再落到叶子上啄细枝；困了就歇一会儿，醒后接着搭，第八枝落下就认作自己的巢。'
+    '左边远处那棵树上，蕾米莉亚接着搭一个别人弃置的、只有四枝的巢架，约 1 分钟先搭好',
     '约 1–2 分钟', [yk('flandre', 0, 0, 'build_pred', nutrition=100, energy=82, lead=True),
                     item('minecraft:stick', 3, -1, 3, name='build_sticks'),
                     # Repeat the western oak's reachable shelf beyond the first founder's survey.
@@ -596,7 +597,7 @@ add('pred_build_nest', 'grove', '无巢捕食种选树、衔枝筑巢', '无巢�
                     block(-28, 6, 22, 'mcyukkuri:predator_nest_frame[twigs=4]'),
                     yk('remilia', -27, 26, 'adopt_pred', nutrition=100, energy=100, uuid=uid('pred_build_nest', 'adopter')),
                     item('minecraft:stick', 4, -28, 25, name='adopt_sticks')],
-    env=DAY, spot='build', vantage=(21, 33, 131, -7), reads=[
+    env=DAY, spot='build', vantage=(2, 20, 133, -10), reads=[
         ('读筑巢活动与住所', f'yukkuri status {sel("build_pred")} raw'),
         ('读接手巢架的蕾米莉亚', f'yukkuri status {sel("adopt_pred", 100)} raw')],
     smoke=dict(ticks=3000, expect=[r'\[predator\] flandre [^\n]* nest survey begin',
@@ -687,7 +688,7 @@ def _verify_relish_contrast(window):
 add('pred_relish_contrast', 'grove', '对照：甜与不甜的猎物，吃起来更满足', '对照：吃甜猎物更满足，营养不变',
     '林地两端各有一只不太饿的蕾米莉亚，身边都是刚死不久的完整遗体：左边的遗体平淡，右边的遗体生前被吓得发甜。看两边吞糜的表情是否不同，同样的一口分量，营养是否完全一样',
     '约 20–30 秒', [*_relish_lane(-10, 'plain', 0), *_relish_lane(10, 'sweet', 65)],
-    spot='spawn', vantage=(0, 10, 180, 6),
+    spot='spawn', vantage=(0, 18, 180, 6),
     reads=[('读左侧（平淡）', f'yukkuri status {sel("plain")} raw'), ('读右侧（发甜）', f'yukkuri status {sel("sweet")} raw')],
     smoke=dict(ticks=1200, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
                forbid=[r'\[face\][^\n]* ambient_dropped [^\n]*', r'\[body\][^\n]* invariant\b'],
@@ -866,11 +867,10 @@ def _verify_tease_nip(window):
 
 
 add('pred_tease_nip', 'weather', '戏弄猎物：轻咬放跑再追回', '戏弄猎物：轻咬放跑再追回',
-    '平坦旱地上两只不太饿、很友善、不太耐得住的捕食种，各盯住九格外一只慢爬的子油。从起飞就是笑脸，贴着低空飞过去，绕到子油斜前方约 3.2 格侧距后顺势滑切至嘴部高度，'
-    '滑入中微仰蓄势、嘴触到猎物时快啄一口（不再在面前刹停悬停），松口后向上后方斜弧退开，左右歪头晃着看它哭着逃开一段，才再低空绕到前面啄下一口，如此反复，直到玩耍时限用尽才拉高改成真正咬死，死了当场吃掉。'
-    '轻咬只有真咬一半疼，但连啄几口也可能把它啄死。读日志核对每只选的果然是轻咬、每次都是低空接近',
+    '左右各一只不太饿、很友善的捕食种，盯住一只慢爬的子油。它笑着贴地低空飞过去，绕到子油斜前方轻轻啄一口，松口后向后上方退开，歪头晃着看它哭着逃开一段，再绕到前面啄下一口，如此反复，玩够了才真的咬死吃掉；'
+    '玩闹中也可能失手弄死。',
     '约 1–2 分钟', _move_lanes('pred_tease_nip', boldness=36, friendliness=90, self_control=20, nutrition=20),
-    env=DAY, spot='pred', vantage=(0, 14), protagonists=['west_prey', 'east_prey'], demo_ticks=400,
+    env=DAY, spot='pred', vantage=(0, -20, 5, 8), protagonists=['west_prey', 'east_prey'], demo_ticks=400,
     demo_stop=(r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* play nip n=1 ', 60), demo_offset=_PRED_DEMO_CAM,
     reads=[(f'读{name}', f'yukkuri status {sel(f"{name}_pred")} raw') for name, *_ in _MOVE_LANES],
     smoke=dict(ticks=2500, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
@@ -1003,14 +1003,11 @@ _SWAT_PREY_STATS = {'west': dict(boldness=80, attachment=20, energy=100),
 # field (and clear of the stone roof to the west), instead of a fleeing prey crossing into an un-ticked chunk.
 _SWAT_LANES = (('west', 'flandre', -18, -9, -34), ('east', 'remilia', 18, 9, -26))
 add('pred_tease_swat', 'weather', '戏弄猎物：翅膀拍打', '戏弄猎物：翅膀拍打',
-    '平坦旱地上两只不太饿、很凶、说做就做的捕食种，各盯住九格外一只慢爬的子油：西边猎物胆大、精力足、满血，东边猎物虚弱（半血）、犯困、胆小又黏人，'
-    '所以被拍倒后按数值抽到的挣扎次数一少一多。首扑即按性格直选翅膀拍打：贴地从子油身侧平掠过去，先张开双翼高高扬起右翼，掠过时一翅扫下，'
-    '把子油拍得腾空翻开、留下钝伤而不是咬痕（仅体型差距够大才击倒，同体型只会推开）；拍中后沿原航线顺势拉高、宽弧盘旋再扑，不再停在原地傻等猎物爬起；'
-    '拍打比真咬轻，也可能把它拍死，死了当场吃掉。'
-    '读日志核对每只挑的果然是拍打、伤是钝伤、子油被拍得腾空翻倒且捕食种不悬停傻等',
+    '左右各一只不太饿、很凶的捕食种，盯住一只慢爬的子油，贴地从它身侧掠过去，先张开双翼高高扬起右翼，掠过时一翅扫下，把子油拍得腾空翻倒，留下的是钝伤而不是咬痕；'
+    '拍中后顺势拉高、兜一个大弯再扑。左边的子油胆大、满血，倒下后很快挣扎起来；右边的虚弱、犯困、胆小，要挣扎好几次。拍打比真咬轻，也可能失手拍死，死了当场吃掉。',
     '约 1–2 分钟', _move_lanes('pred_tease_swat', boldness=90, friendliness=20, self_control=20, nutrition=48,
                               prey_stats=_SWAT_PREY_STATS, lanes=_SWAT_LANES),
-    env=DAY, spot='pred', vantage=(0, 14), protagonists=['west_prey', 'east_prey'], demo_ticks=520,
+    env=DAY, spot='pred', vantage=(0, -8, -175, 8), protagonists=['west_prey', 'east_prey'], demo_ticks=520,
     # The weak east prey takes longer to struggle up (N 4..5), so the predator may bank around and press again before it
     # rises: stop a short tail after the east prey's knock-tumble settles (recovered, interrupted by the next pass, or killed).
     demo_stop=(rf'\[motor\] \S+ #\d+ uuid={_uuid_text("pred_tease_swat", "east_prey")} t=(\d+) '
@@ -1054,10 +1051,10 @@ def _verify_tease_pin(window):
 
 
 add('pred_tease_pin', 'weather', '戏弄猎物：扑倒按住', '戏弄猎物：扑倒按住',
-    '平坦旱地上两只不太饿、很凶、很沉得住气的捕食种，各盯住九格外一只慢爬的子油。首扑即按性格直选扑倒按住：落到猎物身后一把按住，猎物在地上挣扎求饶，'
-    '过一会儿才松开再飞走；按住压下的那一下和真咬一样疼，也可能把它按死，死了当场吃掉。读日志核对每只第一次挑的果然是按住',
+    '左右各一只不太饿、很凶、很沉得住气的捕食种，盯住一只慢爬的子油。它落到猎物身后一把按住，猎物在地上挣扎求饶，过一会儿才松开再飞走，如此反复，玩够了才真的咬死吃掉；'
+    '玩闹中也可能失手弄死。',
     '约 1–2 分钟', _move_lanes('pred_tease_pin', boldness=90, friendliness=50, self_control=90, nutrition=41),
-    env=DAY, spot='pred', vantage=(0, 14), protagonists=['west_prey', 'east_prey'], demo_ticks=450,
+    env=DAY, spot='pred', vantage=(0, -20, 5, 8), protagonists=['west_prey', 'east_prey'], demo_ticks=450,
     demo_stop=(r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* pin (?:press|released) ', 70), demo_offset=_PRED_DEMO_CAM,
     reads=[(f'读{name}', f'yukkuri status {sel(f"{name}_pred")} raw') for name, *_ in _MOVE_LANES],
     smoke=dict(ticks=2500, expect=[r'\[meal\][^\n]* swallowed bodyFood'],
@@ -1147,10 +1144,10 @@ def _verify_tease_drop(window, trace):
 
 
 add('pred_tease_drop', 'weather', '戏弄猎物：叼起摔下', '戏弄猎物：叼起摔下',
-    '平坦旱地上两只不太饿、胆小但好奇、很沉得住气的捕食种，各盯住九格外一只慢爬的子油。首扑即按性格直选叼起摔下：升到它自己地面以上三格多，'
-    '悬停一会儿抖一抖，再松口让它真的摔回地上——这下是真摔伤，子油爬起来惊慌逃开；叼起那一口和真咬一样疼，摔落另算真摔伤，也可能把它摔死，死了当场吃掉。读日志核对叼多高、悬了多久、摔伤了没有',
+    '左右各一只不太饿、胆小但好奇的捕食种，盯住一只慢爬的子油。它叼起子油升到三格多高，悬停一会儿抖一抖，再松口让它摔回地上，子油爬起来惊慌逃开；摔伤是真的，如此反复，玩够了才真的咬死吃掉；'
+    '玩闹中也可能失手弄死。',
     '约 1–2 分钟', _move_lanes('pred_tease_drop', boldness=38, friendliness=20, self_control=90, nutrition=27),
-    env=DAY, spot='pred', vantage=(0, 14), protagonists=['west_prey', 'east_prey'], demo_ticks=450,
+    env=DAY, spot='pred', vantage=(0, -20, 5, 8), protagonists=['west_prey', 'east_prey'], demo_ticks=450,
     demo_stop=(r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* lift drop ', 80), demo_offset=_PRED_DEMO_CAM,
     reads=[(f'读{name}', f'yukkuri status {sel(f"{name}_pred")} raw') for name, *_ in _MOVE_LANES],
     smoke=dict(ticks=2500, expect=[r'\[predator\][^\n]* lift drop prey=#\d+ uuid=\S+ [^\n]* clip=predator_tease_drop release=\d+ height='],
@@ -1211,7 +1208,7 @@ add('pred_nest_feeding', 'grove', '育雏：叼小猎物回巢', '亲油叼小�
     '约一至两分钟', [*_feeding_parents,
                    remains(4.41, 4, 'small_prey', age='juvenile', scale=.4, dimensions=(.30, .138), food=3, capacity=3),
                    yk('reimu', 9, 6, 'forager', stage='child', uuid=uid('pred_nest_feeding', 'forager'), childhood=CHILDHOOD_CRAWLING_READY)],
-    spot='spawn', vantage=(7, 8, 150, 4), env={'time': 'dawn'},
+    spot='spawn', vantage=(10, 14, 155, -4), env={'time': 'dawn'},
     late=[*_feeding_young, Retry(f'execute if entity {sel("bold")} run ' + set_status('mother', 'needs.nutrition', 65), sel('timid'), first=6)],
     reads=[('读亲油口中猎物', f'yukkuri status {sel("mother")} raw'), ('读赤油进食', f'yukkuri status {sel("bold")} raw')],
     smoke=dict(ticks=2100, forbid=[], expect=[r'prey lifted remains=', r'prey carried to nest child=', r'feed portion from prey ',
@@ -1622,7 +1619,7 @@ for _name, _x, _nutrition in (('ordinary', -12, 90), ('hungry', 12, 10)):
                    yk('reimu', _x, 0, _name, nutrition=_nutrition, energy=95, lead=_name=='ordinary'),
                    item('minecraft:apple', 2, _x+7, 0, _name+'_food')]
 add('rain_life', 'weather', '屋檐下躲雨，饿的冒雨吃苹果', '屋檐下躲雨，饿的冒雨吃苹果',
-    '左右都有真实屋顶，屋外各两枚苹果：左营养90保持干燥区活动，右营养10可冒雨觅食；同场可手动切雷暴对照不安原因，不指定Goal',
+    '左右都有真实屋顶，屋外各两枚苹果：右营养90保持干燥区活动，左营养10可冒雨觅食；同场可手动切雷暴对照不安原因，不指定谁做什么',
     '约1–2分钟', _rain_life, env={'time':'noon','weather':'rain'}, spot='dry_life', vantage=(0,14),
     reads=[('读普通雨天活动', f'yukkuri status {sel("ordinary")} raw'), ('读饿油冒雨', f'yukkuri status {sel("hungry")} raw')])
 
@@ -1972,7 +1969,7 @@ add(_danger, 'weather', '魔理沙探险遇蕾米，受惊逃回家', '遇险示
         box(13, 0, 3, 23, 4, 10, 'minecraft:glass'), box(14, 0, 4, 22, 3, 9, 'minecraft:air'),
         yk('remilia', 17, 5, 'hunter', label='饿着的蕾米', uuid=uid(_danger, 'hunter'), yaw=90, nutrition=25, energy=95)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15'],
-    env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),
+    env=DAY, spot='roaming', vantage=(0, -14, 0, 10), protagonists=('scout', 'captain'),
     demo_track=((265, 'hunter'), (410, 'scout')), demo_offset=(-.6, .75, 1.65), demo_ticks=1760,
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读队友', f'yukkuri status {sel("scout")} raw')],
     # A second sighting on the way back can add another 700-tick fright before the final walk home.
@@ -2099,7 +2096,7 @@ add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '同伴死亡�
            self_control=20, nutrition=22, energy=41)],
     at_spawn=[f'yukkuri scenario relate {sel("captain")} {sel("scout")} 15',
               f'yukkuri scenario relate {sel("scout")} {sel("captain")} 15'],
-    env=DAY, spot='roaming', vantage=(-8, -6, 30, 10), protagonists=('scout', 'captain'),
+    env=DAY, spot='roaming', vantage=(6, -20, -4, 10), protagonists=('scout', 'captain'),
     reads=[('读队长', f'yukkuri status {sel("captain")} raw'), ('读队友', f'yukkuri status {sel("scout")} raw')],
     smoke=dict(ticks=3000, verify=_explore_loss_trace, verify_trace=True,
                expect=[r'\[explore\] marisa [^\n]*decision=join',

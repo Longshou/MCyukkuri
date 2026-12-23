@@ -249,9 +249,9 @@ for _lane, _dx, _teen_dx, _parent_z, _teen_z, _attach, _label in (('warm', 0, 0,
                *[f'yukkuri scenario home {sel(f"{_lane}_{who}")} ~{_dx} ~ ~-1' for who in ('parent', 'teen')]]
 _indep += [box(38, 0, 1, 42, 3, 5, 'minecraft:stone_bricks'), box(39, 0, 2, 41, 2, 4, 'minecraft:air')]
 add('indep_near', 'den', '亚成离巢：亲油在就告别', '亚成离巢：亲油在就告别',
-    '三只亚成同时到了独立的时候。中间的洞里（依恋高）：亚成走到亲油跟前含泪说要去找自己的家，亲油哭着「要常回来看看」，两只贴脸好一会儿，'
-    '亚成说「我走了」后离开，途中两次回头、最后喊「要保重」。送别时亲油会抽泣，孩子走远后则含泪微笑看着道路。右边（依恋低）：亚成爽快告别，亲油祝福，'
-    '亚成鞠个躬就走，不回头，亲油看一眼就回去过日子。左边亲油被关在远处，约 3 分钟后亚成不告别直接离开。之后各自去找空洞或挖穴，亲缘与好感保留',
+    '三只亚成同时到了独立的时候。中间的洞里（依恋高）：亚成走到亲油跟前含泪说要去找自己的家，亲油哭着「要常回来看看」，两只贴脸好一会儿，亚成说「我走了」后离开，途中两次回头、最后喊「要保重」。'
+    '送别时亲油会抽泣，孩子走远后则含泪微笑看着道路。左边（依恋低）：亚成爽快告别，亲油祝福，亚成鞠个躬就走，不回头，亲油看一眼就回去过日子。右边亲油被关在远处，约 3 分钟后亚成不告别直接离开。'
+    '之后各自去找空洞或挖穴，亲缘与好感保留',
     '约 3 分钟内离开（可倍速）', _indep, env=DAY, spot='indep', retry='先“清空本场地”（洞口格要空）', vantage=(0, 16),
     # The far parent leaves only once the home is hers: a teen whose parents own another home is not yet of the family den.
     late=[f'tp {sel("far_parent")} ~40 ~ ~3'],

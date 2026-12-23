@@ -167,8 +167,9 @@ land_birth('birth_stem_caught','茎生实子落进父油的帽子', '茎生实�
            wait='约 20 秒成熟。五果比帽口宽，接住的进帽，外侧的落地。', sizes=' "0.13,0.15,0.17,0.18,0.19"')
 
 add('feed', 'family', '饿赤油求食，亲油找粮嚼糜喂', '饿赤油求食，亲油找粮嚼糜喂',
-    '三家饥饿赤油：前排孩子在窝、后排亲油在窝、最右低友善对照。左侧16格外只有两份苹果，另有一株草；看接受后找粮、真实采食、嚼糜和窝内外交接。低友善仍可能接受；无粮须显示搜索结束原因，可手动补苹果再观察',
-    '约 1–3 分钟；读双方与实际粮源', [
+    '三家饥饿的赤油：右前方一家孩子在窝里，右后方一家亲油在窝里，最远处偏右一家亲油不友善，作对照。粮只有右手边远处地上的两个苹果，另有一株草：看亲油答应求食后去找粮、叼起、嚼糜，再从窝里或窝外喂给孩子。'
+    '不友善的亲油也可能答应；找不到粮时会空手停下，可手动补苹果再看',
+    '约 1–3 分钟', [
     block(3, 0, 0, 'mcyukkuri:yukkuri_nest'),
     yk('chen', 0, 0, 'mom', yaw=-90, friendliness=95, **pair_ready()),
     yk_on_nest('reimu', 3, 0, 'baby', stage='baby', nutrition=25, yaw=90, lead=True),
@@ -223,9 +224,9 @@ def leaf_reads(*names):
 
 
 add('leaf_swaddle', 'family', '亲油采叶包襁褓、解开换便', '亲油采叶包襁褓、解开换便',
-    '友善、聪明的亲油先照护两只已裹着树叶襁褓的子油：便意 55 的一只被解开（这片叶摊在身下）、舔舐后排出一份便便、舔净、重新包好；'
-    '已积 2 体积单位的一只解开时实际积便落地、脏叶作废，舔净后要另采叶子。随后亲油从左侧叶丛衔下一片叶（叶块真实消失）、原地整理，'
-    '走到赤油和脏襁褓子油身后包上：叶柄在身后油菊处，叶片兜过底部包到前下方排泄口。亚成油不包；右侧低友善亲油不制作。丢苹果喂子油可再次积起便意',
+    '右边友善、聪明的亲油先照护两只已裹着树叶襁褓的子油：有便意的一只被解开（这片叶摊在身下）、舔舐后排出一份便便、舔净、重新包好；已经弄脏的一只解开时积便落地、脏叶作废，舔净后要另采叶子。'
+    '随后亲油从右侧叶丛衔下一片叶（那块叶子真的少掉）、原地整理，走到赤油和脏襁褓子油身后包上：叶柄在身后，叶片兜过底部包到前下方。亚成油不包；左侧低友善亲油不制作。'
+    '丢苹果喂子油可再次积起便意',
     '约 2–4 分钟（可倍速）', [
         yk('reimu', 0, 0, 'mom', yaw=-90, friendliness=85, intelligence=75, **pair_ready()),
         yk('reimu', 2, -2, 'baby', stage='baby', yaw=90, nutrition=90, hygiene=70),
@@ -391,7 +392,7 @@ add('family_search_glass', 'family', '走散亲子：隔着玻璃贴脸，等不
            boldness=0, lead=True, **pair_ready()),
         yk('reimu', 0, -2, 'glass_child', uuid=_fsg['child'], stage='child', label='被围住的子油', boldness=0,
            kin=f'Mother:{uuid_nbt(_fsg["mother"])}', **pair_ready())],
-    env=DAY, spot='hurt_kin', vantage=(5, 5, 130),
+    env=DAY, spot='hurt_kin', vantage=(5, 5, 106),
     # Each view looks along the pane from the other one's side: the followed face and the other's cheek meet on either side of it.
     protagonists=('glass_mother', 'glass_child'),
     demo_tracks=(((0, (1.2, .5, -1.1), (0, .3, -.4)),), ((0, (-1.2, .4, .66), (0, .2, .3)),)), demo_ticks=1600,
@@ -618,8 +619,8 @@ add('infant_starvation', 'family', '饿极赤油：胆大的自己爬去吃草',
 # A warm parent against a cold one, both with a child five blocks out: only the warm parent looks over its young and calls it back.
 _ft = {k: uid('family_tether', k) for k in ('warm_parent', 'warm_child', 'cold_parent', 'cold_child')}
 add('family_tether', 'family', '暖亲油回头叫孩子，冷亲油不叫', '暖亲油回头叫孩子，冷亲油不叫',
-    '两对亲子都从五格外开始。左边亲油友善、耐心：子油越过自己的舒适边缘时，亲油回头看它并开口呼唤（日志 tether watch、beckon call），子油听见（child heard parent call beckon=true）后应声走近；'
-    '右边亲油冷淡：不回头看也不叫，它的子油只能按自己的步调松散地跟。两边子油在亲油身边走动时都以亲油为锚（日志 tether young anchor=），外缘不超过 8 格；亲油一路走远时子油仍会落后，这时由现有的跟随和走失搜索找回',
+    '两对亲子都从隔开五格外开始。右边亲油友善、耐心：子油走远了，亲油就回头看它、开口呼唤，子油听见后应声走近；左边亲油冷淡：不回头看也不叫，它的子油只能按自己的步调松散地跟。'
+    '两边子油都围着自己的亲油走动，最远不超过 8 格；亲油一路走远时子油会落后，再自己跟上去或找回来。',
     '约 10–30 秒', [
         yk('reimu', -7, -2, 'warm_parent', uuid=_ft['warm_parent'], label='回暖亲油', friendliness=95, attachment=90,
            self_control=90, lead=True, **pair_ready()),

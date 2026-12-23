@@ -106,10 +106,9 @@ def _verify_sweet_hold_readout(readout):
 
 
 add('sweet_hold', 'body', '甜度：只有苦闷才变甜，越深越快；崩溃点因自制而异', '甜度：苦闷越深越快变甜',
-    '四只成年灵梦，甜度都从 0 开始；用望远镜看它们的甜度和不安。最左被钉住、不能动、自制低（崩溃点 88）：不安很快升到 88 以上，'
-    '再撑约一分钟就崩成非油症（尖叫乱抖），甜度从那一刻起不再变。左二同样被钉住，但入店时做过非油症预防（镇静）：不安一直顶到 100 也不发病，'
-    '甜度按最快的每分钟约 8 涨。右二没有头饰、肚子渐渐饿了，在玻璃围栏里轻度苦闷（不安 62 起慢慢上升）：甜度每分钟只涨 1～3。'
-    '最右在玻璃围栏里平静（不安 10）：甜度一直是 0。日志 [mind] sweet 每分钟一行，给出涨了多少、不安和这只的崩溃点 B。',
+    '四只成年灵梦，甜度都从 0 开始；用望远镜看它们的甜度和不安。最右被钉住、不能动、自制低（崩溃点 88）：不安很快升到 88 以上，再撑约一分钟就崩成非油症（尖叫乱抖），甜度从那一刻起不再变。'
+    '右二同样被钉住，但入店时做过非油症预防（镇静）：不安一直顶到 100 也不发病，甜度按最快的每分钟约 8 涨。左二没有头饰、肚子渐渐饿了，在玻璃围栏里轻度苦闷（不安 62 起慢慢上升）：甜度每分钟只涨 1～3。'
+    '最左在玻璃围栏里平静（不安 10）：甜度一直是 0。',
     '约 3 分钟', [
         yk('reimu', -9, 0, 'breaker', label='钉住·自制低', uuid=_SHD['breaker'], self_control=0, lead=True),
         yk('reimu', -5, 0, 'sedated', label='钉住·已镇静', uuid=_SHD['sedated'], self_control=70),
@@ -525,10 +524,9 @@ def _verify_ny_course(window, trace):
 
 
 add('non_yukkuri_course', 'body', '非油症：发作后脸不变、原地发抖与僵直交替、不进食', '非油症：发作后一张发疯脸，原地发抖和僵直交替',
-    '右边木栏里的灵梦（你的宠物）不安已顶满：约一分钟后发作成非油症，不再闪「云朵眼」，脸直接变成失神眼加张大嘴的发疯脸，之后一直是这张脸。'
-    '它原地发抖（只在发抖时尖叫）和僵直（静止不出声）交替，不走动。约 30 秒后：抱起它、放下、摸它、弹它、打它一下、递给它谷粒和酸奶——脸都不变，递的东西不被拿走、不演拒绝。'
-    '左边玻璃围栏里的灵梦也发作，饿着肚子；约 25 秒后在它脚边放一个苹果：它不去吃。木围栏隔壁那只平静的灵梦听到尖叫，会不安起来，但最多到「有点不安」，不会跟着崩溃。'
-    '日志：[mind] non-yukkuri onset；[speech] line（只在发抖时）；[interaction] … food refused … reason=non_yukkuri；[mind] heard non-yukkuri scream。',
+    '右边木围栏里的灵梦是你的宠物，不安已经顶满：约一分钟后发作成非油症，脸一下变成失神眼加张大嘴的发疯脸，之后一直是这张脸。它原地发抖（只在发抖时尖叫）和僵住不出声来回交替，不走动。'
+    '约 30 秒后抱起它、放下、摸它、弹它、打它一下、递给它谷粒和酸奶：脸都不变，递的东西不拿，也不演拒绝。左边玻璃围栏里的灵梦也会发作，它饿着肚子；'
+    '约 25 秒后在它脚边放一个苹果，它不去吃。木围栏隔壁那只平静的灵梦听到尖叫会不安起来，但最多到「有点不安」，不会跟着崩溃。',
     '约 3 分钟', [
         # Two small pens side by side: a scream carries eight blocks, and a free witness has strolled off by the time of the onset. The
         # fence between them keeps it from settling against the broken one, which it would then push about.
@@ -621,8 +619,8 @@ def _verify_ny_death_readout(readout):
 
 _NYD_FOUL = 'data get entity @e[type=mcyukkuri:yukkuri_remains,distance=..48,sort=%s,limit=1] Remains.components."minecraft:custom_data".FoodFoul'
 add('non_yukkuri_death', 'body', '非油症：直到死亡，脸一直不变，遗体馅料腐败', '非油症：死前脸不变，遗体馅料腐败',
-    '左边的成年灵梦饿到零、只剩 2 点生命，不安顶满：约一分钟后发作，一发作就进入衰竭，几乎一直僵直、夹着短促发抖，约 20 秒后饿死；右边的子油早已病入膏肓，一直僵直，约 25 秒后由病变伤中枢而死。'
-    '两只从发作到断气，脸都是那张失神眼加张大嘴的发疯脸；留下的遗体馅料都是腐败的。日志：[mind] non-yukkuri onset／withering；[body] core hurt (non_yukkuri)；death settled。',
+    '右边的成年灵梦饿到零、只剩 2 点生命，不安顶满：约一分钟后发作，一发作就几乎一直僵直、夹着短促发抖，约 20 秒后饿死；左边的子油早已病入膏肓，一直僵直，约 25 秒后病死。'
+    '两只从发作到断气，脸都是那张失神眼加张大嘴的发疯脸；留下的遗体馅料都是腐败的。',
     '约 3 分钟', [
         yk('reimu', -5, 0, 'adult', label='饿到零·将死', uuid=_NYD['adult'], self_control=0, nutrition=0, lead=True),
         yk('reimu', 5, 0, 'baby', stage='baby', label='病入膏肓的子油', uuid=_NYD['baby'], self_control=0, childhood=CHILDHOOD_CRAWLING_READY,

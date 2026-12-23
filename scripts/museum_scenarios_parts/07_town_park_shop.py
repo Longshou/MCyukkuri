@@ -322,12 +322,11 @@ add(_doll_carry, 'park', '无聊的魔理沙把布偶叼回窝边', '无聊的�
 
 _doll_interrupt = 'doll_carry_interrupt'
 add(_doll_interrupt, 'park', '叼布偶途中受惊与饥饿时原地放下', '叼布偶途中受惊与饥饿时原地放下',
-    '树篱两边各有一只无聊的魔理沙，叼起布偶往窝里带。左边那只半路撞见路过的蕾米莉亚，当场丢下布偶逃开。'
-    '右边那只半路饿了，就地放下布偶，吃掉身旁的苹果，再叼起布偶带回窝边。',
+    '树篱两边各有一只无聊的魔理沙，叼起布偶往窝里带。左边那只半路撞见一只落在草坪上歇脚的蕾米莉亚，当场丢下布偶逃开。右边那只半路饿了，就地放下布偶，吃掉身旁的苹果，再叼起布偶带回窝边。',
     '约 5 秒时撞见蕾米莉亚，全程约 1 分钟', [
         *shed(-5, 5, half=1),
         *shed(12, 4, half=1),
-        # The hedge keeps the predator that passes on the west side out of the hungry one's sight.
+        # The hedge keeps the predator on the west side out of the hungry one's sight; she is too tired for a patrol or a perch over it.
         box(5, 0, 2, 5, 1, 11, 'minecraft:oak_leaves[persistent=true]'),
         doll('mcyukkuri:marisa_doll', 0, 5, 'doll_fright'),
         doll('mcyukkuri:marisa_doll', 7, 8, 'doll_hungry'),
@@ -340,17 +339,15 @@ add(_doll_interrupt, 'park', '叼布偶途中受惊与饥饿时原地放下', '�
                      extra='YukkuriDailyLife:{Boredom:44}'),
     ], at_spawn=[home('int_fright', -5, 5), home('int_hungry', 12, 4)],
     late=[Retry(set_status('int_hungry', 'needs.nutrition', 35), sel('int_hungry'), tries=1, first=50),
-          Retry(yk('remilia', -3, 9, 'int_passer', label='路过的蕾米莉亚', yaw=180, nutrition=100, energy=100), sel('int_fright'), tries=1, first=60)],
+          Retry(yk('remilia', -3, 9, 'int_passer', label='歇脚的蕾米莉亚', yaw=180, nutrition=100, energy=33), sel('int_fright'), tries=1, first=60)],
     env=DAY, spot='pavilion', vantage=(5, 15, 180, 22),
     reads=[('读受惊魔理沙', f'yukkuri status {sel("int_fright")} raw'),
            ('读变饿魔理沙', f'yukkuri status {sel("int_hungry")} raw')])
 
 _doll_talk = 'doll_talk'
 add(_doll_talk, 'park', '孤单的子油对布偶说话并递出一口', '孤单的子油对布偶说话并递出一口',
-    '公园凉亭南侧草坪上三只独处（相隔 8 格）的子油各自守着一只灵梦布偶，身旁各有一只苹果。'
-    '左边聪慧的灵梦子油（智力 70、自制力 85）认出同种布偶，先转身对它说话，随后吃到苹果时向布偶递出一口停留片刻再自己吃下；'
-    '中间聪慧的魔理沙子油（智力 70）面对异种布偶既不搭话也不递食；'
-    '右边迟钝的魔理沙子油（智力 25、自制力 20）把异种布偶也当作同类，会搭话并在进食时短暂递出一口。',
+    '公园凉亭南侧草坪上三只各在自己小栏里（相隔 8 格）的子油各自守着一只灵梦布偶，身旁各有一只苹果。右边聪慧的灵梦子油认出同种布偶，先转身对它说话，随后吃到苹果时向布偶递出一口停留片刻再自己吃下；'
+    '中间聪慧的魔理沙子油面对异种布偶既不搭话也不递食；左边迟钝的魔理沙子油把异种布偶也当作同类，会搭话并在进食时短暂递出一口。',
     '约半分钟', [
         box(-10, 0, 0, 16, 1, 9, 'minecraft:air', 'replace minecraft:short_grass'),
         box(-9, 0, 1, 15, 0, 1, 'minecraft:oak_fence'),
@@ -378,7 +375,7 @@ add(_doll_talk, 'park', '孤单的子油对布偶说话并递出一口', '孤单
         Retry(set_status('talk_reimu', 'needs.nutrition', 55), sel('talk_reimu'), tries=1, first=80),
         Retry(set_status('clever_marisa', 'needs.nutrition', 55), sel('clever_marisa'), tries=1, first=80),
         Retry(set_status('dull_marisa', 'needs.nutrition', 55), sel('dull_marisa'), tries=1, first=80),
-    ], env=DAY, spot='pavilion', vantage=(-5, 2, 0, 22),
+    ], env=DAY, spot='pavilion', vantage=(5, -2, 7, 20),
     reads=[('读聪慧灵梦子油', f'yukkuri status {sel("talk_reimu")} raw'),
            ('读聪慧魔理沙子油', f'yukkuri status {sel("clever_marisa")} raw'),
            ('读迟钝魔理沙子油', f'yukkuri status {sel("dull_marisa")} raw')])
@@ -1035,9 +1032,8 @@ def _verify_need_tell(window):
 
 
 add('need_tell', 'meadow', '尿急与便急：表情台词后立刻行动', '尿急与便急：表情台词后立刻行动',
-    '站在草垛上看三个围栏各有一只灵梦：左边练过如厕的尿急，露出抿嘴忍耐的表情、说一句后立刻走去沙厕；'
-    '中间没练过的便急，表情更难受，说一句后就在原地拉；右边尿意满了、沙厕要绕过隔栏，走不到就在路上漏出来。'
-    '全程没有抖动：只看表情、台词和皮肤上的尿流与湿痕，用望远镜看需求图标在缓解后消失。',
+    '站在草垛上看三个围栏各有一只灵梦：正中练过如厕的尿急，露出抿嘴忍耐的表情、说一句后立刻走去沙厕；右边没练过的便急，表情更难受，说一句后就在原地拉；'
+    '左边尿意满了、沙厕要绕过隔栏，走不到就在路上漏出来。全程没有抖动：只看表情、台词和皮肤上的尿流与湿痕，用望远镜看需求图标在缓解后消失。',
     '开场约 5 秒内各自开始，约 15 秒内各自排完', [
         *(block(x, 0, z, 'minecraft:oak_fence') for x in range(-12, 7) for z in range(-3, 5)
           if x in (-12, -6, 0, 6) or z in (-3, 4)),
@@ -1119,7 +1115,7 @@ add('leaf_swaddle_neglect_stages', 'meadow', '襁褓失护各段：变色、肿�
            extra=leaf_wrap(soil=3, neglect=120000) + ',Health:2f'),
         yk('reimu', 9, 0, 'sleeper', stage='baby', yaw=180, nutrition=85, energy=3, hygiene=90),
         yk('reimu', 2, 2, 'unwrapped', stage='baby', yaw=180, nutrition=85, bladder=0, hygiene=30, extra=leaf_wrap(soil=3, neglect=80000))],
-    env=DAY, vantage=(3.5, 3, 180, 25),
+    env=DAY, vantage=(4.5, 7, 180, 28),
     reads=[*leaf_reads(('致死段赤油', 'dying'), ('后排赤油', 'unwrapped'), ('硬褐赤油', 's3')),
            ('解开后排赤油襁褓', f'yukkuri scenario unwrap {sel("unwrapped")}')],
     capture=dict(shots=(1, 40, 200, 600, 1300, 1500), sequences=((60, 1560, 30),), observe=False,
@@ -1512,8 +1508,8 @@ def aftermath(sid, seen, watch, lanes, vantage):
                  if lanes[0][0] == 'depletion' else []))
 
 
-aftermath('aftermath_growth', '茎生长出三果：有食与无食', '左右各有一只灵梦从短芽长出三果。左栏营养 100，窝垫上有苹果；右栏营养 55，地上没有食物。'
-          '看母油在分娩站位就地进食、茎果继续长大，也可把苹果投到右栏母油嘴边。主手拿剪刀可剪断活茎；副手再拿一瓶水，菜单里多出剪茎插瓶。',
+aftermath('aftermath_growth', '茎生长出三果：有食与无食', '左右各有一只灵梦从短芽长出三果。右栏营养 100，窝垫上有苹果；左栏营养 55，地上没有食物。'
+          '看母油在分娩站位就地进食、茎果继续长大，也可把苹果投到左栏母油嘴边。主手拿剪刀可剪断活茎；副手再拿一瓶水，菜单里多出剪茎插瓶。',
           (('growth', -8, 100, 100, '有食·营养100', 3), ('burden', 8, 55, 60, '无食·营养55', 3)), (0, 16))
 aftermath('aftermath_depletion', '五果耗馅死亡：遗体留着未熟实子', '灵梦已经空腹，只剩 2.5 点生命。看短芽、五果、颤抖求助和见底后的三秒保命。'
           '看遗体的茎变褐垂下，未熟实子干瘪，可拾起再放下遗体查看它的茎与实子。',

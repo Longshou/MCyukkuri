@@ -1232,7 +1232,7 @@ def _severance_scene(sid, title, watch, parent, label, parent_traits, child3_tra
             home(far_actor, bank_dx(0) - 16, 0),
         ]
     families = ((parent, verdict, branch, far_actor, _SEVER_SEATS, step_in),)
-    pond(sid, title, title, watch, '约 2 分钟，建议倍速', actors,
+    pond(sid, title, title, watch, '约 10 秒翻船，上岸后约 40 秒时开始断亲，约 1 分半看完', actors,
          late=[f'execute as {sel(parent)} on vehicle run tag @s add seat_reload',
                *_overload_growth(parent, _CROWD_OVERLOAD_STEPS, first=first)],
          vantage=(-7, 7, -135, 16),
@@ -1266,11 +1266,12 @@ _severance_scene('hat_sever_sulk', '超载断亲：赌气哼走',
                  'sulk', '冷淡·哼走', _COLD, _SULK_KID, 'DRIVE_COLD', 'sulk', child2_traits=_SIB_COLD, step_in=False)
 
 pond('hat_load_warning', '载重警戒：谨慎亲油卸人，大胆亲油照划', '载重警戒：谨慎亲油卸人，大胆亲油照划',
-     '两位亲油带着同样的孩子，帽船同样吃水下沉进载重警戒（真实载重 0.96，不超载）：北侧聪明谨慎的亲油从帽的下沉和多晃读出载重已近上限，划回岸边卸下全家，再出航只带载得下的孩子；南侧愚钝、大胆又依恋孩子的亲油读不准，只觉得还在自己肯接受的范围，照常划着',
-     '约 5 分钟，建议倍速',
+     '两位亲油带着同样的孩子坐在帽船里漂着，孩子越长越大，约半分钟时两只帽船都明显往下沉、多晃。左边聪明谨慎的亲油觉得太重了，划回岸边让全家下来，再出航只带载得下的孩子，留在岸上的那个她会回头叮嘱它等着；'
+     '右边愚钝、大胆又疼孩子的亲油没读出危险，照常划着，再等下去可能翻船',
+     '约 1 分钟看完两家的不同；右边那家要不要翻船约等到 3 分半',
      [*_overload_family('hat_load_warning', 'early', -4, False, '智90·谨慎', intelligence=90, boldness=30, attachment=30, friendliness=70),
       *_overload_family('hat_load_warning', 'rash', 4, False, '智10·大胆依恋', intelligence=10, boldness=85, attachment=85, friendliness=50)],
-     late=[f'execute as {sel("early")} on vehicle run tag @s add seat_reload',
+     vantage=(-6, 6, -110), late=[f'execute as {sel("early")} on vehicle run tag @s add seat_reload',
            *_overload_growth('early', _WARNING_STEPS), *_overload_growth('rash', _WARNING_STEPS)],
      capture=dict(shots=(1, 600, 2400, 5200), sequences=((600, 5200, 200), (1400, 2600, 4))),
      note='本场景不断亲：两位亲油的帽船载重相同（0.96），差别只在她们各自读到的载重（LoadSense：误差随智力缩小，肯接受的上限随大胆与依恋抬高）。'
@@ -1304,11 +1305,12 @@ _LOAD_PARENTS = (('wise', 90, dict(intelligence=90, boldness=30, attachment=30, 
                  ('dim', 10, dict(intelligence=10, boldness=70, attachment=70, friendliness=50), '智10·大胆依恋'))
 
 pond('hat_load_misjudge', '同一只帽船，三位亲油读到的载重不同', '同一只帽船，三位亲油读到的载重不同',
-     '三位亲油带着同样的孩子，帽船同样刚过容量（真实载重 1.06）：每次翻船抽中前她们都只凭帽的下沉与多晃读载重，误差随智力缩小。抽中没翻的那一刻她低头看帽、担心，从此把这只帽读得更准（误差减半）：聪明谨慎和中等的亲油划回岸边卸人；愚钝大胆又依恋的亲油按更准的读数仍觉得在自己肯接受的范围，明知故犯地继续划（小概率赌一把）',
-     '约 4 分钟，建议倍速',
+     '三位亲油带着同样的孩子坐在帽船里，约半分钟时三只帽船都刚好超重。帽船一沉，她们各自低头看帽、担心，再凭下沉和摇晃估计有多重，越聪明估得越准：左边聪明谨慎的和中间中等的划回岸边让孩子下来，只带载得下的再出航；'
+     '右边愚钝大胆又疼孩子的觉得还行，继续划，多半过一会儿就翻船',
+     '约半分钟超重，1 分钟时左、中两家已重新出航，右边约 1 分半到 2 分钟见分晓',
      [y for i, (name, _int, traits, label) in enumerate(_LOAD_PARENTS)
       for y in _overload_family('hat_load_misjudge', name, (-8, 0, 8)[i], False, label, **traits)],
-     late=[f'execute as {sel("wise")} on vehicle run tag @s add seat_reload',
+     vantage=(-6, 6, -105), late=[f'execute as {sel("wise")} on vehicle run tag @s add seat_reload',
            *[step for name, *_ in _LOAD_PARENTS for step in _overload_growth(name, _MISJUDGE_STEPS)]],
      capture=dict(shots=(1, 600, 2400, 4800), sequences=((600, 4800, 200),)),
      note='三家同一布置（0.20 与 0.355 两只孩子），先成长一步到真实载重 1.06。日志：[aquatic] load estimate … sigma=（0.043 / 0.105 / 0.251；抽中没翻后减半）→ hull feels heavy（低头担心，抽中未翻）→ 再读 load estimate（sigma 减半）。'
@@ -1326,10 +1328,10 @@ pond('hat_load_misjudge', '同一只帽船，三位亲油读到的载重不同',
                 readout=[f'yukkuri status {sel(who + n)} raw' for who in ('wise', 'mid', 'dim') for n in ('', '2', '3')]))
 
 pond('hat_sever_dim', '超载翻船：愚钝友善的亲油不断亲', '超载翻船：愚钝友善的亲油不断亲',
-     '一位智力低、很友善、又大胆依恋的亲油带着三个孩子，帽船的载重越来越大，她读不出危险；翻船后她认全部孩子，不赶走任何一只（超载裁决 KEEP：这类亲油只是从不断亲）',
-     '约 3 分钟，建议倍速',
+     '一位不聪明、很友善、又大胆疼孩子的亲油带着三个孩子坐在帽船里，孩子长大、帽船越来越沉，她读不出危险；约半分钟时翻船，全家游上岸后她认全部孩子，不赶走任何一只',
+     '约半分钟翻船，约 1 分钟都上岸',
      _overload_family('hat_sever_dim', 'kind', 0, True, '智20·友善80', intelligence=20, friendliness=80, boldness=85, attachment=85),
-     late=_overload_growth('kind', _OVERLOAD_STEPS),
+     vantage=(-6, 6, -110), late=_overload_growth('kind', _OVERLOAD_STEPS),
      capture=dict(shots=(1, 600, 1800, 3600), sequences=((600, 3600, 200),)),
      note='日志 [aquatic] load estimate … accept=true（她读到的载重仍在她肯接受的范围）→ [hat] capsized cause=too_heavy → [family] overload verdict … verdict=KEEP（SIMPLE_KIND 门：智力≤25 且友善≥75 从不断亲）；之后没有 parent dismissed，孩子都还认她。',
      reads=[('读亲油', f'yukkuri status {sel("kind")} raw'), ('读最大孩子', f'yukkuri status {sel("kind3")} raw')],
@@ -1355,7 +1357,7 @@ pond('hat_larder', '捞苹果存进帽里，再取食', '捞苹果存进帽里�
       item('minecraft:apple', 1, bank_dx(0) + 11, 0, name='apple2'),
       item('minecraft:apple', 1, bank_dx(0) + 10, 1, name='apple3'),
       afloat_now('a', water_at(0, 6), True, sel_all('crew'), stick=True)],
-     vantage=(bank_dx(4) - 1, 4, -125, 15),
+     vantage=(-6, 6, -110, 15),
      note='日志 [intent] start id=forage → [aquatic] forage taken … stored → [hat] stores put … total=0 -> 1 → 孩子吃或被喂时 stores taken … use=eat|feed；帽里存到两份就不再捞，翻覆才会散出。'
           '亲油自己不饿，捞到的苹果放进帽里而不是吃掉；一次没看到存粮就重开。',
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读饿孩子', f'yukkuri status {sel("k2")} raw'),

@@ -127,7 +127,7 @@ pond('afloat_family_gather', '内陆赤油爬不来，亲油抱去上船', '内�
      [yk('marisa', bank_dx(0) - 1, 0, 'a', aquatic=True, yaw=90, lead=True, uuid=uid('afloat_family_gather', 'a'), **pair_ready()),
       _aquatic_young('afloat_family_gather', 'c1', bank_dx(-4) - 10, -4, 'baby', 'a', childhood=_FED_NEWBORN, form='SHELL_MARISA'),
       item('minecraft:stick', 1, bank_dx(0) - 1, -1, 'stick')],
-     note='日志先有 set_out gather start、set_out carry … purpose=to_water、carry grip、gathered、release DONE，再有 placed、亲油 mount、carry grip、seat landed、亲油 hop 与 set_out complete aboard=1/1；集合超时不丢下爬不来的孩子。' + _DESIRE_NOTE,
+     vantage=(-9, 9, -140, 12), note='日志先有 set_out gather start、set_out carry … purpose=to_water、carry grip、gathered、release DONE，再有 placed、亲油 mount、carry grip、seat landed、亲油 hop 与 set_out complete aboard=1/1；集合超时不丢下爬不来的孩子。' + _DESIRE_NOTE,
      reads=[('读亲油', f'yukkuri status {sel("a")} raw'), ('读赤油', f'yukkuri status {sel("c1")} raw'),
             ('读帽子', f'data get entity {_HAT}')],
      smoke=dict(ticks=3600, expect=[r'\[aquatic\][^\n]* set_out gather start\b', r'\[aquatic\][^\n]* set_out gathered\b',
@@ -452,7 +452,7 @@ pond('rain_hat_fetch', '雨里去捡自己掉在地上的帽子', '雨里去捡�
       box(_FETCH_X - 1, 2, -4, _FETCH_X + 1, 2, -2, 'minecraft:oak_planks'),
       f'summon minecraft:item ~{_FETCH_X + 4.5} ~.05 ~{-3 + .5} {{Tags:["scn","{tag("hat")}"],PickupDelay:0s,Motion:[0d,0d,0d],'
       f'Item:{_own_hat_stack("rain_hat_fetch", "a")}}}'],
-     env={'time': 'noon', 'weather': 'rain'}, vantage=(-6, 6, -90),
+     env={'time': 'noon', 'weather': 'rain'}, vantage=(-4, 5, 180, 14),
      note='日志：[headwear] loose accessory retrieval started item=（她自己看见帽子，经共享感知层）→ 走进雨地，不出现 `weather` 拒绝 → [headwear] received loose accessory → custody LOST -> WORN why=received。'
           '帽子物品的数据里记着 Owner（离开头顶时记下）；准备放帽不算行为成功。',
      reads=[('读亲油', f'yukkuri status {sel("a")} raw')],
@@ -528,7 +528,7 @@ def boat_toilet_result(window):
 
 pond('boat_toilet', '帽船上朝帽外排便', '帽船上朝帽外排便',
      '亲油坐在静水上的帽船里，帽里有一只会跳的赤油，两只的膀胱都已很满。亲油在舱里转身，把屁股朝向帽外的水面撅起来排便，粪便落进帽外的水里；赤油先跳到亲油前方的帽檐上，转身朝外撅起屁股排便，之后回到舱里。',
-     '约 1 分钟',
+     '几秒内就开始，约 20 秒看完',
      [captain(dx=bank_dx(0), bladder=92, uuid=uid('boat_toilet', 'a')),
       # 0.16: the cabin in front of the seated captain has a turn-round place only up to about this size (as in kid_boat_play); the
       # default 0.18 newborn is seated on her head instead, where it never goes to the brim to relieve itself.
@@ -904,7 +904,7 @@ pond('hat_headcount', '出航前清点：少了一个，等、找还是放弃', 
                          attachment=65, intelligence=55, friendliness=20, self_control=45),
       *_headcount_family('c', 4, '智20·数不清', [('c1', 'child'), ('c3', 'child')], (12, -12, 'c2', 'baby'),
                          attachment=60, intelligence=20, friendliness=70, self_control=60)],
-     late=[Retry(f'execute as {sel("b2")} at @s run tp @s ~{24 - (bank_dx(9) - 4)} ~ ~-21', sel('b2'), tries=1, first=60)],
+     vantage=(-6, 6, -109), late=[Retry(f'execute as {sel("b2")} at @s run tp @s ~{24 - (bank_dx(9) - 4)} ~ ~-21', sel('b2'), tries=1, first=60)],
      note='日志：每位亲油 [family] headcount tally expected=N perceived=M cap=C exact=… → 少了且数得清才有 headcount noticed missing=[…] basis=departure（环顾、担心、呼唤；一次）→ headcount decision … choice=WAIT|SEARCH|LEAVE（will/weight/pressure/self_control/wait 读数）→ （等：站着按间隔呼唤，等后再选只能找或放；找：headcount search 真走到最后看见处）→ headcount left … reason=gave_up returns=false 或 headcount settled。冷淡亲油 WAIT→LEAVE，含泪亲油 SEARCH；智20 亲油 cap=1，expected=3 perceived=2 不发现、不点名，直接出航。每趟 set_out complete 一次；智20 亲油察觉无名缺员后若有第二趟，须真正靠岸，近岸两只各自上船或在出航当刻被亲眼看见睡在岸上。不能 RETRIEVE 来回抱。对岸的赤油在围栏里，不被任何亲油从世界里读到。含泪亲油的第二只赤油由场景在开场 60 tick 后 tp 到对岸（只提供“她见过它再看不见”的前提）。' + _DESIRE_NOTE,
      reads=[('读冷淡亲油', f'yukkuri status {sel("a")} raw'), ('读含泪亲油', f'yukkuri status {sel("b")} raw'),
             ('读智20亲油', f'yukkuri status {sel("c")} raw')],
@@ -1026,7 +1026,7 @@ pond(_FERRY, '分批摆渡：帽船载不下全家，先渡一批再回头接', 
       # nourishment 157500 grew from .33 to .39 within 8000 ticks and outgrew her solo limit).
       # Whichever reaches her first boards; the other is the one her load rule refuses (the verifier reads which from the log).
       _ferry_kid('a2', 1, .30, _YOUNG2_NOURISHMENT), _ferry_kid('a3', -4, .36, _YOUNG2_NOURISHMENT)],
-     vantage=(-4, 7, -90, 22),
+     vantage=(-9, 6, -115, 14),
      note='日志顺序：[aquatic] set_out left_ashore={孩子=hull_full}（载不下的孩子留岸，[family] headcount left … reason=hull_full returns=true）→ overload beat start … ferry=true（她回头叮嘱，孩子 overload left ashore child answers … answer=CALM_WAIT|TEARY_WAIT|PUFF_WAIT|SHRUG_WAIT，child told to wait）'
           '→ [intent] start id=come_ashore … land_food=true（饿，隔水看得见岛上的食物）→ 在岛边靠岸、孩子先跳上岸、亲油上岸 end id=come_ashore result=DONE → 亲油 [meal] swallowed item=minecraft:apple → '
           '亲油再出航：set_out left_ashore={岛上的孩子=ferry_stay, 西岸的孩子=left}（岛上的孩子被告知原地等，她回来前不跟上船；空船）→ set_out fetch children=[西岸的孩子]（这趟就是去接它）→ call_aboard 划回西岸、在船上呼唤 → [hat] boarded rider=留岸的孩子，接触时 headcount settled child=… how=reunited（重逢，child search reunited 招呼） → '
@@ -1120,11 +1120,11 @@ def _left_ashore_sever(window):
 
 pond('hat_left_ashore_sever', '一次次留岸的最大孩子：数到上限就断亲', '一次次留岸的最大孩子：数到上限就断亲',
      '三位亲油各在西岸，木棍在脚边，最大的孩子体型已超过一只帽单独载得动的量（载重约 1.25），小孩子载得下。她们之前已多次出航把大孩子留在岸上：北侧冷淡寡情的亲油离自己的上限还差一次，这次回头看孩子的神情比头一次更久更沉，是她最后一次警告；中间冷淡寡情的亲油这次已到上限，不再一走了之，回头靠岸带全家上岸，转向孩子冷冷说帽子满了、自己想办法，孩子按性格答话、走远，彻底断亲（演出同翻船断亲）；南侧友善依恋的亲油留岸次数再多也不断亲，这次回头叮嘱它等着，神情比头一次重，回岸后带全家在岸上等它长大，不再为它反复出航',
-     '约 5 分钟，建议倍速',
+     '约 15 秒三家先后出航，约 1–2 分钟看完',
      [y for parent, dz, label, _seeded, traits in _LEFT_FAMILIES for y in _left_family('hat_left_ashore_sever', parent, dz, label, **traits)],
      late=[Retry(f'yukkuri scenario lefts {sel(parent)} {sel(parent + "3")} {seeded}', sel(parent), tries=4, every=20, first=20)
            for parent, _dz, _label, seeded, _traits in _LEFT_FAMILIES],
-     vantage=(bank_dx(0) - 2, 1, -90, 18),
+     vantage=(-10, -1, -90, 14),
      note='三家同一布置（0.43 体型的大孩子单独就超过载重上限，0.20 的小孩子载得下），亲油此前已把大孩子留岸若干次（场景用 `yukkuri scenario lefts` 写入历次留岸，真实的每次出航相隔数分钟）。日志 [family] overload left ashore child=… count=… limit=…（limit 由她的自利、耐性、依恋与对孩子的好感算出，3 到 6；0 即永不断亲）。'
           '北侧：count=limit-1 → overload left ashore LAST → overload beat start … ferry=true（久而沉的回头看）。中间：count=limit → overload verdict … cause=left_ashore → 靠岸卸人 → overload beat start … verdict=DRIVE_COLD ferry=false → overload orders child out → … → parent dismissed … direction=both。'
           '南侧：limit=0，只有一次 AGAIN 的回头看，回岸后不再为它出航（孩子没长大 10%），没有 overload verdict。整窗不得有人饿死或溺水。' + _DESIRE_NOTE,
@@ -1664,7 +1664,7 @@ BY_ID['pond'].scenarios.sort(key=lambda scenario: POND_TOUR.index(scenario.id))
 # and a second one on the ground nearer than the pillar's foot; it turns to that one and eats it.
 _FG = {name: uid('frail_gait', name) for name in ('weak', 'gap')}
 add('frail_gait', 'body', '重伤爬着去吃，饿虚弱的够不到高处', '重伤爬行、虚弱不蹦跳',
-    '左：生命3/10的灵梦离苹果5格，改用爬行走过去吃。中：营养5的虚弱灵梦只有两格高石柱顶上有苹果（它不再蹦跳，上不去），身边地面另有一个，看它改去吃地面的那个',
+    '右边：生命只有 3/10 的灵梦离苹果 5 格，改用爬行走过去吃。远处中间：很饿很虚弱的灵梦只有两格高的石柱顶上有苹果（它不再蹦跳，上不去），身边地面另有一个，看它改去吃地面的那个',
     '约 1 分钟', [
         yk('reimu', -10, 0, 'weak', label='生命3·爬行', nutrition=40, energy=95, uuid=_FG['weak'], lead=True),
         yk('reimu', -10, 14, 'gap', label='营养5·虚弱', nutrition=5, energy=95, uuid=_FG['gap'], yaw=-90),
