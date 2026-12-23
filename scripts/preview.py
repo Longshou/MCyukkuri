@@ -4,8 +4,9 @@ Outputs go to main `.local/previews/<topic>/` (override via `MCYUKKURI_PREVIEWS`
 plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `scripts/serve_review.py` (default port
 8767) to view locally. Subcommands:
     strip <topic> --model M --clip C --times 0s,5t,... [--beats FILE] [--view AZ EL] [--wall X Z DIST]
-        [--yaw DEG...] [--hat-prop ID --hat-form F] [--hull ID [--hull-rock]] [--partner M] [--face/--face-preset/
-        --texture/--draft-clip] [--before REF]   # self-check only; refuses --decision
+        [--yaw DEG...] [--hat-prop ID --hat-form F] [--hull ID [--hull-rock]] [--partner M [--partner-yaw DEG]
+        [--partner-to X Y Z] [--step S]] [--face/--face-preset/--texture/--draft-clip] [--before REF]   # self-check only;
+        # refuses --decision; --step plays the --times as consecutive frames, so a hat follows its neighbour as in the game
     video <topic> [--model reimu marisa] --clip C [--sequence A,B,... [--transition-ticks N --compare-snap]]
         [--before REF | --before-rev REV] [--camera X Y Z R] [--append] [--decision Q | --verdict-item "label|question"]
         [--no-inbox] [--by "MODEL · EFFORT"]   # one verdict control per section under its question; --verdict-item replaces
@@ -335,6 +336,10 @@ def render_strip(args, stage, times, before=False, unyielded=False):
         a, images = actor(model, prop, clip_id, offset, source_root)
         if custom_scale is not None:
             a['scale'] = custom_scale
+        if index:
+            a['yaw'] = getattr(args, 'partner_yaw', 0)
+            if getattr(args, 'partner_to', None):
+                a['to'] = args.partner_to
         if getattr(args, 'motion', None) and not prop:
             # A world-motion preset on the video clock: the hair feels the body's travel and turning.
             a['motion'] = args.motion
@@ -480,6 +485,8 @@ def render_strip(args, stage, times, before=False, unyielded=False):
                                **{'yield': not unyielded})
         if getattr(args, 'clocks', None):
             job['clocks'] = args.clocks
+        if getattr(args, 'step', None):
+            job['step'] = args.step
         if before or unyielded:
             job['camera'] = read(stage/'camera.json')
         elif getattr(args, 'camera', None):
@@ -760,7 +767,7 @@ def video(args, stage):
                     nd = cur_clip['duration']
                     new_times = [t % nd if cur_clip.get('loop') else min(t, nd) for t in times]
                     opts = options(model, clip, view, face=face_override, before_clip=before_clip_id,
-                                   motion=motion or None, clocks=times if motion else None)
+                                   motion=motion or None, clocks=times if motion else None, step=1/args.fps)
                     frames = render_strip(opts, stage, new_times)
                     if has_before:
                         bd = before_clip['duration']
@@ -1916,6 +1923,9 @@ def parser():
             p.add_argument('--partner-clip', help='clip the partner plays on the same clock (default: --clip), e.g. the mirrored side of a pair')
             p.add_argument('--scale', type=float, help='growth/body scale of --model (e.g. 0.42 for a baby)')
             p.add_argument('--partner-scale', type=float, help='growth/body scale of --partner')
+            p.add_argument('--partner-yaw', type=float, default=0, help='degrees the --partner is turned against --model')
+            p.add_argument('--partner-to', type=float, nargs=3, help='offset the --partner has moved to by the last time, at an even pace')
+            p.add_argument('--step', type=float, help='seconds between the --times: a hat then follows its neighbour as in the game instead of standing settled')
             p.add_argument('--paper-cover', action='store_true', help='drape the live-fitted newspaper tent over each model')
             p.add_argument('--leash-loop', action='store_true', help='wrap the live-fitted vanilla lead rope loop around each model')
             p.add_argument('--ice-shell', action='store_true', help='wrap the live-fitted bevelled cold-stiff ice shell around each model')
@@ -2057,6 +2067,8 @@ def parser():
     vd.add_argument('--partner-offset', type=float, nargs=3, default=[20, 0, 0])
     vd.add_argument('--partner-clip', help='clip the partner plays on the same clock (default: the clip)')
     vd.add_argument('--partner-scale', type=float, help='growth/body scale of --partner')
+    vd.add_argument('--partner-yaw', type=float, default=0, help='degrees the --partner is turned against --model')
+    vd.add_argument('--partner-to', type=float, nargs=3, help='offset the --partner has moved to by the end, at an even pace')
     vd.add_argument('--camera', type=float, nargs=4, metavar=('X', 'Y', 'Z', 'RADIUS'),
                     help='close-up: look at this model-space point with this half extent (model units) instead of framing the whole model')
     vd.add_argument('--append', action='store_true', help="add this invocation's videos below the topic's current page instead of replacing it")

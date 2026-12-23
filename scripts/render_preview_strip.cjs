@@ -56,14 +56,25 @@ const actors=job.actors.map(a=>{
  }
  return {...a,model,pose};
 });
+// Where an actor stands in one frame: on its way from its offset to "to" at an even pace.
+const starts=actors.map(a=>a.offset);
+const stand=frame=>actors.forEach((a,k)=>{if(a.to)a.offset=starts[k].map((v,i)=>v+(a.to[i]-v)*frame/Math.max(1,job.times.length-1));});
+// Actors standing together see each other as neighbours in the game do: a brim gives way to the other's head and hat.
+const neighbours=a=>{
+ a.pose.yaw=a.yaw;
+ a.pose.beside=actors.filter(b=>b!==a&&b.pose).map(b=>({id:b.pose.id,scale:b.scale,yaw:b.yaw||0,offset:b.offset.map((v,i)=>v-a.offset[i])}));
+};
+const together=!job.wall&&actors.filter(a=>a.pose).length>1;
 const frames=job.times.map((t,frame)=>{
  const vertices=[],translucent=[];
+ stand(frame);
+ // Each hat answers the other as last drawn: a still frame, and the first one of a video, is drawn settled.
+ if(together&&(!job.step||frame===0))for(let pass=0;pass<3;pass++)for(const a of actors)if(a.pose){neighbours(a);a.pose.step=null;a.pose.frame(a.clipSchedule?a.clipSchedule[frame]:a.clip,t);}
  for(const a of actors){
   const firstVertex=vertices.length,firstTranslucent=translucent.length;
   // Each actor stands beside its own copy of the walls: it turns by this frame's yaw and, with yield, gives way as in the game.
   if(a.pose&&job.wall)a.pose.wall={yaw:job.wall.yaws[frame],faces:job.wall.faces,yield:job.wall.yield};
-  // Actors standing together see each other as neighbours in the game do: a brim tips up over the other's hair and bow.
-  if(a.pose&&!job.wall)a.pose.beside=actors.filter(b=>b!==a&&b.pose).map(b=>({id:b.pose.id,scale:b.scale,offset:b.offset.map((v,i)=>v-a.offset[i])}));
+  if(a.pose&&together){neighbours(a);a.pose.step=job.step;}
   if(a.pose&&job.clocks)a.pose.clock=job.clocks[frame];
   if(a.pose)a.pose.paperCover=a.paperSlots?(living[a.id]?.accessory_prefixes||[]):null;
   if(a.pose)a.pose.leashLoop=a.leashSlot!=null?true:null;
@@ -157,6 +168,14 @@ const frames=job.times.map((t,frame)=>{
    for(const [list,first] of [[vertices,firstVertex],[translucent,firstTranslucent]])for(let k=first;k<list.length;k+=8){
     const x=list[k]-ox,y=list[k+1]-oy,nx=list[k+5],ny=list[k+6];
     list[k]=ox+x*c-y*s;list[k+1]=oy+x*s+y*c;list[k+5]=nx*c-ny*s;list[k+6]=nx*s+ny*c;
+   }
+  }
+  // An actor turned against the others stands on its own feet: everything drawn with it turns about them.
+  if(a.yaw){
+   const angle=a.yaw*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),[ox,,oz]=a.offset;
+   for(const [list,first] of [[vertices,firstVertex],[translucent,firstTranslucent]])for(let k=first;k<list.length;k+=8){
+    const x=list[k]-ox,z=list[k+2]-oz,nx=list[k+5],nz=list[k+7];
+    list[k]=ox+x*c+z*s;list[k+2]=oz-x*s+z*c;list[k+5]=nx*c+nz*s;list[k+7]=-nx*s+nz*c;
    }
   }
  }
