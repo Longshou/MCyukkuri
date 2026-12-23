@@ -188,7 +188,10 @@ public final class GoTo implements Intent {
                 var route = ((GoTo) runner.intent()).until(reached);
                 double moved = route.target.distanceTo(stand);
                 boolean same = route.avoid == avoid && route.against == against && route.speed == speed;
-                if (moved > STAND_DRIFT && !(same && moved < STAND_ELSEWHERE && route.follow(stand, deadline))) stop();
+                // At the place it set out for while the stand has shifted a little since: the rest is a new walk, not a failed one.
+                boolean beside = body.motor().current() != route.walk
+                        && SurfaceApproach.arrived(body, route.target) && !SurfaceApproach.arrived(body, stand);
+                if (beside || moved > STAND_DRIFT && !(same && moved < STAND_ELSEWHERE && route.follow(stand, deadline))) stop();
             }
             if (runner == null) {
                 var world = worldAt(body, stand);
