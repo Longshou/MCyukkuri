@@ -27,6 +27,7 @@ import io.github.longshou.mcyukkuri.motor.action.Pick;
 import io.github.longshou.mcyukkuri.motor.action.PlaceProp;
 import io.github.longshou.mcyukkuri.motor.action.Release;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -44,6 +45,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -128,13 +130,32 @@ final class SetOut implements Intent {
         if (hat != null && AquaticLife.aboard(owner, hat) && !hat.settled(owner)) return Commitment.HARD;
         return Commitment.SOFT;
     }
-    /** The birth's own lead forbids a departure once labour is due ashore: the departure ends at its next interruptible boundary. */
-    @Override public boolean valid() { return !owner.family().shoreBirthDue(); }
+    /** The birth's own lead forbids a departure once labour is due ashore, and a newborn asleep on the bank holds her there: the departure
+     *  ends at its next interruptible boundary. */
+    @Override public boolean valid() { return !owner.family().shoreBirthDue() && !newbornAsleepAshore(owner); }
+
+    /** A newborn she would take along sleeps on the bank in her sight, and she sees no other parent of it ashore. She does not cast off
+     *  from it, whether it dozed off before or after she stepped aboard: she waits ashore until it wakes. */
+    static boolean newbornAsleepAshore(YukkuriEntity owner) {
+        var hat = AquaticLife.hat(owner);
+        var headcount = owner.family().headcount();
+        return headcount.perceivedNow().stream().anyMatch(y -> y.childhood().isNewborn() && y.life().isSleeping() && AquaticLife.ashore(y)
+                && headcount.account(y.getUUID()) == Headcount.Account.NONE && !headcount.stayingHere(y.getUUID())
+                && (hat == null || hat.loadRefusal(owner, y) == null) && !otherParentAshore(owner, y));
+    }
+
+    private static boolean otherParentAshore(YukkuriEntity owner, YukkuriEntity young) {
+        var level = (ServerLevel) owner.level();
+        for (var id : young.family().caregiverIds())
+            if (id != null && !id.equals(owner.getUUID()) && level.getEntity(id) instanceof YukkuriEntity p
+                    && p.isAlive() && AquaticLife.ashore(p) && Senses.sees(owner, p)) return true;
+        return false;
+    }
 
     @Override public boolean satisfied() {
         var hat = AquaticLife.hat(owner);
         if (!AquaticLife.afloat(hat) || !hat.settled(owner) || AquaticLife.carried(owner) != null
-                || owner.family().headcount().seekingAny() || owner.family().headcount().departureDue()) return false;
+                || owner.family().headcount().seekingAny() || owner.family().headcount().departureDue() || newbornAsleepAshore(owner)) return false;
         var awaited = awaitedYoung(hat);
         return awaited.stream().allMatch(y -> hat.settled(y) || staying(y) != null)
                 && awaited.stream().noneMatch(y -> expecting(y, hat));

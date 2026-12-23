@@ -504,9 +504,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         // already under way keeps the body; nothing new starts to fail at once on the unsteady seat).
         if (!hat.steady()) return;
         // Keep an active or count-paused departure offered once aboard, so come_ashore/cruise never preempt boarding or strand a young.
-        boolean finishingDeparture = (runner != null && runner.intent() instanceof SetOut || resumeDeparture && !runningCount && pendingDepartureCount == null)
-                && !saving && !birth && !nursery && weather == 0 && !headcount.seekingAny();
-        if (saving || birth || nursery || weather > 0 || headcount.seekingAny()) {
+        boolean calledOff = saving || birth || nursery || weather > 0 || headcount.seekingAny() || SetOut.newbornAsleepAshore(body);
+        boolean finishingDeparture = !calledOff && (runner != null && runner.intent() instanceof SetOut
+                || resumeDeparture && !runningCount && pendingDepartureCount == null);
+        if (calledOff) {
             resumeDeparture = false;
             resumeAshore = resumeAboard = resumeAfterWait = false;
         }
