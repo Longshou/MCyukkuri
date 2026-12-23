@@ -2,7 +2,9 @@ package io.github.longshou.mcyukkuri.pet.rules;
 
 import io.github.longshou.mcyukkuri.badge.BadgeConduct;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
@@ -289,9 +291,10 @@ public final class ConscienceGoal extends DriveGoal {
             pet.pet().discovery().beginExchange(pet, brood, APPROACH_TICKS);
         switch (style) {
             case HIDE -> {
+                memory().look(child);
                 // Join a child that already has cover. A mobile child in the open can follow a short retreat.
                 stand = childCovered() ? besideChild()
-                        : CoverSearch.escapeStand(pet, owner, 6, at -> screened(at) && (child == null || child.distanceToSqr(at) <= 36));
+                        : CoverSearch.escapeStand(pet, owner, 6, at -> screened(at) && (childAt() == null || childAt().distanceToSqr(at) <= 36));
                 String hideLine = pet.life().personality().intelligence() < 45 ? "exam_hide_fail" : "sukkiri_hide";
                 PetScenes.act(pet, YukkuriAction.SHY, "confused_small", hideLine, 40, owner);
                 if (stand == null) finish(Duty.End.FAILED, "no_cover");
@@ -306,9 +309,23 @@ public final class ConscienceGoal extends DriveGoal {
 
     private boolean screened(Vec3 at) { return !GlassSight.clearTo(owner, at.add(0, pet.getEyeHeight(), 0)); }
 
-    private boolean childCovered() { return child != null && !GlassSight.clearTo(owner, child.getEyePosition()); }
+    private CompanionMemory memory() { return pet.component(YukkuriComponents.COMPANION_MEMORY); }
 
-    private Vec3 besideChild() { return SurfaceApproach.beside(pet, child, 1, .5, BESIDE_CHILD, this::screened); }
+    /** Where she sees the child, or last saw or heard it: behind its cover she knows no more than that. Null when she has no idea. */
+    private Vec3 childAt() {
+        var known = child == null ? null : memory().entry(child.getUUID());
+        return memory().local(known) ? known.lastPos() : null;
+    }
+
+    private boolean childCovered() {
+        var at = childAt();
+        return at != null && !GlassSight.clearTo(owner, at.add(0, child.getEyeHeight(), 0));
+    }
+
+    private Vec3 besideChild() {
+        return memory().current(child.getUUID()) ? SurfaceApproach.beside(pet, child, 1, .5, BESIDE_CHILD, this::screened)
+                : SurfaceApproach.beside(pet, childAt(), 1, this::screened);
+    }
 
     private boolean reachedCover() {
         return screened(pet.position()) && (child == null || pet.distanceToSqr(child) <= BESIDE_CHILD * BESIDE_CHILD
@@ -398,9 +415,10 @@ public final class ConscienceGoal extends DriveGoal {
             return;
         }
         if (brood != null && (style == ArcStyle.HIDE || style == ArcStyle.LIE)) {
+            if (style == ArcStyle.HIDE) memory().look(child);
             boolean sheltered = style == ArcStyle.HIDE && reachedCover();
-            if (style == ArcStyle.HIDE && !sheltered && childCovered() && child.distanceToSqr(stand) > BESIDE_CHILD * BESIDE_CHILD) {
-                // The child moved on behind its cover: she hides where it is now, not where it was.
+            if (style == ArcStyle.HIDE && !sheltered && childCovered() && childAt().distanceToSqr(stand) > BESIDE_CHILD * BESIDE_CHILD) {
+                // She sees (or hears) that the child moved on behind its cover: she hides beside it there.
                 var beside = besideChild();
                 if (beside != null) stand = beside;
             }

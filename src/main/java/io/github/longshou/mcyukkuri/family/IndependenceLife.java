@@ -90,6 +90,8 @@ public final class IndependenceLife extends DriveGoal {
     // The parent's side: the child it is seeing off and until when the request stands.
     private UUID seeing;
     private long seeUntil;
+    /** It saw this child's goodbye, or saw it walk off, and has not seen it do anything else since. */
+    private boolean sawItGo;
     /** The busy parent has already reacted to this child's farewell answer. */
     private boolean answeredBusy;
     private boolean sobbing;
@@ -216,8 +218,7 @@ public final class IndependenceLife extends DriveGoal {
                 Performances.play(entity, "joy.farewell_comfort", Facts.of("gentle"));
             }
             if (child == null || !child.isAlive()
-                    || (attached() ? level().getGameTime() > seeUntil || child.independence().beat() == -2
-                            : !walksOff(child) && coolWindow(child) == FarewellWindow.CLOSED))
+                    || (attached() ? level().getGameTime() > seeUntil || child.independence().beat() == -2 : !remembersLeaver(child)))
                 seeing = null;
         }
         if (task == Task.NONE && visitor != null && (!(level().getEntity(visitor) instanceof YukkuriEntity parent)
@@ -549,7 +550,7 @@ public final class IndependenceLife extends DriveGoal {
     }
 
     /** A child of this parent has begun its goodbye to it; the parent sees it off when it is free to. */
-    void seeOff(YukkuriEntity child) { answeredBusy = false; seeing = child.getUUID(); seeUntil = level().getGameTime() + SEE_OFF_LIMIT; }
+    void seeOff(YukkuriEntity child) { answeredBusy = sawItGo = false; seeing = child.getUUID(); seeUntil = level().getGameTime() + SEE_OFF_LIMIT; }
     boolean seeingOff(YukkuriEntity child) { return task == Task.SEE_OFF && running && child.getUUID().equals(seeing); }
     private boolean attached() { return entity.life().personality().temperament().is(Gate.ATTACHED); }
     private boolean steady() {
@@ -588,8 +589,13 @@ public final class IndependenceLife extends DriveGoal {
         if (window == FarewellWindow.EXCHANGE || window == FarewellWindow.CLOSED) return window;
         return window.observed(entity.distanceToSqr(child), entity.hasLineOfSight(child), window == FarewellWindow.ONWARD && walkingAway(child));
     }
-    /** The child is on its walk away from this parent: out of sight for a moment, it is not forgotten yet. */
-    private boolean walksOff(YukkuriEntity child) { return child.independence().task == Task.DEPART && entity.getUUID().equals(child.independence().visitor); }
+    /** A cool parent's part of the goodbye is open, or it saw the child go and has only lost sight of it since. */
+    private boolean remembersLeaver(YukkuriEntity child) {
+        var window = coolWindow(child);
+        boolean sight = FarewellWindow.inRange(entity.distanceToSqr(child)) && entity.hasLineOfSight(child);
+        if (sight) sawItGo = window == FarewellWindow.EXCHANGE ? child.independence().said : window != FarewellWindow.CLOSED;
+        return window != FarewellWindow.CLOSED || sawItGo && level().getGameTime() <= seeUntil;
+    }
     private boolean walkingAway(YukkuriEntity child) {
         double x = child.getX() - entity.getX(), z = child.getZ() - entity.getZ();
         double outward = (child.getX() - child.xo) * x + (child.getZ() - child.zo) * z;

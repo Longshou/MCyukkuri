@@ -73,6 +73,7 @@ import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -337,12 +338,14 @@ public final class FamilyLife {
         return false;
     }
 
+    /** The young she calls next: the nearest by where she last saw or heard it, on its own feet there. */
     public YukkuriEntity childToBeckon(Predicate<YukkuriEntity> settled) {
         if (!adult()) return null;
+        ToDoubleFunction<YukkuriEntity> away = child -> entity.distanceToSqr(headcount().memory().entry(child.getUUID()).lastPos());
         return headcount().withinCall().stream()
-                .filter(child -> !child.isPassenger() && entity.distanceToSqr(child) <= ChildCall.EARSHOT * ChildCall.EARSHOT
-                        && !settled.test(child))
-                .min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+                .filter(child -> !headcount().memory().entry(child.getUUID()).observation().riding()
+                        && away.applyAsDouble(child) <= ChildCall.EARSHOT * ChildCall.EARSHOT && !settled.test(child))
+                .min(Comparator.comparingDouble(away)).orElse(null);
     }
 
     /** How far a call carries (blocks): the shared call's own earshot. */
