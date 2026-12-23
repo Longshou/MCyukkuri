@@ -14,8 +14,8 @@ public enum Cue {
     RULE_CHANGE(10, null, false),
     /** A dying body's last words to its kin. */
     DYING_CRY(10, null, false),
-    /** The scream of a body killed by another: as far as a shout for the family, so companions already in flight still hear whose it was. */
-    DEATH_SCREAM(24, null, true),
+    /** The scream of a body killed by another: farther than any call, so companions in headlong flight (who hear little) still hear whose it was. */
+    DEATH_SCREAM(32, null, true),
     /** A starving devoted parent asking her child to eat her: heard by nearby kin who gather in a ring (family/OfferingAttendance). */
     OFFERING_CALL(12, null, false),
     /** A mother in labour straining and crying out: heard by her mate and young near enough. */

@@ -2070,7 +2070,8 @@ add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '同伴死亡�
         yk('marisa', -13, 0, 'scout', uuid=uid(_loss, 'scout'), label='队友', yaw=-90, stage='child',
            boldness=75, intelligence=80, self_control=92, extra='YukkuriDailyLife:{Boredom:40,Affection:10},Health:3.4f', **pair_ready()),
         # A hedge, too low to perch on, hides the party from the hunter until it has come round into the open; voices carry through leaves.
-        box(-6, 0, -10, -6, 2, 5, 'minecraft:oak_leaves[persistent=true]'),
+        # The way round its end is narrow: through a wide one the hunter would spy them out before they set off.
+        box(-6, 0, -10, -6, 2, 8, 'minecraft:oak_leaves[persistent=true]'),
         # Wide enough that a captain looking round for somewhere to go finds it at her first look; room to run behind the start: a
         # survivor caught in a corner beside the fed hunter would cower there and never mourn.
         box(-32, 0, -10, 36, 0, -10, 'minecraft:oak_fence'), box(-32, 0, 13, 36, 0, 13, 'minecraft:oak_fence'),
