@@ -286,13 +286,19 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         }
         walkingTarget=requested.getTarget();walkingQuery=planned==null?query(0):planned;gaitCheckPos=null;gaitCheckTick=0;
         timeoutCachedNode=Vec3i.ZERO;timeoutTimer=0;timeoutLimit=0;lastTimeoutCheck=level.getGameTime();
-        hasDelayedRecomputation=false;stalled=false;resetBlock();
+        hasDelayedRecomputation=false;stalled=false;
         return true;
     }
 
     @Override public void stop(){
-        super.stop();gaitCheckPos=null;gaitCheckTick=0;walkingTarget=null;walkingQuery=null;hasDelayedRecomputation=false;stalled=false;resetBlock();
-        retreating=false;contactPeer=null;faceFirst=false;faceFirstTicks=0;faceFirstArmedAt=Long.MIN_VALUE;
+        leaveRoute();
+        contactPeer=null;faceFirst=false;faceFirstTicks=0;faceFirstArmedAt=Long.MIN_VALUE;
+    }
+
+    /** A straight step takes over from the route in hand; the walk goes on, with the partner it walks to and the turn it starts with. */
+    public void leaveRoute(){
+        super.stop();gaitCheckPos=null;gaitCheckTick=0;walkingTarget=null;walkingQuery=null;hasDelayedRecomputation=false;stalled=false;
+        retreating=false;
     }
 
     /** Rebuild the installed destination, never the last point inspected by a different goal. */
@@ -937,7 +943,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** The rounds {@link #watch} spends on one body in the way: plan round it, ask it to move, settle the pair. */
     private static final int PASS_ROUNDS = 3;
     /** Whether this walker is getting round a body in its way: an {@link Encounter} (with its own deadline) or the rounds of {@link #watch}.
-     *  A walk does not count that time as standing still. */
+     *  A walk does not count that time as standing still. The count belongs to the walk, not to its route: a new route is one of the rounds. */
     public boolean passing() { return encounter != null || blockedWindows > 0 && blockedWindows <= PASS_ROUNDS; }
     /** Whether those rounds are over and the body in its way still holds it up. */
     public boolean stuckBehind() { return encounter == null && blockedWindows > PASS_ROUNDS; }
@@ -997,11 +1003,14 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** What holds the walker up: the footprint it was turning round, if still touching, else the nearest touching one ahead; never a body it is meeting. */
     private Obstacle blocker(YukkuriEntity animal, Vec3 heading, long now, Vec3 end) {
         double clear = Occupancy.foot(animal.getBbWidth()), nearest = Double.MAX_VALUE;
+        boolean straight = path == null || path.isDone();
         Obstacle best = null, beside = null;
         double besideGap = clear + .1;
         for (var e : near()) {
             if (!meets(animal, e, animal.getY(), end) || e instanceof YukkuriEntity other && animal.careApproach().cooperatingWith(other)) continue;
             var o = footprint(e);
+            // The last straight steps to a partner end against it.
+            if (straight && partner(o, end, clear)) continue;
             var b = o.box();
             double gap = b.gap(animal.getX(), animal.getZ());
             boolean ahead = gap < 0 || b.id() == turnId && now - turnTick <= WINDOW

@@ -462,7 +462,7 @@ public final class SurfaceApproach {
     public static boolean tryStraightStep(YukkuriEntity actor, Vec3 destination, double speed) {
         if (!(actor.getNavigation() instanceof YukkuriGroundNavigation ground)
                 || !clearLastStep(actor, destination) || ground.aim(destination, true) != destination) return false;
-        ground.stop();
+        ground.leaveRoute();
         ground.step(destination, speed);
         return true;
     }
@@ -1437,7 +1437,7 @@ public final class SurfaceApproach {
                         Math.round(error), Math.round(remaining * 100) / 100.0);
             }
         }
-        navigation.stop();
+        if (navigation instanceof YukkuriGroundNavigation ground) ground.leaveRoute(); else navigation.stop();
         // Ground travel multiplies forward input by speed again; keep the last few centimetres from slowing quadratically.
         double movement=actor.getAttributeValue(Attributes.MOVEMENT_SPEED);
         double modifier=Math.sqrt(Math.min(.02,remaining*.20))/Math.max(.0001,movement);
