@@ -305,8 +305,10 @@ public final class Sanction {
         if (mustSpareTarget()) { finish(false); return; }
         double reach = (entity.getBbWidth() + target.getBbWidth()) * .5 + .45;
         double distance = entity.distanceToSqr(target);
+        // The walk's arrival test outlives the case: it must not read the field finish() clears.
+        var accused = target;
         if (!declared) {
-            if (distance > 9 || !Senses.sees(entity, target)) { chase(1.15, () -> entity.distanceToSqr(target) <= 9 && Senses.sees(entity, target)); return; }
+            if (distance > 9 || !Senses.sees(entity, target)) { chase(1.15, () -> entity.distanceToSqr(accused) <= 9 && Senses.sees(entity, accused)); return; }
             declared = true; declareTicks = 30; chaseWalk.stop(); entity.getNavigation().stop();
             String declareLine = reason.equals("monster") ? "hatless_monster" : hatlessReason() ? "hatless_sanction" : "settlement_drive";
             var declare = Facts.of(declareLine);
@@ -318,7 +320,7 @@ public final class Sanction {
             return;
         }
         if (declareTicks > 0) { declareTicks--; entity.getNavigation().stop(); return; }
-        if (distance > reach * reach || !Senses.sees(entity, target)) { chase(1.25, () -> entity.distanceToSqr(target) <= reach * reach && Senses.sees(entity, target)); return; }
+        if (distance > reach * reach || !Senses.sees(entity, target)) { chase(1.25, () -> entity.distanceToSqr(accused) <= reach * reach && Senses.sees(entity, accused)); return; }
         chaseWalk.stop();
         entity.getNavigation().stop();
         if (--actWait > 0) return;
