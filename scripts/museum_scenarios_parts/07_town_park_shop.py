@@ -322,8 +322,9 @@ add(_doll_carry, 'park', '无聊的魔理沙把布偶叼回窝边', '无聊的�
 
 _doll_interrupt = 'doll_carry_interrupt'
 add(_doll_interrupt, 'park', '叼布偶途中受惊与饥饿时原地放下', '叼布偶途中受惊与饥饿时原地放下',
-    '公园凉亭南侧草坪上，树篱两边各有一只无聊的魔理沙叼起布偶回窝。左边一只途中遇到路过的捕食种受惊，立即原地放下布偶逃开；右边一只途中变饿（营养低于 50）原地放下布偶，吃下身旁苹果恢复后再次叼起布偶带回窝边。',
-    '约 1 分钟', [
+    '树篱两边各有一只无聊的魔理沙，叼起布偶往窝里带。左边那只半路撞见路过的蕾米莉亚，当场丢下布偶逃开。'
+    '右边那只半路饿了，就地放下布偶，吃掉身旁的苹果，再叼起布偶带回窝边。',
+    '约 5 秒时撞见蕾米莉亚，全程约 1 分钟', [
         *shed(-5, 5, half=1),
         *shed(12, 4, half=1),
         # The hedge keeps the predator that passes on the west side out of the hungry one's sight.
@@ -338,6 +339,8 @@ add(_doll_interrupt, 'park', '叼布偶途中受惊与饥饿时原地放下', '�
                      nutrition=95, energy=95, yaw=90, label='变饿的魔理沙',
                      extra='YukkuriDailyLife:{Boredom:44}'),
     ], at_spawn=[home('int_fright', -5, 5), home('int_hungry', 12, 4)],
+    late=[Retry(set_status('int_hungry', 'needs.nutrition', 35), sel('int_hungry'), tries=1, first=50),
+          Retry(yk('remilia', -3, 9, 'int_passer', label='路过的蕾米莉亚', yaw=180, nutrition=100, energy=100), sel('int_fright'), tries=1, first=60)],
     env=DAY, spot='pavilion', vantage=(5, 15, 180, 22),
     reads=[('读受惊魔理沙', f'yukkuri status {sel("int_fright")} raw'),
            ('读变饿魔理沙', f'yukkuri status {sel("int_hungry")} raw')])
@@ -382,9 +385,8 @@ add(_doll_talk, 'park', '孤单的子油对布偶说话并递出一口', '孤单
 
 _friend_scene = 'doll_comfort_friend'
 add(_friend_scene, 'park', '蹭布偶时熟识同伴露面，转而去找同伴', '蹭布偶时熟识同伴露面，转而去找同伴',
-    '草地上孤单的灵梦（依恋 85、亲近需求 80）身边看得见的只有灵梦布偶，先走过去蹭脸。'
-    '隔壁小间的栅门被推开后，熟识的魔理沙出现在门口：灵梦当场停下布偶这一场，转身向魔理沙打招呼并进门去蹭它，'
-    '布偶这一场没有付给它安抚。',
+    '孤单的灵梦身边只有一只灵梦布偶，先走过去蹭脸。约 2 秒后对面小间的栅门打开，熟识的魔理沙站在里面：'
+    '灵梦当场丢下布偶，转身向魔理沙打招呼，走过去蹭它。',
     '约半分钟', [
         box(-8, 0, 1, 9, 2, 9, 'minecraft:air', 'replace minecraft:short_grass'),
         box(3, 0, 3, 3, 2, 3, 'minecraft:oak_planks'),
@@ -403,7 +405,8 @@ add(_friend_scene, 'park', '蹭布偶时熟识同伴露面，转而去找同伴'
            label='熟识的魔理沙', attachment=100, boldness=50, friendliness=80, affection=0,
            nutrition=95, energy=95, rest_wait=1200),
         f'yukkuri scenario bond {sel("friend_reimu")} {sel("friend_marisa")}',
-    ], env=DAY, spot='pavilion', vantage=(-4, 5, -90, 18),
+    ], late=[Retry(block(3, 0, 4, 'minecraft:oak_fence_gate[facing=west,open=true]'), sel('friend_marisa'), tries=1, first=5)],
+    env=DAY, spot='pavilion', vantage=(-4, 5, -90, 18),
     reads=[('读孤单灵梦', f'yukkuri status {sel("friend_reimu")} raw'),
            ('读熟识魔理沙', f'yukkuri status {sel("friend_marisa")} raw')])
 

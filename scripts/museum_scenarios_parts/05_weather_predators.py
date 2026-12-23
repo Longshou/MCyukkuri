@@ -1631,21 +1631,22 @@ add('rain_life', 'weather', '屋檐下躲雨，饿的冒雨吃苹果', '屋檐�
 _hm, _hr = uid('rain_huddle', 'shy'), uid('rain_huddle', 'mate')
 _hm_t, _hr_t = (str(uuid.UUID(bytes=b''.join((n & 0xffffffff).to_bytes(4, 'big') for n in u))) for u in (_hm, _hr))
 add('rain_huddle', 'weather', '屋檐下怕雨的贴着伴侣发抖', '屋檐下怕雨的贴着伴侣发抖',
-    '下雨，石顶下：胆小、已经不安（mood.unease=30）的魔理沙走到伴侣灵梦身边侧身贴紧，两只同步发抖（behavior.reaction 含 huddle partner=… pressed=true，日志 [weather] huddle pressed），贴着时不安不再上升（mood.unease，独处的那只会升）；'
-    '按“附近落雷”：两只一起受惊再贴紧（[weather] thunder clap heard）。后排独处的胆小灵梦没有亲友，只自己发抖（hunker.start pose=tremble）',
-    '约 10–40 秒', [
+    '下雨了，三只油库里在石顶下避雨。胆小的魔理沙心里不安，走到伴侣灵梦身边侧身贴紧，两只一起发抖。'
+    '后排那只胆小的灵梦没有亲友在场，只能自己抖。大约半分钟后附近落下一道雷：贴着的两只一起受惊，再贴紧。',
+    '几秒后贴上，约 35 秒时落雷', [
         yk('marisa', 1, 0, 'shy', uuid=_hm, yaw=180, lead=True, boldness=20, kin=kin_of(Partner=_hr), **pair_ready()),
         yk('reimu', -1, 0, 'mate', uuid=_hr, yaw=180, boldness=70, kin=kin_of(Partner=_hm), **pair_ready()),
         yk('reimu', 0, -3, 'alone', yaw=180, boldness=20, **pair_ready()),
         set_status('shy', 'mood.unease', 30), set_status('alone', 'mood.unease', 30)],
     env={'time': 'noon', 'weather': 'rain'}, spot='roof', vantage=(0, 9),
+    late=[Retry('summon minecraft:lightning_bolt ~14 ~ ~6', sel('shy'), tries=1, first=660)],
     reads=[('附近落雷', 'summon minecraft:lightning_bolt ~14 ~ ~6'), ('读贴靠的魔理沙', f'yukkuri status {sel("shy")} raw'),
            ('读伴侣灵梦', f'yukkuri status {sel("mate")} raw'), ('读独处灵梦', f'yukkuri status {sel("alone")} raw')],
     capture=dict(shots=(1, 40, 200, 400, 700, 900), sequences=((60, 900, 6),),
                  views={'front': dict(follow='@e[tag=scn_shy,limit=1]', offset=(.6, 1.0, 3.0), criteria='看清屋檐下魔理沙靠向伴侣、两者表情和发抖；独处灵梦不必在此镜头内。'),
                         'above': dict(follow='@e[tag=scn_shy,limit=1]', offset=(1.0, 1.7, 1.6), criteria='看清两者侧面贴靠关系、帽和身体轮廓；屋顶遮挡时只报机位问题。'),
                         'roof': dict(look_at=(0, 3, 0), criteria='看清遮雨屋顶与屋檐的空间关系；此机位不要求看见屋顶下个体的细小表情。')}),
-    smoke=dict(ticks=1200, commands=[(700, 'summon minecraft:lightning_bolt ~14 ~ ~6')],
+    smoke=dict(ticks=1200,
                expect=[rf'\[weather\] marisa [^\n]*uuid={_hm_t} [^\n]* huddle sought partner={_hr_t} kin=true',
                        rf'\[weather\] marisa [^\n]*uuid={_hm_t} [^\n]* huddle pressed partner={_hr_t} ',
                        r'\[weather\] reimu [^\n]* sheltered alone pose=tremble',
@@ -1655,19 +1656,20 @@ add('rain_huddle', 'weather', '屋檐下怕雨的贴着伴侣发抖', '屋檐下
 # A thunderstorm: a timid one under the roof cowers flat; a bold one under the same roof only waits; one caught out in the open
 # runs in under the roof, flinching at the claps.
 add('storm_cower', 'weather', '雷暴：胆小的缩成一团，淋雨的跑进石顶', '雷暴：胆小的缩成一团，淋雨的跑进石顶',
-    '雷暴，石顶下：胆小灵梦压扁发抖、偷看一眼又缩回（hunker.start pose=cower）；同在顶下的胆大魔理沙只是等雨停。'
-    '东边空地上的灵梦冒雨跑向石顶（shelter response started sky=STORM），落雷时原地一缩再跑。按“附近落雷”看受惊；很饿的仍会冒雨找吃的（见“屋檐下躲雨”场景）',
-    '约 10–40 秒', [
+    '打雷下雨。石顶下，胆小的灵梦压扁身子发抖，偷看一眼又缩回去；同在顶下的胆大魔理沙只是等雨停。'
+    '空地上的灵梦冒雨往石顶下跑。大约 15 秒时附近落下一道雷，看它们各自受惊的样子。',
+    '约 15 秒时落雷，全程半分钟', [
         yk('reimu', -1, 0, 'timid', yaw=180, lead=True, boldness=15, **pair_ready()),
         yk('marisa', 2, -2, 'bold', yaw=180, boldness=85, **pair_ready()),
         yk('reimu', 12, 0, 'runner', yaw=90, boldness=55, **pair_ready())],
     env={'time': 'noon', 'weather': 'thunder'}, spot='roof', vantage=(-1, -3),
+    late=[Retry('summon minecraft:lightning_bolt ~16 ~ ~8', sel('timid'), tries=1, first=260)],
     reads=[('附近落雷', 'summon minecraft:lightning_bolt ~16 ~ ~8'), ('读缩身的灵梦', f'yukkuri status {sel("timid")} raw'),
            ('读胆大魔理沙', f'yukkuri status {sel("bold")} raw'), ('读冒雨跑来的', f'yukkuri status {sel("runner")} raw')],
     capture=dict(shots=(1, 40, 200, 400, 600, 800), sequences=((60, 800, 6),),
                  views={'front': dict(follow='@e[tag=scn_timid,limit=1]', offset=(0, .8, 2.6)),
                         'back': dict(follow='@e[tag=scn_timid,limit=1]', offset=(0, .8, -2.6))}),
-    smoke=dict(ticks=1000, commands=[(300, 'summon minecraft:lightning_bolt ~16 ~ ~8')],
+    smoke=dict(ticks=1000,
                expect=[r'\[weather\] reimu [^\n]* sheltered alone pose=cower',
                        # vanilla ramps the thunder level up over a few seconds after `weather thunder`: the first run may still read RAIN
                        r'\[weather\] reimu [^\n]* shelter response started sky=(?:RAIN|STORM)',

@@ -409,14 +409,7 @@ _smoke(_doll_interrupt, 1600, [
     rf'\[body\][^\n]*uuid={_int_hungry} [^\n]*mouth drop item=mcyukkuri:marisa_doll count=1 purpose=KEEPSAKE ',
     rf'\[keepsake\][^\n]*uuid={_int_hungry} [^\n]*beat=set_down ',
 ])
-next(s for s in S if s.id == _doll_interrupt).smoke.update(
-    verify=_verify_doll_interrupt,
-    commands=[
-        (90, f'execute as {sel("int_hungry")} run yukkuri status set @s needs.nutrition 35'),
-        (100, yk('remilia', -3, 9, 'tmp_pred', yaw=180, nutrition=100, energy=100)),
-        (115, f'data merge entity {sel("tmp_pred")} {{NoAI:1b}}'),
-        (116, f'tp {sel("tmp_pred")} ~ ~50 ~'),
-    ])
+next(s for s in S if s.id == _doll_interrupt).smoke.update(verify=_verify_doll_interrupt)
 
 _comfort_reimu = _uuid_text(_doll_comfort, 'comfort_reimu')
 _bold_reimu = _uuid_text(_doll_comfort, 'bold_reimu')
@@ -605,11 +598,7 @@ _smoke(_friend_scene, 540, [
     rf'\[daily\][^\n]*uuid={_friend_reimu} [^\n]*doll comfort interrupted friend={_friend_marisa} contactTicks=\d+ affectionNeed=\d+ handedOver=(?:true|false)\b',
     rf'\[daily\][^\n]*uuid={_friend_reimu} [^\n]*greet face turn to={_friend_marisa} ',
 ])
-next(s for s in S if s.id == _friend_scene).smoke.update(
-    verify=_verify_doll_comfort_friend,
-    commands=[
-        (45, block(3, 0, 4, 'minecraft:oak_fence_gate[facing=west,open=true]')),
-    ])
+next(s for s in S if s.id == _friend_scene).smoke.update(verify=_verify_doll_comfort_friend)
 
 _giveup_kid = _uuid_text(_giveup, 'giveup_kid')
 
