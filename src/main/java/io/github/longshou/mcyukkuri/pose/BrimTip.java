@@ -30,7 +30,7 @@ public final class BrimTip {
     private static final float TIP = (float)Math.toRadians(16);
     /** Shares of the brim's sideways reach: how far a fully pushed hat has slid, how far from the body axis the far edge of the
      *  crown lies that it turns about, and the air left between the brim and what it lies on. */
-    private static final float SLIDE = .28f, HINGE = .57f, GAP = .04f;
+    private static final float SLIDE = .36f, HINGE = .57f, GAP = .04f;
     /** Two hats nearer in size than this share are told apart by their owners, so growing siblings do not swap places. */
     private static final float ALIKE = .1f;
 
