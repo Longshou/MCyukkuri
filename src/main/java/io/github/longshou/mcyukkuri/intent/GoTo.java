@@ -109,7 +109,8 @@ public final class GoTo implements Intent {
             if (!SurfaceApproach.arrived(body, target)) {
                 acted = false;
                 if (leg == null) leg = SurfaceApproach.dryLeg(body, target);
-                if (leg == null || SurfaceApproach.arrived(body, leg)) return null;
+                // Beside a leg nobody can stand on it has come as near as it can: walking there once more moves nothing.
+                if (leg == null || SurfaceApproach.arrived(body, leg) || walk != null && walk.endsBeside(body, leg)) return null;
                 walk = against ? Walk.against(leg, speed, CONTACT_ARRIVED, around) : Walk.to(leg, speed, around);
                 leg = null;
                 return new Step.Do(walk);

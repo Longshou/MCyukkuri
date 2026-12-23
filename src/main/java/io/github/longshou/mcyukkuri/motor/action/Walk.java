@@ -170,6 +170,12 @@ public final class Walk implements Action {
         return true;
     }
 
+    /** Whether {@code body} is where this walk to {@code to} ends though {@code to} lies elsewhere: a hat's brim hangs over it, and the stand is beside. */
+    public boolean endsBeside(YukkuriEntity body, Vec3 to) {
+        return goal != null && to.equals(target) && goal.subtract(target).horizontalDistance() > STAND_ARRIVED
+                && body.position().subtract(goal).horizontalDistance() <= Math.max(arrive, STAND_ARRIVED);
+    }
+
     @Override public Progress tick(YukkuriEntity body) {
         sample(body);
         if (host == null) return groundTick(body);
