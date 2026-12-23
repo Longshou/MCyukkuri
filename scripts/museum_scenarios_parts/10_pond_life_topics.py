@@ -1214,18 +1214,19 @@ def _kid_sails_family(window):
 
 
 pond('kid_sails_family', '会操帽的子油仍是家里的孩子：并行划自己的帽或挤上亲船', '会操帽的子油仍是家里的孩子：并行划自己的帽或挤上亲船',
-     '岸上的亲油带着两只已经初航过、会操帽的子油出航：大胆又不依恋的那只自己放下帽子，划着自己的帽子在亲船旁 3–6 格内跟着；胆小依恋的那只挤上亲船，坐在帽里。'
-     '亲油因饿而返岸时，并行的那只也划回岸上并收帽，挤上船的那只跳上岸（帽船停得稍远、它跳不到时由亲油抱上岸放下）。会操帽不等于独立，它们仍由亲油喂养、与她同进同出',
-     '约 3–5 分钟（可倍速）',
+     '亲油带着两只会划船的子油出航。大胆的那只自己放下帽子，划着跟在亲船旁边；胆小黏人的那只挤上亲船，坐在帽里。'
+     '约一分半钟后亲油饿了，划回岸边找苹果：大胆的那只也划回来收好帽子，胆小的那只跳上岸，跳不到就由亲油抱上岸。',
+     '几秒后出航，约一分半钟后返岸',
      [*_sailing_family('kid_sails_family', (('大胆·不依恋', 'bold', dict(boldness=90, attachment=10)), ('胆小·依恋', 'timid', dict(boldness=10, attachment=90)))),
       *_bank_food()],
+     late=[Retry(set_status('a', 'needs.nutrition', 30), sel('a'), tries=1, first=1760)],
      vantage=(bank_dx(0) - 8, 1, -90, 14),
      note='初态：亲油在西岸，两只子油已学会操帽（技能 sailing），各戴着夹木棍的帽子，体型 0.20，亲油的帽载得下两只。每只子油按自己的数值选一次（日志 [aquatic] convoy choice choice= convoy= squeeze=）：'
           '大胆的 CONVOY：[aquatic] convoy start mode=convoy → 放帽上帽（[hat] placed owner=子油）→ [aquatic] convoy leash distance= limit=（limit 在 3..6）；胆小的 SQUEEZE：[intent] start id=board_parent。'
           '第 1800 tick 亲油营养降到 30，岸上有苹果，她返岸：并行的子油 [intent] start id=come_ashore，挤上船的 id=follow_ashore，或被亲油抱上岸（[family] carry grip → carry release target placement=ground）。亲油的 headcount 里并行的子油不记走失。' + _DESIRE_NOTE,
      reads=[('读大胆子油', f'yukkuri status {sel("bold")} raw'), ('读胆小子油', f'yukkuri status {sel("timid")} raw'),
             ('读亲油', f'yukkuri status {sel("a")} raw'), ('读最近的帽子', f'data get entity {_HAT}')],
-     smoke=dict(ticks=5400, commands=[(1800, f'execute as {sel("a")} run yukkuri status set @s needs.nutrition 30')],
+     smoke=dict(ticks=5400,
                 expect=[rf'\[aquatic\][^\n]*uuid={_uuid_text("kid_sails_family", "bold")}\b[^\n]* convoy choice choice=CONVOY',
                         rf'\[aquatic\][^\n]*uuid={_uuid_text("kid_sails_family", "timid")}\b[^\n]* convoy choice choice=SQUEEZE'],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[needs\][^\n]* starvation damage accepted=true', r'\[body\][^\n]* death settled',

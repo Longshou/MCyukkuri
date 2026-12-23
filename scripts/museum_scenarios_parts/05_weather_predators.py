@@ -1657,12 +1657,12 @@ add('rain_huddle', 'weather', '屋檐下怕雨的贴着伴侣发抖', '屋檐下
 # runs in under the roof, flinching at the claps.
 add('storm_cower', 'weather', '雷暴：胆小的缩成一团，淋雨的跑进石顶', '雷暴：胆小的缩成一团，淋雨的跑进石顶',
     '打雷下雨。石顶下，胆小的灵梦压扁身子发抖，偷看一眼又缩回去；同在顶下的胆大魔理沙只是等雨停。'
-    '空地上的灵梦冒雨往石顶下跑。大约 15 秒时附近落下一道雷，看它们各自受惊的样子。',
+    '远处空地上的灵梦冒雨往石顶下跑。大约 15 秒时附近落下一道雷，看它们各自受惊的样子。',
     '约 15 秒时落雷，全程半分钟', [
         yk('reimu', -1, 0, 'timid', yaw=180, lead=True, boldness=15, **pair_ready()),
         yk('marisa', 2, -2, 'bold', yaw=180, boldness=85, **pair_ready()),
         yk('reimu', 12, 0, 'runner', yaw=90, boldness=55, **pair_ready())],
-    env={'time': 'noon', 'weather': 'thunder'}, spot='roof', vantage=(-1, -3),
+    env={'time': 'noon', 'weather': 'thunder'}, spot='roof', vantage=(-7, 3, -112, 6),
     late=[Retry('summon minecraft:lightning_bolt ~16 ~ ~8', sel('timid'), tries=1, first=260)],
     reads=[('附近落雷', 'summon minecraft:lightning_bolt ~16 ~ ~8'), ('读缩身的灵梦', f'yukkuri status {sel("timid")} raw'),
            ('读胆大魔理沙', f'yukkuri status {sel("bold")} raw'), ('读冒雨跑来的', f'yukkuri status {sel("runner")} raw')],
