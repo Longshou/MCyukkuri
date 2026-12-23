@@ -1231,7 +1231,6 @@ public final class ScenarioCommands {
     }
 
     private static int clearField(CommandContext<CommandSourceStack> c, String tag) {
-        if (tag != null) toolOperator(c.getSource(), false); // the last scene may have ended before its observer left
         int removed = PlaygroundTools.clear(c.getSource().getLevel(),
                 BlockPosArgument.getBlockPos(c, "from"), BlockPosArgument.getBlockPos(c, "to"), tag);
         return done(c.getSource(), "已清除 " + removed + " 个实体。") * Math.max(1, removed);

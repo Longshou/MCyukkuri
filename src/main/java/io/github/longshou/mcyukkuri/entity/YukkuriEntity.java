@@ -1279,7 +1279,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         reactionAction = clip;
         var asked = asked(line, style, priorityFloor, listener,
                 spoken -> ended.accept(new DeferredLine(fits ? level().getGameTime() : -1, now + hold, spoken)));
-        if (fits) waitingLine = new WaitingLine(asked, rank(asked), due, Math.min(now + hold, due + SpeechTurn.MAX_WAIT), due + SpeechTurn.LINE_TICKS);
+        if (fits) waitingLine = new WaitingLine(asked, rank(asked), due, Math.min(now + hold, due + SpeechTurn.MAX_WAIT), due + expectedTicks(asked));
         else lost(asked, rank(asked), "hold");
         return true;
     }
@@ -1989,6 +1989,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private static SpeechTurn.Rank rank(Utterance line) {
         int natural = NativeDialogue.priority(line.event());
         return SpeechTurn.Rank.of(Math.max(line.floor(), natural), natural >= 3, line.owner(), line.relation() != null);
+    }
+
+    /** How long this body takes on average for what it may say to the event: the next speaker plans by it before the line itself is chosen. */
+    private int expectedTicks(Utterance line) {
+        return (int) NativeDialogue.resolve(variant.dialogueSpecies(), line.tier(), myon.quirk(), mind.voice(line.event()), line.relation()).choices().stream()
+                .mapToInt(choice -> choice.ticksFor(variant.dialogueSpecies(), line.tier())).average().orElse(SpeechTurn.LINE_TICKS);
     }
 
     private boolean sayNow(Utterance line) { return say(line, SpeechMode.NORMAL, level().getGameTime() + SpeechTurn.MAX_WAIT); }
