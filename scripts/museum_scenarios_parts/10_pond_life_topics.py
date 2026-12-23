@@ -246,19 +246,18 @@ def kid_play_shelter(window):
     if c1_hide is None or c2_hide is None:
         return f'missing thunder_hide beat with exact face/line (c1={c1_hide} c2={c2_hide})'
     a = _uuid_text('kid_boat_play', 'a')
-    landed = re.search(rf'\[intent\][^\n]*uuid={a}[^\n]* end id=come_ashore result=DONE\b', window)
+    landed = re.search(rf'\[action\][^\n]*uuid={a}[^\n]* end id=hop outcome=DONE\b', window)  # she began aboard: her first hop is the one ashore
     clock = re.search(rf'\[family\][^\n]*uuid={a}[^\n]* child search clock started\b', window)
-    # She must not call for young she watched go ashore instead of landing with them (or while still landing with them). Once the
-    # landing is done and she has gone back aboard and left, the ordinary separation clock runs again if contact is not renewed.
+    # She must not miss young she watched go ashore while she is still aboard; once ashore the ordinary separation clock may run.
     if clock is not None and (landed is None or clock.start() < landed.start()):
         return 'the captain raised a lost-child search for young she watched go ashore'
 
 
 pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐玩耍，打雷躲避',
-     '亲油坐在离岸十四格的帽船里，两只赤油都吃饱了：胆小的在舱里，胆大的在她头顶。舱里那只先跳上帽檐，辫子朝外拍水玩（亲油划桨时改成学划水）。第 8 秒起天暗下雨：胆小的受惊跳回舱里缩身；'
+     '亲油坐在池心的帽船里，两只赤油都吃饱了：胆小的在舱里，胆大的在她头顶。舱里那只先跳上帽檐，辫子朝外拍水玩（亲油划桨时改成学划水）。第 8 秒起天暗下雨：胆小的受惊跳回舱里缩身；'
      '亲油转向岸边；头顶那只从她头顶跳到帽檐上，挨着她瑟瑟发抖，她护着它继续划。远处池面落下一道雷，胆小的满脸恐惧，胆大的只是吃一惊。'
-     '靠岸停稳后两只先后跳上岸，亲油也跟着上岸，几秒后雨停。空手右击赤油看它问候',
-     '约 1 分半',
+     '靠岸停稳后两只先后上岸（跳不上去的由她叼上去），亲油也跟着上岸，几秒后雨停。空手右击赤油看它问候',
+     '约 1 分钟',
      [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, friendliness=100, boldness=100,
          uuid=uid('kid_boat_play', 'a'), **pair_ready()),
       # 0.16: the cabin in front of the seated captain has a place where a young can turn round (hair included) up to about this
@@ -266,15 +265,15 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
       _aquatic_young('kid_boat_play', 'c1', bank_dx(1), 1, 'baby', 'a', boldness=20, childhood=CHILDHOOD_HOPPING, also=('crew',),
                      fam=_seat_family(.16, 22909, 36000)),
       _aquatic_young('kid_boat_play', 'c2', bank_dx(2), 2, 'baby', 'a', boldness=75, childhood=CHILDHOOD_HOPPING, also=('crew',)),
-      # PD-09 (user 12-08): farther out and a bolder captain, so she rows home through the rain long enough for the huddle to be seen
-      afloat_now('a', water_at(0, 14), True, sel_all('crew'), food=4, stick=False)],
-     # She lands on the south or on the north bank, as she happened to paddle: both ends of the pond are in the look from here.
-     vantage=(-4, 0, -90, 16),
+      # PD-09 (user 12-08): farther out and a bolder captain, so she rows home through the rain long enough for the huddle to be seen.
+      # South of the middle: she then rows to the south bank, on the visitor's side, and not to whichever bank she had paddled towards.
+      afloat_now('a', water_at(4, 14), True, sel_all('crew'), food=4, stick=False)],
+     vantage=(1, 6, -95, 16),
      late=['schedule function mcylab:util/weather_thunder 120t replace',
-           # The strike lands once the boat has left the 8-block radius round its point. It rains until she stands on the bank: were the
+           # The strike lands on the open water north of her, never within 8 blocks of anybody. It rains until she stands on the bank: were the
            # sky to clear earlier, she would have no reason left to land and row on. The fallback only fires if she never lands.
            'schedule function mcylab:util/weather_clear 1600t replace',
-           Retry('execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt',
+           Retry('execute positioned ~12 ~-1 ~-6 unless entity @e[distance=..8] run summon minecraft:lightning_bolt',
                  sel('a'), tries=16, every=50, first=300),
            Retry(f'execute at {sel("a")} if block ~ ~-1 ~ #minecraft:dirt run schedule function mcylab:util/weather_clear 100t replace',
                  sel('a'), tries=70, every=20, first=300)],
@@ -283,7 +282,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
           '第 8 秒转雷暴（起雨预警）：帽船露天，帽檐那只先按自己淋到的雨受惊，[aquatic] rain reaction（teary/rain_run）→ [choreo] beat=rain_hide→ 舱内还有它的空位，play return inside place=cabin reason=fear:rain 后跳回舱里缩身；亲油自己的 rain reaction（neutral/rain_run，reason=ashore）与 start id=come_ashore 同刻，头顶那只 play huddle leap（reason=fear:rain）→ play kind=kid_brim_huddle start spot=brim ... huddle，至少持续 150 tick（一整圈 7.2 秒），随后雷声里 play kind=kid_hide_behind start spot=brim reason=fear:thunder。'
           '雨起后池塘远水真实落雷（重试从 late+300 起每 50 tick 一次，共 16 次；亲油踩上岸边草地后 100 tick 转晴，late+1600 兜底）：[weather] thunder clap heard via=HEARD|SAW（共享感知层）→ 躲雨改成躲雷，[choreo] beat=thunder_hide（胆小 horrified/afraid，胆大 surprise/thunder）'
           '→ 帽檐那只舱内有空位时 play return inside place=cabin reason=fear:thunder，再 play kind=kid_hide_behind start spot=cabin；舱内无位且 head=free 时先在帽檐缩身，亲油 shelter_young → carry lowering clip=braid_head_set → seat landed place=HEAD，随后在头顶缩身。'
-          '帽船靠岸停稳后两只先后跳上岸，亲油等它们离开后跟着上岸（come_ashore result=DONE），不留下看着孩子上岸自己却划走的空档，也不为亲眼看着上岸的孩子起找娃警报（找娃计时如出现在 come_ashore DONE 之后，是她再出海离开、过了头数宽限的宽限期：不超过 HeadcountMath.grace 的近期目击窗，只有靠共享 Senses 重新看见或听见孩子才续上）。'
+          '帽船靠岸停稳后两只先后跳上岸（跳不上去的由她叼上岸），亲油等它们离开后跟着上岸，不留下看着孩子上岸自己却划走的空档，也不为亲眼看着上岸的孩子起找娃警报（找娃计时如出现在 come_ashore DONE 之后，是她再出海离开、过了头数宽限的宽限期：不超过 HeadcountMath.grace 的近期目击窗，只有靠共享 Senses 重新看见或听见孩子才续上）。'
           '读 hat.float 的 play：各类演出开始次数、fear_* 原因次数；body.attach 看实际帽内坐标。点击赤油与点击空帽檐不同：前者问候，后者摇船；准备入座不算行为成功。' + _DESIRE_NOTE,
      reads=[('附近落雷', 'execute positioned ~12 ~-1 ~ unless entity @e[distance=..8] run summon minecraft:lightning_bolt'),
             ('读舱内赤油动作与点击', f'yukkuri status {sel("c1")} raw'), ('读头顶赤油', f'yukkuri status {sel("c2")} raw'),
@@ -301,7 +300,7 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
                         # PD-09: the soaked captain hurries ashore on the same evaluation as her rain reaction (the weather pull is a danger-class desire)
                         rf'\[aquatic\][^\n]*uuid={_uuid_text("kid_boat_play", "a")} t=\d+[^\n]* rain reaction [^\n]*reason=ashore\b',
                         rf'\[intent\][^\n]*uuid={_uuid_text("kid_boat_play", "a")} t=\d+[^\n]* start id=come_ashore\b[^\n]* weather=70',
-                        rf'\[intent\][^\n]*uuid={_uuid_text("kid_boat_play", "a")} t=\d+[^\n]* end id=come_ashore result=DONE\b',
+                        rf'\[action\][^\n]*uuid={_uuid_text("kid_boat_play", "a")} t=\d+[^\n]* end id=hop outcome=DONE\b',
                         r'\[aquatic\][^\n]* play return inside [^\n]*place=cabin reason=fear:rain\b',
                         r'\[aquatic\][^\n]* play (?:kind=kid_hide_behind start spot=head reason=fear:rain|kind=hat_cradle end spot=head result=(?:DONE|INTERRUPTED) fear=rain|huddle leap [^\n]*reason=fear:rain)\b',
                         # PD-09 (user 12-08): the head rider the cabin cannot take leaps to the brim and huddles against her
