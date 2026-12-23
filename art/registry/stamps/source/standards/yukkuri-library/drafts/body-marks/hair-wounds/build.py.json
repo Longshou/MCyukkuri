@@ -95,15 +95,14 @@
   "producers": {
     "alice-appearance": "ed36eeba875979f5",
     "ecology-expressions": "06d9a5dff7009f03",
-    "motion-corrections": "307dbc10edba36de",
+    "motion-corrections": "e7318d663f257f34",
     "placement-fit": "925da30d03c6e2f8",
     "predator-assets": "d82f1cfa93a1639c",
     "rare-forms": "fe54e8a3cfe08fa5",
     "subspecies": "be52e4df724f9513"
   },
   "untraced": [
-    "java",
-    "javac"
+    "java"
   ],
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",

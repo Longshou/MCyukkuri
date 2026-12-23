@@ -213,13 +213,14 @@
     "placement-fit": "925da30d03c6e2f8"
   },
   "untraced": [
-    "java"
+    "java",
+    "javac"
   ],
   "input_slices": {
-    "lore_recipe_slice": "c7208d0a545a701535a33119eb76f6a14a366ad67a2b3d3f799d1ab475f1bbd9",
+    "lore_recipe_slice": "9dd77acdf9679da18d5ed2cc7d735ca82254223157fb5765b7b4a337ec0c8e3e",
     "texture_names": "55d20089ca6206ac3a1b9e27c6fec2d8711b5e56c77e7b3e00614d87f70a14d5"
   },
   "output_slices": {
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "5115507c54dda623c8bfe16b6c83886a66d49ba82d50765ffb0dd1c41c00ce14"
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "d89f4bc7be1c992185e60c26d9aac3486983ed82d3d7fd558b4eac4090b57a6c"
   }
 }

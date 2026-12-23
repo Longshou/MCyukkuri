@@ -10,7 +10,7 @@
   "braid_chain": "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py",
   "braid_chain_sha256": "f38b7be6913f7e07f0e36321c5ebe73c3e0c16bf8e426b05990baac7c8c0d80e",
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
-  "lore_recipe_sha256": "2baa7c0eae11d292260778b400907a989a326217dfec08c14b35dfad22c86c0a",
+  "lore_recipe_sha256": "9b1cb8da76705bda32035dd95db7572e9517f6891cb8b5f1e7d8577dc988f2b6",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
   "lore_author_sha256": "5834c6c3732bd252a7c5263c72f8ea0e1c2c2b28eb18be7b96cc547ec897d7f1",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
@@ -32,7 +32,7 @@
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "7547353f84e21bf0fde8ba1ba199eedf4efae31be61bf9f7d9e4e598039439de",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "ae9a2c577f94e46b4b036d14c381385fd4df9d7bfe7498a866e8010630aae2ad",
+  "runtime_sha256": "b790f2b4452d6d1588a699c067e3bb98c14d5a50cc2f68a426525e1dbe97da8a",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
