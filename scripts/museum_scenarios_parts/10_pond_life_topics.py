@@ -972,7 +972,9 @@ def _ferry_trips(window):
     pos += re.search(landed, back).end()
     if len(re.findall(r'set_out left_ashore=\{[^}]*' + kid + r'=hull_full', window)) > 1:
         return 'left the same child at the berth for the same full hull more than once (no errand to set out for)'
-    if len(re.findall(r'\[family\][^\n]*uuid=' + a + r' [^\n]* carry lift started[^\n]*purpose=RETRIEVE', window)) > 1:
+    # In the evening she takes both up to bring them home; the way is over the water, so she sets them down again and does not repeat it.
+    lifted = re.findall(r'\[family\][^\n]*uuid=' + a + r' [^\n]* carry pickup [^\n]*purpose=RETRIEVE child=(\S+)', window)
+    if len(lifted) > len(set(lifted)):
         return 'carried a child home more than once'
     if re.search(r'child separation lost=true', window[left.end():pos]):
         return 'a child was lost while it was told to wait or fetched'

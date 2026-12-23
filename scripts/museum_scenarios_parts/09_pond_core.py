@@ -1089,9 +1089,9 @@ _severance_scene('hat_sever_sulk', '超载断亲：赌气哼走',
                  'sulk', '冷淡·哼走', _COLD, _SULK_KID, 'DRIVE_COLD', 'sulk', child2_traits=_SIB_COLD, step_in=False)
 
 pond('hat_load_warning', '载重警戒：谨慎亲油卸人，大胆亲油照划', '载重警戒：谨慎亲油卸人，大胆亲油照划',
-     '两位亲油带着同样的孩子坐在帽船里漂着，孩子越长越大，约半分钟时两只帽船都明显往下沉、多晃。左边聪明谨慎的亲油觉得太重了，划回岸边让全家下来，再出航只带载得下的孩子，留在岸上的那个她会回头叮嘱它等着；'
+     '两位亲油带着同样的孩子坐在帽船里漂着，孩子越长越大，约半分钟时两只帽船都明显往下沉、多晃。左边聪明谨慎的亲油觉得太重了，划回岸边让全家下来，在岸上歇一阵后再出航，只带载得下的孩子，留在岸上的那个她会回头叮嘱它等着；'
      '右边愚钝、大胆又疼孩子的亲油没读出危险，照常划着，再等下去可能翻船',
-     '约 1 分钟看完两家的不同；右边那家要不要翻船约等到 3 分半',
+     '约 1 分钟时左边那家已上岸，约 2 分钟时再出航；右边那家要不要翻船约等到 3 分半',
      [*_overload_family('hat_load_warning', 'early', -4, False, '智90·谨慎', intelligence=90, boldness=30, attachment=30, friendliness=70),
       *_overload_family('hat_load_warning', 'rash', 4, False, '智10·大胆依恋', intelligence=10, boldness=85, attachment=85, friendliness=50)],
      vantage=(-6, 6, -110), late=[f'execute as {sel("early")} on vehicle run tag @s add seat_reload',
