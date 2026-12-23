@@ -798,6 +798,9 @@ public final class Conscience {
     /** A secret-brood confession has risen high enough to take the body away from ordinary wants (see ConscienceGoal). */
     public boolean confessionUrgent() { return guiltPressure >= 1f; }
 
+    /** A secret brood still to be confessed weighs on it, from the first tick: no time to show off a badge. */
+    public boolean confessionPending() { return guiltPressure > 0; }
+
     /** An open secret-brood response is ready for ConscienceGoal to start now: ordinary social/daily routines yield. */
     public boolean broodResponseUrgent() {
         return confessionUrgent() || ConscienceGoal.broodResponseReady(pet);

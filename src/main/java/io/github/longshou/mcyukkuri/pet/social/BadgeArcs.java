@@ -116,8 +116,8 @@ public final class BadgeArcs {
         if (o == s || !o.isAlive() || !s.isAlive() || o.level() != level || s.level() != level) return "invalid_pair";
         if (!o.outing().permitsPerformance(arc.optionalPerformance()) || !s.outing().permitsPerformance(arc.optionalPerformance()))
             return "outing_lead";
-        if (!usable(o) || !WildEvents.available(o)) return "observer_unavailable";
-        if (!subjectReady(s, arc == Arc.BEG_BITE)) return "subject_unavailable";
+        if (!usable(o) || !WildEvents.available(o) || o.pet().conscience().confessionPending()) return "observer_unavailable";
+        if (!subjectReady(s, arc == Arc.BEG_BITE) || s.pet().conscience().confessionPending()) return "subject_unavailable";
         if (!WildEventData.get(level).opportunitySlot(s.getUUID())) return "subject_in_scene";
         if (o.distanceToSqr(s) > 144 || !Senses.sees(o, s)) return "not_in_sight";
         switch (arc) {
