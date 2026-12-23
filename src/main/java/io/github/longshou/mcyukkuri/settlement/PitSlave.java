@@ -182,7 +182,7 @@ public final class PitSlave {
                 if (inPit(entity.blockPosition())) return false;
                 var target = offer.desire().target() instanceof BlockPos pos && cells.contains(pos) ? pos : returnCell();
                 mode = intent; phase = Phase.RETURN; destination = target; walk.stop();
-                bestReturnDistSq = target.distSqr(entity.blockPosition());
+                bestReturnDistSq = entity.distanceToSqr(Vec3.atBottomCenterOf(target));
                 GameplayLog.limited(entity, "settlement", "pit_return", 600, "pit slave return start pit={} distance={} cause=outside_pit nutrition={}", () -> new Object[]{
                         target, String.format("%.1f", Math.sqrt(bestReturnDistSq)), entity.life().nutrition()});
                 return true;
