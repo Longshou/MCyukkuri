@@ -980,7 +980,7 @@ def elopement_result(log, sid, prior_returns):
                 draw_tick, n, chance, roll, bond, trust = map(float, draw.groups())
                 if draw_tick - met_tick < 80:
                     return 'The pair must spend the tryst together before deciding'
-                if prior_returns and 'pressure=100.0 neglect=85 attachment=5 obedience=0 selfControl=5 ' not in line:
+                if prior_returns and 'pressure=100.0 neglect=100 attachment=0 obedience=0 selfControl=0 ' not in line:
                     return 'The eligible opportunity must show the neglected pet’s staged values'
                 pull = .8775 * min(1, max(0, (bond-trust)/30)) if n >= 2 else 0
                 if n != returns or not math.isclose(chance, pull*pull*(3-2*pull)):
@@ -1699,12 +1699,14 @@ for sid, title, description, traits, child_pos in (
                                            r'advancement=unauthorized_found', r'advancement=lie_exposed']),
                      forbid=[r'disqualified cause=|pending expired'] if hide else [r'disqualified cause=(babies|pregnancy|confession)'])
         if hide:
-            # The owner watches until the child has eaten its apple (75 to 95), then walks off: from there on she strolls about with her
-            # child like any mother, also past the end of the screen.
-            smoke['commands'] = sorted([*smoke['commands'], *(step for t in range(150, ticks - 10, 10) for step in (
+            # The owner watches until the child has eaten its apple (75 to 95) or she has turned the meal down, then walks off: from there
+            # on she strolls about with her child like any mother, also past the end of the screen.
+            leave = 'if entity @a[name=MuseumOperator,distance=..32] run yukkuri scenario tool_operator leave'
+            smoke['commands'] = sorted([*smoke['commands'], *(step for t in range(100, ticks - 10, 10) for step in (
                 (t, f'execute store result score #hide_fed museum run data get entity {sel("child")} YukkuriLife.Nutrition'),
-                (t + 1, 'execute if score #hide_fed museum matches 90..96 if entity @a[name=MuseumOperator,distance=..32] '
-                        'run yukkuri scenario tool_operator leave')))], key=lambda command: command[0])
+                (t + 1, f'execute if score #hide_fed museum matches 90..96 {leave}'),
+                (t + 2, f'execute if data entity {sel("pet")} YukkuriFamily.CareDecisions.Entries[{{Need:"FEED",Accepted:0b}}] {leave}')))],
+                key=lambda command: command[0])
         else:
             smoke['verify'] = arc_exchange
             # Keep the mock owner watching the mother as she steps back to deny the child (as a real watcher does).

@@ -305,7 +305,7 @@ class ElopementScenes(unittest.TestCase):
             f'[rules] uuid={p} t=150 dim=x breach rule=no_leaving_yard watched=false owner=player',
             f'[rules] uuid={p} t=170 dim=x tryst met partner={w} petAt=(9, 0, 0) wildAt=(10, 0, 0)',
             f'[rules] uuid={p} t=250 dim=x departure opportunity partner={w} visits={visits} chance={chance} '
-            'roll=0.2 pressure=100.0 neglect=85 attachment=5 obedience=0 selfControl=5 bond=20 ownerTrust=0']) + '\n'
+            'roll=0.2 pressure=100.0 neglect=100 attachment=0 obedience=0 selfControl=0 bond=20 ownerTrust=0']) + '\n'
 
     def test_first_tryst_needs_a_real_return(self):
         p, w = (_uuid_text('elope', role) for role in ('pet', 'wild'))
