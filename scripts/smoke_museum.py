@@ -2,7 +2,7 @@
 """Run museum scene smoke expectations and fate checks on a headless server.
 
 Usage:
-    <py> scripts/smoke_museum.py [--worktree PATH] [--repeat N] [--compare] [--layout] [--seed N] [--jfr] [--strict] [--no-wait] [--slots N] [SCENE...]
+    <py> scripts/smoke_museum.py [--worktree PATH] [--as-played] [--repeat N] [--compare] [--layout] [--seed N] [--jfr] [--strict] [--no-wait] [--slots N] [SCENE...]
 
 Self-check only, never playtest acceptance. Reuses the installed CI runtime (no Gradle); `--worktree` compiles Java
 into an isolated mod with hardlinked resources and a 2-hour class cache (`.local/smoke/mod-cache/`). Queues behind
@@ -14,7 +14,9 @@ own expectations as the PATH tier (`smoke_tiers.py`), reruns a scene that failed
 (FLAKY) or two failures (at most 3 runs; not with `--repeat`), labels what still fails `MAIN-FLAKY(p/n)` (the flake ledger
 shows main failing the same way), `KNOWN(<id>)` or `NEW` from `scripts/smoke_known.json` (only NEW fails the exit code
 unless `--strict`), appends every run to `.local/smoke/flake-ledger.jsonl` (`smoke_flakes.py`), and writes `--repeat` /
-`--baseline` / `--compare` summaries under main `.local/smoke/{results,baseline}/`. `--layout` checks spawn support,
+`--baseline` / `--compare` summaries under main `.local/smoke/{results,baseline}/`. `--as-played` runs a scene the way a
+visitor gets it from the menu: one creative player stands at the scene's view point the whole time and the scene's own
+``smoke['commands']`` stay out; it prints when every expected beat came, never reruns and stays out of the flake ledger. `--layout` checks spawn support,
 collision and field bounds on the generated world (`*.layout.json`).
 """
 import argparse
@@ -392,7 +394,37 @@ def lost_lines(window):
     return lost
 
 
-def run_scene(st, scene, builder, run_index, seed, pool, jfr=False):
+# The visitor is the mock player of the hand scenes, whom the scenes' own selectors know by this name.
+VISITOR = 'MuseumOperator'
+VISITOR_UUID = '2d4c7192-2a6d-4da4-9f94-c82721b9de87'
+
+
+def enter_visitor(st, scene, builder):
+    """Put the visitor where the menu puts whoever picks the scene: at its view point, looking along it, in creative mode."""
+    server.run_cmd(st, 'yukkuri scenario tool_operator leave')
+    server.run_cmd(st, f'execute as @e[tag=mcyv,limit=1] run function {builder.NS}:view/{scene.id}')
+    server.run_cmd(st, 'execute at @e[tag=mcyv,limit=1] run yukkuri scenario tool_operator enter')
+    server.run_cmd(st, 'execute at @e[tag=mcyv,limit=1] positioned ~ ~1.62 ~ run summon minecraft:marker ^ ^ ^8 {Tags:["mcyv_aim"]}')
+    server.run_cmd(st, 'yukkuri scenario tool_operator look @e[tag=mcyv_aim,limit=1]')
+    server.run_cmd(st, 'kill @e[tag=mcyv_aim]')
+    server.run_cmd(st, f'gamemode creative @a[name={VISITOR},distance=0..]')
+
+
+def beats(smoke, window, released):
+    """One (seconds after the release or None, expectation) per expected pattern of an as-played run: when it first came."""
+    found = []
+    for expectation in smoke['expect']:
+        hit = smoke_expect.match(expectation, window)
+        at = None
+        if hit is not None:
+            line_end = window.find('\n', hit.end())
+            ticks = re.findall(r'(?<=[ \]])t=(\d+)\b', window[max(0, hit.start() - 4000):line_end])
+            at = round((int(ticks[-1]) - released) / 20, 1) if ticks else -1
+        found.append((at, str(expectation)))
+    return found
+
+
+def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=False):
     """Run one scene on the server and return a future of its result: the checks of the finished window read only the copied
     log, so they run on ``pool`` (one worker, so output stays in scene order) while the next scene's setup uses the server."""
     server.run_cmd(st, 'schedule clear mcylab:observe/loop')
@@ -407,14 +439,19 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False):
     offset = server.log_offset(st)
     # The run's seed before the scene's own actors exist, inside this run's window so its log names its seed.
     server.run_cmd(st, f'yukkuri status seed {seed}')
-    # Execute as the virtual observer so the scene's own view sets its exact position/yaw/pitch in the same tick.
-    server.run_cmd(st, f'execute as @e[tag=mcyv,limit=1] run function mcylab:start/{scene.id}')
-    if 'commands' in scene.smoke:
-        server.run_cmd(st, f'function mcylab:smoke/{scene.id}/start')
+    if as_played:
+        enter_visitor(st, scene, builder)
+        server.run_cmd(st, f'execute as @a[name={VISITOR},distance=0..,limit=1] run function mcylab:start/{scene.id}')
+        released = int(re.search(r'\d+', server.run_cmd(st, 'time query gametime'))[0]) + hold_ticks(builder)
+    else:
+        # Execute as the virtual observer so the scene's own view sets its exact position/yaw/pitch in the same tick.
+        server.run_cmd(st, f'execute as @e[tag=mcyv,limit=1] run function mcylab:start/{scene.id}')
+        if 'commands' in scene.smoke:
+            server.run_cmd(st, f'function mcylab:smoke/{scene.id}/start')
     x, z = scene.anchor
     elapsed = 0
     reload_problems = []
-    if 'reload' in scene.smoke:
+    if 'reload' in scene.smoke and not as_played:
         elapsed, selector = scene.smoke['reload']
         elapsed += hold_ticks(builder)  # smoke times count from the scene start, which holds its mobs first
         server.sprint(st, elapsed)
@@ -484,6 +521,14 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False):
         problems += gated_problems(reports, gating_checks)
         checks = {item['check']: item['verdict'] for report in reports if report.get('scene') == scene.id
                   for item in report['summary']}
+        came = beats(scene.smoke, window, released) if as_played else []
+        for at, expectation in came:
+            print(f'BEAT {scene.id}: {"never" if at is None else f"{at:.1f} s"} {expectation}', flush=True)
+        if as_played:
+            met = {}
+            for category in re.findall(rf'\]: \[([\w-]+)\][^\n]*{VISITOR_UUID}', window):
+                met[category] = met.get(category, 0) + 1
+            print(f'VISITOR {scene.id}: ' + (' '.join(f'{key}={count}' for key, count in met.items()) or 'nobody took notice'), flush=True)
         tick_stats = next((r.get('tick_stats') for r in reports if r.get('scene') == scene.id and r.get('tick_stats')), None)
         lost = lost_lines(window)
         for _, text, tier in problems:
@@ -499,6 +544,7 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False):
                   + f' LOST={sum(lost.values())}' + extra, flush=True)
         return dict(scene=scene.id, index=run_index, log=str(log), passed=not problems,
                     seed=seed, rerun=rerun, observations=str(observations_dir / 'checks.json'), checks=checks, lost_lines=lost,
+                    **({'beats': came, 'visitor': met} if as_played else {}),
                     **({'tick_stats': tick_stats} if tick_stats is not None else {}),
                     reasons=list(dict.fromkeys(reason for reason, _, _ in problems)), problems=[text for _, text, _ in problems],
                     failures=[list(problem) for problem in problems])
@@ -839,7 +885,7 @@ def session(source, compile_tree, builder, scenes, args, label, stop=None, rerun
                 return [check_layout(st, builder, scene) for scene in scenes]
             with ThreadPoolExecutor(max_workers=1) as pool:
                 results = run_scenes(scenes, args.seed, rerun, stop,
-                                     lambda scene, index, seed: run_scene(st, scene, builder, index, seed, pool, args.jfr))
+                                     lambda scene, index, seed: run_scene(st, scene, builder, index, seed, pool, args.jfr, args.as_played))
             return results
         finally:
             server.stop(st)
@@ -886,13 +932,14 @@ def print_table(table, title):
         print(f'  FLAKY: {flaky}; MAIN-FLAKY: {main_flaky}; Known failures: {known} scene(s); NEW failures: {new} scene(s)', flush=True)
 
 
-def record_runs(source, commit, dirty, repeat, table, results, aborted=None):
+def record_runs(source, commit, dirty, repeat, table, results, aborted=None, ledger=True):
     RESULTS.mkdir(parents=True, exist_ok=True)
     record = RESULTS / f'{commit}-{time.strftime("%Y%m%d-%H%M%S")}-{secrets.token_hex(3)}.json'
     record.write_text(json.dumps(dict(commit=commit, dirty=dirty, source=str(source), checker=fate.CHECKER, repeat=repeat,
                                       scenes=table, runs=results, aborted=None if aborted is None else str(aborted)), indent=2, ensure_ascii=False), encoding='utf-8')
     print(f'Results written to {record}', flush=True)
-    smoke_flakes.append(smoke_flakes.rows_from_runs(results, commit, source, record, dirty), dedupe=True)
+    if ledger:
+        smoke_flakes.append(smoke_flakes.rows_from_runs(results, commit, source, record, dirty), dedupe=True)
 
 
 @contextmanager
@@ -1029,6 +1076,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worktree', type=Path, help='Compile this worktree into an isolated mod (no Gradle)')
     parser.add_argument('--layout', action='store_true', help='Check the generated world of every scene (default: all scenes) instead of the smoke expectations')
+    parser.add_argument('--as-played', action='store_true',
+                        help="Start each scene as the menu does, with a visitor at its view point and without the smoke's own commands")
     parser.add_argument('--jfr', action='store_true', help='Record a JFR profile per scene (adds ~2-3 s per scene; reports server hot methods)')
     parser.add_argument('--repeat', type=int, help='Run every scene N times in one server session without automatic reruns')
     parser.add_argument('--baseline', action='store_true',
@@ -1041,13 +1090,14 @@ def main():
     parser.add_argument('--slots', type=int, help=f'Machine-wide limit of smoke/capture servers (default {slots.SLOTS}, overridable with {slots.ENVIRONMENT})')
     parser.add_argument('scenes', nargs='*', help='Scene IDs (default: all scenes with smoke metadata)')
     args = parser.parse_args()
-    rerun = args.repeat is None
-    if rerun:
+    rerun = args.repeat is None and not args.as_played
+    if args.repeat is None:
         args.repeat = 1
     if (args.repeat < 1 or args.slots is not None and args.slots < 1
-            or args.layout and (args.repeat > 1 or args.baseline or args.compare) or args.baseline and args.compare):
+            or args.layout and (args.repeat > 1 or args.baseline or args.compare) or args.baseline and args.compare
+            or args.as_played and (args.layout or args.baseline or args.compare)):
         parser.error('--repeat and --slots are at least 1; --layout takes no --repeat, --baseline or --compare; '
-                     '--baseline excludes --compare')
+                     '--baseline excludes --compare; --as-played takes none of the three')
     source = server.ROOT if args.worktree is None else args.worktree.resolve(strict=True)
     if args.baseline:
         commit = args.base_commit or git(source, 'merge-base', 'HEAD', 'origin/main')
@@ -1091,7 +1141,7 @@ def main():
         for entry_id in smoke_known.fixed(ledger, sid, row['passed'] == row['runs'], row['checks']):
             print(f'FIXED?({entry_id}) {sid}: passed without this known failure; delete the entry if it stays fixed',
                   flush=True)
-    record_runs(source, commit, dirty, args.repeat, table, results, aborted)
+    record_runs(source, commit, dirty, args.repeat, table, results, aborted, ledger=not args.as_played)
     if aborted is not None:
         raise aborted
     comparison_ok = compare(source, args, table) if args.compare else True

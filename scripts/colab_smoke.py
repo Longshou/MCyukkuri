@@ -2,7 +2,7 @@
 """Run headless museum smoke on the shared warm Google Colab pool.
 
 Usage:
-    <py> scripts/colab_smoke.py [--worktree PATH] [--machine auto|highmem|t4|l4] [--repeat N] [--layout] [--seed N] [--jfr] [SCENE...]
+    <py> scripts/colab_smoke.py [--worktree PATH] [--machine auto|highmem|t4|l4] [--as-played] [--repeat N] [--layout] [--seed N] [--jfr] [SCENE...]
 
 Ships the committed revision of a worktree via a small git bundle (refusing dirty worktrees), reuses a warm Colab VM
 via `scripts/colab_pool.py` (`auto` is `highmem` ~0.26 CU/hr and never takes a GPU slot; `--machine l4|t4` still works), runs `scripts/smoke_museum.py` in an isolated git worktree on the VM (reusing VM-side
@@ -50,7 +50,7 @@ def validate_scenes_locally(source, scene_ids, layout):
         raise ValueError('No smoke expectations for: ' + ', '.join(sorted(unknown)))
 
 
-def judge_returned(out_dir, run_info, rerun):
+def judge_returned(out_dir, run_info, rerun, as_played=False):
     """Judge the returned results here, where the flake ledger lives, then append their runs to it. The VM labelled them
     without the ledger, so a PATH failure it called NEW may be MAIN-FLAKY here. Returns (scene table, exit code) or
     (None, None) when there is no results file or an older VM tree did not record the failure tiers."""
@@ -70,7 +70,7 @@ def judge_returned(out_dir, run_info, rerun):
             shown = ''.join(f' (crash report: {path})' for path in reports)
             print(f'SESSION ABORTED on the VM: {data["aborted"]}{shown}', flush=True)
             rc = rc or 1
-    if runs:
+    if runs and not as_played:
         smoke_flakes.ingest(path, 'colab', run_info['source'])
     return table, rc
 
@@ -79,6 +79,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worktree', type=Path, help='Run this worktree HEAD on Colab (must have no uncommitted changes)')
     parser.add_argument('--layout', action='store_true', help='Check the generated world of every scene instead of smoke expectations')
+    parser.add_argument('--as-played', action='store_true', help='Forwarded to smoke_museum.py: a visitor at the view point, no smoke commands')
     parser.add_argument('--repeat', type=int, help='Run every scene N times in one server session without automatic reruns')
     parser.add_argument('--seed', type=int, help='Session seed forwarded to smoke_museum.py')
     parser.add_argument('--jfr', action='store_true', help='Record a JFR profile per scene')
@@ -87,8 +88,8 @@ def main():
     parser.add_argument('scenes', nargs='*', help='Scene IDs (default: all scenes with smoke metadata)')
     args = parser.parse_args()
 
-    if args.repeat is not None and (args.repeat < 1 or args.layout and args.repeat > 1):
-        parser.error('--repeat must be >= 1; --layout takes no --repeat > 1')
+    if args.repeat is not None and (args.repeat < 1 or args.layout and args.repeat > 1) or args.layout and args.as_played:
+        parser.error('--repeat must be >= 1; --layout takes no --repeat > 1 and no --as-played')
 
     source = pool.require_clean_worktree(args.worktree, purpose='Colab smoke')
     validate_scenes_locally(source, args.scenes, args.layout)
@@ -104,7 +105,8 @@ def main():
         requested_machine=args.machine,
         # No 'repeat' key when unset: a warm pool runner uploaded before the smoke tiers reads job.get('repeat', 1).
         job_payload={
-            'scenes': args.scenes,
+            # The VM's job runner appends these to the smoke command as they are, so an older warm runner takes the flag too.
+            'scenes': [*(['--as-played'] if args.as_played else []), *args.scenes],
             'layout': args.layout,
             'seed': args.seed,
             'jfr': args.jfr,
@@ -121,7 +123,7 @@ def main():
     smoke_rc = int(result_summary['smoke_exit_code']) if result_summary else 1
     timings = run_info['local_timings']
     usage_during = run_info['usage_during']
-    table, local_rc = judge_returned(out_dir, run_info, args.repeat is None)
+    table, local_rc = judge_returned(out_dir, run_info, args.repeat is None and not args.as_played, args.as_played)
     if local_rc is not None:
         smoke_rc = local_rc
 
