@@ -1486,6 +1486,11 @@ public final class YukkuriSocial implements MotorOwner {
     }
     /** A receiver owns its watch, timing, recognition and answer. The sender can walk away before contact. */
     private void tickAnswer(YukkuriEntity peer) {
+        // Greeted while it was walking, it may have come to rest too close for the two bows: it makes room first.
+        if (greeted && !GreetingStance.clear(entity, entity.position(), peer)) {
+            if (GreetingStance.approach(entity, peer, 1.0, 1.5) == SurfaceApproach.Result.BLOCKED) stop();
+            return;
+        }
         SurfaceApproach.halt(entity);
         boolean facing = turnToFace(peer);
         if (!greeted) {
