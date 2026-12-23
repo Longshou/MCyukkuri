@@ -1150,6 +1150,24 @@ def _sailing_family(sid, young):
               for (label, slot, traits), dz in zip(young, (1, -1))]]
 
 
+def _carried_ashore(window, young, parent):
+    """After the young boarded by its own hop: her grip took it and her own set-down put it on the ground, with no other way off her
+    hold in between (not dropped, thrown off or moved)."""
+    child = r'\[body\][^\n]*uuid=' + young + r'\b[^\n]* '
+    mother = r'\[family\][^\n]*uuid=' + parent + r'\b[^\n]* '
+    boarded = re.search(child + r'mount [^\n]*cause=hop_contact', window)
+    if boarded is None:
+        return False
+    window = window[boarded.end():]
+    grip = re.search(mother + r'carry grip [^\n]*uuid=' + young, window)
+    if grip is None:
+        return False
+    window = window[grip.end():]
+    off = re.search(child + r'dismount [^\n]*cause=(\w+)', window)
+    return (off is not None and off[1] == 'release'
+            and re.search(mother + r'carry release target child=' + young + r' placement=ground', window[:off.start()]) is not None)
+
+
 def _kid_sails_family(window):
     sid = 'kid_sails_family'
     bold, timid, parent = (_uuid_text(sid, n) for n in ('bold', 'timid', 'a'))
@@ -1188,21 +1206,23 @@ def _kid_sails_family(window):
     tail = window[start.start():]
     if not re.search(r'\[intent\][^\n]*uuid=' + bold + r'\b[^\n]* start id=come_ashore', tail):
         return 'the convoying young never came ashore after her'
-    if not re.search(r'\[intent\][^\n]*uuid=' + timid + r'\b[^\n]* start id=follow_ashore', tail):
-        return 'the squeezed young never followed her ashore'
+    # Her hull may stop a little too far out for its hop: then she carries it ashore, the other designed way.
+    if (not re.search(r'\[intent\][^\n]*uuid=' + timid + r'\b[^\n]* start id=follow_ashore', tail)
+            and not _carried_ashore(tail, timid, parent)):
+        return 'the squeezed young neither followed her ashore nor was carried ashore by her'
     return None
 
 
 pond('kid_sails_family', '会操帽的子油仍是家里的孩子：并行划自己的帽或挤上亲船', '会操帽的子油仍是家里的孩子：并行划自己的帽或挤上亲船',
      '岸上的亲油带着两只已经初航过、会操帽的子油出航：大胆又不依恋的那只自己放下帽子，划着自己的帽子在亲船旁 3–6 格内跟着；胆小依恋的那只挤上亲船，坐在帽里。'
-     '亲油因饿而返岸时，并行的那只也划回岸上并收帽，挤上船的那只跳上岸。会操帽不等于独立，它们仍由亲油喂养、与她同进同出',
+     '亲油因饿而返岸时，并行的那只也划回岸上并收帽，挤上船的那只跳上岸（帽船停得稍远、它跳不到时由亲油抱上岸放下）。会操帽不等于独立，它们仍由亲油喂养、与她同进同出',
      '约 3–5 分钟（可倍速）',
      [*_sailing_family('kid_sails_family', (('大胆·不依恋', 'bold', dict(boldness=90, attachment=10)), ('胆小·依恋', 'timid', dict(boldness=10, attachment=90)))),
       *_bank_food()],
      vantage=(bank_dx(0) - 2, 1, -90, 18),
      note='初态：亲油在西岸，两只子油已学会操帽（技能 sailing），各戴着夹木棍的帽子，体型 0.20，亲油的帽载得下两只。每只子油按自己的数值选一次（日志 [aquatic] convoy choice choice= convoy= squeeze=）：'
           '大胆的 CONVOY：[aquatic] convoy start mode=convoy → 放帽上帽（[hat] placed owner=子油）→ [aquatic] convoy leash distance= limit=（limit 在 3..6）；胆小的 SQUEEZE：[intent] start id=board_parent。'
-          '第 1800 tick 亲油营养降到 30，岸上有苹果，她返岸：并行的子油 [intent] start id=come_ashore，挤上船的 id=follow_ashore。亲油的 headcount 里并行的子油不记走失。' + _DESIRE_NOTE,
+          '第 1800 tick 亲油营养降到 30，岸上有苹果，她返岸：并行的子油 [intent] start id=come_ashore，挤上船的 id=follow_ashore，或被亲油抱上岸（[family] carry grip → carry release target placement=ground）。亲油的 headcount 里并行的子油不记走失。' + _DESIRE_NOTE,
      reads=[('读大胆子油', f'yukkuri status {sel("bold")} raw'), ('读胆小子油', f'yukkuri status {sel("timid")} raw'),
             ('读亲油', f'yukkuri status {sel("a")} raw'), ('读最近的帽子', f'data get entity {_HAT}')],
      smoke=dict(ticks=5400, commands=[(1800, f'execute as {sel("a")} run yukkuri status set @s needs.nutrition 30')],
