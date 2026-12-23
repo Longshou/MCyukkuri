@@ -527,7 +527,9 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
         reports = smoke_checks.report_log(log, observations_dir, {scene.id: scene.smoke}, seed, rerun, dense=True,
                                           only=scene.id)
         gating_checks = GATING_CHECKS.union(scene.smoke.get('gating_checks', ()))
-        problems += gated_problems(reports, gating_checks)
+        # The visitor is moved onto a pedestal that the scene builds under him: no creature that spawned badly.
+        problems += [problem for problem in gated_problems(reports, gating_checks)
+                     if not (as_played and f'actor={VISITOR_UUID}' in problem[1])]
         checks = {item['check']: item['verdict'] for report in reports if report.get('scene') == scene.id
                   for item in report['summary']}
         came = beats(scene.smoke, window, released, view) if as_played else []

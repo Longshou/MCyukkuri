@@ -79,7 +79,7 @@ add('park_play', 'park', '主人带两只宠物去公园玩蹦床', '主人带�
           for line in _lot_pet('park_play', 'outing_keeper', kind, x, name, boldness=bold, attachment=bond, nutrition=100,
                                energy=(60, 65) if kind == 'reimu' else (93, 100))
           for line in [line.replace('AdultScale:1f,Scale:1f', 'AdultScale:{0}f,Scale:{0}f'.format(1.15 if kind == 'reimu' else .9))]),
-    ], env=DAY, spot='yard', vantage=(*_lot_spot('trampoline', -1, 5), -169, 15),
+    ], env=DAY, spot='yard', vantage=(7, -19, -48, 14),
     reads=[('读灵梦', f'yukkuri status {sel("outing_shy")} raw'), ('读魔理沙', f'yukkuri status {sel("outing_bold")} raw')])
 
 add('park_stray_play', 'park', '流浪油去公园玩', '流浪油去公园玩',
@@ -129,7 +129,7 @@ add('park_recall_play', 'park', '主人天黑召回正在玩的宠物', '主人�
           for line in _lot_pet('park_recall_play', 'outing_keeper', 'marisa', -2, 'recall_bold',
                                boldness=95, attachment=5, nutrition=100, energy=98)),
     ], env=DAY, late=[Retry('time set midnight', sel('recall_bold'), tries=1, first=420)],
-    spot='yard', vantage=(*_lot_spot('trampoline', -1, 5), -169, 15),
+    spot='yard', vantage=(7, -19, -35, 14),
     reads=[('读魔理沙', f'yukkuri status {sel("recall_bold")} raw')])
 
 add('park_slide', 'park', '滑梯：胆大油反复滑，胆小油不上去', '滑梯：胆大油反复滑，胆小油不上去',
@@ -233,7 +233,7 @@ add('park_picnic', 'park', '主人在公园长椅上分苹果', '主人在公园
         _lot_keeper('picnic_keeper', f',YardCrate:{_lot_pos(*_PARK_CRATE)}L,HumanInitialized:1b,NextRestock:2147483647L,CareFood:0'),
         *_lot_pet('park_picnic', 'picnic_keeper', 'marisa', -2, 'picnic_pet', boldness=40, attachment=50, nutrition=40, energy=100),
         street_trial('park_picnic', 'chen', *_lot_spot('street', -6, 0), 'picnic_stray', nutrition=25),
-    ], env=DAY, spot='yard', vantage=(*_lot_spot('picnic', 4, 6), 156, 15),
+    ], env=DAY, spot='yard', vantage=(7, -19, -20, 12),
     reads=[('读货箱存量', f'data get block ~{_PARK_CRATE[0]} ~ ~{_PARK_CRATE[1]} Items'),
            ('读魔理沙', f'yukkuri status {sel("picnic_pet")} raw'),
            ('读流浪橙', f'yukkuri status {sel("picnic_stray")} raw')])
@@ -374,7 +374,7 @@ add(_doll_talk, 'park', '孤单的子油对布偶说话并递出一口', '孤单
         Retry(set_status('talk_reimu', 'needs.nutrition', 55), sel('talk_reimu'), tries=1, first=80),
         Retry(set_status('clever_marisa', 'needs.nutrition', 55), sel('clever_marisa'), tries=1, first=80),
         Retry(set_status('dull_marisa', 'needs.nutrition', 55), sel('dull_marisa'), tries=1, first=80),
-    ], env=DAY, spot='pavilion', vantage=(5, -2, 7, 20),
+    ], env=DAY, spot='pavilion', vantage=(5, -4, 5, 18),
     reads=[('读聪慧灵梦子油', f'yukkuri status {sel("talk_reimu")} raw'),
            ('读聪慧魔理沙子油', f'yukkuri status {sel("clever_marisa")} raw'),
            ('读迟钝魔理沙子油', f'yukkuri status {sel("dull_marisa")} raw')])
