@@ -2194,10 +2194,12 @@ public final class FamilyLife {
     }
 
     /** Her own bedtime: a young she last saw outside its home and cannot see now (a wall, the dark) is still where she saw it;
-     *  she goes to look and gather it by her own memory instead of lying down short of a young (目击原则: remembered, not read). */
+     *  she goes to look and gather it by her own memory instead of lying down short of a young (目击原则: remembered, not read).
+     *  One she saw leave exploring is where it meant to go. */
     private boolean bedtimeGather(UUID id, FamilySearchPolicy.Assessment a) {
         var seen = headcount().memory().entry(id);
-        return entity.life().drowsy() && !a.visible() && a.protectedNear() && seen != null && !seen.observation().home();
+        return entity.life().drowsy() && !a.visible() && a.protectedNear() && seen != null && !seen.observation().home()
+                && !headcount().out(id);
     }
 
     /** While the village moves, a dependent she knows needs carrying (remembered by her own memory, not visible now) is the

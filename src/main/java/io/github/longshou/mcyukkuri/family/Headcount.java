@@ -108,6 +108,9 @@ public final class Headcount {
         return e != null && e.account == Account.OUT && now() - e.leftAt >= outAllowance();
     }
 
+    /** She saw this young go out exploring and still waits for it: no cry since, and it is not overdue. */
+    boolean out(UUID id) { return account(id) == Account.OUT && !outOverdue(id); }
+
     /** Records that this parent saw or heard her child leave exploring, so she waits calmly within her trait-based range. */
     public void sawOut(YukkuriEntity child) {
         if (child == null || !family.adult() || !family.caresFor(child) || !body().life().canRecognize(child)) return;
