@@ -265,6 +265,9 @@ public final class Hop implements Action {
         return heading(body, null, body.position(), seat == null ? target : seat.world(), body.yBodyRot);
     }
 
+    /** The degrees the body still has to turn to face its leg. */
+    private float legError(YukkuriEntity body) { return Mth.wrapDegrees(legBearing(body) - body.yBodyRot); }
+
     /** Timed exits and a passenger's swept clearance depend on the supported turn before springing. */
     private boolean travelTurn(YukkuriEntity body) {
         return runUp == null && wornBrim == null && bank == null && !body.isVehicle()
@@ -417,8 +420,14 @@ public final class Hop implements Action {
         }
         boolean entering = seatHost != null && anchor == null && target == null && !search.stops(seatHost, body).isEmpty();
         if (entering) {
-            var stop = entryFrom(body, from, seatHost.frame(), search.stops(seatHost, body).stream()
-                    .filter(p -> { var at = new SeatTarget(seatHost, p); return at.available(body, arrivalYaw(body, from, at)); }).toList(), delay);
+            var places = search.stops(seatHost, body).stream()
+                    .filter(p -> { var at = new SeatTarget(seatHost, p); return at.available(body, arrivalYaw(body, from, at)); }).toList();
+            // At takeoff the body keeps the place it is turning to. Half turned it may be refused there and admitted at another place,
+            // which refuses it in turn: only a refusal while facing its own place sends it to the next.
+            boolean own = delay == 0 && places.contains(seat.local());
+            var stop = own ? entryFrom(body, from, seatHost.frame(), List.of(seat.local()), delay) : null;
+            if (stop == null && (!own || Math.abs(legError(body)) <= Face.FACE_ARRIVED))
+                stop = entryFrom(body, from, seatHost.frame(), places, delay);
             if (stop == null) return new Flight(Feasibility.of(Reason.TOO_FAR, 0, "no_reachable_brim"), null, null);
             candidate = new SeatTarget(seatHost, stop);
             to = candidate.world();
@@ -599,7 +608,7 @@ public final class Hop implements Action {
         }
         if (remaining > 1) return new Running(takeoff - ++crouch, TravelMode.CONSUMED);
         // Host drift and a partial supported turn can leave a different bearing at the takeoff marker.
-        error = Mth.wrapDegrees(legBearing(body) - body.yBodyRot);
+        error = legError(body);
         if (blend) {
             if (Math.abs(error) > HopHeading.launchAllowance(plannedAir, rate))
                 return new Running(Math.abs(error), TravelMode.CONSUMED);
@@ -635,7 +644,11 @@ public final class Hop implements Action {
             }
             // A supported turn can change the sole height. Solve from the position it actually left behind.
             var launch = solve(body, 0);
-            if (!launch.ready().ok()) return Outcome.of(launch.ready().reason(), launch.ready().shortfall(), launch.ready().detail());
+            if (!launch.ready().ok()) {
+                // The leg was admitted facing it, so a refusal counts once the body has turned the rest of the way.
+                if (travelTurn(body) && turn(body, legBearing(body), Face.FACE_ARRIVED) instanceof Running turning) return turning;
+                return Outcome.of(launch.ready().reason(), launch.ready().shortfall(), launch.ready().detail());
+            }
             seat = launch.seat();
             float bearing = legBearing(body);
             boolean blend = travelTurn(body);
