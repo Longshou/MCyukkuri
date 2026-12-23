@@ -2237,7 +2237,7 @@ public final class YukkuriLife {
             case WINTER_FOOD -> { if (!entity.wintering().tickMeal()) stopGoal(); }
             case HOME -> {
                 if (entity.isPassenger()) { stopGoal(); homeWait = 0; return; }
-                boolean passing = entity.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering();
+                boolean passing = entity.getNavigation() instanceof YukkuriGroundNavigation g && g.passing();
                 if (overflowSpot != null) {
                     var care = FamilyNest.care(entity);
                     var spotCell = BlockPos.containing(overflowSpot);
@@ -2308,9 +2308,9 @@ public final class YukkuriLife {
                     }
                     // Awake arrival ends the trip, even while rain continues above the roof.
                     else { task = Task.NONE; targetBlock = null; planWait = 0; }
-                } else if (pursuitTicks > 60 && SurfaceApproach.lastResult(entity, bedCentre) == SurfaceApproach.Result.BLOCKED
+                } else if (pursuitTicks > 60 && !passing && SurfaceApproach.lastResult(entity, bedCentre) == SurfaceApproach.Result.BLOCKED
                         && !seat.atSeat(bedCentre) && !reachable(targetBlock, false)) {
-                    seat.giveUp(targetBlock, bedCentre, "blocked");
+                    if (shared) seat.giveUp(targetBlock, bedCentre, "blocked");
                     stopGoal();
                 }
             }
@@ -2395,10 +2395,9 @@ public final class YukkuriLife {
                 if (temperature.hasTemporarySleepSite() && !temperature.canSleepAtRefuge()) { stopGoal(); break; }
                 if(level().isRainingAt(entity.blockPosition())){doses.clearDrugSleep();stopGoal();homeWait=0;break;}
                 entity.getNavigation().stop(); sleepTicks++;
-                if (sleepTicks == 1) {
-                    FamilyNest.lieDown(entity);
-                    entity.speak("sleep");
-                }
+                if (sleepTicks == 1) entity.speak("sleep");
+                // It can still be sliding to rest as it falls asleep, or be pushed later.
+                if (sleepTicks % 5 == 1) FamilyNest.lieDown(entity);
                 entity.keepsake().onSleepTick(sleepTicks, wakeAt > 0);
                 boolean drugged = drugSleep() > 0;
                 if(drugged){doses.tickDrugSleep();sleepTicks=Math.min(sleepTicks,600);}

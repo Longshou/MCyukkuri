@@ -172,7 +172,7 @@ public final class FamilyNest {
         var c=care(e);
         return c!=null?c.reseat(e,fit):e.habitat().shelter().reseat(e,fit);
     }
-    /** One that falls asleep in the hollow of its shared bed, off its own place, has its place there from now on. */
+    /** One asleep in the hollow of its shared bed, off its own place, has its place there from now on. */
     public static void lieDown(YukkuriEntity e){
         var bed=e.life().homeStand();
         if(bed!=null&&shared(e,bed)&&bedOccupancy(e,bed)==Occupancy.INSIDE_SUPPORTED&&!atPlace(e,bed))reseat(e,bed,NestLayout.Fit.HERE);
