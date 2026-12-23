@@ -158,7 +158,7 @@ class CatalogReloadTests(ServerCase):
             'class Scenario:\n'
             '    def __init__(self, sid, field, title):\n'
             '        self.id, self.field, self.title = sid, field, title\n'
-            '        self.give, self.hands_on = (), True\n'
+            '        self.give, self.hands_on, self.steps = (), True, []\n'
             '        self.number = NUMBERS["numbers"][sid]\n'
             '        self.label = f"{self.number} {self.title}"\n'
             'S = []\n'

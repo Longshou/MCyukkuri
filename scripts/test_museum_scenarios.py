@@ -3,7 +3,7 @@ import json
 import re
 import unittest
 
-from museum_scenarios import BY_ID, FEET, S, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _reunion_once, _stopped_by_her_count, _uuid_text, _verify_carrion, _verify_tease_nip, _verify_tease_swat, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
+from museum_scenarios import BY_ID, FEET, S, STEPS, _bank_pickup_retries, _carried_boarding, _held_pressure, _rain_motion_faults, _reimu_release_verify, _repeat_heat, _reunion_once, _stopped_by_her_count, _uuid_text, _verify_carrion, _verify_tease_nip, _verify_tease_swat, bank_dx, current_drift, elopement_result, sel, uid, uuid_nbt
 from museum_scenarios import _contest_apple, _contest_facing, _contest_impact_ticks, _puff_bout
 from smoke_fate import fates
 
@@ -13,6 +13,13 @@ OTHER_PARENT = '22222222-2222-2222-2222-222222222222'
 CHILD = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
 OTHER_CHILD = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
 PICKUP = f'[family] reimu #1 uuid={PARENT} t=1 carry pickup hold=mouth purpose=RETRIEVE child={CHILD}\n'
+
+
+class Steps(unittest.TestCase):
+    def test_every_step_list_names_a_scene_and_says_something(self):
+        self.assertLessEqual(set(STEPS), {scene.id for scene in S})
+        for scene, steps in STEPS.items():
+            self.assertTrue(steps and all(step.strip() for step in steps), scene)
 
 
 class ContestApple(unittest.TestCase):

@@ -62,7 +62,7 @@ REVIEW_BASE=f'http://127.0.0.1:{REVIEW_PORT}'
 
 def catalog_sources(scripts_dir=None):
     base = Path(scripts_dir) if scripts_dir is not None else ROOT / 'scripts'
-    paths = [base / name for name in ('museum_dsl.py', 'museum_fields.py', 'museum_scenarios.py', 'museum_scene_numbers.json')]
+    paths = [base / name for name in ('museum_dsl.py', 'museum_fields.py', 'museum_scenarios.py', 'museum_scene_numbers.json', 'museum_steps.json')]
     parts_dir = base / 'museum_scenarios_parts'
     if parts_dir.is_dir():
         paths.extend(sorted(parts_dir.glob('*.py')))

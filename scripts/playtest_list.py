@@ -571,6 +571,9 @@ def menu_payload(since=None, until=None):
     current = todo_items((ROOT / 'docs/TODO.md').read_text(encoding='utf-8'))
     fresh_texts = {text for _, text in build(since, until)['items']} if since else set()
     items = menu(current, fresh_texts, *load_museum())
+    for row in items:  # what to do there says more than the short hint
+        if (scene := scene_named(row['scenes'][0]['id'])).steps:
+            row['watch'] = scene.menu_text
     records = review_verdicts.latest(ROOT/'.local/reports/verdicts.jsonl')
     verdicts = {row['scenes'][0]['id']: record for row in items
                 if (record := resolve_verdict(row['scenes'][0]['id'], records, until))}
@@ -629,7 +632,7 @@ def main():
         import museum_scenarios  # registers the scenes on each field
         from museum_fields import FIELDS, GROUPS
         groups = [dict(title=title, fields=[
-            dict(id=f.id, title=f.title, scenes=[dict(id=s.id, label=s.label, tag=s.tag, watch=s.watch) for s in f.scenarios])
+            dict(id=f.id, title=f.title, scenes=[dict(id=s.id, label=s.label, tag=s.tag, watch=s.menu_text) for s in f.scenarios])
             for f in FIELDS if f.group == group]) for group, title in GROUPS]
         a.scenes_json.parent.mkdir(parents=True, exist_ok=True)
         a.scenes_json.write_text(json.dumps(dict(format=1, groups=groups), ensure_ascii=False) + '\n', encoding='utf-8')

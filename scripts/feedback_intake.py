@@ -3,8 +3,8 @@
     python scripts/feedback_intake.py [--session <id or prefix>]
 
 Copies the session JSON, the session's stdout/stderr logs and (when this is the latest session) the game's `latest.log` /
-`debug.log`; originals stay untouched. Scenes the user opened are found from the chat heading the museum prints on every
-scene start (`【<number> <title>】看点：`; logs from before the numbers carry the bare title). A scene's window runs from
+`debug.log`; originals stay untouched. Scenes the user opened are found from the chat line the museum prints on every
+scene start (`正在准备场景：<number> <title>`; logs from before the numbers carry the bare title). A scene's window runs from
 its start to the next scene start (or the log end), so scenes running side by side in different fields share windows; read
 the lines with that in mind.
 Writes `summary.md` beside the copies and prints it.
@@ -29,7 +29,7 @@ GAME_LOGS = ROOT / '.local/experimental-map/museum/logs'
 SERVER = 'MCYukkuri/]: '
 CLIP = 230
 PER_KIND = 5
-START = re.compile(r'\[CHAT\] 【(.+?)】看点：')
+START = re.compile(r'\[CHAT\] 正在准备场景：(.+)$')
 STAMP = re.compile(r'^\[(\d\d):(\d\d):(\d\d)\]')
 KINDS = [  # (label, pattern on server lines)
     ('死亡', r'\[body\] .* death settled'),
@@ -172,7 +172,7 @@ def main():
     out = [f'# 试玩反馈入档：会话 {sid}', '',
            f'- 运行版本：commit {cfg.get("commit", "版本待核实")}，CI run {cfg.get("run", "未知")}',
            f'- 开始 {start:%Y-%m-%d %H:%M:%S}，日志末行 {end:%Y-%m-%d %H:%M:%S}（时长约 {int((end - start).total_seconds() // 60)} 分钟）',
-           f'- 副本：{dest}', f'- 打开过的场景启动 {len(opens)} 次（按聊天标题 `【…】看点：` 识别）']
+           f'- 副本：{dest}', f'- 打开过的场景启动 {len(opens)} 次（按聊天行 `正在准备场景：…` 识别）']
     out += [f'- 注意：{n}' for n in notes]
     out.append('')
     out += observation_summary(trace_log, dest, {s.id: s.smoke or {} for s in by_title.values()})

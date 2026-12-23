@@ -45,8 +45,9 @@ public final class MuseumMenuHandler {
             return;
         }
         String path = switch (request.action()) {
-            case JUMP_SCENE -> jump(target);
-            case RERUN_SCENE -> jump(player.getPersistentData().getString(SCENE));
+            case JUMP_SCENE -> scene("jump/", target);
+            case RERUN_SCENE -> scene("jump/", player.getPersistentData().getString(SCENE));
+            case SAY_STEPS -> scene("steps/", player.getPersistentData().getString(SCENE));
             case RUN_UTIL -> UTIL.contains(target) ? target : CLEAR.matcher(target).matches() ? "menu/" + target : null;
             case RUN_EXTRA -> EXTRA.contains(target) ? target : null;
             case READ_STATE -> throw new IllegalStateException();
@@ -61,8 +62,8 @@ public final class MuseumMenuHandler {
         server.getCommands().performPrefixedCommand(source, "function " + id(path));
     }
 
-    private static String jump(String scene) {
-        return ID.matcher(scene).matches() ? "jump/" + scene : null;
+    private static String scene(String folder, String scene) {
+        return ID.matcher(scene).matches() ? folder + scene : null;
     }
 
     private static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath("mcylab", path); }

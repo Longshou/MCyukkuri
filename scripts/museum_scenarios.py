@@ -27,6 +27,8 @@ from smoke_expect import AnyOf  # noqa: E402,F401  (for the scene parts: one exp
 # keeps its number when other scenes are added, removed or the deck is reordered (a removed scene keeps its line and its
 # number is not given to another one). Field codes are fixed there too, one per field.
 NUMBERS = json.loads((Path(__file__).with_name('museum_scene_numbers.json')).read_text(encoding='utf-8'))
+# Scene id -> what the player does there, one entry per step ("动作 → 会看到什么"), for every scene that needs the player's own hand.
+STEPS = json.loads((Path(__file__).with_name('museum_steps.json')).read_text(encoding='utf-8'))
 
 # Landed and fed, with newborn care finished. Hopping is not learned (a landed newborn can hop: ChildhoodLife.canJump); the
 # crawled flag only gates walking practice and lessons, so it decides no seat.
@@ -60,6 +62,7 @@ class Scenario:
         self.watch, self.wait, self.retry, self.asks, self.note = watch, wait, retry, asks, note
         # Set from HANDS_ON once every scenario exists (below): the player must act to see the scene even without an item.
         self.hands_on = False
+        self.steps = [f'{i}. {step}' for i, step in enumerate(STEPS.get(sid, ()), 1)]
         self.lines, self.give, self.env = surface_demo_lines(sid,lines), list(give), env or {}
         # settings that need the individuals to stand on the ground (a conception, a boat, a landing-dependent survey) run two seconds after the start hold is released;
         # `at_spawn` is only for commands that need no grounded body (a home works on a just-summoned one)
@@ -101,12 +104,28 @@ class Scenario:
     def tag(self):
         return PENDING if self.note.startswith(PENDING) else ('待验证' if self.note.startswith('待验证') else '')
 
+    @property
+    def menu_text(self):
+        """What the menu shows of the scene: the steps where the player has to act, else what there is to see."""
+        return '\n'.join(self.steps) or self.watch
+
+    def intro(self):
+        """Commands of ``steps/<id>``: first whether the player has to act; then the steps, one line each, or what there is to see."""
+        if self.steps:
+            lines = [(f'【{self.label}】这个场景要你自己动手，照着做：', 'gold'), *((step, 'aqua') for step in self.steps),
+                     (f'忘了步骤：按 M，在「实用」点「再说一遍怎么玩」。没反应：{self.retry}。', 'yellow')]
+        else:
+            # Until every hand scene has its steps, one that hands the player an item or is listed in HANDS_ON does not claim to run by itself.
+            lines = ([(f'【{self.label}】自己会演，站着看就行。时间：{self.wait}。', 'gold'), (f'看点：{self.watch}', 'aqua'),
+                      (f'没反应：{self.retry}。', 'yellow')] if watch_only(self) else
+                     [(f'【{self.label}】看点：{self.watch}', 'aqua'), (f'预计：{self.wait}。没反应：{self.retry}。', 'yellow')])
+            if self.note:
+                lines.append((f'注意：{self.note}', 'red'))
+        return ['tellraw @s ' + _text(text, color) for text, color in lines]
+
     def body(self):
-        """Commands of ``scn/<id>``: heading, the scenario itself, items for the player."""
-        head = [say(f'【{self.label}】看点：{self.watch}', 'aqua'), say(f'预计：{self.wait}。没反应：{self.retry}。', 'yellow')]
-        if self.note:
-            head.append(say(f'注意：{self.note}', 'red'))
-        return head + self.lines + [f'give @s {g}' for g in self.give]
+        """Commands of ``scn/<id>``: the scenario itself, items for the player."""
+        return self.lines + [f'give @s {g}' for g in self.give]
 
 
 def surface_demo_lines(sid, lines):
@@ -199,7 +218,7 @@ shared_body pred_noon_shade
 assert HANDS_ON <= {s.id for s in S}, HANDS_ON - {s.id for s in S}
 assert not any(s.give for s in S if s.id in HANDS_ON), 'an item already keeps the scene in the in-game playtest'
 for _scene in S:
-    _scene.hands_on = _scene.id in HANDS_ON
+    _scene.hands_on = _scene.id in HANDS_ON or bool(_scene.steps)
 del _scene
 
 

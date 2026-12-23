@@ -24,6 +24,7 @@
   "viewer.mcyukkuri.scenes.empty": "No scenes in this field yet.",
   "viewer.mcyukkuri.util.no_scene": "No scene selected",
   "viewer.mcyukkuri.util.current": "Current scene · %s",
+  "viewer.mcyukkuri.util.steps": "Tell me again what to do",
   "viewer.mcyukkuri.util.rerun": "Restart with new actors",
   "viewer.mcyukkuri.util.clear_field": "Clear %s",
   "viewer.mcyukkuri.util.next_field": "Choose next field",

@@ -37,7 +37,7 @@ final class ViewerScreen extends Screen {
     private static final int LINE = 12, BUTTON = 18, PITCH = 20, PAD = 8;
     private static final int PANEL = 520, BAR_WIDTH = 4;
     private static final int TODO = 0, SCENES = 1, UTIL = 2, CLIPS = 3;
-    private static final int SCENE_ROW = 2 * PITCH;
+    private static final int SCENE_ROW = 2 * PITCH, SCENE_TIP = 320;
     private static int tab, familyIndex;
 
     private final ViewerTodo todo = ViewerTodo.read();
@@ -52,6 +52,7 @@ final class ViewerScreen extends Screen {
     private List<String> forms;
     private List<FormattedCharSequence> summary;
     private List<Slot> slots = List.of();
+    private final Map<Button, Component> sceneTips = new HashMap<>();
     private int left, right, listTop, listBottom, contentHeight;
     private int scroll, listScroll, listContent;
     private float yaw = 18, pitch = 12, zoom = 1;
@@ -65,7 +66,7 @@ final class ViewerScreen extends Screen {
     /** One header (field title) or one card of the 待看 grid; {@code y} is measured from the top of the list content. */
     private record Slot(String header, ViewerTodo.Item item, ViewerTodo.Scene scene, int column, int y) {}
 
-    /** Compact 待看 card: status chip, scene number and title; the 看点 shows as the tooltip on hover or focus. */
+    /** Compact 待看 card: status chip, scene number and title; the steps or the 看点 show as the tooltip on hover. */
     private static final class TodoCard extends Button {
         private final ViewerTodo.Item item;
         private final String label;
@@ -74,9 +75,6 @@ final class ViewerScreen extends Screen {
             super(x, y, width, BUTTON, Component.literal(label), b -> jump.run(), DEFAULT_NARRATION);
             this.item = item;
             this.label = label;
-            var tip = Component.literal(label);
-            if (!item.watch().isEmpty()) tip.append("\n").append(item.watch());
-            setTooltip(Tooltip.create(tip));
         }
 
         @Override protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
@@ -224,6 +222,7 @@ final class ViewerScreen extends Screen {
     private void refresh() {
         clearFocus();
         clearWidgets();
+        sceneTips.clear();
         buildTabs();
         switch (tab) {
             case TODO -> buildTodoRows();
@@ -265,7 +264,7 @@ final class ViewerScreen extends Screen {
             var card = new TodoCard(left + PAD + slot.column() * (cardWidth + gap), y, cardWidth, slot.item(),
                     scene == null ? slot.item().title() : scene.label(), () -> { if (scene != null) dispatch(Action.JUMP_SCENE, scene.id()); });
             card.active = scene != null;
-            addRenderableWidget(card);
+            sceneTips.put(addRenderableWidget(card), sceneTip(Component.literal(card.label), slot.item().watch()));
         }
     }
 
@@ -288,7 +287,7 @@ final class ViewerScreen extends Screen {
             for (var field : group.fields()) {
                 int next = index++;
                 if (graphics == null && museumVisible(y, BUTTON)) {
-                    var button = museumButton(Component.literal(field.title()), x, y, w, () -> selectField(next), null);
+                    var button = museumButton(Component.literal(field.title()), x, y, w, () -> selectField(next));
                     button.active = next != fieldIndex;
                 }
                 y += PITCH;
@@ -302,8 +301,8 @@ final class ViewerScreen extends Screen {
             var label = Component.literal(scene.label());
             if (!scene.tag().isEmpty()) label.append(" · " + scene.tag());
             if (graphics == null && museumVisible(y, BUTTON))
-                museumButton(label, x, y, w, () -> dispatch(Action.JUMP_SCENE, scene.id()), Component.literal(scene.watch()));
-            museumText(graphics, Component.literal(scene.watch()), x + 2, y + PITCH, w - 4);
+                sceneTips.put(museumButton(label, x, y, w, () -> dispatch(Action.JUMP_SCENE, scene.id())), sceneTip(label, scene.watch()));
+            museumText(graphics, Component.literal(scene.watch().replace('\n', ' ')), x + 2, y + PITCH, w - 4);
             y += SCENE_ROW;
         }
     }
@@ -322,26 +321,32 @@ final class ViewerScreen extends Screen {
         var active = activeField.flatMap(field -> field.scenes().stream().filter(scene -> scene.id().equals(activeScene.scene())).findFirst());
         var label = active.map(scene -> scene.label() + " · " + activeField.orElseThrow().title()).orElse(activeScene.scene());
         boolean chooseField = activeField.isEmpty() && !fields.isEmpty();
-        museumHeight = LINE + (chooseField && cols == 2 ? 2 : 1) * PITCH + Math.ceilDiv(3, cols) * PITCH
+        museumHeight = LINE + (chooseField && cols == 2 ? 3 : 2) * PITCH + Math.ceilDiv(3, cols) * PITCH
                 + UTILITIES.stream().mapToInt(group -> PAD + LINE + Math.ceilDiv(group.keys().size(), cols) * PITCH).sum();
         scroll = Mth.clamp(scroll, 0, Math.max(0, museumHeight - (listBottom - museumTop)));
         int y = museumTop - scroll;
         museumText(graphics, label.isEmpty() ? tr("util.no_scene") : tr("util.current", label), x, y, width);
         y += LINE;
         if (graphics == null && museumVisible(y, BUTTON)) {
-            museumButton(tr("util.rerun"), x, y, cell - 4, () -> dispatch(Action.RERUN_SCENE, ""), null)
+            var steps = museumButton(tr("util.steps"), x, y, width - 4, () -> dispatch(Action.SAY_STEPS, ""));
+            steps.active = !activeScene.scene().isEmpty();
+            active.ifPresent(scene -> sceneTips.put(steps, sceneTip(Component.literal(scene.label()), scene.watch())));
+        }
+        y += PITCH;
+        if (graphics == null && museumVisible(y, BUTTON)) {
+            museumButton(tr("util.rerun"), x, y, cell - 4, () -> dispatch(Action.RERUN_SCENE, ""))
                     .active = !activeScene.scene().isEmpty();
             if (!fields.isEmpty()) {
                 var field = activeField.orElse(fields.get(fieldIndex));
                 museumButton(tr("util.clear_field", field.title()), x + cell, y, cell - 4,
-                        () -> dispatch(Action.RUN_UTIL, "field/" + field.id() + "/clear"), null);
+                        () -> dispatch(Action.RUN_UTIL, "field/" + field.id() + "/clear"));
             }
         }
         if (chooseField) {
             int fieldY = y + (cols == 2 ? PITCH : 0);
             if (graphics == null && museumVisible(fieldY, BUTTON))
                 museumButton(tr("util.next_field"), x + (cols == 2 ? 0 : 2 * cell), fieldY,
-                        cell - 4, () -> selectField((fieldIndex + 1) % fields.size()), null);
+                        cell - 4, () -> selectField((fieldIndex + 1) % fields.size()));
             y = fieldY;
         }
         y += PITCH;
@@ -359,17 +364,28 @@ final class ViewerScreen extends Screen {
             int buttonY = y + i / cols * PITCH;
             if (graphics == null && museumVisible(buttonY, BUTTON))
                 museumButton(tr("util." + key.replace('/', '.')), x + i % cols * cell, buttonY, cell - 4,
-                        () -> dispatch(action, key), null);
+                        () -> dispatch(action, key));
         }
         return y + Math.ceilDiv(keys.size(), cols) * PITCH;
     }
 
-    private Button museumButton(Component label, int x, int y, int width, Runnable action, Component tooltip) {
+    private Button museumButton(Component label, int x, int y, int width, Runnable action) {
         var shortLabel = GuiKit.ellipsize(font, label, width - 8);
         var button = Button.builder(shortLabel, b -> action.run()).bounds(x, y, width, BUTTON);
-        if (tooltip != null) button.tooltip(Tooltip.create(Component.empty().append(label).append("\n").append(tooltip)));
-        else if (shortLabel != label) button.tooltip(Tooltip.create(label));
+        if (shortLabel != label) button.tooltip(Tooltip.create(label));
         return addRenderableWidget(button.build(GuiKit.ActionButton::new));
+    }
+
+    private static Component sceneTip(Component label, String text) {
+        return text.isEmpty() ? label : Component.empty().append(label).append("\n").append(text);
+    }
+
+    /** A vanilla tooltip is a narrow column; a list of steps needs the width to stay on the screen. */
+    @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
+        super.render(graphics, mouseX, mouseY, partial);
+        sceneTips.forEach((widget, tip) -> {
+            if (widget.isHovered()) setTooltipForNextRenderPass(font.split(tip, Math.min(SCENE_TIP, width - 4 * PAD)));
+        });
     }
 
     private boolean museumVisible(int y, int size) { return y >= museumTop && y + size <= listBottom; }

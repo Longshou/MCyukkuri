@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public record MuseumMenuPayload(Action action, String target) implements CustomPacketPayload {
-    public enum Action { JUMP_SCENE, RERUN_SCENE, RUN_UTIL, RUN_EXTRA, READ_STATE }
+    public enum Action { JUMP_SCENE, RERUN_SCENE, SAY_STEPS, RUN_UTIL, RUN_EXTRA, READ_STATE }
 
     private static final Type<MuseumMenuPayload> TYPE = new Type<>(MCYukkuri.id("museum_menu"));
     private static final StreamCodec<RegistryFriendlyByteBuf, MuseumMenuPayload> CODEC = StreamCodec.of(

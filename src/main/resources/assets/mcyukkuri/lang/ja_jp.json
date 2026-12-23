@@ -24,6 +24,7 @@
   "viewer.mcyukkuri.scenes.empty": "このエリアにシーンはまだありません。",
   "viewer.mcyukkuri.util.no_scene": "シーン未選択",
   "viewer.mcyukkuri.util.current": "現在のシーン · %s",
+  "viewer.mcyukkuri.util.steps": "遊び方をもう一度",
   "viewer.mcyukkuri.util.rerun": "個体を変えて再開",
   "viewer.mcyukkuri.util.clear_field": "%s をリセット",
   "viewer.mcyukkuri.util.next_field": "エリアを切り替え",

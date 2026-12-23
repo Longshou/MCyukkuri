@@ -24,6 +24,7 @@
   "viewer.mcyukkuri.scenes.empty": "这个场地暂时没有场景。",
   "viewer.mcyukkuri.util.no_scene": "未选择场景",
   "viewer.mcyukkuri.util.current": "当前场景 · %s",
+  "viewer.mcyukkuri.util.steps": "再说一遍怎么玩",
   "viewer.mcyukkuri.util.rerun": "重开（随机个体）",
   "viewer.mcyukkuri.util.clear_field": "清空 %s",
   "viewer.mcyukkuri.util.next_field": "切换场地",

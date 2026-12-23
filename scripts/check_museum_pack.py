@@ -478,11 +478,11 @@ def check_menu(texts, findings):
             findings.append(f'menu: function {name} missing')
 
     for s in museum.museum_scenarios.S:
-        expected = (f'jump/{s.id}', f'jump/{s.id}_go', f'jump/field_{s.field}', f'start/{s.id}', f'scn/{s.id}', f'view/{s.id}')
+        expected = (f'jump/{s.id}', f'jump/{s.id}_go', f'jump/field_{s.field}', f'start/{s.id}', f'scn/{s.id}', f'view/{s.id}', f'steps/{s.id}')
         for name in expected:
             if name not in texts:
                 findings.append(f'scenario {s.id}: function {name} missing')
-        jump, setup, dispatcher, start, _, view = [texts.get(name, []) for name in expected]
+        jump, setup, dispatcher, start, _, view, _ = [texts.get(name, []) for name in expected]
         if (not any('forceload add' in line for line in jump)
                 or not any(f'schedule function mcylab:{expected[2]} 1t' in line for line in jump)
                 or any('tp ' in line or ':go/' in line for line in jump)
@@ -491,6 +491,7 @@ def check_menu(texts, findings):
                 or 'forceload remove ' not in (dispatcher[-1] if dispatcher else '')
                 or setup[-2:] != [f'yukkuri museum menu_seed {s.id} {s.field}', f'function mcylab:start/{s.id}']
                 or start[-1:] != [f'function mcylab:view/{s.id}']
+                or f'function mcylab:steps/{s.id}' not in start
                 or not any(f'function mcylab:scn/{s.id}' in line for line in start)):
             findings.append(f'scenario {s.id}: jump must load, seed, start, view and release')
         position = re.match(r'execute positioned (\S+) (\S+) (\S+).* run tp @s ~ ~ ~ ', view[0]) if view else None

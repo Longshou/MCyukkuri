@@ -390,10 +390,12 @@ def build_pack(world):
                                        if nxt else [f'execute positioned {ax}.0 {FEET} {az}.0 if entity {retry.guard} run function {NS}:{base}_try']))
             fn(f'scn/{s.id}_late', late_lines)
         fn(f'scn/{s.id}', body)
+        fn(f'steps/{s.id}', s.intro())
         clear_fn = f'field/{f.id}/clear_{s.sub}' if s.sub else f'field/{f.id}/clear'
         start = start_guards + [
             'tellraw @s ' + _text(f'正在准备场景：{s.label}', 'aqua'),
             f'function {NS}:{clear_fn}',
+            f'function {NS}:view/{s.id}',  # Bring the player first: what the scene says goes to whoever is near it.
         ] + env_commands(s.env)
         start.append(f'execute positioned {ax}.0 {FEET} {az}.0 run function {NS}:scn/{s.id}')
         # Start hold: the mobs just summoned wait (NoAI, still falling and landing) while the player arrives and reads 3-2-1; the release
@@ -436,7 +438,7 @@ def build_pack(world):
         if len(s.vantage) > 4:  # An authored indoor floor lies below the naturally highest surface.
             place = f'{ax + vdx + .5} {FEET + s.vantage[4]} {az + vdz + .5}'
         fn(f'view/{s.id}', [f'execute positioned {place} run tp @s ~ ~ ~ {yaw} {pitch}'])
-        start.append(f'function {NS}:view/{s.id}')
+        start += [f'function {NS}:steps/{s.id}', f'function {NS}:view/{s.id}']
         fn(f'start/{s.id}', start)
         for i, (caption, command) in enumerate(s.reads):
             # Manual /function diagnostics keep the original anchor and executing player.
@@ -617,7 +619,8 @@ def inputs_sha256():
     """Hash of everything that decides what the generated world looks like."""
     h = hashlib.sha256()
     assets = ROOT / 'src/main/resources/assets/mcyukkuri'
-    files = (sorted(HERE.glob('museum_*.py')) + [Path(__file__).resolve(), HERE / 'museum_scene_numbers.json', ROOT / 'src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java',
+    files = (sorted([*HERE.glob('museum_*.py'), *HERE.glob('museum_scenarios_parts/*.py')])
+             + [Path(__file__).resolve(), HERE / 'museum_scene_numbers.json', HERE / 'museum_steps.json', ROOT / 'src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriAction.java',
                                                   ROOT / 'src/main/resources/assets/mcyukkuri/dialogue/catalog.json']
              + sorted((assets / 'yukkuri').glob('*.json')) + sorted((assets / 'yukkuri_presentation').glob('*.json'))
              + list(BY_ID['village'].structure_files))
