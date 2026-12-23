@@ -277,14 +277,14 @@ public final class ThreatReaction {
                 fright(best, false, startle, y.expedition().alarm());
                 GameplayLog.event(y, "threat", "alarm threat #{} vigilant={} d={}",
                         best.getId(), watching, String.format(Locale.ROOT, "%.2f", d));
-                if (!response.homeTactic(best) && !y.grief().consider(best) && !y.cannibalism().guarding()) {
+                if (!response.homeTactic(best) && !y.grief().consider(best) && !y.cannibalism().holdsGroundFrom(best)) {
                     if (startle) startleBeforeFlight(best, d, now);
                     else fleeFromPredator(best);
                 }
                 warnKin(best, false);
             } else if (d <= 4 || hunting) {
                 y.expedition().alarm();
-                if (!response.homeTactic(best) && !y.grief().consider(best) && !y.cannibalism().guarding()) fleeFromPredator(best);
+                if (!response.homeTactic(best) && !y.grief().consider(best) && !y.cannibalism().holdsGroundFrom(best)) fleeFromPredator(best);
             }
         }
     }
@@ -579,7 +579,7 @@ public final class ThreatReaction {
         // A body struck still by a death in its sight (the bereaved shock, deep bonds only: YukkuriEntity#bereave) grieves first and
         // only then turns to the danger by its numbers (P2); a blow on it still answers through the struck stance.
         if (s == null || !Reactions.free(y) || s.human() && y.isLeashed() || y.grief().protecting()
-                || y.cannibalism().guarding()
+                || y.cannibalism().holdsGroundFrom(s.live())
                 || y.groupInteraction().defense().active() || y.myon().fighting() || y.isPanicking()
                 || y.bereaving()
                 || y.family().carry().shelteredFrom(s) || y.level().getGameTime() < cooldownUntil) return false;
@@ -593,7 +593,7 @@ public final class ThreatReaction {
         // A death seen mid-flight stops the flight for the shock too (P2, see wants); the flight starts again after it.
         var s = evidence();
         return stage != Stage.NONE && Reactions.free(y) && !y.bereaving() && !(s != null && s.human() && y.isLeashed()) && !y.grief().protecting()
-            && !y.cannibalism().guarding()
+            && !y.cannibalism().holdsGroundFrom(s == null ? null : s.live())
             && !y.groupInteraction().defense().active() && !y.myon().fighting()
             && !y.isPanicking() && !y.family().carry().shelteredFrom(s); }
     void start() {
@@ -615,7 +615,7 @@ public final class ThreatReaction {
         if (fix == null) y.family().carry().startFlight("threat", null);
         else y.grief().protectOrFlee("threat", fix);
         notice(evidence());
-        if (stage == Stage.RETREAT && danger != null && !y.grief().protecting() && !y.cannibalism().guarding()) y.mind().feeling().fledFrom(danger);
+        if (stage == Stage.RETREAT && danger != null && !y.grief().protecting() && !y.cannibalism().holdsGroundFrom(danger)) y.mind().feeling().fledFrom(danger);
     }
     private void notice(Fix fix) {
         var s = fix == null ? null : fix.live();

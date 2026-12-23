@@ -116,9 +116,40 @@ public final class FlightPlanner {
     }
 
     /** A dry retreat route that keeps clear of {@code danger} and ends at least {@code clear} blocks away from it,
-     *  so a short dead-end against a nearby wall does not outscore a longer open exit along the enclosure. */
+     *  so a short dead-end against a nearby wall does not outscore a longer open exit along the enclosure.
+     *  Used for fixed smell sources: when boxed in so no straight-line-clear ray reaches {@code clear}, falls back
+     *  to a safe walkable path curving around the smell to reach at least {@code clear} blocks away. */
     public Path retreatClear(Vec3 danger, double clear, double reach) {
-        return fan(danger, reach, away(danger), null, null, FlightCourse.CLEAR_FAN, clear);
+        var direct = fan(danger, reach, away(danger), null, null, FlightCourse.CLEAR_FAN, clear);
+        return direct != null ? direct : clearAround(danger, clear, reach);
+    }
+
+    private static final int AROUND_CANDIDATES = 12;
+
+    /** Second pass for fixed smells when walls box in the body against the side facing away from the smell: picks the shortest safe path reaching {@code clear} blocks from {@code danger}. */
+    private Path clearAround(Vec3 danger, double clear, double reach) {
+        double clearSq = clear * clear;
+        double reachSq = reach * reach;
+        var origin = body.blockPosition();
+        int span = (int) Math.ceil(reach);
+        var stands = new ArrayList<Vec3>();
+        for (int dx = -span; dx <= span; dx++)
+            for (int dz = -span; dz <= span; dz++) {
+                double d2 = dx * dx + dz * dz;
+                if (d2 < 4 || d2 > reachSq) continue;
+                var candidate = new Vec3(origin.getX() + .5 + dx, body.getY(), origin.getZ() + .5 + dz);
+                if (candidate.distanceToSqr(danger) < clearSq) continue;
+                var floor = SurfaceApproach.retreatFloor(body, candidate);
+                if (floor != null && floor.distanceToSqr(danger) >= clearSq) stands.add(floor);
+            }
+        stands.sort(Comparator.comparingDouble(p -> p.distanceToSqr(body.position())));
+        for (int i = 0; i < Math.min(AROUND_CANDIDATES, stands.size()); i++) {
+            var path = body.getNavigation().createPath(BlockPos.containing(stands.get(i)), 0);
+            if (path == null || !path.canReach()) continue;
+            if (Vec3.atBottomCenterOf(path.getTarget()).distanceToSqr(danger) < clearSq) continue;
+            if (SurfaceApproach.safeRetreatPath(body, path, null)) return path;
+        }
+        return null;
     }
 
     /** Cells of cover (vegetation high enough to hide the body's own size: {@link PreyEyes#hides}) the body tries for a hiding place. */

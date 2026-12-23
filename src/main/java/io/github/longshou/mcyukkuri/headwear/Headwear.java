@@ -673,13 +673,13 @@ public final class Headwear implements MotorOwner {
     /** Answering a contempt this body saw done to itself: its own performance and change of regard, no walking. */
     private final class ScornedExecutor extends DriveGoal {
         ScornedExecutor() { super(entity); setFlags(EnumSet.of(Flag.LOOK)); }
-        @Override protected boolean eligible() { return witnessed != null && entity.isAlive() && !entity.inert(); }
+        @Override protected boolean eligible() { return witnessed != null && entity.isAlive() && !entity.inert() && entity.life().mealTicks() == 0; }
         @Override protected List<Desire> wants() {
             var seen = witnessed;
             if (seen == null) return List.of();
             return List.of(Desire.offer("contempt", "answer", seen.observer().getUUID(),
-                    DriveWeights.of("contempt", "answer", 50), entity.distanceToSqr(seen.observer()),
-                    seen.act().grotesque() ? Tier.URGENT : Tier.ORDINARY,
+                    DriveWeights.of("contempt", "answer", 50), 0,
+                    Tier.URGENT,
                     () -> List.of(entity.blockPosition(), seen.observer().blockPosition()), () -> seen.act().kind() + " seen from " + seen.observer().getUUID()));
         }
         @Override public boolean stillValid() { return false; }

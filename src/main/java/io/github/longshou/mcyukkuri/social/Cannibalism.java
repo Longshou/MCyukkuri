@@ -627,6 +627,27 @@ public final class Cannibalism extends DriveGoal {
         var want = guardOffer();
         return want != null && want.intentId().equals(GUARD);
     }
+    /** Whether a dangerous predator approaching a kin corpse this body is actively mourning is met by standing ground (by its own guard numbers) rather than bolting on sight. */
+    public boolean holdsByMournedCorpse(LivingEntity danger) {
+        if (danger == null || !danger.isAlive() || !isDangerousEater(danger) || active() || guardCooldown > 0
+                || !free() || !entity.family().adult() || !eligibleForGuard(danger, true, false)
+                || entity.body().healthRatio() <= .2f || entity.life().energy() < 10
+                || !entity.mind().feeling().mourning()) return false;
+        var corpse = level().getEntitiesOfClass(RemainsEntity.class, entity.getBoundingBox().inflate(6, 2, 6),
+                        r -> r.isAlive() && relatedBody(r) && danger.distanceToSqr(r) <= 64 && Senses.sees(entity, r)).stream()
+                .min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+        if (corpse == null) return false;
+        var data = corpse.data();
+        if (!data.hasUUID("Identity")) return false;
+        return switch (entity.mind().feeling().griefStageFor(data.getUUID("Identity"))) {
+            case ONSET, PEAK, EASING -> guardDrive(danger, corpse, true).willing();
+            case NONE, FADING -> false;
+        };
+    }
+    /** Whether guarding (running, ready to start on a perceived cue, or holding ground beside a mourned kin corpse) holds off ordinary sight-flight from {@code threat}. */
+    public boolean holdsGroundFrom(@Nullable Entity threat) {
+        return guarding() || wouldGuard() || (threat instanceof LivingEntity living && holdsByMournedCorpse(living));
+    }
     @Nullable private Desire guardOffer() {
         var s = seen;
         if (s == null || entity.level().getGameTime() > s.until() || !s.eater().isAlive() || !s.corpse().isAlive()
@@ -701,7 +722,12 @@ public final class Cannibalism extends DriveGoal {
         if (turnedDown != null) GameplayLog.limited(entity, "cannibal", "carrion.turned_down", 200, "carrion refused body={} then={}", () -> new Object[]{
                     turnedDown.getUUID(), out ? "avoid" : "stay"});
         if (!out) {
-            if (turnedDown != null) Performances.play(entity, "sad.stench_refused", Facts.of("stench"));
+            Performances.play(entity, "sad.stench_refused", Facts.of("stench"));
+            Vec3 awayDir = entity.position().subtract(smell.at()).multiply(1, 0, 1);
+            if (awayDir.lengthSqr() > 1e-6) {
+                Vec3 lookAt = entity.position().add(awayDir.normalize().scale(2));
+                entity.getLookControl().setLookAt(lookAt.x, entity.getEyeY(), lookAt.z, 30, 30);
+            }
             smellWait = turnedDown != null ? SMELL_WAIT : NO_ROUTE_WAIT;
             return false;
         }
@@ -1233,7 +1259,8 @@ public final class Cannibalism extends DriveGoal {
             Vec3 across = goal.subtract(entity.position());
             if (across.horizontalDistanceSqr() > 1e-6) {
                 Vec3 side = new Vec3(-across.z, 0, across.x).normalize().scale(blocked / 8 % 2 == 0 ? 1.5 : -1.5);
-                goal = goal.add(side);
+                Vec3 flank = goal.add(side);
+                if (guardTravel.admits(entity, flank)) goal = flank;
             }
         }
         if (!fix.perceived() && distance <= reach) { guardTravel.stop(); return; }

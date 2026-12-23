@@ -623,11 +623,11 @@ for _cp_label, _cp_partner_slot, _cp_mate_slot, _cp_pred_slot, _cp_x, _cp_z, _cp
               sel(_cp_mate_slot), tries=1, first=140)]
     _cp_allow.append(dict(kind='death', who=f'uuid={_uuid_text("carrion_predator", _cp_partner_slot)} ', match=r'core hurt \(status\)',
                           why='partner core is hurt on purpose so survivors witness a fresh death before the predator scavenges'))
-    # Real combat risk: if the bold guard strikes a predator and the predator retaliates fatally, that death is real.
+    # Real combat risk: if the bold guard strikes a predator and the predator retaliates fatally (direct blow or violent wound leak), that death is real.
     if _cp_label == 'bold':
         _cp_allow.append(dict(kind='death', who=f'uuid={_uuid_text("carrion_predator", _cp_mate_slot)} ',
-                              match=r'cause=(?:mob|predator)',
-                              why='bold mate may be killed in real predator retaliation after striking to guard its mate remains'))
+                              match=r'(?:cause=(?:mob|predator)|internal=leak category=violent)',
+                              why='bold mate may be killed in real predator retaliation (direct blow or violent wound leak) after striking to guard its mate remains'))
 
 add('carrion_predator', 'body', '异类食尸护尸：捕食种啃食遗体时的三档护尸反应', '异类食尸护尸：捕食种啃食遗体时的三档护尸反应',
     '开场三栏伴侣新死留下遗体，随后饿捕食种蕾米莉亚前来啃食（触发共享 CARRION_ATTEMPT）：'

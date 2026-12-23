@@ -717,7 +717,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public PlayLife playLife(){return playLife;}
     public void frightenFrom(YukkuriEntity threat) {
         if(level().isClientSide||!isAlive()||life.isSleeping()||status.reactions().threat().holdingStance())return;
-        if(grief.protecting())return;
+        if(grief.protecting()||cannibalism.holdsGroundFrom(threat))return;
         // Carried by its parent, held still for her lift, or lying low with its young or beside its hiding parent (ParentCarry): a
         // fright pulse does not make it bolt (it cannot, or it would give them away); a blow still does.
         if(family.carry().lyingLow()||ParentCarry.bracingForPickup(this)||ParentCarry.carriedByParent(this))return;

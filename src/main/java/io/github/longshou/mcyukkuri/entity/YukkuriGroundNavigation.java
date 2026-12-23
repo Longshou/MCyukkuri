@@ -696,8 +696,18 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** True while an encounter is open on this body: it owns the face (a beat of its own shows) until it ends. */
     public boolean encountering() { return encounter != null; }
 
-    /** Forwards the arbiter's actual published face so an active encounter logs the face its beat showed. */
-    public void observeFace(String shown) { if (encounter != null) encounter.observeFace((YukkuriEntity) mob, shown); }
+    /** Forwards the arbiter's actual published face so an active encounter (or an impatience beat finishing its lead-in after end) logs the settled face. */
+    public void observeFace(String shown, boolean bridging) {
+        if (encounter != null) encounter.observeFace((YukkuriEntity) mob, shown, bridging);
+        if (pendingImpatience != null && (!bridging || mob.level().getGameTime() - pendingImpatience.at() >= Encounter.BEAT_WAIT)) {
+            var beat = pendingImpatience;
+            pendingImpatience = null;
+            Encounter.logImpatience((YukkuriEntity) mob, beat, shown);
+        }
+    }
+
+    private Encounter.ImpatienceBeat pendingImpatience;
+    void keepImpatience(Encounter.ImpatienceBeat beat) { pendingImpatience = beat; }
 
     /** An encounter beat of this body waits for its face, so the arbiter shows a new beat's face at once. */
     public boolean beatPending() { return encounter != null && encounter.beatPending((YukkuriEntity) mob); }

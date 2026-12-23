@@ -221,7 +221,7 @@ public final class PresentationArbiter {
         e.status().sneeze().observeFace(shown);
         e.waterDistress().observePresentation(e.getAnimationId(), e.getAnimationStartTick(), shown);
         e.offering().observePresentation(e.getAnimationId(), shown);
-        if (e.getNavigation() instanceof YukkuriGroundNavigation nav) nav.observeFace(shown);
+        if (e.getNavigation() instanceof YukkuriGroundNavigation nav) nav.observeFace(shown, bridging);
         for (var beat = noted.peek(); beat != null && (!bridging || now - beat.at() >= BEAT_WAIT); beat = noted.peek()) {
             noted.poll();
             GameplayLog.event(e, "choreo", "beat={} face={} line={}", beat.name(), shown, beat.line());
