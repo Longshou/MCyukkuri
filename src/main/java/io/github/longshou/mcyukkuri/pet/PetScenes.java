@@ -82,7 +82,8 @@ public final class PetScenes {
     public static void act(YukkuriEntity y, String action, String face, String event, int ticks, Entity look, FaceRules.Tier tier, String style) {
         if (!(y.level() instanceof ServerLevel level) || !y.isAlive()) return;
         if (look != null) y.getLookControl().setLookAt(look, 30, 30);
-        boolean played = action != null && y.playAction(action);
+        // The clip's own cry would hold the face (rule 4) against the face and line this beat brings.
+        boolean played = action != null && y.playAction(action, event == null);
         if (face != null) y.showReaction(face, event == null ? "" : BadgeSocial.reactionLine(y, event, look), tier, look, style);
         long start = y.getAnimationStartTick();
         boolean loops = played && YukkuriAction.byId(action).map(YukkuriAction::loops).orElse(false);

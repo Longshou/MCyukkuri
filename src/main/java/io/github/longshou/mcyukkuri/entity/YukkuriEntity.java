@@ -1029,7 +1029,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     // ==== action and tick ====
     /** One exclusive track: changing action or returning to idle discards every previous pose. */
-    public boolean playAction(String id) {
+    public boolean playAction(String id) { return playAction(id, true); }
+
+    /** As above; {@code voiced} false leaves out the clip's own line, for a beat that brings its line with it. */
+    public boolean playAction(String id, boolean voiced) {
         if (level().isClientSide || !isAlive()) return false;
         var action = YukkuriAction.byId(id);
         if (action.isEmpty()) return false;
@@ -1056,7 +1059,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         navigation.stop();
         setAnimation(next, true);
         sync().animationStart(level().getGameTime() - elapsedRetractionTicks);
-        if (next == YukkuriAction.PUFF) speak("puff");
+        if (next == YukkuriAction.PUFF && voiced) speak("puff");
         return true;
     }
 

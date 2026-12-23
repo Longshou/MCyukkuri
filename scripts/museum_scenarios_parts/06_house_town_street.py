@@ -540,10 +540,9 @@ def _song_hold_verify(window):
 _rule_hold_cmds = _rule_owner(3) + [(100, f'data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100')]
 for _tick in range(120, 3000, 20):
     _rule_hold_cmds.append((_tick, f'data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'))
-    # The owner keeps standing in front of it wherever it has strolled, and it is rested for its next leisure every ten seconds: which
+    # The owner keeps standing in front of it wherever it strolls, and it is rested for its next leisure every ten seconds: which
     # pastime it takes is its own roll (song, exercise or dance), so the song needs several turns to come up.
-    if _tick % 100 == 0:
-        _rule_hold_cmds.append((_tick + 1, f'yukkuri scenario owner_at {_rule_pet} watch'))
+    _rule_hold_cmds.append((_tick + 1, f'yukkuri scenario owner_at {_rule_pet} watch'))
     if _tick % 200 == 0:
         _rule_hold_cmds.append((_tick + 2, f'data modify entity {_rule_pet} YukkuriDailyLife.Cooldown set value 0'))
 _rule_hold_cmds.append((3150, 'yukkuri scenario tool_operator leave'))
@@ -2469,6 +2468,8 @@ add('rump_dance', 'town', '展示臀部：愿意的宠物摇臀舞', '展示臀�
     env=DAY, vantage=(0, 4),
     late=[f'yukkuri scenario bond {sel("rule_pet")} {sel("dance_watch")}'],
     smoke=dict(ticks=700, commands=[*_DANCE_OWNER, *_DANCE_STAY,
+        # The watcher does not stroll off before the first shake has been seen.
+        (14, f'yukkuri scenario hold {sel("dance_watch")} on'), (240, f'yukkuri scenario hold {sel("dance_watch")} off'),
         (140, f'yukkuri scenario care_click {_rule_pet} show_rump'),
         (600, 'yukkuri scenario tool_operator leave')],
         expect=[rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*session reserved kind=DANCE',

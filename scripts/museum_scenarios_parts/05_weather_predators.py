@@ -829,13 +829,17 @@ def _verify_tease_nip(window):
     openings = [_first_hit_is_nip(window, pred) for pred, _ in pairs]
     if all(openings):
         return openings[0]
+    repeated = False
     for pred, prey in pairs:
         err = _first_choice_is(window, pred, 'NIP')
         if err:
             return err
         # `n` counts every landed play hit (a swat or pin between two nips takes the n=2 slot), so a repeat is a second
-        # nip line, not the literal n=2.
-        if len(re.findall(_line('predator', pred, r'play nip n=\d+ prey_health='), window)) < 2:
+        # nip line, not the literal n=2. A lane whose later turn went to a floor-weight move may run out of play budget
+        # first; the cycle must still be seen in one lane.
+        if len(re.findall(_line('predator', pred, r'play nip n=\d+ prey_health='), window)) >= 2:
+            repeated = True
+        elif not re.search(_line('predator', pred, r'play move chosen move=(?!NIP\b)\S+ '), window):
             return f'The light nip never repeated (it must read as a cycle, not one catch): {pred}'
         if not re.search(_line('predator', pred, r'play nip watch begin '), window):
             return f'The light nip never hung back watching its released prey before the next pass: {pred}'
@@ -856,6 +860,8 @@ def _verify_tease_nip(window):
         shown = {face for _, face in _tease_chase_faces(window, pred)}
         if 'open_smile' not in shown or 'biting' in shown:
             return f'The nip chase must show open_smile and avoid biting (saw {sorted(shown)}): {pred}'
+    if not repeated:
+        return 'The light nip never repeated in either lane'
     return _each_lane_resolved_and_fed(window, pairs)
 
 

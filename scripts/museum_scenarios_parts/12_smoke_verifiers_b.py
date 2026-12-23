@@ -853,11 +853,13 @@ def _confiscate_fates(window, trace):
 
 next(s for s in S if s.id == _CONF).smoke = dict(ticks=600, verify=_confiscate_fates, verify_trace=True, commands=[
     (10, 'yukkuri scenario tool_operator enter'),
-    (40, f'yukkuri scenario care_click {sel("conf_proud")} confiscate_badge_own'),
-    (120, f'yukkuri scenario care_click {sel("conf_attached")} confiscate_badge_own'),
-    (200, f'yukkuri scenario care_click {sel("conf_fearful")} confiscate_badge_fearful'),
-    (280, f'yukkuri scenario care_click {sel("conf_stray_bold")} confiscate_badge'),
-    (360, f'yukkuri scenario care_click {sel("conf_stray_timid")} confiscate_badge'),
+    # The timid stray goes first and runs before a pet's territory warning can send it fleeing; the bold one goes last, so no
+    # later confiscation is witnessed before its sulk.
+    (40, f'yukkuri scenario care_click {sel("conf_stray_timid")} confiscate_badge'),
+    (120, f'yukkuri scenario care_click {sel("conf_proud")} confiscate_badge_own'),
+    (200, f'yukkuri scenario care_click {sel("conf_attached")} confiscate_badge_own'),
+    (280, f'yukkuri scenario care_click {sel("conf_fearful")} confiscate_badge_fearful'),
+    (360, f'yukkuri scenario care_click {sel("conf_stray_bold")} confiscate_badge'),
     (440, f'yukkuri scenario care_click {sel("conf_other")} confiscate_badge'),
     (520, 'yukkuri scenario tool_operator leave'),
 ], expect=[
@@ -866,11 +868,11 @@ next(s for s in S if s.id == _CONF).smoke = dict(ticks=600, verify=_confiscate_f
     rf'\[badge\][^\n]*uuid={_uuid_text(_CONF, "conf_fearful")} [^\n]*confiscated by=player [^\n]*reason=owner_removal ',
     rf'\[badge\][^\n]*uuid={_uuid_text(_CONF, "conf_stray_bold")} [^\n]*confiscated by=player [^\n]*reason=void ',
     rf'\[badge\][^\n]*uuid={_uuid_text(_CONF, "conf_stray_timid")} [^\n]*confiscated by=player [^\n]*reason=void ',
-    rf'\[scenario\][^\n]*action=confiscate_badge target={_uuid_text(_CONF, "conf_proud")} inv_tokens=1 visible=NONE effective=SILVER rank=NONE ',
-    rf'\[scenario\][^\n]*action=confiscate_badge target={_uuid_text(_CONF, "conf_attached")} inv_tokens=2 visible=NONE effective=BRONZE rank=NONE ',
-    rf'\[scenario\][^\n]*action=confiscate_badge target={_uuid_text(_CONF, "conf_fearful")} inv_tokens=3 visible=NONE effective=BRONZE rank=NONE ',
-    rf'\[scenario\][^\n]*action=confiscate_badge target={_uuid_text(_CONF, "conf_stray_bold")} inv_tokens=4 visible=NONE effective=NONE rank=NONE ',
-    rf'\[scenario\][^\n]*action=confiscate_badge target={_uuid_text(_CONF, "conf_stray_timid")} inv_tokens=5 visible=NONE effective=NONE rank=NONE ',
+    rf'\[scenario\][^\n]*action=confiscate_badge target={_uuid_text(_CONF, "conf_proud")} inv_tokens=2 visible=NONE effective=SILVER rank=NONE ',
+    rf'\[scenario\][^\n]*action=confiscate_badge target={_uuid_text(_CONF, "conf_attached")} inv_tokens=3 visible=NONE effective=BRONZE rank=NONE ',
+    rf'\[scenario\][^\n]*action=confiscate_badge target={_uuid_text(_CONF, "conf_fearful")} inv_tokens=4 visible=NONE effective=BRONZE rank=NONE ',
+    rf'\[scenario\][^\n]*action=confiscate_badge target={_uuid_text(_CONF, "conf_stray_bold")} inv_tokens=5 visible=NONE effective=NONE rank=NONE ',
+    rf'\[scenario\][^\n]*action=confiscate_badge target={_uuid_text(_CONF, "conf_stray_timid")} inv_tokens=1 visible=NONE effective=NONE rank=NONE ',
     rf'\[interaction\][^\n]*uuid={_uuid_text(_CONF, "conf_other")} [^\n]*interaction refused; [^\n]*action=remove_badge reason=owner\b',
     rf'\[scenario\][^\n]*action=confiscate_badge target={_uuid_text(_CONF, "conf_other")} inv_tokens=5 visible=SILVER effective=SILVER rank=SILVER ',
 ], forbid=[rf'\[badge\][^\n]*uuid={_uuid_text(_CONF, "conf_other")} [^\n]*confiscated '])
