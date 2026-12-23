@@ -1657,6 +1657,7 @@ public final class ParentCarry {
         if (child.getUUID().equals(lifting)) {
             // This carrier's own Grab is the pickup: still lifting, or finished with an outcome to read here.
             if (carrier.motor().current() instanceof Grab) return Step.WORKING;
+            if (gripKept(child)) return Step.WORKING;
             lifting = null;
             return grabOutcome(child);
         }
@@ -2329,6 +2330,14 @@ public final class ParentCarry {
         rimNest = rim == null ? null : rim.getBlockPos();
     }
 
+    /** This carry's own Grab ended short of the seat (a wall beside it) with the child already off the ground: the child is aboard, and the
+     *  carry's own rules say where it comes down. Left without an owner it would hang there and hold the carrier still. */
+    private boolean gripKept(YukkuriEntity child) {
+        if (!carrier.hasPassenger(child)) return false;
+        pickupCompleted(carrier, child);
+        return true;
+    }
+
     /** A failed Grab ends this pickup and releases the child to move or be picked up by another adult. */
     private Step grabOutcome(YukkuriEntity child) {
         var outcome = carrier.motor().last();
@@ -2402,7 +2411,8 @@ public final class ParentCarry {
         prune();
         if (leg != null && !flightRunning && carrier.level().getGameTime() - armedAt > ARM_GRACE) breakOff("not_started");
         if (lifting != null && !(carrier.motor().current() instanceof Grab) && flightUntil == 0
-                && carrier.family().task() != FamilyLife.Task.SEARCH && carrier.family().task() != FamilyLife.Task.CARRY) lifting = null;
+                && carrier.family().task() != FamilyLife.Task.SEARCH && carrier.family().task() != FamilyLife.Task.CARRY
+                && !(((ServerLevel) carrier.level()).getEntity(lifting) instanceof YukkuriEntity child && gripKept(child))) lifting = null;
         var all = riders();
         if (all.isEmpty()) {
             if (purpose != null && lifting == null) purpose = null;
