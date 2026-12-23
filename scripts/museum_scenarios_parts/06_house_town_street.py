@@ -589,14 +589,15 @@ for _sid, _title, _hint, _control in (
         smoke=_sneak_smoke if _sid == 'rule_song_sneak' else _hold_smoke)
 
 def _behind_sneak_verify(window):
-    saw = re.search(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*owner evidence kind=SAW_SECRET_ACT rule=no_singing', window)
-    if not saw:
-        return 'Owner sneaking behind singing pet must record SAW_SECRET_ACT evidence'
-    pet, saw_t = saw[1], int(saw[2])
-    caught = re.search(rf'\[rules\][^\n]*uuid={pet} t=(\d+) [^\n]*caught rule=no_singing evidence=scold', window)
+    # Two of them may sing at once: the check follows the one that was scolded.
+    caught = re.search(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*caught rule=no_singing evidence=scold', window)
     if not caught:
         return 'Calling/scolding after sneaking behind must catch the singing pet'
-    catch_t = int(caught[1])
+    pet, catch_t = caught[1], int(caught[2])
+    saw = re.search(rf'\[rules\][^\n]*uuid={pet} t=(\d+) [^\n]*owner evidence kind=SAW_SECRET_ACT rule=no_singing', window)
+    if not saw:
+        return 'Owner sneaking behind singing pet must record SAW_SECRET_ACT evidence'
+    saw_t = int(saw[1])
     if catch_t - saw_t < 20:
         return f'Sneaking behind must stay unnoticed before scold (saw={saw_t}, caught={catch_t})'
     if re.search(rf'\[rules\][^\n]*uuid={pet} t=\d+ [^\n]*caught rule=no_singing evidence=sight', window):
@@ -669,10 +670,11 @@ add('rule_behind_sneak', 'house', '禁止唱歌：潜行绕后不被发现', '�
                forbid=[r'caught rule=no_singing evidence=sight', r'penance abandoned']))
 
 def _naive_justify_verify(window):
-    begin = re.search(r'\[rules\][^\n]*uuid=(\S+) t=(\d+) [^\n]*penance begin entrance=BOAST rule=no_singing ', window)
-    if not begin:
-        return 'Missing non-brood Entrance.BOAST for bold selfish low-obedience singer'
-    pet = begin[1]
+    # Two of them may be caught at once: the check follows the one that was patted.
+    end = re.search(r'\[rules\][^\n]*uuid=(\S+) [^\n]*penance end outcome=forgiven entrance=BOAST rule=no_singing', window)
+    if not end:
+        return 'Patting naive self-justifying pet must end forgiven'
+    pet = end[1]
     beats = _penance_beats(window, 'BOAST', 'no_singing', pet)
     names = [b[1] for b in beats]
     for needed in ('boast_show', 'boast_expect', 'forgiven'):
@@ -682,8 +684,6 @@ def _naive_justify_verify(window):
     for needed_line in ('rule_boast', 'rule_boast_ask'):
         if not any(b[3] == needed_line and b[4] == 'true' for b in _penance_beats(window, 'BOAST', 'no_singing')):
             return f'Missing voiced line {needed_line} in {beats}'
-    if not re.search(rf'\[rules\][^\n]*uuid={pet} [^\n]*penance end outcome=forgiven entrance=BOAST rule=no_singing', window):
-        return 'Patting naive self-justifying pet must end forgiven'
     return None
 
 _naive_justify_cmds = _song_room_cmds(lambda t: [
