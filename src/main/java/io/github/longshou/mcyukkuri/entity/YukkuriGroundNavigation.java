@@ -1116,9 +1116,16 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         return walker instanceof YukkuriEntity kin && kin.woundComfort().helping(body);
     }
 
+    /** Where a walker is going next: the step its route is taking now (a corner or an opening lies off the straight line to where
+     *  the walk ends), else {@code toward}. */
+    public static Vec3 nextStep(Entity walker, Vec3 toward) {
+        var step = walker instanceof YukkuriEntity body && body.directNavigation() instanceof YukkuriGroundNavigation nav ? nav.aimed() : null;
+        return step != null && step.subtract(walker.position()).horizontalDistanceSqr() > .01 ? step : toward;
+    }
+
     /** Staff can also ask for a sidestep when a body is blocking their next waypoint. */
     public static boolean giveWay(YukkuriEntity blocker, Entity walker, Vec3 toward) {
-        var line = toward.subtract(walker.position()).multiply(1, 0, 1);
+        var line = nextStep(walker, toward).subtract(walker.position()).multiply(1, 0, 1);
         return line.lengthSqr() >= 1e-6 && blocker.distanceToSqr(walker) <= STAFF_PASSAGE_RANGE * STAFF_PASSAGE_RANGE
                 && giveWay(blocker, walker, line.normalize(), 0, true);
     }
@@ -1156,7 +1163,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (offset.dot(side) < 0) side = side.reverse();
         double width = Passage.halfWidth(blocker, side) + walkerHalfWidth;
         double lateral = offset.dot(side);
-        if (lateral >= width + YIELD_MARGIN) return false;
+        // A body asked in words is in the way only while it overlaps that way: one already clear of it would answer with a step of a
+        // few hundredths that opens nothing. A person's approach keeps a margin round itself.
+        if (lateral >= width + (mayInterruptWalk ? 0 : YIELD_MARGIN)) return false;
         var temperament = blocker.life().personality();
         double confidence = SocialDisposition.confidence(SocialDisposition.selfEsteem(blocker));
         double deference = ((100 - temperament.boldness()) / 100.0 + 1 - confidence) / 2;
