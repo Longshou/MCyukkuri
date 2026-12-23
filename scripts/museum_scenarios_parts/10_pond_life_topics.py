@@ -2046,9 +2046,12 @@ def _verify_bed_contest(log, level, winner=None):
             return f'{actor} did not claim {nest}'
 
 
+# A low fence round the shed: a bed is only found nearby, so whoever lost must not stroll out of sight of the one put up a minute later.
+_bed_yard = [box(-7, 0, -7, 7, 0, 6, 'minecraft:oak_fence'), box(-6, 0, -6, 6, 0, 5, 'minecraft:air')]
+
 add('single_bed_contest', 'family', '两个成油争一个软垫窝', '两个成油争一个软垫窝',
-    '棚内只有一个空窝。看两个互不相识的成油走到窝前，胆大的和胆小的在窝前对峙，数值悬殊；胆小的性情温和，朝胆大的鞠一躬让开，胆大的道谢后认窝。一分钟后棚里添一个空窝，落选者可以改去那里。',
-    '约 1 分半钟', [*shed(0, 0, half=4),
+    '围栏里的棚内只有一个空窝。看两个互不相识的成油走到窝前，胆大的和胆小的在窝前对峙，数值悬殊；胆小的性情温和，朝胆大的鞠一躬让开，胆大的道谢后认窝。一分钟后棚里添一个空窝，落选者可以改去那里。',
+    '约 1 分半钟', [*_bed_yard, *shed(0, 0, half=4),
         *[line for name, x, bold in [('bold', -.65, 95), ('shy', .65, 12)] for line in
           (yk('reimu', x, -2.3, name, uuid=uid('single_bed_contest', name), boldness=bold,
               label='胆大' if name=='bold' else '胆小', lead=name=='shy'), *own(name))]],
@@ -2061,9 +2064,9 @@ add('single_bed_contest', 'family', '两个成油争一个软垫窝', '两个成
 _even_a = _uuid_text('bed_contest_even', 'a')
 _even_b = _uuid_text('bed_contest_even', 'b')
 add('bed_contest_even', 'family', '两个同样胆大的成油争一个窝', '两个同样胆大的成油争一个窝',
-    '棚内只有一个空窝。两个同样胆大的成油（分属两位饲主）同时走到窝前，数值相当，先面对面对峙，再贴身相扑三轮：互相推挤，最后一推把输的推出窝边。'
+    '围栏里的棚内只有一个空窝。两个同样胆大的成油（分属两位饲主）同时走到窝前，数值相当，先面对面对峙，再贴身相扑三轮：互相推挤，最后一推把输的推出窝边。'
     '赢的得意认窝，输的按性格表态。一分钟后棚里添一个空窝，落选者改去那里。',
-    '约 1 分半钟', [*shed(0, 0, half=4),
+    '约 1 分半钟', [*_bed_yard, *shed(0, 0, half=4),
         # Neither may find out about den sealing as it appears: its remark about that would still sound over the first beat of the bout.
         *[line for name, x in [('a', -.65), ('b', .65)] for line in
           (yk('reimu', x, -2.3, name, uuid=uid('bed_contest_even', name), boldness=85, label='甲' if name == 'a' else '乙', lead=name == 'b',
