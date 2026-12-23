@@ -1417,17 +1417,16 @@ def _carry_outcome_verify(log):
 
 # Three real households with their nest, the babies ~8 blocks out: the RETRIEVE carry (ParentCarry.purposeFor), no march needed.
 _carry_families = [('marisa', -10, 4, 1.0), ('reimu', 0, 3, 1.0), ('chen', 10, 2, 1.0)]
-_carry_lines = []
+_carry_lines, _carry_homes = [], []
 for _kind, _fx, _n, _size in _carry_families:
     _par = uid('carry_home', _kind)
     _fam = f'Version:2,Initialized:1b,Stage:"ADULT",Age:672000L,Nourishment:672000L,Maturity:336000L,Lifespan:1056000L,AdultScale:{_size}f,Scale:{_size}f'
     _carry_lines += [*shed(_fx, 0), *large_nest(_fx, 0, 'mcyukkuri:large_yukkuri_nest'),
-                     yk_on_nest(_kind, _fx, 0, f'{_kind}_parent', large=True, fam=_fam, yaw=0, uuid=_par, lead=_kind == 'reimu', nutrition=95),
-                     home(f'{_kind}_parent', _fx, 0)]
+                     yk_on_nest(_kind, _fx, 0, f'{_kind}_parent', large=True, fam=_fam, yaw=0, uuid=_par, lead=_kind == 'reimu', nutrition=95)]
+    _carry_homes += [home(f'{_kind}_parent', _fx, 0), home(f'{_kind}_baby', _fx, 0)]
     for _i in range(_n):
         _carry_lines += [yk(_kind, _fx - (_n - 1) / 2 * 1.2 + _i * 1.2, 8, f'{_kind}_baby', stage='baby', uuid=uid('carry_home', f'{_kind}_{_i}'),
-                            yaw=180, nutrition=95, kin=f'Mother:{uuid_nbt(_par)}'),
-                         home(f'{_kind}_baby', _fx, 0)]
+                            yaw=180, nutrition=95, kin=f'Mother:{uuid_nbt(_par)}')]
 
 def _carry_verify(log):
     if not re.search(r'\[family\] marisa[^\n]* brim hop child=[0-9a-f-]+ hops=[1-9]\d*\b', log):
@@ -1509,6 +1508,8 @@ def _reimu_release_verify(log):
 add('carry_home', 'family', '亲油把走远的赤油带回窝', '亲油把走远的赤油带回窝',
     '三家各有自己的大窝，赤油在约 8 格外：魔理沙（4 只）、灵梦（3 只）、橙（2 只）各自走去，先把身边够得着、承托还放得下的孩子一只只都抬起，再一起带回窝内；魔理沙用辫子托上帽檐，灵梦口含，橙两尾各托一只，到窝后一只一只放下（灵梦张嘴放出约 1.6 秒）',
     '约 30 秒内开始抬起', _carry_lines, env=DAY, spot='carry_home', vantage=(.5, 14, 180, 25),
+    # Housed from the start: a parent only fetches a young from outside a home it has, and the babies set out for it on their own as well.
+    at_spawn=_carry_homes,
     note='孩子离窝超过 4 格即触发找回（purpose=RETRIEVE）；是否接起由亲油自己的照护决定，不指定 Goal。离开前一趟抬起几只看 carry pickup 的 aboard=（橙 2；魔理沙按帽檐空间再口含一只；灵梦按口腔容量），放不下的留给下一趟。可右键问候／按互动键开轮盘、攻击被抬着的孩子（灵梦口里看不见的除外）：孩子不会因此被放下，也不会自己走；攻击亲油则每次受击掷一次摔落（概率＝伤害占最大生命的比例×（1−自制/100），日志 [family] carry hit drop chance= roll= dropped=），命中则最后抱上的一只在原处掉到地面。日志 [family] carry lift started／carry pickup hold=brim／mouth／tail_left／tail_right／carry put down。',
     reads=[('读承托状态（home.family_state 的 carry=）', 'yukkuri status @e[type=#mcylab:yukkuri,tag=scn,distance=..48] raw')],
     capture=dict(shots=(1, 40, 1200, 2400, 3600), sequences=((2, 1000, 4), (2500, 3300, 10)), observe=False,

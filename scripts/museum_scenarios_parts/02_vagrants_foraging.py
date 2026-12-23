@@ -26,7 +26,8 @@ add('forage', 'forage', '野生：一方外出觅食，一方照看孩子', '野
            childhood=CHILDHOOD_CRAWLING_READY,
            kin=f'Mother:{uuid_nbt(_fm)},Father:{uuid_nbt(_ff)}'),
         ],
-    late=[f'yukkuri scenario home {sel(n)} ~ ~ ~-1' for n in ('mother', 'father', 'child')],
+    # Housed from the start: a mother without a home sets off for the child's food herself, and nobody stays behind.
+    at_spawn=[f'yukkuri scenario home {sel(n)} ~ ~ ~-1' for n in ('mother', 'father', 'child')],
     env=DAY, spot='forage', vantage=(0, 9, 180, 12),
     # The baby at home welcoming a parent back from the meadow (inside the mound, so the camera follows it).
     capture=dict(shots=(1, 40, 600), sequences=((900, 2700, 6),), observe=False,
