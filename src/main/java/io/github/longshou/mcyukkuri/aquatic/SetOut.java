@@ -30,6 +30,7 @@ import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -68,6 +69,8 @@ final class SetOut implements Intent {
     private static final double STRIDE = 6;
     /** How far under her limit a read of the hull with the last child counts as near it (a ratio). */
     private static final double NEAR = .10;
+    /** Farther than this (blocks) from the nearest it came to the hull a young is seen to walk off, not to turn or be nudged. */
+    private static final double TURNED_BACK = 1;
 
     private final YukkuriEntity owner;
     private final long started;
@@ -80,6 +83,8 @@ final class SetOut implements Intent {
     private long boardWaitUntil;
     /** End of the one bounded grace for an awaited young already on its way aboard (walking to the stand or mid-hop), or zero. */
     private long boardingUntil;
+    /** The nearest each young she saw on its way aboard has come to the hull. */
+    private final Map<UUID, Double> approached = new HashMap<>();
     /** End of the one gather call, or zero when no gather wait is running. */
     private long gatherUntil;
     /** The young the shared family call runs for now, or null when no call does. */
@@ -227,10 +232,13 @@ final class SetOut implements Intent {
         return away;
     }
 
-    /** A perceived awaited young still expected aboard that is visibly hopping onto or walking toward this hull. */
+    /** An awaited young she sees on its way aboard: hopping onto this hull, walking to it, or standing within its hop of the hull after
+     *  such a walk (the turn at the brink). One that lies down, was told to wait or walks back from the nearest it came has given up. */
     private boolean boarding(YukkuriEntity y, PlacedHatEntity hat) {
-        return !hat.settled(y) && owner.family().headcount().perceivesNow(y) && staying(y) == null
-                && AquaticLife.headingTo(y, hat);
+        if (hat.settled(y) || !owner.family().headcount().perceivesNow(y) || staying(y) != null) return false;
+        double gap = y.position().subtract(hat.position()).horizontalDistance() - hat.getBbWidth() / 2;
+        if (!AquaticLife.headingTo(y, hat) && !(approached.containsKey(y.getUUID()) && gap <= BodyAbility.of(y).hopReach())) return false;
+        return gap <= approached.merge(y.getUUID(), gap, Math::min) + TURNED_BACK;
     }
 
     /** A young she sees setting down its own hat, or recently heard announce its convoy call for this hull, within one bounded wait. */
@@ -455,6 +463,7 @@ final class SetOut implements Intent {
                 if (now < boardingUntil) {
                     long left = Math.max(1, boardingUntil - now);
                     return List.of(() -> new Step.Wait(() -> satisfied() || !dependentAshore(hat).isEmpty()
+                            || awaitedYoung(hat).stream().noneMatch(y -> boarding(y, hat))
                             || owner.level().getGameTime() >= boardingUntil, (int) left + 20, Behaviors.BOAT_DRIFT));
                 }
             }
