@@ -353,8 +353,11 @@ public final class YukkuriSocial implements MotorOwner {
             if (entity.level().isDay() && day != morningDay) { morningPending = true; morningDay = day; }
         }
         if (active() && (entity.isPanicking() || urgent() || entity.isCommandPlaying())) stop();
-        if (entity.life().hasAccessory()) ownHatAt = null;
-        else if (entity.tickCount % HAT_SCAN == 0) {
+        if (entity.life().hasAccessory()) {
+            // It has its hat back while on its way to look for it: the errand ends with the memory it walks by.
+            if (hatLook != null) stop();
+            ownHatAt = null;
+        } else if (entity.tickCount % HAT_SCAN == 0) {
             var boat = entity.life().custody().boat();
             var hull = boat == null ? null : ((ServerLevel) entity.level()).getEntity(boat);
             var seen = hull != null && (entity.getVehicle() == hull || Senses.sees(entity, hull)) ? hull : ownHatInSight();
@@ -875,7 +878,8 @@ public final class YukkuriSocial implements MotorOwner {
         GameplayLog.event(entity, "headwear", "looked for own accessory where it lay at={} result={}", GameplayLog.at(ownHatAt), result);
         if (result == IntentRunner.Result.DONE && goForHat()) return;
         if (result == IntentRunner.Result.EXHAUSTED) ownHatAt = null;
-        accessoryFailed = result == IntentRunner.Result.DONE;
+        // Seen but no way to it is a failure; its own placed hat in sight is not: the next start recognises it.
+        accessoryFailed = result == IntentRunner.Result.DONE && placedHats().isEmpty();
         stop();
     }
 
