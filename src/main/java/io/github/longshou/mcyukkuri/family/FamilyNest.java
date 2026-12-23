@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
+import io.github.longshou.mcyukkuri.life.NestDoorway;
 import io.github.longshou.mcyukkuri.life.NestLayout;
 import io.github.longshou.mcyukkuri.life.NestOverflow;
 import io.github.longshou.mcyukkuri.life.NestResting;
@@ -90,7 +91,7 @@ public final class FamilyNest {
         if(c.largeNest()&&!c.hasRestingPlace(e.getUUID()))return null;
         return SurfaceApproach.restingFloor(e,c.centre().add(c.restOffset(e.getUUID())));
     }
-    /** Whether {@code e} already stands on a dry, clear, unoccupied beside-nest overflow spot for {@code nest}. */
+    /** Whether {@code e} already stands on a dry, clear, unoccupied beside-nest overflow spot for {@code nest}, off the way in. */
     public static boolean onOverflowSpot(YukkuriEntity e, CareBlockEntity nest) {
         if (nest == null || !nest.largeNest() || nest.canopyNest() || !e.onGround() || e.isInWaterOrBubble()) return false;
         var pos = e.position();
@@ -99,9 +100,10 @@ public final class FamilyNest {
         boolean outside = !nest.footprint().intersects(e.getBoundingBox())
                 && (container == null || Occupancy.of(e, container) == Occupancy.OUTSIDE);
         return NestOverflow.isOverflowSpot(pos.x - centre.x, pos.y - centre.y, pos.z - centre.z, e.getBbWidth(), outside)
+                && NestDoorway.leavesWayIn(nest, pos, e.getBbWidth())
                 && SurfaceApproach.supportedGround(e, pos) && !crowdedOverflowSpot(e, pos);
     }
-    /** Best dry, reachable beside-nest stand strictly outside {@code nest}'s rim (covered ground preferred). */
+    /** Best dry, reachable beside-nest stand strictly outside {@code nest}'s rim and off its way in (covered ground preferred). */
     public static Vec3 overflowSpot(YukkuriEntity e, CareBlockEntity nest,
             java.util.function.Predicate<BlockPos> allowed, java.util.function.Predicate<BlockPos> preferredCover) {
         if (nest == null || !nest.largeNest() || nest.canopyNest()) return null;
@@ -129,7 +131,7 @@ public final class FamilyNest {
                 boolean outside = !footprint.intersects(movedBox)
                         && (container == null || Occupancy.at(container, spot, e.getBbWidth(), true) == Occupancy.OUTSIDE);
                 if (!NestOverflow.isOverflowSpot(spot.x - centre.x, spot.y - centre.y, spot.z - centre.z, e.getBbWidth(), outside)) continue;
-                if (crowdedOverflowSpot(e, spot)) continue;
+                if (!NestDoorway.leavesWayIn(nest, spot, e.getBbWidth()) || crowdedOverflowSpot(e, spot)) continue;
                 double cost = NestOverflow.spotCost(preferredCover.test(cell), spot.x, spot.z,
                         entranceX, entranceZ, centre.x, centre.z, e.getX(), e.getZ());
                 if (cost >= bestCost || !SurfaceApproach.canApproach(e, spot)) continue;

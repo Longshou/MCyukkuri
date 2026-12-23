@@ -278,6 +278,13 @@ public final class NestDoorway {
         return NestApproach.rim(origin.x, origin.z, d.facing().getStepX(), d.facing().getStepZ(), bed.bed().levelHalf(), d.inner(), d.outer(), d.opening() + give);
     }
 
+    /** Whether a body of this width lying at {@code at} leaves a standard adult the way into the bed. */
+    public static boolean leavesWayIn(CareBlockEntity bed, Vec3 at, double width) {
+        var d = shape(bed); var p = at.subtract(bed.centre());
+        return NestOverflow.leavesWayIn(d.lateral(p), d.depth(p), d.opening(), d.outer(),
+                LiveBirthGeometry.adultDimensions(YukkuriVariant.REIMU).width() + .05, width);
+    }
+
     /** The closest body-sized point outside the actual opening, with no occupant or ownership reservation. */
     public static Vec3 stand(YukkuriEntity actor, CareBlockEntity bed) {
         return stand(actor,bed,actor.position());

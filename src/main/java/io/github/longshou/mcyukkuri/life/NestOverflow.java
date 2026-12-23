@@ -34,6 +34,15 @@ public final class NestOverflow {
     }
 
     /**
+     * Whether a body lying {@code lateral} along the entrance edge and {@code depth} before the nest's centre leaves the way in free: the
+     * ground before the low lip, as wide as the opening and as deep as the {@code next} body that has to stand there to step over it.
+     */
+    public static boolean leavesWayIn(double lateral, double depth, double opening, double outer, double next, double bodyWidth) {
+        double half = bodyWidth * .5;
+        return depth <= 0 || Math.abs(lateral) >= opening + half || depth >= outer + next + half;
+    }
+
+    /**
      * Lower score wins: covered ground under a roof or shed always outranks open sky, then hugging the nest
      * (preferring the entrance side), with walking distance from the body as a light tie-breaker.
      */

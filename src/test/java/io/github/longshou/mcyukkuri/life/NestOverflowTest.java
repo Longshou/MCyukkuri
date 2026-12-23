@@ -33,6 +33,15 @@ class NestOverflowTest {
         assertFalse(NestOverflow.isOverflowSpot(3, 0, 0, 0.88, true));
     }
 
+    @Test void oneBesideTheNestDoesNotLieOnTheWayIn() {
+        // Opening half width .8, lip out to 1.0, the next one .8 wide: before the lip is taken, beside the opening and behind it are free.
+        assertFalse(NestOverflow.leavesWayIn(-.27, 1.49, .8, 1.0, .85, .7));
+        assertFalse(NestOverflow.leavesWayIn(.5, 1.5, .8, 1.0, .85, .7));
+        assertTrue(NestOverflow.leavesWayIn(1.5, 1.5, .8, 1.0, .85, .96));
+        assertTrue(NestOverflow.leavesWayIn(.5, 2.5, .8, 1.0, .85, .7));
+        assertTrue(NestOverflow.leavesWayIn(.5, -1.5, .8, 1.0, .85, .7));
+    }
+
     @Test void coveredSpotBesideEntranceOutranksOpenOrFartherSpots() {
         double coveredBack = NestOverflow.spotCost(true, 1.5, 2.5, 1.0, -0.5, 1.0, 1.0, 1.5, 2.5);
         double openFront = NestOverflow.spotCost(false, 1.0, -0.5, 1.0, -0.5, 1.0, 1.0, 1.0, -0.5);
