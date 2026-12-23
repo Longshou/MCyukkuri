@@ -1,8 +1,9 @@
 package io.github.longshou.mcyukkuri.client;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
+import io.github.longshou.mcyukkuri.pose.BrimTip;
 import io.github.longshou.mcyukkuri.pose.WallYield;
-import org.joml.Vector2f;
+import org.joml.Matrix4f;
 
 /** One body's projection in one direction in the current render pass. */
 final class PartnerProjection {
@@ -15,18 +16,11 @@ final class PartnerProjection {
     private boolean accessory;
     private double scale;
     private WallYield.Bounds loose;
-    /** The hat's tip as last drawn, and when: a brim follows its neighbours within a few ticks, never in one frame. */
-    private final Vector2f tip = new Vector2f();
-    private double tipped = Double.NaN;
-
-    /** Let the drawn tip follow {@code target} and return it there. */
-    void tipHat(Vector2f target, double now) {
-        double ticks = now - tipped;
-        if (ticks >= 0 && ticks < 20) tip.lerp(target, (float)(1 - Math.exp(-ticks / 3)), target);
-        if (target.lengthSquared() < 1e-4f) target.zero();
-        tip.set(target);
-        tipped = now;
-    }
+    /** How far this body's hat is pushed by its neighbours. */
+    final BrimTip.Push push = new BrimTip.Push();
+    /** The head and the hat as last drawn, rest model units to blocks from the feet; a neighbour's brim gives way to them. */
+    final Matrix4f head = new Matrix4f(), hat = new Matrix4f();
+    boolean posed;
 
     WallYield.Bounds bounds(YukkuriView actor) {
         var current = YukkuriModel.get(actor.assetId());

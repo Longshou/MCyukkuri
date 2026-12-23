@@ -174,17 +174,36 @@ public final class YukkuriModel {
         if(!brimChecked){brimChecked=true;brim=BrimTip.of(restVertices,ranges(part->part.name.startsWith("brim_")));}
         return brim;
     }
-    private final float[][] crowns=new float[2][];
-    /** The top of the hair with or without its ornament, seen by a neighbour's brim. A hat of its own never lies under another. */
-    float[] crown(boolean ornament){
-        int k=ornament?1:0;
+    /** What a neighbour's brim must clear: the body with its hair, an ornament in the hair, and a hat on its own bone. */
+    enum Crown{HAIR,ORNAMENT,HAT}
+    private final float[][] crowns=new float[Crown.values().length][];
+    float[] crown(Crown shape){
+        int k=shape.ordinal();
         if(crowns[k]==null){
             int hat=hatFollowBone();
-            crowns[k]=BrimTip.crown(restVertices,ranges(part->WallYield.loose(part.name)&&part.anatomy.isEmpty()
-                    &&(accessoryPart(part)?ornament&&(hat<0||!descends(bindings[part.start].first(),hat)):true)));
+            crowns[k]=BrimTip.crown(restVertices,ranges(part->part.anatomy.isEmpty()&&switch(shape){
+                case HAIR->bodySurface(part.name)||WallYield.loose(part.name)&&!accessoryPart(part)&&!WallYield.swings(bones,bindings[part.start].first());
+                case ORNAMENT->accessoryPart(part)&&(hat<0||!descends(bindings[part.start].first(),hat));
+                case HAT->accessoryPart(part)&&hat>=0&&descends(bindings[part.start].first(),hat);
+            }));
         }
         return crowns[k];
     }
+    /** The posed head and hat as drawn, for the brims of neighbours; {@code drawn} takes posed model units to their frame. */
+    void headFrames(Matrix4f drawn,Matrix4f head,Matrix4f hat){
+        if(pregnancyBelly>.001f)drawn.translate(crownLift);
+        drawn.mul(world[featuresBone()],head);
+        drawn.mul(world[hatFollowBone()<0?featuresBone():hatFollowBone()],hat);
+    }
+    private int[] hatBones;
+    /** The worn hat gives way to the neighbours as every solver above has posed it. */
+    private void pushHat(PoseStack stack){
+        int hat=hatFollowBone();
+        if(wallClearance==null||hat<0||selfHatPose!=null)return;
+        if(hatBones==null)hatBones=IntStream.range(0,bones.length).filter(bone->descends(bone,hat)).toArray();
+        wallClearance.pushHat(stack.last().pose(),world,featuresBone(),hat,hatBones,pregnancyBelly>.001f?crownLift:NO_LIFT,1-hatInBraid);
+    }
+    private static final Vector3f NO_LIFT=new Vector3f();
     private int[] ranges(Predicate<Part> chosen){
         return parts.stream().filter(chosen).flatMapToInt(part->IntStream.of(part.start,part.count)).toArray();
     }
@@ -1351,7 +1370,7 @@ public final class YukkuriModel {
             bridge.boundsFrame = -1;
             boolean near = PoseNeighbors.near;
             // A solver in an external frame can move the skin even under a common rigid bone transform.
-            boolean constrained = wallClearance != null || dishTarget != null || wear != 0 || delivery != null || pregnancyBelly > 0
+            boolean constrained = wallClearance != null && wallClearance.presses() || dishTarget != null || wear != 0 || delivery != null || pregnancyBelly > 0
                     || woundDisplay != null || drawingSurfaceMarks || holdingItem || mouthHolding || gripping || braidPose.active()
                     || Float.isFinite(careTargetMouthY) || Float.isFinite(boardingPitch) || carryLean > 0 || selfHatPose != null
                     || carryCurlLeft > 0 || carryCurlRight > 0 || carryLoad > 0 || carryCheeks > 0 || stashCheeks > 0 || hatInBraid > 0
@@ -1434,6 +1453,7 @@ public final class YukkuriModel {
         if(braidPose.active())braidPose.pose();
         if(hatInBraid>0&&hatGrip!=null)braidPose.holdHat(hatFollowBone(),hatInBraid,hatGrip);
         if(pregnancyBelly>.001f)rigidLifts();
+        pushHat(stack);
         itemAttachment=null;
         if(attachItem){
             // A clip with its own grip keys poses the item itself; otherwise the hold's own grip on the tuft carries it, wherever the
@@ -1494,6 +1514,7 @@ public final class YukkuriModel {
                     puffAmount = bridge.puff;
                     composeWorld();
                     if (hairDrawn != null) hairSim.apply(hairDrawn, world);
+                    pushHat(stack);
                     Compose.features(bones,world,featureTransforms,featureParentInverse);
                     skinningCache.begin();
                     solveWallAndWear(stack,locks,tails);
@@ -1731,17 +1752,10 @@ public final class YukkuriModel {
         hairDrawn=track.state;
     }
 
-    private final float[] wornPose=new float[9];
     private void composeWorld(){
         int hat=hatFollowBone();
         var anchor=hatScale!=1&&hat>=0?HatGeometry.anchor():null;
-        boolean tips=wallClearance!=null&&hat>=0&&hatProp==null&&brim()!=null;
-        if(tips){
-            System.arraycopy(pose[hat],0,wornPose,0,9);
-            wallClearance.tipHat(brim,pose[hat],pose[rootBone()],1-hatInBraid);
-        }
         composer.world(pose,world,hat,hatScale,anchor,selfHatPose);
-        if(tips)System.arraycopy(wornPose,0,pose[hat],0,9);
         if(hatProp!=null)Overlays.basinHat(sampledClip,pose[rootBone()][3],world[bones[hat].parent],world[hat],hatScale,anchor);
     }
 

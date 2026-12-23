@@ -1,121 +1,251 @@
 package io.github.longshou.mcyukkuri.pose;
 
 import java.util.Arrays;
+import org.joml.Matrix4f;
 import org.joml.Vector2f;
+import org.joml.Vector3f;
 
 /**
- * How a wide rigid brim gives way to a neighbour's hair and bow: it neither bends nor passes through them, the whole hat tips up
- * on that side about the far edge of its crown until the brim lies on top. A neighbour standing too tall for that leaves the hat
- * level. Lengths are model units of the hat's owner at rest. Shared by the client and the offline preview.
+ * How a wide rigid brim gives way to the neighbours it meets. It neither bends nor passes through them: the whole hat is pushed
+ * off them, sliding away over the head and tipping up on their side in one movement, just as far as it takes until every part of
+ * them is either under the brim or beside it. Of two brims the one that lies over the other gives way and the other stays level
+ * ({@link #over}). Everything is measured in the hat's own frame as posed, so a bow, a hop or a hat worn askew needs no rule of
+ * its own. Lengths are model units of the hat's owner at rest. Shared by the client and the offline preview.
  */
 public final class BrimTip {
-    private static final int BEARINGS = 16;
+    private static final int BEARINGS = 16, RAYS = 24;
     private static final float[] SIN = new float[BEARINGS], COS = new float[BEARINGS];
+    private static final float[] RAY_SIN = new float[RAYS], RAY_COS = new float[RAYS];
     static {
         for (int b = 0; b < BEARINGS; b++) {
             SIN[b] = (float)Math.sin(2 * Math.PI * b / BEARINGS);
             COS[b] = (float)Math.cos(2 * Math.PI * b / BEARINGS);
         }
+        for (int k = 0; k < RAYS; k++) {
+            RAY_SIN[k] = (float)Math.sin(2 * Math.PI * k / RAYS);
+            RAY_COS[k] = (float)Math.cos(2 * Math.PI * k / RAYS);
+        }
     }
-    private static final float CELL = 1;
-    /** Degrees: the farthest a hat tips, and the span over which a taller neighbour stops tipping it. */
-    private static final float LIMIT = 16, GIVE_UP = 24, HOPELESS = 34;
-    /** The brim rests this far above what it lies on, and is fully tipped once the overlap is this deep. */
-    private static final float GAP = .4f, RAMP = 2;
-    /** The hat turns about the far edge of its crown, this share of the brim's sideways reach from the body axis. */
-    private static final float HINGE = .57f;
+    /** A hat pushed as far as it goes is tipped this many degrees. */
+    private static final float TIP = (float)Math.toRadians(16);
+    /** Shares of the brim's sideways reach: how far a fully pushed hat has slid, how far from the body axis the far edge of the
+     *  crown lies that it turns about, and the air left between the brim and what it lies on. */
+    private static final float SLIDE = .28f, HINGE = .57f, GAP = .04f;
+    /** Two hats nearer in size than this share are told apart by their owners, so growing siblings do not swap places. */
+    private static final float ALIKE = .1f;
 
     /** The brim's outline from above: how far it extends along each bearing. */
     private final float[] reach = new float[BEARINGS];
-    private final float under, hinge;
+    private final float under, hinge, slide, gap;
+    private float widest;
+    /** The bearings seen from the direction of the neighbour at hand: along it and across it. */
+    private final float[] along = new float[BEARINGS], across = new float[BEARINGS];
+    private final Vector3f point = new Vector3f(), other = new Vector3f();
+    private final Matrix4f move = new Matrix4f(), inverse = new Matrix4f();
 
-    private BrimTip(float[] vertices, int[] brim) {
-        float low = Float.POSITIVE_INFINITY;
-        for (int r = 0; r < brim.length; r += 2) for (int i = brim[r]; i < brim[r] + brim[r + 1]; i++) {
-            low = Math.min(low, vertices[i * 8 + 1]);
+    private BrimTip(float[] vertices, int[] brim, float low) {
+        for (int r = 0; r < brim.length; r += 2) for (int i = brim[r]; i < brim[r] + brim[r + 1]; i++)
             for (int b = 0; b < BEARINGS; b++) reach[b] = Math.max(reach[b], vertices[i * 8] * SIN[b] + vertices[i * 8 + 2] * COS[b]);
-        }
+        for (float r : reach) widest = Math.max(widest, r);
+        float side = reach[BEARINGS / 4];
         under = low;
-        hinge = HINGE * reach[BEARINGS / 4];
+        hinge = HINGE * side;
+        slide = SLIDE * side;
+        gap = GAP * side;
     }
 
-    /** {@code brim} holds start/count pairs of the brim's parts; null for a head without one. */
-    public static BrimTip of(float[] vertices, int[] brim) { return brim.length == 0 ? null : new BrimTip(vertices, brim); }
+    /** {@code brim} holds start/count pairs of the brim's parts. Null for a head without a flat brim, which a quilt worn as a hat is not. */
+    public static BrimTip of(float[] vertices, int[] brim) {
+        float low = Float.POSITIVE_INFINITY, high = Float.NEGATIVE_INFINITY, side = 0;
+        for (int r = 0; r < brim.length; r += 2) for (int i = brim[r]; i < brim[r] + brim[r + 1]; i++) {
+            low = Math.min(low, vertices[i * 8 + 1]);
+            high = Math.max(high, vertices[i * 8 + 1]);
+            side = Math.max(side, vertices[i * 8]);
+        }
+        return side > 0 && high - low < side / 4 ? new BrimTip(vertices, brim, low) : null;
+    }
 
-    /** The top of a head from above, one x,z,y point per cell; {@code parts} holds start/count pairs of its hair and ornaments. */
+    /** Whether the first of two hats lies over the second and so is the one that gives way: the larger, and of two alike the same
+     *  one from both sides and in every frame. */
+    public static boolean over(double size, int id, double otherSize, int otherId) {
+        return Math.abs(size - otherSize) > ALIKE * Math.max(size, otherSize) ? size > otherSize : id > otherId;
+    }
+
+    // Every slab of a crown: the height of its top, the middle and radius of its outline, then its outline's points.
+    private static final int SLAB = 4 + 2 * RAYS;
+    private static final float STEP = .25f, FLUSH = .35f;
+
+    /**
+     * What a brim must clear of a head, as a stack of slabs from the top down, each the outline from above of everything at or
+     * over its foot. {@code parts} holds start/count pairs. Slabs with nearly the same outline are one.
+     */
     public static float[] crown(float[] vertices, int[] parts) {
-        int side = 64;
-        var top = new float[side * side];
-        Arrays.fill(top, Float.NEGATIVE_INFINITY);
-        for (int r = 0; r < parts.length; r += 2) for (int i = parts[r] * 8; i < (parts[r] + parts[r + 1]) * 8; i += 24) {
-            float longest = 0;
-            for (int c = 0; c < 3; c++) {
-                int a = i + c * 8, b = i + (c + 1) % 3 * 8;
-                longest = Math.max(longest, (float)Math.hypot(vertices[a] - vertices[b], vertices[a + 2] - vertices[b + 2]));
-            }
-            int steps = Math.max(1, (int)Math.ceil(longest / CELL * 1.5f));
-            for (int p = 0; p <= steps; p++) for (int q = 0; q <= steps - p; q++) {
-                float a = p / (float)steps, b = q / (float)steps, c = 1 - a - b;
-                int x = side / 2 + (int)Math.floor((vertices[i] * a + vertices[i + 8] * b + vertices[i + 16] * c) / CELL);
-                int z = side / 2 + (int)Math.floor((vertices[i + 2] * a + vertices[i + 10] * b + vertices[i + 18] * c) / CELL);
-                if (x < 0 || z < 0 || x >= side || z >= side) continue;
-                top[x * side + z] = Math.max(top[x * side + z], vertices[i + 1] * a + vertices[i + 9] * b + vertices[i + 17] * c);
+        float top = 0;
+        for (int r = 0; r < parts.length; r += 2) for (int i = parts[r]; i < parts[r] + parts[r + 1]; i++) top = Math.max(top, vertices[i * 8 + 1]);
+        int levels = (int)Math.ceil(top / STEP), n = 0;
+        var spans = new float[levels][RAYS];
+        for (var span : spans) Arrays.fill(span, Float.NEGATIVE_INFINITY);
+        for (int r = 0; r < parts.length; r += 2) for (int i = parts[r]; i < parts[r] + parts[r + 1]; i += 3) for (int c = 0; c < 3; c++) {
+            int a = (i + c) * 8, b = (i + (c + 1) % 3) * 8;
+            float y = vertices[a + 1], next = vertices[b + 1];
+            if (y > 0) widen(spans[Math.min(levels - 1, (int)(y / STEP))], vertices[a], vertices[a + 2]);
+            for (int level = Math.max(0, (int)Math.ceil(Math.min(y, next) / STEP)); level * STEP < Math.max(y, next); level++) {
+                float t = (level * STEP - y) / (next - y);
+                widen(spans[level], vertices[a] + (vertices[b] - vertices[a]) * t, vertices[a + 2] + (vertices[b + 2] - vertices[a + 2]) * t);
             }
         }
-        var points = new float[top.length * 3];
-        int n = 0;
-        for (int k = 0; k < top.length; k++) if (top[k] > 0) {
-            points[n++] = (k / side - side / 2 + .5f) * CELL;
-            points[n++] = (k % side - side / 2 + .5f) * CELL;
-            points[n++] = top[k];
+        var slabs = new float[SLAB * levels];
+        var first = new float[RAYS];
+        var span = new float[RAYS];
+        Arrays.fill(span, Float.NEGATIVE_INFINITY);
+        for (int level = levels - 1; level >= 0; level--) {
+            for (int k = 0; k < RAYS; k++) span[k] = Math.max(span[k], spans[level][k]);
+            float grown = n == 0 ? Float.POSITIVE_INFINITY : 0;
+            for (int k = 0; k < RAYS && n > 0; k++) grown = Math.max(grown, span[k] - first[k]);
+            if (grown > FLUSH) {
+                System.arraycopy(span, 0, first, 0, RAYS);
+                slabs[n++ * SLAB] = Math.min(top, (level + 1) * STEP);
+            }
+            outline(slabs, (n - 1) * SLAB, span);
         }
-        return Arrays.copyOf(points, n);
+        return Arrays.copyOf(slabs, n * SLAB);
+    }
+
+    private static void widen(float[] span, float x, float z) {
+        for (int k = 0; k < RAYS; k++) span[k] = Math.max(span[k], x * RAY_SIN[k] + z * RAY_COS[k]);
+    }
+
+    /** The outline reaching as far as {@code span} along every ray, as evenly spread points round its own middle. */
+    private static void outline(float[] slabs, int at, float[] span) {
+        float x = (span[RAYS / 4] - span[RAYS * 3 / 4]) / 2, z = (span[0] - span[RAYS / 2]) / 2, radius = 0;
+        for (int k = 0; k < RAYS; k++) {
+            float far = Float.POSITIVE_INFINITY;
+            for (int j = 0; j < RAYS; j++) {
+                float facing = RAY_SIN[j] * RAY_SIN[k] + RAY_COS[j] * RAY_COS[k];
+                if (facing > .01f) far = Math.min(far, (span[j] - x * RAY_SIN[j] - z * RAY_COS[j]) / facing);
+            }
+            slabs[at + 4 + 2 * k] = x + far * RAY_SIN[k];
+            slabs[at + 5 + 2 * k] = z + far * RAY_COS[k];
+            radius = Math.max(radius, far);
+        }
+        slabs[at + 1] = x;
+        slabs[at + 2] = z;
+        slabs[at + 3] = radius;
+    }
+
+    /** What the neighbours of one hat ask of it this frame, and how far it is pushed as drawn: 0 to 1 along x and z of its own frame. */
+    public static final class Push {
+        /** Ticks in which most of a push builds up, and in which the hat settles back: quick enough for a bow, soft when a
+         *  neighbour appears or a hat is put on. */
+        private static final double YIELD = .5, SETTLE = 4;
+        private final Vector2f asked = new Vector2f(), drawn = new Vector2f();
+        private float minX, maxX, minZ, maxZ;
+        private double at = Double.NaN;
+
+        public void begin() { minX = maxX = minZ = maxZ = 0; }
+        /** Neighbours on one side ask together no more than the nearest of them; on opposite sides they hold each other off. */
+        private void ask(float x, float z) {
+            minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+            minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+        }
+        /** Let the drawn push follow what was asked, up to {@code now} in ticks; a hat not drawn for a while is there at once. */
+        public void follow(double now) {
+            asked.set(minX + maxX, minZ + maxZ);
+            if (asked.lengthSquared() > 1) asked.normalize();
+            double ticks = now - at;
+            if (ticks >= 0 && ticks < 20)
+                drawn.lerp(asked, (float)(1 - Math.exp(-ticks / (drawn.dot(asked) < asked.lengthSquared() ? YIELD : SETTLE))));
+            else drawn.set(asked);
+            if (drawn.lengthSquared() < 1e-6f) drawn.zero();
+            at = now;
+        }
+        public boolean settled() { return drawn.x == 0 && drawn.y == 0; }
+        public float amount() { return drawn.length(); }
     }
 
     /**
-     * Add the tip one neighbour asks for to {@code tip}: degrees up toward x and toward z. The neighbour stands at x,y,z in the
-     * owner's frame, turned by {@code turn} radians against it and {@code scale} times its size.
+     * How far the hat is the owner's to push, 0 to 1. A clip that tilts it far, takes it or carries it, or lays the body down keeps
+     * its own pose. {@code head} and {@code hat} are the posed bones, {@code up} the hat's upright share in the world (1 when level).
      */
-    public void meet(float[] crown, float x, float y, float z, float turn, float scale, Vector2f tip) {
-        float distance = (float)Math.hypot(x, z);
+    public float free(Matrix4f head, Matrix4f hat, float up) {
+        float moved = seat(head, point).distance(seat(hat, other)) / head.getScale(point).y;
+        head.transformDirection(point.set(0, 1, 0));
+        hat.transformDirection(other.set(0, 1, 0));
+        return (1 - Clips.smooth((point.angle(other) / TIP - 1) / .75f)) * (1 - Clips.smooth((moved / slide - .7f) / .8f))
+                * Clips.smooth((up - .6f) / .2f);
+    }
+
+    /** The middle of the brim's underside under {@code frame}. */
+    public Vector3f seat(Matrix4f frame, Vector3f target) { return frame.transformPosition(target.set(0, under, 0)); }
+
+    /**
+     * Ask {@code push} for what one neighbour needs. {@code crowns} are the shapes of its crown and {@code frames} take each of
+     * them into the hat's own rest frame. The first one is soft hair, pressed back to the far side of {@code press}, if any.
+     */
+    public void meet(float[][] crowns, Matrix4f[] frames, Vector3f press, Push push) {
+        seat(frames[0], point);
+        float distance = (float)Math.hypot(point.x, point.z);
         if (distance == 0) return;
-        float towardX = x / distance, towardZ = z / distance;
-        float cos = (float)Math.cos(turn) * scale, sin = (float)Math.sin(turn) * scale;
-        float degrees = 0;
-        for (int i = 0; i < crown.length; i += 3) {
-            float rise = crown[i + 2] * scale + y - under + GAP;
-            if (rise <= 0) continue;
-            float atX = crown[i] * cos - crown[i + 1] * sin + x, atZ = crown[i + 1] * cos + crown[i] * sin + z;
-            float overlap = inside(atX, atZ);
-            if (overlap <= 0) continue;
-            float lean = (float)Math.toDegrees(Math.atan2(rise, hinge + atX * towardX + atZ * towardZ));
-            degrees = Math.max(degrees, lean * Clips.smooth(overlap / RAMP));
+        float x = point.x / distance, z = point.z / distance;
+        for (int b = 0; b < BEARINGS; b++) {
+            along[b] = x * SIN[b] + z * COS[b];
+            across[b] = x * COS[b] - z * SIN[b];
         }
-        degrees = Math.min(degrees, LIMIT) * (1 - Clips.smooth((degrees - GIVE_UP) / (HOPELESS - GIVE_UP)));
-        tip.add(towardX * degrees, towardZ * degrees);
+        float given = 0, back = press == null ? Float.NEGATIVE_INFINITY : press.x * x + press.z * z;
+        for (int i = 0; i < crowns.length && given < 1; i++)
+            if (crowns[i] != null) given = clear(crowns[i], frames[i], x, z, i == 0 ? back : Float.NEGATIVE_INFINITY, given);
+        if (given > 0) push.ask(x * given, z * given);
     }
 
-    /** How deep a point lies inside the brim's outline; not positive outside it. */
-    private float inside(float x, float z) {
-        float depth = Float.POSITIVE_INFINITY;
-        for (int b = 0; b < BEARINGS && depth > 0; b++) depth = Math.min(depth, reach[b] - x * SIN[b] - z * COS[b]);
-        return depth;
+    /** The least push from {@code given} up that clears one shape. */
+    private float clear(float[] crown, Matrix4f m, float x, float z, float press, float given) {
+        float size = m.getScale(point).x, slope = (float)Math.hypot(m.m01(), m.m21()), floor = under - gap;
+        float tan = (float)Math.tan(TIP * given), cos = (float)Math.cos(TIP * given);
+        for (int s = 0; s < crown.length; s += SLAB) {
+            float y = crown[s], px = m.m10() * y + m.m30(), py = m.m11() * y + m.m31(), pz = m.m12() * y + m.m32();
+            float cx = crown[s + 1], cz = crown[s + 2], radius = crown[s + 3];
+            if (py + m.m01() * cx + m.m21() * cz + radius * slope <= floor) continue;
+            float middle = (px + m.m00() * cx + m.m20() * cz) * x + (pz + m.m02() * cx + m.m22() * cz) * z;
+            if (middle - radius * size >= widest) continue;
+            for (int k = s + 4; k < s + SLAB; k += 2) {
+                float ox = crown[k], oz = crown[k + 1];
+                float rise = py + m.m01() * ox + m.m21() * oz - floor;
+                if (rise <= 0) continue;
+                float ax = px + m.m00() * ox + m.m20() * oz, az = pz + m.m02() * ox + m.m22() * oz;
+                float a = Math.max(ax * x + az * z, press);
+                if (a >= widest || (a + hinge + slide * given) * tan >= rise) continue;
+                float edge = edge(az * x - ax * z) + hinge;
+                if (edge * cos - hinge - slide * given <= a) continue;
+                float low = given, high = 1;
+                for (int i = 0; i < 9; i++) {
+                    float half = (low + high) / 2, angle = TIP * half;
+                    if ((a + hinge + slide * half) * Math.tan(angle) >= rise || edge * Math.cos(angle) - hinge - slide * half <= a) high = half;
+                    else low = half;
+                }
+                given = high;
+                if (given == 1) return 1;
+                tan = (float)Math.tan(TIP * given);
+                cos = (float)Math.cos(TIP * given);
+            }
+        }
+        return given;
     }
 
-    /** Tip the worn hat's pose by {@code share}. A clip that tilts, takes or carries the hat, or lays the body down, keeps its own. */
-    public void apply(float[] hat, float[] body, float share, Vector2f tip) {
-        float degrees = tip.length();
-        share *= 1 - Clips.smooth((float)Math.sqrt(hat[3] * hat[3] + hat[4] * hat[4] + hat[5] * hat[5] + body[3] * body[3] + body[5] * body[5]) / LIMIT);
-        share *= 1 - Clips.smooth((float)Math.sqrt(hat[0] * hat[0] + hat[1] * hat[1] + hat[2] * hat[2]) / GAP / 8);
-        if (degrees == 0 || share <= 0) return;
-        float towardX = tip.x / degrees, towardZ = tip.y / degrees;
-        degrees = Math.min(degrees, LIMIT) * share;
-        double angle = Math.toRadians(degrees);
-        float back = hinge * (1 - (float)Math.cos(angle));
-        hat[0] -= towardX * back;
-        hat[1] += hinge * (float)Math.sin(angle);
-        hat[2] -= towardZ * back;
-        hat[3] -= towardZ * degrees;
-        hat[5] += towardX * degrees;
+    /** How far the level brim extends toward the neighbour at {@code c} across. */
+    private float edge(float c) {
+        float far = Float.POSITIVE_INFINITY;
+        for (int b = 0; b < BEARINGS; b++) if (along[b] > 1e-4f) far = Math.min(far, (reach[b] - c * across[b]) / along[b]);
+        return far;
+    }
+
+    /** Move the posed bones {@code worn} of the hat on {@code hat} by {@code share} of the drawn push. */
+    public void apply(Matrix4f[] world, int hat, int[] worn, float share, Push state) {
+        float given = state.drawn.length();
+        if (given * share == 0) return;
+        float x = state.drawn.x / given, z = state.drawn.y / given;
+        given *= share;
+        move.set(world[hat]).translate(-x * (hinge + slide * given), under, -z * (hinge + slide * given))
+                .rotate(TIP * given, -z, 0, x).translate(x * hinge, -under, z * hinge).mul(inverse.set(world[hat]).invert());
+        for (int bone : worn) move.mul(world[bone], world[bone]);
     }
 }

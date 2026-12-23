@@ -23,6 +23,7 @@ final class PoseNeighbors {
     private static PoseNeighborGrid first = new PoseNeighborGrid(), second = new PoseNeighborGrid();
     private static final Matrix4f inverse = new Matrix4f();
     static final Matrix4f basis = new Matrix4f();
+    private static final Matrix4f fromFeet = new Matrix4f();
     static long frame;
     static boolean complete, near;
 
@@ -84,7 +85,11 @@ final class PoseNeighbors {
         return first;
     }
 
-    static void crowdFaces(YukkuriEntity self, float partial, WallYield.Bounds own, WallClearance clearance, int knownPartner) {
+    /** Every neighbour whose loose parts can meet this body's: those it keeps crowd spacing with press its hair, all push its brim. */
+    static void beside(YukkuriEntity self, float partial, WallYield.Bounds own, WallClearance clearance, int knownPartner,
+                       WallYield.Face partnerFace, boolean brim) {
+        boolean crowd = self.usesCrowdSpacing();
+        if (!crowd && !brim) return;
         var at = self.getPosition(partial);
         var grid = grid(partial);
         int count = grid.findLoose((float)at.x, (float)at.y, (float)at.z, own.radius());
@@ -92,13 +97,23 @@ final class PoseNeighbors {
         float distance = self.boardingDistance(bed);
         for (int i = 0; i < count; i++) {
             var peer = actors.get(grid.actor(i));
-            if (peer == self || peer.level() != self.level() || peer.getId() == knownPartner
-                    || !peer.usesCrowdSpacing() || self.bedTurn(bed, distance, peer) == Turn.PASS) continue;
+            if (peer == self || peer.level() != self.level()) continue;
             var delta = peer.getPosition(partial).subtract(at);
             var theirs = projection(peer).bounds(peer);
-            if (own.overlaps(theirs, delta.x, delta.y, delta.z))
-                clearance.passingFace(self, peer, partial, own, theirs, delta);
+            if (!own.overlaps(theirs, delta.x, delta.y, delta.z)) continue;
+            var face = peer.getId() == knownPartner ? partnerFace
+                    : crowd && peer.usesCrowdSpacing() && self.bedTurn(bed, distance, peer) != Turn.PASS
+                    ? clearance.passingFace(self, peer, partial, own, theirs, delta) : null;
+            if (brim && !peer.isPassenger() && peer.isAlive()) clearance.brimBeside(self, peer, delta, face);
         }
+    }
+
+    /** Keep where a body's head and hat were drawn. */
+    static void posed(YukkuriEntity actor, YukkuriModel model, Matrix4f start, Matrix4f drawn) {
+        var projection = projection(actor);
+        if (projection == null) return;
+        projection.posed = true;
+        model.headFrames(fromFeet.translation(-start.m30(), -start.m31(), -start.m32()).mul(drawn).scale(1 / 16f), projection.head, projection.hat);
     }
 
     static void collect(YukkuriEntity self, float partial, Matrix4f start, Matrix4f posed) {

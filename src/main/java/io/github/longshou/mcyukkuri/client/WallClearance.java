@@ -25,12 +25,11 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import org.joml.Matrix4f;
-import org.joml.Vector2f;
 import org.joml.Vector3f;
 
 /** The block collision faces beside a body, measured each frame: its loose parts are drawn on their free side ({@link WallYield}),
- *  its rigid headwear ends at a wall ({@link WallCut}) and tips up over a neighbour's head ({@link BrimTip}), while the body
- *  keeps its own collision box. */
+ *  its rigid headwear ends at a wall ({@link WallCut}) and is pushed off a neighbour's head and hat ({@link BrimTip}), while the
+ *  body keeps its own collision box. */
 final class WallClearance {
     private double[] boxes = new double[48];
     private int boxCount;
@@ -46,7 +45,22 @@ final class WallClearance {
     private final WallCut walls = new WallCut();
     private final Cut cut = new Cut();
     private BrimTip brim;
-    private final Vector2f tip = new Vector2f();
+    private BrimTip.Push push;
+    private final List<Beside> besides = new ArrayList<>();
+    private int besideCount;
+    private Vec3 stand = Vec3.ZERO;
+    private double now;
+    private final Matrix4f hatFrame = new Matrix4f(), toHat = new Matrix4f(), headFrame = new Matrix4f();
+    private final Vector3f pressed = new Vector3f();
+
+    /** One neighbour the brim can meet: its crown shapes, where its head and hat were drawn, and the face that presses its hair. */
+    private static final class Beside {
+        final float[][] crowns = new float[3][];
+        final Matrix4f[] frames = {new Matrix4f(), new Matrix4f(), new Matrix4f()};
+        PartnerProjection at;
+        WallYield.Face face;
+        float x, y, z;
+    }
 
     static WallYield.Bounds bounds(YukkuriView entity, YukkuriModel model) {
         double scale = entity.getScale() * entity.growthScale();
@@ -113,21 +127,33 @@ final class WallClearance {
             walls.add((float)(minX - feetX), (float)(minY - feetY), (float)(minZ - feetZ),
                     (float)(maxX - feetX), (float)(maxY - feetY), (float)(maxZ - feetZ));
         }
-        tip.zero();
+        besideCount = 0;
+        brim = null;
+        push = null;
         if (projection != null) {
-            brim = Headwear.visualJunk(entity.visibleHeadwear()) == null && ParentCarry.riders(entity, ParentCarry.Hold.BRIM).isEmpty()
-                    ? model.brim() : null;
+            boolean worn = wearsBrim(entity) && !entity.isPassenger() && ParentCarry.riders(entity, ParentCarry.Hold.BRIM).isEmpty();
             int partner = entity.nuzzlePartnerId();
             if (partner < 0) partner = projection.lastPartner;
             var peer = partner < 0 ? null : entity.yukkuriView(partner);
-            if (peer != null && PoseNeighbors.projection(peer) != null) partnerFace(entity, peer, mover, partial, bounds);
-            if (entity.usesCrowdSpacing()) PoseNeighbors.crowdFaces(source, partial, bounds, this, partner);
-            projection.tipHat(tip, entity.level().getGameTime() + (double)partial);
+            var face = peer == null || PoseNeighbors.projection(peer) == null ? null : partnerFace(entity, peer, mover, partial, bounds);
+            PoseNeighbors.beside(source, partial, bounds, this, partner, face, worn);
+            if (besideCount > 0 || !projection.push.settled()) {
+                brim = model.brim();
+                push = projection.push;
+                stand = rubOffset;
+                now = entity.level().getGameTime() + (double)partial;
+            }
         }
         originX = origin.m30();
         originY = origin.m31();
         originZ = origin.m32();
-        return faces.isEmpty() && !Double.isFinite(paperCeiling) && tip.x == 0 && tip.y == 0 ? null : this;
+        return faces.isEmpty() && !Double.isFinite(paperCeiling) && brim == null ? null : this;
+    }
+
+    /** Whether the body wears its own wide hat, not one drawn as a prop or a piece of junk. */
+    private static boolean wearsBrim(YukkuriView entity) {
+        return entity.hasVisibleAccessory() && entity.subspeciesKind().hatProp() == null
+                && Headwear.visualJunk(entity.visibleHeadwear()) == null && YukkuriModel.get(entity.assetId()).brim() != null;
     }
 
     private Boolean collectShape(BlockPos pos, VoxelShape shape) {
@@ -189,13 +215,12 @@ final class WallClearance {
         projection.lastPartner = -1;
     }
 
-    private void partnerFace(YukkuriView entity, YukkuriView peer, YukkuriView mover, float partial, WallYield.Bounds ownBounds) {
+    private WallYield.Face partnerFace(YukkuriView entity, YukkuriView peer, YukkuriView mover, float partial, WallYield.Bounds ownBounds) {
         var peerBounds = PoseNeighbors.projection(peer).bounds(peer);
         var delta = peer.getPosition(partial).subtract(entity.getPosition(partial));
         if (mover == null) {
-            if (ownBounds.overlaps(peerBounds, delta.x, delta.y, delta.z))
-                passingFace(entity, peer, partial, ownBounds, peerBounds, delta);
-            return;
+            return ownBounds.overlaps(peerBounds, delta.x, delta.y, delta.z)
+                    ? passingFace(entity, peer, partial, ownBounds, peerBounds, delta) : null;
         }
         double scale = entity.growthScale() * entity.getScale(), peerScale = peer.growthScale() * peer.getScale();
         boolean right = entity == mover;
@@ -205,26 +230,39 @@ final class WallClearance {
         double lift = delta.y;
         double own = SnugglePose.at(entity.assetId(), right, tick).reach(right) * scale / 16;
         double theirs = SnugglePose.at(peer.assetId(), !right, tick).reach(!right) * peerScale / 16;
-        add(WallYield.partnerFace(x, z, mover.peerRubSpacing(), own, theirs,
-                (float)Math.min(ownBounds.low(), lift + peerBounds.low()), (float)Math.max(ownBounds.high(), lift + peerBounds.high())));
+        var face = WallYield.partnerFace(x, z, mover.peerRubSpacing(), own, theirs,
+                (float)Math.min(ownBounds.low(), lift + peerBounds.low()), (float)Math.max(ownBounds.high(), lift + peerBounds.high()));
+        add(face);
+        return face;
     }
 
-    void passingFace(YukkuriView entity, YukkuriView peer, float partial, WallYield.Bounds ownBounds,
+    WallYield.Face passingFace(YukkuriView entity, YukkuriView peer, float partial, WallYield.Bounds ownBounds,
                      WallYield.Bounds peerBounds, Vec3 delta) {
         var toward = delta.multiply(1, 0, 1).normalize();
         double own = bodyReach(entity, partial, toward.x, toward.z) * (entity.growthScale() * entity.getScale());
         double theirs = bodyReach(peer, partial, -toward.x, -toward.z) * (peer.growthScale() * peer.getScale());
         var face = WallYield.passingFace(delta.x, delta.y, delta.z, own, theirs, ownBounds, peerBounds);
-        if (face == null) return;
-        add(face);
-        if (brim == null) return;
-        // The neighbour in the wearer's frame, in the wearer's model units.
-        double yaw = Math.toRadians(Mth.rotLerp(partial, entity.previousBodyYaw(), entity.bodyYaw()) - 180);
-        double peerYaw = Math.toRadians(Mth.rotLerp(partial, peer.previousBodyYaw(), peer.bodyYaw()) - 180);
-        double scale = entity.growthScale() * entity.getScale(), units = 16 / scale, cos = Math.cos(yaw), sin = Math.sin(yaw);
-        brim.meet(YukkuriModel.get(peer.assetId()).crown(peer.hasVisibleAccessory()),
-                (float)((delta.x * cos + delta.z * sin) * units), (float)(delta.y * units), (float)((delta.z * cos - delta.x * sin) * units),
-                (float)(peerYaw - yaw), (float)(peer.growthScale() * peer.getScale() / scale), tip);
+        if (face != null) add(face);
+        return face;
+    }
+
+    /** A neighbour drawn beside a worn brim. Of two brims only the one that lies over the other gives way to the other's hat. */
+    void brimBeside(YukkuriView entity, YukkuriView peer, Vec3 delta, WallYield.Face face) {
+        var at = PoseNeighbors.projection(peer);
+        if (!at.posed) return;
+        if (besideCount == besides.size()) besides.add(new Beside());
+        var beside = besides.get(besideCount++);
+        var model = YukkuriModel.get(peer.assetId());
+        boolean worn = peer.hasVisibleAccessory() && peer.subspeciesKind().hatProp() == null;
+        beside.crowns[0] = model.crown(YukkuriModel.Crown.HAIR);
+        beside.crowns[1] = worn ? model.crown(YukkuriModel.Crown.ORNAMENT) : null;
+        beside.crowns[2] = worn && (!wearsBrim(peer) || BrimTip.over(entity.growthScale() * entity.getScale(), entity.getId(),
+                peer.growthScale() * peer.getScale(), peer.getId())) ? model.crown(YukkuriModel.Crown.HAT) : null;
+        beside.at = at;
+        beside.face = face;
+        beside.x = (float)delta.x;
+        beside.y = (float)delta.y;
+        beside.z = (float)delta.z;
     }
 
     private static double bodyReach(YukkuriView entity, float partial, double x, double z) {
@@ -249,6 +287,7 @@ final class WallClearance {
     Matrix4f frame(Matrix4f pose, Matrix4f target) { return target.translation(-originX, -originY, -originZ).mul(pose).scale(1 / 16f); }
 
     VertexConsumer tuck(VertexConsumer source) {
+        if (faces.isEmpty()) return source;
         tuck.source = source;
         return tuck;
     }
@@ -260,8 +299,39 @@ final class WallClearance {
         return cut;
     }
 
-    /** Degrees the brim tips up toward x and z of the wearer's own frame, over the neighbours it meets. */
-    void tipHat(BrimTip brim, float[] hat, float[] body, float share) { brim.apply(hat, body, share, tip); }
+    /** Whether anything presses this body's loose parts; a pushed hat alone leaves the body's own pose free. */
+    boolean presses() { return !faces.isEmpty() || Double.isFinite(paperCeiling); }
+
+    /**
+     * Push the worn hat off the neighbours, as this frame poses both. {@code pose} draws the body, {@code lift} raises its hat over a pregnant belly,
+     * {@code worn} are the bones on {@code hat}, and {@code share} is what a braid holding the hat leaves to the head.
+     */
+    void pushHat(Matrix4f pose, Matrix4f[] world, int head, int hat, int[] worn, Vector3f lift, float share) {
+        if (brim == null) return;
+        hatFrame.translation((float)stand.x - originX, (float)stand.y - originY, (float)stand.z - originZ).mul(pose).scale(1 / 16f)
+                .translate(lift).mul(world[hat]);
+        share *= brim.free(world[head], world[hat], hatFrame.transformDirection(pressed.set(0, 1, 0)).normalize().y);
+        push.begin();
+        if (share > 0) {
+            hatFrame.invert(toHat);
+            for (int i = 0; i < besideCount; i++) {
+                var beside = besides.get(i);
+                headFrame.set(toHat).translate(beside.x, beside.y, beside.z);
+                headFrame.mul(beside.at.head, beside.frames[0]);
+                beside.frames[1].set(beside.frames[0]);
+                headFrame.mul(beside.at.hat, beside.frames[2]);
+                if (beside.face != null) {
+                    // The face stands beside the drawn body; take it at the height of the brim.
+                    float height = brim.seat(hatFrame, pressed).y;
+                    toHat.transformPosition(pressed.set((float)stand.x + beside.face.x() * beside.face.distance(), height,
+                            (float)stand.z + beside.face.z() * beside.face.distance()));
+                }
+                brim.meet(beside.crowns, beside.frames, beside.face == null ? null : pressed, push);
+            }
+        }
+        push.follow(now);
+        brim.apply(world, hat, worn, share, push);
+    }
 
     /** The buffer below any of this class's own wrappers. */
     static VertexConsumer source(VertexConsumer buffer) {

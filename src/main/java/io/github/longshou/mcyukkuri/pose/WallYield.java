@@ -117,6 +117,12 @@ public final class WallYield {
                 || part.endsWith("_mark"));
     }
 
+    /** Whether a part on this bone swings with a wing or a tail. */
+    public static boolean swings(Rig.Bone[] bones, int bone) {
+        for (int i = bone; i >= 0; i = bones[i].parent) for (var kind : KINDS) if (!kind.id.equals("lock") && kind.bones.contains(bones[i].name)) return true;
+        return false;
+    }
+
     /** The limbs of one model, or null when it has none. Parts are given as parallel name, start and count arrays. */
     public static WallYield of(String modelId, Rig.Bone[] bones, Skin.Binding[] bindings, float[] rest, String[] names, int[] starts, int[] counts) {
         var result = new WallYield(bones, bindings.length);
