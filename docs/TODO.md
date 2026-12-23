@@ -158,8 +158,6 @@
 
 - 大窝门口折返（`family_tether`）：已接入待试玩。`542b69ddb` 第 40122–40574 刻在门边来回移动约 0.025 格，附近无同伴挡路。修法（`wp-nest-doorstep-fix`）：`NestApproach.onDoorstep`／`NestDoorway.doorstep` 将门沿退出区收紧到外壳与路线排除箱外沿以内（且严格早于 `stand` 到达容差），保留垫内与低门沿过门辅助，一旦走出外壳即释放，不再把已出门的个体重新拉回对中。
 
-- 主线冒烟偶发：未做。`afloat_family_ashore` 待查（`treasure_bully` 已由 `wp-red-keep-1223` 将 `_TREASURE_PEN` 内径从 3×3 扩为 5×5 后 3/3 通过；`arc_lie` 已由 `wp-arc-lie-fix` 3/3 修复并删已知 #46；`pred_tease_pin` 主线含历史种子 4/4 通过已删已知 #45）。
-
 - 选脸遗留（`hat_sever_cold`、`hat_sever_freeze`）：已接入待试玩。`doll_snatch`、`family_flight_*`、`need_tell` 已修；此前 `hat_sever_cold` 与 `hat_sever_freeze` 反复出现求情手足仍留在母油头顶（`driven out sibling stepin skipped reason=aboard`），根因是母油上岸走位 `waddle` 时头顶落座瞬间压低到静态碰撞箱顶（`64.582 < 64.60`），`ParentCarry.clearHeadLowering` 放人轨迹未抬离 `BODY_HIGH` 导致全部落点 `lowering_route_blocked`、`come_ashore` 耗尽。修法（wp-head-release-lift）：`CarryGeometry.transferHeight` 对头顶放人（`braid_head_take`／`FromHold=HEAD`）抬离载体顶面，放人轨迹清离碰撞箱、手足顺利落岸求情。
 
 - 台词仲裁（`lead_walk`、`toy_contest`）：部分接入。第一片已接入（wp-speech-outcome-1223）：每只油库里同时只留一句待说的台词，每句要么说出，要么把没说成的原因告诉提出它的一方并记 `[arbiter] speech lost`（冒烟报告以 `LOST=n` 计数），对人说的话不等同伴闲聊；规则见[台词编写](DIALOGUE_WRITING.md)。待试听：`lead_walk` 牵绳各拍的台词都说全，`toy_contest` 赢家宣告说出口就去拿奖品、败方等它说完再抱怨。余下：旁观家规的台词（`Conscience.tryBeat`，见 `wheel_verdict`）仍自己等空当，人多时等不到就只露表情；其余各片（表情拍排队、带着决定等待）见本机 `.local/refactor/designs/arbitration-1215.md`，挡住当前模块时再接。
