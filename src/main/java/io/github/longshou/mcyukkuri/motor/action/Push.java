@@ -2,7 +2,6 @@ package io.github.longshou.mcyukkuri.motor.action;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
-import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
@@ -107,8 +106,7 @@ public final class Push implements Action {
             Motor.face(body, SurfaceApproach.yaw(body.position(), target.position()));
             shove(body);
         } else follow(body, target);
-        // While it lets another body pass on its step after the target, that has its own end: the watchdog waits for it, as for a walk.
-        return new Running(left, TravelMode.PASS, body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.passing());
+        return new Running(left, TravelMode.PASS);
     }
 
     /** The same contact the single push needs: a live body free on the floor, or remains resting on the floor within mouth reach of a
@@ -118,12 +116,11 @@ public final class Push implements Action {
                 : body.onGround() && target.onGround() && ContactGeometry.inMouthReach(body, target);
     }
 
-    /** A step after the one being driven out, to the nearest stand it can shove from again. In a doorway there is only the one: a peer
-     *  sitting close beside it yields ({@link SurfaceApproach#beside}) and is no reason to stop half way. */
+    /** A step after the one being driven out, to the nearest stand it can shove from again. */
     private static void follow(YukkuriEntity body, Entity other) {
         double spacing = (body.getBbWidth() + other.getBbWidth()) * .5 + .1;
         var stand = SurfaceApproach.beside(body, other, spacing, ContactGeometry.GRAB_HEIGHT, Double.POSITIVE_INFINITY,
-                at -> ContactGeometry.inMouthReach(body, at, other));
+                at -> ContactGeometry.inMouthReach(body, at, other) && SurfaceApproach.roomAt(body, at, other));
         if (stand != null) SurfaceApproach.walkToContact(body, stand, other, 1);
         else SurfaceApproach.stopWalking(body);
     }

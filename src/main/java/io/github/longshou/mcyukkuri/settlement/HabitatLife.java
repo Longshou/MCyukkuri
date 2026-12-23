@@ -25,7 +25,6 @@ import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
@@ -62,7 +61,7 @@ public final class HabitatLife {
     enum Task {
         NONE(0), DIG(900), ROAM(700), FOOD(400), PICKUP(400), HARVEST(400), DEPOSIT(400), CLEAN(400), SHARE(400),
         STAY(0), SIESTA(1200), NEST_PICKUP(600), NEST_HARVEST(600), NEST_BUILD(600), SURFACE_NEST(400),
-        GRAIN_TAKE(400), GRAIN_PUT(400), RATION(400), RELOCATE(1200), CHECK_PILE(0), CLEAR_DOOR(0),
+        GRAIN_TAKE(400), GRAIN_PUT(400), RATION(400), RELOCATE(1200), CHECK_PILE(0),
         /** The executor's slices of a household move (placing the burrow, assigning each mover) and of a vagrant's registered-home search. */
         RELOCATE_ASSIGN(900), FIND_HOME(600);
 
@@ -126,16 +125,13 @@ public final class HabitatLife {
     private final PileContact contact;
     private final HabitatHomes homes;
     private final HabitatSeasonal seasonal;
-    private final DoorwayClearance doorway;
     /** What this individual's address is. Derived from the world each time; the only stored fact is the shelter it belongs to. */
     public enum Residence { HOUSED, VAGRANT, DEPENDENT, ELSEWHERE }
     public HabitatLife(YukkuriEntity entity) {
         this.entity=entity;this.plants=new PlantBedding(entity);this.contact=new PileContact(entity);
         this.homes=new HabitatHomes(this);this.seasonal=new HabitatSeasonal(this);
-        this.doorway=new DoorwayClearance(entity);
         wait=20+entity.getRandom().nextInt(100); // a freshly spawned colony must not start every search on one tick
     }
-    DoorwayClearance doorway() { return doorway; }
     ServerLevel level() { return (ServerLevel)entity.level(); }
     public boolean hasMemory() { return home!=null; }
     public boolean unavailable() { return home!=null&&(!home.dimension().equals(entity.level().dimension())||!entity.level().hasChunkAt(home.pos())); }
@@ -555,10 +551,6 @@ public final class HabitatLife {
             return out;
         }
         if(entity.forageTrip().provisioningFirst())return out;
-        var clearance=doorway.peek(value);
-        if(clearance!=null&&Senses.sees(entity,clearance.remains()))out.add(plan("clear_door",clearance.remains().getUUID(),()->clearance.remains().isAlive()&&housedNow(),()->{
-            if(!doorway.begin(value,clearance))return false;
-            task=Task.CLEAR_DOOR;ticks=0;return true;}));
         boolean outing=entity.independence().householdOuting();
         if(hungryAndEmpty()) {
             if(value.hasFoodFor(entity)) {
@@ -725,7 +717,6 @@ public final class HabitatLife {
         if(task==Task.RELOCATE_ASSIGN)return homes.relocationPending();
         if(task==Task.FIND_HOME)return freeForWork()&&homes.vagrantWanted();
         if (task == Task.CHECK_PILE) return respondingToRaid();
-        if (task == Task.CLEAR_DOOR) return doorway.active();
         if(entity.mind().feeling().prefersPartingGaze()&&!meal()&&!rationLoad
                 && task!=Task.RATION&&task!=Task.STAY&&task!=Task.SIESTA&&!supplyingHungryChild())return false;
         if(!freeForWork() && switch(task) {
@@ -749,10 +740,6 @@ public final class HabitatLife {
         if(!canContinue()){stop();return;}ticks++;
         if (task == Task.CHECK_PILE) {
             if (loss.inspect(entity, level())) { loss = null; stop(); }
-            return;
-        }
-        if (task == Task.CLEAR_DOOR) {
-            if (!doorway.tick(shelter())) stop();
             return;
         }
         if(task==Task.RELOCATE_ASSIGN){if(!homes.tickRelocationAssign()&&task==Task.RELOCATE_ASSIGN)stop();return;}
@@ -902,7 +889,6 @@ public final class HabitatLife {
     boolean beginBedding(PlantBedding.Site site) { return plants.begin(site); }
     boolean surfaceBeddingDeferred() { return plants.refused(); }
     public void stop() { travel.stop(); if(task==Task.RELOCATE)entity.family().carry().endFlight();
-            if(task==Task.CLEAR_DOOR)doorway.stop();
             if(entity.level() instanceof ServerLevel level)SearchBudget.cancel(level,entity,Purpose.GRANARY,0);
             stealing=rationLoad=false;homes.stop(task);plants.stop();contact.reset();seasonal.resetLoad();task=Task.NONE;targetItem=null;targetBlock=null;
             seasonal.clearShareTarget();granary=null;wait=(int)(80/entity.species().traits().chore());ticks=buildTicks=0;entity.getNavigation().stop(); }
@@ -993,7 +979,6 @@ public final class HabitatLife {
         if(!nestMaterial().isEmpty())tag.put("NestMaterial",nestMaterial().save(entity.registryAccess()));return tag;
     }
     public void load(CompoundTag tag) {
-        doorway.stop();
         homes.resetTransient();
         home=FamilyData.position(tag,"Home");nestHome=FamilyData.position(tag,"NestHome");
         var primary = ItemStack.parseOptional(entity.registryAccess(), tag.getCompound("Carrying"));

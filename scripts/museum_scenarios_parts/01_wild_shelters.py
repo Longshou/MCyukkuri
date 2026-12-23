@@ -7,29 +7,26 @@ def _den_family_death():
     field = BY_ID['den']
     origin_x, origin_z = field.spots['family']
     father = sel('father', 64)
-    # Both parents gather outside while the child waits in the den. The father dies as he comes through the one-wide doorway: his body
-    # shuts it, and the mother, still outside, has to clear it before she can bring the child anything.
+    # Let the family choose its own home and wait for a separation the attached mother can actually close. He dies by the home, clear of
+    # its one-wide doorway: hardly anybody ever falls on just that cell, and the scene tells of the mourning.
     # However often it was fed until then, the child is hungry at the death: grief takes the appetite away (EmotionCourse.appetiteLoss:
     # 60 or less eats while it eases), and it must eat what the mother brings before the smell of the remains drives it from the store.
-    def mother(reach):
-        return f'@e[tag={tag("mother")},distance=..{reach},limit=1]'
+    mother = f'@e[tag={tag("mother")},distance=1.5..5,limit=1]'
     for x, y, z in field.doorways.values():
         doorway = f'~{x - origin_x} ~{y - FEET} ~{z - origin_z}'
         claims = ' '.join(f'if data block {doorway} Residents[{{Id:{uuid_nbt(member)}}}]' for member in (_dm, _df, _dc))
-        # He is measured from the edge between the notch and the covered cell behind it, she from the middle of the den.
-        ready = (f'execute {claims} positioned {doorway} align xz positioned ~.5 ~ ~1 as {father} if entity @s[distance=..0.8] '
-                 f'positioned ~ ~ ~-2.5 unless entity {mother(3.7)} if entity {mother(16)}')
+        ready = (f'execute {claims} positioned {doorway} align xz positioned ~.5 ~ ~.5 as {father} unless entity @s[distance=..2] '
+                 f'at @s if entity {mother}')
         for act in (f'as {sel("child", 64)} run yukkuri status set @s needs.nutrition 50', 'run kill @s'):
-            yield Retry(f'{ready} {act}', father, tries=160, every=10, first=400)
+            yield Retry(f'{ready} {act}', father, tries=80, every=20, first=400)
 
 
 add('den_family', 'den', '一家三口住进土丘洞', '一家三口住进土丘洞',
-    '父母和子油自己认领同一个土丘洞，父母出去采草，子油留在洞里。父油叼着草回家，走进一格宽的洞口时，场景让它死亡，身体正好堵住门。'
-    '看母油的哀悼过程：先愣住再哭喊，'
+    '父母和子油自己认领同一个土丘洞。三只刚入住、家里还缺粮时，场景让父油死亡。看母油目睹后的哀悼过程：先愣住再哭喊，'
     '起初转向遗体，依恋高且遗体近、路通时会走到旁边垂头抽泣。缓和时，母油为伴侣许诺照顾孩子，子油会按自己的性格对粑粑说话。'
-    '缓过来后，它从洞外把遗体往洞里推，推到能绕过去的地方，再叼着草进去存粮，走得比平时慢；'
+    '随后慢慢出洞采草、存粮，走得比平时慢；'
     '最后表情恢复，回想一次后说「连你的那份一起油库里」。孩子吃到食物。洞口的草已吃过，外面还有草。',
-    '父油约一分钟后采草回来，之后再看数分钟（可五倍速）', [
+    '入住约半分钟到一分钟，之后再看数分钟（可五倍速）', [
         yk('reimu', 0, 3, 'mother', uuid=_dm, yaw=180, lead=True, kin=f'Partner:{uuid_nbt(_df)}', **pair_ready()),
         yk('marisa', 2, 3, 'father', uuid=_df, yaw=180, kin=f'Partner:{uuid_nbt(_dm)}', **pair_ready()),
         # Starts above appetite, so that the family moves in before anybody has to fetch it a meal.

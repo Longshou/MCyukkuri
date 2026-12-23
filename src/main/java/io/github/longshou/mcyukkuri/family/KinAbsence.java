@@ -188,18 +188,13 @@ final class KinAbsence {
         return id != null && family.adult() && !mourned.contains(id) && (id.equals(family.partner()) || young().contains(id));
     }
 
-    /**
-     * This body is before the remains of {@code id}: it takes the death in here, once, with its own grief. False when they are a stranger's
-     * or the death is known to it already.
-     */
-    boolean comeUpon(UUID id, BlockPos at) {
-        if (!unmourned(id)) return false;
+    /** This body is before the remains of {@code id}, whose death it had not taken in: it does so here, once, with its own grief. */
+    private void comeUpon(UUID id, BlockPos at) {
         var e = body();
         witness(id, at);
         e.life().personality().experienced(Trait.BOLDNESS, -3, "found_kin_remains");
         e.bereave(EmotionEvent.FAMILY_DEATH, id, at);
         GameplayLog.event(e, "family", "missing kin found remains kin={} at={}", id, at);
-        return true;
     }
 
     private void observe(UUID id) {
