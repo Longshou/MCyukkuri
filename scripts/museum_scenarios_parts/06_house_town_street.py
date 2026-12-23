@@ -1852,13 +1852,16 @@ def _brood_question_scene():
     add(sid, 'town', '盘问藏起孩子的母油', '盘问藏起孩子的母油',
         '走到灵梦跟前等着：十几秒后她身边多出一个瞒着你生的孩子。抢在她开口前「严厉盘问」：她按性格招供、说漏嘴，或借口被你当场拆穿，然后趴低等你发落。',
         '约 1 分钟', [
-            box(-5, -1, -6, 14, -1, 7, 'minecraft:grass_block'), box(-5, 0, -6, 14, 3, 7, 'minecraft:air'), *shed(0, 5), block(2, 0, 5, 'mcyukkuri:yukkuri_nest'),
-            box(10, 0, 0, 14, 1, 4, 'minecraft:oak_planks'), box(11, 0, 1, 13, 1, 3, 'minecraft:air'),
+            box(-5, -1, -6, 14, -1, 8, 'minecraft:grass_block'), box(-5, 0, -6, 14, 3, 8, 'minecraft:air'), *shed(0, 5), block(2, 0, 5, 'mcyukkuri:yukkuri_nest'),
+            # The yard keeps her within the sixteen blocks of the father that the brood needs, wherever she strolls.
+            *(box(-3, 0, z, 8, 0, z, 'minecraft:oak_fence[east=true,west=true]') for z in (-6, 8)),
+            *(box(x, 0, -5, x, 0, 7, 'minecraft:oak_fence[north=true,south=true]') for x in (-3, 8)),
+            box(9, 0, 0, 13, 1, 4, 'minecraft:oak_planks'), box(10, 0, 1, 12, 1, 3, 'minecraft:air'),
             yk('reimu', 0, 0, 'pet', grade=2, lead=True, uuid=uid(sid, 'mother'), **pair_ready(), intelligence=70, friendliness=20, attachment=30, self_control=45),
-            yk('marisa', 12, 2, 'father', grade=1, uuid=uid(sid, 'father'), **pair_ready()),
+            yk('marisa', 11, 2, 'father', grade=1, uuid=uid(sid, 'father'), **pair_ready()),
             *own('pet'), *own('father'), f'yukkuri scenario bond {sel("pet")} {sel("father")}', home('pet', 0, 5)],
-        # The young comes to the mother's side where she then stands, once the player has had the time to walk up to her.
-        late=[Retry(f'execute at {mother} run {_PENDING_BROOD} ~1.5 ~ ~0.5', mother, tries=3, every=20, first=240),
+        # The young comes to the mother's side where she then stands, between her and the player, once they had the time to walk up to her.
+        late=[Retry(f'execute at {mother} facing entity @p[distance=..24] feet rotated ~ 0 run {_PENDING_BROOD} ^0.7 ^ ^1', mother, tries=3, every=20, first=240),
               Retry(f'data merge entity {child} {{YukkuriFamily:{{Age:76000L,Nourishment:76000L,Scale:0.40f,AwaitingLanding:0b}},'
                     f'YukkuriChildhood:{{{CHILDHOOD_HOPPING}}},YukkuriLife:{{Nutrition:85f}}}}', child, tries=4, every=20, first=241)],
         give=['mcyukkuri:field_notebook'], env=DAY, vantage=(0, -5, 0, 9),
@@ -1869,7 +1872,7 @@ def _brood_question_scene():
 
 _brood_question_scene()
 
-add('date', 'town', '中介预约相亲：次日带来约会对象', '中介预约相亲：次日带来约会对象', '北侧店员做中介：付绿宝石预约后，过一个游戏日中介刷出一只归中介的约会油，与有顶窝的银章灵梦自然求偶；约会结束后被中介收进篮子离场（试玩场冒烟直接登记一份已满一日的预约）', '右键北侧店员，点「预约相亲」；过一个游戏日后看灵梦身边；约 5 分钟', [
+add('date', 'town', '中介预约相亲：带来约会对象', '中介预约相亲：带来约会对象', '昨天已经付过绿宝石，给银章灵梦订了相亲。几秒后店员把约会对象带到它身边，两只自己求偶。散场时店员把约会对象收进篮子带走；怀上的孩子由灵梦生。', '约会对象几秒后到；怀上就散场，最长约 5 分钟', [
     human('caretaker_brother', 4, -4, 'keeper', 1, yaw=180, label='店方店员'), *shed(-4, -3),
     # Five is the largest ordinary live litter; two spare nests beside the mother's (centres two blocks apart, so the bolsters do not
     # overlap) cover extraCells(5) == 2 while the centre remains the mother's home.
@@ -1880,8 +1883,10 @@ add('date', 'town', '中介预约相亲：次日带来约会对象', '中介预�
     block(-4, 0, 0, 'mcyukkuri:food_bowl{Items:[{Slot:0b,id:"minecraft:apple",count:8}]}'),
     yk('reimu', 0, 0, 'bride', yaw=-90, lead=True), *own('bride'),
     f'yukkuri scenario badge {sel("bride")} silver false', home('bride', -4, -3)],
-    give=['minecraft:emerald 6'], vantage=(0, 12),
-    smoke=dict(ticks=7400, commands=[(40, f'yukkuri scenario date {sel("keeper")} {sel("bride")}')],
+    # The request as it stands a game day after the payment, so that the date arrives while the player looks on.
+    late=[Retry(f'yukkuri scenario date {sel("keeper")} {sel("bride")}', sel('bride'), tries=10, every=10, first=100)],
+    vantage=(0, 12),
+    smoke=dict(ticks=7400,
                expect=[r'\[shop\][^\n]* action=date result=arrived', r'\[shop\][^\n]* action=date result=(conceived|no_result)'],
                forbid=[r'\[shop\][^\n]* action=date result=(mate_gone|no_partner|lapsed)']))
 
@@ -2055,8 +2060,8 @@ add('lead_walk', 'town', '拴绳：自家的宠物与无主的个体', '拴绳�
         # each 5 ticks), stops until it has caught up, and lets it go. (A bare @a[name=...] never matches the museum's fake operator, which
         # the level holds but the server player list does not: keep the distance cap.)
         *_by_lead(20, 'lead_pet', -1),
-        *((40 + 5 * step, 'execute at @a[name=MuseumOperator,distance=..64] positioned ~1 ~ ~ run yukkuri scenario tool_operator move') for step in range(12)),
-        *_by_lead(260, 'lead_pet', -1, 'unleash'),
+        *((100 + 5 * step, 'execute at @a[name=MuseumOperator,distance=..64] positioned ~1 ~ ~ run yukkuri scenario tool_operator move') for step in range(12)),
+        *_by_lead(265, 'lead_pet', -1, 'unleash'),
         # Then the three strays: the player steps up to each, waits two blocks north of the middle one while they strain until spent, and
         # steps up to each again (spent ones sit at the taut end of the lead, out of reach) to let it go.
         *(command for i, name in enumerate(('lead_tame', 'lead_bold', 'lead_shy')) for command in _by_lead(280 + 10 * i, name, 1)),
@@ -2073,8 +2078,10 @@ add('lead_walk', 'town', '拴绳：自家的宠物与无主的个体', '拴绳�
         *_by_lead(1470, 'lead_other', 1),
         # TN-48: the owner strikes its pet twice (fear grows), then scolds it once the stance has settled: a pet that dreads its owner shrinks
         # in place (`scold cower`), never walks up to the owner's face, and the blows never make the owner a territorial intruder.
-        *((1490 + 60 * i, f'yukkuri scenario care_click {sel("lead_pet")} flick') for i in range(2)), # the hand needs 50 ticks between two
-        (1650, f'execute at {sel("lead_pet")} positioned ~-1 ~ ~ run yukkuri scenario tool_operator move'),
+        *(command for i in range(2) for command in (  # the hand needs 50 ticks between two
+            (1489 + 60 * i, f'execute at {sel("lead_pet")} positioned ~-1 ~ ~ run yukkuri scenario tool_operator move'),
+            (1490 + 60 * i, f'yukkuri scenario care_click {sel("lead_pet")} flick'))),
+        (1659, f'execute at {sel("lead_pet")} positioned ~-1 ~ ~ run yukkuri scenario tool_operator move'),
         (1660, f'yukkuri scenario care_click {sel("lead_pet")} cold'),
         (1760, 'yukkuri scenario tool_operator leave'),
     ], forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* in wall', r'\[body\][^\n]* death settled', r'\[lead\][^\n]*hop ended reason=stuck',
@@ -2569,9 +2576,11 @@ add('rule_dance_sneak', 'town', '禁止摇臀舞：主人不在偷偷跳，被�
 # ====================================================================================================== the owner's voice commands (P3)
 # A flat open court for the voice-command scenes: the owner (the scenario's observer) calls from across it.
 _call_court = [box(-10, -1, -12, 10, -1, 12, 'minecraft:grass_block'), box(-10, 0, -12, 10, 4, 12, 'minecraft:air')]
-# A stone hut without a door, some twelve blocks before the caller at (0, 14): its wall on the caller's side is two blocks thick, which takes
-# a call from there (16 blocks in the open) below the distance.
-_CALL_HUT = [box(3, 0, -1, 9, 2, 8, 'minecraft:stone_bricks'), box(4, 0, 0, 8, 2, 6, 'minecraft:air')]
+# A stone hut with a shut door, some twelve blocks before the caller at (0, 14): wall and door halve a call (16 blocks in the open), so it is
+# not heard from there. A pet does not open a door.
+_CALL_HUT = [box(3, 0, 1, 9, 2, 7, 'minecraft:stone_bricks'), box(4, 0, 2, 8, 2, 6, 'minecraft:air')]
+def _call_door(open_): return [block(6, y, 7, f'minecraft:oak_door[facing=south,half={half},open={open_}]') for y, half in enumerate(('lower', 'upper'))]
+_CALL_HUT += _call_door('false')
 # The pet's own routines stay out of the way: nothing to sing about, nobody to greet.
 _CALM = 'YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:6000}'
 
@@ -2604,11 +2613,11 @@ def _ended(window, kind, pet):
 _come_a, _come_b, _come_w = (_uuid_text('pet_call_come', n) for n in ('eager', 'plain', 'wall'))
 _come_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('come_plain', 'come_wall', 'come_eager'),
               (20, _owner_to(0, 14)),
-              # One call to the whole yard: two of the three hear it; the third is behind a two-block wall.
+              # One call to the whole yard: two of the three hear it; the third is in the hut behind a shut door.
               (60, f'yukkuri scenario care_click {sel("come_eager")} yard_come'),
               (240, f'yukkuri scenario care_click {sel("come_wall")} cmd_come'),
-              (270, _owner_to(6, 11)), (280, box(6, 0, 7, 6, 1, 8, 'minecraft:air')),
-              (290, f'yukkuri scenario care_click {sel("come_wall")} cmd_come'),
+              (270, _owner_to(6, 10)), *((280, door) for door in _call_door('true')),
+              (300, f'yukkuri scenario care_click {sel("come_wall")} cmd_come'),
               (700, 'yukkuri scenario tool_operator leave')]
 
 
@@ -2618,10 +2627,10 @@ def _come_check(window):
         return f'The yard call must reach three own pets and be answered by the two that hear, got {yard and yard[0]}'
     given = {u: t for u, t, _ in _rows(window, 'given kind=COME')}
     if set(given) != {_come_a, _come_b, _come_w} or given[_come_w] < given[_come_a] + 150:
-        return f'The two pets in the open take the yard call and the one behind the wall only once the wall is gone, got {given}'
+        return f'The two pets in the open take the yard call and the one in the hut only once its door is open, got {given}'
     refused = re.search(rf'\[interaction\][^\n]*uuid={_come_w} t=(\d+) [^\n]*interaction refused; player=\S+ action=cmd_come reason=unheard', window)
     if not refused or int(refused[1]) >= given[_come_w]:
-        return 'The call through the wall must be refused as unheard before the wall is gone'
+        return 'The call through the shut door must be refused as unheard before the door is open'
     for pet in (_come_a, _come_b, _come_w):
         end = _ended(window, 'COME', pet)
         if not end or _field(end[1], 'reason') != 'arrived':
@@ -2633,7 +2642,7 @@ def _come_check(window):
 
 
 add('pet_call_come', 'town', '隔空喊话：喊它过来', '隔空喊话：喊它过来',
-    '三只自家宠物都在十来格外。喊一声「都过来」：空地上的两只听见了，黏人的蹦跳着来，冷淡的慢慢走来；石屋里的那只隔着两格厚的墙听不见。在墙上拆个口子再喊它，它才过来。',
+    '三只自家宠物都在十来格外。喊一声「都过来」：空地上的两只听见了，黏人的蹦跳着来，冷淡的慢慢走来；石屋里的那只关着门听不见。替它打开门再喊，它才过来。',
     '约 1 分钟', [
         *_call_court, *_CALL_HUT,
         yk('reimu', 0, 3, 'come_eager', uuid=uid('pet_call_come', 'eager'), label='黏人的', lead=True, boldness=60, attachment=100, intelligence=70, extra=_CALM),
