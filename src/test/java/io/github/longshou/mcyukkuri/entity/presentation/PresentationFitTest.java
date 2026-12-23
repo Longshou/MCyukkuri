@@ -114,6 +114,12 @@ class PresentationFitTest {
         assertFalse(cries("cold") && FaceRules.Mood.of("cold") == FaceRules.Mood.JOY);
     }
 
+    @Test void everyLookPressedOnAPaneFitsThePress() {
+        for (String band : new String[]{"glad", "wanting", ""})
+            assertTrue(PresentationFit.fits(StateOverrides.activity("glass.press", band), "glass_press"), "glass.press " + band);
+        assertEquals(FaceRules.Mood.SAD, FaceRules.Mood.of(StateOverrides.activity("glass.press")), "kin behind the pane are longed for");
+    }
+
     @Test void rule4_reactionsWaitWhileTheirLineSounds() {
         assertTrue(FaceRules.replaces(FaceRules.Tier.MEDIUM, FaceRules.Tier.MEDIUM), "an equal tier replaces a running hold");
         assertFalse(FaceRules.replaces(FaceRules.Tier.MEDIUM, FaceRules.Tier.SHORT), "a lower tier never replaces a running hold");

@@ -99,6 +99,7 @@
     "offer.insist_mid": {"rows": [{"when": {"band": "resolved"}, "face": "teary_smile"}, {"when": {"band": "steady"}, "face": "teary"}, {"face": "cry"}]},
     "offer.give": {"rows": [{"when": {"band": "resolved"}, "face": "teary_smile"}, {"face": "cry"}]},
     "carrion.stench": {"rows": [{"when": {"band": "craving"}, "face": "squeezed_frown"}, {"face": "distaste"}]},
-    "toilet.urge": {"rows": [{"when": {"band": "mild"}, "face": "pursed"}, {"when": {"band": "squirm"}, "face": "squeezed_frown"}, {"when": {"band": "endure"}, "face": "endure"}, {"face": "pressed_teary"}]}
+    "toilet.urge": {"rows": [{"when": {"band": "mild"}, "face": "pursed"}, {"when": {"band": "squirm"}, "face": "squeezed_frown"}, {"when": {"band": "endure"}, "face": "endure"}, {"face": "pressed_teary"}]},
+    "glass.press": {"rows": [{"when": {"band": "glad"}, "face": "flushed_smile"}, {"when": {"band": "wanting"}, "face": "landing"}, {"face": "squeezed_frown"}]}
   }
 }

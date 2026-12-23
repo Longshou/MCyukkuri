@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
+import io.github.longshou.mcyukkuri.motor.action.GlassPress;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
@@ -430,6 +431,12 @@ public final class PresentationArbiter {
         if(struckNow()&&!e.body().dying()){overrideNow=true;return physical(struckWound&&!struckFierce?"struck.wound":"struck.knock");}
         String clip=e.getAnimationId();
         long start=e.getAnimationStartTick();
+        // While the pane squashes the face (the clip's own span) the press's look stands: no mood, line or resting face changes it.
+        if(e.motor().current() instanceof GlassPress press&&clip.equals(GlassPress.CLIP)
+                &&!ExpressionClips.sample(e.assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"").isEmpty()){
+            overrideNow=true;
+            return physicalFace(from("activity",GlassPress.LOOK,press.look()));
+        }
         // A body out of breath mid-fight pants through its fighting face; only a body at rest from the fight gasps teary (HD-04).
         // Out of breath is a background state: a reaction the body is having (a fright, a blow, its hold after) shows over it and the pant comes back after.
         if (e.species().catchingBreath() && !e.isInWaterOrBubble() && !e.fighting() && !reacting(e) && !e.life().isSleeping()

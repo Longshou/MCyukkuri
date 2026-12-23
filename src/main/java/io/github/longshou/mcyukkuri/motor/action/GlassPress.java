@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.motor.action;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.life.GlassSight;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
@@ -34,6 +35,8 @@ import net.minecraft.world.phys.Vec3;
 public final class GlassPress implements Action {
     public static final String ID = "glass_press";
     public static final String CLIP = "glass_press";
+    /** The activity table's row of the look on the squashed face. */
+    public static final String LOOK = "glass.press";
     /** The face may start this far (blocks) off the glass plane: the approach stand plus its arrival envelope. */
     private static final double ADJACENT = .35;
     /** Squaring up to the pane may take this long before the press is given up (ticks). */
@@ -49,6 +52,7 @@ public final class GlassPress implements Action {
     private double plane;
     private float square;
     private int ticks, turning;
+    private String look;
     private long startTick;
     private double closest = Double.POSITIVE_INFINITY;
 
@@ -107,7 +111,21 @@ public final class GlassPress implements Action {
         square = SurfaceApproach.yaw(Vec3.ZERO, outward.reverse());
         ticks = 0; turning = 0;
         startTick = body.level().getGameTime();
+        look = look(body);
     }
+
+    /**
+     * The look on the squashed face, by what the body feels there: longing for its own kin behind the pane, else (a customer, food)
+     * gladness while its mood is not low and lets a smile through now, plain wanting otherwise.
+     */
+    private String look(YukkuriEntity body) {
+        if (wanted instanceof YukkuriEntity) return StateOverrides.activity(LOOK);
+        String glad = StateOverrides.activity(LOOK, "glad");
+        return body.mind().mood().comfort() >= 0 && body.canShowFace(glad) ? glad : StateOverrides.activity(LOOK, "wanting");
+    }
+
+    /** The face the body wears while the pane squashes it (the clip's own face span says when); its own feeling shows before and after. */
+    public String look() { return look; }
 
     @Override public Progress tick(YukkuriEntity body) {
         if (!body.onGround() || body.isPassenger() || body.isInWaterOrBubble())
