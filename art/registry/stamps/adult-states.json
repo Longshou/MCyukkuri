@@ -5,7 +5,7 @@
   "args": [],
   "code": {
     "scripts/export_adult_states.py": "2c4e5594caa8f598698bbef40c0404dc01bb5204",
-    "scripts/hair_swatches.py": "312a005d59ba5520fc0a99885a38a51097c9d2a5"
+    "scripts/hair_swatches.py": "e2e9fe50f5dea06647873b745493f1dd81fb3f74"
   },
   "inputs": {
     "files": {
@@ -140,6 +140,6 @@
   },
   "listed": {},
   "producers": {
-    "placement-fit": "925da30d03c6e2f8"
+    "placement-fit": "329b9d4b8a84b26f"
   }
 }

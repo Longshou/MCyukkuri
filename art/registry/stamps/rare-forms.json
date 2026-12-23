@@ -6,7 +6,7 @@
   "code": {
     "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
     "scripts/export_rare_forms.py": "2e1e0f69bb37ed1bfb4a14ce77595782e910434e",
-    "scripts/hair_swatches.py": "312a005d59ba5520fc0a99885a38a51097c9d2a5",
+    "scripts/hair_swatches.py": "e2e9fe50f5dea06647873b745493f1dd81fb3f74",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "standards/yukkuri-library/subspecies/rare-forms/build.py": "9f064a22413b64f26d1b0a94bd7930af26b275e9"
   },

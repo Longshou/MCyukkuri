@@ -4,7 +4,7 @@
   "path": "standards/yukkuri-library/subspecies/rare-forms/build.py",
   "args": [],
   "code": {
-    "scripts/hair_swatches.py": "312a005d59ba5520fc0a99885a38a51097c9d2a5",
+    "scripts/hair_swatches.py": "e2e9fe50f5dea06647873b745493f1dd81fb3f74",
     "standards/yukkuri-library/subspecies/rare-forms/build.py": "9f064a22413b64f26d1b0a94bd7930af26b275e9",
     "standards/yukkuri-library/tools/face_palette.py": "8db4a83fb9f98a149d0c53db7162da92a7d13614"
   },
@@ -40,8 +40,8 @@
       "art/source/rounded-runtime/reimu_wasa_deibu/": "31a10770e105c44890b33701d751731d8e3bd53441a9c246a0280d69cb3e44d9",
       "art/source/rounded-runtime/reimu_wasa_deibu/textures/": "412589f0491a7978ac92ee71928fff900acda0c4296198ee4a9bd68f0fcdf937",
       "src/main/resources/assets/mcyukkuri/textures/": "e135ce9e4fc97067f8dfcf3d8644495bfbd53e71455a955f229503e1a9e9c32f",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "94eccd101fb6f6dd9e09270fbda639977ad9dcf03862645dbfbc942717d6f252",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "8b64a248b46bae61b75d4822fc18214a64440e5964ef63b486245beca340df96",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "e1b10e88f3466b1ed72ac94c15dc248b32169dd62d69a84469934554879120bd",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "4e2fa62564ddff1f94f5c93f999461d0df9eb0a4068d12ae8add11ac6f44017a",
       "standards/yukkuri-library/subspecies/rare-forms/": "d4f4901b1536a9035c853d952380b753b75f3b2c5112d4f2a3ed815c3443c3e3"
     }
   },
@@ -78,7 +78,7 @@
       "art/source/rounded-runtime/marisa/": "872523f7a33d6aa7195b5db8118e61bb3a64bc9933373e714468b1c13ba01715",
       "src/main/resources/assets/mcyukkuri/textures/": "8c0cd5ca91455b854b26832fc0e82587d69874ecb3bf7211d02288e2cbff90a8",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "8f88725587a069c5219635c16408ff263c07a00a643b546f11afe5837586e847",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "8b64a248b46bae61b75d4822fc18214a64440e5964ef63b486245beca340df96",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "4e2fa62564ddff1f94f5c93f999461d0df9eb0a4068d12ae8add11ac6f44017a",
       "standards/yukkuri-library/subspecies/rare-forms/": "54e51ef6c5373738f9aae70a0415965b612c37907cf0f3d0f0433780119fa635"
     }
   },

@@ -32,8 +32,8 @@
       "art/source/standard-runtime/reimu/textures/": "c6d3b1836a90cf0855ff26350ba393be047a8ff5aaa99574f97270dd7108718b",
       "art/source/standard-runtime/remilia/": "7ae6896b33a3a1599cb4107431fa97c03c3841a6f56a440ace6a3c6caf38e0e9",
       "art/source/standard-runtime/remilia/textures/": "3dd1bd27123347136529206aadddd9bf1bb73aced3d1ebd16b87a44de266671d",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "41a07d12c8441b71c435a65e1d0fc62a33ea9678719301c40f970695753e2448",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "58b1e9a8b9b3bf65dfc39f1698ab6439c323dd57a9691f769302eb1c7ce1dfaf",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "ecfe3d7f3e2d52470568496764f63bf314ffc48a7c70d4d2b12a3432051e10e6",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "69857dc89897e446c3891a923b0071a231e8649a00694116bb6b927169bc8d1e",
       "standards/yukkuri-library/ecology/body-wounds/": "f09b4d45568c0e160386f773c6a220554588e238ba505cb583b6c8534eead421"
     }
   },
@@ -68,7 +68,7 @@
   "reads": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "ad32577b522f766a4db68ac21e749f15c6251dce",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "6cbc3eeb9d3a5fab3713f847872dc53c9b34f4e8",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
@@ -89,7 +89,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "0bd381eb049f738bd0857404f573371097d9275c",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "566be3b1ff99c1814c4b1cfee68f6194c2e1a957",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "92ce7a75574e6af7d3486e10af2c057ab3bbb243",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/alice.json.gz": "46ec352859bf0deb3bf4addcbcef41137068ddc1",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/chen.json.gz": "a1a3499d6d413cebd3c6f4e1478ff836c40ae12e",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/chen_longtail.json.gz": "22e0de437218b848bad4e435b61c3f858b4ebded",

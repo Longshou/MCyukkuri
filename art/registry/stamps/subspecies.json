@@ -11,8 +11,8 @@
     "scripts/export_ecology_expressions.py": "f6efb362648515f9a019fc5358f7cbb67cd1ca02",
     "scripts/export_subspecies.py": "eb9c447288e448dbc2a15200daa2b76ad64085d2",
     "scripts/face_usage.py": "9de5201e8bf26eeb3d739afcaca7313241db84e2",
-    "scripts/hair_swatches.py": "312a005d59ba5520fc0a99885a38a51097c9d2a5",
-    "scripts/runtime_face_library.py": "7bc167baabf7d3dd41a6ac0837bc91ef9f6de24b",
+    "scripts/hair_swatches.py": "e2e9fe50f5dea06647873b745493f1dd81fb3f74",
+    "scripts/runtime_face_library.py": "94a3c2991af4e648b80b8b3f5ddf97920ccf7435",
     "standards/yukkuri-library/subspecies/deficient/bean_face.py": "cd63ee2acb03620ba851abb0160ae67ec71d18f8",
     "standards/yukkuri-library/subspecies/deficient/bean_hair.py": "29726e4fd52fc773d61d270c88f8c861849a2bd3"
   },
@@ -80,7 +80,7 @@
       "src/main/resources/assets/mcyukkuri/textures/": "9c1ee5b451a0553b720037b45b3863614c06904ac06d12669af00a5f8b18a82a",
       "standards/yukkuri-library/": "83292a53b29775ec5319a5cfaa4ec5b99d535caa67df9b03ae1ad91dd7dc8e25",
       "standards/yukkuri-library/ecology/house-yukkuri/": "efcc23c62c615c81d2721ef10993c9dc28f22301a64eb0c55804318a57cd5041",
-      "standards/yukkuri-library/expressions/": "93cc0fc6b58ac4d301852e15843e63fcde2103a13b09b3e8ebb1279e8b480fc8",
+      "standards/yukkuri-library/expressions/": "1f5e280a4db0edd8f86992ca1c68886b15a78efe0bbe6e88933cf06d1a2f2f50",
       "standards/yukkuri-library/expressions/presets/": "8c58b74a60f949e0e2dfa43bd6fe7a6b9bef692262793ad65b809e4a08a22113",
       "standards/yukkuri-library/provenance/": "78dbeccccadffc5afe98f47c7a0bdc93c614efd4e11e033918f8c3aa74d53ee7"
     }

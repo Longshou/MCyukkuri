@@ -86,7 +86,7 @@
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "566be3b1ff99c1814c4b1cfee68f6194c2e1a957",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "92ce7a75574e6af7d3486e10af2c057ab3bbb243",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/README.md": "07ac716effef0dd71fc69173e7d65be5707973e2",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/geometry.json": "cbca03fcf9613062618d7fda58c6146abce06a8c",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1f4b7b475cb252df57c785a7716e15849cdd3526",
@@ -109,7 +109,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json": "860a81265219c9eaed4e11056f9def99cb2e1bfe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json": "e5bee6cddc51c557db2c7647911a9d122a6eea8e",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "566be3b1ff99c1814c4b1cfee68f6194c2e1a957",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "92ce7a75574e6af7d3486e10af2c057ab3bbb243",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1f4b7b475cb252df57c785a7716e15849cdd3526",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "42a7f7503c681828514b004a46d94edafa068745"
     }
@@ -119,8 +119,8 @@
   "ledger": {
     "path": "art/source/aquatic-basin-hat/manifest.json",
     "kind": "provenance",
-    "blob": "9f6bad0e866b4ef70c79853a40565245c47ca4ec",
-    "inputs_digest": "ae5ce19ddc15ed6390113d196c26698b35dc8e88de6ed2a3a068619563eeff6f",
+    "blob": "7e023403de2bfcbcc73f6c9760b079aba7b7d0ff",
+    "inputs_digest": "071c88b75e1ee5243a6067debe7a2f23a3338de4280d6adfef87a45f46f90521",
     "outputs_digest": "2477e6b58e7a22a342a293421f1e50fb55659a44d0d7e650a1e2f7d66df4272e"
   }
 }
