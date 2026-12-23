@@ -1984,7 +1984,7 @@ public final class FamilyLife {
         var evidence = headcount().assess(child);
         if (!evidence.settled() || evidence.sight() == Sight.Line.GLASS || coldCry)
             headcount().episode(child).apart = true;
-        // The last-sighting walk has a 1200-tick cap. Leave room for goal handoffs.
+        // The last-sighting walk has a 1200-tick cap.
         entity.duty().replace(Kind.SEARCH,1400,0,coldCry ? "child_cold" : "child_lost",Kind.WATCH,Kind.RULES);
         task=Task.SEARCH;searchChild=child;target=visibleChild(child);searchAt=separation.lastSeen(child);taskTicks=0;
         Performances.play(entity, "sad.search_child", Facts.of("wait_family"));return true;
@@ -2710,19 +2710,21 @@ public final class FamilyLife {
         call.stop();
         tether.cancelHop();
         if(task==Task.WATCH_CHILD)call.endBeckon();
-        if(searchingChild()&&!carry.lifting()){
+        // The duty lasts as long as the search: an interrupted one is given back, and an ordinary offer takes it up again.
+        if(searchingChild()){
             var a = headcount().assess(searchChild);
-            if (a.contact() || a.visible() && headcount().memory().entry(searchChild).observation().home())
+            if (carry.lifting() || a.contact() || a.visible() && headcount().memory().entry(searchChild).observation().home())
                 entity.duty().release(Kind.SEARCH,End.DONE,"child_safe");
             else if(!headcount().searchingAllowed(searchChild))
                 entity.duty().release(Kind.SEARCH,End.FAILED,"search_target_lost");
-            SurfaceApproach.halt(entity);
+            else entity.duty().release(Kind.SEARCH,End.YIELDED,"search_interrupted");
+            if(!carry.lifting())SurfaceApproach.halt(entity);
         }
         if(task==Task.COURT||task==Task.RECEIVE_COURT)entity.getNavigation().stop();
         if(task==Task.ABSENCE){
             var end=absence().outcome();
             absence().stop();
-            if(end!=null)entity.duty().release(Kind.SEARCH,end,"kin_search_over");
+            entity.duty().release(Kind.SEARCH,end==null?End.YIELDED:end,end==null?"search_interrupted":"kin_search_over");
         }
         if(task==Task.WATCH_HOME)watch.finishIfDue();
         if(task==Task.BROOD||task==Task.STAY_HOME||task==Task.ABSENCE||task==Task.WATCH_HOME)SurfaceApproach.halt(entity);
