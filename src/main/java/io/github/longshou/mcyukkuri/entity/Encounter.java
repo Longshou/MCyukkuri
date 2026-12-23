@@ -569,6 +569,8 @@ public final class Encounter {
         // The pair can reach a prize or start fighting during a lane negotiation. Release it before another sidestep.
         if (keeper.groupInteraction().meeting(yielder)) { cause = "contest"; return "joined"; }
         if (opponents(keeper, yielder)) { cause = "fight"; return "joined"; }
+        // One of the two now walks to the other (to pick it up, feed or meet it): they no longer pass, and waiting would keep them apart.
+        if (!makesRoom() && (keeperNav.walksTo(yielder) || yielderNav.walksTo(keeper))) { cause = "partner"; return "joined"; }
         if (keeper.isPassenger() || yielder.isPassenger()) return fail("aborted", "carried");
         // A locked pair's keeper is a body that keeps its place (asleep, busy): its state is no reason to stop the other leaving.
         if (yielder.life().isSleeping() || !lock && keeper.life().isSleeping()) return fail("aborted", "asleep");

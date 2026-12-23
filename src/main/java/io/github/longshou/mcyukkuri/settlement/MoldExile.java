@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.body.BodySigns;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.perception.Cue;
@@ -43,6 +44,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
@@ -72,6 +74,8 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private static final int TRUDGE = 6;
     // The visit walk limit leaves time to try another dry stand and cover the colony return radius at a crawl.
     private static final int WALK_LIMIT = 900;
+    /** The gap at which a driver steps aside for the one it sent off. */
+    private static final double ASIDE_GAP = 1;
     /** Rings (blocks) round the home centre searched for a stand when the centre itself is held. */
     private static final int HOME_STAND_RINGS = 3;
 
@@ -656,6 +660,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             if (objection == null) subject.moldExile().told(entity, home);
             else if (!objection.equals("dependent_or_carry")) again(current, KEPT_REST); // Another parent lets it stay, or the parents are to say.
         }
+        if (current.driving && subject.moldExile().walksOut()) letPass(subject);
         if (current.waiting) end();
         else if (current.beat == Beat.DRIVE) drive(subject);
         else if (hold == 0) switch (current.beat) {
@@ -816,6 +821,15 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         if (stand != null) SurfaceApproach.walkToContact(entity, stand, subject, 1);
     }
 
+    /** It has told the sick one to go and stands on its way out, in the doorway for one: it steps aside, and shoves it on once it has come by. */
+    private void letPass(YukkuriEntity subject) {
+        Vec3 out = home.outward(subject).normalize(), from = subject.position();
+        double along = entity.position().subtract(from).dot(out), width = (entity.getBbWidth() + subject.getBbWidth()) * .5;
+        Predicate<Vec3> aside = at -> at.subtract(from).multiply(1, 0, 1).cross(out).length() >= width;
+        if (along > 0 && along < width + ASIDE_GAP && !aside.test(entity.position()))
+            Encounter.makeRoom(entity, subject, entity.position(), out, aside);
+    }
+
     private boolean canPush(YukkuriEntity subject) {
         return subject.moldExile().objection(home, entity) == null
                 && (shovedAt == null || subject.position().distanceToSqr(shovedAt) >= 1) && subject.onGround()
@@ -843,6 +857,9 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             if (before == null || before != by && objection(address, before) != null && objection(address, by) == null) exile.driver = by.getUUID();
         } else if (task == Task.APPEAL) exile.driver = by.getUUID();
     }
+
+    /** It has turned to go and walks out. */
+    private boolean walksOut() { return task == Task.LEAVE && departure.turned(); }
 
     /** It is well again, or a parent lets it stay after all: the order to go is void. */
     public void kept() {
