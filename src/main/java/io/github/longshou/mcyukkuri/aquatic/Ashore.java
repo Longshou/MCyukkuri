@@ -937,8 +937,8 @@ final class Ashore implements Intent {
         float yaw = SurfaceApproach.yaw(owner.position(), hat.position());
         // Where her hold already reaches the hull she does not walk on to the exact stand: a young she just set down may be on it.
         boolean reaches = ContactGeometry.reachesHullFrom(owner, owner.position(), yaw, hat, true, false);
-        if (!reaches && owner.position().multiply(1, 0, 1).distanceTo(stand.multiply(1, 0, 1)) >= .25)
-            return List.of(() -> new Step.Do(Walk.stand(stand, 1)));
+        // The hold was admitted from this very point: stopping a few centimetres short can leave the hull just out of it for good.
+        if (!reaches && !SurfaceApproach.arrived(owner, stand)) return List.of(() -> new Step.Do(new Walk(stand)));
         if (Math.abs(Mth.wrapDegrees(yaw - owner.yBodyRot)) > Face.FACE_ARRIVED)
             return List.of(() -> new Step.Do(new Face(yaw)));
         return List.of();
