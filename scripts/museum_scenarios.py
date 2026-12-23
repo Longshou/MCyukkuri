@@ -169,6 +169,45 @@ def own(name):
             f'data modify entity {sel(name)} {OWNED}.Owner set from entity @s UUID']
 
 
+OPERATOR = '@p[name=MuseumOperator,distance=..128]'   # the check's own hand
+
+
+def for_visitor(lines):
+    """Scene lines about the player who starts it (``@s``): how its pets stand to it, the rules it gave them. A smoke run is started by a
+    marker, which skips them."""
+    return [f'execute if entity @s[type=minecraft:player] run {line}' for line in lines]
+
+
+def for_operator(tick, lines):
+    """The same lines for the check's hand, said once it has taken the pets over: the check starts from what the visitor gets."""
+    return [(tick, f'execute as {OPERATOR} run {line}') for line in lines]
+
+
+def close(name, score):
+    """How close this pet is to ``@s`` (-100..100; from 10 it takes up an invitation to play). For the two functions above."""
+    return f'yukkuri status relate {sel(name)} @s {score}'
+
+
+def dread(name, score):
+    """How much this pet fears ``@s`` (0..100; 50 as after a few blows). For the two functions above."""
+    return f'yukkuri status fear {sel(name)} @s {score}'
+
+
+def house_rules(name, mask, secret=None, shies=True):
+    """This pet knows the house rules of ``@s`` (``mask``: HouseRule bits); with ``secret`` it broke that one 15 s ago, unseen. Without
+    ``shies`` it does not give itself away when it meets the owner, and waits to be asked. For the two functions above."""
+    told = f'HasRules:1b,RulesMask:{mask},RuleVersion:1,Version:1'
+    guilt = f',Rule:"{secret}",Guilt:"SECRET",Evidence:0,At:1L,ReactAfter:{0 if shies else 99999999}L' if secret else ''
+    lines = [f'data modify storage mcylab:rules c set value {{{told}{guilt}}}',
+             *(f'data modify storage mcylab:rules c.{key} set from entity @s UUID' for key in ('RulesOwner', 'ToldOwner', *(('Owner',) if secret else ())))]
+    if secret:
+        lines += ['execute store result score #rules_now museum run time query gametime',
+                  'scoreboard players remove #rules_now museum 300',
+                  'execute if score #rules_now museum matches ..0 run scoreboard players set #rules_now museum 1',
+                  'execute store result storage mcylab:rules c.At long 1 run scoreboard players get #rules_now museum']
+    return [*lines, f'data modify entity {sel(name)} YukkuriPet.Conscience set from storage mcylab:rules c']
+
+
 def pair_ready():
     return dict(nutrition=100, energy=100, hygiene=100)
 
@@ -226,7 +265,7 @@ del _part_name, _part_path
 # wheel, a right-click, a rule toggled there, a prop broken or a doll picked up. A demo recorded without a player cannot show
 # these, so they stay in the in-game playtest instead of being accepted from the inbox demo collection (lead.md).
 HANDS_ON = frozenset("""
-home_greedy pile_guard pet_food_empty toilet attack_witness doll_take return_jealousy kin_comfort house_health sweet_sleep
+home_greedy pile_guard toilet attack_witness doll_take return_jealousy kin_comfort house_health sweet_sleep
 rule_song_hold rule_song_sneak rule_song_interrupt rule_ask_innocent rule_question_lie rule_yard rule_dance_sneak
 certify_bronze rump_dance rump_dance_shy rump_dance_loose rump_dance_aq
 pet_call_come pet_call_follow pet_call_stay pet_call_nest pet_answers pet_ask_repeat pet_wake_scold pet_sandbox_yard

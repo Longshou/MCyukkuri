@@ -72,12 +72,12 @@ add('pet_food_walled', 'house', '饿坏的宠物看不见墙后的食盆，自�
 _empty_pet = _uuid_text('pet_food_empty', 'empty_pet')
 add('pet_food_empty', 'house', '饿坏的宠物走到墙后，看见食盆是空的才向你求食', '饿坏的宠物走到墙后，看见食盆是空的才向你求食',
     '灵梦很饿，屋子西北角的墙后有一只空食盆，从它站的地方看不见。看它不求食，自己绕过墙去看；看见盆是空的，才抿嘴向你求食。'
-    '在它求食时往食盆里放苹果，看它去吃。',
+    '它求食时，右键食盆把苹果放进去，看它去吃。',
     '约十几秒走过去；看见空盆后几秒求食', [
         box(-4, 0, 0, -3, 2, 0, 'minecraft:oak_planks'), box(-4, 0, -1, -4, 2, -1, 'minecraft:oak_planks'),
         block(-3, 0, -1, 'mcyukkuri:food_bowl'),
         yk('reimu', -3, 3, 'empty_pet', uuid=uid('pet_food_empty', 'empty_pet'), lead=True, yaw=180, nutrition=38), *own('empty_pet'),
-    ], env=DAY, vantage=(-3, 5, 180, 25, 0),
+    ], give=['minecraft:apple 2'], env=DAY, vantage=(-3, 5, 180, 25, 0),
     reads=[('读灵梦营养与请求', f'yukkuri status {sel("empty_pet")} raw')])
 
 _return_pet = _uuid_text('pet_door_return', 'return_pet')
@@ -355,6 +355,16 @@ _rule_court = [
     block(0, 0, 5, 'minecraft:oak_fence_gate[facing=south]'), *shed(0, -4)]
 
 
+def _owner_assign(*names):
+    """The owner stands 30 blocks off each pet in turn: a pet becomes the operator's own when the owner is first put at it."""
+    return [(10 + i, f'yukkuri scenario owner_at {sel(name)} away') for i, name in enumerate(names)]
+
+
+def _owner_to(dx, dz):
+    """The owner (the scenario's observer) stands exactly here, whatever the pets' headings are (owner_at searches round the pet)."""
+    return f'execute positioned ~{dx} ~ ~{dz} run yukkuri scenario tool_operator move'
+
+
 def _rule_owner(mask, at=11):
     pet = sel('rule_pet')
     return [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
@@ -596,30 +606,56 @@ def _behind_sneak_verify(window):
         return f'Song must keep going while sneaked up on and stop within 3 ticks of scold ({catch_t}), got {stops[:2]}'
     return None
 
-_behind_sneak_cmds = _rule_owner(3) + [
-    (12, f'yukkuri scenario owner_at {_rule_pet} watch'),
-    (13, f'yukkuri scenario owner_at {_rule_pet} away'),
-    (13, 'scoreboard players set #bs_step museum 0'),
-]
-for _tick in range(100, 6400, 20):
-    _behind_sneak_cmds += [
-        (_tick, f'execute if score #bs_step museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
-        (_tick, f'execute if score #bs_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run yukkuri scenario tool_operator sneak true'),
-        (_tick, f'execute if score #bs_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #bs_step museum run yukkuri scenario owner_at {_rule_pet} behind'),
-        (_tick + 1, 'execute if score #bs_step museum matches 1.. run scoreboard players add #bs_step museum 1'),
-        (_tick + 2, f'execute if score #bs_step museum matches 4 run yukkuri scenario tool_operator sneak false'),
-        (_tick + 3, f'execute if score #bs_step museum matches 4 run yukkuri scenario care_click {_rule_pet} cold'),
-        (_tick + 4, 'execute if score #bs_step museum matches 40 run yukkuri scenario tool_operator leave'),
-    ]
-_behind_sneak_cmds.append((6450, 'yukkuri scenario tool_operator leave'))
+# A walled room with one door on the owner's side. Three pets know the rule and stand with their backs to the door until 18 s after the start,
+# when the player has read the steps; then boredom drives each of them. Which one gives in, and to a song or to exercise, is its own roll
+# (about 0.45 each): with three of them the first song mostly comes at once. The song is heard through the wall before anyone is seen.
+_SONG_ROOM_PETS = ('rule_pet', 'rule_pet_b', 'rule_pet_c')
+_SONG_RULES = [line for n in _SONG_ROOM_PETS for line in house_rules(n, 2)]
+
+
+def _song_room(sid, **traits):
+    return [
+        box(-6, -1, -8, 6, -1, 6, 'minecraft:grass_block'), box(-6, 0, -8, 6, 3, 6, 'minecraft:air'),
+        *(box(-5, 0, z, 5, 2, z, 'minecraft:oak_planks') for z in (-3, 3)), *(box(x, 0, -2, x, 2, 2, 'minecraft:oak_planks') for x in (-5, 5)),
+        *(block(0, y, 3, f'minecraft:oak_door[facing=north,half={half}]') for y, half in ((0, 'lower'), (1, 'upper'))),
+        *(yk('reimu', dx, 0, name, uuid=uid(sid, name), lead=name == 'rule_pet', also=('song_room',), yaw=180, self_control=20,
+             extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}', **traits) for name, dx in zip(_SONG_ROOM_PETS, (0, -3, 3))),
+        *(line for n, dx in zip(_SONG_ROOM_PETS, (0, -3, 3)) for line in (*own(n), home(n, dx, 0))), *for_visitor(_SONG_RULES),
+        f'yukkuri scenario hold {sel_all("song_room")} on']
+
+
+_SONG_ROOM = dict(late=[Retry(f'yukkuri scenario hold {sel_all("song_room")} off', sel('rule_pet'), tries=1, first=320)], env=DAY, vantage=(0, 5, 180, 0))
+_SINGER = '@e[tag=scn_singer,distance=..48,limit=1]'
+
+
+def _song_room_cmds(act):
+    """The owner stands outside the door until the first forbidden song (the pet that sings is tagged); ``act(tick)`` then runs every 10 ticks
+    with score #sr_step: 1 at the hum, one more every 10 ticks."""
+    cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign(*_SONG_ROOM_PETS), *for_operator(20, _SONG_RULES),
+            (21, _owner_to(.5, 5.5)), (21, 'scoreboard players set #sr_step museum 0')]
+    for tick in range(300, 3000, 10):
+        cmds += [(tick, 'execute if score #sr_step museum matches 1..200 run scoreboard players add #sr_step museum 1'),
+                 (tick, f'execute if score #sr_step museum matches 0 as {sel_all("song_room")[:-1]},nbt={{YukkuriPet:{{Conscience:{{Rule:"no_singing"}}}}}},limit=1] '
+                        'store success score #sr_step museum run tag @s add scn_singer'),
+                 *act(tick)]
+    return [*cmds, (3020, 'yukkuri scenario tool_operator leave')]
+
+
+_behind_sneak_cmds = _song_room_cmds(lambda t: [
+    (t + 1, 'execute if score #sr_step museum matches 2 run yukkuri scenario tool_operator sneak true'),
+    (t + 1, f'execute if score #sr_step museum matches 2 run {_owner_to(.5, 4.5)}'),
+    (t + 1, 'execute if score #sr_step museum matches 3 run yukkuri scenario shop_block_click ~0 ~ ~3 south'),
+    (t + 1, f'execute if score #sr_step museum matches 4 run {_owner_to(.5, 2.6)}'),
+    (t + 2, f'execute if score #sr_step museum matches 4..9 run yukkuri scenario tool_operator look {_SINGER}'),
+    (t + 3, f'execute if score #sr_step museum matches 9 run yukkuri scenario care_click {_SINGER} cold'),
+    (t + 3, 'execute if score #sr_step museum matches 10 run yukkuri scenario tool_operator sneak false')])
 
 add('rule_behind_sneak', 'house', '禁止唱歌：潜行绕后不被发现', '潜行绕后不被发现',
-    '勾选「不准唱歌」后潜行绕到灵梦背后：它看不见也听不见脚步，只记主人见闻，歌照常唱；直到你开口训斥才立刻停歌被抓。', '约 1～2 分钟', [
-        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=80, self_control=20, boldness=85,
-                          extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
-        *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 4),
-    smoke=dict(ticks=6500, commands=_behind_sneak_cmds, verify=_behind_sneak_verify,
-               expect=[r'\[rules\][^\n]*owner evidence kind=SAW_SECRET_ACT rule=no_singing',
+    '三只灵梦都知道「不准唱歌」，背对着门待在屋里。你在门外等：总有一只憋不住，先听见压低的哼唱声。按住 Shift 开门走到它背后：它看不见也听不见脚步，歌照常唱；直到你开口训斥，歌才立刻停下，它被抓个正着。', '约半分钟到一分钟', [
+        *_song_room('rule_behind_sneak', intelligence=80, boldness=85, friendliness=40)], **_SONG_ROOM,
+    smoke=dict(ticks=3050, commands=_behind_sneak_cmds, verify=_behind_sneak_verify,
+               expect=[r'\[rules\][^\n]*muffled hum heard rule=no_singing [^\n]*through_wall=true',
+                       r'\[rules\][^\n]*owner evidence kind=SAW_SECRET_ACT rule=no_singing',
                        r'\[rules\][^\n]*secret act interrupted by=scold rule=no_singing'],
                forbid=[r'caught rule=no_singing evidence=sight', r'penance abandoned']))
 
@@ -640,31 +676,21 @@ def _naive_justify_verify(window):
         return 'Patting naive self-justifying pet must end forgiven'
     return None
 
-_naive_justify_cmds = _rule_owner(3) + [
-    (12, f'yukkuri scenario owner_at {_rule_pet} watch'),
-    (13, f'yukkuri scenario owner_at {_rule_pet} away'),
-    (13, 'scoreboard players set #nj_step museum 0'),
-    (13, 'scoreboard players set #nj_rub museum 0'),
-]
-for _tick in range(100, 6400, 20):
-    _naive_justify_cmds += [
-        (_tick, f'execute if score #nj_step museum matches 0 unless data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run data modify entity {_rule_pet} YukkuriDailyLife.Boredom set value 100'),
-        (_tick, f'execute if score #nj_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} run yukkuri scenario owner_at {_rule_pet} watch'),
-        (_tick + 1, f'execute if score #nj_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing",Guilt:"EXPOSED"}} run scoreboard players set #nj_step museum 1'),
-        (_tick + 2, 'execute if score #nj_step museum matches 1.. run scoreboard players add #nj_step museum 1'),
-        (_tick + 3, f'execute if score #nj_step museum matches 18.. if score #nj_rub museum matches 0 store result score #nj_rub museum run yukkuri scenario care_click {_rule_pet} rub'),
-        (_tick + 4, 'execute if score #nj_rub museum matches 1.. run scoreboard players add #nj_rub museum 1'),
-        (_tick + 5, 'execute if score #nj_rub museum matches 14.. run yukkuri scenario tool_operator leave'),
-    ]
-_naive_justify_cmds.append((6450, 'yukkuri scenario tool_operator leave'))
+_naive_justify_cmds = _song_room_cmds(lambda t: [
+    (t + 1, f'execute if score #sr_step museum matches 2 run {_owner_to(.5, 4.5)}'),
+    (t + 1, 'execute if score #sr_step museum matches 3 run yukkuri scenario shop_block_click ~0 ~ ~3 south'),
+    (t + 1, f'execute if score #sr_step museum matches 4 run {_owner_to(.5, 2.6)}'),
+    (t + 1, f'execute if score #sr_step museum matches 6 run yukkuri scenario owner_at {_SINGER} watch'),
+    # She shows off and asks for praise first; the pat comes when she waits for the answer.
+    (t + 2, f'execute if score #sr_step museum matches 36 run yukkuri scenario care_click {_SINGER} rub')])
 
 add('rule_naive_justify', 'house', '禁止唱歌：天真自辩与摸摸原谅', '禁止唱歌：天真自辩与摸摸原谅',
-    '大胆自私但不低智的宠物偷唱被当面抓住时，不会顶嘴噗咕，而是得意觉得「这样很能油库里，饲主先生也该理解哟」；摸摸它当成夸奖而欢喜，训斥或弹打则打破幻想认错。', '约 1～2 分钟', [
-        *_rule_court, yk('reimu', 0, 1, 'rule_pet', lead=True, intelligence=65, friendliness=15, self_control=20, boldness=90,
-                          extra='YukkuriDailyLife:{Boredom:100,Affection:0,Cooldown:40}'),
-        *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 4),
-    smoke=dict(ticks=6500, commands=_naive_justify_cmds, verify=_naive_justify_verify,
-               expect=[r'\[rules\][^\n]*penance begin entrance=BOAST rule=no_singing ',
+    '三只大胆自私、但不笨的灵梦都知道「不准唱歌」，待在屋里。你在门外听见压低的哼唱声就开门走到它面前：它被当面抓住却不顶嘴，得意地觉得「这样很能油库里，饲主先生也该理解哟」；'
+    '摸摸它，它当成夸奖而欢喜；训斥或弹额头则打破幻想，它才认错。', '约一分钟', [
+        *_song_room('rule_naive_justify', intelligence=65, boldness=90, friendliness=15)], **_SONG_ROOM,
+    smoke=dict(ticks=3050, commands=_naive_justify_cmds, verify=_naive_justify_verify,
+               expect=[r'\[rules\][^\n]*muffled hum heard rule=no_singing [^\n]*through_wall=true',
+                       r'\[rules\][^\n]*penance begin entrance=BOAST rule=no_singing ',
                        r'\[rules\][^\n]*penance end outcome=forgiven entrance=BOAST rule=no_singing'],
                forbid=[r'penance abandoned']))
 
@@ -2597,16 +2623,6 @@ def _field(message, name):
     return found[1] if found else None
 
 
-def _owner_assign(*names):
-    """The owner stands 30 blocks off each pet in turn: a pet becomes the operator's own when the owner is first put at it."""
-    return [(10 + i, f'yukkuri scenario owner_at {sel(name)} away') for i, name in enumerate(names)]
-
-
-def _owner_to(dx, dz):
-    """The owner (the scenario's observer) stands exactly here, whatever the pets' headings are (owner_at searches round the pet)."""
-    return f'execute positioned ~{dx} ~ ~{dz} run yukkuri scenario tool_operator move'
-
-
 def _ended(window, kind, pet):
     rows = [(t, m) for u, t, m in _rows(window, f'ended kind={kind}') if u == pet]
     return rows[0] if len(rows) == 1 else None
@@ -2735,7 +2751,8 @@ _DC_SCREEN = ((15, -4, 15, 6), (16, -4, 22, -4), (16, 6, 21, 6), (22, -3, 22, 6)
 
 
 def _dc_screen(material):
-    return [box(x1, 0, z1, x2, 2, z2, material) for x1, z1, x2, z2 in _DC_SCREEN]
+    return [*(box(x1, 0, z1, x2, 2, z2, material) for x1, z1, x2, z2 in _DC_SCREEN),
+            *(block(15, y, 2, f'minecraft:oak_door[facing=east,half={half}]') for y, half in ((0, 'lower'), (1, 'upper')))]
 
 
 def _dc_air_box(r):
@@ -2768,6 +2785,7 @@ def _dc_stand(t, name, dist=2.0):
     return (*( (t, _dc_stand_cmd(name, d, s)) for d, s in cands ), (t, face))
 
 
+_DC_BONDS = [dread('dc_timid', 50), dread('dc_torn', 36), close('dc_wary', -20)]
 _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timid', 'dc_bold', 'dc_clingy', 'dc_wary', 'dc_mid', 'dc_nervy', 'dc_torn'),
             (20, _owner_to(0, 9)),
             # The fourth pet waits at its start, 5 blocks south of its south-facing nest doorway (-12, 0), for its beat at the end (its start state).
@@ -2775,11 +2793,9 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             (14, f'yukkuri scenario hold {sel("dc_wary")} on'),
             (14, f'yukkuri scenario hold {sel("dc_mid")} on'),
             (14, f'yukkuri scenario hold {sel("dc_nervy")} on'),
-            # The torn pet (high attachment, moderate fear) waits inside the east blind until the owner steps into view at t=1800.
-            (18, f'yukkuri status fear {sel("dc_torn")} 2d4c7192-2a6d-4da4-9f94-c82721b9de87 36'),
+            # The torn pet (high attachment, moderate fear) waits inside the east blind until the owner opens its door at t=1800.
+            *for_operator(18, _DC_BONDS),
             (19, f'yukkuri scenario hold {sel("dc_torn")} on'),
-            # The timid one has learned to dread its owner (fear 50, as after a few blows).
-            (30, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
             # Three scolds in a row at each pet, 5 s apart.
             # (the owner steps up on the far side of each pet from its nest, facing it: a scold must be heard and within reach, and the way home stays open)
             *(c for t in (60, 160, 260) for n, off in _DC_NAMES.items()
@@ -2812,19 +2828,14 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             *((t, f'yukkuri scenario care_click {sel("dc_clingy")} rub') for t in (1060, 1140, 1220)),
             *_dc_stand(1259, 'dc_clingy'),
             (1260, f'yukkuri scenario care_click {sel("dc_clingy")} cold'),
-            # After 600+ ticks out of sight in the east blind, the owner steps into view of the torn pet:
+            # After 600+ ticks out of sight in the east blind, the owner opens the door before the torn pet:
             # attached yet afraid, she tries to come, stops short, and peeks tearfully (`welcome kind=torn`).
             (1790, f'yukkuri scenario hold {sel("dc_torn")} off'),
-            *((1798, c) for c in _dc_screen('minecraft:air')),
-            (1800, _owner_to(13, 1)),
-            # Long after, the owner steps up to the timid one that fears it: it may walk back to its own nest (`learned retreat to nest`, not required: it depends on its footing) instead of a few steps aside.
-            (2090, f'yukkuri scenario care_click {sel("dc_timid")} fear_owner'),
-            *_dc_stand(2100, 'dc_timid'),
-            # A fourth pet, timid and with no trust in its owner (so a flick is a real blow, not a soft one it would plead through), is
+            (1799, _owner_to(13, 2.5)), (1800, 'yukkuri scenario shop_block_click ~15 ~ ~2 west'),
+            # A fourth pet, timid and with no trust in its owner from the start (so a flick is a real blow, not a soft one it would plead through), is
             # flicked: it takes the FLEE stance, runs straight into its south-facing nest doorway (-12, 0) and cowers there (`struck retreat end result=nest`).
             # The owner stands 3 blocks past the pet on the far side from its nest (-12, -1), facing it, so the flick knocks it toward the open doorway.
             (2290, f'yukkuri scenario hold {sel("dc_wary")} off'),
-            (2300, f'yukkuri scenario care_click {sel("dc_wary")} distrust_owner'),
             *_dc_stand(2314, 'dc_wary', 3.0),
             (2315, f'yukkuri scenario care_click {sel("dc_wary")} flick'),
             # Repeated scold and flick damping on one pet (6 scolds 3 s apart, then 6 flicks 3 s apart on the fresh blow bucket).
@@ -2972,7 +2983,7 @@ def _discipline_check(window):
 
 
 add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝面壁与台阶回暖', '管教余波：连训、弹额头、回窝面壁与台阶回暖',
-    '本场要你自己操作：对准头顶有标签的宠物按住 R 开轮盘。① 对前排「胆小」「胆大」「黏人」各训斥三次（每次隔几秒）：第一句缩身含泪或压眉忍着，第二句捂脸大哭，第三句压扁抽泣；② 再各摸两下、夸三句：一级级缓过来（痛哭→侧泪→含泪小笑→闭眼笑→开心）；③ 对「胆大」训斥后弹额头，再选「回窝去」：它一步三回头，进窝背对你面壁；④ 弹一下最左「极胆小」的额头：它逃回自己窝门口缩着不出来；⑤ 对「黏人」连训连弹各六次：反应逐次变弱；⑥ 对后排「普通」「胆小敏感」一分钟内连问十二次：越来越不安但不崩溃。背包里的普通粮、高级粮可在训完「胆小」后喂它看吃相。',
+    '本场要你自己操作：对准头顶有标签的宠物按住 R 开轮盘。① 对前排「胆小」「胆大」「黏人」各训斥三次（每次隔几秒）：第一句缩身含泪或压眉忍着，第二句捂脸大哭，第三句压扁抽泣；② 再各摸两下、夸三句：一级级缓过来（痛哭→侧泪→含泪小笑→闭眼笑→开心）；③ 对「胆大」训斥后弹额头，再选「回窝去」：它一步三回头，进窝背对你面壁；④ 弹一下最左「极胆小」的额头：它逃回自己窝门口缩着不出来；⑤ 对「黏人」连训连弹各六次：反应逐次变弱；⑥ 对后排「普通」「胆小敏感」一分钟内连问十二次：越来越不安但不崩溃。快捷栏里的廉价油粮、高级油粮可在训完「胆小」后喂它看吃相；⑦ 最后打开右边石墙小院的木门：「矛盾·怕却想近」想迎上来，走到一半停住，含泪偷看你。',
     '手动随点随看（自动录像全程约 4 分钟：约 1 分 15 秒胆大回窝面壁、约 2 分钟极胆小逃回窝门口）', [
         *_call_court, box(11, -1, -4, 22, -1, 6, 'minecraft:grass_block'), box(11, 0, -4, 22, 4, 6, 'minecraft:air'),
         *_dc_screen('minecraft:stone_bricks'),
@@ -2992,7 +3003,7 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
            yaw=0, extra=_CALM),
         yk('reimu', 18, 2, 'dc_torn', label='矛盾·怕却想近', uuid=uid('discipline_course', 'torn'), boldness=50, attachment=85, self_control=35, intelligence=50,
            friendliness=60, yaw=90, extra=_CALM),
-        *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), *own('dc_wary'), *own('dc_mid'), *own('dc_nervy'), *own('dc_torn')],
+        *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), *own('dc_wary'), *own('dc_mid'), *own('dc_nervy'), *own('dc_torn'), *for_visitor(_DC_BONDS)],
     at_spawn=[home(n, nx, nz) for n, (nx, nz) in _DC_NESTS.items()],
     give=['mcyukkuri:oil_grain_budget 4', 'mcyukkuri:oil_grain_premium 4'],
     env=DAY, vantage=(0, 14, 180, 20),
@@ -3009,11 +3020,12 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
 # `[greet] welcome owner= kind=leap|bow|greet|hang_back`, `[jealous] attended= step=urge|wait|hang_back|approach|puff`, `[quarrel] owner verdict=` and `apology to=`.
 _rj = {n: _uuid_text('return_jealousy', n) for n in ('rubbed', 'clingy', 'calm', 'dread')}
 _RJ_NAMES = ('rj_rubbed', 'rj_clingy', 'rj_calm', 'rj_dread')
-_rj_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign(*_RJ_NAMES),
-            # one of them has learned to dread its owner (fear 50, as after a few blows)
-            (30, f'yukkuri scenario care_click {sel("rj_dread")} fear_owner'),
-            # the owner stays 30 blocks off for 700 ticks (a welcome needs 600 ticks of real absence), then walks up
-            (700, _owner_to(0, 8)),
+_RJ_BONDS = [dread('rj_dread', 50)]   # one of them has learned to dread its owner, as after a few blows
+_rj_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign(*_RJ_NAMES), *for_operator(20, _RJ_BONDS),
+            # the owner waits outside the wall for 700 ticks (a welcome needs 600 ticks of real absence), then comes in and shuts the door
+            (30, _owner_to(.5, 14.5)),
+            (690, _owner_to(.5, 11.5)), (691, 'yukkuri scenario shop_block_click ~0 ~ ~9 south'),
+            (700, _owner_to(.5, 8)), (701, 'yukkuri scenario shop_block_click ~0 ~ ~9 north'),
             # long after the welcome: a stroke for the rubbed pet, the clingy one crowds in, then the owner scolds it
             (1000, f'yukkuri scenario owner_at {sel("rj_rubbed")} watch'),
             (1001, f'yukkuri scenario care_click {sel("rj_rubbed")} rub'),
@@ -3058,23 +3070,24 @@ def _return_jealousy_check(window):
 
 
 add('return_jealousy', 'meadow', '主人回家：迎接、争宠推搡与道歉和好', '主人回家：迎接、争宠推搡与道歉和好',
-    '主人离开半分钟多再走回来：黏人的那只扑跳着迎上去、克制的那只不会扑，怕主人的那只缩着不敢上前，每只只迎一次。过一会儿主人只摸其中一只，'
-    '黏人又没耐性的那只挤过来鼓腮帮子、推搡她，克制的那只在旁边等着，怕主人的那只缩在后面；主人训斥了惹事的那只，它过一阵子主动走到被挤的那只面前道歉、贴脸和好。',
+    '你离开半分钟多再开门回来：「黏人」的扑跳着迎上来，「稳重」的不会扑，「怕你」的缩着不敢上前，每只只迎一次。过一会儿你只摸「普通」的那只，'
+    '「黏人」的挤过来鼓腮帮子、推搡它，「稳重」的在旁边等着，「怕你」的缩在后面；你训斥了惹事的，它过一阵子主动走到被挤的那只面前道歉、贴脸和好。',
     '约 2 分钟', [
         *_call_court,
         # A walled yard: an attached pet whose owner is out of sight walks after him, so it is shut in with its housemates.
         box(-5, 0, -1, 5, 2, -1, 'minecraft:stone_bricks'), box(-5, 0, 9, 5, 2, 9, 'minecraft:stone_bricks'),
         box(-5, 0, -1, -5, 2, 9, 'minecraft:stone_bricks'), box(5, 0, -1, 5, 2, 9, 'minecraft:stone_bricks'),
-        yk('reimu', -2, 2, 'rj_rubbed', uuid=uid('return_jealousy', 'rubbed'), lead=True, boldness=50, attachment=55, friendliness=45, self_control=60,
+        *(block(0, y, 9, f'minecraft:oak_door[facing=north,half={half}]') for y, half in ((0, 'lower'), (1, 'upper'))),
+        yk('reimu', -2, 2, 'rj_rubbed', label='普通', uuid=uid('return_jealousy', 'rubbed'), lead=True, boldness=50, attachment=55, friendliness=45, self_control=60,
            yaw=0, extra=_CALM),
-        yk('reimu', 2, 2, 'rj_clingy', uuid=uid('return_jealousy', 'clingy'), boldness=60, attachment=95, friendliness=40, self_control=10,
+        yk('reimu', 2, 2, 'rj_clingy', label='黏人', uuid=uid('return_jealousy', 'clingy'), boldness=60, attachment=95, friendliness=40, self_control=10,
            yaw=0, extra=_CALM),
-        yk('reimu', -2, 6, 'rj_calm', uuid=uid('return_jealousy', 'calm'), boldness=50, attachment=45, friendliness=70, self_control=85,
+        yk('reimu', -2, 6, 'rj_calm', label='稳重', uuid=uid('return_jealousy', 'calm'), boldness=50, attachment=45, friendliness=70, self_control=85,
            yaw=0, extra=_CALM),
-        yk('reimu', 2, 6, 'rj_dread', uuid=uid('return_jealousy', 'dread'), boldness=40, attachment=90, friendliness=40, self_control=15,
+        yk('reimu', 2, 6, 'rj_dread', label='怕你', uuid=uid('return_jealousy', 'dread'), boldness=40, attachment=90, friendliness=40, self_control=15,
            yaw=0, extra=_CALM),
         *own('rj_rubbed'), *own('rj_clingy'), *own('rj_calm'), *own('rj_dread'),
-        home('rj_rubbed', -2, 2), home('rj_clingy', 2, 2), home('rj_calm', -2, 6), home('rj_dread', 2, 6)], env=DAY, vantage=(0, 14, 180, 20),
+        home('rj_rubbed', -2, 2), home('rj_clingy', 2, 2), home('rj_calm', -2, 6), home('rj_dread', 2, 6), *for_visitor(_RJ_BONDS)], env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=2050, commands=_rj_cmds, verify=_return_jealousy_check,
                expect=[r'\[greet\][^\n]*welcome owner=[^ ]+ kind=leap', r'\[greet\][^\n]*welcome owner=[^ ]+ kind=hang_back',
                        r'\[jealous\][^\n]*step=approach', r'\[jealous\][^\n]*step=puff', r'\[quarrel\][^\n]*apology to=',
@@ -3087,41 +3100,28 @@ add('return_jealousy', 'meadow', '主人回家：迎接、争宠推搡与道歉�
 _gk_pa, _gk_pb, _gk_ca, _gk_cb, _gk_pc, _gk_pd = (_uuid_text('grip_kin', n) for n in ('pa', 'pb', 'ca', 'cb', 'pc', 'pd'))
 
 
-def _grip_acts(child, start, prefix=''):
-    """Grip, then flick, scold and take the hat in turn (clear of the grip's squeeze every 40 ticks and of the 20-tick contact pause), then let go
-    once the 21-tick hat removal has played out in the hand (still inside the grip's 100 ticks)."""
+def _grip_acts(child, start, act, prefix=''):
+    """Grip, one more act on the held young (clear of the 20-tick contact pause), then let go once the 21-tick hat removal has played
+    out in the hand (still inside the grip's 100 ticks)."""
     return [(start, f'yukkuri scenario care_click {sel(child)} {prefix}grip'),
-            (start + 22, f'yukkuri scenario care_click {sel(child)} {prefix}flick'),
-            (start + 44, f'yukkuri scenario care_click {sel(child)} {prefix}cold'),
-            (start + 66, f'yukkuri scenario care_click {sel(child)} {prefix}take_accessory'),
-            (start + 96, f'yukkuri scenario care_click {sel(child)} {prefix}release')]
+            (start + 22, f'yukkuri scenario care_click {sel(child)} {prefix}{act}'),
+            (start + 60, f'yukkuri scenario care_click {sel(child)} {prefix}release')]
 
 
+_GK_BONDS = [dread('gk_pb', 50), dread('gk_pd', 50)]   # the fearful mothers have learned to dread their owner, as after a few blows
 _gk_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('gk_pa', 'gk_ca', 'gk_pb', 'gk_cb', 'gk_pc', 'gk_cc', 'gk_pd', 'gk_cd'),
-            # The fearful mothers have learned to dread their owner (fear 50, as after a few blows).
-            (25, f'yukkuri scenario care_click {sel("gk_pb")} fear_owner'), (26, f'yukkuri scenario care_click {sel("gk_pd")} fear_owner'),
-            # The clinging mother's young is gripped first, at command tick 20: the scene-start hold lets go at tick 0 and the owner
-            # assignment ends at 17, and a mother still at her nest hears the blows (from tick ~39 she would miss her young and fetch it
-            # home in her mouth, which refuses the grip: reason=carried). One hand: the next act waits for the grip to let go (116).
-            *_grip_acts('gk_ca', 20),
+            *for_operator(18, _GK_BONDS),
+            # The clinging mother's young is gripped first, while her mother still sees it before the nest. One hand: the next act waits for
+            # the grip to let go.
+            *_grip_acts('gk_ca', 20, 'take_accessory'),
             # The person who gave the young back steps away a few blocks (the fearful mother retreats from the owner she dreads; the
             # reunion is not staged beside the source of her fear).
-            (118, f'execute at {sel("gk_ca")} positioned ~-6 ~ ~ run yukkuri scenario tool_operator move'),
-            # The dim mother's young waits where it was set at her doorway until its turn (a young that strolls off is one its mother
-            # rightly fetches home, which took it out of the hand's reach in a land run) and is gripped as soon as the hand is free. It stands
-            # under the shed's front edge, inside her home: a young outside it is a separated young her mother searches for and carries
-            # home in her mouth (refusing the grip: reason=carried) from about tick 40, before the single hand is free for it.
-            (81, f'yukkuri scenario hold {sel("gk_cb")} on'), (120, f'yukkuri scenario hold {sel("gk_cb")} off'),
-            *_grip_acts('gk_cb', 122),
-            (220, f'execute at {sel("gk_cb")} positioned ~8 ~ ~ run yukkuri scenario tool_operator move'),
+            (82, f'execute at {sel("gk_ca")} positioned ~-6 ~ ~ run yukkuri scenario tool_operator move'),
+            *_grip_acts('gk_cb', 90, 'take_accessory'),
+            (152, f'execute at {sel("gk_cb")} positioned ~8 ~ ~ run yukkuri scenario tool_operator move'),
             # The contrast on the two families of the south row, after both grips: a young lifted gently and set down before its mother.
-            # A young set down away from its nest is one its mother rightly fetches home in her mouth, so the gripped young of the north
-            # row are never lifted. Both families wait where they were set until their turn: a mother free to stroll loses sight of her young,
-            # goes searching for it and has it in her mouth when the hand comes (the lift refused: reason=carried).
-            *((t, f'yukkuri scenario hold {sel(tag)} {state}') for tags, off in ((('gk_pc', 'gk_cc'), 230), (('gk_pd', 'gk_cd'), 266))
-              for tag in tags for t, state in ((20, 'on'), (off, 'off'))),
-            (232, f'yukkuri scenario care_click {sel("gk_cc")} lift'), (265, f'yukkuri scenario care_click {sel("gk_cc")} release'),
-            (268, f'yukkuri scenario care_click {sel("gk_cd")} lift'), (301, f'yukkuri scenario care_click {sel("gk_cd")} release'),
+            (170, f'yukkuri scenario care_click {sel("gk_cc")} lift'), (205, f'yukkuri scenario care_click {sel("gk_cc")} release'),
+            (240, f'yukkuri scenario care_click {sel("gk_cd")} lift'), (275, f'yukkuri scenario care_click {sel("gk_cd")} release'),
             (1500, 'yukkuri scenario tool_operator leave')]
 
 
@@ -3136,10 +3136,10 @@ def _grip_kin_check(window):
     if lifts != {_gk_pa: [], _gk_pb: [], _gk_pc: ['calm_smile'], _gk_pd: ['tense_watch']}:
         return f'A gentle lift: the trusting mother smiles, the fearful one watches tense, got {lifts}'
     grip_a = [(a, r, s) for a, r, s in stages[_gk_pa] if a != 'lift']
-    if grip_a != [('grip', 'nuzzle_plea', '1'), ('flick', 'nuzzle_plea', '2'), ('scold', 'nuzzle_plea', '3'), ('take_accessory', 'nuzzle_plea', '3')]:
-        return f"The clinging, clever mother nuzzles at the owner's feet and her plea rises a stage per act (capped at 3), got {grip_a}"
+    if grip_a != [('grip', 'nuzzle_plea', '1'), ('take_accessory', 'nuzzle_plea', '2')]:
+        return f"The clinging, clever mother nuzzles at the owner's feet and her plea rises a stage with the second act, got {grip_a}"
     grip_b = [(a, r, s) for a, r, s in stages[_gk_pb] if a != 'lift']
-    if grip_b != [('grip', 'kowtow', '1'), ('flick', 'kowtow', '2'), ('scold', 'kowtow', '3'), ('take_accessory', 'kowtow', '3')]:
+    if grip_b != [('grip', 'kowtow', '1'), ('take_accessory', 'kowtow', '2')]:
         return f'The fearful mother kowtows from a step away, and she saw the hat come off so her plea goes on, got {grip_b}'
     known = {v: _field(m, 'via') for v, _, m in _gk_rows(window, 'recognize ')}
     if known != {_gk_pa: 'sees_past', _gk_pb: 'witnessed_loss'}:
@@ -3164,16 +3164,20 @@ def _grip_kin_check(window):
 
 
 add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐与回窝紧贴', '当着亲油的面用力抓孩子',
-    '四对自家魔理沙母子。南边两对（没有窝）用来对比：轻轻抱起小油再放下，信任你的母亲（黏人）放心地笑着看，怕你的母亲紧绷着盯着。'
-    '北边两对各在自己的窝里，小油就在窝门口：当着母亲的面「用力抓」小油，依次弹额头、训斥、摘下帽子（帽子在你手里从头上拿走，抓握不中断），然后松手。'
+    '四对自家魔理沙母子。近处两对各在自己的窝里，小油就在窝门口：当着母亲的面「用力抓」小油，再摘下它的帽子（帽子在你手里从头上拿走，抓握不中断），然后松手。'
     '怕你的母亲在一步外发抖磕头；她不够聪明看穿失饰，但亲眼看着帽子被摘下，仍认得孩子，继续求情（没看见摘帽的笨亲油才认不出，见「失饰子油：笨亲油认不出」）。'
-    '黏人的母亲冲到你脚边含泪蹭脚求情，每多做一件就哭得更凶，绝不咬你。松手后母亲过去舔孩子，然后母子俩带着惊惧缩回窝里紧贴发抖好一阵。',
+    '黏人的母亲冲到你脚边含泪蹭脚求情，每多做一件就哭得更凶，绝不咬你。松手后母亲过去舔孩子，然后母子俩带着惊惧缩回窝里紧贴发抖好一阵。'
+    '远处围栏里的两对用来对比：轻轻抱起小油再放下，信任你的母亲放心地笑着看，怕你的母亲紧绷着盯着。',
     '约 1 分钟', [
         # North row: each mother rests in her own roofed nest, her young just out before its doorway (the north side, where she steps
         # out): the hand comes to the young before her eyes. On the closed side the nest hides the young and she goes searching for it.
-        # South row: two families with no nest for the gentle lift; with no home there is nowhere to fetch a set-down young to.
+        # South row: two families with no nest for the gentle lift; with no home there is nowhere to fetch a set-down young to. Each has a
+        # pen of its own: a mother free to stroll loses sight of her young, goes searching and has it in her mouth when the hand comes.
         # The two nests are 14 blocks apart, out of earshot of the other young's blows.
         *_call_court, *shed(-7, -4), *shed(7, -4),
+        *(line for x in (-6, 6) for line in (
+            box(x - 2, 0, 4, x + 2, 0, 4, 'minecraft:oak_fence[east=true,west=true]'), box(x - 2, 0, 8, x + 2, 0, 8, 'minecraft:oak_fence[east=true,west=true]'),
+            box(x - 2, 0, 5, x - 2, 0, 7, 'minecraft:oak_fence[north=true,south=true]'), box(x + 2, 0, 5, x + 2, 0, 7, 'minecraft:oak_fence[north=true,south=true]'))),
         yk_on_nest('marisa', -7, -4, 'gk_pa', uuid=uid('grip_kin', 'pa'), lead=True, boldness=50, attachment=95, intelligence=80, self_control=50,
            yaw=180, extra=_CALM),
         yk('marisa', -7, -7, 'gk_ca', uuid=uid('grip_kin', 'ca'), stage='child', boldness=20, yaw=0, kin=kin_of(Mother=uid('grip_kin', 'pa')),
@@ -3187,7 +3191,7 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
         yk('marisa', 6, 5, 'gk_pd', uuid=uid('grip_kin', 'pd'), boldness=20, attachment=25, intelligence=50, self_control=50, yaw=0, extra=_CALM),
         yk('marisa', 6, 7, 'gk_cd', uuid=uid('grip_kin', 'cd'), stage='child', boldness=20, yaw=180, kin=kin_of(Mother=uid('grip_kin', 'pd')),
            extra=_CALM),
-        *own('gk_pa'), *own('gk_ca'), *own('gk_pb'), *own('gk_cb'), *own('gk_pc'), *own('gk_cc'), *own('gk_pd'), *own('gk_cd')],
+        *own('gk_pa'), *own('gk_ca'), *own('gk_pb'), *own('gk_cb'), *own('gk_pc'), *own('gk_cc'), *own('gk_pd'), *own('gk_cd'), *for_visitor(_GK_BONDS)],
     # Each nest is its mother's before the first plan: a nest still unclaimed when the scene starts sends every adult out through
     # its doorway to claim it, the young trailing out of reach and fetched home in a mouth.
     at_spawn=[home('gk_pa', -7, -4), home('gk_pb', 7, -4)],
@@ -3216,14 +3220,14 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
                        rf'\[punishment\][^\n]*uuid={_gk_pa} [^\n]*witness victim={_gk_ca} ',
                        rf'\[punishment\][^\n]*uuid={_gk_pb} [^\n]*witness victim={_gk_cb} ']))
 
-_gkw_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_grip_acts('gkw_child', 60, 'stranger_'),
+_gkw_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_grip_acts('gkw_child', 60, 'flick', 'stranger_'),
              (900, 'yukkuri scenario tool_operator leave')]
 
 
 def _grip_kin_wild_check(window):
     pa = _uuid_text('grip_kin_wild', 'parent')
     seen = [(_field(m, 'act'), _field(m, 'reaction'), _field(m, 'stage')) for v, _, m in _gk_rows(window, 'witness ') if v == pa]
-    if seen[:1] != [('grip', 'charge', '1')] or [s for _, _, s in seen] != ['1', '2', '3', '3']:
+    if seen[:1] != [('grip', 'charge', '1')] or [s for _, _, s in seen] != ['1', '2']:
         return f'The bold stray mother charges the stranger gripping her young and her anger rises a stage per act, got {seen}'
     shoves = [_field(m, 'damage') for v, _, m in _gk_rows(window, 'charge shove ') if v == pa]
     if not 1 <= len(shoves) <= 2 or set(shoves) != {'0'}:
@@ -3236,7 +3240,7 @@ def _grip_kin_wild_check(window):
 
 
 add('grip_kin_wild', 'meadow', '当着野生亲油的面用力抓孩子：胆大的亲油冲撞你', '当着野生亲油的面抓孩子',
-    '一对流浪的母子，母亲胆子很大。你用力抓起小油，依次弹额头、训斥、取下饰物后松手：母亲怒骂着冲过来撞你（只是推一下，不会伤到你；特别胆大的会再撞一次），'
+    '一对流浪的母子，母亲胆子很大。你用力抓起小油，弹它额头后松手：母亲怒骂着冲过来撞你（只是推一下，不会伤到你；特别胆大的会再撞一次），'
     '松手后它过去舔孩子，然后母子俩带着惊惧挤在一起发抖好一阵。',
     '约 40 秒', [
         *_call_court,
@@ -3570,31 +3574,27 @@ add('pet_call_nest', 'town', '回窝去：挨了骂的垂头丧气面壁', '回�
 # the refusal or praise it plays by its numbers; `[interrogation] answer latency=<ticks>` how long the stern question's answer took.
 _ans_soft, _ans_tough, _ans_bold = (_uuid_text('pet_answers', n) for n in ('soft', 'tough', 'bold'))
 _ans_pets = [sel(n) for n in ('ans_soft', 'ans_tough', 'ans_bold')]
-_ans_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('ans_bold', 'ans_tough', 'ans_soft'),
-             *[(20 + i, f'yukkuri scenario care_click {pet} trust_owner') for i, pet in enumerate(_ans_pets)],
-             # The bold one waits where it stands (the start hold, taken up again once it is trusted) until its own turn: free for 170 ticks it strolls
-             # off and picks a cover home of its own, and a song is the pet's own say only within 10 blocks of its home (a body 11 off refused).
-             (25, f'yukkuri scenario hold {_ans_pets[2]} on'),
-             (30, f'yukkuri scenario owner_at {_ans_pets[0]} watch'),
-             # a pet still on its song cooldown is invited to sing, twice in a row: the refusal is its own, the second one more visible
-             (40, f'yukkuri scenario care_click {_ans_pets[0]} wheel_sing'), (44, f'yukkuri scenario care_click {_ans_pets[0]} wheel_sing'),
-             # plain praise lands once; the second click inside the throttle is answered, and teaches nothing
-             (80, f'yukkuri scenario care_click {_ans_pets[0]} wheel_praise'), (83, f'yukkuri scenario care_click {_ans_pets[0]} wheel_praise'),
-             (120, f'yukkuri scenario owner_at {_ans_pets[1]} watch'), (130, f'yukkuri scenario care_click {_ans_pets[1]} wheel_sing'),
-             (168, f'yukkuri scenario hold {_ans_pets[2]} off'), (170, f'yukkuri scenario owner_at {_ans_pets[2]} watch'), (180, f'yukkuri scenario care_click {_ans_pets[2]} wheel_sing'),
+_ANS_BONDS = [close('ans_soft', 10), close('ans_tough', -20), close('ans_bold', 10)]
+_ans_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('ans_bold', 'ans_tough', 'ans_soft'), *for_operator(20, _ANS_BONDS),
+             # The bold one sings first: free for long it strolls off, and a song is the pet's own say only within 10 blocks of its home.
+             (39, f'yukkuri scenario owner_at {_ans_pets[2]} watch'), (40, f'yukkuri scenario care_click {_ans_pets[2]} wheel_sing'),
              # mid-song: the stern question is heard at once and answered inside the bound
-             (260, f'yukkuri scenario care_click {_ans_pets[2]} wheel_question'),
-             # A pet in a looping command pose still stops for the wheel: the pose is dropped and it attends as soon as it is free.
-             (342, f'yukkuri scenario hold {_ans_pets[0]} on'), (346, f'yukkuri scenario owner_at {_ans_pets[0]} watch'),
-             (350, f'yukkuri action {_ans_pets[0]} shy'), (352, f'yukkuri scenario wheel_hold {_ans_pets[0]} on'),
-             (356, f'yukkuri scenario hold {_ans_pets[0]} off'), (372, f'yukkuri scenario wheel_hold {_ans_pets[0]} off'),
+             (120, f'yukkuri scenario care_click {_ans_pets[2]} wheel_question'),
+             # a pet still on its song cooldown is invited to sing, twice in a row: the refusal is its own, the second one more visible
+             (219, f'yukkuri scenario owner_at {_ans_pets[0]} watch'),
+             (220, f'yukkuri scenario care_click {_ans_pets[0]} wheel_sing'), (224, f'yukkuri scenario care_click {_ans_pets[0]} wheel_sing'),
+             (289, f'yukkuri scenario owner_at {_ans_pets[1]} watch'), (290, f'yukkuri scenario care_click {_ans_pets[1]} wheel_sing'),
+             # plain praise lands once; the second click inside the throttle is answered, and teaches nothing
+             (359, f'yukkuri scenario owner_at {_ans_pets[0]} watch'),
+             (360, f'yukkuri scenario care_click {_ans_pets[0]} wheel_praise'), (363, f'yukkuri scenario care_click {_ans_pets[0]} wheel_praise'),
+             # The wheel held open without a choice, then closed: the pet stops, attends and closes with a bow.
+             (459, f'yukkuri scenario owner_at {_ans_pets[0]} watch'),
+             (460, f'yukkuri scenario wheel_hold {_ans_pets[0]} on'), (500, f'yukkuri scenario wheel_hold {_ans_pets[0]} off'),
              # A bold impatient pet that does not trust its keeper questions the wait, sulks and walks off on its own; the wheel
              # closing while it is on its way does not cut the walk.
-             (390, f'yukkuri scenario hold {_ans_pets[1]} on'), (400, f'yukkuri scenario owner_at {_ans_pets[1]} watch'),
-             (404, f'yukkuri scenario care_click {_ans_pets[1]} distrust_owner'),
-             (406, f'yukkuri scenario wheel_hold {_ans_pets[1]} on'), (410, f'yukkuri scenario hold {_ans_pets[1]} off'),
-             (560, f'yukkuri scenario wheel_hold {_ans_pets[1]} off'),
-             (700, 'yukkuri scenario tool_operator leave')]
+             (559, f'yukkuri scenario owner_at {_ans_pets[1]} watch'),
+             (560, f'yukkuri scenario wheel_hold {_ans_pets[1]} on'), (710, f'yukkuri scenario wheel_hold {_ans_pets[1]} off'),
+             (850, 'yukkuri scenario tool_operator leave')]
 
 
 def _answers(window, trace):
@@ -3621,11 +3621,9 @@ def _answers(window, trace):
         return f'The click inside the throttle must be answered with an escalated beat, got {len(throttled)}'
     if len(re.findall(rf'care result; actor=\S+ action=PRAISE success=true', window)) != 1:
         return 'Only the first praise may be performed (the throttled one teaches and gains nothing)'
-    attended = rows(_ans_soft, r'wheel_wait attending after=(\d+) deferred=command(?:,\w+)* player=')
-    if len(attended) != 1 or int(attended[0][2]) > 5:
-        return f'A pet in a command pose must stop and attend as soon as the body is free, got {[m.group(0)[-90:] for m in attended]}'
-    if not rows(_ans_soft, r'wheel_wait started [^\n]*deferred=command(?:,\w+)* player='):
-        return 'The wait must record the command pose that deferred it'
+    attended = rows(_ans_soft, r'wheel_wait attending after=(\d+) ')
+    if len(attended) != 1:
+        return f'The pet must stop and attend once while the wheel is open, got {[m.group(0)[-90:] for m in attended]}'
     closing = rows(_ans_soft, r'wheel_wait closing kind=ATTENDED face=closed_smile clip=bow [^\n]*reason=closed')
     if len(closing) != 1:
         return f'Closing before the question must play the small bow with its own face, got {[m.group(0)[-90:] for m in rows(_ans_soft, r"wheel_wait closing ")]}'
@@ -3647,23 +3645,24 @@ def _answers(window, trace):
 
 
 add('pet_answers', 'house', '点轮盘：宠物立刻有回应', '点轮盘：宠物立刻有回应',
-    '依次点互动轮盘：对还在冷却的「软」灵梦点两次「唱歌」，它立刻露出不愿意的反应，第二次更明显；「夸夸」它马上有夸奖反应，紧接着再点一下它只会接着演更明显的反应、不会多涨好感；'
-    '对另一只性格不同的灵梦点「唱歌」，拒绝的样子不一样；对胆大的魔理沙先邀请它唱歌，唱到一半点「严厉盘问」：它马上转向你，随后给出盘问的回答。最后按住轮盘不放：正摆着姿势的灵梦立刻停下望着你，关闭时鞠躬收尾；不信任你、胆大又没耐心的灵梦等一阵后哼着走开，走到几步外才停。',
-    '约 35 秒', [
-        *_call_court,
-        yk('reimu', -6, 3, 'ans_soft', uuid=uid('pet_answers', 'soft'), lead=True, boldness=25, attachment=80, self_control=80,
+    '请胆大的魔理沙唱歌，唱到一半「严厉盘问」它：歌停下，它马上转向你，随后答话。请软性子的灵梦唱歌，它正不想唱，婉拒你；再请一次，拒绝得更明显。换不信任你的那只灵梦，拒绝的样子又不一样。'
+    '连着夸软性子的灵梦两次：第一次就高兴，第二次演得更明显。最后按住轮盘不选：软性子的停下来望着你，松开时行礼收尾；不信任你又没耐心的那只等一阵后哼着走开，走到几步外才停。',
+    '约 40 秒', [
+        *_rule_court,
+        yk('reimu', -3, 0, 'ans_soft', label='软性子', uuid=uid('pet_answers', 'soft'), lead=True, yaw=0, boldness=25, attachment=80, self_control=80,
            extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:6000}'),
-        yk('reimu', 0, 3, 'ans_tough', uuid=uid('pet_answers', 'tough'), boldness=85, attachment=25, self_control=20,
+        yk('reimu', 0, 0, 'ans_tough', label='不信任你', uuid=uid('pet_answers', 'tough'), yaw=0, boldness=85, attachment=25, self_control=20,
            extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:6000}'),
-        yk('marisa', 6, 3, 'ans_bold', uuid=uid('pet_answers', 'bold'), boldness=90, attachment=40, self_control=50,
+        yk('marisa', 3, 0, 'ans_bold', label='胆大', uuid=uid('pet_answers', 'bold'), yaw=0, boldness=90, attachment=40, self_control=50,
            extra='YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:0}'),
-        *own('ans_soft'), *own('ans_tough'), *own('ans_bold'), home('ans_soft', -6, 3), home('ans_tough', 0, 3), home('ans_bold', 6, 3)], env=DAY, vantage=(0, 12, 180, 20),
+        *own('ans_soft'), *own('ans_tough'), *own('ans_bold'), home('ans_soft', 0, -4), home('ans_tough', 0, -4), home('ans_bold', 0, -4), *for_visitor(_ANS_BONDS)],
+    env=DAY, vantage=(0, 4, 180, 20),
     protagonists=['ans_soft', 'ans_tough'],
-    smoke=dict(ticks=740, commands=_ans_cmds, verify=_answers, verify_trace=True,
+    smoke=dict(ticks=890, commands=_ans_cmds, verify=_answers, verify_trace=True,
                expect=[r'\[interaction\][^\n]*ack action=question latency=(?:\d|10) ', r'\[interrogation\][^\n]*answer latency=(?:\d|[1-3]\d|4[0-5]) beat=\w+ shown=true',
                        r'\[interaction\][^\n]*event pet_praised ', r'\[interaction\][^\n]*event invite_refuse reason=(?:leisure|fear|occupied) ',
                        r'\[interaction\][^\n]*ack action=praise latency=0 [^\n]*escalated=true',
-                       r'\[interaction\][^\n]*wheel_wait attending after=\d+ deferred=command(?:,\w+)* ',
+                       r'\[interaction\][^\n]*wheel_wait attending after=\d+ ',
                        r'\[interaction\][^\n]*wheel_wait closing kind=ATTENDED ',
                        r'\[interaction\][^\n]*wheel_wait decision=wander_off ',
                        r'\[interaction\][^\n]*wheel_wait left reason=arrived'],
@@ -3683,10 +3682,10 @@ def _ar_clicks(name, start):
     return out
 
 
+_AR_BONDS = [close('ask_fond', 10), dread('ask_fear', 50)]
 _ar_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('ask_fond', 'ask_fear', 'ask_neutral'),
-            (20, f'yukkuri scenario care_click {sel("ask_fond")} trust_owner'),
+            *for_operator(20, _AR_BONDS),
             *_ar_clicks('ask_fond', 40),
-            (390, f'yukkuri scenario care_click {sel("ask_fear")} fear_owner'),
             *_ar_clicks('ask_fear', 400),
             *_ar_clicks('ask_neutral', 740),
             (1110, 'yukkuri scenario tool_operator leave')]
@@ -3778,7 +3777,7 @@ add('pet_ask_repeat', 'house', '反复问近况：按数值分流', '反复问�
            friendliness=40, attachment=30, boldness=75, self_control=40, intelligence=60,
            extra='YukkuriDailyLife:{Boredom:55,Affection:0,Cooldown:6000}'),
         set_status('ask_fear', 'mood.unease', 38),
-        *own('ask_fond'), *own('ask_fear'), *own('ask_neutral'),
+        *own('ask_fond'), *own('ask_fear'), *own('ask_neutral'), *for_visitor(_AR_BONDS),
         home('ask_fond', -6, 3), home('ask_fear', 0, 3), home('ask_neutral', 6, 3)], env=DAY, vantage=(0, 12, 180, 20),
     smoke=dict(ticks=1140, commands=_ar_cmds, verify=_ask_repeat_check, verify_trace=True,
                expect=[r'\[care\][^\n]*ask_repeat kind=WORRY heavy=false clip=sway face=thinking line=ask_repeat_worry ',
@@ -3852,17 +3851,8 @@ _SB_HOTBAR = [
     _SB_PLAYER + 'item replace entity @s hotbar.8 with minecraft:spyglass 1',
 ]
 # Bind sb_bold (Marisa) to NO_SUKKIRI(1)|NO_SINGING(2)|NO_LEAVING_YARD(4)=7 and seed an undiscovered no_singing secret atomically.
-_SB_BOLD_RULES = [
-    'execute if entity @s[type=minecraft:player] store result score #sb_now museum run time query gametime',
-    _SB_PLAYER + 'scoreboard players remove #sb_now museum 300',
-    'execute if entity @s[type=minecraft:player] if score #sb_now museum matches ..0 run scoreboard players set #sb_now museum 1',
-    _SB_PLAYER + 'data modify storage mcylab:sb c set value {HasRules:1b,RulesMask:7,RuleVersion:1,Version:1,Rule:"no_singing",Guilt:"SECRET",Evidence:0,At:1L,ReactAfter:0L}',
-    _SB_PLAYER + 'data modify storage mcylab:sb c.RulesOwner set from entity @s UUID',
-    _SB_PLAYER + 'data modify storage mcylab:sb c.ToldOwner set from entity @s UUID',
-    _SB_PLAYER + 'data modify storage mcylab:sb c.Owner set from entity @s UUID',
-    'execute if entity @s[type=minecraft:player] store result storage mcylab:sb c.At long 1 run scoreboard players get #sb_now museum',
-    _SB_PLAYER + f'data modify entity {sel("sb_bold")} YukkuriPet.Conscience set from storage mcylab:sb c',
-]
+_SB_BOLD_RULES = for_visitor(house_rules('sb_bold', 7, 'no_singing'))
+_SB_BONDS = [close('sb_clingy', 60), close('sb_mother', 50), dread('sb_timid', 42)]
 _SB_OP = '@p[name=MuseumOperator,distance=..128]'
 _sb_smoke_cmds = [
     (1, 'yukkuri scenario tool_operator enter'),
@@ -3871,9 +3861,7 @@ _sb_smoke_cmds = [
     *_owner_assign(*_SB_NAMES),
     (20, f'execute as {_SB_OP} run yukkuri scenario badge {sel("sb_clingy")} silver false'),
     (21, f'execute as {_SB_OP} run yukkuri scenario badge {sel("sb_bold")} bronze false'),
-    (22, f'yukkuri scenario care_click {sel("sb_clingy")} trust_owner'),
-    # Start sb_timid at high fear (100): the rubs show the fearful branches, and each completed rub halves fear, so its praise lands relieved or glad.
-    (23, f'yukkuri status fear {sel("sb_timid")} {_SB_OP} 100'),
+    *for_operator(22, _SB_BONDS),
     # A scripted hand cannot follow a pet that strolls off or is crowded between two clicks as a player would: each pet stands still (scene
     # hold) while the script rubs or praises it, and goes back to its own doings afterwards.
     # 1. E01 rub: clingy/trusting Reimu 4x (nuzzle -> warm -> melt).
@@ -3988,9 +3976,7 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
            boldness=85, attachment=30, friendliness=15, self_control=20, intelligence=20),
         # Ownership, starting states, real badges, rules+secret, swaddle, and hotbar.
         *[cmd for name in _SB_NAMES for cmd in own(name)],
-        _SB_PLAYER + f'yukkuri status relate {sel("sb_clingy")} @s 60',
-        _SB_PLAYER + f'yukkuri status relate {sel("sb_mother")} @s 50',
-        _SB_PLAYER + f'yukkuri status fear {sel("sb_timid")} @s 42',
+        *for_visitor(_SB_BONDS),
         set_status('sb_timid', 'mood.unease', 38),
         set_status('sb_picky', 'marks.dirt', 2),
         set_status('sb_greedy', 'needs.dryness', 45),
@@ -4179,14 +4165,18 @@ def _ladder_rows(window):
     return rows
 
 
+def _lad_secret(name):
+    """It sang against the rule, unseen, and waits to be asked."""
+    return house_rules(name, 2, 'no_singing', shies=False)
+
+
 def _ladder_cmds(plan, secret_pets, pets):
-    """plan: {pet: (base tick, [(offset, click)])}. The owner takes each pet in turn first (the secret is written once the owner is its keeper; ReactAfter keeps the pet from shying in front of the owner, which would hand the owner evidence)."""
-    cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset')]
+    """plan: {pet: (base tick, [(offset, click)])}. The owner takes each pet in turn first (the secret is written once the owner is its keeper)."""
+    cmds = [(1, 'yukkuri scenario tool_operator enter')]
     for i, name in enumerate(pets):
-        p = sel(name)
-        cmds.append((10 + i, f'yukkuri scenario owner_at {p} watch'))
+        cmds.append((10 + i, f'yukkuri scenario owner_at {sel(name)} watch'))
         if name in secret_pets:
-            cmds.append((14 + i, f'data merge entity {p} {{YukkuriPet:{{Conscience:{{Rule:"no_singing",Owner:{_WHEEL_OPERATOR_NBT},At:0L,Guilt:"SECRET",Evidence:0,ReactAfter:99999999L}}}}}}'))
+            cmds += for_operator(14 + i, _lad_secret(name))
     for name, (base, clicks) in plan.items():
         for offset, click in clicks:
             cmds += [(base + offset - 1, f'yukkuri scenario owner_at {sel(name)} watch'), (base + offset, f'yukkuri scenario care_click {sel(name)} {click}')]
@@ -4230,15 +4220,15 @@ def _ladder_check(window):
 
 _LAD_CALM = 'YukkuriDailyLife:{Boredom:0,Affection:0,Cooldown:9000}'
 add('pet_ladder', 'house', '三问逐级施压：紧张累积', '三问逐级施压：紧张累积',
-    '四只背着「不准唱歌」秘密的灵梦。不胆大也不胆小的甲只被「严厉盘问」一次：它硬撑着否认。乙1、乙2数值一样，依次被「问近况」「问它乖不乖」「严厉盘问」：前两问它发抖、冒汗，每一问都让它更紧张，到第三问多半扛不住认错。'
-    '胆大机灵的丁走同样三问，从头到尾面不改色，还是编借口。',
+    '四只灵梦都背着你偷偷唱过歌。「甲」只被「严厉盘问」一次：它硬撑着否认。「乙一」「乙二」和甲性格一样，依次被「问近况」「问它乖不乖」「严厉盘问」：前两问它发抖、冒汗，一问比一问紧张，到第三问多半扛不住认错。'
+    '胆大机灵的「丁」走同样三问，从头到尾面不改色，还是编借口。',
     '约 1 分半', [
         *_rule_court,
-        yk('reimu', -4, 1, 'lad_a', uuid=uid('pet_ladder', 'a'), lead=True, boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
-        yk('reimu', -1, 1, 'lad_b1', uuid=uid('pet_ladder', 'b1'), boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
-        yk('reimu', 2, 1, 'lad_b2', uuid=uid('pet_ladder', 'b2'), boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
-        yk('reimu', 4, 1, 'lad_c', uuid=uid('pet_ladder', 'c'), boldness=100, intelligence=100, self_control=90, attachment=10, extra=_LAD_CALM),
-        *(cmd for n in _LAD_PETS for cmd in (*own(n), home(n, 0, -4)))], env=DAY, vantage=(0, 4),
+        yk('reimu', -4, 1, 'lad_a', label='甲', uuid=uid('pet_ladder', 'a'), yaw=0, lead=True, boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
+        yk('reimu', -1, 1, 'lad_b1', label='乙一', uuid=uid('pet_ladder', 'b1'), yaw=0, boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
+        yk('reimu', 2, 1, 'lad_b2', label='乙二', uuid=uid('pet_ladder', 'b2'), yaw=0, boldness=35, intelligence=60, self_control=35, attachment=35, extra=_LAD_CALM),
+        yk('reimu', 4, 1, 'lad_c', label='丁·胆大机灵', uuid=uid('pet_ladder', 'c'), yaw=0, boldness=100, intelligence=100, self_control=90, attachment=10, extra=_LAD_CALM),
+        *(cmd for n in _LAD_PETS for cmd in (*own(n), home(n, 0, -4), *for_visitor(_lad_secret(n))))], env=DAY, vantage=(0, 4, 180, 20),
     smoke=dict(ticks=1780, commands=_ladder_cmds_list, verify=_ladder_check,
                expect=[r'\[interrogation\][^\n]*step=1 kind=ASK guilty=true', r'\[interrogation\][^\n]*step=3 kind=QUESTION guilty=true'],
                forbid=[r'\[interrogation\][^\n]*guilty=false',
@@ -4270,9 +4260,9 @@ add('pet_ladder_innocent', 'house', '三问清白：困惑到委屈', '三问清
     '两只没犯错的灵梦，依次被「问近况」「问它乖不乖」「严厉盘问」「严厉盘问」。胆大的先得意邀功，被严厉盘问先困惑，再被盘问就委屈大哭，不会凭空认罪；胆小的只会越问越害怕。',
     '约 1 分钟', [
         *_rule_court,
-        yk('reimu', -2, 1, 'ladi_bold', uuid=uid('pet_ladder_innocent', 'bold'), lead=True, boldness=75, intelligence=70, attachment=50, extra=_LAD_CALM),
-        yk('reimu', 2, 1, 'ladi_timid', uuid=uid('pet_ladder_innocent', 'timid'), boldness=10, intelligence=50, attachment=60, extra=_LAD_CALM),
-        *(cmd for n in _LADI_PETS for cmd in (*own(n), home(n, 0, -4)))], env=DAY, vantage=(0, 4),
+        yk('reimu', -2, 1, 'ladi_bold', label='胆大', uuid=uid('pet_ladder_innocent', 'bold'), yaw=0, lead=True, boldness=75, intelligence=70, attachment=50, extra=_LAD_CALM),
+        yk('reimu', 2, 1, 'ladi_timid', label='胆小', uuid=uid('pet_ladder_innocent', 'timid'), yaw=0, boldness=10, intelligence=50, attachment=60, extra=_LAD_CALM),
+        *(cmd for n in _LADI_PETS for cmd in (*own(n), home(n, 0, -4)))], env=DAY, vantage=(0, 4, 180, 20),
     smoke=dict(ticks=1180, commands=_ladi_cmds, verify=_ladder_innocent_check,
                expect=[r'\[interrogation\][^\n]*step=3 kind=QUESTION guilty=false [^\n]*outcome=INNOCENT_SAD', r'\[interrogation\][^\n]*step=3 kind=QUESTION guilty=false [^\n]*outcome=INNOCENT_SCARED'],
                forbid=[r'penance begin', r'\[rules\][^\n]*caught rule=', r'\[interrogation\][^\n]*guilty=true']))
@@ -4322,21 +4312,21 @@ _nc_cmds = [
     # Timid newcomer: spaced gentle contacts walk cleanly through forced_smile -> peek -> teary_smile -> sleep_ok.
     (40, f'yukkuri scenario owner_at {sel("nc_timid")} watch'),
     (41, f'yukkuri scenario care_click {sel("nc_timid")} rub'),
-    # Bold newcomer: starts directly at peek on its first gentle lift (skips forced_smile), then released cleanly.
-    (70, f'yukkuri scenario owner_at {sel("nc_bold")} watch'),
-    (71, f'yukkuri scenario care_click {sel("nc_bold")} lift'),
-    (105, f'yukkuri scenario care_click {sel("nc_bold")} release'),
     (130, f'yukkuri scenario care_click {sel("nc_timid")} owner_wet_cloth'),
-    # Regressed newcomer: climbs forced_smile -> peek -> teary_smile, then a cold slight regresses it back down naturally.
-    (160, f'yukkuri scenario owner_at {sel("nc_flicked")} watch'),
-    (161, f'yukkuri scenario care_click {sel("nc_flicked")} rub'),
     (220, f'yukkuri scenario care_click {sel("nc_timid")} owner_wet_cloth'),
-    (245, f'yukkuri scenario care_click {sel("nc_flicked")} owner_wet_cloth'),
-    (300, f'yukkuri scenario care_click {sel("nc_timid")} owner_premium_grain'),
-    (335, f'yukkuri scenario care_click {sel("nc_flicked")} owner_wet_cloth'),
-    (390, f'yukkuri scenario owner_at {sel("nc_flicked")} watch'),
-    (391, f'yukkuri scenario care_click {sel("nc_flicked")} dislike'),
-    (470, 'yukkuri scenario tool_operator leave'),
+    (310, f'yukkuri scenario care_click {sel("nc_timid")} owner_premium_grain'),
+    # Bold newcomer: starts directly at peek on its first gentle lift (skips forced_smile), then released cleanly.
+    (400, f'yukkuri scenario owner_at {sel("nc_bold")} watch'),
+    (401, f'yukkuri scenario care_click {sel("nc_bold")} lift'),
+    (440, f'yukkuri scenario care_click {sel("nc_bold")} release'),
+    # Regressed newcomer: climbs forced_smile -> peek -> teary_smile, then a cold slight regresses it back down naturally.
+    (490, f'yukkuri scenario owner_at {sel("nc_flicked")} watch'),
+    (491, f'yukkuri scenario care_click {sel("nc_flicked")} rub'),
+    (580, f'yukkuri scenario care_click {sel("nc_flicked")} owner_wet_cloth'),
+    (670, f'yukkuri scenario care_click {sel("nc_flicked")} owner_wet_cloth'),
+    (760, f'yukkuri scenario owner_at {sel("nc_flicked")} watch'),
+    (761, f'yukkuri scenario care_click {sel("nc_flicked")} dislike'),
+    (840, 'yukkuri scenario tool_operator leave'),
 ]
 
 
@@ -4361,21 +4351,22 @@ def _newcomer_check(window):
 
 
 add('pet_newcomer', 'house', '新领养宠物适应：强笑→探看→含泪笑→安心', '新领养宠物适应阶梯',
-    '三只刚到家（亲密 0）的新宠物。左边的胆小灵梦经轻抚、擦洗与投喂优质粮，从拘谨强笑一步步转为探看、含泪微笑、彻底安心；'
-    '中间胆大的魔理沙第一次抱起便直接跳过强笑进入探看；右边同样胆小的灵梦原本已缓和到含泪微笑，被冷脸嫌弃后因亲密跌落与畏惧自然退回拘谨强笑。',
-    '约 30 秒', [
+    '三只刚到家的新宠物。「胆小·甲」被轻轻摸、擦洗、喂高级粮，从拘谨强笑一步步转为探看、含泪微笑、彻底安心；'
+    '「胆大」的魔理沙第一次被抱起就不强笑，直接探头看你；「胆小·乙」已经缓和到含泪微笑，被你冷落后又退回拘谨强笑。',
+    '约 45 秒', [
         *_call_court,
-        yk('reimu', -6, 2, 'nc_timid', uuid=uid('pet_newcomer', 'timid'), lead=True, yaw=0,
+        yk('reimu', -6, 2, 'nc_timid', label='胆小·甲', uuid=uid('pet_newcomer', 'timid'), lead=True, yaw=0,
            boldness=15, attachment=40, friendliness=60, self_control=80, nutrition=38, energy=95, hygiene=50, extra=_LAD_CALM),
-        yk('marisa', 0, -4, 'nc_bold', uuid=uid('pet_newcomer', 'bold'), yaw=0,
+        yk('marisa', 0, -4, 'nc_bold', label='胆大', uuid=uid('pet_newcomer', 'bold'), yaw=0,
            boldness=85, attachment=50, friendliness=60, self_control=70, nutrition=85, energy=95, extra=_LAD_CALM),
-        yk('reimu', 6, 2, 'nc_flicked', uuid=uid('pet_newcomer', 'flicked'), yaw=0,
+        yk('reimu', 6, 2, 'nc_flicked', label='胆小·乙', uuid=uid('pet_newcomer', 'flicked'), yaw=0,
            boldness=20, attachment=40, friendliness=60, self_control=80, nutrition=55, energy=95, hygiene=50, extra=_LAD_CALM),
-        *(cmd for n in _NC_PETS for cmd in own(n))], env=DAY, vantage=(0, 8),
+        *(cmd for n in _NC_PETS for cmd in own(n))],
+    give=['mcyukkuri:wash_cloth[minecraft:custom_data={Water:8}]', 'mcyukkuri:oil_grain_premium 2'], env=DAY, vantage=(0, 8),
     reads=[('读胆小新宠', f'yukkuri status {sel("nc_timid")} raw'),
            ('读胆大新宠', f'yukkuri status {sel("nc_bold")} raw'),
            ('读受惊回退新宠', f'yukkuri status {sel("nc_flicked")} raw')],
-    smoke=dict(ticks=520, commands=_nc_cmds, verify=_newcomer_check,
+    smoke=dict(ticks=880, commands=_nc_cmds, verify=_newcomer_check,
                expect=[r'\[newcomer\][^\n]*stage=forced_smile',
                        r'\[newcomer\][^\n]*stage=peek',
                        r'\[newcomer\][^\n]*stage=teary_smile',
@@ -4386,41 +4377,33 @@ add('pet_newcomer', 'house', '新领养宠物适应：强笑→探看→含泪�
 # ====================================================================================================== owner hand reactions (F16)
 _OH_PETS = ('oh_clingy', 'oh_fearful', 'oh_bold', 'oh_ab_chase', 'oh_ab_beg', 'oh_ab_confused', 'oh_ab_hostile')
 _oh_ids = {slot: _uuid_text('pet_owner_hand', slot) for slot in _OH_PETS}
-_oh_op = '@p[name=MuseumOperator,distance=..64]'
+_OH_BONDS = [close('oh_clingy', 45), dread('oh_fearful', 36), close('oh_fearful', 22), close('oh_ab_chase', 45), dread('oh_ab_beg', 38),
+             close('oh_ab_hostile', -20), dread('oh_ab_hostile', 70)]
 _oh_cmds = [
     (1, 'yukkuri scenario tool_operator enter'),
     *_owner_assign(*_OH_PETS),
-    (20, f'yukkuri status relate {sel("oh_clingy")} {_oh_op} 45'),
-    (21, f'yukkuri status fear {sel("oh_fearful")} {_oh_op} 36'),
-    (26, f'yukkuri status relate {sel("oh_fearful")} {_oh_op} 22'),
-    (22, f'yukkuri status relate {sel("oh_ab_chase")} {_oh_op} 45'),
-    (23, f'yukkuri status fear {sel("oh_ab_beg")} {_oh_op} 38'),
-    (24, f'yukkuri status relate {sel("oh_ab_hostile")} {_oh_op} -20'),
-    (25, f'yukkuri status fear {sel("oh_ab_hostile")} {_oh_op} 70'),
-    # 1. Gentle pick-up + put-down: clingy melts -> asks for more; fearful stiffens -> relieved.
+    *for_operator(20, _OH_BONDS),
+    # 1. Gentle pick-up + put-down: clingy melts -> asks for more; fearful stiffens -> relieved once the lift has run out.
     (40, f'yukkuri scenario owner_at {sel("oh_clingy")} watch'),
     (41, f'yukkuri scenario care_click {sel("oh_clingy")} lift'),
-    (75, f'yukkuri scenario care_click {sel("oh_clingy")} release'),
-    (115, f'yukkuri scenario owner_at {sel("oh_fearful")} watch'),
-    (116, f'yukkuri scenario care_click {sel("oh_fearful")} lift'),
-    (150, f'yukkuri scenario care_click {sel("oh_fearful")} release'),
-    # 2. Grip + release: fearful trembles; bold runs away.
-    (190, f'yukkuri scenario care_click {sel("oh_fearful")} grip'),
-    (225, f'yukkuri scenario care_click {sel("oh_fearful")} release'),
-    (265, f'yukkuri scenario owner_at {sel("oh_bold")} watch'),
-    (266, f'yukkuri scenario care_click {sel("oh_bold")} grip'),
-    (300, f'yukkuri scenario care_click {sel("oh_bold")} release'),
+    (85, f'yukkuri scenario care_click {sel("oh_clingy")} release'),
+    (125, f'yukkuri scenario owner_at {sel("oh_fearful")} watch'),
+    (126, f'yukkuri scenario care_click {sel("oh_fearful")} lift'),
+    # 2. A grip that runs out: fearful trembles; bold runs away.
+    (340, f'yukkuri scenario care_click {sel("oh_fearful")} grip'),
+    (490, f'yukkuri scenario owner_at {sel("oh_bold")} watch'),
+    (491, f'yukkuri scenario care_click {sel("oh_bold")} grip'),
     # 3. Abandonment: chase, beg, confused, hostile (glad).
-    (340, f'yukkuri scenario owner_at {sel("oh_ab_chase")} watch'),
-    (341, f'yukkuri scenario care_click {sel("oh_ab_chase")} wheel_abandon'),
-    (343, 'execute positioned ~0 ~ ~3.5 run yukkuri scenario tool_operator move'),
-    (380, f'yukkuri scenario owner_at {sel("oh_ab_beg")} watch'),
-    (381, f'yukkuri scenario care_click {sel("oh_ab_beg")} wheel_abandon'),
-    (420, f'yukkuri scenario owner_at {sel("oh_ab_confused")} watch'),
-    (421, f'yukkuri scenario care_click {sel("oh_ab_confused")} wheel_abandon'),
-    (460, f'yukkuri scenario owner_at {sel("oh_ab_hostile")} watch'),
-    (461, f'yukkuri scenario care_click {sel("oh_ab_hostile")} wheel_abandon'),
-    (680, 'yukkuri scenario tool_operator leave'),
+    (640, f'yukkuri scenario owner_at {sel("oh_ab_chase")} watch'),
+    (641, f'yukkuri scenario care_click {sel("oh_ab_chase")} wheel_abandon'),
+    (643, 'execute positioned ~0 ~ ~3.5 run yukkuri scenario tool_operator move'),
+    (720, f'yukkuri scenario owner_at {sel("oh_ab_beg")} watch'),
+    (721, f'yukkuri scenario care_click {sel("oh_ab_beg")} wheel_abandon'),
+    (780, f'yukkuri scenario owner_at {sel("oh_ab_confused")} watch'),
+    (781, f'yukkuri scenario care_click {sel("oh_ab_confused")} wheel_abandon'),
+    (840, f'yukkuri scenario owner_at {sel("oh_ab_hostile")} watch'),
+    (841, f'yukkuri scenario care_click {sel("oh_ab_hostile")} wheel_abandon'),
+    (1000, 'yukkuri scenario tool_operator leave'),
 ]
 
 
@@ -4445,29 +4428,29 @@ def _owner_hand_check(window):
 
 
 add('pet_owner_hand', 'house', '抱起、放下、松手与弃养：按关系与数值反应', '抱起放下松手弃养',
-    '七只宠物演示四个主人手部时刻：①黏人灵梦被抱起融化、轻放下讨再抱；②怕主帕秋莉被抱起僵住、轻放下抖身松口气，被用力抓松手后缩着发抖；'
-    '③大胆魔理沙被用力抓松手后惊逃开；④四只被弃养的宠物分别追主人、哀求别丢下、困惑张望、以及敌对魔理沙高兴甩开。',
-    '约 35 秒', [
+    '前排：「黏人」的灵梦被抱起就眯眼融化，放下还讨着再抱；「怕主」的帕秋莉被抱起僵住，落地抖抖身子松口气，被用力抓后缩着发抖；「胆大」的魔理沙被用力抓后惊得逃开。'
+    '后排四只逐个弃养：舍不得你的追着你跑，胆小的哀求别丢下，淡淡的困惑张望，讨厌你的高兴地甩开你。',
+    '约 1 分钟', [
         *_call_court,
-        yk('reimu', -6, -3, 'oh_clingy', uuid=uid('pet_owner_hand', 'oh_clingy'), lead=True, yaw=0,
+        yk('reimu', -6, -3, 'oh_clingy', label='黏人', uuid=uid('pet_owner_hand', 'oh_clingy'), lead=True, yaw=0,
            boldness=55, attachment=85, friendliness=80, self_control=60, extra=_LAD_CALM),
-        yk('patchouli', -2, -3, 'oh_fearful', uuid=uid('pet_owner_hand', 'oh_fearful'), yaw=0,
+        yk('patchouli', -2, -3, 'oh_fearful', label='怕主', uuid=uid('pet_owner_hand', 'oh_fearful'), yaw=0,
            boldness=20, attachment=55, friendliness=60, self_control=65, extra=_LAD_CALM),
-        yk('marisa', 2, -3, 'oh_bold', uuid=uid('pet_owner_hand', 'oh_bold'), yaw=0,
+        yk('marisa', 2, -3, 'oh_bold', label='胆大', uuid=uid('pet_owner_hand', 'oh_bold'), yaw=0,
            boldness=80, attachment=40, friendliness=50, self_control=35, extra=_LAD_CALM),
-        yk('reimu', -6, 3, 'oh_ab_chase', uuid=uid('pet_owner_hand', 'oh_ab_chase'), yaw=0,
+        yk('reimu', -6, 3, 'oh_ab_chase', label='弃养·舍不得你', uuid=uid('pet_owner_hand', 'oh_ab_chase'), yaw=0,
            boldness=60, attachment=88, friendliness=75, self_control=55, extra=_LAD_CALM),
-        yk('reimu', -2, 3, 'oh_ab_beg', uuid=uid('pet_owner_hand', 'oh_ab_beg'), yaw=0,
+        yk('reimu', -2, 3, 'oh_ab_beg', label='弃养·胆小', uuid=uid('pet_owner_hand', 'oh_ab_beg'), yaw=0,
            boldness=25, attachment=55, friendliness=60, self_control=75, extra=_LAD_CALM),
-        yk('alice', 2, 3, 'oh_ab_confused', uuid=uid('pet_owner_hand', 'oh_ab_confused'), yaw=0,
+        yk('alice', 2, 3, 'oh_ab_confused', label='弃养·淡淡的', uuid=uid('pet_owner_hand', 'oh_ab_confused'), yaw=0,
            boldness=50, attachment=30, friendliness=50, self_control=50, extra=_LAD_CALM),
-        yk('marisa', 6, 3, 'oh_ab_hostile', uuid=uid('pet_owner_hand', 'oh_ab_hostile'), yaw=0,
+        yk('marisa', 6, 3, 'oh_ab_hostile', label='弃养·讨厌你', uuid=uid('pet_owner_hand', 'oh_ab_hostile'), yaw=0,
            boldness=75, attachment=20, friendliness=20, self_control=25, extra=_LAD_CALM),
-        *(cmd for n in _OH_PETS for cmd in own(n))], env=DAY, vantage=(0, 10),
+        *(cmd for n in _OH_PETS for cmd in own(n)), *for_visitor(_OH_BONDS)], env=DAY, vantage=(0, 10),
     reads=[('读黏人灵梦', f'yukkuri status {sel("oh_clingy")} raw'),
            ('读怕主帕秋莉', f'yukkuri status {sel("oh_fearful")} raw'),
            ('读敌对弃养魔理沙', f'yukkuri status {sel("oh_ab_hostile")} raw')],
-    smoke=dict(ticks=720, commands=_oh_cmds, verify=_owner_hand_check,
+    smoke=dict(ticks=1040, commands=_oh_cmds, verify=_owner_hand_check,
                expect=[r'\[interaction\][^\n]*owner_hand moment=picked_up variant=melt ',
                        r'\[interaction\][^\n]*owner_hand moment=put_down variant=more ',
                        r'\[interaction\][^\n]*owner_hand moment=picked_up variant=stiff ',
