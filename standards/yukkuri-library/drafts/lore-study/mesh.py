@@ -50,6 +50,21 @@ def superellipse(n=16, power=.62):
     return tuple(out)
 
 
+def even(n=48, power=.66):
+    """The same plan with points at equal distances, for cloth that is gathered all round."""
+    fine = superellipse(n*24,power)
+    way = [0]
+    for a,b in zip(fine,fine[1:]+fine[:1]):
+        way.append(way[-1]+math.dist(a,b))
+    start = way[12]
+    out,k = [],0
+    for i in range(n):
+        target = start+way[-1]*(i-.5)/n
+        j = min(range(len(fine)),key=lambda k:abs((way[k]-target+way[-1]/2)%way[-1]-way[-1]/2))
+        out.append(fine[j])
+    return tuple(out)
+
+
 class Sculptor:
     def __init__(self, study, model, fits):
         self.study, self.species = study, study.species

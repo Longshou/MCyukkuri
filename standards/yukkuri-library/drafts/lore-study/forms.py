@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image
 
 from finish import stock
-from mesh import Sculptor, octagon, shades, superellipse
+from mesh import Sculptor, even, octagon, shades, superellipse
 
 ROUND = superellipse(16,.62)
 
@@ -293,9 +293,166 @@ def myon(s, mount):
     s.put('alice_band_myon_bow_knot',outward(turned(knot(s,0,0,.08,.52,.66,.66,cloth),place)),rig)
 
 
+# ---- Patchouli ------------------------------------------------------------
+def cloth(colours, creases=1):
+    """One lobe of gathered cloth: creases that die away upwards and a light shoulder."""
+    deep,shade,base,light = [tuple(bytes.fromhex(c))+(255,) for c in colours]
+    tile = Image.new('RGBA',(16,16))
+    for x in range(8):
+        for y in range(8):
+            c = light if y==3 and 2<=x<=5 else base
+            if creases:
+                if x==0 and y>=5 or x in (1,7) and y==7 or x==4 and y==7:
+                    c = shade
+                if x==0 and y==7:
+                    c = deep
+            tile.paste(c,(2*x,2*y,2*x+2,2*y+2))
+    return tile
+
+
+def seat(s, mount, at, normal, size, cell, up=(0,1,0)):
+    """Turn the box that carries the badge into a thin seat on the cloth. Vertex order and count stay."""
+    name = mount['part']
+    point = badge_point(s,mount)
+    rows = stock(s.raw[name],s.fits.get(name),s.model)
+    lo,hi = [min(r[i] for r in rows) for i in range(3)],[max(r[i] for r in rows) for i in range(3)]
+    n = _unit(normal)
+    along = _unit(_cross(n,up))
+    if along[0]<0:
+        along = [-v for v in along]
+    rise = _unit(_cross([-v for v in n],along))
+    out = []
+    for r in rows:
+        a,b = [(r[i]-point[i])/(hi[i]-lo[i])*size[i] for i in (0,1)]
+        d = .012-.2*(r[2]-lo[2])/(hi[2]-lo[2])
+        out.append((*[o+u*a+v*b+w*d for o,u,v,w in zip(at,along,rise,n)],cell[0]/256,(192+cell[1])/256,*r[5:]))
+    s.study.parts[name] = [out[i:i+3] for i in range(0,len(out),3)]
+    s.finish[name] = 'mesh'
+
+
+def mob_cap(s, slots, rows, z0, tile, colours, weight, lobes=12, lift=.45, drop=.35, power=.70):
+    """A gathered cap: wavy hem, seam, soft crown. rows: (y, rx, rz, fold, tilt 0..1), inside of the hem first."""
+    section = even(4*lobes,power)
+    shade,hem,edge = [s.cell(c) for c in colours]
+    rings = []
+    for y,rx,rz,fold,tilt in rows:
+        ring = []
+        for i,(a,b) in enumerate(section):
+            wave = (-1,.25,1,.25)[i%4]*fold
+            # The hem rises over the forehead and falls over the ears.
+            rise = lift*max(0,-b)**2*(1-a*a)-drop*abs(a)**3
+            ring.append(((rx+wave)*a,y+tilt*rise-(.5*wave if tilt==1 else 0),z0+(rz+wave)*b))
+        rings.append(ring)
+    seam = next(k for k,r in enumerate(rows) if r[4]<1)
+    low,high = rows[seam][0],rows[-1][0]
+    way = [0]
+    for a,b in zip(rows[seam:],rows[seam+1:]):
+        way.append(way[-1]+math.hypot(b[0]-a[0],(b[1]-a[1])*.6))
+    def paint(j,i):
+        if j<seam:
+            return shade if j<2 else edge if j==2 else hem if i%4 in (1,2) else edge
+        return tile,i%4/4,(i%4+1)/4,1-way[j-seam+1]/way[-1],1-way[j-seam]/way[-1]
+    s.put(slots,s.loft(rings,paint),weight)
+
+
+def small_bow(s, slots, at, face, colours, weight, size=1.0, tilt=0):
+    """Two short loops and a knot, tied in front of a lock."""
+    tris = []
+    for sign in (-1,1):
+        rows = [(.12,0,.26,.22,.2),(.55,0,.52,.30,.35),(1.12,0,.70,.26,.7),(1.42,0,.72,.18,1)]
+        place = frame(at,(sign,.10+sign*tilt,0),face)
+        tris += outward(turned(wing(s,[(x*size,m,w*size,d*size,c) for x,m,w,d,c in rows],colours),place))
+    place = frame(at,(1,tilt,0),face)
+    tris += outward(turned(knot(s,0,0,.06*size,.30*size,.34*size,.36*size,colours),place))
+    s.put(slots,tris,weight)
+
+
+def patchouli(s, mount):
+    """Soft mob cap with puffs at the sides, whole locks tied by two bows each, long hair that
+    flares at the hem (hakkei 8508, 8511, 5358; EH07-001, M07-001)."""
+    dome(s,['patchouli_cap','patchouli_crown'],2.6)
+    edges = [-6.90,-4.45,-1.62,1.20,4.25,6.90]
+    for i,(a,b) in enumerate(zip(edges,edges[1:])):
+        outer = i in (0,4)
+        x,w = (a+b)/2,(b-a)/2
+        y = 5.62 if outer else (6.92,7.06,6.96)[i-1]
+        z = [-4.62,-5.12,-5.28,-5.12,-4.62][i]
+        gap = .06 if outer else .08
+        rows = [(y,x+(.10 if i<2 else -.10),z,w*.90,.40),(y+.30,x,z-.02,w-gap,.46),(y+1.1,x,z-.02,w,.52),
+                (8.3,x*.995,z+.08,w+.03,.56),(9.2,x*.97,z+.40,w,.56),(10.0,x*.92,z+.95,w*.95,.52)]
+        s.put([n for n in s.slots('patchouli_soft_fringe_%d_'%i)],s.lock(rows,s.hair(i,3.3 if i%2 else 3.0,.9),(.92,.74)))
+    s.put(s.slots('patchouli_fringe_soft_sheen_'),s.lock([(7.0,0,-4.70,5.4,.28),(8.2,0,-4.70,5.6,.32),(9.2,0,-4.3,5.0,.34)],s.hair(0,.4,0)))
+    hang = [(0,-.52,.90,.46),(.45,-.56,.97,.54),(1.3,-.46,1.0,.60),(3.2,-.10,1.0,.68),(5.2,.12,1.0,.76),
+            (7.0,.46,1.0,.82),(7.9,1.08,.96,.86),(8.45,1.95,.92,.84)]
+    def cut(t,half,k):
+        y,sink = (.92,.10) if k%2 else (.66,0)
+        return bob_lock(s,t,half,[(y+h*(9.28-y)/8.45,inset+sink,*rest) for h,inset,*rest in hang],s.hair(k,2.7,.9))
+    lining(s,['patchouli_back'],1.2)
+    for i in range(7):
+        s.put(['patchouli_back_lock_%d'%i,'patchouli_long_back_hem_%d'%i],cut((i-3)*2.30,1.24,i))
+    rig = s.rig('patchouli_bonnet_rim')
+    ribbons = {'blue':('263f8c','3557b4','4a72d6','6f94ee'),'red':('8c1f2b','b32a35','d23c44','ec6a68')}
+    for sign,side in ((-1,'left'),(1,'right')):
+        panels = []
+        for k,t in enumerate((9.15,11.25,13.35,15.35)):
+            panels += cut(sign*t,1.18,k)
+        s.put(s.slots('patchouli_cheek_curtain_%s_'%side),panels)
+        # The lock on the hand bones: a tail that swells between its two ties.
+        chain = s.chain('patchouli_cheek_lock_'+side,'patchouli_resting_tuft_'+side)
+        rows = [(9.32,6.30,-3.35,.72,.75),(8.7,6.66,-3.80,1.04,1.02),(7.6,7.06,-4.25,1.26,1.18),(6.2,7.55,-4.68,1.30,1.22),
+                (5.0,7.98,-4.98,1.08,1.05),(4.45,8.14,-5.08,.80,.80),(4.05,8.24,-5.14,.80,.80),(3.5,8.36,-5.22,1.05,1.05),
+                (2.7,8.50,-5.42,1.14,1.12),(1.95,8.60,-5.66,.96,.95),(1.55,8.64,-5.82,.72,.72),(1.20,8.66,-6.00,.72,.72),
+                (.80,8.70,-6.28,1.00,.86),(.38,8.76,-6.58,1.22,.92),(.06,8.80,-6.74,1.30,.90)]
+        tris = s.lock([(y,sign*x,z,w,d) for y,x,z,w,d in rows][::-1],s.hair(1,3.3,1),(.70,.66),warp=None)
+        s.put(s.slots('patchouli_cheek_lock_%s_'%side,'patchouli_resting_tuft_%s_'%side),tris,lambda p:chain(p[1]))
+        upper,lower = ('red','blue') if sign>0 else ('blue','red')
+        face = (sign*.30,.12,-1)
+        small_bow(s,s.slots('patchouli_lock_sheen_%s_'%side),(sign*8.26,4.25,-6.00),face,ribbons[upper],chain(4.25),1.05)
+        small_bow(s,s.slots('patchouli_terminal_neck_'+side,'patchouli_terminal_tie_'+side,'patchouli_terminal_knot_'+side),
+                  (sign*8.72,1.38,-6.70),face,ribbons[lower],chain(1.38),.98)
+    # The cap. Its crown keeps the height of the old one, the hem lies over the roots of the hair.
+    pink = ('c7a1b8','dcbfd0','f1dbe6','faebf3')
+    rows = [(9.95,6.3,5.0,0,1),(9.45,7.5,6.15,.16,1),(9.42,7.95,6.55,.20,1),(9.78,8.00,6.60,.20,1),(10.12,7.30,5.95,.10,.6),
+            (10.42,7.02,5.62,.02,.35),(10.70,7.42,5.92,.10,.2),(11.20,7.72,6.14,.06,0),(12.00,7.62,6.06,0,0),
+            (12.80,6.90,5.48,0,0),(13.46,5.45,4.32,0,0),(13.84,3.40,2.70,0,0),(13.95,1.20,.95,0,0)]
+    bonnet = [n for n in s.slots('patchouli_bonnet_','patchouli_frill_') if n!=mount['part'] and 'corner' not in n]
+    mob_cap(s,bonnet,rows,.0,s.tile(cloth(pink)),(pink[0],'f7e6ef','fff8fb'),rig)
+    for sign,side in ((-1,'-1'),(1,'1')):
+        puff = [(10.05,.62,1.0),(10.35,1.22,1.75),(10.95,1.62,2.30),(11.65,1.66,2.36),(12.30,1.30,1.90),(12.68,.66,1.0)]
+        tile = s.tile(cloth(pink))
+        rings = s.rings([(y,sign*(7.95-.10*abs(y-11.3)),-.30,rx,rz) for y,rx,rz in puff],superellipse(16,.80))
+        way = [(p[0]-puff[0][0])/(puff[-1][0]-puff[0][0]) for p in puff]
+        s.put(s.slots('patchouli_bonnet_corner_rim'+side,'patchouli_bonnet_corner_body'+side,'patchouli_bonnet_corner_top'+side),
+              s.loft(rings,lambda j,i:(tile,i%4/4,(i%4+1)/4,1-way[j+1],1-way[j])),rig)
+        tails = []
+        for along in ((sign,.02,-.10),(sign*.62,-.86,-.16)):
+            place = frame((sign*8.55,10.30,-1.55),along,(0,0,-1))
+            tails += outward(turned(wing(s,[(-.2,0,.34,.17,.8),(.9,0,.42,.17,.8),(1.75,0,.52,.14,.8)],ribbons['blue' if sign>0 else 'red']),place))
+        s.put(s.slots('patchouli_side_frill_%s_'%side,'patchouli_hat_ribbon_'+side),tails,rig)
+    # A flat seat on the front of the crown, and the moon on the other side of it.
+    seat(s,mount,(-3.2,11.60,-5.93),(-.16,.10,-1),(.5,.5),s.cell(pink[2]))
+    moon(s,s.slots('patchouli_crescent_'),(3.05,12.10,-6.20),(.10,.16,-1),rig)
+
+
+def moon(s, slots, at, face, weight, radius=1.72, turn=0):
+    """A crescent with two sharp tips and a rounded rim, open towards the upper outside."""
+    deep,base,light = s.cell('c79a2c'),s.cell('f0cc45'),s.cell('fff0a0')
+    place = frame(at,(1,0,0),face)
+    rings = []
+    n = 14
+    for k in range(n+1):
+        a = math.radians(turn+168-(246*k/n))
+        w = .03+.62*math.sin(math.pi*k/n)**.8
+        r = radius-w
+        c,q = math.cos(a),math.sin(a)
+        d = .10+.18*math.sin(math.pi*k/n)
+        rings.append([place((r+w*u)*c,(r+w*u)*q,d*v) for u,v in ((-.72,-1),(.72,-1),(1,-.4),(1,.6),(.72,1),(-.72,1),(-1,.6),(-1,-.4))])
+    s.put(slots,s.loft(rings,lambda j,i:(deep,deep,base,light,base,light,base,deep)[i]),weight)
+
+
 MOUNTS = json.loads((Path(__file__).resolve().parents[4]/'src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json')
                     .read_text(encoding='utf-8'))
-KINDS = {'myon':myon}
+KINDS = {'myon':myon,'patchouli':patchouli}
 
 
 def refine(study, model, fits, mount, form):
