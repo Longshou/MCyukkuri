@@ -108,7 +108,7 @@
 
 - 坑奴场景（BM-10 `settle_pit_slave`、`settle_pit_famine`）：已接入待试玩（11-23 [2b5622357](https://github.com/Longshou/MCyukkuri/commit/2b5622357)（CI 45051306198）；坑链内 8 局零饿伤；链外 3 败另开包：窝丘顶抱幼 `NO_PATH`/`NO_ROOM`、forage 受阻（携带货物）、塘边落水）。修法（49b93ebf4、0d3984d45）：排泄物 +40 营养、两成体留坑奴、去坑自控降 20、坑空吃 14 格内地面粪堆、坑奴舌肥取 0。
 
-- 魔理沙探险队走散与丧友（`marisa_explore`、`marisa_explore_danger`、`marisa_explore_lost`、`marisa_explore_loss`）：已接入待试玩。修法（wp-marisa-party2-1223）：饿的队员路上停下吃东西；队长按依恋、关怀、聪明回头看、原地等、走回去找；招呼听见一次就算听见；临死惨叫传 24 格；给别人让路时不再站进它要过的门洞，也不因让路被判走不动；远路搜索的余量改为直线距离再加 64 格，走得出去就走得回来 → 四场冒烟各 3/3，不再是可选。
+- 魔理沙探险队走散与丧友（`marisa_explore`、`marisa_explore_danger`、`marisa_explore_lost`、`marisa_explore_loss`）：已接入待试玩。修法（wp-marisa-party2-1223）：饿的队员路上停下吃东西；队长按依恋、关怀、聪明回头看、原地等、走回去找；招呼听见一次就算听见；临死惨叫传 24 格；给别人让路时不再站进它要过的门洞，也不因让路被判走不动；远路搜索的余量改为直线距离再加 64 格，走得出去就走得回来；回到洞口有谁堵着就请它往里让 → 四场冒烟各 3/3，不再是可选。
 
 - 流浪匪帮歇脚与路上吃东西（`bandit_night`、`bandit_roam`、`bandit_melon`）：已接入待试玩。修法（wp-marisa-party2-1223）：棚口被占时改落同棚空位，走不到空位的就地歇；走进棚的时限按路程算；结队赶路时看见比赶路更要紧的吃的就停下来吃；被雨打断的旧时限不再沿用 → 三场冒烟各 3/3，不再是可选。被打断搬运（`den_raid_struck`）与读档（`den_raid_reload`）已布景并通过。
 
