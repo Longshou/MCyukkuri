@@ -79,7 +79,8 @@ public abstract class HullProfile {
      *  rest on the level floor. Nothing here is lower than the floor, so the body never stands below that rest, and no turn step
      *  from any heading rises past {@code margin}. */
     public boolean turnable(double x, double z, BodyFootprint body, BodyFootprint envelope, double margin) {
-        double lowest = body.columns().stream().mapToDouble(BodyFootprint.Column::bottom).min().orElseThrow();
+        double lowest = Double.POSITIVE_INFINITY;
+        for (var c : body.columns()) lowest = Math.min(lowest, c.bottom());
         return turnSupport(x, z, envelope) - (floor() - lowest) <= margin;
     }
     /** Flat circular sweep used by birth trajectories and solid objects. */

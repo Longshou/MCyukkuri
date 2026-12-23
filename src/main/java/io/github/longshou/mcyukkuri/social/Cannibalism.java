@@ -1276,10 +1276,11 @@ public final class Cannibalism extends DriveGoal {
         if (guardFlank == null && blocked >= FLANK_FROM && blocked < FIERCE_AT) guardFlank = pickFlank(target, reach);
         if (guardFlank == null && blocked >= FIERCE_AT) guardFlank = null;
         if (guardFlank != null) {
-            if (entity.position().distanceToSqr(guardFlank) <= reach * reach) guardFlank = null;
+            final Vec3 flank = guardFlank;
+            if (entity.position().distanceToSqr(flank) <= reach * reach) guardFlank = null;
             else {
-                var res = guardTravel.tick("guard_chase", entity, guardFlank, 1.25, level().getGameTime() + 80,
-                        () -> entity.position().distanceToSqr(target) <= reach * reach || entity.position().distanceToSqr(guardFlank) <= .35 * .35);
+                var res = guardTravel.tick("guard_chase", entity, flank, 1.25, level().getGameTime() + 80,
+                        () -> entity.position().distanceToSqr(target) <= reach * reach || entity.position().distanceToSqr(flank) <= .35 * .35);
                 if (res == IntentRunner.Result.DONE || res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) {
                     guardFlank = null;
                     flankSide = -flankSide;

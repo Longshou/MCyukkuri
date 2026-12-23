@@ -184,6 +184,10 @@ public final class HullSurface implements HatSurface {
         double width = body.getBbWidth() / unit, tall = body.getBbHeight() / unit;
         var baseFootprint = BodyFootprint.of(body.assetId(), width, tall, 0);
         var turnEnvelope = BodyFootprint.envelope(body.assetId(), width, tall, 0);
+        double lowest = Double.POSITIVE_INFINITY;
+        for (var c : baseFootprint.columns()) lowest = Math.min(lowest, c.bottom());
+        double turnRest = floorY - lowest;
+        var others = Floor.others(hat, body);
         var room = roomAt(hat, body, profile, unit, tall);
         // A place is one the rider can also turn round on and so leave: its hair, swept round, stays off the wall (PlacedHatEntity.turnable).
         var turnless = new int[1];
@@ -191,13 +195,13 @@ public final class HullSurface implements HatSurface {
                     if (!profile.inOpening(x,z)) return Double.NaN;
                     double y = profile.support(x,z,fp);
                     if (!Double.isFinite(y) || y - floorY > margin) return Double.NaN;
-                    var at = new Vec3(x, y, z);
-                    if (!room.test(at)) return Double.NaN;
-                    if (profile.turnable(x, z, baseFootprint, turnEnvelope, margin)) return y;
+                    if (!FloorSearch.clear(fp, new Vec(x, y, z), others, gap)) return Double.NaN;
+                    if (!room.test(new Vec3(x, y, z))) return Double.NaN;
+                    if (profile.turnSupport(x, z, turnEnvelope) - turnRest <= margin) return y;
                     turnless[0]++;
                     return Double.NaN;
                 },
-                floorY, margin, shape, Floor.others(hat, body), anchor,
+                floorY, margin, shape, others, anchor,
                 range, true, gap, limit);
         for (var p : candidates) {
             var target = new SeatTarget(hat, Floor.point(p));
