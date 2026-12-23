@@ -1012,37 +1012,15 @@ public final class ParentCarry {
         return headPlaces(carrier, child, Integer.MAX_VALUE);
     }
     public static List<Vec3> headPlaces(YukkuriEntity carrier, YukkuriEntity child, int limit) {
-        if (limit <= 0 || !headAvailable(carrier)) return List.of();
+        if (!headAvailable(carrier)) return List.of();
         var supports = headSupports(carrier);
-        double x0 = Double.POSITIVE_INFINITY, x1 = Double.NEGATIVE_INFINITY, z0 = Double.POSITIVE_INFINITY, z1 = Double.NEGATIVE_INFINITY;
-        for (var p : supports) {
-            x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[2]);
-            z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[3]);
-        }
-        double carrierSize = size(carrier);
-        double margin = HatGeometry.worn(carrier.assetId()).getAsJsonObject("head").get("margin").getAsDouble();
-        double footRadius = Occupancy.foot(child.getBbWidth()) * 16 / carrierSize;
-        double childHeadRadius = headwearRadius(child) * 16 / carrierSize;
-        var headRiders = riders(carrier, Hold.HEAD);
-        var others = new ArrayList<double[]>(headRiders.size());
-        for (var other : headRiders) if (!other.getUUID().equals(child.getUUID())) {
-            var e = entry(carrier, other.getUUID());
-            double minDist = childHeadRadius + headwearRadius(other) * 16 / carrierSize + .3;
-            others.add(new double[]{e.getFloat("X"), e.getFloat("Z"), minDist * minDist});
-        }
+        double x0 = supports.stream().mapToDouble(p -> p[0]).min().orElseThrow(), x1 = supports.stream().mapToDouble(p -> p[2]).max().orElseThrow();
+        double z0 = supports.stream().mapToDouble(p -> p[1]).min().orElseThrow(), z1 = supports.stream().mapToDouble(p -> p[3]).max().orElseThrow();
         var out = new ArrayList<Vec3>();
         for (double x = x0; x <= x1; x += FloorSearch.GRID_CELL) for (double z = z0; z <= z1; z += FloorSearch.GRID_CELL) {
-            boolean clear = true;
-            for (var o : others) {
-                double dx = x - o[0], dz = z - o[1];
-                if (dx * dx + dz * dz < o[2]) { clear = false; break; }
-            }
-            if (!clear) continue;
-            double y = PlaceGeometry.head(supports, x, z, footRadius, margin);
-            if (Double.isFinite(y)) {
-                out.add(new Vec3(x, y, z));
-                if (out.size() >= limit) return out;
-            }
+            if (out.size() >= limit) return out;
+            double y = headSupport(carrier, child, x, z);
+            if (Double.isFinite(y) && headRoom(carrier, child, new Vec3(x, y, z))) out.add(new Vec3(x, y, z));
         }
         return out;
     }

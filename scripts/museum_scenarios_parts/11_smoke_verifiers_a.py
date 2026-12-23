@@ -647,15 +647,11 @@ def _verify_doll_snatch(window):
     own temper and answers by its own nature. The bold child's puff is answered by a puff back that interrupts the carry, so that
     taker puts the doll down where it stands (and may take it home later, its own business); the timid child flees and its taker
     carries the doll home to the nest. One claim and one grab each, each with the face it showed, doll count 2 throughout, and the pair's own
-    numbers start the bout at the first scan after the start hold."""
+    numbers start the bout at the first scan after its hold (the right pair's ends later). The window closes before a taker is bored enough to
+    take a doll again."""
     beats = list(_KEEPSAKE_BEAT_RE.finditer(window))
     if not beats:
         return 'no [keepsake] beat lines logged'
-    releases = [int(m[1]) for m in re.finditer(r'\[scenario\][^\n]*\bt=(\d+)[^\n]*\bhold released\b', window)
-                if any(u in m[0] for u in (_snatch_thief_a, _snatch_victim_a, _snatch_thief_b, _snatch_victim_b))]
-    if not releases:
-        return 'no hold release line to time the claim'
-    released = max(releases)
     for m in beats:
         _, _, beat, _, _, _, dolls, _ = m.groups()
         if int(dolls) != 2:
@@ -677,6 +673,10 @@ def _verify_doll_snatch(window):
         robbed, answer = (next(r for r in theirs if r[1] == n) for n in ('robbed', 'answer'))
         if not claim[0] < grab[0] <= robbed[0] < answer[0]:
             return f'{thief}/{victim}: beat order {[r[0] for r in (claim, grab, robbed, answer)]} is not claim/grab/answer'
+        releases = [int(m[1]) for m in re.finditer(rf'\[scenario\][^\n]*uuid={thief} t=(\d+)[^\n]*\bhold released\b', window)]
+        if not releases:
+            return f'{thief}: no hold release line to time the claim'
+        released = max(releases)
         if not 0 <= claim[0] - released <= 200:
             return f'{thief}: claimed {claim[0] - released} ticks after the hold release, expected within 200'
         if grab[0] - claim[0] > 240:
@@ -736,7 +736,7 @@ def _verify_doll_snatch(window):
             or lane(_snatch_thief_b, _snatch_victim_b, 'teary', 'flee', 'surprise', 'doll_snatch_flee', homeward=True))
 
 
-_smoke(_doll_snatch, 6400, [
+_smoke(_doll_snatch, 1600, [
     r'\[social\][^\n]*bout reserved kind=BULLY peer=',
     rf'\[keepsake\][^\n]*uuid={_snatch_thief_a} [^\n]*beat=claim shown=smug line=doll_snatch_claim where=peer ',
     rf'\[keepsake\][^\n]*uuid={_snatch_thief_a} [^\n]*beat=grab shown=smug line=none where=ground dolls=2 ',

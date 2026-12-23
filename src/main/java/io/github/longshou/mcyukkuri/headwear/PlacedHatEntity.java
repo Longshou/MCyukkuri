@@ -79,6 +79,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import net.minecraft.nbt.Tag;
@@ -273,57 +274,34 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     @Override public double contactHeight(YukkuriEntity body, Vec3 feet, List<AABB> envelope) {
         return profile().surface().contactHeight(this, body, feet, envelope);
     }
-    /** Single-owner cache for {@link #restSpots}, dropped whenever hull, captain, riders, or the queried body change. */
-    private record BodyKey(UUID id, float width, float height, float growth, float scale, boolean hat,
-                           String asset, int subspecies, float yaw, boolean cooperate) {}
-    private record RiderKey(UUID id, Vec3 local, float yaw, float width, float height, float growth, float scale,
-                            boolean hat, String asset, int subspecies) {}
-    private record HullKey(String form, float hullScale, boolean capsized, UUID owner,
-                           boolean captainAboard, boolean captainSettled, boolean captainBirthHold,
-                           List<RiderKey> riders) {}
-    private record CachedSpots(BodyKey body, boolean bears, int limit, List<SeatTarget> spots) {}
-    private HullKey cachedHull;
-    private final Map<UUID, CachedSpots> restCache = new HashMap<>();
-    private HullKey hullKey(YukkuriEntity body) {
-        var captain = owner();
-        boolean aboard = captain != null && captain.getVehicle() == this;
-        boolean settled = captain != null && settled(captain);
-        boolean birthHold = captain != null && captain.family().holdsBirthStation();
-        var passengers = getPassengers();
-        var keys = new ArrayList<RiderKey>(passengers.size() + (captain != null && !aboard ? 1 : 0));
-        if (captain != null && !aboard) {
-            keys.add(new RiderKey(captain.getUUID(), Vec3.ZERO, 0, captain.getBbWidth(), captain.getBbHeight(),
-                    captain.growthScale(), captain.getScale(), captain.hasVisibleAccessory(), captain.assetId(), captain.subspeciesFlags()));
-        }
-        for (var p : passengers) {
-            if (p instanceof YukkuriEntity y) {
-                keys.add(new RiderKey(y.getUUID(), riders().local(y.getUUID()), riders().yaw(y.getUUID()),
-                        y.getBbWidth(), y.getBbHeight(), y.growthScale(), y.getScale(),
-                        y.hasVisibleAccessory(), y.assetId(), y.subspeciesFlags()));
-            }
-        }
-        return new HullKey(formId(), hullScale(), capsized(), ownerYukkuri(), aboard, settled, birthHold, keys);
-    }
+    /** A rider's last seat search, good for as long as everything it read is the same ({@link #seatFacts}). */
+    private record Seats(List<Object> facts, int limit, List<SeatTarget> spots) {}
+    private final Map<YukkuriEntity, Seats> seats = new WeakHashMap<>();
     @Override public List<SeatTarget> restSpots(YukkuriEntity body, int limit) {
-        var hk = hullKey(body);
-        if (!hk.equals(cachedHull)) {
-            cachedHull = hk;
-            restCache.clear();
-        }
+        // The captain's one seat also depends on the blocks around the hull and is no search.
+        if (body.getUUID().equals(ownerYukkuri())) return profile().surface().restSpots(this, body, limit);
+        var facts = seatFacts(body);
+        var last = seats.get(body);
+        if (last == null || !last.facts().equals(facts) || last.limit() < limit && last.spots().size() == last.limit())
+            seats.put(body, last = new Seats(facts, limit, profile().surface().restSpots(this, body, limit)));
+        return last.spots().size() > limit ? last.spots().subList(0, limit) : last.spots();
+    }
+    private List<Object> seatFacts(YukkuriEntity body) {
+        var facts = new ArrayList<Object>(List.of(formId(), hullScale(), bears(body), Floor.yaw(this, body)));
+        measure(facts, body);
         var captain = owner();
-        boolean cooperate = captain != null && captain.careApproach().cooperatingWith(body);
-        var bk = new BodyKey(body.getUUID(), body.getBbWidth(), body.getBbHeight(), body.growthScale(),
-                body.getScale(), body.hasVisibleAccessory(), body.assetId(), body.subspeciesFlags(),
-                Floor.yaw(this, body), cooperate);
-        boolean bears = bears(body);
-        var cached = restCache.get(body.getUUID());
-        if (cached != null && cached.body().equals(bk) && cached.bears() == bears
-                && (cached.limit() >= limit || cached.spots().size() < cached.limit())) {
-            return cached.spots().size() > limit ? cached.spots().subList(0, limit) : cached.spots();
+        if (captain != null) {
+            measure(facts, captain);
+            facts.addAll(List.of(settled(captain), captain.family().holdsBirthStation(), captain.careApproach().cooperatingWith(body)));
         }
-        var spots = profile().surface().restSpots(this, body, limit);
-        restCache.put(body.getUUID(), new CachedSpots(bk, bears, limit, spots));
-        return spots;
+        for (var p : getPassengers()) if (p instanceof YukkuriEntity rider) {
+            measure(facts, rider);
+            facts.addAll(List.of(riders.local(rider.getUUID()), riders.yaw(rider.getUUID())));
+        }
+        return facts;
+    }
+    private static void measure(List<Object> facts, YukkuriEntity y) {
+        facts.addAll(List.of(y.getUUID(), y.assetId(), y.subspeciesFlags(), y.getBbWidth(), y.getBbHeight(), y.growthScale(), y.getScale(), y.hasVisibleAccessory()));
     }
     @Override public YukkuriEntity placeCarrier() {
         var captain = owner();

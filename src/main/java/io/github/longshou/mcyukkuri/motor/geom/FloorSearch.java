@@ -62,13 +62,9 @@ public final class FloorSearch {
         for (int ring = 0; ring <= rings; ring++) {
             double radius = Math.min(ring * step, within);
             int around = ring == 0 ? 1 : Math.max(8, (int) Math.ceil(2 * Math.PI * radius / step));
-            double da = 2 * Math.PI / around, cd = Math.cos(da), sd = Math.sin(da);
-            double c = 1, s = 0;
             for (int i = 0; i < around; i++) {
-                double x = anchor.x() + radius * c, z = anchor.z() + radius * s;
-                double nc = c * cd - s * sd;
-                s = s * cd + c * sd;
-                c = nc;
+                double angle = i * 2 * Math.PI / around;
+                double x = anchor.x() + radius * Math.cos(angle), z = anchor.z() + radius * Math.sin(angle);
                 double y = surface.rest(x, z, body);
                 if (!Double.isFinite(y)) continue;
                 var at = new Vec(x, y, z);

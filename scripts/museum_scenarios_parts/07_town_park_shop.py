@@ -446,7 +446,7 @@ add(_doll_snatch, 'park', '蛮横的魔理沙抢走小灵梦的布偶', '蛮横�
     '公园凉亭南侧草坪上并排两组，相距 10 格：每组是一只蛮横的成体魔理沙（友好 0、自制力 50）和一个矮一大截的孩子灵梦，'
     '灵梦身旁地上放着它的布偶。左边灵梦胆大，右边灵梦胆小。看魔理沙扬脸叫嚣「mine」后贴上去，二十次接触后把布偶叼进自己嘴里：'
     '胆大的灵梦冒火回 puff，被噗的魔理沙（胆大、智力不高，不会无视）当场也回一记 puff、就地撂下布偶；胆小的灵梦哭丧着脸逃开，魔理沙叼着布偶走回五格外的窝，'
-    '在窝沿外放下。撂下的布偶，魔理沙得空后会再捡回窝去。两组反应不同只看各自的胆量与本事，重开可再看一遍。',
+    '在窝沿外放下。左边先开始，右边晚十来秒。撂下的布偶，魔理沙得空后会再捡回窝去。两组反应不同只看各自的胆量与本事，重开可再看一遍。',
     '约 25 秒', [
         # Clear the working lawn and the flower bed between it and the view (blocking foliage would hide a child's doll and feet).
         # The fountain's rim one row north of the east lane stays: clearing it lets the basin run into the lawn and the timid
@@ -468,7 +468,11 @@ add(_doll_snatch, 'park', '蛮横的魔理沙抢走小灵梦的布偶', '蛮横�
         yk('reimu', 18, 9, 'snatch_victim_b', uuid=uid(_doll_snatch, 'snatch_victim_b'),
            stage='child', boldness=20, friendliness=70, self_control=70, yaw=90,
            label='胆小的灵梦', also=('snatch_b',), extra=_SNATCH_CALM + _SNATCH_CLEAN),
-    ], at_spawn=[home('snatch_thief_a', 7, 4), home('snatch_thief_b', 17, 4),
+        # The right pair waits until the left one has said its lines: ten blocks apart they take turns to speak, and the second claim, asked
+        # for in the same tick as the first, would be over before its turn.
+        f'yukkuri scenario hold {sel_all("snatch_b")} on',
+    ], late=[Retry(f'yukkuri scenario hold {sel_all("snatch_b")} off', sel('snatch_b'), tries=1, first=200)],
+    at_spawn=[home('snatch_thief_a', 7, 4), home('snatch_thief_b', 17, 4),
                  # The pairs are on visiting terms with the other group, above the bully gate's neutral affinity: a freed thief
                  # roams once its doll is home and never crosses to rob the other side's child.
                  f'yukkuri scenario relate {sel("snatch_thief_a")} {sel("snatch_victim_b")} 8',
