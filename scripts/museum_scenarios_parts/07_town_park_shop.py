@@ -303,8 +303,7 @@ add('juice_bath', 'park', '受伤的灵梦爬进橙汁澡盆泡澡', '受伤的�
     reads=[('读澡盆橙汁', 'data get block ~ ~ ~ Juice'), ('读灵梦', f'yukkuri status {sel("soaker")} raw')])
 _doll_carry = 'doll_carry'
 add(_doll_carry, 'park', '无聊的魔理沙把布偶叼回窝边', '无聊的魔理沙把布偶叼回窝边',
-    '公园凉亭南侧的草坪上放着一只魔理沙布偶。右边无聊且爱玩的魔理沙（依恋 70）离布偶 3 格，自己的窝在左边 8 格处；前景另一只低兴致、低依恋的灵梦（依恋 20）只看一眼便走开。'
-    '看魔理沙亮眼发现布偶、走近叼起、一路带回窝沿外的干地上放下。',
+    '公园凉亭南侧的草坪上放着一只魔理沙布偶。右边无聊又爱玩的魔理沙离它 3 格，自己的窝在左边；近处另一只提不起兴致的灵梦只看一眼便走开。看魔理沙亮眼发现布偶、走近叼起、一路带回窝边放下。',
     '约半分钟', [
         *shed(-2, 5, half=1),
         *shed(9, 5, half=1),
@@ -409,8 +408,7 @@ add(_friend_scene, 'park', '蹭布偶时熟识同伴露面，转而去找同伴'
 
 _giveup = 'doll_talk_giveup'
 add(_giveup, 'park', '子油转身去对布偶说话时被饥饿打断', '子油转身去对布偶说话时被饥饿打断',
-    '围起来的一小块草地上，孤单的灵梦子油（依恋 80、亲近需求 80）背对灵梦布偶，先转身过去开口。'
-    '刚转到一半就饿了：它当场放弃这次搭话，转身吃掉手边的苹果；隔一阵（依恋越高等得越短）才会再试，不会在布偶旁边反复重来。',
+    '围起来的一小块草地上，孤单黏人的灵梦子油背对灵梦布偶，先转身过去开口。刚转到一半就饿了：它当场放弃这次搭话，转身吃掉手边的苹果；隔一阵才会再试，不会在布偶旁边反复重来。',
     '约二十秒', [
         box(-6, 0, -1, 6, 1, 10, 'minecraft:air', 'replace minecraft:short_grass'),
         box(-4, 0, 1, 4, 0, 1, 'minecraft:oak_fence'),
@@ -443,10 +441,8 @@ _SNATCH_CALM = 'YukkuriDailyLife:{Boredom:0,Affection:0},'
 
 _doll_snatch = 'doll_snatch'
 add(_doll_snatch, 'park', '蛮横的魔理沙抢走小灵梦的布偶', '蛮横的魔理沙抢走小灵梦的布偶',
-    '公园凉亭南侧草坪上并排两组，相距 10 格：每组是一只蛮横的成体魔理沙（友好 0、自制力 50）和一个矮一大截的孩子灵梦，'
-    '灵梦身旁地上放着它的布偶。左边灵梦胆大，右边灵梦胆小。看魔理沙扬脸叫嚣「mine」后贴上去，二十次接触后把布偶叼进自己嘴里：'
-    '胆大的灵梦冒火回 puff，被噗的魔理沙（胆大、智力不高，不会无视）当场也回一记 puff、就地撂下布偶；胆小的灵梦哭丧着脸逃开，魔理沙叼着布偶走回五格外的窝，'
-    '在窝沿外放下。左边先开始，右边晚十来秒。撂下的布偶，魔理沙得空后会再捡回窝去。两组反应不同只看各自的胆量与本事，重开可再看一遍。',
+    '公园凉亭南侧草坪上左右两组：每组是一只蛮横的成体魔理沙和一个矮一大截的孩子灵梦，灵梦身旁放着它的布偶。看魔理沙扬脸叫嚣后贴上去，把布偶叼进自己嘴里：左边胆大的灵梦冒火噗咕，魔理沙当场也回一记噗咕、就地撂下布偶；'
+    '右边胆小的灵梦哭丧着脸逃开，魔理沙叼着布偶走回自己的窝边放下。左边先开始，右边晚十来秒。撂下的布偶，魔理沙得空后会再捡回去。',
     '约 25 秒', [
         # Clear the working lawn and the flower bed between it and the view (blocking foliage would hide a child's doll and feet).
         # The fountain's rim one row north of the east lane stays: clearing it lets the basin run into the lawn and the timid
@@ -867,7 +863,7 @@ add('oni_stress_room', 'shop', '鬼威惨商店：租工具解压', '鬼威惨�
            ('读胆大灵梦', f'yukkuri status {sel("oni_bold")} raw'),
            ('读胆小灵梦', f'yukkuri status {sel("oni_timid")} raw')])
 add('oni_street_scrap', 'shop', '鬼威惨商店：店员把一份碎屑送到街桶', '鬼威惨商店：店员把一份碎屑送到街桶',
-    '废物桶里有一份废纸。看店员从后屋拿出，走到门外街桶投放。桶里的废纸可以读数。', '约一分钟', [
+    '废物桶里有一份废纸。看店员从后屋拿出来，走到门外街桶投进去。', '约一分钟', [
         'yukkuri human build oni_shop ~8 ~ ~17 south',
         f'execute as {STOCK} run yukkuri status set @s needs.nutrition 80',
         'data merge block ~17 ~2 ~-6 {Items:[{Slot:0b,id:"minecraft:paper",count:1}]}',
@@ -1103,9 +1099,8 @@ add('leaf_swaddle_neglect', 'meadow', '没人照看，襁褓里积满便便', '�
 # The neglect chain itself (soiling, overflow, the stages advancing) is leaf_swaddle_neglect; this scene only starts later along it.
 _NEGLECT_ROW = (('s0', 0, 0), ('s1', 1, 15000), ('s2', 2, 45000), ('s3a', 3, 62000), ('s3', 3, 80000))
 add('leaf_swaddle_neglect_stages', 'meadow', '襁褓失护各段：变色、肿胀、便秘死', '襁褓失护各段：变色、肿胀、便秘死',
-    '一排赤油的树叶襁褓按失护程度排开：新叶、积便渍斑、黄褐干枯（开始渐肿）、硬褐潴留（肿胀渐大到满）；右端一只已到致死段且生命很低，'
-    '约一分钟内便秘死：遗体苍白、仍裹着硬褐叶片并保留肿胀，和一只熟睡的赤油同在小围栏里可对照脸。后排一只满肿的按“解开后排赤油襁褓”（冒烟 200 tick 自动）'
-    '解开：积便按体积落地、脏叶作废，身体仍肿、随后逐渐消肿。失护值只是起点，之后照常推进',
+    '前面一排赤油的树叶襁褓从左到右越来越久没人换：新叶、渍斑、黄褐干枯（开始肿）、又硬又褐（越来越肿）。最右端小围栏里的一只已经快不行了，约一分钟内便秘而死，遗体苍白、仍裹着硬叶片、肿着，旁边是一只熟睡的赤油，可以对照脸。'
+    '近处单独一只很肿的可以替它解开：积便落地、脏叶作废，身体还肿着，之后慢慢消下去。',
     '约一分钟', [
         *(yk('reimu', round(i * 1.2, 1), 0, name, stage='baby', yaw=180, lead=name == 's3', nutrition=85, bladder=0, hygiene=40 if soil else 90,
              extra=leaf_wrap(soil=soil, neglect=neglect)) for i, (name, soil, neglect) in enumerate(_NEGLECT_ROW)),
@@ -1181,12 +1176,9 @@ def widow_death_prompt():
 
 
 add('widow_repair', 'meadow', '原伴侣死后才肯和新候选配对', '原伴侣死后才肯和新候选配对',
-    '东边玻璃院子里寡妇守着自己的大窝，候选在小棚的窝里，两只都在发情期（1 分钟）；西边小围栏里是她的原伴侣（读数里寡妇的 partner 指向它）。'
-    '交配许可寡妇和候选彼此都给了，但没有给原伴侣。'
-    '看点：①寡妇不跟候选走：候选走近求偶，她转过身背对着他、满脸没兴趣（日志 court refused reason=partner_alive），他随即放弃、一阵子不再找她；'
-    '②按聊天里的【结束原伴侣】按钮——原伴侣走真实死亡，账本记 DEAD（日志 death settled … cause=genericKill），地上留下遗骸；'
-    '③寡妇短暂垂头、眼含泪水，候选随后自己走近求偶；受孕时写 partnership formed … allowWidow=true。读数看双方 partner、发情与求偶阶段',
-    '先看寡妇没跟候选走约半分钟，再点按钮；按下后约十秒到半分钟（发情期刚好结束时求偶会中断一次，之后会重来）', [
+    '左边玻璃院子里寡妇守着自己的大窝，一位追求者住在旁边小棚的窝里；右边小围栏里是她的原伴侣。先看：追求者走近求偶，她转过身背对着他、满脸没兴趣，他随即放弃、一阵子不再找她。'
+    '再点聊天里的【结束原伴侣】按钮：原伴侣真的死去，留下遗骸。寡妇垂头、眼含泪水，过一会儿追求者再走近求偶，她接受了他。',
+    '先看约半分钟，再点按钮；之后约十秒到半分钟', [
         # A glass yard keeps the three beside their own nests (a loose pet wanders off on its own); glass does not hide the bodies.
         box(1, 0, -2, 6, 2, -2, 'minecraft:glass_pane'), box(1, 0, 6, 6, 2, 6, 'minecraft:glass_pane'),
         box(1, 0, -1, 1, 2, 5, 'minecraft:glass_pane'), box(6, 0, -1, 6, 2, 5, 'minecraft:glass_pane'),
@@ -1498,7 +1490,7 @@ def _aftermath_pens(lanes):
 
 def aftermath(sid, seen, watch, lanes, vantage):
     add(sid, 'meadow', seen, seen, watch,
-        '约 20 秒长成。读母体状态可查看进度、营养、生命和耗馅级别。',
+        '约 20 秒长成；用望远镜看母油的营养和生命',
         _aftermath_pens(lanes),
         env=DAY, give=['minecraft:apple 16', 'minecraft:shears 1', "minecraft:potion[potion_contents={potion:'minecraft:water'}] 1"], vantage=vantage,
         note='通过场景入口建立事后胎次；每个围栏北侧栅栏外坐着的爱丽丝只作血缘登记的来源（让开场惊慌有个看得见的对象）。',

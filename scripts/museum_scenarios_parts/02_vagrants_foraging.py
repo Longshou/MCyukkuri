@@ -815,9 +815,9 @@ def _raid_den(items):
 # The band's own real numbers (bold, unfriendly, loose self-control); BanditLook.outfit (run by the community command below) reads them
 # for the boss's torn real hat, the dirt and scars, and which low-esteem follower ends up in a junk piece.
 add('den_raid', 'den', '匪帮踩点劫粮，胆小的住户退缩', '匪帮抢走存粮，胆小的住户怎样回应？',
-    '三只匪帮身上有泥尘旧疤：老大灵梦保着自己的真头饰（已破旧）一脸轻蔑的冷笑，吃饱的同伙自尊低，戴着捡来的垃圾头饰。看洞外饿极的灵梦伏低观察，招呼半饿的魔理沙冲进洞。'
-    '灵梦当场咬住西瓜吃掉，饿劲稍缓后又叼走苹果，跑到远处吃完再得意；半饿的魔理沙赶到时粮堆已空。吃饱的同伙不抢。洞里两只住户都胆小（胆量 22 与 18）：'
-    '看见匪徒抢粮不敢上前，发抖退缩，匪徒也不必争，大摇大摆走了；事后它们回看空粮堆，难过。胆大的住户见 `den_raid_stand`。',
+    '三只匪帮身上有泥尘旧疤：老大灵梦戴着自己破旧的头饰，一脸轻蔑的冷笑；吃饱的同伙自尊低，戴着捡来的垃圾头饰。看洞外饿极的老大伏低观察，招呼半饿的魔理沙冲进洞。'
+    '老大当场咬住西瓜吃掉，又叼走苹果，跑到远处吃完再得意；魔理沙赶到时粮堆已空，吃饱的同伙不抢。洞里两只住户都胆小：看见匪徒抢粮不敢上前，发抖退缩；'
+    '匪徒走后它们回看空粮堆，难过。胆大住户的反应见下一个场景。',
     '约半分钟', [
         *_raid_den(('melon_slice', 'apple')),
         yk('reimu', -1, -4, 'host', uuid=_RAID['host'], label='住户·胆小', nutrition=100, energy=32, rest_wait=0, boldness=22, yaw=0,
@@ -862,10 +862,8 @@ add('den_raid', 'den', '匪帮踩点劫粮，胆小的住户退缩', '匪帮抢�
 # startles, folds and cowers; the boss keeps the apple, the crew jeers and swaggers off toward the moved camp, the keeper later
 # inspects the empty heap and is sad. A clearly bigger, bolder keeper wins the reverse case (ContestOddsTest).
 add('den_raid_stand', 'den', '匪帮劫粮，胆大的住户噗咕落败', '匪帮抢粮，胆大的住户怎样回应？',
-    '同一伙匪帮踩点后冲进洞，健康的老大灵梦（胆量 82、不友善 18）叼起洞里唯一的苹果，两只饿着的跟班听见招呼后赶到洞口看着老大助威。'
-    '洞里的住户橙（胆量 60、友善 60，够胆站稳噗咕但身板弱些，刚被惊醒）与老大只比噗咕的大小：有同伙撑腰又更强壮的老大噗咕更大，'
-    '住户先吓一跳、缩回去认输发抖；苹果留在老大嘴里，它跑出洞外吃完得意，两只跟班叫好后随营地大摇大摆离开；住户随后回看空粮堆，难过。'
-    '若住户明显更大、更胆大，比拼由住户赢（见 `ContestOddsTest`）；胆小住户的退缩见 `den_raid`。',
+    '同一伙匪帮踩点后冲进洞，老大灵梦叼起洞里唯一的苹果，两只饿着的跟班赶到洞口看着老大助威。洞里刚被惊醒的住户橙胆子够大，站稳了和老大比噗咕：老大有同伙撑腰又更强壮，噗咕更大，橙先吓一跳、缩回去认输发抖。'
+    '老大叼着苹果跑出洞外吃完得意，两只跟班叫好后随它大摇大摆离开；橙随后回看空粮堆，难过。',
     '约半分钟', [
         # The host sleeps on its deep bed; the escaping boss turns south for its rally while the woken keeper holds the den,
         # so both followers waiting by the den stay in the boss's sight when the puff bout opens.
@@ -980,13 +978,9 @@ add('bandit_melon', 'den', '匪帮吃刚打碎的西瓜', '饿着的匪帮会马
 _MONO = {name: uid('den_monopoly', name) for name in ('owner', 'mate')}
 _MONO_MOTHER = uid('den_monopoly', 'mother')
 add('den_monopoly', 'den', '自私又累的油占着窝，不让姐妹用', '自私又累的油占窝',
-    '两张床的洞里住着一对姐妹：灵梦自私（友善 5、自制 10）、精力 38 低于 50，魔理沙是它的姐妹、友善。两张床都被占，窝挤，'
-    '两只都累得不够去加挖（精力低于 40），所以谁也不会把家搬走；'
-    '灵梦开场后不久（每 5 秒查一次）就占着窝：魔理沙被挡在外面，走到洞口外两格站着等并摆出“等轮到我”的哭脸，'
-    '灵梦照常用自己的床，头顶显示“我的”；这期间魔理沙对灵梦的好感缓慢下降。'
-    '持续 600 + 3×(100 − 友善) = 885 tick（约 44 秒），或灵梦睡过一觉醒来就结束。结束时若魔理沙对灵梦的好感总和为负，灵梦垂泪道歉、好感回升，魔理沙开心；'
-    '否则只是“守住了窝”。之后至少 1 分钟灵梦不再占窝。约 10 秒内发生；一次没看到可在 M 菜单重开',
-    '约 15–60 秒', [
+    '两张床的洞里住着一对姐妹：灵梦自私，魔理沙友善，两只都累了。灵梦开场后不久就占着窝不让进：魔理沙被挡在外面，走到洞口外两格站着等，一脸“等轮到我”的哭相，灵梦照常用自己的床，头顶显示“我的”，魔理沙对它的好感慢慢下降。'
+    '约 45 秒后（或灵梦睡醒一觉）结束：两只若已经闹僵，灵梦垂泪道歉、魔理沙开心起来；否则只是“守住了窝”。',
+    '约 15–60 秒；没看到可按 M 重开', [
         *_two_bed_burrow(16),
         yk('reimu', -1, -3, 'owner', uuid=_MONO['owner'], label='自私·累 精力38', nutrition=100, energy=38, friendliness=5, self_control=10,
            social_wait=0, yaw=180, lead=True, kin=kin_of(Mother=_MONO_MOTHER)),
@@ -1049,11 +1043,9 @@ def _cs_stray_verify(log):
 
 
 add('cold_stiff_stray', 'forage', '流浪：雪夜冻僵，无人管冻死，点火的解冻', '流浪：雪夜冻僵',
-    '雪原冬夜，两只成年灵梦冷暴露已预设到快冻僵（2250／2400）。开场几秒后各自先发抖，随即在原地闭眼定住不动（冻僵）。'
-    '西边那只孤零零的，一分钟左右窗口耗尽冻死，留下冻死的遗体；东边那只会在附近找暖，也在原地冻僵：走到它身边放一堆篝火，用打火石点燃，'
-    '冻僵的灵梦在几十秒内解冻，继续发抖找暖。用望远镜看状态卡，写着“低温僵直，剩余约 N 秒”，点火后改为“回暖中”。'
-    '冻僵时喂食、摸、开照护菜单都会被拒，提示“它冻僵了”。',
-    '开场约 6 秒后冻僵，约 1 分钟内冻死或解冻', [
+    '雪夜里两只成年灵梦都快冻僵了，几秒后各自发抖，随即闭眼定住不动。左边那只孤零零的，约一分钟后冻死，留下冻死的遗体；右边那只等你来救：走到它身边放一堆篝火，用打火石点燃，几十秒内它解冻，继续发抖找暖。'
+    '用望远镜看状态卡，写着“低温僵直，剩余约 N 秒”，点火后改为“回暖中”。冻僵时喂食、摸、开照护菜单都会被拒，提示“它冻僵了”。',
+    '约 6 秒后冻僵，约 1 分钟内冻死或解冻', [
         'fillbiome ~-20 56 ~-18 ~20 71 ~19 minecraft:snowy_plains',
         street_stray('cold_stiff_stray', 'reimu', -8, 3, 'stiff_alone', nutrition=60, energy=70, rest_wait=0, yaw=180,
                      label='孤零零灵梦', lead=True),
@@ -1087,9 +1079,8 @@ add('cold_stiff_stray', 'forage', '流浪：雪夜冻僵，无人管冻死，点
 # its window out afterwards (a body whose stiffness the load cleared would walk off and never die of the cold).
 _cs_reload = _uuid_text('cold_stiff_reload', 'stiff_reload')
 add('cold_stiff_reload', 'forage', '流浪：冻僵后存档重载，仍僵着', '流浪：冻僵后重载',
-    '雪原冬夜，一只成年灵梦冷暴露预设到快冻僵，开场几秒后冻僵定住。试玩时可存档退出再进：它仍僵在原地，状态卡剩余秒数接着走，'
-    '窗口耗尽后冻死。冒烟会卸载本场地并重新加载，比对存下的僵直状态。',
-    '开场约 6 秒后冻僵，之后一分钟左右冻死', [
+    '雪夜里一只成年灵梦快冻僵了，几秒后定住不动。可以退出世界再进来：它仍僵在原地，用望远镜看状态卡，剩余秒数接着走，走完后冻死。',
+    '约 6 秒后冻僵，之后一分钟左右冻死', [
         'fillbiome ~-20 56 ~-18 ~20 71 ~19 minecraft:snowy_plains',
         street_stray('cold_stiff_reload', 'reimu', 0, 3, 'stiff_reload', nutrition=60, energy=70, rest_wait=0, yaw=180,
                      label='冻僵灵梦', lead=True),
@@ -1119,8 +1110,7 @@ def _cs_negative_verify(log):
 
 
 add('cold_stiff_negative', 'forage', '流浪：暖处不冻僵，冻僵的不动不进食', '流浪：暖处与冻僵对照',
-    '雪原冬夜，两只成年灵梦冷暴露都预设到快冻僵。东边那只身旁点着篝火，暖和，一直不会冻僵。'
-    '西边那只在空地上冻僵，约 6 秒后冻僵，之后不动、不说话，也不进食。',
+    '雪夜里两只成年灵梦都快冻僵了。右边那只身旁点着篝火，一直不会冻僵。左边那只在空地上，约 6 秒后冻僵，之后不动、不说话，也不进食。',
     '开场约 6 秒后冻僵，之后看 15 秒', [
         'fillbiome ~-20 56 ~-18 ~20 71 ~19 minecraft:snowy_plains',
         block(9, 0, 3, 'minecraft:campfire[lit=true]'),
@@ -1194,11 +1184,9 @@ def _cs_mined_verify(log):
 
 
 add('cold_stiff_mined', 'forage', '流浪：冻僵的被镐、拳、剑凿，镐三下碎，空手九下碎', '流浪：凿冻僵的',
-    '雪原冬夜，四只成年灵梦冷暴露预设到快冻僵，开场约 6 秒后冻僵。之后各有一位玩家挥击：左一只挨三下铁镐，碎裂；左二只空手挥九下，'
-    '每满四分之一多一级裂纹（冰屑与玻璃声），碎裂；右二只只挨两下铁剑，一级裂纹，停手一百刻后裂纹退回去，仍僵着；'
-    '右一只挨三下铁镐，它失去了头饰、头上戴着垃圾头饰，碎裂时垃圾头饰作为真实掉落物留在原处。碎裂的都直接死，没有遗体，挥击不扣血。'
-    '亲手试：拿镐、剑、空手左键打冻僵的灵梦，用望远镜看状态卡（无裂纹读数），创造模式一下碎。',
-    '开场约 6 秒冻僵，凿击在约 6 秒后，之后看 15 秒', [
+    '雪夜里四只成年灵梦约 6 秒后冻成冰块。冻僵的可以凿：铁镐三下就碎；空手九下，每两三下多一级裂纹（冰屑与玻璃声）；铁剑两下只裂一级，停手 5 秒后裂纹自己退回去。'
+    '最右一只戴着垃圾头饰，凿碎时头饰掉在原处。碎裂的直接死，没有遗体；创造模式一下就碎。',
+    '约 6 秒冻僵，之后随你凿', [
         _CS_FIELD,
         street_stray('cold_stiff_mined', 'reimu', -12, 3, 'mine_pick', nutrition=60, energy=70, rest_wait=0, yaw=180, label='挨镐灵梦', lead=True),
         set_status('mine_pick', 'needs.cold_exposure', 2250),
@@ -1256,9 +1244,9 @@ def _cs_witness_verify(log):
 
 
 add('cold_stiff_witness', 'forage', '流浪：伴侣眼前冻僵的被凿碎，伴侣悲痛；远处的不知道', '流浪：凿碎时伴侣在场与不在场',
-    '雪原冬夜。西边一只冷暴露预设到快冻僵的灵梦，旁边六格外的篝火边是它的伴侣魔理沙；东边另一只同样的灵梦，伴侣在十五格外自己的篝火边。'
-    '开场约 6 秒后两只灵梦冻僵，玩家挥三下铁镐把它们都凿碎：西边的伴侣亲眼看到，悲痛并对玩家有戒心；东边的伴侣没看见，不会悲痛。',
-    '开场约 6 秒冻僵，凿击在约 6 秒后，之后看 20 秒', [
+    '雪夜里约 6 秒后左右两只灵梦冻僵。左边那只旁边六格外的篝火边是它的伴侣魔理沙；右边那只的伴侣在十五格外自己的篝火边。用铁镐把两只都凿碎：左边的伴侣亲眼看到，悲痛并防着你；'
+    '右边的伴侣没看见，不会悲痛。',
+    '约 6 秒冻僵，凿碎后看 20 秒', [
         _CS_FIELD,
         block(-2, 0, 3, 'minecraft:campfire[lit=true]'),
         block(14, 0, -13, 'minecraft:campfire[lit=true]'),

@@ -45,7 +45,8 @@ def land_birth(sid, title, hint, outcome, father_kind, watch, spot, smoke=None, 
 
 
 land_birth('birth_land_caught', '父油摘帽接住新生儿再戴回', '父油摘帽接住新生儿再戴回', 'caught', 'marisa',
-           '父油（戴帽魔理沙）察觉临产，先走到母油身边、双方走到共同选定的安全位置（途中不被普通觅食或闲逛抢走），父油守在母油身旁看着她，快生了才摘帽翻面放好，放帽后站定看着母油、不来回抖动（日志 [choreo] catcher attending）；母油走到实际帽后方并转向，到位后生产，新生儿落进帽里；之后逐只取出幼体（嘴够得着就叼，够不着的转身伸辫卷起，日志 [action] start id=grab reach=mouth／braid）、放到帽外地面，再走回放帽站位戴回帽子（摘帽、戴帽时帽子挂在辫梢随动作移动，地上的帽在辫子托起时消失、放下时出现，不重复、不瞬移）', 'land_caught', smoke=_LAND_BIRTH_SMOKE, wait='约 30 秒临产，之后看照护',
+           '父油（戴帽魔理沙）察觉母油快生了，先走到她身边，两只一起走到安全的地方。父油守在一旁看着她，快生时才摘下帽子翻过来放好、站定。母油走到帽子后面转过身生产，新生儿落进帽里；'
+    '之后父油把孩子一只只取出来（够得着就用嘴叼，够不着就伸辫子卷），放到地上，再走回去把帽子戴上。', 'land_caught', smoke=_LAND_BIRTH_SMOKE, wait='约 30 秒临产，之后看照护',
            # Include attending, birth, supported releases and empty-hat recovery.
            capture=dict(shots=(1, 40, 200, 420, _LAND_BIRTH_SMOKE['ticks']),
                         sequences=((40, 2400, 4), (2400, _LAND_BIRTH_SMOKE['ticks'], 20)), observe=False,
@@ -53,7 +54,7 @@ land_birth('birth_land_caught', '父油摘帽接住新生儿再戴回', '父油�
                         views={'catch': dict(follow=f'@e[tag={tag("father")},limit=1]', offset=(2.4, 1.1, .8),
                                              criteria='父油守在母油身旁看着她，快生了才摘帽；放帽后站定看着母油，不来回抖动；帽子接住新生儿')}))
 land_birth('birth_land_missed', '没帽接生，新生儿落地摔伤', '没帽接生，新生儿落地摔伤', 'natural', 'reimu',
-           '灵梦父油没有帽子、不接生，单人软垫窝也接不住新生儿：母油临产先走出软垫窝，新生儿直接落地，摔伤哭泣，父母赶来安抚；伤口按普通规则处理。[choreo] 节拍为 site → term → exit → push → linger，没有 meet／place', 'land_missed',
+           '灵梦父油没有帽子接不了生，单人软垫窝也接不住新生儿：母油临产先走出窝，新生儿直接落地，摔伤哭泣，父母赶来安抚。', 'land_missed',
            smoke=dict(ticks=_LAND_BIRTH_SMOKE['ticks'],
                       expect=[r'birth landed [^\n]*outcome=GROUND\b', r'birth impact injury '],
                       forbid=[r'birth landed [^\n]*outcome=(?:HAT|WATER)\b', r'\[body\][^\n]* invariant\b']))
@@ -160,11 +161,12 @@ def _birth_family_ring(sid, far):
 _birth_family_ring('birth_family_ring', True)
 _birth_family_ring('birth_family_ring_near', False)
 land_birth('birth_stem_caught','茎生实子落进父油的帽子', '茎生实子落进父油的帽子', 'stem', 'marisa',
-           '魔理沙父油把帽子放到茎下（帽口对准实子，近侧帽檐可伸到母油身前）：实子带一点随机横向力脱落，落在帽上的都坐上帽子、不会穿过帽子掉到帽下地面：落在帽檐上的先坐上帽檐再滚进帽腔（日志 [body] contact … occupancy=ON_RIM、newborn on hat rim rolls inward、[action] start id=gesture … brim=into_hollow），帽腔挤满时从帽檐外侧滚落、落地摔伤；只有落到帽外（或只擦到帽檐外缘）的才受摔伤（日志 birth landed outcome=HAT/GROUND，birth impact injury；没接住看 falling newborn not caught reason=）；母油静止时花梗竖直不摆；多重复几次看比例',
+           '魔理沙父油把帽子放到茎下，帽口对准果实。果实熟了各自脱落：落在帽上的都坐上帽子，落在帽檐上的先坐一下再滚进帽里，帽里挤满时从外侧滚落、落地摔伤；'
+    '落到帽外的也摔伤。每次落点都不同，可以重开多看几次。',
            'land_caught', smoke=dict(ticks=6000,
                expect=[r'birth landed [^\n]*outcome=HAT\b'],
                forbid=[r'birth landed [^\n]*outcome=WATER\b', r'\[body\][^\n]* invariant\b']),
-           wait='约 20 秒成熟。五果比帽口宽，接住的进帽，外侧的落地。', sizes=' "0.13,0.15,0.17,0.18,0.19"')
+           wait='约 20 秒成熟。五颗果比帽口宽，接住的进帽，外侧的落地', sizes=' "0.13,0.15,0.17,0.18,0.19"')
 
 add('feed', 'family', '饿赤油求食，亲油找粮嚼糜喂', '饿赤油求食，亲油找粮嚼糜喂',
     '三家饥饿的赤油：右前方一家孩子在窝里，右后方一家亲油在窝里，最远处偏右一家亲油不友善，作对照。粮只有右手边远处地上的两个苹果，另有一株草：看亲油答应求食后去找粮、叼起、嚼糜，再从窝里或窝外喂给孩子。'
@@ -201,8 +203,8 @@ add('first_toilet', 'family', '新生儿吃第一口后才首次排便', '新生
                expect=[r'first toilet completed',r'poop placed [^\n]*volume='],forbid=[]))
 
 add('growth', 'family', '五只差1 tick到龄：长大、变老、寿终', '五只差1 tick到龄：长大、变老、寿终',
-    '五只灵梦从赤油、子油、亚成、老年、寿命边界前1 tick开始。下一tick依次成为子油、亚成、成油、老年和自然死亡；营养低不会延后年龄资格。之后按固定年龄继续成长，可用倍速观察',
-    '下一模拟tick', [
+    '五只灵梦开场的一瞬间各长一级：赤油变子油、子油变亚成、亚成变成体、成体变老，最后一只寿终。没吃饱也照样长大。之后它们按年龄继续成长，可用倍速看',
+    '一开场就发生', [
         *[command for n, age in enumerate((71999, 215999, 335999, 947999, 1055999))
           for command in (yk('reimu', (n - 2) * 3, 0, f'age{n}', label=str(age), lead=n == 2, nutrition=70),
                           set_status(f'age{n}', 'growth.age_ticks', age))],
@@ -414,7 +416,7 @@ add('family_search_pane', 'family', '走散亲子：撞碎玻璃板后重逢', '
 
 # Real initial conditions for the retained birth/growth rules; no goal or successful outcome is assigned.
 add('birth_nest_safe', 'family', '母油走进大窝生产，赤油落垫上', '母油走进大窝生产，赤油落垫上',
-    '母油从窝外出发，不跳地走进野生大草窝（窝沿一格以内直接迈过，不停在窝沿上），躺到休息位（有空时在窝心）后生产，伴侣也认领同窝挨着躺。每只赤油带随机推力：多数落在垫面（outcome=CUSHION，无伤），落在窝沿上的先滚向窝心（rolls inward），少数飞出窝外落地（GROUND，日志 birth impact injury，摔伤哭泣）。读产程、birth launch / birth landed 日志与伤势',
+    '母油从窝外走进大草窝（一步迈过窝沿），躺到窝心后生产，伴侣也挨着躺在同一个窝里。多数赤油落在垫子上不受伤，落在窝沿上的滚向窝心，少数飞出窝外、摔伤哭泣。',
     '约 2 分钟', [*shed(0, 0, half=4), *large_nest(0, 0, 'mcyukkuri:large_wild_nest'),
     yk('reimu', .5, 2, 'mother', yaw=180, lead=True, **pair_ready()),
     yk('reimu', 3, 2, 'father', **pair_ready()),
@@ -443,9 +445,9 @@ _NEST_SHARE={'b0':.2095,'b1':.2062,'b2':.2028,'b3':.18}
 # sends both parents off searching). yk_on_nest places a body on the real bed surface; the +1 offset is its large-nest centring.
 _NEST_CELLS=((-0.5, -0.5), (0.5, -0.5), (-0.5, 0.5), (0.5, 0.5))
 add('family_nests', 'family', '一家六口同窝，长大再分窝', '一家六口同窝，长大再分窝',
-    '六口开场都不困：四只赤油平平地躺在大窝的四个格上，父母贴着窝边（读“同居与床位”看六口床位都在这一个窝）。场景切到 3 倍速：约半分钟内开始有子油长成、被大窝按容量让出（日志 '
-    'growth released shared nest，一次一只），让出的子油自己走到两边空着的普通窝里认领床位（日志 released child claimed a free nest，三只分住这两个窝），最后一只仍是赤油留在大窝。困了会回自己的窝；在「实用」页选“1×”可恢复正常速度',
-    '先看六口同窝，再看 3 倍速下约 30 秒起一只只长成、被让出大窝；清空或重开场景会恢复 1 倍速', ['function mcylab:util/speed_3x',
+    '六口之家开场都不困：四只赤油平平地躺在大窝的四个格上，父母贴着窝边。时间会变成 3 倍速：约半分钟后开始有子油长大、大窝挤不下，一次一只自己走到两边空着的普通窝里住下；'
+    '最后一只仍是赤油，留在大窝。困了会各回自己的窝。',
+    '先看六口同窝，约 30 秒起一只只搬出去；在「实用」页选「1×」恢复正常速度', ['function mcylab:util/speed_3x',
     *shed(0, 0, half=5), *large_nest(0, 0, 'mcyukkuri:large_yukkuri_nest'),
     block(-3, 0, 0, 'mcyukkuri:yukkuri_nest'), block(3, 0, 0, 'mcyukkuri:yukkuri_nest'),
     yk('reimu', -1, -.5, 'mother', uuid=_nest_ids['mother'], adult_scale=.88, lead=True),
@@ -484,8 +486,9 @@ def _night_sleep_verify(log):
 
 
 add('night_sleep', 'family', '夜里睡到天亮，惊扰才醒', '夜里睡到天亮，惊扰才醒',
-    '夜里（「实用」页的“正午”可换白天对照）：父母和两只赤油精力满、困值不满，到了作息时间照样认窝、进窝睡下；睡下的那几只整夜不自己醒，约两分钟后自动天亮，它们伸懒腰打哈欠醒来（日志 cause=rested_dawn）。还在储粮或找孩子的那只不一定整夜在窝里；中途按“夜晚”重开或打雷、搬走窝才提前醒',
-    '整夜约2分钟，天亮后自动醒', [*shed(0, 0, half=4), *large_nest(0, 0, 'mcyukkuri:large_yukkuri_nest'),
+    '夜里，父母和两只赤油都不累，到了作息时间照样认窝、进窝睡下；睡下的整夜不自己醒，约两分钟后天亮，它们伸懒腰、打哈欠醒来。还在储粮或找孩子的那只不一定整夜在窝里；'
+    '打雷或拆掉窝会把它们提前吵醒。',
+    '整夜约 2 分钟，天亮后自己醒', [*shed(0, 0, half=4), *large_nest(0, 0, 'mcyukkuri:large_yukkuri_nest'),
     yk('reimu', -1, -.5, 'mother', uuid=_night_ids['mother'], adult_scale=.88, energy=100, nutrition=100, rest_wait=60, lead=True),
     yk('marisa', 2, 2, 'father', uuid=_night_ids['father'], adult_scale=.88, energy=100, nutrition=100, rest_wait=60),
     f'yukkuri scenario bond {sel("mother")} {sel("father")}',
@@ -564,9 +567,8 @@ _GRADE_PETS = {'proud': dict(x=-5, z=-1, label='傲慢', boldness=95, friendline
                'humble': dict(x=1, z=-1, label='谦卑', boldness=20, friendliness=90),
                'outcast': dict(x=6, z=-1, label='落魄', boldness=20, friendliness=90, accessory=False)}
 add('nest_grades', 'family', '三档宠物窝：贴墙变形，按自尊各有反应', '三档宠物窝：贴墙变形，按自尊各有反应',
-    '夜里四只宠物各回自己的窝：墙角的草窝、背靠墙的软垫窝、两侧夹墙的丝绒窝、南北夹墙的丝绒窝（入口自动转到东侧）。贴墙一侧的软卷压平不穿墙，入口朝空着的一侧。'
-    '戴金章、自尊高的「傲慢」嫌草窝鼓脸不肯睡（日志 bed settle verdict=refuse），半分钟后回来认命睡下（give_in）；普通的「平常」在软垫窝照常睡；'
-    '自尊低的「谦卑」进丝绒窝开心（多为 delighted）；没了头饰、自尊跌到底的「落魄」在丝绒窝里四下张望不自在（uneasy）。睡着后读 mind.causes 的 bed 项看各自的不安增减',
+    '夜里四只宠物各回自己的窝：墙角的草窝、背靠墙的软垫窝、两个夹在墙间的丝绒窝，贴墙一侧的软卷压平不穿墙。戴金章的「傲慢」嫌草窝，鼓脸不肯睡，半分钟后回来认命睡下；'
+    '「平常」在软垫窝照常睡；「谦卑」睡进丝绒窝很开心；没了头饰的「落魄」在丝绒窝里四下张望、不自在。',
     '入夜后约 1 分钟', [
         *[box(-6, 0, 2, 6, 1, 2, 'minecraft:stone_bricks')],
         *[block(x, 0, z, 'minecraft:stone_bricks') for _, _, _, _, walls in _GRADE_BEDS for x, z in walls],
@@ -592,7 +594,7 @@ add('nest_grades', 'family', '三档宠物窝：贴墙变形，按自尊各有�
 
 _night_feed_ids = {name: uid('night_hungry_child', name) for name in ('mother', 'baby')}
 add('night_hungry_child', 'family', '夜里赤油饿了，睡着的亲油起来喂', '夜里赤油饿了，睡着的亲油起来喂',
-    '夜里：亲油精力耗尽，就地躺下睡（这本是睡几百 tick 就自己醒的一觉，现在一直睡）；赤油不困、守在旁边。约 10 秒后孩子饿到 12 开始求食，睡着的亲油因为自家孩子等着喂而醒来（日志 cause=child_hungry），再照常找粮、嚼糜、递到孩子嘴里。看亲油有没有自己提前醒、是否真弄到粮并真喂进去',
+    '夜里亲油累坏了，就地睡着；赤油不困，守在旁边。约 10 秒后孩子饿了开始求食，睡着的亲油为它醒来，去找粮、嚼糜、递到孩子嘴里。',
     '约 1–2 分钟', [*shed(0, 0, half=4), block(0, 0, 0, 'mcyukkuri:yukkuri_nest'),
     yk('chen', -1.5, .5, 'mother', uuid=_night_feed_ids['mother'], energy=0, nutrition=100, friendliness=95, lead=True),
     yk('reimu', 1.5, .5, 'baby', stage='baby', uuid=_night_feed_ids['baby'], energy=100, nutrition=100, rest_wait=1200,

@@ -5,7 +5,8 @@ HARSH = 15                     # Low friendliness; fear and recognition remain s
 
 # ---- injuries and remains (open ground: nothing to eat, nothing to hide behind)
 add('body_mold', 'body', '油霉1／3／6／8级与去霉药', '油霉1／3／6／8级与去霉药',
-    '四只灵梦分别为油霉 1／3／6／8 级，对应四档灰绿菌落；一级的认得油霉，惊叫后发抖，三级的初次遇到只摇身喊痒。先绕行看侧背面，再用去霉药核对真实阶段回退及原位菌落缩小。终末个体会自然进入濒死，完整皮面不应凭中枢损伤冒出创洞',
+    '四只灵梦的油霉一只比一只重，身上的灰绿菌落也一只比一只多；最轻的认得油霉，惊叫后发抖，另一只第一次遇到，只摇身喊痒。先绕一圈看侧面和背面，再用去霉药右键它们，看菌落缩小。'
+    '最重的一只约 20 秒后自己进入濒死。',
     '立即看外观；终末约 20 秒后濒死', [
         *[yk('reimu', -6 + 4 * i, 0, f'mold{i}', lead=i == 0, label=f'油霉{level}',
              uuid=uid('body_mold', f'mold{i}'), skills={'mold_lore': 2} if i == 0 else None,
@@ -33,8 +34,8 @@ add('airborne', 'body', '抛起时普通油惊叫，飞行种不叫', '抛起时
            (('high','读普通高抛'),('low','读普通小跳'),('native_remilia','读蕾米莉亚'),('native_flandre','读弗兰'))])
 
 add('house_health', 'body', '家油赤油、子油、成体有多脆', '家油赤油、子油、成体有多脆',
-    '三只家油分别处于赤油、子油和成体阶段，旁边是普通成体灵梦。先读各自血量，再空手攻击家油，观察幼体的脆弱程度；家油受击不显示伤口，仍会真实扣血、死亡并留下遗体',
-    '读数后自行操作', [
+    '三只家油分别是赤油、子油和成体，旁边是一只普通的成体灵梦。空手打家油，看越小的越经不起打；家油挨打不显示伤口，但会真的掉血、死亡并留下遗体，用望远镜可以看血量。',
+    '你来动手', [
         yk('house_reimu', -6, 0, 'house_baby', stage='baby', label='家油赤油', **pair_ready()),
         yk('house_reimu', -2, 0, 'house_child', stage='child', label='家油子油', **pair_ready()),
         yk('house_reimu', 2, 0, 'house_adult', label='家油成体', lead=True, **pair_ready()),
@@ -66,7 +67,8 @@ _wound_materials += [*[yk('reimu',-8+4*i,-8,f'part{i}',yaw=0,label=label,**pair_
     *[set_status(f'part{i}','marks.scars',0) for i in range(5)],
     *[set_status(f'part{i}','health.wound_at',f'{part}:scratch:2:thorn') for i,(_,part) in enumerate(_parts)]]
 add('wound_materials','body','伤口外观：八伤型、五部位与发面','伤口外观：八伤型、五部位与发面',
-    '中排八种伤型每只正面一级、侧面二级、背面三级；北排五只分别在头顶、正面、背面、侧面、底面有二级细刺伤，比较锚点和动作贴合；南排豆形、先天稀发、多毛及水生大帽对照；绕行看皮面、发面和断发边，移动时看蒙皮；用橙汁闭伤后看同锚点留疤，再用面粉糊。三级裂口继续漏血，及时治疗。本场是外观初态，实际来源另看真实伤因场景',
+    '近处一排五只被细刺扎在头顶、正面、背面、侧面和底面；中间一排八只，每只一种伤，正面最轻、侧面重一些、背面最重；最远一排是豆形、先天稀发、多毛和水生大帽，用来对照。'
+    '绕着看皮面、发面和断发边。用橙汁合上伤口后看原处留下的疤，再用面粉糊去掉。背面的大裂口会一直漏血，要尽快治。',
     '先看后背三级，再看侧面与正面；可清场重开',_wound_materials,env=DAY,vantage=(0,15),
     give=['mcyukkuri:orange_juice 16','mcyukkuri:flour_paste 16','minecraft:spyglass'],
     reads=[('读八类伤型与锚点',f'execute as {sel_all("wound_shapes")} run yukkuri status @s raw')]
@@ -83,8 +85,9 @@ for i,scope in enumerate(('sole','whole')):
         set_status(name,'health.wound_at',f'{"bottom" if scope=="sole" else "front"}:scorch:1:{scope}')]
 _thermal += [yk('reimu',6,8,'thermal_control',label='健康对照',nutrition=60,energy=95)]
 add('thermal_body','body','烧伤外观：足底与全身1–3级','烧伤外观：足底与全身1–3级',
-    '前排足部1/2/3级与全身1/2/3级，后排家油两种范围及健康对照。家油伤级初态为1但外观直接三级；读thermal_state区分真实等级和显示等级。全身仅横向干瘦，保持高度与深度，头发五官一起变化、头饰保尺寸；足烧只足底，不露核。用橙汁观察恢复与原位疤',
-    '立即绕行；真实受火另用伤因场景',_thermal,env=DAY,vantage=(0,15),
+    '前排是脚底烧伤（轻、中、重）和全身烧伤（轻、中、重），后排是家油的两种烧伤和一只健康的。全身烧伤的只是横向干瘦，头发五官一起变；脚底烧伤的只伤脚底。'
+    '用橙汁看它们恢复，原处会留疤。',
+    '一进来就能看',_thermal,env=DAY,vantage=(0,15),
     give=['mcyukkuri:orange_juice 12','mcyukkuri:flour_paste 12'],
     reads=[(f'读热损{i+1}',f'yukkuri status {sel(f"thermal{i}")} raw') for i in range(6)]
         + [('读家油足烧',f'yukkuri status {sel("house_heat0")} raw'),('读家油全身',f'yukkuri status {sel("house_heat1")} raw')])
@@ -148,8 +151,8 @@ add(_punishment_scene, 'body', '制裁反馈：顶嘴、僵住、哭求', '制�
 _leak_subjects = ('v0', 'v1', 'v2', 'v3', 'v4')
 _leak_actors = [rf'uuid={_uuid_text("wound_leak", name)} [^\n]*' for name in (*_leak_subjects, 'healthy_grazer')]
 add('wound_leak', 'body', '伤口漏馅，橙汁止漏', '伤口漏馅，橙汁止漏',
-    '从２级背部刺伤侧后方看馅粒外落、泪眼和喊痛。橙汁闭伤补血止漏。另有轻伤、大裂口、多处大裂口和低血露核对照；左侧无伤灵梦照常吃草',
-    '先等 10 秒读血量，再用橙汁；随后再等 10 秒确认止漏', [
+    '绕到「二级背部刺伤」侧后方看馅粒往外掉、泪眼和喊痛。橙汁能合上伤口、补血止漏。旁边还有轻伤、大裂口、多处大裂口和快没血、露出中枢的几只对照；左边没伤的灵梦照常吃草',
+    '先等 10 秒看漏馅，再用橙汁；再等 10 秒确认不漏了', [
         *[yk('reimu', -8 + 4 * i, 0, name, yaw=180, lead=i == 1, label=label, nutrition=60, energy=95,
              uuid=uid('wound_leak', name)) for i, (name, label) in
           enumerate(zip(_leak_subjects, ('轻伤', '二级背部刺伤', '三级大伤口', '多处大伤口', '低血露核')))],
@@ -178,8 +181,9 @@ add('wound_leak', 'body', '伤口漏馅，橙汁止漏', '伤口漏馅，橙汁�
     ], forbid=[rf'\[body\][^\n]*{_leak_actors[i]} wound leak ' for i in (0, 5)]))
 
 add('treatment_severe', 'body', '重伤不自愈，橙汁治好留疤', '重伤不自愈，橙汁治好留疤',
-    '四类三级伤、旧包扎裂伤、烤足共六只：自然等 40 秒三级伤仍在，旧包扎仍漏血。橙汁一剂清伤补满血，三级伤在原处必留疤，烤足也恢复；满血有伤照样能治。先读 wound_anchors，治后对照 scar_sites，面粉糊只去疤',
-    '先读初值；可推进 800 tick，再逐只用橙汁核对', [
+    '六只重伤的：四种重伤、一只旧包扎的裂伤、一只烤坏了脚的。放着不管，40 秒后重伤还在，旧包扎的仍漏血。逐只右键橙汁：一剂就合上伤口、补满血，原处留疤，脚也恢复。'
+    '面粉糊只去疤',
+    '先看 40 秒，再逐只用橙汁', [
         *[yk('reimu', -10 + 4 * i, 0, f'v{i}', label=label, lead=i == 0, also=(f'treatment_pair{i // 2}',), **pair_ready(),
              extra='YukkuriBody:{Bandage:1200}' if i == 4 else '')
           for i, label in enumerate(('裂伤3·低血', '凹伤3·满血', '擦伤3·低血', '烧伤3·满血', '旧包扎', '烤足'))],
@@ -194,10 +198,9 @@ add('treatment_severe', 'body', '重伤不自愈，橙汁治好留疤', '重伤�
                           + [('读旧包扎值', f'data get entity {sel("v4")} YukkuriBody.Bandage')])
 
 add('treatment_scars', 'body', '伤口自愈留疤，面粉糊去疤', '伤口自愈留疤，面粉糊去疤',
-    '前排五只，从右到左数：前两只都有疤 1、三级凹伤、血 6：右先面粉糊，只去疤不改伤血；左先橙汁，清伤补满血、保留旧疤并新增三级伤原位疤，再交换用药。'
-    '第三只二级裂伤概率留疤；第四只健康无疤，两药都无效；第五只有油霉2级与轻伤，橙汁可治伤但油霉等级不变。后排是干净、脏污、疤痕外观对照和一只一级裂伤：衣食充足时自然闭合，再按原伤级概率留疤；'
-    '面粉糊只去已有疤痕，不治未闭合伤口',
-    '先读数再用药；自然愈合约 40 秒。核对扣料请切生存，创造模式不耗物品', [
+    '前排五只，从右到左数：前两只都有旧疤和重伤。最右先用面粉糊，只去疤，伤还在；它旁边先用橙汁，伤好了、旧疤还在，重伤处多一道新疤，再交换用药。第三只的裂伤好了可能留疤；'
+    '第四只健康，两种药都没用；第五只有油霉和轻伤，橙汁治伤，油霉不变。后排是干净的、脏的、有疤的，和一只轻裂伤：吃饱穿暖时伤口自己合上，可能留疤。',
+    '你来用药；自然愈合约 40 秒。创造模式不耗物品', [
         yk('reimu', -6, 0, 'paste_first', label='先去疤', lead=True, nutrition=60, energy=100),
         yk('reimu', -2, 0, 'orange_first', label='先治伤', nutrition=60, energy=100),
         *[command for name in ('paste_first', 'orange_first') for command in (
@@ -219,7 +222,8 @@ add('treatment_scars', 'body', '伤口自愈留疤，面粉糊去疤', '伤口�
         ('读一级伤留疤', 'light_tear'), ('读预置疤痕', 'scarred'))])
 
 add('treatment_care', 'body', '照料员用橙汁、面粉糊治伤', '照料员用橙汁、面粉糊治伤',
-    '街上居民把伤重的流浪油圈在街边两格的矮围栏里（2×2，两只都在栏内，伤者不会再走开），自己蹲在旁边照料。伤者有三级裂口、血6、旧疤1。NPC手持橙汁约1秒、挥手交互，随后换面粉糊重复；清伤回血留疤后去疤。每剂先从库存预留到手上，成功消耗，未用完归还，最终余量8→6；可在举药时轻击伤者核对中断不误耗',
+    '街上一只居民把重伤的流浪油圈在街边的矮围栏里，自己蹲在旁边照料。看它手持橙汁停一下、挥手喂下，伤口合上、血回来、留下疤；再换面粉糊，把疤去掉。'
+    '它举着药时轻击伤者会打断，那份药不会白费',
     '约 10–40 秒', [
         # A two-cell fence pen holds the wounded stray and its carer together: a street resident never follows a patient past the two-block care reach.
         box(-1, 0, -1, 2, 0, -1, 'minecraft:oak_fence'), box(-1, 0, 2, 2, 0, 2, 'minecraft:oak_fence'),
@@ -233,8 +237,9 @@ add('treatment_care', 'body', '照料员用橙汁、面粉糊治伤', '照料员
                                     ('读医疗余量', f'data get entity {sel("carer")} Medicine')])
 
 add('core_exposed', 'body', '深伤露出中枢，瞄准才打中', '深伤露出中枢，瞄准才打中',
-    '前排依次是低血多处深伤、厚后发深伤、满血爆裂、低血小伤、低血完整皮面、低血窄刺、低血尖锥、低血烧伤；后排是头顶深伤。仅满足真实大缺损与低血通道者露出唯一中央中枢，窄刺/尖锥/烧伤不自动露核。绕到后发与头顶看连续创缘；玩家瞄准创口及其外缘一圈宽松范围即算命中中枢（头发、帽饰不挡），远离创口的旁侧只受普通伤，橙汁闭口并原位留疤',
-    '先绕行看外观；再手动瞄准，清场后可重复', [
+    '前排从右到左是：快没血又多处深伤、后脑勺深伤、满血但炸开、快没血的小伤、快没血但皮面完整、被窄刺扎、被尖锥扎、烧伤；后排一只头顶深伤。只有快没血又有大缺口的才露出里面的中枢。'
+    '绕到后脑勺和头顶看，再动手试：打中缺口就是打中中枢，打在别处只受普通伤；橙汁合上伤口并留疤',
+    '先绕一圈看，再动手', [
         yk('reimu', -14, 0, 'exposed', label='低血多处深伤', lead=True, **pair_ready()),
         set_status('exposed', 'health.wound_at', 'front:dent:3'), set_status('exposed', 'health.health', 3),
         set_status('exposed', 'health.wound_at', 'back:dent:3'),
@@ -257,8 +262,7 @@ add('core_exposed', 'body', '深伤露出中枢，瞄准才打中', '深伤露�
         ('读窄刺', 'pointed'), ('读尖锥', 'cone'), ('读烧伤', 'burnt'), ('读头顶深伤', 'hairline'))])
 
 add('magma_sole', 'body', '踩岩浆块烫脚，跳着逃开', '踩岩浆块烫脚，跳着逃开',
-    '右边位于半径4格岩浆块区中心，左边普通石头对照；不预置伤口。热地板伤害沿用玩家相同的原版判定与受伤冷却；每次实际受伤跳起，高度约为此前高跳的一半，并连续逃向安全地面。'
-    '健康个体应活着离开；离开后橙汁治伤，核对脚底疤和烤足',
+    '右边那只站在一片岩浆块中间，左边的站在普通石头上。看右边的一次次被烫得跳起来，连着往不烫的地方逃，能活着离开；离开后用橙汁治伤，看脚底的疤和烤坏的脚',
     '先观察数秒；离开过快可清场重开', [
         box(-13, -1, -4, -5, -1, 4, 'minecraft:magma_block'),
         box(3, -1, -2, 7, -1, 2, 'minecraft:stone'),
@@ -303,7 +307,8 @@ add('learned_fire', 'body', '烫伤后看见火会退开', '烫伤后看见火�
 
 _rot = [uid('remains_rot', k) for k in ('fresh', 'stale', 'rotten')]
 add('remains_rot', 'body', '遗体腐败发臭，旁人走开', '遗体腐败发臭，旁人走开',
-    '三具灵梦遗体：新鲜／陈旧（偏平、霉斑）／腐坏（塌陷、冒烟），臭味由近及远逐渐减弱，半径 6／10／15 格；旁边吃饱的油闻到超出自己忍受的部分就说“臭”并走开，走到臭味降到能忍受处为止，不安随超出量上涨。放着不管约 3 分钟变陈、9 分钟腐坏',
+    '三具灵梦遗体：新鲜的、陈旧的（偏平、霉斑）、腐坏的（塌陷、冒烟），一具比一具臭得远。旁边吃饱的油闻到受不了的臭味就说“臭”，走到能忍受的地方为止。'
+    '放着不管约 3 分钟变陈、9 分钟腐坏',
     '2–5 秒后走开', [
         remains(-16, 0, 'fresh', ident=_rot[0]), remains(0, 0, 'stale', ident=_rot[1], rot=3600), remains(16, 0, 'rotten', ident=_rot[2], rot=10800),
         yk('reimu', -14, 0, 'o1', lead=True, uuid=uid('remains_rot', 'o1'), **pair_ready()),
@@ -336,14 +341,11 @@ _buried_remains = '@e[type=mcyukkuri:yukkuri_remains,distance=..2,limit=1,sort=n
 _buried_at = 'execute positioned ~-3 ~ ~-7'
 _legacy_remains_path = 'Remains.components."minecraft:custom_data".FactoryOwner'
 add('remains_forms', 'body', '九种死因遗体，溶化与立碑', '九种死因遗体，溶化与立碑',
-    '七只灵梦各死于真实死因：寿命（约10秒）、饥饿、着火、落砧、近战击打、冻伤、终末油霉（约25秒内）；南边水池里一只溺死；最东侧另有一具献身劈成两半的遗体。'
-    '遗体按存下的死因类别换死亡脸、姿态和表层：寿终凹缝眼灰白、饿死干瘪、烧死焦黑带灰、压死压扁带馅渍、打死歪倒垂舌且身下渗馅、冻死挺圆结霜、病死发黄起霉点、溺死白眼泡胀冷白滴水、献身从正中劈成左右两半露出面皮切面与馅料（蝴蝶结留在右半）。'
-    '水池另有两具已泡水的遗体：左边溺死遗体约30–60秒后泡软（更胀、发白斑）；右边被打死后落水、尚有6份余量，约30–60秒后溶化成沉底残渣，余量6→0、不能取核。'
-    '浮在水面时只有实际浸水的 tick 计入水钟，漂起的瞬间不计，所以时间会比 30 秒长。'
-    '岸上同样水钟的打死遗体不再前进，仍为泡软、余量6。用“读遗体”核对 category、water(soak)、food 和 core。'
-    '观察点前方约 5 格偏右，一只饿死的赤油已安葬：小土冢头端立着小石碑，正面朝北对着你；右键土冢或石碑，像告示牌一样读出“无名之墓”、种类与年龄段、死因和安葬日。'
-    '给了一把铁锹：在草地上右键其他遗体即可安葬，石碑正面朝向你，生前有名字（这里是头顶的标签）的写作“某某之墓”。退出重进后读到的仍是同一死者',
-    '约 30–60 秒；泡软与溶化也可等真实浸水 5／20 分钟', _form_lines,
+    '前面一排七只灵梦从右到左各有各的死法：寿命到了（约 10 秒）、饿死、烧死、被铁砧压死、被打死、冻死、病死（约 25 秒内）；远处水池里一只溺死；'
+    '最左边是一具献身劈成两半的遗体。遗体按死因换脸、姿势和表面：寿终灰白、饿死干瘪、烧死焦黑带灰、压死扁平带馅渍、打死歪倒垂舌、冻死挺圆结霜、病死发黄起霉点、溺死白眼泡胀。'
+    '水池里另有两具泡过水的：一具约 30–60 秒后泡软，另一具溶化成沉底的残渣。你前方约 5 格偏右是一只已安葬的饿死赤油：右键小土冢或石碑，读出“无名之墓”、死因和安葬日。'
+    '拿铁锹在草地上右键其他遗体也能安葬，有名字的写作“某某之墓”。',
+    '约 30–60 秒', _form_lines,
     give=['minecraft:iron_shovel'], note=NEW, vantage=(-2, -21, 0, 14),
     late=[f'{_buried_at} run data modify entity {_buried_remains} {_legacy_remains_path} set value '
           + uuid_nbt(uid('remains_forms', 'legacy_factory')),
@@ -748,9 +750,8 @@ for _label, _x, _friend, _control in (('willing', -16, 10, 10), ('reluctant', 16
         yk('marisa', _x + 2, 0, 'prey_' + _label, accessory=False, boldness=40, energy=0, nutrition=100,
            uuid=uid('cannibal_hunt', 'prey_' + _label))]
 add('cannibal_hunt', 'body', '饿油捕食没头饰的同类', '饿油捕食没头饰的同类',
-    '两只灵梦的营养都是8，各自面前有一只正因疲倦入睡的失饰魔理沙。右边的灵梦友善和自制都低，饥饿压过鄙视，会追咬取食；魔理沙惊醒后朝远离它的方向跑。'
-    '左边的灵梦友善和自制都高，会放弃猎食。读猎食判分、伤口和营养，吃下咬出的馅料后营养才会上升',
-    '约10–60秒；饥饿继续加深时意愿也会改变', _hunt_lines, note=NEW, vantage=(1, 19),
+    '两只很饿的灵梦，面前各有一只累得睡着的没头饰的魔理沙。右边的灵梦不友善、忍不住，会追上去咬来吃；魔理沙惊醒后朝远离它的方向跑。左边的灵梦友善、忍得住，不去咬。',
+    '约 10–60 秒；再饿下去左边的也可能忍不住', _hunt_lines, note=NEW, vantage=(1, 19),
     reads=[(f'读{role}·{label}', f'yukkuri status {sel(role + "_" + label)} raw')
            for label in ('willing','reluctant') for role in ('hunter','prey')],
     smoke=dict(ticks=900, expect=[
@@ -923,9 +924,9 @@ next(s for s in S if s.id == 'offering').smoke['verify'] = _verify_offering
 # ---- predators: a parent drawing the chase, Youmu standing her ground
 _guard_parent, _guard_child = uid('sacrifice', 'parent'), uid('sacrifice', 'child')
 add('sacrifice', 'weather', '亲油引开捕食种保护孩子', '亲油引开捕食种保护孩子',
-    '芙兰先选小灵梦，亲油决定帮助后靠近、噗咕挑衅，芙兰转怒追亲油，亲油再逃跑；读protection阶段与真实目标，子油按亲密度和友善度分支说话，保留真实拒绝及危险。转怒后为战斗态：俯冲命中1.5伤、两次命中至少隔2秒、不产生食物；亲油被杀后芙兰原地稳住约5秒；读predator的mode、rest。'
-    '低意愿对照：生成后立刻点“亲油友善降到10”，仍有机会引开追击；读 behavior.protection 的 chance、decision，不能以一次仍追亲油判失败',
-    '约 30 秒内；概率行为可重新生成对比', [
+    '芙兰先盯上小灵梦，亲油决定帮忙：靠近、噗咕挑衅，芙兰转怒去追亲油，亲油再逃跑；孩子按和亲油的亲疏喊话。芙兰发怒时俯冲两次就能重伤亲油；亲油被杀后她会在原地停约 5 秒。'
+    '亲油也可能不敢上前，每次重开都会重新决定。',
+    '约 30 秒内；不同性格可重开对比', [
         # A U-shaped fence open to the east keeps the idle parent from strolling away from the predator, so she stays side-on or facing it (a timid cone is wide).
         box(-2, 0, -3, -2, 0, 3, 'minecraft:oak_fence'), box(-2, 0, -3, 4, 0, -3, 'minecraft:oak_fence'), box(-2, 0, 3, 4, 0, 3, 'minecraft:oak_fence'),
         yk('reimu', 0, 0, 'parent', uuid=_guard_parent, yaw=-90, lead=True, label='亲油', friendliness=90, boldness=40, attachment=60, intelligence=20, **pair_ready()),
@@ -958,8 +959,9 @@ def _protect_hunter(scene, energy, dx=12, nutrition=30):
 
 _carry_parent = uid('sacrifice_carry', 'parent')
 add('sacrifice_carry', 'weather', '亲油带着赤油转移', '亲油带着赤油转移',
-    '空地上没有窝也没有草。饥饿的蕾米莉亚一进场就扑向亲油身前的赤油；依恋的亲油喊警报、把赤油含进嘴里，抱着往远离捕食种的西边跑远（还感到危险就再跑一段），放下后和赤油一起低伏不动。蕾米莉亚扑空后体力不够再扑，只在原处徘徊；亲油跑出它的视野，危险离开她的感知后母子才起身，惊吓过了高峰才说“安全了”。读 [family] carry flight 各行（refuge kind=away 是她选的落脚处，hide begun kind=open 是放下后守着）与 [threat] family alarm settled',
-    '约 2 秒开始接抱，12 秒内远离并放稳，惊吓缓和后说安全了，再看见捕食种会延后', [
+    '空地上没有窝也没有草。饥饿的蕾米莉亚一进场就扑向亲油身前的赤油；依恋孩子的亲油喊警报、把赤油含进嘴里，往远离捕食种的方向跑，跑远后放下，和赤油一起低伏不动。'
+    '蕾米莉亚扑空后没力气再扑，在原处徘徊；她离远了，母子才起身，缓过来后说“安全了”。',
+    '约 2 秒开始接抱，12 秒内跑远放稳；她又被看见时会晚一些', [
         yk('reimu', 0, 0, 'parent', uuid=_carry_parent, yaw=-90, lead=True, label='亲油', boldness=40, attachment=90, intelligence=90, **pair_ready()),
         yk('reimu', 1.0, 0.5, 'baby', stage='baby', uuid=uid('sacrifice_carry', 'baby'), yaw=90, label='赤油',
            kin=kin_of(Mother=_carry_parent), childhood=CHILDHOOD_HOPPING),
@@ -973,8 +975,10 @@ add('sacrifice_carry', 'weather', '亲油带着赤油转移', '亲油带着赤�
 _HIDE_GRASS = [box(-19, 0, -8, -3, 0, 8, 'minecraft:fern')]
 _hide_parent = uid('sacrifice_hide', 'parent')
 add('sacrifice_hide', 'weather', '亲油带赤油躲进草丛', '亲油带赤油躲进草丛',
-    '和“亲油带着赤油转移”同一家、同一只捕食种，但蕾米莉亚从 15 格外扑来，赤油在亲油身后，西边紧邻一大片蕨草丛。亲油一看见它就喊警报、含起赤油钻进蕨丛深处放下，母子深伏发抖并谨慎探头张望，赶在它到来之前躲好。捕食种追丢后先在最后目击处低空盘旋扫视搜寻，体力降到猎线后再落地慢步张望巡游。赤油藏得深，约 1 格内才会被发现，静伏的亲油却在约 4.8 格内就会被看见。捕食种可能搜完离开，也可能转追亲油，扑下时还可能因遮蔽而扑空。没被发现时，亲油只要还看得见或刚看见捕食种就一直躲着（耐心用完就按数值再带孩子往深处走），捕食种离开她的感知后才起身，惊吓过了高峰才说“安全了”。孩子丢下母亲独自留在草里时也不乱走，要等亲油回来。读 [predator] prey selected（赤油在草里时从未被选中）、aerial search begun／search begun／given up、carry flight refuge kind=cover、hide begun 与 bound end（danger_gone／found／hid_out）、[threat] family alarm settled',
-    '开场接抱后躲进草丛，观察捕食种会不会发现亲油，以及母子何时解除警报', [
+    '蕾米莉亚从 15 格外扑来，赤油在亲油身后，旁边紧邻一大片蕨草丛。亲油一看见她就喊警报、含起赤油钻进蕨丛深处放下，母子伏低发抖、谨慎探头张望。'
+    '蕾米莉亚追丢后先低空盘旋找，累了再落地慢慢巡视；她可能找不到就离开，也可能发现亲油扑过来。只要还看得见她，亲油就一直躲着，实在等不住就带孩子往更深处走；'
+    '她走远后母子才起身，缓过来后说“安全了”。孩子单独留在草里时也不乱走，等亲油回来。',
+    '开场就躲进草丛，之后看蕾米莉亚能不能找到', [
         *_HIDE_GRASS,
         yk('reimu', 0, 0, 'parent', uuid=_hide_parent, yaw=-90, lead=True, label='亲油', boldness=40, attachment=90, intelligence=90, self_control=70, **pair_ready()),
         yk('reimu', -0.8, 0.6, 'baby', stage='baby', uuid=uid('sacrifice_hide', 'baby'), yaw=-90, label='赤油',
@@ -988,8 +992,8 @@ add('sacrifice_hide', 'weather', '亲油带赤油躲进草丛', '亲油带赤油
 
 _lure_parent, _lure_child = uid('sacrifice_lure', 'parent'), uid('sacrifice_lure', 'child')
 add('sacrifice_lure', 'weather', '亲油引开捕食种（孩子抱不到）', '亲油引开捕食种（孩子抱不到）',
-    '小灵梦在亲油前方 7 格外、抱不到，芙兰逼近。友善的亲油不去抱，走上前噗咕挑衅，芙兰转怒追亲油，亲油再逃跑；孩子在原地哭喊担心。亲油约 5% 自己决定不帮（roll≥chance，不取消、不强制），冒烟认这个声明过的拒绝为合法结局。读 [grief] protection 各行（chance、roll、diverted）',
-    '约 30 秒内；概率行为可重新生成对比', [
+    '小灵梦在亲油前方 7 格外、抱不到，芙兰逼近。友善的亲油走上前噗咕挑衅，芙兰转怒追亲油，亲油再逃跑；孩子在原地哭喊担心。亲油偶尔会决定不帮，重开可再看。',
+    '约 30 秒内', [
         # The same U-shaped fence as `sacrifice`: it keeps the parent from strolling off, so she stands side-on to the predator.
         box(-2, 0, -3, -2, 0, 3, 'minecraft:oak_fence'), box(-2, 0, -3, 4, 0, -3, 'minecraft:oak_fence'), box(-2, 0, 3, 4, 0, 3, 'minecraft:oak_fence'),
         yk('reimu', 0, 0, 'parent', uuid=_lure_parent, yaw=-90, lead=True, label='亲油', friendliness=100, boldness=40, attachment=70, intelligence=20, **pair_ready()),
@@ -1045,8 +1049,8 @@ add('hat_shatter', 'headwear', '头饰碎成几块，自己舔回拼好', '头�
                forbid=[r'\[emotion\][^\n]* course resolved [\s\S]*\[emotion\][^\n]* course goal behavior kind=grief stage=(?:peak|easing)']))
 
 add('hatless_kin', 'headwear', '失饰子油：笨亲油认不出', '失饰子油：笨亲油认不出',
-    '两位亲油都凶悍、胆大且低自制，北边智力 40、南边 80。前者认不出失饰子油，鄙视后可能发起欺负和驱赶；后者仍认亲。读 known、last、accessory.sanction 与孩子位置，亲缘不豁免识别',
-    '首次鄙视约 10–30 秒；自然升级有概率，可观察 1–3 分钟', [
+    '两位亲油都凶悍、胆大，它们的孩子都没了头饰。左边那位不太聪明，认不出自己的孩子，先鄙视，之后可能欺负和驱赶它；右边那位聪明，仍认得孩子。',
+    '约 10–30 秒开始鄙视；欺负要看运气，可看 1–3 分钟', [
         yk('reimu', 0, -5, 'mom_blind', yaw=90, label='凶悍亲油·智力40', intelligence=40, friendliness=0, boldness=95, self_control=0, **pair_ready()),
         yk('chen', 3, -5, 'kid_blind', stage='child', nutrition=90, energy=95, yaw=-90, lead=True, accessory=False),
         f'yukkuri scenario kin {sel("mom_blind")} {sel("kid_blind")} false',
@@ -1056,9 +1060,9 @@ add('hatless_kin', 'headwear', '失饰子油：笨亲油认不出', '失饰子�
     env=DAY, note=NEW, vantage=(-8, 0, -90), reads=[('读低智力亲油', f'yukkuri status {sel("mom_blind")} raw'), ('读高智力亲油', f'yukkuri status {sel("mom_sees")} raw'), ('读被驱赶孩子', f'yukkuri status {sel("kid_blind")} raw')])
 
 add('hatless_scorn', 'headwear', '没头饰：被鄙视、被凶的欺负', '没头饰：被鄙视、被凶的欺负',
-    '围栏里没戴头饰的灵梦（胆大、友善、健康）：智力普通的旁观者认不出它，按性格与轮次依次初见蔑视、鼓腮嘲弄、转身冷斥或向旁人低声议论，'
-    '多轮后转入厌倦冷待；它首轮含泪，反复被嘲时鼓腮回嘴，凶悍成体升级发起欺负。高智力的橙（90）认得出，不鄙视也不躲。观察双方血量、实际 Goal、轮次事件及反应读数',
-    '首轮鄙视约 10–30 秒出现，之后每 30–40 秒演进；欺负自然升级有概率，约 1–3 分钟', [
+    '围栏里的灵梦没戴头饰（胆大、友善、健康）：旁观者认不出它，轮流露出蔑视、鼓腮嘲弄、转身冷斥、向旁人低声议论，几轮后变得厌倦冷淡；灵梦先是含泪，被嘲多了就鼓腮回嘴，凶悍的那只会动手欺负。'
+    '聪明的橙认得出它，不鄙视也不躲。',
+    '约 10–30 秒开始，之后每 30–40 秒一轮；欺负要看运气，约 1–3 分钟', [
         # The pen keeps wandering actors in sight and leaves ground for a retreat.
         *(block(x, 0, z, 'minecraft:oak_fence') for x in range(-3, 4) for z in range(-3, 4) if abs(x) == 3 or abs(z) == 3),
         box(-1, 0, -5, 1, 0, -5, 'minecraft:oak_planks'),
@@ -1078,9 +1082,8 @@ add('hatless_scorn', 'headwear', '没头饰：被鄙视、被凶的欺负', '没
     reads=[('读失饰者（含欺凌伤口）', f'yukkuri status {sel("bare")} raw'), ('读欺负者', f'yukkuri status {sel("b1")} raw')])
 
 add('hatless_monster', 'headwear', '失饰重伤才像怪物，普通伤不算', '失饰重伤才像怪物，普通伤不算',
-    '左北失饰灵梦有三处面部二级凹伤，左南只有一处背部三级严重凹伤（凹伤不漏馅，主角撑得过观察时间），两者均符合怪物阈值。读 face_wounds、severe_wounds、grotesque 与观察者 contacts。'
-    '右边远处的失饰灵梦前后各一处二级伤且低血量：面部不足三伤，也没有三级严重伤，仍是普通鄙视，读 face_wounds=1、severe_wounds=0、grotesque=false；低血量本身不构成怪物',
-    '约 10–60 秒；每个观察者每 30–40 秒重复', [
+    '左后方没有头饰的灵梦脸上有三处凹伤，左前方那只背上有一处很重的凹伤：旁边的油库里都把它们当怪物，害怕躲开。右边远处那只也没有头饰，伤得轻一些、只是没什么血了：大家只是照常鄙视它，不当怪物。',
+    '约 10–60 秒；每 30–40 秒来一轮', [
         yk('reimu', 0, -5, 'victim', yaw=-90, lead=True, accessory=False, label='面部三伤', **pair_ready()),
         set_status('victim', 'health.wound_at', 'front:dent:2'),
         set_status('victim', 'health.wound_at', 'front:dent:2'),
@@ -1116,15 +1119,15 @@ for _i, (_x, _label, _stats) in enumerate((
         yk('marisa', _x + 3, 0, f'puff_source{_i}', label='凶悍的制裁者', yaw=90,
            intelligence=30, friendliness=0, boldness=95, self_control=0, **pair_ready())]
 add('puff_response', 'headwear', '被噗咕：逃、缩一下、回嘴或反击', '被噗咕：逃、缩一下、回嘴或反击',
-    '两个围栏各有一只没了头饰的灵梦和一只凶悍的魔理沙，中间隔着树篱。魔理沙认出失饰者后鼓脸宣告制裁。'
-    '左栏的胆小子油体型小，多半转身逃到围栏另一头；右栏成体的友善与胆量每次重开都不同，会缩一下、鼓脸回嘴或冲上去反击（智力很高又不慌的才只淡淡看一眼）。',
+    '两个围栏各有一只没了头饰的灵梦和一只凶悍的魔理沙，中间隔着树篱。魔理沙认出它没有头饰后鼓脸宣告制裁。左边的胆小子油个头小，多半转身逃到围栏另一头；'
+    '右边的成体每次重开性格都不同，会缩一下、鼓脸回嘴或冲上去反击。',
     '约 1–3 分钟；魔理沙没宣告时重开', _puff_pens + _puff_pairs,
     env=DAY, vantage=(-2, 13, 180, 22),
     reads=[(f'读{label}的回应', f'yukkuri status {sel(f"puff_target{i}")} raw') for i, label in enumerate(('子油', '成体'))])
 # ---- species traits and rare forms
 add('species_fatigue', 'species', '妖梦、灵梦、帕琪体力消耗对照', '妖梦、灵梦、帕琪体力消耗对照',
-    '妖梦、灵梦和帕秋莉均成年、营养100、精力95，各有两份真实苹果并用玻璃隔开。按 species.fatigue 的 steps 对照代谢 cost：同为20次时应为18／20／25；睡眠会暂停清醒代谢，其他活动额外耗能不计入cost，不要求同一秒达到同次数',
-    '默认间隔下约3分钟，精力耗尽前读20次；可用「实用」页的推进', [
+    '妖梦、灵梦和帕秋莉各在一格玻璃间里，身边都有两个苹果。同样长的时间里妖梦饿得最慢、帕秋莉最快，用望远镜比较三只的营养和精力。',
+    '约 3 分钟；可在「实用」页加速', [
         box(-3, 0, -4, -3, 2, 4, 'minecraft:glass'), box(3, 0, -4, 3, 2, 4, 'minecraft:glass'),
         *[command for species,dx,name,label in (('myon',-7,'myon','妖梦·0.9'),('reimu',0,'neutral','灵梦·1'),('patchouli',7,'frail','帕秋莉·1.25'))
           for command in (yk(species,dx,0,name,label=label,nutrition=100,energy=95,lead=name=='myon'),item('minecraft:apple',2,dx,2))]],
@@ -1133,7 +1136,7 @@ add('species_fatigue', 'species', '妖梦、灵梦、帕琪体力消耗对照', 
            (('myon','读妖梦代谢'),('neutral','读中性代谢'),('frail','读体弱代谢'))])
 
 add('myon_stick', 'species', '妖梦捡木棍或折树枝当剑', '妖梦捡木棍或折树枝当剑',
-    '两只还没有楼观剑的妖梦：右边脚下有根木棍，马上捡起来当楼观剑（开心台词）；左边只有一棵树，过一阵从树上折一根（平均约 20 秒）。两只口癖不同',
+    '两只还没有楼观剑的妖梦：右边脚下有根木棍，马上捡起来当楼观剑，很开心；左边只有一棵树，过一阵从树上折一根（平均约 20 秒）。两只口癖不同',
     '立即／约 20 秒', [
         yk('myon', -4, 0, 'm1', yaw=180, lead=True, extra=MYON % ('miyo', '0b'), **pair_ready()), item('minecraft:stick', 1, -4, 0, name='stick'),
         yk('myon', 4, 0, 'm2', yaw=180, extra=MYON % ('kinbao', '0b'), **pair_ready()),
@@ -1171,14 +1174,13 @@ def kotatsu(sid, title, hint, biome, watch, roofed=False):
 
 
 kotatsu('kotatsu_winter', '暖桌魔理沙在雪原不怕冷', '暖桌魔理沙在雪原不怕冷', 'minecraft:snowy_plains',
-        '雪原：普通魔理沙觉得冷（needs.temperature=cold），暖桌魔理沙不冷、也不进洞冬居（identity.kotatsu=winter_active），时不时说“暖和”')
+        '雪原上，普通魔理沙冷得发抖；暖桌魔理沙不冷，也不躲进洞里过冬，时不时说“暖和”')
 kotatsu('kotatsu_summer', '暖桌魔理沙在沙漠躲热', '暖桌魔理沙在沙漠躲热', 'minecraft:desert',
         '沙漠：暖桌魔理沙嫌热，白天也回棚下睡（先避暑）；普通魔理沙照常活动，不另说话', roofed=True)
 
 # A clear cold (autumn taiga) noon on the kotatsu plot with no heat source: the chilled one settles in its own sunny spot.
 add('sunbathe', 'species', '寒冷晴天怕冷的魔理沙晒太阳', '寒冷晴天怕冷的魔理沙晒太阳',
-    '寒冷的针叶林（秋）晴天正午、附近没有火和暖桌：普通魔理沙觉得冷（needs.temperature=cold），在阳光下停下、压扁闭眼、脸朝上晒太阳（behavior=sunbathe，日志 refuge route selected … sun=true），'
-    '一轮晒完暖和了圆回来，约一分钟内不再找太阳；树荫下不算阳光，阴天、下雨和夜里也不晒；冬天雪原太冷，晒太阳不够，只能找真正的热源',
+    '寒冷的针叶林，晴天正午，附近没有火和暖桌：普通魔理沙觉得冷，走到阳光下停住、压扁闭眼、脸朝上晒太阳，晒暖了再圆回来，之后约一分钟不再找太阳。阴天、下雨、夜里和树荫下都不晒',
     '约 10–30 秒', [
         'fillbiome ~-12 56 ~-12 ~12 100 ~12 minecraft:taiga',
         box(-4, 0, -3, -4, 3, -3, 'minecraft:spruce_log'), box(-6, 4, -5, -2, 5, -1, 'minecraft:spruce_leaves[persistent=true]', 'keep'),
@@ -1191,7 +1193,7 @@ add('sunbathe', 'species', '寒冷晴天怕冷的魔理沙晒太阳', '寒冷晴
                forbid=[r'\[body\][^\n]* invariant\b']))
 
 add('patchouli_vomit', 'species', '饿帕琪狼吞后呕吐', '饿帕琪狼吞后呕吐',
-    '四只饿坏的帕琪（营养 10）面前各有苹果：饿极狼吞或两餐挨太近时，约四成概率把馅吐出来（苦脸、馅 -1、不安 +3）；同样饿的灵梦照常吃',
+    '四只饿坏的帕琪面前各有苹果：饿极狼吞或两餐挨太近时，差不多每两三次有一次把馅吐出来（苦着脸）；同样饿的灵梦照常吃',
     '约 10–60 秒', [
         *[yk('patchouli', -4 + 2 * i, 0, f'p{i}', yaw=180, lead=i == 0, nutrition=10, energy=95) for i in range(4)],
         *[item('minecraft:apple', 3, -4 + 2 * i, 2, name=f'apple{i}') for i in range(4)],
@@ -1199,7 +1201,7 @@ add('patchouli_vomit', 'species', '饿帕琪狼吞后呕吐', '饿帕琪狼吞�
     env=DAY, spot='patchouli', note=NEW, vantage=(0, 10), reads=[('读帕琪', f'yukkuri status {sel("p0")} raw')])
 
 add('chen_speed', 'species', '橙和灵梦赛跑抢苹果', '橙和灵梦赛跑抢苹果',
-    '同样饿的橙和灵梦离一个苹果一样远（约 7 格）：橙移动速度是 1.2 倍，先到；读数 species.move_speed 橙 0.216、灵梦 0.18',
+    '同样饿的橙和灵梦离一个苹果一样远：橙跑得快，先到',
     '约 10 秒，可再按一次', [
         yk('chen', -3, -3, 'chen', yaw=180, lead=True, nutrition=30, energy=95),
         yk('reimu', 3, -3, 'reimu', yaw=180, nutrition=30, energy=95),
@@ -1219,7 +1221,7 @@ add('marisa_sumo', 'species', '魔理沙相扑，总赢帕琪和橙', '魔理沙
 # Alice's housekeeping needs the forage field's burrow
 _ac = {k: uid('alice_chores', k) for k in ('alice', 'reimu')}
 add('alice_chores', 'forage', '爱丽丝和灵梦一起做家务', '爱丽丝和灵梦一起做家务',
-    '同一个空洞里住着一对伴侣爱丽丝和灵梦（没有孩子，不外出）：两只都会割草、铺窝、捡垫料、清理污物；爱丽丝家务快 1.5 倍，读数 species.chores 涨得更快',
+    '同一个空洞里住着一对伴侣爱丽丝和灵梦（没有孩子，不外出）：两只都会割草、铺窝、捡垫料、清理污物；爱丽丝做家务快一半',
     '约 3 分钟对比', [
         yk('alice', 0, 3, 'alice', uuid=_ac['alice'], yaw=180, lead=True, kin=kin_of(Partner=_ac['reimu']), nutrition=90, energy=95),
         yk('reimu', 2, 3, 'reimu', uuid=_ac['reimu'], yaw=180, kin=kin_of(Partner=_ac['alice']), nutrition=90, energy=95)],
@@ -1256,10 +1258,9 @@ for _sid, _window, _title in (
         ('home_open', ('setblock ~ ~ ~3 minecraft:air',), '野生一家进入敞口空屋宣言')):
     _bold, _timid = uid(_sid, 'bold'), uid(_sid, 'timid')
     add(_sid, 'forage', _title, _title,
-        '空石屋南面只有一处落地入口（撞玻璃场景为铁栏杆窗中间一列两块玻璃板，敞口场景为一格空门）；'
-        '野生成年魔理沙胆量100、成年女儿灵梦胆量0。家园事件自己选择入口：'
-        '魔理沙走近玻璃板，转正，逐次用身体撞击，出现裂纹、碎屑、声音与轻微反冲；玻璃板碎后进入才宣言，洞口保持开放。'
-        '亲属安抚会暂停撞击，安抚后保留已有裂纹继续。整块玻璃作旁边的封闭窗，始终保留。胆小女儿可以从已经打开的入口跟进。',
+        '野生的大胆魔理沙带着成年、胆小的女儿灵梦来到一间空石屋前，想在里面安家。' +
+        ('入口装着玻璃板：魔理沙走近、转正，一次次用身体撞上去，出现裂纹和碎屑，撞碎后才进屋宣布这是自己的家。女儿过来安抚时它停一下，再接着撞；旁边那块整的玻璃一直完好。女儿随后跟进去。'
+         if _sid == 'home_pane' else '入口敞着：魔理沙走进去看一圈，宣布这是自己的家，女儿随后跟进去。'),
         '约 10–60 秒', [
             'fill ~-6 ~ ~-6 ~6 ~5 ~10 minecraft:air',
             'fill ~-3 ~-1 ~-3 ~3 ~2 ~3 minecraft:stone_bricks hollow',
@@ -1380,7 +1381,7 @@ colony('colony_hunt', '族长召集狩猎，猎物上缴公仓', '族长召集�
        lines=_colony_meadow(),
        reads=[('读族规与公仓', 'yukkuri settlement rules')], leader_loss=True)
 colony('colony_ration', '黄昏族长给缺粮户分粮', '黄昏族长给缺粮户分粮',
-       '黄昏时族长清点公仓：只给自家粮堆不够一天的“短缺户”分粮，其余不分；读数里看 SHORT 户和分配记录',
+       '黄昏时族长清点公仓：只给自家粮堆不够一天的那户分粮，其余不分',
        '约 1.5 分钟后（家家吃掉一些存粮，才有短缺户）', [Retry('yukkuri settlement rules ration', COLONY_LEAD, first=1800)], env={'time': 'dusk'}, leader_loss=True)
 # The empty village 64 blocks east stands on the colony_dest plot.
 _migration_young = '@e[type=#mcylab:yukkuri,distance=..40,sort=nearest,limit=4,nbt={YukkuriFamily:{Stage:"BABY"}}]'
@@ -1646,7 +1647,7 @@ _flight_scene(_flight_home, 'reimu', '捕食种靠近，亲油抱起赤油躲回
      _FLIGHT_ORDER % ('mouth', ''), _FLIGHT_BEAT % ('pickup', 'none')],
     note='胆大又依恋的亲油（胆量 75、依恋 85）把两只都带走：两只开场都在约 2.4 格外，看跑向第二只时不减速、要抱的孩子站住等着；抱齐后直奔窝口放下（reached_nest）；捕食种有自己的高巢，不占一家的窝，追猎可能以它的疲惫落地、吃食或飞回高巢结束。若俯冲落在抱第二只的途中，第二只留下、二趟再来接，也算正常结局。')
 _flight_scene(_flight_timid, 'reimu', '捕食种靠近，胆小的亲油只带走一只',
-    '灵梦与两只赤油在窝外，饥饿的蕾米莉亚靠近。亲油胆小又不太依恋（胆量与依恋 31），只来得及含起一只，就停步回头喊一声再逃回窝，另一只自己跟着跑。',
+    '灵梦与两只赤油在窝外，饥饿的蕾米莉亚靠近。亲油胆小、对孩子也不太上心，只来得及含起一只，停步回头喊一声就逃回窝，另一只自己跟着跑。',
     '约 5 秒开始接抱，15 秒内回窝放下', 31, 31,
     [r'\[family\][^\n]*carry flight choice .*gather=true',
      r'\[family\][^\n]*carry flight reaching child=\S+ distance=\d',
@@ -1752,8 +1753,8 @@ add('balance_forms', 'meadow', '不足油与多毛灵梦的属性上下限', '�
     reads=[('读形态与五属性', 'yukkuri status @e[tag=scn,type=mcyukkuri:reimu,distance=..40] raw')])
 
 add('balance_deibu', 'family', '吃得好压力大的亚成长成灵胖', '吃得好压力大的亚成长成灵胖',
-    '两只亚成从成年前1 tick和累计23999 tick开始；高营养高压力者锁定灵胖，营养70者清零后普通成年。锁定后降压不撤回，扩体等待安全接缝',
-    '年龄1 tick；体型在安全时变化', [
+    '两只亚成马上成年。左右对照：吃得太好、压力又大的那只长成灵胖，吃得普通的那只正常成年。长成灵胖后再放松也变不回去；它要等身边有足够地方才变大。',
+    '一开场就成年，之后看体型变化', [
         *[command for n, nutrition in enumerate((90, 70))
           for command in (yk('reimu', n * 4 - 2, 0, f'deibu{n}', stage='teen', share=1, nutrition=nutrition,
                              uuid=uid('balance_deibu', f'deibu{n}'), label='满足条件' if n == 0 else '营养中断', lead=n == 0),

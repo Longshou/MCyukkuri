@@ -178,7 +178,7 @@ next(s for s in S if s.id == 'rain_shelter_full').smoke.update(verify=_verify_ra
 
 _rain_fam_parent = uid('rain_shelter_family', 'mother')
 add('rain_shelter_family', 'weather', '下雨带赤油去石顶下躲雨', '下雨带赤油躲雨',
-    '灵梦与两只赤油在石顶东侧淋雨。亲油按避雨预算（上限 80 tick，不用捕食种的 160 tick）顺手抱起爬行的赤油跑去石顶下放下，会跳的赤油不被钉在原地、自行跑向石顶，亲油也不喊逃命台词。',
+    '灵梦与两只赤油在石顶外面淋雨。亲油顺手抱起还不会跳的赤油跑到石顶下放下，会跳的那只自己跑过去。只是躲雨，亲油不喊逃命的话。',
     '约 20 秒', [
         yk('reimu', 16, 0, 'mother', uuid=_rain_fam_parent, yaw=90, lead=True, boldness=75, attachment=85),
         yk('reimu', 15.1, 0, 'baby_a', stage='baby', uuid=uid('rain_shelter_family', 'baby_a'),
@@ -209,7 +209,7 @@ add('rain_open', 'weather', '空地淋雨找掩体，湿透掉血', '空地淋�
            ('读湿度98.5的雨伤', f'yukkuri status {sel("wet_control")} raw')])
 
 add('pred_watch', 'weather', '不饿的捕食种在旁，普通油后退', '不饿的捕食种在旁，普通油后退',
-    '蕾米莉亚（不饿）在 12 格外：普通个体还没挨打就开始后退（threat:retreat），离开威胁后躲藏；不饿的捕食者不会主动追猎。营养5的虚弱灵梦同样后退，但只蹒跚走，不用蹦跳跑姿',
+    '不饿的蕾米莉亚停在 12 格外：油库里们还没挨打就开始后退，离开后躲起来；她不饿，不会主动追。很虚弱的灵梦同样后退，但只能蹒跚走，跑不起来',
     '约 1 分钟', [
         yk('reimu', 0, 0, 'a', yaw=-90, lead=True, uuid=uid('pred_watch', 'a')), yk('marisa', 0, 2, 'b', yaw=-90),
         yk('reimu', 0, -2, 'weak', label='营养5·虚弱', yaw=-90, nutrition=5, energy=90, uuid=uid('pred_watch', 'weak')),
@@ -309,8 +309,7 @@ next(s for s in S if s.id == 'pred_watch').smoke.update(verify=_verify_pred_watc
 # the body spit the food onto the ground before it cries out (`mouth drop ... purpose=STASH` ahead of the alarm line).
 _MFA_MOUTH = 'YukkuriMouth:{Purpose:"STASH",Items:[{id:"minecraft:apple",count:%d}]}'
 add('mouth_full_alarm', 'weather', '含满食物的油：险情先吐掉再喊', '含满食物的油：险情先吐掉再喊',
-    '灵梦双颊含着 3 个苹果：脸是中性鼓腮脸 mouth_full、嘴里不叼出东西；蕾米莉亚走近到被她看见时，先把苹果吐在脚边的地上再逃（日志 mouth drop purpose=STASH 在惊呼前）。'
-    '对照：魔理沙只含 1 个苹果，是叼在唇间的原大小苹果，脸不变成鼓腮脸',
+    '灵梦双颊含着 3 个苹果，脸鼓鼓的，嘴外什么也不叼；蕾米莉亚走近被她看见时，她先把苹果吐在脚边再逃。旁边的魔理沙只含 1 个苹果，叼在唇间，脸不鼓。',
     '约 1 分钟', [
         yk('reimu', 0, 0, 'a', yaw=-90, lead=True, uuid=uid('mouth_full_alarm', 'a'), label='含3个苹果', extra=_MFA_MOUTH % 3),
         yk('marisa', 0, 2, 'b', yaw=-90, uuid=uid('mouth_full_alarm', 'b'), label='含1个苹果', extra=_MFA_MOUTH % 1),
@@ -481,7 +480,7 @@ def _watch_pair(prey, pred, z, side, gap, lead=False):
 
 
 add('pred_range_watch', 'weather', '张望只看远正前方：前面来的先被发现，背后来的要到贴身', '张望只看远正前方：前面来的先被发现，背后来的要到贴身',
-    '两只灵梦同时左右扫头张望，各有一只芙兰饿后起飞：面朝芙兰的那只在约 19.5 格外（超出平时视距 16 格）就发现了，先惊愕站定一拍再逃；背对芙兰的那只，身后 8.5 格起飞的芙兰（在平时视距内）也发现不了，要到贴身 2.5 格内才察觉（常已被咬）；读日志里的 look around、alarm、startle',
+    '两只灵梦都在左右张望，各有一只饿着的芙兰起飞。左边那只面朝芙兰，隔着近二十格就发现了，先惊愕站定一下再逃；右边那只背对芙兰，明明只隔八九格也发现不了，要到贴身才察觉，常常已经被咬。',
     '约 20 秒', _watch_pair('watch_prey', 'watch_pred', -13, 1, 19.5, lead=True) + _watch_pair('turn_prey', 'turn_pred', 13, -1, 8.5),
     # The look-around is the real WildLookAroundGoal: `scenario look_around` (at summon, no landing needed) only makes it due, and
     # it starts the moment the scenario hold ends (it is registered before RoamingGoal, so a due look goes before the first
@@ -519,7 +518,7 @@ def _verify_watch_cone_and_hit_faces(window, trace):
 next(s for s in S if s.id == 'pred_range_watch').smoke.update(verify=_verify_watch_cone_and_hit_faces, verify_trace=True)
 
 add('pred_spent', 'weather', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下', '饥饿又疲惫的芙兰：慢步巡游，体力再低就地躺下',
-    '无家的芙兰饥饿（营养 10）、体力 23，附近既无猎物也无遗体：她不发呆，落地慢步巡游找食；体力随之降到她的休息线（15–20，胆量 50 约 17.5）以下，就地躺下睡足一觉（约 20 秒），醒来体力回满再接着找食',
+    '无家的芙兰又饿又累，附近什么吃的都没有：她不发呆，落地慢慢巡游找食；累到不行了就地躺下睡一觉（约 20 秒），醒来恢复体力，再接着找',
     '约 1 分钟', [
         yk('flandre', 0, 0, 'spent_pred', lead=True, nutrition=10, energy=23, boldness=50, rest_wait=0)],
     env=DAY, spot='pred', vantage=(0, 14),
@@ -639,7 +638,8 @@ def _verify_perch_hunt(window):
 
 
 add('pred_perch_hunt', 'grove', '高枝守望，俯冲捕猎', '高枝守望，俯冲捕猎',
-    '从橡树枝巢望向林间空地。蕾米莉亚先在高枝收翅张望，两只觅食的子油出现后，看它飞离枝头、俯冲咬住一只（nutrition=40 落在不太饿的玩耍区间，先玩闹几回才真正咬死）、落地进食，再回枝上。可拆掉枝巢观察重新择址',
+    '从橡树枝巢望向林间空地。蕾米莉亚先在高枝收翅张望，两只觅食的子油出现后，看她飞离枝头、俯冲咬住一只（她不太饿，先玩闹几回才真正咬死）、落地进食，再回枝上。'
+    '拆掉枝巢可以看她重新找地方',
     '约 1–3 分钟（先玩闹几回，偶尔中途看丢猎物要重新追）', _perch_resident(40), spot='spawn', vantage=(7, 8, 177, 4), env={'time': 'dawn'},
     demo_stop=(r'\[predator\] \S+ #\d+ uuid=\S+ t=(\d+) [^\n]* (?:prey bite |play nip n=1 |swat impact |pin (?:press|released) |lift drop )', 70),
     late=[Retry(child, sel('perch_pred'), first=240, tries=1) for child in _clearing_children()],
@@ -719,7 +719,7 @@ def _verify_hunt_kill(window):
 
 
 add('pred_hunt_kill', 'weather', '很饿时直接咬死', '很饿时直接咬死就地吃掉',
-    '平坦旱地上一只很饿的芙兰，盯住九格外一只慢爬的子油。逮到后一路直咬到死，没有玩闹的停顿，咬死当场就地吃掉，和以往的猎杀一样。读日志核对全程都没有 play 事件',
+    '平坦旱地上一只很饿的芙兰，盯住九格外一只慢爬的子油。逮到后一路直咬到死，不玩闹、不停顿，咬死当场就地吃掉。',
     '约 30–60 秒', [yk('reimu', -9, 0, 'prey', stage='child', nutrition=46, childhood=CHILDHOOD_CRAWLING_READY,
                        uuid=uid('pred_hunt_kill', 'prey'), yaw=-90),
                     yk('flandre', 0, 0, 'pred', yaw=90, nutrition=5, energy=98, uuid=uid('pred_hunt_kill', 'pred'))],
@@ -1277,7 +1277,7 @@ add('pred_birth', 'grove', '捕食种在树冠上胎生', '蕾米莉亚在枝巢
                verify=_verify_predator_birth, readout=[f'yukkuri status {sel("mother")} raw']))
 
 add('pred_fall_tend', 'grove', '落地的雏鸟：亲油飞下照料并叼回巢', '树下的赤油被亲油飞来照料并叼回巢',
-    '七格高的枝巢上蕾米莉亚守着巢，一只尚不能飞回巢的赤油从枝上失足（初态在树下近处上方六格，真的摔下来；枝条挡住亲油的视线，她只靠听见它摔后的哭叫发觉）。看亲油飞下树、落在它身旁安抚并舔伤，平复后把孩子叼起飞回枝巢稳稳放下',
+    '七格高的枝巢上蕾米莉亚守着巢，一只还不会飞的赤油从枝上失足摔下来；树枝挡住了她的视线，她是听见哭叫才发觉的。看她飞下树、落在孩子身旁安抚舔伤，等它平静后叼起它飞回枝巢，稳稳放下',
     '约一分钟', [box(-1, 7, -1, 1, 8, 1, 'minecraft:air'), box(-2, 7, 1, 0, 10, 3, 'minecraft:air'),  # the south side stays open for her take-off
                  box(-1, 6, 0, 1, 6, 0, 'minecraft:oak_log[axis=x]'),
                  *large_nest(0, 0, 'mcyukkuri:predator_nest', dy=7),
@@ -1590,7 +1590,7 @@ add('pred_noon_shade', 'grove', '正午躲荫，傍晚出猎', '正午躲荫，�
                forbid=[r'\[predator\] remilia [^\n]* prey selected ']))
 
 add('forage_empty','weather','没粮的饿灵梦四处找吃的','没粮的饿灵梦四处找吃的',
-    '开始不放食物：先切到空手，饥饿灵梦立即主动搜索（同一游荡状态，表情按饥饿与搜寻时长从看地面渐变到含泪，只在看见食物时睁眼流口水），搜不到也不定时退回idle；手持苹果时立即走向玩家，再丢下观察接近、吞咽与营养回升；读移速可见紧急修正。真实受阻仍会饿，不指定Goal',
+    '开始没有食物：先切到空手，看饥饿的灵梦马上动身到处找，脸从看着地面渐渐变成含泪，搜不到也不停下发呆。你手里拿着苹果时它立刻走过来；丢下苹果，看它凑近、吞下、缓过来。',
     '约30秒后丢食物',[yk('reimu',0,0,'seeker',nutrition=18,energy=90,lead=True)],
     env=DAY,spot='pred',give=['minecraft:apple 3'],reads=[('读主动寻粮',f'yukkuri status {sel("seeker")} raw')],
     # Open ground: the hungry seeker walks real sweep legs (or finds a plant) and never takes its search for a searched-out pen.
@@ -1619,7 +1619,7 @@ for _name, _x, _nutrition in (('ordinary', -12, 90), ('hungry', 12, 10)):
                    yk('reimu', _x, 0, _name, nutrition=_nutrition, energy=95, lead=_name=='ordinary'),
                    item('minecraft:apple', 2, _x+7, 0, _name+'_food')]
 add('rain_life', 'weather', '屋檐下躲雨，饿的冒雨吃苹果', '屋檐下躲雨，饿的冒雨吃苹果',
-    '左右都有真实屋顶，屋外各两枚苹果：右营养90保持干燥区活动，左营养10可冒雨觅食；同场可手动切雷暴对照不安原因，不指定谁做什么',
+    '左右都有屋顶，屋外各有两枚苹果：右边吃饱的留在干的地方活动，左边饿着的会冒雨去找吃的。可以在「实用」页切成雷暴，看它们不安起来。',
     '约1–2分钟', _rain_life, env={'time':'noon','weather':'rain'}, spot='dry_life', vantage=(0,14),
     reads=[('读普通雨天活动', f'yukkuri status {sel("ordinary")} raw'), ('读饿油冒雨', f'yukkuri status {sel("hungry")} raw')])
 

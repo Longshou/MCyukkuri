@@ -43,12 +43,8 @@ add('settle_mixed_dens', 'biomes', '同一聚落的山洞与平地土丘洞', '�
 # Three demonstrations on separate ground south of a vacant demo site, each with its own target: the size comparison, the
 # merge/spill pair, and a stall that holds only the toilet and its user, so no actor can reach another's target.
 add('waste_demo', 'biomes', '粪便管理：排量、合并、溢出、衰减与马桶', '粪便管理',
-    '①排量：左边空地上，一只成油自己排一份（读数 1.0），身旁的新生赤油自己排的那份只有它的一小部分'
-    '（读数约 0.006，走近看是一粒极小的屎）。'
-    '②合并与溢出：右边那格先存着 7 份，两只成油各排一份：第一份把格子填满到 8 份，第二份溢到紧挨着的西邻格（1 份）。'
-    '③马桶：最右边玻璃小间里的橙自己走进去坐下，存量由 7 份增至 8 份满。'
-    '④衰减：约 30 秒时本场把随机刻速度临时调到 200，露天屎堆（前面那几处）随后陆续缩小消失；嗯嗯坑里那 1.5 份不动。'
-    '⑤收取：走到坑边，潜行＋空手右键坑里那堆，只收走整份，坑内留下 0.5 份。',
+    '①多少：左边空地上，一只成油自己排一份，身旁的新生赤油排的只有极小的一粒，走近才看得见。②堆起来：右边那格已有一大堆，两只成油各排一份，第一份把格子填满，第二份溢到旁边一格。'
+    '③马桶：最右边玻璃小间里的橙自己走进去坐下，马桶随后满了。④变小：约 30 秒后露天的屎堆陆续缩小消失，嗯嗯坑里的不动。⑤收取：走到坑边，潜行＋空手右键坑里那堆，只收走整份，剩下半份。',
     '约 2 分钟', [
         'yukkuri settlement site vacant demo ~ ~ ~',
         block(3, 0, 18, 'mcyukkuri:yukkuri_poop'), 'data merge block ~3 ~ ~18 {Volume:7.0d}',
@@ -161,9 +157,8 @@ def starves_without_pit_food(window):
 
 
 add('settle_pit', 'biomes', '成员走到嗯嗯坑沿排泄', '成员走到嗯嗯坑沿排泄',
-    '森林山脚的小群入住约 10 秒后，全员便意升到 90，约 80 秒时再升一次：看它们各自从洞里走到南边低处的嗯嗯坑，只站在坑沿、背对坑口排泄，'
-    '不跳进凹地；每份排泄物真实落成坑格上的“嗯嗯”方块，堆的大小随格内体积连续变化（一格最多 8 份，满格后落到相邻的坑格、坑满再落到坑沿外一格）。'
-    '不在洞口或空地上排。读数看坑内各格体积；日志 [needs] toilet pit trip start → toilet pit edge reached → poop placed → relieved source=pit',
+    '森林山脚的小群住下约 10 秒后，大家先后有了便意：看它们各自从洞里走到前方低处的嗯嗯坑，只站在坑沿、背对坑口排泄，不跳进凹地。每次都真的在坑里落下一堆，堆随份数变大，满了就落到旁边一格。'
+    '洞口和空地上不会有。约 80 秒时再来一轮。',
     '约 1–3 分钟', ['yukkuri settlement spawn band ~ ~ ~', LEAD_ANY],
     env=DAY, spot='forest', vantage=(0, 16, 180), retry='先“清空本场地”再按一次', note='待验证：新场景，尚未在游戏里实测。',
     # A full bladder far from the pit is let go on the spot by a member without the self-control to hold it (designed), so the
@@ -193,10 +188,8 @@ _PIT_MEADOW = ['fill ~-30 64 ~12 ~30 64 ~30 minecraft:short_grass keep',
                'fill ~-30 64 ~-11 ~-12 64 ~11 minecraft:short_grass keep',
                'fill ~12 64 ~-11 ~30 64 ~11 minecraft:short_grass keep']
 add('settle_pit_slave', 'biomes', '嗯嗯奴隶在坑里吃排泄物', '嗯嗯奴隶在坑里吃排泄物',
-    '同一处山脚小群（首领、一家三口、一家两口），第一户的第二位成体在入住约 6 秒后失去头饰并成为嗯嗯奴隶（只改群内身份，不指定行为）：看它被留在南边的嗯嗯坑里，被带出坑（如清扫指派）后自己走回；'
-    '它在坑里时，自己的家事（找孩子、安抚）让位给坑，幼体由其他成员照看；饿了吗（营养≤50）才从坑里的嗯嗯方块取走一份吃掉，没有排泄物时，饿极了会去坑边 14 格内成员留在地上的粪堆吃一份再回坑，地上也没有才真的挨饿；其他成员去坑边排泄时，在场的严厉成员会露出嫌恶、奴隶含泪并弄脏。'
-    '这只奴隶长期不改身份：不安停在“不安”一档（含泪、脏），不会进入苦闷、疯狂致死；没有排泄物时才真的挨饿。'
-    '读数看奴隶营养、卫生与不安；日志 [settlement] pit slave …、pit mockery；[meal] swallowed item=mcyukkuri:yukkuri_waste',
+    '同一处山脚小群，约 6 秒后第一户的一位成体失去头饰，成了嗯嗯奴隶。看它被留在嗯嗯坑里，被带出去清扫后也自己走回；它的孩子由其他成员照看。它饿了才从坑里取一份吃，坑里没有就去坑边捡，哪里都没有才真的挨饿。'
+    '其他成员来排泄时，严厉的会露出嫌恶，它含泪、弄脏。它一直是不安、含泪、脏脏的，但不会发疯。',
     '约 2–5 分钟（可倍速）', ['fillbiome ~-22 56 ~-22 ~22 100 ~22 minecraft:forest', 'yukkuri settlement spawn demo ~ ~ ~',
                        f'tag {_DEMO_SUBJECT} add scn_slave', *_PIT_MEADOW, LEAD_ANY],
     env=DAY, spot='forest', vantage=(0, 16, 180), retry='先“清空本场地”再按一次', note='待验证：新场景，尚未在游戏里实测。',
@@ -221,12 +214,11 @@ add('settle_pit_slave', 'biomes', '嗯嗯奴隶在坑里吃排泄物', '嗯嗯�
 
 # The honest other half: a pit nobody has used yet holds nothing, and the slave set to an empty stomach really starves.
 add('settle_pit_famine', 'biomes', '坑里没排泄物，奴隶挨饿', '坑里没排泄物，奴隶挨饿',
-    '同一处山脚小群（首领与三名成年成员，无幼体）刚入场：第一户的第二位成体为奴隶，坑里还没有任何排泄物，奴隶的营养为 0（就像它已把最后一份吃完）。'
-    '看它在坑里找不到食物（pit slave hungry reason=no_droppings）、营养停在 0，约一分钟后开始真实饿伤（starvation damage，生命逐点下降）；'
-    '没有人给它补食，也没有凭空生成的一份。',
+    '同一处山脚小群刚住下：第一户的一位成体是嗯嗯奴隶，坑里什么都没有，它已经饿到零。看它在坑里找不到吃的，约一分钟后开始真的饿伤，用望远镜可以看到生命一点点下降；'
+    '没有谁给它补食。',
     '约 1–2 分钟（可倍速）', ['fillbiome ~-22 56 ~-22 ~22 100 ~22 minecraft:forest', 'yukkuri settlement spawn demo_adults ~ ~ ~',
                        f'tag {_DEMO_SUBJECT} add scn_slave', *_PIT_MEADOW, LEAD_ANY],
-    env=DAY, spot='forest', vantage=(0, 18), retry='先“清空本场地”再按一次', note='待验证：新场景，尚未在游戏里实测。',
+    env=DAY, spot='forest', vantage=(0, 16, 180), retry='先“清空本场地”再按一次', note='待验证：新场景，尚未在游戏里实测。',
     late=[Retry(f'yukkuri status set {_SLAVE} accessory.state burn', _SLAVE, tries=1, first=140),
           Retry(f'yukkuri settlement slave {_SLAVE}', _SLAVE, tries=1, first=180),
           Retry(f'execute as {_HARSH} run yukkuri status set @s personality.friendliness 20', _PIT_ADULTS, tries=1, first=200),
@@ -243,13 +235,11 @@ add('settle_pit_famine', 'biomes', '坑里没排泄物，奴隶挨饿', '坑里�
 _TARGET = '@e[tag=scn_target,distance=..70,limit=1]'
 _OTHERS = '@e[type=#mcylab:yukkuri,tag=!scn_target,distance=..70]'
 add('settle_pit_drive', 'biomes', '失饰成员被拒五次成奴隶', '失饰成员被拒五次成奴隶',
-    '同一处山脚小群（首领与三名成年成员，无幼体）：约 6 秒后第一户的第二位成体失去头饰（永久），其余成年成员都是严厉、认不出无头饰者的性格。'
-    '看它被同群成员一次次拒斥（读数里 role 从 MEMBER 到 SHUNNED），第五次后成为嗯嗯奴隶并自己走进南边嗯嗯坑；'
-    '每群至多一只：已有奴隶的聚落里再失饰的成员只会被驱离。'
-    '读数看目标与群体的角色，以及成为坑奴时升到 3 级的脏污；日志 [settlement] hatless outcome role=UNUN_SLAVE …、pit slave …',
+    '同一处山脚小群：约 6 秒后第一户的一位成体永久失去头饰，其余成年成员都严厉、认不出没有头饰的它。看它被同群成员一次次拒斥，第五次后成为嗯嗯奴隶，自己走进嗯嗯坑，身上越来越脏。'
+    '一群最多一只奴隶：已经有了的话，再失去头饰的只会被赶走。',
     '约 2–4 分钟（可倍速）', ['fillbiome ~-22 56 ~-22 ~22 100 ~22 minecraft:forest', 'yukkuri settlement spawn demo_adults ~ ~ ~',
                        f'tag {_DEMO_SUBJECT} add scn_target', *_PIT_MEADOW, LEAD_ANY],
-    env=DAY, spot='forest', vantage=(0, 18), retry='先“清空本场地”再按一次', note='待验证：新场景，尚未在游戏里实测。',
+    env=DAY, spot='forest', vantage=(0, 16, 180), retry='先“清空本场地”再按一次', note='待验证：新场景，尚未在游戏里实测。',
     late=[Retry(f'yukkuri status set {_TARGET} personality.friendliness 70', _TARGET, tries=1, first=130),
           Retry(f'yukkuri status set {_TARGET} personality.self_control 60', _TARGET, tries=1, first=135),
           Retry(f'yukkuri status set {_TARGET} personality.attachment 60', _TARGET, tries=1, first=140),
@@ -662,17 +652,17 @@ add('fatigue', 'weather', '困极原地睡着，打盹与惊醒', '困极原地�
         (('读胆小睡眠','timid'),('读胆大睡眠','bold'),('读短打盹','drowsy'))])
 
 add('fatigue_predator', 'weather', '睡着时捕食种靠近，咬了才醒', '睡着时捕食种靠近，咬了才醒',
-    '先传送到睡者附近观察自然入睡；12秒后20格外生成饥饿蕾米莉亚，按正常捕食逻辑选目标和接近。睡眠期间不因接近而惊醒，真实咬伤应立即唤醒，困值高于50时退到50；没有强制指定猎物或Goal',
-    '看睡眠→真实接近→咬伤与惊醒；捕食未发生时读捕食者拒绝原因', [
+    '走到前面打瞌睡的那只附近，看它自己睡着；12 秒后 20 格外出现一只饥饿的蕾米莉亚，自己选猎物、飞过来。睡着的不会因为她靠近就醒，被真的咬到才立刻惊醒。',
+    '约 12 秒后蕾米莉亚出现；她没去咬时可重开', [
         yk('reimu', 0, 0, 'sleeper', label='困值100·睡者', energy=0, boldness=90, lead=True)],
     env=DAY, vantage=(8, 14),
     late=[Retry(yk('remilia',0,20,'hunter',label='饥饿捕食种',nutrition=10,energy=95),sel('sleeper'),tries=1,first=240)],
     reads=[('读睡者',f'yukkuri status {sel("sleeper")} raw'),('读捕食者',f'yukkuri status {sel("hunter")} raw')])
 
 add('nutrition_age', 'body', '各年龄饿得快慢，饿到0变虚弱', '各年龄饿得快慢，饿到0变虚弱',
-    '前排赤／子／亚成／成体均营养50，无食物；同一代谢周期扣0.12／0.36／1／2。后排同种同体型灵梦对照：右营养0获得虚弱I与缓慢II（移速属性减30%），左营养100。'
-    '右每60秒掉1血但不受击惊跳；补食后效果自然到期。读移速属性、原版效果与需求倍率；不要拿天生较快的橙和灵梦比较',
-    '12秒比较代谢；至少60秒看饥饿掉血', [
+    '前排从右到左是赤油、子油、亚成、成体，都没有食物：越大饿得越快，用望远镜可以比较营养。后排两只同样大小的灵梦：右边饿到零，又虚弱又慢，每 60 秒掉一点血；'
+    '左边吃饱了。给右边喂食后它会慢慢恢复。',
+    '12 秒看谁饿得快；看饥饿掉血至少 60 秒', [
         *[yk('reimu', -9+6*i, 0, 'age_'+stage, label=label, stage=stage, nutrition=50, energy=95, lead=i==0)
           for i,(stage,label) in enumerate((('baby','赤油'),('child','子油'),('teen','亚成体'),('adult','成体')))],
         yk('reimu', -5, 7, 'starving', label='营养0·虚弱缓慢', nutrition=0, energy=95, uuid=uid('nutrition_age', 'starving')),
@@ -686,8 +676,8 @@ add('nutrition_age', 'body', '各年龄饿得快慢，饿到0变虚弱', '各年
         + [('读饥饿者',f'yukkuri status {sel("starving")} raw'),('读同种对照',f'yukkuri status {sel("fed")} raw'),('读原版效果',f'data get entity {sel("starving")} active_effects')])
 
 add('meet', 'meadow', '熟的走近蹭蹭，生的先问候', '熟的走近蹭蹭，生的先问候',
-    '北边一对橙和爱丽丝互相认识、想亲近，会自己走近、问候、蹭蹭；南边一对橙和爱丽丝素不相识（亲近度 0），一只走过去时另一只停下看着它，接触时先问候、对方回礼，'
-    '之后读数里出现彼此的关系、亲近度大于 0；再靠近看陌生的两只能否主动问候中立的你', '持续观察约 2 分钟（暂停不计时）', [
+    '近处一对橙和爱丽丝互相认识、想亲近，会自己走近、问候、蹭蹭；远处一对橙和爱丽丝素不相识：一只走过去时另一只停下看着它，碰面时先问候、对方回礼，从此记住彼此。'
+    '你也可以靠近那对陌生的，看它们会不会主动向你问候。', '持续观察约 2 分钟（暂停不计时）', [
     yk('chen', -2, -3, 'a', uuid=uid('meet', 'a'), intelligence=(45, 65),
        yaw=-90, affection=95, attachment=100, social_wait=0, lead=True),
     yk('alice', 2, -3, 'b', yaw=90, affection=95, attachment=100, social_wait=0),
@@ -831,12 +821,9 @@ def _pile_guard_verify(log):
 
 
 add('pile_guard', 'meadow', '粮堆的主人只在有人取走粮时护堆，走近站旁不管；胆小的退开', '守护自己的粮堆',
-    '两个围栏圈里各有一堆草粮，堆主是各自圈里的灵梦：西圈的胆大（胆量 100）、东圈的胆小（胆量 10）；西圈还有一只不相干的路过者。'
-    '你和路过者站在粮堆旁、从旁边经过时，堆主什么也不做——没人取粮就不守护。'
-    '约 35 秒玩家潜行空手点右键取走一份：胆大的堆主看见了，转头盯着、鼓脸警告、噗咕，再轻撞玩家；对玩家的好感下降。'
-    '约 50 秒玩家走到东边粮堆同样取走一份：胆小的堆主后退躲开，不走向粮堆，也不鼓脸警告。粮堆的草粮真实少了一份，玩家背包里多了一份。'
-    '约 1 分钟内发生；一次没看到可在 M 菜单重开',
-    '约 1 分钟', [
+    '两个围栏圈里各有一堆草粮，堆主是各自圈里的灵梦：右圈的胆大，左圈的胆小；右圈还有一只不相干的路过者。没人取粮时堆主什么也不做。潜行、空手右键取走右圈的一份：胆大的堆主看见了，转头盯着、鼓脸警告、噗咕，再轻撞你一下，'
+    '对你的好感下降。再去左圈同样取一份：胆小的堆主后退躲开，不走向粮堆，也不鼓脸警告。取走的一份真的到了你的背包里。',
+    '取走后几秒内反应', [
         box(-10, 0, -4, -2, 0, 4, 'minecraft:oak_fence'), box(-9, 0, -3, -3, 0, 3, 'minecraft:air'),
         # Leave room to retreat north while keeping the far corners within earshot of the visitor on the south side.
         box(2, 0, -9, 10, 0, 4, 'minecraft:oak_fence'), box(3, 0, -8, 9, 0, 3, 'minecraft:air'),
@@ -882,11 +869,9 @@ add('pile_guard', 'meadow', '粮堆的主人只在有人取走粮时护堆，走
 # BEG_BITE arc instead of taking its own turn, so neither group sees the other eat.
 _STRANGE = {name: uid('stray_strange_food', name) for name in ('timid', 'bold', 'starving')}
 add('stray_strange_food', 'forage', '流浪：陌生的食物，胆小的先看再吃，饿极的直接吃', '流浪：陌生食物前的迟疑',
-    '街中间地上一个苹果，胆小的灵梦和胆大的魔理沙各站一侧；南边隔得远的另一小堆两个苹果旁是饿极的灵梦。'
-    '西边胆小、迟钝的灵梦站在苹果前先盯着看一会儿（约 3 秒）；东边胆大、聪明的魔理沙只看一眼（不到半秒），一个苹果两只抢，'
-    '两只在苹果旁对峙争抢：魔理沙胆大得多，灵梦很快让开，魔理沙吃掉苹果。南边饿极（营养 5，低于 30）的灵梦不看直接吃，一只接一只吃掉自己的两个苹果。'
-    '约 10 秒内发生；一次没看到可在 M 菜单重开',
-    '约 10–40 秒', [
+    '街中间地上一个苹果，胆小的灵梦和胆大的魔理沙各站一侧：灵梦先盯着看一会儿（约 3 秒），魔理沙只看一眼就动身。一个苹果两只抢，在苹果旁对峙：灵梦很快让开，魔理沙吃掉苹果。'
+    '远处另一小堆两个苹果旁是饿极的灵梦，它看都不看就吃，一只接一只吃完。',
+    '约 10–40 秒；没看到可按 M 重开', [
         item('minecraft:apple', 1, 0, 0, name='strange_apple'),
         # The timid one stands on the apple's west contact stand (mouth in reach, facing east), so its look starts without a walk
         # that would cross the bold one's path (a pedestrian encounter would break it); the bold one starts far enough east that
