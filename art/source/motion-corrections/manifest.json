@@ -10,7 +10,7 @@
   "braid_chain": "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py",
   "braid_chain_sha256": "f38b7be6913f7e07f0e36321c5ebe73c3e0c16bf8e426b05990baac7c8c0d80e",
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
-  "lore_recipe_sha256": "7778f9da1db719185ff66a3d99db3fc246aca4bbb5253c38f599ac84b362795e",
+  "lore_recipe_sha256": "97c1753d744f31999adeab6d6cc526d19b26e33252b9d784d64eef3481ef0438",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
   "lore_author_sha256": "5834c6c3732bd252a7c5263c72f8ea0e1c2c2b28eb18be7b96cc547ec897d7f1",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
@@ -30,9 +30,9 @@
   "exporter": "scripts/export_motion_corrections.py",
   "exporter_sha256": "c545a79338c053a490797bfa63bce4123533102b22a7d4b213ea38432ef62c56",
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
-  "placement_fit_sha256": "bc25a0fc34628eebb386ab08acc499628bd1a0af8418044aebe305c2a2722eaf",
+  "placement_fit_sha256": "9169039038be2e8d50efc50ab5b2a7dec6eb5c3d9dc0b5a5cceaea3c23d914c4",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "ef3b01b74c6c3c138214fe661bbe6378b9ded4d9e880454ec6cf45ac37249b26",
+  "runtime_sha256": "43c59e3f686ee1ab8e0bd2a6141be49cee9c03a91675876c9b82cbab157eec55",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
@@ -158,5 +158,5 @@
   "birth_pose": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json",
   "birth_pose_sha256": "cf4f83021e9e307912511a00ca4031b6cc3b1c0aa6503457b099ac0565abaed1",
   "side_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
-  "side_profile_sha256": "6740bc4b8ec3cdffcbcba1d39c1b758dde511faed66d548a64a219300a48cb45"
+  "side_profile_sha256": "3f31bd27499da3b31a454e168a4f77787fcd2a1c5971a1b479dbe27fd56833a5"
 }
