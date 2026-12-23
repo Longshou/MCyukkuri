@@ -477,8 +477,9 @@ add('den_barrier_predator', 'den', '会封洞的灵梦躲避捕食种', '会封�
               f'yukkuri scenario twigs {sel("wise")} 2'],
     env=DAY, spot='indep', vantage=(4, 12),
     reads=[('读灵梦', f'yukkuri status {sel("wise")} raw'), ('读捕食种', f'yukkuri status {sel("hunter")} raw')],
-    # Her fright eases long before the 4800-tick decay, which would not show the calm opening.
-    smoke=dict(ticks=3600, expect=[r'\[home\][^\n]* den seal completed [^\n]* danger=[0-9a-f-]{36} absent=\[\]',
+    # Her fright eases after about 1100 ticks, long before the 4800-tick decay, which would not show the calm opening. What she does once
+    # the den stands open again, with the hunter still about, is her ordinary day and no longer this scene.
+    smoke=dict(ticks=2400, expect=[r'\[home\][^\n]* den seal completed [^\n]* danger=[0-9a-f-]{36} absent=\[\]',
                                    r'den barrier removed [^\n]* reason=danger_passed [^\n]*twig_returned=true'],
                forbid=[r'\[body\][^\n]* invariant\b']))
 
