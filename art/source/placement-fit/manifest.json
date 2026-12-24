@@ -2,7 +2,7 @@
   "revision": "placement-fit-20261007-v1",
   "status": "pending_user_review",
   "recipe": "standards/yukkuri-library/presentation/placement-fit/recipe.json",
-  "recipe_sha256": "3335f1ae7e348686e063d7272094680d859b630d560c05707837a41a42b607cd",
+  "recipe_sha256": "2bb0e4d2c790d13d1f24b45939ca9ee1e7f1b43a9ce256b81d06c90699fa2a5d",
   "author": "standards/yukkuri-library/presentation/placement-fit/author.cjs",
   "author_sha256": "ab9ce1e6ac43ca4cb574208ee1e83ea9cb58cf81694f6419026cecb234bb598a",
   "styles": "standards/yukkuri-library/presentation/placement-fit/styles",
@@ -13,9 +13,9 @@
     "art/source/placement-fit/swatches/reimu.png": "486b1614213a6a81e189a8beafe76debab622b6ac9fa63551aec878baf68f28a",
     "art/source/placement-fit/swatches/reimu_face.png": "486b1614213a6a81e189a8beafe76debab622b6ac9fa63551aec878baf68f28a",
     "art/source/placement-fit/swatches/reimu_sparse.png": "4fc3c3c0d1e99b75c25a008abe5bb8b79f78856f95a7eaa2c7db037904204fc4",
-    "art/source/placement-fit/swatches/reimu_wasa.png": "992b54fdcbe746eac72efc2d1464a812e345a8435d5c81cf2738da65cefb8a44",
+    "art/source/placement-fit/swatches/reimu_wasa.png": "0aaf044b5811862a389ce49017f2e0bba846ef69e38356c06e77931e3aed8b98",
     "art/source/placement-fit/swatches/reimu_deibu.png": "40c8e8ea967c3b4ae3c8b91525fe6a90c8d86d52136c5687072ef27a036da57a",
-    "art/source/placement-fit/swatches/reimu_wasa_deibu.png": "992b54fdcbe746eac72efc2d1464a812e345a8435d5c81cf2738da65cefb8a44",
+    "art/source/placement-fit/swatches/reimu_wasa_deibu.png": "0aaf044b5811862a389ce49017f2e0bba846ef69e38356c06e77931e3aed8b98",
     "art/source/placement-fit/swatches/reimu_bean.png": "56e8b6ba1749ad7ad672578867441bbf43b108be92c65fdd03dcedae8f4aa376",
     "art/source/placement-fit/swatches/house_reimu.png": "52d01f562959bb139da71d5c0711308db9bd5b886ef05738ed604f712b9e3129",
     "art/source/placement-fit/swatches/marisa.png": "7ce7437dc699c563c063de43a0838ae2daed2bda0c774bddf30b83a73005eeae",
@@ -733,7 +733,6 @@
       "refined": [
         "back_hair",
         "bang_0",
-        "back_hair_lower",
         "back_lock_0",
         "back_lock_1",
         "back_lock_2",
@@ -768,10 +767,6 @@
         "bow_frill_bottom_-1",
         "bow_fold_0_-1",
         "bow_fold_1_-1",
-        "bow_tail_top_-1",
-        "bow_tail_mid_-1",
-        "bow_tail_end_-1",
-        "bow_tail_hem_-1",
         "bow_inner_1",
         "bow_middle_1",
         "bow_hem_1",
@@ -784,10 +779,6 @@
         "bow_frill_bottom_1",
         "bow_fold_0_1",
         "bow_fold_1_1",
-        "bow_tail_top_1",
-        "bow_tail_mid_1",
-        "bow_tail_end_1",
-        "bow_tail_hem_1",
         "bow_knot",
         "bow_knot_fold",
         "wasa_left_root_0",
@@ -946,32 +937,25 @@
       ],
       "log": [
         {
-          "step": "rider bow_(inner|middle|outer|hem|edge|frill_[0-9]+|frill_top|frill_bottom|fold_[0-9]+)_-?1|bow_knot|bow_knot_fold",
+          "step": "the whole bow moves with the rounded back hair under its knot",
           "translate": [
             0,
-            -0.0712,
-            -0.1683
+            -0.8166,
+            -0.7586
           ]
         },
         {
-          "step": "bow tails lie on the rounded back hair; loops and knot ride with the knot",
+          "step": "hair top follows the rounded head, in the box of the standard Reimu",
           "box": [
-            -7.25,
-            7.25,
-            -5.5142,
-            6.369,
-            12.4189
+            -7,
+            7,
+            -5.3025,
+            6.141,
+            10.6106
           ]
         },
         {
-          "step": "hair top follows the rounded head",
-          "box": [
-            -7.25,
-            7.25,
-            -5.5142,
-            6.369,
-            12.4189
-          ]
+          "step": "bow tails lie on the rounded back hair below the knot"
         }
       ]
     },
@@ -1528,7 +1512,6 @@
       "refined": [
         "back_hair",
         "bang_0",
-        "back_hair_lower",
         "back_lock_0",
         "back_lock_1",
         "back_lock_2",
@@ -1706,18 +1689,18 @@
       ],
       "log": [
         {
-          "step": "hair top follows the rounded head",
+          "step": "hair top follows the rounded head, in the box of the standard Reimu",
           "box": [
-            -7.25,
-            7.25,
-            -5.5142,
-            6.369,
-            12.4189
+            -7,
+            7,
+            -5.3025,
+            6.141,
+            10.6106
           ]
         },
         {
           "step": "bow leans onto the rounded back of the head",
-          "travel": 0.0833
+          "travel": 0.0873
         }
       ]
     },
@@ -5791,5 +5774,5 @@
       ]
     }
   },
-  "runtime_sha256": "a5ad8f5015ee2df308fef073ed4f27e1ced36107eb23d59d03b5534daed991f2"
+  "runtime_sha256": "5502eb04529e5d02ded95690e365cb832fd67275dcad707473d8e7bcff7637ca"
 }

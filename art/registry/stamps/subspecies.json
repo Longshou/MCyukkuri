@@ -2,14 +2,12 @@
   "format": 2,
   "id": "subspecies",
   "path": "scripts/export_subspecies.py",
-  "args": [
-    "--textures-only"
-  ],
+  "args": [],
   "code": {
     "scripts/FaceUsage.java": "bf5615efd57da84ad7af59c95d229aeadc394702",
     "scripts/check_face_parts.py": "7c90ef894b93f04ea2016ac82553174a9767022f",
     "scripts/export_ecology_expressions.py": "f6efb362648515f9a019fc5358f7cbb67cd1ca02",
-    "scripts/export_subspecies.py": "eb9c447288e448dbc2a15200daa2b76ad64085d2",
+    "scripts/export_subspecies.py": "c487e6f3608e5bb05a5233c7824ce156595c4215",
     "scripts/face_usage.py": "9de5201e8bf26eeb3d739afcaca7313241db84e2",
     "scripts/hair_swatches.py": "e2e9fe50f5dea06647873b745493f1dd81fb3f74",
     "scripts/runtime_face_library.py": "94a3c2991af4e648b80b8b3f5ddf97920ccf7435",
@@ -18,7 +16,7 @@
   },
   "inputs": {
     "buckets": {
-      "standards/yukkuri-library/subspecies/deficient/": "e80f27f72723d1513f6e0d4bcf1c8f49c912a7d41b045c03ba63a1a5b30d21f6",
+      "standards/yukkuri-library/subspecies/deficient/": "2988d25086f5f77077d441bb421d89ad7ace6a605ed2ca7fa87b1d2e20b0c3e6",
       "standards/yukkuri-library/subspecies/deficient/assembled/marisa_bean/": "70510da63227f0e27b79ae5ea61ce1ddffa7cc40613e3413bc93a5a6d3cdaa71",
       "standards/yukkuri-library/subspecies/deficient/assembled/marisa_face/": "34db8f63d8d7882418fb4f48cabb4583af44d9fac46be1a7369922cd04619b17",
       "standards/yukkuri-library/subspecies/deficient/assembled/marisa_sparse/": "65e3ad2f8b2267e4803883a7418976aaee38e5deaf2787c98d040386de4c96ee",
@@ -127,8 +125,8 @@
   "ledger": {
     "path": "art/source/subspecies-runtime/manifest.json",
     "kind": "subspecies_textures",
-    "blob": "2121be1793db81f2fd64ac044b31b54ec4bc4c83",
+    "blob": "e08d0a3d7340904cf4a05c22a520b821a4722182",
     "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "outputs_digest": "4ca2b65c901b9e5a9fbd7d8d05f36cddbceace9a2d8cdf3ccfd935ea8cf60b20"
+    "outputs_digest": "5ce587fcecf30180c6ef66c6dc9e29d96edde27c49ef6d4ab22a3d60d176578b"
   }
 }

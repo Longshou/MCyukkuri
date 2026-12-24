@@ -29,8 +29,8 @@
       "art/source/placement-fit/swatches/reimu_deibu.png": "cc3dc1cc9d098d947db65d71858bd6c8f92ec9ff",
       "art/source/placement-fit/swatches/reimu_face.png": "942b080d852403adff734cbbf6761b799263258c",
       "art/source/placement-fit/swatches/reimu_sparse.png": "176ca8ea242989e3869f14b0e3c7f2fd92c0a403",
-      "art/source/placement-fit/swatches/reimu_wasa.png": "e2d8d7cd46caa5652ff592952d88268ccd938801",
-      "art/source/placement-fit/swatches/reimu_wasa_deibu.png": "e2d8d7cd46caa5652ff592952d88268ccd938801",
+      "art/source/placement-fit/swatches/reimu_wasa.png": "bee4d7032b1132b36f0588fc45585a9b67c4c512",
+      "art/source/placement-fit/swatches/reimu_wasa_deibu.png": "bee4d7032b1132b36f0588fc45585a9b67c4c512",
       "standards/yukkuri-library/drafts/rapem-alice/README.md": "d6fe1073ab670ce49369999472195abb9dfdf76c",
       "standards/yukkuri-library/drafts/rapem-alice/author_cues.py": "e0611909a4b0c03b9aefcf7599e7f1080cd19c73",
       "standards/yukkuri-library/drafts/rapem-alice/build_faces.js": "4b40f7667d645282d5facf7e700651f4c07f8013",
@@ -140,6 +140,6 @@
   },
   "listed": {},
   "producers": {
-    "placement-fit": "7ea7885b37a829a1"
+    "placement-fit": "1cee223020aef49a"
   }
 }

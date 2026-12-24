@@ -10,7 +10,7 @@
   },
   "inputs": {
     "buckets": {
-      "art/source/rounded-runtime/": "e4326e2da2ebfaf08ec82a7bff61649b335c002fac660445d6569a36a7f8a8e3",
+      "art/source/rounded-runtime/": "78bf26910cba74fa00c59044d28acacde65033e2d43ae24392059f1fc704271e",
       "art/source/rounded-runtime/alice/": "36f56eeb485077ae4a8c9f90bef2f2e77a2b8cacb9a3a1b92a97c51b8479fbe1",
       "art/source/rounded-runtime/alice/selected/": "d29f3b7cceb7070373e89599fae5faf68756e538b8a274e4ce67f47618db434b",
       "art/source/rounded-runtime/alice/textures/": "24603215b7f3851800df30d60e6d3e5d504a380ab4cb95f498d0d2e33cb69618",
@@ -39,9 +39,9 @@
       "art/source/rounded-runtime/reimu_wasa/textures/": "f0c37fa1b4332f31b9e0b925a6718ab1e616073121af22c313bf17d0e4788d1c",
       "art/source/rounded-runtime/reimu_wasa_deibu/": "31a10770e105c44890b33701d751731d8e3bd53441a9c246a0280d69cb3e44d9",
       "art/source/rounded-runtime/reimu_wasa_deibu/textures/": "412589f0491a7978ac92ee71928fff900acda0c4296198ee4a9bd68f0fcdf937",
-      "src/main/resources/assets/mcyukkuri/textures/": "e24b9ce24924a93f019f5dffe606847dd02e5da06ad086128faeb4d1b963b7ba",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "c431f66ab93067285f806fd749169e263f9bfd433663109494a2ad61384b4d0a",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "0c40bb468102f1c15bb0034dc2ea3ca8c43eb8db89b5ffcf1325ea1ded4013bf",
+      "src/main/resources/assets/mcyukkuri/textures/": "8439a15e11edd21e29b05873ce887e0684eeda6a4f862fa4733846fad21e7109",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "aa3f365a75e8bad34532e7dd1e6c1e9b7504da0da17a315332b46a84495c5df9",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "4294fade2e59c7f4314338419d048f2782b8efc4be79b2aa8dcb5647dc897ebb",
       "standards/yukkuri-library/subspecies/rare-forms/": "d4f4901b1536a9035c853d952380b753b75f3b2c5112d4f2a3ed815c3443c3e3"
     }
   },
@@ -78,7 +78,7 @@
       "art/source/rounded-runtime/marisa/": "872523f7a33d6aa7195b5db8118e61bb3a64bc9933373e714468b1c13ba01715",
       "src/main/resources/assets/mcyukkuri/textures/": "8c0cd5ca91455b854b26832fc0e82587d69874ecb3bf7211d02288e2cbff90a8",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "8f88725587a069c5219635c16408ff263c07a00a643b546f11afe5837586e847",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "0c40bb468102f1c15bb0034dc2ea3ca8c43eb8db89b5ffcf1325ea1ded4013bf",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "4294fade2e59c7f4314338419d048f2782b8efc4be79b2aa8dcb5647dc897ebb",
       "standards/yukkuri-library/subspecies/rare-forms/": "54e51ef6c5373738f9aae70a0415965b612c37907cf0f3d0f0433780119fa635"
     }
   },

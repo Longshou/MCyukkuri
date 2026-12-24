@@ -676,9 +676,9 @@
       "diameter": 0.08125
     },
     "accessory_reimu_wasa": {
-      "model_sha256": "7baa1ca946d085472422e55da699b2e4c838ede6550d657d20be37d44a77ba6b",
+      "model_sha256": "d9bfcf85a0addcf1aaac0d5e600cc2d29ca9dadc607085641ec191f18852beb0",
       "part": "bow_outer_1",
-      "triangle": 3360,
+      "triangle": 2844,
       "weights": [
         0.531914893617021,
         0.2850404312668462,
@@ -718,7 +718,7 @@
       "diameter": 0.09999999999999999
     },
     "accessory_reimu_wasa_deibu": {
-      "model_sha256": "de566a1a77e25a5582241a63dabdee60a9ecf7424ce657f92d2e238227ca8960",
+      "model_sha256": "812bbe4aadf931b991643fb5145b8f7d45b9692586e45d1958b01f250a52b5a8",
       "part": "bow_outer_1",
       "triangle": 684,
       "weights": [
@@ -728,13 +728,13 @@
       ],
       "rest_point": [
         4.302218297872341,
-        11.126607373315364,
-        6.014362747978437
+        11.126609522911052,
+        6.014364897574125
       ],
       "rest_normal": [
         -0.0,
-        -0.1045302832389401,
-        -0.9945217040798993
+        -0.10452693531634073,
+        -0.9945220559612408
       ],
       "diameter": 0.09999999999999999
     },

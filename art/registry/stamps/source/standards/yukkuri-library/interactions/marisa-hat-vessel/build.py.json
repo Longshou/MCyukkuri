@@ -12,7 +12,7 @@
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "70044e1cacfc35acb03d8c571f1cff31669e2080",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "f616a4ebf16f96ce7260ba4cded19ce93bd21f3f",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
@@ -36,13 +36,13 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "4fd1311377a708ddab74296d40567c33fd0c9b1a",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json": "860a81265219c9eaed4e11056f9def99cb2e1bfe",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json": "5fb8fbc8d36a8b4c0ff76dc064330a8cf79b48ce",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json": "e5bee6cddc51c557db2c7647911a9d122a6eea8e",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json": "8abad30b23b1c12a916809c050311fea4762fcdc",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/README.md": "313c886c8d8f273568845064b55901dec1ce99f7",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/check_cabin.py": "2f17991ea978759458c4a7364dd7b518a468f727",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json": "f78eba9d1de94d188e9171bc45fb18b6b4043dac",
-      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "2aef18513194ea2bd8c513329625173528a3a6be"
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "c304f217a4867b5e0dceed0105434fb77f2d919a"
     }
   },
   "outputs": {
@@ -52,8 +52,6 @@
     "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json",
-    "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_nest.json",
-    "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_vessel.json",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json",
     "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json",
     "standards/yukkuri-library/presentation/placement-fit/recipe.json"
@@ -61,13 +59,11 @@
   "reads": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "5746a610621b5c3c73f21d660c3100fc6f0c1306",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json": "860a81265219c9eaed4e11056f9def99cb2e1bfe",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json": "5fb8fbc8d36a8b4c0ff76dc064330a8cf79b48ce",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json": "e5bee6cddc51c557db2c7647911a9d122a6eea8e",
-      "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_nest.json": null,
-      "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_vessel.json": null,
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json": "8abad30b23b1c12a916809c050311fea4762fcdc",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json": "f78eba9d1de94d188e9171bc45fb18b6b4043dac",
-      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "2aef18513194ea2bd8c513329625173528a3a6be"
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "c304f217a4867b5e0dceed0105434fb77f2d919a"
     }
   },
   "listed": {

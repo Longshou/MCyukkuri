@@ -5,7 +5,7 @@
   "args": [],
   "code": {
     "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
-    "scripts/export_rare_forms.py": "2e1e0f69bb37ed1bfb4a14ce77595782e910434e",
+    "scripts/export_rare_forms.py": "35d34005f866ec52fd17b45bbd87572c2b39e043",
     "scripts/hair_swatches.py": "e2e9fe50f5dea06647873b745493f1dd81fb3f74",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "standards/yukkuri-library/subspecies/rare-forms/build.py": "9f064a22413b64f26d1b0a94bd7930af26b275e9"
@@ -56,7 +56,6 @@
     "src/main/resources/assets/mcyukkuri/textures/entity/myon/leak_startle.png",
     "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/leak_flow.png",
     "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye/leak_startle.png",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/subspecies.json",
@@ -72,10 +71,10 @@
     "buckets": {
       "art/source/placement-fit/swatches/": "33bd8525f35340ac966a9718fafe0c5c5f13cfefd548469231dac8602372cf90",
       "src/main/resources/assets/mcyukkuri/textures/": "720cf7806c4bf63732fed9fc5df24b9abe4a473ea586af31856e26a0496122fa",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "1d48bf819813fb02a2cfd5e851e2b3391042f917887299e14d5962d3c99bb747",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "00b6f701475252412e8f60bae9ae5abaed12bca010415518c84ed6d68f9c5b1d",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "c83cd953a10608ddfddc8cd75b89e581a43c12190ee2189a130d31195452a35d",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/": "18fb0889162d48b013fb6b43dad42c9be74b1783e28b37944fbba1fba96649e8",
-      "standards/yukkuri-library/subspecies/deficient/": "de1aee30209c03a9df64d1fc0c812e260a539ba4de653e0e8c193ee345ea5022",
+      "standards/yukkuri-library/subspecies/deficient/": "d79f262e6d90e9465deb405d1aefe515dd1fff1c13dd1fcde9033d681c982cec",
       "standards/yukkuri-library/subspecies/deficient/assembled/marisa_bean/": "70510da63227f0e27b79ae5ea61ce1ddffa7cc40613e3413bc93a5a6d3cdaa71",
       "standards/yukkuri-library/subspecies/deficient/assembled/marisa_face/": "34db8f63d8d7882418fb4f48cabb4583af44d9fac46be1a7369922cd04619b17",
       "standards/yukkuri-library/subspecies/deficient/assembled/marisa_sparse/": "65e3ad2f8b2267e4803883a7418976aaee38e5deaf2787c98d040386de4c96ee",

@@ -4,7 +4,7 @@
   "path": "standards/yukkuri-library/drafts/body-marks/export_wounds.py",
   "args": [],
   "code": {
-    "preview/review/pose.js": "e613f6ad618016c7a604874651b6274a233d2c50",
+    "preview/review/pose.js": "d4f3ca0319cde7d1a45e8a2d26744a53f5291ac1",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "standards/yukkuri-library/drafts/body-marks/cavity.cjs": "a7c34199e860a4ab6ce539dd43b739a6188483eb",
@@ -29,12 +29,10 @@
     "files": {}
   },
   "read_patterns": [
-    "art/source/body-wound-materials/recipe.json",
     "standards/yukkuri-library/drafts/body-marks/recipe.json"
   ],
   "reads": {
     "files": {
-      "art/source/body-wound-materials/recipe.json": "1495ad32eedb95b5e1d97f326bf31936d1e576f5",
       "standards/yukkuri-library/drafts/body-marks/recipe.json": "1495ad32eedb95b5e1d97f326bf31936d1e576f5"
     }
   },
