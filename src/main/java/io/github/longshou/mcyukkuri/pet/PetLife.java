@@ -101,20 +101,6 @@ public final class PetLife {
     private int obedienceShift;
     private Discovery discovery = new Discovery();
     private final Set<UUID> learnedDiscoveries = new HashSet<>();
-    private record PendingBeat(String name, String line, String style, long tick) {}
-    private PendingBeat pendingBeat;
-    public void expectBeat(String name, String line, String style) {
-        pendingBeat = new PendingBeat(name, line == null || line.isEmpty() ? "none" : line, style == null ? "" : style, now());
-    }
-    /** Logs each badge or confiscation beat on the same/next tick with the actual face published by {@code PresentationArbiter}; stale entries are dropped. */
-    public void observeFace(String shown) {
-        if (pendingBeat == null) return;
-        var beat = pendingBeat;
-        pendingBeat = null;
-        if (now() - beat.tick() > 1) return;
-        GameplayLog.event(animal, "badge", "beat={} face={} line={} clip={} style={}",
-                beat.name(), shown, beat.line(), animal.getAnimationId(), beat.style());
-    }
     public Discovery discovery() { return discovery; }
     public void abandonBroodExchange() { discovery.abandon(animal); }
     public PetLife(YukkuriEntity animal) { this.animal = animal; lessons = new PetLessons(animal); care = new PetCare(animal); conscience = new Conscience(animal); }

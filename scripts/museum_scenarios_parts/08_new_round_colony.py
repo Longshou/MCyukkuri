@@ -1548,7 +1548,7 @@ _ROOST_ASSIGNED = r'\[home\] remilia [^\n]*assigned kind=care\b'
 _HUNT_ENDS = (r'\[predator\] remilia [^\n]*(?:activity started; task=(?:RETURN|PERCH)\b|taunt accepted [^\n]*shield='
               r'|eat pause started; reason=prey_kill\b|landing started; previous_task=(?:CHASE|DIVE) [^\n]*energy=(?:1[0-4]|\d)\.)')
 # A beat line with the face the presentation arbiter showed for it.
-_FLIGHT_BEAT = r'\[family\][^\n]* beat=%s face=\w+ line=%s\b'
+_FLIGHT_BEAT = r'\[choreo\][^\n]* beat=%s face=\w+ line=%s\b'
 # The bound flight in order: armed at the decision, the pickup, (the look-back for a child left), the set-down inside the nest.
 _FLIGHT_ORDER = (r'\[family\][^\n]* carry flight bound cause=\w+ leg=GATHER\b[\s\S]*\[family\][^\n]* carry pickup hold=%s purpose=PROTECT\b'
                  r'%s[\s\S]*\[family\][^\n]* carry set down started reason=reached_nest\b'

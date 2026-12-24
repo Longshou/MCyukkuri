@@ -453,7 +453,7 @@ def _bystander_check(window, expected_beat, expected_event):
         return f'Missing bystander reaction beat={expected_beat} for {b_uuid}'
     if not re.search(rf'\[rules\][^\n]*uuid={b_uuid} [^\n]*bystander speech event={expected_event} beat={expected_beat} [^\n]*spoken=true', window):
         return f'Bystander beat {expected_beat} was never spoken'
-    if not re.search(rf'\[badge\][^\n]*uuid={b_uuid} [^\n]*beat=rule_{expected_beat} face=\S+', window):
+    if not re.search(rf'\[choreo\][^\n]*uuid={b_uuid} [^\n]*beat=rule_{expected_beat} face=\S+', window):
         return f'Bystander beat {expected_beat} never showed its face'
     return None
 
@@ -679,7 +679,7 @@ def _questions(window, pet=None):
 def _answers_shown(window, beats):
     """Every named one-off answer logged the face it showed and was shown."""
     for beat in beats:
-        if not re.search(rf'\[badge\][^\n]*beat=question_{beat} face=\S+', window):
+        if not re.search(rf'\[choreo\][^\n]*beat=question_{beat} face=\S+', window):
             return f'Answer {beat} logged no shown face'
         spoken = re.search(rf'\[rules\][^\n]*question answer beat={beat} face=\S+ line=\S+ shown=true', window)
         if not spoken:

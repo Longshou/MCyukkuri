@@ -257,7 +257,7 @@ public final class BadgeArcs {
             PetScenes.act(holder, "ignore", face, null, 50, peer);
             reply = "cold";
         }
-        holder.pet().expectBeat("plaza_answer", line, reply);
+        holder.beat("plaza_answer", line, "style=" + reply);
         GameplayLog.event(holder, "badge", "badge answer subject={} reply={} esteem={} wariness={} closeness={}",
                 peer.getUUID(), reply, esteem, wariness, bond.closeness());
         return reply;
@@ -360,7 +360,7 @@ public final class BadgeArcs {
                     String face = snark ? "angry" : "envy";
                     // Turned partly aside: the full sulk turn hid the envious glance.
                     PetScenes.act(o, snark ? "puff" : "ignore", face, cue, snark ? 70 : 80, sub);
-                    o.pet().expectBeat(snark ? "plaza_snark" : "plaza_envy", cue, s.result);
+                    o.beat(snark ? "plaza_snark" : "plaza_envy", cue);
                     if (snark) Staging.anger(level, o.position().add(0, o.getBbHeight(), 0));
                     GameplayLog.event(o, "badge", "badge envy subject={} insistence={} cue={} voiced={}",
                             sub.getUUID(), insistence, cue, o.speechSequence() != speech);
@@ -395,7 +395,7 @@ public final class BadgeArcs {
                     String face = boastful ? "smug" : "closed_smile";
                     String line = boastful ? "badge_proud" : "badge_humble";
                     PetScenes.act(o, boastful ? "proud" : "greet", face, line, 70, sub);
-                    o.pet().expectBeat(boastful ? "plaza_boast" : "plaza_humble", line, s.result);
+                    o.beat(boastful ? "plaza_boast" : "plaza_humble", line);
                 }
                 if (t >= 60) { quiet(o); next(s); }
             }
@@ -416,7 +416,7 @@ public final class BadgeArcs {
                         case "retorted" -> { face = "angry"; line = grade(sub) > 0 ? "badge_plaza_retort" : "badge_retort"; PetScenes.act(sub, "puff", face, line, 60, o); }
                         default -> { face = "closed_smile"; line = ""; PetScenes.act(sub, "ignore", face, null, 50, o); }
                     }
-                    sub.pet().expectBeat("plaza_boast_reply", line, reply);
+                    sub.beat("plaza_boast_reply", line, "style=" + reply);
                 }
                 if (t >= 70) {
                     String reply = s.result.substring(s.result.indexOf('|') + 1);
@@ -434,7 +434,7 @@ public final class BadgeArcs {
             case 0 -> {
                 if (t == 1) {
                     PetScenes.act(o, (String) null, "sneer", "badge_mock", 70, sub);
-                    o.pet().expectBeat("plaza_provoke", "badge_mock", "provoke");
+                    o.beat("plaza_provoke", "badge_mock");
                 }
                 if (o.distanceToSqr(sub) <= 6.25) { quiet(o); next(s); }
                 else if (t >= 140) end(level, s, Phase.INTERRUPTED, "provoker_unreached");
@@ -442,7 +442,7 @@ public final class BadgeArcs {
             case 1 -> {
                 if (t == 1) {
                     PetScenes.act(o, "puff", "angry", null, 50, sub);
-                    o.pet().expectBeat("plaza_provoke_puff", "", "provoke");
+                    o.beat("plaza_provoke_puff", "");
                     Staging.anger(level, o.position().add(0, o.getBbHeight(), 0));
                 }
                 if (t >= 40) { quiet(o); next(s); }
@@ -467,7 +467,7 @@ public final class BadgeArcs {
                         face = "closed_smile"; line = "";
                         PetScenes.act(sub, "ignore", face, null, 50, o);
                     }
-                    sub.pet().expectBeat("plaza_provoke_reply", line, s.result);
+                    sub.beat("plaza_provoke_reply", line, "style=" + s.result);
                 }
                 if (t == 1) ownerScolds(level, o, sub);
                 if (t >= 70) { quiet(sub); next(s); }

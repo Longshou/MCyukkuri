@@ -95,8 +95,6 @@ public final class Encounter {
     private int keeperIdle, holds;
     private long keeperTick;
     private Vec3 keeperAt;
-    private String pendingBeatRole, pendingBeatName, pendingBeatLine;
-    private YukkuriEntity pendingBeatBody;
     private int noticeSpeechSeq = -1;
     /** A notice this encounter showed: released when the exchange is over so the body's own state shows next. */
     private record Notice(YukkuriEntity body, String event, String face, long shownAt) {}
@@ -473,17 +471,10 @@ public final class Encounter {
         if (shown) notices.add(new Notice(body, speak ? line : "", face, body.level().getGameTime()));
         GameplayLog.event(body, "move", "encounter beat role={} beat={} face={} line={} keeper=#{} yielder=#{}",
                 role, name, shown ? face : "none", shown && speak ? line : "none", keeper.getId(), yielder.getId());
-        if (shown && role.equals("yielder")) {
-            if (name.equals("yield_notice") && body.speechSequence() != before) noticeSpeechSeq = body.speechSequence();
-            pendingBeatBody = body;
-            pendingBeatRole = role;
-            pendingBeatName = name;
-            pendingBeatLine = speak ? line : "none";
-        }
+        if (!shown) return;
+        if (name.equals("yield_notice") && body.speechSequence() != before) noticeSpeechSeq = body.speechSequence();
+        body.beat(name, speak ? line : "", "reason=" + reason);
     }
-
-    /** An encounter beat of {@code body} waits for its face: a new event, so the arbiter does not hold it behind the face before it. */
-    boolean beatPending(YukkuriEntity body) { return body == pendingBeatBody; }
 
     /** Drop only a notice still showing. A fight cuts it short even before the usual reading time. */
     private void releaseNotices(long now) {
@@ -491,15 +482,6 @@ public final class Encounter {
             if ((cause.equals("fight") || now - notice.shownAt() >= NOTICE_READ) && notice.body().reactingTo(notice.event())
                     && notice.body().presentedFace().equals(notice.face())) notice.body().cancelReaction();
         notices.clear();
-    }
-
-    /** Logs the actual face published by {@code PresentationArbiter} on the queued encounter beat. */
-    void observeFace(YukkuriEntity body, String shown) {
-        if (pendingBeatBody != null && body == pendingBeatBody) {
-            GameplayLog.event(body, "move", "encounter face role={} beat={} shown={} line={} keeper=#{} yielder=#{} reason={}",
-                    pendingBeatRole, pendingBeatName, shown, pendingBeatLine, keeper.getId(), yielder.getId(), reason);
-            pendingBeatBody = null;
-        }
     }
 
     /**

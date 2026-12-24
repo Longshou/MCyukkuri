@@ -61,11 +61,8 @@ public final class PlayLife {
     /** A walk that ends within three blocks of the owner is not routed round the owner's body (its stand lies beside it). */
     private static final double OWNER_BERTH_SQR = 9;
 
-    private record Beat(String name, String line, PlayBlock.Kind kind, long at) {}
     /** A station given up: boredom it was given up at, the sulk hold, and the tick the body's memory of it fades. */
     private record Skip(int boredom, long holdUntil, long forgetAt) {}
-    /** A beat waits this long for its face to settle before it is logged with the face shown (the arbiter's own wait). */
-    private static final int BEAT_WAIT = 60;
 
     /** The drive domain of the playground executor: one choice per facility. */
     public static final String DOMAIN = "play";
@@ -100,9 +97,6 @@ public final class PlayLife {
     private HouseRule soakRule;
     private int lastElapsed;
     private String refused, stopReason;
-    private Beat pendingBeat;
-    /** The face published last, for a beat replaced while it waited for its face to settle. */
-    private String lastShown = "";
     private boolean completed, springing, peakVoiced, playVoiced, waitWatching, waitFaced, waitImpatient, waitImpatientRefused;
 
     public PlayLife(YukkuriEntity entity) { this.entity = entity; }
@@ -175,22 +169,6 @@ public final class PlayLife {
     /** The face of the watch at a facility's queue: a body this bored looks eager, the rest only stare. */
     private String waitWatchFace() { return StateOverrides.activity("play.wait_watch", entity.dailyLife().boredom() >= 75 ? "bored" : ""); }
 
-    /** Logs each play beat with the actual face published by {@code PresentationArbiter}, once no transition rule stands in for it. */
-    public void observeFace(String shown, boolean bridging) {
-        lastShown = shown;
-        if (pendingBeat == null || bridging && entity.level().getGameTime() - pendingBeat.at() < BEAT_WAIT) return;
-        var beat = pendingBeat;
-        pendingBeat = null;
-        logBeat(beat, shown);
-    }
-
-    private void logBeat(Beat beat, String shown) {
-        GameplayLog.event(entity, "play",
-                "play beat={} face={} line={} kind={} clip={} rounds={} bounces={} energy={} boredom={} unease={}",
-                beat.name(), shown, beat.line(), beat.kind() == null ? "NONE" : beat.kind(),
-                entity.getAnimationId(), rounds, bounces,
-                entity.life().energy(), entity.dailyLife().boredom(), entity.mind().unease());
-    }
     public String activity() {
         if (!active()) return Behaviors.IDLE;
         int rel = waypoint - interiorAt;
@@ -214,13 +192,7 @@ public final class PlayLife {
     private void emitBeat(String name, String face, String line, FaceRules.Tier tier, PlayBlock.Kind kind) {
         entity.forceReaction(face, "", tier);
         if (!"none".equals(line)) entity.speakCue(line);
-        queueBeat(new Beat(name, line, kind, entity.level().getGameTime()));
-    }
-
-    /** Queues a beat; one still waiting for its face is logged with the face shown first, never dropped. */
-    private void queueBeat(Beat beat) {
-        if (pendingBeat != null) logBeat(pendingBeat, lastShown);
-        pendingBeat = beat;
+        entity.beat(name, line, "kind=" + kind);
     }
 
     private void rememberGiveUp(BlockPos pos, int holdTicks) {
@@ -532,7 +504,7 @@ public final class PlayLife {
         if (!waitValid()) { stopWait("interrupted"); return; }
         waitElapsed++;
         if (waitSwitchTicks > 0) {
-            if (--waitSwitchTicks > 0 || pendingBeat != null && entity.level().getGameTime() - pendingBeat.at() < BEAT_WAIT) return;
+            if (--waitSwitchTicks > 0 || entity.beatPending()) return;
             stopWait("patience");
             return;
         }
@@ -590,7 +562,7 @@ public final class PlayLife {
             var beat = WaitImpatience.audible(entity) ? WaitImpatience.perform(entity) : null;
             if (beat != null) {
                 waitImpatient = true;
-                queueBeat(new Beat("wait_impatient", beat.line(), waitingFor.kind(), entity.level().getGameTime()));
+                entity.beat("wait_impatient", beat.line(), "kind=" + waitingFor.kind());
             } else {
                 waitImpatientRefused = true;
             }
@@ -1095,7 +1067,7 @@ public final class PlayLife {
         waypointDeadline = asideDeadline = 0;
         springing = false; peakVoiced = false; playVoiced = false; stopReason = null;
         facility = null; route = List.of(); interiorLocal = List.of(); entryAt = 0; interiorAt = 0; asideAt = -1; soakAt = -1; soakTicks = 0; soakHurt = false; soakRule = null;
-        if (!log) { pendingBeat = null; gaveUp.clear(); refusedAt.clear(); lastFacility = null; }
+        if (!log) { gaveUp.clear(); refusedAt.clear(); lastFacility = null; }
         entity.getNavigation().stop();
     }
 

@@ -793,7 +793,7 @@ def _ring_stray_fates(window):
                 return f'{name} stood at the ring and never saw the badge'
     if not arrived and not re.search(r'\[badge\][^\n]*plaza ring_walk ', window):
         return 'no stray reached the ring'
-    beats = list(re.finditer(r'\[badge\][^\n]*t=(\d+) [^\n]*beat=(plaza_\w+) face=(\S+) line=(\S+)', window))
+    beats = list(re.finditer(r'\[choreo\][^\n]*t=(\d+) [^\n]*beat=(plaza_\w+) face=(\S+) line=(\S+)', window))
     if not beats:
         return 'no plaza reaction beat fired'
     if int(beats[0][1]) - start > 400:
@@ -846,7 +846,7 @@ def _confiscate_fates(window, trace):
         actor = _uuid_text(_CONF, name)
         hits = []
         for beat, want in (('confiscate_cause', f1), ('confiscate_react', f2), ('confiscate_end', f3)):
-            m = re.search(rf'\[badge\][^\n]*uuid={actor} t=(\d+)[^\n]*beat={beat} face=(\S+) line=(\S+) clip=(\S+) style={style}\b', window)
+            m = re.search(rf'\[choreo\][^\n]*uuid={actor} t=(\d+)[^\n]*beat={beat} face=(\S+) line=(\S+) style={style}\b', window)
             if not m:
                 return f'{name} missing {beat} for style={style}'
             hits.append((beat, int(m[1]), m[2], want))
@@ -925,10 +925,9 @@ def _bench_sit_check(window):
     return None
 
 
-def _play_beats(window, actor, with_kind=False):
-    """The actor's play beats as (beat, shown face, line[, kind, clip])."""
-    tail = r' line=(\S+) kind=(\S+) clip=(\S+)' if with_kind else r' line=(\S+)'
-    return [m.groups() for m in re.finditer(rf'uuid={actor} [^\n]*play beat=(\S+) face=(\S+)' + tail, window)]
+def _play_beats(window, actor):
+    """The actor's play beats as (beat, shown face, line)."""
+    return re.findall(rf'\[choreo\][^\n]*uuid={actor} [^\n]* beat=(\S+) face=(\S+) line=(\S+) kind=', window)
 
 
 def _park_play_pet_fates(window):
@@ -989,7 +988,7 @@ def _park_play_pet_fates(window):
                     return f'{name} missed tube beat {req} (saw {sorted(beat_names)})'
     if first_kinds.get('outing_bold') == first_kinds.get('outing_shy'):
         return f'individual stat difference not shown: both pets picked {first_kinds}'
-    if re.search(r'facility wait ended [^\n]* waited=[1-9]\d*/', window) and 'play beat=wait_watch' not in window:
+    if re.search(r'facility wait ended [^\n]* waited=[1-9]\d*/', window) and ' beat=wait_watch ' not in window:
         return 'a pet held a waiting stand without logging wait_watch'
     return _verify_outing_pace(window)
 
@@ -1050,7 +1049,7 @@ def _park_wait_switch_verify(window):
     """Impatient waiter watches occupied trampoline, gives up past patience with hmph/mood_bad, then plays another free toy."""
     waiter = _uuid_text('park_wait_switch', 'wait_impatient')
     beats = []
-    for m in re.finditer(rf'uuid={waiter} [^\n]*play beat=(\S+) face=(\S+) line=(\S+) kind=(\S+)', window):
+    for m in re.finditer(rf'\[choreo\][^\n]*uuid={waiter} [^\n]* beat=(\S+) face=(\S+) line=(\S+) kind=(\S+)', window):
         beats.append(m.groups())
     if not beats:
         return 'wait_impatient logged no play beats'
@@ -1068,7 +1067,7 @@ def _park_wait_switch_verify(window):
     give_up = next(b for b in beats if b[0] == 'wait_give_up')
     if give_up[1] != 'hmph' or give_up[2] != 'mood_bad':
         return f'wait_impatient wait_give_up had unexpected face/line: {give_up}'
-    give_up_match = re.search(rf'uuid={waiter} [^\n]*play beat=wait_give_up\b', window)
+    give_up_match = re.search(rf'\[choreo\][^\n]*uuid={waiter} [^\n]* beat=wait_give_up\b', window)
     switched = re.search(rf'uuid={waiter} [^\n]*facility session ended kind=(SLIDE|CERAMIC)[^\n]*completed=true\b', window)
     if not switched or switched.start() <= give_up_match.start():
         return 'wait_impatient did not switch to and complete another free facility after wait_give_up'
@@ -1094,7 +1093,7 @@ def _park_slide_verify(window):
         rf'uuid={bold} [^\n]*facility session ended kind=SLIDE[^\n]*completed=true[^\n]*rounds=(\d+)', window)]
     if not bold_sessions or sum(bold_sessions) < 2:
         return f'slide_bold did not complete >=2 SLIDE rounds (saw {bold_sessions})'
-    bold_beats = _play_beats(window, bold, True)
+    bold_beats = _play_beats(window, bold)
     if not bold_beats:
         return 'slide_bold logged no play beats'
     names = {b[0] for b in bold_beats}
@@ -1211,22 +1210,22 @@ next(s for s in S if s.id == 'park_play').smoke.update(
 _smoke('park_stray_play', 2400, [
     rf'uuid={_uuid_text("park_stray_play", "stray_bold")} [^\n]*stray playground walk kind=(?:TRAMPOLINE|SLIDE)',
     rf'uuid={_uuid_text("park_stray_play", "stray_timid")} [^\n]*stray playground walk kind=CERAMIC',
-    rf'uuid={_uuid_text("park_stray_play", "stray_bold")} [^\n]*play beat=had_enough\b',
-    rf'uuid={_uuid_text("park_stray_play", "stray_timid")} [^\n]*play beat=had_enough\b',
+    rf'\[choreo\][^\n]*uuid={_uuid_text("park_stray_play", "stray_bold")} [^\n]* beat=had_enough\b',
+    rf'\[choreo\][^\n]*uuid={_uuid_text("park_stray_play", "stray_timid")} [^\n]* beat=had_enough\b',
 ], forbid=[r'facility route stalled', r'\[body\][^\n]*accepted damage cause=fall\b'])
 next(s for s in S if s.id == 'park_stray_play').smoke.update(verify=_park_stray_verify)
 _smoke('park_wait_switch', 1600, [
-    rf'uuid={_uuid_text("park_wait_switch", "wait_impatient")} [^\n]*play beat=wait_watch\b',
-    rf'uuid={_uuid_text("park_wait_switch", "wait_impatient")} [^\n]*play beat=wait_give_up\b',
+    rf'\[choreo\][^\n]*uuid={_uuid_text("park_wait_switch", "wait_impatient")} [^\n]* beat=wait_watch\b',
+    rf'\[choreo\][^\n]*uuid={_uuid_text("park_wait_switch", "wait_impatient")} [^\n]* beat=wait_give_up\b',
     rf'uuid={_uuid_text("park_wait_switch", "wait_impatient")} [^\n]*facility session ended kind=(?:SLIDE|CERAMIC)[^\n]*completed=true\b',
 ], forbid=[r'facility route stalled', r'\[body\][^\n]*accepted damage cause=fall\b'])
 next(s for s in S if s.id == 'park_wait_switch').smoke.update(verify=_park_wait_switch_verify)
 _smoke('park_recall_play', 2400, [
     r'action=outing_depart pets=1 ',
     r'action=outing_park facility=',
-    rf'uuid={_uuid_text("park_recall_play", "recall_bold")} [^\n]*play beat=mount\b',
+    rf'\[choreo\][^\n]*uuid={_uuid_text("park_recall_play", "recall_bold")} [^\n]* beat=mount\b',
     r'action=outing_turn reason=(?:night|conditions)\b',
-    rf'uuid={_uuid_text("park_recall_play", "recall_bold")} [^\n]*play beat=called_home\b',
+    rf'\[choreo\][^\n]*uuid={_uuid_text("park_recall_play", "recall_bold")} [^\n]* beat=called_home\b',
     r'action=outing_home',
     rf'uuid={_uuid_text("park_recall_play", "recall_bold")} [^\n]*outing reached home',
     *_outing_leads('park_recall_play', ['recall_bold'], True),
@@ -1235,10 +1234,10 @@ _smoke('park_recall_play', 2400, [
 next(s for s in S if s.id == 'park_recall_play').smoke.update(verify=_park_recall_verify)
 _smoke('park_slide', 1800, [
     rf'uuid={_uuid_text("park_slide", "slide_bold")} [^\n]*facility session started kind=SLIDE\b',
-    rf'uuid={_uuid_text("park_slide", "slide_bold")} [^\n]*play beat=play face=open_smile line=glow kind=SLIDE\b',
-    rf'uuid={_uuid_text("park_slide", "slide_bold")} [^\n]*play beat=go_again\b',
+    rf'\[choreo\][^\n]*uuid={_uuid_text("park_slide", "slide_bold")} [^\n]* beat=play face=open_smile line=glow kind=SLIDE\b',
+    rf'\[choreo\][^\n]*uuid={_uuid_text("park_slide", "slide_bold")} [^\n]* beat=go_again\b',
     rf'uuid={_uuid_text("park_slide", "slide_bold")} [^\n]*facility session ended kind=SLIDE[^\n]*completed=true[^\n]*rounds=[2-9]\b',
-    rf'uuid={_uuid_text("park_slide", "slide_bold")} [^\n]*play beat=had_enough\b',
+    rf'\[choreo\][^\n]*uuid={_uuid_text("park_slide", "slide_bold")} [^\n]* beat=had_enough\b',
 ], forbid=[
     rf'uuid={_uuid_text("park_slide", "slide_timid")} [^\n]*facility session started kind=SLIDE\b',
     r'facility route stalled', r'\[body\][^\n]*accepted damage cause=fall\b',
@@ -1246,10 +1245,10 @@ _smoke('park_slide', 1800, [
 next(s for s in S if s.id == 'park_slide').smoke.update(verify=_park_slide_verify)
 _smoke('park_tube', 1800, [
     rf'uuid={_uuid_text("park_tube", "tube_timid")} [^\n]*facility session started kind=CERAMIC\b',
-    rf'uuid={_uuid_text("park_tube", "tube_timid")} [^\n]*play beat=play face=happy line=none kind=CERAMIC\b',
-    rf'uuid={_uuid_text("park_tube", "tube_timid")} [^\n]*play beat=go_again\b',
+    rf'\[choreo\][^\n]*uuid={_uuid_text("park_tube", "tube_timid")} [^\n]* beat=play face=happy line=none kind=CERAMIC\b',
+    rf'\[choreo\][^\n]*uuid={_uuid_text("park_tube", "tube_timid")} [^\n]* beat=go_again\b',
     rf'uuid={_uuid_text("park_tube", "tube_timid")} [^\n]*facility session ended kind=CERAMIC[^\n]*completed=true[^\n]*rounds=[2-9]\b',
-    rf'uuid={_uuid_text("park_tube", "tube_timid")} [^\n]*play beat=had_enough\b',
+    rf'\[choreo\][^\n]*uuid={_uuid_text("park_tube", "tube_timid")} [^\n]* beat=had_enough\b',
 ], forbid=[r'facility route stalled', r'\[body\][^\n]*accepted damage cause=fall\b'])
 next(s for s in S if s.id == 'park_tube').smoke.update(verify=_park_tube_verify)
 _smoke('park_rolling_toys', 1400, [
@@ -1266,7 +1265,7 @@ _smoke('park_rolling_toys', 1400, [
 next(s for s in S if s.id == 'park_rolling_toys').smoke.update(verify=_park_rolling_toys_verify)
 _smoke('park_trampoline_contrast', 1800, [
     rf'uuid={_uuid_text("park_trampoline_contrast", "tramp_bold")} [^\n]*facility session started kind=TRAMPOLINE\b',
-    rf'uuid={_uuid_text("park_trampoline_contrast", "tramp_bold")} [^\n]*play beat=peak\b',
+    rf'\[choreo\][^\n]*uuid={_uuid_text("park_trampoline_contrast", "tramp_bold")} [^\n]* beat=peak\b',
     rf'uuid={_uuid_text("park_trampoline_contrast", "tramp_bold")} [^\n]*facility session ended kind=TRAMPOLINE[^\n]*completed=true\b',
     rf'uuid={_uuid_text("park_trampoline_contrast", "tramp_timid")} [^\n]*facility session started kind=TRAMPOLINE\b',
     rf'uuid={_uuid_text("park_trampoline_contrast", "tramp_timid")} [^\n]*facility session ended kind=TRAMPOLINE[^\n]*completed=true\b',
@@ -1306,7 +1305,7 @@ def _picnic_ledger(window):
     if (offer[1] != pickup[1] or not take.start() < offer.start() < pickup.start() < pet_eat.start()
             or owner_eat.start() <= offer.start()):
         return 'picnic half did not move from the original placement into the pet meal'
-    plays = list(re.finditer(rf'uuid={_picnic_pet} [^\n]*play beat=choose_facility\b', window))
+    plays = list(re.finditer(rf'\[choreo\][^\n]*uuid={_picnic_pet} [^\n]* beat=choose_facility\b', window))
     if not plays or plays[0].start() <= pet_eat.start():
         return 'bored picnic pet did not take the picnic before playing'
 

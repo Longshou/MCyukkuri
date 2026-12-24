@@ -89,9 +89,6 @@ public final class WeatherReaction {
     private BlockPos searchTarget;
     /** Random search destinations that failed under their world signature: skipped until facts change or rain ends. */
     private final Map<BlockPos, WorldSignature> failedSearch = new HashMap<>();
-    private String pendingBeat, pendingLine;
-    /** The queued beat found an encounter open and waits for it to end (the encounter's face is cleared then, so the beat shows as declared). */
-    private boolean beatWaits;
     private long searchAfter, shakeAfter, huddleAfter, partnerScanAfter, startled = Long.MIN_VALUE / 2;
     int ticks;
     private boolean spoke, shakeAfterWater;
@@ -139,28 +136,6 @@ public final class WeatherReaction {
             + " searchRadius=" + TravelRange.search(y, 16) + " keepDry=" + keepDry(y)
             + " hungryRain=" + (y.life().nutrition() < 20) + (cover == null ? "" : " cover=" + cover.toShortString())
             + (partner == null ? "" : " partner=#" + partner.getId() + (leads ? " leads" : " holds") + " pressed=" + (pressedAt >= 0)); }
-
-    /** Observes the actual face published by {@code PresentationArbiter} and logs the queued beat with the face shown. */
-    public void observeFace(String shown) {
-        if (pendingBeat == null) return;
-        // While an encounter is open it owns the face: the beat waits and is shown (and logged) once the encounter has ended.
-        if (y.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering()) { beatWaits = true; return; }
-        GameplayLog.event(y, "weather", "beat={} shown={} line={} depth={} preferred={} cover={}",
-                pendingBeat, shown, pendingLine,
-                chosenCover == null ? 0 : chosenCover.depth(),
-                chosenCover == null ? "0.00" : String.format(Locale.ROOT, "%.2f", chosenCover.preferred()),
-                cover == null ? "none" : cover.toShortString());
-        pendingBeat = null;
-    }
-
-    /** A queued beat waits for its face: a new event, so the arbiter does not hold it behind the face before it. */
-    public boolean beatPending() { return pendingBeat != null; }
-
-    private void queueBeat(String beat, String line) {
-        pendingBeat = beat;
-        beatWaits = false;
-        pendingLine = line;
-    }
 
     void scan() {
         sky = Reactions.prey(y) ? Sky.at(y.level(), y.blockPosition()) : Sky.CLEAR;
@@ -257,7 +232,7 @@ public final class WeatherReaction {
             case SHAKE -> {
                 y.cancelReaction();
                 shakeAfterWater = y.waterDistress().closedWithin(200);
-                queueBeat("rain_shake", "none");
+                y.beat("rain_shake", "");
                 GameplayLog.limited(y, "weather", "shake.start", 600, "shaking water off wetness={} after={}", () -> new Object[]{
                         y.life().wetness(), shakeAfterWater ? "water" : y.level().isRaining() ? "rain" : "rain_stopped"});
             }
@@ -276,7 +251,7 @@ public final class WeatherReaction {
                     String runFace = storm ? "surprise" : BanditLook.restCondition(y) != null ? EcologyPresentation.bandHurryFace(y) : RainShelter.face(y);
                     String runLine = stage == Stage.FLOOD ? "afraid" : RainShelter.line();
                     y.showReaction(runFace, runLine, FaceRules.Tier.MEDIUM);
-                    queueBeat("rain_run", runLine);
+                    y.beat("rain_run", runLine);
                 }
             }
         }
@@ -295,7 +270,7 @@ public final class WeatherReaction {
             shelterAttempts = new Attempts();
             failedSearch.clear();
         }
-        stage = Stage.NONE; ticks = 0; cover = null; chosenCover = null; searchLeg = false; searchTarget = null; searchWalk.stop(); pendingBeat = null; beatWaits = false; shakeAfterWater = false;
+        stage = Stage.NONE; ticks = 0; cover = null; chosenCover = null; searchLeg = false; searchTarget = null; searchWalk.stop(); shakeAfterWater = false;
         y.getNavigation().stop();
     }
 
@@ -403,12 +378,12 @@ public final class WeatherReaction {
         long now = level.getGameTime();
         if (y.life().wetness() >= SHAKE_WETNESS && now >= shakeAfter) {
             stage = Stage.SHAKE; ticks = 0;
-            queueBeat("rain_shake", "none");
+            y.beat("rain_shake", "");
             GameplayLog.limited(y, "weather", "shake.arrival", 1200,
                     "shaking the rain off on arrival; wetness={} cover={}", y.life().wetness(), cover);
         } else {
             stage = Stage.WAIT; ticks = 0;
-            queueBeat("rain_settle", "none");
+            y.beat("rain_settle", "");
         }
     }
 
@@ -437,10 +412,7 @@ public final class WeatherReaction {
         boolean raining = level.isRaining();
         // A make-room exchange at the cover (asking, or being asked) is walked by the encounter alone; any other encounter on the way is
         // the encounter's own business and the rain run goes on walking.
-        if (y.getNavigation() instanceof YukkuriGroundNavigation g) {
-            if (g.makingRoom()) { SurfaceApproach.halt(y); return; }
-            if (beatWaits && !g.encountering()) { beatWaits = false; y.cancelReaction(); }
-        }
+        if (y.getNavigation() instanceof YukkuriGroundNavigation g && g.makingRoom()) { SurfaceApproach.halt(y); return; }
         // A thunder clap: it flinches where it is, on the run or pressed under a roof.
         if (startledNow() && stage != Stage.SHAKE) { SurfaceApproach.halt(y); return; }
         // In SEARCH (no chosen target yet), reaching a roof triggers choosing a proper interior cover cell.
@@ -531,7 +503,7 @@ public final class WeatherReaction {
                 if (!raining) {
                     if (life.wetness() >= SHAKE_WETNESS && level.getGameTime() >= shakeAfter) {
                         stage = Stage.SHAKE; ticks = 0;
-                        queueBeat("rain_shake", "none");
+                        y.beat("rain_shake", "");
                     } else end();
                 } else if (ticks >= SETTLE_TICKS) end();
             }
@@ -572,7 +544,7 @@ public final class WeatherReaction {
                         }
                     }
                 }
-                if (!raining) { stage = Stage.SHAKE; ticks = 0; queueBeat("rain_shake", "none"); }
+                if (!raining) { stage = Stage.SHAKE; ticks = 0; y.beat("rain_shake", ""); }
             }
             case SHAKE -> {
                 SurfaceApproach.halt(y);
@@ -584,7 +556,7 @@ public final class WeatherReaction {
                 if (raining && Sky.at(level, y.blockPosition()) == Sky.CLEAR) {
                     outwardYaw = CoverSearch.outwardRainYaw(level, y.blockPosition());
                     stage = Stage.WAIT; ticks = 0; shakeAfterWater = false;
-                    queueBeat("rain_settle", "none");
+                    y.beat("rain_settle", "");
                 } else {
                     end();
                     if (relievedAfterWater) Performances.play(y, "bittersweet.water_relief", Facts.of(""));
@@ -699,7 +671,7 @@ public final class WeatherReaction {
                         partner == null ? null : partner.getUUID(), pressedAt >= 0, ticks);
                 partner = null; pressedAt = -1; huddleAfter = now + HUDDLE_REST;
                 stage = Stage.SHAKE; ticks = 0;
-                queueBeat("rain_shake", "none");
+                y.beat("rain_shake", "");
             } else end();
             return;
         }

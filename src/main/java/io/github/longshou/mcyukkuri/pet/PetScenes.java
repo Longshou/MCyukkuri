@@ -175,7 +175,7 @@ public final class PetScenes {
         // interrupt lingering ambient chatter (e.g. plaza boast/humble) and hold at MEDIUM like the other owner-facing answers.
         y.interruptSpeech();
         act(y, "startle", "surprise", "", 14, actor, FaceRules.Tier.MEDIUM);
-        y.pet().expectBeat("confiscate_cause", "none", style);
+        y.beat("confiscate_cause", "", "style=" + style);
         final String finalStyle = style;
         final String fReactAction = reactAction, fReactFace = reactFace, fReactLine = reactLine, fReactStyle = reactStyle;
         final String fEndAction = endAction, fEndFace = endFace, fEndLine = endLine;
@@ -186,7 +186,7 @@ public final class PetScenes {
             if (finalStyle.equals("stray_run"))
                 y.mind().feeling().begin(EmotionCourse.Kind.GRIEF, .5f, actor == null ? null : actor.getUUID(), y.blockPosition());
             act(y, fReactAction, fReactFace, fReactLine, 45, actor, FaceRules.Tier.MEDIUM, fReactStyle);
-            y.pet().expectBeat("confiscate_react", fReactLine, finalStyle);
+            y.beat("confiscate_react", fReactLine, "style=" + finalStyle);
         });
         // Beat 3 (Ending): sulk / droop / cower, or turn round and walk/run away for a stray.
         // Wait for Beat 2's reaction line (possibly deferred by SpeechTurn) to finish so rule 4 never drops the closing face. A silent
@@ -197,7 +197,7 @@ public final class PetScenes {
             if (!expired && (y.hasDelayedLine() || (fEndLine.isEmpty() ? y.speechEnd() > y.level().getGameTime() : !y.quiet())))
                 return false;
             act(y, fEndAction, fEndFace, fEndLine, 40, fStepAway ? null : actor, FaceRules.Tier.MEDIUM);
-            y.pet().expectBeat("confiscate_end", fEndLine, finalStyle);
+            y.beat("confiscate_end", fEndLine, "style=" + finalStyle);
             if (fStepAway && actor != null && actor.isAlive() && y.distanceToSqr(actor) <= 144) {
                 Vec3 away = y.position().subtract(actor.position()).multiply(1, 0, 1);
                 away = away.lengthSqr() < .01 ? new Vec3(1, 0, 0) : away.normalize();

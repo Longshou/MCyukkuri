@@ -69,7 +69,7 @@ def _verify_rain_shelter(window, trace):
         end_cells[name] = (int(m_end.group(2)), int(m_end.group(4)))
         if not (-326 <= end_cells[name][0] <= -318 and 296 <= end_cells[name][1] <= 304):
             return f'{name} ended outside the stone roof at {end_cells[name]}'
-        if not re.search(rf'\[weather\][^\n]* uuid={u} t=\d+[^\n]*beat=\S+ shown=\S+ line=\S+', window):
+        if not re.search(rf'\[choreo\][^\n]* uuid={u} t=\d+[^\n]*beat=rain_\w+ face=\S+ line=\S+', window):
             return f'{name} logged no weather beat'
     if not (preferreds['a'] > preferreds['b'] > preferreds['c']):
         return f'preferred depth not ordered by boldness: {preferreds}'
@@ -142,7 +142,7 @@ add('rain_shelter_full', 'weather', '满顶躲雨：先到者往里让位，无�
     reads=[('读让位与避雨状态', 'yukkuri status @e[tag=scn,distance=..32] raw')],
     smoke=dict(ticks=700,
                expect=[r'\[move\][^\n]* encounter begin [^\n]*reason=make_room\b',
-                       r'\[move\][^\n]* encounter face [^\n]*reason=make_room\b',
+                       r'\[choreo\][^\n]* beat=\w+ face=\S+ line=\S+ reason=make_room\b',
                        r'\[move\][^\n]* encounter end [^\n]*result=passed cause=room_made\b'],
                forbid=[r'\[body\][^\n]* invariant\b']))
 
@@ -151,7 +151,7 @@ def _verify_rain_shelter_full(window, trace):
     front = _uuid_text('rain_shelter_full', 'front')
     second = _uuid_text('rain_shelter_full', 'second')
     third = _uuid_text('rain_shelter_full', 'third')
-    if not re.search(rf'\[move\][^\n]* uuid={front} [^\n]*encounter face [^\n]*shown=\S+ [^\n]*reason=make_room\b', window):
+    if not re.search(rf'\[choreo\][^\n]* uuid={front} [^\n]* beat=\w+ face=\S+ line=\S+ reason=make_room\b', window):
         return f'front ({front}) never logged make_room encounter face'
     # Who ends where: the first body went deeper into the back cell, the arrival took the cell it left, the third found no room and sheltered on the backup roof.
     ends = {}
@@ -160,7 +160,7 @@ def _verify_rain_shelter_full(window, trace):
         if not m_end:
             return f'{name} ({u}) never ended its shelter response under cover'
         ends[name] = (int(m_end.group(1)), int(m_end.group(3)))
-        if not re.search(rf'\[weather\][^\n]* uuid={u} t=\d+[^\n]*beat=\S+ shown=\S+ line=\S+', window):
+        if not re.search(rf'\[choreo\][^\n]* uuid={u} t=\d+[^\n]*beat=rain_\w+ face=\S+ line=\S+', window):
             return f'{name} logged no weather beat'
     if ends['front'] != (-275, 294) or ends['second'] != (-274, 294):
         return f'make_room did not give the arrival the freed cell: ends={ends} (want front=(-275, 294) second=(-274, 294))'
@@ -192,7 +192,7 @@ add('rain_shelter_family', 'weather', '下雨带赤油去石顶下躲雨', '下�
                        r'\[family\][^\n]*carry pickup hold=mouth purpose=PROTECT\b',
                        r'\[family\][^\n]*carry set down started reason=reached_cover\b'],
                forbid=[r'\[family\][^\n]*carry flight leaves\b',
-                       r'\[family\][^\n]*beat=abandon_look\b',
+                       r'\[choreo\][^\n]* beat=abandon_look\b',
                        r'protect_child_worry|protect_child_flee']))
 
 # No roof in reach: two dry ones search while running; two already near-soaked ones (wetness 97 and 98.5, +3 a second in rain)

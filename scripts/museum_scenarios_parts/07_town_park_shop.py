@@ -1296,7 +1296,7 @@ def _rule_beats(log, rule, change, expected=None, witness_expected=None):
         for uuid_, beat, face, line, _ in witnesses:
             if line != '-' and not any(u == uuid_ and b == beat and said == 'true' for u, b, _, said in w_spoken):
                 return f'witness beat {beat} of {uuid_} was never spoken: {w_spoken}'
-    seen = re.findall(r'\[badge\][^\n]* beat=rule_(\w+) face=(\S+)', log)
+    seen = re.findall(r'\[choreo\][^\n]* beat=rule_(\w+) face=(\S+)', log)
     if expected is not None:
         answer_seen = sorted(name for name, _ in seen if not name.startswith('witness_'))
         if answer_seen != got:

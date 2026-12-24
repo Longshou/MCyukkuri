@@ -424,7 +424,7 @@ public final class DailyLife {
         if (kind == Kind.NUZZLE && !welcome) entity.speak("want_nuzzle");
         if (kind == Kind.NUZZLE && companion instanceof PlacedDollEntity) {
             Performances.play(entity, "joy.invite_play", Facts.of(""));
-            entity.keepsake().emitExternalBeat("ask", "want_nuzzle", "ground", false, "");
+            entity.keepsake().beat("ask", "want_nuzzle", "ground", "");
         }
         if (kind == Kind.NUZZLE) entity.life().personality().decided("seek_companion");
         GameplayLog.limited(entity,"daily","started."+kind,1200,
@@ -1022,7 +1022,7 @@ public final class DailyLife {
                 leader.speak(current.kind == Kind.NUZZLE ? "nuzzle" : current.kind == Kind.SING ? "song" : "exercise");
             if (current.kind == Kind.NUZZLE && current.companion instanceof PlacedDollEntity) {
                 Performances.play(leader, "joy.quiet_sit", Facts.of(""));
-                leader.keepsake().emitExternalBeat("rub", "nuzzle", "ground", false, "");
+                leader.keepsake().beat("rub", "nuzzle", "ground", "");
             }
             if (current.rule != null && (current.kind == Kind.SING || current.kind == Kind.DANCE)
                     && leader.life().personality().intelligence() >= 50
@@ -1056,7 +1056,7 @@ public final class DailyLife {
         if (current.kind == Kind.DANCE) current.show.finished();
         else complete(current.leader, current.kind, dollCompanion ? 15 : 35);
         if (dollCompanion) {
-            current.leader.keepsake().emitExternalBeat("done", "nuzzle_done", "ground", false,
+            current.leader.keepsake().beat("done", "nuzzle_done", "ground",
                     "comfort=" + affectionBefore + "->" + current.leader.dailyLife().affection);
         }
         if (current.kind == Kind.NUZZLE && current.companion instanceof Player player)

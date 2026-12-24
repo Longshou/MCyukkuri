@@ -412,7 +412,7 @@ public final class Conscience {
             logShown.accept(false, waited);
             return true;
         }
-        pet.pet().expectBeat("rule_" + beat.name(), beat.event(), beat.name());
+        pet.beat("rule_" + beat.name(), beat.event());
         return true;
     }
 
@@ -1020,7 +1020,7 @@ public final class Conscience {
                         reply.name(), line, said.tick() < 0 ? "none" : said.tick(), said.holdEnd(), said.spoken()));
         if (!shown && !expired) return false;
         GameplayLog.event(pet, "interrogation", "answer latency={} beat={} shown={}", now() - askedAt, reply.name(), shown);
-        if (shown) pet.pet().expectBeat("question_" + reply.name(), reply.event(), reply.name());
+        if (shown) pet.beat("question_" + reply.name(), reply.event());
         GameplayLog.event(pet, "rules", "question answer beat={} face={} line={} shown={} waited={} owner={}",
                 reply.name(), reply.face(), reply.event(), shown, waited, owner.getUUID());
         return true;

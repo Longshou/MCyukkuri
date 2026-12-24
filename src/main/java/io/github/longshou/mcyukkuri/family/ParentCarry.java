@@ -178,8 +178,6 @@ public final class ParentCarry {
     private static final double REFUGE_REACH = 16, REFUGE_ARRIVED = .3;
     /** On open ground she runs on with the young while she still senses the danger at a stand, at most this many legs more (4 x 16 blocks). */
     private static final int MAX_OPEN_LEGS = 3;
-    /** A flight beat waits at most this long for a min-hold bridge face to finish before its shown face is logged. */
-    private static final int BEAT_WAIT = 60;
     /** How long she lies low with the young while the danger is still in her senses before she stirs and chooses again: the patience of a steady body, {@code HIDE_BASE + HIDE_PER_CONTROL * selfControl} ticks (200 to 600). */
     private static final int HIDE_BASE = 200, HIDE_PER_CONTROL = 4;
     /** The young she lies low with: those within this of her (the set-down puts them beside her). */
@@ -286,9 +284,6 @@ public final class ParentCarry {
     /** The one decision per danger: whom it was about and when (the choice is not asked again for the same danger until a strike). */
     private UUID decidedFor;
     private long decidedAt = Long.MIN_VALUE / 2;
-    /** The last shown beat waiting for the face the presentation arbiter publishes (log only). */
-    private String beatName, beatLine;
-    private long beatAt;
     private Release settingDown;
     /** The last set-down of one of her children that failed, whoever ran it; an ended intent's handoff inherits it. */
     private Release failedRelease;
@@ -1934,7 +1929,7 @@ public final class ParentCarry {
         // not log a beat that never reaches the screen, so the beat is only noted when the performance actually shows it.
         var call = Facts.of(line).band(calls ? "calling" : "silent");
         if (Performances.play(carrier, "sad.leave_child_call", call))
-            { beatName = "abandon_look"; beatLine = line; beatAt = carrier.level().getGameTime(); }
+            carrier.beat("abandon_look", line);
         GameplayLog.event(carrier, "family", "carry flight leaves child={} left={} aboard={} attachment={} hold={} line={}",
                 left.getUUID(), walkers.size(), ours().size(), attachment, hesitation, line);
         if (hesitation == 0) { closeGather(); return false; }
@@ -2275,14 +2270,6 @@ public final class ParentCarry {
         carrier.status().reactions().threat().resume();
     }
 
-    /** Presentation hook: logs the face actually shown for the last flight beat once any transition rule standing in for it has finished. */
-    public void observeFace(String shown, boolean bridging) {
-        if (beatName == null) return;
-        if (bridging && carrier.level().getGameTime() - beatAt < BEAT_WAIT) return;
-        GameplayLog.event(carrier, "family", "beat={} face={} line={}", beatName, shown, beatLine);
-        beatName = null;
-    }
-
     /** The danger is upon her: within {@link #IMMEDIATE_DANGER}, and not a hunter she sees asleep (a dozing one is near, not upon her). */
     private boolean tooClose(Fix threat) {
         return threat != null && carrier.position().distanceToSqr(threat.at()) < IMMEDIATE_DANGER * IMMEDIATE_DANGER && !seenAsleep(threat);
@@ -2404,7 +2391,7 @@ public final class ParentCarry {
                 : Facts.of("").band(strained ? (fleeing ? "strained_flee" : "strained") : (fleeing ? "flee" : "calm"));
         boolean shown = !strained && !fleeing ? Performances.play(carrier, "joy.parent_lift", pickup)
                 : Performances.play(carrier, "sad.pickup_under_load", pickup);
-        if (fleeing && shown) { beatName = "pickup"; beatLine = "none"; beatAt = carrier.level().getGameTime(); }
+        if (fleeing && shown) carrier.beat("pickup", "");
         if (child.getUUID().equals(flightTarget)) { flightTarget = null; reachFacing = false; }
         if (strained) GameplayLog.event(carrier, "family", "carry strain hold={} child={} load={}", hold.key(),
                 child.getUUID(), load(carrier, child, hold, true));

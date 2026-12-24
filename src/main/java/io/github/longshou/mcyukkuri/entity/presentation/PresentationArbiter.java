@@ -89,7 +89,7 @@ public final class PresentationArbiter {
     private boolean travelling;
 
     /** A performed beat awaiting the next settled face, so its log line carries the face that was really shown. */
-    private record Beat(String name, String line, long at) {}
+    private record Beat(String name, String line, String detail, long at) {}
     private final java.util.ArrayDeque<Beat> noted = new java.util.ArrayDeque<>();
 
     public PresentationArbiter(PresentationAccess state) { this.state = state; }
@@ -139,10 +139,14 @@ public final class PresentationArbiter {
 
     private boolean struckNow() { return state.owner().level().getGameTime() < struckUntil; }
 
-    /** Records one beat of a performance (its line event): a new event, logged with the face shown once that face has settled. */
-    public void note(String name, String line) {
-        if (noted.size() < 8) noted.add(new Beat(name, line.isEmpty() ? "none" : line, state.owner().level().getGameTime()));
+    /** Records one beat of a performance (its line event, and {@code detail} for the log): a new event, logged with the face shown once that
+     *  face has settled. */
+    public void note(String name, String line, String detail) {
+        if (noted.size() < 8) noted.add(new Beat(name, line.isEmpty() ? "none" : line, detail, state.owner().level().getGameTime()));
     }
+
+    /** Whether a beat still waits for its face to settle. */
+    public boolean beatPending() { return !noted.isEmpty(); }
 
     /**
      * The last beat of a stiff body that leaves the world this tick (a shell shattered, a lift into the basket): no later frame would log it,
@@ -220,20 +224,14 @@ public final class PresentationArbiter {
         fit(e, shown);
         if (TraceRecorder.mode() != TraceRecorder.Mode.OFF) traceWhy(e, want, shown);
         e.predator().observeFace(shown);
-        e.playLife().observeFace(shown, bridging);
-        e.keepsake().observeFace(shown, bridging);
         e.life().observeUrge(shown);
-        e.status().reactions().weather().observeFace(shown);
         e.status().sneeze().observeFace(shown);
         e.waterDistress().observePresentation(e.getAnimationId(), e.getAnimationStartTick(), shown);
         e.offering().observePresentation(e.getAnimationId(), shown);
-        if (e.getNavigation() instanceof YukkuriGroundNavigation nav) nav.observeFace(shown);
         for (var beat = noted.peek(); beat != null && (!bridging || now - beat.at() >= BEAT_WAIT); beat = noted.peek()) {
             noted.poll();
-            GameplayLog.event(e, "choreo", "beat={} face={} line={}", beat.name(), shown, beat.line());
+            GameplayLog.event(e, "choreo", "beat={} face={} line={} {}", beat.name(), shown, beat.line(), beat.detail());
         }
-        e.family().carry().observeFace(shown, bridging);
-        e.pet().observeFace(shown);
         e.mind().feeling().observeActivity(id.equals(EMOTION_GOAL) ? e.getBehaviorId() : null);
         String behavior = e.family().laboring() || e.getBehaviorId().equals(Behaviors.POSTPARTUM) ? e.getBehaviorId() : null;
         if (behavior != null && (!behavior.equals(lastBirthBehavior) || !clip.equals(lastBirthClip)))
@@ -282,10 +280,9 @@ public final class PresentationArbiter {
         // The face of a row or reaction (or the hold it leaves) was admitted before it started: it plays as authored.
         boolean beat = whyKind.equals("row") || whyKind.equals("reaction") || whyKind.equals("linger");
         // A new background event is a new beat (FACE-MOTION rule 2), so the longer hold of the face before it does not apply: a beat
-        // waiting for its face (a performance's, a keepsake's, the weather's, an encounter's), a moment's own authored face on its new
-        // clip (the dance's smile, not an idle loop resumed), a work clip's start, a fighter's answer.
-        boolean fresh = answering || !noted.isEmpty() || e.keepsake().beatPending() || e.status().reactions().weather().beatPending()
-                || e.getNavigation() instanceof YukkuriGroundNavigation nav && nav.beatPending()
+        // waiting for its face, a moment's own authored face on its new clip (the dance's smile, not an idle loop resumed), a work
+        // clip's start, a fighter's answer.
+        boolean fresh = answering || beatPending()
                 || momentFresh && want.equals(momentFace)
                 || workStart;
         // A clip's or a moment row's authored face timeline is judged at its opening only; once its face shows it plays as authored.

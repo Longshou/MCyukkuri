@@ -632,10 +632,9 @@ final class LifeMeal {
         int hold = Math.max(10, Math.round(full * (0.45f + 0.55f * (o.personality().selfControl() / 100f))));
         dollOfferTicks = hold;
         dollOfferTarget = doll;
-        var offer = Facts.of("");
-        Performances.play(donor, "joy.offer_bite", offer);
-        donor.keepsake().emitExternalBeat("offer", "share", "mouth", true,
-                "hold=" + hold + " food=" + mouth().getCount());
+        Performances.play(donor, "joy.offer_bite", Facts.of(""));
+        donor.speakCue("share");
+        donor.keepsake().beat("offer", "share", "mouth", "hold=" + hold + " food=" + mouth().getCount());
     }
 
     void tryShare() {
@@ -691,8 +690,7 @@ final class LifeMeal {
                     dollOfferTicks = 0;
                     dollOfferTarget = null;
                     Performances.play(o.entity(), "joy.meal_content", Facts.of(""));
-                    o.entity().keepsake().emitExternalBeat("eat_on", "none", "mouth", false,
-                            "food=" + mouth().getCount());
+                    o.entity().keepsake().beat("eat_on", "", "mouth", "food=" + mouth().getCount());
                 }
                 return true;
             }

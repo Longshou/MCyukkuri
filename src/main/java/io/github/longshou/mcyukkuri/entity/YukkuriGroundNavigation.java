@@ -710,12 +710,6 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** True while an encounter is open on this body: it owns the face (a beat of its own shows) until it ends. */
     public boolean encountering() { return encounter != null; }
 
-    /** Forwards the arbiter's actual published face so an active encounter logs the face its beat showed. */
-    public void observeFace(String shown) { if (encounter != null) encounter.observeFace((YukkuriEntity) mob, shown); }
-
-    /** An encounter beat of this body waits for its face, so the arbiter shows a new beat's face at once. */
-    public boolean beatPending() { return encounter != null && encounter.beatPending((YukkuriEntity) mob); }
-
     /** Where the walk in hand goes (the surface approach's goal, else the route's target), or null when it goes nowhere. */
     Vec3 errand() { return aimed != null ? goal(aimed) : walkingTarget == null ? null : Vec3.atBottomCenterOf(walkingTarget); }
 
