@@ -188,11 +188,16 @@ final class Ashore implements Intent {
     @Override public Commitment commitment() {
         if (reclaim() || purpose == Purpose.CALL) return Commitment.SOFT;
         var hat = AquaticLife.hat(owner);
-        // Only the bounded landing transition (unseated on the hull, or releasing a carried/head rider once ashore) is HARD.
+        // Only the bounded landing transition (unseated on the hull, or once ashore releasing a carried/head rider and the care beat) is HARD.
         if (hat != null && AquaticLife.aboard(owner, hat) && !hat.settled(owner)
-                || AquaticLife.ashore(owner) && (AquaticLife.carried(owner) != null || !owner.getPassengers().isEmpty()))
+                || AquaticLife.ashore(owner) && (AquaticLife.carried(owner) != null || !owner.getPassengers().isEmpty() || careDue(hat)))
             return Commitment.HARD;
         return Commitment.SOFT;
+    }
+
+    /** Ashore, and all are off the hull: the care beat ({@link #careBeat}) comes before the food she lands for, and she weighs her hunger in it herself. */
+    private boolean careDue(PlacedHatEntity hat) {
+        return !careDone && hat != null && !hat.upsideDown() && !youngAboard(hat);
     }
 
     @Override public boolean satisfied() {
