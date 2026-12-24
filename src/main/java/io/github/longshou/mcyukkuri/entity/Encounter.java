@@ -420,6 +420,8 @@ public final class Encounter {
             // distress keeps its own face through the pass, spoken or silent.
             String style = yielder.speechStyle();
             String yielderFace = style.equals("timid") ? "confused_small" : style.equals("proud") ? "smug" : "neutral";
+            // A parent and its young let each other by without a word: these lines are manners among others.
+            if (yielder.family().caresFor(keeper) || keeper.family().caresFor(yielder)) return;
             if (comfortable(yielder) && Senses.sees(yielder, keeper))
                 beat(yielder, yielderNav, "yielder", "yield_notice", yielderFace, "yield_way", FaceRules.Tier.MEDIUM, style);
             if (keeper.life().personality().boldness() >= 60 && comfortable(keeper) && Senses.sees(keeper, yielder)) {

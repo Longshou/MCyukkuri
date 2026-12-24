@@ -1,10 +1,12 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Leash;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
@@ -375,12 +377,18 @@ final class FamilyTether {
         }
         if (now >= nextLine && e.quiet() && !e.status().reactions().threat().aware()) {
             nextLine = now + LINE + e.getRandom().nextInt(LINE);
-            e.speakResolved("caregiver", spoken -> {
+            e.speakResolved(calls(), spoken -> {
                 if (!spoken) return;
                 o.call().deliverReply(null, Cue.TETHER_CALL);
                 GameplayLog.limited(e, "family", "tether.line", 600, "tether young calls at the edge distance={}", round(away));
             });
         }
+    }
+
+    /** What it calls from too far off: the name of the parent it belongs to, whoever else it waits for by the general word. */
+    private String calls() {
+        var kin = anchorActor == null ? null : SpeciesLife.kinAddress(entity(), anchorActor);
+        return kin == null ? "caregiver" : SpeechAddress.kin(kin);
     }
 
     /** Waiting at the spot: it looks back toward where she went now and then; past its patience, holding the spot, it calls for her. */
@@ -396,7 +404,7 @@ final class FamilyTether {
             e.getLookControl().setLookAt(wait.parentAt);
             var spot = wait.spot;
             long elapsed = sinceSeen();
-            e.speakResolved("caregiver", spoken -> {
+            e.speakResolved(calls(), spoken -> {
                 if (!spoken) return;
                 o.call().deliverReply(null, Cue.FAMILY_CALL);
                 GameplayLog.limited(e, "family", "tether.wait.call", 600, "child holding its spot calls for her spot={} since_seen={}", spot, elapsed);

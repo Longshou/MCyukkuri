@@ -566,6 +566,9 @@ public final class EmotionCourse {
     /** A keepsake or treasure taken from it: getting it back resolves the course. */
     public boolean robbed(UUID by, float power) { return wronged(by, power, entity.blockPosition(), EmotionEvent.TREASURE_STOLEN); }
 
+    /** Anger at a thief it stands up to: {@link #resolve} ends it once the thief is gone and something is left of its own. */
+    public boolean standsUpTo(UUID thief, BlockPos at) { return start(Kind.RAGE, .5f, thief, at, EmotionEvent.TREASURE_STOLEN); }
+
     public boolean wronged(UUID by, float power, BlockPos at) { return wronged(by, power, at, null); }
 
     /** {@code source}: the event whose cause the wrong is, so getting that thing back can {@link #resolve} it. */

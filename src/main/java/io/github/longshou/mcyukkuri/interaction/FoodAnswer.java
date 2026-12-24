@@ -8,8 +8,7 @@ import io.github.longshou.mcyukkuri.social.Temperament;
  * to that person and by its own character, the strongest of its leanings first.
  */
 public enum FoodAnswer {
-    /** Any line of a stuffed mouth comes out as a mumble. */
-    MUFFLED("food_later"),
+    MUFFLED("mouth_muffle"),
     SMELLS_BAD("food_smells_bad"),
     LISTLESS(""),
     LATER("food_later"),

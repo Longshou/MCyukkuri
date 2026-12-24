@@ -1,6 +1,49 @@
 {
   "format": 1,
   "moments": {
+    "anger_mood_flick_angry_medium": {
+      "name": ["甩发数落", "甩着头怒声数落，久久不收"],
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "mood_flick",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "angry"]]
+        }
+      ]
+    },
+    "sad_beg_teary_medium": {
+      "name": ["仰头苦求", "仰头苦苦恳求，眼里含着泪"],
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "steps": [
+        {
+          "clip": "beg",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary"]]
+        }
+      ]
+    },
+    "fear_press_hide_face_afraid_medium": {
+      "name": ["捂脸呜咽", "吓得把脸压进身体里，缩着呜咽"],
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"boldness": -1},
+      "steps": [
+        {
+          "clip": "hide_face",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "afraid"]],
+          "emote": "sweat"
+        }
+      ]
+    },
     "anger_stamp_angry_medium": {
       "name": ["跺脚逼近", "跺着脚怒视对方，催它走开"],
       "loop": false,
@@ -10774,11 +10817,12 @@
     "fear.pile_call_others": {"name": ["惊吓：求大家来守粮", "自己拦不住，发着抖喊家人同伴"], "family": "fear", "cause": "theft", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_medium"}]},
     "anger.pile_shout": {"name": ["生气：喝止取粮者", "站稳了怒视取粮者，大声喝止"], "family": "anger", "cause": "theft", "tag": "indignant", "intensity": 3, "rows": [{"row": "anger_stand_ground_angry_medium"}]},
     "anger.pile_press": {"name": ["生气：跺脚赶人", "噗咕之后对方还不走，跺着脚催它离开"], "family": "anger", "cause": "theft", "tag": "indignant", "intensity": 3, "rows": [{"row": "anger_stamp_angry_medium"}]},
-    "anger.pile_scold_away": {"name": ["生气：冲着背影骂", "取粮者走开后仍冲着它的背影数落"], "family": "anger", "cause": "theft", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_mood_flick_angry_short_t50"}]},
+    "anger.pile_watch": {"name": ["生气：盯着取粮者", "把取粮者赶开后仍站着不动，瞪着它看"], "family": "anger", "cause": "theft", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_stand_ground_stare_medium"}]},
+    "anger.pile_scold_away": {"name": ["生气：冲着背影骂", "取粮者走开后仍冲着它的背影数落"], "family": "anger", "cause": "theft", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_mood_flick_angry_medium"}]},
     "joy.pile_look_after": {"name": ["喜悦：清点粮堆", "赶走取粮者后左右看一遍粮堆，放了心"], "family": "joy", "cause": "achievement", "tag": "content", "intensity": 1, "rows": [{"row": "joy_look_around_closed_smile_medium"}]},
     "fear.pile_waver": {"name": ["惊吓：望着粮堆进退不得", "胆小的发着抖，看看粮堆又看看取粮者"], "family": "fear", "cause": "theft", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_medium"}]},
-    "sad.pile_plead": {"name": ["悲伤：求对方留一点粮", "仰着头含泪恳求取粮者"], "family": "sad", "cause": "theft", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_beg_teary_short_t60"}]},
-    "fear.pile_whimper": {"name": ["惊吓：缩着头呜咽", "不敢上前，把脸埋低了呜咽"], "family": "fear", "cause": "theft", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_press_hide_face_afraid_short"}]},
+    "sad.pile_plead": {"name": ["悲伤：求对方留一点粮", "仰着头含泪恳求取粮者"], "family": "sad", "cause": "theft", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_beg_teary_medium"}]},
+    "fear.pile_whimper": {"name": ["惊吓：缩着头呜咽", "不敢上前，把脸埋低了呜咽"], "family": "fear", "cause": "theft", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_press_hide_face_afraid_medium"}]},
     "sad.pile_mourn": {"name": ["悲伤：对着少了的粮垂头", "取粮者走后回到粮堆前，含泪垂下头"], "family": "sad", "cause": "theft", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_droop_teary_long"}]},
     "anger.pile_friend_took": {"name": ["生气：朋友没说一声就拿", "好朋友没打招呼就取粮，撇着嘴抱怨一句"], "family": "anger", "cause": "theft", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_mood_flick_hmph_medium_t40"}]},
     "fear.child_spotted": {"name": ["惊吓：望见走失的孩子", "寻子途中忽然望见孩子，一愣之后跑过去"], "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "fear_startle_surprise_short"}]},

@@ -1850,7 +1850,8 @@ next(s for s in S if s.id == 'aftermath_depletion').smoke['gating_checks'] = ('E
 _smoke('growth', 200, [r'\[growth\][^\n]* stage=BABY -> JUVENILE', r'\[growth\][^\n]* age boundary [^\n]*subadult=true',
                        r'\[growth\][^\n]* stage=JUVENILE -> ADULT', r'\[growth\][^\n]* age boundary [^\n]*elder=true',
                        r'\[growth\][^\n]* lifespan reached'])
-_smoke('family_search', 7200, [r'\[family\][^\n]* child search reunited', r'\[family\][^\n]* child call started '])
+_smoke('family_search', 7200, [r'\[family\][^\n]* child search reunited', r'\[family\][^\n]* child call started ',
+                               r'\[kin\][^\n]* embrace child=', r'\[kin\][^\n]* home together '])
 next(s for s in S if s.id == 'family_search').smoke['verify'] = _family_call_verify
 _smoke('family_search_glass', 2400, [r'\[family\][^\n]* glass vigil started ', r'\[family\][^\n]* glass farewell ',
                                      r'\[family\][^\n]* parent dismissed '])

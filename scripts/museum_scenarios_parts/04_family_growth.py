@@ -340,8 +340,10 @@ def _family_call_verify(log):
         return 'north pair never reunited'
     search = log[:end.end()]
     start = (parent, rf'child call started child={child_id} .*lastKnown={seen} ')
-    if re.search(rf'uuid={child_id}[^\n]* call received parent={mother_id} kind=SEARCH ', search):
+    if re.search(rf'uuid={child_id}[^\n]* child heard parent call parent={mother_id} [^\n]*beckon=false', search):
         steps = [start, (child, rf'child heard parent call parent={mother_id} .*beckon=false')]
+    elif re.search(rf'uuid={mother_id}[^\n]* missing child spotted child={child_id} ', search):
+        steps = [start, (parent, rf'missing child spotted child={child_id} ')]
     else:
         steps = [(child, rf'call unheard parent={mother_id} kind=SEARCH '), start,
                  (parent, rf'child call unanswered child={child_id} round=1/'),
@@ -397,18 +399,22 @@ def _family_pane_verify(log):
 
 
 add('family_search', 'family', '走散亲子：绕墙重逢', '走散亲子：绕墙重逢',
-    '左边的亲油找不到孩子了：孩子就在石墙右边的夹道里，隔着墙互相看不见。亲油朝最后看见它的地方找，喊一声停下来听，越找越急；绕过墙头望见孩子，两边都跑过去抱在一起。',
-    '约 10 秒开始呼唤，半分钟左右重逢', [
-        yk('reimu', -15, -4, 'search_parent', uuid=_fs['parent'], label='寻子亲油·友善95', friendliness=95, lead=True,
+    '左边的亲油在窝边找不到孩子了：孩子在石墙右边的夹道深处，隔着墙互相看不见。亲油朝最后看见它的地方找，喊一声停下来听，越找越急；拐进夹道再喊，孩子听见了答应，两边都跑过去抱在一起，然后一同回窝。',
+    '约 10 秒开始呼唤，一分钟左右重逢', [
+        *shed(-15, -4),
+        yk('reimu', -15, -2, 'search_parent', uuid=_fs['parent'], label='寻子亲油·友善95', friendliness=95, lead=True,
            extra=_fs_sighting, **pair_ready()),
-        yk('reimu', 4, -5, 'search_child', uuid=_fs['child'], stage='child', label='走散子油', boldness=40,
+        yk('reimu', 3, -4, 'search_child', uuid=_fs['child'], stage='child', label='走散子油', boldness=40,
            kin=f'Mother:{uuid_nbt(_fs["parent"])}', **pair_ready()),
+        # From where she last saw it the child is round one more corner: she calls into the lane and it answers from behind there.
+        box(1, 0, 2, 4, 1, 2, 'minecraft:stone_bricks'),
         # Open only at the south end of the west wall, out of view from where the mother calls: a child that strays out meets her
         # on the way. The fence cannot be hopped (a low wall is a step up onto the high one).
         box(0, 0, -12, 0, 1, 8, 'minecraft:stone_bricks'),
         box(1, 0, -12, 6, 1, -12, 'minecraft:stone_bricks'),
         box(6, 0, -11, 6, 1, 11, 'minecraft:stone_bricks'),
         box(0, 0, 12, 6, 0, 12, 'minecraft:oak_fence')],
+    at_spawn=[home('search_parent', -15, -4), home('search_child', -15, -4)],
     env=DAY, spot='hurt_kin', vantage=(1, 16, 180, 12),   # from the lane's open end: the mother, the child and where they meet
     # The calls: once following the warm parent (in front of her face while she calls), once following the north child.
     capture=dict(shots=(1, 40, 600), sequences=((100, 340, 3),), observe=False,

@@ -256,8 +256,8 @@ def _driven_out_order(window, after, scene, parent, verdict, branch, owner, chil
         return f'{parent}: the driven child was regathered after the order'
     if re.search(r'\[family\][^\n]*uuid=' + child + r'[^\n]*(?:child separation lost=(?:true|false)|missing kin call)', later):
         return f'{parent}: the driven child called for or looked for the parent that drove it out'
-    if re.search(r'\[speech\][^\n]*uuid=' + child + r'[^\n]* line event=(?:lost_parent|caregiver|wait_family)\b', later):
-        return f'{parent}: the driven child spoke a parent-seeking line (lost_parent/caregiver/wait_family) after the order'
+    if re.search(r'\[speech\][^\n]*uuid=' + child + r'[^\n]* line event=(?:lost_parent|caregiver|wait_family|child_answer_\w+|child_sees_parent)\b', later):
+        return f'{parent}: the driven child spoke a parent-seeking line after the order'
     # stat branch & rebuff proof
     if branch == 'plead':
         if not re.search(r'\[choreo\][^\n]*uuid=' + child + r'[^\n]* beat=shock face=surprise line=sever_shock', later):
@@ -960,7 +960,9 @@ pond('cargo', '帽里存粮取食，空帽打下', '帽里存粮取食，空帽�
                 + [command for tick, name, target in (
                     (40, 'a', sel('a')), (52, 'a', sel('a')), (100, 'full', sel('full')), (230, 'full', sel('full')), (360, 'full', sel('full')),
                     (480, 'full', '@e[type=mcyukkuri:placed_hat,sort=nearest,limit=1]'), (900, 'a', '@e[type=mcyukkuri:placed_hat,sort=nearest,limit=1]'))
-                    for command in ((tick, f'execute at {sel(name)} positioned ~ ~.4 ~1.6 run yukkuri scenario tool_operator move'),
+                    # With the eyes level with the brim the look meets the hat, from above it the one that sits in it.
+                    for command in ((tick, f'execute at {sel(name)} ' + (f'at {target} positioned ~ ~-1.6' if 'placed_hat' in target else 'positioned ~ ~.4')
+                                     + ' ~1.6 run yukkuri scenario tool_operator move'),
                                     (tick + 1, f'execute at {sel(name)} run yukkuri scenario shop_stock_click {target}'))]
                 + [(1150, 'yukkuri scenario tool_operator leave')],
                 expect=[r'\[interaction\][^\n]* food offered; [^\n]*meal_started=true ',

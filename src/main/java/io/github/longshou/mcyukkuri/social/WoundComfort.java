@@ -99,8 +99,8 @@ public final class WoundComfort implements CareGoal.Work {
     private static final int HELD_TICKS = 80;
     /** In a reunion the parent's second word (a scolding or a comfort) comes this long after the first cry, and a scolding face stays so long. */
     private static final int WORD_TICKS = 50, SCOLD_TICKS = 50;
-    /** The last steps of a reunion are run. */
-    private static final double RUN = 1.3;
+    /** The last steps of a reunion are run by both; this near (blocks) the parent stops and takes the young in. */
+    private static final double RUN = 1.3, MEET = 2.6;
 
     private static final class Session {
         final YukkuriEntity licker, victim;
@@ -129,6 +129,8 @@ public final class WoundComfort implements CareGoal.Work {
         String interruption;
         /** The hurt one's own side of the session: it has joined, has noted the contact, and has eased this many times. */
         boolean victimJoined, victimMet;
+        /** A reunion: she has stopped, and the young has chosen the side it presses to. */
+        boolean sided;
         /** A reunion: the parent has said her second word, and whether it was a scolding ({@link KinReunion#scolds}). */
         boolean worded, scolds;
         int easedSteps;
@@ -143,7 +145,7 @@ public final class WoundComfort implements CareGoal.Work {
             easedAtOpen = victim.mind().feeling().easedByKin();
             lengthAtOpen = victim.mind().feeling().courseLength();
             yaw = victim.yBodyRot;
-            if (kin) side = pickSide(this);
+            if (kin && !reunion) side = pickSide(this);
         }
     }
 
@@ -199,7 +201,8 @@ public final class WoundComfort implements CareGoal.Work {
         if (!active() || !session.reunion) return "";
         if (licking()) return session.contact == 0 ? StateOverrides.activity("reunion.run") : "";
         int into = session.contact - WORD_TICKS;
-        return session.scolds && into >= 0 && into < SCOLD_TICKS ? StateOverrides.activity("reunion.scold") : "";
+        if (session.scolds && into >= 0 && into < SCOLD_TICKS) return StateOverrides.activity("reunion.scold");
+        return session.contact > 0 && session.side == KinEmbrace.Side.FRONT ? StateOverrides.activity("reunion.nuzzle") : "";
     }
     /** The tick the two bodies of the session began to touch; both play the embrace on it. */
     public long contactSince() { return active() ? session.contactSince : 0; }
@@ -226,6 +229,18 @@ public final class WoundComfort implements CareGoal.Work {
                 return side;
         }
         return KinEmbrace.Side.FRONT;
+    }
+    /** She has stopped for the young that ran to her: hemmed in where she stands, she turns as little as gives it a side to press to. */
+    private static void takeSide(Session s) {
+        s.sided = true;
+        float as = s.yaw;
+        for (int turn : new int[] {0, 45, -45, 90, -90}) {
+            s.yaw = as + turn;
+            s.tried.clear();
+            s.side = pickSide(s);
+            if (s.side != KinEmbrace.Side.FRONT) return;
+        }
+        s.yaw = as;
     }
     /** That side cannot be reached after all: the other one, then her face. */
     private void nextSide(Session s) {
@@ -258,8 +273,14 @@ public final class WoundComfort implements CareGoal.Work {
     public float contactProgress() { return licking() && inContact() ? Math.min(1f, session.contact / 20f) : 0f; }
     /** What this body shows while it looks for the parent it lost sight of (null: it is not looking). */
     public String seekActivity() { return seek == null ? null : seek.listening ? Behaviors.CALL_LISTEN : Behaviors.SEARCH_FAMILY; }
-    public String activity() { return !active() ? Behaviors.IDLE : licking()
-            ? inContact()?Behaviors.COMFORT_LICK:Behaviors.CAREGIVER : Behaviors.COMFORT_RECEIVE; }
+    public String activity() {
+        if (!active()) return Behaviors.IDLE;
+        if (licking()) return inContact() ? Behaviors.COMFORT_LICK : Behaviors.CAREGIVER;
+        // The drooping head of one that is comforted is not a parent's who has its young back: she watches it come, and nuzzles it when it
+        // cannot press to her side.
+        if (session.reunion && session.contact == 0) return Behaviors.IDLE;
+        return session.reunion && session.side == KinEmbrace.Side.FRONT ? Behaviors.NUZZLE : Behaviors.COMFORT_RECEIVE;
+    }
 
     private ServerLevel level() { return (ServerLevel) entity.level(); }
 
@@ -302,6 +323,8 @@ public final class WoundComfort implements CareGoal.Work {
                         && (entity.distanceToSqr(other) <= TOUCH_SQR || Senses.sees(entity, other))).stream()
                 .min(java.util.Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
         if (kin == null) return;
+        // She runs to meet the young she looked for and stops when it is a leap away.
+        if (kin.woundComfort().session.reunion && entity.family().searchingChild() && entity.distanceToSqr(kin) > MEET * MEET) return;
         if (entity.life().personality().fear(kin.getUUID()) >= 60 || !entity.isAlive() || entity.inert()) {
             GameplayLog.limited(entity, "comfort", "visit_declined", 200, "visit declined licker={} fear={}", () -> new Object[]{
                     kin.getUUID(), entity.life().personality().fear(kin.getUUID())});
@@ -871,8 +894,10 @@ public final class WoundComfort implements CareGoal.Work {
         if (s.calm < s.settle && Senses.sees(entity, victim) && ++s.calm == s.settle)
             GameplayLog.event(entity, "comfort", "victim settled; victim={} settle={} waited={} elapsed={}", victim.getUUID(), s.settle, s.waited, s.elapsed);
         s.elapsed++;
+        if (s.reunion && !s.sided && s.victimJoined) { approach.stop(); takeSide(s); beside = s.side != KinEmbrace.Side.FRONT; }
         if (s.contact == 0 && (s.calm < s.settle || !touching(s))) {
             if (s.elapsed > APPROACH_LIMIT) { failed("approach_timeout stalled=" + s.stall); return; }
+            if (s.reunion && !s.sided) { runToMeet(victim); return; }
             if (beside) { walkToSide(s); return; }
             var spot = FamilyFeedingContact.approachSpot(entity, victim);
             if (spot == null) { failed("no_reachable_meeting"); return; }
@@ -915,6 +940,13 @@ public final class WoundComfort implements CareGoal.Work {
         if (s.contact % 30 == 1 && (!beside || s.contact < HELD_TICKS)) BirthStaging.tears(entity);
         if (s.contact % EASE_INTERVAL == 0) ease(victim);
         if (s.contact >= CONTACT_TICKS) complete();
+    }
+
+    /** Straight to a parent that comes running too; while neither finds a way it keeps its eyes on her. */
+    private void runToMeet(YukkuriEntity parent) {
+        entity.getLookControl().setLookAt(parent, 30, 30);
+        var spot = FamilyFeedingContact.approachSpot(entity, parent);
+        if (spot != null) approach.tick("comfort", entity, spot, RUN, () -> SurfaceApproach.arrived(entity, spot), parent);
     }
 
     /**

@@ -54,6 +54,16 @@ class SpeechTimingTest {
         assertFalse(gap.admit(101 + 10, 40, 3, true), "an urgent line of the same priority does not cut an urgent one");
     }
 
+    @Test void whatIsSaidAfterTheOwnCryFollowsAfterABreath() {
+        var timing = new SpeechTiming();
+        assertTrue(timing.admit(0, 46, 3, true));
+        assertEquals(56, timing.nextStart(12, 2));
+        assertFalse(timing.admit(55, 40, 2, false));
+        assertEquals(46 + 53, timing.nextStart(12, 3), "a second cry keeps the whole gap");
+        assertTrue(timing.admit(56, 40, 2, false));
+        assertEquals(56 + 40 + 50, timing.nextStart(60, 2), "and so does the line after that one");
+    }
+
     @Test void chatterKeepsItsLongerQuietAgainstOrdinaryLines() {
         var timing = new SpeechTiming();
         assertTrue(timing.admit(0, 100, 0, false));

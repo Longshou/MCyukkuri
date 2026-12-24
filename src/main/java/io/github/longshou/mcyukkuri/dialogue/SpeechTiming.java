@@ -12,9 +12,12 @@ public final class SpeechTiming {
      * ordinary line (priority below 2) a further quiet keeps ordinary chatter apart.
      */
     private boolean available(long now, int incomingPriority, boolean urgent) {
-        if (now < next) return urgent && incomingPriority > priority;
+        if (now < opens(incomingPriority)) return urgent && incomingPriority > priority;
         return !(now < quiet && incomingPriority < 2);
     }
+
+    /** What a body goes on to say after its own cry belongs to that cry: a beat follows it after a breath, any other line after the gap. */
+    private long opens(int incomingPriority) { return incomingPriority == 2 && priority >= 3 ? end + SpeechTurn.TURN_BREATH : next; }
 
     /** Whether a line may start now (the body's own turn among its neighbours is checked beside this, in {@code YukkuriEntity}).
      *  Whether a refused line waits or ends is decided there too. */
@@ -28,7 +31,7 @@ public final class SpeechTiming {
     /** The first tick a line of {@code incomingPriority} may start: after the last line (and, below a performance floor, after its
      *  chatter quiet); {@code now} itself when that is already past. A beat that must be heard defers to this tick. */
     public long nextStart(long now, int incomingPriority) {
-        return Math.max(now, Math.max(next, incomingPriority < 2 ? quiet : 0));
+        return Math.max(now, Math.max(opens(incomingPriority), incomingPriority < 2 ? quiet : 0));
     }
 
     /**

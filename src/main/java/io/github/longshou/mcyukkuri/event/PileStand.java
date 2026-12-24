@@ -8,7 +8,6 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.life.Expulsion;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
-import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -38,6 +37,8 @@ final class PileStand {
     /** The thief has left once it is this far from the heap or was not seen for a while; the whole matter is forgotten after a time. */
     private static final double GONE = 5;
     private static final int UNSEEN = 40, PATIENCE = 400, LASTS = 2400;
+    /** How long a wavering one looks at the heap or the thief before its eyes go to the other, and the longest a beat waits for its words. */
+    private static final int GLANCE = 18, WORDS = 120;
     /** A timid one gives ground to whoever comes this near, one short step each time. */
     private static final double GIVES_WAY = 2.6, STEP_BACK = 1.1, PRESSED = 1.5;
 
@@ -140,7 +141,7 @@ final class PileStand {
             case SCOLD -> { faced(lastAt); if (ended()) enter(Beat.RETURN); }
             case WAVER -> {
                 // Its eyes go from the heap to the thief and back while the body is still held by the fright.
-                look(ticks / 16 % 2 == 0 ? Vec3.atCenterOf(site) : lastAt.add(0, thief.getBbHeight() * .7, 0));
+                look(ticks / GLANCE % 2 == 0 ? Vec3.atCenterOf(site) : lastAt.add(0, thief.getBbHeight() * .7, 0));
                 if (ended()) enter(Beat.PLEAD);
             }
             case PLEAD -> { faced(lastAt); if (ended()) enter(Beat.WATCH); }
@@ -189,7 +190,7 @@ final class PileStand {
             case SHOUT -> {
                 // Food stashed in its cheeks goes out before it opens its mouth.
                 body.component(YukkuriComponents.MOUTH).spitForAlarm("pile_guard");
-                body.mind().feeling().begin(EmotionCourse.Kind.RAGE, .5f, thief.getUUID(), body.blockPosition());
+                body.mind().feeling().standsUpTo(thief.getUUID(), body.blockPosition());
                 acted(Performances.play(body, "anger.pile_shout", say(person ? "pile_shout_human" : "pile_shout_yukkuri")));
             }
             // The first stretch takes half of the way, the next one all of it.
@@ -197,8 +198,14 @@ final class PileStand {
             case PUFF -> { acted(Performances.play(body, "anger.territory_puff", say(""))); Provocation.puffAt(body, thief); }
             case PRESS -> acted(Performances.play(body, "anger.pile_press", say(person ? "pile_press_human" : "pile_press_yukkuri")));
             case SCOLD -> acted(Performances.play(body, "anger.pile_scold_away", say("pile_scold_away")));
-            case WAVER -> { body.mind().felt(EmotionEvent.FRIGHTENED); acted(Performances.play(body, "fear.pile_waver", say(""))); }
+            case WAVER -> {
+                body.mind().felt(EmotionEvent.FRIGHTENED);
+                acted(Performances.play(body, "fear.pile_waver", say("")));
+                length = Math.max(length, 3 * GLANCE);
+            }
             case PLEAD -> { pleas++; acted(Performances.play(body, "sad.pile_plead", say(person ? "pile_plead_human" : "pile_plead_yukkuri"))); }
+            // Driven back from its heap the thief is still about: it stands its ground and stares.
+            case WATCH -> { if (bold) acted(Performances.play(body, "anger.pile_watch", say(""))); }
             case GIVE_WAY -> {
                 if (!whimpered) body.speak("pile_whimper");
                 whimpered = true;
@@ -213,8 +220,10 @@ final class PileStand {
     /** The beat lasts as long as the clip that was shown for it, a breath when none was. */
     private void acted(boolean shown) { length = shown ? Moments.ticks(body.reactionMoment()) : 20; }
 
-    /** The beat has played: its clip ran out and, for all but the first start, the look has been held as long as this body holds it. */
-    private boolean ended() { return ticks >= length && (beat == Beat.START || ticks > 100 || !body.hasReaction()); }
+    /** The beat has played: its clip ran out and, for all but the first start, its words have been said. */
+    private boolean ended() {
+        return ticks >= length && (beat == Beat.START || ticks > WORDS || !body.hasDelayedLine() && now() >= body.speechEnd());
+    }
 
     private void closeIn() {
         body.getLookControl().setLookAt(thief, 30, 30);
@@ -285,7 +294,10 @@ final class PileStand {
             ticks = 0;
             var heap = heap();
             boolean kept = bold && heap != null && heap.food() > 0;
-            if (kept) acted(Performances.play(body, "joy.pile_look_after", say("pile_look_after")));
+            if (kept) {
+                body.mind().feeling().resolve(EmotionEvent.TREASURE_STOLEN);
+                acted(Performances.play(body, "joy.pile_look_after", say("pile_look_after")));
+            }
             else acted(Performances.play(body, "sad.pile_mourn", say("pile_mourn")));
         } else if (ended()) {
             if (!bold) body.mind().feeling().wronged(thief.getUUID(), .5f, site);

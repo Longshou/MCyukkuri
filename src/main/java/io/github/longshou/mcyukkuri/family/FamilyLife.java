@@ -693,6 +693,8 @@ public final class FamilyLife {
                 default -> "search.listen";
             }, band);
         }
+        // The young that heard its parent search for it cries out as it runs to her.
+        if (task == Task.FOLLOW && target != null && call.calledFor(target.getUUID())) return StateOverrides.activity("reunion.run");
         return "";
     }
     /** Initial turn-and-look pause before walking for a child out of sight; the lost-child worry clock waits until she has looked around. */

@@ -90,6 +90,7 @@
     "search.found": {"rows": [{"when": {"band": "tearful"}, "face": "teary_smile"}, {"face": "open_smile"}]},
     "reunion.run": {"rows": [{"face": "open_cry"}]},
     "reunion.scold": {"rows": [{"face": "teary_frown"}]},
+    "reunion.nuzzle": {"rows": [{"face": "teary_smile"}]},
     "pile.listen": {"rows": [{"face": "curious"}]},
     "pile.guard": {"rows": [{"when": {"band": "bold"}, "face": "angry"}, {"face": "afraid"}]},
     "pile.return": {"rows": [{"when": {"band": "bold"}, "face": "annoyed"}, {"face": "concerned"}]},
