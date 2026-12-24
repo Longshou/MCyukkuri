@@ -1227,6 +1227,8 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         greeted = true;
+        // However long the walk up took, the greeting itself is seen out.
+        duration = Math.max(duration, elapsed + 40);
         boolean keeper = entity.status().identity().companion() && entity.pet().ownedBy(target.getUUID());
         if (keeper && target instanceof Player && entity.pet().lessons().studyWithOwner()) return;
         String line = keeper || relation.closeness() >= BondLevels.TRUST_AT_20 ? "caregiver" : "hello";
