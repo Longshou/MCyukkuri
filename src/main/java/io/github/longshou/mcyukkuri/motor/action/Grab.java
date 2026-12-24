@@ -119,6 +119,9 @@ public final class Grab implements Action {
 
     public Grip grip(YukkuriEntity carrier) {
         var check = check(carrier);
+        // Within reach on the way over an edge: she walks on to where her middle is held.
+        if (check.ok() && !carrier.isPassenger() && SurfaceApproach.tips(carrier) != null)
+            check = Feasibility.of(Reason.NO_SUPPORT, 0, "carrier_edge");
         boolean approach = !carrier.isPassenger() && (check.reason() == Reason.NO_CONTACT || check.reason() == Reason.NO_SUPPORT);
         return new Grip(this, check, approach ? nextContactStand(carrier) : null);
     }
