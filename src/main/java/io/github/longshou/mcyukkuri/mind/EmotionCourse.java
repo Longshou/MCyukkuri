@@ -429,7 +429,9 @@ public final class EmotionCourse {
     private void puff(LivingEntity target) {
         if (!calm() || entity.faceHeld()) return;
         face(entity, target.position());
-        if (yawError(entity, target.position()) > 15 || !Performances.play(entity, "anger.territory_puff", Facts.of("fume").to(target))) return;
+        // The words are half of the puff: she glares on until her mouth is free and it is her turn, then both come at once.
+        if (yawError(entity, target.position()) > 15 || entity.hasDelayedLine() || entity.nextSpeech(2, target) > entity.level().getGameTime()
+                || !Performances.play(entity, "anger.territory_puff", Facts.of("fume").to(target).priority(2))) return;
         lineClock.firstLineSaid = true;
         GameplayLog.event(entity, "emotion", "course puff target={}", target.getUUID());
         Provocation.puffAt(entity, target);

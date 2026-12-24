@@ -298,20 +298,22 @@ final class SetOut implements Intent {
         headcount.meet();
         var gap = headcount.atDeparture();
         if (gap != null) return List.of(this::setDown, () -> new Step.Sub(new Count(owner, gap.child(), gap.basis(), pressure)));
-        tellToStay(headcount);
-        return null;
+        return tellToStay(headcount);
     }
 
-    /** One line to all the children who are to stay with the food; she goes on with her departure while it comes. */
-    private void tellToStay(Headcount count) {
+    /** One line to all the children who are to stay with the food; she goes on with her departure while it comes. A line that already
+     *  waits in her mouth (the relish after the meal) is said first: a second one would find no room, and the order would go with it. */
+    private List<Supplier<Step>> tellToStay(Headcount count) {
         var staying = count.perceivedNow().stream().filter(y -> !count.stayingHere(y.getUUID()) && stayForFerry(y, count)).toList();
-        if (staying.isEmpty()) return;
+        if (staying.isEmpty()) return null;
+        if (owner.hasDelayedLine()) return List.of(() -> new Step.Wait(() -> !owner.hasDelayedLine(), SpeechTurn.MAX_WAIT, Behaviors.BOAT_CALL));
         for (var y : staying) count.tellStay(y.getUUID(), y.blockPosition());
         owner.speakResolved(ReactionSpeech.leftAshore(false, false, false), 2, spoken -> {
             for (var y : staying)
                 if (spoken) y.family().hearWait(owner, false, false, false);
                 else count.tellStay(y.getUUID(), null);
         });
+        return null;
     }
 
     /** Her way aboard. A child hops after her once it sees her on the hull, so while one is to stay her own hop comes after the order. */
