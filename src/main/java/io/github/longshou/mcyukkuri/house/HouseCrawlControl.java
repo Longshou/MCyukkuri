@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
+import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.geom.Gait;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,6 +17,8 @@ import net.minecraft.world.phys.Vec3;
 public final class HouseCrawlControl extends MoveControl {
     private final YukkuriEntity entity;
     private double lastRequestedSpeed;
+    /** A direct step or a crawl shuffles over its last few centimetres ({@link Motor#ahead}): no turn for them. */
+    private boolean shuffles;
 
     public double lastRequestedSpeed() { return lastRequestedSpeed; }
 
@@ -46,6 +49,7 @@ public final class HouseCrawlControl extends MoveControl {
             if (speedModifier > 0 && dx * dx + dz * dz > MIN_SPEED_SQR) toward = Mth.atan2(dz, dx) * Mth.RAD_TO_DEG - 90;
         }
         double requested = speedModifier;
+        shuffles = moving && left <= Walk.STAND_ARRIVED && (requested <= 0 || entity.isCrawling());
         speedModifier = BodyAbility.groundModifier(entity, requested);
         // Vanilla consumes this value for both forward input and acceleration.
         if (moving || operation == Operation.JUMPING)
@@ -80,6 +84,6 @@ public final class HouseCrawlControl extends MoveControl {
     }
 
     @Override protected float rotlerp(float from, float to, float maxTurn) {
-        return Motor.swingYaw(entity, to);
+        return shuffles ? from : Motor.swingYaw(entity, to);
     }
 }

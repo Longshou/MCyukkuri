@@ -115,7 +115,7 @@ public final class Motor {
                 body.setDeltaMovement(new Vec3(0, limited.y, 0));
                 return step;
             }
-            return body.motor().contact.tip(limited, driving);
+            return body.motor().contact.tip(limited);
         }
         return limited;
     }
@@ -228,6 +228,13 @@ public final class Motor {
         return step(body, to, speed, true);
     }
 
+    /** The same step where a wall leaves no room for a curve: the body shuffles straight over while it turns, as slowly as it is turned away. */
+    public static boolean sidle(YukkuriEntity body, Vec3 to, double speed) {
+        double error = SurfaceApproach.yaw(body.position(), to) - body.getYRot(), share = Gait.facingShare(error, Double.POSITIVE_INFINITY);
+        swing(body, SurfaceApproach.yaw(body.position(), to));
+        return step(body, to, speed * share * share, false);
+    }
+
     /** The same step can keep facing a contact partner when making room: the move control is then given no destination of its
      *  own, since it turns the body toward whatever it is told to walk to (a step back would swing the body away every tick). */
     public static boolean step(YukkuriEntity body, Vec3 to, double speed, boolean faceStep) {
@@ -236,7 +243,7 @@ public final class Motor {
         var wanted=faceStep?to:body.position();
         body.getMoveControl().setWantedPosition(wanted.x,wanted.y,wanted.z,0);body.setSpeed(0);
         double pace=BodyAbility.of(body).walkSpeed()*BodyAbility.carrying(body)*speed*body.species().stride(speed);
-        if(faceStep&&distance>.001)swing(body,SurfaceApproach.yaw(body.position(),to));
+        if(faceStep&&distance>Walk.STAND_ARRIVED)swing(body,SurfaceApproach.yaw(body.position(),to));
         var v=limitHorizontal(faceStep ? ahead(body, delta, pace) : distance > pace ? delta.scale(pace / distance) : delta);
         body.motor().propulsion(v.x, 0, v.z, Math.min(pace, Gait.HUMAN_WALK));
         velocity(body,new Vec3(v.x,body.getDeltaMovement().y,v.z),"straight_step");
@@ -244,11 +251,11 @@ public final class Motor {
     }
 
     /** The ground a body covers this tick on its way over {@code delta} at {@code pace}: along its own facing, never sideways ({@link Gait#facingShare}).
-     *  Afloat or in the air it is carried straight there. */
+     *  The last few centimetres are a shuffle straight onto the point, however it faces; afloat or in the air it is carried straight there. */
     public static Vec3 ahead(YukkuriEntity body, Vec3 delta, double pace) {
         double left = delta.horizontalDistance(), length = Math.min(pace, left);
         if (left < 1E-6) return Vec3.ZERO;
-        if (!body.onGround() || body.isInWaterOrBubble()) return delta.multiply(1, 0, 1).scale(length / left);
+        if (left <= Walk.STAND_ARRIVED || !body.onGround() || body.isInWaterOrBubble()) return delta.multiply(1, 0, 1).scale(length / left);
         double share = Gait.facingShare(SurfaceApproach.yaw(Vec3.ZERO, delta) - body.getYRot(), left);
         return Vec3.directionFromRotation(0, body.getYRot()).scale(length * share * share);
     }
@@ -385,6 +392,7 @@ public final class Motor {
         float heading = flight.holdingFacing() ? flight.heldFacing() : body.getYRot();
         body.setYBodyRot(body.yBodyRotO + (float) Effort.turn(body.yBodyRotO, heading, FlightMoveControl.TURN_RATE));
         body.setYHeadRot(Mth.rotateIfNecessary(body.bodyYaw(), body.getYHeadRot(), (float) body.getMaxHeadYRot()));
+        body.motor().spin = Mth.wrapDegrees(body.bodyYaw() - body.yBodyRotO);
         return true;
     }
 

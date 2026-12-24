@@ -657,12 +657,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         var at = walker.position();
         var round = aim(to, true, rim);
         var aim = round == null ? to : round;
-        // A body walks the way it faces. Where that leads onto a wall of the bed there is no room for a curve: it turns first.
+        // A body walks the way it faces. Where that leads onto a wall of the bed there is no room for a curve: it shuffles over sideways.
         var ahead = at.add(Vec3.directionFromRotation(0, walker.getYRot()).scale(CURVE));
         double foot = walker.getBbWidth() * .5;
-        boolean turnFirst = Math.abs(Mth.wrapDegrees(SurfaceApproach.yaw(at, aim) - walker.getYRot())) > BodyAbility.of(walker).turnRate()
-                && rim.stream().anyMatch(wall -> wall.gap(ahead.x, ahead.z) < Math.min(foot, wall.gap(at.x, at.z)));
-        Motor.step(walker, aim, turnFirst ? 0 : speed);
+        if (Math.abs(Mth.wrapDegrees(SurfaceApproach.yaw(at, aim) - walker.getYRot())) > BodyAbility.of(walker).turnRate()
+                && rim.stream().anyMatch(wall -> wall.gap(ahead.x, ahead.z) < Math.min(foot, wall.gap(at.x, at.z)))) Motor.sidle(walker, aim, speed);
+        else Motor.step(walker, aim, speed);
         return SurfaceApproach.at(walker, to);
     }
 
@@ -1132,9 +1132,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         BlockPos target = getTargetPos();
         if (target == null) return false;
         var detour = rebuildPath(target);
-        return detour != null && detour.canReach() && !detour.sameAs(path)
+        boolean round = detour != null && detour.canReach() && !detour.sameAs(path)
                 && (!retreating || SurfaceApproach.safeRetreatPath((YukkuriEntity)mob,detour,null))
                 && moveTo(detour, speedModifier, retreating, null);
+        // A person soon walks on: where there is no way round it, the way it stands in is not closed for that.
+        if (!round && person(blocker.entity())) blockers.remove(blocker.box().id());
+        return round;
     }
 
     private static Vec3 right(Vec3 heading) { return new Vec3(-heading.z, 0, heading.x); }

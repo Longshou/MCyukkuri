@@ -382,9 +382,15 @@ public final class SurfaceApproach {
         for (var shape : level.getBlockCollisions(actor, sole))
             for (var box : shape.toAabbs()) if (box.intersects(sole)) held.add(box.intersect(sole).move(-at.x, 0, -at.z));
         var way = Vec3.ZERO;
-        for (var part : held) way = way.subtract(part.getCenter().multiply(1, 0, 1).scale(part.getXsize() * part.getZsize()));
-        if (way.lengthSqr() < 1E-12) return null;
-        way = way.normalize();
+        double area = 0;
+        for (var part : held) {
+            double share = part.getXsize() * part.getZsize();
+            way = way.subtract(part.getCenter().multiply(1, 0, 1).scale(share));
+            area += share;
+        }
+        // Over the area: a sole held by a hair's breadth tips as surely as one held by half of it.
+        way = area == 0 ? Vec3.ZERO : way.scale(1 / area).normalize();
+        if (way.lengthSqr() == 0) return null;
         for (var part : held)
             if (Math.max(part.minX * way.x, part.maxX * way.x) + Math.max(part.minZ * way.z, part.maxZ * way.z) > body.getXsize() * .125) return null;
         double drop = actor.maxUpStep();
@@ -1483,6 +1489,10 @@ public final class SurfaceApproach {
         if(aim==null||aim!=destination&&!clearLastStep(actor,aim))return false;
         if(retreat&&!safeRetreatPath(actor,null,aim))return false;
         if (actor.getNavigation() instanceof YukkuriGroundNavigation ground) ground.leaveRoute(); else actor.getNavigation().stop();
+        if(aim==destination&&actor.position().subtract(destination).horizontalDistance()<=Walk.STAND_ARRIVED){
+            Motor.step(actor,destination,speed);
+            return true;
+        }
         // The walk keeps its pace to the last steps and slows into its stand. Ground travel multiplies forward input by speed again: the root
         // keeps the last few centimetres from slowing quadratically.
         double docking=Math.sqrt(actor.position().distanceTo(destination)*.20)/Math.max(.0001,actor.getAttributeValue(Attributes.MOVEMENT_SPEED));
@@ -1490,7 +1500,8 @@ public final class SurfaceApproach {
         return true;
     }
 
-    /** Cancel walking input without cancelling a real push (for example, a sumo exchange). */
+    /** Give the walk up without cancelling a real push (for example, a sumo exchange): the body comes to rest with its last step, as the ground
+     *  slows it, and one that sets out on another walk at once has not stopped. */
     public static void stopWalking(YukkuriEntity actor) {
         controller(actor).current=null;
         stopInput(actor);
@@ -1502,8 +1513,11 @@ public final class SurfaceApproach {
         actor.setSpeed(0);
     }
 
-    /** End the walk. The body comes to rest with its last step, as the ground slows it, and one that sets out again at once has not stopped. */
-    public static void halt(YukkuriEntity actor) { stopWalking(actor); }
+    /** End the walk where the body stands: it is there, or stands still on purpose. */
+    public static void halt(YukkuriEntity actor) {
+        controller(actor).current=null;
+        haltInput(actor);
+    }
 
     /** Stop walking input and kill the horizontal speed, without ending the walk request (a body holding still on purpose). */
     public static void haltInput(YukkuriEntity actor){

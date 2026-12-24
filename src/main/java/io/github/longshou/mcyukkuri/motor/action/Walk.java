@@ -189,9 +189,11 @@ public final class Walk implements Action {
         return progress;
     }
 
+    /** At its stand it stops there; given up on the way, it keeps its speed for the walk that may follow. */
     @Override public void abort(YukkuriEntity body, String why) {
-        if (host == null) SurfaceApproach.halt(body);
-        else if (crawl) body.syncCrawl(false);
+        if (host != null) { if (crawl) body.syncCrawl(false); }
+        else if (body.position().subtract(goal == null ? target : goal).horizontalDistance() <= STAND_ARRIVED) SurfaceApproach.halt(body);
+        else SurfaceApproach.stopWalking(body);
     }
 
     @Override public String startDetail() {

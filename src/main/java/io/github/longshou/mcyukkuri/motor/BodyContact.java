@@ -158,8 +158,8 @@ public final class BodyContact {
 
     /** A body stands on an edge (a nest's rim, a step) only while its middle does: one that stopped with it over the open slides off at the
      *  pace of a shove, to the side it hangs over. */
-    Vec3 tip(Vec3 motion, boolean driving) {
-        if (driving || motion.horizontalDistanceSqr() > 1.0E-6 || !grounded() || !free()) return motion;
+    Vec3 tip(Vec3 motion) {
+        if (motion.horizontalDistanceSqr() > 1.0E-6 || !grounded() || !free()) return motion;
         var way = SurfaceApproach.tips(body);
         if (way == null) return motion;
         var slide = way.scale(SeparationStep.SHOVE);

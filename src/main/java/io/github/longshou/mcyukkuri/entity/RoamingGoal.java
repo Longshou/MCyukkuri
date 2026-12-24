@@ -682,7 +682,7 @@ public final class RoamingGoal extends Goal {
             if (purpose.equals("idle")) nextIdle = rested;
             else nextWalk = Math.max(nextWalk, rested);
         }
-        active = false; playground = null; leash = null; SurfaceApproach.halt(animal);
+        active = false; playground = null; leash = null; SurfaceApproach.stopWalking(animal);
     }
     /** How long a body rests once a stroll ends before the next one may start (ticks): timid bodies, who already
      *  scan around more often (VigilanceMath.idleInterval), rest a touch longer, leaving more of the gap idle. */

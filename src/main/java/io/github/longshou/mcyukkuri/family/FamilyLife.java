@@ -2736,7 +2736,7 @@ public final class FamilyLife {
             entity.duty().release(Kind.SEARCH,end==null?End.YIELDED:end,end==null?"search_interrupted":"kin_search_over");
         }
         if(task==Task.WATCH_HOME)watch.finishIfDue();
-        if(task==Task.BROOD||task==Task.STAY_HOME||task==Task.ABSENCE||task==Task.WATCH_HOME)SurfaceApproach.halt(entity);
+        if(task==Task.BROOD||task==Task.STAY_HOME||task==Task.ABSENCE||task==Task.WATCH_HOME)SurfaceApproach.stopWalking(entity);
         if(chore!=null){chore.stop("family_goal_stopped");chore=null;}
         choreHat=null;
         if(task==Task.COMFORT)comfortNear=0;
