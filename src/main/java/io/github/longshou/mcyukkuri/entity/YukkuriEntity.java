@@ -1108,7 +1108,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override
     protected float tickHeadTurn(float yRot, float animStep) {
         if (!level().isClientSide) {
-            // Flying predators keep vanilla's fast turn on forward flight, but honour Motor.flyFacing when hovering or backing off.
+            // Forward flight faces where the flight control turned it; Motor.flyFacing holds the body when hovering or backing off.
             if (predatorFlying()) return Motor.flightBodyTurn(this) ? animStep : super.tickHeadTurn(yRot, animStep);
             Motor.bodyTurn(this);
             return animStep;

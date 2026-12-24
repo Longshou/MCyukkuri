@@ -1431,7 +1431,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private void searchPrey() {
         if (searchSpot == null || level().getGameTime() >= searchUntil || !hungry() || order() == Order.RETURN || spent()) { land(); return; }
         if (animal.life().energy() < huntEnergyLine() || searchSweep.isEmpty()) { land(); return; }
-        Motor.flyTurnLimit(animal);
         Vec3 wp = searchSweep.get(searchIndex);
         animal.getLookControl().setLookAt(searchSpot.x, searchSpot.y + .3, searchSpot.z, 30, 30);
         fly(wp, .78, 16);
@@ -3706,7 +3705,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         Vec3 at = aim(target);
         double dx = at.x - animal.getX(), dz = at.z - animal.getZ(), horizontal = dx * dx + dz * dz;
         passTicks++;
-        Motor.flyTurnLimit(animal);   // every pass: banking out of a stoop and circling back turn gradually, never a two-tick whip
         // Prey it cannot make out is looked for where it was last seen; the head does not track the hidden body. A pull-out
         // (WITHDRAW past its contact hold and nip watch) keeps its heading instead of turning back to look at the prey.
         if (pass != Pass.WITHDRAW || play.watching() || contactHold && passTicks <= CONTACT_HOLD) {

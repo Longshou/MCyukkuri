@@ -378,11 +378,6 @@ public final class Motor {
         if (body != null && body.getMoveControl() instanceof FlightMoveControl flight) flight.holdFacing(yaw);
     }
 
-    /** Bound this tick's flight turn (circling back, banking out of a stoop) so a flier never whips round in two ticks. */
-    public static void flyTurnLimit(YukkuriEntity body) {
-        if (body != null && body.getMoveControl() instanceof FlightMoveControl flight) flight.limitTurn();
-    }
-
     /** Aligns a flying body's yaw with its watched target when {@link #flyFacing} is active; returns false for ordinary forward flight. */
     public static boolean flightBodyTurn(YukkuriEntity body) {
         if (body.isPassenger() || !(body.getMoveControl() instanceof FlightMoveControl flight) || !flight.holdingFacing())

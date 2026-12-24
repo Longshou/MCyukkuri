@@ -5,18 +5,19 @@ import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 
 /**
  * Shared flight steering with a bounded yaw turn. Vanilla FlyingMoveControl yaws to its wanted point at 90 deg/tick, so a
- * flier that changes heading (circling back after a pass, pulling out of a stoop, hovering in beside a prey) whips round
- * within two or three ticks; this control keeps every commanded turn to {@link #TURN_RATE} instead. A flier that wants its
- * body held on a watched target while it drifts, hovers or backs off commands {@link #holdFacing}; one that only wants
- * its turns smoothed commands {@link #limitTurn}. Both are per-tick commands, never stale state; a tick with neither
- * behaves like vanilla.
+ * flier that changes heading (taking off, circling back after a pass, pulling out of a stoop, landing) whips round within
+ * two or three ticks; this control keeps every turn to {@link #TURN_RATE} instead, and one that comes down on a point
+ * right under it turns to no side of it. A flier that wants its body held on a watched target while it drifts, hovers or
+ * backs off commands {@link #holdFacing}, a per-tick command, never stale state.
  */
 public final class FlightMoveControl extends FlyingMoveControl {
     /** Degrees per tick: a half turn takes 12 ticks (0.6 s), slow enough to read as banking and quick enough to follow a
      *  crawling or walking prey. */
     static final float TURN_RATE = 15.0F;
+    /** A wanted point within this many blocks of the body's middle has no side to turn to. */
+    private static final double UNDER = .25;
 
-    private int facingTick = -1, limitTick = -1;
+    private int facingTick = -1;
     private float facingYaw;
 
     public FlightMoveControl(Mob mob, int maxTurn, boolean hoversInPlace) {
@@ -27,11 +28,6 @@ public final class FlightMoveControl extends FlyingMoveControl {
     void holdFacing(float yaw) {
         this.facingYaw = yaw;
         this.facingTick = mob.tickCount;
-    }
-
-    /** Bound this tick's turn toward the flight goal to {@link #TURN_RATE}. */
-    void limitTurn() {
-        this.limitTick = mob.tickCount;
     }
 
     boolean holdingFacing() {
@@ -45,12 +41,14 @@ public final class FlightMoveControl extends FlyingMoveControl {
     @Override
     public void tick() {
         float previous = mob.getYRot();
+        double dx = wantedX - mob.getX(), dz = wantedZ - mob.getZ();
         super.tick();
         // The body yaw is written once per tick, by Motor.flightBodyTurn from the same held facing.
-        if (holdingFacing()) {
-            mob.setYRot(rotlerp(previous, facingYaw, TURN_RATE));
-        } else if (limitTick == mob.tickCount) {
-            mob.setYRot(rotlerp(previous, mob.getYRot(), TURN_RATE));
-        }
+        if (holdingFacing()) mob.setYRot(rotlerp(previous, facingYaw, TURN_RATE));
+        else if (dx * dx + dz * dz < UNDER * UNDER) mob.setYRot(previous);
+    }
+
+    @Override protected float rotlerp(float from, float to, float maxTurn) {
+        return super.rotlerp(from, to, Math.min(maxTurn, TURN_RATE));
     }
 }
