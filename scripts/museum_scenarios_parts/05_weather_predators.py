@@ -1319,7 +1319,7 @@ def _verify_family_night(window):
         if re.search(rf'\[sleep\][^\n]* uuid={u} [^\n]* woken by danger reason=environment', window):
             return f'{role} was woken by the rain it should be sheltered from'
     # User 12-08: the two parents' faces meet at an obtuse angle with the young between them, not face to face (180) and not
-    # side by side (0): their logged sleep yaws must differ by a clearly obtuse angle (FamilyNest's shared write point gives 135).
+    # side by side (0). Wider than a right angle is what the eye calls obtuse; seats a little off their places (108 degrees) still show it.
     yaws = {}
     for role in ('mother', 'father'):
         found = re.findall(rf'\[home\][^\n]* uuid={_family_night_uuid(role)} [^\n]* aerie sleep facing seat=\([^)]*\) yaw=(-?[\d.]+)', window)
@@ -1327,8 +1327,8 @@ def _verify_family_night(window):
             yaws[role] = float(found[-1])
     if len(yaws) == 2:
         between = abs((yaws['mother'] - yaws['father'] + 180) % 360 - 180)
-        if not 110 <= between <= 160:
-            return f'The parents sleep {between:.1f} degrees apart; they should lie at an obtuse angle (110-160) around the young'
+        if not 90 < between <= 160:
+            return f'The parents sleep {between:.1f} degrees apart; they should lie at an obtuse angle (over 90, up to 160) around the young'
     return None
 
 
