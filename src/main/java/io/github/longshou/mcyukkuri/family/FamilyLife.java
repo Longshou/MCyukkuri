@@ -2284,10 +2284,11 @@ public final class FamilyLife {
         var gather=gatherAt(other);
         return gather!=null?SurfaceApproach.arrived(entity,gather):!walking(other)&&entity.distanceTo(other)<FOLLOW_CLOSE*followRadius();
     }
-    /** A follower hurries while it lags and falls in with the other's pace as it comes up: the gap settles where both go equally fast. */
+    /** A follower steps out while it lags and falls in with the other's pace as it comes up: the gap settles where both go equally fast. Along
+     *  the way it waddles; it breaks into the hopping run only a good two blocks behind. */
     private double followPace(YukkuriEntity other) {
         double heel=(entity.getBbWidth()+other.getBbWidth())/2,radius=followRadius(),gap=entity.distanceTo(other);
-        return gap<=radius?Mth.clampedLerp(.4,1,(gap-heel)/(radius-heel)):Math.min(1.15,1+.3*(gap-radius));
+        return gap<=radius?Mth.clampedLerp(.4,1,(gap-heel)/(radius-heel)):Math.min(1.15,1+.075*(gap-radius));
     }
     /** Offered only when the walk to that other is not the one that just found no route (a changed stand, start or occupant reopens it). */
     private boolean followAdmits(YukkuriEntity other) {

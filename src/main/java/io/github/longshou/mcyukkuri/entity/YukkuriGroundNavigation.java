@@ -392,16 +392,21 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** How far (blocks) a walker looks for the farthest point of its route it can go straight to. */
     private static final double LOOK_AHEAD = 6;
     private long lookedAhead = -1000;
+    private Path aheadOn;
+    /** The walk's own goal, no cell centre, is what it goes straight for now. */
+    private boolean seesGoal;
 
     /**
      * A block route is a staircase of cell centres. Over open level ground a body goes straight for the farthest point of it that it can
-     * walk to in one line, or round whoever has come to stand on that line, looking again every few steps: it does not turn from cell to
-     * cell, and bends its way long before it is close to them.
+     * walk to in one line, or round whoever has come to stand on that line, looking again every few steps and over each new route at once:
+     * it does not turn from cell to cell, and bends its way long before it is close to them.
      */
     private void lookAhead(YukkuriEntity walker) {
         long now = level.getGameTime();
-        if (retreating || !walker.onGround() || now - lookedAhead < SCAN_TICKS) return;
+        if (path != aheadOn) seesGoal = false;
+        if (retreating || !walker.onGround() || path == aheadOn && now - lookedAhead < SCAN_TICKS) return;
         lookedAhead = now;
+        aheadOn = path;
         int next = path.getNextNodeIndex();
         for (int i = next + 1; i < path.getNodeCount() && path.getNode(i).type != PathType.DOOR_OPEN; i++) {
             var to = path.getEntityPosAtNode(walker, i);
@@ -412,6 +417,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             next = i;
         }
         path.setNextNodeIndex(next);
+        var goal = goal(path.getEntityPosAtNode(walker, next));
+        var aim = next < path.getNodeCount() - 1 ? null : aim(goal, false);
+        seesGoal = aim != null && opens(walker, walker.position(), aim) && (aim == goal || opens(walker, aim, goal));
     }
 
     private boolean taken(YukkuriEntity walker, Vec3 at) {
@@ -611,8 +619,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         var control = mob.getMoveControl();
         if (!isDone() && control.hasWanted() && mob instanceof YukkuriEntity walker) {
             var wanted = new Vec3(control.getWantedX(), control.getWantedY(), control.getWantedZ());
-            if (doorStep != null) {
-                wanted = new Vec3(doorStep.x, wanted.y, doorStep.z);
+            if (doorStep != null || seesGoal && path == aheadOn) {
+                var at = doorStep != null ? doorStep : goal(wanted);
+                wanted = new Vec3(at.x, wanted.y, at.z);
                 control.setWantedPosition(wanted.x, wanted.y, wanted.z, control.getSpeedModifier());
             }
             var aim = aim(wanted, true);
@@ -698,9 +707,23 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         var box = Detour.Box.aligned(e.getId(), reach.minX, reach.minZ, reach.maxX, reach.maxZ);
         // Already on the way it takes: only the body itself is in the way.
         if (box.gap(at.x, at.z) <= 0 || box.gap(end.x, end.z) <= 0) box = plain.box();
-        double wary = SocialDisposition.humanWariness(walker, e, walker.life().personality().relation(e.getUUID()));
         double free = Math.min(box.gap(at.x, at.z), box.gap(end.x, end.z)) - Occupancy.foot(walker.getBbWidth());
-        return new Obstacle(e, box.grown(Math.max(0, Math.min(free, BERTH + WARY_BERTH * wary))), e.getY(), false);
+        return new Obstacle(e, box.grown(Math.max(0, Math.min(free, room(walker, e)))), e.getY(), false);
+    }
+
+    private static double room(YukkuriEntity walker, Entity person) {
+        return BERTH + WARY_BERTH * SocialDisposition.humanWariness(walker, person, walker.life().personality().relation(person.getUUID()));
+    }
+
+    /** Whether {@code stand} is nearer to a person other than {@code but} than this body likes to pass one, and nearer than it is now. */
+    static boolean crowds(YukkuriEntity walker, Vec3 stand, Entity but) {
+        var around = walker.getBoundingBox().move(stand.subtract(walker.position())).inflate(BERTH + WARY_BERTH);
+        double foot = Occupancy.foot(walker.getBbWidth());
+        for (var e : walker.level().getEntitiesOfClass(LivingEntity.class, around, e -> e != but && person(e))) {
+            var box = footprint(e).box();
+            if (box.gap(stand.x, stand.z) < Math.min(foot + room(walker, e), box.gap(walker.getX(), walker.getZ()))) return true;
+        }
+        return false;
     }
 
     /** A person's level travel a tick: a player's as sampled, anybody else's own. */

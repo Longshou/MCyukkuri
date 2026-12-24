@@ -127,7 +127,7 @@ public final class Encounter {
                 && found.place().length() < MINOR && found.place().legs().size() == 1;
         if (veer) {
             Vec3 stand = found.place().legs().getFirst(), ahead = stand.subtract(axis.scale(Math.max(.8, 1.25 * stand.distanceTo(yielder.position()))));
-            if (standFree(yielder, yielder.position(), ahead)) way = List.of(ahead); else veer = false;
+            if (free(yielder, yielder.position(), ahead, keeper)) way = List.of(ahead); else veer = false;
         }
         this.legs = way;
         this.minor = veer;
@@ -146,6 +146,11 @@ public final class Encounter {
     }
 
     public static boolean standFree(YukkuriEntity body, Vec3 stand) { return body.onGround() && standFree(body, body.position(), stand); }
+
+    /** A free stand to give {@code other} its way at that keeps off any person standing by, as a walk does. */
+    private static boolean free(YukkuriEntity body, Vec3 from, Vec3 stand, Entity other) {
+        return standFree(body, from, stand) && !YukkuriGroundNavigation.crowds(body, stand, other);
+    }
 
     /** Another living body (not a rider, the mount or one on its way aside for it) stands where {@code body} would stand at {@code stand}. */
     public static boolean occupied(YukkuriEntity body, Vec3 stand) {
@@ -195,13 +200,13 @@ public final class Encounter {
         double half = Passage.halfWidth(other, perp);
         if (other.directNavigation() instanceof YukkuriGroundNavigation nav && nav.aimed() != null) {
             var step = nav.aimed();
-            var found = search(body, away, at.lerp(step, .5), half + Math.abs(step.subtract(at).dot(perp)) * .5, REACH);
+            var found = search(body, away, other, at.lerp(step, .5), half + Math.abs(step.subtract(at).dot(perp)) * .5, REACH);
             if (found.place() != null) return found;
         }
-        return search(body, away, at, half, REACH);
+        return search(body, away, other, at, half, REACH);
     }
 
-    private static Found search(YukkuriEntity body, Vec3 away, Vec3 otherAt, double otherHalf, double reach) {
+    private static Found search(YukkuriEntity body, Vec3 away, Entity other, Vec3 otherAt, double otherHalf, double reach) {
         Vec3 side = new Vec3(-away.z, 0, away.x);
         if (body.position().subtract(otherAt).multiply(1, 0, 1).dot(side) < 0) side = side.reverse();
         double width = Passage.halfWidth(body, side) + otherHalf, margin = margin(body);
@@ -210,10 +215,10 @@ public final class Encounter {
         for (double s = 0; s <= reach; s += STATION) {
             Vec3 at = body.position().add(away.scale(s)), station = at;
             if (s > 0) {
-                if (!standFree(body, previous, at)) break;
+                if (!free(body, previous, at, other)) break;
                 previous = at; farthest = at; reached = s;
             }
-            Vec3 stand = Passage.aside(at, at.subtract(otherAt).multiply(1, 0, 1), side, width, margin, to -> standFree(body, station, to));
+            Vec3 stand = Passage.aside(at, at.subtract(otherAt).multiply(1, 0, 1), side, width, margin, to -> free(body, station, to, other));
             if (stand != null) {
                 var legs = new ArrayList<Vec3>();
                 if (s > 0) legs.add(at);
@@ -230,10 +235,10 @@ public final class Encounter {
      * at most until it is clear of where it stood (a bank spit, the end of a hollow). Empty when there is nowhere to go.
      */
     static List<Vec3> offLine(YukkuriEntity body, Vec3 heading, Entity other, boolean on) {
-        var found = search(body, heading, other.position(), Passage.halfWidth(other, new Vec3(-heading.z, 0, heading.x)), 0);
+        var found = search(body, heading, other, other.position(), Passage.halfWidth(other, new Vec3(-heading.z, 0, heading.x)), 0);
         if (found.place() == null && on) {
             Vec3 lane = axis(heading);
-            found = search(body, lane, other.position(), Passage.halfWidth(other, new Vec3(-lane.z, 0, lane.x)), REACH);
+            found = search(body, lane, other, other.position(), Passage.halfWidth(other, new Vec3(-lane.z, 0, lane.x)), REACH);
             double onward = Math.min(found.farthestLength(), Passage.halfWidth(body, lane) + Passage.halfWidth(other, lane) + Passage.MARGIN);
             if (found.place() == null && onward > 0) return List.of(body.position().add(lane.scale(onward)));
         }
@@ -664,7 +669,7 @@ public final class Encounter {
                 double level = me.position().subtract(keeper.position()).dot(axis) * .5;
                 if (level > ARRIVED && (errand == null || me.position().subtract(errand).dot(axis) > level)) {
                     Vec3 on = me.position().subtract(axis.scale(level));
-                    if (standFree(me, on)) { legs = List.of(on); leg = 0; }
+                    if (free(me, me.position(), on, keeper)) { legs = List.of(on); leg = 0; }
                     else { phase = Phase.WATCH; watchYaw = me.yBodyRot; }
                     return true;
                 }

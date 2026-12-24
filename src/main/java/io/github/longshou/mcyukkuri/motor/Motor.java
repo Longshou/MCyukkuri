@@ -236,11 +236,21 @@ public final class Motor {
         var wanted=faceStep?to:body.position();
         body.getMoveControl().setWantedPosition(wanted.x,wanted.y,wanted.z,0);body.setSpeed(0);
         double pace=BodyAbility.of(body).walkSpeed()*BodyAbility.carrying(body)*speed*body.species().stride(speed);
-        var v=limitHorizontal(distance > pace ? delta.scale(pace / distance) : delta);
-        body.motor().propulsion(v.x, 0, v.z, Math.min(pace, Gait.HUMAN_WALK));
         if(faceStep&&distance>.001)swing(body,SurfaceApproach.yaw(body.position(),to));
+        var v=limitHorizontal(faceStep ? ahead(body, delta, pace) : distance > pace ? delta.scale(pace / distance) : delta);
+        body.motor().propulsion(v.x, 0, v.z, Math.min(pace, Gait.HUMAN_WALK));
         velocity(body,new Vec3(v.x,body.getDeltaMovement().y,v.z),"straight_step");
         return SurfaceApproach.at(body,to);
+    }
+
+    /** The ground a body covers this tick on its way over {@code delta} at {@code pace}: along its own facing, never sideways ({@link Gait#facingShare}).
+     *  Afloat or in the air it is carried straight there. */
+    public static Vec3 ahead(YukkuriEntity body, Vec3 delta, double pace) {
+        double left = delta.horizontalDistance(), length = Math.min(pace, left);
+        if (left < 1E-6) return Vec3.ZERO;
+        if (!body.onGround() || body.isInWaterOrBubble()) return delta.multiply(1, 0, 1).scale(length / left);
+        double share = Gait.facingShare(SurfaceApproach.yaw(Vec3.ZERO, delta) - body.getYRot(), left);
+        return Vec3.directionFromRotation(0, body.getYRot()).scale(length * share * share);
     }
 
     /** Keep the target's vertical motion from before damage applied vanilla knockback. */

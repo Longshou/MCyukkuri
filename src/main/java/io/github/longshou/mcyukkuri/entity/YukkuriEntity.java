@@ -658,12 +658,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             }
         } else if (!level().isClientSide && isCrawling() && canCrawlNow() && onGround()) {
             double distance = crawlStep() * species.stride(moveControl.getSpeedModifier());
-            double dx = moveControl.getWantedX()-getX(), dz = moveControl.getWantedZ()-getZ();
-            double remaining = Math.hypot(dx,dz);
-            // It crawls where it faces, like a walker, and never sideways or backwards over its target.
-            double step = remaining > 1e-6 ? Math.min(distance, remaining)
-                    * Gait.facingShare(Mth.atan2(dz, dx) * Mth.RAD_TO_DEG - 90 - getYRot(), remaining) : 0;
-            var way = Vec3.directionFromRotation(0, getYRot()).scale(step);
+            var way = Motor.ahead(this, new Vec3(moveControl.getWantedX()-getX(), 0, moveControl.getWantedZ()-getZ()), distance);
             motor.propulsion(way.x, 0, way.z, distance);
             Motor.velocity(this, new Vec3(way.x+crawlNudgeX, getDeltaMovement().y, way.z+crawlNudgeZ), "crawl");
             crawlNudgeX*=.546;crawlNudgeZ*=.546;

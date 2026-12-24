@@ -376,12 +376,19 @@ public final class SurfaceApproach {
         var level = actor.level();
         var at = actor.position();
         if (soleSupported(level, actor, at.x, at.y, at.z)) return null;
-        double radius = supportRadius(actor);
-        int x = 0, z = 0;
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-            if ((dx != 0 || dz != 0) && soleSupported(level, actor, at.x + dx * radius, at.y, at.z + dz * radius)) { x -= dx; z -= dz; }
+        var body = actor.getBoundingBox();
+        var sole = new AABB(body.minX, at.y - .08, body.minZ, body.maxX, at.y + .005, body.maxZ);
+        var held = new ArrayList<AABB>();
+        for (var shape : level.getBlockCollisions(actor, sole))
+            for (var box : shape.toAabbs()) if (box.intersects(sole)) held.add(box.intersect(sole).move(-at.x, 0, -at.z));
+        var way = Vec3.ZERO;
+        for (var part : held) way = way.subtract(part.getCenter().multiply(1, 0, 1).scale(part.getXsize() * part.getZsize()));
+        if (way.lengthSqr() < 1E-12) return null;
+        way = way.normalize();
+        for (var part : held)
+            if (Math.max(part.minX * way.x, part.maxX * way.x) + Math.max(part.minZ * way.z, part.maxZ * way.z) > body.getXsize() * .125) return null;
         double drop = actor.maxUpStep();
-        return x == 0 && z == 0 || dryLanding(actor, at.x, at.z, at.y, at.y - drop) < at.y - drop ? null : new Vec3(x, 0, z).normalize();
+        return dryLanding(actor, at.x, at.z, at.y, at.y - drop) < at.y - drop ? null : way;
     }
 
     // ==== dry footing ====
@@ -1495,10 +1502,8 @@ public final class SurfaceApproach {
         actor.setSpeed(0);
     }
 
-    public static void halt(YukkuriEntity actor) {
-        controller(actor).current=null;
-        haltInput(actor);
-    }
+    /** End the walk. The body comes to rest with its last step, as the ground slows it, and one that sets out again at once has not stopped. */
+    public static void halt(YukkuriEntity actor) { stopWalking(actor); }
 
     /** Stop walking input and kill the horizontal speed, without ending the walk request (a body holding still on purpose). */
     public static void haltInput(YukkuriEntity actor){
