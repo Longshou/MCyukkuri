@@ -654,8 +654,15 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
      *  {@code rim}. With no way among them it presses on. True at {@code to}. */
     public boolean bedStep(List<Detour.Box> rim, Vec3 to, double speed) {
         var walker = (YukkuriEntity) mob;
-        var aim = aim(to, true, rim);
-        Motor.step(walker, aim == null ? to : aim, speed);
+        var at = walker.position();
+        var round = aim(to, true, rim);
+        var aim = round == null ? to : round;
+        // A body walks the way it faces. Where that leads onto a wall of the bed there is no room for a curve: it turns first.
+        var ahead = at.add(Vec3.directionFromRotation(0, walker.getYRot()).scale(CURVE));
+        double foot = walker.getBbWidth() * .5;
+        boolean turnFirst = Math.abs(Mth.wrapDegrees(SurfaceApproach.yaw(at, aim) - walker.getYRot())) > BodyAbility.of(walker).turnRate()
+                && rim.stream().anyMatch(wall -> wall.gap(ahead.x, ahead.z) < Math.min(foot, wall.gap(at.x, at.z)));
+        Motor.step(walker, aim, turnFirst ? 0 : speed);
         return SurfaceApproach.at(walker, to);
     }
 
@@ -690,6 +697,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     }
 
     private static boolean person(Entity e) { return PunishmentReaction.isHuman(e) && !e.isSpectator(); }
+
+    /** How far (blocks) along its own facing a body gets while it comes about in a curve. */
+    private static final double CURVE = .25;
 
     /** The room (blocks) every walker leaves between itself and a person, and what a wholly wary one leaves on top; how many ticks of a
      *  walking person's way are kept free. */

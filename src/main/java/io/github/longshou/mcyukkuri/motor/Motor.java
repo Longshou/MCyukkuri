@@ -378,11 +378,12 @@ public final class Motor {
         if (body != null && body.getMoveControl() instanceof FlightMoveControl flight) flight.holdFacing(yaw);
     }
 
-    /** Aligns a flying body's yaw with its watched target when {@link #flyFacing} is active; returns false for ordinary forward flight. */
+    /** Turns a flying body to its watched target when {@link #flyFacing} is active, else to where it flies; false for one its flight control does
+     *  not steer. */
     public static boolean flightBodyTurn(YukkuriEntity body) {
-        if (body.isPassenger() || !(body.getMoveControl() instanceof FlightMoveControl flight) || !flight.holdingFacing())
-            return false;
-        body.setYBodyRot(body.yBodyRotO + (float) Effort.turn(body.yBodyRotO, flight.heldFacing(), FlightMoveControl.TURN_RATE));
+        if (body.isPassenger() || !(body.getMoveControl() instanceof FlightMoveControl flight)) return false;
+        float heading = flight.holdingFacing() ? flight.heldFacing() : body.getYRot();
+        body.setYBodyRot(body.yBodyRotO + (float) Effort.turn(body.yBodyRotO, heading, FlightMoveControl.TURN_RATE));
         body.setYHeadRot(Mth.rotateIfNecessary(body.bodyYaw(), body.getYHeadRot(), (float) body.getMaxHeadYRot()));
         return true;
     }
