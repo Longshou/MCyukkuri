@@ -150,7 +150,8 @@ def _verify_rain_shelter_full(window, trace):
     front = _uuid_text('rain_shelter_full', 'front')
     second = _uuid_text('rain_shelter_full', 'second')
     third = _uuid_text('rain_shelter_full', 'third')
-    if not re.search(rf'\[move\][^\n]* uuid={front} [^\n]*action=give_way_done walker={second} ', window):
+    stepped = re.search(rf'\[move\][^\n]* uuid={front} [^\n]* pos=(-?\d+), -?\d+, (-?\d+) action=give_way_done walker={second} ', window)
+    if not stepped:
         return f'front ({front}) never stepped aside for the arrival ({second})'
     # Who ends where: the first body went deeper into the back cell, the arrival took the cell it left, the third found no room and sheltered on the backup roof.
     ends = {}
@@ -161,6 +162,7 @@ def _verify_rain_shelter_full(window, trace):
         ends[name] = (int(m_end.group(1)), int(m_end.group(3)))
         if not re.search(rf'\[choreo\][^\n]* uuid={u} t=\d+[^\n]*beat=rain_\w+ face=\S+ line=\S+', window):
             return f'{name} logged no weather beat'
+    ends['front'] = int(stepped[1]), int(stepped[2])
     if ends['front'] != (-275, 294) or ends['second'] != (-274, 294):
         return f'the arrival did not get the freed cell: ends={ends} (want front=(-275, 294) second=(-274, 294))'
     if not (-277 <= ends['third'][0] <= -271 and ends['third'][1] <= 285):
