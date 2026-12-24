@@ -38,6 +38,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
@@ -194,13 +195,17 @@ final class LeaveBehind implements Intent {
         return memo != null && !memo.ferry && memo.verdict != Verdict.KEEP && !memo.ordered;
     }
 
+    /** Where she last saw or heard the child her verdict is for: the bank she comes ashore on. */
+    static BlockPos ashoreAt(YukkuriEntity parent) {
+        return wantsAshore(parent) ? parent.family().headcount().lastSeen(MEMOS.get(parent).child) : null;
+    }
+
     /** Coming ashore for a verdict, look toward the remembered child before the next scan.
      *  Only the ensuing sight can admit the confrontation. */
     static Face lookAshore(YukkuriEntity parent) {
         if (!wantsAshore(parent)) return null;
-        var id = MEMOS.get(parent).child;
-        if (((ServerLevel) parent.level()).getEntity(id) instanceof YukkuriEntity child && Senses.sees(parent, child)) return null;
-        var at = parent.family().headcount().lastSeen(id);
+        if (((ServerLevel) parent.level()).getEntity(MEMOS.get(parent).child) instanceof YukkuriEntity child && Senses.sees(parent, child)) return null;
+        var at = ashoreAt(parent);
         return at == null ? null : new Face(SurfaceApproach.yaw(parent.position(), Vec3.atCenterOf(at)));
     }
 

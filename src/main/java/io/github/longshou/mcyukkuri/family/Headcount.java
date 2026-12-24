@@ -333,6 +333,12 @@ public final class Headcount {
         GameplayLog.event(body(), "family", "headcount noticed missing={} basis={}", missing, basis.name().toLowerCase(Locale.ROOT));
     }
 
+    /** She has looked round for it and shown her worry, and has seen or heard nothing of it since. */
+    public boolean foundMissing(UUID id) {
+        var e = episodes.get(id);
+        return e != null && e.noticedAt >= 0 && memory().entry(id).lastTick() <= e.noticedAt;
+    }
+
     public boolean missing(UUID id) {
         var entry = memory().entry(id);
         return entry != null && entry.dependent() && account(id) == Account.NONE && !counted(id);

@@ -526,14 +526,16 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean headFeed = young.stream().anyMatch(y -> y.getVehicle() == body && ParentCarry.hold(body, y) == ParentCarry.Hold.HEAD
                 && hungryYoung(body, y, hat) && hat.places(y, SeatTarget.Kind.CABIN, 1).isEmpty());
         boolean verdictAshore = !saving && LeaveBehind.wantsAshore(body);
-        double pull = Math.max(verdictAshore ? num("leave_want", 100) : 0,
+        double verdictPull = verdictAshore ? num("leave_want", 100) : 0;
+        double pull = Math.max(verdictPull,
                 Math.max(Math.max(Math.max(fed ? 0 : landHunger, toHave ? num("stick_need", 50) : 0), Math.max(heavy ? num("load_need", 70) : 0, tired)),
                 Math.max(Math.max(birthWant, headFeed ? num("head_feed_need", 70) : 0),
                         Math.max(Math.max(weather, breed), Math.max(nightAshore ? num("night_pull", 60) : 0, youngPull)))));
-        // Which bank she lands on follows what draws her most: the food she is hungry for, or the child she left; any other pull takes the
-        // nearest bank.
+        // Which bank she lands on follows what draws her most: the food she is hungry for, the child her verdict is for, or the child she
+        // left; any other pull takes the nearest bank.
         double hungerPull = fed ? 0 : landHunger;
-        BlockPos toward = hungerPull > 0 && hungerPull >= pull ? foodItem.blockPosition() : youngPull > 0 && youngPull >= pull ? fetch : null;
+        BlockPos toward = hungerPull > 0 && hungerPull >= pull ? foodItem.blockPosition() : verdictPull > 0 && verdictPull >= pull ? LeaveBehind.ashoreAt(body)
+                : youngPull > 0 && youngPull >= pull ? fetch : null;
         // Where she lies is the hull's four-cell region, not its cell: a landing that failed (its dock paddles the hull cell to cell) is not
         // offered again on the same facts until she has really moved on, and then the next bank is another try.
         var world = afloatFacts(region(hat), stick, young.size(), ashore, birth, heavy, floor(tired) > 0, nightAshore, landFood, headFeed, verdictAshore, headcount.summary());

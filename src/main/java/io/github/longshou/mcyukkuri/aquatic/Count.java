@@ -51,8 +51,10 @@ final class Count implements Intent {
         this.basis = basis;
         this.pressure = pressure;
         started = owner.level().getGameTime();
-        // the child she has already decided to go to is not looked for round the corner again
-        stage = basis == Headcount.Basis.SEEK ? Stage.DECIDE : Stage.LOOK;
+        // the child she has already decided to go to is not looked for round the corner again, and one she found missing before something
+        // broke off her setting out is called for, not found missing a second time
+        stage = basis == Headcount.Basis.SEEK ? Stage.DECIDE
+                : basis == Headcount.Basis.DEPARTURE && target != null && headcount().foundMissing(target) ? Stage.CALL : Stage.LOOK;
     }
 
     UUID target() { return target; }
