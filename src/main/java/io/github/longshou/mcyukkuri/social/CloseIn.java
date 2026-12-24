@@ -30,7 +30,7 @@ public final class CloseIn {
     private final ThreatEvidence evidence = new ThreatEvidence();
     private final GoTo.Travel travel = new GoTo.Travel();
     private long breathAt;
-    /** Its place beside the prey while no way leads to the other itself, and when it looks for one again. */
+    /** Its place beside the prey while the other is in the air, and when it looks for one again. */
     private Vec3 post;
     private long postAt;
 
@@ -79,7 +79,7 @@ public final class CloseIn {
     /** One tick of it. */
     public Result tick(ThreatEvidence.Fix fix, double speed) { return tick(fix, speed, null); }
 
-    /** The same; while no walk gets to the other, it shields {@code prey} (or null), the one the other has to come down to. */
+    /** The same; while the other is in the air after {@code prey} (or null), it shields that one: the other has to come down to it. */
     public Result tick(ThreatEvidence.Fix fix, double speed, YukkuriEntity prey) {
         if (fix == null) return ended(Result.GONE, null);
         var other = fix.live();
@@ -91,17 +91,16 @@ public final class CloseIn {
         }
         // One thrown or hopping comes down first: the way is judged from the ground.
         if (falling(entity) || other != null && falling(other)) return Result.CLOSING;
+        // The place under one in the air is no way to it, however low it flies.
+        if (prey != null && (other == null || !other.onGround()) && shield(prey, fix, speed)) return Result.NO_WAY;
         var at = SurfaceApproach.floor(entity, fix.at());
         if (at != null && travel.admits(entity, at)) {
             post = null;
-            postAt = 0;
             var walk = other == null ? travel.tick("close_in", entity, at, speed, () -> SurfaceApproach.arrived(entity, at))
                     : travel.tickAgainst("close_in", entity, at, speed, () -> against(other), other);
             if (walk != IntentRunner.Result.EXHAUSTED && walk != IntentRunner.Result.LOST) return Result.CLOSING;
         }
-        if (near) return Result.CLOSING;
-        if (prey == null || !shield(prey, fix, speed)) return ended(Result.NO_WAY, fix);
-        return Result.NO_WAY;
+        return near ? Result.CLOSING : ended(Result.NO_WAY, fix);
     }
 
     /** Goes to the prey's side the other is on, or stands there; false when no way leads there. */

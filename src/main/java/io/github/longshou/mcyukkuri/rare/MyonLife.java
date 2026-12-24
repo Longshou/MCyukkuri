@@ -348,7 +348,10 @@ public final class MyonLife {
         FightGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() {
             if (!brave() || entity.inert()) return false;
-            if (!fighting()) takeUp();
+            if (drivenOff || !seesFoe()) takeUp();
+            return seesFoe();
+        }
+        private boolean seesFoe() {
             var target = foeEntity();
             return target != null && Senses.sees(entity, target);
         }
@@ -369,7 +372,11 @@ public final class MyonLife {
             var fix = closeIn.watch(target);
             // Out of view it is what it was when last seen.
             boolean on = fix != null && fix.perceived() ? comesOn(target) : !drivenOff;
-            if (!on) { if (!drivenOff) standDown(target); return; }
+            if (!on) {
+                if (drivenOff) takeUp(); // another may come while it looks after this one
+                else standDown(target);
+                return;
+            }
             if (drivenOff) engage(target);
             var chase = closeIn.tick(fix, 1.5, preyOf(target));
             if (chase == CloseIn.Result.READY) strike(target);

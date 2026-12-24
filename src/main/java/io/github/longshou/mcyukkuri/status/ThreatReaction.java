@@ -275,7 +275,7 @@ public final class ThreatReaction {
                 know(best, now);
                 boolean watching = y.component(YukkuriComponents.VIGILANCE).active();
                 // One that stands up to the predator warns its kin of it, without the fright and the flight it will not take.
-                boolean stands = isPredatorThreat(best) && y.myon().brave();
+                boolean stands = standsUpTo(best);
                 boolean startle = !stands && startles(best, d, watching);
                 if (!stands) fright(best, false, startle, y.expedition().alarm());
                 GameplayLog.event(y, "threat", "alarm threat #{} vigilant={} d={}",
@@ -306,6 +306,7 @@ public final class ThreatReaction {
     private static boolean isPredatorThreat(LivingEntity danger) {
         return danger instanceof YukkuriEntity predator && predator.profile().dangerToYukkuri();
     }
+    private boolean standsUpTo(LivingEntity danger) { return isPredatorThreat(danger) && y.myon().brave(); }
 
     private AlarmRole familyAlarmRole() {
         var box = y.getBoundingBox().inflate(16, 6, 16);
@@ -570,10 +571,11 @@ public final class ThreatReaction {
             evidence.perceive(danger, now, window, danger instanceof HumanNpc, isPredatorThreat(danger), false);
             heardId = danger.getUUID();
         }
-        boolean expedition = y.expedition().alarm();
+        boolean stands = standsUpTo(danger);
+        boolean expedition = !stands && y.expedition().alarm();
         if (!fresh(danger, now)) return;
         know(danger, now);
-        if (now >= noticeUntil && stage == Stage.NONE) { noticeUntil = now + 400; fright(danger, true, false, expedition, warning); }
+        if (!stands && now >= noticeUntil && stage == Stage.NONE) { noticeUntil = now + 400; fright(danger, true, false, expedition, warning); }
     }
 
     boolean wants() {
