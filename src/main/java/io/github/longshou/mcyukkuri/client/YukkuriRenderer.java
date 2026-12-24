@@ -568,6 +568,8 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
 
     /** What a tall body's mouth comes down to now: a partner it feeds, licks, rubs or is fed by, or its food and drink; its own are upright again. */
     private static void configureBow(YukkuriView body,String behavior,float partialTick,YukkuriModel model) {
+        // Two cheek to cheek are laid against each other by their clips alone; settling, she would widen into the other's skin.
+        if(body.cheekToCheek())return;
         var at=body.getPosition(partialTick);
         float unit=16/Math.max(.001f,body.getScale()*body.growthScale());
         boolean cares=body.careContactProgress()>0;

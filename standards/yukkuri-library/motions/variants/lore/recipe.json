@@ -7619,6 +7619,10 @@
           "match": ["patchouli"],
           "curl_keys": [[0, "rest"], [0.05, "rest"], [0.8, "out"], [1.7, "back", 0.2], [7.45, "back"], [8.2, "out"], [8.95, "rest"]],
           "curl_limb": {"poses": {"out": {"curl": [3, 8, 14, 20, 25, 28, 30], "front": [-5, -5, -5, -5, -5, -5, -5]}, "back": {"curl": [3, 14, 32, 52, 64, 70, 70], "front": [-72, -72, -72, -72, -72, -72, -72]}}}
+        },
+        "house_marisa": {
+          "match": ["house_marisa"],
+          "curl_limb": {"poses": {"back": {"curl": [0, 3, 8, 13, 18, 22, 24], "front": [-60, -60, -60, -60, -60, -60, -60]}}}
         }
       },
       "lore": "Project design (user 2026-12-24: the nuzzle done the clever way, no model squeezed by its partner; wiki rub_nuzzle F14, L36, N2): two standing side by side turn to each other until the front corners of their cheeks, bare skin between fringe and side lock, meet straight between their feet. That point is the pivot: each strokes up while the other goes down, the body swinging and stretching a little behind the cheek, no two strokes alike, then a still moment with closed eyes, two small strokes, a last rest and a soft parting. The skin never passes the point, so the partner is met and not entered whatever its kind and size.",
