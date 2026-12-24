@@ -1183,8 +1183,14 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         boolean ordered = order() == Order.RETURN;
         if (!ordered && animal.life().naturalHome() && hungry()) return 0;
         double arrival = PredatorFlight.arrival(animal.life().energy(), distanceTo(home), BodyAbility.flightPace(animal, .9));
-        return PredatorNeeds.homePull(ordered, level().isNight() || level().isRaining(), arrival,
+        return PredatorNeeds.homePull(ordered, level().isNight() || level().isRaining(), homeComforts(home), arrival,
                 strayed(home) ? NeedDesire.homeward(animal.life().personality().attachment()) : 0);
+    }
+
+    /** She cannot sleep as she is for the cold or heat, and at home she could. */
+    private boolean homeComforts(BlockPos home) {
+        var temperature = animal.life().temperature();
+        return temperature.unsafeSleep() && temperature.comfortableAt(home);
     }
 
     /** Beyond the range a wild one keeps around its nest: its stroll's, or a parent's around unweaned young in it (beside young that are elsewhere
@@ -1225,7 +1231,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         // Its seat is only covered for now: it waits on a branch beside the nest instead of giving the night away.
         if (wildAdult && dark && !roost && !Task.RETURN.needsLanding(energy) && !animal.life().hasUrgentNeed() && waitsForRoom(home))
             want(out, spotPlan("perch_wait", home, Task.PERCH, () -> PerchSearch.find(animal, home, lastPerch, previousPerch, false)),
-                    Tier.ORDINARY, PredatorNeeds.homePull(false, true, energy, 0));
+                    Tier.ORDINARY, PredatorNeeds.homePull(false, true, homeComforts(home), energy, 0));
         if (energy < 20) { prowlOffer(out); return; }
         double hunger = PredatorNeeds.hunger(animal.life().nutrition());
         var leftovers = leftoversAt(broodPad());

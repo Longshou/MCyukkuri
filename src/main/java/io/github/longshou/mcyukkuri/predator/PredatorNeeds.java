@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.predator;
 
+import io.github.longshou.mcyukkuri.life.NeedDesire;
+
 /**
  * How strongly each thing a predator could do pulls on it, on the shared 0-100 scale of the body's one chooser. Hunger is {@code 100 -
  * nutrition} (the scale {@link FoundingFrame} already uses for nest-building pressure), so a hungry hunter and a homeless founder compare
@@ -30,11 +32,13 @@ final class PredatorNeeds {
     static final double TIRED = 35;
 
     /** The pull of a home or roost, 0 when nothing draws her there: an order is absolute, night or rain and tiredness each add to it, and away
-     *  from her range she is drawn back by {@code stray}. {@code arrival} is the energy she would come home with, so from afar she leaves sooner. */
-    static double homePull(boolean ordered, boolean dark, double arrival, double stray) {
+     *  from her range she is drawn back by {@code stray}. {@code arrival} is the energy she would come home with, so from afar she leaves sooner.
+     *  Where she cannot sleep for the cold or heat and home {@code comforts} her, it is worth more than any other shelter from it. */
+    static double homePull(boolean ordered, boolean dark, boolean comforts, double arrival, double stray) {
         if (ordered) return 100;
         double tired = 2 * Math.max(0, TIRED - arrival);
-        return clamp(Math.max(stray, dark || tired > 0 ? 40 + (dark ? 30 : 0) + tired : 0));
+        double shelter = comforts ? NeedDesire.warmth(true) + 5 : 0;
+        return clamp(Math.max(Math.max(stray, shelter), dark || tired > 0 ? 40 + (dark ? 30 : 0) + tired : 0));
     }
 
     /** A perch and a patrol are the two idle flights of a calm body: the one it did not just do is the slightly stronger. */
