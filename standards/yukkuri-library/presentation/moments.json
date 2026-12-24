@@ -10817,7 +10817,7 @@
     "fear.pile_call_others": {"name": ["惊吓：求大家来守粮", "自己拦不住，发着抖喊家人同伴"], "family": "fear", "cause": "theft", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_medium"}]},
     "anger.pile_shout": {"name": ["生气：喝止取粮者", "站稳了怒视取粮者，大声喝止"], "family": "anger", "cause": "theft", "tag": "indignant", "intensity": 3, "rows": [{"row": "anger_stand_ground_angry_medium"}]},
     "anger.pile_press": {"name": ["生气：跺脚赶人", "噗咕之后对方还不走，跺着脚催它离开"], "family": "anger", "cause": "theft", "tag": "indignant", "intensity": 3, "rows": [{"row": "anger_stamp_angry_medium"}]},
-    "anger.pile_watch": {"name": ["生气：盯着取粮者", "把取粮者赶开后仍站着不动，瞪着它看"], "family": "anger", "cause": "theft", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_stand_ground_stare_medium"}]},
+    "anger.pile_watch": {"name": ["生气：盯着取粮者", "把取粮者赶开后仍站着不动，瞪着它看"], "family": "anger", "cause": "theft", "tag": "indignant", "intensity": 3, "rows": [{"row": "anger_stand_ground_stare_medium"}]},
     "anger.pile_scold_away": {"name": ["生气：冲着背影骂", "取粮者走开后仍冲着它的背影数落"], "family": "anger", "cause": "theft", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_mood_flick_angry_medium"}]},
     "joy.pile_look_after": {"name": ["喜悦：清点粮堆", "赶走取粮者后左右看一遍粮堆，放了心"], "family": "joy", "cause": "achievement", "tag": "content", "intensity": 1, "rows": [{"row": "joy_look_around_closed_smile_medium"}]},
     "fear.pile_waver": {"name": ["惊吓：望着粮堆进退不得", "胆小的发着抖，看看粮堆又看看取粮者"], "family": "fear", "cause": "theft", "tag": "fright", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_medium"}]},
