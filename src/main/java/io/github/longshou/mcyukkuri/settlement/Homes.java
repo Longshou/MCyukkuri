@@ -1,10 +1,7 @@
 package io.github.longshou.mcyukkuri.settlement;
 
-import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
 import io.github.longshou.mcyukkuri.settlement.site.SiteSlot;
-import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.world.SearchBudget;
 import java.util.HashSet;
 import java.util.List;
@@ -12,8 +9,6 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import net.neoforged.neoforge.event.EventHooks;
@@ -46,28 +41,6 @@ public final class Homes {
     }
     public static HabitatLife.Residence residence(YukkuriEntity entity) { return entity.habitat().residence(); }
     public static boolean vagrant(YukkuriEntity entity) { return entity.habitat().vagrant(); }
-
-    /**
-     * A body standing in {@code home}'s one-cell way in (the mouth and the doorway cell behind it) is asked by the shared
-     * {@link Encounter#makeRoom} to step in beside the lane, far enough from where it stood that a walk it held up is no longer
-     * refused ({@link YieldRule#refusalLifted}). One that cannot (asleep, in a paired contact, no free stand) keeps its place.
-     * Returns whether a body was asked.
-     */
-    public static boolean askWayIn(YukkuriEntity arrival, ShelterBlockEntity home) {
-        var lane = new AABB(home.getBlockPos()).minmax(new AABB(home.entrance()));
-        var inward = Vec3.atLowerCornerOf(home.facing().getOpposite().getNormal());
-        var doorway = Vec3.atBottomCenterOf(home.getBlockPos());
-        for (var occupant : arrival.level().getEntitiesOfClass(YukkuriEntity.class, lane, o -> o != arrival && o.isAlive())) {
-            var stood = occupant.position();
-            double clearance = occupant.getBbWidth() + arrival.getBbWidth();
-            if (Encounter.makeRoom(occupant, arrival, doorway, inward, at -> !occupant.getBoundingBox().move(at.subtract(stood)).intersects(lane)
-                    && YieldRule.refusalLifted(true, true, at.distanceTo(stood), clearance))) {
-                GameplayLog.event(arrival, "habitat", "way in asked occupant={} at={}", occupant.getUUID(), GameplayLog.at(stood));
-                return true;
-            }
-        }
-        return false;
-    }
 
     static int migrationHouseholds(List<YukkuriEntity> members, SettlementData.Group group) {
         var households = new HashSet<UUID>();

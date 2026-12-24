@@ -897,7 +897,6 @@ public final class PlayLife {
             rel = waypoint - interiorAt;
             distance = target.subtract(entity.position()).horizontalDistance();
         }
-        boolean crowded = entity.horizontalCollision || entity.motor().contact.pushedThisTick(entity.level().getGameTime());
         // Approach phase (up to the standoff in front of the mouth): walk via GoTo.Travel around the shell, giving the
         // escorting owner's body a berth. The mouth and the interior are the body's own gait below.
         if (waypoint <= entryAt) {
@@ -906,7 +905,6 @@ public final class PlayLife {
                     () -> aim.subtract(entity.position()).horizontalDistance() < arriveDist && Math.abs(entity.getY() - aim.y) < .6,
                     routeAroundOwner(aim));
             if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) {
-                if (crowded) askToYield(aim);
                 rememberSkip(refusedAt, facility.getBlockPos());
                 stopReason = "unreachable";
                 stop();
@@ -914,7 +912,9 @@ public final class PlayLife {
             return;
         }
         approachWalk.stop();
-        if (crowded) askToYield(target);
+        // The facility's own route is no route of the navigation: pressed against a body on it, it asks the same way.
+        if ((entity.horizontalCollision || entity.motor().contact.pushedThisTick(entity.level().getGameTime()))
+                && entity.getNavigation() instanceof YukkuriGroundNavigation way) way.askWay(target);
         long now = entity.level().getGameTime();
         if (waypointDeadline == 0) waypointDeadline = now + INTERIOR_WAYPOINT_TICKS;
         // Interior phase (from the mouth through the authored facility route): turn first and drive with body gait.
@@ -987,23 +987,6 @@ public final class PlayLife {
             emitBeat("dismount", "happy", "none", FaceRules.Tier.SHORT, kind);
         }
         stop();
-    }
-
-    /** Pushing against a non-playing body on or beside the facility: ask it to step aside so the route stays clear. */
-    private boolean askToYield(Vec3 target) {
-        var line = target.subtract(entity.position());
-        if (line.horizontalDistanceSqr() < 1e-6) return false;
-        var ahead = entity.getBoundingBox().expandTowards(line.normalize().scale(.9)).inflate(.35, .25, .35);
-        var atTarget = entity.getBoundingBox().move(line).inflate(SurfaceApproach.BODY_CLEARANCE);
-        boolean peerInWay = false;
-        for (var other : entity.level().getEntitiesOfClass(YukkuriEntity.class, ahead.minmax(atTarget),
-                o -> o != entity && o.isAlive() && !o.playLife().active()
-                        && (o.getBoundingBox().intersects(ahead) || o.getBoundingBox().intersects(atTarget))
-                        && SurfaceApproach.crossesBody(entity, entity.position(), target, o.getBoundingBox()))) {
-            peerInWay = true;
-            YukkuriGroundNavigation.giveWay(other, entity, target);
-        }
-        return peerInWay;
     }
 
     private boolean soak() {

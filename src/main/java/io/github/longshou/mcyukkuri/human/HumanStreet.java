@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.human;
 
 import io.github.longshou.mcyukkuri.motor.geom.DoorPassage;
-import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -30,7 +29,6 @@ import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import io.github.longshou.mcyukkuri.play.PlayBlock;
 import io.github.longshou.mcyukkuri.play.PlayBlockEntity;
 import io.github.longshou.mcyukkuri.play.PlayWant;
-import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.FoundShelter;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
@@ -1989,17 +1987,7 @@ final class HumanStreet {
                         crossing.door().toShortString(), GameplayLog.at(crossing.stand(true)));
             }
             return switch (DoorPassage.escort(companions.stream().anyMatch(pet -> trailing(doorWait, pet)), npc.tickCount, doorUntil)) {
-                case WAIT -> {
-                    for (var follower : companions) {
-                        var stand = doorFollowerStand(follower);
-                        if (stand == null) continue;
-                        var landing = follower.getDimensions(follower.getPose()).makeBoundingBox(stand);
-                        for (var companion : companions)
-                            if (!trailing(doorWait, companion) && landing.intersects(companion.getBoundingBox()))
-                                YukkuriGroundNavigation.giveWay(companion, follower, stand);
-                    }
-                    yield true;
-                }
+                case WAIT -> true;
                 case CLEARED -> {
                     doorWait = null;
                     stalled = lagTicks = 0;

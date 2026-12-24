@@ -2,7 +2,6 @@ package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.motor.Motor;
 
 /** A contact owner publishes each admitted frame to both bodies and releases them together. */
@@ -20,6 +19,8 @@ public final class PairContact {
         public Pose opposite() { return this == LEFT ? RIGHT : this == RIGHT ? LEFT : this; }
     }
 
+    /** Ticks a pair waits for a body between them to go. */
+    private static final int CLEARANCE_WAIT = 20;
     private final YukkuriEntity first, second;
     private final Pose pose;
     private final PairContactClock clock;
@@ -35,7 +36,7 @@ public final class PairContact {
     public boolean complete() { return clock.complete(); }
     public boolean finished() { return clock.finished(first.level().getGameTime()); }
     boolean waitsForClearance() {
-        return clock.waitsForClearance(first.level().getGameTime(), YukkuriGroundNavigation.YIELD_LIMIT);
+        return clock.waitsForClearance(first.level().getGameTime(), CLEARANCE_WAIT);
     }
 
     public void publish(float spacing) {

@@ -85,8 +85,6 @@ public final class IndependenceLife extends DriveGoal {
     private int closeTicks, lookBacks, lookBackTicks, departTicks;
     private PairContact pair;
     private Vec3 away;
-    /** Where a parent seeing its child off steps to, when it stands in the child's only way out. */
-    private Vec3 aside;
     // The parent's side: the child it is seeing off and until when the request stands.
     private UUID seeing;
     private long seeUntil;
@@ -455,32 +453,6 @@ public final class IndependenceLife extends DriveGoal {
         task = Task.DEPART; departTicks = 0; lookBackTicks = 0; away = null;
         stands.clear();
         GameplayLog.event(entity, "independence", "departure walk parent={} lookBacks={}", parent.getUUID(), lookBacks);
-        askWayOut(parent);
-    }
-
-    /** A parent that stopped in the only way out for the goodbye steps aside: a child that leaves home does not walk to its back wall. */
-    private void askWayOut(YukkuriEntity parent) {
-        double far = DEPART_DISTANCES[0];
-        if (standNear(parent, far, at -> true) != null) return;
-        for (Vec3 way : SurfaceApproach.contactStands(entity, parent.position(), far, null, at -> true))
-            if (Double.isFinite(SurfaceApproach.routeLength(entity, way, null))) {
-                parent.independence().stepAside(entity, way);
-                return;
-            }
-    }
-
-    /** The parent's part: it goes to a near place, round the child, from which the child's way is free. */
-    private void stepAside(YukkuriEntity child, Vec3 way) {
-        if (!seeingOff(child)) return;
-        for (double distance = 2; distance <= 4 && aside == null; distance++)
-            for (Vec3 at : SurfaceApproach.contactStands(entity, entity.position(), distance, child, spot -> true))
-                if (Double.isFinite(SurfaceApproach.routeLength(entity, at, child.getBoundingBox())) && Double.isFinite(
-                        SurfaceApproach.routeLength(child, way, entity.getBoundingBox().move(at.subtract(entity.position()))))) {
-                    aside = at;
-                    break;
-                }
-        GameplayLog.event(entity, "independence", "see off steps aside child={} from={} to={}", child.getUUID(), GameplayLog.at(entity.position()),
-                aside == null ? null : GameplayLog.at(aside));
     }
 
     private void depart() {
@@ -494,7 +466,6 @@ public final class IndependenceLife extends DriveGoal {
         }
         if (parent == null) { haltTask(); return; }
         if (away == null) {
-            if (parent.independence().aside != null) { departTicks++; SurfaceApproach.halt(entity); entity.getLookControl().setLookAt(parent, 30, 30); return; }
             away = departureStand(parent);
             if (away == null) { haltTask(); return; }
             GameplayLog.event(entity, "independence", "farewell departure stand parent={} stand={}", visitor, away);
@@ -514,7 +485,7 @@ public final class IndependenceLife extends DriveGoal {
         }
         // The look-back beats have their own countdown and do not spend the walk's time allowance.
         departTicks++;
-        var result = SurfaceApproach.walkResult(entity, away, parent, .8);
+        var result = SurfaceApproach.walkResult(entity, away, null, .8);
         if (result == SurfaceApproach.Result.BLOCKED) reject(away, "blocked");
         else if (result == SurfaceApproach.Result.ARRIVED) stop(true);
     }
@@ -608,12 +579,6 @@ public final class IndependenceLife extends DriveGoal {
         return window.canListen(child.independence().beat(), window != FarewellWindow.EXCHANGE || entity.hasLineOfSight(child));
     }
     private void seeOff() {
-        if (aside != null) {
-            var stand = aside;
-            if (approachWalk.tick("see_off_aside", entity, stand, .8,
-                    () -> SurfaceApproach.arrived(entity, stand)) == IntentRunner.Result.RUNNING) return;
-            aside = null;
-        }
         var child = seen();
         var t = entity.life().personality().temperament();
         boolean attached = t.is(Gate.ATTACHED);
@@ -691,9 +656,11 @@ public final class IndependenceLife extends DriveGoal {
             entity.settlement().establishHousehold(home);
     }
     private Vec3 departureStand(YukkuriEntity parent) {
-        // The shorter walks still pass the look-back marks (seven blocks for the second, five for a single one).
+        // The shorter walks still pass the look-back marks (seven blocks for the second, five for a single one). A parent that stands in the
+        // way out is asked aside by the walk itself: it closes no way.
         for (double distance : DEPART_DISTANCES) {
-            Vec3 stand = standNear(parent, distance, at -> true);
+            Vec3 stand = stands.next(SurfaceApproach.contactStands(entity, parent.position(), distance, null, at -> true),
+                    at -> Double.isFinite(SurfaceApproach.routeLength(entity, at, null)));
             if (stand != null) return stand;
         }
         return null;
@@ -747,7 +714,7 @@ public final class IndependenceLife extends DriveGoal {
         if (!reachedStand) visitor = null;
         // At the stand the selector still owns MOVE until its stop callback hands it to ordinary travel.
         task = Task.NONE; running = reachedStand; elapsed = contact = departTicks = lookBackTicks = 0; wait = 40; target = null;
-        said = false; sobbing = false; away = aside = null;
+        said = false; sobbing = false; away = null;
         approachWalk.stop();
         stands.clear();
         SurfaceApproach.halt(entity);

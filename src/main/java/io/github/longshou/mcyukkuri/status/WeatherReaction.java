@@ -12,7 +12,6 @@ import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
-import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -293,9 +292,7 @@ public final class WeatherReaction {
         if (!shelterAttempts.excluded(key, sig)) shelterAttempts.fail(key, reason, 0, sig);
     }
 
-    private void pickCover() { pickCover(true); }
-
-    private void pickCover(boolean allowOccupied) {
+    private void pickCover() {
         var parent = ParentCarry.flightEscort(y, null);
         if (parent != null) {
             var shelter = parent.status().reactions().weather().cover;
@@ -307,23 +304,15 @@ public final class WeatherReaction {
             }
         }
         if (shelterAttempts.exhausted()) { chosenCover = null; cover = null; return; }
-        chosenCover = CoverSearch.chooseCover(y, null, 0, pos -> !shelterAttempts.excluded(coverKey(pos), shelterSignature(pos)), allowOccupied);
+        chosenCover = CoverSearch.chooseCover(y, null, 0, pos -> !shelterAttempts.excluded(coverKey(pos), shelterSignature(pos)), false);
         cover = chosenCover == null ? null : chosenCover.pos();
     }
 
-    private boolean retargetCover(ServerLevel level, Reason reason) {
-        return retargetCover(level, reason, Double.POSITIVE_INFINITY);
-    }
-
-    private boolean retargetCover(ServerLevel level, Reason reason, double maxDistFromCurrent) {
+    private boolean retargetCover(Reason reason) {
         BlockPos previous = cover;
         recordShelterFailure(previous, reason);
         if (shelterAttempts.exhausted()) return false;
-        double limitSqr = Double.isFinite(maxDistFromCurrent) ? maxDistFromCurrent * maxDistFromCurrent : Double.POSITIVE_INFINITY;
-        var next = CoverSearch.chooseCover(y, null, 0,
-                pos -> !shelterAttempts.excluded(coverKey(pos), shelterSignature(pos))
-                        && (previous == null || !Double.isFinite(limitSqr) || pos.distSqr(previous) <= limitSqr),
-                false);
+        var next = CoverSearch.chooseCover(y, null, 0, pos -> !shelterAttempts.excluded(coverKey(pos), shelterSignature(pos)), false);
         if (next != null && !next.pos().equals(previous)) {
             chosenCover = next;
             cover = next.pos();
@@ -339,25 +328,6 @@ public final class WeatherReaction {
                 chosenCover.depth(), String.format(Locale.ROOT, "%.2f", chosenCover.preferred()),
                 String.format(Locale.ROOT, "%.2f", chosenCover.crowd()),
                 y.life().personality().boldness(), Math.round(y.mind().unease()), Math.round(y.life().wetness()));
-    }
-
-    /**
-     * Asks the settled body standing in {@code cell} (its own cell, the one this body wants or must pass through) to shift to a free
-     * covered stand clear of that cell, by the shared {@link Encounter#makeRoom}: it turns, then walks; this body then takes the cell.
-     * False when there is no such body or stand (a body still walking in is not asked), and this body looks for another cover.
-     */
-    private boolean askRoom(ServerLevel level, YukkuriEntity occupant, BlockPos cell) {
-        if (occupant == null || occupant.status().reactions().weather().running()) return false;
-        if (!Encounter.makeRoom(occupant, y, Vec3.atBottomCenterOf(cell), occupant.position().subtract(y.position()),
-                at -> Sky.at(level, BlockPos.containing(at)) == Sky.CLEAR && y.life().covered(BlockPos.containing(at)))) return false;
-        if (!cell.equals(cover)) {
-            var previous = cover;
-            cover = cell;
-            chosenCover = new CoverChoice(cell, CoverSearch.coverDepth(level, cell), CoverSearch.preferredDepth(y, level), 0);
-            logRetarget(previous, Reason.NO_ROOM);
-        }
-        SurfaceApproach.halt(y);
-        return true;
     }
 
     private void logCoverChosen(String action) {
@@ -410,9 +380,6 @@ public final class WeatherReaction {
         var level = (ServerLevel) y.level();
         var life = y.life();
         boolean raining = level.isRaining();
-        // A make-room exchange at the cover (asking, or being asked) is walked by the encounter alone; any other encounter on the way is
-        // the encounter's own business and the rain run goes on walking.
-        if (y.getNavigation() instanceof YukkuriGroundNavigation g && g.makingRoom()) { SurfaceApproach.halt(y); return; }
         // A thunder clap: it flinches where it is, on the run or pressed under a roof.
         if (startledNow() && stage != Stage.SHAKE) { SurfaceApproach.halt(y); return; }
         // In SEARCH (no chosen target yet), reaching a roof triggers choosing a proper interior cover cell.
@@ -441,33 +408,19 @@ public final class WeatherReaction {
             }
             case RUN -> {
                 if (cover == null || !life.dryStand(cover) || !FoundShelter.streetCoverFree(y, cover)) {
-                    if (!retargetCover(level, Reason.NO_ROOM)) searchOnFoot();
+                    if (!retargetCover(Reason.NO_ROOM)) searchOnFoot();
                     return;
                 }
                 Vec3 spot = Vec3.atBottomCenterOf(cover);
                 double reach = y.distanceToSqr(spot);
                 if (Encounter.occupied(y, spot)) {
-                    if (retargetCover(level, Reason.NO_ROOM, 6.0)) return;
-                    if (reach < 9 && askRoom(level, Encounter.standingOccupant(y, spot), cover)) return;
-                    if (retargetCover(level, Reason.NO_ROOM)) return;
+                    if (retargetCover(Reason.NO_ROOM)) return;
                     if (Sky.at(level, y.blockPosition()) == Sky.CLEAR && life.covered(y.blockPosition())
                             && !Encounter.occupied(y, y.position()) && FoundShelter.streetCoverFree(y, y.blockPosition())) {
                         arriveCover(level); return;
                     }
-                    // No free cell and occupant could not make room: look for other cover instead of standing in the rain.
+                    // No free cell: look for other cover instead of standing in the rain.
                     if (reach < 9) { searchOnFoot(); return; }
-                }
-                // Before walking into a standing body that blocks a narrow covered entrance on the way to spot, ask it to shift deeper.
-                if (reach > .25 && reach < 9) {
-                    Vec3 stepDir = spot.subtract(y.position()).multiply(1, 0, 1);
-                    if (stepDir.lengthSqr() > 1e-6) {
-                        Vec3 dir = stepDir.normalize();
-                        var ahead = Encounter.standingOccupant(y, y.position().add(dir.scale(1.1)));
-                        // The body in the lane holds the cell this one would pass through: that cell becomes the target, and the body
-                        // is asked to shift to the free covered stand beyond it (the old target).
-                        if (ahead != null && Sky.at(level, ahead.blockPosition()) == Sky.CLEAR && life.covered(ahead.blockPosition())
-                                && ahead.getNavigation().isDone() && askRoom(level, ahead, ahead.blockPosition())) return;
-                    }
                 }
                 double pace = sky == Sky.STORM ? 1.5 : 1.3;
                 var result = SurfaceApproach.walkResult(y, spot, null, pace);
@@ -477,15 +430,7 @@ public final class WeatherReaction {
                     return;
                 }
                 if (result == SurfaceApproach.Result.BLOCKED) {
-                    if (retargetCover(level, Reason.NO_PATH, 6.0)) return;
-                    if (reach < 9) {
-                        Vec3 stepDir = spot.subtract(y.position()).multiply(1, 0, 1);
-                        Vec3 ahead = stepDir.lengthSqr() > 1e-6 ? y.position().add(stepDir.normalize()) : spot;
-                        var blocker = Encounter.standingOccupant(y, ahead);
-                        if (blocker == null) blocker = Encounter.standingOccupant(y, spot);
-                        if (blocker != null && askRoom(level, blocker, blocker.blockPosition())) return;
-                    }
-                    if (retargetCover(level, Reason.NO_PATH)) return;
+                    if (retargetCover(Reason.NO_PATH)) return;
                     if (Sky.at(level, y.blockPosition()) == Sky.CLEAR && life.covered(y.blockPosition())
                             && !Encounter.occupied(y, y.position()) && FoundShelter.streetCoverFree(y, y.blockPosition())) {
                         arriveCover(level); return;
@@ -510,7 +455,7 @@ public final class WeatherReaction {
             case SEARCH -> {
                 long now = level.getGameTime();
                 if (now >= searchAfter && SearchBudget.take(level)) {
-                    pickCover(false);
+                    pickCover();
                     searchAfter = now + 80;
                     if (cover != null) { stage = Stage.RUN; ticks = 0; logCoverChosen("chosen"); return; }
                 }

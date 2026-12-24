@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.aquatic;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.ShoreCare;
@@ -61,7 +60,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 final class Ashore implements Intent {
     /** The whole landing and unload; the whole reclaim; the call of a young ashore from the moored hull; the longest wait for young
      *  to hop off or for the hat to drift into reach (ticks). */
-    private static final int COME = 2400, RECLAIM = 1600, CALL = 1200, WAIT = 300, CLEAR_WAIT = 60;
+    private static final int COME = 2400, RECLAIM = 1600, CALL = 1200, WAIT = 300;
     /** The boredom an outing on the water takes away, as much as a song or a dance. */
     private static final int OUTING = 30;
     /** Route-leg arrival distance. */
@@ -118,8 +117,6 @@ final class Ashore implements Intent {
     private final Set<UUID> attemptedReleases = new HashSet<>();
     /** Landings where she has already given the hull its one bounded wait to come to rest. */
     private final Set<BlockPos> settledAt = new HashSet<>();
-    /** Young she has already asked to give way off her landing stand: one ask and one bounded wait per young. */
-    private final Set<UUID> askedClear = new HashSet<>();
     private static final int LANDINGS = 3;
     private final Ferry.Beckoning beckoning = new Ferry.Beckoning();
     /** The one water way has been derived; ending anywhere but aboard gives this reclaim up. */
@@ -516,21 +513,13 @@ final class Ashore implements Intent {
                 return List.of(() -> new Step.Wait(() -> !youngAboard(hat), WAIT, Behaviors.BOAT_DRIFT));
             if (carryProblem != null) GameplayLog.limited(owner, "aquatic", "land.carry", WAIT,
                     "land without dependent child={} reason={}", dependent.getUUID(), carryProblem);
-            // A young that hopped off first stands on the bank stand her own hop lands on (both leave from the same brim): she asks it
-            // to give way once and waits a short while for the stand to clear. A body that stays is not waited on again: the stand is
+            // A young that hopped off first stands on the bank stand her own hop lands on (both leave from the same brim): that stand is
             // set aside and she lands on another one, or paddles to another landing (never back to cruising in the rain).
             var onLanding = landingOccupant(hat);
             if (onLanding != null) {
                 var exit = Waters.brimAshore(hat, owner);
-                if (askedClear.add(onLanding.getUUID())) {
-                    boolean moving = YukkuriGroundNavigation.giveWay(onLanding, owner, exit.bank());
-                    GameplayLog.limited(owner, "aquatic", "land.stand_taken", CLEAR_WAIT, "land asks young to clear her landing stand child={} asked_moving={}",
-                            onLanding.getUUID(), moving);
-                    long until = owner.level().getGameTime() + CLEAR_WAIT;
-                    return List.of(() -> new Step.Wait(() -> landingOccupant(hat) == null || owner.level().getGameTime() >= until, CLEAR_WAIT + 20, Behaviors.BOAT_DRIFT));
-                }
                 Waters.setAside(hat, owner, exit);
-                GameplayLog.limited(owner, "aquatic", "land.stand_set_aside", CLEAR_WAIT, "land sets aside the stand a young holds child={} stand={}",
+                GameplayLog.limited(owner, "aquatic", "land.stand_set_aside", WAIT, "land sets aside the stand a young holds child={} stand={}",
                         onLanding.getUUID(), GameplayLog.at(exit.bank()));
                 return Waters.brimAshore(hat, owner) != null && landingOccupant(hat) == null ? List.of(Ferry.hopAshore(owner)) : paddle(hat);
             }
@@ -538,7 +527,7 @@ final class Ashore implements Intent {
             if (hopCrowded()) {
                 var crowded = Waters.brimAshore(hat, owner);
                 if (crowded != null) Waters.setAside(hat, owner, crowded);
-                GameplayLog.limited(owner, "aquatic", "land.stand_crowded", CLEAR_WAIT, "land hop refused by a body on the stand, lands elsewhere");
+                GameplayLog.limited(owner, "aquatic", "land.stand_crowded", WAIT, "land hop refused by a body on the stand, lands elsewhere");
                 return paddle(hat);
             }
             // Her hop with a child in her mouth was refused by the world (the held body does not clear the flight): it is set down on the

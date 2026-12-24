@@ -170,6 +170,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -791,6 +792,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public CareApproach careApproach() { return careApproach; }
     /** A newborn crossing from its mother's outlet to the hat is not shoved off its arc by the body it overlaps; a pinned body stays on its pin. */
     @Override public boolean isPushable() { return !(family != null && family.newbornLaunching()) && !coldStiff() && !(operations != null && operations.pinned()) && super.isPushable(); }
+    /** The value every random stand is drawn by: a cell shut on both sides and open at both ends is a way for others, and standing still in it costs. */
+    @Override public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return shut(pos.north(), level) == shut(pos.south(), level) && shut(pos.east(), level) == shut(pos.west(), level)
+                && shut(pos.north(), level) != shut(pos.east(), level) ? 0 : 1;
+    }
+    private static boolean shut(BlockPos pos, LevelReader level) { return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty(); }
     @Override public void knockback(double strength, double x, double z) {
         if (operations != null && operations.pinned()) return;
         super.knockback(strength, x, z);

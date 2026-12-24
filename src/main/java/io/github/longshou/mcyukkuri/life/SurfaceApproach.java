@@ -6,7 +6,6 @@ import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
-import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
@@ -893,19 +892,15 @@ public final class SurfaceApproach {
     private static Result contactClearance(YukkuriEntity actor, Vec3 feet, YukkuriEntity posedPartner) {
         var from = actor.position();
         var anchor = posedPartner.position();
-        double margin = BODY_CLEARANCE + YukkuriGroundNavigation.YIELD_MARGIN;
         var sweep = actor.getBoundingBox().expandTowards(feet.subtract(from)).minmax(posedPartner.getBoundingBox())
-                .inflate(margin, 0, margin);
+                .inflate(BODY_CLEARANCE, 0, BODY_CLEARANCE);
         var bodies = actor.level().getEntities(actor, sweep,
                 other -> actor.canCollideWith(other) || other instanceof LivingEntity && other.isAlive() && !other.isSpectator());
         Predicate<AABB> blocks = box -> crossesBody(actor, from, feet, box) || crossesBody(posedPartner, anchor, anchor, box);
-        for (var body : bodies) {
-            if (body instanceof YukkuriEntity intruder && intruder != posedPartner
-                    && blocks.test(YukkuriGroundNavigation.approachingFootprint(intruder)))
-                YukkuriGroundNavigation.giveWayForContact(intruder, posedPartner, actor, feet);
-        }
         var blocker = ContactStandSearch.blockingFootprint(bodies, posedPartner, other -> blocks.test(other.getBoundingBox()));
         if (blocker == null) return Result.ARRIVED;
+        // Neither of the two walks: the pair asks for its own line.
+        if (blocker instanceof YukkuriEntity idle) YukkuriGroundNavigation.giveWay(idle, posedPartner, feet);
         return blocker instanceof LivingEntity ? Result.WAITING : Result.BLOCKED;
     }
 

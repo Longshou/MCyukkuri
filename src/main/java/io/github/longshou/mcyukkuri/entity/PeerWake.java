@@ -176,6 +176,8 @@ final class PeerWake {
             return;
         }
         sleeper.life().holdPlaceAgainst(null);
+        // The step is its answer: it goes before any walk of its own it has set out on since it woke.
+        sleeper.getNavigation().stop();
         boolean gave = YukkuriGroundNavigation.giveWay(sleeper, waker, toward);
         GameplayLog.event(sleeper, "social", "wake follow answer={} give_way={} waker=#{}", answer.name().toLowerCase(Locale.ROOT), gave ? "started" : "no_room", waker.getId());
     }

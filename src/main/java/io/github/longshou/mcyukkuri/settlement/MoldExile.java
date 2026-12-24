@@ -14,7 +14,6 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.body.BodySigns;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
-import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.perception.Cue;
@@ -24,13 +23,11 @@ import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
-import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.Ousting;
 import io.github.longshou.mcyukkuri.mind.Ousting.Answer;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.Push;
-import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Departure;
 import io.github.longshou.mcyukkuri.social.SeveranceVerdict;
@@ -44,7 +41,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
@@ -74,8 +70,6 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private static final int TRUDGE = 6;
     /** How long a harsh driver keeps after one that does not go (ticks). */
     private static final int DRIVE_TICKS = 900;
-    /** The gap at which a driver steps aside for the one it sent off. */
-    private static final double ASIDE_GAP = 1;
     /** The pace at which a harsh driver goes after one that already walks out: an adult's own is slower than an angry child's. */
     private static final double CHASE = 1.5;
     /** Rings (blocks) round the home centre searched for a stand when the centre itself is held. */
@@ -675,7 +669,6 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             if (objection == null) subject.moldExile().told(entity, home);
             else if (!objection.equals("dependent_or_carry")) again(current, KEPT_REST); // Another parent lets it stay, or the parents are to say.
         }
-        if (current.driving && subject.moldExile().walksOut()) letPass(subject);
         if (current.waiting) end();
         // What it said to the sick one has to be out before it does anything about it.
         else if (current.beat.ordinal() > Beat.ANSWER.ordinal() && entity.hasDelayedLine()) return;
@@ -837,15 +830,6 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
                 at -> ContactGeometry.inMouthReach(entity, at, subject) && dryOutwardStep(subject, at) && SurfaceApproach.roomAt(entity, at, subject));
         if (stand != null && travel.admits(entity, stand))
             travel.tick("mold_drive", entity, stand, subject.moldExile().walksOut() ? CHASE : 1, () -> SurfaceApproach.arrived(entity, stand), subject);
-    }
-
-    /** It has told the sick one to go and stands on its way out, in the doorway for one: it steps aside, and shoves it on once it has come by. */
-    private void letPass(YukkuriEntity subject) {
-        Vec3 out = home.outward(subject).normalize(), from = subject.position();
-        double along = entity.position().subtract(from).dot(out), width = (entity.getBbWidth() + subject.getBbWidth()) * .5;
-        Predicate<Vec3> aside = at -> at.subtract(from).multiply(1, 0, 1).cross(out).length() >= width;
-        if (along > 0 && along < width + ASIDE_GAP && !aside.test(entity.position()))
-            Encounter.makeRoom(entity, subject, entity.position(), out, aside);
     }
 
     private boolean canPush(YukkuriEntity subject) {

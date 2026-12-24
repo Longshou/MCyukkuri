@@ -51,11 +51,6 @@ public final class Walk implements Action {
     /** A crawler on a host goes at its crawl gait and stroke clock, not the walk pace. */
     private boolean crawl;
     private Vec3 from;
-    /** Ticks the ground walk's remaining distance has not shrunk before it asks idle bodies on its line to step aside, and how far it asks. */
-    private static final int STALL_ASK = 10;
-    private static final double ASK_RANGE = 1.75;
-    private double best = Double.MAX_VALUE;
-    private int stall;
     /** Where the ground walk actually goes: the target, or just clear of a hat's brim it lies under. */
     private Vec3 goal;
     private boolean navDone;
@@ -154,6 +149,7 @@ public final class Walk implements Action {
         pace = BodyAbility.of(body).walkSpeed() * BodyAbility.carrying(body);
         from = body.position();
         if (goal == null) goal = target;
+        if (host == null) measured(body);
         crawl = host != null && body.crawler();
         if (crawl) body.syncCrawl(true);
     }
@@ -223,7 +219,6 @@ public final class Walk implements Action {
             }
             return new Running(measured(body), TravelMode.PASS, false);
         }
-        if (best == Double.MAX_VALUE) measured(body);
         boolean arrived = avoid == null
                 ? SurfaceApproach.walk(body, target, speed)
                 : against ? SurfaceApproach.walkAgainst(body, target, avoid, speed) == SurfaceApproach.Result.ARRIVED
@@ -238,27 +233,10 @@ public final class Walk implements Action {
             if (!arrived) SurfaceApproach.halt(body);
             return new Outcome.Done(String.format(Locale.ROOT, "at=%s flat=%.2f", GameplayLog.at(body.position()), flat));
         }
-        if (metric < best - .01) {
-            best = metric;
-            stall = 0;
-        } else if (++stall >= STALL_ASK) askWay(body);
         if (SurfaceApproach.lastResult(body, target) == SurfaceApproach.Result.BLOCKED)
             return Outcome.of(Reason.NO_PATH, left, String.format(Locale.ROOT, "left=%.2f route=blocked why=%s", left, SurfaceApproach.why(body, target)));
         // While the navigation gets round a body in the way, that has its own end: the watchdog waits for it.
         return new Running(metric, TravelMode.PASS, body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.passing());
-    }
-
-    /** A walk held up on its line asks the idle bodies there to step aside, as shop staff and park pets do ({@code giveWay}), but not the
-     *  one it walks up against; a body that cannot (busy, asleep, carried) is not asked again by that call, and the walk's watchdog still
-     *  ends a walk nothing clears. */
-    private void askWay(YukkuriEntity body) {
-        var line = YukkuriGroundNavigation.nextStep(body, goal).subtract(body.position()).multiply(1, 0, 1);
-        if (line.lengthSqr() < 1e-6) return;
-        var heading = line.normalize();
-        for (var other : body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(ASK_RANGE, 0, ASK_RANGE),
-                y -> y != body && !(against && y == avoid) && y.isAlive() && !y.isPassenger() && !body.hasPassenger(y)
-                        && y.position().subtract(body.position()).dot(heading) >= -.1))
-            YukkuriGroundNavigation.giveWay(other, body, goal);
     }
 
     private double measured(YukkuriEntity body) { return SurfaceApproach.left(body, goal, progress); }

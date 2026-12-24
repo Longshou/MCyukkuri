@@ -20,7 +20,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.function.Predicate;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,8 +49,6 @@ public final class Encounter {
     private static final double FLOOR_PACE = .03;
     private static final int TURN_ALLOWANCE = 40;
     private static final double ARRIVED = .05, ABANDON = 8;
-    /** The reason of an arrival asking a standing body to shift inward under a roof (the arrival keeps, the occupant yields). */
-    private static final String MAKE_ROOM = "make_room";
     /** The reason prefix of a pair the ordinary ways could not clear: the yielder walks to a stand off the other and drops the errand it was held up on. */
     private static final String LOCKED = "locked";
 
@@ -126,7 +123,7 @@ public final class Encounter {
         List<Vec3> way = retreating ? (found.farthestLength() > 0 ? List.of(found.farthest()) : List.of()) : found.place().legs();
         // A short detour is a veer on the way it was walking: aside and a little farther ahead along the lane (under 40 degrees off it), no turn
         // round, no pause. Its own next step may lead across the lane, where it would stand in the keeper's way after all.
-        boolean veer = !retreating && !lock && !makesRoom() && yielderNav.heading() != null
+        boolean veer = !retreating && !lock && yielderNav.heading() != null
                 && found.place().length() < MINOR && found.place().legs().size() == 1;
         if (veer) {
             Vec3 stand = found.place().legs().getFirst(), ahead = stand.subtract(axis.scale(Math.max(.8, 1.25 * stand.distanceTo(yielder.position()))));
@@ -184,46 +181,6 @@ public final class Encounter {
         return null;
     }
 
-    /**
-     * Ask a standing {@code occupant} to shift inward (along {@code inward}) to a free stand clear of {@code spot} and
-     * matching {@code acceptable}, using the shared encounter notice beat and turn-first walk (never backwards).
-     * True when the shift started.
-     */
-    public static boolean makeRoom(YukkuriEntity occupant, YukkuriEntity arrival, Vec3 spot, Vec3 inward, Predicate<Vec3> acceptable) {
-        if (occupant == null || arrival == null || occupant == arrival || !able(occupant) || !canYield(occupant)) return false;
-        if (!(occupant.directNavigation() instanceof YukkuriGroundNavigation occNav)
-                || !(arrival.directNavigation() instanceof YukkuriGroundNavigation arrNav) || occNav.encounter != null) return false;
-        Vec3 dir = inward.multiply(1, 0, 1);
-        if (dir.lengthSqr() < 1e-6) return false;
-        dir = dir.normalize();
-        Vec3 perp = new Vec3(-dir.z, 0, dir.x);
-        double otherHalf = Passage.halfWidth(arrival, perp);
-        double width = Passage.halfWidth(occupant, perp) + otherHalf, margin = Passage.MARGIN + .2;
-        double clearDistSqr = (width + .1) * (width + .1);
-        Vec3 previous = occupant.position();
-        Place chosen = null;
-        for (double s = .5; s <= 4.0; s += .5) {
-            Vec3 at = occupant.position().add(dir.scale(s));
-            if (!standFree(occupant, previous, at)) break;
-            previous = at;
-            if (acceptable.test(at) && at.distanceToSqr(spot) >= clearDistSqr) {
-                chosen = new Place(List.of(at), s);
-                break;
-            }
-            Vec3 side = Passage.aside(at, at.subtract(spot).multiply(1, 0, 1), perp, width, margin,
-                    to -> acceptable.test(to) && to.distanceToSqr(spot) >= clearDistSqr && standFree(occupant, at, to));
-            if (side != null) {
-                chosen = new Place(List.of(at, side), s + at.distanceTo(side));
-                break;
-            }
-        }
-        if (chosen == null) return false;
-        var found = new Found(chosen, chosen.legs().getLast(), chosen.length());
-        double gap = occupant.position().subtract(arrival.position()).multiply(1, 0, 1).length() - width;
-        new Encounter(arrNav, arrival, occNav, occupant, dir, found, MAKE_ROOM, true).open(chosen.length(), 0, gap);
-        return true;
-    }
-
     private static AABB box(YukkuriEntity body, Vec3 stand) { return body.getBoundingBox().move(stand.subtract(body.position())); }
 
     /**
@@ -237,19 +194,19 @@ public final class Encounter {
         double half = Passage.halfWidth(other, perp);
         if (other.directNavigation() instanceof YukkuriGroundNavigation nav && nav.aimed() != null) {
             var step = nav.aimed();
-            var found = search(body, away, at.lerp(step, .5), half + Math.abs(step.subtract(at).dot(perp)) * .5);
+            var found = search(body, away, at.lerp(step, .5), half + Math.abs(step.subtract(at).dot(perp)) * .5, REACH);
             if (found.place() != null) return found;
         }
-        return search(body, away, at, half);
+        return search(body, away, at, half, REACH);
     }
 
-    private static Found search(YukkuriEntity body, Vec3 away, Vec3 otherAt, double otherHalf) {
+    private static Found search(YukkuriEntity body, Vec3 away, Vec3 otherAt, double otherHalf, double reach) {
         Vec3 side = new Vec3(-away.z, 0, away.x);
         if (body.position().subtract(otherAt).multiply(1, 0, 1).dot(side) < 0) side = side.reverse();
-        double width = Passage.halfWidth(body, side) + otherHalf, margin = Passage.MARGIN + .4 * eagerness(body);
+        double width = Passage.halfWidth(body, side) + otherHalf, margin = margin(body);
         Vec3 previous = body.position(), farthest = previous;
         double reached = 0;
-        for (double s = 0; s <= REACH; s += STATION) {
+        for (double s = 0; s <= reach; s += STATION) {
             Vec3 at = body.position().add(away.scale(s)), station = at;
             if (s > 0) {
                 if (!standFree(body, previous, at)) break;
@@ -264,6 +221,27 @@ public final class Encounter {
             }
         }
         return new Found(null, farthest, reached);
+    }
+
+    /**
+     * The way off the line {@code other} takes along {@code heading} (a unit vector) for an idle {@code body} on it: a step aside, else,
+     * when it may go {@code on} ahead of the other, to the nearest stand beside the lane. A lane with none it follows as far as it leads,
+     * at most until it is clear of where it stood (a bank spit, the end of a hollow). Empty when there is nowhere to go.
+     */
+    static List<Vec3> offLine(YukkuriEntity body, Vec3 heading, Entity other, boolean on) {
+        var found = search(body, heading, other.position(), Passage.halfWidth(other, new Vec3(-heading.z, 0, heading.x)), 0);
+        if (found.place() == null && on) {
+            Vec3 lane = axis(heading);
+            found = search(body, lane, other.position(), Passage.halfWidth(other, new Vec3(-lane.z, 0, lane.x)), REACH);
+            double onward = Math.min(found.farthestLength(), Passage.halfWidth(body, lane) + Passage.halfWidth(other, lane) + Passage.MARGIN);
+            if (found.place() == null && onward > 0) return List.of(body.position().add(lane.scale(onward)));
+        }
+        return found.place() == null ? List.of() : found.place().legs();
+    }
+
+    /** The grid axis a direction mostly points along: a lane is straight, and a few hundredths of drift would put the first station in its wall. */
+    private static Vec3 axis(Vec3 d) {
+        return Math.abs(d.x) >= Math.abs(d.z) ? new Vec3(Math.signum(d.x), 0, 0) : new Vec3(0, 0, Math.signum(d.z));
     }
 
     // ------------------------------------------------------------------------------------------------------------- the decision
@@ -281,6 +259,9 @@ public final class Encounter {
     static double eagerness(YukkuriEntity body) {
         return ((100 - body.life().personality().boldness()) / 100.0 + 1 - SocialDisposition.confidence(SocialDisposition.selfEsteem(body))) / 2;
     }
+
+    /** The room (blocks) a body leaves beyond both boxes when it steps aside, at most. */
+    static double margin(YukkuriEntity body) { return Passage.MARGIN + .4 * eagerness(body); }
 
     /** Awake, on its feet and free to walk: what a body must be to give way at all. */
     private static boolean able(YukkuriEntity body) {
@@ -316,7 +297,7 @@ public final class Encounter {
         if (ha == null || hb == null || ha.dot(hb) > -.5 || Math.abs(a.getY() - b.getY()) >= 1) return false;
         Vec3 d = b.position().subtract(a.position()).multiply(1, 0, 1), closing = ha.subtract(hb);
         // The lane axis is the way the two close on each other (not the offset between them: side by side that would be the wrong axis).
-        Vec3 u = Math.abs(closing.x) >= Math.abs(closing.z) ? new Vec3(Math.signum(closing.x), 0, 0) : new Vec3(0, 0, Math.signum(closing.z)), perp = new Vec3(-u.z, 0, u.x);
+        Vec3 u = axis(closing), perp = new Vec3(-u.z, 0, u.x);
         double gap = d.dot(u) - Passage.halfWidth(a, u) - Passage.halfWidth(b, u);
         boolean crossing = d.dot(ha) > 0 && d.dot(hb) < 0 && d.dot(u) > 0 && gap <= TRIGGER_GAP
                 && Math.abs(d.dot(perp)) < Passage.halfWidth(a, perp) + Passage.halfWidth(b, perp) + Passage.MARGIN;
@@ -389,14 +370,11 @@ public final class Encounter {
         return true;
     }
 
-    /**
-     * The way {@code from} retreats off {@code other}: the grid axis they are mostly apart along (a lane is straight, and a few hundredths
-     * of lateral drift would put the first station in its wall), or against its heading when they stand on one another.
-     */
+    /** The way {@code from} retreats off {@code other}: the {@link #axis} they are mostly apart along, or against its heading when they stand on one another. */
     private static Vec3 away(YukkuriGroundNavigation nav, YukkuriEntity from, YukkuriEntity other) {
         Vec3 d = from.position().subtract(other.position()).multiply(1, 0, 1), heading = nav.heading();
         if (d.lengthSqr() <= 1e-4) d = heading == null ? new Vec3(1, 0, 0) : heading.reverse();
-        return Math.abs(d.x) >= Math.abs(d.z) ? new Vec3(Math.signum(d.x), 0, 0) : new Vec3(0, 0, Math.signum(d.z));
+        return axis(d);
     }
 
     /** The walk's cost: its length, or with no place the way back's: open (clear to the search's end) or a known dead end (a wall short of it, costs most). */
@@ -490,7 +468,7 @@ public final class Encounter {
      * is retried every tick, so it plays as soon as the hold ends, and is logged as dropped if the encounter ends first.
      */
     private void tickImpatience() {
-        if (minor || makesRoom() || lock) return;
+        if (minor || lock) return;
         if (phase == Phase.WATCH) tickWait(yielderWait);
         if (keeperNav.holding()) tickWait(keeperWait);
     }
@@ -527,7 +505,6 @@ public final class Encounter {
 
     YukkuriEntity yielder() { return yielder; }
     boolean involves(YukkuriEntity body) { return keeper == body || yielder == body; }
-    boolean makesRoom() { return reason.equals(MAKE_ROOM); }
     /** The yielder is still driven by the encounter (a veer hands it back to its own walk once it is aside). */
     boolean drives() { return !released; }
     /** The yielder is standing in place on the way (noticing, turning), not walking away or settled: the keeper must not walk into it. */
@@ -557,21 +534,21 @@ public final class Encounter {
         // Put on a leash meanwhile it follows its holder and gives way to nobody: where the two still cross, the other one is asked.
         if (yielder.isLeashed()) { cause = "leashed"; return "joined"; }
         // One of the two now walks to the other (to pick it up, feed or meet it): they no longer pass, and waiting would keep them apart.
-        if (!makesRoom() && (keeperNav.walksTo(yielder) || yielderNav.walksTo(keeper))) { cause = "partner"; return "joined"; }
+        if (keeperNav.walksTo(yielder) || yielderNav.walksTo(keeper)) { cause = "partner"; return "joined"; }
         if (keeper.isPassenger() || yielder.isPassenger()) return fail("aborted", "carried");
         // A locked pair's keeper is a body that keeps its place (asleep, busy): its state is no reason to stop the other leaving.
         if (yielder.life().isSleeping() || !lock && keeper.life().isSleeping()) return fail("aborted", "asleep");
         if (yielder.isCommandPlaying() || !lock && keeper.isCommandPlaying()) return fail("aborted", "command");
         if (yielder.isPanicking()) return fail("aborted", "panic");
         if (keeper.level() != yielder.level() || !lock && keeper.distanceToSqr(yielder) > ABANDON * ABANDON) return fail("aborted", "apart");
-        if ((makesRoom() || lock) && phase == Phase.WATCH) { cause = lock ? "placed" : "room_made"; return "passed"; }
+        if (lock && phase == Phase.WATCH) { cause = "placed"; return "passed"; }
         Vec3 apart = keeper.position().subtract(yielder.position()).multiply(1, 0, 1), keeps = keeperNav.heading();
         double passed = apart.dot(axis), widths = Passage.halfWidth(keeper, axis) + Passage.halfWidth(yielder, axis);
         // Passed: beyond the yielder along the lane, or heading away from it whichever way the keeper has turned.
         // (A locked keeper is not passing: the yielder's own arrival at its stand ends it.)
-        if (!lock && !makesRoom() && passed > widths + Passage.MARGIN) { cause = "axis"; return "passed"; }
-        if (!lock && !makesRoom() && keeps != null && apart.dot(keeps) > widths + Passage.MARGIN) { cause = "heading"; return "passed"; }
-        if (!makesRoom() && !lock) {
+        if (!lock && passed > widths + Passage.MARGIN) { cause = "axis"; return "passed"; }
+        if (!lock && keeps != null && apart.dot(keeps) > widths + Passage.MARGIN) { cause = "heading"; return "passed"; }
+        if (!lock) {
             keeperIdle = keeperNav.walking() ? 0 : keeperIdle + 1;
             if (keeperIdle >= IDLE) {
                 // A keeper that stopped for good (its goal is here) beside the yielder, clear of its line, is no longer in the way: the pass is done.
@@ -599,7 +576,7 @@ public final class Encounter {
         // The exchange is over: a notice that has been read yields now, before any new beat (a sulk, a hand-over) or the body's
         // own state is published this tick (a weather beat queued on this very tick must not be logged with the notice's face).
         releaseNotices(now);
-        if (!minor && !lock && !makesRoom()) { logDropped(yielderWait); logDropped(keeperWait); }
+        if (!minor && !lock) { logDropped(yielderWait); logDropped(keeperWait); }
         // A woken keeper that gave way settles the lane itself; one that keeps its place is a blocker still, so the walk is given up as for any sleeper.
         if (lock && !result.equals("joined") && (!woken || wakeSession.keepsPlace()) && canYield(yielder)) {
             yielderNav.giveUp(errand, keeper);
@@ -661,7 +638,7 @@ public final class Encounter {
             else { woken = true; cause = wakeSession.keepsPlace() ? "woken_kept" : "woken"; end("passed", now); return false; }
         }
         if (phase == Phase.WATCH) {
-            if (!minor && !lock && !makesRoom()) {
+            if (!minor && !lock) {
                 var step = overlaps.tick(keeper.getBoundingBox().intersects(yielder.getBoundingBox()), STUCK);
                 if (step == EncounterOverlap.Step.RESEAT) {
                     GameplayLog.event(yielder, "move", "encounter overlap reseat keeper=#{} yielder=#{}", keeper.getId(), yielder.getId());

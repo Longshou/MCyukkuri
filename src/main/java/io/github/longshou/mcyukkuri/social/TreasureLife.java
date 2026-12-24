@@ -422,11 +422,10 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
                 elapsed = 1;
             }
             if (SurfaceApproach.walkResult(entity, spot.stand(), null, 1.0) == SurfaceApproach.Result.BLOCKED) {
-                // A body standing in the home's one-cell way in plugs the way, not this stand: another stand would be the same walk, so
-                // it asks that body to make room and waits (the 400-tick budget). Held up short of the way in with nobody in it, it waits;
-                // already inside with nobody in it, the stand itself is the trouble and the next place round the bed is tried.
+                // Held up outside, the way in is the trouble and not this stand: another stand would be the same walk, so it waits (the
+                // 400-tick budget). Inside, the stand itself is the trouble and the next place round the bed is tried.
                 var home = Homes.of(entity);
-                if (home == null || !Homes.askWayIn(entity, home) && inside(home)) nextStand();
+                if (home == null || inside(home)) nextStand();
             }
             return;
         }
