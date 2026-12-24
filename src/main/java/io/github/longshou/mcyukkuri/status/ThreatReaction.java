@@ -112,9 +112,7 @@ public final class ThreatReaction {
     LivingEntity peekHomeRequest() { return response.peekHomeRequest(); }
     void clearHomeRequest() { response.clearHomeRequest(); }
     void boltFrom(LivingEntity danger) { response.flee(danger, false); }
-    boolean airEscape(LivingEntity danger) {
-        return PunishmentReaction.isHuman(danger) && y.predator().canWithdrawByAir();
-    }
+    boolean airEscape(LivingEntity danger) { return danger != null && y.predator().canWithdrawByAir(); }
 
     public Stage stage() { return stage; }
     public boolean responding() { return stage != Stage.NONE || wants(); }
@@ -124,10 +122,10 @@ public final class ThreatReaction {
         return !isPredatorThreat(peer) && peer.fleeing() && Senses.sees(y, peer);
     }
 
-    /** A defender seeing its opponent break off no longer needs to flee that same blow when defence ends.
+    /** A defender seeing its opponent give up no longer needs to flee that same blow when defence ends.
      * Keep the injury and learned fear. A fresh hit will register the attacker again. */
     public boolean acknowledgeRetreat(YukkuriEntity opponent) {
-        if (!seesPeerFlee(opponent)) return false;
+        if (!opponent.yields() || !Senses.sees(y, opponent)) return false;
         evidence.forget(opponent.getUUID());
         return true;
     }
@@ -581,7 +579,7 @@ public final class ThreatReaction {
         // A body struck still by a death in its sight (the bereaved shock, deep bonds only: YukkuriEntity#bereave) grieves first and
         // only then turns to the danger by its numbers (P2); a blow on it still answers through the struck stance.
         if (s == null || !Reactions.free(y) || s.human() && y.isLeashed() || y.grief().protecting()
-                || y.cannibalism().holdsGroundFrom(s.live())
+                || y.cannibalism().holdsGroundFrom(s.live()) || s.predator() && y.myon().brave()
                 || y.groupInteraction().defense().active() || y.myon().fighting() || y.isPanicking()
                 || y.bereaving()
                 || y.family().carry().shelteredFrom(s) || y.level().getGameTime() < cooldownUntil) return false;
@@ -595,7 +593,7 @@ public final class ThreatReaction {
         // A death seen mid-flight stops the flight for the shock too (P2, see wants); the flight starts again after it.
         var s = evidence();
         return stage != Stage.NONE && Reactions.free(y) && !y.bereaving() && !(s != null && s.human() && y.isLeashed()) && !y.grief().protecting()
-            && !y.cannibalism().holdsGroundFrom(s == null ? null : s.live())
+            && !y.cannibalism().holdsGroundFrom(s == null ? null : s.live()) && !(s != null && s.predator() && y.myon().brave())
             && !y.groupInteraction().defense().active() && !y.myon().fighting()
             && !y.isPanicking() && !y.family().carry().shelteredFrom(s); }
     void start() {

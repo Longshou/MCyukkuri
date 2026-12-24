@@ -919,22 +919,49 @@ add('sacrifice_lure', 'weather', '亲油引开捕食种（孩子抱不到）', '
            ('读被护子油', f'yukkuri status {sel("child")} raw')])
 
 MYON = 'YukkuriMyon:{SpeechQuirk:"%s",Kanroken:%s,Initialized:1b}'
-add('myon_brave', 'weather', '持棍妖梦迎战饥饿芙兰', '持棍妖梦迎战饥饿芙兰',
-    '拿着棍子的妖梦碰上芙兰：胆大的贴上去打，打一下要歇一会儿；胆小的避开不战。芙兰挨打后转身战斗，俯冲咬它，拉开距离时妖梦够不着，就站住盯着它，等它下来再打。后面的灵梦照常逃。',
+_brave_myon, _brave_pred = uid('myon_brave', 'myon'), uid('myon_brave', 'pred')
+
+
+def _verify_myon_brave(window):
+    """Driven off is enough: once the hunter gives up, no blow falls on it until it goes after somebody again, and it neither hunts nor strolls back to the Myon."""
+    myon, pred = _uuid_text('myon_brave', 'myon'), _uuid_text('myon_brave', 'pred')
+    gave_up = re.search(rf'\[(?:threat|predator)\] \S+ #\d+ uuid={pred} [^\n]* (?:struck stance=(?!PUFF_FIGHT)\S+ attacker={myon} |withdrawing by air; foe={myon} )', window)
+    if not gave_up:
+        return 'The hunter never gave up against the Myon'
+    after = window[gave_up.end():]
+    again = re.search(rf'\[predator\] \S+ #\d+ uuid={pred} [^\n]* activity started; task=TAKEOFF prey=(\S+)', after)
+    if again and again[1] == myon:
+        return 'The beaten hunter came straight back at the Myon'
+    # The blow that made it give up is logged after it, in the same tick.
+    at = int(re.search(r' t=(\d+) ', gave_up[0])[1])
+    if any(int(t) > at for t in re.findall(rf'\[myon\] \S+ #\d+ uuid={myon} t=(\d+) [^\n]* strike target=\S+ uuid={pred} ', after[:again.start()] if again else after)):
+        return 'The Myon struck a hunter that had given up'
+    if not re.search(rf'\[myon\] \S+ #\d+ uuid={myon} [^\n]* foe driven off \S+ uuid={pred};', after):
+        return 'The Myon did not stop when the hunter gave up'
+    at = {}
+    for who, x, z, rest in re.findall(r'uuid=(\S+) t=\d+ [^\n]*?pos=(-?\d+), -?\d+, (-?\d+) ([^\n]*)', after):
+        at[who] = (int(x), int(z))
+        way = who == pred and myon in at and re.match(r'activity started; task=(?:PROWL|PATROL) [^\n]*destination=\((\S+), \S+, (\S+)\)', rest)
+        # 16 blocks (WITHDRAW_CLEARANCE_SQR), less the block a logged position is rounded by.
+        if way and math.dist((float(way[1]), float(way[2])), at[myon]) < min(15, math.dist(at[pred], at[myon])):
+            return 'The beaten hunter strolled back to the Myon'
+    return None
+
+
+add('myon_brave', 'weather', '持棍妖梦打跑饥饿的芙兰', '持棍妖梦打跑饥饿的芙兰',
+    '饿着的芙兰扑向拿棍子的妖梦。看妖梦贴上去打她；芙兰挨了几下知道打不过，掉头飞走，落在远处，不马上回来。妖梦停下，鼓着脸看她走，不追也不再打。后面的灵梦照常逃。',
     '约 30 秒', [
-        yk('myon', 0, 0, 'myon', yaw=-90, lead=True, extra=MYON % ('miyo', '1b'), **pair_ready()),
+        yk('myon', 0, 0, 'myon', yaw=-90, lead=True, uuid=_brave_myon, extra=MYON % ('miyo', '1b'), **pair_ready()),
         # A hunter takes unarmed prey first unless it is much farther off (ARMED_PREY_PENALTY), so the Reimu stands well behind.
         yk('reimu', -5, 3, 'a', yaw=-90, **pair_ready()),
-        yk('flandre', 12, 0, 'pred', yaw=90, nutrition=100, energy=100), set_status('pred', 'needs.nutrition', 10)],
+        yk('flandre', 12, 0, 'pred', yaw=90, uuid=_brave_pred, nutrition=100, energy=100), set_status('pred', 'needs.nutrition', 10)],
     env=DAY, spot='pred', vantage=(6, 14), note=NEW, reads=[('读妖梦', f'yukkuri status {sel("myon")} raw'), ('读捕食反击', f'yukkuri status {sel("pred")} raw'),
         ('妖梦胆量20',set_status('myon','personality.boldness',20)),('妖梦胆量90',set_status('myon','personality.boldness',90)),
         ('捕食种胆量20',set_status('pred','personality.boldness',20)),('捕食种胆量90',set_status('pred','personality.boldness',90))],
-    smoke=dict(ticks=900, expect=[
+    smoke=dict(ticks=1200, expect=[
         r'\[myon\][^\n]* strike target=[^\n]* accepted=true\b',
         r'\[predator\] flandre [^\n]* mode predation -> combat; reason=struck_by '],
-        allow_fate=[dict(kind='death', who=rf'\] {who} #', match=r'cause=(?:mob\b|generic internal=leak\b)',
-                         why='the two fight in earnest, and either may lose') for who in ('myon', 'flandre')],
-        forbid=[r'\[body\][^\n]* invariant\b']))
+        forbid=[r'\[body\][^\n]* invariant\b'], verify=_verify_myon_brave))
 
 
 # ---- headwear and recognition

@@ -370,4 +370,44 @@ class ContestOddsTest {
         assertFalse(ContestOdds.sumoEligible(true, true, false, false, false));
         assertTrue(ContestOdds.sumoEligible(true, true, false, false, true));
     }
+
+    /** The fear one blow leaves of the one that struck it (YukkuriPersonality.attacked). */
+    private static final int BLOW_FEAR = 25;
+
+    /** The blows of a stick (1.5 of the hunter's 10 health) after which a hunter gives up against an unhurt Myon, or 7 when it never does. */
+    private static int blowsTaken(int boldness, double nutrition, double energy) {
+        for (int blows = 1; blows < 7; blows++) {
+            double own = ContestOdds.might(.8, 1, 1 - .15 * blows, energy), myon = ContestOdds.might(.75, 1.4, 1, 100);
+            if (!ContestOdds.standsUp(1 - .15 * blows, ContestOdds.combatScore(boldness, 100 - nutrition, Math.min(100, blows * BLOW_FEAR), own, myon))) return blows;
+        }
+        return 7;
+    }
+
+    @Test
+    void anOrdinaryHungryHunterIsDrivenOffWithHealthLeft() {
+        assertEquals(3, blowsTaken(55, 10, 100));
+        for (int boldness = 0; boldness <= 100; boldness += 5) assertTrue(blowsTaken(boldness, 0, 100) <= 4, "boldness " + boldness);
+    }
+
+    @Test
+    void courageHungerAndStrengthEachKeepItAtItLonger() {
+        assertTrue(blowsTaken(80, 10, 100) > blowsTaken(40, 10, 100));
+        assertTrue(blowsTaken(55, 5, 100) > blowsTaken(55, 70, 100));
+        double fresh = ContestOdds.combatScore(55, 90, 25, ContestOdds.might(.8, 1, .85, 100), 1);
+        assertTrue(fresh > ContestOdds.combatScore(55, 90, 25, ContestOdds.might(.8, 1, .85, 30), 1), "tired");
+        assertTrue(fresh > ContestOdds.combatScore(55, 90, 25, ContestOdds.might(.8, 1, .4, 100), 1), "hurt");
+    }
+
+    @Test
+    void theOneThatBeatItIsLeftAloneUntilTheFearFades() {
+        double own = ContestOdds.might(.8, 1, 1, 100), myon = ContestOdds.might(.75, 1.4, 1, 100);
+        assertTrue(ContestOdds.combatScore(55, 90, 0, own, myon) >= ContestOdds.STAND);
+        assertTrue(ContestOdds.combatScore(55, 60, 75, own, myon) < ContestOdds.STAND);
+    }
+
+    @Test
+    void aPeerThatHasNothingToGainAnswersAsItsCourageAllows() {
+        assertTrue(ContestOdds.combatScore(70, 0, BLOW_FEAR, 1, 1) >= ContestOdds.STAND);
+        assertTrue(ContestOdds.combatScore(50, 0, BLOW_FEAR, 1, 1) < ContestOdds.STAND);
+    }
 }

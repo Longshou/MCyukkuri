@@ -53,6 +53,20 @@ public final class ContestOdds {
         return will(own) + mightEdge(own.might, other.might);
     }
 
+    /** The {@link #combatScore} from which a body stands up to another. */
+    static final double STAND = 50;
+
+    /** Going on against one that struck it: courage and need, less the fear every blow of the other adds to, and what strength (size, health,
+     *  energy) is left against the other's. */
+    static double combatScore(int boldness, double need, int fear, double ownPower, double otherPower) {
+        return boldness + need * .5 - fear * .5 + mightEdge(ownPower, otherPower);
+    }
+
+    /** Nobody, however bold or hungry, goes on at its last strength ({@link PeerDefense#FLEE_HEALTH}). */
+    static boolean standsUp(double healthRatio, double combatScore) {
+        return healthRatio > PeerDefense.FLEE_HEALTH && combatScore >= STAND;
+    }
+
     /** Positive when {@code a} is ahead of {@code b}; antisymmetric in its arguments up to the might edge's clamp. */
     public static double gap(Side a, Side b) {
         return score(a, b) - score(b, a);

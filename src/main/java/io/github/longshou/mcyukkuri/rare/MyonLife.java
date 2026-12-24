@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.rare;
 
 import io.github.longshou.mcyukkuri.dialogue.SpeechQuirk;
 import io.github.longshou.mcyukkuri.entity.SpeciesProfile;
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -14,6 +15,7 @@ import io.github.longshou.mcyukkuri.life.CombatCourage;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.CloseIn;
+import io.github.longshou.mcyukkuri.social.PeerDefense;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import java.util.EnumSet;
@@ -53,7 +55,8 @@ import net.minecraft.world.item.Items;
  *       (consuming the item) or walk to a tree and pull a twig off it (StickGoal). It drops as an ordinary stick on death or when a
  *       hard blow knocks it out of the mouth. It is shown in the mouth whenever the mouth is free (client).
  *   <li>Bravery: a healthy Myon does not bolt when hit or when a predator or attacker comes; it turns on the attacker and
- *       strikes with the stick (1.5 damage, 1 bare-mouthed), protecting kin. Its courage sets willingness and the retreat health fraction.
+ *       strikes with the stick (1.5 damage, 1 bare-mouthed), protecting kin, until the other gives up or is after nobody any more. Its
+ *       courage sets willingness and the retreat health fraction.
  * </ul>
  * Physique (14 health, 0.20 speed) is in {@link #attributes}; quicker foraging is applied by
  * {@code settlement/ForageGoal} through {@link #forageScale}.
@@ -70,6 +73,8 @@ public final class MyonLife {
     private int searchCooldown, foeTicks, pulling;
     private final CloseIn closeIn;
     private UUID foe;
+    /** The foe has given up: it is only watched now. */
+    private boolean drivenOff;
     private record Twig(BlockPos stand, BlockPos branch) {}
     private Twig twig;
 
@@ -180,19 +185,24 @@ public final class MyonLife {
         engage(attacker);
         return true;
     }
-    /** A predator or attacker frightens the group: a healthy Myon confronts it instead. */
+    /** A predator or attacker frightens the group: a healthy Myon confronts it instead, and stands its ground before one that is no threat now. */
     public boolean confront(YukkuriEntity threat) {
-        if (!myon() || threat == null || !brave()) return false;
-        engage(threat);
+        if (threat == null || !brave()) return false;
+        if (comesOn(threat)) engage(threat);
         return true;
     }
-    private boolean brave() {
-        return CombatCourage.willing(entity) && !entity.isOnFire() && !entity.isInWaterOrBubble()
+    /** What it fights for is the threat gone, not the other's death: one that gives up, or a predator after nobody, it neither strikes nor runs after. */
+    private boolean comesOn(LivingEntity other) {
+        return !(other instanceof YukkuriEntity y) || !y.yields() && (!y.profile().dangerToYukkuri() || y.predator().pursuing());
+    }
+    /** A Myon that, as it is now, runs from no predator. */
+    public boolean brave() {
+        return myon() && CombatCourage.willing(entity) && !entity.isOnFire() && !entity.isInWaterOrBubble()
                 && entity.family().stage() != FamilyLife.Stage.BABY && !entity.body().dying();
     }
     private void engage(LivingEntity attacker) {
-        boolean fresh = foe == null || !foe.equals(attacker.getUUID());
-        foe = attacker.getUUID(); foeTicks = FOE_MEMORY;
+        boolean fresh = foe == null || drivenOff || !foe.equals(attacker.getUUID());
+        foe = attacker.getUUID(); foeTicks = FOE_MEMORY; drivenOff = false;
         if(fresh)GameplayLog.event(entity,"myon","foe selected #{} uuid={}; armed={} health={}/{} memory={}",
                 attacker.getId(),attacker.getUUID(),kanroken,entity.getHealth(),entity.getMaxHealth(),foeTicks);
         if (fresh) {
@@ -200,6 +210,17 @@ public final class MyonLife {
             if (kanroken) Performances.play(entity, "anger.myon_draw", Facts.of("kanroken_draw"));
             else Performances.play(entity, "fear.myon_draw", Facts.of("afraid"));
         }
+    }
+    /** The aim is met: puffed up where it stands, it looks after the other for as long as the puff lasts. */
+    private void standDown(LivingEntity other) {
+        drivenOff = true;
+        foeTicks = YukkuriAction.PUFF.durationTicks();
+        closeIn.stop();
+        SurfaceApproach.halt(entity);
+        if (other instanceof YukkuriEntity y) PeerDefense.over(entity, y, true);
+        Performances.play(entity, "anger.puff_answer", Facts.of("puff"));
+        GameplayLog.event(entity,"myon","foe driven off #{} uuid={}; health={}/{} foeHealth={} distance={}",
+                other.getId(),other.getUUID(),entity.getHealth(),entity.getMaxHealth(),other.getHealth(),entity.distanceTo(other));
     }
     private LivingEntity foeEntity() {
         if (foe == null || !(entity.level() instanceof ServerLevel level)) return null;
@@ -315,11 +336,11 @@ public final class MyonLife {
         }
     }
 
-    /** Walk at the remembered foe and strike; ends when the foe is gone, the memory fades or courage fails. */
+    /** Walk at the remembered foe and strike; ends when the foe gives up or is gone, the memory fades or courage fails. */
     private final class FightGoal extends Goal {
         FightGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() {
-            if (!myon() || !fighting() || !brave() || entity.inert()) return false;
+            if (!fighting() || !brave() || entity.inert()) return false;
             var target = foeEntity();
             return target != null && Senses.sees(entity, target);
         }
@@ -329,7 +350,10 @@ public final class MyonLife {
         @Override public void tick() {
             var target = foeEntity();
             if (target == null) return;
-            var chase = closeIn.tick(closeIn.watch(target), 1.5);
+            var fix = closeIn.watch(target);
+            if (!comesOn(target)) { if (!drivenOff) standDown(target); return; }
+            if (drivenOff) engage(target);
+            var chase = closeIn.tick(fix, 1.5);
             if (chase == CloseIn.Result.READY) strike(target);
             // In sight, but in the air or behind a fence: it stands its ground until a way opens or a need of its own presses harder.
             else if (chase == CloseIn.Result.NO_WAY && !entity.life().hasUrgentNeed()) foeTicks = FOE_MEMORY;

@@ -120,8 +120,8 @@ public final class LearnedFear {
         }
 
         private boolean harmlessPeer(LivingEntity source) {
-            return source instanceof YukkuriEntity peer && !peer.profile().dangerToYukkuri()
-                    && (SocialDisposition.caringContact(body, peer) || body.status().reactions().threat().seesPeerFlee(peer));
+            return source instanceof YukkuriEntity peer && (peer.profile().dangerToYukkuri() ? body.myon().brave()
+                    : SocialDisposition.caringContact(body, peer) || body.status().reactions().threat().seesPeerFlee(peer));
         }
 
         @Override protected boolean eligible() { return available(); }

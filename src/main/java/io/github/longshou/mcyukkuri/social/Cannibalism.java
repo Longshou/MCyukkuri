@@ -169,10 +169,9 @@ public final class Cannibalism extends DriveGoal {
     private static final int PUFF_EVERY = 75, FIRST_PUFF = 15;
     private static final double GUARD_STAND_SQ = 4.84;
     /**
-     * The eater in flight for this many ticks is driven out: before the timid guard at once (it ran from the puffs and has left the meal; a
-     * small pen keeps it from getting far, and puffing on at a fleeing body only adds fright), before the bold one beyond 4.5 blocks for 80 ticks.
+     * The eater that has given up for this many ticks ({@link YukkuriEntity#yields}) is driven out, wherever a small pen keeps it: the timid
+     * guard believes it soon (puffing on at a fleeing body only adds fright), the bold one watches it longer, without another blow.
      */
-    private static final double BOLD_AWAY_SQ = 20.25;
     private static final int TIMID_AWAY_TICKS = 40, BOLD_AWAY_TICKS = 80;
     /** The guard's looks: kept after it gave up, after it only stared, after finding no way to the eater, after driving the eater out. */
     private static final int GAVE_UP_COOLDOWN = 300, WITNESS_COOLDOWN = 400, NO_WAY_COOLDOWN = 200, RELENT_COOLDOWN = 100;
@@ -301,8 +300,8 @@ public final class Cannibalism extends DriveGoal {
     private static boolean isDangerousEater(LivingEntity candidate) {
         return !(candidate instanceof YukkuriEntity y) || y.profile().dangerToYukkuri();
     }
-    private static boolean eaterFleeing(LivingEntity candidate) {
-        return candidate instanceof YukkuriEntity y && y.fleeing();
+    private static boolean eaterYields(LivingEntity candidate) {
+        return candidate instanceof YukkuriEntity y && y.yields();
     }
     private static float eaterHealthRatio(LivingEntity candidate) {
         return candidate instanceof YukkuriEntity y ? y.body().healthRatio() : candidate.getHealth() / Math.max(1f, candidate.getMaxHealth());
@@ -1175,9 +1174,8 @@ public final class Cannibalism extends DriveGoal {
         if (fix == null) { guardEnds("driven_out", "out_of_sight"); return; }
         var p = entity.life().personality();
         double eaterAt = fix.at().distanceToSqr(watched.position());
-        boolean fleeing = fix.perceived() && eaterFleeing(eater);
-        boolean cowering = fleeing && (!guardAttacks || eaterAt > BOLD_AWAY_SQ);
-        awayTicks = cowering ? awayTicks + 1 : 0;
+        boolean yields = fix.perceived() && eaterYields(eater);
+        awayTicks = yields ? awayTicks + 1 : 0;
         if (!guardAttacks && isDangerousEater(eater) && struckBy(eater))
             guardEnds("yielded", "struck");
         else if (CorpseFood.remaining(corpseData(watched)) <= 0) guardEnds("gave_up", "body_empty");
@@ -1186,9 +1184,12 @@ public final class Cannibalism extends DriveGoal {
         else if (guardAttacks && fix.perceived() && eaterHealthRatio(eater) <= PeerDefense.FLEE_HEALTH) guardEnds("driven_out", "eater_hurt");
         // At its own limit it gives up only if it still sees the non-fleeing eater at the body (own perception, never the eater's mode).
         else if (elapsed >= (guardAttacks ? GUARD_LIMIT : CannibalDrive.persistence(p.attachment(), p.selfControl())))
-            guardEnds(CannibalDrive.guardSeesEaterAtBody(fix.perceived(), fleeing, eaterAt, INTRUSION_SQ) ? "gave_up" : "driven_out", "persistence");
+            guardEnds(CannibalDrive.guardSeesEaterAtBody(fix.perceived(), yields, eaterAt, INTRUSION_SQ) ? "gave_up" : "driven_out", "persistence");
         if (guardEnd != null) return;
-        if (guardAttacks) strike(fix, watched); else protest(fix);
+        if (!guardAttacks) protest(fix);
+        else if (!yields) strike(fix, watched);
+        // It is driven off already: no blow at its back, and the guard does not leave the body for it.
+        else { closeIn.stop(); EcologyMovement.halt(entity); }
     }
     private void guardEnds(String end, String why) {
         guardEnd = end;
@@ -1218,7 +1219,7 @@ public final class Cannibalism extends DriveGoal {
     }
     /**
      * The bold guard closes in on the eater and strikes it each time it is in reach, however far each blow throws it, until it is out of 7
-     * blocks or cowers. With no way to it, an eater out of sight or out of reach of a bite has been driven off; at one still at the body the
+     * blocks or gives up. With no way to it, an eater out of sight or out of reach of a bite has been driven off; at one still at the body the
      * guard puffs fierce from where it stands and gives up.
      */
     private void strike(ThreatEvidence.Fix fix, Entity watched) {

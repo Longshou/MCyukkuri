@@ -96,10 +96,10 @@ public final class PeerDefense extends Goal {
         double insistence = SocialDisposition.insistence(p, esteem, wariness, bond);
         double hunger = contestingFood() ? PuffAnswer.hungerDesperation(entity.life().nutrition()) : 0;
         double confidence = SocialDisposition.confidence(esteem) * (1 - wariness);
-        double combat = combatScore(source, bond.fear());
+        double combat = combatScore(entity, source, 0);
         var answer = PuffAnswer.decide(new PuffAnswer.Inputs(emergency(),
                 entity.body().healthRatio() <= FLEE_HEALTH, wariness, confidence, size, p.intelligence(), p.boldness(), entity.newbornStage(), entity.pet().owner() != null,
-                insistence >= .52 && combat >= 50 && refusal() == null && Contest.mayPush(entity, source), hunger));
+                insistence >= .52 && combat >= ContestOdds.STAND && refusal() == null && Contest.mayPush(entity, source), hunger));
         // Predators do not puff (user 2026-12-13): if a predator does not fight back, it meets a puff with a steady glance instead.
         if (answer == PuffAnswer.Answer.PUFF_BACK && entity.profile().dangerToYukkuri()) answer = PuffAnswer.Answer.CALM;
         String result = answer.id();
@@ -214,9 +214,9 @@ public final class PeerDefense extends Goal {
         if (aggressor == null || aggressor == entity || !aggressor.isAlive() || aggressor.level() != entity.level()) return false;
         var personality = entity.life().personality();
         double ownPower = Contest.might(entity), otherPower = Contest.might(aggressor);
-        score = combatScore(personality.boldness(), personality.fear(aggressor.getUUID()), ownPower, otherPower);
+        score = combatScore(entity, aggressor, 0);
         String refusal = refusal();
-        boolean defend = refusal == null && score >= 50;
+        boolean defend = refusal == null && score >= ContestOdds.STAND;
         decision = defend ? "counterattack" : refusal == null ? "outmatched_or_afraid" : refusal;
         if (defend) {
             puffBack = false;
@@ -245,11 +245,17 @@ public final class PeerDefense extends Goal {
         return defend;
     }
 
-    private double combatScore(YukkuriEntity aggressor, int fear) {
-        return combatScore(entity.life().personality().boldness(), fear, Contest.might(entity), Contest.might(aggressor));
+    /**
+     * Whether {@code body} goes on against {@code other} or gets away from it: the one weighing of every blow taken, a hunter's as a peer's.
+     * {@code need} (0-100) is what it has to gain: the hunger of a hunter struck by its prey, nothing for a body that only defends itself.
+     */
+    public static boolean standsUpTo(YukkuriEntity body, YukkuriEntity other, double need) {
+        return ContestOdds.standsUp(body.body().healthRatio(), combatScore(body, other, need));
     }
-    private static double combatScore(int boldness, int fear, double ownPower, double otherPower) {
-        return boldness - fear * .5 + ContestOdds.mightEdge(ownPower, otherPower);
+
+    private static double combatScore(YukkuriEntity body, YukkuriEntity other, double need) {
+        var personality = body.life().personality();
+        return ContestOdds.combatScore(personality.boldness(), need, personality.fear(other.getUUID()), Contest.might(body), Contest.might(other));
     }
 
     private String refusal() {
@@ -267,18 +273,21 @@ public final class PeerDefense extends Goal {
     void checkOpponent() {
         if (attacker == null) return;
         if (!attacker.isAlive() || attacker.isRemoved() || attacker.level() != entity.level()) { stop(); return; }
-        if (!puffBack && endOnRetreat(false)) return;
+        if (!puffBack && over(entity, attacker, false)) { opponentFled(); return; }
         String reason = puffBack ? null : refusal();
         if (reason != null) retreat(reason);
         else if (!valid()) stop();
     }
 
-    /** Any visible retreat ends pursuit. Only seeing its own landed blow drive that peer away changes learned fear. */
-    private boolean endOnRetreat(boolean struck) {
-        if (!entity.status().reactions().threat().acknowledgeRetreat(attacker)) return false;
-        if (struck && attacker.isPanicking() && attacker.getLastHurtByMob() == entity) {
+    /**
+     * The aim of every defence is met: {@code entity} sees {@code opponent} give the fight up ({@link YukkuriEntity#yields}). Whoever strikes
+     * back asks this before the next step or blow. Only seeing its own landed blow drive the other away changes learned fear.
+     */
+    public static boolean over(YukkuriEntity entity, YukkuriEntity opponent, boolean struck) {
+        if (!entity.status().reactions().threat().acknowledgeRetreat(opponent)) return false;
+        if (struck && opponent.isPanicking() && opponent.getLastHurtByMob() == entity) {
             var personality = entity.life().personality();
-            UUID peer = attacker.getUUID();
+            UUID peer = opponent.getUUID();
             int before = personality.fear(peer);
             int after = personality.temperament().fearAfterVictory(before);
             if (after < before) {
@@ -287,9 +296,12 @@ public final class PeerDefense extends Goal {
                         peer, before, personality.fear(peer), personality.boldness());
             }
         }
+        return true;
+    }
+
+    private void opponentFled() {
         decision = "opponent_fled";
         stop();
-        return true;
     }
 
     private ThreatEvidence.Fix perceivedFix(YukkuriEntity source) {
@@ -353,7 +365,7 @@ public final class PeerDefense extends Goal {
             Performances.play(entity, "anger.defense_strike", Facts.of("").band(fierceAttacker() ? "harsh" : "plain"));
             target.knockback(.25, entity.getX() - target.getX(), entity.getZ() - target.getZ());
             target.hurtMarked = true;
-            if (attacker == target && target.isAlive() && !target.body().dying()) endOnRetreat(true);
+            if (attacker == target && target.isAlive() && !target.body().dying() && over(entity, target, true)) opponentFled();
         }
     }
 

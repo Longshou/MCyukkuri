@@ -64,6 +64,7 @@ import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.DenBarrier;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Cannibalism;
+import io.github.longshou.mcyukkuri.social.PeerDefense;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -231,7 +232,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private int watchTicks;
     int ticks, landTicks, biteTicks;
     private int reactWait, restrainWait, prowlPause;
-    /** A beaten fighter's landing search keeps this far from the body that beat it. */
+    /** A beaten fighter lands and strolls this far from the body that beat it. */
     private static final int WITHDRAW_CLEARANCE_SQR = 256;
     private static final double ARMED_PREY_PENALTY = 60;
     private Vec3 landingAvoid;
@@ -555,13 +556,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
      * This is deliberately separate from hunger: a full adult can still drive off an attacker.
      */
     public boolean retaliate(YukkuriEntity attacker) {
+        // Every blow is weighed anew: what it has come to fear of this one, and the strength it has left against it.
+        boolean stands = standsUpTo(attacker);
         // Repeated hits from the same attacker acknowledge the existing defence without restarting its phase or deadline.
-        if (retaliation && prey == attacker && retaliationReady()) return true;
-        if (!retaliationReady() || !visibleHuntable(attacker, true)
+        if (stands && retaliation && prey == attacker && retaliationReady()) return true;
+        if (!stands || !retaliationReady() || !visibleHuntable(attacker, true)
                 || !canFlyTo(attacker.blockPosition()) || !safeHuntDestination(attacker)) {
             GameplayLog.limited(animal,"predator","retaliation_refused",200,
-                    "retaliation refused; attacker={} health={}/{} energy={} order={} ready={}", () -> new Object[]{
-                        attacker==null?"none":attacker.getUUID(),animal.getHealth(),animal.getMaxHealth(),animal.life().energy(),order(),retaliationReady()});
+                    "retaliation refused; attacker={} health={}/{} energy={} order={} ready={} stands={}", () -> new Object[]{
+                        attacker.getUUID(),animal.getHealth(),animal.getMaxHealth(),animal.life().energy(),order(),retaliationReady(),stands});
             return false;
         }
         interruptFounding();
@@ -571,6 +574,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         start();
         return true;
     }
+    private boolean standsUpTo(YukkuriEntity other) { return PeerDefense.standsUpTo(animal, other, PredatorNeeds.hunger(animal.life().nutrition())); }
     private boolean retaliationReady() {
         return ready() && animal.family().adult() && !animal.childhood().nestling() && CombatCourage.willing(animal)
                 && animal.life().energy() >= 20 && order() != Order.PEACEFUL && order() != Order.RETURN;
@@ -1269,7 +1273,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             double angle = animal.getRandom().nextDouble() * 2 * Math.PI;
             double distance = 12 + animal.getRandom().nextDouble() * (PATROL_RADIUS - 12);
             var pos = BlockPos.containing(center.add(Math.cos(angle) * distance, 2 + animal.getRandom().nextInt(2), Math.sin(angle) * distance));
-            if (canFlyTo(pos)) return Vec3.atCenterOf(pos);
+            if (canFlyTo(pos) && !leadsToFeared(Vec3.atCenterOf(pos))) return Vec3.atCenterOf(pos);
         }
         return null;
     }
@@ -1286,7 +1290,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (tempting != null)
             want(out, new Plan("restrain", tempting.getUUID(), () -> { restrain(tempting); return true; }, true), Tier.ORDINARY,
                     PredatorNeeds.nearPrey(nutrition) + 5);
-        if (hunt && nutrition >= CARRION_NUTRITION) preyPlan(out, "hunt_near", NEAR_PREY_RANGE, PredatorNeeds.nearPrey(nutrition));
+        boolean stalk = hunt && feared().isEmpty();
+        if (stalk && nutrition >= CARRION_NUTRITION) preyPlan(out, "hunt_near", NEAR_PREY_RANGE, PredatorNeeds.nearPrey(nutrition));
         if (animal.life().canEat()) {
             var item = nearest(ItemEntity.class, CARRION_RANGE, this::edibleDrop);
             var remains = nearest(RemainsEntity.class, CARRION_RANGE, this::edibleCorpse);
@@ -1295,7 +1300,17 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 wantAt(out, scavenge(remains, null), pull, remains, CARRION_RANGE);
             else if (item != null) wantAt(out, scavenge(null, item), pull, item, CARRION_RANGE);
         }
-        if (hunt) preyPlan(out, "hunt", HUNT_RANGE, PredatorNeeds.farPrey(nutrition));
+        if (stalk) preyPlan(out, "hunt", HUNT_RANGE, PredatorNeeds.farPrey(nutrition));
+    }
+
+    /** Those with a stick in its sight that it would not stand up to: before them it hunts nobody, until it is healed, over its fright or hungrier. */
+    private List<YukkuriEntity> feared() {
+        return level().getEntitiesOfClass(YukkuriEntity.class, animal.getBoundingBox().inflate(HUNT_RANGE, PerchScore.MAX_HEIGHT + 1, HUNT_RANGE),
+                y -> fightsBack(y) && animal.hasLineOfSight(y) && !standsUpTo(y));
+    }
+    /** Its idle ways do not lead it back up to one it fears. */
+    private boolean leadsToFeared(Vec3 spot) {
+        return feared().stream().anyMatch(y -> y.distanceToSqr(spot) <= WITHDRAW_CLEARANCE_SQR && y.distanceToSqr(spot) < y.distanceToSqr(animal));
     }
 
     /** The best live yukkuri this hunter makes out within {@code range} (see {@link PreySight}); choosing it starts the hunt. */
@@ -1434,7 +1449,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         Vec3 spot = null;
         for (int tries = spent() ? 3 : 0; tries < 4 && spot == null; tries++) {
             var pick = spent() ? prowlRestSpot() : LandRandomPos.getPos(animal, PROWL_RADIUS, 3);
-            if (pick != null && SurfaceApproach.canApproach(animal, pick)) spot = pick;
+            if (pick != null && !leadsToFeared(pick) && SurfaceApproach.canApproach(animal, pick)) spot = pick;
         }
         if (spot == null) return false;
         destination = spot; prowlPause = 0;
@@ -3096,6 +3111,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     public boolean canWithdrawByAir() {
         return EcologyRoutines.predator(animal) && wildAdult() && !animal.childhood().nestling() && readyForLanding();
     }
+    /** On its way out of a fight or from an attacker, by air. */
+    public boolean withdrawing() { return task == Task.LAND && landingAvoid != null; }
     public boolean hasAirExit() {
         return !animal.onGround() || canDepart(animal.position());
     }

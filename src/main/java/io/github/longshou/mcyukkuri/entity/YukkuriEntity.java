@@ -466,6 +466,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         var stage = status().reactions().threat().stage();
         return isPanicking() || stage == ThreatReaction.Stage.RETREAT || stage == ThreatReaction.Stage.HIDE;
     }
+    /** What anyone looking on takes for giving a fight up, or for being past one: it bolts, leaves by air, bears or begs off the blows, sleeps or is dying. */
+    public boolean yields() {
+        var threat = status().reactions().threat();
+        return fleeing() || predator.withdrawing() || threat.holdingStance() && !threat.fightingBack() || life.isSleeping() || body().dying();
+    }
     /**
      * The one this body is trading blows with right now, or null: the accused it is sanctioning, the peer it answers or puffs
      * back at, or a contest rival it is pushing over a prize. A contest still standing face to face is not yet a fight, a body
