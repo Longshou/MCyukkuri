@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
-import io.github.longshou.mcyukkuri.dialogue.SpeechTurn;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -68,8 +67,6 @@ public final class Departure {
     /** The cold sulker's hmph is renewed in this long a hold across the walk, so it never drops to a plain face before its mutter. */
     private static final int SULK_FACE_HOLD = 60;
     private static final double LOOK_BACK_WALK = 2.0;
-    /** Speech priority for severance/departure beats so a line is not muted by the beat that just ended. */
-    private static final int SAY_PRIORITY = 4;
     private static final int[] EXIT_ANGLES = {0, 45, -45, 90, -90, 135, -135, 180};
 
     private final YukkuriEntity entity;
@@ -81,8 +78,7 @@ public final class Departure {
     private final Deque<Vec3> exits = new ArrayDeque<>();
     private Vec3 surveyedAt;
     private int ticks, extra, shockTicks, answerTicks, lookBacks, lookBackTicks, atDriver, turnedAt = -TURN_SHOW;
-    private long turnExpiresAt;
-    private boolean resists, pleads, turned, rebuffed, listened, muttered, approachGaveUp;
+    private boolean resists, pleads, turned, rebuffed, muttered, approachGaveUp;
     private Answer answer;
     private String failure = "";
 
@@ -96,10 +92,9 @@ public final class Departure {
         var t = entity.life().personality().temperament();
         ticks = extra = lookBackTicks = atDriver = 0;
         forgetExits();
-        turnExpiresAt = 0;
         approachWalk.stop();
         retreatWalk.stop();
-        turned = rebuffed = listened = muttered = approachGaveUp = false;
+        turned = rebuffed = muttered = approachGaveUp = false;
         turnedAt = -TURN_SHOW;
         failure = "";
         resists = !terms.repeat() && t.is(Gate.PROTESTS_EXILE);
@@ -127,8 +122,7 @@ public final class Departure {
         this.terms = terms;
         ticks = turned ? answerTicks : 0;
         turnedAt = -TURN_SHOW;
-        turnExpiresAt = 0;
-        listened = approachGaveUp = false;
+        approachGaveUp = false;
         lookBackTicks = atDriver = 0;
         forgetExits();
         approachWalk.stop();
@@ -197,24 +191,15 @@ public final class Departure {
         ticks++;
         var driver = terms.driver();
         // A begging, shocked, scoffing or protesting one starts at once, to the face of the one driving it; non-guardian shrugs just turn to go.
-        // Each beat that speaks waits for its own last line (and the gap after it) and for its neighbours' turn.
-        boolean speakingBeat = extra == 0 && (ticks == 1 && answerTicks > 0 && !terms.repeat()
+        // It answers the driver once her words are out, and goes on to its next beat once its own last line is.
+        boolean nextBeat = extra == 0 && (ticks == 1 && answerTicks > 0 && !terms.repeat()
                 || shockTicks > 0 && ticks == shockTicks + 1 && !terms.repeat()
                 || ticks == answerTicks + 1);
-        if (speakingBeat) {
-            long now = entity.level().getGameTime();
-            if (turnExpiresAt == 0) turnExpiresAt = now + SpeechTurn.MAX_WAIT;
-            if (!entity.quiet() || entity.speechTurn(turnExpiresAt).defer()) {
-                if (driver != null && ticks <= answerTicks) entity.getLookControl().setLookAt(driver, 30, 30);
-                if (!listened && ticks == 1 && terms.severance() && !terms.repeat()) {
-                    listened = true;
-                    String face = SeveranceReaction.childListenFace(entity.life().personality().temperament(), resists, answer);
-                    entity.forceReaction(face, "", FaceRules.Tier.MEDIUM);
-                }
-                ticks--;
-                return Status.RUNNING;
-            }
-            turnExpiresAt = 0;
+        boolean answers = driver != null && ticks <= answerTicks;
+        if (nextBeat && (entity.speaking() || answers && driver.speaking())) {
+            if (answers) entity.getLookControl().setLookAt(driver, 30, 30);
+            ticks--;
+            return Status.RUNNING;
         }
         if (ticks <= answerTicks) {
             hold(driver);
@@ -224,8 +209,9 @@ public final class Departure {
         if (entity.reactionAction() == YukkuriAction.STAMP
                 || entity.reactionAction() == YukkuriAction.MOOD_FLICK && ticks - turnedAt < FLICK_PAUSE) return Status.RUNNING;
         // A severed aloof child keeps its sulk the whole walk: the turn's hold is topped up as it lapses, so the cold face cannot drop to a
-        // plain one between the turn and the mid-walk mutter (a running clip or another beat's hold refuses the top-up).
-        if (terms.severance() && !terms.repeat() && answer == Answer.SHRUG && turned && entity.reactionAction() == null)
+        // plain one between the turn and the mid-walk mutter (a running clip or another beat's hold refuses the top-up). A line that still
+        // waits keeps the face it belongs to.
+        if (terms.severance() && !terms.repeat() && answer == Answer.SHRUG && turned && entity.reactionAction() == null && !entity.hasDelayedLine())
             entity.holdReaction("hmph", "", SULK_FACE_HOLD);
         if (lookBackTicks > 0) {
             retreatWalk.stop();
@@ -241,7 +227,7 @@ public final class Departure {
         int clear = clearRange();
         boolean beyond = entity.position().subtract(terms.centre()).horizontalDistanceSqr() >= clear * clear
                 && entity.onGround() && SurfaceApproach.stands(entity, entity.position());
-        if (lookBacks > 0 && (walked || beyond) && ticks - turnedAt >= TURN_SHOW && out >= (lookBacks == 2 ? .45 : .8) && entity.quiet()) {
+        if (lookBacks > 0 && (walked || beyond) && ticks - turnedAt >= TURN_SHOW && out >= (lookBacks == 2 ? .45 : .8) && !entity.speaking()) {
             lookBacks = beyond ? 0 : lookBacks - 1;
             lookBackTicks = 40 + entity.life().personality().attachment() / 4;
             retreatWalk.stop();
@@ -250,20 +236,17 @@ public final class Departure {
             String style = terms.severance() ? SeveranceReaction.speechStyle(entity.life().personality().temperament()) : null;
             // The look back keeps the walk's tearful face (a long hold: the turn's own face must not drop to the default mid-walk).
             Performances.play(entity, "sad.look_back", Facts.of(""));
-            boolean spoken = !line.isEmpty() && entity.speakCue(line, style, SAY_PRIORITY);
-            entity.beat("look_back", spoken ? line : "");
+            say("look_back", line, style);
             GameplayLog.event(entity, terms.category(), "{} looked back left={} out={}", terms.label(), lookBacks, Math.round(out * 100) / 100.0);
             return Status.RUNNING;
         }
         // An aloof severed child never looks back, but mutters once mid-walk so its sulk carries through the whole departure without tears.
         if (terms.severance() && !terms.repeat() && answer == Answer.SHRUG && !muttered && walked && ticks - turnedAt >= TURN_SHOW
-                && out >= .55 && entity.quiet()) {
+                && out >= .55 && !entity.speaking()) {
             muttered = true;
             String style = SeveranceReaction.speechStyle(entity.life().personality().temperament());
-            var mutter = Facts.of("");
-            Performances.play(entity, "anger.depart_mutter", mutter);
-            boolean spoken = entity.speakCue("sever_cold_mutter", style, SAY_PRIORITY);
-            entity.beat("sulk_mutter", spoken ? "sever_cold_mutter" : "");
+            Performances.play(entity, "anger.depart_mutter", Facts.of(""));
+            say("sulk_mutter", "sever_cold_mutter", style);
             GameplayLog.event(entity, terms.category(), "{} sulk muttered out={}", terms.label(), Math.round(out * 100) / 100.0);
         }
         if (beyond) {
@@ -317,8 +300,12 @@ public final class Departure {
     private void playBeat(String beat, YukkuriAction clip, String face, String line, FaceRules.Tier tier, String style) {
         if (clip != null) entity.forceReaction(clip, face, "", tier);
         else entity.forceReaction(face, "", tier);
-        boolean spoken = !line.isEmpty() && entity.speakCue(line, style, SAY_PRIORITY);
-        entity.beat(beat, spoken ? line : "");
+        say(beat, line, style);
+    }
+
+    /** The line of the beat just begun comes in its turn, and the beat is logged with it. */
+    private void say(String beat, String line, String style) {
+        entity.speakCueTo(line, style, 2, null, spoken -> entity.beat(beat, spoken ? line : ""));
     }
 
     /** A pleader goes up to the one driving it, as close as her mouth reaches, and stays there until she answers. */
@@ -369,8 +356,7 @@ public final class Departure {
             case FAREWELL -> { Performances.play(entity, "sad.parting_sob", facts); yield Performances.face("sad.parting_sob", facts); }
             case SHRUG -> { Performances.play(entity, "anger.depart_shrug", facts); yield Performances.face("anger.depart_shrug", facts); }
         };
-        boolean spoken = !line.isEmpty() && entity.speakCue(line, style, SAY_PRIORITY);
-        entity.beat("turn_away", spoken ? line : "");
+        say("turn_away", line, style);
         // The walk out starts on this one hold (no renewal loop): log the beat the scene checks for its face.
         entity.beat("walk_out", "");
         GameplayLog.event(entity, terms.category(), "{} answer={} fumes={}", terms.label(), answer, answer == Answer.CURSE);

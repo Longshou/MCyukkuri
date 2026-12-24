@@ -2,7 +2,6 @@ package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
-import io.github.longshou.mcyukkuri.dialogue.SpeechTurn;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
@@ -88,7 +87,7 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
     private String watchFace, stepInFallbackReason;
     private StepIn stepIn = StepIn.NONE;
     private Action stepInAction;
-    private long watchUntil, watchOrderBy, stepInDeadline, stepInStartedAt, pleaSpokenAt, pleaTurnExpiresAt;
+    private long watchUntil, watchOrderBy, stepInDeadline, stepInStartedAt, pleaSpokenAt;
     private long listeningVerdictAt, seenVerdictAt, seenRebuffAt, seenTurnAt, seenDepartedAt;
     private Vec3 stepInParentStart, stepInChildStart;
     private boolean sawDeparture, stepInArrived, stepInRetargeted, stepInAfterDone, stepInAsideMoved;
@@ -231,7 +230,7 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         stopStepInMotor("watch_cleared");
         watchParent = watchChild = null;
         watchFace = null;
-        watchUntil = watchOrderBy = stepInDeadline = stepInStartedAt = pleaSpokenAt = pleaTurnExpiresAt = 0;
+        watchUntil = watchOrderBy = stepInDeadline = stepInStartedAt = pleaSpokenAt = 0;
         stepIn = StepIn.NONE;
         sawDeparture = stepInArrived = stepInRetargeted = stepInAfterDone = stepInAsideMoved = false;
         stepInParentStart = stepInChildStart = null;
@@ -504,7 +503,7 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         stepIn = StepIn.WALKING;
         watchFace = "teary_frown";
         stepInStartedAt = now;
-        pleaSpokenAt = pleaTurnExpiresAt = 0;
+        pleaSpokenAt = 0;
         stepInArrived = stepInRetargeted = stepInAfterDone = stepInAsideMoved = false;
         stepInFallbackReason = null;
         stepInParentStart = parent.position();
@@ -656,25 +655,25 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
             }
             if (stepInArrived) {
                 stepInArrived = false;
-                if (ContactGeometry.inMouthReach(parent, entity)) enterPleading(parent, now);
+                if (ContactGeometry.inMouthReach(parent, entity)) enterPleading(parent, child, now);
                 else endStepIn("short_of_parent");
                 return;
             }
             if (stepInAction != null && ContactGeometry.inMouthReach(parent, entity)
                     && (onChildSide(entity.position(), parent.position(), child.position()) || entity.getNavigation().isDone())) {
                 stopStepInMotor("in_reach");
-                enterPleading(parent, now);
+                enterPleading(parent, child, now);
                 return;
             }
             if (stepInAction == null) {
                 if (ContactGeometry.inMouthReach(parent, entity) && onChildSide(entity.position(), parent.position(), child.position())) {
-                    enterPleading(parent, now);
+                    enterPleading(parent, child, now);
                     return;
                 }
                 var stand = betweenStand(entity, parent, child);
                 if (stand == null) {
                     // Water or her moored hat takes every place right before her: one already between the two pleads from where it stands.
-                    if (inCorridor(entity.position(), parent.position(), child.position())) enterPleading(parent, now);
+                    if (inCorridor(entity.position(), parent.position(), child.position())) enterPleading(parent, child, now);
                     else endStepIn("no_stand");
                     return;
                 }
@@ -696,28 +695,7 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
                 return;
             }
             if (now > stepInDeadline) { endStepIn("plea_timeout"); return; }
-            if (pleaSpokenAt == 0) {
-                if (pleaTurnExpiresAt == 0) pleaTurnExpiresAt = now + SpeechTurn.MAX_WAIT;
-                if (entity.quiet() && !entity.speechTurn(pleaTurnExpiresAt).defer()) {
-                    pleaTurnExpiresAt = 0;
-                    var t = entity.life().personality().temperament();
-                    var beat = SeveranceReaction.siblingStepInPlea(t);
-                    watchFace = beat.face();
-                    entity.forceReaction(beat.clip(), beat.face(), "", FaceRules.Tier.LONG);
-                    var kin = SpeciesLife.siblingKin(entity, child);
-                    String line = SpeechAddress.sibling(beat.line(), kin);
-                    boolean spoken = entity.speakCue(line, SeveranceReaction.speechStyle(t), SAY_PRIORITY);
-                    entity.beat(beat.beat(), spoken ? line : "");
-                    pleaSpokenAt = now;
-                    stepInDeadline = now + STEPIN_PLEA_CAP;
-                    GameplayLog.event(entity, "family", "driven out sibling stepped in child={} parent={} distance={} clip={} spoken={} kin={}",
-                            child.getUUID(), parent.getUUID(), Math.round(entity.distanceTo(parent) * 100) / 100.0, beat.clip().id(), spoken, kin);
-                } else if (watchFace != null) {
-                    entity.showReaction(watchFace, "", FaceRules.Tier.MEDIUM);
-                }
-            } else if (watchFace != null) {
-                entity.showReaction(watchFace, "", FaceRules.Tier.MEDIUM);
-            }
+            entity.showReaction(watchFace, "", FaceRules.Tier.MEDIUM);
             return;
         }
         if (stepIn == StepIn.STEP_ASIDE) {
@@ -748,14 +726,26 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         }
     }
 
-    private void enterPleading(YukkuriEntity parent, long now) {
+    /** It begs the moment it stands before the parent; its words come in their turn, and the parent answers once they are out. */
+    private void enterPleading(YukkuriEntity parent, YukkuriEntity child, long now) {
         SurfaceApproach.stopWalking(entity);
         SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), parent.position()));
         entity.getLookControl().setLookAt(parent, 30, 30);
         stepIn = StepIn.PLEADING;
-        watchFace = SeveranceReaction.siblingStepInPlea(entity.life().personality().temperament()).face();
-        pleaSpokenAt = 0;
         stepInDeadline = now + STEPIN_PLEA_CAP;
+        var t = entity.life().personality().temperament();
+        var beat = SeveranceReaction.siblingStepInPlea(t);
+        watchFace = beat.face();
+        entity.forceReaction(beat.clip(), beat.face(), "", FaceRules.Tier.LONG);
+        var kin = SpeciesLife.siblingKin(entity, child);
+        String line = SpeechAddress.sibling(beat.line(), kin);
+        entity.speakCueTo(line, SeveranceReaction.speechStyle(t), 2, null, spoken -> {
+            pleaSpokenAt = level().getGameTime();
+            stepInDeadline = pleaSpokenAt + STEPIN_PLEA_CAP;
+            entity.beat(beat.beat(), spoken ? line : "");
+            GameplayLog.event(entity, "family", "driven out sibling stepped in child={} parent={} distance={} clip={} spoken={} kin={}",
+                    child.getUUID(), parent.getUUID(), Math.round(entity.distanceTo(parent) * 100) / 100.0, beat.clip().id(), spoken, kin);
+        });
     }
 
     private static boolean onChildSide(Vec3 pos, Vec3 parentPos, Vec3 childPos) {

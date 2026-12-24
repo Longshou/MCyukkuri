@@ -7,9 +7,9 @@ import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
-import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
@@ -59,8 +59,7 @@ final class ChildCall {
     private final Map<UUID, FamilyCall> answered = new HashMap<>(2);
     /** Child: whether the glass answer line resolved and whether it was actually spoken. */
     private boolean answerLineResolved, answerLineSpoken;
-    private long answeredDenial = -1, denialAttempt = -1;
-    private int denialWaits;
+    private long answeredDenial = -1;
     private boolean hopped;
     private YukkuriEntity glassParent;
     private Walk glassApproach;
@@ -91,24 +90,17 @@ final class ChildCall {
         return mother.pet().discovery().denialHeard(mother, o.entity()) > answeredDenial ? mother : null;
     }
 
+    /** It jumps at her at once; "mama!" comes in its turn, and only then do her judges hear it. */
     boolean addressMother(YukkuriEntity mother) {
         var child = o.entity();
         if (child.distanceToSqr(mother) > 4) return false;
         long heard = mother.pet().discovery().denialHeard(mother, child);
         if (heard <= answeredDenial) return true;
-        if (heard != denialAttempt) { denialAttempt = heard; denialWaits = 0; }
-        // Mother's denial line holds the nearby speech turn briefly: wait to call "mama!" instead of swallowing it.
-        if (child.nextSpeech(2) > child.level().getGameTime()) return false;
-        if (PetScenes.say(child, YukkuriAction.JOY_JUMP, "happy", SpeechAddress.kin(SpeechAddress.Kin.MOTHER), mother)) {
-            answeredDenial = heard;
-            mother.pet().discovery().addressed(mother, child);
-            return true;
-        }
-        if (++denialWaits >= 80) {
-            answeredDenial = heard;
-            return true;
-        }
-        return false;
+        child.getLookControl().setLookAt(mother, 30, 30);
+        if (!child.showReaction(YukkuriAction.JOY_JUMP, "happy", "", YukkuriAction.JOY_JUMP.durationTicks(), FaceRules.Tier.MEDIUM)) return false;
+        answeredDenial = heard;
+        child.speakCueThen(SpeechAddress.kin(SpeechAddress.Kin.MOTHER), null, 2, () -> mother.pet().discovery().addressed(mother, child));
+        return true;
     }
 
     /** A baby's cold complaint is addressed to its nearest recognized caregiver in earshot. */

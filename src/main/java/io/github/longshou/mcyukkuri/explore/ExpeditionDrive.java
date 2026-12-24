@@ -523,14 +523,11 @@ public final class ExpeditionDrive extends DriveGoal {
         return peer != null && beginApproach(peer);
     }
 
-    /** The rally must be heard: it waits for the first tick the shared speech clock admits a line of its rank. */
-    private boolean clearToCall() { return body.nextSpeech(CALL_PRIORITY) <= now(); }
-
     private void approachTick() {
         if (approachId == null) {
-            // The search is over (reached or given up): speak the rally once her own current line has ended, so it is actually heard.
+            // The search is over (reached or given up).
             SurfaceApproach.stopWalking(body);
-            if (clearToCall()) rally();
+            rally();
             return;
         }
         var peer = companion(approachId);
@@ -539,7 +536,6 @@ public final class ExpeditionDrive extends DriveGoal {
             route.stop();
             SurfaceApproach.stopWalking(body);
             Motor.face(body, SurfaceApproach.yaw(body.position(), peer.position()));
-            if (!clearToCall()) return;
             addressee = approachId;
             anchor = peer.position();
             GameplayLog.event(body, "explore", "recruit approach reached companion={} distance={} ticks={}", peer.getUUID(),
@@ -762,7 +758,7 @@ public final class ExpeditionDrive extends DriveGoal {
             if (addressee != null && level().getEntity(addressee) instanceof YukkuriEntity peer && peer.isAlive() && Senses.sees(body, peer))
                 anchor = peer.position();
             Motor.face(body, SurfaceApproach.yaw(body.position(), anchor != null ? anchor : Vec3.atBottomCenterOf(waypoint)));
-            if (body.hasReaction()) return;
+            if (body.hasReaction() || opening == Opening.CALL && body.hasDelayedLine()) return; // the call has to be out before anyone answers it
             if (opening == Opening.LOOK && traits().curious() >= Temperament.TOP16) {
                 opening = Opening.HOP;
                 Performances.play(body, "joy.explore_spark", Facts.of("").band("high"));
@@ -770,7 +766,7 @@ public final class ExpeditionDrive extends DriveGoal {
                 opening = Opening.PROUD;
                 Performances.play(body, "joy.explore_rally", Facts.of("").band(proudBand()));
             } else if (opening != Opening.CALL) {
-                if (!startApproach() && clearToCall()) rally();
+                if (!startApproach()) rally();
             } else {
                 // The hearers answer from their own goals: she waits while one who would answer has not yet started (the call's own
                 // window bounds that), then her company is whoever set out with her.

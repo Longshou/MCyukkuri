@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
-import io.github.longshou.mcyukkuri.dialogue.SpeechTurn;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.intent.Chooser;
@@ -67,8 +66,6 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private static final int SIGHT = 6;
     private static final int UNAWARE_RELIEF = 12; // Spots alone lack the fear of catching it.
     private static final int REACTION = 60;
-    /** Long enough to hear out the line being said and one asked for before its own. */
-    private static final int TURN_WAIT = 2 * SpeechTurn.MAX_WAIT;
     /** Pauses after a resident's beats: the start at the sight, the warning before the scorn, the look after an answer. */
     private static final int NOTICE = 30, SCORN_AFTER = 50, WATCH_HOLD = 80;
     /** An answered sight rests this long before the resident looks at it again: one it lets stay, one it warned off that is still about. */
@@ -171,7 +168,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private Vec3 aimedAt, shovedAt;
     private int ticks, hold, searched;
     private boolean shoving, trudging, soughtOut;
-    private long nextScan, turnExpiresAt;
+    private long nextScan;
 
     public MoldExile(YukkuriEntity entity) {
         super(entity);
@@ -580,7 +577,6 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         task = next;
         home = address;
         ticks = hold = searched = 0;
-        turnExpiresAt = 0;
         shoving = false;
         destination = aimedAt = shovedAt = null;
         if (task == Task.LEAVE) setOut();
@@ -681,19 +677,14 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         }
         if (current.driving && subject.moldExile().walksOut()) letPass(subject);
         if (current.waiting) end();
+        // What it said to the sick one has to be out before it does anything about it.
+        else if (current.beat.ordinal() > Beat.ANSWER.ordinal() && entity.hasDelayedLine()) return;
         else if (current.beat == Beat.DRIVE) drive(subject);
         else if (hold == 0) switch (current.beat) {
             case SIGHT -> act(this::startle, Beat.ANSWER, NOTICE);
             case ANSWER -> act(() -> answer(subject), !current.driving ? Beat.WATCH : current.harsh && current.verdict != Verdict.DRIVE_TEARFUL
                     ? Beat.SCORN : Beat.DRIVE, current.harsh ? SCORN_AFTER : WATCH_HOLD);
-            case SCORN -> {
-                if (current.verdict == null) act(this::scorn, Beat.DRIVE, 0);
-                // A cold parent says nothing more: it waits for its own warning to end, not for a turn to speak.
-                else if (level().getGameTime() >= entity.speechEnd()) {
-                    scorn();
-                    current.beat = Beat.DRIVE;
-                }
-            }
+            case SCORN -> act(this::scorn, Beat.DRIVE, 0);
             default -> { again(current, KEPT_REST); end(); }
         }
     }
@@ -762,23 +753,11 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             entity.mind().feeling().begin(EmotionCourse.Kind.GRIEF, .3f, subject.getUUID(), subject.blockPosition());
     }
 
-    /** One spoken beat: it waits for its turn, and is done once played; one refused for the whole wait is let go. */
+    /** One beat, once the line it is saying is out: it acts at once and speaks in its turn. */
     private void act(BooleanSupplier play, Beat next, int pause) {
-        if (!inTurn(play)) return;
+        if (level().getGameTime() < entity.speechEnd() || !play.getAsBoolean()) return;
         current.beat = next;
         hold = pause;
-    }
-
-    /** Plays a spoken beat once nobody else is talking; true when it is played, or was refused for the whole wait. */
-    private boolean inTurn(BooleanSupplier play) {
-        // Its wait for the others starts once its own last line is over.
-        if (!entity.quiet()) return false;
-        long now = level().getGameTime();
-        if (turnExpiresAt == 0) turnExpiresAt = now + TURN_WAIT;
-        boolean late = now >= turnExpiresAt;
-        if (!late && !entity.speechTurn(Long.MAX_VALUE).speakNow() || !play.getAsBoolean() && !late) return false;
-        turnExpiresAt = 0;
-        return true;
     }
 
     /** The start at the sight. What it carried drops out of its mouth. */
@@ -805,7 +784,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         if (!played) return false;
         if (current.verdict == Verdict.KEEP) subject.moldExile().kept();
         var address = home;
-        if (!line.isEmpty()) entity.speakResolved(line, spoken -> { if (spoken) spread(subject, address); });
+        if (!line.isEmpty()) entity.speakResolved(line, 2, spoken -> { if (spoken) spread(subject, address); });
         return true;
     }
 
@@ -999,10 +978,11 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             GameplayLog.event(entity, "settlement", "mold exile appeals group={} den={} stage={}", home.group(), home.den(), entity.body().mold());
         }
         if (exile.stage == Stage.RETURNING) {
-            if (exile.driver == null && (!arrivedAtHome() || goesOnToResident()) || !inTurn(this::pleadToReturn)) return;
+            if (exile.driver == null && (!arrivedAtHome() || goesOnToResident()) || entity.speaking() || !pleadToReturn()) return;
             exile.stage = Stage.AWAITING_REPLY;
             exile.replyTicks = REACTION;
         }
+        if (entity.hasDelayedLine()) return; // the answer is to a plea that has been said
         if (exile.driver == null && exile.replyTicks > 0) {
             // It waits for as long as someone who heard it is still coming to look.
             if (level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(Cue.MOLD_CRY.loudness * 2),
@@ -1032,7 +1012,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private boolean pleadToReturn() {
         if (!Performances.play(entity, "sad.exile_return_plea", Facts.of(""))) return false;
         var address = home;
-        entity.speakResolved("mold_plea", spoken -> {
+        entity.speakResolved("mold_plea", 2, spoken -> {
             GameplayLog.event(entity, "settlement", "mold exile return plea spoken={}", spoken);
             if (spoken) spread(entity, address);
         });

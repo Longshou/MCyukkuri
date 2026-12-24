@@ -164,6 +164,7 @@ public final class Discovery {
     }
 
     public void addressed(YukkuriEntity mother, YukkuriEntity child) {
+        if (exchange == null) return;
         GameplayLog.event(child, "rules", "arc spoke=addr_mother brood={} mother={}", exchange.brood, mother.getUUID());
         var owner = mother.pet().presentOwner();
         if (owner != null) heardCall(mother, child, owner);

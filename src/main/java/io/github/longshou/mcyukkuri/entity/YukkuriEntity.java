@@ -1852,8 +1852,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     /** Runs the effect only when this cue is spoken, including after a deferred speech turn. */
-    public void speakCueThen(String event, String style, Runnable effect) {
-        speakCueTo(event, style, 0, null, spoken -> {
+    public void speakCueThen(String event, String style, Runnable effect) { speakCueThen(event, style, 0, effect); }
+    public void speakCueThen(String event, String style, int priorityFloor, Runnable effect) {
+        speakCueTo(event, style, priorityFloor, null, spoken -> {
             if (!spoken) return;
             var line = NativeDialogue.byKey(sync().getDialogueKey());
             if (line != null && line.events().contains(event)) effect.run();
@@ -1901,6 +1902,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** A line of its own still waits to be said. */
     public boolean hasDelayedLine() { return waitingLine != null; }
 
+    /** A line of its own waits or is being said: the beat after it comes once it is out. */
+    public boolean speaking() { return hasDelayedLine() || level().getGameTime() < speechEnd(); }
+
     /** The tick this body may next say a line of the given priority: a beat that must be heard defers to it instead of losing the line. */
     public long nextSpeech(int priority) { return nextSpeech(priority, null); }
 
@@ -1934,12 +1938,6 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** How long a running line is heard before an owner's reply may cut it, 15-30 ticks: a patient body finishes more of it. */
     private int ownerDwell() { return 15 + (int) Math.round(15 * life().personality().temperament().patient()); }
-
-    /** One shared speech-turn check using {@link SpeechTurn} (SPEAK_NOW, DEFER or DROP). */
-    public SpeechTurn.Decision speechTurn(long expiresAt) {
-        long now = level().getGameTime();
-        return SpeechTurn.evaluate(now, turnHeldUntil(SpeechTurn.Rank.BEAT, Long.MAX_VALUE), expiresAt);
-    }
 
     /** Until when the neighbours have the turn before a line of {@code rank} this body would say now ({@code number}: its place in the order of asking). */
     private long turnHeldUntil(SpeechTurn.Rank rank, long number) {

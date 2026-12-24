@@ -64,8 +64,8 @@ import net.minecraft.world.phys.Vec3;
  * The hat is set down at a dry stand with her own hop reach to its brim, and she approaches a wandering child on foot before lifting it.
  */
 final class SetOut implements Intent {
-    /** The whole setting out (the walk to a far shore included), and the most a ferry order waits for its speaking turn (ticks). */
-    private static final int DEADLINE = 6000, ORDER = 300;
+    /** The whole setting out (ticks), the walk to a far shore included. */
+    private static final int DEADLINE = 6000;
     /** The longest stretch (blocks) she walks toward a far shore before she waits for her young. */
     private static final double STRIDE = 6;
     /** How far under her limit a read of the hull with the last child counts as near it (a ratio). */
@@ -215,7 +215,7 @@ final class SetOut implements Intent {
     private String ownReason(YukkuriEntity y) {
         var hat = AquaticLife.hat(owner);
         var headcount = owner.family().headcount();
-        if (headcount.stayingHere(y.getUUID())) return "ferry_stay";
+        if (headcount.stayingHere(y.getUUID()) || stayForFerry(y, headcount)) return "ferry_stay";
         // one she heard announce that it paddles out beside her needs no place on her hull
         if (convoys(y, hat)) return null;
         // one her own load rule would not put aboard (with what she brings herself) stays with the family ashore
@@ -297,27 +297,20 @@ final class SetOut implements Intent {
         headcount.meet();
         var gap = headcount.atDeparture();
         if (gap != null) return List.of(this::setDown, () -> new Step.Sub(new Count(owner, gap.child(), gap.basis(), pressure)));
-        for (var child : headcount.perceivedNow())
-            if (!headcount.stayingHere(child.getUUID()) && stayForFerry(child, headcount)) return List.of(() -> ferryOrder(child, headcount));
+        tellToStay(headcount);
         return null;
     }
 
-    /** Take a single speaking turn, then count again before lifting anyone or giving the next order. */
-    private Step ferryOrder(YukkuriEntity child, Headcount count) {
-        boolean[] asked = {false};
-        return new Step.Wait(() -> {
-            if (!stayForFerry(child, count)) return true;
-            if (asked[0]) return count.stayingHere(child.getUUID());
-            if (owner.nextSpeech(2) > owner.level().getGameTime()) return false;
-            asked[0] = true;
-            var at = child.blockPosition();
-            owner.speakResolved(ReactionSpeech.leftAshore(false, false, false), 2, spoken -> {
-                if (!spoken) return;
-                count.tellStay(child.getUUID(), at);
-                child.family().hearWait(owner, false, false, false);
-            });
-            return count.stayingHere(child.getUUID());
-        }, ORDER, Behaviors.BOAT_CALL);
+    /** One line to all the children who are to stay with the food; she goes on with her departure while it comes. */
+    private void tellToStay(Headcount count) {
+        var staying = count.perceivedNow().stream().filter(y -> !count.stayingHere(y.getUUID()) && stayForFerry(y, count)).toList();
+        if (staying.isEmpty()) return;
+        for (var y : staying) count.tellStay(y.getUUID(), y.blockPosition());
+        owner.speakResolved(ReactionSpeech.leftAshore(false, false, false), 2, spoken -> {
+            for (var y : staying)
+                if (spoken) y.family().hearWait(owner, false, false, false);
+                else count.tellStay(y.getUUID(), null);
+        });
     }
 
     /** A boarding hop that lands short of the seat but on the hull (a hull moored tight to the bank) ends blocked for lack of support
