@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.house.HouseholdEcology;
 import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
@@ -186,7 +187,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean liftRunning;
     private Action carryAction;
     private Outcome carryActionOutcome;
-    /** What she set out to do failed on the body's own try; the chooser refuses it where she stands until she has moved. */
+    /** What she set out to do failed on the body's own try: the chooser refuses it, once she is down, until its facts change. */
     private boolean attemptFailed;
     /** The stands beside one fallen young where a lift already failed: a refused lift is tried again from another side, never from the same one. */
     private final java.util.Set<Long> liftTried = new java.util.HashSet<>();
@@ -935,8 +936,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
 
     ExecutorGate.Step advance() {
         if (active()) {
+            boolean homebound = homebound();
             tickGoal();
-            if (attemptFailed) { attemptFailed = false; return ExecutorGate.Step.FAILED; }
+            // A flight home that comes down on the way found no way there, or no strength for it.
+            if (homebound && task == Task.LAND) attemptFailed = true;
+            if (attemptFailed && task != Task.LAND) { attemptFailed = false; return ExecutorGate.Step.FAILED; }
             return active() ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
         }
         return committed.instant ? ExecutorGate.Step.DONE : ExecutorGate.Step.FAILED;
@@ -948,6 +952,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (committed != null && (committed.name.equals("perch") || committed.name.equals("patrol")))
             restlessAt = level().getGameTime() + restTicks();
         committed = null;
+        attemptFailed = false;
         if (!active()) return;
         // Handing an idle walk or watch to another want, or an open flight to another flight, keeps the wings as they are; any other end lands.
         if (reason.startsWith("drive_switch") && task.idle() || reason.startsWith("drive_switch:" + DOMAIN + ":") && task.open()) {
@@ -1052,8 +1057,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             boolean beside = onGround && animal.distanceToSqr(child) <= 16;
             if (!attended && !beside) continue;
             if (child.predator().reachableHomePerch(pad) != null) {
-                var feet = atHome(pad) ? null : returnFeet(pad);
-                if (feet != null) want(out, returnPlan(pad, feet), Tier.ORDINARY, PredatorNeeds.CARE);
+                var feet = atHome(pad) || !fliesHome(pad) ? null : returnFeet(pad);
+                if (feet != null) want(out, returnPlan(pad, feet), Tier.ORDINARY, PredatorNeeds.CARE, this::returnFacts);
                 return;
             }
             if (needsCareBreak()) return;
@@ -1141,24 +1146,34 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private void homeward(List<Desire> out, Tier tier) {
         var feet = flightHome();
         var home = animal.life().homeStand();
-        if (feet != null) want(out, returnPlan(home, feet), tier, homeCall(home));
+        if (feet != null) want(out, returnPlan(home, feet), tier, homeCall(home), this::returnFacts);
     }
 
-    /** Whether her way home is a flight now: she has wings that carry her there and nothing closed above her. The walk home is for one that has not. */
-    public boolean fliesHome() {
+    private boolean homebound() { return task == Task.RETURN && committed.name.equals("return"); }
+
+    private Object returnFacts() {
+        var here = animal.blockPosition();
+        return PredatorFlight.returnFacts(HouseholdEcology.covered(level(), here), here, animal.life().energy());
+    }
+
+    /** Whether her way to {@code to} is a flight home that stands open: her wings carry her there, nothing closed is above her, nobody holds her
+     *  lead, and it did not come to nothing from here. The walk home, and the sleep where she is, are for one that has not. */
+    public boolean fliesHome(BlockPos to) {
         var home = animal.life().homeStand();
-        return home != null && !animal.childhood().nestling() && canSustainFlight() && wingsCarryTo(home) && hasAirExit();
+        return home != null && sameStand(to, home) && !animal.childhood().nestling() && !animal.isLeashed()
+                && canSustainFlight() && wingsCarryTo(home) && hasAirExit()
+                && !animal.drive().refused(new DriveMath.Key(DOMAIN, "return", returnPlan(home, null)), returnFacts());
     }
 
-    /** Whether she flies to her own bed instead of lying down here: the flight is hers to take and did not fail from where she is. */
-    public boolean fliesToBed() { return flightHome() != null && !animal.drive().failed(DOMAIN, "return"); }
+    /** Whether she flies to her own bed instead of lying down here. */
+    public boolean fliesToBed() { return flightHome() != null; }
 
     /** Her landing on the flight home, or null: it does not draw her, she is there, it has no room for her, or she cannot fly there now. A parent
      *  with its own seat in the shared nest goes home to sleep beside the young it rears; only one with no seat there keeps provisioning
      *  (or roosts on a covered branch, see needsRoost). */
     private Vec3 flightHome() {
         var home = animal.life().homeStand();
-        if (home == null || homeCall(home) == 0 || !fliesHome() || atHome(home) || wildAdult() && needsRoost(home)
+        if (home == null || homeCall(home) == 0 || !fliesHome(home) || atHome(home) || wildAdult() && needsRoost(home)
                 || !hasNestSeat() && provisionChild() != null) return null;
         return returnFeet(home);
     }
@@ -1172,12 +1187,14 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 strayed(home) ? NeedDesire.homeward(animal.life().personality().attachment()) : 0);
     }
 
-    /** Beyond the range a wild one keeps around its nest: its stroll's, or a parent's around unweaned young. On a branch it watches from it is home. */
+    /** Beyond the range a wild one keeps around its nest: its stroll's, or a parent's around unweaned young in it (beside young that are elsewhere
+     *  it is in its place). On a branch it watches from it is home. */
     private boolean strayed(BlockPos nest) {
         if (!animal.status().identity().wild() || animal.life().naturalHome()) return false;
         double away = distanceTo(nest);
         if (away <= PerchSearch.RADIUS && CanopySite.tree(level().getBlockState(animal.blockPosition().below()))) return false;
-        return away > (animal.family().strollAnchor() == null ? TravelRange.stroll(animal) : TravelRange.nurseRadius(animal));
+        var young = animal.family().strollAnchor();
+        return young == null ? away > TravelRange.stroll(animal) : sameStand(young, nest) && away > TravelRange.nurseRadius(animal);
     }
 
     private double distanceTo(BlockPos stand) { return animal.position().distanceTo(Vec3.atBottomCenterOf(stand)); }
@@ -1616,6 +1633,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var state = level().getBlockState(cell);
         return state.getBlock() instanceof LargeNestBlock ? LargeNestBlock.origin(state, cell) : cell;
     }
+
+    private boolean sameStand(BlockPos a, BlockPos b) { return standOf(a).equals(standOf(b)); }
 
     public boolean rearing() { return animal.getVariant().isPredator() && provisionChild()!=null; }
 
@@ -3222,6 +3241,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         boolean timedOut = task.timedOut(task == Task.LAND ? landTicks : ticks) && !closing();
         if (!runnable() || timedOut) {
             if (timedOut && task == Task.VISIT_YOUNG && tending == null) rememberBlockedVisit("timeout");
+            if (timedOut && homebound()) attemptFailed = true;
             GameplayLog.event(animal,"predator","activity cancelled; reason={} elapsed={}",timedOut?"timeout":"not_ready",task==Task.LAND?landTicks:ticks);
             stop(timedOut && task == Task.LAND); return;
         }

@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.predator;
 
+import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.predator.PredatorFlight.Task;
 import java.util.List;
@@ -238,6 +239,24 @@ class PredatorFlightTest {
             if (PredatorFlight.carries(energy, distance, pace, 100))
                 assertTrue(PredatorFlight.arrival(energy, distance, pace) >= PredatorFlight.REST_ENERGY, energy + " over " + distance);
         assertTrue(PredatorFlight.arrival(60, 60, pace) < PredatorFlight.arrival(60, 10, pace), "from afar it is time to leave sooner");
+    }
+
+    @Test void aFlightHomeThatFailedUnderARoofIsNotTriedAgainFromAnotherSpotInTheRoom() {
+        var refusals = new DriveMath.Refusals();
+        var home = new DriveMath.Key("predator", "return", "nest");
+        refusals.refuse(home, PredatorFlight.returnFacts(true, "bed", 60));
+        assertTrue(refusals.refused(home, PredatorFlight.returnFacts(true, "door", 55)));
+        assertFalse(refusals.refused(home, PredatorFlight.returnFacts(false, "yard", 55)));
+        assertFalse(refusals.refused(home, PredatorFlight.returnFacts(true, "bed", 20)));
+    }
+
+    @Test void aFlightHomeThatFailedInTheOpenIsTriedAgainFromElsewhereOrOnceRested() {
+        var refusals = new DriveMath.Refusals();
+        var home = new DriveMath.Key("predator", "return", "nest");
+        refusals.refuse(home, PredatorFlight.returnFacts(false, "field", 14));
+        assertTrue(refusals.refused(home, PredatorFlight.returnFacts(false, "field", 12)));
+        assertFalse(refusals.refused(home, PredatorFlight.returnFacts(false, "hill", 12)));
+        assertFalse(refusals.refused(home, PredatorFlight.returnFacts(false, "field", 90)));
     }
 
     @Test void onlyAFlightWithNothingOwedIsLeftForPreyInSight() {

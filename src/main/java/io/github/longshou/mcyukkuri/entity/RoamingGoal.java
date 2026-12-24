@@ -150,7 +150,7 @@ public final class RoamingGoal extends Goal {
         int range = band ? 12 : nurse != null ? TravelRange.nurseRadius(animal)
                 : leash != null ? leash.far() : TravelRange.stroll(animal);
         boolean outside = anchor != null && origin.distSqr(anchor) > range * range;
-        if (outside && (leash != null || !animal.life().fliesHome()))
+        if (outside && (leash != null || !animal.life().fliesHome(anchor)))
             out.add(offer(band ? "camp" : "home", anchor, NeedDesire.homeward(p.attachment())));
         if (animal.family().stage() == Stage.BABY) return out;
         if (!outside && leash == null) {
