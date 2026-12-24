@@ -847,10 +847,12 @@ pond('ledge_spit', '沙洲上的饿帕秋莉够堤上的苹果', '沙洲上的�
 
 def reclaim_facing_once(window):
     """The bank reclaim turns to the hat once: a turn Face has already completed is never issued again (the beckon that comes
-    after it is the real proof, and a loop in front of it keeps it from starting)."""
-    turns = len(re.findall(r'\[action\][^\n]* start id=face\b', window))
-    if turns > 3:
-        return f'the facing was issued {turns} times: a turn already completed is issued again'
+    after it is the real proof, and a loop in front of it keeps it from starting). Each reclaim counts for itself: with her hat back
+    she may set out on the water again, and that outing has turns of its own."""
+    for reclaim in re.findall(r'\[intent\][^\n]* start id=resolve_own_hat\b[\s\S]*?(?=\[intent\][^\n]* end id=resolve_own_hat\b|\Z)', window):
+        turns = len(re.findall(r'\[action\][^\n]* start id=face\b', reclaim))
+        if turns > 3:
+            return f'the facing was issued {turns} times: a turn already completed is issued again'
     return water_aftermath(window)
 
 
