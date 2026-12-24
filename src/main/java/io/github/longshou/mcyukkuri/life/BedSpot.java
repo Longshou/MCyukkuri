@@ -45,10 +45,10 @@ final class BedSpot {
     /** From its look over the bed on it stays where it is, also where others held it up on the way to its spot. */
     private boolean liesDown() { return body.life().goingToSleep() || body.life().looksOver(bed); }
 
-    /** Whether its way in is only crowded: one that is sleepy too stands on this bedding and is about to lie down. Who is on it itself waits for nobody. */
+    /** Whether its way in is only crowded: one that may lie down now as well stands on this bedding and is about to. Who is on it itself waits for nobody. */
     boolean crowded(BlockPos at) {
         return body.occupiedBed() == null && !body.level().getEntitiesOfClass(YukkuriEntity.class, new AABB(at).inflate(2),
-                o -> at.equals(o.occupiedBed()) && !o.life().bedSpot.settled() && o.life().wantsOrdinarySleep()).isEmpty();
+                o -> at.equals(o.occupiedBed()) && !o.life().bedSpot.settled() && o.life().mayRest()).isEmpty();
     }
 
     private Place look(CareBlockEntity care, Vec3 centre) {

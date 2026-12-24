@@ -1706,10 +1706,8 @@ public final class YukkuriLife {
         if (!penned && !entity.isPassenger() && !entity.settlement().underway() && !hasUrgentNeed() && !entity.social().canContinue()
                 && !comfortDue() && home.mayLookForBed())
             want(out, Want.BED_CLAIM, "bed", band(energy), restTime(), comfortDue(), home.nextBedSearch());
-        boolean restAllowed = !entity.isPassenger() && homeProvider().ordinaryRestAllowed(this);
-        if (restAllowed && entity.outing().restsHere()) want(out, Want.OUTING_REST, "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
-        if (restAllowed && wantsOrdinarySleep() && (!temperature.unsafeSleep() || coldPaperSleepAllowed())
-                && (!ParentCarry.awaitsCarrier(entity) || energy <= 10))
+        if (!entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && entity.outing().restsHere()) want(out, Want.OUTING_REST, "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
+        if (mayRest())
             want(out, Want.REST, "energy=" + Math.round(energy), band(energy), restTime(), temperature.unsafeSleep(), bedLook, comfortDue(), quietSite(entity.blockPosition()));
         if (canNap()) want(out, Want.NAP, "nap", band(energy));
     }
@@ -2024,6 +2022,11 @@ public final class YukkuriLife {
 
     /** The winter meal yields to a thirst, a full bowel or a cold that can really be answered. */
 
+    /** Sleepy, and nothing keeps it from lying down now: what its want to rest is offered on. */
+    boolean mayRest() {
+        return !entity.inert() && !entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && wantsOrdinarySleep()
+                && (!temperature.unsafeSleep() || coldPaperSleepAllowed()) && (!ParentCarry.awaitsCarrier(entity) || energy <= 10);
+    }
     /** Whether the life sleep would accept this spot now (and stay asleep here), so another goal that holds it up (a prowl) lets go. */
     public boolean wantsRest() {
         var here = entity.blockPosition();
@@ -2036,7 +2039,7 @@ public final class YukkuriLife {
     private boolean spentHere(BlockPos here) {
         return spentHungry() && dryStand(here) && !level().isRainingAt(here);
     }
-    boolean wantsOrdinarySleep() {
+    private boolean wantsOrdinarySleep() {
         return !entity.family().stemFoodUrgent() && restWait == 0 && drowsy() && !entity.family().mealAwaits() && needWakeCause() == null;
     }
 
