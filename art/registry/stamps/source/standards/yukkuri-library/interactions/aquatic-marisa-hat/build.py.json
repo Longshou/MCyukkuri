@@ -4,7 +4,7 @@
   "path": "standards/yukkuri-library/interactions/aquatic-marisa-hat/build.py",
   "args": [],
   "code": {
-    "scripts/placement_fit.py": "2fd0a8da68541f6e2a68dccdfb09d1bdd39c9c2a",
+    "scripts/placement_fit.py": "8e0550a14d685aaf5cf0d8254ff47b7424b408b1",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/build.py": "ee62431e8192b021da0ad99735461adb3e4b2703",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "7807fde75253dff0fd4d507191dfac77ec1a9dab",

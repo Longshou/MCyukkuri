@@ -86,7 +86,7 @@
     "files": {
       "src/main/resources/assets/mcyukkuri/textures/emote/emotes.json": "60eca74d7a83571fd980ef4a7df0b26846498a58",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "1792241d368d2c473e29e82aa1fc3a229afa9e8f",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "cd0ab3906d12e2a8ae2a654b35583c96e25d8b22",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
@@ -111,7 +111,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "4fd1311377a708ddab74296d40567c33fd0c9b1a",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "0bd381eb049f738bd0857404f573371097d9275c",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "92ce7a75574e6af7d3486e10af2c057ab3bbb243",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "ccd602635070982f05c9078e6fa915083e3e2974",
       "standards/yukkuri-library/expressions/registry.json": "ad5bd569099ce96ccba6b10929ebfc1b79fd24fb",
       "standards/yukkuri-library/motions/tiers.json": "85a4f7c7de6caae07d81d36ce944dde0aed03323",
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "e27caff5c9c0ecebb54cca27464739403f534123",
@@ -191,8 +191,8 @@
   "reads": {
     "buckets": {
       "src/main/resources/assets/mcyukkuri/textures/": "849ef9d9774837a113fcb10bfdf9579b1f53d18ca34685fd8ee24b4a11306d01",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "8d451fdcfee786f7f6dbd4f9ebabe536c0f97d43b8a6e5003304a69c64b5ed68",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b12cc726281924888d4e07384e558051b380b5533629f3fc437afc6d2aa00d61",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "b18a82769f2b956ec5fad3a121b5144e2a7d3709c7b091da370e0766c8c27bb1",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "fafc8bc8b069f4d97c9067edb8ce79f384202d19876b16282fecb3839328a5de",
       "standards/yukkuri-library/body-standard/": "8f1b37ae84f9c8df03bac76aff4e7d0bc62dc1a3072df96ef46a27c27485364b",
       "standards/yukkuri-library/components/common/": "0b4ecf24aaf677ba8db5583650f477e1ed7e8773b182b7a5c6029f462dc47f3f",
       "standards/yukkuri-library/expressions/": "fba8c40b60518f1fd36a9ba475eeaf3adbc0f5ea3c1f8e38160755418f87748d",
@@ -207,6 +207,6 @@
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
-    "ecology-expressions": "33466861216e3a57"
+    "ecology-expressions": "9c2486a795294a7b"
   }
 }

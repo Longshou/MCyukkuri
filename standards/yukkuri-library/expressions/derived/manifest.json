@@ -542,36 +542,36 @@
     "patchouli": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/sad.png",
-        "sha256": "42ce20d8b1b0b0c0edc2ff6ad3af242322e2ed7d9d04f42872d53661202d7536"
+        "sha256": "82dd2c029b4bbf99d0ecbc70ce6849e9a11a3548c80cff16a6bb99c84c6b8f87"
       },
       "afraid_b": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/afraid_b.png",
-        "sha256": "f45bc7b81538031c4e022df1d0ed3b1a53b24cefa3f6d30733150d20e0b195a0"
+        "sha256": "3a1798e684698acdc21f566f6bc7b0db00dddd312d583755b0d2f9d2d3e88bd6"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/afraid.png",
-        "sha256": "952495cd3739bfe119f5952747b311b20624a4ee9826ac94dba1f6327d555f0d"
+        "sha256": "02ac3d0e672ad69192a5a1b8f3a7183e8c7178b2ea9d5580f87ee33f867a638c"
       },
       "squeezed_sob": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/squeezed_sob.png",
-        "sha256": "77b830a7f107d4a4c4704eee8c5079534ac2d659a899a9979d976b182d6efb64"
+        "sha256": "345bf69dd3ea0320a134bdf43eae8a118e0d83cfa0becec25b1450d9a9712aba"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/leak_startle.png",
-        "sha256": "cf5f818c9f51007e0dfbc555468543d4fed031579ed8f51def8368e5c47d7c43"
+        "sha256": "9fb950875d3e18b176cc0580068a300b26cf9aa7cb9e28aa3992382df8ae4e45"
       },
       "leak_flow": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/leak_flow.png",
-        "sha256": "3a602f1ce5e0dc2aa740ed0a712c46354c7b7d09f77defb324e62a3fadac1397"
+        "sha256": "6b3b29126c5468328fccc94ee95a038f9e6d2ecb4129f2a84d00fc1cf8ed4592"
       },
       "from": {
-        "teary": "9bdbbfd2423ff6c234c05a7ce335c07f6293990de82253a146ecb9cca3c4bcca",
-        "neutral": "897d11e790935793791324bc88329ebd0a8e1fca71817c42df283a5192b405a3",
-        "surprise": "983e61862a6d4e6172778d9d5617226b824a2c3e578b43c04da61fddc4fa6420",
-        "flushed_smile": "0d3c51bbe999aa862b594e95f207330c9f2778beaba6edc143de6d56226557ed",
-        "ashamed": "9790e30b9e7034bb87921e06aa6df04ee06c304b0316ec6adb3accef96dc2124",
-        "endure": "fb95c1bfba94d09b9e00c311d1472aea0fbaa5aea1b954d2843aae7e86849b25",
-        "squeezed_frown_b": "4329a8d14a9440d0901b02c71420b59a98228eec5f8074b48525752cd86c4299"
+        "teary": "7d8cc24f28ee72a0436fac81249b46858ceb52982988c8a9c0d3ededb0966ee9",
+        "neutral": "d45d1b54d0c23ffed63a0fe5f4e75af3d0910d03426cfa128d59aa6cb882d4a1",
+        "surprise": "e7f15bb54397c775a980fef17e5db4b371ed92ca2280e607b002f75cd7136a02",
+        "flushed_smile": "dfb7521df63da93ce7e749d664b725441337b94e56ef15c5778bb35be588006a",
+        "ashamed": "c2179fffd3a3fbf1469bc494783ed9a8d564a35f639ba0196601750598adfb47",
+        "endure": "aee6139817128313989d79847900ab365b38e28fdcd774d8b0271b89bc0cd3f2",
+        "squeezed_frown_b": "58d4715d65497e0be865a5a6514d1d2140c1b10356a1f539efb2596e749801e6"
       }
     },
     "reimu": {

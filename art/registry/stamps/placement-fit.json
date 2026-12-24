@@ -10,7 +10,7 @@
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "cd0ab3906d12e2a8ae2a654b35583c96e25d8b22",
-      "standards/yukkuri-library/presentation/placement-fit/README.md": "de8655aee6c8e5677669960f2637e0c2d4399a2e",
+      "standards/yukkuri-library/presentation/placement-fit/README.md": "42946c805807bff10f797767dbba159eae4b9006",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "42a7f7503c681828514b004a46d94edafa068745",
       "standards/yukkuri-library/presentation/placement-fit/styles/alice.py": "6404b6717e4d72e05adfb4979b528ce46b675822",
       "standards/yukkuri-library/presentation/placement-fit/styles/build.py": "4cd2e136618402d93cb5a42ed360156b47aaf112",
@@ -73,7 +73,7 @@
       "src/main/resources/assets/mcyukkuri/textures/": "85056adb4408116c3d9d13db5b3e5e65b7345af912978f2f56193e4247f65c0b",
       "standards/yukkuri-library/expressions/": "1f5e280a4db0edd8f86992ca1c68886b15a78efe0bbe6e88933cf06d1a2f2f50",
       "standards/yukkuri-library/presentation/": "3b82a819a82cd082b4804a1c98256b93bce7c3acf1d7a094c30d0c60d3b974c0",
-      "standards/yukkuri-library/presentation/placement-fit/": "2a6fbd7f98333f6e89afe8588328b881922b298e8962bdf03526a1424f513158",
+      "standards/yukkuri-library/presentation/placement-fit/": "3af622f5ae31f460f63f3b231352601647b9cabe64e87381f2ba55ae6bc26e58",
       "standards/yukkuri-library/presentation/placement-fit/styles/": "79c96e112a447c5499e763ae625f0a05433e42d73bddf9af8c2df0aa35536250",
       "standards/yukkuri-library/subspecies/rare-forms/": "54e51ef6c5373738f9aae70a0415965b612c37907cf0f3d0f0433780119fa635",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "ada0dd2c911a0b2f80e4d346de3e5c3bfa802edef1cf6212d7ceeb0d6d709c46",
