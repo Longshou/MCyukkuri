@@ -141,9 +141,8 @@ add('rain_shelter_full', 'weather', '满顶躲雨：先到者往里让位，无�
     env={'time': 'noon', 'weather': 'rain'}, spot='open', vantage=(4, 7, 180, 14),
     reads=[('读让位与避雨状态', 'yukkuri status @e[tag=scn,distance=..32] raw')],
     smoke=dict(ticks=700,
-               expect=[r'\[move\][^\n]* encounter begin [^\n]*reason=make_room\b',
-                       r'\[choreo\][^\n]* beat=yield_notice face=\S+ line=\S+ reason=make_room\b',
-                       r'\[move\][^\n]* encounter end [^\n]*result=passed cause=room_made\b'],
+               expect=[r'\[move\][^\n]* action=give_way_notice [^\n]* person=false\b',
+                       r'\[move\][^\n]* action=give_way_done '],
                forbid=[r'\[body\][^\n]* invariant\b']))
 
 
@@ -151,8 +150,8 @@ def _verify_rain_shelter_full(window, trace):
     front = _uuid_text('rain_shelter_full', 'front')
     second = _uuid_text('rain_shelter_full', 'second')
     third = _uuid_text('rain_shelter_full', 'third')
-    if not re.search(rf'\[choreo\][^\n]* uuid={front} [^\n]* beat=yield_notice face=\S+ line=\S+ reason=make_room\b', window):
-        return f'front ({front}) never logged make_room encounter face'
+    if not re.search(rf'\[move\][^\n]* uuid={front} [^\n]*action=give_way_done walker={second} ', window):
+        return f'front ({front}) never stepped aside for the arrival ({second})'
     # Who ends where: the first body went deeper into the back cell, the arrival took the cell it left, the third found no room and sheltered on the backup roof.
     ends = {}
     for name, u in (('front', front), ('second', second), ('third', third)):
@@ -163,7 +162,7 @@ def _verify_rain_shelter_full(window, trace):
         if not re.search(rf'\[choreo\][^\n]* uuid={u} t=\d+[^\n]*beat=rain_\w+ face=\S+ line=\S+', window):
             return f'{name} logged no weather beat'
     if ends['front'] != (-275, 294) or ends['second'] != (-274, 294):
-        return f'make_room did not give the arrival the freed cell: ends={ends} (want front=(-275, 294) second=(-274, 294))'
+        return f'the arrival did not get the freed cell: ends={ends} (want front=(-275, 294) second=(-274, 294))'
     if not (-277 <= ends['third'][0] <= -271 and ends['third'][1] <= 285):
         return f'third ended at {ends["third"]}, not under the backup roof'
     # Verify no idle while moving during rain_run.
