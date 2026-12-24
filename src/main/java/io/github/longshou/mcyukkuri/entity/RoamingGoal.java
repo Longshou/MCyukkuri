@@ -366,8 +366,9 @@ public final class RoamingGoal extends Goal {
         if (purpose.equals("playground")) return playgroundWalk(allowed, aim);
         if (outside && purpose.equals("idle") && !baby) return null;
         for (int attempt = 0; attempt < 16; attempt++) {
+            // Every way refused brings the next look nearer: one fenced in strolls about its yard, it does not stand there for the ground outside.
             Vec3 point = outside ? LandRandomPos.getPosTowards(animal, radius, 3, Vec3.atBottomCenterOf(anchor))
-                    : companion == null ? LandRandomPos.getPos(animal, radius, 3)
+                    : companion == null ? LandRandomPos.getPos(animal, Math.max(1, radius / (1 + refusals[4])), 3)
                     : LandRandomPos.getPosTowards(animal, radius, 3, Vec3.atBottomCenterOf(companion));
             if (point == null) { refusals[0]++; continue; }
             BlockPos pos = BlockPos.containing(point);
