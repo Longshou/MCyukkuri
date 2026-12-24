@@ -87,6 +87,8 @@ public final class HullLarder {
         if (hat.level().isClientSide) return true;
         int asked = Math.min(stack.getCount(), by.isSecondaryUseActive() ? Counts.CAPACITY : 1);
         int accepted = put(hat, stack, asked, by.getUUID().toString());
+        if (accepted > 0 && hat.owner() != null)
+            Performances.play(hat.owner(), "joy.hat_food_stored", Facts.of("hat_food_stored").to(by));
         if (!by.getAbilities().instabuild) stack.shrink(accepted);
         by.displayClientMessage(Component.literal(accepted > 0 ? "帽内储粮 " + count() + "/" + Counts.CAPACITY + " 份"
                 : hat.upsideDown() ? "帽子倒扣着，放不进粮" : "帽内储粮已满（" + count() + "/" + Counts.CAPACITY + "）"), true);
@@ -114,7 +116,9 @@ public final class HullLarder {
         GameplayLog.limited(hat, "hat", "stores." + reason, 20, "stores refused by={} kind={} reason={} total={}", () -> new Object[]{
                     actor, food.getItem(), reason, count()});
         var owner = hat.owner();
-        if (owner != null) Performances.play(owner, "anger.hat_stores_refuse", Facts.of("refuse"));
+        if (owner == null) return;
+        if (reason.equals("full")) Performances.play(owner, "joy.hat_food_full", Facts.of("hat_food_full"));
+        else Performances.play(owner, "anger.hat_stores_refuse", Facts.of(""));
     }
 
     /** A stack per kind, split only at the vanilla stack limit; vanilla items float after the spill. */

@@ -1239,6 +1239,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         boolean gives = false;
         for (var e : near())
             if (e instanceof YukkuriEntity other && !other.getUUID().equals(contactPeer) && !walker.careApproach().cooperatingWith(other)
+                    && !walker.family().comingTogether(other)
                     && !other.life().holdsPlaceAgainst(walker))
                 gives |= giveWay(other, walker, toward);
         return gives;

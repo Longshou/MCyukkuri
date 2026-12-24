@@ -208,7 +208,7 @@ final class KinAbsence {
             if (memory != null && overdue(id) && !memory.confirmed) {
                 GameplayLog.event(e, "family", "missing kin reunited kin={} away={} at={}", id, memory.away, peer.blockPosition());
                 if (KinReunion.greetsReturn(e.grieving(), family.adult(), family.subadult(), family.selfLostLastTick())) {
-                    Performances.play(e, "joy.kin_return", Facts.of("caregiver"));
+                    Performances.play(e, "joy.kin_return", Facts.of(family.adult() || family.subadult() ? "kin_returned" : "child_sees_parent"));
                     BirthStaging.affection(e);
                 }
             }

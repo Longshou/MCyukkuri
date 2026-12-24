@@ -11,6 +11,12 @@ class KinReunionTest {
         assertFalse(KinReunion.nearby(false, false, false), "neither near, present nor just seen: lost");
     }
 
+    @Test void aHotTemperedMotherScoldsWhatSheFoundAndAGentleOneComfortsIt() {
+        assertTrue(KinReunion.scolds(30, 80, 25, 40));
+        assertFalse(KinReunion.scolds(85, 40, 60, 40));
+        assertFalse(KinReunion.scolds(45, 60, 45, 100), "a child scared out of its wits is comforted first");
+    }
+
     @Test void aChildThatSeesItsCaregiverIsNotLost() {
         assertFalse(KinReunion.lost(true, KinReunion.nearby(false, true, false), false, false, false, false, false),
                 "present within 16 blocks: no lost cry");

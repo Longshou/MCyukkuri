@@ -298,7 +298,7 @@ public final class Encounter {
     static boolean consider(YukkuriGroundNavigation an, YukkuriEntity a, YukkuriEntity b) {
         if (a == b || !b.isAlive() || an.encounter != null || !mobile(a) || !mobile(b) || a.careApproach().cooperatingWith(b)
                 || !(b.directNavigation() instanceof YukkuriGroundNavigation bn)) return false;
-        if (a.groupInteraction().meeting(b) || opponents(a, b) || an.walksTo(b) || bn.walksTo(a)) return false;
+        if (a.groupInteraction().meeting(b) || opponents(a, b) || a.family().comingTogether(b) || an.walksTo(b) || bn.walksTo(a)) return false;
         Vec3 ha = an.heading(), hb = bn.heading();
         if (ha == null || hb == null || ha.dot(hb) > -.5 || Math.abs(a.getY() - b.getY()) >= 1) return false;
         Vec3 d = b.position().subtract(a.position()).multiply(1, 0, 1), closing = ha.subtract(hb);
@@ -354,7 +354,7 @@ public final class Encounter {
         if (a == b || !b.isAlive() || an.encounter != null || !mobile(a) || a.careApproach().cooperatingWith(b)
                 || NestDoorway.at(b, b.position()) != null || NestDoorway.doorstep(b) != null
                 || !(b.directNavigation() instanceof YukkuriGroundNavigation bn) || bn.encounter != null
-                || a.groupInteraction().meeting(b) || opponents(a, b) || an.walksTo(b) || bn.walksTo(a) || bn.makingRoomFor(a)
+                || a.groupInteraction().meeting(b) || opponents(a, b) || a.family().comingTogether(b) || an.walksTo(b) || bn.walksTo(a) || bn.makingRoomFor(a)
                 || bn.gaveUpWithin(YukkuriGroundNavigation.GAVE_UP_REST)) return false;
         boolean ay = canYield(a), by = able(b) && canYield(b) && bn.walking();
         if (!ay && !by) return false;
@@ -440,7 +440,7 @@ public final class Encounter {
                 && body.life().weakness() < YukkuriLife.WEAKNESS_WARNING
                 && !body.body().condition().needsPainExpression()
                 && body.life().spicyTicks() == 0 && !body.life().temperature().shivering()
-                && !body.waterDistress().active()
+                && !body.waterDistress().active() && !body.strongMoment()
                 && (feeling.kind() == null || feeling.kind() == EmotionCourse.Kind.JOY)
                 && !body.hasReaction() && !body.faceHeld();
     }

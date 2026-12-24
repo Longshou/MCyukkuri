@@ -33,8 +33,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The one exit for "someone took food from a guarded pile": the keepers who saw or heard the taking (the shared perception layer) react.
  * A pile inside a den is the den's food: its residents stand up for the den or are shaken by the raid, and that den defence or fright
- * is the whole reaction. A standalone pile outside a den is guarded like a territory: the keeper fumes or fears it and runs the ordinary
- * home-territory defence around the heap. Walking past or standing beside a pile never reaches here; only an actual taking does.
+ * is the whole reaction. At a pile outside a den each keeper makes its own stand (event/PileStand), which alone judges whether it stands
+ * up or gives ground. Walking past or standing beside a pile never reaches here; only an actual taking does.
  */
 public final class PileTheft {
     private PileTheft() {}
@@ -88,7 +88,7 @@ public final class PileTheft {
             String band = keeper.life().personality().temperament().is(Gate.BOLDISH) ? "bold" : pile.food() == 0 ? "low" : "";
             // The fresh loss is one beat for both its face and its pose: the LONG row owns the face and its clip while it holds, and
             // the running fear course gives way to it (rule 4 keeps the course's own shaking words from cutting the loss row short).
-            boolean shown = Performances.play(keeper, "sad.den_raided_after", Facts.of("").band(band));
+            boolean shown = Performances.play(keeper, "sad.den_raided_after", Facts.of("pile_mourn").band(band));
             GameplayLog.event(keeper, "settlement", "den raid loss inspected pile={} stock={} shown={}", site, pile.food(), shown);
             return true;
         }
@@ -159,37 +159,36 @@ public final class PileTheft {
                 if (den && nerve <= traits.timid()) Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
                 // A standalone keeper can back away from the thief's own noise without seeing who took the food.
                 if (!den && Senses.perceives(keeper, actor.getEyePosition(), null, Cue.DEN_RAID) != null)
-                    keeper.homeTerritory().offended(site, actor, true);
+                    keeper.homeTerritory().foodTaken(site, actor, false);
                 continue;
             }
             var contact = SocialDisposition.contact(keeper, actor);
             boolean familiar = !den && contact.closeness() >= BondLevels.TRUST_FAMILIAR && contact.fear() < BondLevels.AFFECTION_FEAR_LIMIT;
-            if (thief == null || !thief.profile().dangerToYukkuri()) {
-                var world = YukkuriWorldData.get(level);
-                if (familiar) world.relate(keeper.getUUID(), actor.getUUID(), -1);
-                else {
-                    boolean fights = nerve > Math.max(traits.timid(), contact.wariness());
-                    if (!fights) keeper.mind().felt(EmotionEvent.FRIGHTENED);
-                    // A bold keeper puffs at the thief and the bigger puff wins the larder (the shared puff contest). A thief that cannot
-                    // stand (it is eating) is warned the old way; one already held in a stand-off by an earlier keeper is left to it.
-                    boolean stand = den && fights && thief != null && keeper.groupInteraction().contest(thief, ContestPrizes.denFood(site));
-                    if (den && fights && !stand && thief != null && thief.groupInteraction().active()) {
-                        GameplayLog.event(keeper, "settlement", "den raid stand-off already on thief={}", thief.getUUID());
-                    } else if (den && fights && !stand) {
-                        boolean warned = Performances.play(keeper, "anger.den_raid_defend", Facts.of("mine").band(traits.is(Gate.BOLD) ? "harsh" : ""));
-                        if (warned && thief != null && !keeper.inert()
-                                && Expulsion.perceived(thief, keeper)
-                                && (driver == null || keeper.distanceToSqr(thief) < driver.distanceToSqr(thief))) driver = keeper;
-                    } else if (den && !fights) {
-                        Performances.play(keeper, "fear.den_raided", Facts.of("afraid"));
-                        keeper.habitat().cowed();
-                    }
-                    if (!stand) keeper.mind().feeling().begin(fights ? EmotionCourse.Kind.RAGE : EmotionCourse.Kind.TERROR, .5f, actor.getUUID(), keeper.blockPosition());
-                    world.relate(keeper.getUUID(), actor.getUUID(), -3);
-                }
-            }
             GameplayLog.event(keeper, "settlement", "pile theft noticed pile={} thief={} via={} familiar={} den={}", site.toShortString(), actor.getUUID(), heard.via(), familiar, den);
-            if (!den) keeper.homeTerritory().offended(site, actor, true);
+            if (thief != null && thief.profile().dangerToYukkuri()) continue;
+            YukkuriWorldData.get(level).relate(keeper.getUUID(), actor.getUUID(), familiar ? -1 : -3);
+            if (!den) {
+                keeper.homeTerritory().foodTaken(site, actor, false);
+                continue;
+            }
+            boolean fights = nerve > Math.max(traits.timid(), contact.wariness());
+            if (!fights) keeper.mind().felt(EmotionEvent.FRIGHTENED);
+            // A bold keeper puffs at the thief and the bigger puff wins the larder (the shared puff contest). A thief that cannot
+            // stand (it is eating) is warned the old way; one already held in a stand-off by an earlier keeper is left to it.
+            boolean stand = fights && thief != null && keeper.groupInteraction().contest(thief, ContestPrizes.denFood(site));
+            if (fights && !stand && thief != null && thief.groupInteraction().active()) {
+                GameplayLog.event(keeper, "settlement", "den raid stand-off already on thief={}", thief.getUUID());
+            } else if (fights && !stand) {
+                boolean warned = Performances.play(keeper, "anger.den_raid_defend",
+                        Facts.of(thief == null ? "pile_shout_human" : "pile_shout_yukkuri").to(actor).band(traits.is(Gate.BOLD) ? "harsh" : ""));
+                if (warned && thief != null && !keeper.inert()
+                        && Expulsion.perceived(thief, keeper)
+                        && (driver == null || keeper.distanceToSqr(thief) < driver.distanceToSqr(thief))) driver = keeper;
+            } else if (!fights) {
+                Performances.play(keeper, "fear.den_raided", Facts.of(thief == null ? "pile_plead_human" : "pile_plead_yukkuri").to(actor));
+                keeper.habitat().cowed();
+            }
+            if (!stand) keeper.mind().feeling().begin(fights ? EmotionCourse.Kind.RAGE : EmotionCourse.Kind.TERROR, .5f, actor.getUUID(), keeper.blockPosition());
         }
         if (driver != null) Expulsion.driveOff(thief, driver, site);
     }

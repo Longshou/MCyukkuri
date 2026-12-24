@@ -51,6 +51,11 @@ NON_OWNER_EVENTS = frozenset({
     'hatless_scorn', 'hatless_shoo', 'hatless_whisper',
     'idle', 'kin_comfort_received', 'mold_scorn', 'mold_shun_unaware',
     'protect_taunt', 'quarrel_apology_answered', 'sever_cold_scoff', 'sibling_sever_cold',
+    # Its own food heap: an owner may take from it, so these meet strangers and other yukkuri only
+    'pile_shout_human', 'pile_shout_yukkuri', 'pile_press_human', 'pile_press_yukkuri', 'pile_plead_human', 'pile_plead_yukkuri',
+    'pile_scold_away', 'pile_whimper', 'pile_call_others', 'pile_mourn', 'pile_thief_seen', 'pile_look_after',
+    # Food held out by a stranger (FoodAnswer: an owner is met with neither pride nor suspicion)
+    'food_proud', 'food_suspicious',
 })
 
 

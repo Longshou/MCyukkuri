@@ -189,6 +189,9 @@
     "source:standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "3a2fe1ed8dc372bb",
     "source:standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "de5a23499b1ed8f9"
   },
+  "untraced": [
+    "javac"
+  ],
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",

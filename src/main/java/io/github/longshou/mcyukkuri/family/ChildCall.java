@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -33,12 +34,13 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Parent: while she searches and the child is out of sight, she stops, turns toward her last sighting,
  * calls ({@code call_child}) and listens ({@code look_around}). An answer sends her on at
- * once; silence makes her droop ({@code droop}) before she walks on. Warm parents call more rounds and sooner again, cold ones fewer and
- * later. Every pause lasts its clip.</p>
+ * once; silence sends her on looking, or makes one near tears droop first ({@code droop}). What she calls, how soon again and with which
+ * face follows her {@link SearchWorry}: first a question, then shouts, then a breaking voice, each stage with rounds of its own (more for a
+ * warm parent). Every pause lasts its clip. The missing one coming into view is a beat: she starts, shouts and runs to it.</p>
  *
- * <p>Child: a dependent child that hears its own parent's call within {@link #EARSHOT} and cannot see her turns to her, answers
- * ({@code boat_answer_call}), hops if it can, and sets out for where the call came from. It answers each call once; a baby kept to
- * its nest stays home instead. Transient: a reload starts with no call under way.</p>
+ * <p>Child: a dependent child that hears its own parent's call within {@link #EARSHOT} turns to her, answers
+ * ({@code boat_answer_call}; crying when it was lost), hops if it can, and sets out for where the call came from, or straight to her when
+ * it sees her. It answers each call once; a baby kept to its nest stays home instead. Transient: a reload starts with no call under way.</p>
  */
 final class ChildCall {
     enum Phase { NONE, CALL, LISTEN, DROOP, ANSWER }
@@ -53,6 +55,14 @@ final class ChildCall {
     /** Parent: the child her rounds count for, the tick her current call began and the earliest tick of the next one. */
     private UUID called;
     private long callStart = -1, nextCall;
+    /** Parent: when she began to look for that child (-1: she does not), the stage her rounds were called in, and when she last saw it. */
+    private long since = -1, sighted = UNSEEN, spotted = UNSEEN;
+    private SearchWorry voiced = SearchWorry.ASKING;
+    private static final long UNSEEN = Long.MIN_VALUE / 2;
+    /** Out of sight this long (ticks), the child coming into view again is news to her. */
+    private static final int LOST_AGAIN = 200;
+    /** A child runs to the parent whose searching call it heard this recently (ticks). */
+    private static final int CALLED_FOR = 400;
     private FamilyCall emitted, reply;
     private final Map<UUID, FamilyCall> heard = new HashMap<>(2);
     private final Map<UUID, Vec3> heardFrom = new HashMap<>(2);
@@ -252,6 +262,48 @@ final class ChildCall {
         called = null;
         rounds = 0;
         nextCall = 0;
+        since = -1;
+        sighted = spotted = UNSEEN;
+    }
+
+    /** How far her worry over the child she looks for has gone. */
+    SearchWorry worry() {
+        if (since < 0) return SearchWorry.ASKING;
+        var p = o.entity().life().personality();
+        return SearchWorry.at(o.level().getGameTime() - since, p.attachment(), p.selfControl(), p.boldness());
+    }
+
+    /** She has called for {@code child} and not had it back since: finding it is a reunion, not the gathering of a stray. */
+    boolean missed(UUID child) { return child.equals(called) && since >= 0 && rounds + voiced.ordinal() > 0; }
+
+    /** She has seen the child she called for and runs to it. */
+    boolean running(UUID child) { return missed(child) && spotted != UNSEEN; }
+
+    /**
+     * The child she called for comes into view: she starts, shouts that she has found it (it hears that as a call) and then runs to it.
+     * True while the start holds her.
+     */
+    boolean spots(YukkuriEntity child) {
+        var e = o.entity();
+        long now = o.level().getGameTime();
+        boolean news = missed(child.getUUID()) && now - sighted > LOST_AGAIN;
+        sighted = now;
+        if (news) {
+            stop();
+            callStart = now;
+            int number = rounds;
+            spotted = now;
+            if (Performances.play(e, "fear.child_spotted", Facts.of("child_spotted").to(child)
+                    .whenSpoken(spoken -> carries(child.getUUID(), Kind.SEARCH, now, number, spoken))))
+                spotted = now + Moments.ticks(e.reactionMoment());
+            GameplayLog.event(e, "family", "missing child spotted child={} distance={} calling={} worry={}", child.getUUID(),
+                    Math.round(e.distanceTo(child) * 10) / 10.0, now - since, worry());
+        }
+        if (now >= spotted) return false;
+        SurfaceApproach.halt(e);
+        turnToward(child.position());
+        e.getLookControl().setLookAt(child, 30, 30);
+        return true;
     }
 
     /**
@@ -262,12 +314,17 @@ final class ChildCall {
         var e = o.entity();
         long now = o.level().getGameTime();
         if (phase == Phase.NONE) {
-            if (!child.equals(called)) { called = child; rounds = 0; nextCall = 0; }
-            if (visible || now < nextCall || rounds >= rounds(e) || !e.onGround() || e.hasReaction() || nextSpeech("wait_family") > now) return false;
+            if (!child.equals(called)) { called = child; rounds = 0; nextCall = 0; since = -1; sighted = spotted = UNSEEN; }
+            if (visible) return false;
+            if (since < 0) since = now;
+            var worry = worry();
+            if (now < nextCall || rounds >= rounds(e) && worry == voiced || !e.onGround() || e.hasReaction() || nextSpeech(worry.line) > now) return false;
+            if (worry != voiced) rounds = 0;
+            voiced = worry;
             rounds++;
-            beginCall(child, toward, "wait_family");
-            GameplayLog.event(e, "family", "child call started child={} round={}/{} lastKnown={} friendliness={}",
-                    child, rounds, rounds(e), GameplayLog.at(toward), e.life().personality().friendliness());
+            beginCall(child, toward, worry.line);
+            GameplayLog.event(e, "family", "child call started child={} round={}/{} worry={} calling={} lastKnown={} friendliness={}",
+                    child, rounds, rounds(e), worry, now - since, GameplayLog.at(toward), e.life().personality().friendliness());
             return true;
         }
         if (phase == Phase.ANSWER) return false;
@@ -278,8 +335,12 @@ final class ChildCall {
         }
         var before = phase;
         boolean calling = tickSilence();
-        if (before == Phase.LISTEN && phase == Phase.DROOP)
-            GameplayLog.event(e, "family", "child call unanswered child={} round={}/{}", child, rounds, rounds(e));
+        if (before == Phase.LISTEN && phase == Phase.DROOP) {
+            GameplayLog.event(e, "family", "child call unanswered child={} round={}/{} worry={}", child, rounds, rounds(e), voiced);
+            // Only one near tears stands there drooping; the others look on at once.
+            if (voiced != SearchWorry.TEARFUL) { phase = Phase.NONE; calling = false; }
+            nextCall = now + voiced.interval(e.life().personality().friendliness());
+        }
         return calling;
     }
 
@@ -306,31 +367,35 @@ final class ChildCall {
         int number = rounds;
         emitted = reply = null;
         // Glass calls use the line's own queued turn. The other calls already waited for nextSpeech.
-        parent.speakResolved(line, kind == Kind.GLASS ? 0 : TURN, spoken -> {
-            if (kind == Kind.BECKON) GameplayLog.event(parent, "family", "beckon call child={} round={}/{} spoken={}",
-                    child, number, rounds(parent), spoken);
-            if (kind == Kind.GLASS) GameplayLog.event(parent, "family", "glass call child={} spoken={}", child, spoken);
-            if (!spoken) return;
-            long now = o.level().getGameTime();
-            var call = new FamilyCall(parent.getUUID(), child, now, parent.speechEnd(), now + interval(parent), kind);
-            if (round == callStart && child.equals(called)) emitted = call;
-            for (var listener : Senses.withinReach(o.level(), parent.getEyePosition(), Cue.FAMILY_CALL, parent)) {
-                if (!parent.family().caresFor(listener)) continue;
-                boolean addressed = child.equals(listener.getUUID());
-                if (!hears(listener, parent)) {
-                    if (addressed) GameplayLog.event(listener, "family", "call unheard parent={} kind={} spoken={} distance={}",
-                            parent.getUUID(), kind, now, listener.distanceTo(parent));
-                    continue;
-                }
-                listener.family().absence().sighted(parent);
-                if (addressed) {
-                    listener.family().call().heard.put(parent.getUUID(), call);
-                    listener.family().call().heardFrom.put(parent.getUUID(), parent.position());
-                    GameplayLog.event(listener, "family", "call received parent={} kind={} spoken={} until={}",
-                            parent.getUUID(), kind, now, call.end());
-                }
+        parent.speakResolved(line, kind == Kind.GLASS ? 0 : TURN, spoken -> carries(child, kind, round, number, spoken));
+    }
+
+    /** The call of {@code round} was said (or not): every young of hers in earshot hears it, and the one it is for knows it is meant. */
+    private void carries(UUID child, Kind kind, long round, int number, boolean spoken) {
+        var parent = o.entity();
+        if (kind == Kind.BECKON) GameplayLog.event(parent, "family", "beckon call child={} round={}/{} spoken={}",
+                child, number, rounds(parent), spoken);
+        if (kind == Kind.GLASS) GameplayLog.event(parent, "family", "glass call child={} spoken={}", child, spoken);
+        if (!spoken) return;
+        long now = o.level().getGameTime();
+        var call = new FamilyCall(parent.getUUID(), child, now, parent.speechEnd(), now + interval(parent), kind);
+        if (round == callStart && child.equals(called)) emitted = call;
+        for (var listener : Senses.withinReach(o.level(), parent.getEyePosition(), Cue.FAMILY_CALL, parent)) {
+            if (!parent.family().caresFor(listener)) continue;
+            boolean addressed = child.equals(listener.getUUID());
+            if (!hears(listener, parent)) {
+                if (addressed) GameplayLog.event(listener, "family", "call unheard parent={} kind={} spoken={} distance={}",
+                        parent.getUUID(), kind, now, listener.distanceTo(parent));
+                continue;
             }
-        });
+            listener.family().absence().sighted(parent);
+            if (addressed) {
+                listener.family().call().heard.put(parent.getUUID(), call);
+                listener.family().call().heardFrom.put(parent.getUUID(), parent.position());
+                GameplayLog.event(listener, "family", "call received parent={} kind={} spoken={} until={}",
+                        parent.getUUID(), kind, now, call.end());
+            }
+        }
     }
 
     static boolean hears(YukkuriEntity listener, YukkuriEntity speaker) {
@@ -375,12 +440,23 @@ final class ChildCall {
         heardFrom.clear();
     }
 
-    private static String answerLine(Kind kind) {
+    private String answerLine(YukkuriEntity parent, Kind kind) {
         return switch (kind) {
             case GLASS -> "glass_child_answer";
             case BECKON -> "caregiver";
-            case SEARCH -> "lost_parent";
+            case SEARCH -> Senses.sees(o.entity(), parent) ? "child_sees_parent" : o.forlorn() ? "child_answer_cry" : "child_answer_here";
         };
+    }
+
+    boolean answeredLast(UUID parent) {
+        var call = heard.get(parent);
+        return call != null && call.equals(answered.get(parent));
+    }
+
+    /** It heard this parent searching for it a moment ago and has not come to her since. */
+    boolean calledFor(UUID parent) {
+        var call = heard.get(parent);
+        return call != null && call.kind() == Kind.SEARCH && o.level().getGameTime() - call.spoken() <= CALLED_FOR;
     }
 
     /** Reaching the end of a clip is earlier than the next available speaking turn. */
@@ -403,9 +479,9 @@ final class ChildCall {
             if (call == null || !call.live(now) || call.equals(answered.get(id))
                     || !(o.level().getEntity(id) instanceof YukkuriEntity parent) || !parent.isAlive()) continue;
             if (!readyNow && call.kind() != Kind.BECKON) continue;
-            long turn = nextSpeech(answerLine(call.kind()));
+            long turn = nextSpeech(answerLine(parent, call.kind()));
             if (!(readyNow ? call.canAnswer(now, turn) : call.canStillAnswer(now, turn))) continue;
-            if (call.kind() == Kind.SEARCH && Senses.sees(e, parent)) continue;
+            if (call.kind() == Kind.SEARCH && o.withinFollowDistance(parent)) continue;
             return parent;
         }
         return null;
@@ -437,7 +513,7 @@ final class ChildCall {
         GameplayLog.event(e, "family", "child heard parent call parent={} distance={} heardFrom={} beckon={}",
                 id, Math.round(e.position().distanceTo(at) * 10) / 10.0, GameplayLog.at(at), beckon);
         answerLineResolved = answerLineSpoken = false;
-        e.speakResolved(answerLine(call.kind()), TURN, spoken -> {
+        e.speakResolved(answerLine(parent, call.kind()), TURN, spoken -> {
             if (spoken) deliverReply(call, Cue.FAMILY_CALL);
             if (call.kind() == Kind.GLASS && call.equals(answered.get(id))) {
                 answerLineResolved = true;

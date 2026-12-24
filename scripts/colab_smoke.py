@@ -2,7 +2,7 @@
 """Run headless museum smoke on the shared warm Google Colab pool.
 
 Usage:
-    <py> scripts/colab_smoke.py [--worktree PATH] [--machine auto|highmem|t4|l4] [--as-played] [--repeat N] [--layout] [--seed N] [--jfr] [SCENE...]
+    <py> scripts/colab_smoke.py [--worktree PATH] [--machine auto|highmem|t4|l4] [--as-played] [--script] [--repeat N] [--layout] [--seed N] [--jfr] [SCENE...]
 
 Ships the committed revision of a worktree via a small git bundle (refusing dirty worktrees), reuses a warm Colab VM
 via `scripts/colab_pool.py` (`auto` is `highmem` ~0.26 CU/hr and never takes a GPU slot; `--machine l4|t4` still works), runs `scripts/smoke_museum.py` in an isolated git worktree on the VM (reusing VM-side
@@ -80,6 +80,7 @@ def main():
     parser.add_argument('--worktree', type=Path, help='Run this worktree HEAD on Colab (must have no uncommitted changes)')
     parser.add_argument('--layout', action='store_true', help='Check the generated world of every scene instead of smoke expectations')
     parser.add_argument('--as-played', action='store_true', help='Forwarded to smoke_museum.py: a visitor at the view point, no smoke commands')
+    parser.add_argument('--script', action='store_true', help='Forwarded to smoke_museum.py: print each scene as a script (who, face, clip, words by tick)')
     parser.add_argument('--repeat', type=int, help='Run every scene N times in one server session without automatic reruns')
     parser.add_argument('--seed', type=int, help='Session seed forwarded to smoke_museum.py')
     parser.add_argument('--jfr', action='store_true', help='Record a JFR profile per scene')
@@ -106,7 +107,7 @@ def main():
         # No 'repeat' key when unset: a warm pool runner uploaded before the smoke tiers reads job.get('repeat', 1).
         job_payload={
             # The VM's job runner appends these to the smoke command as they are, so an older warm runner takes the flag too.
-            'scenes': [*(['--as-played'] if args.as_played else []), *args.scenes],
+            'scenes': [*(['--as-played'] if args.as_played else []), *(['--script'] if args.script else []), *args.scenes],
             'layout': args.layout,
             'seed': args.seed,
             'jfr': args.jfr,

@@ -157,8 +157,25 @@ public final class NativeDialogue {
     }
     /** Whether this exact tier (no fallback) has a line for the event. */
     public static boolean has(String species, String tier, String quirk, String event) { return EVENTS.containsKey(indexKey(species, tier, quirk, event)); }
+    /** Small talk and lane manners: what a body says when nothing else fills its heart ({@code YukkuriEntity#strongMoment} silences them). */
+    public static boolean everyday(String event) {
+        return switch (event) {
+            case "yield_way", "yield_pass", "lane_blocked", "lane_blocked_sleep", "lane_giveup", "hello", "peer", "known_peer", "idle", "house_peek" -> true;
+            default -> false;
+        };
+    }
     public static int priority(String event) {
         return switch (event) {
+            // A child missing, seen again and pressed close: the shout and the cries break in, the calls and the words after take their turn.
+            case "child_call_tears", "child_spotted", "child_sees_parent", "child_answer_cry", "reunion_relief" -> 3;
+            case "child_call_ask", "child_call_loud", "child_answer_here", "reunion_child", "reunion_scold", "reunion_comfort", "reunion_home", "kin_returned" -> 2;
+            // Somebody at the food pile: the gasp breaks in, what is said to the thief and over the food keeps its turn.
+            case "pile_thief_seen", "pile_call_others" -> 3;
+            case "pile_shout_yukkuri", "pile_shout_human", "pile_press_yukkuri", "pile_press_human", "pile_scold_away", "pile_look_after",
+                 "pile_plead_yukkuri", "pile_plead_human", "pile_whimper", "pile_mourn", "pile_friend_took" -> 2;
+            // What a body answers to food held out to it, or put into its hat.
+            case "food_full", "food_later", "food_suspicious", "food_greedy_full", "food_for_child", "food_spoilt", "food_proud", "food_smells_bad",
+                 "hat_food_full", "hat_food_stored", "dose_refuse" -> 2;
             // A call a body in danger must hear: an alarm, and the rescuer's call to the young she goes for (it finds her by it).
             case "family_alarm_call", "family_alarm_answer", "braid_rescue_offer" -> 4;
             case "wounded", "wounded_owner", "hurt_flee", "hurt_defy", "hurt_freeze", "hurt_endure", "hurt_tame_plea",

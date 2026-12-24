@@ -15,10 +15,10 @@
 | `<py> scripts/motion_diff.py <REV> [--changed-clips]` | 逐键比对两版 `motion_corrections.json` |
 | `<py> scripts/face_part_impact.py <部件\|表情>` | 查改表情部件或脸的影响半径与对比页 |
 | `<py> scripts/asset_index.py --check [--pages]` | 核对表情/动作/演出唯一中文名与关系 |
-| `<py> scripts/colab_smoke.py [--worktree P] [场景...]` | Colab 热池跑冒烟（默认 `highmem`）；`--as-played` 像玩家那样进场、不执行冒烟自带命令，逐条打印每个期望在第几秒出现 |
+| `<py> scripts/colab_smoke.py [--worktree P] [场景...]` | Colab 热池跑冒烟（默认 `highmem`）；`--as-played` 像玩家那样进场、不执行冒烟自带命令，逐条打印每个期望在第几秒出现；`--script` 把每个场景印成剧本（时刻、谁、脸、动作、台词、转了多少、走了多少，同 `scene_script.py`） |
 | `<py> scripts/colab_capture.py capture\|demo <场景...>` | Colab L4 跑截图或带字幕交互录像 |
 | `<py> scripts/colab_pool.py status\|stop` | 查看 Colab 热池状态或手动停机 |
-| `<py> scripts/smoke_museum.py [--worktree P] [场景...]` | 本机冒烟（`--repeat --compare`／`--layout`／`--as-played`） |
+| `<py> scripts/smoke_museum.py [--worktree P] [场景...]` | 本机冒烟（`--repeat --compare`／`--layout`／`--as-played`／`--script`） |
 | `<py> scripts/smoke_baseline.py --lookup <场景>` | 只读查 `origin/main` 缓存冒烟基线 |
 | `<py> scripts/smoke_flakes.py --report [--days 7] [--scene ID]` | 偶发台账报告：主线／分支通过率与常见原因（`--backfill` 补录） |
 | `<py> scripts/preview.py faces\|video <主题> --before-rev REV` | 生成标准改前/改后表情或动作对比页 |
@@ -96,6 +96,7 @@
 |`package_ci_runtime.py`|Split a built CI jar into small compiled…|
 |`pkg.py`|Package lifecycle for the lead…|
 |`safe_edit.py`|Replace one exact occurrence in a file…|
+|`scene_script.py`|Print what a scene shows as a script to…|
 |`update_museum_runtime.py`|Install a successful CI runtime for this…|
 
 ### 统一导出与资源生成

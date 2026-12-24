@@ -538747,6 +538747,4614 @@
    "english": "Uuu... coming out...",
    "origin": "project-original",
    "basis": "project-original; wp-pet-lines2-1223 need_toilet_urine species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_pile_shout_yukkuri_plain",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "ちょっと！ れいむの ごはんさん、 かえしてよ！",
+   "chinese": "喂！那是灵梦的饭先生，快还给我哟！",
+   "english": "Hey! Give Reimu's Mr. Food back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_pile_shout_yukkuri_proud",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "こらっ！ おくちの まんま、 ぺっして よ！",
+   "chinese": "站住！快把嘴里的饭饭吐出来哦！",
+   "english": "Hey! Spit that food right out of your mouth!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_pile_shout_yukkuri_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "だめだよ！ みんなで たべる ぶん なのに！",
+   "chinese": "不行哟！那可是大家一起吃的份呢！",
+   "english": "No fair! That's meant for everyone to share!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_pile_shout_human_plain",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "にんげんさん！ それ ゆっくりの ごはんよ！",
+   "chinese": "人类先生！那是油库里的饭哦！",
+   "english": "Human! That's a yukkuri's food!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_pile_shout_human_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "おおきいのに ずるいよ！ かえして ね！",
+   "chinese": "明明那么大个还抢吃的，快还给我们呢！",
+   "english": "So big and still taking it—give it back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_pile_shout_human_polite",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "あの、 にんげんさん…… それは ここの よ……",
+   "chinese": "那个，人类先生……那是这里的饭哟……",
+   "english": "Um, Human... that one belongs here...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_pile_plead_human_plain",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "ゆぅ…… ぜんぶ とられたら のんびり できないよ……",
+   "chinese": "油呜……全被拿走的话就不能油库里了哟……",
+   "english": "Yuu... if you take it all, we can't take it easy...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_pile_plead_human_timid",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "うぅ…… ずっと あつめた の…… すこし のこして……",
+   "chinese": "呜呜……攒了好久的……留一点点吧……",
+   "english": "Sniff... gathered it so long... please leave a bit...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_pile_plead_human_polite",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "にんげんさん、 おねがい…… すこし だけでも……",
+   "chinese": "人类先生，拜托啦……哪怕留一点点也好……",
+   "english": "Human, please... even just a little bit...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_child_call_loud_plain",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "おちびちゃーん！ へんじ してよぉ！",
+   "chinese": "小贝比酱——！快应一声哟——！",
+   "english": "Little oooone! Answer meee!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_child_call_loud_timid",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "どこー…… れいむに こえ きかせてー……",
+   "chinese": "在哪儿——……让灵梦听听声音呀——……",
+   "english": "Where are youuu... let Reimu hear youuu...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_child_call_loud_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "おーい！ こっちに おいでよー！",
+   "chinese": "喂——！快回到灵梦这边来哟——！",
+   "english": "Heeey! Come on back over hereee!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_child_call_tears_plain",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "ゆ、 ゆぇぇん…… おちびちゃーん、 どこなのぉ……！",
+   "chinese": "油、油呜呜……小贝比酱，你在哪儿哟……！",
+   "english": "Yu, yueeen... little one, where are youuu...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_child_call_tears_timid",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "ぐすっ…… ひとり じゃ さむい よぅ…… こえ きかせて……！",
+   "chinese": "吸溜……灵梦一个人好冷好怕哟……应一声呀……！",
+   "english": "Sniff... it's cold without you... make a sound...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_child_call_tears_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "おねがい…… ぽかぽか の おうち に もどってぇ……！",
+   "chinese": "求求你……快回到暖呼呼的家里来呀……！",
+   "english": "Please... come back to our warm home...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_reunion_relief_plain",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "ゆぅ…… ぶじ で よかった よ…… ほんとに……",
+   "chinese": "油呜……平安回来就太好了哟……真的……",
+   "english": "Yuu... you're safe, thank goodness... truly...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_reunion_relief_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "すりすり…… もう なにも いらない よ、 もどった から ね。",
+   "chinese": "擦擦脸……什么都不要紧了哟，回来就好呢。",
+   "english": "Rub-rub... nothing else matters now you're back.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_reunion_relief_timid",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "うぅっ…… もう あえない かと おもった よぅ……！",
+   "chinese": "呜呜……还以为再也见不到你了哟……！",
+   "english": "Sniff... thought Reimu would never see you again...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_reunion_scold_plain",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "こらっ！ どれだけ しんぱい させたと おもうの よ！",
+   "chinese": "真是的！知不知道害灵梦担心坏了哟！",
+   "english": "Hey! Do you know how worried you made Reimu?!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_reunion_scold_proud",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "もう はぐれちゃ だめ よ！ れいむの そば に いて ね！",
+   "chinese": "不许再走散了哦！好好待在灵梦身边呢！",
+   "english": "No more wandering off! Stay right beside Reimu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_reunion_scold_cocky",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "まったく、 のんびり できない じゃ ない の！ つぎは だめ よ！",
+   "chinese": "真是的，害油都没法油库里了！下次不准咯哦！",
+   "english": "Honestly, couldn't even take it easy! Never again!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_reunion_comfort_plain",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "よしよし、 もう こわく ない よ。 れいむ が いる ね。",
+   "chinese": "乖乖，已经不用怕了哟。灵梦一直都在呢。",
+   "english": "There, there, no need to be scared. Reimu's here.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_reunion_comfort_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "さみしかった ね…… おひさまみたいに あっためて あげる よ。",
+   "chinese": "刚才孤单了吧……灵梦像太阳先生一样捂暖你哟。",
+   "english": "Were you lonely...? Reimu will warm you right up.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_reunion_comfort_timid",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "なかないで…… いっしょに くっついて ゆっくり しよう ね……",
+   "chinese": "别哭啦……贴在一起好好油库里吧呢……",
+   "english": "Don't cry... let's snuggle up and take it easy...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_food_full_plain",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ぽんぽん まんまる よ。 もう ひとくち も はいらない ね。",
+   "chinese": "彭彭已经圆鼓鼓了哟，一口也塞不下呢。",
+   "english": "Belly's all round already. Not one more bite fits.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_food_full_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ありがと ね、 でも おなか いっぱい で ねむく なっちゃった よ。",
+   "chinese": "谢谢呢，不过吃饱了有点犯困了哟。",
+   "english": "Thanks, though I'm so full I'm getting sleepy.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_food_full_polite",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ごちそうさま よ、 もう じゅうぶん まんぞく ね。",
+   "chinese": "多谢款待哟，灵梦已经很满足了呢。",
+   "english": "Thank you kindly. Reimu is completely satisfied.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "reimu.juvenile.ac_food_full_plain",
+   "species": "reimu",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ぽんぽん ぱんぱん にぇ！ もう たべられない よ！",
+   "chinese": "彭彭鼓鼓的捏！再也吃不下惹哟！",
+   "english": "Belly's stuffed tight, nye! Can't eat another bite!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "reimu.juvenile.ac_food_full_warm",
+   "species": "reimu",
+   "age": "juvenile",
+   "variant": "warm",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ありがと にぇ、 いっぱい たべた から ねんね したい ぢゃよ。",
+   "chinese": "谢谢捏，吃得饱饱的想睡睡惹哟。",
+   "english": "Thanks, nye—so full I wanna take a little nap.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "reimu.baby.ac_food_full_plain",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ぽんぽん まんまる…… もう むり にぇ……",
+   "chinese": "彭彭圆圆惹……塞不下捏……",
+   "english": "Round belly... no more fits...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_food_suspicious_plain",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "んー？ なか に へんな もの、 はいって ない よね……？",
+   "chinese": "嗯？这里面没藏什么奇怪的东西吧哟……？",
+   "english": "Hmm? There's nothing weird hidden inside, right...?",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_food_suspicious_timid",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ゆぅ…… きゅうに くれるなんて、 なんだか こわい よ……",
+   "chinese": "油呜……突然给吃的，总觉得有点怕怕哟……",
+   "english": "Yuu... suddenly offering food feels kinda scary...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "reimu.adult.ac_food_suspicious_cocky",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ふん、 あやしい にんげんさん の は すぐ には たべない よ！",
+   "chinese": "哼，可疑人类先生给的才不马上吃哦！",
+   "english": "Hmph, Reimu isn't eating food from a fishy human!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "reimu.juvenile.ac_food_suspicious_plain",
+   "species": "reimu",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "うー、 なんか へん にぇ…… これ ほんとに ごはん かにゃ？",
+   "chinese": "唔，总觉得怪怪捏……这真是饭饭吗捏？",
+   "english": "Ooh, looks weird, nye... is this really food?",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "reimu.juvenile.ac_food_suspicious_timid",
+   "species": "reimu",
+   "age": "juvenile",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ゆぅ…… たべたら ぽんぽん いたく ならない……？",
+   "chinese": "油呜……吃了彭彭不会痛痛吧……？",
+   "english": "Yuu... won't it hurt my tummy if I eat it...?",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "reimu.baby.ac_food_suspicious_plain",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ゆゆ？ へんな におい…… いや ぢゃよ……",
+   "chinese": "油油？怪怪的味道……不要惹哟……",
+   "english": "Yuyu? Weird smell... don't want it...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_pile_shout_yukkuri_plain",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "おい！ まりさの ごはん、 かえす のぜ！",
+   "chinese": "喂！把魔理沙的饭还回来贼！",
+   "english": "Hey! Give Marisa's food back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_pile_shout_yukkuri_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "こらぁ！ この やまは まりさの たから のぜ！",
+   "chinese": "站住！这堆可是魔理沙的宝物贼！",
+   "english": "Hold it! That pile is Marisa's treasure!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_pile_shout_yukkuri_cocky",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "どろぼうめ！ さっさと ぺっしろ だぜ！",
+   "chinese": "臭小偷！赶紧给我吐出来贼！",
+   "english": "You thief! Spit it right out!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_pile_shout_human_plain",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "にんげんさん！ それ まりさの だぜ！",
+   "chinese": "人类先生！那是魔理沙的贼！",
+   "english": "Human! That one belongs to Marisa!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_pile_shout_human_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "でかい くせに ずるい ぞ！ おいてけ！",
+   "chinese": "长那么大个还耍赖！给我放下贼！",
+   "english": "So huge and still sneaking food! Put it down!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_pile_shout_human_cocky",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "おい こら！ ゆっくりの ごはん とるな！",
+   "chinese": "喂！不许抢油库里的饭贼！",
+   "english": "Hey you! Keep off a yukkuri's grub!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_pile_plead_human_plain",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "ゆぅ…… せっかく あつめた のぜ…… のこして よ……",
+   "chinese": "油呜……好不容易才攒起来的贼……留一点吧……",
+   "english": "Yuu... Marisa worked hard to gather it... leave some...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_pile_plead_human_timid",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "うぅ…… ぜんぶ は やめて くれ…… こまる のぜ……",
+   "chinese": "呜呜……别全部拿走呀……魔理沙会没饭吃的贼……",
+   "english": "Sniff... don't take it all... Marisa needs some...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_pile_plead_human_polite",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "にんげんさん、 たのむ ぜ…… ちょっと だけ のこして くれ。",
+   "chinese": "人类先生，拜托你贼……就留一点点给我们。",
+   "english": "Human, please... just leave a little bit for us.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_child_call_loud_plain",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "おちびちゃーん！ へんじ しろ だぜー！",
+   "chinese": "小贝比酱——！快应一声贼——！",
+   "english": "Little oooone! Answer meee!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_child_call_loud_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "おーい！ まりさが さがしてる ぞー！",
+   "chinese": "喂——！魔理沙在找你呢贼——！",
+   "english": "Heeey! Marisa's looking for youuu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_child_call_loud_warm",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "どこー！ しんぱい させないで くれー！",
+   "chinese": "在哪儿——！别让魔理沙担心呀——！",
+   "english": "Where are youuu! Don't make Marisa worry!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_child_call_tears_plain",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "ゆ、 ゆぇぇん…… どこ いった ん だぜぇ……！",
+   "chinese": "油、油呜呜……跑哪儿去了贼……！",
+   "english": "Yu, yueeen... where'd you gooo...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_child_call_tears_timid",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "ぐすっ…… まりさ、 こわい よぅ…… へんじ して くれ……！",
+   "chinese": "吸溜……魔理沙也怕了哟……快应一声嘛……！",
+   "english": "Sniff... Marisa's scared too... answer me...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_child_call_tears_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "たのむ…… ひとこえ で いいから よんで くれぇ……！",
+   "chinese": "求你了……哪怕叫一声也好啊……！",
+   "english": "Come on... just give Marisa one shout...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_reunion_relief_plain",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "ゆぅ…… ぶじ だった か…… よかった のぜ……！",
+   "chinese": "油呜……平平安安的呀……太好了贼……！",
+   "english": "Yuu... you're safe... thank goodness...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_reunion_relief_warm",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "よしよし、 あったかい な…… もう どこにも いくな よ。",
+   "chinese": "乖乖，脸颊暖暖的……再也别乱跑了贼。",
+   "english": "There, there, so warm... don't run off again.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_reunion_relief_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "さすが まりさの こ だ！ げんき で なにより だぜ！",
+   "chinese": "不愧是魔理沙的小贝比酱！没事就好贼！",
+   "english": "That's Marisa's kid! Glad you're okay!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_reunion_scold_plain",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "こらっ！ どれだけ さがした と おもってる のぜ！",
+   "chinese": "笨蛋！知不知道魔理沙找了多久贼！",
+   "english": "Hey! Do you know how long Marisa looked?!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_reunion_scold_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "つぎ は まりさの うしろ を はなれるな よ！",
+   "chinese": "下次不准离开魔理沙身后一步贼！",
+   "english": "Next time don't leave Marisa's side!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_reunion_scold_cocky",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "もう かってに たんけん すんな よ！ まったく！",
+   "chinese": "以后不准自己乱跑去探险啦！真是的！",
+   "english": "Quit going on solo adventures! Honestly!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_reunion_comfort_plain",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "もう だいじょうぶ だぜ。 まりさ が ついてる から な。",
+   "chinese": "已经没事了贼。有魔理沙守着你呢。",
+   "english": "It's all right now. Marisa's got you.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_reunion_comfort_warm",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "こわかった よな。 ほら、 ぼうしの かげ で ゆっくり しろ。",
+   "chinese": "刚才挺吓人的吧。来，靠着帽檐安心油库里吧贼。",
+   "english": "That was scary, huh. Come rest by my hat.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_reunion_comfort_timid",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "うぅ、 なかないで くれ…… これからは ずっと いっしょ だぜ。",
+   "chinese": "呜呜，别哭了……以后一直贴在一起贼。",
+   "english": "Sniff, don't cry... we're sticking together from now on.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_food_full_plain",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ぽんぽん いっぱい のぜ。 もう はいらない な。",
+   "chinese": "彭彭已经装满贼，一口也塞不下啦。",
+   "english": "Belly's full up. No more fits in.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_food_full_warm",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "さんきゅー な！ でも いま は まんぷく だぜ。",
+   "chinese": "谢啦！不过现在魔理沙撑得圆鼓鼓贼。",
+   "english": "Thanks! Already stuffed right now, though.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_food_full_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ははっ、 まりさの ぽんぽん ぱんぱん で とべない ぜ！",
+   "chinese": "哈哈，魔理沙的彭彭满得快蹦不起来啦贼！",
+   "english": "Haha, Marisa's belly is too packed to hop!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "marisa.juvenile.ac_food_full_plain",
+   "species": "marisa",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ぽんぽん まんまる のじぇ！ もう むり だじぇ！",
+   "chinese": "彭彭圆鼓鼓惹杰！吃不下嗒杰！",
+   "english": "Belly's all round! Can't eat more!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "marisa.juvenile.ac_food_full_proud",
+   "species": "marisa",
+   "age": "juvenile",
+   "variant": "proud",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "いっぱいたべて つよく なった のじぇ！ ごちそうさま！",
+   "chinese": "吃得饱饱变厉害惹杰！多谢款待！",
+   "english": "Stuffed full and strong! Thanks!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "marisa.baby.ac_food_full_plain",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ぽんぽん いっぱい…… のじぇ……",
+   "chinese": "彭彭满满……惹杰……",
+   "english": "Full belly... no more...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_food_suspicious_plain",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "なんだぁ？ なんか あやしい にんげん だぜ……",
+   "chinese": "啥玩意？总觉得这人类挺可疑贼……",
+   "english": "What's this? That human looks kinda fishy...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_food_suspicious_timid",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ゆぅ…… へん な もん まじって ない だろう な……",
+   "chinese": "油呜……没往里头混奇怪的东西吧贼……",
+   "english": "Yuu... nothing weird's mixed in there, right...?",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "marisa.adult.ac_food_suspicious_cocky",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "だまされる かよ！ さきに おまえが くって みせろ！",
+   "chinese": "想骗魔理沙吗？你先吃一口看看贼！",
+   "english": "Not falling for it! You eat a bite first!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "marisa.juvenile.ac_food_suspicious_plain",
+   "species": "marisa",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "んー？ これ ほんとに たべられる のじぇ？",
+   "chinese": "嗯？这真的能吃吗惹杰？",
+   "english": "Hmm? Is this really safe to eat?",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "marisa.juvenile.ac_food_suspicious_cocky",
+   "species": "marisa",
+   "age": "juvenile",
+   "variant": "cocky",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "まりちゃ は だまされない のじぇ！ あやしい じぇ！",
+   "chinese": "魔理沙才不上当惹杰！好可疑嗒杰！",
+   "english": "Marisa won't be tricked! Super sketchy!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "marisa.baby.ac_food_suspicious_plain",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ゆぅ…… へん…… いらない のじぇ……",
+   "chinese": "油呜……怪怪……不要惹杰……",
+   "english": "Yuu... weird... don't want it...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_pile_shout_yukkuri_plain",
+   "species": "alice",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "ちょっと！ それは ありす の ごはん わ！",
+   "chinese": "喂！那是爱丽丝的饭先生哇！",
+   "english": "Excuse me! That's Alice's Mr. Food!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_pile_shout_yukkuri_proud",
+   "species": "alice",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "まあ、 はしたない！ おくち から かえして わ！",
+   "chinese": "哎呀，太没教养了！快吐出来还给我哇！",
+   "english": "How vulgar! Put it right back out of your mouth!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_pile_shout_yukkuri_cocky",
+   "species": "alice",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "とかいは に むかう なんて いいどきょう わ！",
+   "chinese": "竟敢惹都会派，胆子不小哇！",
+   "english": "Stealing right before a city-style yukkuri—the nerve!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_pile_shout_human_plain",
+   "species": "alice",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "にんげんさん！ それ ありす の ごはん わ！",
+   "chinese": "人类先生！那是爱丽丝的饭先生哇！",
+   "english": "Human! That belongs to Alice!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_pile_shout_human_proud",
+   "species": "alice",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "おぎょうぎ が わるい わ！ おいて ください！",
+   "chinese": "真没有礼貌哇！请马上放下来！",
+   "english": "Such poor manners! Put that down!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_pile_shout_human_polite",
+   "species": "alice",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "あの…… それは ゆっくりの たべもの です わ……",
+   "chinese": "那个……那是油库里的食物哇……",
+   "english": "Excuse me... that food is ours...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_pile_plead_human_plain",
+   "species": "alice",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "うぅ…… きれいに あつめた の わ…… のこして ね……",
+   "chinese": "呜呜……爱丽丝整理得好整齐哇……留一点呢……",
+   "english": "Sniff... stacked it so neatly... leave some...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_pile_plead_human_timid",
+   "species": "alice",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "ひゅっ…… ぜんぶ もっていかないで わ…… こまる わ……",
+   "chinese": "咻……不要全部拿光哇……会很苦恼的……",
+   "english": "Eek... please don't take it all away...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_pile_plead_human_polite",
+   "species": "alice",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "にんげんさん、 おねがい します わ…… すこし だけでも……",
+   "chinese": "人类先生，拜托啦哇……哪怕留一点点也好……",
+   "english": "Human, please... just leave a little...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_child_call_loud_plain",
+   "species": "alice",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "おちびちゃーん！ どこ に いる の わー！",
+   "chinese": "小贝比酱——！你在哪儿哇——！",
+   "english": "Little oooone! Where are youuu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_child_call_loud_proud",
+   "species": "alice",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "へんじ してー！ ありす が よんでる わー！",
+   "chinese": "快回一声——！爱丽丝在叫你哇——！",
+   "english": "Answer meee! Alice is calling youuu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_child_call_loud_warm",
+   "species": "alice",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "おーい！ こっち に もどって おいで わー！",
+   "chinese": "喂——！快回到这边来哇——！",
+   "english": "Heeey! Come right back over hereee!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_child_call_tears_plain",
+   "species": "alice",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "ゆ、 ゆぇぇん…… おちびちゃん、 かえって きて わ……！",
+   "chinese": "油、油呜呜……小贝比酱，快回来哇……！",
+   "english": "Yu, yueeen... little one, come back...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_child_call_tears_timid",
+   "species": "alice",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "ぐすっ…… みだしなみ なんて もう いい から、 こえ きかせて……！",
+   "chinese": "吸溜……仪态什么的都不要了，快应一声呀……！",
+   "english": "Sniff... forget keeping tidy, just answer me...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_child_call_tears_warm",
+   "species": "alice",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "おねがい わ…… ありす の もと に もどって ちょうだい……！",
+   "chinese": "拜托你哇……快回到爱丽丝身边来……！",
+   "english": "Please... come back to Alice right now...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_reunion_relief_plain",
+   "species": "alice",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "ああ…… ぶじ で よかった わ…… ほっと した わ……",
+   "chinese": "啊……平平安安真好哇……终于放心了……",
+   "english": "Ah... so glad you're safe... what a relief...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_reunion_relief_warm",
+   "species": "alice",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "すりすり…… もう そば を はなれないで わ、 ありす の たから。",
+   "chinese": "擦擦脸……再也别离开爱丽丝了哇，我的宝贝。",
+   "english": "Rub-rub... don't leave Alice again, my treasure.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_reunion_relief_proud",
+   "species": "alice",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "よかった わ…… さあ、 りぼん も かお も なおして あげる ね。",
+   "chinese": "太好了哇……来，爱丽丝帮你把缎带和脸脸理好呢。",
+   "english": "Thank goodness... let Alice tidy your face right up.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_reunion_scold_plain",
+   "species": "alice",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "めっ！ どれだけ しんぱい かけた の わ！",
+   "chinese": "不行！知不知道害爱丽丝担心成什么样了哇！",
+   "english": "No! Do you know how worried Alice was?!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_reunion_scold_proud",
+   "species": "alice",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "とかいは の こ は かってに はなれたり しません わ！",
+   "chinese": "都会派的孩子才不会随便乱跑呢哇！",
+   "english": "A city-style little one doesn't wander off alone!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_reunion_scold_cocky",
+   "species": "alice",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "まったく、 しつけ が たりない わ！ つぎ は だめ よ！",
+   "chinese": "真是的，太不像话了哇！下次绝不允许呢！",
+   "english": "Honestly, such sloppy behaviour! Never again!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_reunion_comfort_plain",
+   "species": "alice",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "もう こわく ない わ。 ありす が ついて いる から ね。",
+   "chinese": "已经不可怕了哇。爱丽丝陪在你身边呢。",
+   "english": "Nothing to fear anymore. Alice is right here.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_reunion_comfort_warm",
+   "species": "alice",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "よしよし…… よく がんばった わね、 すりすり して あげる わ。",
+   "chinese": "乖乖……刚才真坚强哇，给你好好蹭蹭呢。",
+   "english": "There, there... you did so well, let me nuzzle you.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_reunion_comfort_timid",
+   "species": "alice",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "うぅ、 なかないで ね…… もう はぐれない よう に しましょう わ……",
+   "chinese": "呜呜，别哭了呢……以后再也不走散了哇……",
+   "english": "Sniff, don't cry... let's never drift apart again...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_food_full_plain",
+   "species": "alice",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "おなか が まんまる わ。 もう はいりません わ。",
+   "chinese": "彭彭已经圆鼓鼓了哇，装不下了呢。",
+   "english": "Belly's all round already. Not a bit more fits.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_food_full_polite",
+   "species": "alice",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ありがとう ございます わ。 じゅうぶん いただきました の。",
+   "chinese": "谢谢哇，爱丽丝已经吃得非常满足了呢。",
+   "english": "Thank you so much. Alice has had quite enough.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_food_full_proud",
+   "species": "alice",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "とかいは は たべすぎない の わ。 いまは まんぞく ね。",
+   "chinese": "都会派才不会吃撑呢哇，现在刚刚好满足呢。",
+   "english": "City-style yukkuris stop politely. All full now.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "alice.juvenile.ac_food_full_plain",
+   "species": "alice",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ぽんぽん いっぱい じゃわ。 もう はいらない よ！",
+   "chinese": "彭彭满满惹哇，吃不下啦哟！",
+   "english": "Belly's all full! No more fits!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "alice.juvenile.ac_food_full_polite",
+   "species": "alice",
+   "age": "juvenile",
+   "variant": "polite",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ありがとう ね、 もう まんぞく じゃわ。",
+   "chinese": "谢谢啦，已经吃饱饱惹哇。",
+   "english": "Thank you. All full up now.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "alice.baby.ac_food_full_plain",
+   "species": "alice",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ぽんぽん いっぱい…… じゃわ……",
+   "chinese": "彭彭满满……惹哇……",
+   "english": "Full belly... no more...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_food_suspicious_plain",
+   "species": "alice",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "まあ…… どこか あやしい におい が する わ。",
+   "chinese": "哎呀……总觉得散发着奇怪的味道哇。",
+   "english": "My... something smells rather suspicious here.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_food_suspicious_timid",
+   "species": "alice",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ゆぅ…… へん な もの は まじって いません か わ……？",
+   "chinese": "油呜……里面该不会混了怪东西吧哇……？",
+   "english": "Yuu... nothing strange is mixed inside, is it...?",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "alice.adult.ac_food_suspicious_cocky",
+   "species": "alice",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ありす を だませる と おもってる の わ？ むり よ！",
+   "chinese": "以为能骗得了爱丽丝哇？想都别想呢！",
+   "english": "Think you can fool Alice? Not a chance!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "alice.juvenile.ac_food_suspicious_plain",
+   "species": "alice",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "んー…… これ、 ほんとう に きれい な ごはん じゃわ？",
+   "chinese": "嗯……这真是干干净净的饭饭惹哇？",
+   "english": "Hmm... is this really clean Mr. Food?",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "alice.juvenile.ac_food_suspicious_timid",
+   "species": "alice",
+   "age": "juvenile",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ゆぅ…… なんだか こわい じゃわ…… へん だ よ……",
+   "chinese": "油呜……总觉得怕怕惹哇……好奇怪哟……",
+   "english": "Yuu... feels scary... kinda weird...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "alice.baby.ac_food_suspicious_plain",
+   "species": "alice",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ゆぅ…… へんな の…… いや じゃわ……",
+   "chinese": "油呜……怪怪的……不要惹哇……",
+   "english": "Yuu... weird thing... don't want...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_pile_shout_yukkuri_plain",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "むきゅ！ それは たくわえ の ごはん わ！",
+   "chinese": "姆啾！那是存好的饭先生哇！",
+   "english": "Mukyu! That's our stored Mr. Food!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_pile_shout_yukkuri_proud",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "だまって とる な わ！ かえして もらう わ！",
+   "chinese": "不许偷拿哇！快给我还回来哇！",
+   "english": "Don't take without asking! Give it back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_pile_shout_yukkuri_warm",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "みんな の ぶん を みださないで わ！",
+   "chinese": "别弄乱大家攒的口粮哇！",
+   "english": "Stop messing up everyone's share!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_pile_shout_human_plain",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "むきゅ！ それは わたしたち の わ。",
+   "chinese": "姆啾！那是我们的哇。",
+   "english": "Mukyu! That belongs to us.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_pile_shout_human_polite",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "あの、 それは たくわえ です わ。",
+   "chinese": "那个，那是我们的存粮哇。",
+   "english": "Pardon me, Human, that is our reserve.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_pile_shout_human_warm",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "おおきな ひと なのに、 なぜ とる の かしら わ？",
+   "chinese": "明明是高大的人类先生，怎么也拿油的饭哇？",
+   "english": "A giant human taking a yukkuri's food—why?",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_pile_plead_human_plain",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "むきゅ…… ぜんぶ なくなる と こまります わ……",
+   "chinese": "姆啾……全拿光的话帕秋莉会很困扰哇……",
+   "english": "Mukyu... we'll be in trouble if it's all gone...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_pile_plead_human_timid",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "はぁ…… もう あつめなおす いき が ありません わ……",
+   "chinese": "哈……帕秋莉实在没力气再重新攒了哇……",
+   "english": "Haa... I don't have the breath to gather it again...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_pile_plead_human_polite",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "にんげんさん、 どうか すこし おのこし ください わ。",
+   "chinese": "人类先生，恳请您留一点点哇。",
+   "english": "Human, please be kind enough to leave some.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_child_call_loud_plain",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "むきゅー！ おちびちゃーん、 どこ なのー！",
+   "chinese": "姆啾——！小贝比酱——，你在哪儿哇——！",
+   "english": "Mukyuuu! Little oooone, where are youuu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_child_call_loud_timid",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "おちびちゃん…… へんじ を きかせて わー……",
+   "chinese": "小贝比酱……快让我听见声音哇——……",
+   "english": "Little one... please let me hear youuu...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_child_call_loud_warm",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "こわくない わー！ こっち に きてー！",
+   "chinese": "别怕哇——！快回到这边来——！",
+   "english": "Don't be scared! Come back over hereee!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_child_call_tears_plain",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "む、 むきゅぅ…… いき が…… おちびちゃん、 どこ わ……！",
+   "chinese": "姆、姆啾呜……喘不过气了……小贝比酱在哪儿哇……！",
+   "english": "Mu, mukyuu... out of breath... where are you...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_child_call_tears_timid",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "ぐすっ…… きけん な ところ じゃ ない よね…… こえ きかせて……！",
+   "chinese": "吸溜……应该不在危险的地方吧……快应一声呀……！",
+   "english": "Sniff... hope you're somewhere safe... answer me...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_child_call_tears_warm",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "おねがい わ…… はやく ぱちゅりー の そば に きて……！",
+   "chinese": "拜托了哇……快回到帕秋莉身边来吧……！",
+   "english": "Please... hurry back to Patchouli's side...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_reunion_relief_plain",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "むきゅ…… ぶじ で ほんとう に よかった わ……",
+   "chinese": "姆啾……平安无事真是太好了哇……",
+   "english": "Mukyu... so truly relieved you're safe...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_reunion_relief_timid",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "はぁ、 はぁ…… さっき は こころ が つぶれそう だった わ……",
+   "chinese": "哈、哈……刚才吓得心都要碎了哇……",
+   "english": "Haa, haa... my chest felt ready to burst...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_reunion_relief_warm",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "すりすり…… いき が ととのう わ、 そば に いて よかった。",
+   "chinese": "擦擦脸……心跳终于平复了哇，回到身边真好。",
+   "english": "Rub-rub... catching my breath now, glad you're back.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_reunion_scold_plain",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "むきゅっ、 もう かってに はなれては だめ わ！",
+   "chinese": "姆啾，不准再自己随便走开了哇！",
+   "english": "Mukyu, you must never wander off like that!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_reunion_scold_proud",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "かず が あわなくて どれだけ さがした か…… つぎ は だめ わ。",
+   "chinese": "点数对不上害我找了多久……下次不准了哇。",
+   "english": "My count came up short—never again!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_reunion_scold_cocky",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "まったく…… ぱちゅりー の けいさん を みださないで わ！",
+   "chinese": "真是的……别打乱帕秋莉的安排哇！",
+   "english": "Honestly... don't throw off Patchouli's plans!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_reunion_comfort_plain",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "もう だいじょうぶ わ。 しずか に いき を ととのえましょう。",
+   "chinese": "已经没事了哇，咱们安静把呼吸缓过来吧。",
+   "english": "All safe now. Let's catch our breath quietly.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_reunion_comfort_warm",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "こわかった です わね…… ぱちゅりー の そば に いれば あんしん わ。",
+   "chinese": "刚才挺害怕吧……待在帕秋莉身边就安心了哇。",
+   "english": "That was scary, wasn't it... safe here with Patchouli.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_reunion_comfort_timid",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "うぅ、 よしよし…… これからは いつも みまもって いよう わ……",
+   "chinese": "呜呜，乖乖……以后帕秋莉一直看着你哇……",
+   "english": "Sniff, there there... I'll keep watch over you...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_food_full_plain",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "むきゅ、 ぽんぽん が まんぱん わ。 もう はいりません。",
+   "chinese": "姆啾，彭彭已经满啦哇，塞不下了呢。",
+   "english": "Mukyu, belly's completely full. Can't fit more.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_food_full_polite",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "おこころづかい ありがとう ございます わ。 じゅうぶん いただきました。",
+   "chinese": "谢谢您的心意哇，帕秋莉已经吃得很饱了。",
+   "english": "Thank you kindly. Patchouli has had plenty.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_food_full_warm",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "いま は たべすぎない ほう が あんぜん わ。 また あとで ね。",
+   "chinese": "眼下不再多吃才稳妥哇，等会儿再说呢。",
+   "english": "Best not to overeat right now. Maybe later.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "patchouli.juvenile.ac_food_full_plain",
+   "species": "patchouli",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "むきゅ、 ぽんぽん まんまる じゃわ。 もう いらない の。",
+   "chinese": "姆啾，彭彭圆鼓鼓惹哇，吃不下啦。",
+   "english": "Mukyu, belly's round already. No more.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "patchouli.juvenile.ac_food_full_polite",
+   "species": "patchouli",
+   "age": "juvenile",
+   "variant": "polite",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ありがとう ね、 もう じゅうぶん じゃわ。",
+   "chinese": "谢谢啦，已经吃够惹哇。",
+   "english": "Thank you. Already had enough.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "patchouli.baby.ac_food_full_plain",
+   "species": "patchouli",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "むきゅ…… ぽんぽん いっぱい じゃわ……",
+   "chinese": "姆啾……彭彭满满惹哇……",
+   "english": "Mukyu... full belly...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_food_suspicious_plain",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "むきゅ…… この いろ と におい、 どこか ふしぜん わ。",
+   "chinese": "姆啾……这颜色和气味，总觉得不太对劲哇。",
+   "english": "Mukyu... this color and smell seem unnatural.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_food_suspicious_timid",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "うぅ…… なに が はいって いる か、 わかりません わ……",
+   "chinese": "呜呜……不知道里面究竟放了什么哇……",
+   "english": "Sniff... I can't tell what's inside this...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "patchouli.adult.ac_food_suspicious_cocky",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "かんさつ ちゅう わ。 あやしい もの に は て を ださない の。",
+   "chinese": "正在观察中哇，可疑的东西绝不碰。",
+   "english": "Observing closely. Not touching anything sketchy.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "patchouli.juvenile.ac_food_suspicious_plain",
+   "species": "patchouli",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "むきゅ？ これ へん な におい が する じゃわ……",
+   "chinese": "姆啾？这个有股怪味道惹哇……",
+   "english": "Mukyu? This smells kind of funny...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "patchouli.juvenile.ac_food_suspicious_timid",
+   "species": "patchouli",
+   "age": "juvenile",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ゆぅ…… ぱちゅ、 ちょっと こわい じゃわ……",
+   "chinese": "油呜……帕秋有点怕怕惹哇……",
+   "english": "Yuu... Patchu's a little scared...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "patchouli.baby.ac_food_suspicious_plain",
+   "species": "patchouli",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "むきゅ…… へん な の…… いや じゃわ……",
+   "chinese": "姆啾……怪怪的……不要惹哇……",
+   "english": "Mukyu... weird thing... no...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_pile_shout_yukkuri_plain",
+   "species": "chen",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "にゃっ！ それ ちぇん の ごはん だよー！",
+   "chinese": "喵！那是橙的饭先生哟——！",
+   "english": "Nya! That's Chen's Mr. Food!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_pile_shout_yukkuri_proud",
+   "species": "chen",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "こらーっ！ どろぼう は かえしてー！",
+   "chinese": "站住——！小偷快还回来哟——！",
+   "english": "Hey! Thief, give it back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_pile_shout_yukkuri_warm",
+   "species": "chen",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "みんな の まんま だよ！ とっちゃ だめ よー！",
+   "chinese": "那是大家的饭饭哟！不准拿哟——！",
+   "english": "That's everyone's food! Don't take it!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_pile_shout_human_plain",
+   "species": "chen",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "にんげんさん！ それ ちがう よー！",
+   "chinese": "人类先生！那不是你的哟——！",
+   "english": "Human! That one's not yours!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_pile_shout_human_proud",
+   "species": "chen",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "おおきい の に とる の、 わかんない よー！",
+   "chinese": "明明那么大还拿我们的，瓦卡拉奈哟——！",
+   "english": "You're huge and taking ours—don't get it!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_pile_shout_human_warm",
+   "species": "chen",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "かえして よー！ ちぇん たち の ごはん だよー！",
+   "chinese": "快还回来哟——！那是橙大家的饭哟——！",
+   "english": "Give it back! That's our food!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_pile_plead_human_plain",
+   "species": "chen",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "うぅ…… ぜんぶ とらないで よー……",
+   "chinese": "呜呜……不要全部拿光哟——……",
+   "english": "Sniff... don't take it all away...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_pile_plead_human_timid",
+   "species": "chen",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "ひゃにゃ…… おねがい、 すこし のこして よー……",
+   "chinese": "呀喵……求求你，留一点点哟——……",
+   "english": "Hyanya... please leave a tiny bit...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_pile_plead_human_polite",
+   "species": "chen",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "にんげんさん、 のこして くれる と うれしい よー……",
+   "chinese": "人类先生，能留一点就开心哟——……",
+   "english": "Human, leaving a little would make us happy...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_child_call_loud_plain",
+   "species": "chen",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "おちびちゃーん！ どこ に いる のー！",
+   "chinese": "小贝比酱——！你在哪儿哟——！",
+   "english": "Little oooone! Where are youuu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_child_call_loud_proud",
+   "species": "chen",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "おーい！ ちぇん が みつける よー！",
+   "chinese": "喂——！橙马上来找你哟——！",
+   "english": "Heeey! Chen's gonna find youuu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_child_call_loud_warm",
+   "species": "chen",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "へんじ してー！ ぴょんって でてきてよー！",
+   "chinese": "快应一声——！蹦出来让橙看见哟——！",
+   "english": "Answer meee! Hop right out!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_child_call_tears_plain",
+   "species": "chen",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "ゆ、 ゆぇぇん…… どこー、 わかんない よぉ……！",
+   "chinese": "油、油呜呜……在哪儿哟，瓦卡拉奈哟……！",
+   "english": "Yu, yueeen... where are you, don't know...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_child_call_tears_timid",
+   "species": "chen",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "ぐすっ…… にゃぁ…… こえ きかせて よぉ……！",
+   "chinese": "吸溜……喵啊……快叫一声给橙听呀……！",
+   "english": "Sniff... nyaa... let Chen hear you...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_child_call_tears_warm",
+   "species": "chen",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "おねがい…… はやく かえってきて よぉ……！",
+   "chinese": "拜托啦……快回到橙身边来呀……！",
+   "english": "Please... hurry back to Chen...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_reunion_relief_plain",
+   "species": "chen",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "にゃあ…… ぶじ で よかった よー！",
+   "chinese": "喵啊……平安回来太好了哟——！",
+   "english": "Nyaa... so glad you're safe!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_reunion_relief_warm",
+   "species": "chen",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "すりすりー！ もう はなれない わかる よー！",
+   "chinese": "擦擦脸——！再也不走散了，瓦卡鲁哟——！",
+   "english": "Rub-rub! Staying close forever, I know!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_reunion_relief_proud",
+   "species": "chen",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "みつけた もん！ ちぇん の こ げんき で よかったー！",
+   "chinese": "果然找到啦！橙的小贝比酱没事就好哟——！",
+   "english": "Found you! Glad Chen's kid is okay!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_reunion_scold_plain",
+   "species": "chen",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "こらー！ すっごく しんぱい した よー！",
+   "chinese": "喂——！害橙担心坏了哟——！",
+   "english": "Hey! You made Chen worry tons!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_reunion_scold_proud",
+   "species": "chen",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "もう かってに はしっちゃ だめ、 わかる よー！",
+   "chinese": "不许再自己乱跑了，瓦卡鲁哟——！",
+   "english": "No more running off alone, got it?!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_reunion_scold_cocky",
+   "species": "chen",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "ちぇん より はやく にげたら だめ だよー！",
+   "chinese": "不准跑得比橙还远哟——！",
+   "english": "Don't run further than Chen!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_reunion_comfort_plain",
+   "species": "chen",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "もう だいじょうぶ、 わかる よー！ いっしょ だよ。",
+   "chinese": "已经没事啦，瓦卡鲁哟——！橙陪着你。",
+   "english": "All okay now, I know! Right here with you.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_reunion_comfort_warm",
+   "species": "chen",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "よしよし！ ぴょんぴょん しない で ぎゅーっと しよー！",
+   "chinese": "乖乖！先不蹦蹦啦，紧贴着蹭蹭哟——！",
+   "english": "There there! Let's snuggle up tight!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_reunion_comfort_timid",
+   "species": "chen",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "なかないで よー…… ずっと そば に いる から ね……",
+   "chinese": "别哭哟——……橙一直陪在你旁边呢……",
+   "english": "Don't cry... Chen's staying right beside you...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_food_full_plain",
+   "species": "chen",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ぽんぽん まんまる だよー！ はいらない よ！",
+   "chinese": "彭彭圆鼓鼓哟——！塞不下啦！",
+   "english": "Belly's super round! No more fits!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_food_full_warm",
+   "species": "chen",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ありがとー！ いま は まんぷく、 わかる よー！",
+   "chinese": "谢谢——！现在吃得饱饱的，瓦卡鲁哟——！",
+   "english": "Thanks! Stuffed full right now!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_food_full_proud",
+   "species": "chen",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "いっぱい たべて げんき ばっちり だよー！",
+   "chinese": "吃得满满当当，精神超足哟——！",
+   "english": "Ate tons and super bouncy now!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "chen.juvenile.ac_food_full_plain",
+   "species": "chen",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ぽんぽん ぱんぱん だよー！ もう むりー！",
+   "chinese": "彭彭鼓鼓哟——！吃不下啦——！",
+   "english": "Full tummy! Can't fit more!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "chen.juvenile.ac_food_full_warm",
+   "species": "chen",
+   "age": "juvenile",
+   "variant": "warm",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ありがとー、 まんぷく で ぽかぽか だよー！",
+   "chinese": "谢谢——，吃饱暖呼呼哟——！",
+   "english": "Thanks, all full and cozy!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "chen.baby.ac_food_full_plain",
+   "species": "chen",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "にゃ…… ぽんぽん いっぱい よー……",
+   "chinese": "喵……彭彭满满哟——……",
+   "english": "Nya... full belly...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_food_suspicious_plain",
+   "species": "chen",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "にゃにゃ？ なに か へん な の、 わかんない よー！",
+   "chinese": "喵喵？总觉得怪怪的，瓦卡拉奈哟——！",
+   "english": "Nyanya? Feels kinda weird, don't get it!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_food_suspicious_timid",
+   "species": "chen",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ひゃっ…… なんだか こわい におい だよー……",
+   "chinese": "呀……有股怕怕的味道哟——……",
+   "english": "Hyah... smells kind of scary...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "chen.adult.ac_food_suspicious_cocky",
+   "species": "chen",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ふん！ ちぇん、 あやしい の すぐ わかる よー！",
+   "chinese": "哼！可疑的东西橙一眼就瓦卡鲁哟——！",
+   "english": "Hmph! Chen spots sketchy stuff right away!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "chen.juvenile.ac_food_suspicious_plain",
+   "species": "chen",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "にゃ？ これ ほんとに ごはん、 わかんない よー……",
+   "chinese": "喵？这真是饭饭吗，瓦卡呐奈哟——……",
+   "english": "Nya? Is this real food, dunno...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "chen.juvenile.ac_food_suspicious_timid",
+   "species": "chen",
+   "age": "juvenile",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ゆぅ…… ちょっと へん、 こわい よー……",
+   "chinese": "油呜……有点怪，怕怕哟——……",
+   "english": "Yuu... kinda weird, scary...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "chen.baby.ac_food_suspicious_plain",
+   "species": "chen",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "にゃ…… へん な におい よー……",
+   "chinese": "喵……怪味道哟——……",
+   "english": "Nya... weird smell...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_pile_shout_yukkuri_plain",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "うーっ！ それ ふらん の ごはん だ よ！",
+   "chinese": "呜——！那是芙兰的饭先生哦！",
+   "english": "Uuu! That's Flandre's Mr. Food!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_pile_shout_yukkuri_cocky",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "かえして！ かって に とったら だめ だ よ！",
+   "chinese": "还给我！不许随便拿哦！",
+   "english": "Give it back! No taking without asking!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_pile_shout_yukkuri_warm",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "あそび じゃ ない よ！ みんな の まんま だ よ！",
+   "chinese": "才不是在玩呢！那是大家的饭饭哦！",
+   "english": "Not a game! That's everyone's food!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_pile_shout_human_plain",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "うーっ！ にんげんさん、 それ ちがう よ！",
+   "chinese": "呜——！人类先生，那不是你的哦！",
+   "english": "Uuu! Human, that's not yours!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_pile_shout_human_cocky",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "おおきい の に とる なんて ずるい よ！",
+   "chinese": "明明那么大还抢吃的，太赖皮了哦！",
+   "english": "So big and still taking it—unfair!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_pile_shout_human_warm",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "だめ だ よ！ かえして くれなきゃ いや だ よ！",
+   "chinese": "不行哦！不还给芙兰就不干哦！",
+   "english": "No fair! Give it back right now!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_pile_plead_human_plain",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "うー…… ぜんぶ もっていかないで ね……",
+   "chinese": "呜——……不要全部拿走呢……",
+   "english": "Uuu... don't take it all away...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_pile_plead_human_timid",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "ひゃっ…… ちょっと だけ のこして ね……",
+   "chinese": "呀……留一点点给芙兰嘛……",
+   "english": "Hyah... please leave a tiny bit...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_pile_plead_human_polite",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "にんげんさん、 おねがい…… すこし のこして ね。",
+   "chinese": "人类先生，拜托啦……留一点点呢。",
+   "english": "Human, please... leave a little for us.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_child_call_loud_plain",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "うーっ！ おちびちゃーん、 どこー！",
+   "chinese": "呜——！小贝比酱——，在哪儿哦——！",
+   "english": "Uuu! Little oooone, where are youuu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_child_call_loud_timid",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "もう かくれんぼ おわり だよー！ でてきてー！",
+   "chinese": "捉迷藏已经结束啦哦——！快出来——！",
+   "english": "Hide-and-seek is over! Come ouuut!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_child_call_loud_warm",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "おーい！ ふらん が そば に いくよー！",
+   "chinese": "喂——！芙兰马上来陪你哦——！",
+   "english": "Heeey! Flandre's coming to youuu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_child_call_tears_plain",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "う、 うぇぇん…… こんな あそび いや だ よぉ……！",
+   "chinese": "呜、呜哇啊……这种游戏不好玩哦……！",
+   "english": "U, ueeen... don't like this game...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_child_call_tears_timid",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "ぐすっ…… ひとり じゃ さみしい よぉ…… へんじ して……！",
+   "chinese": "吸溜……芙兰一个人好孤单哦……快应一声呀……！",
+   "english": "Sniff... lonely all alone... answer me...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_child_call_tears_warm",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "おねがい…… ふらん の ところ に もどってぇ……！",
+   "chinese": "求求你……快回到芙兰身边来呀……！",
+   "english": "Please... come right back to Flandre...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_reunion_relief_plain",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "うー…… ぶじ で よかった よ……！",
+   "chinese": "呜——……平安无事太好了哦……！",
+   "english": "Uuu... so glad you're safe...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_reunion_relief_timid",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "うぅっ…… もう みつからない かと おもった よぉ……！",
+   "chinese": "呜呜……还以为再也找不到你了哦……！",
+   "english": "Sniff... thought Flandre'd never find you...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_reunion_relief_warm",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "すりすり…… あったかい ね、 あえて うれしい よ。",
+   "chinese": "擦擦脸……好暖和呢，见到你真开心哦。",
+   "english": "Rub-rub... so warm, so happy you're here.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_reunion_scold_plain",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "こらっ！ いわない で いっちゃ だめ だ よ！",
+   "chinese": "喂！不打招呼就跑走不行哦！",
+   "english": "Hey! Don't run off without telling Flandre!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_reunion_scold_proud",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "ふらん の そば から はなれたら だめ な の！",
+   "chinese": "不准离开芙兰身边呢！",
+   "english": "Never wander away from Flandre!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_reunion_scold_cocky",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "もう かって な かくれんぼ なんて なし だ よ！",
+   "chinese": "以后不准自己玩捉迷藏了哦！",
+   "english": "No more secret hide-and-seek!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_reunion_comfort_plain",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "もう こわく ない よ。 ふらん が いっしょ だ ね。",
+   "chinese": "已经不怕了哦。芙兰和你在一起呢。",
+   "english": "Not scary anymore. Flandre's right here.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_reunion_comfort_warm",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "よしよし！ あたらしい あそび、 いっしょ に しよう ね。",
+   "chinese": "乖乖！待会儿一起玩新游戏吧哦。",
+   "english": "There there! Let's play something fun together.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_reunion_comfort_timid",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "なかないで…… ふらん も ずっと ぎゅーって する よ……",
+   "chinese": "别哭啦……芙兰也一直紧贴着你哦……",
+   "english": "Don't cry... Flandre'll stay snuggled close...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_food_full_plain",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "うー、 ぽんぽん まんまる だ よ。 もう むり。",
+   "chinese": "呜——，彭彭圆鼓鼓了哦，塞不下啦。",
+   "english": "Uuu, belly's all round. No more fits.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_food_full_warm",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ありがと ね！ いま は いっぱい で ぽかぽか よ。",
+   "chinese": "谢谢呢！现在吃得饱饱的暖呼呼哦。",
+   "english": "Thanks! So full and cozy right now.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_food_full_proud",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "たくさん たべて はねる げんき いっぱい だ よ！",
+   "chinese": "吃得满满当当，精神超足哦！",
+   "english": "Ate tons and super bouncy now!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "flandre.juvenile.ac_food_full_plain",
+   "species": "flandre",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ぽんぽん ぱんぱん だ よ！ もう いらない の！",
+   "chinese": "彭彭鼓鼓的哦！不要了呢！",
+   "english": "Belly's stuffed tight! No more!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "flandre.juvenile.ac_food_full_warm",
+   "species": "flandre",
+   "age": "juvenile",
+   "variant": "warm",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ありがと、 まんまる で うれしい よ！",
+   "chinese": "谢谢，圆鼓鼓的好开心哦！",
+   "english": "Thanks, round and happy!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "flandre.baby.ac_food_full_plain",
+   "species": "flandre",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "うー…… ぽんぽん いっぱい よ……",
+   "chinese": "呜——……彭彭满满哦……",
+   "english": "Uuu... full belly...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_food_suspicious_plain",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "うー？ これ、 へん な おもちゃ じゃ ない よ ね？",
+   "chinese": "呜——？这不会是什么奇怪的玩具吧哦？",
+   "english": "Uuu? That's not some weird toy, is it?",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_food_suspicious_timid",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ひゃう…… なんだか あやしくて こわい よ……",
+   "chinese": "呀呜……总觉得可疑又可怕哦……",
+   "english": "Hyau... looks sketchy and scary...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "flandre.adult.ac_food_suspicious_cocky",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ふん、 ふらん を だます の は むり だ よ！",
+   "chinese": "哼，想骗过芙兰可没那么容易哦！",
+   "english": "Hmph, you can't trick Flandre!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "flandre.juvenile.ac_food_suspicious_plain",
+   "species": "flandre",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "うー？ なんか へん だ よ、 これ！",
+   "chinese": "呜——？这个总觉得怪怪的哦！",
+   "english": "Uuu? This feels kinda weird!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "flandre.juvenile.ac_food_suspicious_cocky",
+   "species": "flandre",
+   "age": "juvenile",
+   "variant": "cocky",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ふらん、 へんな の は いらない よ！",
+   "chinese": "芙兰才不要怪东西呢哦！",
+   "english": "Flandre doesn't want weird stuff!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "flandre.baby.ac_food_suspicious_plain",
+   "species": "flandre",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "うー…… へん…… いや よ……",
+   "chinese": "呜——……怪怪……不要哦……",
+   "english": "Uuu... weird... no...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_pile_shout_yukkuri_plain",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "うーっ！ それは れみりあ の えもの なのだ！",
+   "chinese": "呜——！那是蕾米莉亚的猎物咚！",
+   "english": "Uuu! That's Remilia's catch!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_pile_shout_yukkuri_proud",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "ひかえよ！ どろぼう に わたさぬ のだ！",
+   "chinese": "退下！才不给小偷咚！",
+   "english": "Stand back! Nothing for a thief!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_pile_shout_yukkuri_cocky",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "くち から はきだせ！ ぶれいもの なのだ！",
+   "chinese": "快给我吐出来！没规矩的家伙咚！",
+   "english": "Spit it right out! How rude!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_pile_shout_human_plain",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "うーっ！ にんげんさん、 それは われ の なのだ！",
+   "chinese": "呜——！人类先生，那是蕾米莉亚的咚！",
+   "english": "Uuu! Human, that one's mine!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_pile_shout_human_proud",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "れみりあ さま の ごはん に て を だす な のだ！",
+   "chinese": "不许碰蕾米莉亚大小姐的饭咚！",
+   "english": "Keep your hands off Lady Remilia's food!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_pile_shout_human_cocky",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "おおきい くせに こそこそ ずるい のだ！",
+   "chinese": "长那么大还鬼鬼祟祟抢吃的，赖皮咚！",
+   "english": "So huge yet sneaking food—shameless!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_pile_plead_human_plain",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "うー…… ぜんぶ とる な…… のこして ほしい のだ……",
+   "chinese": "呜——……别全部拿光……留一点嘛咚……",
+   "english": "Uuu... don't take it all... leave some...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_pile_plead_human_timid",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "うぅ…… おちび の ぶん も ある のだ…… やめて……",
+   "chinese": "呜呜……里头还有小贝比酱的份咚……停下……",
+   "english": "Sniff... some is for the little one... stop...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_pile_plead_human_polite",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "にんげんさん、 どうか すこし のこして くれ なのだ。",
+   "chinese": "人类先生，拜托请留一点点咚。",
+   "english": "Human, please leave a little behind.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_child_call_loud_plain",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "うーっ！ おちびちゃーん、 こたえよ なのだー！",
+   "chinese": "呜——！小贝比酱——，快应声咚——！",
+   "english": "Uuu! Little oooone, answer meee!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_child_call_loud_proud",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "おーい！ れみりあ が よんで いる のだー！",
+   "chinese": "喂——！蕾米莉亚在叫你呢咚——！",
+   "english": "Heeey! Remilia is calling youuu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_child_call_loud_warm",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "どこー！ はやく かえって こい なのだー！",
+   "chinese": "在哪儿——！快回来咚——！",
+   "english": "Where are youuu! Hurry back homeee!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_child_call_tears_plain",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "う、 うぇぇん…… どこ に いった のだぁ……！",
+   "chinese": "呜、呜哇啊……跑哪儿去了咚……！",
+   "english": "U, ueeen... where did you gooo...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_child_call_tears_timid",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "ぐすっ…… こえ を きかせて くれ…… おちびちゃん……！",
+   "chinese": "吸溜……快让蕾米莉亚听见声音……小贝比酱……！",
+   "english": "Sniff... let me hear you... little one...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_child_call_tears_proud",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "たのむ なのだ…… ひとこえ だけ だして くれぇ……！",
+   "chinese": "拜托了咚……哪怕出一下声也好……！",
+   "english": "Please... just make one tiny sound...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_reunion_relief_plain",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "うー…… ぶじ で よかった のだ……！",
+   "chinese": "呜——……平平安安太好了咚……！",
+   "english": "Uuu... thank goodness you're safe...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_reunion_relief_proud",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "さすが れみりあ の こ なのだ！ げんき なら よし！",
+   "chinese": "不愧是蕾米莉亚的孩子咚！没事就好！",
+   "english": "That's Remilia's kid! Good you're okay!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_reunion_relief_warm",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "すりすり…… ほか に なにも いらぬ なのだ、 そば に いよ。",
+   "chinese": "擦擦脸……别的什么都不要紧了咚，待在我身边。",
+   "english": "Rub-rub... nothing else matters, stay close.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_reunion_scold_plain",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "こらっ！ どれだけ しんぱい させた のだ！",
+   "chinese": "站住！害蕾米莉亚担心成什么样了咚！",
+   "english": "Hey! Do you know how worried Remilia was?!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_reunion_scold_proud",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "つぎ から かって に とびだす な のだ！",
+   "chinese": "下次不准自己乱跑出去咚！",
+   "english": "Never rush off alone again!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_reunion_scold_cocky",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "れみりあ の そば が いちばん あんぜん なのだ！",
+   "chinese": "待在蕾米莉亚身边才最安全咚！",
+   "english": "Remilia's side is the safest place!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_reunion_comfort_plain",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "おそれる な のだ。 れみりあ が まもって やる。",
+   "chinese": "不用害怕咚。蕾米莉亚会护着你。",
+   "english": "No need to fear. Remilia will protect you.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_reunion_comfort_warm",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "よしよし…… こわかった か。 もう だいじょうぶ なのだ。",
+   "chinese": "乖乖……刚才怕了吧。已经没事了咚。",
+   "english": "There there... was it scary? All safe now.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_reunion_comfort_timid",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "うぅ、 なかないで くれ…… ずっと いっしょ に いよう のだ……",
+   "chinese": "呜呜，别哭了……一直待在一起咚……",
+   "english": "Sniff, don't cry... stay right with me...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_food_full_plain",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ぽんぽん が いっぱい なのだ。 もう はいらぬ。",
+   "chinese": "彭彭已经装满咚，一口也塞不下了。",
+   "english": "Belly's full up. No more fits in.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_food_full_proud",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "れみりあ さま は まんぞく なのだ！ たかみの けんぶつ だ。",
+   "chinese": "蕾米莉亚大小姐已经非常满足咚！",
+   "english": "Lady Remilia is completely satisfied!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_food_full_warm",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "うむ、 ありがたく おもえ。 いま は じゅうぶん なのだ。",
+   "chinese": "嗯，心意收下啦咚，眼下已经很饱了。",
+   "english": "Hmph, appreciate the thought. Quite full now.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "remilia.juvenile.ac_food_full_plain",
+   "species": "remilia",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ぽんぽん まんまる なのだ！ もう むり どん！",
+   "chinese": "彭彭圆鼓鼓咚！吃不下啦咚！",
+   "english": "Belly's round! No more fits!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "remilia.juvenile.ac_food_full_proud",
+   "species": "remilia",
+   "age": "juvenile",
+   "variant": "proud",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "いっぱいたべて えらい なのだ！ まんぞく どん！",
+   "chinese": "吃得饱饱超威风咚！满足啦咚！",
+   "english": "Ate tons like a boss! Satisfied!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "remilia.baby.ac_food_full_plain",
+   "species": "remilia",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "うー…… ぽんぽん いっぱい どん……",
+   "chinese": "呜——……彭彭满满咚……",
+   "english": "Uuu... full belly...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_food_suspicious_plain",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "うー…… なに か へん な の が まじって いぬ か のだ？",
+   "chinese": "呜——……里头没混奇怪的东西吧咚？",
+   "english": "Uuu... is something weird tucked inside?",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_food_suspicious_timid",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "むぅ…… なんだか いや な におい が する のだ……",
+   "chinese": "唔……总觉得有股不对劲的味道咚……",
+   "english": "Mmm... smells kinda uneasy to me...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "remilia.adult.ac_food_suspicious_cocky",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "れみりあ に どく を もろう と は いいどきょう なのだ！",
+   "chinese": "敢对蕾米莉亚动歪心思，胆子不小咚！",
+   "english": "Trying to trick Remilia—the nerve!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "remilia.juvenile.ac_food_suspicious_plain",
+   "species": "remilia",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "うー？ これ ほんと に うまい のだ？",
+   "chinese": "呜——？这真的好吃吗咚？",
+   "english": "Uuu? Is this really tasty?",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "remilia.juvenile.ac_food_suspicious_cocky",
+   "species": "remilia",
+   "age": "juvenile",
+   "variant": "cocky",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "あやしい どん！ さき に みて みろ なのだ！",
+   "chinese": "好可疑咚！你先吃给蕾米莉亚看咚！",
+   "english": "Sketchy! Let me see you try first!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "remilia.baby.ac_food_suspicious_plain",
+   "species": "remilia",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "うー…… へん…… いや どん……",
+   "chinese": "呜——……怪怪……不要咚……",
+   "english": "Uuu... weird... no...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_pile_shout_yukkuri_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "みょん！ それは ようむ の ごはん みょん！",
+   "chinese": "咪呦！那是妖梦的饭先生妙！",
+   "english": "Myon! That's Youmu's Mr. Food!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_pile_shout_yukkuri_proud",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "きまり やぶり め！ すぐ に かえせ よ！",
+   "chinese": "不守规矩的家伙！马上还回来哦！",
+   "english": "Rule-breaker! Give it right back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_pile_shout_yukkuri_warm",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "みんな の たくわえ よ、 やめろ みょん！",
+   "chinese": "那是大家的口粮呀，快停下妙！",
+   "english": "That's everyone's stash—stop it!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_pile_shout_human_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "みょん！ にんげんさん、 それは ちがう よ！",
+   "chinese": "咪呦！人类先生，那不是你的哦！",
+   "english": "Myon! Human, that's not yours!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_pile_shout_human_proud",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "おおきく ても て を だすな みょん！",
+   "chinese": "就算是大个子也不许伸手乱拿妙！",
+   "english": "Even a giant must follow the rules!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_pile_shout_human_polite",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "にんげんさん、 おいて ください みょん。",
+   "chinese": "人类先生，请把它放回原处妙。",
+   "english": "Human, please put that back down.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_pile_plead_human_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "みょん…… ぜんぶ もっていく と こまる よ……",
+   "chinese": "咪呦……全拿光的话会没饭吃的哦……",
+   "english": "Myon... taking it all leaves us in trouble...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_pile_plead_human_timid",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "うぅ…… まもりきれなくて…… すこし のこして みょん……",
+   "chinese": "呜呜……没能守住……留一点点妙……",
+   "english": "Sniff... couldn't guard it... leave a little...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_pile_plead_human_polite",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "にんげんさん、 おねがい します…… すこし だけでも……",
+   "chinese": "人类先生，拜托了……哪怕留一点点也好……",
+   "english": "Human, please... just leave a small share...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_child_call_loud_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "みょーん！ おちびちゃーん、 どこー！",
+   "chinese": "咪呦——！小贝比酱——，在哪儿哦——！",
+   "english": "Myooon! Little oooone, where are youuu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_child_call_loud_proud",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "おーい！ ようむ が まもり に いく みょんー！",
+   "chinese": "喂——！妖梦这就来护着你妙——！",
+   "english": "Heeey! Youmu's coming to guard youuu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_child_call_loud_warm",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "へんじ してー！ すぐ に かえって おいでー！",
+   "chinese": "快回一声——！马上回到妖梦身边来——！",
+   "english": "Answer meee! Come straight back hereee!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_child_call_tears_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "みょ、 みょぉん…… どこ に いった よぉ……！",
+   "chinese": "咪、咪呦呜……跑到哪儿去了哦……！",
+   "english": "Myo, myooon... where did you gooo...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_child_call_tears_timid",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "ぐすっ…… こわい よぉ…… へんじ きかせて みょん……！",
+   "chinese": "吸溜……好害怕哦……应一声给妖梦听妙……！",
+   "english": "Sniff... so scared... answer Youmu...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_child_call_tears_proud",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "たのむ…… ひとこえ で いいから だして くれぇ……！",
+   "chinese": "求你了……哪怕出一声也好啊……！",
+   "english": "Please... just give Youmu one sound...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_reunion_relief_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "みょん…… ぶじ で よかった よ……！",
+   "chinese": "咪呦……平安无事太好了哦……！",
+   "english": "Myon... so relieved you're safe...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_reunion_relief_warm",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "すりすり…… けが が なくて ほっと した みょん、 よかった。",
+   "chinese": "擦擦脸……没受伤就太好了妙，放心下来啦。",
+   "english": "Rub-rub... no scrapes at all, what a relief.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_reunion_relief_proud",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "よく ぶじ で もどった！ ようむ も あんしん した よ！",
+   "chinese": "好好平安回来了！妖梦也放心了哦！",
+   "english": "Made it back safe! Youmu's so relieved!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_reunion_scold_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "こらっ！ やくそく やぶって はしる な みょん！",
+   "chinese": "站住！不准说话不算话乱跑妙！",
+   "english": "Hey! Don't break the rules and run off!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_reunion_scold_proud",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "つぎ は ようむ の そば を はなれる な よ！",
+   "chinese": "下次绝不准离开妖梦身边哦！",
+   "english": "Next time stay strictly by Youmu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_reunion_scold_cocky",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "まったく、 どれだけ しんぱい した と おもう みょん！",
+   "chinese": "真是的，知不知道害妖梦多担心妙！",
+   "english": "Honestly, you worried Youmu so much!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_reunion_comfort_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "もう だいじょうぶ みょん。 ようむ が まもる よ。",
+   "chinese": "已经没事了妙。妖梦会守着你哦。",
+   "english": "All safe now. Youmu will guard you.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_reunion_comfort_warm",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "よしよし、 こわかった よな。 いっしょ に ゆっくり しよう。",
+   "chinese": "乖乖，刚才怕了吧。一起好好油库里哦。",
+   "english": "There there, that was scary. Let's rest together.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_reunion_comfort_timid",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "なかないで よ…… もう ずっと はなれない みょん……",
+   "chinese": "别哭啦……以后一直不走散了妙……",
+   "english": "Don't cry... we'll stick together forever...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_food_full_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "みょん、 ぽんぽん いっぱい よ。 もう はいらない。",
+   "chinese": "咪呦，彭彭已经满啦哦，塞不下啦。",
+   "english": "Myon, belly's full up. No more fits.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_food_full_polite",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ありがとう ございます みょん。 じゅうぶん いただきました。",
+   "chinese": "谢谢啦妙，妖梦已经吃饱啦。",
+   "english": "Thank you kindly. Youmu has had plenty.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_food_full_proud",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "しっかり たべて まもり も ばっちり みょん！",
+   "chinese": "吃得饱饱的，守卫也能好好干妙！",
+   "english": "Full up and ready to stand guard!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.juvenile.ac_food_full_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "みょん、 ぽんぽん まんまる みょん！ もう むり！",
+   "chinese": "咪呦，彭彭圆鼓鼓妙！吃不下啦！",
+   "english": "Myon, belly's round! No more!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.juvenile.ac_food_full_proud",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "juvenile",
+   "variant": "proud",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "いっぱい たべて えらい みょん！ ごちそうさま！",
+   "chinese": "吃得饱饱真乖妙！多谢款待！",
+   "english": "Ate plenty like a good one! Thanks!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.baby.ac_food_full_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "みょん…… ぽんぽん いっぱい みょん……",
+   "chinese": "咪呦……彭彭满满妙……",
+   "english": "Myon... full belly...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_food_suspicious_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "みょん？ なか に へん な もの は ない よな？",
+   "chinese": "咪呦？这里头没藏什么奇怪东西吧哦？",
+   "english": "Myon? Nothing weird hidden inside, right?",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_food_suspicious_timid",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "うぅ…… あやしくて たべる の が こわい みょん……",
+   "chinese": "呜呜……好可疑，妖梦不太敢吃妙……",
+   "english": "Sniff... feels fishy, scared to eat it...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.adult.ac_food_suspicious_cocky",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ふん、 ようむ の め は ごまかせない みょん！",
+   "chinese": "哼，可休想骗过妖梦的眼睛妙！",
+   "english": "Hmph, you can't fool Youmu's eyes!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.juvenile.ac_food_suspicious_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "みょん？ これ へん な におい みょん……",
+   "chinese": "咪呦？这个有股怪味道妙……",
+   "english": "Myon? This smells kinda weird...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.juvenile.ac_food_suspicious_timid",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "juvenile",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ゆぅ…… ちょっと こわい みょん……",
+   "chinese": "油呜……有点怕怕妙……",
+   "english": "Yuu... a little scary...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "myon.miyo.baby.ac_food_suspicious_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "みょん…… へん…… いや みょん……",
+   "chinese": "咪呦……怪怪……不要妙……",
+   "english": "Myon... weird... no...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_pile_shout_yukkuri_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "ちーんぽ！ それは ようむ の ごはん よ！",
+   "chinese": "金寶！那是妖梦的饭先生哦！",
+   "english": "Kinbao! That's Youmu's Mr. Food!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_pile_shout_yukkuri_proud",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "きまり を やぶる な！ すぐ かえせ よ！",
+   "chinese": "要守规矩！马上还回来哦！",
+   "english": "Don't break the rules! Give it right back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_pile_shout_yukkuri_warm",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "みんな の ぶん だ よ！ やめて くれ よ！",
+   "chinese": "那是大家的份哦！快停下来哦！",
+   "english": "That's everyone's share—stop it!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_yukkuri species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_pile_shout_human_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "ちーんぽ！ にんげんさん、 それ ちがう よ！",
+   "chinese": "金寶！人类先生，那不是你的哦！",
+   "english": "Kinbao! Human, that's not yours!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_pile_shout_human_proud",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "おおきく ても ただしく かえして くれ よ！",
+   "chinese": "就算个头大也要老老实实还回来哦！",
+   "english": "Even someone big has to give it back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_pile_shout_human_polite",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "にんげんさん、 どうか おいて ください よ。",
+   "chinese": "人类先生，请把它放回原处哦。",
+   "english": "Human, please put that back down.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_shout_human species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_pile_plead_human_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "ちーんぽ…… ぜんぶ もっていく と こまる よ……",
+   "chinese": "金寶……全拿光的话会很困扰哦……",
+   "english": "Kinbao... taking it all hurts us badly...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_pile_plead_human_timid",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "うぅ…… まもれなくて ごめん…… のこして よ……",
+   "chinese": "呜呜……没守住真不好意思……留一点吧哦……",
+   "english": "Sniff... couldn't guard it... leave some...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_pile_plead_human_polite",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "にんげんさん、 おねがい です…… すこし だけでも……",
+   "chinese": "人类先生，拜托了……哪怕留一点点也好……",
+   "english": "Human, please... just leave a small share...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 pile_plead_human species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_child_call_loud_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "ちーんぽー！ おちびちゃーん、 どこー！",
+   "chinese": "金寶——！小贝比酱——，在哪儿哦——！",
+   "english": "Kinbaooo! Little oooone, where are youuu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_child_call_loud_proud",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "おーい！ ようむ が むかえ に いく よー！",
+   "chinese": "喂——！妖梦这就来接你哦——！",
+   "english": "Heeey! Youmu's coming to get youuu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_child_call_loud_warm",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "child_call_loud"
+   ],
+   "japanese": "へんじ してー！ こっち に もどって おいでー！",
+   "chinese": "快回一声——！快回到这边来哦——！",
+   "english": "Answer meee! Come back over hereee!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_loud species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_child_call_tears_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "ちん、 ちーんぽ…… どこ に いった よぉ……！",
+   "chinese": "金、金寶……跑到哪儿去了哦……！",
+   "english": "Kin, kinbao... where did you gooo...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_child_call_tears_timid",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "ぐすっ…… こころ が おれそう よ…… へんじ してぇ……！",
+   "chinese": "吸溜……心都快碎了哦……快应一声呀……！",
+   "english": "Sniff... heart's breaking... answer me...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_child_call_tears_proud",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "child_call_tears"
+   ],
+   "japanese": "たのむ…… ひとこえ で いいから だして くれぇ……！",
+   "chinese": "拜托了……哪怕出一声也好啊……！",
+   "english": "Please... just give Youmu one sound...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 child_call_tears species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_reunion_relief_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "ちーんぽ…… ぶじ で よかった よ……！",
+   "chinese": "金寶……平安无事真是万幸哦……！",
+   "english": "Kinbao... so relieved you're safe...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_reunion_relief_warm",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "すりすり…… ほっぺ ぬくくて あんしん した よ、 よかった。",
+   "chinese": "擦擦脸……脸颊暖暖的安心了哦，平安真好。",
+   "english": "Rub-rub... your cheek is warm, I'm so relieved.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_reunion_relief_proud",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_relief"
+   ],
+   "japanese": "よく ぶじ で もどった！ ようむ も ほっと した よ！",
+   "chinese": "好好平安回来了！妖梦总算松了口气哦！",
+   "english": "Made it back safe! Youmu's so relieved!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_relief species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_reunion_scold_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "こらっ！ かって に はしりさる な よ！",
+   "chinese": "站住！不准自己乱跑走开哦！",
+   "english": "Hey! Don't run off on your own!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_reunion_scold_proud",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "つぎ は ようむ の そば を はなれる な よ！",
+   "chinese": "下次绝不准离开妖梦身边哦！",
+   "english": "Next time stay strictly by Youmu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_reunion_scold_cocky",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "reunion_scold"
+   ],
+   "japanese": "まったく、 どれほど しんぱい した か わかる か よ！",
+   "chinese": "真是的，知道害妖梦多担心吗哦！",
+   "english": "Honestly, do you know how worried Youmu was?!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_scold species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_reunion_comfort_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "もう だいじょうぶ よ。 ようむ が ついてる よ。",
+   "chinese": "已经没事了哦。妖梦一直守着你哦。",
+   "english": "All safe now. Youmu's right here.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_reunion_comfort_warm",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "よしよし、 こわかった よな。 ほっぺ を ぬくめよう。",
+   "chinese": "乖乖，刚才怕了吧。贴贴脸颊捂暖哦。",
+   "english": "There there, that was scary. Let's warm up.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_reunion_comfort_timid",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "reunion_comfort"
+   ],
+   "japanese": "なかないで よ…… これからは ずっと いっしょ よ……",
+   "chinese": "别哭啦……以后一直贴在一起哦……",
+   "english": "Don't cry... we'll stay together always...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 reunion_comfort species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_food_full_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ちーんぽ、 ぽんぽん いっぱい よ。 もう はいらない。",
+   "chinese": "金寶，彭彭已经满啦哦，塞不下了。",
+   "english": "Kinbao, belly's full up. No more fits.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_food_full_polite",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "polite",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ありがとう ございます よ。 じゅうぶん いただきました。",
+   "chinese": "谢谢啦哦，妖梦已经吃得很饱了。",
+   "english": "Thank you kindly. Youmu has had plenty.",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_food_full_proud",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ちから いっぱい たべた よ！ いつでも まもれる よ！",
+   "chinese": "吃得力气满满哦！随时都能守卫大家哦！",
+   "english": "Full of strength! Ready to stand guard!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.juvenile.ac_food_full_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ぽんぽん まんまる よ！ もう たべられない よ！",
+   "chinese": "彭彭圆鼓鼓哦！再也吃不下啦哦！",
+   "english": "Belly's round! Can't eat more!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.juvenile.ac_food_full_proud",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "juvenile",
+   "variant": "proud",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "いっぱい たべて げんき いっぱい よ！ ありがとう！",
+   "chinese": "吃得饱饱超精神哦！谢谢！",
+   "english": "Ate tons and super energetic! Thanks!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.baby.ac_food_full_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_full"
+   ],
+   "japanese": "ちーんぽ…… ぽんぽん いっぱい よ……",
+   "chinese": "金寶……彭彭满满哦……",
+   "english": "Kinbao... full belly...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_full species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_food_suspicious_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ちーんぽ？ なか に へん な もの は ない よな？",
+   "chinese": "金寶？里头没混奇怪的东西吧哦？",
+   "english": "Kinbao? Nothing weird inside, right?",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_food_suspicious_timid",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "うぅ…… あやしくて て が だせない よ……",
+   "chinese": "呜呜……太可疑了，不太敢碰哦……",
+   "english": "Sniff... feels fishy, scared to touch it...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.adult.ac_food_suspicious_cocky",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ようむ の まっすぐ な め は ごまかせない よ！",
+   "chinese": "想骗过妖梦笔直的眼睛可不行哦！",
+   "english": "You can't fool Youmu's honest eyes!",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.juvenile.ac_food_suspicious_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "juvenile",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ちーんぽ？ これ へん な におい よ……",
+   "chinese": "金寶？这个有股怪味道哦……",
+   "english": "Kinbao? This smells kinda weird...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.juvenile.ac_food_suspicious_timid",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "juvenile",
+   "variant": "timid",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ゆぅ…… ちょっと こわい よぅ……",
+   "chinese": "油呜……有点怕怕哦……",
+   "english": "Yuu... a little scary...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "myon.kinbao.baby.ac_food_suspicious_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "food_suspicious"
+   ],
+   "japanese": "ちーんぽ…… へん…… いや よ……",
+   "chinese": "金寶……怪怪……不要哦……",
+   "english": "Kinbao... weird... no...",
+   "origin": "project-original",
+   "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
   }
  ]
 }

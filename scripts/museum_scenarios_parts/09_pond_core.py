@@ -934,6 +934,9 @@ pond('worn_hat_boat', '戴着的帽子摘下当船自救', '戴着的帽子摘�
                                    r'\[action\][^\n]* start id=paddle\b[^\n]*tool=braid\b'],
                 forbid=_WATER_SMOKE_FORBID + [r'\[aquatic\][^\n]* rescue start\b', r'\[intent\][^\n]* start id=rescue\b']))
 
+# The person who holds food out in the smoke run (the scenario's tool operator).
+_CARGO_GIVER = '2d4c7192-2a6d-4da4-9f94-c82721b9de87'
+
 pond('cargo', '帽里存粮取食，空帽打下', '帽里存粮取食，空帽打下',
      '近岸的饱腹船主帽里已有八份苹果，用手中食物右击它应提示已满，手中不扣、帽子不晃。另一只饿船主有三份苹果，会原地低头取粮吃，数量下降时帽底贴图缩小。手持食物右击放一份、潜行最多八份，只扣实际收下的数量；不同食物合计最多八份。贴图贴在帽底、少量靠船头，食物不占位也不增重。空手摇到翻覆后，余粮按种类散成水上物品，可捡起核对数量。另一顶没有乘员的空帽装着八份苹果，用左键连打：每打一下晃一下，三秒内第三下直接变成一顶可拾取的帽子、八份粮全掉出',
      '约 1 分钟',
@@ -951,8 +954,19 @@ pond('cargo', '帽里存粮取食，空帽打下', '帽里存粮取食，空帽�
      reads=[('读饿船主储粮', f'yukkuri status {sel("a")} raw'), ('读满粮船主', f'yukkuri status {sel("full")} raw'),
             ('读帽子存档', f'data get entity {_HAT}')],
      smoke=dict(ticks=1200, commands=[(tick, f'execute as {sel("full")} on vehicle run yukkuri scenario shake @s') for tick in range(600, 700)]
-                + [(tick, 'yukkuri scenario hit @e[tag=empty_hull,limit=1]') for tick in (70, 80, 90)],
-                expect=[r'\[hat\][^\n]* stores put by=scenario [^\n]*accepted=3[^\n]*total=0 -> 3 tier=2',
+                + [(tick, 'yukkuri scenario hit @e[tag=empty_hull,limit=1]') for tick in (70, 80, 90)]
+                + [(20, 'yukkuri scenario tool_operator enter'),
+                   (21, f'item replace entity {_CARGO_GIVER} weapon.mainhand with minecraft:apple 16')]
+                + [command for tick, name, target in (
+                    (40, 'a', sel('a')), (52, 'a', sel('a')), (100, 'full', sel('full')), (230, 'full', sel('full')), (360, 'full', sel('full')),
+                    (480, 'full', '@e[type=mcyukkuri:placed_hat,sort=nearest,limit=1]'), (900, 'a', '@e[type=mcyukkuri:placed_hat,sort=nearest,limit=1]'))
+                    for command in ((tick, f'execute at {sel(name)} positioned ~ ~.4 ~1.6 run yukkuri scenario tool_operator move'),
+                                    (tick + 1, f'execute at {sel(name)} run yukkuri scenario shop_stock_click {target}'))]
+                + [(1150, 'yukkuri scenario tool_operator leave')],
+                expect=[r'\[interaction\][^\n]* food offered; [^\n]*meal_started=true ',
+                        r'\[interaction\][^\n]* food answer=MUFFLED shown=true ',
+                        r'\[interaction\][^\n]* food answer=(?:FULL|GREEDY|PROUD|SUSPICIOUS) shown=true ',
+                        r'\[speech\][^\n]* line event=hat_food_full ', r'\[speech\][^\n]* line event=hat_food_stored ',r'\[hat\][^\n]* stores put by=scenario [^\n]*accepted=3[^\n]*total=0 -> 3 tier=2',
                         r'\[hat\][^\n]* stores put by=scenario [^\n]*accepted=8[^\n]*total=0 -> 8 tier=3',
                         r'\[hat\][^\n]* stores taken [^\n]*use=eat [^\n]*total=3 -> 2 tier=1',
                         r'\[hat\][^\n]* stores spilled [^\n]*cause=shake [^\n]*kinds=\{minecraft:apple=8\} -> \{\} total=8 -> 0',

@@ -455,6 +455,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (face.isEmpty()) face = keepsake().activityFace();
         if (face.isEmpty()) face = offering.activityFace();
         if (face.isEmpty()) face = cannibalism.activityFace();
+        if (face.isEmpty()) face = woundComfort.activityFace();
+        if (face.isEmpty()) face = family.activityFace();
+        if (face.isEmpty()) face = homeTerritory().activityFace();
         if (face.isEmpty() && component(YukkuriComponents.MOUTH).isStashedFull())
             face = StateOverrides.face(isPanicking() || status().reactions().threat().responding() ? "mouth.full_worried" : "mouth.full");
         if (face.isEmpty()) face = life.urgeFace();
@@ -1431,6 +1434,16 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return FaceRules.afterOnset(face, level().getGameTime() - started);
     }
 
+    /**
+     * Something takes this body's whole heart right now: a flight, a stand for its food or home, the search for its missing young, a reunion
+     * or a comforting, a grief, rage or terror at work. Everyday lines and manners ({@link NativeDialogue#everyday}) wait until it is over.
+     */
+    public boolean strongMoment() {
+        var feeling = mind.feeling();
+        return isPanicking() || fleeing() || body.dying() || woundComfort.active() || family.searchingChild() || family.regained() != null
+                || homeTerritory().active() || feeling.kind() != null && feeling.kind() != EmotionCourse.Kind.JOY && !feeling.fading();
+    }
+
     /** A face the body's real state declares over an ambient flourish: what it is doing right now, or the water it is in. */
     private boolean strongFace() { return !activityFace().isEmpty() || waterDistress().active(); }
 
@@ -2074,6 +2087,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         // A body frozen stiff says nothing, whatever layer asks (its last words come before the freeze).
         // A broken body is also mute while its limbs are locked (MindLife#muted), congenital babble included.
         if (!isAlive() || coldStiff() || mind.muted()) return lost(asked, rank(asked), "muted");
+        // Small talk and lane manners do not break into a moment that takes the whole heart.
+        if (NativeDialogue.everyday(asked.event()) && strongMoment()) return lost(asked, rank(asked), "strong_moment");
         long now = level().getGameTime();
         boolean babbles = subspecies.congenital() != SubspeciesLife.Congenital.NORMAL;
         // A newborn's first words: its kind's childish hello when it has one, else its newborn line (FamilyLife.firstWords).

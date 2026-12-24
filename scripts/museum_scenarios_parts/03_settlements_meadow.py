@@ -748,8 +748,9 @@ add('quarrel_makeup', 'meadow', '抢食吵架后，温和的走去和好；敌�
 # Two walled pens, each with one food pile that its keeper built (the pile's Keeper is the yukkuri written in its block data).
 # West: a bold keeper (boldness 100, enough nerve to bump a person) and a stranger walker. The smoke operator (a real player body) stands beside the pile and the
 # walker is put beside it again and again for 600 ticks: nobody has taken anything, so the keeper does nothing at all. Then the
-# operator sneaks and takes a portion with an empty hand (the real sneak-right-click path): the keeper sees it, turns, warns, puffs
-# and bumps the person. East: the same take at a pile whose keeper is timid (boldness 10): it backs away from the thief.
+# operator sneaks and takes a portion with an empty hand (the real sneak-right-click path): the keeper starts, turns, shouts, comes
+# nearer, puffs, stamps, bumps the person, and once the person has gone scolds after it and looks its pile over. East: the same take at
+# a pile whose keeper is timid (boldness 10): it wavers, pleads, gives ground when the person comes close, and mourns the food at last.
 _PILE_OPERATOR = '2d4c7192-2a6d-4da4-9f94-c82721b9de87'
 _PILE = {name: uid('pile_guard', name) for name in ('bold', 'timid', 'walker')}
 _PILE_TXT = {name: _uuid_text('pile_guard', name) for name in _PILE}
@@ -760,12 +761,12 @@ def _pile_cell(dx, keeper):
     return block(dx, 0, 0, f'mcyukkuri:forage_pile{{Keeper:{uuid_nbt(_PILE[keeper])},Items:[{items}]}}')
 
 
-_PILE_MOVE_ROW = re.compile(r'\[move\] \S+ #\d+ uuid=(?P<uuid>[0-9a-f-]{36}) t=(?P<t>\d+) dim=\S+ pos=(?P<x>-?\d+), -?\d+, (?P<z>-?\d+)')
+_PILE_BEATS = dict(bold=('START', 'TURN', 'SHOUT', 'PUFF', 'PRESS', 'SCOLD', 'LOOK', 'OVER'),
+                   timid=('START', 'TURN', 'WAVER', 'PLEAD', 'GIVE_WAY', 'RETURN', 'LOOK', 'OVER'))
 
 
 def _pile_guard_verify(log):
-    """Nothing happens while only walking past and standing beside the piles; after the take the bold keeper warns and the timid
-    one backs away (its yield is logged the moment it notices the taking, and it then really moves inside its long pen)."""
+    """Nothing happens while only walking past and standing beside the piles; after the take each keeper goes through its own stand."""
     take = log.find('MCYPILE_TAKE_WEST')
     if take < 0:
         return 'missing the take marker'
@@ -778,19 +779,18 @@ def _pile_guard_verify(log):
     tail = log[east:]
     if re.search(rf'\[home-claim\][^\n]* uuid={_PILE_TXT["bold"]} [^\n]*territory offended [^\n]*pile=true', tail):
         return 'the bold keeper answered the theft at the other keeper\'s pile'
-    rows = [m for m in _PILE_MOVE_ROW.finditer(tail) if m['uuid'] == _PILE_TXT['timid']]
-    if not rows:
-        return 'the timid keeper logged no position after the east take'
-    start = (int(rows[0]['x']), int(rows[0]['z']))
-    if not any(abs(int(m['x']) - start[0]) + abs(int(m['z']) - start[1]) >= 2 for m in rows):
-        return 'the timid keeper never moved away from the thief after the east take'
+    for name, wanted in _PILE_BEATS.items():
+        shown = re.findall(rf'\[home-claim\][^\n]* uuid={_PILE_TXT[name]} [^\n]*pile stand beat=(\w+) ', log)
+        rest = iter(shown)
+        if missing := next((beat for beat in wanted if beat not in rest), None):
+            return f'the {name} keeper never came to {missing} in order: {" ".join(shown)}'
     return None
 
 
-add('pile_guard', 'meadow', '粮堆的主人只在有人取走粮时护堆，走近站旁不管；胆小的退开', '守护自己的粮堆',
-    '两个围栏圈里各有一堆草粮，堆主是各自圈里的灵梦：右圈的胆大，左圈的胆小；右圈还有一只不相干的路过者。没人取粮时堆主什么也不做。潜行、空手右键取走右圈的一份：胆大的堆主看见了，转头盯着、鼓脸警告、噗咕，再轻撞你一下，'
-    '对你的好感下降。再去左圈同样取一份：胆小的堆主后退躲开，不走向粮堆，也不鼓脸警告。取走的一份真的到了你的背包里。',
-    '取走后几秒内反应', [
+add('pile_guard', 'meadow', '粮堆被人取走一份：胆大的喝止赶人，胆小的求情，人走后各自回去看粮堆', '守护自己的粮堆',
+    '两个围栏圈里各有一堆草粮，堆主是各自圈里的灵梦：右圈的胆大，左圈的胆小；右圈还有一只不相干的路过者。没人取粮时堆主什么也不做。潜行、空手右键取走右圈的一份：胆大的堆主先一愣，转过来喝止你，一段一段逼近，噗咕、跺脚，你还不走就轻撞你一下；'
+    '你走开后它冲着你的背影数落，再回去清点粮堆。它对你的好感下降。再去左圈同样取一份：胆小的堆主一愣，发着抖看看粮堆又看看你，仰头求你留一点；你靠近它就一步步往后让，脸仍朝着你；你走远后它才回到粮堆前难过。取走的一份真的到了你的背包里。',
+    '取走后立刻有反应，整段约 20 秒', [
         box(-10, 0, -4, -2, 0, 4, 'minecraft:oak_fence'), box(-9, 0, -3, -3, 0, 3, 'minecraft:air'),
         # Leave room to retreat north while keeping the far corners within earshot of the visitor on the south side.
         box(2, 0, -9, 10, 0, 4, 'minecraft:oak_fence'), box(3, 0, -8, 9, 0, 3, 'minecraft:air'),
@@ -804,7 +804,7 @@ add('pile_guard', 'meadow', '粮堆的主人只在有人取走粮时护堆，走
     reads=[('读西边粮堆', 'data get block ~-6 ~ ~0'), ('读东边粮堆', 'data get block ~6 ~ ~0'),
            ('读西边堆主', f'yukkuri status {sel("bold")} raw'), ('读东边堆主', f'yukkuri status {sel("timid")} raw')],
     note='待验证：新场景，尚未在游戏里实测。空手潜行右键粮堆，或直接拆有粮的堆，同样算取粮。',
-    smoke=dict(ticks=1500, verify=_pile_guard_verify,
+    smoke=dict(ticks=1800, verify=_pile_guard_verify,
                commands=[
                    (45, 'execute positioned ~-6 ~ ~2 run yukkuri scenario tool_operator enter'),
                    (60, f'tp {sel("walker")} ~-7 ~ ~1'), (260, f'tp {sel("walker")} ~-7 ~ ~1'), (460, f'tp {sel("walker")} ~-5 ~ ~1'),
@@ -815,14 +815,14 @@ add('pile_guard', 'meadow', '粮堆的主人只在有人取走粮时护堆，走
                    (999, 'yukkuri scenario tool_operator drop'),
                    (1000, 'execute positioned ~6 ~ ~2 run yukkuri scenario tool_operator move'),
                    (1001, 'yukkuri scenario shop_block_click ~6 ~ ~0'),
-                   (1300, 'yukkuri scenario tool_operator leave'),
+                   (1200, f'execute at {sel("timid")} positioned ~ ~ ~1.6 run yukkuri scenario tool_operator move'),
+                   (1350, 'yukkuri scenario tool_operator leave'),
                ],
                expect=[rf'\[home-claim\][^\n]* uuid={_PILE_TXT["bold"]} [^\n]*territory offended target={_PILE_OPERATOR} [^\n]*pile=true',
-                       rf'\[home-claim\][^\n]* uuid={_PILE_TXT["bold"]} [^\n]*territory warn target={_PILE_OPERATOR} ',
-                       rf'\[home-claim\][^\n]* uuid={_PILE_TXT["bold"]} [^\n]*territory puff target={_PILE_OPERATOR} ',
+                       rf'\[speech\][^\n]* uuid={_PILE_TXT["bold"]} [^\n]*line event=pile_shout_human ',
                        rf'\[home-claim\][^\n]* uuid={_PILE_TXT["timid"]} [^\n]*territory offended target={_PILE_OPERATOR} [^\n]*pile=true',
-                       rf'\[home-claim\][^\n]* uuid={_PILE_TXT["timid"]} [^\n]*territory yield target={_PILE_OPERATOR} '],
-               forbid=[rf'\[home-claim\][^\n]* uuid={_PILE_TXT["timid"]} [^\n]*territory (?:warn|puff|chase) ',
+                       rf'\[speech\][^\n]* uuid={_PILE_TXT["timid"]} [^\n]*line event=pile_plead_human '],
+               forbid=[rf'\[home-claim\][^\n]* uuid={_PILE_TXT["timid"]} [^\n]*pile stand (?:beat=(?:SHOUT|PUFF|PRESS|DRIVE_OUT)|pressed) ',
                        rf'\[home-claim\][^\n]* uuid={_PILE_TXT["walker"]} [^\n]*territory ']))
 
 # Two piles on the street, far enough apart that nobody at one sees the other's food. The starving stray (nutrition 5, below the

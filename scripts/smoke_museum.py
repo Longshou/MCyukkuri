@@ -44,6 +44,7 @@ from zipfile import ZipFile
 
 sys.dont_write_bytecode = True
 import headless_server as server
+import scene_script
 import smoke_fate as fate
 import smoke_slots as slots
 import smoke_checks
@@ -433,7 +434,7 @@ def beats(smoke, window, released, view):
     return found
 
 
-def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=False):
+def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=False, script=False):
     """Run one scene on the server and return a future of its result: the checks of the finished window read only the copied
     log, so they run on ``pool`` (one worker, so output stays in scene order) while the next scene's setup uses the server."""
     server.run_cmd(st, 'schedule clear mcylab:observe/loop')
@@ -504,12 +505,14 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
 
     def finish():
         legacy = []
-        trace = []
+        trace, whole = [], []
         nonempty = False
         with log.open('w', encoding='utf-8') as output:
             for line in server.log_lines(st, offset, end_offset):
                 nonempty |= bool(line.strip())
                 output.write(line)
+                if script:
+                    whole.append(line)
                 if '[trace]' not in line:
                     legacy.append(line)
                 elif scene.smoke.get('verify_trace'):
@@ -532,6 +535,8 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
                      if not (as_played and f'actor={VISITOR_UUID}' in problem[1])]
         checks = {item['check']: item['verdict'] for report in reports if report.get('scene') == scene.id
                   for item in report['summary']}
+        for row in scene_script.table(whole):
+            print(f'SCRIPT {scene.id}: {row}', flush=True)
         came = beats(scene.smoke, window, released, view) if as_played else []
         for at, where, expectation in came:
             print(f'BEAT {scene.id}: {"never" if at is None else f"{at:.1f} s"} {f"({where}) " if where else ""}{expectation}', flush=True)
@@ -896,7 +901,7 @@ def session(source, compile_tree, builder, scenes, args, label, stop=None, rerun
                 return [check_layout(st, builder, scene) for scene in scenes]
             with ThreadPoolExecutor(max_workers=1) as pool:
                 results = run_scenes(scenes, args.seed, rerun, stop,
-                                     lambda scene, index, seed: run_scene(st, scene, builder, index, seed, pool, args.jfr, args.as_played))
+                                     lambda scene, index, seed: run_scene(st, scene, builder, index, seed, pool, args.jfr, args.as_played, args.script))
             return results
         finally:
             server.stop(st)
@@ -1089,6 +1094,8 @@ def main():
     parser.add_argument('--layout', action='store_true', help='Check the generated world of every scene (default: all scenes) instead of the smoke expectations')
     parser.add_argument('--as-played', action='store_true',
                         help="Start each scene as the menu does, with a visitor at its view point and without the smoke's own commands")
+    parser.add_argument('--script', action='store_true',
+                        help='Print each scene as a script: when, who, face, clip, turn, distance, words (scene_script.py)')
     parser.add_argument('--jfr', action='store_true', help='Record a JFR profile per scene (adds ~2-3 s per scene; reports server hot methods)')
     parser.add_argument('--repeat', type=int, help='Run every scene N times in one server session without automatic reruns')
     parser.add_argument('--baseline', action='store_true',

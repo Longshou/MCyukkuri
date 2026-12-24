@@ -874,6 +874,8 @@ public final class YukkuriLife {
     /** Recognition by accessory, or past a missing one by intellect alone (headwear.Recognition; kin are no exception). */
     public boolean canRecognize(YukkuriEntity target) { return Recognition.recognizes(entity, target); }
     public boolean needsFood(){ return meal.needsFood(); }
+    /** Its belly is full for {@code food}: a treat still goes in where a meal does not. */
+    public boolean fed(ItemStack food) { return nutrition > (Sweets.is(food) ? Sweets.FULL : LifeMeal.FULL); }
     private boolean edible(ItemStack food){ return meal.edible(food); }
     public boolean seeksFood(ItemStack food) { return meal.seeksFood(food); }
     boolean seeksFood(ItemStack food, UUID giver) { return meal.seeksFood(food, giver); }

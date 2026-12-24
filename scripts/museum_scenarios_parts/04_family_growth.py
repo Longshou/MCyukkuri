@@ -397,7 +397,7 @@ def _family_pane_verify(log):
 
 
 add('family_search', 'family', '走散亲子：绕墙重逢', '走散亲子：绕墙重逢',
-    '左边的亲油找不到孩子了：孩子就在石墙右边的夹道里，隔着墙互相看不见。亲油一路呼唤，朝最后看见它的地方找，绕过墙头看见孩子，走近重逢。',
+    '左边的亲油找不到孩子了：孩子就在石墙右边的夹道里，隔着墙互相看不见。亲油朝最后看见它的地方找，喊一声停下来听，越找越急；绕过墙头望见孩子，两边都跑过去抱在一起。',
     '约 10 秒开始呼唤，半分钟左右重逢', [
         yk('reimu', -15, -4, 'search_parent', uuid=_fs['parent'], label='寻子亲油·友善95', friendliness=95, lead=True,
            extra=_fs_sighting, **pair_ready()),

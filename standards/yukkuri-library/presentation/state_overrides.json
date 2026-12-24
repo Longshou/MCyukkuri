@@ -83,6 +83,16 @@
     "kin_nestle_right": "closed_smile"
   },
   "activities": {
+    "search.walk": {"rows": [{"when": {"band": "loud"}, "face": "anxious_wait"}, {"when": {"band": "tearful"}, "face": "side_teary"}, {"face": "concerned"}]},
+    "search.call": {"rows": [{"when": {"band": "loud"}, "face": "confused"}, {"when": {"band": "tearful"}, "face": "open_cry"}, {"face": "confused_small"}]},
+    "search.listen": {"rows": [{"when": {"band": "loud"}, "face": "anxious_wait"}, {"when": {"band": "tearful"}, "face": "teary"}, {"face": "concerned"}]},
+    "search.droop": {"rows": [{"face": "side_teary"}]},
+    "search.found": {"rows": [{"when": {"band": "tearful"}, "face": "teary_smile"}, {"face": "open_smile"}]},
+    "reunion.run": {"rows": [{"face": "open_cry"}]},
+    "reunion.scold": {"rows": [{"face": "teary_frown"}]},
+    "pile.listen": {"rows": [{"face": "curious"}]},
+    "pile.guard": {"rows": [{"when": {"band": "bold"}, "face": "angry"}, {"face": "afraid"}]},
+    "pile.return": {"rows": [{"when": {"band": "bold"}, "face": "annoyed"}, {"face": "concerned"}]},
     "hunt.tease": {"forms": "predator", "rows": [{"face": "open_smile"}]},
     "hunt.bite": {"forms": "predator", "rows": [{"face": "biting"}]},
     "hunt.feed": {"forms": "predator", "rows": [{"when": {"band": "fed"}, "face": "satisfied"}, {"face": "open_drool"}]},

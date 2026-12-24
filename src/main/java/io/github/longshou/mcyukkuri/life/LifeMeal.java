@@ -352,7 +352,7 @@ final class LifeMeal {
             }
         }
         if (!startMeal(food, giver, false, offered)) {
-            Performances.play(o.entity(), "anger.meal_refuse", Facts.of("refuse"));
+            Performances.play(o.entity(), "neutral.food_muffled", Facts.of("food_later"));
             return false;
         }
         if (offered != Verdict.REFUSE && Sweets.is(food)) {

@@ -43,6 +43,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * (the shared {@link io.github.longshou.mcyukkuri.social.WoundComfort} session), then both carry a fright home and huddle pressed
  * together at the nest a while ({@link io.github.longshou.mcyukkuri.mind.EmotionCourse#aftershock}). A gentle lift instead: a trusting
  * parent smiles at it, a fearful one watches tense. Walking uses the ordinary approach; the shove is the motor's {@link RamPerson}.
+ * A parent that has its lost young back takes the same walk home with it ({@link #takeHome}), with nobody to fear and no huddle to sit out.
  */
 public final class KinWitness extends DriveGoal implements MotorOwner {
     /** What a person does to a young, as its parent learns of it. */
@@ -383,6 +384,14 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         } else home(refused);
     }
 
+    /** The two have found each other again and pressed together (WoundComfort): the parent goes home now, its young at its side. */
+    public void takeHome(YukkuriEntity young) {
+        if (active()) return;
+        kin = young;
+        actor = null;
+        home("reunited");
+    }
+
     /** After the lick (or without one) mother and young go home together; the young trails its mother. */
     private void home(String after) {
         stopMoving();
@@ -411,13 +420,18 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         long now = body.level().getGameTime();
         if (homeFrom == 0) {
             homeFrom = now;
-            if (leader) shaken();
+            if (leader && actor != null) shaken();
         }
         if (!settled) {
             boolean there = leader ? walkHome(now) : besideLeader(now);
             if (!there) return;
             settled = true;
             nextWords = now + huddleGap(now);
+            if (actor == null) {
+                GameplayLog.event(body, "kin", "home together body={} kin={} leader={} after={}", body.getId(), kin.getUUID(), leader, now - homeFrom);
+                until = now;
+                return;
+            }
             if (leader) {
                 int hold = Mth.clamp(body.mind().feeling().untilEased(), HUDDLE_MIN, HUDDLE_MAX);
                 until = now + hold;

@@ -20,6 +20,14 @@ public final class KinReunion {
                 && (!expeditionActive || expeditionSeparated);
     }
 
+    /**
+     * Whether a parent that has its young back scolds it for the fright (else it comforts it): the brusque, the bold and the impulsive do,
+     * while a young that shakes with terror is comforted by nearly any.
+     */
+    public static boolean scolds(int friendliness, int boldness, int selfControl, float youngUnease) {
+        return .4 * (100 - friendliness) + .35 * boldness + .25 * (100 - selfControl) - .3 * Math.max(0, youngUnease - 50) > 48;
+    }
+
     /** A body greets a returning kin with joy.kin_return unless grieving, or a dependent child that was lost on the previous tick of its own state (its lost->found tick plays joy.family_reunion instead). */
     public static boolean greetsReturn(boolean grieving, boolean adult, boolean subadult, boolean selfLostLastTick) {
         return !grieving && (adult || subadult || !selfLostLastTick);

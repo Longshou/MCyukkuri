@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -189,6 +190,10 @@ public final class FamilyLife {
     private Vec3 searchAt;
     private UUID searchChild;
     private Vec3 reunionAt;
+    /** The last steps between two who were lost to each other are run; she waits so long (ticks) for a young that comes running into her side. */
+    private static final double RUN = 1.3;
+    private static final int RUN_IN_WAIT = 60;
+    private int reunionWait;
     /** The stand she walks to for a last sighting her own body cannot occupy (a child at a nest's rim), and the sighting it serves. */
     private Vec3 sightStand, sightStandFor;
     private final HomeWatch watch = new HomeWatch(this);
@@ -649,6 +654,47 @@ public final class FamilyLife {
         return stray!=null&&headcount().assess(stray.child()).sight()==Sight.Line.CLEAR&&!call.hearsColdCry(stray.child());
     }
     boolean searchingFor(UUID id) { return searchingChild() && searchChild.equals(id); }
+    /** The two are on their way to each other: a searching parent and its missing young, or the young that runs to it. */
+    public boolean comingTogether(YukkuriEntity other) {
+        return searchingFor(other.getUUID()) || other.family().searchingFor(entity.getUUID())
+                || entity.woundComfort().helping(other) || other.woundComfort().helping(entity);
+    }
+    /** How near (blocks) a lost young runs into its parent's side by itself. */
+    private static final double RUNS_IN = 6;
+    /**
+     * The caregiver this young had lost, or that it just heard searching for it, seen a few steps off: it runs to her and presses close
+     * ({@code WoundComfort}). Null when there is none; read-only.
+     */
+    public YukkuriEntity regained() {
+        if (adult()) return null;
+        for (var id : caregiverIds()) {
+            if (id == null || !call.calledFor(id) && !separation.justFound()) continue;
+            if (level().getEntity(id) instanceof YukkuriEntity parent && parent.isAlive() && entity.distanceToSqr(parent) <= RUNS_IN * RUNS_IN
+                    && expectsCare(id) && entity.life().canRecognize(parent) && Senses.sees(entity, parent)) return parent;
+        }
+        return null;
+    }
+    /** This young has its caregiver back at its side: no call and no loss is open any more. */
+    public void embraced() { call.letPass(); separation.together(); }
+    /** It has answered that parent's last call aloud already. */
+    public boolean answeredCall(YukkuriEntity parent) { return call.answeredLast(parent.getUUID()); }
+    /** Lost, or shaken by being alone: it answers a call in tears. */
+    boolean forlorn() { return separation.selfLostLastTick() || entity.mind().unease() >= 55; }
+    /** A search wears its worry: the face follows how far that has gone ({@link SearchWorry}) and what she does just now ("" outside one). */
+    public String activityFace() {
+        if (carry.lifting() || glass.active()) return "";
+        if (searchingChild()) {
+            String band = call.worry().band;
+            if (call.running(searchChild)) return StateOverrides.activity("search.found", band);
+            var doing = call.activity();
+            return StateOverrides.activity(doing == null ? "search.walk" : switch (doing) {
+                case Behaviors.CALL_CHILD -> "search.call";
+                case Behaviors.CALL_UNANSWERED -> "search.droop";
+                default -> "search.listen";
+            }, band);
+        }
+        return "";
+    }
     /** Initial turn-and-look pause before walking for a child out of sight; the lost-child worry clock waits until she has looked around. */
     boolean checkingInitialSearch(UUID id) { return searchingFor(id) && taskTicks <= 80; }
     /** Current family work only: no search or willingness decision is performed for this readout. */
@@ -1994,7 +2040,9 @@ public final class FamilyLife {
             headcount().episode(child).apart = true;
         entity.duty().replace(Kind.SEARCH,1400,0,coldCry ? "child_cold" : "child_lost",Kind.WATCH,Kind.RULES);
         task=Task.SEARCH;searchChild=child;target=visibleChild(child);searchAt=separation.lastSeen(child);taskTicks=0;
-        Performances.play(entity, "sad.search_child", Facts.of("wait_family"));return true;
+        // The first look round; a search taken up again goes on where her worry had got to. The words are the call's (ChildCall).
+        if(!call.missed(child))Performances.play(entity, "sad.search_child", Facts.of(""));
+        return true;
     }
 
     private boolean startAbsence() {
@@ -2026,10 +2074,11 @@ public final class FamilyLife {
 
     private void answerParentCall(YukkuriEntity parent) {
         var at = call.answer(parent);
-        boolean beckon = call.answeringBeckon();
-        task = beckon ? Task.FOLLOW : Task.SEARCH;
-        target = beckon ? parent : null;
-        searchAt = beckon ? null : at;
+        // One it can see it goes to; a call from out of sight it follows to where it came from.
+        boolean direct = call.answeringBeckon() || Senses.sees(entity, parent);
+        task = direct ? Task.FOLLOW : Task.SEARCH;
+        target = direct ? parent : null;
+        searchAt = direct ? null : at;
         taskTicks = 0;
     }
 
@@ -2525,7 +2574,7 @@ public final class FamilyLife {
                 var other=target;  // the walk's test outlives this task: it must not read the field stop() clears
                 // Only avoid the body when walking to an offset gathering stand; other.position() itself lies inside its inflated box.
                 var avoid=gatherAt(other)!=null?other:null;
-                var result=route.tick("follow",entity,stand,followPace(other),()->followReached(other,stand),avoid);
+                var result=route.tick("follow",entity,stand,other.family().searchingFor(entity.getUUID())?RUN:followPace(other),()->followReached(other,stand),avoid);
                 if(result!=IntentRunner.Result.RUNNING)stop();
             }
             case STAY_HOME -> {
@@ -2647,11 +2696,27 @@ public final class FamilyLife {
         if(searchAt==null){endChildSearch(End.FAILED,"sighting_lost");return;}
         if(call.tickParent(searchChild,searchAt,visible))return;
         if(visible) {
-            if(sight==Sight.Line.CLEAR&&carry.pickupWanted(target)){
+            boolean clear=sight==Sight.Line.CLEAR,near=clear&&reached(target);
+            if(clear&&call.spots(target)){route.stop();return;}
+            if(clear&&carry.pickupWanted(target)){
+                // The words come before the grip: a mouth that holds the little one can say nothing.
+                if(near&&call.missed(searchChild))separation.reunited(target,FamilySeparation.Reunion.SIGHT);
+                if(near&&entity.hasReaction()){route.stop();SurfaceApproach.halt(entity);entity.getLookControl().setLookAt(target,30,30);return;}
                 if(carry.tickPickup(target,route)==ParentCarry.Step.FAILED)endChildSearch(End.FAILED,"pickup_failed");
                 return;
             }
-            if(sight==Sight.Line.CLEAR&&reached(target)){reuniteWithChild(FamilySeparation.Reunion.SIGHT);return;}
+            if(near){
+                // A young that runs to her presses into her side (WoundComfort); she stands and waits for its last steps.
+                if(call.missed(searchChild)&&target.woundComfort().runsTo(entity)&&++reunionWait<=RUN_IN_WAIT){
+                    route.stop();
+                    SurfaceApproach.halt(entity);
+                    face(SurfaceApproach.yaw(entity.position(),target.position()));
+                    entity.getLookControl().setLookAt(target,30,30);
+                    return;
+                }
+                reuniteWithChild(FamilySeparation.Reunion.SIGHT);
+                return;
+            }
             // The search is about the child: keep the face on it while walking to the stand and while standing blocked.
             entity.getLookControl().setLookAt(target,20,20);
             if(!supported())return;
@@ -2659,7 +2724,7 @@ public final class FamilyLife {
                 reunionAt=reunionStand(target);
             if(reunionAt==null){endChildSearch(End.FAILED,"no_reunion_stand");return;}
             var at=reunionAt;
-            if(route.tick("child_reunion",entity,at,1.1,()->SurfaceApproach.arrived(entity,at),target)==IntentRunner.Result.EXHAUSTED)
+            if(route.tick("child_reunion",entity,at,call.running(searchChild)?RUN:1.1,()->SurfaceApproach.arrived(entity,at),target)==IntentRunner.Result.EXHAUSTED)
                 endChildSearch(End.FAILED,"no_reunion_route");
             return;
         }
@@ -2747,7 +2812,7 @@ public final class FamilyLife {
                 "task stopped task={} target={} ticks={} carriedFood={}",
                 task,searchChild!=null?searchChild:target==null?null:target.getUUID(),taskTicks,feeding.carrying());
         courtship.reset();
-        reunionAt=null;sightStand=null;sightStandFor=null;
+        reunionAt=null;reunionWait=0;sightStand=null;sightStandFor=null;
         if(task==Task.FEED_CHILD)entity.careApproach().cancel();task=Task.NONE;target=null;searchAt=null;searchChild=null;taskTicks=0;feeding.reset();
         wait=Math.max(wait,40);
     }

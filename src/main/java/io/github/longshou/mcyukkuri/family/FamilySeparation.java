@@ -38,6 +38,11 @@ final class FamilySeparation {
     String describe(){return "lost="+lost+" children="+count.describe()+" limit="+searchLimit()+" absence="+absence.describe()+" emergencyFood="+emergencyForaging();}
     /** This dependant's own previous-tick lost state, read only by its own KinAbsence for the one reunion beat. */
     boolean selfLostLastTick(){return lost;}
+    /** The tick this dependant, lost, saw a caregiver again (long ago: never); for a while after it runs to her. */
+    private long regainedAt=Long.MIN_VALUE/2;
+    private static final int REGAINED=200;
+    boolean justFound(){return o.level().getGameTime()-regainedAt<=REGAINED;}
+    void together(){regainedAt=Long.MIN_VALUE/2;}
 
     /** Where it was seen last, while that is near enough to go and look there. */
     Vec3 lastSeen(UUID id) {
@@ -103,8 +108,10 @@ final class FamilySeparation {
     void reunited(YukkuriEntity child,Reunion via){
         var e=o.entity();
         if (!count.close(child.getUUID())) return;
+        // One she had called for is a relief in tears; a young that strayed and is back at her side is a glad look.
+        boolean missed=o.call().missed(child.getUUID());
         o.call().found(child.getUUID());
-        if(via!=Reunion.COMFORT_CONTACT)Performances.play(e, "joy.child_found", Facts.of("caregiver"));
+        if(via!=Reunion.COMFORT_CONTACT)Performances.play(e, "joy.child_found", Facts.of(missed?"reunion_relief":"").band(missed?"missed":"").to(child));
         BirthStaging.affection(e);
         GameplayLog.event(e,"family","child search reunited child={} distance={} via={}",child.getUUID(),
                 Math.round(e.distanceTo(child)*100)/100.0,via);
@@ -158,7 +165,8 @@ final class FamilySeparation {
                     else Performances.play(e, "sad.child_lost", facts);
                     BirthStaging.tears(e);
                 }else if(nearby&&!e.isPanicking()){
-                    Performances.play(e,"joy.family_reunion",Facts.of("caregiver"));
+                    regainedAt=o.level().getGameTime();
+                    Performances.play(e,"joy.family_reunion",Facts.of("child_sees_parent"));
                     BirthStaging.affection(e);
                 }
                 GameplayLog.event(e,"family","child separation lost={} unease={} boldness={} sameNest={} nearby={}",lost,e.mind().unease(),p.boldness(),sameNest,nearby);
@@ -193,7 +201,7 @@ final class FamilySeparation {
             episode.worry += 20;
             pressure(.12f, e.settlement().society().slave() ? MindLife.UNEASY : e.mind().breakpoint() - 10, "missing_child");
             if (episode.worry == 20) {
-                Performances.play(e, "sad.child_search_start", Facts.of("wait_family"));
+                Performances.play(e, "sad.child_search_start", Facts.of("child_call_ask"));
                 var known = count.memory().entry(id);
                 GameplayLog.event(e, "family", "child search clock started child={} limit={} age={} emptied={} seen={}", id, searchLimit(),
                         known.age(o.level().getGameTime()), count.memory().vacant(id), known.observation());

@@ -69,7 +69,7 @@ public final class Consumables {
             }
             if(!InteractionDispatch.requireHarmContact(player,entity,3,"dose"))return InteractionResult.FAIL;
             if(!entity.life().beginDose(stack.copyWithCount(1),player.getUUID(),!player.getAbilities().instabuild&&bottled(stack))){
-                Performances.play(entity, "anger.dose_refuse", Facts.of("refuse"));
+                Performances.play(entity, "disgust.dose_refuse", Facts.of("dose_refuse").to(player));
                 InteractionDispatch.refuse(player,entity,"dose","condition");
                 return InteractionResult.FAIL;
             }
