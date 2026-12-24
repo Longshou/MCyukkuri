@@ -1860,8 +1860,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** Runs the effect only when this cue is spoken, including after a deferred speech turn. */
     public void speakCueThen(String event, String style, Runnable effect) { speakCueThen(event, style, 0, effect); }
-    public void speakCueThen(String event, String style, int priorityFloor, Runnable effect) {
-        speakCueTo(event, style, priorityFloor, null, spoken -> {
+    public void speakCueThen(String event, String style, int priorityFloor, Runnable effect) { speakCueThen(event, style, priorityFloor, null, effect); }
+    public void speakCueThen(String event, String style, int priorityFloor, Entity listener, Runnable effect) {
+        speakCueTo(event, style, priorityFloor, listener, spoken -> {
             if (!spoken) return;
             var line = NativeDialogue.byKey(sync().getDialogueKey());
             if (line != null && line.events().contains(event)) effect.run();

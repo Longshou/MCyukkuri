@@ -921,9 +921,11 @@ public final class YukkuriSocial implements MotorOwner {
     }
     /**
      * The walk to a person's side may go round a low obstacle (a newspaper stack, a counter) that hides them for a moment: only the
-     * contact itself needs sight, and the approach is already bounded by its own duration and route.
+     * contact itself needs sight, and only the walk decides that it brings nothing nearer.
      */
     private boolean walkingUpToHuman() { return task == Task.PLAYER && !greeted && !retreat; }
+    /** What it came to say to the person is still on its way: it stays until that is said. */
+    private boolean addressingHuman() { return task == Task.PLAYER && greeted && !retreat && entity.hasDelayedLine(); }
     public boolean canContinue() {
         if (WildEvents.reserved(entity)) return false;
         if (task == Task.STUDY) return elapsed < duration && freeForSocial() && !entity.pet().busy();
@@ -949,7 +951,8 @@ public final class YukkuriSocial implements MotorOwner {
                 && entity.distanceToSqr(target) < (task == Task.ACCESSORY ? ACCESSORY_REACH * ACCESSORY_REACH : peerTask() ? 100 : 64)
                 && !entity.isPanicking() && !urgent()
                 && entity.life().mealTicks() == 0 && !entity.isCommandPlaying()
-                && (replyUntil > 0 ? entity.level().getGameTime() < replyUntil : elapsed < duration || holdingPeerGreeting())
+                && (replyUntil > 0 ? entity.level().getGameTime() < replyUntil
+                        : elapsed < duration || walkingUpToHuman() || addressingHuman() || holdingPeerGreeting())
                 && (!humanContact() || !entity.isPassenger() && !entity.life().hasUrgentNeed() && !entity.operations().active()
                         && !entity.waterDistress().active() && !(target instanceof Player player && player.isSpectator()))
                 && (task != Task.TOOL || holdingTool((LivingEntity) target) && availableForSocial())
@@ -1214,11 +1217,6 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         if (humanMayAsk && canRequestFood() && mayRequestFrom((LivingEntity) target)) {
-            if (entity.nextSpeech(2) > entity.level().getGameTime()) {
-                EcologyMovement.halt(entity);
-                faceContact(target);
-                return;
-            }
             greeted = true;
             askForFood(wariness, relation);
             return;
@@ -1321,7 +1319,7 @@ public final class YukkuriSocial implements MotorOwner {
         final Entity asked = target;
         final float askedNutrition = entity.life().nutrition();
         // Run the request state and log only when this cue is actually spoken, including after a deferred speech turn.
-        entity.speakCueThen(line, null, () -> {
+        entity.speakCueThen(line, null, 0, asked, () -> {
             if (!contactWith(asked)) return;
             lastFoodRequest = askedNutrition;
             foodDemand = demand;
