@@ -180,10 +180,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 var offset=reproduction.offset();
                 pose.translate(offset.x,0,offset.z);
             }
-            var rubMover = preview ? null : WallClearance.rubMover(entity);
-            float renderedBodyYaw = rubMover == null ? Mth.rotLerp(partialTick,entity.previousBodyYaw(),entity.bodyYaw()) : rubMover.bodyYaw();
-            var rubOffset = rubMover == entity ? WallClearance.rubOffset(rubMover, partialTick) : Vec3.ZERO;
-            pose.translate(rubOffset.x, rubOffset.y, rubOffset.z);
+            float renderedBodyYaw = Mth.rotLerp(partialTick,entity.previousBodyYaw(),entity.bodyYaw());
             // A carried child is drawn on the carrier's live lips, brim, tail or braid; a child just set down eases to the ground.
             if(carried&&!preview)renderedBodyYaw=ParentCarryPresentation.place(entity,parent,pose,partialTick);
             else {
@@ -276,7 +273,6 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             float elapsed = Math.max(0, animationTicks / 20f);
             elapsed = WaterMotionClock.seconds(entity, partialTick, elapsed);
             if (!preview) elapsed = GaitClock.seconds(entity, partialTick, elapsed);
-            if (rubMover != null) elapsed = rubMover.peerRubTick() / 20f;
             int overlay = OverlayTexture.pack(0, entity.hurtTicks() > 0 || entity.deathTicks() > 0);
             var splitLook = !preview && !operated && !carried && !hatCarrier ? RemainsAssets.split() : null;
             float splitElapsed = splitLook == null ? -1f : SplitHalfMesh.offerSplitElapsed(entity.getAnimationId(), elapsed);
@@ -376,7 +372,6 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             boolean brimHopping=carried&&ParentCarry.brimHopping(parent,entity);
             boolean leavingBrim=carried&&ParentCarry.hold(parent,entity)==Hold.BRIM&&entity.motorAction().equals(Hop.ID);
             String action=braidClip!=null?braidClip:brimHopping?"hop_leg":carriedHop?"boat_be_carried":cradled?"be_cradled":stepping?"waddle":carried&&!leavingBrim?"idle":hatCarrier?ParentCarry.carryAction(entity):entity.getAnimationId();
-            if (rubMover != null) action = rubMover == entity ? "snuggle_right" : "snuggle_left";
             float clock=braidClip!=null?Math.max(0,(entity.level().getGameTime()-entity.motorStart()+partialTick)/20f)
                     :brimHopping?ParentCarry.brimHopClock(parent,entity,partialTick)
                     :carriedHop?(entity.level().getGameTime()-parent.motorStart()+partialTick)/20f
@@ -387,14 +382,12 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             // The worn wrap lies under the hair; the model lifts the hair over it as it draws (CareWearRenderer.clearHair).
             int wear=preview||!hatCarrier&&!carried?entity.visibleWear():0;
             model.setWear(wear);
-            var wallOrigin = rubOffset == Vec3.ZERO ? start : new Matrix4f(start).translate((float)rubOffset.x, 0, (float)rubOffset.z);
-            var wallClearance=preview||operated?null:clearance.nearby(source,model,action,partialTick,rubMover,rubOffset,wallOrigin,
-                    (wear&CareWearRenderer.PAPER_COVER)!=0);
+            var wallClearance=preview||operated?null:clearance.nearby(source,model,action,partialTick,start,(wear&CareWearRenderer.PAPER_COVER)!=0);
             boolean adultPose = AgitationPresentation.selected(entity);
             boolean braidTransfer = braidClip != null || action.equals(ParentCarry.BRIM_LIFT) || action.equals(ParentCarry.BRIM_LOWER);
             // Brim hops and steps are carried draws too. A slide still owns contact even with a live clip.
             boolean hatLock = hatCarrier && !PoseBridge.releasingDance(entity, action);
-            var mode = PoseBridge.mode(preview, carried || hatLock || braidTransfer || !contact.equals("NONE") || adultPose || entity.pairedContact(),
+            var mode = PoseBridge.mode(preview, carried || hatLock || braidTransfer || !contact.equals("NONE") || adultPose || entity.pairedContact() && !entity.cheekToCheek(),
                     entity.hurtTicks(), entity.deathTicks(), entity.waterDistressPhase(), entity.getBehaviorId());
             if (mode != PoseBridge.Mode.OFF) PoseNeighbors.collect(source, partialTick, start, pose.last().pose());
             var toolContact=model.renderLiving(operated||behavior.equals(Behaviors.SLIDE_DOWN)?"idle":action, operated?0:clock, pose, buffer, packedLight, overlay,

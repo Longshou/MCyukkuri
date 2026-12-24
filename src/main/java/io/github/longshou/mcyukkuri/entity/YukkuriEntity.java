@@ -549,13 +549,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override public int silencedOwnerId() { return sync().silencedOwnerId(); }
     public void setSilencedOwner(int id) { if (!level().isClientSide) sync().silencedOwnerId(id); }
     public int nuzzlePartnerId() { return sync().nuzzlePartnerId(); }
-    public int peerRubTick() { return sync().peerRubTick(); }
     public boolean pairedContact() { return sync().pairedPose() != PairContact.Pose.NONE; }
-    public void showPairContact(YukkuriEntity peer, PairContact.Pose pose, long start, int frame, float spacing) {
-        sync().showPairContact(peer, pose, start, frame, spacing);
+    public void showPairContact(YukkuriEntity peer, PairContact.Pose pose, long start) {
+        sync().showPairContact(peer, pose, start);
     }
     public void clearPairContact() { sync().clearPairContact(); }
-    public float peerRubSpacing() { return sync().peerRubSpacing(); }
     public int carePartnerId() { return sync().carePartnerId(); }
     public BlockPos occupiedBed() { return level().isClientSide ? sync().occupiedBed() : FamilyNest.occupiedBed(this); }
     public float boardingDistance(BlockPos bed) { return level().isClientSide ? sync().boardingDistance() : life().boardingDistance(bed); }

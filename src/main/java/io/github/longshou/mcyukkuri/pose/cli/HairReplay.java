@@ -12,7 +12,8 @@ import org.joml.Matrix4f;
  * 60 frames a second from a settled start up to the requested time, and the solved chains turn the frame's chain bones.
  * <p>
  * Without a clock every frame replays from the clip start (a loop from whole periods, at least two seconds, earlier). With a
- * clock (seconds since the video started) consecutive frames continue one run, so world motion and loops carry their history.
+ * clock (seconds since the video started) consecutive frames continue one run, so world motion and loops carry their history,
+ * and the next clip of a sequence takes the hair over as it swings.
  */
 final class HairReplay {
     static final float FRAME = 1/60f;
@@ -22,7 +23,8 @@ final class HairReplay {
     private final Compose composer;
     private final Matrix4f[] world, moved;
     private final Matrix4f frame = new Matrix4f(), inverse = new Matrix4f();
-    private Object runKey;
+    private Clips.Clip runClip;
+    private String runMotion;
     private int runFrame;
 
     private HairReplay(HairSim sim, Rig.Bone[] bones, float[][] defaults) {
@@ -48,19 +50,20 @@ final class HairReplay {
             int frames = Math.round(span / FRAME);
             state.reset();
             for (int i = 0; i <= frames; i++) step(clip, t - span + i * FRAME, null, 0, i == 0);
-            runKey = null;
+            runMotion = null;
             return;
         }
-        int target = Math.round(clock / FRAME);
-        var key = java.util.List.of(clip, motion == null ? "" : motion.kind());
-        if (!key.equals(runKey) || target < runFrame) {
+        int target = Math.round(clock / FRAME), begun = target - Math.round(t / FRAME);
+        String kind = motion == null ? "" : motion.kind();
+        if (!kind.equals(runMotion) || target < runFrame || clip != runClip && begun <= runFrame) {
             // A loop warms up for whole periods (at least two seconds) before the video starts; a one-shot starts at 0.
             int warm = clip.loop ? Math.round(clip.duration * (float) Math.ceil(2 / clip.duration) / FRAME) : 0;
             state.reset();
-            runKey = key; runFrame = -warm;
-            step(clip, runFrame * FRAME, motion, runFrame * FRAME, true);
+            runMotion = kind; runFrame = begun - warm;
+            step(clip, -warm * FRAME, motion, runFrame * FRAME, true);
         }
-        while (runFrame < target) { runFrame++; step(clip, runFrame * FRAME, motion, runFrame * FRAME, false); }
+        runClip = clip;
+        while (runFrame < target) { runFrame++; step(clip, (runFrame - begun) * FRAME, motion, runFrame * FRAME, false); }
     }
 
     private void step(Clips.Clip clip, float elapsed, PreviewMotion motion, float clock, boolean first) {

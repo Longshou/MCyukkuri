@@ -11,7 +11,7 @@
     "birth": {"clips": ["labor", "boat_labor", "midwife", "postpartum", "first_wake", "hat_hold", "hat_hold_aq", "hat_off_self", "hat_on_self", "hat_off_self_aq", "hat_on_self_aq"], "braid_follow": true, "birth_pose": true},
     "badge": {"clips": ["snatch_pull", "stand_ground", "offer_bite", "eat", "drink", "first_toilet_assist", "newborn_crawl", "nest_harvest", "nest_place", "nest_spread", "greet", "hat_off_aq", "hat_on_aq", "water_plunge", "water_recover"], "braid_follow": true},
     "distress": {"clips": ["hat_stumble", "hat_jostle", "water_plunge", "water_struggle", "water_struggle_tail", "water_flail", "water_flail_tail", "water_gasp", "water_recover", "boat_reassure", "boat_alarm_call", "boat_alarm_wait", "boat_answer_call", "boat_calm", "braid_rescue_reach", "braid_rescue_hold", "braid_rescue_settle", "water_hat_flip", "water_hat_grip", "water_hat_climb", "hat_brim_offer", "hat_hop_up", "water_bob_lunge", "hat_slide_over", "water_mouth_grip", "water_hat_shake", "water_hat_push", "boat_nudge_young", "braid_reach_low"]},
-    "base-motions": {"clips": ["lunge_ram", "glass_press", "nod", "stamp", "walk_look_back", "run", "frail_walk", "weak_crawl", "swagger_walk", "swagger_idle", "reject_or_spit", "spit_alone", "farewell", "turn_away_tearful", "snuggle_right", "snuggle_left", "crouch_watch", "crouch_watch_weary", "mood_flutter", "mood_flick", "mood_droop", "cough_mukyu", "rump_dance", "rump_dance_aq", "boat_rump_dance"], "braid_follow": true, "side_profile": true},
+    "base-motions": {"clips": ["lunge_ram", "glass_press", "nod", "stamp", "walk_look_back", "run", "frail_walk", "weak_crawl", "swagger_walk", "swagger_idle", "reject_or_spit", "spit_alone", "farewell", "turn_away_tearful", "snuggle_right", "snuggle_right_small", "snuggle_right_big", "snuggle_left", "snuggle_left_small", "snuggle_left_big", "crouch_watch", "crouch_watch_weary", "mood_flutter", "mood_flick", "mood_droop", "cough_mukyu", "rump_dance", "rump_dance_aq", "boat_rump_dance"], "braid_follow": true, "side_profile": true},
     "pet": {"clips": ["think", "nervous", "proud", "joy_jump", "sulk", "hide_face", "beg", "bow", "shy", "doze_off", "struggle", "basket_in", "basket_out", "ignore", "restrain"], "braid_follow": true},
     "territory": {"clips": ["home_declare", "home_declare_timid"], "braid_follow": true},
     "sukkiri": {"clips": ["sukkiri_after_dazed", "sukkiri_after_tender", "sukkiri_after_proud", "sukkiri_after_manic", "sukkiri_pair_loop", "sukkiri_mamu_loop", "sukkiri_pair_climax", "sukkiri_mamu_climax", "sukkiri_alice_loop", "sukkiri_held_loop", "sukkiri_held_climax", "sukkiri_alice_chase"], "braid_follow": true},
@@ -7394,32 +7394,6 @@
         "rain afloat, a young that the cabin cannot take: on the brim seat beside its parent (wiring: later package)"
       ]
     },
-    "cling_right": {
-      "library_only": "base motion for snuggle_left/snuggle_right",
-      "base": "rain_huddle_right",
-      "label": "依偎贴靠（同伴在右）",
-      "shiver": 0,
-      "faces": [
-        [
-          0,
-          4.0,
-          "closed_smile"
-        ]
-      ],
-      "lore": "Project design (motion library base cling, art decision B5/C6; wiki warm_huddle F05, F14, L36 and rub_nuzzle F14, L36, N2): the rain huddle's side-press (nestle, slide and lean into the partner, pressed hold, slow breath) held calm with no shiver and a closed-eye smile. Snuggling assembles it with nuzzle and sway.",
-      "triggers": [
-        "no caller (snuggle_right carries the bonded pair's side-press), partner on its right"
-      ]
-    },
-    "cling_left": {
-      "library_only": "base motion for snuggle_left/snuggle_right",
-      "base": "cling_right",
-      "label": "依偎贴靠（同伴在左）",
-      "side": -1,
-      "triggers": [
-        "no caller (snuggle_left), partner on its left"
-      ]
-    },
     "nod": {
       "base": "bow",
       "label": "点头",
@@ -7611,51 +7585,82 @@
       ]
     },
     "snuggle_right": {
-      "base": "cling_right",
-      "label": "依偎（同伴在右）",
-      "hold": 0.85,
-      "slide": 0.08,
-      "rub": {"start": 0.8, "end": 2.6, "strokes": 2, "slide": 0.07, "roll": 2.5, "press": 0},
-      "sway": {"start": 2.6, "end": 4.0, "degrees": 3.5, "shift": 0.025},
+      "label": "贴脸蹭（同伴在右）",
+      "duration": 9.0,
+      "sample_seconds": 0.075,
+      "loop": false,
+      "requires": ["all"],
+      "side": 1,
+      "turn": 45,
+      "slide": 0.3,
+      "stretch": 0.045,
+      "breath": 0.012,
+      "pitch": 0,
+      "swing_roll": 4,
+      "swing_yaw": 3.5,
+      "swing_lag": 0.12,
+      "turn_keys": [[0, 0], [1.3, 1], [7.7, 1], [9.0, 0]],
+      "near_keys": [[0.2, 0], [1.8, 1], [7.4, 1], [9.0, 0]],
+      "rub_keys": [[1.6, 0], [2.4, 1], [3.4, -0.85], [4.3, 0.7], [5.1, -0.1], [5.7, -0.1], [6.3, -0.6], [7.0, 0.25], [7.6, 0]],
+      "breaths": [[4.9, 5.9]],
+      "curl_keys": [[0, "rest"], [0.1, "rest"], [1.6, "back", 0.2], [7.5, "back"], [8.8, "rest", -0.2]],
+      "curl_limb": {"poses": {"back": {"curl": [0, 3, 8, 13, 18, 22, 24], "front": [-85, -85, -85, -85, -85, -85, -85]}}},
       "faces": [
-        [
-          0,
-          0.75,
-          "closed_smile"
-        ],
-        [
-          0.75,
-          1.25,
-          "satisfied"
-        ],
-        [
-          1.25,
-          1.75,
-          "closed_smile"
-        ],
-        [
-          1.75,
-          2.25,
-          "satisfied"
-        ],
-        [
-          2.25,
-          4.0,
-          "closed_smile"
-        ]
+        [0, 1.6, "open_smile"],
+        [1.6, 6.9, "closed_smile"],
+        [6.9, 9.0, "satisfied"]
       ],
-      "lore": "Project design (motion library composite snuggle = cling + nuzzle + sway; wiki warm_huddle F05, F14, L36 and rub_nuzzle F14, L36, N2): the calm side-press of cling, then a cheek rub while still pressed (the body slides forward and back along the partner, rolling into it with each stroke; the slide is mirrored by side, so two partners on one clip clock slide against each other), then one slow sway that is not mirrored, so the pressed pair rocks together as one. Closed-eye smile, melting on each stroke. The snuggle holds the press and slides farther in than the rain huddle. SideContact uses the snuggle's fitted side profiles for different body scales or support heights. Pitch and roll together stay within 12 degrees.",
+      "variants": {
+        "marisa": {
+          "match": ["marisa", "marisa_face", "marisa_sparse", "marisa_kotatsu"],
+          "hat_tip": {"hinge": 0.6, "slide": 0.35, "keys": [[0, 0], [1.4, 15], [7.75, 15], [9.0, 0]]}
+        },
+        "patchouli": {
+          "match": ["patchouli"],
+          "curl_keys": [[0, "rest"], [0.05, "rest"], [0.8, "out"], [1.7, "back", 0.2], [7.45, "back"], [8.2, "out"], [8.95, "rest"]],
+          "curl_limb": {"poses": {"out": {"curl": [3, 8, 14, 20, 25, 28, 30], "front": [-5, -5, -5, -5, -5, -5, -5]}, "back": {"curl": [3, 14, 32, 52, 64, 70, 70], "front": [-72, -72, -72, -72, -72, -72, -72]}}}
+        }
+      },
+      "lore": "Project design (user 2026-12-24: the nuzzle done the clever way, no model squeezed by its partner; wiki rub_nuzzle F14, L36, N2): two standing side by side turn to each other until the front corners of their cheeks, bare skin between fringe and side lock, meet straight between their feet. That point is the pivot: each strokes up while the other goes down, the body swinging and stretching a little behind the cheek, no two strokes alike, then a still moment with closed eyes, two small strokes, a last rest and a soft parting. The skin never passes the point, so the partner is met and not entered whatever its kind and size.",
       "triggers": [
-        "a bonded pair's side-press at the start of a nuzzle (DailyLife.contactClip), partner on its right"
+        "a bonded pair's nuzzle (DailyLife.peerContact), partner on its right"
       ]
+    },
+    "snuggle_right_small": {
+      "base": "snuggle_right",
+      "label": "贴脸蹭（矮小的同伴在右）",
+      "pitch": -6,
+      "lore": "snuggle_right of the clearly bigger one of two: she looks down a little to the small one.",
+      "triggers": ["snuggle_right, partner clearly smaller"]
+    },
+    "snuggle_right_big": {
+      "base": "snuggle_right",
+      "label": "贴脸蹭（高大的同伴在右）",
+      "pitch": 7,
+      "hat_gain": 1.25,
+      "lore": "snuggle_right of the clearly smaller one of two: it looks up to the big one.",
+      "triggers": ["snuggle_right, partner clearly bigger"]
     },
     "snuggle_left": {
       "base": "snuggle_right",
-      "label": "依偎（同伴在左）",
+      "label": "贴脸蹭（同伴在左）",
       "side": -1,
-      "triggers": [
-        "a bonded pair's side-press at the start of a nuzzle (DailyLife.contactClip), partner on its left"
-      ]
+      "lore": "Mirror of snuggle_right.",
+      "triggers": ["a bonded pair's nuzzle (DailyLife.peerContact), partner on its left"]
+    },
+    "snuggle_left_small": {
+      "base": "snuggle_right_small",
+      "label": "贴脸蹭（矮小的同伴在左）",
+      "side": -1,
+      "lore": "Mirror of snuggle_right_small.",
+      "triggers": ["snuggle_left, partner clearly smaller"]
+    },
+    "snuggle_left_big": {
+      "base": "snuggle_right_big",
+      "label": "贴脸蹭（高大的同伴在左）",
+      "side": -1,
+      "lore": "Mirror of snuggle_right_big.",
+      "triggers": ["snuggle_left, partner clearly bigger"]
     },
     "lunge_ram": {
       "label": "前冲撞击",
@@ -9292,8 +9297,6 @@
     "crouch_watch",
     "crouch_watch_weary",
     "nod",
-    "cling_right",
-    "cling_left",
     "stamp",
     "walk_look_back",
     "run",
@@ -9303,7 +9306,11 @@
     "spit_alone",
     "farewell",
     "snuggle_right",
+    "snuggle_right_small",
+    "snuggle_right_big",
     "snuggle_left",
+    "snuggle_left_small",
+    "snuggle_left_big",
     "shelter_dig",
     "sneeze_c",
     "paper_pull",

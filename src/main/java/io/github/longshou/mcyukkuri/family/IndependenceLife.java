@@ -359,7 +359,7 @@ public final class IndependenceLife extends DriveGoal {
             if (!pair.finished() && canNuzzle(parent, touch)) {
                 SurfaceApproach.halt(entity);
                 entity.getLookControl().setLookAt(parent, 25, 25);
-                pair.publish(0);
+                pair.publish();
                 return;
             }
             releaseNuzzle();
@@ -395,7 +395,7 @@ public final class IndependenceLife extends DriveGoal {
         if (contact >= CLOSE && contact <= closeEnd() && nuzzling()) {
             if (canNuzzle(parent, touch)) {
                 pair = new PairContact(entity, parent, Pose.FAREWELL, closeTicks);
-                pair.publish(0);
+                pair.publish();
                 if (teary) Performances.play(entity, "bittersweet.farewell_close", Facts.of("").band(closeTicks > 60 ? "long" : ""));
                 else Performances.play(entity, "joy.farewell_close", Facts.of("").band(closeTicks > 60 ? "long" : ""));
                 GameplayLog.event(entity, "independence", "farewell rub started parent={} ticks={} distance={}",

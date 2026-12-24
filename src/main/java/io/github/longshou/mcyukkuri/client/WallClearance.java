@@ -10,7 +10,6 @@ import io.github.longshou.mcyukkuri.headwear.HatScale;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
 import io.github.longshou.mcyukkuri.human.GarbageBinBlock;
 import io.github.longshou.mcyukkuri.pose.BrimTip;
-import io.github.longshou.mcyukkuri.pose.SnugglePose;
 import io.github.longshou.mcyukkuri.pose.WallYield;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,7 +22,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -49,7 +47,6 @@ final class WallClearance {
     private boolean free;
     private final List<Beside> besides = new ArrayList<>();
     private int besideCount;
-    private Vec3 stand = Vec3.ZERO;
     private double now;
     private final Matrix4f hatFrame = new Matrix4f(), toHat = new Matrix4f(), headFrame = new Matrix4f();
     private final Vector3f pressed = new Vector3f();
@@ -86,15 +83,14 @@ final class WallClearance {
         return new WallYield.Bounds(reach + motion, -motion, top + motion);
     }
 
-    WallClearance nearby(YukkuriEntity source, YukkuriModel model, String action, float partial, YukkuriView mover, Vec3 rubOffset,
-                         Matrix4f origin, boolean paper) {
+    WallClearance nearby(YukkuriEntity source, YukkuriModel model, String action, float partial, Matrix4f origin, boolean paper) {
         YukkuriView entity = source;
         var projection = PoseNeighbors.projection(entity);
         var bounds = projection == null ? bounds(entity, model) : projection.bounds(entity);
         double reach = bounds.reach();
-        double feetX = Mth.lerp(partial, source.xOld, source.getX()) + rubOffset.x;
-        double feetY = Mth.lerp(partial, source.yOld, source.getY()) + rubOffset.y;
-        double feetZ = Mth.lerp(partial, source.zOld, source.getZ()) + rubOffset.z;
+        double feetX = Mth.lerp(partial, source.xOld, source.getX());
+        double feetY = Mth.lerp(partial, source.yOld, source.getY());
+        double feetZ = Mth.lerp(partial, source.zOld, source.getZ());
         paperCeiling = paper ? PaperCeiling.height(source, new Vec3(feetX, feetY, feetZ)) : Double.POSITIVE_INFINITY;
         sweep = new AABB(feetX - reach, feetY, feetZ - reach, feetX + reach, feetY + bounds.high(), feetZ + reach);
         double bodyTop = feetY + source.getBbHeight();
@@ -133,16 +129,11 @@ final class WallClearance {
         push = null;
         if (projection != null) {
             free = givesWay(entity);
-            int partner = entity.nuzzlePartnerId();
-            if (partner < 0) partner = projection.lastPartner;
-            var peer = partner < 0 ? null : entity.yukkuriView(partner);
-            var face = peer == null || PoseNeighbors.projection(peer) == null ? null : partnerFace(entity, peer, mover, partial, bounds);
-            PoseNeighbors.beside(source, partial, bounds, this, partner, face, free);
+            PoseNeighbors.beside(source, partial, bounds, this, free);
             now = entity.level().getGameTime() + (double)partial;
             if (besideCount > 0 || !projection.push.settled()) {
                 brim = model.brim();
                 push = projection.push;
-                stand = rubOffset;
             } else {
                 // A level hat keeps its clock running, so it follows softly when a neighbour turns up.
                 projection.push.rest(free, now);
@@ -182,67 +173,6 @@ final class WallClearance {
         faces.add(face);
         low = Math.min(low, face.low());
         high = Math.max(high, face.high());
-    }
-
-    /** Both renders observe the same admission even if the anchor's animation packet is still in flight. */
-    static YukkuriView rubMover(YukkuriView entity) {
-        int id = entity.nuzzlePartnerId();
-        if (id < 0) return null;
-        var peer = entity.yukkuriView(id);
-        if (peer == null || peer.nuzzlePartnerId() != entity.getId()) return null;
-        if (entity.peerRubTick() >= 0 && entity.getAnimationId().equals("snuggle_right")) return entity;
-        return peer.peerRubTick() >= 0 && peer.getAnimationId().equals("snuggle_right") ? peer : null;
-    }
-
-    /** Draw the resolved stance at its pose spacing while the two network positions interpolate independently. */
-    static Vec3 rubOffset(YukkuriView mover, float partial) {
-        double angle = Math.toRadians(mover.bodyYaw()), spacing = mover.peerRubSpacing();
-        var delta = mover.yukkuriView(mover.nuzzlePartnerId()).getPosition(partial).subtract(mover.getPosition(partial));
-        return new Vec3(delta.x + Math.cos(angle) * spacing, 0, delta.z + Math.sin(angle) * spacing);
-    }
-
-    /** Retain a former partner only while the two loose-part sweeps can still meet, even off camera. */
-    static void observePartner(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof YukkuriView entity) || !entity.level().isClientSide) return;
-        var projection = PoseNeighbors.projection(entity);
-        if (projection == null) return; // The entity can leave the level during its tick.
-        int id = entity.nuzzlePartnerId();
-        if (id >= 0 && entity.yukkuriView(id) != null) {
-            projection.lastPartner = id;
-            return;
-        }
-        int last = projection.lastPartner;
-        if (last < 0) return;
-        var peer = entity.yukkuriView(last);
-        if (peer != null) {
-            var own = projection.bounds(entity);
-            var theirs = bounds(peer, YukkuriModel.get(peer.assetId()));
-            var before = peer.getPosition(0).subtract(entity.getPosition(0));
-            var now = peer.position().subtract(entity.position());
-            if (own.overlaps(theirs, before.x, before.y, before.z) || own.overlaps(theirs, now.x, now.y, now.z)) return;
-        }
-        projection.lastPartner = -1;
-    }
-
-    private WallYield.Face partnerFace(YukkuriView entity, YukkuriView peer, YukkuriView mover, float partial, WallYield.Bounds ownBounds) {
-        var peerBounds = PoseNeighbors.projection(peer).bounds(peer);
-        var delta = peer.getPosition(partial).subtract(entity.getPosition(partial));
-        if (mover == null) {
-            return ownBounds.overlaps(peerBounds, delta.x, delta.y, delta.z)
-                    ? passingFace(entity, peer, partial, ownBounds, peerBounds, delta) : null;
-        }
-        double scale = entity.growthScale() * entity.getScale(), peerScale = peer.growthScale() * peer.getScale();
-        boolean right = entity == mover;
-        int tick = mover.peerRubTick();
-        double angle = Math.toRadians(mover.bodyYaw());
-        float x = (float)Math.cos(angle) * (right ? -1 : 1), z = (float)Math.sin(angle) * (right ? -1 : 1);
-        double lift = delta.y;
-        double own = SnugglePose.at(entity.assetId(), right, tick).reach(right) * scale / 16;
-        double theirs = SnugglePose.at(peer.assetId(), !right, tick).reach(!right) * peerScale / 16;
-        var face = WallYield.partnerFace(x, z, mover.peerRubSpacing(), own, theirs,
-                (float)Math.min(ownBounds.low(), lift + peerBounds.low()), (float)Math.max(ownBounds.high(), lift + peerBounds.high()));
-        add(face);
-        return face;
     }
 
     WallYield.Face passingFace(YukkuriView entity, YukkuriView peer, float partial, WallYield.Bounds ownBounds,
@@ -318,7 +248,7 @@ final class WallClearance {
      */
     void pushHat(Matrix4f pose, Matrix4f[] world, int head, int hat, int[] worn, Vector3f lift, float share) {
         if (brim == null) return;
-        hatFrame.translation((float)stand.x - originX, (float)stand.y - originY, (float)stand.z - originZ).mul(pose).scale(1 / 16f)
+        hatFrame.translation(-originX, -originY, -originZ).mul(pose).scale(1 / 16f)
                 .translate(lift).mul(world[hat]);
         share *= brim.free(world[head], world[hat], hatFrame.transformDirection(pressed.set(0, 1, 0)).normalize().y);
         push.begin(free && share == 1);
@@ -333,8 +263,8 @@ final class WallClearance {
                 if (beside.face != null) {
                     // The face stands beside the drawn body; take it at the height of the brim.
                     float height = brim.seat(hatFrame, pressed).y;
-                    toHat.transformPosition(pressed.set((float)stand.x + beside.face.x() * beside.face.distance(), height,
-                            (float)stand.z + beside.face.z() * beside.face.distance()));
+                    toHat.transformPosition(pressed.set(beside.face.x() * beside.face.distance(), height,
+                            beside.face.z() * beside.face.distance()));
                 }
                 brim.meet(beside.crowns, beside.frames, beside.face == null ? null : pressed, push);
             }

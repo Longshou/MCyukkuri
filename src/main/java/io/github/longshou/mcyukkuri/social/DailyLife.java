@@ -825,8 +825,8 @@ public final class DailyLife {
 
     private static PeerRub surveyRub(YukkuriEntity mover, YukkuriEntity anchor, PeerNuzzle mode) {
         var route = mode == PeerNuzzle.LEVEL
-                ? SurfaceApproach.contactRoute(mover, anchor, anchor.getY(), yaw -> SideContact.levelStand(mover, anchor, yaw))
-                : SurfaceApproach.contactRoute(mover, anchor, mover.getY(), yaw -> SideContact.riseStand(mover, anchor, yaw));
+                ? SurfaceApproach.contactRoute(mover, anchor, anchor.getY(), yaw -> SideContact.nuzzle(mover, anchor, yaw, 0))
+                : SurfaceApproach.contactRoute(mover, anchor, mover.getY(), yaw -> SideContact.nuzzle(mover, anchor, yaw, mover.getY() - anchor.getY()));
         return route == null ? null : new PeerRub(mode, mover, anchor, route);
     }
 
@@ -934,29 +934,24 @@ public final class DailyLife {
             return false;
         }
         if (rub.mover != entity) return false;
-        var contactFeet = SideContact.snuggleStand(entity, other, yaw, feet.y - rub.anchorAt.y, current.contactTicks());
-        if (contactFeet == null) {
-            greetInstead(current, "posed_contact_lost");
-            return false;
-        }
-        double gap = entity.position().subtract(contactFeet).horizontalDistance();
+        double gap = entity.position().subtract(feet).horizontalDistance();
         if (gap > BodyAbility.of(entity).walkSpeed() + SurfaceApproach.ARRIVAL) {
             if (current.pair != null) stop();
             return false;
         }
-        var settlement = SurfaceApproach.settleContact(entity, contactFeet, other, current.pair != null);
+        var settlement = SurfaceApproach.settleContact(entity, feet, other, current.pair != null);
         if (settlement == SurfaceApproach.Result.WAITING && current.pair != null && current.pair.waitsForClearance()) return false;
         if (settlement != SurfaceApproach.Result.ARRIVED) {
             greetInstead(current, "contact_stand_blocked");
             return false;
         }
         if (current.pair == null) {
-            int duration = ClipMarkers.of(Pose.RIGHT.clip()).length() + (rub.mode == PeerNuzzle.LEVEL ? 60 : 0);
-            current.pair = new PairContact(other, entity, Pose.LEFT, duration);
+            var pose = Pose.nuzzle(entity.growthScale() * entity.getScale() / (other.growthScale() * other.getScale()));
+            current.pair = new PairContact(other, entity, pose, ClipMarkers.of(pose.clip()).length());
             GameplayLog.event(current.leader, "daily", "peer rub started partner={} mode={} lift={} moverAt={} anchorAt={}",
                     peer.getUUID(), rub.mode, Math.abs(entity.getY() - other.getY()), entity.position(), other.position());
         }
-        current.pair.publish((float)contactFeet.subtract(other.position()).horizontalDistance());
+        current.pair.publish();
         return true;
     }
 

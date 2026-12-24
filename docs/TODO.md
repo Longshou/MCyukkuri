@@ -111,7 +111,7 @@
 
 - 流浪匪帮歇脚与路上吃东西（`bandit_night`、`bandit_roam`、`bandit_melon`）：已接入待试玩。修法（wp-marisa-party2-1223）：棚口被占时改落同棚空位，走不到空位的就地歇；走进棚的时限按路程算；结队赶路时看见比赶路更要紧的吃的就停下来吃；被雨打断的旧时限不再沿用 → 三场冒烟各 3/3，不再是可选。被打断搬运（`den_raid_struck`）与读档（`den_raid_reload`）已布景并通过。
 
-- 魔理沙帽檐让开同伴（挨近时穿同伴的蝴蝶结；`marisa_explore`、`bandit_roam`、`grip_kin`）：已接入待试玩。修法（`wp-brim-peers-1223`）：挨近同伴时整顶帽子让开，规则见[功能说明](features/species-and-body.md)（`BrimTip`）→ 待看 `art-brim-peers`；其中两只魔理沙贴蹭（第 2 段）12-24 不通过：「帽子没问题 但是身体穿模了啊」。
+- 魔理沙帽檐让开同伴（挨近时穿同伴的蝴蝶结；`marisa_explore`、`bandit_roam`、`grip_kin`）：已接入待试玩。修法（`wp-brim-peers-1223`）：挨近同伴时整顶帽子让开，规则见[功能说明](features/species-and-body.md)（`BrimTip`）→ 待看 `art-brim-peers`；其中两只魔理沙贴蹭（第 2 段）12-24 不通过：「帽子没问题 但是身体穿模了啊」；改成转身贴脸蹭，两只互不挤压（`wp-nuzzle-calm-1224`）→ 待看 `nuzzle-calm`。
 
 - 抿嘴兜底（E3、T1）：已接入待试玩。惊吓逃跑中喘气时 `breathless` 把恐惧的脸画成 `pursed`（`pred_range_watch` 灵梦 t=7266、9950）；脸闸 `FaceRules` 最低档在情绪低谷后把 `closed_smile` 等压成 `pursed`（`rump_dance_boat` t=7251、7312、7390）。修法（944ba1ce3、420fbf92b）：演出层 `PresentationArbiter.breathless` 惊慌时保留 `panicFace`、有情绪过程时保留该阶段脸，平静才用 `teary_pant`（注册表 `exhausted` 标签）；`gate_upper` 最低一级改 `neutral`，低谷后的笑容落 `neutral`／`satisfied`／族最低档（`side_teary`、`hmph`、`confused_small`）；新演出行片段自成新拍，舞脸首刻即 `happy` → `pred_range_watch` 1/1（逃跑 887 刻无 `pursed`）、`rump_dance_boat` 1/1（舞 91/91 `happy`，脸闸 6 次替换均无 `pursed`）。
 

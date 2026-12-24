@@ -6,7 +6,8 @@ depth (model units, front -Z to back +Z): every triangle is sampled at under hal
 fills every cell it spans, not only the cells of its corners; rain_huddle_left gives the reach toward -X. Hair, hat, braid and bow count; the anatomy and face
 decals do not. The server adds two such reaches cell by cell (motor/geom/SideProfile) to stand two bodies side by side, the
 second a little in front or behind when that lets their bows and hair pass each other: at the nestle they just meet and nothing
-passes through. The snuggle uses finer height cells to resolve the brims of hats at different support heights.
+passes through. The nuzzle (snuggle, for a partner of any size) is the bare skin's alone, in finer height cells: two turned
+to each other meet cheek to cheek, a small one lower than a big one, and the clips keep hats and hair aside.
 The embrace (kin_hug, the parent's side, and kin_nestle, the young's) is taken over its hold alone, without the limb that goes round
 the young, and lies EMBRACE_GIVE deeper on each body: the two press into each other there instead of only touching.
 Called after a weather, base-motions or comfort export; writes yukkuri_presentation/side_profile.json.
@@ -21,7 +22,7 @@ ROOT = HERE.parents[4]
 sys.path.insert(0, str(ROOT/'scripts'))
 from motion_compile_cache import map_models, shared_cache
 BAND = 1.          # model units per cell, in height and in depth
-SNUGGLE_HEIGHT_BAND = .25  # model units; a 1/8-block step can put two thin brims in different bands
+SNUGGLE_HEIGHT_BAND = .25  # model units; the front corner of a cheek is upright for a few units only
 EMBRACE_HEIGHT_BAND = .5  # model units; a small young's hat meets the parent's cheek within one unit
 EMBRACE_GIVE = .6  # model units each soft cheek gives in the embrace (project design)
 LIMBS = ('hand_left', 'hand_right', 'predator_wing_left', 'predator_wing_right')  # the side locks, the braid and the wings
@@ -56,9 +57,9 @@ def limb_vertices(model):
 
 def reach_of(body, action, height_band, hold, give):
     """One model's cells per side as [height, depth, reach] over the whole clip, or (`hold`, seconds) over that part of
-    it without the limbs, `give` less."""
+    it without the limbs, `give` less. The nuzzle's are those of the bare skin."""
     keep = np.concatenate([np.arange(p['start'], p['start']+p['count']) for p in body.m['parts']
-                           if not p.get('anatomy') and not p['name'].startswith(SKIP)])
+                           if not p.get('anatomy') and not p['name'].startswith(SKIP) and (action != 'snuggle' or 'body_surface' in p['name'])])
     if hold:
         limb = limb_vertices(body.m)
         keep = np.array([t for t in keep.reshape(-1, 3) if not limb.intersection(t)]).ravel()

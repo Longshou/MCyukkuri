@@ -1,11 +1,20 @@
 package io.github.longshou.mcyukkuri.motor.geom;
 
+import com.google.gson.JsonArray;
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * How far one body reaches toward one of its sides, per cell of its height and depth (model units, the depth front -Z to back
  * +Z), over a whole clip it plays side by side with another (yukkuri_presentation/side_profile.json). Two such reaches added
  * cell by cell give the centre distance at which the two meet and nothing of the one passes through the other.
  */
 public final class SideProfile {
+    /** One body's reach to its right and to its left. */
+    public record Sides(SideProfile right, SideProfile left) {}
+    public static final GeometryJson JSON = GeometryJson.read("yukkuri_presentation/side_profile.json");
+    private static final Map<String, Sides> NUZZLE = table("snuggle", JSON.number("snuggle.height_band"));
+
     private final double heightBand, depthBand, z0;
     private final double[][] reach;
 
@@ -29,6 +38,35 @@ public final class SideProfile {
         public boolean within(double separation) {
             return Math.abs(separation - across) <= 1e-8;
         }
+    }
+
+    /** Every kind's reach in one section of the fitted table ("": the rain huddle's). */
+    public static Map<String, Sides> table(String section, double heightBand) {
+        String at = section.isEmpty() ? "" : section + ".";
+        double depthBand = JSON.number("band"), z0 = JSON.number(at + "z0");
+        var out = new HashMap<String, Sides>();
+        for (var entry : JSON.field(at + "models").getAsJsonObject().entrySet()) {
+            var sides = entry.getValue().getAsJsonObject();
+            out.put(entry.getKey(), new Sides(new SideProfile(heightBand, depthBand, z0, rows(sides.getAsJsonArray("right"))),
+                    new SideProfile(heightBand, depthBand, z0, rows(sides.getAsJsonArray("left")))));
+        }
+        return Map.copyOf(out);
+    }
+
+    private static double[][] rows(JsonArray json) {
+        var reach = new double[json.size()][];
+        for (int y = 0; y < reach.length; y++) {
+            var row = json.get(y).getAsJsonArray();
+            reach[y] = new double[row.size()];
+            for (int z = 0; z < row.size(); z++) reach[y][z] = row.get(z).getAsDouble();
+        }
+        return reach;
+    }
+
+    /** Where the bare cheeks of two turned to each other in a nuzzle just meet at its closest moment, one distance for the whole of it:
+     *  {@code still} has the {@code mover}, its feet {@code dy} blocks higher, at its left. Null when their cheeks share no height. */
+    public static Contact nuzzle(String still, double stillScale, String mover, double moverScale, double dy) {
+        return contact(NUZZLE.get(still).left(), stillScale, NUZZLE.get(mover).right(), moverScale, dy, 0);
     }
 
     /** The closest stand among the offsets {@code behind} (blocks): a little in front or behind lets bows and hair pass each

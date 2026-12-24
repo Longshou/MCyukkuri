@@ -113,8 +113,7 @@ def staged_performances(models):
         entry('adult-pairing', 'marisa', 'reimu', 1, [
             ('court-greet', 1.4, 'greet', 'greet', 'happy', 'happy', '双方回应'),
             ('court-aside', .8, 'waddle', 'idle', 'closed_smile', 'closed_smile', '靠向身侧'),
-            ('rub', length('marisa', 'snuggle_left'), 'snuggle_left', 'snuggle_right',
-             'closed_smile', 'closed_smile', '并排蹭脸'),
+            ('rub', length('marisa', 'snuggle_left'), 'snuggle_left', 'snuggle_right', None, None, '贴脸蹭'),
             ('court-rear', 1.6, 'waddle', 'idle', 'closed_smile', 'closed_smile', '绕到身后'),
             ('court-contact', ceil(5 / court_cycle)*court_cycle, 'sukkiri_pair_loop', 'sukkiri_mamu_loop', None, None, '后方接触'),
             ('court-contact', length('marisa', 'sukkiri_pair_climax'), 'sukkiri_pair_climax', 'sukkiri_mamu_climax',

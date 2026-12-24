@@ -58,10 +58,7 @@ final class PoseBridge {
                 ? Mode.RECORD : Mode.BLEND;
     }
 
-    private static float firstContactTick(String clip, String previous) {
-        // The mirrored press and the rub that follows it share the contact already reached by both peers.
-        String press = clip.equals("nuzzle") ? previous : clip;
-        if (press.equals("snuggle_left") || press.equals("snuggle_right")) return 0;
+    private static float firstContactTick(String clip) {
         float first = Float.POSITIVE_INFINITY;
         var markers = ClipMarkers.of(clip).markers();
         for (String name : CONTACTS) {
@@ -132,15 +129,16 @@ final class PoseBridge {
                 contactFit = false;
                 releaseAll = false;
                 puffEase = false;
-                boolean dance = danceRelease(clip, incoming);
+                // Two parting cheek to cheek, also before their clips ran out, ease upright wherever the clock of the stand under it has got to.
+                boolean release = danceRelease(clip, incoming) || clip != null && clip.startsWith("snuggle_");
                 boolean puffTransition = puffClip(clip) && (!puffClip(incoming) || resized);
                 // A fresh packet can be a tick or two late. Further into the clip, join its live clock; a resized clip or
                 // deflating puff eases from the drawn pose wherever its clock stands.
-                if (clip != null && mode == Mode.BLEND && (sampleTicks <= 3 || dance || resized || puffTransition)) {
-                    contactTick = firstContactTick(incoming, clip);
-                    releaseAll = dance;
+                if (clip != null && mode == Mode.BLEND && (sampleTicks <= 3 || release || resized || puffTransition)) {
+                    contactTick = firstContactTick(incoming);
+                    releaseAll = release;
                     puffEase = puffTransition;
-                    // Reactions start quickly, loops settle, and a finished action, a cut-off rump dance, a resize or a puff release to a loop gets a longer release.
+                    // Reactions start quickly, loops settle, and a finished action, a cut-off rump dance, a nuzzle, a resize or a puff release to a loop gets a longer release.
                     window = Math.min(releaseAll || resized ? 8 : !loop ? 3 : puffEase || !looping ? 8 : 6, (contactTick - sampleTicks) / tempo);
                     System.arraycopy(last, 0, from, 0, last.length);
                     fromPuff = puff;

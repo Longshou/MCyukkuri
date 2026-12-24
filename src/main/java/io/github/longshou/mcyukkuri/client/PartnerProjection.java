@@ -7,7 +7,6 @@ import org.joml.Matrix4f;
 
 /** One body's projection in one direction in the current render pass. */
 final class PartnerProjection {
-    int lastPartner = -1;
     private long frame = Long.MIN_VALUE;
     private float partial;
     private double x, z, reach;

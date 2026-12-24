@@ -4,6 +4,7 @@ import com.google.gson.*;
 import io.github.longshou.mcyukkuri.body.SurfaceMark;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
+import io.github.longshou.mcyukkuri.motor.geom.SideProfile;
 import io.github.longshou.mcyukkuri.pose.*;
 import java.util.*;
 import java.io.*;
@@ -62,10 +63,8 @@ final class RenderPose implements Overlays.Contact {
     /** The head and the hat as last drawn, rest to posed model units. */
     private final Matrix4f headFrame=new Matrix4f(),hatFrame=new Matrix4f();
     private final int headBone,hatBone;
-    private SnugglePose snuggle;
     private LeashRing leashRing;
     private final IceShell iceShell = new IceShell();
-    private float looseTop;
     private ReviewMarks.Wet wet;
     private ReviewMarks.Scratch scratchMark;
     private JsonObject reviewActor;
@@ -101,7 +100,6 @@ final class RenderPose implements Overlays.Contact {
             var p=raw.getAsJsonObject();String name=p.get("name").getAsString(),group=OfflineModel.group(name);
             if(group.equals("body")){ranges.add(start(p));ranges.add(count(p));}
             if(group.equals("hair")||group.equals("braid")||name.contains("back_lock"))overSkin.set(start(p),start(p)+count(p));
-            if(WallYield.loose(name))for(int i=start(p);i<start(p)+count(p);i++)looseTop=Math.max(looseTop,rest[i*8+1]);
         }
         body=Skin.retentionFrame(rest,ranges.stream().mapToInt(Integer::intValue).toArray());
         var partList=data.getAsJsonArray("parts");int partCount=partList.size();
@@ -190,10 +188,7 @@ final class RenderPose implements Overlays.Contact {
             return data;
         }
     }
-    private JsonObject frame(JsonObject request, WallYield.Face partnerFace) {
-        return draw(request,partnerFace,null).encode();
-    }
-    Drawn draw(JsonObject request, WallYield.Face partnerFace, ReviewPair.Anatomy anatomy){
+    Drawn draw(JsonObject request, ReviewPair.Anatomy anatomy){
         String action=request.get("action").getAsString();float t=request.get("time").getAsFloat();
         for(int i=0;i<pose.length;i++)System.arraycopy(defaults[i],0,pose[i],0,9);
         clips.get(action).sample(t,pose);
@@ -279,14 +274,13 @@ final class RenderPose implements Overlays.Contact {
         float scale=request.get("scale").getAsFloat();float[] output=new float[rest.length];
         // A wall beside the body: the entity's yaw turns the output, and with "yield" the loose parts give way as in the game.
         var wall=request.has("wall")&&!request.get("wall").isJsonNull()?request.getAsJsonObject("wall"):null;
-        var faces=new ArrayList<WallYield.Face>();Matrix4f turn=null;boolean yield=partnerFace!=null;
-        if(partnerFace!=null)faces.add(partnerFace);
+        var faces=new ArrayList<WallYield.Face>();Matrix4f turn=null;boolean yield=false;
         if(wall!=null){
             turn=new Matrix4f().rotateY((float)Math.toRadians(wall.get("yaw").getAsFloat()));yield=wall.get("yield").getAsBoolean();
             for(var raw:wall.getAsJsonArray("faces")){var f=Rig.floats(raw.getAsJsonArray());faces.add(new WallYield.Face(f[0],f[1],f[2],f[3],f[4]));}
         }
         if(turn==null&&motion!=null)turn=motion.drawn(clock==null?t:clock);
-        if(wall!=null||partnerFace!=null){
+        if(wall!=null){
             if(!wallYieldBuilt){wallYieldBuilt=true;var parts=data.getAsJsonArray("parts");int n=parts.size();
                 var names=new String[n];var starts=new int[n];var counts=new int[n];
                 for(int i=0;i<n;i++){var p=parts.get(i).getAsJsonObject();names[i]=p.get("name").getAsString();starts[i]=start(p);counts[i]=count(p);}
@@ -557,11 +551,6 @@ final class RenderPose implements Overlays.Contact {
     }
     private String key(int i){return Math.round(rest[i*8]*1e5)+","+Math.round(rest[i*8+1]*1e5)+","+Math.round(rest[i*8+2]*1e5);}
 
-    SideSurface.Pose cheek(boolean right, int tick) {
-        if (snuggle == null) snuggle = new SnugglePose(data);
-        return snuggle.at(right, tick);
-    }
-
     JsonObject actor(Path assets) throws IOException {
         if(reviewActor==null)reviewActor=ReviewActor.describe(assets,data.get("id").getAsString(),1);
         return reviewActor;
@@ -580,7 +569,7 @@ final class RenderPose implements Overlays.Contact {
         var partner = request.getAsJsonObject("partner");
         model.besides.clear();
         if(request.has("beside"))for(var raw:request.getAsJsonArray("beside"))model.besides.add(registered(raw.getAsJsonObject().get("id").getAsString()));
-        if (partner == null) return model.frame(request, null);
+        if (partner == null) return model.draw(request, null).encode();
         if (request.has("vertexFormat")) partner.add("vertexFormat", request.get("vertexFormat"));
         var peer = registered(partner.get("id").getAsString());
         var stage = request.getAsJsonObject("pairStage");
@@ -589,28 +578,18 @@ final class RenderPose implements Overlays.Contact {
         return nuzzle(model, peer, request, partner, stage != null);
     }
 
+    /** Two in the game's nuzzle, the second at the first one's left: their clips keep them from entering each other. */
     private static JsonObject nuzzle(RenderPose model, RenderPose peer, JsonObject request, JsonObject partner, boolean worldSpace) {
-        if (!request.get("action").getAsString().equals("snuggle_left")
-                || !partner.get("action").getAsString().equals("snuggle_right"))
-            throw new IllegalArgumentException("Peer nuzzle requires snuggle_left and snuggle_right");
-
-        // MD-28's established level rub: the game draws both actors at the same published tick.
-        int tick = (int) Math.floor(request.get("time").getAsDouble() * 20);
-        request.addProperty("time", tick / 20f);
-        partner.addProperty("time", tick / 20f);
-        float scale = request.get("scale").getAsFloat(), peerScale = partner.get("scale").getAsFloat();
-        var left = model.cheek(false, tick);
-        var right = peer.cheek(true, tick);
-        float spacing = (float) SideSurface.meet(left, scale / 16d, right, peerScale / 16d, 0, 0).separation();
-        double leftReach = left.reach(false) * scale / 16, rightReach = right.reach(true) * peerScale / 16;
-        float low = -Math.max(scale, peerScale) / 4;
-        float high = Math.max(scale * (model.looseTop / 16 + .25f), peerScale * (peer.looseTop / 16 + .25f));
-        var leftFace = WallYield.partnerFace(-1, 0, spacing, leftReach, rightReach, low, high);
-        var rightFace = WallYield.partnerFace(1, 0, spacing, rightReach, leftReach, low, high);
-        var first = model.draw(request, leftFace, null);
-        var second = peer.draw(partner, rightFace, null);
+        float spacing = (float) cheeks(model, request.get("scale").getAsFloat(), peer, partner.get("scale").getAsFloat());
+        var first = model.draw(request, null);
+        var second = peer.draw(partner, null);
         if (worldSpace) ReviewPair.place(first.vertices(), new Matrix4f().translate(spacing * 16, 0, 0));
         return ReviewPair.combine(first, second, worldSpace ? 0 : spacing * 16);
+    }
+
+    /** The centre distance of the nuzzle (blocks). */
+    static double cheeks(RenderPose still, float scale, RenderPose mover, float moverScale) {
+        return SideProfile.nuzzle(still.data.get("id").getAsString(), scale / 16d, mover.data.get("id").getAsString(), moverScale / 16d, 0).across();
     }
     private static RenderPose registered(String id) throws IOException {
         if(!SOURCES.containsKey(id))throw new IllegalArgumentException("Unknown registered pose: "+id);

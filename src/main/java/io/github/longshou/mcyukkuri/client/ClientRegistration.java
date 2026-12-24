@@ -31,7 +31,6 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
@@ -97,7 +96,6 @@ public final class ClientRegistration {
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ClientTickEvent.Post.class, EcologyAudio::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ClientTickEvent.Post.class, BodyEffectsRenderer::tick);
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ClientTickEvent.Post.class, ParentCarryPresentation::tick);
-        NeoForge.EVENT_BUS.addListener(EntityTickEvent.Post.class, WallClearance::observePartner);
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, PoseNeighbors::join);
         NeoForge.EVENT_BUS.addListener(EntityLeaveLevelEvent.class, PoseNeighbors::leave);
         NeoForge.EVENT_BUS.addListener(LevelEvent.Unload.class, PoseNeighbors::unload);

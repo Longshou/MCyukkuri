@@ -1264,7 +1264,7 @@ def clip_rain_huddle_left(action, t, c, height):
     # Project design (TODO 陆 14): pressed against a partner on its `side` (+1: toward +X, the body's right). A nestle opens each cycle (squash
     # low and wide, slide and lean into the partner), then the pressed hold with a shiver and a breath. The shiver is not
     # mirrored: two partners on one clip clock shiver in step. Pitch |lean| + roll + shiver roll stay under 12 degrees.
-    # `shiver` scales the shiver (1 in the rain; the cling preset is the same side-press held calm with 0).
+    # `shiver` scales the shiver (1 in the rain).
     side, nest = c['side'], c['nestle']
     press = c['hold']+(1-c['hold'])*bump(t/nest)
     hold = min(1., max(0., (t-nest)/(d-nest)))
@@ -1274,21 +1274,25 @@ def clip_rain_huddle_left(action, t, c, height):
     s = [1+wide, 1-k+c['breath']*math.sin(math.pi*hold)**2, 1+.4*wide]
     r = [c['lean'], 0., -side*c['roll']*press+c['shiver_roll']*w*calm]
     shift[0] = side*c['slide']*height*press+c['shiver_ratio']*height*w*calm
-    if 'rub' in c:
-        # Snuggle: a cheek rub while pressed. The slide along the partner is mirrored by side (two partners on one
-        # clock slide against each other); each stroke presses and rolls in a little more.
-        b = c['rub']; q = (t-b['start'])/(b['end']-b['start'])
-        if 0 < q < 1:
-            e = smooth(q/.15)*smooth((1-q)/.15); u = math.sin(2*math.pi*b['strokes']*q)*e
-            shift[1] = side*b['slide']*height*u
-            r[2] -= side*b['roll']*abs(u); shift[0] += side*c['slide']*height*b['press']*abs(u)
-    if 'sway' in c:
-        # One slow sway, not mirrored: the pressed pair rocks together as one.
-        b = c['sway']; q = (t-b['start'])/(b['end']-b['start'])
-        if 0 < q < 1:
-            u = math.sin(2*math.pi*q)*bump(q)
-            r[2] += b['degrees']*u; shift[0] -= b['shift']*height*u
     return s, r, lift, shift
+
+
+@clip('snuggle_right')
+def clip_snuggle(action, t, c, height):
+    # Project design (user 2026-12-24: a nuzzle without any squeezing of models): two stand side by side, turn to each other and rub
+    # cheeks. The cheek is the pivot of everything: it is brought in once (`near_keys`) to a point straight beside the feet and only
+    # slides up and down there, so the partner's skin is met and never entered whatever the partner's kind and size. `rub_keys` are the
+    # strokes, up for the partner on the right while the other goes down; the body swings and stretches behind the cheek.
+    side, near, rub = c['side'], keyed(t, c['near_keys']), c['side']*keyed(t, c['rub_keys'])
+    swing = c['side']*keyed(t-c['swing_lag'], c['rub_keys'])
+    h = 1+c['stretch']*rub+c['breath']*sum(bump((t-a)/(b-a)) for a, b in c['breaths'])
+    s = [h**-.5, h, h**-.5]
+    turn = keyed(t, c['turn_keys'])
+    r = [c['pitch']*near, -side*(c['turn']*turn+c['swing_yaw']*swing), side*c['swing_roll']*rub]
+    x, y, z = c['cheek']; angle = math.radians(c['turn'])
+    cheek = TOOLS['euler'](r) @ (np.array(s)*[side*x, y, z])
+    shift = [near*(side*(x*math.cos(angle)-z*math.sin(angle)+c['slide']*height)-cheek[0]), -near*(cheek[2]+c['root_z'])]
+    return s, r, 0., shift
 
 
 @clip('kid_brim_huddle')
@@ -2898,16 +2902,21 @@ def headwear_press_tracks(model, samples, c):
 
 
 def hat_tip_tracks(model, samples, c, height):
-    """`hat_tip`: the worn hat tipped up on the side of the partner by the partner's own head and hat under its brim. `keys` are
-    degrees (times a form's own `gain`, for a lower hanging hat), `hinge` the half width of the crown it sits on (share of the body
-    height): it tips over the far edge of the crown, which keeps the far brim off her hair and face."""
+    """`hat_tip`: the worn hat tipped up on the side of the partner. `keys` are degrees (times a form's own `gain`, for a lower hanging
+    hat, and the clip's `hat_gain`), `hinge` the half width of the crown it sits on (share of the body height): it tips over the far
+    edge of the crown, which keeps the far brim off her hair and face, and slides out over that edge by up to `slide` (share of the
+    height). The partner is straight beside her, or as far in front as the clip's `turn` turns her to it."""
     if 'hat_tip' not in c: return []
-    bone = next(i for i, b in enumerate(model['bones']) if b['name'] == c['hat_tip'].get('bone', 'hat_follow')); hinge = c['hat_tip']['hinge']*height
-    gain = c['hat_tip'].get('gain', {}).get(model['id'], 1.)
-    turn = [(round(t, 8), gain*keyed(t, c['hat_tip']['keys'])) for t in samples]
-    return [{'bone': bone, 'channel': 'rotation', 'keys': [[t, 0., 0., round(c['side']*a, 5)] for t, a in turn]},
-            {'bone': bone, 'channel': 'position', 'keys': [[t, round(-c['side']*hinge*(1-math.cos(math.radians(a))), 5),
-                                                            round(hinge*math.sin(math.radians(a)), 5), 0.] for t, a in turn]}]
+    tip = c['hat_tip']; bone = next(i for i, b in enumerate(model['bones']) if b['name'] == tip.get('bone', 'hat_follow'))
+    gain = tip.get('gain', {}).get(model['id'], 1.)*c.get('hat_gain', 1.); hinge, slide = tip['hinge']*height, gain*tip.get('slide', 0.)*height
+    angle = math.radians(c.get('turn', 0.)); x, z = c['side']*math.cos(angle), -math.sin(angle); top = max(a for _, a in tip['keys'])
+    turn, move = [], []
+    for t in samples:
+        a = keyed(t, tip['keys']); q = math.radians(gain*a); n, m, k = -z*math.sin(q), x*math.sin(q), 1-math.cos(q); out = slide*a/top
+        R = np.array([[1-k*x*x, -m, -k*x*z], [m, 1-k, -n], [-k*x*z, n, 1-k*z*z]]); back = hinge*k+out
+        turn.append([round(t, 8), *[round(v, 5)+0. for v in TOOLS['to_euler'](R)]])
+        move.append([round(t, 8), round(-x*back, 5)+0., round(hinge*math.sin(q)-out*math.tan(q), 5), round(-z*back, 5)+0.])
+    return [{'bone': bone, 'channel': 'rotation', 'keys': turn}, {'bone': bone, 'channel': 'position', 'keys': move}]
 
 
 def predator_wing_tracks(model, action, samples, c, height=9.6):
@@ -3127,7 +3136,7 @@ def faces(cfg, c, ident):
 
 def resolve(clips, name):
     """A preset: its `base` clip (itself possibly a preset) with its own overrides, authored once. `motion` names the clip whose
-    motion code it plays (rain_huddle_left and cling_* play rain_huddle_right's, nod plays bow's)."""
+    motion code it plays (rain_huddle_left plays rain_huddle_right's, nod plays bow's)."""
     entry = clips[name]
     if 'base' not in entry: return entry
     base = resolve(clips, entry['base'])
@@ -3208,6 +3217,8 @@ def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
                 def support_height(scale, rot):
                     row = TOOLS['euler'](rot)[1]*scale
                     return float(points[:, 1].min()-((points-root_pivot)@row+root_pivot[1]).min())
+        if c.get('motion', name) == 'snuggle_right':  # the front corner of the cheek, seen from the root
+            corner = body_pts-root_pivot; c = dict(c, cheek=corner[np.argmax(corner[:, 0]-corner[:, 2])], root_z=float(root_pivot[2]))
         if 'contact_tolerance' in c: samples = contact_keys(samples, c, name, height, support_height)
         keys = {'position': [], 'rotation': [], 'scale': []}
         for t in samples:

@@ -141,8 +141,8 @@ public interface YukkuriView {
     ItemStack getCarriedItem();
     int nuzzlePartnerId();
     boolean pairedContact();
-    int peerRubTick();
-    float peerRubSpacing();
+    /** In the nuzzle side by side, whose clips keep the two from entering each other. */
+    default boolean cheekToCheek() { return getAnimationId().startsWith("snuggle_"); }
     int carePartnerId();
     BlockPos occupiedBed();
     float boardingDistance(BlockPos bed);

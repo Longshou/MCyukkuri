@@ -5,7 +5,6 @@ import io.github.longshou.mcyukkuri.motor.geom.ContactStand;
 import io.github.longshou.mcyukkuri.pose.Overlays;
 import io.github.longshou.mcyukkuri.pose.ReproductionPose;
 import io.github.longshou.mcyukkuri.pose.Rig;
-import io.github.longshou.mcyukkuri.pose.SideSurface;
 import io.github.longshou.mcyukkuri.pose.WallYield;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -32,7 +31,7 @@ final class ReviewPair {
         JsonObject organ(JsonObject states) {
             return states.getAsJsonObject("organ_sites").getAsJsonObject(pose.data.get("id").getAsString());
         }
-        RenderPose.Drawn draw(Anatomy anatomy) {return pose.draw(request,null,anatomy);}
+        RenderPose.Drawn draw(Anatomy anatomy) {return pose.draw(request,anatomy);}
     }
 
     private ReviewPair(Actor first, Actor second, float time, float progress, JsonObject adultStates) {
@@ -78,9 +77,9 @@ final class ReviewPair {
             // Face-comparison showcases: both bodies face the camera, the first one beside the second, on the left of a frontal camera.
             case "side-by-side" -> free(-PI/2,0,0,ContactStand.tangent(first.width(),second.width(),1,0)*1.1,0,null);
             case "court-aside" -> free(PI/2*progress,PI*(1-progress),0,
-                    interpolate(tangent*2,rubStand(0),progress),0,null);
+                    interpolate(tangent*2,rubStand(),progress),0,null);
             case "court-rear" -> free(PI/2*(1+progress),PI/2*(float)Math.sin(PI*progress),0,
-                    interpolate(rubStand(first.pose().clips.get("snuggle_left").duration),courtStand(tangent),progress),0,null);
+                    interpolate(rubStand(),courtStand(tangent),progress),0,null);
             case "court-contact" -> rear(courtStand(tangent),0,true,false);
             case "court-release" -> rear(courtStand(tangent)+tangent*progress,0,true,true);
             case "pin-warn" -> free(PI,0,0,tangent*2,0,new Anatomy("peni",extension(time),null));
@@ -96,11 +95,7 @@ final class ReviewPair {
         return Math.max(ContactStand.courtRear(first.width(),second.width()),tangent);
     }
 
-    private double rubStand(float seconds) {
-        int tick=(int)(seconds*20);
-        return SideSurface.meet(first.pose().cheek(false,tick),first.scale()/16d,
-                second.pose().cheek(true,tick),second.scale()/16d,0,0).separation();
-    }
+    private double rubStand() {return RenderPose.cheeks(first.pose(),first.scale(),second.pose(),second.scale());}
 
     private JsonObject free(float bearing,float yaw,float otherYaw,double distance,double travel,Anatomy anatomy) {
         var a=first.draw(anatomy);

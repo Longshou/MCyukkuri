@@ -97,3 +97,4 @@
 - 分娩围圈里等宝宝（`fear.birth_wait`，用户 12-17）：亲属到位后按自己的数值与亲疏显出一种等待的心情，不固定分配：越牵挂（`FamilyTableau.pull`）等待越折磨人，沉不住气的焦急（`anxious_wait`），胆小而柔软的担心（`concerned`，伴侣比孩子更担心），大胆友善沉得住气的、年幼的期待（`sparkle`）；`BirthAttendance.Rules.waiting` 一次定下，每拍 `LONG` 停留放完再续。新生儿落地要打招呼时先收掉这一拍，免得长停留盖住问候；好奇的招呼用 `curious`（`neutral.newborn_curious`）。
 - 被安慰的脸只往好处走一次：拢抱（`kin_hug_*`／`kin_nestle_*`，用户 F 6.2.10）的脸写在片段里，压过仍在进行的余波（亲油 `side_teary`→`teary_smile`→`closed_smile`，小油 `teary`→`closed_smile`），整段只演一遍，不循环。片段结束时情绪过程多半还没完，只换片段的脸就会一松开又跌回哭脸；要同时把恢复台阶抬到含泪的微笑（`EmotionCourse.heldByKin`），台阶只升不降，抽泣声和掉泪也一起停。
 - 脸被外物压住的一拍归接触，不归心情：贴玻璃（`glass_press`）曾把 `open_smile`／`flushed_smile` 写满全程，隔着玻璃想孩子的个体心情够不到笑，被换成普通脸和一闪的笑。片段的脸只写压住的那一段（0.5–1.4 秒），前后留空，由个体自己当时的脸（含泪、担心）接上；这一段由仲裁器当身体接触直接显示，脸按心情从 `state_overrides.json` 的 `glass.press` 选：想亲人、想要够不着的东西用 >< 挤眼，高兴不用（用户 12-24「高兴不一定用><」）。
+- 贴脸蹭（`snuggle_*`）的脸只换两次：凑近时 `open_smile`，蹭和中间停下时都是 `closed_smile`，最后贴着歇和分开时 `satisfied`。`satisfied` 张着嘴，不用在脸颊相贴着蹭的那几下。

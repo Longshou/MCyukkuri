@@ -71,4 +71,14 @@ class SideProfileTest {
         assertEquals(0, stand.behind());
         assertNull(SideProfile.closest(narrow, UNIT, narrow, UNIT, 0, new double[]{1}));
     }
+
+    /** A tiny cheek meets the grown one a little under its fullest line: half a pixel is left to that. */
+    @Test void cheeksOfAnyTwoSizesMeetAtOnePointBesideTheFeet() {
+        double adults = SideProfile.nuzzle("reimu", UNIT, "marisa", UNIT, 0).across();
+        for (double small : new double[]{.2, .45, .8}) {
+            assertEquals(adults * (1 + small) / 2, SideProfile.nuzzle("reimu", UNIT, "marisa", UNIT * small, 0).across(), .5 * UNIT);
+            assertEquals(adults * (1 + small) / 2, SideProfile.nuzzle("reimu", UNIT * small, "marisa", UNIT, 0).across(), .5 * UNIT);
+        }
+        assertNull(SideProfile.nuzzle("reimu", UNIT, "marisa", UNIT, 1));
+    }
 }

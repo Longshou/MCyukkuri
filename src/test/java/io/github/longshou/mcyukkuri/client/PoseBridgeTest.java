@@ -68,25 +68,16 @@ class PoseBridgeTest {
         assertEquals(.5f, state.puff);
     }
 
-    @Test void mirroredPressIsAlreadyInContactOnTheFirstDraw() {
-        for (String side : new String[]{"snuggle_left", "snuggle_right"}) {
-            draw("greet", false, 0, 1);
-            rig[0][0] = 4;
-            state.sample(BLEND, side, true, 2.68f, 1, 1, 1, 0, fit, false);
-            assertEquals(1, state.weight);
-            assertEquals(4, rig[0][0]);
-            draw("idle", true, 2, 9);
-            assertEquals(0, state.weight);
-            assertEquals(4, rig[0][0]);
-        }
-    }
-
-    @Test void mirroredPressHandsBackToTheLiveRub() {
-        for (String side : new String[]{"snuggle_left", "snuggle_right"}) {
-            draw(side, true, 0, 4);
-            draw("nuzzle", true, 4, 9);
-            assertEquals(1, state.weight);
-            assertEquals(9, rig[0][0]);
+    @Test void aNuzzlePartsInEightTicksWhereverTheClockOfTheStandIs() {
+        for (String side : new String[]{"snuggle_left", "snuggle_right_small"}) {
+            draw(side, false, 0, 8);
+            rig[0][0] = 8;
+            state.sample(BLEND, side, false, 4, 1, 1, 4, 0, fit, true);
+            for (int tick : new int[]{0, 4, 8}) {
+                rig[0][0] = 0;
+                state.sample(BLEND, "idle", true, 13 + tick, 1, 1, 5 + tick, 0, fit, true);
+                assertEquals(8 - tick, rig[0][0]);
+            }
         }
     }
 

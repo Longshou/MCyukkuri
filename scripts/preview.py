@@ -328,7 +328,9 @@ def before_checkout(value, stage, models=None):
 
 
 # The two sides of the game's nuzzle. The strip renderer stands the pair as the game does.
-NUZZLE = {'snuggle_left': 'snuggle_right', 'snuggle_right': 'snuggle_left'}
+# What each of a nuzzling pair plays beside the other: a small one looks up, a big one down.
+NUZZLE = {f'snuggle_{a}{own}': f'snuggle_{b}{other}' for a, b in (('left', 'right'), ('right', 'left'))
+          for own, other in (('', ''), ('_small', '_big'), ('_big', '_small'))}
 
 
 def partner_spec(args):
@@ -399,12 +401,13 @@ def render_strip(args, stage, times, before=False, unyielded=False):
             # An atlas outside the face library (e.g. a wound-pipeline dry face) on the face id's geometry.
             a.setdefault('face', 'neutral')
             images = [(Path(args.texture).resolve(),None,[0,0],[1,1])]
-        schedule = getattr(args, 'clip_schedule', None) if index == 0 else None
+        # A partner goes through the same sequence, in a nuzzle on its own side of it.
+        own = (lambda c: NUZZLE.get(c, c)) if index else (lambda c: c)
+        schedule = [own(c) for c in getattr(args, 'clip_schedule', None) or []]
         if schedule:
             a['clipSchedule'] = schedule
-        blend_schedule = getattr(args, 'blend_schedule', None) if index == 0 else None
-        if blend_schedule:
-            a['blendSchedule'] = blend_schedule
+        if getattr(args, 'blend_schedule', None):
+            a['blendSchedule'] = [b and dict(b, action=own(b['action'])) for b in args.blend_schedule]
         if not prop and not a.get('face') and not getattr(args, 'texture', None) and 'draftClip' not in a:
             # A clip with authored face spans shows its own face at every sampled time (atlas and geometry together).
             src_assets = source_root/'src/main/resources/assets/mcyukkuri'
@@ -607,7 +610,8 @@ def video(args, stage):
     multi = len(models) > 1
     views = getattr(args, 'view', None) or [[0, 10]]
     sequences = getattr(args, 'sequence', None)
-    before_models = [*models, *([args.partner] if getattr(args, 'partner', None) else [])]
+    partner = getattr(args, 'partner', None)
+    before_models = [*models, *([partner] if partner else [])]
     before_rev = getattr(args, 'before_rev', None)
     before_ctx = (before_rev_checkout(before_rev, args.topic, before_models) if before_rev
                   else nullcontext(before_checkout(args.before, stage, before_models) if args.before else None))
@@ -708,8 +712,8 @@ def video(args, stage):
                                     ice_schedule.append(None)
                         opts = options(model, clip_names[0], view, clip_schedule=clip_schedule,
                                        blend_schedule=blend_schedule if any(blend_schedule) else None,
-                                       ice_schedule=ice_schedule, partner=None, camera=None, draft_clip=None,
-                                       before_clip=None, before_face=None)
+                                       ice_schedule=ice_schedule, draft_clip=None, before_clip=None, before_face=None,
+                                       **dict(step=1/args.fps, clocks=[i/args.fps for i in range(len(times))]) if partner else {})
                         raw_frames = render_strip(opts, stage, times)
                         before_steps = None
                         if before_root and not compare_snap:
@@ -731,9 +735,9 @@ def video(args, stage):
                             frames = comparison(old_frames, raw_frames, frame_labels)
                             col_before = True
                         else:
-                            frames = [compose(frame, label) for frame, label in zip(raw_frames, frame_labels)]
+                            frames = [compose(frame, '' if partner else label) for frame, label in zip(raw_frames, frame_labels)]
                         angle = f'-{view[0]:g}' if len(views) > 1 else ''
-                        suffix = f'-seq{seq_idx+1}' if len(parsed) > 1 else '-seq'
+                        suffix = (f'-with-{partner}-s{args.partner_scale or 1:g}' if partner else '') + (f'-seq{seq_idx+1}' if len(parsed) > 1 else '-seq')
                         name = ((f'{model}-{clip_names[0]}{suffix}' if getattr(args, 'append', False) else f'{model}{suffix}') if multi or getattr(args, 'append', False) else suffix.lstrip('-')) + angle + '.mp4'
                         encode_video(frames, stage/name, args.fps)
                         m_zh = model_names.get(model, model)
@@ -741,7 +745,7 @@ def video(args, stage):
                         rendered += 1
                     if row_html:
                         section_no += 1
-                        heading = f'{section_no}. {chain_label_zh}' + (f' · 机位 {view[0]:g}°' if len(views) > 1 else '')
+                        heading = f'{section_no}. {chain_label_zh}' + (f' + {model_names.get(partner, partner)}' if partner else '') + (f' · 机位 {view[0]:g}°' if len(views) > 1 else '')
                         col_hdr = '改前 ｜ 改后' if col_before else '预览'
                         body += f'<h2>{E(heading)}</h2><table><tr><th></th><th>{col_hdr}</th></tr>' + ''.join(row_html) + '</table>\n'
                         if not items:
@@ -2085,7 +2089,7 @@ def parser():
     vd.add_argument('--hat-form', default='aquatic_marisa', help='hat_vessel.json scale form of --hat-prop')
     vd.add_argument('--hull', help='seat the model on the captain seat of this hull_bounds form (e.g. aquatic_basin_hat_turned), own hat hidden')
     vd.add_argument('--hull-rock', action='store_true', help='rock the --hull and its rider as the game does for a rump dance aboard (aquatic_hull.json dance_rock_*)')
-    vd.add_argument('--partner', help='second model in the same frame (single clips only)')
+    vd.add_argument('--partner', help='second model in the same frame; in a --sequence it goes through the same clips, in a nuzzle on its own side')
     vd.add_argument('--partner-offset', type=float, nargs=3, help='model units, default 20 0 0; the game places a nuzzling pair itself')
     vd.add_argument('--partner-clip', help='clip the partner plays on the same clock (default: the clip, or the other side of a nuzzle)')
     vd.add_argument('--partner-scale', type=float, help='growth/body scale of --partner')

@@ -44,8 +44,6 @@ final class YukkuriSync {
     private static final EntityDataAccessor<String> BEHAVIOR = YukkuriEntity.defineSyncedValue( EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Long> BEHAVIOR_START = YukkuriEntity.defineSyncedValue( EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Integer> NUZZLE_PARTNER = YukkuriEntity.defineSyncedValue( EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> PEER_RUB_TICK = YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Float> PEER_RUB_SPACING = YukkuriEntity.defineSyncedValue(EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> PAIR_PEER = YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PAIR_POSE = YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> PAIR_START = YukkuriEntity.defineSyncedValue(EntityDataSerializers.LONG);
@@ -194,8 +192,6 @@ final class YukkuriSync {
         return other.get(PAIR_PEER) == owner.getId() && other.get(PAIR_START).longValue() == pairStart()
                 && other.get(PAIR_POSE) == pose.opposite().ordinal() ? pose : Pose.NONE;
     }
-    int peerRubTick() { return owner.getEntityData().get(PEER_RUB_TICK); }
-    float peerRubSpacing() { return owner.getEntityData().get(PEER_RUB_SPACING); }
     int carePartnerId() { return owner.getEntityData().get(CARE_PARTNER); }
     BlockPos occupiedBed() { return owner.getEntityData().get(OCCUPIED_BED).orElse(null); }
     float boardingDistance() { return owner.getEntityData().get(BOARDING_DISTANCE); }
@@ -423,21 +419,16 @@ final class YukkuriSync {
     void syncAgitation() { owner.getEntityData().set(AGITATION, owner.agitation().state()); }
     void syncHairLoss() { owner.getEntityData().set(HAIR_LOSS, owner.body().hairLoss()); }
     /** Releasing the contact layer reveals both bodies' ordinary poses immediately. */
-    void showPairContact(YukkuriEntity peer, Pose pose, long start, int frame, float spacing) {
+    void showPairContact(YukkuriEntity peer, Pose pose, long start) {
         var data = owner.getEntityData();
         data.set(PAIR_PEER, peer.getId());
         data.set(PAIR_POSE, pose.ordinal());
         data.set(PAIR_START, start);
-        if (pose == Pose.RIGHT) {
-            data.set(PEER_RUB_TICK, frame);
-            data.set(PEER_RUB_SPACING, spacing);
-        }
     }
     void clearPairContact() {
         var data = owner.getEntityData();
         data.set(PAIR_PEER, -1);
         data.set(PAIR_POSE, Pose.NONE.ordinal());
-        data.set(PEER_RUB_TICK, -1);
     }
     void syncCare() {
         setChanged(TOILET_VOLUME, owner.life().urinating() ? 0f : (float) DetachedItems.wasteAmount(owner));
@@ -518,7 +509,7 @@ final class YukkuriSync {
         builder.define(BEHAVIOR, "idle"); builder.define(DIALOGUE, "");
         builder.define(SPEECH_START, 0L); builder.define(SPEECH_END, 0L); builder.define(SPEECH_SEQUENCE, 0);
         builder.define(BEHAVIOR_START, 0L);
-        builder.define(NUZZLE_PARTNER, -1); builder.define(PEER_RUB_TICK, -1); builder.define(PEER_RUB_SPACING, 0f);
+        builder.define(NUZZLE_PARTNER, -1);
         builder.define(PAIR_PEER, -1); builder.define(PAIR_POSE, Pose.NONE.ordinal()); builder.define(PAIR_START, -1L);
         builder.define(CARE_PARTNER, -1); builder.define(CARE_PROGRESS, 0f);
         builder.define(OCCUPIED_BED, Optional.empty());

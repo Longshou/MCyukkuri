@@ -67,27 +67,19 @@ const neighbours=a=>{
  a.pose.beside=actors.filter(b=>b!==a&&b.pose).map(b=>({id:b.pose.id,scale:b.scale,yaw:b.yaw||0,offset:b.offset.map((v,i)=>v-a.offset[i])}));
 };
 const together=!job.wall&&actors.filter(a=>a.pose).length>1;
-// Two in the game's nuzzle, one holding still and the other pressed to its left cheek: every tick has its own distance, at which the
-// skins just touch, and the loose hair of both lies flat between them (SideContact.snuggleStand, WallClearance.partnerFace).
-const still=actors.find(a=>a.clip==='snuggle_left'),mover=actors.find(a=>a.clip==='snuggle_right');
-const stands=!still||!mover?null:job.times.map(t=>{
- const time=Math.floor(t*20+1e-6)/20;
- const side=(a,clip)=>({id:a.pose.id,action:clip,time,expression:'neutral',scale:a.scale});
- const pair=request({op:'render',...side(still,'snuggle_left'),partner:side(mover,'snuggle_right')}),spacing=pair.partnerSpacing;
- const reach=(a,vertices,sign)=>{
-  const skin=a.model.parts.find(p=>p.name.endsWith('_body_surface'));let far=0;
-  for(let i=skin.start;i<skin.start+skin.count;i++)far=Math.max(far,sign*vertices[i*8]);
-  return far;
- };
- const left=reach(still,pair.vertices,-1),right=reach(mover,pair.partnerVertices,1);
- // WallYield.partnerFace, in model units.
- const face=(x,own,peer)=>({yaw:0,yield:true,faces:[[x,0,Math.max(0,Math.min(spacing-peer,(spacing+own-peer)/2)/16-1/1024),-1,4]]});
- return {time,offset:[actors[1]===still?spacing:-spacing,0,0],walls:[[still,face(-1,left,right)],[mover,face(1,right,left)]]};
-});
-const frames=job.times.map((t,frame)=>{
+// Two in the game's nuzzle stand one distance apart for the whole of it (SideProfile.nuzzle); their clips keep them out of each other.
+const side=name=>{
+ const a=actors.find(x=>x.pose&&(x.clipSchedule||[x.clip]).some(c=>c.startsWith(name)));
+ return a&&{a,at:{id:a.pose.id,action:(a.clipSchedule||[a.clip]).find(c=>c.startsWith(name)),time:0,expression:'neutral',scale:a.scale}};
+};
+const still=side('snuggle_left'),mover=side('snuggle_right');
+if(still&&mover){
+ const spacing=request({op:'render',...still.at,partner:mover.at}).partnerSpacing;
+ actors[1].offset=[actors[1]===still.a?spacing:-spacing,0,0];
+}
+const posed=(t,frame)=>{
  const vertices=[],translucent=[];
  stand(frame);
- if(stands){t=stands[frame].time;actors[1].offset=stands[frame].offset;for(const [a,wall] of stands[frame].walls)a.pose.wall=wall;}
  // Each hat answers the other as last drawn: a still frame, and the first one of a video, is drawn settled.
  if(together&&(!job.step||frame===0))for(let pass=0;pass<3;pass++)for(const a of actors)if(a.pose){neighbours(a);a.pose.step=null;a.pose.frame(a.clipSchedule?a.clipSchedule[frame]:a.clip,t);}
  for(const a of actors){
@@ -217,8 +209,9 @@ const frames=job.times.map((t,frame)=>{
   quad([corner(span,low*16,0),corner(span,low*16,thick),corner(span,high*16,thick),corner(span,high*16,0)],-3);
  }
  return {vertices,translucent};
-});
-// Lock one camera to the union of all samples, so motion is visible between frames.
+};
+// Lock one camera to the union of all samples, so motion is visible between frames. A given camera needs no frame kept.
+const frames=job.camera?[]:job.times.map(posed);
 let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
 for(const f of frames)for(const v of [f.vertices,f.translucent])for(let i=0;i<v.length;i+=8)for(let c=0;c<3;c++){
  min[c]=Math.min(min[c],v[i+c]);max[c]=Math.max(max[c],v[i+c]);
@@ -281,8 +274,8 @@ function blendTranslucent(pixels,opaqueVerts,transVerts,width,height,az,el,span,
   }
  }
 }
-for(let i=0;i<frames.length;i++){
- const v=frames[i].vertices,tv=frames[i].translucent;
+for(let i=0;i<job.times.length;i++){
+ const {vertices:v,translucent:tv}=frames[i]||posed(job.times[i],i);
  for(const arr of [v,tv])for(let k=0;k<arr.length;k+=8)for(let c=0;c<3;c++)arr[k+c]-=center[c];
  const span=radius*1.1*Math.max(1,job.height/job.width);
  const pixels=raster.renderModel(v,texture,job.width,job.height,job.az,job.el,

@@ -685,7 +685,7 @@ add('greet_close', 'meadow', '贴近的豆形子油与成油打招呼', '异体�
 _SHAPES = {name: uid('nuzzle_shapes', name) for name in ('wide', 'small', 'high', 'low')}
 
 add('nuzzle_shapes', 'meadow', '大小不同的并排蹭，隔台阶的一对也凑近', '大小与台阶的贴身蹭',
-    '右边一大一小是熟识的一对：大的走到小的身边并排贴蹭。左边两只都是成体，都想亲近，却分别站在一格高的草地台阶上下。看哪只自己换到同一层，站稳后侧面贴上再蹭。',
+    '右边一大一小是熟识的一对：大的走到小的身边，两只转过来脸颊贴着脸颊慢慢蹭，大的略低头，小的略抬头。左边两只都是成体，都想亲近，却分别站在一格高的草地台阶上下。看哪只自己换到同一层，站稳后再贴脸蹭。',
     '约 30–60 秒（暂停不计时）', [
         box(2, 0, -4, 6, 0, 0, 'minecraft:grass_block'),
         yk('reimu', -6, 3, 'wide', uuid=_SHAPES['wide'], yaw=-90, affection=95, attachment=80, label='成体·宽身', lead=True),

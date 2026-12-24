@@ -92,11 +92,12 @@ final class PoseNeighbors {
         return null;
     }
 
-    /** Every neighbour whose loose parts can meet this body's: those it keeps crowd spacing with press its hair, all push its brim. */
-    static void beside(YukkuriEntity self, float partial, WallYield.Bounds own, WallClearance clearance, int knownPartner,
-                       WallYield.Face partnerFace, boolean brim) {
+    /** Every neighbour whose loose parts can meet this body's: those it keeps crowd spacing with and one it walks up to or nuzzles face
+     *  to face press its hair, all push its brim. Two cheek to cheek only touch, by their clips alone. */
+    static void beside(YukkuriEntity self, float partial, WallYield.Bounds own, WallClearance clearance, boolean brim) {
         boolean crowd = self.usesCrowdSpacing();
-        if (!crowd && !brim) return;
+        int partner = self.cheekToCheek() ? -1 : self.nuzzlePartnerId();
+        if (!crowd && !brim && partner < 0) return;
         var at = self.getPosition(partial);
         var grid = grid(partial);
         int count = grid.findLoose((float)at.x, (float)at.y, (float)at.z, own.radius());
@@ -108,8 +109,7 @@ final class PoseNeighbors {
             var delta = peer.getPosition(partial).subtract(at);
             var theirs = projection(peer).bounds(peer);
             if (!own.overlaps(theirs, delta.x, delta.y, delta.z)) continue;
-            var face = peer.getId() == knownPartner ? partnerFace
-                    : crowd && peer.usesCrowdSpacing() && self.bedTurn(bed, distance, peer) != Turn.PASS
+            var face = peer.getId() == partner || crowd && peer.usesCrowdSpacing() && self.bedTurn(bed, distance, peer) != Turn.PASS
                     ? clearance.passingFace(self, peer, partial, own, theirs, delta) : null;
             if (brim && !peer.isPassenger() && peer.isAlive()) clearance.brimBeside(self, peer, delta, face);
         }

@@ -2,11 +2,13 @@ package io.github.longshou.mcyukkuri.motor.geom;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Predicate;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ContactStandSearchTest {
@@ -37,5 +39,15 @@ class ContactStandSearchTest {
     @Test void aContactCorrectionBelowVanillaMovementResolutionCanSettle() {
         assertTrue(ContactStandSearch.insideMovementResolution(.000152 * .000152));
         assertFalse(ContactStandSearch.insideMovementResolution(.001818 * .001818));
+    }
+
+    @Test void aPosedPartnerDoesNotBlockItsOwnContactInsideItsWalkingPadding() {
+        double x = -.277885, z = -.573917, padded = .575;
+        var partner = Detour.Box.aligned(1, -padded, -padded, padded, padded);
+        var bystander = Detour.Box.aligned(2, -padded, -padded, padded, padded);
+        Predicate<Detour.Box> crosses = box -> box.gap(x, z) < 0;
+        assertSame(partner, ContactStandSearch.blockingFootprint(List.of(partner), null, crosses));
+        assertNull(ContactStandSearch.blockingFootprint(List.of(partner), partner, crosses));
+        assertSame(bystander, ContactStandSearch.blockingFootprint(List.of(partner, bystander), partner, crosses));
     }
 }
