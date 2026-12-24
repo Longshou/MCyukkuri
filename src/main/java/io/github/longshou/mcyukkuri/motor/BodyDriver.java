@@ -43,6 +43,9 @@ public final class BodyDriver {
     private final YukkuriEntity body;
     private final BlockPos.MutableBlockPos buoyancySample = new BlockPos.MutableBlockPos();
     public final BodyContact contact;
+    /** Last tick's own turn (degrees), and the ticks in which the body stepped somewhere and was turned by its action ({@link Motor#bodyTurn}). */
+    float spin;
+    int steppedAt = -1, facedAt = -1;
     private YukkuriEntity leavingPartner;
     private long separationUntil;
     private Action current;

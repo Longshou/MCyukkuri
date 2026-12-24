@@ -9,11 +9,11 @@ import org.junit.jupiter.api.Test;
 class GaitHysteresisTest {
     @Test void aRealStandstillShowsIdleAtOnce() {
         // A walk bridges a shuffle of a few ticks only, then the standing clip shows at once.
-        assertTrue(GaitHysteresis.showWalk(true, false, 0));
-        assertTrue(GaitHysteresis.showWalk(false, true, 1));
-        assertTrue(GaitHysteresis.showWalk(false, true, GaitHysteresis.STOP_TICKS - 1));
-        assertFalse(GaitHysteresis.showWalk(false, true, GaitHysteresis.STOP_TICKS));
-        assertFalse(GaitHysteresis.showWalk(false, false, 0));
+        assertTrue(GaitHysteresis.showWalk(true, false, 0, false));
+        assertTrue(GaitHysteresis.showWalk(false, true, 1, false));
+        assertTrue(GaitHysteresis.showWalk(false, true, GaitHysteresis.STOP_TICKS - 1, false));
+        assertFalse(GaitHysteresis.showWalk(false, true, GaitHysteresis.STOP_TICKS, false));
+        assertFalse(GaitHysteresis.showWalk(false, false, 0, true));
         assertTrue(GaitHysteresis.STOP_TICKS >= 3 && GaitHysteresis.STOP_TICKS <= 5);
         // Once standing still the standing clip replaces the walk at once, however recently the walk started.
         assertEquals("idle", GaitHysteresis.hold("run", "idle", false, 0));
@@ -22,6 +22,13 @@ class GaitHysteresisTest {
         // Starting to move shows its walk at once, and expressive clips are never held.
         assertEquals("run", GaitHysteresis.hold("idle", "run", true, 0));
         assertEquals("puff", GaitHysteresis.hold("run", "puff", true, 1));
+    }
+
+    @Test void aPauseOnTheWayKeepsTheWaddle() {
+        // It turns round on the spot or lets a body pass, its way still in hand: no standing clip in between, but not for ever.
+        assertTrue(GaitHysteresis.showWalk(false, true, GaitHysteresis.STOP_TICKS, true));
+        assertTrue(GaitHysteresis.showWalk(false, true, GaitHysteresis.PAUSE_TICKS - 1, true));
+        assertFalse(GaitHysteresis.showWalk(false, true, GaitHysteresis.PAUSE_TICKS, true));
     }
 
     @Test void theHoldOnlyDampsGaitChatterWhileStillMoving() {

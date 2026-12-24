@@ -85,7 +85,7 @@ public final class PresentationArbiter {
     private String lastBirthClip;
     private static final int WALK_HOLD = 3;
     private int travelTicks, stillTicks;
-    /** A route or steer is still in hand: only then does a tick of zero travel keep the walk clip (a collision bounce, not a stop). */
+    /** A route or steer is still in hand: a pause on the way keeps the walk clip longer than a stop. */
     private boolean travelling;
 
     /** A performed beat awaiting the next settled face, so its log line carries the face that was really shown. */
@@ -905,11 +905,10 @@ public final class PresentationArbiter {
         YukkuriAction stationary = contested != null ? contested
                 : actions == Actions.GROUP ? EcologyPresentation.group(behavior) : stationaryAction(state, behavior, actions);
         // Decide walk/idle by actual travel: any translation on the ground shows the walk clip even when pressed against a wall/body;
-        // a walk already showing bridges only a few ticks of shuffle (GaitHysteresis.STOP_TICKS), then the standing clip shows at
-        // once with no lingering walk. A facility movement is not the body's walk: the facility's declared behaviour keeps its own
+        // a walk already showing goes on through a pause on its way and only a few ticks of shuffle at its end (GaitHysteresis.showWalk). A facility movement is not the body's walk: the facility's declared behaviour keeps its own
         // clip for the whole movement.
         boolean movingHere = m.distanceSquared() > 0.000001 && e.onGround();
-        boolean stopWalk = GaitHysteresis.showWalk(false, isWalkGait(e.getAnimationId()), stillTicks) && e.onGround()
+        boolean stopWalk = GaitHysteresis.showWalk(false, isWalkGait(e.getAnimationId()), stillTicks, travelling) && e.onGround()
                 && (stationary == YukkuriAction.IDLE || stationary == YukkuriAction.SWAGGER_IDLE
                     || stationary == e.mind().feeling().idle());
         boolean showWalk = !e.coldStiff() && !e.life().isSleeping() && !e.playLife().inFacilityMovement()

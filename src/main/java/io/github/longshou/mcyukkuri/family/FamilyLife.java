@@ -125,6 +125,8 @@ public final class FamilyLife {
     public static final int BREEDING_PERIOD_TICKS = 1200;
     /** The existing close-follow baseline for a dependent land child; boldness and attachment adjust it at the decision boundary. */
     private static final double FAMILY_FOLLOW_DISTANCE_SQR = 2.25, FAMILY_FOLLOW_DISTANCE = 1.5;
+    /** A follow ends inside this share of the distance it starts at. */
+    private static final double FOLLOW_CLOSE = .75;
     public static final double FAMILY_SEARCH_RANGE = 48;
     public enum Stage { BABY, JUVENILE, ADULT }
     enum Task { NONE, COURT, RECEIVE_COURT, BROOD, BIRTH_SITE, CATCH_BIRTH, FOLLOW, WAIT_CHILD, WATCH_CHILD, WATCH_LEAVE, SEARCH, FEED_CHILD, STAY_HOME, FETCH_HAT, CARRY, COMFORT, ABSENCE, WATCH_HOME, ATTEND }
@@ -2275,8 +2277,17 @@ public final class FamilyLife {
         var seen=headcount().memory().entry(other.getUUID());
         return headcount().memory().local(seen)?seen.lastPos():null;
     }
+    /** Where a follow under way ends. A body that stands is come up to well inside the distance a follow starts at, so the follower stays put
+     *  until it really leaves; one on its way is walked along with. */
     private boolean followReached(YukkuriEntity other,Vec3 stand) {
-        return Senses.sees(entity,other)&&withinFollowDistance(other,gatherAt(other))||SurfaceApproach.arrived(entity,stand)&&!Senses.sees(entity,other);
+        if(!Senses.sees(entity,other))return SurfaceApproach.arrived(entity,stand);
+        var gather=gatherAt(other);
+        return gather!=null?SurfaceApproach.arrived(entity,gather):!walking(other)&&entity.distanceTo(other)<FOLLOW_CLOSE*followRadius();
+    }
+    /** A follower hurries while it lags and falls in with the other's pace as it comes up: the gap settles where both go equally fast. */
+    private double followPace(YukkuriEntity other) {
+        double heel=(entity.getBbWidth()+other.getBbWidth())/2,radius=followRadius(),gap=entity.distanceTo(other);
+        return gap<=radius?Mth.clampedLerp(.4,1,(gap-heel)/(radius-heel)):Math.min(1.15,1+.3*(gap-radius));
     }
     /** Offered only when the walk to that other is not the one that just found no route (a changed stand, start or occupant reopens it). */
     private boolean followAdmits(YukkuriEntity other) {
@@ -2438,10 +2449,9 @@ public final class FamilyLife {
             if (call.answeringBeckon()) return target.isAlive() && target.level() == entity.level();
             UUID foster = fosterParent();
             if (target.getUUID().equals(foster)) {
-                if (!isActiveFoster(target) || target.life().nutrition() < 35 || withinFollowDistance(target)) return false;
-            } else if (foster != null && Bonds.parentOf(target, entity)) {
-                if (withinFollowDistance(target)) return false;
-            } else if (earlyHomeStand()!=null&&(!seekingFamilyHelp()||Bonds.parentOf(target,entity))) return false;
+                if (!isActiveFoster(target) || target.life().nutrition() < 35) return false;
+            } else if ((foster == null || !Bonds.parentOf(target, entity))
+                    && earlyHomeStand()!=null&&(!seekingFamilyHelp()||Bonds.parentOf(target,entity))) return false;
         }
         if(task==Task.CARRY)return carry.carrying()&&taskTicks<2400;
         if(searchingChild())return ordinaryLandFree(entity)
@@ -2514,7 +2524,7 @@ public final class FamilyLife {
                 var other=target;  // the walk's test outlives this task: it must not read the field stop() clears
                 // Only avoid the body when walking to an offset gathering stand; other.position() itself lies inside its inflated box.
                 var avoid=gatherAt(other)!=null?other:null;
-                var result=route.tick("follow",entity,stand,1.15,()->followReached(other,stand),avoid);
+                var result=route.tick("follow",entity,stand,followPace(other),()->followReached(other,stand),avoid);
                 if(result!=IntentRunner.Result.RUNNING)stop();
             }
             case STAY_HOME -> {

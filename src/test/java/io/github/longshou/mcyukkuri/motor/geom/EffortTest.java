@@ -36,6 +36,39 @@ class EffortTest {
         assertEquals(0, Effort.turn(30, 30, 12), 1e-9);
     }
 
+    /** The tick-by-tick steps of a body turning from 0 to {@code heading}. */
+    private static double[] swung(double heading, int ticks) {
+        double[] steps = new double[ticks];
+        double yaw = 0, spin = 0;
+        for (int i = 0; i < ticks; i++) yaw += steps[i] = spin = Effort.swing(yaw, heading, 12, spin);
+        return steps;
+    }
+
+    @Test void aTurnGathersSwingAndLosesItInTimeToEndOnTheHeading() {
+        for (double heading : new double[]{1, 5, 30, 90, 179, -45}) {
+            double yaw = 0, last = 0;
+            for (double step : swung(heading, 25)) {
+                assertTrue(Math.abs(step - last) <= 3 + 1e-9, "no jerk toward " + heading);
+                yaw += step;
+                assertTrue(Math.abs(yaw) <= Math.abs(heading) + .5, "past " + heading + ": " + yaw);
+                last = step;
+            }
+            assertEquals(heading, yaw, 1e-6);
+        }
+        assertEquals(12, java.util.Arrays.stream(swung(120, 25)).max().getAsDouble(), 1e-9, "the full rate in between");
+        assertEquals(0, Effort.swing(0, 90, 0, 0), 1e-9, "a body that cannot turn");
+    }
+
+
+    @Test void aTurnUnderWayGoesOnRoundWhenTheTargetSlipsPastBehind() {
+        double yaw = 0, spin = 0;
+        for (int tick = 0; tick < 40; tick++) {
+            yaw += spin = Effort.swing(yaw, tick < 5 ? 175 : -175, 12, spin);
+            assertTrue(spin >= -1e-9, "turned back at " + yaw);
+        }
+        assertEquals(185, yaw, 1e-6);
+    }
+
     @Test void aBodyFloatsNeutralNearHalfUnder() {
         assertEquals(.005, Buoyancy.bodyLift(.56, 0), 1e-12, "balances vanilla water gravity (0.08 / 16)");
         assertTrue(Buoyancy.bodyLift(.9, 0) > .005);

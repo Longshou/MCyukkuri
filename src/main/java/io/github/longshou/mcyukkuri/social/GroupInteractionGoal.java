@@ -13,7 +13,6 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
@@ -223,9 +222,6 @@ public final class GroupInteractionGoal {
         else cooldown=2400;
         bout=null;defending=false;joined=false;
         entity.getNavigation().stop();
-        // A planted face-off (a contest, not a bully strike or a sumo prepare) hands off to whatever walks the body off next;
-        // that very first route turns fully to its heading before stepping, the same guarantee a yielder resuming gets.
-        if(ended.kind==Kind.CONTEST&&entity.getNavigation() instanceof YukkuriGroundNavigation g)g.armFaceFirst();
     }
     // ---- executor surface: offers are pure; the bout, its rolls and its opening beats are committed by beginOffer
 

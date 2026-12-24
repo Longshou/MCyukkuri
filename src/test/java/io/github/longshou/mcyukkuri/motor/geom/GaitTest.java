@@ -38,21 +38,37 @@ class GaitTest {
         assertTrue(Gait.hop(1.5, Gait.temperament(100)) < Gait.HUMAN_WALK);
     }
 
-    @Test void turnsInPlaceUntilTheWalkerCanFaceTheStand() {
-        // FG-02, seed 11202026, tick 2080: the mother is within her footprint but still turning toward the stand.
-        double dx = -747.6607333824422 - (-747.7381);
-        double dz = 308.4000000357628 - 308.4613;
-        double distance = Math.hypot(dx, dz);
-        double headingError = Math.toDegrees(Math.atan2(dz, dx)) - 90 - 186;
-        assertTrue(Gait.needsStandingTurn(distance, .8, headingError, 12));
-        assertTrue(Gait.needsStandingTurn(distance, .8, headingError - 720, 12));
-        assertFalse(Gait.needsStandingTurn(.5, .8, headingError, 12));
-        for (int tick = 0; tick < 3; tick++) {
-            assertTrue(Gait.needsStandingTurn(distance, .8, headingError, 12));
-            headingError -= Effort.turn(0, headingError, 12);
+    /** A walk from the origin facing {@code yaw} to a point: the widest it strays from the straight line and the ticks it takes, or -1 when it never gets there. */
+    private static double[] walk(double x, double z, double yaw) {
+        double px = 0, pz = 0, vx = 0, vz = 0, spin = 0, wide = 0, length = Math.hypot(x, z);
+        for (int tick = 1; tick <= 200; tick++) {
+            double left = Math.hypot(x - px, z - pz);
+            if (left < .02) return new double[]{wide, tick};
+            double toward = Math.toDegrees(Math.atan2(z - pz, x - px)) - 90;
+            yaw += spin = Effort.swing(yaw, toward, 12, spin);
+            double control = Math.min(Gait.GROUND_ATTRIBUTE, Math.sqrt(left * .2)) * Gait.facingShare(toward - yaw);
+            double heading = Math.toRadians(yaw + 90);
+            vx = vx * .546 + .98 * control * control * Math.cos(heading);
+            vz = vz * .546 + .98 * control * control * Math.sin(heading);
+            px += vx;
+            pz += vz;
+            wide = Math.max(wide, Math.abs(px * z - pz * x) / length);
         }
-        assertFalse(Gait.needsStandingTurn(distance, .8, headingError, 12));
-        assertFalse(Gait.needsStandingTurn(distance, .8, 350, 12));
+        return new double[]{wide, -1};
+    }
+
+    @Test void aWalkerCurvesOntoItsWayAndNeverCirclesAPoint() {
+        for (double off : new double[]{0, 40, 90, 135, 180, -90})
+            for (double far : new double[]{.05, .1, .2, .4, 1, 3}) {
+                var way = walk(0, far, off);
+                assertTrue(way[1] > 0, "never arrives at " + far + " from " + off);
+                assertTrue(way[0] < .25, "swings " + way[0] + " wide on the way to " + far + " from " + off);
+            }
+    }
+
+    @Test void aStepIsAsLongAsTheBodyFacesItsWay() {
+        assertTrue(Gait.facingShare(0) == 1 && Gait.facingShare(45) > .7 && Gait.facingShare(-45) == Gait.facingShare(405));
+        assertTrue(Gait.facingShare(90) < 1e-9 && Gait.facingShare(180) == 0);
     }
 
     @org.junit.jupiter.api.Test void aFlierRisesThroughTheDownstrokeAndRepeatsEveryWingbeat() {
@@ -65,10 +81,5 @@ class GaitTest {
     @org.junit.jupiter.api.Test void aSpentWalkKeepsALoweredCarriageThatBreathes() {
         for (double t = 0; t < 2.4; t += .1)
             org.junit.jupiter.api.Assertions.assertTrue(Gait.tiredSag(t) > .9 && Gait.tiredSag(t) < .96);
-    }
-    @Test void aWalkTurnsOntoTheLastClearSegmentBeforeRoundingACorner() {
-        assertTrue(Gait.needsStandingTurn(1, .8, 90, 12, true));
-        assertFalse(Gait.needsStandingTurn(1, .8, 90, 12, false));
-        assertFalse(Gait.needsStandingTurn(1, .8, 372, 12, true));
     }
 }

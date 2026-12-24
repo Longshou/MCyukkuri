@@ -654,7 +654,7 @@ public final class Encounter {
             SurfaceApproach.haltInput(me);
             me.getLookControl().setLookAt(keeper, 30, 30);
             float toward = SurfaceApproach.yaw(me.position(), keeper.position());
-            Motor.face(me, watchYaw + Mth.clamp(Mth.wrapDegrees(toward - watchYaw), -90, 90));
+            Motor.swing(me, watchYaw + Mth.clamp(Mth.wrapDegrees(toward - watchYaw), -90, 90));
             return true;
         }
         if (leg < legs.size() && !retreating && leg == legs.size() - 1 && occupied(me, legs.getLast())) replace(now);
@@ -705,7 +705,7 @@ public final class Encounter {
         if (Math.abs(error) > TURN_FIRST) {
             still = true;
             SurfaceApproach.haltInput(me);
-            Motor.face(me, SurfaceApproach.yaw(me.position(), target));
+            Motor.swing(me, SurfaceApproach.yaw(me.position(), target));
             samplePos = null;
             return true;
         }

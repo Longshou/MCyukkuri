@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.settlement.GroupPits;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.WakeMath;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -28,6 +29,7 @@ import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.Passage;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -60,9 +62,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Dry-area routines may route around an exposed gap; hunger and danger can release the preference.
- * Placed hats and standing bodies are footprints ({@link Detour}): a search keeps the foot off a hat's brim and prefers to
+ * Placed hats, standing bodies and people are footprints ({@link Detour}): a search keeps the foot off a hat's brim and prefers to
  * miss standing bodies, never closer than the start and the goal leave them; every step heads round the first footprint on
- * the way, on the side it took. The body a walk's goal belongs to and bodies walking themselves are not steered round. A
+ * the way, on the side it took. A person is seen from farther off and left room by how wary the walker is of it ({@link #berth}). The body a walk's goal belongs to and bodies walking themselves are not steered round. A
  * walker held up by one asks whoever idles on its next stretch to step aside ({@link #askWay}), plans round one that stays (solid for a
  * while), and plans again when the mark lapses. Two bodies walking into each other are an {@link Encounter}, not a stall. Bodies never
  * close the path finder for good.
@@ -102,14 +104,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     public boolean inEncounterWith(YukkuriEntity peer) { return encounter != null && encounter.involves(peer); }
     private Entity waitFor;
     private boolean holding;
-    /** Back on its own walk after giving way, or newly off a planted face-off ({@link #armFaceFirst}): the body turns on the
-     *  spot first ({@link #aim}); the ticks it has been turning. */
-    private boolean faceFirst;
-    private int faceFirstTicks;
-    /** Set by {@link #armFaceFirst} when a planted stance (a contest face-off) ends; consumed by the very next fresh route
-     *  within {@link #FACE_FIRST_ARM_WINDOW} ticks, so a stale arm never reaches an unrelated later walk. */
-    private long faceFirstArmedAt = Long.MIN_VALUE;
-    private static final int FACE_FIRST_ARM_WINDOW = 10;
+
     /** The body whose encounter with this one failed: not met again by encounter until their lines stop crossing. */
     Entity shunned;
     /** A walk given up for a body holding it up: not made again until the walk or that body changes ({@link #giveUp}). */
@@ -285,13 +280,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         // Vanilla sameAs compares nodes only, not the requested target or search accuracy.
         path=null;
         if(!super.moveTo(requested,speed)){stop();return false;}
-        if(!retreat){
-            ((YukkuriEntity)mob).resumeTrip();
-            // Only a route that was explicitly armed (just off a planted face-off) turns fully to its first heading before it
-            // steps; an ordinary fresh route (a chase re-issue, a changed target) keeps walking exactly as before.
-            if(faceFirstArmedAt!=Long.MIN_VALUE&&level.getGameTime()-faceFirstArmedAt<=FACE_FIRST_ARM_WINDOW){faceFirst=true;faceFirstTicks=0;}
-            faceFirstArmedAt=Long.MIN_VALUE;
-        }
+        if(!retreat)((YukkuriEntity)mob).resumeTrip();
         walkingTarget=requested.getTarget();walkingQuery=planned==null?query(0):planned;gaitCheckPos=null;gaitCheckTick=0;
         timeoutCachedNode=Vec3i.ZERO;timeoutTimer=0;timeoutLimit=0;lastTimeoutCheck=level.getGameTime();
         hasDelayedRecomputation=false;stalled=false;
@@ -300,10 +289,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
     @Override public void stop(){
         leaveRoute();
-        contactPeer=null;faceFirst=false;faceFirstTicks=0;faceFirstArmedAt=Long.MIN_VALUE;
+        contactPeer=null;
     }
 
-    /** A straight step takes over from the route in hand; the walk goes on, with the partner it walks to and the turn it starts with. */
+    /** A straight step takes over from the route in hand; the walk goes on, with the partner it walks to. */
     public void leaveRoute(){
         super.stop();gaitCheckPos=null;gaitCheckTick=0;walkingTarget=null;walkingQuery=null;hasDelayedRecomputation=false;stalled=false;
         retreating=false;
@@ -395,8 +384,59 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             doStuckDetection(getTempMobPos());
             return;
         }
+        if(mob instanceof YukkuriEntity walker)lookAhead(walker);
         followingNode=path.getNextNodeIndex();
         try{super.followThePath();}finally{followingNode=-1;}
+    }
+
+    /** How far (blocks) a walker looks for the farthest point of its route it can go straight to. */
+    private static final double LOOK_AHEAD = 6;
+    private long lookedAhead = -1000;
+
+    /**
+     * A block route is a staircase of cell centres. Over open level ground a body goes straight for the farthest point of it that it can
+     * walk to in one line, or round whoever has come to stand on that line, looking again every few steps: it does not turn from cell to
+     * cell, and bends its way long before it is close to them.
+     */
+    private void lookAhead(YukkuriEntity walker) {
+        long now = level.getGameTime();
+        if (retreating || !walker.onGround() || now - lookedAhead < SCAN_TICKS) return;
+        lookedAhead = now;
+        int next = path.getNextNodeIndex();
+        for (int i = next + 1; i < path.getNodeCount() && path.getNode(i).type != PathType.DOOR_OPEN; i++) {
+            var to = path.getEntityPosAtNode(walker, i);
+            // A point somebody stands on is no place to go to, but one beyond may be.
+            if (taken(walker, to)) continue;
+            var aim = aim(to, false);
+            if (aim == null || !opens(walker, walker.position(), aim) || aim != to && !opens(walker, aim, to)) break;
+            next = i;
+        }
+        path.setNextNodeIndex(next);
+    }
+
+    private boolean taken(YukkuriEntity walker, Vec3 at) {
+        for (var box : footprints(walker, goal(at), List.of())) if (box.gap(at.x, at.z) <= 0) return true;
+        return false;
+    }
+
+    /** One straight walk over floor as level, dry, safe and allowed as the route's own cells. */
+    private boolean opens(YukkuriEntity walker, Vec3 from, Vec3 to) {
+        if (Math.abs(to.y - walker.getY()) > 1.0E-3 || to.distanceToSqr(walker.position()) > LOOK_AHEAD * LOOK_AHEAD
+                || crossesObstacle(from, to, walkingQuery.obstacle()) || blocksLevelStep(from, to) || !SurfaceApproach.clearWay(walker, from, to)) return false;
+        boolean home = TravelRange.keepBabyHome(walker), dry = WeatherReaction.keepDry(walker);
+        var pit = GroupPits.avoidedCells(walker);
+        if (GroupPits.inCells(pit, walker.blockPosition())) pit = List.of();
+        var seen = new LongOpenHashSet();
+        int samples = Math.max(1, Mth.ceil(from.distanceTo(to) / .5));
+        for (int i = 0; i <= samples; i++) {
+            var body = walker.getBoundingBox().move(from.lerp(to, (double) i / samples).subtract(walker.position())).deflate(.005);
+            for (var cell : BlockPos.betweenClosed(Mth.floor(body.minX), walker.getBlockY(), Mth.floor(body.minZ),
+                    Mth.floor(body.maxX), walker.getBlockY(), Mth.floor(body.maxZ)))
+                if (seen.add(cell.asLong()) && (walker.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(walker, cell)) != 0
+                        || home && !TravelRange.babyDestination(walker, cell) || dry && WeatherReaction.rainAt(walker, cell)
+                        || GroupPits.inCells(pit, cell))) return false;
+        }
+        return true;
     }
 
     /** A shortcut clips a level corner that the two planned legs can clear. */
@@ -636,8 +676,37 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private static boolean meets(YukkuriEntity walker, Entity e, double y, Vec3 end) {
         if (e instanceof PlacedHatEntity hat && !hat.blocksWalking(y)) return false;
         if (passesSleepingMate(walker, e, end)) return false;
-        return (e instanceof PlacedHatEntity || e instanceof RemainsEntity || e instanceof YukkuriEntity) && e != walker && e.isAlive() && !e.isPassenger()
-                && walker.getVehicle() != e && !(Math.abs(e.getY() - y) >= 1);
+        return (e instanceof PlacedHatEntity || e instanceof RemainsEntity || e instanceof YukkuriEntity || person(e)) && e != walker && e.isAlive()
+                && !e.isPassenger() && walker.getVehicle() != e && !(Math.abs(e.getY() - y) >= 1);
+    }
+
+    private static boolean person(Entity e) { return PunishmentReaction.isHuman(e) && !e.isSpectator(); }
+
+    /** The room (blocks) every walker leaves between itself and a person, and what a wholly wary one leaves on top; how many ticks of a
+     *  walking person's way are kept free. */
+    private static final double BERTH = .2, WARY_BERTH = .6;
+    private static final int STRIDE_AHEAD = 10;
+
+    /** A footprint as this walker keeps off it on the way to {@code end}: a person's reaches on along the way it walks and as far round it as
+     *  this walker likes to stay, no farther than the walker and its goal are from it now. */
+    private static Obstacle berth(YukkuriEntity walker, Entity e, Vec3 end) {
+        var plain = footprint(e);
+        if (!person(e)) return plain;
+        var at = walker.position();
+        var body = e.getBoundingBox();
+        var reach = body.expandTowards(pace(e).scale(STRIDE_AHEAD));
+        var box = Detour.Box.aligned(e.getId(), reach.minX, reach.minZ, reach.maxX, reach.maxZ);
+        // Already on the way it takes: only the body itself is in the way.
+        if (box.gap(at.x, at.z) <= 0 || box.gap(end.x, end.z) <= 0) box = plain.box();
+        double wary = SocialDisposition.humanWariness(walker, e, walker.life().personality().relation(e.getUUID()));
+        double free = Math.min(box.gap(at.x, at.z), box.gap(end.x, end.z)) - Occupancy.foot(walker.getBbWidth());
+        return new Obstacle(e, box.grown(Math.max(0, Math.min(free, BERTH + WARY_BERTH * wary))), e.getY(), false);
+    }
+
+    /** A person's level travel a tick: a player's as sampled, anybody else's own. */
+    private static Vec3 pace(Entity person) {
+        var player = PLAYER_POSITIONS.get(person);
+        return player != null ? player.pace() : person.getDeltaMovement().multiply(1, 0, 1);
     }
 
     /** A sleeping nest-mate is soft only while the walker walks into its own bed spot (a cared nest's or a home's) from inside that
@@ -655,31 +724,36 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         return NestApproach.passesSleepingMate(true, true, container.floor(), offset.x, offset.z, Math.hypot(end.x - spot.x, end.z - spot.z));
     }
 
-    /** Placed hats, remains on the ground and, unless {@code solidOnly}, other free bodies in {@code area}. */
+    /** Placed hats, remains on the ground and, unless {@code solidOnly}, other free bodies and people in {@code area}. */
     public static List<Obstacle> obstacles(YukkuriEntity walker, AABB area, double y, boolean solidOnly) {
         return obstacles(walker, area, y, solidOnly, null);
     }
 
     private static List<Obstacle> obstacles(YukkuriEntity walker, AABB area, double y, boolean solidOnly, Vec3 end) {
         var out = new ArrayList<Obstacle>();
-        for (var e : walker.level().getEntities(walker, area.inflate(1), x -> x instanceof PlacedHatEntity || x instanceof RemainsEntity || !solidOnly && x instanceof YukkuriEntity))
-            if (meets(walker, e, y, end)) out.add(footprint(e));
+        for (var e : walker.level().getEntities(walker, area.inflate(1), x -> x instanceof PlacedHatEntity || x instanceof RemainsEntity
+                || !solidOnly && (x instanceof YukkuriEntity || person(x))))
+            if (meets(walker, e, y, end)) out.add(end == null ? footprint(e) : berth(walker, e, end));
         return out;
     }
 
-    /** The hats and bodies round this walker, scanned once every SCAN_TICKS ticks; their footprints are read live. */
+    /** The hats, bodies and people round this walker, scanned once every SCAN_TICKS ticks; their footprints are read live. A person is noticed
+     *  from as far as it is stepped aside for, once seen. */
     private List<Entity> near() {
         long now = level.getGameTime();
         if (now - scanTick >= SCAN_TICKS) {
             scanTick = now;
-            scan = level.getEntities(mob, mob.getBoundingBox().inflate(SCAN), x -> x instanceof PlacedHatEntity || x instanceof RemainsEntity || x instanceof YukkuriEntity);
+            var close = mob.getBoundingBox().inflate(SCAN);
+            scan = level.getEntities(mob, mob.getBoundingBox().inflate(PERSON_PASSAGE_RANGE), x -> x.getBoundingBox().intersects(close)
+                    ? x instanceof PlacedHatEntity || x instanceof RemainsEntity || x instanceof YukkuriEntity || person(x)
+                    : person(x) && mob instanceof YukkuriEntity walker && Senses.sees(walker, x));
         }
         return scan;
     }
 
     /** A body walking now (a route or a steer in hand, or carried along at speed): met by collision and give-way, not steered round. */
     private static boolean moving(Entity e) {
-        return e.getDeltaMovement().horizontalDistanceSqr() > 1e-4 || e instanceof Mob m && m.getNavigation() instanceof YukkuriGroundNavigation g && g.walking();
+        return (person(e) ? pace(e) : e.getDeltaMovement()).horizontalDistanceSqr() > 1e-4 || e instanceof Mob m && m.getNavigation() instanceof YukkuriGroundNavigation g && g.walking();
     }
 
     /** Walking now: a route or a direct steer in hand, and not a yielder (it drives itself, see {@link Encounter}). */
@@ -786,15 +860,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     void resumed() {
         timeoutCachedNode = Vec3i.ZERO; timeoutTimer = 0; timeoutLimit = 0; lastTimeoutCheck = level.getGameTime();
         resetBlock();
-        faceFirst = true;
-        faceFirstTicks = 0;
         if (path != null && !path.isDone()) recomputePath();
     }
-
-    /** A body just stood planted in a face-off (a contest) and is about to walk off: the very next fresh route within
-     *  {@link #FACE_FIRST_ARM_WINDOW} ticks turns fully to its heading before stepping, instead of chasing a noisy near-zero
-     *  heading while it barely moves. One-shot; stale if nothing walks it off in time. */
-    public void armFaceFirst() { faceFirstArmedAt = level.getGameTime(); }
 
     /** The walk is about {@code other}: it stands at the walk's goal (to be fed, met, carried), so the two are not meeting head-on by chance. */
     boolean walksTo(YukkuriEntity other) {
@@ -901,26 +968,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (moving) {
             steerTick = now; aimed = to; way = at.distanceTo(to);
             if (holds(walker)) return at;
-            // A body back on its own walk after giving way turns to its route first and only then steps (never a slide against its facing).
-            if (faceFirst) {
-                double away = Math.hypot(to.x - at.x, to.z - at.z);
-                float toward = SurfaceApproach.yaw(at, to);
-                if (away < .05 || Math.abs(Mth.wrapDegrees(toward - walker.yBodyRot)) <= Encounter.TURN_FIRST) faceFirst = false;
-                else if (++faceFirstTicks > Math.ceil(180 / BodyAbility.of(walker).turnRate()) + 10) {
-                    // A half turn at the body's own rate is all the turn can take: a longer one is something else holding the body's yaw.
-                    faceFirst = false;
-                    GameplayLog.event(walker, "move", "turn first given up ticks={} at={} toward={}", faceFirstTicks, GameplayLog.at(at), Math.round(toward));
-                } else { SurfaceApproach.faceHold(walker, toward); return at; }
-            }
         }
         double clear = Occupancy.foot(mob.getBbWidth());
-        var end = moving ? goal(to) : to;
-        var boxes = new ArrayList<>(walls);
-        for (var e : near()) {
-            if (!meets(walker, e, at.y, null) || clearingForUs(e)) continue;
-            var o = footprint(e);
-            if (o.solid() || !moving(e) && !partner(o, end, clear)) boxes.add(o.box());
-        }
+        var boxes = footprints(walker, moving ? goal(to) : to, walls);
         if (boxes.isEmpty()) return to;
         var turn = !walls.isEmpty() ? Detour.through(at.x, at.z, to.x, to.z, clear, boxes)
                 : Detour.steer(at.x, at.z, to.x, to.z, clear, boxes, turnId, now - turnTick <= KEEP_TICKS ? turnSide : 0);
@@ -938,6 +988,19 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         return new Vec3(turn.x(), to.y, turn.z());
     }
 
+    /** Everything round this walker that a step on the way to {@code end} heads round, and {@code walls}. */
+    private List<Detour.Box> footprints(YukkuriEntity walker, Vec3 end, List<Detour.Box> walls) {
+        double clear = Occupancy.foot(walker.getBbWidth());
+        var boxes = new ArrayList<>(walls);
+        for (var e : near()) {
+            if (!meets(walker, e, walker.getY(), null) || clearingForUs(e)) continue;
+            // Two yukkuri walking settle who goes first; a person goes its own way, so it is walked round moving or not.
+            var o = berth(walker, e, end);
+            if (o.solid() || (person(e) || !moving(e)) && !partner(o, end, clear)) boxes.add(o.box());
+        }
+        return boxes;
+    }
+
     /** A direct steer stalled against a footprint just now: the surface approach then plans a route round it. */
     public boolean takeStall() { boolean recent = level.getGameTime() - stallTick <= 2; stallTick = -1000; return recent; }
 
@@ -950,7 +1013,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
      *  A walk does not count that time as standing still. The count belongs to the walk, not to its route: a new route is one of the rounds. */
     public boolean passing() { return encounter != null || yielding() || blockedWindows > 0 && blockedWindows <= PASS_ROUNDS; }
 
-    private static String kind(Entity e) { return e instanceof PlacedHatEntity ? "hat" : e instanceof RemainsEntity ? "remains" : "yukkuri"; }
+    private static String kind(Entity e) {
+        return e instanceof PlacedHatEntity ? "hat" : e instanceof RemainsEntity ? "remains" : e instanceof YukkuriEntity ? "yukkuri" : "person";
+    }
 
     private void resetBlock() { sample = null; blockedWindows = 0; }
 
@@ -1049,7 +1114,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private static final double PERSON_PASSAGE_RANGE = 8;
     /** A person gets one small sidestep, never a walk round them: the far-side fallback would cross their line. */
     private static final double GIVE_WAY_STEP = 1.5;
-    private record PlayerPosition(Level level, Vec3 position) {}
+    private record PlayerPosition(Level level, Vec3 position, Vec3 pace) {}
     private static final Map<ServerPlayer, PlayerPosition> PLAYER_POSITIONS = new WeakHashMap<>();
     private static final class Yield {
         final UUID walker;
@@ -1092,9 +1157,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** The server player moves via packets. Sample actual positions instead of using server velocity. */
     public static void playerPassage(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || (player.tickCount & 1) != 0) return;
-        var before = PLAYER_POSITIONS.put(player, new PlayerPosition(player.level(), player.position()));
-        if (before != null && before.level() == player.level() && !player.isSpectator() && !player.getAbilities().flying)
-            noticePassage(player, before.position(), 2);
+        var before = PLAYER_POSITIONS.get(player);
+        boolean walks = before != null && before.level() == player.level();
+        var pace = walks ? player.position().subtract(before.position()).multiply(.5, 0, .5) : Vec3.ZERO;
+        PLAYER_POSITIONS.put(player, new PlayerPosition(player.level(), player.position(), pace.lengthSqr() > 1 ? Vec3.ZERO : pace));
+        if (walks && !player.isSpectator() && !player.getAbilities().flying) noticePassage(player, before.position(), 2);
     }
 
     /** A moving player or resident asks the first idle body across their line to step aside. */
@@ -1281,7 +1348,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         // The body turns to its stand first (never walking backwards), then walks there at its ordinary pace.
         if (Math.abs(Mth.wrapDegrees(yaw - body.yBodyRot)) > Encounter.TURN_FIRST) {
             Motor.waitOnFoot(body);
-            Motor.face(body, yaw);
+            Motor.swing(body, yaw);
             return true;
         }
         Motor.step(body, stand, 1);

@@ -121,7 +121,7 @@ public final class Push implements Action {
         double spacing = (body.getBbWidth() + other.getBbWidth()) * .5 + .1;
         var stand = SurfaceApproach.beside(body, other, spacing, ContactGeometry.GRAB_HEIGHT, Double.POSITIVE_INFINITY,
                 at -> ContactGeometry.inMouthReach(body, at, other) && SurfaceApproach.roomAt(body, at, other));
-        if (stand != null) SurfaceApproach.walkToContact(body, stand, other, 1);
+        if (stand != null) SurfaceApproach.walkResult(body, stand, other, 1);
         else SurfaceApproach.stopWalking(body);
     }
 

@@ -101,8 +101,6 @@ public final class Motor {
                     && limited.x * want.x + limited.z * want.z < .5 * Math.sqrt(limited.horizontalDistanceSqr() * want.lengthSqr());
             if (turning && !SurfaceApproach.dryStep(body, from, from.add(limited.x, 0, limited.z))) {
                 limited = limited.multiply(0, 1, 0);
-                // The body's own turn is made by its steps, so the waiting step turns it toward where it is going.
-                face(body, SurfaceApproach.yaw(from, new Vec3(control.getWantedX(), from.y, control.getWantedZ())));
                 int suppressed = GameplayLog.admit(body, "move", "rim_step", 100);
                 if (suppressed >= 0) GameplayLog.limitedEvent(body, "move", suppressed, "rim step toward water waits for the turn at={}", GameplayLog.at(from));
             }
@@ -117,6 +115,7 @@ public final class Motor {
                 body.setDeltaMovement(new Vec3(0, limited.y, 0));
                 return step;
             }
+            return body.motor().contact.tip(limited, driving);
         }
         return limited;
     }
@@ -239,7 +238,7 @@ public final class Motor {
         double pace=BodyAbility.of(body).walkSpeed()*BodyAbility.carrying(body)*speed*body.species().stride(speed);
         var v=limitHorizontal(distance > pace ? delta.scale(pace / distance) : delta);
         body.motor().propulsion(v.x, 0, v.z, Math.min(pace, Gait.HUMAN_WALK));
-        if(faceStep&&distance>.001)face(body,SurfaceApproach.yaw(body.position(),to));
+        if(faceStep&&distance>.001)swing(body,SurfaceApproach.yaw(body.position(),to));
         velocity(body,new Vec3(v.x,body.getDeltaMovement().y,v.z),"straight_step");
         return SurfaceApproach.at(body,to);
     }
@@ -308,11 +307,24 @@ public final class Motor {
         return body.yBodyRotO + (float) Effort.turn(body.yBodyRotO, yaw, BodyAbility.of(body).turnRate());
     }
 
-    /** Turns the whole body within its ability; host-derived rider facing is applied separately. */
+    /** The same turn made softly ({@link Effort#swing}): every turn the body makes by itself, walking or standing. */
+    public static float swingYaw(YukkuriEntity body, float yaw) {
+        return body.yBodyRotO + (float) Effort.swing(body.yBodyRotO, yaw, BodyAbility.of(body).turnRate(), body.motor().spin);
+    }
+
+    /** Turns the whole body within its ability, for an action that plans its own turn; host-derived rider facing is applied separately. */
     public static void face(YukkuriEntity body, float yaw) {
         if (body == null) return;
         applyFacing(body, turnYaw(body, yaw));
     }
+
+    /** Turns the whole body softly toward {@code yaw}: a free body that looks somewhere. */
+    public static void swing(YukkuriEntity body, float yaw) {
+        applyFacing(body, swingYaw(body, yaw));
+    }
+
+    /** The ground control steps this body somewhere this tick: until it is there its feet lead the body, not its look. */
+    public static void stepped(YukkuriEntity body) { body.motor().steppedAt = body.tickCount; }
 
     /** Aim a human's held tool from its eyes at the point of contact. */
     public static void face(LivingEntity actor, Vec3 contact) {
@@ -328,22 +340,27 @@ public final class Motor {
     }
 
     private static void applyFacing(YukkuriEntity body, float yaw) {
+        body.motor().facedAt = body.tickCount;
         if (Attach.of(body) instanceof AttachState.OnHost on) {
             spot(on.host(), body, on.local(), Mth.wrapDegrees(yaw - on.host().entity().getYRot()), "face");
         } else riderFacing(body, yaw);
     }
 
-    /** Replace vanilla's instant body alignment; only the body yaw is rate-limited, the head and facing stay with their owners. */
+    /**
+     * The one place that settles where a body faces, once a tick: where its own step goes, else as its action turned it, else where it looks.
+     * Being pushed turns nobody. Only the body yaw is rate-limited, the head and facing stay with their owners.
+     */
     public static void bodyTurn(YukkuriEntity body) {
-        if (body.isPassenger()) return;
-        double dx = body.getX() - body.xo, dz = body.getZ() - body.zo;
-        // A walker pushing into a wall still needs to turn toward its next path node.
-        if (dx * dx + dz * dz > MoveControl.MIN_SPEED_SQR || body.horizontalCollision && body.zza > 0) {
-            body.setYBodyRot(turnYaw(body, body.getYRot()));
-            body.setYHeadRot(Mth.rotateIfNecessary(body.bodyYaw(), body.getYHeadRot(), (float) body.getMaxHeadYRot()));
-        } else {
-            body.setYBodyRot(turnYaw(body, body.getYHeadRot()));
+        if (!body.isPassenger()) {
+            double dx = body.getX() - body.xo, dz = body.getZ() - body.zo;
+            if (body.motor().steppedAt == body.tickCount || !body.onGround() && dx * dx + dz * dz > MoveControl.MIN_SPEED_SQR) {
+                body.setYBodyRot(turnYaw(body, body.getYRot()));
+                body.setYHeadRot(Mth.rotateIfNecessary(body.bodyYaw(), body.getYHeadRot(), (float) body.getMaxHeadYRot()));
+            } else if (body.motor().facedAt != body.tickCount) {
+                body.setYBodyRot(swingYaw(body, body.getYHeadRot()));
+            }
         }
+        body.motor().spin = Mth.wrapDegrees(body.bodyYaw() - body.yBodyRotO);
     }
 
     /** Hold a flying body's yaw on {@code yaw} during this tick's step (backing off, hovering or circling while watching). */

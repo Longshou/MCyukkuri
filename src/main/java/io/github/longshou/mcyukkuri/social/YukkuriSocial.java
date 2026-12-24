@@ -1294,8 +1294,7 @@ public final class YukkuriSocial implements MotorOwner {
             return faceContact(target);
         }
         Vec3 stand = humanStand(target, reach);
-        if (stand == null || (task == Task.OWNER_RETURN ? SurfaceApproach.walkToContact(entity, stand, target, 1)
-                : SurfaceApproach.walkResult(entity, stand, target, 1)) == SurfaceApproach.Result.BLOCKED) {
+        if (stand == null || SurfaceApproach.walkResult(entity, stand, target, 1) == SurfaceApproach.Result.BLOCKED) {
             GameplayLog.limited(entity, "social", "human_route_ended", 200,
                     "human contact blocked target={} reason={}", target.getUUID(), stand == null ? "no_dry_stand" : "route_blocked");
             stop();
@@ -1606,7 +1605,7 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         double pace = toy.isRolling() && !BodyAbility.cannotSpring(entity) ? 1.15 : 1.0;
-        if (SurfaceApproach.walkToContact(entity, dest, null, pace) == SurfaceApproach.Result.BLOCKED) {
+        if (SurfaceApproach.walkResult(entity, dest, null, pace) == SurfaceApproach.Result.BLOCKED) {
             if (++toyUnreachable >= 20) stop();
         } else {
             toyUnreachable = 0;

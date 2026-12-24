@@ -37,15 +37,8 @@ public final class Gait {
         return value * value * GROUND_TRAVEL;
     }
 
-    /** Within the body's radius, turn in place until the next forward step can face the stand. */
-    public static boolean needsStandingTurn(double distance, double width, double headingError, double turnRate) {
-        return needsStandingTurn(distance, width, headingError, turnRate, false);
-    }
-
-    /** A planned last segment is clear on its line. Its swept turning arc need not clear the same corner. */
-    public static boolean needsStandingTurn(double distance, double width, double headingError, double turnRate, boolean finalSegment) {
-        return (finalSegment || distance <= width / 2) && Math.abs(Math.IEEEremainder(headingError, 360)) > turnRate;
-    }
+    /** The share of its step a body takes while it still turns {@code error} degrees toward where it goes: all of it facing its way, none sideways. */
+    public static double facingShare(double error) { return Math.max(0, Math.cos(Math.toRadians(error))); }
 
     public static double walk(double pace, double temperament) {
         return ease(pace * temperament, .12, HUMAN_WALK * .82);

@@ -3543,7 +3543,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         if (animal.position().distanceToSqr(stand) > .0004) {
             if (animal.predatorFlying()) fly(stand, 1);
-            else if (SurfaceApproach.walkToContact(animal, stand, body, .85) == SurfaceApproach.Result.BLOCKED) return false;
+            else if (SurfaceApproach.walkResult(animal, stand, body, .85) == SurfaceApproach.Result.BLOCKED) return false;
         }
         Motor.face(animal, SurfaceApproach.yaw(animal.position(), body.position()));
         return true;
@@ -3604,7 +3604,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             // After landing beside a kill, turn once to spot remains that fell just behind the hunter's view cone.
             if (eatRemains == null && ticks <= 30 && !"combat_kill".equals(restReason)
                     && animal.life().nutrition() <= 75 && animal.life().mealTicks() == 0)
-                SurfaceApproach.face(animal, animal.getYRot() + 12);
+                SurfaceApproach.face(animal, animal.getYRot() + 90);
         }
         if (--restTicks <= 0) {
             GameplayLog.event(animal,"predator","eat pause ended; reason={} meal_ticks={} nutrition={} remains_left={}",restReason,animal.life().mealTicks(),

@@ -4,8 +4,10 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
+import io.github.longshou.mcyukkuri.motor.geom.Gait;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.Vec3;
@@ -31,7 +33,7 @@ public final class HouseCrawlControl extends MoveControl {
         }
         boolean wanted = hasWanted();
         boolean moving = operation == Operation.MOVE_TO;
-        double footTop = Double.NaN;
+        double footTop = Double.NaN, toward = Double.NaN;
         boolean blockedByHigherTarget = false;
         if (moving) {
             BlockPos foot = entity.blockPosition();
@@ -40,6 +42,7 @@ public final class HouseCrawlControl extends MoveControl {
             double dx = wantedX - entity.getX(), dz = wantedZ - entity.getZ();
             blockedByHigherTarget = wantedY - entity.getY() > entity.maxUpStep()
                     && dx * dx + dz * dz < Math.max(1.0F, entity.getBbWidth());
+            if (speedModifier > 0 && dx * dx + dz * dz > MIN_SPEED_SQR) toward = Mth.atan2(dz, dx) * Mth.RAD_TO_DEG - 90;
         }
         double requested = speedModifier;
         speedModifier = BodyAbility.groundModifier(entity, requested);
@@ -48,10 +51,21 @@ public final class HouseCrawlControl extends MoveControl {
             speedModifier *= Math.sqrt(entity.species().stride(requested));
         super.tick();
         speedModifier = requested;
+        double facing = 1;
+        if (!Double.isNaN(toward)) {
+            Motor.stepped(entity);
+            // A body goes where it faces: it steps out as far as it already faces its way and turns meanwhile, so a turn is a curve and not
+            // a stop, and a point beside or behind it is turned to, never circled.
+            if (entity.onGround() && !entity.isInWaterOrBubble()) {
+                facing = Gait.facingShare(toward - entity.getYRot());
+                entity.setSpeed((float) (entity.getSpeed() * facing));
+            }
+        }
         // Low rims (nests) are crossed by ordinary step-up collision; vanilla would jump on every tick inside them.
         // A direct Motor.step (requested == 0) drives horizontal motion itself and must not trigger vanilla's tall-shape jump (e.g. a waterer jar).
-        if (moving && operation == Operation.JUMPING && !blockedByHigherTarget
-                && (requested == 0 || (!Double.isNaN(footTop) && footTop - entity.getY() > 0 && footTop - entity.getY() <= entity.maxUpStep()))) {
+        // Nor does a body leap before it faces its leap.
+        if (moving && operation == Operation.JUMPING && (facing < .5 || !blockedByHigherTarget
+                && (requested == 0 || (!Double.isNaN(footTop) && footTop - entity.getY() > 0 && footTop - entity.getY() <= entity.maxUpStep())))) {
             operation = Operation.WAIT;
             if (entity.getJumpControl() instanceof YukkuriJumpControl jump) jump.cancel();
         }
@@ -62,10 +76,9 @@ public final class HouseCrawlControl extends MoveControl {
         // On a host's surface the host walk owns the crawl (Walk); here only the ground gait.
         if (!entity.isPassenger()) entity.syncCrawl(crawl);
         lastRequestedSpeed = moving && !crawl ? requested : 0;
-        if (crawl) Motor.face(entity, entity.getYRot());
     }
 
     @Override protected float rotlerp(float from, float to, float maxTurn) {
-        return Motor.turnYaw(entity, to);
+        return Motor.swingYaw(entity, to);
     }
 }

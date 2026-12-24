@@ -68,8 +68,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
  * stands and occupants - recent/outside, hats, roomAt/occupant, beside stands
  * contact routes      - ContactRoute/ContactStand, contactRoute, exact walk, moveToContact, settle, bearings
  * floor queries       - filled, noFloor, approach, nearestReachable, crosses body, clear, failed nodes
- * planning            - plan, walkAround, walk results, walkToContact, walk/walkStep, sample
- * walking             - walkStepNow, observed/blocked, direct/aim/walkable, steer, turn, stop/halt, face/yaw
+ * planning            - plan, walkAround, walk results, walk/walkStep, sample
+ * walking             - walkStepNow, observed/blocked, direct/aim/walkable, steer, stop/halt, face/yaw
  * </pre>
  */
 public final class SurfaceApproach {
@@ -83,9 +83,9 @@ public final class SurfaceApproach {
     private static final int CONTACT_HOLD_DOUBLINGS = 2;
     /** One second for a completed ground path to settle after a step or knockback. */
     private static final int LANDING_TICKS = 20;
-    /** Standing-turn ticks without any gain in heading before the approach walks on while it turns. */
-    private static final int TURN_STUCK = 5;
     private static final double SAME_STAND_SQR = .0025;
+    /** A route in hand still leads to a stand that drifts while the drift is under this share of the way left, and under {@link #DRIFT_NEAR} blocks anyway. */
+    private static final double DRIFT = .25, DRIFT_NEAR = .5;
     /** How far from a remembered point it cannot stand beside (over a bank, across a ditch) a body still goes to look at it (blocks). */
     private static final int LOOK_FROM = 4;
     public static final double BODY_CLEARANCE = .015;
@@ -106,6 +106,8 @@ public final class SurfaceApproach {
         final AABB body;
         final Vec3 destination;
         BlockPos target;
+        /** The destination the route in hand was planned for. */
+        Vec3 routedTo;
         /** Where it is walked to: the destination, or the nearest point just clear of a hat's brim it lies under. */
         Vec3 goal,lastStep;
         /** The hats round the destination when the goal was found (signature, and when last compared). */
@@ -115,23 +117,18 @@ public final class SurfaceApproach {
         /** The straight approach stalled against a footprint, or its way round is no clear step: a planned route until it is walked. */
         boolean routed,shifted;
         Result result;
-        /** The heading error the last standing turn left, and how many turns in a row did not shorten it. */
-        double turnLeft=Double.NaN;int turnStuck;
-        /** A standing turn is a request on the head's look: while another look holds the head it never turns the body, so a turn
-         *  that has not shortened the error for {@link #TURN_STUCK} ticks gives way to walking on within the stride. Walking on alone
-         *  can circle a near stand for ever, so a second later the turn is asked for again: the other look may be over. */
-        boolean turns(double error){
-            if(turnStuck>=TURN_STUCK){
-                if(++turnStuck<TURN_STUCK+20)return false;
-                turnStuck=0;turnLeft=Double.NaN;
-            }
-            turnStuck=!Double.isNaN(turnLeft)&&error>turnLeft-1?turnStuck+1:0;
-            turnLeft=error;
-            return true;
-        }
         Approach(YukkuriEntity actor,Entity other,AABB body,Vec3 destination){
             navigation=actor.getNavigation();peer=other==null?null:other.getUUID();
             this.body=body;this.destination=destination;
+        }
+        /** The same walk, its stand gone along with the body it lies by: it walks on, on the route in hand as long as that still leads there. */
+        Approach(YukkuriEntity actor,Approach walk,AABB body,Vec3 destination){
+            navigation=walk.navigation;peer=walk.peer;
+            this.body=body;this.destination=destination;
+            if(walk.target==null||navigation.isDone())return;
+            if(walk.routedTo.distanceTo(destination)<=Math.max(DRIFT_NEAR,DRIFT*left(actor,walk.routedTo))){
+                target=walk.target;routedTo=walk.routedTo;routed=walk.routed;
+            }
         }
     }
     private Approach current;
@@ -373,6 +370,20 @@ public final class SurfaceApproach {
         return level.getBlockCollisions(actor, foot).iterator().hasNext();
     }
 
+    /** Which way (unit, level) a standing body tips whose middle has nothing under it: away from the part of its sole an edge still holds. Null
+     *  when the middle is held, both sides are, or it would come down wet or deeper than a step. */
+    public static Vec3 tips(YukkuriEntity actor) {
+        var level = actor.level();
+        var at = actor.position();
+        if (soleSupported(level, actor, at.x, at.y, at.z)) return null;
+        double radius = supportRadius(actor);
+        int x = 0, z = 0;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            if ((dx != 0 || dz != 0) && soleSupported(level, actor, at.x + dx * radius, at.y, at.z + dz * radius)) { x -= dx; z -= dz; }
+        double drop = actor.maxUpStep();
+        return x == 0 && z == 0 || dryLanding(actor, at.x, at.z, at.y, at.y - drop) < at.y - drop ? null : new Vec3(x, 0, z).normalize();
+    }
+
     // ==== dry footing ====
     /** Near water, a set-down needs level support for one child width past the child's sole. */
     public static boolean hasDryBankBuffer(YukkuriEntity child, Vec3 feet, double drop) {
@@ -499,6 +510,14 @@ public final class SurfaceApproach {
     }
 
     private static double reach(YukkuriEntity actor){return Math.max(1.5,actor.getBbWidth()+.5);}
+
+    /** One straight walk, however long, each reach of it as clear as a last step. */
+    public static boolean clearWay(YukkuriEntity actor, Vec3 from, Vec3 to) {
+        int legs = Math.max(1, Mth.ceil(from.distanceTo(to) / reach(actor)));
+        for (int i = 0; i < legs; i++)
+            if (!clearLastStep(actor, from.lerp(to, (double) i / legs), from.lerp(to, (i + 1.0) / legs))) return false;
+        return true;
+    }
 
     public static boolean clearLastStep(YukkuriEntity actor,Vec3 start,Vec3 destination){
         double reach=reach(actor),step=actor.maxUpStep();
@@ -855,7 +874,7 @@ public final class SurfaceApproach {
     public static Result moveToContact(YukkuriEntity actor, ContactRoute route, Entity peer, double speed, MotorOwner owner) {
         if (route.takeoff != null) {
             if (route.flight == null) {
-                var approach = walkToContact(actor, route.takeoff, peer, speed);
+                var approach = walkResult(actor, route.takeoff, peer, speed);
                 if (approach != Result.ARRIVED) return approach;
                 if (!actor.onGround()) return Result.WAITING;
                 route.flight = new Hop(route.feet);
@@ -864,7 +883,7 @@ public final class SurfaceApproach {
             if (actor.motor().current() == route.flight) return Result.MOVING;
             if (!route.flight.contacted()) return Result.BLOCKED;
         }
-        return walkToContact(actor, route.feet, peer, speed);
+        return walkResult(actor, route.feet, peer, speed);
     }
 
     /** Finish the last walking tolerance against world collision before a posed contact is counted. */
@@ -1166,12 +1185,7 @@ public final class SurfaceApproach {
      * partner's clearance margin, so only the partner's core is kept off the route and the walk never crosses its middle.
      */
     public static Result walkAgainst(YukkuriEntity actor, Vec3 destination, Entity partner, double speed) {
-        var approach = controller(actor);
-        var request = approach.current;
-        if (request != null && (request.destination.distanceToSqr(destination) >= ARRIVAL * ARRIVAL
-                || request.goal == request.destination && at(actor, request.destination) && !at(actor, destination)))
-            approach.current = null;
-        return approach.walkStep(actor,destination,partner==actor?null:partner,speed,false,true);
+        return controller(actor).walkStep(actor,destination,partner==actor?null:partner,speed,false,true);
     }
 
     /** The part of a partner's body a contact stand may not cross through, sized so {@code destination} lies strictly outside it. */
@@ -1186,15 +1200,6 @@ public final class SurfaceApproach {
         return controller(actor).walkStep(actor,destination,other,speed,true,false);
     }
 
-    /** A live contact stand can move by less than the ordinary route cache's slack. */
-    public static Result walkToContact(YukkuriEntity actor, Vec3 destination, Entity other, double speed) {
-        var approach = controller(actor);
-        var request = approach.current;
-        if (request != null && (request.destination.distanceToSqr(destination) >= ARRIVAL * ARRIVAL
-                || request.goal == request.destination && at(actor, request.destination) && !at(actor, destination)))
-            approach.current = null;
-        return walkResult(actor, destination, other, speed);
-    }
 
     /** Never substitute a straight line for a route around a step or obstruction. Call it every tick while the step is wanted: once
      *  the path ends, the last step is one MoveControl input that vanilla zeroes on the next tick, so throttling the call produces
@@ -1280,9 +1285,11 @@ public final class SurfaceApproach {
         if(actor.getVehicle() instanceof YukkuriEntity){current=null;stopInput(actor);return Result.WAITING;}
         var body=other==null?null:against?contactCore(actor,other,destination):other.getBoundingBox();var peer=other==null?null:other.getUUID();
         long now=actor.level().getGameTime();
-        if(current==null||current.navigation!=navigation||!Objects.equals(peer,current.peer)||!sameBody(body,current.body)
-                ||current.destination.distanceToSqr(destination)>=.0025||now-current.touched>=200){
+        if(current==null||current.navigation!=navigation||!Objects.equals(peer,current.peer)||now-current.touched>=200){
             stopInput(actor);current=new Approach(actor,other,body,destination);
+        }else if(!sameBody(body,current.body)||current.destination.distanceToSqr(destination)>=ARRIVAL*ARRIVAL
+                ||at(actor,current.destination)&&!at(actor,destination)){
+            current=new Approach(actor,current,body,destination);
         }
         if(current.goal!=null&&now-current.hatsChecked>=HATS_CHECK){
             current.hatsChecked=now;
@@ -1378,10 +1385,13 @@ public final class SurfaceApproach {
                 if(!active.canReach())return blocked(actor,"route_unreachable");
                 // A navigation replan may replace Path while retaining this destination. Follow its replacement.
                 if(!active.isDone()){navigation.setSpeedModifier(speed);return observed(actor,Result.MOVING);}
-                current.lastStep=floor(actor,active.getEntityPosAtNode(actor,active.getNodeCount()-1));
                 current.target=null;current.routed=false;
-                if(current.lastStep==null)return blocked(actor,"last_node_unsupported");
-                current.landBy=now+LANDING_TICKS;
+                // A route to where the stand was ends beside it: the rest of the way is planned from here.
+                if(current.routedTo.distanceToSqr(current.destination)<SAME_STAND_SQR){
+                    current.lastStep=floor(actor,active.getEntityPosAtNode(actor,active.getNodeCount()-1));
+                    if(current.lastStep==null)return blocked(actor,"last_node_unsupported");
+                    current.landBy=now+LANDING_TICKS;
+                }
             }
         }
         if(current.lastStep!=null){
@@ -1412,7 +1422,7 @@ public final class SurfaceApproach {
         boolean started=route!=null&&route.path()!=null
                 &&(retreat?startRetreat(actor,route.path(),speed):startRoute(actor,route.path(),speed,destination));
         if(started){
-            current.target=navigation.getTargetPos();
+            current.target=navigation.getTargetPos();current.routedTo=current.destination;
             int suppressed = GameplayLog.admit(actor, "approach", "route", 200);
             if (suppressed >= 0) GameplayLog.limitedEvent(actor, "approach", suppressed,
                     "surface route started peer={} destination={} nodes={} length={} from={} via={}",peer,destination,route.path().getNodeCount(),route.length(),
@@ -1465,49 +1475,12 @@ public final class SurfaceApproach {
         var aim=aim(actor,destination,true);
         if(aim==null||aim!=destination&&!clearLastStep(actor,aim))return false;
         if(retreat&&!safeRetreatPath(actor,null,aim))return false;
-        var navigation = actor.getNavigation();
-        var from = actor.position();
-        double remaining = from.distanceTo(destination);
-        if (aim == destination && navigation instanceof YukkuriGroundNavigation) {
-            float heading = yaw(from, destination);
-            var request = controller(actor).current;
-            double error = Math.abs(Math.IEEEremainder(heading - actor.yBodyRotO, 360));
-            if (Gait.needsStandingTurn(remaining, actor.getBbWidth(), heading - actor.yBodyRotO, BodyAbility.of(actor).turnRate(),
-                    !retreat && actor.motor().current() instanceof Walk)) {
-                if (request == null || request.turns(error)) {
-                    turnInPlace(actor, heading);
-                    return true;
-                }
-                GameplayLog.limited(actor, "approach", "turn_held", 200, "standing turn made no gain, walking on error={} remaining={}",
-                        Math.round(error), Math.round(remaining * 100) / 100.0);
-            }
-        }
-        if (navigation instanceof YukkuriGroundNavigation ground) ground.leaveRoute(); else navigation.stop();
-        // Ground travel multiplies forward input by speed again; keep the last few centimetres from slowing quadratically.
-        double movement=actor.getAttributeValue(Attributes.MOVEMENT_SPEED);
-        double modifier=Math.sqrt(Math.min(.02,remaining*.20))/Math.max(.0001,movement);
-        // A running request (a parent racing to a child in danger) does not dock slowly: it keeps its gait until the last half block.
-        if(Gait.fast(speed)&&remaining>.5)modifier=speed;
-        actor.getMoveControl().setWantedPosition(aim.x,aim.y,aim.z,Math.min(speed,modifier));
+        if (actor.getNavigation() instanceof YukkuriGroundNavigation ground) ground.leaveRoute(); else actor.getNavigation().stop();
+        // The walk keeps its pace to the last steps and slows into its stand. Ground travel multiplies forward input by speed again: the root
+        // keeps the last few centimetres from slowing quadratically.
+        double docking=Math.sqrt(actor.position().distanceTo(destination)*.20)/Math.max(.0001,actor.getAttributeValue(Attributes.MOVEMENT_SPEED));
+        actor.getMoveControl().setWantedPosition(aim.x,aim.y,aim.z,Math.min(speed,docking));
         return true;
-    }
-
-    /**
-     * One tick of a standing turn toward {@code heading}. A stationary body's yaw follows its head, so the turn is the head's look
-     * (the last look set in the tick wins over a goal's look at its partner), at this tick's capped heading; a direct yaw write is
-     * pulled back by that look-at the same tick and the body never turns.
-     */
-    public static void turnInPlace(YukkuriEntity actor, float heading) {
-        haltInput(actor);
-        faceHold(actor, heading);
-    }
-
-    /** The same turn, but for a body whose live route (a vanilla path or a direct steer) must survive the ticks spent turning:
-     *  only the look is set, navigation and velocity are left untouched so the route resumes once the turn clears. */
-    public static void faceHold(YukkuriEntity actor, float heading) {
-        var from = actor.position();
-        var forward = Vec3.directionFromRotation(0, Motor.turnYaw(actor, heading));
-        actor.getLookControl().setLookAt(from.x + forward.x, actor.getEyeY(), from.z + forward.z, 180, 0);
     }
 
     /** Cancel walking input without cancelling a real push (for example, a sumo exchange). */
@@ -1538,10 +1511,7 @@ public final class SurfaceApproach {
         }
     }
 
-    public static void face(YukkuriEntity actor, float yaw) {
-        float turn = Mth.approachDegrees(actor.getYRot(), yaw, 12);
-        Motor.face(actor, turn);
-    }
+    public static void face(YukkuriEntity actor, float yaw) { Motor.swing(actor, yaw); }
 
     public static float yaw(Vec3 from, Vec3 to) {
         Vec3 delta = to.subtract(from);
