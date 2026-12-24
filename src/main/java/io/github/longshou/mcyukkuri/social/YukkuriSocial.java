@@ -1217,6 +1217,11 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         if (humanMayAsk && canRequestFood() && mayRequestFrom((LivingEntity) target)) {
+            // It ends its own sentence first; what the others say it does not wait for.
+            if (entity.speaking()) {
+                EcologyMovement.halt(entity);
+                return;
+            }
             greeted = true;
             askForFood(wariness, relation);
             return;
