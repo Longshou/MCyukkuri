@@ -2578,7 +2578,7 @@
       "variants": {
         "marisa": {
           "match": ["marisa", "marisa_face", "marisa_tsumuri", "marisa_sparse", "marisa_kotatsu"],
-          "hat_tip": {"hinge": 0.6, "keys": [[0, 0], [0.7, 5], [1.6, 6], [2.5, 9], [4.2, 10], [5.9, 8], [8.2, 9], [9.6, 0]]}
+          "hat_tip": {"hinge": 0.6, "keys": [[0, 0], [0.7, 5], [1.6, 6], [2.5, 9], [4.2, 10], [5.9, 8], [8.2, 9], [9.6, 0]], "gain": {"marisa_kotatsu": 0.3}}
         }
       },
       "lore": "Project design (MD-35): the young's side of kin_hug on the same clock: it squeezes in under its parent's cheek, is pressed low as the limb comes down round it, rubs its cheek against her once, breathes with her and looks up at her when she lets go. Its own locks hang from quiet roots: the tip of the one on her side feels for her and rests against her, the other's gives as her limb presses. side -1: the parent is toward its own left.",
