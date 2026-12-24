@@ -3,6 +3,7 @@
 Also shapes the slanted-face and the sparse Reimu; the mature and fluffy ones build on it in soft_reimu.py, the house and
 bean ones in compact.py."""
 import kit
+import thin
 
 PALETTE = ('211d21', '292427', '302d2d', '393535', '484042', '554d4e', '6b6060')
 TONE = 2
@@ -45,25 +46,43 @@ def back_hair(h):
     kit.back_panels(h, BACK)
 
 
+def thin_hair(h):
+    """A fringe of three locks, a few at the sides and the nape. The sideburns are too thin for their tubes, one ends sooner."""
+    for part, x, bottom, half in (('bang_1', -3.75, 7.0, .8), ('bang_3', -.45, 5.95, 1.0), ('bang_5', 1.45, 6.95, .8)):
+        thin.lock(h, part, 'front', x, bottom, half)
+    thin.cap(h, 'back_lock_2')
+    for part, x, bottom, half in (('back_lock_1', -3.7, 4.5, .85), ('back_lock_1', -.15, 3.7, 1.0), ('back_lock_3', 3.5, 3.3, .85)):
+        thin.lock(h, part, 'back', x, bottom, half, top=9.9)
+    for part, s, z, bottom, half in (('back_lock_0', -1, 1.9, 5.2, 1.2), ('back_lock_4', 1, .9, 4.3, 1.1)):
+        thin.lock(h, part, 'side', z, bottom, half, proud=.4, top=9.8, sign=s)
+    for s, end in ((-1, 1.15), (1, .75)):
+        z, w, d = -3.3, .36, .46
+        x = [s*(thin.skin(y, 'side', z)+out) for y, out in ((5, .72), (6.7, .5), (7.75, .4), (8.6, .3), (9.2, 0))]
+        h.lock(f'tied_lock_{s}', [(2.2, x[0], z, w, d), (5, x[0], z, w, d), (6.7, x[1], z, w*1.1, d*1.1), (7.75, x[2], z+.1, w*1.35, d*1.4),
+                                  (8.6, x[3], z+.3, .6, .8), (9.2, x[4], z+.6, .6, .8)])
+        h.lock(f'lock_tip_{s}', [(end, x[0], z, w*.75, d*.7), (end+.35, x[0], z, w*.8, d*.75), (end+.38, x[0], z, w*1.15, d*1.1),
+                                 (2.3, x[0], z, w*1.1, d*1.05)])
+        h.shape(f'cuff_{s}', kit.block(x[0], 2.85, z, .6, .78, .76))
+        h.shape(f'cuff_top_{s}', kit.block(x[0], 3.75, z, .68, .18, .84))
+        h.shape(f'cuff_hem_{s}', kit.block(x[0], 1.98, z, .74, .2, .9))
+
+
 def cut(h):
-    if not h.form.endswith('_sparse'):  # thin hair keeps its few strands
-        fringe(h)
-        side_hair(h)
-        back_hair(h)
+    if h.form.endswith('_sparse'):
+        thin_hair(h)
+        return
+    fringe(h)
+    side_hair(h)
+    back_hair(h)
 
 
 def headwear(h, name, rows):
     """Ribbon and tied sideburns: bevelled plates with folded frills."""
-    if name.startswith(('bang_', 'back_lock_')):
-        return kit.sparse_strand(name, rows)
     if kit.is_box(rows):
         if 'frill' in name:
             rows = kit.bevel(rows, .13, .88, .78)
         elif name.startswith(('bow_', 'cuff_')):
             rows = kit.bevel(rows, .12, .99, .76)
-    if h.form == 'reimu_sparse' and name.startswith('bow_tail_'):
-        # Ease the loose ribbons away from the strands while keeping their roots sewn in.
-        return [(x, y, z+.32*min(1, max(0, (8.9-y)/1.45)), *rest) for x, y, z, *rest in rows]
     return rows
 
 

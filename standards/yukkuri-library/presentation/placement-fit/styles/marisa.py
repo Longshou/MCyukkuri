@@ -3,6 +3,7 @@
 Also shapes the shell, slanted-face and sparse Marisa; the kotatsu one builds on it in kotatsu.py, the house and bean ones
 in compact.py."""
 import kit
+import thin
 
 PALETTE = ('ac7131', 'cb943c', 'e4b447', 'efc252', 'ffd46a', 'ffdf84', 'fff0aa')
 TONE = 3
@@ -37,17 +38,48 @@ def back_hair(h):
     kit.back_panels(h, BACK)
 
 
+def thin_hair(h):
+    """A fringe of three locks under the brim, four slim ones at the nape, one behind each ear, a thin short braid and a loose lock."""
+    for part, x, bottom, half in (('bang_1', -4.75, 6.2, .9), ('bang_3', -.1, 5.65, 1.05), ('bang_5', 2.0, 6.85, .85)):
+        thin.lock(h, part, 'front', x, bottom, half, follow=1)
+    thin.cap(h, 'back_lock_2')
+    for part, x, bottom, half in (('back_lock_1', -3.75, 4.0, .85), ('back_lock_1', -1.5, 3.1, .95), ('back_lock_3', .85, 3.5, .9),
+                                  ('back_lock_3', 3.45, 4.3, .85)):
+        thin.lock(h, part, 'back', x, bottom, half, top=9.9)
+    for part, s, z, bottom, half in (('back_lock_0', -1, 1.7, 4.2, 1.15), ('back_lock_4', 1, 1.6, 4.6, 1.15),
+                                     ('side_hair_loose', -1, -2.6, 3.7, .8)):
+        thin.lock(h, part, 'side', z, bottom, half, proud=.4, top=9.8, sign=s)
+    thin_braid(h)
+
+
+def thin_braid(h):
+    x, z = 7.0, -3.2
+    gold, white = PALETTE[3], (255, 246, 217)
+    h.lock('braid_lock_core', [(3.75, x, z, .5, .5), (6.6, x, z, .5, .5), (7.75, 5.8, z+.1, .6, .75), (8.6, 5.0, z+.3, .62, .8),
+                               (9.2, 3.9, z+.7, .62, .8)])
+    for i in range(5):
+        lean = -1 if i%2 else 1
+        rows = kit.turn(kit.block((6.35, 6.85, x, x, x)[i]+.1*lean, 7.2-.74*i, z, .92, .42, .80), 24*lean)
+        h.cover('braid_lock_core', rows, h.swatch(kit.swatch((239, 187, 83), 'cross' if i%2 else 'plait')))
+    tie = h.swatch(kit.swatch(white, 'satin'))
+    h.cover('braid_lock_ribbon_band', kit.block(x, 3.62, z, .72, .22, .72), tie)
+    for s in (-1, 1):
+        h.cover('braid_lock_ribbon_band', kit.block(x+.56*s, 3.66, z-.84, .5, .42, .16), tie)
+    h.cover('braid_lock_ribbon_band', kit.block(x, 3.62, z-.86, .24, .30, .24), h.swatch(kit.swatch(white, 'star')))
+    h.lock('braid_lock_tuft_0', [(2.35, x, z, .42, .42), (2.75, x, z, .46, .46), (2.78, x, z, .72, .70), (3.6, x, z, .6, .6)])
+
+
 def cut(h):
-    if not h.form.endswith('_sparse'):  # thin hair keeps its few strands
-        fringe(h)
-        side_hair(h)
-        back_hair(h)
+    if h.form.endswith('_sparse'):
+        thin_hair(h)
+        return
+    fringe(h)
+    side_hair(h)
+    back_hair(h)
 
 
 def headwear(h, name, rows):
     """Hat, bows and braid: bevelled felt blocks, loops gathered at their knots, a hanging lock with a narrower end."""
-    if name.startswith(('bang_', 'back_lock_')):
-        return kit.sparse_strand(name, rows)
     if name.startswith('side_hair_loose_tip'):
         return kit.taper_end(rows)
     if kit.is_box(rows):

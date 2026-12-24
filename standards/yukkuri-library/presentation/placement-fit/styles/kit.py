@@ -4,6 +4,7 @@ Coordinates are model units in the seated rest pose (after recipe.json). Every s
 module; this file only holds what several kinds build with.
 """
 from collections import Counter, defaultdict
+import math
 from PIL import Image
 
 STRIP = 256, 64  # swatches are drawn on this sheet, 16 columns of 16 px tiles
@@ -21,6 +22,7 @@ class Hair:
         self.cells = {}       # flat colours already on the sheet
         self.rigid = set()    # new surfaces that keep the single bone their part already hangs on
         self.stock_uv = {}    # new surfaces that keep sampling the plain atlas
+        self.shaped = {}      # parts with a new block under their old weave
 
     def swatch(self, tile=None):
         """Reserve the next tile; returns its corner."""
@@ -47,8 +49,31 @@ class Hair:
         return [n for n in self.names if n.startswith(prefixes)]
 
     def rows(self, name):
+        if name in self.shaped:
+            return self.shaped[name]
         raw = next(p for p in self.model['parts'] if p['name'] == name)
         return stock(raw, self.fits.get(name), self.model)
+
+    def shape(self, name, points):
+        """Give a part another block and leave its colour and weave to the headwear step."""
+        colour = [(min(a)+max(a))/2 for a in list(zip(*self.rows(name)))[3:5]]
+        self.shaped[name] = [(*p, *colour) for p in points]
+
+    def cover(self, name, rows, at, across=None):
+        """Lay the swatch at a corner over a part, once from edge to edge on each side."""
+        extent = [(min(a), max(a)-min(a)) for a in axes(rows)]
+        extent[1] = across or extent[1]
+
+        def along(p, k):
+            low, length = extent[k]
+            return max(0, min(1, (p[k]-low)/length)) if length else .5
+        u, v = at
+        for j in range(0, len(rows), 3):
+            a, b, c = tri = rows[j:j+3]
+            ab, ac = [[p[k]-a[k] for k in range(3)] for p in (b, c)]
+            normal = [abs(ab[k-2]*ac[k-1]-ab[k-1]*ac[k-2]) for k in range(3)]
+            s, t = ((2, 1), (0, 2), (0, 1))[normal.index(max(normal))]
+            self.parts[name].append([(*p[:3], (u+.5+15*along(p, s))/256, (192+v+.5+15*(1-along(p, t)))/256, *p[5:]) for p in tri])
 
     def lock(self, name, rows, tip=None, point=None, end_cap=None, texture=None, corner=None):
         """One closed lock, lofted through rows (y, x, z, half width, half depth) from its tip up to its root: broad square
@@ -176,6 +201,27 @@ def bevel(rows, cut, crown, lip):
     for cap in (rings[0], rings[-1][::-1]):
         quads += [tuple(cap[i] for i in face) for face in ((0, 1, 4, 5), (1, 2, 3, 4), (5, 6, 7, 0))]
     return [(*p, *rows[0][3:]) for a, b, c, e in quads for p in (a, b, c, a, c, e)]
+
+
+def block(x, y, z, w, h, d):
+    """The corners of a plain block about its middle, two triangles a side: half width, half height, half depth."""
+    def quad(axis, end):
+        i, j = [k for k in range(3) if k != axis]
+        turn = [(-1, -1), (1, -1), (1, 1), (-1, 1)][::end if axis != 1 else -end]
+        corners = []
+        for a, b in turn:
+            p = [0, 0, 0]
+            p[axis], p[i], p[j] = end, a, b
+            corners.append((x+w*p[0], y+h*p[1], z+d*p[2]))
+        return [corners[k] for k in (0, 1, 2, 0, 2, 3)]
+    return [p for axis in range(3) for end in (-1, 1) for p in quad(axis, end)]
+
+
+def turn(rows, degrees):
+    """A block leaning sideways about its own middle."""
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    x, y = [(min(a)+max(a))/2 for a in axes(rows)[:2]]
+    return [(x+(p[0]-x)*c-(p[1]-y)*s, y+(p[0]-x)*s+(p[1]-y)*c, *p[2:]) for p in rows]
 
 
 def seated(rows):
@@ -408,12 +454,3 @@ def back_panels(h, locks):
             (b+.48, x+dx*.75, surface-.71, w*.84, .67), (b+1.02, x+dx*.55, surface-.77, w*.92, .78),
             (5.73, x, surface-.88, w, .88), (7.17, x*.99, surface-1.07, w, .94),
             (8.41, x*.95, surface-1.52, w, .99), (9.35, x*.83, surface-2.26, w*.94, .93)])
-
-
-def sparse_strand(name, rows):
-    """Keep each fitted root and each gap of thin hair: narrow the bottom cut and bring its leading face forward."""
-    ax = axes(rows)
-    lo, hi, mid = min(ax[1]), max(ax[1]), (min(ax[0])+max(ax[0]))/2
-    lean = .085 if 'back' in name else -.09
-    return [(x+(mid-x)*(.22 if y < lo+.24*(hi-lo) else .02), y, z+lean*max(0, 1-(y-lo)/max(.01, hi-lo)), *rest)
-            for x, y, z, *rest in rows]

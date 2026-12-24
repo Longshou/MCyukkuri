@@ -250,15 +250,15 @@
    "steps": [
     {
      "op": "conform",
-     "note": "bow tails lie over the sparse scalp and its strands instead of sinking into them",
+     "note": "bow tails hang over the locks at the nape: as far off the bare head as those stand",
      "parts": "bow_tail_(top|mid|end|hem)_-?1",
-     "target": "rounded_body_surface|back_lock_[0-9]+|bang_[0-9]+|tied_lock_-?1",
+     "target": "rounded_body_surface",
      "direction": [
       0,
       0,
       1
      ],
-     "gap": 0.05,
+     "gap": 0.55,
      "refine": 0.03
     }
    ]

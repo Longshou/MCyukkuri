@@ -63,21 +63,9 @@ def dress(h, style, atlas):
         weave = style.fabric(h, name, colour[:3]) if hasattr(style, 'fabric') else kit.fabric(h.kind, name, colour[:3])
         if weave not in tiles:
             tiles[weave] = h.swatch(kit.swatch(*weave))
-        u, v = tiles[weave]
         if hasattr(style, 'headwear') and not badge_part(h, name):
             rows = style.headwear(h, name, rows)
-        extent = [(min(a), max(a)-min(a)) for a in kit.axes(rows)]
-        extent[1] = (style.grain_range(h, name) if hasattr(style, 'grain_range') else None) or extent[1]
-
-        def along(p, k):
-            low, length = extent[k]
-            return max(0, min(1, (p[k]-low)/length)) if length else .5
-        for j in range(0, len(rows), 3):
-            a, b, c = tri = rows[j:j+3]
-            ab, ac = [[p[k]-a[k] for k in range(3)] for p in (b, c)]
-            normal = [abs(ab[k-2]*ac[k-1]-ab[k-1]*ac[k-2]) for k in range(3)]
-            s, t = ((2, 1), (0, 2), (0, 1))[normal.index(max(normal))]
-            h.parts[name].append([(*p[:3], (u+.5+15*along(p, s))/256, (192+v+.5+15*(1-along(p, t)))/256, *p[5:]) for p in tri])
+        h.cover(name, rows, tiles[weave], style.grain_range(h, name) if hasattr(style, 'grain_range') else None)
 
 
 def used_texels(model, atlas):
