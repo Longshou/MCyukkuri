@@ -1174,7 +1174,7 @@ public final class YukkuriSocial implements MotorOwner {
         }
         if (greeted) {
             if (task == Task.OWNER_RETURN) tickOwnerWelcome(wariness);
-            else if (!atHumanContact(target)) stop();
+            else if (!atHumanContact(target) && !addressingHuman()) stop();
             return;
         }
         if (wariness >= .18 && humanWatchUntil == 0) {
