@@ -98,49 +98,15 @@ record CannibalDrive(double score, double threshold) {
         return base * Math.clamp(closeness, 0f, 1f);
     }
 
-    /** Maximum fear penalty when the corpse eater is a dangerous creature (predator yukkuri or non-yukkuri mob); scales down with boldness. */
-    static final double DANGEROUS_EATER_FEAR = 25;
-
-    /** The will to guard a kin body against the one eating it (starvation of its own weighs against it); {@link #willing} means guard, otherwise it only witnesses. */
     static CannibalDrive guard(double bondBonus, int friendliness, int attachment, int boldness, int selfControl, int affinity, float nutrition) {
-        return guard(bondBonus, friendliness, attachment, boldness, selfControl, affinity, nutrition, false, 0);
-    }
-
-    /** As {@link #guard}, weighting fear of a dangerous eater (predator yukkuri or non-yukkuri mob) against the will to stand ground. */
-    static CannibalDrive guard(double bondBonus, int friendliness, int attachment, int boldness, int selfControl, int affinity,
-                               float nutrition, boolean dangerousEater, int fearOfEater) {
-        double dangerPenalty = dangerousEater
-                ? DANGEROUS_EATER_FEAR * (1 - Temperament.ramp(boldness, 20, 85)) + .25 * Math.max(0, fearOfEater)
-                : 0;
         double will = bondBonus + .45 * friendliness + .15 * attachment + .15 * boldness + .10 * selfControl
-                + .25 * Math.max(0, affinity) - .8 * Math.max(0, 12 - nutrition) - dangerPenalty;
+                + .25 * Math.max(0, affinity) - .8 * Math.max(0, 12 - nutrition);
         return new CannibalDrive(will, GUARD_WILL);
     }
 
-    /**
-     * Whether a willing corpse guard rushes and strikes the eater rather than protesting beside the body.
-     * Against a dangerous eater (predator or non-yukkuri creature), only a very bold, combat-fit body risks melee contact.
-     */
-    static boolean guardAttacks(int boldness, int fear, double powerDifference, boolean dangerousEater, boolean combatFit) {
-        double threshold = dangerousEater ? 75 : 50;
-        return combatFit && boldness - fear * .5 + powerDifference >= threshold;
-    }
-
-    /**
-     * Whether a body may start or continue a corpse guard given its current flight and damage state.
-     * Pure sight-panic caused solely by the dangerous corpse eater itself does not hard-veto guarding,
-     * whereas being pinned, low health against a dangerous eater, any recent physical blow before starting
-     * (or from a third-party attacker during guard), or fleeing another threat always preserves flight.
-     */
-    static boolean guardFlightAllows(boolean dangerous, boolean panicking, boolean pinned, float healthRatio,
-                                     float fleeHealth, boolean struckByEater, boolean struckByOther,
-                                     boolean fleeingOther, boolean boldRunningGuard) {
-        if (pinned) return false;
-        if (dangerous && healthRatio <= fleeHealth) return false;
-        if (struckByOther || fleeingOther) return false;
-        if (dangerous && !boldRunningGuard && struckByEater) return false;
-        if (!panicking) return true;
-        return dangerous && (boldRunningGuard || !struckByEater);
+    /** Whether a willing corpse guard rushes and strikes the eater rather than protesting beside the body. */
+    static boolean guardAttacks(int boldness, int fear, double powerDifference, boolean combatFit) {
+        return combatFit && boldness - fear * .5 + powerDifference >= 50;
     }
 
     /** How long a timid guard keeps protesting before it gives up: 480 ticks, up to 720 for a devoted, self-controlled one (shorter than the 900 of the whole guard). */

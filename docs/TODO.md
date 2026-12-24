@@ -30,7 +30,7 @@
   - `hat_sever_sulk`：已接入待试玩（12-11 未失败）。
   - `hat_left_ashore_sever`：已接入待试玩（12-11 未失败）。
   - `kid_sails_family`：已接入待试玩（12-11 未失败）。
-  - `kid_sails_independent`：已接入待试玩（PD-45 12-07 不通过；修法 24d7e9622c：学会划船不等于独立，离巢期才离家，卡片 `pt-kid-sails-independent`）。
+  - `kid_sails_independent`：已接入待试玩（PD-45 12-07、12-24 不通过：「没离巢的放下帽子后没有跟随亲油 说到底不应该是初航后才能独自行船吗 应该上亲油帽子吧」。修法 wp-lost-rules-1224：场景里没离巢的子油改为尚未初航、坐亲帽；并行的子油不再因没看着亲油而丢下她返岸）。
 
 - 摇臀舞（`rump_dance_shy`、`rump_dance_loose`、`rule_dance_sneak`、`boat_toilet`）：已接入待试玩。修法（da6c2e9ce）：`RumpDance.Facts.gloomy`，情绪低谷时 脸闸 `FaceRules` 会把舞脸压成抿嘴则不起舞、新低谷即停 → 帽船 91/91、陆地 262/262 刻 `happy`。修法（00162685f）：`boat_toilet` 改陆上排便同款发力脸 `puff`、`boat_paddle` 改 `neutral` → 冒烟 1/1。11-30：「增加一种动作，摇臀舞 全种族通用」「自制低的油库里会在摇臀舞时拉大便。家谱里这个是可以禁止的」；12-01：「甩臀舞导致头饰卡进臀部中」「如果动作相似可以考虑合并」。
 
@@ -115,7 +115,7 @@
 
 - 抿嘴兜底（E3、T1）：已接入待试玩。惊吓逃跑中喘气时 `breathless` 把恐惧的脸画成 `pursed`（`pred_range_watch` 灵梦 t=7266、9950）；脸闸 `FaceRules` 最低档在情绪低谷后把 `closed_smile` 等压成 `pursed`（`rump_dance_boat` t=7251、7312、7390）。修法（944ba1ce3、420fbf92b）：演出层 `PresentationArbiter.breathless` 惊慌时保留 `panicFace`、有情绪过程时保留该阶段脸，平静才用 `teary_pant`（注册表 `exhausted` 标签）；`gate_upper` 最低一级改 `neutral`，低谷后的笑容落 `neutral`／`satisfied`／族最低档（`side_teary`、`hmph`、`confused_small`）；新演出行片段自成新拍，舞脸首刻即 `happy` → `pred_range_watch` 1/1（逃跑 887 刻无 `pursed`）、`rump_dance_boat` 1/1（舞 91/91 `happy`，脸闸 6 次替换均无 `pursed`）。
 
-- 护尸（BD-17 `carrion`、`carrion_predator`）：已接入待试玩。12-07 `f5b85409e`：「BD17 这些场景触发条件太苛刻了 这里留个todo 其他生物来食用尸体的时候也有类似护尸反应」。修法（wp-carrion-other-eaters）：抽共享入口 `Cannibalism.notifyCarrionAttempt` 并将护尸／见证目标放宽到任意 `LivingEntity` 食尸者；捕食种食尸（`PredatorLife`）与喂雏取肉（`FamilyFeeding`）同发 `Cue.CARRION_ATTEMPT`；`CannibalDrive.guard` 与 `CannibalDrive.guardAttacks` 对危险食尸者按胆量与恐惧加重畏惧惩罚并抬高肉搏门槛（中等胆量深哀伴侣守尸含泪连噗、极大胆深哀伴侣勇敢迎前并承受真实反击、低亲密／胆小退避或逃离；捕食种不噗咕回击）；新增场景 `carrion_predator`；胆大者改用共享的 `CloseIn` 逼近食尸者（wp-close-in-1224）。
+- 护尸（BD-17 `carrion`、BD-37 `carrion_guard`）：已接入待试玩。12-07 `f5b85409e`：「BD17 这些场景触发条件太苛刻了 这里留个todo 其他生物来食用尸体的时候也有类似护尸反应」。12-24：「这个场景原来设置是非捕食种啃食吧 橙哪有胆子反抗捕食种 捕食种哪会被猎物吓跑」——对捕食种不再护尸，BD-37 改由非捕食种啃食（规则见[身体与遗体](features/species-and-body.md)）。
 
 - 大家庭窝位溢出（FM-34 `nest_overflow`、`night_sleep`）：已接入待试玩。1.2 倍亲油与伴侣及多只幼油共用大窝时，放不下的那只曾无家游荡、误触发归家守望或驱赶。现在已有居民的大窝照样收下它的住址（日志 `overflow=true`），它在窝边睡（`NestOverflow`：优先棚下、窝沿外、避开同伴）；窝里不留位子，困了的各挑走得到的空处躺下（wp-bed-place-1224，`BedSpot`、`NestLayout`）。
 

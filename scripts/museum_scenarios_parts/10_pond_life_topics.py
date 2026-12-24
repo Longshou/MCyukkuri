@@ -1126,10 +1126,11 @@ _KID_SIZE = _seat_family(.20, _YOUNG2_NOURISHMENT, 72000)
 
 
 def _sailing_family(sid, young):
-    """A parent on the bank with her stick and the sailing young (``label, slot, traits``) that learned sailing on their first voyage."""
+    """A parent on the bank with her stick and the young (``label, slot, traits``): they learned sailing on their first voyage unless
+    ``traits`` gives other ``skills`` (empty: not yet sailed)."""
     return [yk('marisa', bank_dx(0) - 1, 0, 'a', aquatic=True, yaw=90, lead=True, uuid=uid(sid, 'a'), kit='minecraft:stick', **pair_ready()),
-            *[_aquatic_young(sid, slot, bank_dx(0) - 3, dz, 'child', 'a', childhood=CHILDHOOD_HOPPING, fam=_KID_SIZE, skills={'sailing': 2},
-                             kit='minecraft:stick', label=label, **traits)
+            *[_aquatic_young(sid, slot, bank_dx(0) - 3, dz, 'child', 'a', childhood=CHILDHOOD_HOPPING, fam=_KID_SIZE, **{'skills': {'sailing': 2}, **traits},
+                             kit='minecraft:stick', label=label)
               for (label, slot, traits), dz in zip(young, (1, -1))]]
 
 
@@ -1221,8 +1222,11 @@ pond('kid_sails_family', '会操帽的子油仍是家里的孩子：并行划自
 def _kid_sails_independent(window):
     sid = 'kid_sails_independent'
     dep, ind = _uuid_text(sid, 'dep'), _uuid_text(sid, 'ind')
-    if not re.search(r'\[aquatic\][^\n]*uuid=' + dep + r'\b[^\n]* convoy choice choice=', window):
-        return 'the family child never chose how to go out with her'
+    boarded = re.search(r'\[intent\][^\n]*uuid=' + dep + r'\b[^\n]* start id=board_parent', window)
+    if not boarded:
+        return 'the young that never voyaged never boarded her hat'
+    if re.search(r'\[aquatic\][^\n]*uuid=' + dep + r'\b[^\n]* convoy ', window[:boarded.start()]):
+        return 'the young that never voyaged went out on its own hat'
     if re.search(r'\[aquatic\][^\n]*uuid=' + ind + r'\b[^\n]* convoy choice', window):
         return 'the independent young was treated as a family child'
     if re.search(r'\[intent\][^\n]*uuid=' + dep + r'\b[^\n]* start id=(?:set_out|cruise)\b[^\n]*source=drive:aquatic', window):
@@ -1232,16 +1236,16 @@ def _kid_sails_independent(window):
     return None
 
 
-pond('kid_sails_independent', '独立的子油自己出航，没离巢的仍跟着家', '独立的子油自己出航，没离巢的仍跟着家',
-     '岸上的亲油带着两只会划船的子油，名牌写着谁是谁。「已独立」的那只已经离家：自己把帽子放上水、自己划走，想去哪去哪。'
-     '「没离巢」的那只还是家里的孩子：跟着亲油一起出航。',
+pond('kid_sails_independent', '独立的子油自己出航，还没初航的坐亲油的帽子', '独立的子油自己出航，还没初航的坐亲油的帽子',
+     '岸上的亲油带着两只子油，名牌写着谁是谁。「已独立」的那只初航过、也离家了：自己把帽子放上水、自己划走。'
+     '「没初航」的那只还不能自己行船：等亲油上船后跳上她的帽子一起出航。',
      '几秒后开始下水，前两分钟看点最多',
-     [*_sailing_family('kid_sails_independent', (('没离巢', 'dep', dict(boldness=90, attachment=10)),
+     [*_sailing_family('kid_sails_independent', (('没初航', 'dep', dict(boldness=90, attachment=10, skills={})),
                                                   ('已独立', 'ind', dict(boldness=70, attachment=30, extra='YukkuriIndependence:{Independent:1b}'))))],
      vantage=(bank_dx(0) - 8, 1, -90, 14),
      note='独立由离巢这一共用的生活阶段决定（`IndependenceLife.independent`，场景直接写入存档里的 Independent 标志，没有另建洞穴去走告别；离巢本身见“亚成离巢”场景）。'
-          '独立的那只：[intent] start id=set_out（自己的出航欲望），没有 convoy choice；没离巢的那只：[aquatic] convoy choice，没有自己的 set_out / cruise。' + _DESIRE_NOTE,
-     reads=[('读没离巢的子油', f'yukkuri status {sel("dep")} raw'), ('读已独立的子油', f'yukkuri status {sel("ind")} raw'),
+          '独立的那只：[intent] start id=set_out（自己的出航欲望），没有 convoy choice；没初航的那只：[intent] start id=board_parent，没有自己的 set_out / cruise。' + _DESIRE_NOTE,
+     reads=[('读没初航的子油', f'yukkuri status {sel("dep")} raw'), ('读已独立的子油', f'yukkuri status {sel("ind")} raw'),
             ('读亲油', f'yukkuri status {sel("a")} raw')],
      smoke=dict(ticks=3000,
                 expect=[rf'\[intent\][^\n]*uuid={_uuid_text("kid_sails_independent", "ind")}\b[^\n]* start id=set_out\b[^\n]*source=drive:aquatic'],
@@ -2261,7 +2265,7 @@ TOPICS = {
     'arc_hide': 'M5', 'arc_lie': 'M5', 'arc_confess': 'M5', 'arc_confess_pat': 'M5', 'arc_confess_hit': 'M5', 'arc_naive': 'M5', 'arc_boast': 'M5',
     'rule_song_hold': 'M5', 'rule_song_sneak': 'M5', 'rule_behind_sneak': 'M5', 'rule_ask_innocent': 'M5', 'rule_question_lie': 'M5', 'rule_question_brood': 'M5', 'rule_song_interrupt': 'M5', 'rump_dance': 'M5', 'rump_dance_shy': 'M5', 'rump_dance_loose': 'M5', 'rule_dance_sneak': 'M5', 'rule_eat_wait': 'M5', 'rule_eat_caught': 'M5', 'rule_eat_struck': 'M5', 'rule_yard': 'M5', 'wheel_gripped': 'M5', 'wheel_carried': 'M5', 'wheel_verdict': 'M5', 'wheel_afar': 'M5', 'pet_call_come': 'M5', 'pet_call_follow': 'M5', 'pet_call_stay': 'M5', 'pet_call_nest': 'M5', 'pet_wake_scold': 'M5', 'pet_answers': 'M5', 'pet_sandbox_yard': 'M5', 'pet_newcomer': 'M5', 'pet_owner_hand': 'M5', 'pet_ladder': 'M5', 'pet_ladder_innocent': 'M5', 'discipline_course': 'M5', 'return_jealousy': 'M5', 'grip_kin': 'M5', 'grip_kin_wild': 'M5', 'kin_comfort': 'M5', 'pet_wetcloth': 'M5', 'pet_aftermath': 'M5', 'pet_tease_feed': 'M5', 'pet_evening_sleep': 'M5', 'elope': 'M5', 'elope_leave': 'M5',
     'airborne': 'R8', 'house_health': 'R9',
-    'body_mold': 'R5', 'wound_materials': 'R5', 'thermal_body': 'R5', 'wound_sources': 'R5', 'punishment': 'R5', 'learned_holder': 'R5', 'hook_kin_rescue': 'R5', 'learned_fire': 'R5', 'wound_leak': 'R5', 'treatment_severe': 'R5', 'treatment_scars': 'R5', 'treatment_care': 'R5', 'magma_sole': 'R5', 'core_exposed': 'R5', 'core_filling': 'R5', 'remains_rot': 'R6', 'remains_forms': 'R6', 'carrion': 'R6', 'carrion_predator': 'R6', 'cannibal_hunt': 'R6',
+    'body_mold': 'R5', 'wound_materials': 'R5', 'thermal_body': 'R5', 'wound_sources': 'R5', 'punishment': 'R5', 'learned_holder': 'R5', 'hook_kin_rescue': 'R5', 'learned_fire': 'R5', 'wound_leak': 'R5', 'treatment_severe': 'R5', 'treatment_scars': 'R5', 'treatment_care': 'R5', 'magma_sole': 'R5', 'core_exposed': 'R5', 'core_filling': 'R5', 'remains_rot': 'R6', 'remains_forms': 'R6', 'carrion': 'R6', 'carrion_guard': 'R6', 'cannibal_hunt': 'R6',
     'last_words': 'R7', 'offering': 'R7', 'sacrifice': 'R7', 'sacrifice_carry': 'R7', 'sacrifice_hide': 'R7', 'sacrifice_lure': 'R7',
     'hat_push': 'A1', 'hat_current': 'A1', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'hat_left_ashore_sever': 'A3', 'hat_ferry': 'A3', 'hat_sever_dim': 'A3', 'hat_headcount': 'A3', 'shake_capsize': 'A4',
     'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'rest_aboard': 'A6', 'night_boat': 'A6', 'kid_boat_play': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6', 'rump_dance_boat': 'M5', 'rump_dance_boat_carrying': 'M5', 'rump_dance_aq': 'M5',

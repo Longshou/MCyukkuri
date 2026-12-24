@@ -142,7 +142,7 @@ public final class GroupInteractionGoal {
     }
     public boolean challenge(YukkuriEntity peer) { return challengeable(peer)&&reserve(peer,Kind.SUMO); }
     private boolean challengeable(YukkuriEntity peer) {
-        if(peer==entity||peer.level()!=entity.level()||cooldown>0||peer.groupInteraction().cooldown>0||active()||peer.groupInteraction().active()
+        if(peer==entity||huntsApart(peer)||peer.level()!=entity.level()||cooldown>0||peer.groupInteraction().cooldown>0||active()||peer.groupInteraction().active()
                 ||!available(entity)||!available(peer)||!sumoEligible(entity)||!sumoEligible(peer)
                 ||entity.distanceToSqr(peer)>16||!entity.hasLineOfSight(peer)||!challengeSpace(entity)||!challengeSpace(peer))return false;
         var relations=YukkuriWorldData.get(level());
@@ -155,7 +155,7 @@ public final class GroupInteractionGoal {
      * does not tussle.
      */
     public boolean contest(YukkuriEntity rival, Contest.Prize prize) {
-        if(rival.level()!=entity.level()||cooldown>0||rival.groupInteraction().cooldown>0||active()||rival.groupInteraction().active()
+        if(huntsApart(rival)||rival.level()!=entity.level()||cooldown>0||rival.groupInteraction().cooldown>0||active()||rival.groupInteraction().active()
                 ||!contestant(entity)||!contestant(rival))return false;
         // The bout must be runnable where the pair stands: an out-of-reach or out-of-sight rival would take both cooldowns and
         // then fail the running bout's own validity before either side puffed.
@@ -166,6 +166,8 @@ public final class GroupInteractionGoal {
         bout.contest=Contest.begin(entity,rival,prize,mayPush);
         return true;
     }
+    /** A predator and its prey settle nothing by puffing and shoving: neither stands up to nor gives way to the other. */
+    private boolean huntsApart(YukkuriEntity peer) { return entity.profile().dangerToYukkuri()!=peer.profile().dangerToYukkuri(); }
     /** The pushed body is shoved away from the pusher; the one sumo and contest contact. */
     static void shove(YukkuriEntity pushed, YukkuriEntity pusher) {
         shove(pushed, pusher, .13);

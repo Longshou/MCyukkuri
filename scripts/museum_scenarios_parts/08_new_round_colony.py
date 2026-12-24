@@ -590,9 +590,9 @@ def _verify_carrion(window, trace):
 
 next(s for s in S if s.id == 'carrion').smoke['verify'] = _verify_carrion
 
-# ---- other creatures eating kin remains (BD-17 follow-up): predator scavenging triggers the same Cue.CARRION_ATTEMPT guard/witness pipeline ----
-# Three pens side by side, all in one look from the front: solid walls four high keep each predator and mate to its own pen, and
-# whoever can hear through them (6 blocks, status/Reactions.menacing) is farther off. The outer predators land on the far side of
+# ---- another yukkuri eating kin remains: the dead one's partner drives it off, protests or only looks on (BD-37) ----
+# Three pens side by side, all in one look from the front: solid walls four high keep each eater and mate to its own pen, and
+# whoever can hear through them (6 blocks, status/Reactions.menacing) is farther off. The outer eaters land on the far side of
 # their pens, clear of the walls' ends seen from the view point.
 _cp_lines = [
     *(box(x, 0, -5, x, 3, 4, 'minecraft:stone_bricks') for x in (-7, 7)),
@@ -603,9 +603,9 @@ _cp_late = []
 _cp_allow = []
 for _cp_label, _cp_partner_slot, _cp_mate_slot, _cp_pred_slot, _cp_x, _cp_side, _cp_friend, _cp_control, _cp_bold, _cp_attach, _cp_aff_delta, _cp_mate_label in (
         ('bold', 'cp_partner_bold', 'cp_mate_bold', 'cp_pred_bold', -14, -1, 95, 95, 95, 75, 0, '高亲密·极大胆'),
-        ('protest', 'cp_partner_protest', 'cp_mate_protest', 'cp_pred_protest', 0, 1, 95, 95, 55, 75, 0, '高亲密·中胆'),
+        ('protest', 'cp_partner_protest', 'cp_mate_protest', 'cp_pred_protest', 0, 1, 95, 95, 35, 75, 0, '高亲密·胆量一般'),
         ('low', 'cp_partner_low', 'cp_mate_low', 'cp_pred_low', 14, 1, 20, 40, 25, 55, -20, '低亲密·胆小')):
-    _cp_partner, _cp_mate = uid('carrion_predator', _cp_partner_slot), uid('carrion_predator', _cp_mate_slot)
+    _cp_partner, _cp_mate = uid('carrion_guard', _cp_partner_slot), uid('carrion_guard', _cp_mate_slot)
     _cp_lines += [
         yk('reimu', _cp_x, 0, _cp_partner_slot, label='伴侣', uuid=_cp_partner, yaw=0, kin=kin_of(Partner=_cp_mate), **pair_ready()),
         yk('chen', _cp_x + _cp_side, -2, _cp_mate_slot, uuid=_cp_mate, yaw=0, lead=_cp_label == 'bold',
@@ -617,43 +617,34 @@ for _cp_label, _cp_partner_slot, _cp_mate_slot, _cp_pred_slot, _cp_x, _cp_side, 
         _cp_lines.append(f'yukkuri scenario relate {sel(_cp_partner_slot)} {sel(_cp_mate_slot)} {_cp_aff_delta}')
     _cp_late += [
         Retry(set_status(_cp_partner_slot, 'health.core', 'damage'), sel(_cp_partner_slot), tries=1, first=10),
-        # Starving predator lands beside the remains facing directly at it so the scavenge offer outbids live prey.
-        Retry(yk('remilia', _cp_x + 3 * _cp_side, 0, _cp_pred_slot, label='饿蕾米莉亚', uuid=uid('carrion_predator', _cp_pred_slot), yaw=90 * _cp_side,
-                 nutrition=10, energy=95, boldness=55, self_control=55),
+        # A starved ordinary yukkuri of little kindness and self-control lands beside the remains, facing them.
+        Retry(yk('reimu', _cp_x + 3 * _cp_side, 0, _cp_pred_slot, label='饿灵梦', uuid=uid('carrion_guard', _cp_pred_slot), yaw=90 * _cp_side,
+                 nutrition=2, energy=95, friendliness=10, self_control=10, boldness=50),
               sel(_cp_mate_slot), tries=1, first=140)]
-    _cp_allow.append(dict(kind='death', who=f'uuid={_uuid_text("carrion_predator", _cp_partner_slot)} ', match=r'core hurt \(status\)',
-                          why='partner core is hurt on purpose so survivors witness a fresh death before the predator scavenges'))
-    # Real combat risk: if the bold guard strikes a predator and the predator retaliates fatally (direct blow or violent wound leak), that death is real.
-    if _cp_label == 'bold':
-        _cp_allow.append(dict(kind='death', who=f'uuid={_uuid_text("carrion_predator", _cp_mate_slot)} ',
-                              match=r'(?:cause=(?:mob|predator)|internal=leak category=violent)',
-                              why='bold mate may be killed in real predator retaliation (direct blow or violent wound leak) after striking to guard its mate remains'))
+    _cp_allow.append(dict(kind='death', who=f'uuid={_uuid_text("carrion_guard", _cp_partner_slot)} ', match=r'core hurt \(status\)',
+                          why='partner core is hurt on purpose so survivors witness a fresh death before the eater arrives'))
 
-add('carrion_predator', 'body', '蕾米莉亚来啃伴侣的遗体：胆大的赶它，深情的含泪抗议，冷淡的躲开', '蕾米莉亚来啃伴侣的遗体，活着的那只怎么办？',
-    '三个栏里各有一对伴侣，开场时其中一只死去，约 7 秒后各来一只饿着的蕾米莉亚啃遗体。看活着的那只怎么办。'
-    '左栏（感情深、胆子极大）：冲上去打蕾米莉亚，自己也可能被打伤甚至打死。中栏（感情深、胆量一般）：守在遗体旁，含着泪一次次鼓脸抗议，不动手。'
-    '右栏（感情淡、胆小）：不护遗体。蕾米莉亚不会鼓脸回敬，只管吃。',
-    '约 15 秒',
+add('carrion_guard', 'body', '灵梦来啃伴侣的遗体：胆大的赶它，深情的含泪抗议，冷淡的躲开', '饿灵梦来啃伴侣的遗体，活着的那只怎么办？',
+    '三个栏里各有一对伴侣，开场时其中一只死去，约 7 秒后各来一只饿极了的灵梦啃遗体。看活着的那只怎么办。'
+    '左栏（感情深、胆子极大）：冲上去撞开灵梦。中栏（感情深、胆量一般）：守在遗体旁，含着泪一次次鼓脸抗议，不动手。'
+    '右栏（感情淡、胆小）：不护遗体，只在一旁看。',
+    '约 40 秒',
     _cp_lines, late=_cp_late, vantage=(0, 15, 180, 14),
     reads=[
         ('读左栏·极大胆伴侣', f'yukkuri status {sel("cp_mate_bold")} raw'),
         ('读中栏·中胆伴侣', f'yukkuri status {sel("cp_mate_protest")} raw'),
         ('读右栏·低亲密伴侣', f'yukkuri status {sel("cp_mate_low")} raw'),
     ],
-    smoke=dict(ticks=1000, allow_fate=_cp_allow, expect=[
-        *[rf'\[predator\][^\n]*uuid={_uuid_text("carrion_predator", slot)} [^\n]* remains feeding [^\n]*accepted=true\b'
+    smoke=dict(ticks=1600, allow_fate=_cp_allow, expect=[
+        *[rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_guard", slot)} [^\n]* probe_attempt\b'
           for slot in ('cp_pred_bold', 'cp_pred_protest', 'cp_pred_low')],
-        *[rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_predator", slot)} [^\n]* carrion cue emitted kind=bite\b'
-          for slot in ('cp_pred_bold', 'cp_pred_protest', 'cp_pred_low')],
-        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_predator", "cp_mate_bold")} [^\n]* started mode=GUARD\b',
-        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_predator", "cp_mate_bold")} [^\n]* guard strike n=1\b',
-        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_predator", "cp_mate_protest")} [^\n]* started mode=GUARD\b',
-        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_predator", "cp_mate_protest")} [^\n]* guard puff n=1\b'],
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_guard", "cp_mate_bold")} [^\n]* started mode=GUARD\b',
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_guard", "cp_mate_bold")} [^\n]* guard strike n=1\b',
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_guard", "cp_mate_protest")} [^\n]* started mode=GUARD\b',
+        rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_guard", "cp_mate_protest")} [^\n]* guard puff n=1\b'],
         forbid=[r'\[body\][^\n]* invariant\b',
-                rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_predator", "cp_mate_protest")} [^\n]* guard strike\b',
-                rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_predator", "cp_mate_low")} [^\n]* started mode=GUARD\b',
-                *[rf'\[social\][^\n]*uuid={_uuid_text("carrion_predator", slot)} [^\n]* puff response=puff_back\b'
-                  for slot in ('cp_pred_bold', 'cp_pred_protest', 'cp_pred_low')]]))
+                rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_guard", "cp_mate_protest")} [^\n]* guard strike\b',
+                rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_guard", "cp_mate_low")} [^\n]* started mode=GUARD\b']))
 
 _hunt_lines = []
 for _label, _x, _friend, _control in (('willing', -16, 10, 10), ('reluctant', 16, 95, 95)):

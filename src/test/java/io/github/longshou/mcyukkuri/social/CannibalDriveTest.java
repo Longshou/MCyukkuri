@@ -237,44 +237,10 @@ class CannibalDriveTest {
     }
 
     @Test
-    void dangerousOtherEaterRaisesFearAndAttackBarWhileDevotedBoldKinStillGuards() {
-        double deepMate = CannibalDrive.bondBonus(true, false, true, 1f);
-        // Deeply bonded bold mate still guards against a predator/other creature and risks melee attack when very bold.
-        var boldGuard = CannibalDrive.guard(deepMate, 95, 75, 95, 95, 30, 60, true, 0);
-        assertTrue(boldGuard.willing(), "bold devoted mate should guard against predator: " + boldGuard.score());
-        assertTrue(CannibalDrive.guardAttacks(95, 0, -9, true, true), "bold mate (95) can attack predator");
-        assertFalse(CannibalDrive.guardAttacks(95, 0, -9, true, false), "unfit mate never attacks");
-        // Moderate-bold devoted mate still guards by protesting beside the body, but does not suicidally charge a predator.
-        var moderateGuard = CannibalDrive.guard(deepMate, 95, 75, 55, 95, 30, 60, true, 0);
-        assertTrue(moderateGuard.willing(), "moderate devoted mate still protests: " + moderateGuard.score());
-        assertFalse(CannibalDrive.guardAttacks(55, 0, -9, true, true), "moderate mate protests instead of charging predator");
-        assertTrue(CannibalDrive.guardAttacks(60, 0, 0, false, true), "ordinary peer keeps the original 50 melee bar");
-        // A timid, moderately bonded kin that would guard against a peer recoils against a dangerous creature.
-        double modMate = CannibalDrive.bondBonus(true, false, false, 0.75f);
-        assertTrue(CannibalDrive.guard(modMate, 50, 50, 15, 50, 10, 60, false, 0).willing());
-        assertFalse(CannibalDrive.guard(modMate, 50, 50, 15, 50, 10, 60, true, 20).willing());
-    }
-
-    @Test
-    void guardFlightSafetyPreservesRealAttackAndSecondAttackerFlight() {
-        float flee = PeerDefense.FLEE_HEALTH;
-        // Pure sight-panic caused solely by the dangerous eater itself still lets guard will be weighed.
-        assertTrue(CannibalDrive.guardFlightAllows(true, true, false, 1f, flee, false, false, false, false));
-        // Second attacker B hitting or scaring the mate before guard starts preserves flight from B.
-        assertFalse(CannibalDrive.guardFlightAllows(true, true, false, 1f, flee, false, true, true, false));
-        assertFalse(CannibalDrive.guardFlightAllows(true, true, false, 1f, flee, false, false, true, false));
-        // Second attacker B hitting a running bold guard cancels guard so FleeGoal flees B.
-        assertFalse(CannibalDrive.guardFlightAllows(true, true, false, .8f, flee, false, true, true, true));
-        // Dangerous eater A hitting a running bold guard allows fighting on while healthy, but stops a protest guard or pre-guard start.
-        assertTrue(CannibalDrive.guardFlightAllows(true, true, false, .8f, flee, true, false, false, true));
-        assertFalse(CannibalDrive.guardFlightAllows(true, true, false, .8f, flee, true, false, false, false));
-        assertFalse(CannibalDrive.guardFlightAllows(true, false, false, .8f, flee, true, false, false, false));
-        // Low-health calm body never protests in front of a dangerous eater, and a pinned body never guards.
-        assertFalse(CannibalDrive.guardFlightAllows(true, false, false, .30f, flee, false, false, false, false));
-        assertFalse(CannibalDrive.guardFlightAllows(true, false, true, 1f, flee, false, false, false, false));
-        // Ordinary yukkuri eater keeps standard non-panicking eligibility.
-        assertTrue(CannibalDrive.guardFlightAllows(false, false, false, .30f, flee, false, false, false, false));
-        assertFalse(CannibalDrive.guardFlightAllows(false, true, false, 1f, flee, false, false, false, false));
+    void aBoldFitMateRushesTheEaterAndAModerateOneProtests() {
+        assertTrue(CannibalDrive.guardAttacks(60, 0, 0, true));
+        assertFalse(CannibalDrive.guardAttacks(40, 0, 0, true));
+        assertFalse(CannibalDrive.guardAttacks(95, 0, 0, false), "unfit mate never attacks");
     }
 
     @Test

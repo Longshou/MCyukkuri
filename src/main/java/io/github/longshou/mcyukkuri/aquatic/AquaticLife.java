@@ -133,7 +133,8 @@ public final class AquaticLife {
             if (aboard(young, h)) return p;
             if (p.distanceTo(young) > FAMILY_RANGE) continue;
             boolean calls = young.family().heardBeckon(p);
-            if (!calls && !Senses.sees(young, p)) continue;
+            // One it set out beside on its own hat it knows to be near, whether or not it happens to be looking her way.
+            if (!calls && !Senses.sees(young, p) && Convoy.picked(young, h) != ConvoyChoice.Choice.CONVOY) continue;
             // Whom it heard call it goes before one it only sees, who may be sailing off.
             if (fallback == null || calls && !called) {
                 fallback = p;

@@ -101,7 +101,10 @@ public final class PeerDefense extends Goal {
                 entity.body().healthRatio() <= FLEE_HEALTH, wariness, confidence, size, p.intelligence(), p.boldness(), entity.newbornStage(), entity.pet().owner() != null,
                 insistence >= .52 && combat >= ContestOdds.STAND && refusal() == null && Contest.mayPush(entity, source), hunger));
         // Predators do not puff (user 2026-12-13): if a predator does not fight back, it meets a puff with a steady glance instead.
-        if (answer == PuffAnswer.Answer.PUFF_BACK && entity.profile().dangerToYukkuri()) answer = PuffAnswer.Answer.CALM;
+        // Nor is a predator scared off by its prey (user 2026-12-24): only a Myon drives one away.
+        if (entity.profile().dangerToYukkuri() && (answer == PuffAnswer.Answer.PUFF_BACK
+                || !source.profile().dangerToYukkuri() && !source.myon().brave() && answer != PuffAnswer.Answer.DANGER_FIRST))
+            answer = PuffAnswer.Answer.CALM;
         String result = answer.id();
         GameplayLog.event(entity, "social", "puff response={} source={} sizeRatio={} intelligence={} calm={} friendliness={} boldness={} hunger={} fear={} esteem={} wariness={} closeness={} insistence={} combat={}",
                 result, source.getUUID(), entity.getBbWidth()/Math.max(.01,source.getBbWidth()), p.intelligence(),
