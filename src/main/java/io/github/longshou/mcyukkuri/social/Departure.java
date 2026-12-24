@@ -191,13 +191,13 @@ public final class Departure {
         ticks++;
         var driver = terms.driver();
         // A begging, shocked, scoffing or protesting one starts at once, to the face of the one driving it; non-guardian shrugs just turn to go.
-        // It answers the driver once her words are out, and goes on to its next beat once its own last line is.
+        // Its start at being sent off comes with its word for it, once what is being said has been said; every beat after that waits only
+        // for its own last line.
         boolean nextBeat = extra == 0 && (ticks == 1 && answerTicks > 0 && !terms.repeat()
                 || shockTicks > 0 && ticks == shockTicks + 1 && !terms.repeat()
                 || ticks == answerTicks + 1);
-        boolean answers = driver != null && ticks <= answerTicks;
-        if (nextBeat && (entity.speaking() || answers && driver.speaking())) {
-            if (answers) entity.getLookControl().setLookAt(driver, 30, 30);
+        if (nextBeat && (entity.speaking() || ticks == 1 && entity.nextSpeech(2) > entity.level().getGameTime())) {
+            if (driver != null && ticks <= answerTicks) entity.getLookControl().setLookAt(driver, 30, 30);
             ticks--;
             return Status.RUNNING;
         }

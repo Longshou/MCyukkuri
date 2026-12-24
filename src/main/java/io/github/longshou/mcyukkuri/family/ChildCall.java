@@ -97,10 +97,13 @@ final class ChildCall {
         long heard = mother.pet().discovery().denialHeard(mother, child);
         if (heard <= answeredDenial) return true;
         child.getLookControl().setLookAt(mother, 30, 30);
-        if (!child.showReaction(YukkuriAction.JOY_JUMP, "happy", "", YukkuriAction.JOY_JUMP.durationTicks(), FaceRules.Tier.MEDIUM)) return false;
-        answeredDenial = heard;
-        child.speakCueThen(SpeechAddress.kin(SpeechAddress.Kin.MOTHER), null, 2, () -> mother.pet().discovery().addressed(mother, child));
-        return true;
+        if (child.hasDelayedLine()
+                || !child.showReaction(YukkuriAction.JOY_JUMP, "happy", "", YukkuriAction.JOY_JUMP.durationTicks(), FaceRules.Tier.MEDIUM)) return false;
+        child.speakCueThen(SpeechAddress.kin(SpeechAddress.Kin.MOTHER), null, 2, () -> {
+            answeredDenial = heard;
+            mother.pet().discovery().addressed(mother, child);
+        });
+        return answeredDenial == heard;
     }
 
     /** A baby's cold complaint is addressed to its nearest recognized caregiver in earshot. */
