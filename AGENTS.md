@@ -50,6 +50,7 @@
 - 版本以 `gradle.properties` 为准；正式构建与纯函数单测在 `.github/workflows/build.yml` 远端执行，本机不跑 Gradle、不启动游戏客户端。
 - Python 用 `C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe` 并设 `PYTHONUTF8=1`（下文 `<py>`）；仓库脚本在 PowerShell 下用 `& 'C:\Program Files\Git\bin\bash.exe' <脚本>`。
 - 改源码与文档用 `scripts/safe_edit.py replace` 或 Edit 工具，禁用 `sed -i`、`Set-Content`、`Out-File` 或重定向覆盖。
+- 本机性能：工作日 20:00 至次日 03:00 给用户留出一部分，保证不卡；工作日其他时间可以占满（用户 12-24）。
 - 只按 PID 结束自己启动的进程，禁止按映像名批量查杀；临时文件放本工作树 `.local/tmp/` 用完即删；删除见 [lead.md](docs/roles/lead.md#删除)。
 - 试玩场入口是根目录 `启动动作博物馆.cmd`（由用户运行）；冒烟与自查见 [coder.md](docs/roles/coder.md#4-命令与自查)。
 
