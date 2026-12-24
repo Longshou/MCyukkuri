@@ -191,12 +191,13 @@ public final class Departure {
         ticks++;
         var driver = terms.driver();
         // A begging, shocked, scoffing or protesting one starts at once, to the face of the one driving it; non-guardian shrugs just turn to go.
-        // Its start at being sent off comes with its word for it, once what is being said has been said; every beat after that waits only
-        // for its own last line.
+        // Its start at being sent off comes with its word for it, and the time of its answer runs from there; every beat waits only for its
+        // own last line.
         boolean nextBeat = extra == 0 && (ticks == 1 && answerTicks > 0 && !terms.repeat()
                 || shockTicks > 0 && ticks == shockTicks + 1 && !terms.repeat()
                 || ticks == answerTicks + 1);
-        if (nextBeat && (entity.speaking() || ticks == 1 && entity.nextSpeech(2) > entity.level().getGameTime())) {
+        boolean starts = ticks == 2 && ticks <= answerTicks && terms.severance() && !terms.repeat() && entity.hasDelayedLine();
+        if (starts || nextBeat && entity.speaking()) {
             if (driver != null && ticks <= answerTicks) entity.getLookControl().setLookAt(driver, 30, 30);
             ticks--;
             return Status.RUNNING;
@@ -217,7 +218,8 @@ public final class Departure {
             retreatWalk.stop();
             SurfaceApproach.stopWalking(entity);
             SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), terms.centre()));
-            lookBackTicks--;
+            // It looks back until its goodbye is out.
+            if (lookBackTicks > 1 || !entity.hasDelayedLine()) lookBackTicks--;
             return Status.RUNNING;
         }
         // Looks back at about half way and near the edge of the range (attached ones), the goodbye at the last, once it has actually walked.
@@ -275,11 +277,16 @@ public final class Departure {
             if (ticks == 1) {
                 var open = SeveranceReaction.childOpening(t, resists, pleads, answer);
                 String line = resists && terms.resistLine() != null ? terms.resistLine() : open.line();
-                FaceRules.Tier tier = answer == Answer.SHRUG ? FaceRules.Tier.LONG : FaceRules.Tier.MEDIUM;
-                playBeat(open.beat(), open.clip(), open.face(), line, tier, SeveranceReaction.speechStyle(t));
+                // A protest or a scoff is worn to the end of its line, a start is over in a moment.
+                FaceRules.Tier tier = shockTicks > 0 ? FaceRules.Tier.MEDIUM : FaceRules.Tier.LONG;
+                entity.speakCueTo(line, SeveranceReaction.speechStyle(t), 2, null, spoken -> {
+                    show(open, tier);
+                    entity.beat(open.beat(), spoken ? line : "");
+                });
             } else if (shockTicks > 0 && ticks == shockTicks + 1) {
                 var follow = SeveranceReaction.childFollow(t, pleads);
-                playBeat(follow.beat(), follow.clip(), follow.face(), follow.line(), FaceRules.Tier.MEDIUM, SeveranceReaction.speechStyle(t));
+                show(follow, FaceRules.Tier.MEDIUM);
+                say(follow.beat(), follow.line(), SeveranceReaction.speechStyle(t));
             }
         } else if (ticks == 1 && !terms.repeat()) {
             String line = resists ? terms.resistLine() == null ? "" : terms.resistLine() : pleads ? "mold_plea" : "";
@@ -297,10 +304,9 @@ public final class Departure {
         return terms.severance() && !terms.repeat() && !rebuffed && terms.interceding().getAsBoolean();
     }
 
-    private void playBeat(String beat, YukkuriAction clip, String face, String line, FaceRules.Tier tier, String style) {
-        if (clip != null) entity.forceReaction(clip, face, "", tier);
-        else entity.forceReaction(face, "", tier);
-        say(beat, line, style);
+    private void show(SeveranceReaction.ChildBeat beat, FaceRules.Tier tier) {
+        if (beat.clip() != null) entity.forceReaction(beat.clip(), beat.face(), "", tier);
+        else entity.forceReaction(beat.face(), "", tier);
     }
 
     /** The line of the beat just begun comes in its turn, and the beat is logged with it. */

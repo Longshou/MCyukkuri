@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.headwear.HullBounds;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
+import io.github.longshou.mcyukkuri.dialogue.SpeechTurn;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.Headcount;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
@@ -313,6 +314,17 @@ final class SetOut implements Intent {
         });
     }
 
+    /** Her way aboard. A child hops after her once it sees her on the hull, so while one is to stay her own hop comes after the order. */
+    private List<Supplier<Step>> board(PlacedHatEntity hat) {
+        var way = Ferry.hopAboard(owner, hat, beckoning);
+        if (way == null) return null;
+        var count = owner.family().headcount();
+        var steps = new ArrayList<>(way);
+        steps.add(steps.size() - 1, () -> owner.hasDelayedLine() && count.perceivedNow().stream().anyMatch(y -> count.stayingHere(y.getUUID()))
+                ? new Step.Wait(() -> !owner.hasDelayedLine(), SpeechTurn.MAX_WAIT, Behaviors.BOAT_CALL) : null);
+        return steps;
+    }
+
     /** A boarding hop that lands short of the seat but on the hull (a hull moored tight to the bank) ends blocked for lack of support
      *  with her aboard on the brim: the launch derives again from where she is, which seats her, instead of giving the way up. */
     @Override public List<Method> methods() {
@@ -395,7 +407,7 @@ final class SetOut implements Intent {
         if (!AquaticLife.afloat(hat)) return null;
         var held = AquaticLife.carried(owner);
         if (held != null) {
-            if (!AquaticLife.aboard(owner, hat)) return Ferry.hopAboard(owner, hat, beckoning);
+            if (!AquaticLife.aboard(owner, hat)) return board(hat);
             return List.of(() -> new Step.Do(owner.family().carry().transfer(hat, new Release(held, hat))));
         }
         // A hull the landing left moored at this bank is still the hull she is about to sit in: children who stay with the
@@ -408,7 +420,7 @@ final class SetOut implements Intent {
         if (!dependent.isEmpty()) return load(hat, dependent);
         if (!hat.settled(owner)) {
             moveOn();
-            return Ferry.hopAboard(owner, hat, beckoning);
+            return board(hat);
         }
         // One that dropped out of her sight a moment ago is looked for until she misses it.
         var awaited = awaited(hat);

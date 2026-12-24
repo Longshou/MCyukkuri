@@ -142,7 +142,7 @@ add('rain_shelter_full', 'weather', '满顶躲雨：先到者往里让位，无�
     reads=[('读让位与避雨状态', 'yukkuri status @e[tag=scn,distance=..32] raw')],
     smoke=dict(ticks=700,
                expect=[r'\[move\][^\n]* encounter begin [^\n]*reason=make_room\b',
-                       r'\[choreo\][^\n]* beat=\w+ face=\S+ line=\S+ reason=make_room\b',
+                       r'\[choreo\][^\n]* beat=yield_notice face=\S+ line=\S+ reason=make_room\b',
                        r'\[move\][^\n]* encounter end [^\n]*result=passed cause=room_made\b'],
                forbid=[r'\[body\][^\n]* invariant\b']))
 
@@ -151,7 +151,7 @@ def _verify_rain_shelter_full(window, trace):
     front = _uuid_text('rain_shelter_full', 'front')
     second = _uuid_text('rain_shelter_full', 'second')
     third = _uuid_text('rain_shelter_full', 'third')
-    if not re.search(rf'\[choreo\][^\n]* uuid={front} [^\n]* beat=\w+ face=\S+ line=\S+ reason=make_room\b', window):
+    if not re.search(rf'\[choreo\][^\n]* uuid={front} [^\n]* beat=yield_notice face=\S+ line=\S+ reason=make_room\b', window):
         return f'front ({front}) never logged make_room encounter face'
     # Who ends where: the first body went deeper into the back cell, the arrival took the cell it left, the third found no room and sheltered on the backup roof.
     ends = {}

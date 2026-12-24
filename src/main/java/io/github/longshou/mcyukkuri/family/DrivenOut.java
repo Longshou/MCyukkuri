@@ -228,10 +228,10 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
 
     private void clearWatch() {
         stopStepInMotor("watch_cleared");
+        stepInOver(StepIn.NONE);
         watchParent = watchChild = null;
         watchFace = null;
         watchUntil = watchOrderBy = stepInDeadline = stepInStartedAt = pleaSpokenAt = 0;
-        stepIn = StepIn.NONE;
         sawDeparture = stepInArrived = stepInRetargeted = stepInAfterDone = stepInAsideMoved = false;
         stepInParentStart = stepInChildStart = null;
         stepInFallbackReason = null;
@@ -519,9 +519,16 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         if (stepIn != StepIn.DONE && stepIn != StepIn.NONE) {
             GameplayLog.event(entity, "family", "driven out sibling stepin fallback child={} reason={} phase={}", watchChild, why, stepIn);
         }
-        stepIn = StepIn.DONE;
+        stepInOver(StepIn.DONE);
         var stance = SeveranceReaction.siblingStance(entity.life().personality().temperament());
         watchFace = stance.rebuffFace();
+    }
+
+    /** A plea still waiting for its turn goes with the step-in: nobody begs after it is over. */
+    private void stepInOver(StepIn end) {
+        boolean unsaid = stepIn == StepIn.PLEADING && pleaSpokenAt == 0;
+        stepIn = end;
+        if (unsaid) entity.cancelReaction();
     }
 
     private void observeChildCues(YukkuriEntity child) {
@@ -740,6 +747,7 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         var kin = SpeciesLife.siblingKin(entity, child);
         String line = SpeechAddress.sibling(beat.line(), kin);
         entity.speakCueTo(line, SeveranceReaction.speechStyle(t), 2, null, spoken -> {
+            if (stepIn != StepIn.PLEADING) return;
             pleaSpokenAt = level().getGameTime();
             stepInDeadline = pleaSpokenAt + STEPIN_PLEA_CAP;
             entity.beat(beat.beat(), spoken ? line : "");
@@ -825,7 +833,7 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
         stopStepInMotor(breathPause ? "catching_breath" : "driven_out_stop");
         if (!breathPause && phase == Phase.NONE && stepIn != StepIn.NONE && stepIn != StepIn.DONE) {
             GameplayLog.event(entity, "family", "driven out sibling stepin fallback child={} reason=interrupted phase={}", watchChild, stepIn);
-            stepIn = StepIn.DONE;
+            stepInOver(StepIn.DONE);
         }
         departure.stop();
         SurfaceApproach.halt(entity);
