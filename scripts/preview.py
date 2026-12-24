@@ -68,6 +68,9 @@ REVIEW_STYLE = (
     'img{image-rendering:pixelated;display:block}video{display:block;max-width:100%}'
     '.item-q{font-size:17px;margin:12px 0 4px;white-space:pre-line}'
     '.timeline{margin:8px 0 0;padding-left:20px;color:#555;font-size:14px;text-align:left}'
+    # On a phone a table turns into one column and its videos and pictures shrink to it.
+    '@media(max-width:700px){body{margin:12px}table,tbody,tr,td,th{display:block}tr:first-child th:empty{display:none}'
+    'td,th{padding:4px 0}td.n{text-align:left}video,img{width:100%;height:auto}}'
 )
 REVIEW_BG = '#f2ede4'
 ALLOWED_REVIEW_GENERATORS = {'preview.py faces': 'art', 'preview.py video': 'motion'}
