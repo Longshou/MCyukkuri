@@ -1,7 +1,7 @@
 """Reimu: a flat fringe with two square brow openings, a bob stepping down to the nape and the big shrine ribbon.
 
-Also shapes the slanted-face and the sparse Reimu; the mature and fluffy ones build on it in soft_reimu.py, the house and
-bean ones in compact.py."""
+Also shapes the slanted-face and the sparse Reimu; the many-haired ones build on it in wasa.py, the fat one in soft_reimu.py,
+the house and bean ones in compact.py."""
 import kit
 import thin
 
@@ -27,7 +27,7 @@ BACK = ((-5.27, 1.56, 2.38, -.59, 6.07), (-2.75, 1.45, 3.07, -.33, 6.08), (-.33,
 # How each form's ribbon sits in its hair: drop, knot height, allowance into the crown, root half width, tail length.
 RIBBON_SEAT = {
     'reimu': (.36, 9.42, .31, 3.0, 3.6), 'reimu_face': (.36, 9.42, .31, 3.0, 3.6), 'reimu_sparse': (.53, 9.23, .58, 3.0, 3.6),
-    'reimu_deibu': (.43, 10.22, .44, 2.2, 2.6), 'reimu_wasa': (.61, 10.16, .38, 3.0, 3.6),
+    'reimu_deibu': (.43, 10.22, .44, 2.2, 2.6), 'reimu_wasa': (.36, 9.42, .31, 3.0, 3.6),
     'reimu_wasa_deibu': (.42, 10.22, .41, 2.2, 2.6), 'house_reimu': (.175, 3.73, .224, .96, 1.03),
     'reimu_bean': (.34, 13.1, .32, 1.98, 2.1)}
 

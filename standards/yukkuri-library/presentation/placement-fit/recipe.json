@@ -268,6 +268,7 @@
     {
      "op": "taper",
      "note": "side walls tuck under the crown",
+     "parts": "rear_side_hair_(left|right)",
      "center": [
       0,
       1.5
@@ -286,59 +287,64 @@
        1
       ]
      ],
-     "refine": 0.03,
-     "parts": "rear_side_hair_(left|right)"
+     "refine": 0.2
+    },
+    {
+     "op": "follow",
+     "note": "the whole bow moves with the rounded back hair under its knot",
+     "parts": "bow_(inner|middle|outer|hem|edge|frill_[0-9]+|frill_top|frill_bottom|fold_[0-9]+)_-?1|bow_knot|bow_knot_fold|bow_tail_(top|mid|end|hem)_-?1",
+     "anchor": [
+      0,
+      10.23,
+      5.76
+     ],
+     "box": [
+      -7,
+      7,
+      -5.3025,
+      6.141,
+      10.6106
+     ],
+     "radii": {
+      "x": 5.5,
+      "y": 3.2,
+      "front": 1.2,
+      "back": 3
+     },
+     "bones": "bow_(left|right|knot)",
+     "rebind": false
     },
     {
      "op": "dome",
-     "note": "bow tails lie on the rounded back hair; loops and knot ride with the knot",
+     "note": "hair top follows the rounded head, in the box of the standard Reimu",
+     "parts": "back_hair|back_hair_lower|bang_[0-9]+|bang_tip_[0-9]+|centre_bang_tip|rear_side_hair_(left|right)",
+     "box": [
+      -7,
+      7,
+      -5.3025,
+      6.141,
+      10.6106
+     ],
+     "radii": {
+      "x": 5.5,
+      "y": 3.2,
+      "front": 1.2,
+      "back": 3
+     },
+     "refine": 0.2
+    },
+    {
+     "op": "conform",
+     "note": "bow tails lie on the rounded back hair below the knot",
      "parts": "bow_tail_(top|mid|end|hem)_-?1",
-     "box_from": "back_hair|back_hair_lower|back_lock_[0-9]+|bang_[0-9]+|bang_tip_[0-9]+|centre_bang_tip|rear_side_hair_(left|right)|wasa_scalp_[0-9]+|wasa_crown_spray_[0-9]+_[0-9]+|wasa_rear_spray_-?1_[0-9]+_[0-9]+|wasa_fringe_layer_-?1_[0-9]+_[0-9]+",
-     "box": [
-      -7.25,
-      7.25,
-      null,
-      null,
-      null
+     "target": "back_hair|back_hair_lower|back_lock_[0-9]+",
+     "direction": [
+      0,
+      0,
+      1
      ],
-     "radii": {
-      "x": 5.5,
-      "y": 3.2,
-      "front": 1.2,
-      "back": 3
-     },
-     "refine": 0.03,
-     "rebind": false,
-     "rigid": [
-      {
-       "parts": "bow_(inner|middle|outer|hem|edge|frill_[0-9]+|frill_top|frill_bottom|fold_[0-9]+)_-?1|bow_knot|bow_knot_fold",
-       "anchor": [
-        0,
-        10.23,
-        5.76
-       ],
-       "bones": "bow_(left|right|knot)"
-      }
-     ]
-    },
-    {
-     "op": "dome",
-     "note": "hair top follows the rounded head",
-     "box": [
-      -7.25,
-      7.25,
-      null,
-      null,
-      null
-     ],
-     "radii": {
-      "x": 5.5,
-      "y": 3.2,
-      "front": 1.2,
-      "back": 3
-     },
-     "refine": 0.03,
-     "parts": "back_hair|back_hair_lower|back_lock_[0-9]+|bang_[0-9]+|bang_tip_[0-9]+|centre_bang_tip|rear_side_hair_(left|right)|wasa_scalp_[0-9]+|wasa_crown_spray_[0-9]+_[0-9]+|wasa_rear_spray_-?1_[0-9]+_[0-9]+|wasa_fringe_layer_-?1_[0-9]+_[0-9]+"
+     "gap": 0.05,
+     "refine": 0.2
     }
    ]
   },
@@ -391,6 +397,7 @@
     {
      "op": "taper",
      "note": "side walls tuck under the crown",
+     "parts": "rear_side_hair_(left|right)",
      "center": [
       0,
       1.5
@@ -409,18 +416,18 @@
        1
       ]
      ],
-     "refine": 0.03,
-     "parts": "rear_side_hair_(left|right)"
+     "refine": 0.2
     },
     {
      "op": "dome",
-     "note": "hair top follows the rounded head",
+     "note": "hair top follows the rounded head, in the box of the standard Reimu",
+     "parts": "back_hair|back_hair_lower|bang_[0-9]+|bang_tip_[0-9]+|centre_bang_tip|rear_side_hair_(left|right)",
      "box": [
-      -7.25,
-      7.25,
-      null,
-      null,
-      null
+      -7,
+      7,
+      -5.3025,
+      6.141,
+      10.6106
      ],
      "radii": {
       "x": 5.5,
@@ -428,15 +435,14 @@
       "front": 1.2,
       "back": 3
      },
-     "refine": 0.03,
-     "parts": "back_hair|back_hair_lower|back_lock_[0-9]+|bang_[0-9]+|bang_tip_[0-9]+|centre_bang_tip|rear_side_hair_(left|right)|wasa_scalp_[0-9]+|wasa_crown_spray_[0-9]+_[0-9]+|wasa_rear_spray_-?1_[0-9]+_[0-9]+|wasa_fringe_layer_-?1_[0-9]+_[0-9]+"
+     "refine": 0.2
     },
     {
      "op": "seat",
      "note": "bow leans onto the rounded back of the head",
      "parts": "bow_.*",
      "contact": "bow_knot|bow_knot_fold|bow_tail_.*",
-     "target": "back_hair|back_hair_lower|back_lock_[0-9]+|wasa_scalp_[0-9]+|wasa_rear_spray_-?1_[0-9]+_[0-9]+",
+     "target": "back_hair|back_hair_lower|back_lock_[0-9]+",
      "pivot": [
       0,
       5.3,

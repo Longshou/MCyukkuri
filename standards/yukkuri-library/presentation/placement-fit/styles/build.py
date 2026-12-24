@@ -21,6 +21,7 @@ import myon
 import patchouli
 import reimu
 import soft_reimu
+import wasa
 
 ROOT = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(ROOT/'scripts'))
@@ -31,7 +32,7 @@ FACES = ROOT/'standards/yukkuri-library/expressions/runtime.json'
 
 STYLES = {
     'reimu': reimu, 'reimu_face': reimu, 'reimu_sparse': reimu,
-    'reimu_deibu': soft_reimu, 'reimu_wasa': soft_reimu, 'reimu_wasa_deibu': soft_reimu,
+    'reimu_deibu': soft_reimu, 'reimu_wasa': wasa, 'reimu_wasa_deibu': wasa,
     'marisa': marisa, 'marisa_face': marisa, 'marisa_sparse': marisa, 'marisa_tsumuri': marisa, 'marisa_kotatsu': kotatsu,
     'alice': alice, 'myon': myon, 'myon_redeye': myon, 'chen': chen, 'chen_longtail': chen, 'chen_roundtail': chen,
     'patchouli': patchouli,
