@@ -79,7 +79,7 @@ TABLE = [
              'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json']),
     exporter('rounded-wounds', 'scripts/rounded_wound_surface.cjs', ['art/source/rounded-runtime/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json'], check=None),
     exporter('subspecies-wounds', 'scripts/export_subspecies_wounds.cjs', ['art/source/subspecies-runtime/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json'], check=None),
-    exporter('subspecies', 'scripts/export_subspecies.py', ['standards/yukkuri-library/subspecies/deficient/'], check=('--check-textures',), args=('--textures-only',), note='Exports and checks textures only, preserving selected geometry.'),
+    exporter('subspecies', 'scripts/export_subspecies.py', ['standards/yukkuri-library/subspecies/deficient/'], note='Exports and checks the bean textures only, preserving selected geometry.'),
     exporter('rare-forms', 'scripts/export_rare_forms.py', ['standards/yukkuri-library/subspecies/rare-forms/']),
     exporter('predator-assets', 'scripts/export_predator_assets.py', ['standards/yukkuri-library/subspecies/predator/']),
     exporter('predator-language', 'scripts/export_predator_language.py', ['standards/yukkuri-library/subspecies/predator/'], check=None),
@@ -91,6 +91,8 @@ TABLE = [
     ], check=None),
     exporter('marisa-deficient', 'scripts/export_marisa_deficient_rounded.py', ['standards/yukkuri-library/subspecies/deficient/rounded-marisa/'], check=None),
     exporter('bean-assets', 'scripts/export_bean_assets.py', ['standards/yukkuri-library/subspecies/deficient/'], check=None),
+    exporter('body-geometry', 'scripts/export_body_geometry.py', ['standards/yukkuri-library/body-standard/anatomy.json'],
+             note='The one table of every body model\'s shape, measured on its runtime mesh.'),
     exporter('living-assets', 'scripts/export_living_assets.py', ['art/props/care-facilities/']),
     exporter('family-assets', 'scripts/export_family_assets.py', ['art/props/family-life/', 'standards/yukkuri-library/motions/procedural/']),
     exporter('house-assets', 'scripts/export_house_assets.py', ['art/props/house-care/', 'art/props/runtime-peripheral/recipe.json']),
@@ -205,7 +207,7 @@ DATA_ROOT = 'src/main/resources/data/mcyukkuri/'
 PRESENTATION_ROOT = ASSET_ROOT+'yukkuri_presentation/'
 LANG_FILES = (ASSET_ROOT+'lang/zh_cn.json', ASSET_ROOT+'lang/ja_jp.json', ASSET_ROOT+'lang/en_us.json')
 DEFICIENT_OWNED = ('art/source/subspecies-runtime/', ASSET_ROOT+'yukkuri/', ASSET_ROOT+'yukkuri_props/', ASSET_ROOT+'yukkuri_wounds/',
-                   PRESENTATION_ROOT+'subspecies.json', PRESENTATION_ROOT+'body_geometry.json', 'art/source/rounded-runtime/',
+                   PRESENTATION_ROOT+'subspecies.json', 'art/source/rounded-runtime/',
                    'standards/yukkuri-library/subspecies/deficient/')
 LORE_EXPORTED = (PRESENTATION_ROOT+'motion_corrections.json', PRESENTATION_ROOT+'live_birth_pose.json',
                  PRESENTATION_ROOT+'side_profile.json',
@@ -217,7 +219,8 @@ LORE_EXPORTED = (PRESENTATION_ROOT+'motion_corrections.json', PRESENTATION_ROOT+
 OUTPUTS = {
     'registries': ('art/runtime-sources.json', 'art/catalog.json'),
     'rounded': ('art/source/rounded-runtime/', ASSET_ROOT+'yukkuri/', ASSET_ROOT+'textures/entity/',
-                PRESENTATION_ROOT+'body_geometry.json', PRESENTATION_ROOT+'living.json', PRESENTATION_ROOT+'subspecies.json'),
+                PRESENTATION_ROOT+'living.json', PRESENTATION_ROOT+'subspecies.json'),
+    'body-geometry': (PRESENTATION_ROOT+'body_geometry.json',),
     'placement-fit': ('art/source/placement-fit/manifest.json', 'art/source/placement-fit/swatches/', PRESENTATION_ROOT+'placement_fit.json'),
     'motion-corrections': ('art/source/motion-corrections/manifest.json', PRESENTATION_ROOT+'motion_corrections.json'),
     'braid-water-rescue': (PRESENTATION_ROOT+'braid_rescue.json',),
@@ -228,16 +231,15 @@ OUTPUTS = {
     'wound-surfaces': (ASSET_ROOT+'yukkuri_wounds/', ASSET_ROOT+'textures/props/body_wounds.png', 'art/props/body-wounds/provenance.json'),
     'rounded-wounds': (ASSET_ROOT+'yukkuri_wounds/', 'art/source/rounded-runtime/'),
     'subspecies-wounds': (ASSET_ROOT+'yukkuri_wounds/', 'art/source/subspecies-runtime/'),
-    'subspecies': ('art/source/subspecies-runtime/', ASSET_ROOT+'yukkuri/', ASSET_ROOT+'yukkuri_props/',
-                   ASSET_ROOT+'models/item/marisa_shell.json', PRESENTATION_ROOT+'subspecies.json'),
+    'subspecies': ('art/source/subspecies-runtime/', ASSET_ROOT+'textures/entity/'),
     'rare-forms': ('art/source/rare-forms-runtime/', ASSET_ROOT+'yukkuri/', ASSET_ROOT+'yukkuri_props/', PRESENTATION_ROOT+'hat_seat.json'),
     'predator-assets': ('art/source/standard-runtime/remilia/', 'art/source/standard-runtime/flandre/', 'art/source/predator-runtime/',
-                        ASSET_ROOT+'yukkuri/', ASSET_ROOT+'textures/entity/', PRESENTATION_ROOT+'body_geometry.json'),
+                        ASSET_ROOT+'yukkuri/', ASSET_ROOT+'textures/entity/'),
     'predator-language': (*LANG_FILES, ASSET_ROOT+'models/item/remilia_spawn_egg.json', ASSET_ROOT+'models/item/flandre_spawn_egg.json',
                           DATA_ROOT+'tags/worldgen/biome/predator_habitat.json', DATA_ROOT+'neoforge/biome_modifier/predator_spawns.json'),
     'reimu-deficient': DEFICIENT_OWNED,
     'marisa-deficient': DEFICIENT_OWNED,
-    'bean-assets': ('art/source/standard-runtime/', 'standards/yukkuri-library/subspecies/deficient/hair-fit-manifest.json'),
+    'bean-assets': ('art/source/subspecies-runtime/', ASSET_ROOT+'yukkuri/', 'standards/yukkuri-library/subspecies/deficient/'),
     'living-assets': (ASSET_ROOT+'models/block/', ASSET_ROOT+'models/item/', ASSET_ROOT+'blockstates/', ASSET_ROOT+'textures/block/',
                       PRESENTATION_ROOT+'living.json',
                       DATA_ROOT+'recipe/', DATA_ROOT+'advancement/recipes/misc/', 'art/props/care-facilities/provenance.json'),
@@ -330,7 +332,7 @@ for row in TABLE:
 
 MODEL_OWNERS = ['rounded', 'subspecies', 'rare-forms', 'predator-assets', 'reimu-deficient',
                 'marisa-deficient', 'bean-assets', 'alice-appearance', 'house-face-motion', 'house-carry-motion']
-MODEL_READERS = ['placement-fit', 'rounded-attachments', 'accessories', 'wound-surfaces', 'rounded-wounds',
+MODEL_READERS = ['body-geometry', 'placement-fit', 'rounded-attachments', 'accessories', 'wound-surfaces', 'rounded-wounds',
                  'subspecies-wounds', 'hat-interactions', 'badges', 'hat-damage', 'ecology-expressions', 'house-ecology']
 # Painters of face atlases, which carry the form's hair and headwear swatches (scripts/hair_swatches.py). The model owners
 # that write atlases too run before the placement fit, which refreshes a changed sheet on every atlas itself.

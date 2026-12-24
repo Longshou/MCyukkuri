@@ -66,14 +66,10 @@ extra={'house_reimu':'家油灵梦','house_marisa':'家油魔理沙','remilia':'
        'reimu_bean':'豆油灵梦','marisa_bean':'豆油魔理沙'}
 assets=ROOT/'src/main/resources/assets/mcyukkuri'
 ledger=read(ROOT/'art/runtime-sources.json')['models']
-legacy_contact=ROOT/'art/source/subspecies-runtime/motion-contact/manifest.json'
-legacy_revision=read(legacy_contact) if legacy_contact.exists() else {}
 for ident,label in extra.items():
     source=assets/'yukkuri'/(ident+'.json');model=read(source)
     texture='data:image/png;base64,'+base64.b64encode((assets/'textures/entity'/ident/'neutral.png').read_bytes()).decode()
-    record=legacy_revision.get('models',{}).get(ident,{})
-    corrected=(legacy_revision.get('published') and record.get('modified_parts') and record.get('output_sha256')==sha(source))
-    group='豆油头发贴合修订' if ident.endswith('_bean') else '日常吸血鬼尖牙' if ident in ('remilia','flandre') else '后发移动适配' if corrected else '保留现有造型'
+    group='豆油头发贴合修订' if ident.endswith('_bean') else '日常吸血鬼尖牙' if ident in ('remilia','flandre') else '保留现有造型'
     if model.get('revision')=='rounded-marisa-deficient-v1':group='稀毛／歪脸魔理沙圆润体态修复'
     add(ident,model,texture,source,label,group=group)
 

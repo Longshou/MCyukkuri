@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.pose.Clips;
 import io.github.longshou.mcyukkuri.pose.ClipBlend;
 import io.github.longshou.mcyukkuri.pose.ContactBounds;
+import io.github.longshou.mcyukkuri.pose.TrunkBow;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Set;
@@ -102,6 +103,7 @@ final class PoseBridge {
         String fromClip;
         float weight, puff;
         final ContactBounds bounds = new ContactBounds();
+        final TrunkBow.Ease bow = new TrunkBow.Ease();
         long boundsFrame = -1;
 
         State(YukkuriView entity, float[][] rig) {

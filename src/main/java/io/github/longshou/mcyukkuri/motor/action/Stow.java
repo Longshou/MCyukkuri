@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.motor.action;
 
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
@@ -65,12 +66,9 @@ public final class Stow implements Action, HeldMove {
 
     /** The beat that frees her mouth, or null when her stack is not in it. */
     public static Stow freeMouth(YukkuriEntity body, String cause) {
-        if (body.hatKit().isEmpty()) return null;
-        boolean braided = ContactGeometry.braided(body);
-        Place in = braided ? Place.MOUTH : Place.GRIP;
-        if (place(body) != in) return null;
-        if (braided && !Braid.gripping(body)) return new Stow(body, Place.MOUTH, Place.GRIP, false, cause, null, null, null);
-        return layDown(body, in, true, cause);
+        if (!body.component(YukkuriComponents.MOUTH).kitInMouth()) return null;
+        if (ContactGeometry.braided(body) && !Braid.gripping(body)) return new Stow(body, Place.MOUTH, Place.GRIP, false, cause, null, null, null);
+        return layDown(body, place(body), true, cause);
     }
 
     /** The beat that brings her stack back into her braid from her mouth, or from her own hat while its spot is in the braid's reach;

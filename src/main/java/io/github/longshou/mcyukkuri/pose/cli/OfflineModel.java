@@ -82,12 +82,13 @@ final class OfflineModel implements Overlays.Contact {
     Vector3f skin(int index) { var p = new Vector3f(); Skin.base(index, p, scratch, vertices, bindings, world, null, 0, null, features, featureTransforms); return p; }
     public float minimumY() { float min = Float.POSITIVE_INFINITY; for (int i : floor) min = Math.min(min, skin(i).y); return min; }
     public Vector3f mouth() { return world[root].transformPosition(new Vector3f(mouth)); }
+    public float restMouthY() { return mouth.y; }
     // Preserve the exact float value through JSON -> double replay, not Float.toString's shorter decimal.
     static JsonArray array(float[] v) { var a = new JsonArray(); for (float x : v) a.add((double) x); return a; }
     static JsonArray matrix(Matrix4f m) { return array(m.get(new float[16])); }
     static String group(String name) {
         if (name.startsWith("braid_lock")) return "braid";
-        if (name.startsWith("soft_head_slice_") || List.of("rounded_body_surface", "house_body_surface", "predator_body_surface", "deficient_body_surface").contains(name)) return "body";
+        if (LeashRing.bodySurface(name)) return "body";
         if (name.contains("hair") || name.startsWith("bang") || name.startsWith("back_lock")) return "hair";
         if (name.startsWith("hat_") || name.startsWith("brim_") || name.startsWith("bow_")) return "hat";
         return "other";

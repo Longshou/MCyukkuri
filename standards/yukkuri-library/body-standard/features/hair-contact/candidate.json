@@ -126,18 +126,6 @@
       "models": 20,
       "checks": 25,
       "report": "standards\\yukkuri-library\\body-standard\\reports\\current\\hair-gallery-browser.json"
-    },
-    "legacy_forms": {
-      "status": "published",
-      "modified": [
-        "reimu_sparse",
-        "marisa_sparse",
-        "reimu_face",
-        "marisa_face"
-      ],
-      "bean_runtime_unchanged": true,
-      "finite_pose_samples": 1482,
-      "review": "art\\source\\subspecies-runtime\\motion-contact\\reports\\current\\review.json"
     }
   },
   "evidence": {
@@ -150,8 +138,6 @@
     "standards\\yukkuri-library\\body-standard\\reports\\current\\hair-gallery-browser.json": "c7598525d6cd1d4a2ea2bb75967d75cebb5c90e9c47e185578ac6bfea7e6e035",
     "standards\\yukkuri-library\\body-standard\\previews\\current\\all-models\\manifest.json": "47dd392d868bcba12719f3795e6f261281f0678aadf1c980ab3bdd94406086ad",
     "standards\\yukkuri-library\\body-standard\\previews\\current\\all-models\\overview.png": "066f89eb854743202d2a9b91e2cfd7ce45eaacc8365735aeb51864dac4b22579",
-    "standards\\yukkuri-library\\body-standard\\reports\\current\\deibu-hair-comparison.png": "f41b9f21b939c42b557e02d55a3fce7a9a57125d8e384a8383869e5e62809604",
-    "art\\source\\subspecies-runtime\\motion-contact\\manifest.json": "df3b136c55a80ebc8ca5aa6b43ba1b95babc60cd49ebae08df4a5a1a7999e00f",
-    "art\\source\\subspecies-runtime\\motion-contact\\reports\\current\\review.json": "da0d4df3bce630e8605397a9a0fbaca98a192e69fd3d06fac8d757e447632104"
+    "standards\\yukkuri-library\\body-standard\\reports\\current\\deibu-hair-comparison.png": "f41b9f21b939c42b557e02d55a3fce7a9a57125d8e384a8383869e5e62809604"
   }
 }

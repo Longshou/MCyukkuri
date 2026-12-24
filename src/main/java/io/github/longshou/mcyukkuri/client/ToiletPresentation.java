@@ -91,7 +91,7 @@ final class ToiletPresentation {
         float extension = .15f + .85f * (float)Math.pow(Math.sin(Math.PI * stroke), 2);
         float size = parent.getVariant().width() / .75f;
         float shownLength = length * size * extension;
-        var root = model.rootPose();
+        var root = model.facePose();
         var buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(MCYukkuri.id("textures/entity/care_tongue.png")));
         var normal = root.transformDirection(new Vector3f(0, 0, -1)).normalize();
         for (int row = 0; row + 1 < profile.length; row++) {

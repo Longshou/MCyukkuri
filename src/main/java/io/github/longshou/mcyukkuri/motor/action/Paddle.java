@@ -8,7 +8,6 @@ import io.github.longshou.mcyukkuri.motor.AttachState;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Braid;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
-import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.Held;
 import io.github.longshou.mcyukkuri.motor.HeldMove;
@@ -82,7 +81,8 @@ public final class Paddle implements Action {
     }
 
     static Feasibility toolCheck(YukkuriEntity body, SurfaceHost host) {
-        if (!hasStick(body, host) && (!ContactGeometry.braided(body) || ParentCarry.braidBusy(body)))
+        // Without a stick her braid rows; one that never grew it or lost it rocks the hull along with her body alone.
+        if (!hasStick(body, host) && ParentCarry.braidBusy(body))
             return Feasibility.of(Reason.NO_TOOL, 0, "no_free_braid");
         float cost = cost(body, host);
         return body.life().energy() < cost ? Feasibility.of(Reason.EXHAUSTED, 0, "energy=" + body.life().energy()) : Feasibility.pass();

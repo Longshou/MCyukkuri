@@ -360,7 +360,6 @@ def main():
     records={}
     manifest=read(SELECTED/'manifest.json')
     presentation=read(ASSETS/'yukkuri_presentation/subspecies.json')
-    metadata=read(ASSETS/'yukkuri_presentation/body_geometry.json')
     attachments=read(ROOT/'art/source/rounded-runtime/attachments.json')
     base_mount=copy.deepcopy(attachments['badge_mounts']['variants'][SPECIES])
     for ident in IDS:
@@ -371,7 +370,6 @@ def main():
         path=ASSETS/'yukkuri'/f'{ident}.json'
         save(path,model)
         presentation[ident]=runtime.presentation(ident,model,presentation[ident])
-        metadata['variants'][ident]=copy.deepcopy(metadata['variants'][SPECIES])
         mount=copy.deepcopy(base_mount)
         mount['point'][1]+=HAT_DROPS.get(ident,0)
         if SPECIES=='reimu' and ident.endswith('_sparse'):
@@ -396,13 +394,11 @@ def main():
                       revision=REVISION,shape_status='pending_user_confirmation',
                       runtime_acceptance='current offline verification; Minecraft acceptance pending',
                       recipe=rel(PACKAGE/'recipe.json'),exporter=rel(EXPORTER),textures=texture_records)
-        record.pop('motion_contact',None)
         record['motion_source']=rel(PACKAGE/'inputs/standards/yukkuri-library/assembled'/SPECIES/'animation-rig.json')
         record['motion_source_sha256']=sha(ROOT/record['motion_source'])
         records[ident]=record
         print(ident,len(model['weights']),'vertices',len(model['clips']),'clips')
     save(ASSETS/'yukkuri_presentation/subspecies.json',presentation,True)
-    save(ASSETS/'yukkuri_presentation/body_geometry.json',metadata,True)
     save(ROOT/'art/source/rounded-runtime/attachments.json',attachments,True)
     manifest['models'].update(records);save(SELECTED/'manifest.json',manifest,True)
     ledger=read(ROOT/'art/runtime-sources.json');ledger['models'].update(records);save(ROOT/'art/runtime-sources.json',ledger,True)

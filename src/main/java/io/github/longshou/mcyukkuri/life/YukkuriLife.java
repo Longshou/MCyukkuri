@@ -101,6 +101,7 @@ import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.body.DetachedItems;
 import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.body.BodyLife;
+import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.headwear.HatCustody;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
@@ -216,7 +217,7 @@ public final class YukkuriLife {
     private long cropSearchAfter;
     private int cropLook;
     private ItemContact.BowlStand bowlStand;
-    private int bowlBiteTicks;
+    private int biteTicks;
     private MealRoute foodRoute;
     /** Only rejected food destinations in reach of the present approach origin. */
     private final Map<BlockPos, Vec3> refusedServings = new HashMap<>();
@@ -1016,7 +1017,7 @@ public final class YukkuriLife {
             if (mealTicks() < LifeMeal.TAKE_TICKS) return Behaviors.TAKE_FOOD;
             return mealTicks() < swallowAt ? meal.chewActivity() : Behaviors.SWALLOW;
         }
-        if (takingFromDish() && bowlBiteTicks > 0) return Behaviors.TAKE_FOOD;
+        if (biteTicks > 0 && (takingFromDish() || task == Task.FOOD && targetFood != null)) return Behaviors.TAKE_FOOD;
         if (task == Task.SLEEP) return sleepTicks < 20 ? Behaviors.SLEEP_ENTER : wakeAt > 0 ? Behaviors.WAKE : Behaviors.SLEEP;
         if (task == Task.FOOD && (planWait > 0 || permissionWait > 0) || queueTicks > 0 && targetBlock != null && targetFood == null
                 && (task == Task.FOOD || task == Task.DRINK)) return Behaviors.WAIT;
@@ -2607,7 +2608,7 @@ public final class YukkuriLife {
         if (!dish.equals(targetBlock)) return false;
         boolean claimed = claimedDish && bowlStand != null && bowlStand.at(entity);
         return supply == SupplyGuard.WATER ? task == Task.DRINK && (drinkTicks > 0 || guardingDish() || claimed)
-                : takingFromDish() && (bowlBiteTicks > 0 || guardingDish() || claimed) || meal.fromBowl() && mealTicks() > 0;
+                : takingFromDish() && (biteTicks > 0 || guardingDish() || claimed) || meal.fromBowl() && mealTicks() > 0;
     }
 
     boolean guardingDish() {
@@ -2770,7 +2771,7 @@ public final class YukkuriLife {
     /** World contact point during the visible sip or bite, or null when there is no dish contact. */
     public Vec3 dishContactPoint() {
         if (guardingDish()) return null;
-        if (bowlStand != null && targetBlock != null && (task == Task.DRINK && drinkTicks > 0 || takingFromDish() && bowlBiteTicks > 0
+        if (bowlStand != null && targetBlock != null && (task == Task.DRINK && drinkTicks > 0 || takingFromDish() && biteTicks > 0
                 || meal.fromBowl() && mealTicks() > 0 && mealTicks() < LifeMeal.TAKE_TICKS)
                 && bowlStand.reaches(entity)) return bowlStand.contact();
         return null;
@@ -3197,7 +3198,7 @@ public final class YukkuriLife {
         targetFood = useBowlNicely && entity.pet().isPet() ? null : food;
         itemStand.clear();
         bowlStand = null;
-        bowlBiteTicks = 0;
+        biteTicks = 0;
         resetDishGuardState();
         foodChoice = null;
         permissionWait = 0;
@@ -3300,6 +3301,8 @@ public final class YukkuriLife {
                     return;
                 }
                 if (waitsForServing(groundFoodContact(targetFood))) return;
+                if (foodRoute == null && ++biteTicks <= MouthPlacement.bowTicks(entity, groundFoodContact(targetFood).y)) return;
+                biteTicks = 0;
                 if (takeGroundFood(targetFood, foodRoute, foodChoice == Choice.BREAK ? entity.pet().owner() : null)) {
                     if (!useBowlNicely && targetBlock != null
                             && level().getBlockEntity(targetBlock) instanceof CareBlockEntity bowl && bowl.hasFood(this::seeksFood)) {
@@ -3308,6 +3311,7 @@ public final class YukkuriLife {
                     }
                 }
             } else {
+                biteTicks = 0;
                 Vec3 source = targetFood.position();
                 // A stand a way leads to, held while the food lies still; none right now (mid-step, on a brink) leaves the plain one.
                 var stand = itemStand.by(entity, source);
@@ -3317,8 +3321,8 @@ public final class YukkuriLife {
                 && level().getBlockEntity(targetBlock) instanceof CareBlockEntity bowl
                 // An empty bowl is only known once the body sees it: until then it keeps walking there (as at a waterer).
                 && (bowl.hasFood(this::seeksFood) || !Senses.sees(entity, targetBlock, Cue.Need.FOOD))) {
-            if (!entity.onGround()) { bowlBiteTicks = 0; return; }
-            if (bowlBiteTicks == 0 && waitsAtSupply(SupplyGuard.BOWL)) return;
+            if (!entity.onGround()) { biteTicks = 0; return; }
+            if (biteTicks == 0 && waitsAtSupply(SupplyGuard.BOWL)) return;
             if (bowlStand == null) {
                 bowlStand = ItemContact.bowlStand(entity, targetBlock);
                 if (bowlStand != null && useBowlNicely)
@@ -3329,10 +3333,10 @@ public final class YukkuriLife {
                 return;
             }
             if (foodRoute != null && !braidAtFood(bowlStand.aboveLip())) return;
-            if (foodRoute == null && !meetDish()) { bowlBiteTicks = 0; return; }
+            if (foodRoute == null && !meetDish()) { biteTicks = 0; return; }
             if (waitsForServing(bowlStand.aboveLip())) return;
             if (foodRoute == null && claimDish(SupplyGuard.BOWL, nutrition)) return;
-            if (foodRoute == null && ++bowlBiteTicks <= DishFit.firstContact(ClipMarkers.of("eat").length(), false)) return;
+            if (foodRoute == null && ++biteTicks <= MouthPlacement.bowTicks(entity, bowlStand.contact().y) + DishFit.firstContact(ClipMarkers.of("eat").length(), false)) return;
             UUID breachOwner = foodChoice == Choice.BREAK ? entity.pet().owner() : null;
             if (useBowlNicely) {
                 if (foodRoute != null) {
@@ -3355,6 +3359,7 @@ public final class YukkuriLife {
                     var dropped = ItemContact.release(entity, one, 0);
                     if (dropped == null) return false;
                     targetFood = dropped;
+                    biteTicks = 0;
                     foodRoute = groundFoodRoute(dropped);
                     GameplayLog.event(entity, "meal", "bowl spilled item={} source={} drop={} count={}",
                             one.getItem(), bowl.getBlockPos(), dropped.getUUID(), one.getCount());

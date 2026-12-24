@@ -25,11 +25,11 @@ public final class KinEmbrace {
         return side != Side.FRONT && has.test("kin_hug_" + side.id + "_small");
     }
 
-    /** The parent's clip for a young of this share of her size, or null in front. */
-    public static String hug(Side side, double size, Predicate<String> has) {
+    /** The parent's clip for a young of this share of her size, or null in front; {@code gathers} when a limb of hers takes it in on that side. */
+    public static String hug(Side side, double size, boolean gathers) {
         if (side == Side.FRONT) return null;
         String clip = "kin_hug_" + side.id;
-        return !gathers(side, has) ? clip : size < SMALL ? clip + "_small" : size > BIG ? clip + "_big" : clip;
+        return !gathers ? clip : size < SMALL ? clip + "_small" : size > BIG ? clip + "_big" : clip;
     }
 
     /** The young's clip, or null in front: at its parent's right it has her on its own left. */

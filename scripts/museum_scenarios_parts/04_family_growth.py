@@ -209,6 +209,26 @@ add('feed', 'family', '饿赤油求食，亲油找粮嚼糜喂', '饿赤油求�
                        r'\[meal\][^\n]*swallowed item=[^\n]*feeder=[0-9a-f-]{36}\b'],
                forbid=[r'\[body\][^\n]* invariant\b']))
 
+add('bean_bow', 'family', '豆形弯下身子吃东西', '豆形弯下身子吃东西',
+    '最左边饿着的豆形成油去吃地上的苹果，它右边一只去吃食盆：先往下沉一点，再把身子向前弯，还够不着就整个身子往前倾，嘴到了才咬，嚼的时候直起来。'
+    '最右边是普通亲油喂饿着的豆形孩子，孩子弯下来凑近亲油的嘴。',
+    '约 1–2 分钟', [
+    yk('reimu', -9, 0, 'floor', uuid=uid('bean_bow', 'floor'), congenital='BEAN_BODY', nutrition=25, energy=95, lead=True),
+    item('minecraft:apple', 2, -9, 3),
+    block(-4, 0, 3, 'mcyukkuri:food_bowl{Items:[{Slot:0b,id:"minecraft:apple",count:4}]}'),
+    yk('reimu', -4, 0, 'dish', uuid=uid('bean_bow', 'dish'), congenital='BEAN_BODY', nutrition=25, energy=95),
+    yk('reimu', 2, 0, 'mom', uuid=uid('bean_bow', 'mom'), yaw=-90, friendliness=95, **pair_ready()),
+    yk('reimu', 4, 0, 'bean_kid', stage='baby', congenital='BEAN_BODY', nutrition=20, yaw=90),
+    f'yukkuri scenario kin {sel("mom")} {sel("bean_kid")} false', item('minecraft:apple', 2, 3, 4)],
+    env=DAY, spot='feed', vantage=(0, 14), give=['minecraft:apple 8'],
+    reads=[(label, f'yukkuri status {sel(name)} raw') for label, name in
+           [('读吃地上的', 'floor'), ('读吃食盆的', 'dish'), ('读普通亲油', 'mom'), ('读豆形孩子', 'bean_kid')]],
+    smoke=dict(ticks=3600,
+               expect=[*(rf'\[meal\] reimu #\d+ uuid={_uuid_text('bean_bow', name)} [^\n]*pickup item=minecraft:apple [^\n]*holder=mouth'
+                         for name in ('floor', 'dish')),
+                       rf'\[family\] reimu #\d+ uuid={_uuid_text('bean_bow', 'mom')} [^\n]*feed handed to meal child='],
+               forbid=[r'\[body\][^\n]* invariant\b']))
+
 add('first_toilet', 'family', '新生儿吃第一口后才首次排便', '新生儿吃第一口后才首次排便', '新生赤油尚未吃过第一餐，会求食但不排便。亲油自己去找草，嚼碎了凑近喂给它；孩子吃下第一口后才请求首便，亲油马上过来帮忙。也可以把手里的苹果丢到亲油身边，看它改喂苹果', '约 20 秒吃上第一口，接着就是首便', [
     yk('chen', 0, 0, 'mom', yaw=-90, **pair_ready()),
     yk('reimu', 3, 0, 'baby', stage='baby', nutrition=32, bladder=30, yaw=90, lead=True),

@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 public final class ItemContact {
 
     public static boolean reaches(YukkuriEntity actor,Vec3 target,double radius) {
-        return reaches(actor, MouthPlacement.position(actor), MouthPlacement.outward(actor), target, radius);
+        return reaches(actor, MouthPlacement.position(actor, target.y), MouthPlacement.outward(actor), target, radius);
     }
 
     private static boolean reaches(YukkuriEntity actor, Vec3 mouth, Vec3 outward, Vec3 target, double radius) {
@@ -48,8 +48,9 @@ public final class ItemContact {
 
     public static boolean mouthsMeet(YukkuriEntity giver,YukkuriEntity receiver) {
         if(giver==receiver||giver.level()!=receiver.level()||!giver.isAlive()||!receiver.isAlive())return false;
-        return reaches(giver,MouthPlacement.position(receiver),.04*receiver.getScale()*receiver.growthScale())
-                &&reaches(receiver,MouthPlacement.position(giver),.04*giver.getScale()*giver.growthScale());
+        double level=Math.min(MouthPlacement.position(giver).y,MouthPlacement.position(receiver).y);
+        return reaches(giver,MouthPlacement.position(receiver,level),.04*receiver.getScale()*receiver.growthScale())
+                &&reaches(receiver,MouthPlacement.position(giver,level),.04*giver.getScale()*giver.growthScale());
     }
 
     public static boolean clear(YukkuriEntity actor,Vec3 from,Vec3 to) {
@@ -76,8 +77,9 @@ public final class ItemContact {
         return SurfaceApproach.beside(actor,target,mouthOffset(actor),at->Math.abs(at.y-target.y)<=.15);
     }
 
+    /** How far ahead of its feet this body's mouth is when it takes something off the floor it stands on. */
     private static double mouthOffset(YukkuriEntity actor) {
-        return Math.max(.04,MouthPlacement.position(actor).subtract(actor.position()).horizontalDistance());
+        return Math.max(.04,MouthPlacement.position(actor,actor.getY()).subtract(actor.position()).horizontalDistance());
     }
 
     /** One walk's {@link #reachable} stand: it stays the same while the item lies where it was. A body on its way sees the item on
@@ -124,7 +126,7 @@ public final class ItemContact {
         var level = actor.level();
         var rim = ((CareBlock) level.getBlockState(bowl).getBlock()).dish().bounds().move(bowl);
         var center = rim.getCenter();
-        Vec3 mouth = MouthPlacement.position(actor).subtract(actor.position());
+        Vec3 mouth = MouthPlacement.position(actor, actor.getY() + rim.getYsize()).subtract(actor.position());
         var fit = DishFit.stand(actor.getBbWidth() * 8, SurfaceApproach.supportRadius(actor) * 16,
                 mouth.horizontalDistance() * 16);
         var top = new Vec3(center.x, rim.maxY, center.z);

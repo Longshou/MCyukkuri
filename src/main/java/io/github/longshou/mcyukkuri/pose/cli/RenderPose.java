@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.pose.cli;
 import com.google.gson.*;
 import io.github.longshou.mcyukkuri.body.SurfaceMark;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
+import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
 import io.github.longshou.mcyukkuri.pose.*;
 import java.util.*;
 import java.io.*;
@@ -39,6 +40,10 @@ final class RenderPose implements Overlays.Contact {
     final Vector3f scratch=new Vector3f();
     Vector3f anchor;
     float puff,retention;
+    private float bowReach,bowAhead;
+    private final TrunkBow.Ease bowEase=new TrunkBow.Ease();
+    private Vector3f bowMouth;
+    private SkinLight skinLight;
     /** Rest body frame of the swaddle retention swelling (Skin.retentionFrame); the request's "retention" is its amount, 0..1. */
     final Skin.RetentionFrame body;
     private final BitSet overSkin=new BitSet();
@@ -173,7 +178,8 @@ final class RenderPose implements Overlays.Contact {
     private void offsets(JsonObject p){var v=Rig.floats(p.getAsJsonArray("offsets"));System.arraycopy(v,0,offsets,start(p)*3,v.length);}
     public void compose(){composer.world(pose,world,hat,hatScale,hatAnchor);updateFeatures();}
     private void updateFeatures(){Compose.features(bones,world,featureTransforms,featureInverse);}
-    private Vector3f skin(int i){var p=new Vector3f();Skin.base(i,p,scratch,source,bindings,world,retention>0?retain:null,puff,offsets,features,featureTransforms);return p;}
+    private Vector3f skin(int i){return skin(i,world);}
+    private Vector3f skin(int i,Matrix4f[] bones){var p=new Vector3f();Skin.base(i,p,scratch,source,bindings,bones,retention>0?retain:null,puff,offsets,features,featureTransforms);return p;}
     public float minimumY(){float min=Float.POSITIVE_INFINITY;for(var raw:data.getAsJsonArray("parts")){
         var p=raw.getAsJsonObject();if(OfflineModel.group(p.get("name").getAsString()).equals("body"))for(int i=start(p);i<start(p)+count(p);i++)min=Math.min(min,skin(i).y);
     }return min;}
@@ -243,7 +249,32 @@ final class RenderPose implements Overlays.Contact {
             Overlays.care(this,pose,world,root,!action.equals("first_toilet_assist"),care.has("rim")&&care.get("rim").getAsBoolean(),
                     target[0],target[1],target[2],care.get("blend").getAsFloat());updateFeatures();
         }
+        TrunkBow trunkLight=null;
+        if(request.has("bow")){
+            // A tall body's bow: to the height "y" or by a round body's "nod" (degrees); there at once, or as the game eases it to the tick "now".
+            var bow=request.getAsJsonObject("bow");var mouth=new Vector3f(Rig.floats(bow.getAsJsonArray("anchor")));
+            var trunk=trunkLight=TrunkBow.of(BodyShape.of(data.get("id").getAsString()),mouth.y);
+            if(trunk!=null){
+                var toward=TrunkBow.Toward.valueOf(bow.get("toward").getAsString());
+                bowReach=bow.has("nod")?trunk.nod(mouth,bow.get("nod").getAsFloat()):Overlays.bowReach(this,trunk,pose,world,root,mouth,bow.get("y").getAsFloat(),toward);
+                if(bow.has("under"))bowAhead=trunk.ahead(bowReach,bow.get("under").getAsFloat());
+                var held=TrunkBow.Held.at(toward,bowReach);
+                if(bow.has("now"))held=bowEase.next(held,bow.get("now").getAsDouble());
+                Overlays.bow(this,trunk,bones,pose,world,root,held);updateFeatures();
+                bowMouth=trunk.face(world[root],mouth.y).transformPosition(new Vector3f(mouth));
+            }
+        }
         if(worn==null)pushHat(request);
+        // A body that can bow is lit by the game's rule: by the plain facets its bend would show stripes the game does not draw.
+        if(trunkLight!=null){
+            if(skinLight==null){
+                var skins=new ArrayList<int[]>();
+                for(var raw:data.getAsJsonArray("parts")){var p=raw.getAsJsonObject();if(SkinLight.lights(p.get("name").getAsString(),true))skins.add(new int[]{start(p),count(p)});}
+                skinLight=new SkinLight(rest,skins,true);
+            }
+            var straight=trunkLight.upright();
+            skinLight.update((i,point)->point.set(skin(i,straight==null?world:straight)),straight==null?null:trunkLight);
+        }
         posed=true;headFrame.set(world[headBone]);hatFrame.set(world[hatBone<0?headBone:hatBone]);
         float scale=request.get("scale").getAsFloat();float[] output=new float[rest.length];
         // A wall beside the body: the entity's yaw turns the output, and with "yield" the loose parts give way as in the game.
@@ -315,7 +346,10 @@ final class RenderPose implements Overlays.Contact {
                 if(data.has("house")&&data.get("house").getAsBoolean()&&name.startsWith("face_")&&source[k+7]>=-.15){Arrays.fill(output,k,k+24,0);continue;}
                 var a=new Vector3f(output[k+8]-output[k],output[k+9]-output[k+1],output[k+10]-output[k+2]);
                 var b=new Vector3f(output[k+16]-output[k],output[k+17]-output[k+1],output[k+18]-output[k+2]);a.cross(b);
-                if(a.length()>1e-8f){a.normalize();for(int j=0;j<3;j++){output[k+j*8+5]=a.x;output[k+j*8+6]=a.y;output[k+j*8+7]=a.z;}}
+                if(trunkLight!=null&&skinLight.has(i))for(int j=0;j<3;j++){
+                    var lit=new Vector3f(skinLight.normal(i+j));if(turn!=null)turn.transformDirection(lit);
+                    output[k+j*8+5]=lit.x;output[k+j*8+6]=lit.y;output[k+j*8+7]=lit.z;
+                }else if(a.length()>1e-8f){a.normalize();for(int j=0;j<3;j++){output[k+j*8+5]=a.x;output[k+j*8+6]=a.y;output[k+j*8+7]=a.z;}}
             }
             if(smooth)smooth(output,start,end,puff);
         }
@@ -342,6 +376,7 @@ final class RenderPose implements Overlays.Contact {
                 addMark(out, wet.draw(world, scale), SurfaceMark.LEAK_WET_TEXTURE, alpha, packed);
             }
         }
+        if (request.has("bow")) { out.addProperty("bow_reach", bowReach); out.addProperty("bow_ahead", bowAhead); if (bowMouth != null) out.add("bow_mouth", OfflineModel.array(new float[]{bowMouth.x, bowMouth.y, bowMouth.z})); }
         if (request.has("outlet")) {
             var point = world[root].transformPosition(new Vector3f(Rig.floats(request.getAsJsonArray("outlet")))).mul(scale);
             out.add("outlet", OfflineModel.array(new float[]{point.x, point.y, point.z}));

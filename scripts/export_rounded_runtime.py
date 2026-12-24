@@ -106,18 +106,6 @@ def presentation(ident,model,previous):
     previous['mouth']=[round((min(v[k::8])+max(v[k::8]))/2,6)for k in range(2)]+[round(min(v[2::8])-.35,6)]
     previous['selected_runtime']=f'yukkuri/{ident}.json';return previous
 
-def body_metadata(models):
-    site=read(LIB/'body-standard/anatomy.json')['surface_site'];result={}
-    for ident,model in models.items():
-        p=next(p for p in model['parts']if p['name']=='rounded_body_surface');v=model['vertices'][p['start']*8:(p['start']+p['count'])*8]
-        bounds=[[min(v[k::8]),max(v[k::8])]for k in range(3)]
-        result[ident]={'bounds':bounds,'height':bounds[1][1]-bounds[1][0],'outlet':site,'form_scale':model['form_scale']}
-    target=ASSETS/'yukkuri_presentation/body_geometry.json'
-    retained=read(target)['variants'] if target.exists() else {}
-    retained.update(result)
-    save(target,{'format':1,'variants':retained},True)
-    save(OUT/'body-geometry.json',result,True)
-
 def export_all():
     cfg=read(LIB/'body-standard/recipe.json');ids=list(cfg['sources']);freeze_baseline(ids)
     models={};rigs={};bbs={};records={};catalog={}
@@ -172,10 +160,8 @@ def export_all():
     save(OUT/'manifest.json',{'version':1,'exporter':rel(Path(__file__)),'exporter_sha256':sha(Path(__file__)),'standard_recipe':rel(LIB/'body-standard/recipe.json'),'standard_recipe_sha256':sha(LIB/'body-standard/recipe.json'),'models':records},True)
     ledger=read(ROOT/'art/runtime-sources.json');ledger['models'].update(records);ledger['exporter']=rel(Path(__file__));ledger['rounded_runtime']={'manifest':rel(OUT/'manifest.json'),'preview':'.local/previews/rounded-runtime/index.html','source':'standards/yukkuri-library/body-standard','automatic_promotion':False};ledger['preview']='.local/previews/index.html';save(ROOT/'art/runtime-sources.json',ledger,True)
     preview=ROOT/'.local/previews/rounded-runtime';preview.mkdir(parents=True,exist_ok=True);(preview/'models.js').write_text('const MODELS='+json.dumps(catalog,separators=(',',':'))+';',encoding='utf-8',newline='\n')
-    body_metadata(models)
     return models
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--metadata-only',action='store_true');args=parser.parse_args()
-    if args.metadata_only:body_metadata({i:read(OUT/i/'runtime.model.json')for i in read(OUT/'manifest.json')['models']})
-    else:export_all()
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    export_all()

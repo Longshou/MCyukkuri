@@ -174,7 +174,8 @@ final class ParentCarryPresentation {
 
     /** A child's scruff (where the mouth or the braid takes it) above its feet, the child turned to {@code yaw}. */
     private static Vector3f scruff(YukkuriView child, Vec3 feet, float yaw) {
-        return new Vector3f(0, (float) ParentCarry.GRIP_Y, (float) ParentCarry.GRIP_Z).mul((float) size(child) / 16)
+        var at = ParentCarry.scruff(child);
+        return new Vector3f((float) at.x(), (float) at.y(), (float) at.z()).mul((float) size(child) / 16)
                 .rotateY((180 - yaw) * Mth.DEG_TO_RAD).add((float) feet.x, (float) feet.y, (float) feet.z);
     }
     /** A world point in the carrier's model space (model units), the inverse of the renderer's turn and scale. */

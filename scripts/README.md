@@ -110,13 +110,13 @@
 |`build_speech_tiers.py`|Generate art/dialogue/speech-tiers.json…|
 |`catalogue_hakkei_dialogue.py`|Read original Hakkei U CSVs, preserve…|
 |`daily_diverse_lines.py`|High-frequency daily dialogue lines with…|
-|`deficient_motion_contact.py`|Adapt the six frozen deficient runtime…|
 |`export.py`|Declared asset export pipeline.|
 |`export_accessories.py`|Write every form's detached accessory…|
 |`export_adult_states.py`|Export the selected adult-state…|
 |`export_alice_appearance.py`|Refresh Alice's selected atlases after…|
 |`export_badges.py`|Export posed accessory attachment…|
 |`export_bean_assets.py`|Rebuild only the two bean selections…|
+|`export_body_geometry.py`|The one table of every body model's shape…|
 |`export_dialogue.py`|Export reviewed native lines, locale…|
 |`export_ecology_expressions.py`|Export approved runtime faces without…|
 |`export_factory_art.py`|Build and verify the automated…|
@@ -144,7 +144,7 @@
 |`export_rounded_runtime.py`|Select the rounded library bodies for…|
 |`export_runtime_models.py`|Export static model/rig data and a…|
 |`export_stamps.py`|Per-family export stamps built on…|
-|`export_subspecies.py`|Select existing subspecies, author…|
+|`export_subspecies.py`|Refresh the bean forms' face atlases…|
 |`export_subspecies_wounds.cjs`|Wound adapter for only the separately…|
 |`export_supply_icons.py`|Ship the five care-supply item sprites…|
 |`export_wound_surfaces.cjs`|Runtime adapter: selected R3.1 union…|

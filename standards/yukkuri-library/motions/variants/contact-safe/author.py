@@ -32,8 +32,8 @@ def smooth(x):
 
 
 def puff_shape(ident):
-    """Body class that sets the swell amplitude: tall beans stay slender, fat deibu stays small."""
-    return 'bean' if 'bean' in ident else 'deibu' if 'deibu' in ident else 'standard'
+    """Body class that sets the swell amplitude: fat deibu stays small."""
+    return 'deibu' if 'deibu' in ident else 'standard'
 
 
 def puff_curve(t, duration, p, shape):

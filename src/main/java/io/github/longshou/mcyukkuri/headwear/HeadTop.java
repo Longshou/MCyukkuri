@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.body.WoundPlacement;
 import io.github.longshou.mcyukkuri.family.PregnancyAttachments;
+import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
 import io.github.longshou.mcyukkuri.pose.LipGrip;
 import io.github.longshou.mcyukkuri.pose.Rig;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
@@ -28,8 +29,6 @@ import org.joml.Vector3f;
  * Shelters admit a body only when this fits their interior.
  */
 public final class HeadTop {
-    /** Model height of every selected body export (body_geometry.json); accessory exports share its feet origin. */
-    private static final double BODY_UNITS = 9.6;
     private static final Map<String, JsonObject> PROPS = new ConcurrentHashMap<>();
     private static final Map<String, double[]> EXTENT = new ConcurrentHashMap<>();
     private static final Map<String, float[]> MESH = new ConcurrentHashMap<>();
@@ -59,18 +58,19 @@ public final class HeadTop {
     private static double[] worn(YukkuriEntity y) {
         double body = y.growthScale() * y.getScale();
         String asset = SubspeciesLife.assetId(y.getVariant(), y.subspeciesFlags());
+        double crown = BodyShape.of(asset).height() / 16;
         var junk = y.life().custody().junk();
         if (junk != null) {
             var e = EXTENT.computeIfAbsent("junk_" + junk.id() + "@" + asset, key -> seated("junk_" + junk.id(), asset));
             // A full belly lifts the crown with everything on it (crownLift): measure from the real body top.
-            return new double[]{e[0] * body, y.getBbHeight() + (e[1] - BODY_UNITS / 16) * body,
-                    y.getBbHeight() + (e[2] - BODY_UNITS / 16) * body};
+            return new double[]{e[0] * body, y.getBbHeight() + (e[1] - crown) * body,
+                    y.getBbHeight() + (e[2] - crown) * body};
         }
         if (!wearsAccessoryExport(y)) return null;
         var e = EXTENT.computeIfAbsent("accessory_" + asset, HeadTop::accessory);
         double hat = HatScale.of(y.growthScale(), y.subspeciesFlags()) * y.getScale();
-        return new double[]{e[0] * hat, y.getBbHeight() + Math.max(0, e[1] - BODY_UNITS / 16) * hat,
-                y.getBbHeight() + (e[2] - BODY_UNITS / 16) * hat};
+        return new double[]{e[0] * hat, y.getBbHeight() + Math.max(0, e[1] - crown) * hat,
+                y.getBbHeight() + (e[2] - crown) * hat};
     }
 
     /** A house body's hat is part of its own body mesh (no separate accessory export), so it adds no worn extent. */

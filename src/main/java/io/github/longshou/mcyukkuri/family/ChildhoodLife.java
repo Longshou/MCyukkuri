@@ -542,7 +542,6 @@ public final class ChildhoodLife implements CareGoal.Work {
 
     static boolean parentAvailable(YukkuriEntity parent) {
         return parent != null && childAvailable(parent) && parent.family().adult() && !parent.life().hasUrgentNeed()
-                && parent.subspecies().congenital() != SubspeciesLife.Congenital.BEAN_BODY
                 && !parent.family().laboring() && !parent.predator().active() && !parent.independence().active();
     }
 

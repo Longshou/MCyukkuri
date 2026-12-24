@@ -4,6 +4,8 @@ import com.google.gson.JsonParser;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
+import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
+import io.github.longshou.mcyukkuri.pose.TrunkBow;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
@@ -11,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /** Same exported mouth coordinates used by held food; common code never loads a client class. */
@@ -34,6 +37,24 @@ public final class MouthPlacement {
         var point=new Vector3f(ANCHORS.getOrDefault(entity.subspecies().assetId(),ANCHORS.get(entity.getVariant().assetId())));
         LiveBirthGeometry.deform(point,entity.livePregnancyProgress(),0);
         return entity.position().add(new Vec3(WoundPlacement.transform(entity).transformPosition(point)));
+    }
+    /** How this body model brings its mouth down, or null for one whose mouth is low already. Every caller lays its own bow. */
+    public static TrunkBow bow(String model){
+        var mouth=ANCHORS.get(model);return mouth==null?null:TrunkBow.of(BodyShape.of(model),mouth.y);
+    }
+    /** Where this mouth comes to when it goes for something on the ground or in a dish at the world height {@code y}: a tall body bows over it. */
+    public static Vec3 position(YukkuriEntity entity,double y){
+        var bow=bow(entity.assetId());if(bow==null)return position(entity);
+        var mouth=anchor(entity);
+        var lowered=bow.place(bow.reach(mouth,modelHeight(entity,y),TrunkBow.Toward.GROUND),TrunkBow.Toward.GROUND,mouth);
+        return entity.position().add(new Vec3(WoundPlacement.transform(entity).transformPosition(lowered)));
+    }
+    /** How long this body takes to bring its mouth down to its food at the world height {@code y}: a round one has it there as it arrives. */
+    public static int bowTicks(YukkuriEntity entity,double y){
+        var bow=bow(entity.assetId());return bow==null?0:bow.ticks(anchor(entity),modelHeight(entity,y),TrunkBow.Toward.GROUND);
+    }
+    private static float modelHeight(YukkuriEntity entity,double y){
+        return new Matrix4f(WoundPlacement.transform(entity)).invert().transformPosition(new Vector3f(0,(float)(y-entity.getY()),0)).y;
     }
     /** The held paper follows the posed lips of its action, including while the actor is still turning into place. */
     public static Vec3 heldOffset(YukkuriEntity entity, String clip, float time, float yaw) {

@@ -126,7 +126,8 @@ public final class MouthOccupancy {
 
     public boolean kitInMouth() {
         if (owner.hatKit().isEmpty()) return false;
-        return owner.life().custody().kitPlace() == (ContactGeometry.braided(owner) ? Held.Place.MOUTH : Held.Place.GRIP);
+        var place = owner.life().custody().kitPlace();
+        return place == Held.Place.MOUTH || place == Held.Place.GRIP && !ContactGeometry.braided(owner);
     }
 
     public boolean canHold(Purpose incoming) {

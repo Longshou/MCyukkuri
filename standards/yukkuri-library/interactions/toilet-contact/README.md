@@ -26,6 +26,6 @@ python standards/yukkuri-library/interactions/toilet-contact/preview.py
 
 ## 照护形态边界与静态可达性
 
-豆形不足油先天不育，且服务端 `parentAvailable`/`rearContact` 明确排除其作为首便照护者。它们仍保留排便和幼体受刺激动作，可由普通亲油照护；不为不可用亲代增加深蹲或加长舌头。
+成年都能照护首便：圆身材前倾，嘴在高处的豆形弯下身子够到后侧（`pose/TrunkBow`，与喂食同一层，不为首便另做动作），站位按弯下后脸伸出的距离退开（`FamilyFeedingContact.overhang`）。
 
-`node standards/yukkuri-library/interactions/toilet-contact/check_reach.cjs` 对 19 种形态的成年/.2 尺寸幼体及普通灵梦、魔理沙亲代对各自豆形幼体采样完整照护周期。豆形成年亲代保留实测距离并标为 `ineligible_caregiver`，不作为适用照护组合的失败项；其他可用亲代只在全周期嘴点到后侧目标的间距均不超过 `.22 block` 时通过。输出在 `.local/reports/toilet-contact-reach.json`，只说明离线几何可达性，不证明游戏中碰撞、寻路或 AI 已通过。
+`node standards/yukkuri-library/interactions/toilet-contact/check_reach.cjs` 对 19 种形态的成年/.2 尺寸幼体及普通灵梦、魔理沙亲代对各自豆形幼体采样完整照护周期。每一对都在全周期嘴点到后侧目标的间距不超过 `.22 block` 时通过。输出在 `.local/reports/toilet-contact-reach.json`，只说明离线几何可达性，不证明游戏中碰撞、寻路或 AI 已通过。

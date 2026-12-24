@@ -9,8 +9,8 @@ def main():
     records={}
     for base in ('reimu','marisa'):
         ident=base+'_bean'
-        selection=legacy.author(base,'bean')
-        model,record=legacy.export(ident,base,selection,False,preserve_textures=True)
+        selection=legacy.author(base)
+        model,record=legacy.export(ident,base,selection)
         bb,rig,bp,rp,textures=selection
         rig['element_vertex_counts']=[p['count'] for p in model['parts']]
         rig['vertex_weights']=copy.deepcopy(model['weights'])

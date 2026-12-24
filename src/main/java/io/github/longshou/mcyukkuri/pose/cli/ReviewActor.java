@@ -18,19 +18,12 @@ final class ReviewActor {
     static JsonObject describe(Path assets, String id, float scale) throws IOException {
         var variant = YukkuriVariant.valueOf((id.startsWith("house_") ? id : id.split("_")[0]).toUpperCase(Locale.ROOT));
         var bodies = read(assets, "body_geometry").getAsJsonObject("variants");
-        float width = variant.width(), height = variant.height();
-        if (bodies.has(id)) {
-            var body = bodies.getAsJsonObject(id);
-            var x = body.getAsJsonArray("bounds").get(0).getAsJsonArray();
-            width = (x.get(1).getAsFloat() - x.get(0).getAsFloat()) / 16;
-            height = body.get("height").getAsFloat() / 16;
-        } else if (id.endsWith("_bean")) {
-            width *= .82f;
-            height *= 1.55f;
-        }
+        var body = bodies.getAsJsonObject(id);
+        var x = body.getAsJsonArray("bounds").get(0).getAsJsonArray();
+        float width = (x.get(1).getAsFloat() - x.get(0).getAsFloat()) / 16, height = body.get("height").getAsFloat() / 16;
         var out = new JsonObject();
         out.addProperty("width", width);
-        out.add("outlet", bodies.getAsJsonObject(bodies.has(id) ? id : "reimu").get("outlet"));
+        out.add("outlet", body.get("outlet"));
         var presentation = read(assets, "living");
         var living = presentation.getAsJsonObject("variants");
         var form = (living.has(id) ? living : read(assets, "subspecies")).getAsJsonObject(id);

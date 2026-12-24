@@ -85,6 +85,13 @@ final class PoseNeighbors {
         return first;
     }
 
+    /** Who is feeding or licking this body now, or null. */
+    static YukkuriView caregiver(YukkuriView self) {
+        for (var actor : actors)
+            if (actor.carePartnerId() == self.getId() && actor.careContactProgress() > 0 && actor.level() == self.level()) return actor;
+        return null;
+    }
+
     /** Every neighbour whose loose parts can meet this body's: those it keeps crowd spacing with press its hair, all push its brim. */
     static void beside(YukkuriEntity self, float partial, WallYield.Bounds own, WallClearance clearance, int knownPartner,
                        WallYield.Face partnerFace, boolean brim) {

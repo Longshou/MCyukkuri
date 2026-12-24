@@ -58,7 +58,6 @@ EXACT_GROUP = {
     'build_speech_tiers.py': '统一导出与资源生成',
     'catalogue_hakkei_dialogue.py': '统一导出与资源生成',
     'daily_diverse_lines.py': '统一导出与资源生成',
-    'deficient_motion_contact.py': '统一导出与资源生成',
     'export.py': '统一导出与资源生成',
     'facility_outline.py': '统一导出与资源生成',
     'furniture_placement.py': '统一导出与资源生成',

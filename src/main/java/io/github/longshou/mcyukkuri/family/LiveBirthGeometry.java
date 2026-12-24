@@ -26,18 +26,15 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Direction;
 import org.joml.Quaternionf;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import net.minecraft.util.Mth;
 
 /** Shared pregnancy deformation and front delivery route; adapted from the approved viviparous prototype. */
 public final class LiveBirthGeometry {
-    private static final Map<String,Vector3f> OUTLETS=new ConcurrentHashMap<>();
-    private static final JsonObject BODY=PregnancyAttachments.BODY;
     private static final JsonObject POSES=readPoses();
     private static JsonObject readPoses(){
         try(var stream=LiveBirthGeometry.class.getResourceAsStream("/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json")){
@@ -71,10 +68,7 @@ public final class LiveBirthGeometry {
         point.add(origin).add(position).mul(units);return new Vec3(point);
     }
     /** Forces the pose and body tables to load (resource warm-up). */
-    public static void warm(){modelHeight("reimu");POSES.size();}
-    public static float modelHeight(String id){
-        return PregnancyAttachments.modelHeight(id);
-    }
+    public static void warm(){BodyShape.of("reimu");POSES.size();}
     /** A live newborn's size (GrowthSize, the life-stage size standard). */
     public static final float BABY_SCALE=GrowthSize.LIVE;
     /** Loaded server ticks: a lead-in of visible labour signs, then for each child a strain, two pushes and a rest.
@@ -152,18 +146,13 @@ public final class LiveBirthGeometry {
      *  below the mouth (CADあき: the lower body swells); the face and the upper body are moved, not stretched.
      *  Accessories and Marisa's braid do not take this: they ride the swollen head rigidly (YukkuriModel). */
     public static void deform(Vector3f point,float belly,float contraction){Skin.deformPregnancy(point,belly,contraction);}
-    public static boolean bean(int flags){return ((flags>>4)&15)==3;}
     private static EntityDimensions selectedDimensions(YukkuriVariant variant,int flags){
-        return selectedDimensions(variant,SubspeciesLife.assetId(variant,flags),bean(flags));
+        return selectedDimensions(variant,SubspeciesLife.assetId(variant,flags));
     }
-    private static EntityDimensions selectedDimensions(YukkuriVariant variant,String id,boolean bean){
+    private static EntityDimensions selectedDimensions(YukkuriVariant variant,String id){
         var original=ModEntities.forVariant(variant).getDimensions();
-        if(BODY.has(id)){
-            var data=BODY.getAsJsonObject(id);var bounds=data.getAsJsonArray("bounds");
-            float width=(bounds.get(0).getAsJsonArray().get(1).getAsFloat()-bounds.get(0).getAsJsonArray().get(0).getAsFloat())/16;
-            return original.scale(width/original.width(),data.get("height").getAsFloat()/16/original.height());
-        }
-        return original.scale(bean?.82f:1,bean?1.55f:1);
+        var shape=BodyShape.of(id);
+        return original.scale((float)shape.halfWidth()/8/original.width(),(float)shape.height()/16/original.height());
     }
     /** Her width through a nest doorway: the swollen low belly is soft and presses through where the rest of her body fits. */
     public static double passWidth(YukkuriEntity entity){return entity.getBbWidth()/(1+LOW_WIDE*entity.livePregnancyProgress());}
@@ -194,13 +183,8 @@ public final class LiveBirthGeometry {
         return selectedDimensions(child.variant,child.subspeciesFlags).scale(GrowthSize.physicalBirth(kind,child));
     }
     public static Vector3f modelOutlet(YukkuriView mother,float belly,float contraction){
-        var anchor=OUTLETS.computeIfAbsent(mother.assetId(),id->{
-            // Rounded assets export the exact anatomy_mamu surface site. Unsupported live-birth
-            // forms use that same source as a defensive fallback, never a second invented outlet.
-            var point=BODY.getAsJsonObject(BODY.has(id)?id:"reimu").getAsJsonArray("outlet");
-            return new Vector3f(point.get(0).getAsFloat(),point.get(1).getAsFloat(),point.get(2).getAsFloat());
-        });
-        var point=new Vector3f(anchor);deform(point,belly,contraction);return point;
+        var at=BodyShape.of(mother.assetId()).outlet();
+        var point=new Vector3f((float)at.x(),(float)at.y(),(float)at.z());deform(point,belly,contraction);return point;
     }
     public static Vec3 outlet(YukkuriView mother){
         // Client family state has no brood ledger; museum actors intentionally have no real brood either.
@@ -210,7 +194,7 @@ public final class LiveBirthGeometry {
      *  maternal collision volume before becoming an entity; the client draws the emergence up to it from the synchronized view. */
     public static double visibleExitFront(YukkuriView mother,int index){
         if(mother.getAnimationId().equals("boat_labor"))
-            return -outlet(mother).z*mother.growthScale()+selectedDimensions(mother.liveChildVariant(index),mother.liveChildAssetId(index),false).width()*mother.birthChildScale(index)/2;
+            return -outlet(mother).z*mother.growthScale()+selectedDimensions(mother.liveChildVariant(index),mother.liveChildAssetId(index)).width()*mother.birthChildScale(index)/2;
         return Math.max(-outlet(mother).z*mother.growthScale()+.15,mother.getBbWidth()/mother.getScale()*.5+.15);
     }
     /** Outlet in the cabin frame, with the newborn's centre just beyond the swollen outlet. */

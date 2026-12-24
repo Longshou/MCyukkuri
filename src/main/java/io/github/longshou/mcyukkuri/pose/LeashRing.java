@@ -34,11 +34,8 @@ public final class LeashRing {
     /** Posed position of a model vertex, in the space the mesh is drawn in. */
     public interface Skin { void position(int vertex, Vector3f out); }
 
-    /** Model body-surface part names: the soft head slices, rounded, house, predator and deficient bodies. */
-    public static boolean bodySurface(String name) {
-        return name.startsWith("soft_head_slice_") || name.equals("rounded_body_surface") || name.equals("house_body_surface")
-                || name.equals("predator_body_surface") || name.equals("deficient_body_surface");
-    }
+    /** Whether a model part is the body's own skin, whatever the shape. */
+    public static boolean bodySurface(String name) { return name.startsWith("soft_head_slice_") || name.endsWith("_body_surface"); }
 
     /** Hair, sidelocks, braids and headwear: every part that is not the body, the face cards, anatomy, puffs, rump marks, tails or wings. */
     public static boolean hair(String name, boolean anatomy) {

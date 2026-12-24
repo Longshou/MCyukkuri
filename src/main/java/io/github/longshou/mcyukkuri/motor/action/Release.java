@@ -249,7 +249,7 @@ public final class Release implements Action, MotorOwner {
         for (var target : places.stream().sorted(Comparator.comparing(SeatTarget::kind)
                 .thenComparingDouble(p -> p.kind() == SeatTarget.Kind.BRIM ? 0 : p.world().distanceToSqr(child.position()))).toList()) {
             if (target.unavailable(child) != null) continue;
-            var grip = target.world().add(0, ParentCarry.GRIP_Y * child.growthScale() * child.getScale() / 16, 0);
+            var grip = target.world().add(0, ParentCarry.scruffHeight(child), 0);
             // The braid side turned to the place first (user 2026-11-05), so the braid never sets a child down across her body.
             float side = ContactGeometry.braidYaw(carrier, target.world());
             var order = new ArrayList<>(facings);

@@ -145,7 +145,6 @@
       ],
       "carried_from_base": [
         "wounds (body skin)",
-        "body_geometry",
         "toilet_contact"
       ],
       "rebuilt": [
@@ -345,7 +344,6 @@
       ],
       "carried_from_base": [
         "wounds (body skin)",
-        "body_geometry",
         "toilet_contact"
       ],
       "rebuilt": [
@@ -544,7 +542,6 @@
       ],
       "carried_from_base": [
         "wounds (body skin)",
-        "body_geometry",
         "toilet_contact"
       ],
       "rebuilt": [
@@ -706,7 +703,6 @@
       ],
       "carried_from_base": [
         "wounds (body skin)",
-        "body_geometry",
         "toilet_contact"
       ],
       "rebuilt": [
@@ -868,7 +864,6 @@
       ],
       "carried_from_base": [
         "wounds (body skin)",
-        "body_geometry",
         "toilet_contact"
       ],
       "rebuilt": [

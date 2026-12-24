@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.family.GrowthSize;
+import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -101,7 +102,7 @@ final class LiveBirthRenderer {
             float startZ=plane-minZ,clearZ=plane-maxZ-.03f;
             float z=progress<=.8f?startZ+(clearZ-startZ)*(progress/.8f)
                     :clearZ+(endZ-clearZ)*LiveBirthGeometry.smooth((progress-.8f)/.2f);
-            float bodyHeight=LiveBirthGeometry.modelHeight(childId),halfHeight=bodyHeight*.5f;
+            float bodyHeight=(float)BodyShape.of(childId).height(),halfHeight=bodyHeight*.5f;
             float baseY=Math.max(.015f*16/mother.growthScale(),outlet.y-bodyHeight*scale*.5f);
             for(int i=0;i<newborn.length;i+=24){
                 var tri=triangle(newborn,i);

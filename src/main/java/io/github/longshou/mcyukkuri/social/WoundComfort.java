@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.family.KinEmbrace;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.MouthGates;
 import io.github.longshou.mcyukkuri.motor.SideContact;
 import io.github.longshou.mcyukkuri.motor.action.Face;
@@ -178,7 +179,7 @@ public final class WoundComfort implements CareGoal.Work {
     /** The clip of the side embrace this body plays while the two are pressed together (MD-35): the parent holding, the young held. Null otherwise. */
     public String embraceClip() {
         if (!active() || !session.kin || session.contact == 0) return null;
-        return licking() ? KinEmbrace.nestle(session.side) : KinEmbrace.hug(session.side, size(session), clipsOf(entity));
+        return licking() ? KinEmbrace.nestle(session.side) : hug(session);
     }
     /** The tick the two bodies of the session began to touch; both play the embrace on it. */
     public long contactSince() { return active() ? session.contactSince : 0; }
@@ -187,10 +188,16 @@ public final class WoundComfort implements CareGoal.Work {
         return (double) s.licker.growthScale() * s.licker.getScale() / (s.victim.growthScale() * s.victim.getScale());
     }
     private static Predicate<String> clipsOf(YukkuriEntity body) { return clip -> ExpressionClips.hasClip(body.assetId(), clip); }
+    /** Whether she takes a young on that side in with a limb: her model carries that embrace, and the lock it is made with is there (wings are no hair). */
+    private static boolean gathers(YukkuriEntity body, KinEmbrace.Side side) {
+        return KinEmbrace.gathers(side, clipsOf(body))
+                && (body.getVariant().isPredator() || ContactGeometry.hasLock(body, side == KinEmbrace.Side.RIGHT));
+    }
+    private static String hug(Session s) { return KinEmbrace.hug(s.side, size(s), gathers(s.victim, s.side)); }
 
     /** The next side with level floor the young can walk to: first the one where her braid, lock or wing reaches round it, else the nearer one. */
     private static KinEmbrace.Side pickSide(Session s) {
-        boolean right = KinEmbrace.gathers(KinEmbrace.Side.RIGHT, clipsOf(s.victim)), left = KinEmbrace.gathers(KinEmbrace.Side.LEFT, clipsOf(s.victim));
+        boolean right = gathers(s.victim, KinEmbrace.Side.RIGHT), left = gathers(s.victim, KinEmbrace.Side.LEFT);
         if (right == left) right = s.licker.distanceToSqr(stand(s, KinEmbrace.Side.RIGHT)) <= s.licker.distanceToSqr(stand(s, KinEmbrace.Side.LEFT));
         for (var side : right ? List.of(KinEmbrace.Side.RIGHT, KinEmbrace.Side.LEFT) : List.of(KinEmbrace.Side.LEFT, KinEmbrace.Side.RIGHT)) {
             if (!s.tried.add(side)) continue;
@@ -844,7 +851,7 @@ public final class WoundComfort implements CareGoal.Work {
             GameplayLog.event(entity, "kin", "embrace child={} parent={} warmth={} rate={} side={} child_clip={} parent_clip={}", entity.getId(),
                     victim.getId(), Math.round(s.warmth * 100) / 100.0, KinComfort.rate(s.warmth), s.side.id,
                     beside ? KinEmbrace.nestle(s.side) : Behaviors.COMFORT_LICK,
-                    beside ? KinEmbrace.hug(s.side, size(s), clipsOf(victim)) : Behaviors.COMFORT_RECEIVE);
+                    beside ? hug(s) : Behaviors.COMFORT_RECEIVE);
         }
         s.contact++;
         // Held, it soon stops crying too.

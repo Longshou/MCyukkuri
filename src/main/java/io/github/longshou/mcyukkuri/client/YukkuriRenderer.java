@@ -28,6 +28,7 @@ import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.life.InfantFood;
 import io.github.longshou.mcyukkuri.play.PlayBlock;
 import io.github.longshou.mcyukkuri.pose.Overlays;
+import io.github.longshou.mcyukkuri.pose.TrunkBow;
 import io.github.longshou.mcyukkuri.pose.SplitMesh;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
@@ -361,6 +362,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 model.dishTarget(new Matrix4f(pose.last().pose()).invert().transformPosition(offset).mul(16),
                         1 / (entity.getScale() * entity.growthScale() * BodySigns.sagWidth(health,open)));
             }
+            if(model.tall()&&!preview&&!operated&&!carried)configureBow(entity,behavior,partialTick,model);
             var delivery=LiveBirthRenderer.prepare(entity,model,partialTick);
             model.setPregnancy(entity.livePregnancyProgress(),LiveBirthRenderer.contraction(entity,partialTick));model.setDelivery(delivery);
             // A braid-held child is cradled; a carrier whose braid reaches plays the braid clip on its Grab's clock.
@@ -569,6 +571,30 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
         float blend=Overlays.careBlend(parent.careContactProgress());
         boolean rim = !firstToilet && FamilyFeedingContact.atCanopyRim(parent,child);
         model.setCareContact(target.x,target.y,target.z,blend,rim);
+    }
+
+    /** What a tall body's mouth comes down to now: a partner it feeds, licks, rubs or is fed by, or its food and drink; its own are upright again. */
+    private static void configureBow(YukkuriView body,String behavior,float partialTick,YukkuriModel model) {
+        var at=body.getPosition(partialTick);
+        float unit=16/Math.max(.001f,body.getScale()*body.growthScale());
+        boolean cares=body.careContactProgress()>0;
+        YukkuriView other=cares?body.yukkuriView(body.carePartnerId())
+                :behavior.equals(Behaviors.NUZZLE)||body.pairedContact()?body.yukkuriView(body.nuzzlePartnerId()):PoseNeighbors.caregiver(body);
+        // Whoever is tended at the rear keeps standing as it is.
+        if(other!=null&&!cares&&ToiletPresentation.rearCare(other.getBehaviorId()))return;
+        if(other!=null) {
+            var theirs=other.getPosition(partialTick);
+            float reach=cares&&ToiletPresentation.rearCare(behavior)?.04f:LivingPresentation.variants.get(other.assetId()).y()*other.getScale()*other.growthScale();
+            var toward=theirs.subtract(at).multiply(1,0,1).normalize();
+            boolean ahead=Vec3.directionFromRotation(0,Mth.rotLerp(partialTick,body.previousBodyYaw(),body.bodyYaw())).dot(toward)>.5;
+            model.setBow(ahead?TrunkBow.Toward.PARTNER:TrunkBow.Toward.SIDE,(float)(theirs.y-at.y+reach)*unit);
+        } else if(behavior.equals(Behaviors.TAKE_FOOD)||behavior.equals(Behaviors.DRINK)) {
+            var dish=body.dishContact();
+            // A serving handed over or carried is in the mouth already: there is nothing below to go down to.
+            if(behavior.equals(Behaviors.TAKE_FOOD)&&dish.equals(Vec3.ZERO)&&!body.getMouthItem().isEmpty())return;
+            double y=dish.equals(Vec3.ZERO)?.06:dish.y+body.blockPosition().getY()-at.y;
+            model.setBow(TrunkBow.Toward.GROUND,(float)y*unit);
+        }
     }
 
     private static void dailyMotion(YukkuriView entity,float partialTick,PoseStack pose) {

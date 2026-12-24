@@ -170,7 +170,7 @@ def outputs():
     recipe = read(LIB / 'recipe.json')
     files = {}
     staged = {name: read(PRESENTATION / (name + '.json')) for name in
-              ('body_geometry', 'family', 'living', 'subspecies', 'toilet_contact')}
+              ('family', 'living', 'subspecies', 'toilet_contact')}
     item_index = read(PROPS / 'index.json')
     records = {}
     for form in recipe['forms']:
@@ -203,10 +203,9 @@ def outputs():
                                      and not any(n.startswith(c) for c in derived['operations'].get('collapsed_parts', []))]
         files[ASSETS / 'yukkuri_wounds' / (form + '.json.gz')] = gz(wounds)
         # Presentation entries keyed by asset id.
-        for name, path in (('body_geometry', 'variants'), ('toilet_contact', 'models')):
-            source = staged[name][path].get(base)
-            if source is not None:
-                staged[name][path][form] = copy.deepcopy(source)
+        toilets = staged['toilet_contact']['models']
+        if base in toilets:
+            toilets[form] = copy.deepcopy(toilets[base])
         living = staged['living']['variants'][base] if base in staged['living']['variants'] else staged['subspecies'][base]
         living = dict(copy.deepcopy(living), selected_runtime=f'yukkuri/{form}.json')
         if form in SPECIES_FORMS:
@@ -219,10 +218,9 @@ def outputs():
             'source': (folder / 'runtime.model.json').relative_to(ROOT).as_posix(), 'recipe': (LIB / 'recipe.json').relative_to(ROOT).as_posix(),
             'runtime': f'src/main/resources/assets/mcyukkuri/yukkuri/{form}.json', 'runtime_sha256': digest,
             'snapshot': (SNAPSHOT / form).relative_to(ROOT).as_posix(), 'textures': sorted(derived['textures']),
-            'carried_from_base': ['wounds (body skin)', 'body_geometry', 'toilet_contact'],
+            'carried_from_base': ['wounds (body skin)', 'toilet_contact'],
             'rebuilt': sorted(changed | moved), 'shape_status': 'pending_confirmation', 'game_acceptance': 'not_executed'}
-    containers = {'body_geometry': ('variants',), 'family': ('variants',),
-                  'living': ('variants',), 'subspecies': (), 'toilet_contact': ('models',)}
+    containers = {'family': ('variants',), 'living': ('variants',), 'subspecies': (), 'toilet_contact': ('models',)}
     forms = list(recipe['forms'])
     # Seat parts of accessories that reach the ground: a small (regrowing) one is scaled about them (headwear.HatSeat).
     files[PRESENTATION / 'hat_seat.json'] = text({'format': 1, 'source': (LIB / 'recipe.json').relative_to(ROOT).as_posix(), 'models': {

@@ -64,6 +64,20 @@ public final class Overlays {
                 }
             }
     }
+    /** How far a tall body has to bow for its mouth to come down to {@code y} (model units). */
+    public static float bowReach(Contact contact,TrunkBow trunk,float[][] pose,Matrix4f[] world,int root,Vector3f mouth,float y,TrunkBow.Toward toward){
+        float[] value=pose[root];float pitch=value[3];
+        value[3]=0;contact.compose();
+        float reach=trunk.reach(mouth,new Matrix4f(world[root]).invert().transformPosition(new Vector3f(0,y,0)).y,toward);
+        value[3]=pitch;contact.compose();
+        return reach;
+    }
+    /** Bow a tall body down over its foot. What the clip tips the whole block forward goes into the bow. */
+    public static void bow(Contact contact,TrunkBow trunk,Rig.Bone[] bones,float[][] pose,Matrix4f[] world,int root,TrunkBow.Held held){
+        float[] value=pose[root];float sole=contact.minimumY();
+        if(!held.upright()&&value[3]<0){value[3]*=held.tipped();contact.compose();value[1]+=sole-contact.minimumY();contact.compose();}
+        trunk.apply(bones,world,root,held);
+    }
     /** Existing full pickup / put-down bow, degrees of forward pitch about the root (within the 12 degree body budget). */
     public static final float CARRY_LEAN_DEGREES=9;
     /** Walking under a load keeps this share less of the authored sway (project design). */

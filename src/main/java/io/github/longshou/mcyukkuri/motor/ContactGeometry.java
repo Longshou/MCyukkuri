@@ -1,10 +1,12 @@
 package io.github.longshou.mcyukkuri.motor;
 
 import com.google.gson.JsonParser;
+import io.github.longshou.mcyukkuri.body.HairParts;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
+import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
 import io.github.longshou.mcyukkuri.motor.geom.BraidGrip;
 import io.github.longshou.mcyukkuri.motor.surface.Floor;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
@@ -87,10 +89,17 @@ public final class ContactGeometry {
         } catch (Exception broken) { throw new IllegalStateException("braid_rescue.json unreadable", broken); }
     }
 
-    /** Only a Marisa has a braid to reach with. */
-    public static boolean braided(YukkuriView body) { return body != null && body.getVariant() == YukkuriVariant.MARISA; }
+    /** The one question about a lock to reach with, asked of every body alike: whether one hangs on that side of its own model, and it has
+     *  not been cut or torn away. What a lock does right now is {@link Braid}'s answer. */
+    public static boolean hasLock(YukkuriView body, boolean right) {
+        var shape = BodyShape.of(body.assetId());
+        return (right ? shape.rightLock() : shape.leftLock()) && (body.visibleHairLoss() & HairParts.lossMask("lock", right ? 1 : -1, true)) == 0;
+    }
 
-    /** The braid tip at rest in world coordinates, or null for a body without a braid. */
+    /** A Marisa's right lock is her braid, the one that grips; one born without it or shorn of it holds with her mouth. */
+    public static boolean braided(YukkuriView body) { return body != null && body.getVariant() == YukkuriVariant.MARISA && hasLock(body, true); }
+
+    /** Where the braid tip rests, in world coordinates. */
     public static Vec3 braidTip(YukkuriEntity body) { return braid(body, BRAID[1]); }
 
     /** The braid tip at rest in model units (x the braid side, -z the face): where a braid-held body hangs. */
@@ -139,6 +148,11 @@ public final class ContactGeometry {
     }
 
     private static BraidGrip braidGrip(YukkuriEntity body, Vec3 stand, Entity target) {
+        if (!braided(body)) {  // her mouth takes hold instead
+            double far = Math.hypot(target.getX() - stand.x, target.getZ() - stand.z) - (body.getBbWidth() + target.getBbWidth()) / 2 - GRAB_MARGIN;
+            double gap = inMouthReach(body, stand, target) ? 0 : far > 0 ? far : Double.POSITIVE_INFINITY;
+            return new BraidGrip(true, gap, gap);
+        }
         return new BraidGrip(true, braidGap(body, stand, target, false), braidGap(body, stand, target, true));
     }
 
@@ -229,7 +243,7 @@ public final class ContactGeometry {
     }
 
     private static double gripGap(YukkuriEntity body, Vec3 at, float yaw, Vec3 point, boolean sighted) {
-        Vec3 mouth = mouth(body, at, yaw), root = braid(body, at, yaw, BRAID[0]);
+        Vec3 mouth = mouth(body, at, yaw), root = braided(body) ? braid(body, at, yaw, BRAID[0]) : null;
         double gap = !sighted || sight(body, mouth, point) ? mouth.distanceTo(point) - GRAB_MARGIN : Double.POSITIVE_INFINITY;
         return root != null && (!sighted || sight(body, root, point)) ? Math.min(gap, root.distanceTo(point) - braidLength(body)) : gap;
     }
@@ -261,8 +275,7 @@ public final class ContactGeometry {
     }
 
     private static Vec3 braid(YukkuriEntity body, Vec3 at, float yaw, Vec3 model) {
-        return !braided(body) ? null : at
-                .add(model.scale(body.growthScale() * body.getScale() / 16).yRot((float) Math.toRadians(180 - yaw)));
+        return at.add(model.scale(body.growthScale() * body.getScale() / 16).yRot((float) Math.toRadians(180 - yaw)));
     }
 
     private ContactGeometry() {}

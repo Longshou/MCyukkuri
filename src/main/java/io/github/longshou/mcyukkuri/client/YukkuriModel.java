@@ -28,8 +28,10 @@ import io.github.longshou.mcyukkuri.pose.ReproductionPose;
 import io.github.longshou.mcyukkuri.pose.Rig;
 import io.github.longshou.mcyukkuri.pose.Rig.Bone;
 import io.github.longshou.mcyukkuri.pose.Skin;
+import io.github.longshou.mcyukkuri.pose.SkinLight;
 import io.github.longshou.mcyukkuri.pose.Skin.Binding;
 import io.github.longshou.mcyukkuri.pose.Skin.Patch;
+import io.github.longshou.mcyukkuri.pose.TrunkBow;
 import io.github.longshou.mcyukkuri.pose.WallYield;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -41,6 +43,7 @@ import io.github.longshou.mcyukkuri.body.WoundTags;
 import io.github.longshou.mcyukkuri.body.CorpseFood;
 import io.github.longshou.mcyukkuri.body.HairParts;
 import io.github.longshou.mcyukkuri.body.ModelFingerprint;
+import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.body.WoundMigration;
 import io.github.longshou.mcyukkuri.body.WoundKind;
@@ -95,7 +98,7 @@ import org.slf4j.LoggerFactory;
  * geometry and anatomy - mesh buffers, skinning and wound caches, hat/belly/drain state, delivery vertices
  * attachments         - grip points, dish fit, boarding pose, hat transfer, carry and care poses
  * clips and expressions - clip table, expression patches, puff morph, clip props and markers
- * normals and skin state - Part/HouseNormals/AngleNormals, angle normals, wear/wrap/retention
+ * normals and skin state - Part/HouseNormals/SkinLight, angle normals, wear/wrap/retention
  * contact             - root and moment frames, mouth attachment, ContactReach, posed wear, leash ring
  * paper tent and ice  - crown matrix, tent and ice builders, detached badge
  * construction and render - constructor, puff part, render, bounds
@@ -273,7 +276,7 @@ public final class YukkuriModel {
     private final Map<Part,Integer> staticHairMasks = new IdentityHashMap<>();
     private final HouseNormals houseNormals;
     /** Angle-thresholded smooth skin normals of the body surface and of its puff mesh; null on house models. */
-    private AngleNormals skinNormals,puffSkinNormals;
+    private SkinLight skinNormals,puffSkinNormals;
     private final SkinningCache skinningCache;
     private final HairWoundRenderer.Topology woundTopology;
     private final int[] bodyFloorVertices;
@@ -370,6 +373,14 @@ public final class YukkuriModel {
     private final Matrix4f mouthAttachment=new Matrix4f();
     private float mouthFit=1;
     private final DishFit dishFit = new DishFit();
+    /** How this body brings its mouth down, null when it is round enough to have it low; how low it is wanted in this draw, for what, and the ticks that takes. */
+    private final TrunkBow trunk;
+    private float bowTo=Float.NaN;
+    private int bowTicks;
+    private TrunkBow.Toward bowToward=TrunkBow.Toward.GROUND;
+    boolean tall(){return trunk!=null;}
+    /** The height (model units) a tall body's mouth is wanted at in the next draw. */
+    void setBow(TrunkBow.Toward toward,float y){bowToward=toward;bowTo=y;}
     private Vector3f dishTarget;
     private float dishRimWidth;
     private boolean pressingDish;
@@ -537,72 +548,10 @@ public final class YukkuriModel {
             normals=new Vector3f[ids.size()];for(int i=0;i<normals.length;i++)normals[i]=new Vector3f();
         }
     }
-    /**
-     * Smooth the flat skin triangles across slice seams: a vertex takes the posed face normals of every triangle at its position
-     * whose rest normal lies within {@link #SMOOTH_ANGLE_COS} of its own triangle's, so rounded seams (up to 44 degrees on the
-     * shared body model) blend while real corners (50 degrees and more) stay sharp. Adjacency is built once; per frame only sums.
-     */
-    private static final class AngleNormals {
-        final int[] firsts;
-        final float[] faces;
-        final int[] neighbourStart;
-        final int[] neighbours;
-        final int[] vertices;
-        final Vector3f[] normals;
-        AngleNormals(float[] rest,List<Part> parts){
-            int total=rest.length/8,count=0;
-            for(var part:parts)count+=part.count/3;
-            firsts=new int[count];faces=new float[count*3];
-            float[] rn=new float[count*3];
-            int t=0;
-            for(var part:parts)for(int first=part.start;first<part.start+part.count;first+=3,t++){
-                firsts[t]=first;
-                float ax=rest[(first+1)*8]-rest[first*8],ay=rest[(first+1)*8+1]-rest[first*8+1],az=rest[(first+1)*8+2]-rest[first*8+2];
-                float bx=rest[(first+2)*8]-rest[first*8],by=rest[(first+2)*8+1]-rest[first*8+1],bz=rest[(first+2)*8+2]-rest[first*8+2];
-                float x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx,length=(float)Math.sqrt(x*x+y*y+z*z);
-                if(length>1e-9f){rn[t*3]=x/length;rn[t*3+1]=y/length;rn[t*3+2]=z/length;}
-            }
-            var byPosition=new HashMap<String,List<Integer>>();
-            for(t=0;t<count;t++)for(int c=0;c<3;c++){
-                int o=(firsts[t]+c)*8;
-                byPosition.computeIfAbsent(Math.round(rest[o]*100000)+","+Math.round(rest[o+1]*100000)+","+Math.round(rest[o+2]*100000),k->new ArrayList<>()).add(t);
-            }
-            neighbourStart=new int[total+1];
-            var list=new ArrayList<Integer>();var used=new ArrayList<Integer>();
-            int[] owner=new int[total];Arrays.fill(owner,-1);
-            for(t=0;t<count;t++)for(int c=0;c<3;c++)owner[firsts[t]+c]=t;
-            for(int v=0;v<total;v++){
-                neighbourStart[v]=list.size();
-                int own=owner[v];if(own<0)continue;
-                int o=v*8;
-                for(int other:byPosition.get(Math.round(rest[o]*100000)+","+Math.round(rest[o+1]*100000)+","+Math.round(rest[o+2]*100000))){
-                    float dot=rn[own*3]*rn[other*3]+rn[own*3+1]*rn[other*3+1]+rn[own*3+2]*rn[other*3+2];
-                    if(other==own||dot>=SMOOTH_ANGLE_COS)list.add(other);
-                }
-                used.add(v);
-            }
-            neighbourStart[total]=list.size();
-            neighbours=list.stream().mapToInt(Integer::intValue).toArray();
-            vertices=used.stream().mapToInt(Integer::intValue).toArray();
-            normals=new Vector3f[total];for(int v:vertices)normals[v]=new Vector3f();
-        }
-        boolean has(int vertex){return normals[vertex]!=null;}
-    }
-    /** cos(47 degrees): above the 44 degree rounded seams and below the 50 degree corners of the shared body model. */
-    private static final float SMOOTH_ANGLE_COS=(float)Math.cos(Math.toRadians(47));
     private static final float REMAINS_LIFT=.015f;
-    private void updateAngleNormals(AngleNormals smooth){
-        for(int t=0;t<smooth.firsts.length;t++){
-            int first=smooth.firsts[t];
-            for(int corner=0;corner<3;corner++)skin(first+corner,triangle[corner]);
-            normal.set(triangle[1]).sub(triangle[0]);edge.set(triangle[2]).sub(triangle[0]);normal.cross(edge);
-            smooth.faces[t*3]=normal.x;smooth.faces[t*3+1]=normal.y;smooth.faces[t*3+2]=normal.z;
-        }
-        for(int v:smooth.vertices){
-            var sum=smooth.normals[v].zero();
-            for(int i=smooth.neighbourStart[v];i<smooth.neighbourStart[v+1];i++){int face=smooth.neighbours[i]*3;sum.add(smooth.faces[face],smooth.faces[face+1],smooth.faces[face+2]);}
-            if(sum.lengthSquared()>1e-16f)sum.normalize();else sum.set(0,0,-1);
-        }
+    private void updateSkinLight(SkinLight light){
+        if(trunk!=null&&trunk.upright()!=null)light.update((index,point)->skinBase(index,point,trunk.upright()),trunk);
+        else light.update(this::skin,null);
     }
     private static boolean bodySurface(String name){return LeashRing.bodySurface(name);}
     private static boolean wornBody(String name){return bodySurface(name)||name.endsWith("_rump_mark");}
@@ -702,6 +651,8 @@ public final class YukkuriModel {
     /** Root bone transform of the last posed render, in model units (16 per block). Attachments drawn
      *  outside the skinned mesh (held food, stem, delivery) follow it so whole-body motion does not detach them. */
     public Matrix4f rootPose() { return new Matrix4f(world[rootBone()]); }
+    /** The same for what sits on the face, which a tall body carries along as it bows. */
+    Matrix4f facePose() { return trunk==null?rootPose():trunk.face(world[rootBone()],LivingPresentation.variants.get(id).y()*16); }
     /** Captured from the rendered lip surface before its expression patch is restored. */
     public Matrix4f mouthAttachmentPose() { return new Matrix4f(mouthAttachment); }
     /** Size of her lips against a standard adult's (LipGrip.fit). */
@@ -1064,6 +1015,7 @@ public final class YukkuriModel {
         sourceHash=hash;
         if(data.has("patch_source"))data.getAsJsonObject("patch_source").entrySet().forEach(e->patchSources.put(e.getKey(),e.getValue().getAsString()));
         id = data.get("id").getAsString();
+        trunk = MouthPlacement.bow(id);
         if (data.get("format").getAsInt() != 1 || data.get("units_per_block").getAsInt() != 16)
             throw new IllegalArgumentException("Unsupported Yukkuri model format");
         vertices = floats(data.getAsJsonArray("vertices"));
@@ -1183,9 +1135,9 @@ public final class YukkuriModel {
         houseNormals=id.startsWith("house_")?new HouseNormals(restVertices,parts):null;
         if(puffSurface!=null)puffNormals=new HouseNormals(restVertices,List.of(puffSurface),true);
         if(!id.startsWith("house_")){
-            var skin=parts.stream().filter(part->bodySurface(part.name)).toList();
-            if(!skin.isEmpty())skinNormals=new AngleNormals(restVertices,skin);
-            if(puffSurface!=null)puffSkinNormals=new AngleNormals(restVertices,List.of(puffSurface));
+            var skin=parts.stream().filter(part->SkinLight.lights(part.name,trunk!=null)).toList();
+            if(!skin.isEmpty())skinNormals=new SkinLight(restVertices,skin.stream().map(part->new int[]{part.start,part.count}).toList(),trunk!=null);
+            if(puffSurface!=null)puffSkinNormals=new SkinLight(restVertices,List.of(new int[]{puffSurface.start,puffSurface.count}),trunk!=null);
         }
         boolean[] expressionVertices=new boolean[bindings.length];
         for(var patches:expressionPatches.values())for(var patch:patches)
@@ -1372,7 +1324,7 @@ public final class YukkuriModel {
             // A solver in an external frame can move the skin even under a common rigid bone transform.
             boolean constrained = wallClearance != null && wallClearance.presses() || dishTarget != null || wear != 0 || delivery != null || pregnancyBelly > 0
                     || woundDisplay != null || drawingSurfaceMarks || holdingItem || mouthHolding || gripping || braidPose.active()
-                    || Float.isFinite(careTargetMouthY) || Float.isFinite(boardingPitch) || carryLean > 0
+                    || Float.isFinite(careTargetMouthY) || Float.isFinite(bowTo) || !bridge.bow.held().upright() || Float.isFinite(boardingPitch) || carryLean > 0
                     || carryCurlLeft > 0 || carryCurlRight > 0 || carryLoad > 0 || carryCheeks > 0 || stashCheeks > 0 || hatReach > 0
                     || entity.isPassenger() || entity.isVehicle() || !ContactBounds.uniformFrame(stack.last().pose())
                     || braidClearance != null && (puffAmount > 0 || hatScale != 1);
@@ -1439,13 +1391,14 @@ public final class YukkuriModel {
             Overlays.boarding(pose[rootBone()],boardingPitch,boardingRoll,boardingSquash,boardingYaw);
         }
         composeWorld();
-        if(careContact){
+        if(careContact&&trunk==null){
             Overlays.care(contact,pose,world,rootBone(),!ToiletPresentation.rearCare(behavior),careAtRim,
                     careTargetMouthX,careTargetMouthY,careTargetMouthZ,careBlend);
         }
         if(carryLean>0&&!careContact&&!Float.isFinite(boardingPitch)){
             Overlays.carryLean(contact,pose,world,rootBone(),carryLean);
         }
+        if(trunk!=null)bow(selected,bridge==null?null:bridge.bow,entity==null?0:entity.level().getGameTime()+(double)partial);
         if(!tailCurlChecked){tailCurlChecked=true;tailCurl=CarryTailCurl.of(this);}
         if(tailCurl!=null){if(carryCurlLeft>0||carryCurlRight>0)tailCurl.pose(world,carryCurlLeft,carryCurlRight);else tailCurl.clear();}
         hairDrawn=null;
@@ -1472,7 +1425,7 @@ public final class YukkuriModel {
         Compose.features(bones,world,featureTransforms,featureParentInverse);
         if (dishTarget != null) {
             boolean drinking = behavior.equals(Behaviors.DRINK);
-            float progress = Math.clamp(behaviorTicks / DishFit.firstContact(ClipMarkers.of(drinking ? "drink" : "eat").length(), drinking), 0, 1);
+            float progress = Math.clamp((behaviorTicks - bowTicks) / DishFit.firstContact(ClipMarkers.of(drinking ? "drink" : "eat").length(), drinking), 0, 1);
             dishFit.begin(dishTarget, mouthPoint(), dishRimWidth, progress);
             for (var part : parts) if (part.name.equals("face_mouth")) {
                 for (int i = part.start; i < part.start + part.count; i += 3) {
@@ -1515,6 +1468,7 @@ public final class YukkuriModel {
                     if (!allowPuff) bridge.puff = 0;
                     puffAmount = bridge.puff;
                     composeWorld();
+                    if(trunk!=null)bow(selected,bridge.bow,entity.level().getGameTime()+(double)partial);
                     if (hairDrawn != null) hairSim.apply(hairDrawn, world);
                     pushHat(stack);
                     Compose.features(bones,world,featureTransforms,featureParentInverse);
@@ -1609,8 +1563,8 @@ public final class YukkuriModel {
             }
             for(var n:houseNormals.normals){if(n.lengthSquared()>1e-16f)n.normalize();else n.set(0,0,-1);}
         }
-        if(skinNormals!=null)updateAngleNormals(skinNormals);
-        if(puffSkinNormals!=null&&puffAmount>0)updateAngleNormals(puffSkinNormals);
+        if(skinNormals!=null)updateSkinLight(skinNormals);
+        if(puffSkinNormals!=null&&puffAmount>0)updateSkinLight(puffSkinNormals);
         cardNormals.clear();
         for(var card:parts)if(card.cardNormal!=null){
             var sum=card.cardNormal.zero();
@@ -1709,7 +1663,7 @@ public final class YukkuriModel {
                             ?houseNormals.normals[houseNormals.groups[vertex]]:normal;
                     var angled=puffAmount>0&&puffSkinNormals!=null&&puffSkinNormals.has(vertex)?puffSkinNormals
                             :skinNormals!=null&&skinNormals.has(vertex)?skinNormals:null;
-                    Vector3f smoothBase=angled==null?normal:angled.normals[vertex];
+                    Vector3f smoothBase=angled==null?normal:angled.normal(vertex);
                     if(angled!=null)vertexNormal=smoothBase;
                     if(puffNormals!=null&&puffAmount>0&&puffNormals.groups[vertex]>=0)
                         vertexNormal=puffBlendedNormal.set(smoothBase).lerp(puffNormals.normals[puffNormals.groups[vertex]],puffAmount).normalize();
@@ -1754,6 +1708,17 @@ public final class YukkuriModel {
         hairDrawn=track.state;
     }
 
+    /** A tall body's mouth comes down to what it is wanted at, and a meal's bites nod it no further than they do a round one's. */
+    private void bow(String clip,TrunkBow.Ease ease,double now){
+        var anchor=LivingPresentation.variants.get(id);var mouth=new Vector3f(anchor.x(),anchor.y(),anchor.z()).mul(16);
+        float[] value=pose[rootBone()];
+        float deep=Float.isFinite(bowTo)?Overlays.bowReach(contact,trunk,pose,world,rootBone(),mouth,bowTo,bowToward)
+                :clip.equals("eat")?trunk.nod(mouth,-value[3]):0;
+        bowTicks=dishTarget==null?0:trunk.ticks(mouth,bowTo,bowToward);
+        var wanted=TrunkBow.Held.at(bowToward,deep);
+        Overlays.bow(contact,trunk,bones,pose,world,rootBone(),ease==null?wanted:ease.next(wanted,now));
+    }
+
     private void composeWorld(){
         int hat=hatFollowBone();
         var anchor=hatScale!=1&&hat>=0?HatGeometry.anchor():null;
@@ -1775,7 +1740,7 @@ public final class YukkuriModel {
         var mouth=LivingPresentation.variants.get(id);if(mouth==null)return new Vector3f();
         var point=new Vector3f(mouth.x()*16,mouth.y()*16,mouth.z()*16);
         LiveBirthGeometry.deform(point,pregnancyBelly,0);
-        world[rootBone()].transformPosition(point);return point;
+        (trunk==null?world[rootBone()]:trunk.face(world[rootBone()],point.y)).transformPosition(point);return point;
     }
 
     /** Squared distance from the camera to the entity origin: the render pose is camera-relative. */
@@ -1858,7 +1823,7 @@ public final class YukkuriModel {
             return contact;
         }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;woundDisplay=null;drain=0;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=hatReach=0;hatMotion="";hatScale=1;hatProp=null;hatDamageDraw.reset();setCareContact(0,
                 Float.NaN,0,0,false);setBraidReach(null,0);
-                pressingDish=false;dishTarget=null;
+                pressingDish=false;dishTarget=null;setBow(TrunkBow.Toward.GROUND,Float.NaN);
                 setBoardingPose(Float.NaN,0,1,0);setExpression("");setReproductiveAnatomy(null);}
     }
 
@@ -2240,10 +2205,13 @@ public final class YukkuriModel {
         // Wounds and retained attachments can separate corners that otherwise share a rest-point key.
         boolean moved=woundDisplay!=null&&woundDisplay.moved(index)||retention>0&&overWearVertex(index);
         if(!moved&&skinningCache.read(index,target))return;
-        Skin.base(index,target,second,vertices,bindings,world,woundDisplay==null?retention>0?retain:null:retention>0?woundAndRetain:woundDeform,
-                puffAmount,puffOffsets,featureBones,featureTransforms);
+        skinBase(index,target,world);
         // Pregnancy and rigid accessory lifts happen in skin(), after this cached base position.
         if(!moved)skinningCache.write(index,target);
+    }
+    private void skinBase(int index,Vector3f target,Matrix4f[] bones){
+        Skin.base(index,target,second,vertices,bindings,bones,woundDisplay==null?retention>0?retain:null:retention>0?woundAndRetain:woundDeform,
+                puffAmount,puffOffsets,featureBones,featureTransforms);
     }
     float[] woundVertices(){return vertices;}
     List<Part> woundParts(){return parts;}
@@ -2279,7 +2247,7 @@ public final class YukkuriModel {
         if(vertex<0||vertex>=bindings.length)return false;
         var angled=puffAmount>0&&puffSkinNormals!=null&&puffSkinNormals.has(vertex)?puffSkinNormals
                 :skinNormals!=null&&skinNormals.has(vertex)?skinNormals:null;
-        if(angled!=null)out.set(angled.normals[vertex]);
+        if(angled!=null)out.set(angled.normal(vertex));
         else if(houseNormals!=null&&houseNormals.groups[vertex]>=0)out.set(houseNormals.normals[houseNormals.groups[vertex]]);
         else return false;
         if(puffNormals!=null&&puffAmount>0&&puffNormals.groups[vertex]>=0)out.lerp(puffNormals.normals[puffNormals.groups[vertex]],puffAmount).normalize();

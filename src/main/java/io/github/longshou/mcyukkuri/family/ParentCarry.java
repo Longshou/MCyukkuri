@@ -36,6 +36,7 @@ import io.github.longshou.mcyukkuri.motor.action.Grab;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Release;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
+import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
 import io.github.longshou.mcyukkuri.motor.geom.CarryGeometry;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.motor.geom.PlaceGeometry;
@@ -197,8 +198,13 @@ public final class ParentCarry {
      * held by its inner side lock instead (lower on the head, so it rides a little higher and fans outward). Carrier model units.
      */
     static final double LANE_GAP = .12, MOUTH_HALF = 1.6, LIP_STRETCH = .25, GRIP_SIDE = 5.2, GRIP_DROP = 3.2, LANE_FAN = 12;
-    /** The grip on a child's head (child model units): top-rear of the head, the scruff; the braid tip closes there too. */
-    public static final double GRIP_Y = 8.2, GRIP_Z = 4.0;
+    /** The grip on a child's head: top-rear of the head, the scruff; the braid tip closes there too. Measured on the standard
+     *  body, and on any other shape the same place of it ({@link BodyShape#at}). */
+    private static final double GRIP_Y = 8.2, GRIP_Z = 4.0;
+    /** This child's scruff above its feet (its own model units, its back toward +z). */
+    public static Vec scruff(YukkuriView child) { return BodyShape.of(child.assetId()).at(0, GRIP_Y, GRIP_Z); }
+    /** How high this child's scruff is above its feet (blocks). */
+    public static double scruffHeight(YukkuriView child) { return scruff(child).y() * size(child) / 16; }
     /** The bite sits this far in front of the lip plane (carrier model units), so the hanging back clears the face; lanes
      *  out at the cheeks come forward a little more (per squared lane offset) to clear the side locks. */
     public static final double LIP_GAP = .8, LANE_FORWARD = .035;
@@ -958,15 +964,22 @@ public final class ParentCarry {
         double x = -width / 2, side = 0;
         for (int i = 0; i <= me; i++) { side = x + half[i]; x += half[i] * 2 + LANE_GAP; }
         double rho = size(child) / carrierSize, lips = MOUTH_HALF * (1 + LIP_STRETCH * Math.max(0, n - 1));
-        double grip = Mth.clamp((Mth.clamp(side, -lips, lips) - side) / Math.max(1e-6, rho), -GRIP_SIDE, GRIP_SIDE), edge = grip / GRIP_SIDE;
+        var shape = BodyShape.of(child.assetId());
+        double cheek = shape.at(GRIP_SIDE, 0, 0).x(), grip = Mth.clamp((Mth.clamp(side, -lips, lips) - side) / Math.max(1e-6, rho), -cheek, cheek);
+        double edge = grip / cheek;
+        var held = shape.at(0, GRIP_Y - GRIP_DROP * edge * edge, GRIP_Z - .8 * edge * edge);
         float fan = n < 2 ? 0 : (float) (side / Math.max(1e-6, width / 2) * LANE_FAN);
-        return new MouthLane(side, grip, GRIP_Y - GRIP_DROP * edge * edge, GRIP_Z - .8 * edge * edge, fan, (float) (edge * 3));
+        return new MouthLane(side, grip, held.y(), held.z(), fan, (float) (edge * 3));
     }
 
     // ==== brim free room ====
 
     /** A brim takes children only while the hat is visibly worn. */
     public static boolean brimmed(YukkuriView carrier) { return carrier.hasVisibleAccessory() && HatGeometry.brim(carrier) != null; }
+    /** Why no child gets up on her brim, whichever child it is; null when she lifts them there. */
+    private static String brimRefusal(YukkuriView carrier) {
+        return !brimmed(carrier) ? "no_brim" : !brimClips(carrier) ? "no_brim_clip" : !ContactGeometry.braided(carrier) ? "no_braid" : null;
+    }
     /** The hat bone of the carrier's steady carry pose (idle or walk), model units. */
     public static Matrix4f hatPose(YukkuriView carrier, float partial) {
         float elapsed = Math.max(0, (carrier.level().getGameTime() - carrier.getAnimationStartTick() + partial) / 20f);
@@ -1317,8 +1330,9 @@ public final class ParentCarry {
                 return null;
             }
             case BRIM -> {
-                if (!brimmed(carrier)) return "no_brim";
-                if (!brimClips(carrier)) return "no_brim_clip";
+                var refusal = brimRefusal(carrier);
+                // One already up there stays when the braid is lost.
+                if (refusal != null && !(ongoing && refusal.equals("no_braid"))) return refusal;
                 if (load(carrier, child, hold, ongoing) > 1) return "too_big";
                 return ongoing || freeBrimSpot(carrier, child, brimDiscs(carrier, child)) != null ? null : "brim_full";
             }
@@ -1478,6 +1492,7 @@ public final class ParentCarry {
             mouth = multi(carrier) ? Math.max(1, byVolume) : 1;
         }
         if (!brimmed(carrier)) return mouth + (holdProblem(carrier, child, Hold.BRAID, false) == null ? 1 : 0);
+        if (brimRefusal(carrier) != null) return mouth;
         // Copies of this baby added round the brim beside the children already there, until it has no more room.
         var taken = brimDiscs(carrier, child);
         int fit = 0;
@@ -1506,8 +1521,9 @@ public final class ParentCarry {
         int other = 0;
         if (brimmed(carrier)) {
             var taken = new ArrayList<float[]>();
+            boolean lifts = brimRefusal(carrier) == null;
             for (var kid : kids) {
-                var spot = freeBrimSpot(carrier, kid, taken);
+                var spot = lifts || fits(kid, Hold.BRIM) ? freeBrimSpot(carrier, kid, taken) : null;
                 if (spot != null) { taken.add(new float[]{spot[0], spot[1], radius(carrier, kid)}); other++; }
             }
         } else if (kids.stream().anyMatch(kid -> fits(kid, Hold.BRAID))) other = 1;
@@ -2811,7 +2827,7 @@ public final class ParentCarry {
         for (int tick = 0; tick <= ticks; tick++) {
             var at = transferPoint(carrier, child, e, target.world(), tick, 1, facing);
             var box = child.getDimensions(child.getPose()).makeBoundingBox(at);
-            var grip = at.add(0, GRIP_Y * size(child) / 16, 0);
+            var grip = at.add(0, scruffHeight(child), 0);
             if (!CarryGeometry.clearsBody(vector(modelAt(carrier, facing, at)), child.getBbWidth() * 8 / size(carrier),
                     child.getBbHeight() * 16 / size(carrier))
                     || child.level().getBlockCollisions(child, box.expandTowards(previous.subtract(at))).iterator().hasNext()
