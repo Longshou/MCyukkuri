@@ -148,27 +148,29 @@ public final class KinProtection extends DriveGoal implements MotorOwner {
         }
     }
 
-    private boolean onSide(Vec3 stand) {
-        Vec3 child = response.child().position();
-        Vec3 threat = response.actor().position().subtract(child).multiply(1, 0, 1).normalize();
-        Vec3 side = stand.subtract(child).multiply(1, 0, 1).normalize();
-        return side.dot(threat) > .8;
+    /** In touch with {@code child}, between it and {@code danger}. */
+    private static boolean shields(YukkuriEntity guard, Vec3 at, YukkuriEntity child, Vec3 danger) {
+        Vec3 threat = danger.subtract(child.position()).multiply(1, 0, 1).normalize();
+        Vec3 side = at.subtract(child.position()).multiply(1, 0, 1).normalize();
+        return side.dot(threat) > .8 && ContactGeometry.inMouthReach(guard, at, child);
+    }
+
+    /** Where {@code guard} shields {@code child} from {@code danger}: where it is if it does so there, else the nearest such stand it can walk to, or null. */
+    public static Vec3 shieldStand(YukkuriEntity guard, YukkuriEntity child, Vec3 danger) {
+        if (shields(guard, guard.position(), child, danger)) return guard.position();
+        var distance = (guard.getBbWidth() + child.getBbWidth()) / 2 + Walk.STAND_ARRIVED;
+        return SurfaceApproach.beside(guard, child.position(), distance, child, at -> shields(guard, at, child, danger));
     }
 
     private void approach(YukkuriEntity child) {
-        if (onSide(parent.position()) && ContactGeometry.inMouthReach(parent, child)) {
-            contact(child);
-            return;
-        }
-        var distance = (parent.getBbWidth() + child.getBbWidth()) / 2 + Walk.STAND_ARRIVED;
-        var stand = SurfaceApproach.beside(parent, child.position(), distance, child,
-                at -> onSide(at) && ContactGeometry.inMouthReach(parent, at, child));
+        var stand = shieldStand(parent, child, response.actor().position());
         if (stand == null) clear();
+        else if (stand.equals(parent.position())) contact(child);
         else run(Walk.around(stand, child));
     }
 
     private void contact(YukkuriEntity child) {
-        if (!onSide(parent.position()) || !ContactGeometry.inMouthReach(parent, child)) { clear(); return; }
+        if (!shields(parent, parent.position(), child, response.actor().position())) { clear(); return; }
         GameplayLog.event(parent, "family", "kin shield reached child={} actor={}", child.getUUID(), response.actor().getUUID());
         run(new Face(SurfaceApproach.yaw(parent.position(), response.actor().position())));
     }

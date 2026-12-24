@@ -352,7 +352,12 @@ public final class MyonLife {
             var target = foeEntity();
             return target != null && Senses.sees(entity, target);
         }
-        @Override public boolean canContinueToUse() { return canUse(); }
+        /** It goes on while it has the foe in mind: on its way to the prey's side its eyes are off a hunter in the air. */
+        @Override public boolean canContinueToUse() {
+            if (!brave() || entity.inert()) return false;
+            var target = foeEntity();
+            return target != null && closeIn.see(target) != null;
+        }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void start() {
             entity.life().interrupt();
@@ -362,12 +367,20 @@ public final class MyonLife {
             var target = foeEntity();
             if (target == null) return;
             var fix = closeIn.watch(target);
-            if (!comesOn(target)) { if (!drivenOff) standDown(target); return; }
+            // Out of view it is what it was when last seen.
+            boolean on = fix != null && fix.perceived() ? comesOn(target) : !drivenOff;
+            if (!on) { if (!drivenOff) standDown(target); return; }
             if (drivenOff) engage(target);
-            var chase = closeIn.tick(fix, 1.5);
+            var chase = closeIn.tick(fix, 1.5, preyOf(target));
             if (chase == CloseIn.Result.READY) strike(target);
-            // In sight, but in the air or behind a fence: it stands its ground until a way opens or a need of its own presses harder.
+            // In sight, but in the air or behind a fence: it stands its ground, beside the prey if the hunter is after another, until a way opens
+            // or a need of its own presses harder.
             else if (chase == CloseIn.Result.NO_WAY && !entity.life().hasUrgentNeed()) foeTicks = FOE_MEMORY;
+        }
+        /** Whom the hunter is after, if that is another it can see. Eyes on the hunter in the air do not un-see the prey. */
+        private YukkuriEntity preyOf(LivingEntity target) {
+            var prey = target instanceof YukkuriEntity hunter ? hunter.predator().prey() : null;
+            return prey != null && prey != entity && entity.hasLineOfSight(prey) ? prey : null;
         }
         @Override public void stop() {
             GameplayLog.event(entity,"myon","fight goal stopped; foe={} memory={} brave={} health={}/{}",foe,foeTicks,brave(),entity.getHealth(),entity.getMaxHealth());

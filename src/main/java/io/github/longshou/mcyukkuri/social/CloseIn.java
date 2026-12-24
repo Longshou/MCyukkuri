@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.family.KinProtection;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -9,6 +10,7 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.ThreatEvidence;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Closing in on another body to strike it: a walk against that body where this one last perceived it, until the two touch and the breath
@@ -20,12 +22,17 @@ public final class CloseIn {
 
     /** How long the other's last perceived place is kept in mind (ticks), and how far apart two bodies still are in touch (blocks). */
     private static final int MEMORY = 80;
+    /** Ticks between two looks for the place to wait at: the one it waits beside runs. */
+    private static final int POST_LOOK = 10;
     private static final double TOUCH = .18;
 
     private final YukkuriEntity entity;
     private final ThreatEvidence evidence = new ThreatEvidence();
     private final GoTo.Travel travel = new GoTo.Travel();
     private long breathAt;
+    /** Its place beside the prey while no way leads to the other itself, and when it looks for one again. */
+    private Vec3 post;
+    private long postAt;
 
     public CloseIn(YukkuriEntity entity) { this.entity = entity; }
 
@@ -45,9 +52,11 @@ public final class CloseIn {
         return known();
     }
 
-    /** The same with its eyes on the other, or on the place it was last at. */
+    /** The same with its eyes on the other, or on the place it was last at; on its way to the prey's side it looks where it goes. */
     public ThreatEvidence.Fix watch(LivingEntity other) {
         var fix = see(other);
+        // A body that stands turns to where its head looks: with its eyes on a hunter overhead it would never turn to walk.
+        if (post != null && travel.active()) return fix;
         if (fix != null && fix.perceived()) entity.getLookControl().setLookAt(fix.live(), 30, 30);
         else if (fix != null) entity.getLookControl().setLookAt(fix.at().x, fix.at().y, fix.at().z, 30, 30);
         return fix;
@@ -68,7 +77,10 @@ public final class CloseIn {
     private boolean against(LivingEntity other) { return entity.getBoundingBox().inflate(Occupancy.MARGIN).intersects(other.getBoundingBox()); }
 
     /** One tick of it. */
-    public Result tick(ThreatEvidence.Fix fix, double speed) {
+    public Result tick(ThreatEvidence.Fix fix, double speed) { return tick(fix, speed, null); }
+
+    /** The same; while no walk gets to the other, it shields {@code prey} (or null), the one the other has to come down to. */
+    public Result tick(ThreatEvidence.Fix fix, double speed, YukkuriEntity prey) {
         if (fix == null) return ended(Result.GONE, null);
         var other = fix.live();
         boolean near = other != null && reaches(other) && entity.hasLineOfSight(other);
@@ -81,11 +93,26 @@ public final class CloseIn {
         if (falling(entity) || other != null && falling(other)) return Result.CLOSING;
         var at = SurfaceApproach.floor(entity, fix.at());
         if (at != null && travel.admits(entity, at)) {
+            post = null;
+            postAt = 0;
             var walk = other == null ? travel.tick("close_in", entity, at, speed, () -> SurfaceApproach.arrived(entity, at))
                     : travel.tickAgainst("close_in", entity, at, speed, () -> against(other), other);
             if (walk != IntentRunner.Result.EXHAUSTED && walk != IntentRunner.Result.LOST) return Result.CLOSING;
         }
-        return near ? Result.CLOSING : ended(Result.NO_WAY, fix);
+        if (near) return Result.CLOSING;
+        if (prey == null || !shield(prey, fix, speed)) return ended(Result.NO_WAY, fix);
+        return Result.NO_WAY;
+    }
+
+    /** Goes to the prey's side the other is on, or stands there; false when no way leads there. */
+    private boolean shield(YukkuriEntity prey, ThreatEvidence.Fix fix, double speed) {
+        if (now() >= postAt) {
+            post = KinProtection.shieldStand(entity, prey, fix.at());
+            postAt = now() + POST_LOOK;
+        }
+        // The walk keeps its own test of arrival: a later look may find no place.
+        var at = post;
+        return at != null && travel.tick("shield", entity, at, speed, () -> SurfaceApproach.arrived(entity, at), prey) != IntentRunner.Result.EXHAUSTED;
     }
 
     private Result ended(Result why, ThreatEvidence.Fix fix) {
