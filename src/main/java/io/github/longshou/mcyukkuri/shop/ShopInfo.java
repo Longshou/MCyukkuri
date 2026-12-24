@@ -45,10 +45,11 @@ final class ShopInfo {
     }
 
     private static ShopHint oniExtra(YukkuriEntity animal) {
+        // What it will always need comes before what one meal or one wash puts right.
+        if (animal.subspecies().deficient()) return CONGENITAL;
         if (animal.life().nutrition() < 35) return HUNGRY;
         if (animal.life().hygiene() < 40) return DIRTY;
         if (animal.subspecies().kind() == SubspeciesLife.Kind.WASA_REIMU) return HAIRY;
-        if (animal.subspecies().congenital() != SubspeciesLife.Congenital.NORMAL) return CONGENITAL;
         return animal.mind().preventionRemaining() > 0 ? PREVENTION : SETTLED;
     }
 
