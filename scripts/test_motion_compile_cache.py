@@ -22,7 +22,8 @@ COMPILERS = ['scripts/export_motion_corrections.py', 'scripts/placement_fit.py',
              'standards/yukkuri-library/motions/variants/contact-safe/author.py',
              'standards/yukkuri-library/motions/variants/lore/author.py']
 # Modules the exporter imports; the isolated origin/main tree needs them to run at all.
-RUNTIME = ['scripts/motion_compile_cache.py', 'scripts/headless_server.py', 'scripts/runtime_model_fingerprint.py']
+RUNTIME = ['scripts/motion_compile_cache.py', 'scripts/headless_server.py', 'scripts/runtime_model_fingerprint.py',
+           'scripts/pose_check.py']
 
 
 class CacheTests(unittest.TestCase):
@@ -152,6 +153,8 @@ def integration():
     changed = subprocess.check_output(['git', 'diff', '--name-only', 'origin/main', '--', *selected], cwd=ROOT)
     assert set(changed.decode().splitlines()) <= set(COMPILERS), changed.decode()
     shutil.copytree(baseline, current)
+    # Its own checkout, so its compile cache is its own and not the one every worktree shares.
+    subprocess.check_call(['git', 'init', '-q'], cwd=current)
     for name in COMPILERS + RUNTIME:
         shutil.copyfile(ROOT/name, current/name)
     results = []

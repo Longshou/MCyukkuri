@@ -4,10 +4,15 @@ Reads the contact-safe recipe and all selected runtime models with the placement
 fit spliced in (scripts/placement_fit.py), the meshes the game shows. Writes the motion
 resource and the source manifest.
 --check is read-only. Never launches a game or UI.
+The models compile independently in --jobs processes; all worktrees share the main checkout's compile cache.
 """
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import redirect_stdout
+from functools import cache as once, partial
 from pathlib import Path
-import argparse, hashlib, json, runpy
+import argparse, hashlib, io, json, runpy
 import placement_fit
+import pose_check
 from motion_layout import dump_resource
 from motion_compile_cache import MotionCache
 import headless_server as server
@@ -30,6 +35,29 @@ def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 def rel(path): return path.relative_to(ROOT).as_posix()
 
 
+@once
+def author():
+    """compile_revision, loaded once in each process."""
+    return runpy.run_path(str(SOURCE/'author.py'))['compile_revision']
+
+
+def compile_model(source, fits, cfg, compiler_hashes, full):
+    """One model in a worker process: its clips, the lines it printed and its cache counts."""
+    path, model_hash = source
+    log = io.StringIO()
+    try:
+        with redirect_stdout(log):
+            model = placement_fit.fitted(path, fits)
+            ident = model['id']
+            tex = ASSETS/'textures/entity'/ident
+            cache = MotionCache(server.COMMON/'.local/cache/motion-compile',
+                                [compiler_hashes, cfg, model_hash, fits.get(ident),
+                                 sorted(p.name for p in tex.glob('*.png'))], full=full)
+            clips = author()(model, cfg, cache=cache)
+    except BaseException:
+        print(log.getvalue(), end='', flush=True)
+        raise
+    return clips, log.getvalue(), cache.hits, cache.misses, cache.write_failures
 
 
 def main():
@@ -40,11 +68,11 @@ def main():
     parser.add_argument('--trial', help='write a trial resource to this directory, never the runtime')
     parser.add_argument('--fit', help='placement fit resource to author against (default: the runtime one)')
     parser.add_argument('--full', action='store_true', help='Recompile every stage, ignoring cached results')
+    parser.add_argument('--jobs', type=int, default=4, help='Models compiled at once (default: 4)')
     args = parser.parse_args()
     source_files = [SOURCE/'recipe.json', SOURCE/'author.py', SOURCE/'braid_chain.py', LORE/'recipe.json', LORE/'author.py', LORE/'aquatic_tools.py', LORE/'hat.py', VESSEL, Path(__file__), ROOT/'scripts/motion_layout.py', *AQUATIC_INPUTS]
     source_hashes = {path: sha(path) for path in source_files}
     cfg = json.loads((SOURCE/'recipe.json').read_text(encoding='utf-8'))
-    compile_revision = runpy.run_path(str(SOURCE/'author.py'))['compile_revision']
     lore_author = runpy.run_path(str(LORE/'author.py'))
     resource_revision = lore_author['RUNTIME_REVISION']
     if args.update_only and (args.only or args.trial):
@@ -63,31 +91,35 @@ def main():
     compiler_inputs = [SOURCE/'author.py', SOURCE/'braid_chain.py', SOURCE.parents[2]/'motion_library.py', *per_clip,
                        Path(__file__), ROOT/'scripts/motion_compile_cache.py', Path(placement_fit.__file__),
                        ROOT/'standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py',
-                       VESSEL, *AQUATIC_INPUTS, PRESENTATION/'hat_vessel.json', PRESENTATION/'living.json']
+                       VESSEL, *AQUATIC_INPUTS, PRESENTATION/'hat_vessel.json', PRESENTATION/'living.json',
+                       # The pose core the braid chains and hulls are measured by, and the model match of the fit.
+                       *pose_check.preview_sources(), ROOT/'scripts/runtime_model_fingerprint.py']
     compiler_hashes = {rel(path): sha(path) for path in compiler_inputs if path not in per_clip}
     compiler_hashes['lore-aquatic-shared'] = lore_author['fingerprints']()['aquatic_shared']
     source_hashes.update({path: sha(path) for path in compiler_inputs})
-    caches = []
+    sources = {}
     for path in sorted((ASSETS/'yukkuri').glob('*.json')):
         model_hash = sha(path)
         source_hashes[path] = model_hash
         model = json.loads(path.read_text(encoding='utf-8'))
         if not all(k in model for k in ['bones', 'clips', 'weights']):
             continue
-        model = placement_fit.fitted(path, fits)
         ident = model['id']
         if only and ident not in only:
             continue
-        tex = ASSETS/'textures/entity'/ident
-        cache = MotionCache(ROOT/'.local/cache/motion-compile',
-                            [compiler_hashes, cfg, model_hash, fits.get(ident),
-                             sorted(p.name for p in tex.glob('*.png'))], full=args.full)
-        caches.append(cache)
-        models[ident] = compile_revision(model, cfg, cache=cache)
+        sources[ident] = (path, model_hash)
         inputs[ident] = {'model': rel(path), 'sha256': model_hash, 'placement_fit': ident in fits}
-        print(ident, 'puff', models[ident]['clips']['puff']['expression_spans'], flush=True)
-    skipped = sum(c.write_failures for c in caches)
-    print(f'motion cache: {sum(c.misses for c in caches)} recompiled, {sum(c.hits for c in caches)} reused'
+    # Compiled once here, so the workers never build the pose core into the same folder together.
+    pose_check.java_command()
+    hits = misses = skipped = 0
+    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+        work = partial(compile_model, fits=fits, cfg=cfg, compiler_hashes=compiler_hashes, full=args.full)
+        for ident, (clips, log, *counts) in zip(sources, pool.map(work, sources.values())):
+            models[ident] = clips
+            hits, misses, skipped = hits+counts[0], misses+counts[1], skipped+counts[2]
+            print(log, end='')
+            print(ident, 'puff', clips['clips']['puff']['expression_spans'], flush=True)
+    print(f'motion cache: {misses} recompiled, {hits} reused'
           + (f', {skipped} skipped (write refused)' if skipped else ''), flush=True)
     assert all(sha(path) == fingerprint for path, fingerprint in source_hashes.items()), 'Motion source changed during export; rerun from the current source'
     payload = dump_resource({'format': 2, 'revision': resource_revision, 'models': models})

@@ -28,7 +28,7 @@
   "braid_rescue_geometry": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json",
   "braid_rescue_geometry_sha256": "cae88ec87956b4d381654602973600061334228c148823f037f5cd39e48d4ac7",
   "exporter": "scripts/export_motion_corrections.py",
-  "exporter_sha256": "c545a79338c053a490797bfa63bce4123533102b22a7d4b213ea38432ef62c56",
+  "exporter_sha256": "29c256f1c7fd70cbf3ee106afed6c95c10dba8ea79ec7813ee3a1d4ef4ab16a3",
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "8183d9a9f0619e4916e571be314a2b7c20dc738b9a23af64027490880b04aad5",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
