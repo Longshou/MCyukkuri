@@ -641,15 +641,14 @@ public final class SettlementLife {
         return false;
     }
 
-    /** The ground a move leads to, as this member lives there: within eight blocks of its middle, of the family's home on it (its own, or
-     *  its mate's while it has none), and of the way between the two. A young put down here is where the family was going. */
+    /** Whether this is on the ground its move leads to ({@link NewGround}), with the family's home there: its own, or its mate's while it
+     *  has none. A young put down here is where the family was going. */
     public boolean onNewGround(Vec3 at) {
         var group = group();
         if (group == null) return false;
         var site = Migration.moving(group) ? group.migrateTo : group.center;
-        var middle = Vec3.atBottomCenterOf(site);
-        var home = homeOn(site) instanceof BlockPos family ? Vec3.atBottomCenterOf(family) : middle;
-        return at.distanceTo(middle) + at.distanceTo(home) <= middle.distanceTo(home) + 2 * 8;
+        var home = homeOn(site) instanceof BlockPos family ? family : site;
+        return NewGround.holds(at.x, at.z, site.getX() + .5, site.getZ() + .5, home.getX() + .5, home.getZ() + .5);
     }
 
     private boolean standsOnNewGround() {
