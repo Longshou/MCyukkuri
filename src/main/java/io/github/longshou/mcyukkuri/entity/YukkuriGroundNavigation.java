@@ -83,6 +83,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private record Blocker(Obstacle obstacle, long until) {}
     /** The last stall sample, where the last step was aimed, the surface approach's exact goal, and the goal of a search running. */
     private Vec3 sample, sampleAim, aimed, goal, planGoal;
+    /** Where the whole way ends that the leg walked now is part of ({@link #wayEnds}), and when its walk last said so. */
+    private Vec3 wayEnd;
+    private long wayEndTick = -1000;
     private double sampleLeft;
     /** The entity this walk is explicitly approaching for contact (null for non-contact walks to a place/cover/food). */
     private UUID contactPeer;
@@ -714,6 +717,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** True while an encounter is open on this body: it owns the face (a beat of its own shows) until it ends. */
     public boolean encountering() { return encounter != null; }
 
+    /** A long way is walked leg by leg: what a body gives up and is refused is the place the way ends at, whichever leg it is on. */
+    public void wayEnds(Vec3 at) { wayEnd = at; wayEndTick = level.getGameTime(); }
+    /** The end of the whole way in hand, or {@link #errand} when that is all there is of it. */
+    Vec3 wayEnd() { return level.getGameTime() - wayEndTick <= 2 ? wayEnd : errand(); }
+
     /** Where the walk in hand goes (the surface approach's goal, else the route's target), or null when it goes nowhere. */
     Vec3 errand() { return aimed != null ? goal(aimed) : walkingTarget == null ? null : Vec3.atBottomCenterOf(walkingTarget); }
 
@@ -749,7 +757,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     public boolean refuses(Vec3 walk) { return declines(walk); }
     /** Same refusal check as {@link #moveTo}, logging once per given-up walk so callers never steer straight in or replan. */
     public boolean declineIfRefused(Vec3 walk) {
-        if (!declines(walk)) return false;
+        if (!declines(wayEndTick == level.getGameTime() ? wayEnd : walk)) return false;
         stop();
         refusedStart = true;
         // Said once per given-up walk: the owning goal asks again every few ticks while the same blocker stays.

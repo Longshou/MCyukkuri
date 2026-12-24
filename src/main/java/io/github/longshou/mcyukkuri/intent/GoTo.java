@@ -87,6 +87,7 @@ public final class GoTo implements Intent {
         if (walk == null || body.motor().current() != walk) return false;
         var leg = firstLeg(body, stand);
         if (leg == null || !walk.follow(body, leg)) return false;
+        walk.legTo(stand);
         target = stand;
         return true;
     }
@@ -114,7 +115,7 @@ public final class GoTo implements Intent {
                 if (leg == null) leg = SurfaceApproach.dryLeg(body, target);
                 // Beside a leg nobody can stand on it has come as near as it can: walking there once more moves nothing.
                 if (leg == null || SurfaceApproach.arrived(body, leg) || walk != null && walk.endsBeside(body, leg)) return null;
-                walk = against ? Walk.against(leg, speed, CONTACT_ARRIVED, around) : Walk.to(leg, speed, around);
+                walk = (against ? Walk.against(leg, speed, CONTACT_ARRIVED, around) : Walk.to(leg, speed, around)).legTo(target);
                 leg = null;
                 return new Step.Do(walk);
             }

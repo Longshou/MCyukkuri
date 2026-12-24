@@ -65,9 +65,9 @@ public final class Encounter {
     private final String reason;
     private final boolean deadEnd;
     private final boolean minor;
-    /** A locked pair (see {@link #settle}), and where the yielder's held-up walk was going. */
+    /** A locked pair (see {@link #settle}), where the yielder's held-up walk was going, and where the way it is a leg of ends. */
     private final boolean lock;
-    private final Vec3 errand;
+    private final Vec3 errand, wayEnd;
     private final int notice;
     /** A locked pair whose keeper sleeps: how the yielder wakes it (decided once, at the decision; NONE turns back as before), the session
      *  that plays it, and whether the keeper was woken (the lane is then settled by its own answer, not given up). */
@@ -117,6 +117,7 @@ public final class Encounter {
         this.retreating = found.place() == null;
         this.lock = reason.startsWith(LOCKED);
         this.errand = yielderNav.errand();
+        this.wayEnd = yielderNav.wayEnd();
         this.yielderWait = new Impatience(yielder, "yielder");
         this.keeperWait = new Impatience(keeper, "keeper");
         this.pace = Math.min(1.4, Math.max(1.2 + .2 * eagerness(yielder), yielderNav.requestedSpeed()));
@@ -580,7 +581,7 @@ public final class Encounter {
         if (!minor && !lock) { logDropped(yielderWait); logDropped(keeperWait); }
         // A woken keeper that gave way settles the lane itself; one that keeps its place is a blocker still, so the walk is given up as for any sleeper.
         if (lock && !result.equals("joined") && (!woken || wakeSession.keepsPlace()) && canYield(yielder)) {
-            yielderNav.giveUp(errand, keeper);
+            yielderNav.giveUp(wayEnd, keeper);
             // The walk it was held up on is dropped for good: the body stays at its stand and sulks.
             if (able(yielder)) sulk(yielder);
         } else if (!released) yielderNav.resumed();

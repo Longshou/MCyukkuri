@@ -51,6 +51,8 @@ public final class Walk implements Action {
     /** A crawler on a host goes at its crawl gait and stroke clock, not the walk pace. */
     private boolean crawl;
     private Vec3 from;
+    /** Where the way ends that this walk is a leg of, or null when it is the whole way. */
+    private Vec3 wayEnd;
     /** Where the ground walk actually goes: the target, or just clear of a hat's brim it lies under. */
     private Vec3 goal;
     private boolean navDone;
@@ -157,6 +159,9 @@ public final class Walk implements Action {
     /** The pace its caller asks for now. */
     public void speed(double value) { speed = value; }
 
+    /** This walk is a leg of the way to {@code end}. */
+    public Walk legTo(Vec3 end) { wayEnd = end; return this; }
+
     /** The point drifted on with the body it belongs to: the walk goes along without stopping, and what that added to the way counts neither
      *  for nor against its progress. False when the body cannot stand there. */
     public boolean follow(YukkuriEntity body, Vec3 to) {
@@ -219,6 +224,7 @@ public final class Walk implements Action {
             }
             return new Running(measured(body), TravelMode.PASS, false);
         }
+        if (wayEnd != null && body.getNavigation() instanceof YukkuriGroundNavigation ground) ground.wayEnds(wayEnd);
         boolean arrived = avoid == null
                 ? SurfaceApproach.walk(body, target, speed)
                 : against ? SurfaceApproach.walkAgainst(body, target, avoid, speed) == SurfaceApproach.Result.ARRIVED
