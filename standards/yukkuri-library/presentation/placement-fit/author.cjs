@@ -84,6 +84,14 @@ class Working{
  points(indices){const out=[];for(const i of indices)for(const t of this.tris(i))for(const v of t.v)out.push(v);return out;}
  triangles(indices){const out=[];for(const i of indices)for(const t of this.tris(i))out.push(t.v.map(v=>[v[0],v[1],v[2]]));return out;}
 }
+/* The binding halfway between two corners: their mean, held to its two strongest bones. It reads the same from either end,
+   so both triangles on an edge give its middle one binding and the edge stays closed in every bend. */
+function between(a,b){
+ if(a.every((x,k)=>x===b[k]))return a.slice();
+ const share=new Map();for(const w of [a,b]){share.set(w[0],(share.get(w[0])||0)+1-w[2]);share.set(w[1],(share.get(w[1])||0)+w[2]);}
+ const [p,q]=[...share].filter(e=>e[1]>1e-6).sort((x,y)=>y[1]-x[1]||x[0]-y[0]).slice(0,2).sort((x,y)=>x[0]-y[0]);
+ return q?[p[0],q[0],q[1]/(p[1]+q[1])]:[p[0],p[0],0];
+}
 /* Crack-free adaptive refinement: an edge splits iff the deformation bends it by more than tol
    (mapped midpoint away from the mapped chord). The test depends on the edge alone, so both
    neighbours agree. Straight (affine) regions keep their original triangles. */
@@ -93,7 +101,7 @@ function refine(tris,fn,tol){
  for(let pass=0;pass<10;pass++){let changed=false;const out=[];
   for(const t of tris){
    const long=[0,1,2].map(e=>bent(t.v[e],t.v[(e+1)%3])),n=long.filter(Boolean).length;if(!n){out.push(t);continue;}changed=true;
-   const m=[0,1,2].map(e=>long[e]?{v:mid(t.v[e],t.v[(e+1)%3]),w:t.w[e].slice()}:null),c=[0,1,2].map(j=>({v:t.v[j],w:t.w[j]}));
+   const m=[0,1,2].map(e=>long[e]?{v:mid(t.v[e],t.v[(e+1)%3]),w:between(t.w[e],t.w[(e+1)%3])}:null),c=[0,1,2].map(j=>({v:t.v[j],w:t.w[j]}));
    const tri=(...k)=>({v:k.map(x=>x.v),w:k.map(x=>x.w)});
    if(n===3)out.push(tri(c[0],m[0],m[2]),tri(m[0],c[1],m[1]),tri(m[2],m[1],c[2]),tri(m[0],m[1],m[2]));
    else if(n===1){const e=long.indexOf(true);out.push(tri(c[e],m[e],c[(e+2)%3]),tri(m[e],c[(e+1)%3],c[(e+2)%3]));}

@@ -2413,23 +2413,24 @@ def hair_chain_tracks(model, samples, c, cfg):
     return tracks
 
 
-def wrap_chain(model, c):
-    """The chain that goes round the partner of a `curl_limb` clip: (root bone name, its spec), or None when this body has no
-    such limb on the partner's side (Marisa's only braid is on her right)."""
-    if 'curl_limb' not in c: return None
-    bone = 'hand_right' if c['side'] > 0 else 'hand_left'; spec = c['curl_limb']
-    return (bone, spec) if appendage_group(model, bone)[1] == spec['group'] else None
+def curl_limbs(model, c):
+    """The hair strands a `curl_limb` clip moves from the tip, as (root bone, group, keys, side): the one on the partner's side by
+    the clip's `curl_keys`, the other by its `curl_keys_far`. A body without such a strand on a side has none there (Marisa's only
+    braid is on her right)."""
+    out = []
+    for keys, side in (('curl_keys', c['side']), ('curl_keys_far', -c['side'])) if 'curl_limb' in c else ():
+        bone = 'hand_right' if side > 0 else 'hand_left'; group = appendage_group(model, bone)[1]
+        if keys in c and group in (*FRONT_LOCK_GROUPS, 'braid_chain'): out.append((bone, group, c[keys], side))
+    return out
 
 
-def wrap_tracks(model, samples, c):
-    """The limb of a `curl_limb` clip taking its partner in from the tip (braid_keys.curl_tracks). The clip's `curl_keys`
-    [t, pose name, lead seconds] name the limb's `poses`; a pose that depends on the size of the partner is authored for each
-    size ({"small", "normal", "big"}), the clip's `partner` names its own."""
-    wrap = wrap_chain(model, c)
-    if wrap is None: return []
-    bone, spec = wrap; poses = {name: pose.get(c['partner'], pose) for name, pose in spec['poses'].items()}
-    keys = [[t, poses.get(name, name), *lead] for t, name, *lead in c['curl_keys']]
-    return BRAID_KEYS['curl_tracks'](model, samples, keys, c['side'], None if spec['group'] == 'braid_chain' else bone)
+def curl_limb_tracks(model, samples, c):
+    """The strands of a `curl_limb` clip moved from their tips (braid_keys.curl_tracks). How far the partner is follows from its
+    size (the clip's `partner`). What a body forces is a number of its own: `partner_farther` where its hat keeps the partner off,
+    `curl_inward` where its strand is longer than the way round."""
+    limb = c.get('curl_limb', {}); far = limb.get('partner_at', {}).get(c.get('partner'), 0.)+c.get('partner_farther', 0.)
+    return [track for bone, group, keys, side in curl_limbs(model, c)
+            for track in BRAID_KEYS['curl_tracks'](model, samples, limb, keys, side, far, c.get('curl_inward', 0.), None if group == 'braid_chain' else bone)]
 
 
 def appendage_tracks(model, samples, c):
@@ -3225,10 +3226,10 @@ def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
         tracks += push_tracks(model, c, height)
         tracks += appendage_tracks(model, samples, c)
         tracks += hair_chain_tracks(model, samples, c, cfg)
-        tracks += wrap_tracks(model, samples, c)
+        tracks += curl_limb_tracks(model, samples, c)
         apply_rump_braid_follow(model, samples, tracks, c, height)
-        wrap = wrap_chain(model, c)
-        if wrap is None: lock_arc_gate(model, name, samples, tracks, c)  # a lock laid round a partner rests on it, it does not hang
+        curled = curl_limbs(model, c)
+        if not curled: lock_arc_gate(model, name, samples, tracks, c)  # a lock laid round a partner rests on it, it does not hang
         if 'body_hull_gate' in c: body_hull_gate(model, name, samples, tracks, c)
         fields = {}
         if BRAID_KEYS['authored'](c):
@@ -3245,9 +3246,9 @@ def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
             tip = BRAID_KEYS['tip_track'](model, samples, tracks, TOOLS['palette'])
             BRAID_KEYS['continuity'](model, name, tracks)
             fields['tip'] = tip
-        if wrap is not None:
-            if wrap[1]['group'] == 'braid_chain': fields['tip'] = BRAID_KEYS['tip_track'](model, samples, tracks, TOOLS['palette'])
-            appendage_gate(model, name, samples, tracks, {**c, 'hair_chain_keys': dict([wrap])}, height, TOOLS['palette'])
+        if curled:
+            if any(group == 'braid_chain' for _, group, *_ in curled): fields['tip'] = BRAID_KEYS['tip_track'](model, samples, tracks, TOOLS['palette'])
+            appendage_gate(model, name, samples, tracks, {**c, 'hair_chain_keys': {bone: {'group': group} for bone, group, *_ in curled}}, height, TOOLS['palette'])
         elif 'appendage_keys' in c or 'hair_chain_keys' in c:
             appendage_gate(model, name, samples, tracks, c, height, TOOLS['palette'])
         out[name] = {'duration': d, 'loop': c['loop'], 'tracks': tracks,
@@ -3310,7 +3311,7 @@ def compile_selected(path, model_hash, fits, cfg, recipe, contact_cfg, compiler_
     actions = [name for name in cfg['braid_follow'] if name in names and name in authored
                and not BRAID_KEYS['authored'](variant(cfg['clips'][name], ident))
                and 'hair_chain_keys' not in variant(cfg['clips'][name], ident)
-               and wrap_chain(model, variant(cfg['clips'][name], ident)) is None] if follows else []
+               and not curl_limbs(model, variant(cfg['clips'][name], ident))] if follows else []
     follow = dict(contact_cfg['braid_follow'], actions=actions)
     authored = contact_author['follow_and_chain'](model, dict(contact_cfg, braid_follow=follow), authored,
                                                   set(TOOLS['EXPORT_CLIPS']), cache)

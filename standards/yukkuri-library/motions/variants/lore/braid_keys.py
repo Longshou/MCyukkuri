@@ -280,33 +280,51 @@ def tail_chain(model, root_bone=None):
     return bones
 
 
-def curl_tracks(model, samples, keys, side, root_bone=None):
+# Shares of a strand's length (root 0, tip 1) at which the poses of a `curl_limb` give their angles: the middles of the links of
+# Reimu's sideburn, on which the user passed the hug (12-24).
+CURL_STATIONS = (.0823, .2327, .3707, .5082, .697, .8532, .9429)
+
+
+def curl_shape(limb, pose, partner):
+    """The curl and front of a pose at the CURL_STATIONS. A pose given for each size of the partner is read for `partner`, the
+    way from the strand's root to the middle of the partner's head in lengths of the strand, between the sizes it is given for."""
+    if 'curl' in pose: return pose
+    sizes = sorted(pose, key=limb['partner_at'].get); at = [limb['partner_at'][k] for k in sizes]
+    return {f: [float(np.interp(partner, at, row)) for row in zip(*(pose[k][f] for k in sizes))] for f in ('curl', 'front')}
+
+
+def curl_tracks(model, samples, limb, keys, side, partner=0., inward=0., root_bone=None):
     """Rotation tracks of a hair chain that moves as an animal's tail or a hand does, from its tip. A key is [t, "rest", lead] or
-    [t, {"curl": [...], "front": [...]}, lead], one value per segment, root to tip: `curl` is how far the segment is turned out
-    of its hanging rest (degrees: 0 hangs, 90 points level away from the head on its `side`, more points up), `front` how far
-    that turn heads forward (degrees, 0 straight out to the side). Both are read in the head's own frame, so the lock rides the
-    head. The key time is the tip's: the root comes `lead` seconds later (a wanted movement: the tip goes first and the strand
-    follows it) or earlier with a negative lead (a strand let go: it falls from above and the tip trails). Every segment glides
-    through its own keys (`glide`) and the bones are turned onto the segments without twisting."""
+    [t, name of one of the limb's `poses`, lead]. A pose gives two angles at each of the CURL_STATIONS, and every segment of this
+    strand takes them at its own middle, so one table serves strands of any links and length: `curl` is how far the segment is turned out of its hanging rest (degrees: 0 hangs, 90 points level away
+    from the head on its `side`, more points up), `front` how far that turn heads forward (degrees, 0 straight out to the side).
+    Both are read in the head's own frame, so the lock rides the head; `inward` turns the heading of the poses that
+    lie `round` the partner back toward the body, by that many degrees at the tip and none at the root (a strand longer than its
+    way round). The key time is
+    the tip's: the root comes `lead` seconds later (a wanted movement: the tip goes first and the strand follows it) or earlier
+    with a negative lead (a strand let go: it falls from above and the tip trails). Every segment glides through its own keys
+    (`glide`) and the bones are turned onto the segments without twisting."""
     bones = tail_chain(model, root_bone); n = len(bones); idx = np.arange(n)
     V = np.array(model['vertices']).reshape(-1, 8)[:, :3]; W = np.array(model['weights'])
     pivots = np.array([model['bones'][b]['pivot'] for b in bones], float)
     own = V[(W[:, 0] == bones[-1]) & (W[:, 2] < .5) | (W[:, 1] == bones[-1]) & (W[:, 2] >= .5)]
     rest = np.vstack([pivots, own[int(np.argmax(np.linalg.norm(own-pivots[-1], axis=1)))]]); seg = np.diff(rest, axis=0)
-    posed = [k for k in keys if k[1] != 'rest']; times, curl, front = [], [], []
-    for t, pose, *lead in keys:
+    run = np.concatenate([[0.], np.cumsum(np.linalg.norm(seg, axis=1))]); middle = (run[1:]+run[:-1])/2/run[-1]
+    at = lambda values: np.interp(middle, CURL_STATIONS, values)
+    posed = [(k[0], k[1], curl_shape(limb, limb['poses'][k[1]], partner)) for k in keys if k[1] != 'rest']; times, curl, front = [], [], []
+    for t, name, *lead in keys:
         # A hanging strand heads nowhere: it leaves and meets rest on the heading of the pose nearest to it.
-        if pose == 'rest': pose = {'curl': [0.]*n, 'front': min(posed, key=lambda k: abs(k[0]-t))[1]['front']}
-        if len(pose['curl']) != n or len(pose['front']) != n: raise ValueError(f'{model["id"]}: the curl key at {t} needs {n} segments')
-        times.append(t+(lead[0] if lead else 0.)*(1-idx/(n-1))); curl.append(pose['curl']); front.append(pose['front'])
+        _, near, pose = min(posed, key=lambda k: abs(k[0]-t))
+        times.append(t+(lead[0] if lead else 0.)*(1-idx/(n-1)))
+        curl.append(np.zeros(n) if name == 'rest' else at(pose['curl'])); front.append(at(pose['front'])-inward*middle*(near in limb.get('round', ())))
     times, curl, front = np.array(times), np.radians(np.array(curl, float)), np.radians(np.array(front, float))
     if (np.diff(times, axis=0) <= 0).any(): raise ValueError(f'{model["id"]}: two curl keys of one segment meet')
     rows, last = {b: [] for b in bones}, {}
     for t in samples:
         joints = [rest[0]]
         for i in idx:
-            f = glide(times[:, i], front[:, i], t); heading = np.array([side*math.cos(f), 0., -math.sin(f)])
-            joints.append(joints[-1]+matrix(np.cross([0., -1., 0.], heading)*glide(times[:, i], curl[:, i], t))@seg[i])
+            f, q = glide(times[:, i], front[:, i], t), glide(times[:, i], curl[:, i], t)
+            joints.append(joints[-1]+matrix(np.cross([0., -1., 0.], [side*math.cos(f), 0., -math.sin(f)])*q)@seg[i])
         for b, R in zip(bones, braid_chain.rotations(rest, np.array(joints))):
             last[b] = braid_chain.to_euler(R, last.get(b)); rows[b].append([round(t, 8), *[round(y, 5) for y in last[b]]])
     return [{'bone': b, 'channel': 'rotation', 'keys': rows[b]} for b in bones]

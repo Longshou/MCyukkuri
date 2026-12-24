@@ -2439,105 +2439,56 @@
       "sway_keys": [[0, 0], [1.3, 0], [2.5, 0.015], [4.2, 0.01], [5.9, 0.02], [7.4, 0.012], [8.2, 0.015], [9.5, 0]],
       "markers": {"reach": 0.6, "hold": 2.5, "release": 8.2},
       "curl_keys": [[0, "rest"], [0.4, "rest"], [0.9, "beckon", 0.25], [1.35, "climb", 0.25], [1.85, "reach", 0.2], [2.5, "lay", -0.1], [2.95, "press", 0.15], [4.25, "lay", 0.15], [5.4, "press", 0.15], [6.65, "lay", 0.15], [7.6, "press", 0.15], [8.1, "lay", 0.1], [8.5, "lift", 0.3], [9.1, "fold", 0.1], [9.45, "sink", -0.1], [9.95, "rest", -0.3]],
+      "curl_limb": {
+        "partner_at": {"small": 0.42, "normal": 0.66, "big": 0.97},
+        "round": ["reach", "lay", "press", "lift"],
+        "poses": {
+          "beckon": {"curl": [2, 5, 14, 36, 74, 112, 150], "front": [40, 50, 62, 72, 76, 78, 80]},
+          "climb": {
+            "small": {"curl": [4, 12, 30, 60, 96, 130, 140], "front": [25, 35, 44, 50, 52, 52, 52]},
+            "normal": {"curl": [9, 28, 58, 90, 122, 138, 140], "front": [25, 35, 44, 50, 52, 52, 52]},
+            "big": {"curl": [14, 38, 72, 102, 122, 126, 124], "front": [30, 42, 52, 58, 60, 60, 60]}
+          },
+          "reach": {
+            "small": {"curl": [8, 18, 38, 68, 100, 84, 56], "front": [14, 18, 20, 22, 24, 26, 28]},
+            "normal": {"curl": [19, 46, 81, 106, 112, 84, 56], "front": [12, 16, 18, 20, 22, 24, 28]},
+            "big": {"curl": [22, 54, 92, 112, 116, 102, 82], "front": [40, 46, 50, 46, 32, 20, 12]}
+          },
+          "lay": {
+            "small": {"curl": [8, 14, 30, 58, 84, 48, 10], "front": [10, 10, 8, 8, 12, 20, 28]},
+            "normal": {"curl": [22, 44, 83, 106, 100, 62, 30], "front": [10, 10, 8, 8, 12, 20, 28]},
+            "big": {"curl": [24, 55, 95, 110, 107, 90, 66], "front": [46, 48, 48, 32, 10, -2, -12]}
+          },
+          "press": {
+            "small": {"curl": [8, 14, 30, 56, 77, 30, -14], "front": [10, 10, 8, 8, 12, 20, 28]},
+            "normal": {"curl": [22, 44, 83, 104, 95, 44, 4], "front": [10, 10, 8, 8, 12, 20, 28]},
+            "big": {"curl": [24, 55, 95, 109, 104, 78, 44], "front": [46, 48, 48, 32, 8, -8, -24]}
+          },
+          "lift": {
+            "small": {"curl": [8, 16, 34, 64, 102, 112, 108], "front": [12, 12, 10, 10, 12, 14, 16]},
+            "normal": {"curl": [20, 45, 80, 104, 114, 112, 108], "front": [12, 12, 10, 10, 12, 14, 16]},
+            "big": {"curl": [22, 50, 84, 108, 118, 118, 112], "front": [42, 48, 50, 46, 34, 28, 24]}
+          },
+          "fold": {
+            "small": {"curl": [4, 14, 30, 58, 92, 120, 136], "front": [30, 38, 42, 45, 45, 45, 45]},
+            "normal": {"curl": [9, 27, 56, 86, 112, 130, 140], "front": [30, 38, 42, 45, 45, 45, 45]},
+            "big": {"curl": [10, 30, 60, 90, 114, 130, 140], "front": [34, 44, 54, 58, 60, 60, 60]}
+          },
+          "sink": {"curl": [2, 8, 22, 44, 72, 96, 110], "front": [40, 55, 65, 70, 72, 74, 76]}
+        }
+      },
       "faces": [[0, 1.3, "side_teary"], [1.3, 3.4, "teary_smile"], [3.4, 10, "closed_smile"]],
       "variants": {
         "marisa": {
           "match": ["marisa", "marisa_face", "marisa_tsumuri", "marisa_sparse", "marisa_kotatsu"],
           "hat_tip": {"hinge": 0.6, "keys": [[0, 0], [0.5, 0], [0.9, 8.5], [1.5, 9.5], [1.95, 13.5], [2.5, 13.5], [4.2, 12.5], [5.9, 14], [8.2, 13.5], [9.6, 9], [10, 0]], "gain": {"marisa_kotatsu": 1.4}},
-          "curl_limb": {
-            "group": "braid_chain",
-            "poses": {
-              "beckon": {
-                "small": {"curl": [8, 10, 14, 28, 52, 92, 140], "front": [50, 55, 60, 64, 66, 68, 70]},
-                "normal": {"curl": [10, 14, 20, 36, 60, 96, 140], "front": [50, 55, 60, 64, 66, 68, 70]},
-                "big": {"curl": [22, 34, 50, 70, 92, 120, 146], "front": [68, 70, 72, 72, 72, 72, 72]}
-              },
-              "climb": {
-                "small": {"curl": [8, 14, 28, 54, 86, 120, 136], "front": [42, 46, 50, 54, 56, 58, 60]},
-                "normal": {"curl": [18, 36, 58, 84, 106, 130, 140], "front": [42, 46, 50, 54, 56, 58, 60]},
-                "big": {"curl": [46, 74, 95, 110, 121, 132, 138], "front": [68, 68, 66, 64, 62, 60, 60]}
-              },
-              "reach": {
-                "small": {"curl": [10, 20, 40, 70, 95, 88, 60], "front": [30, 30, 30, 28, 26, 24, 22]},
-                "normal": {"curl": [28, 55, 84, 104, 112, 106, 88], "front": [34, 36, 38, 36, 32, 26, 20]},
-                "big": {"curl": [66, 98, 112, 118, 116, 106, 86], "front": [66, 62, 54, 44, 34, 26, 20]}
-              },
-              "lay": {
-                "small": {"curl": [10, 19, 37, 64, 83, 66, 24], "front": [24, 24, 24, 22, 18, 10, 2]},
-                "normal": {"curl": [28, 56, 84, 102, 106, 94, 66], "front": [34, 35, 35, 33, 27, 16, 4]},
-                "big": {"curl": [66, 98, 108, 110, 104, 90, 62], "front": [66, 62, 54, 42, 28, 12, 0]}
-              },
-              "press": {
-                "small": {"curl": [10, 19, 37, 62, 77, 46, -2], "front": [24, 24, 24, 22, 16, 6, -6]},
-                "normal": {"curl": [28, 56, 84, 101, 103, 82, 42], "front": [34, 35, 35, 33, 26, 12, -6]},
-                "big": {"curl": [66, 98, 108, 109, 101, 78, 40], "front": [66, 62, 54, 42, 26, 6, -12]}
-              },
-              "lift": {
-                "small": {"curl": [10, 20, 40, 70, 96, 106, 102], "front": [30, 30, 30, 28, 26, 26, 26]},
-                "normal": {"curl": [28, 55, 84, 106, 116, 116, 108], "front": [34, 36, 38, 36, 34, 30, 28]},
-                "big": {"curl": [66, 98, 112, 118, 118, 114, 106], "front": [66, 62, 54, 46, 38, 32, 28]}
-              },
-              "fold": {
-                "small": {"curl": [8, 14, 28, 54, 86, 116, 130], "front": [42, 46, 50, 54, 56, 58, 60]},
-                "normal": {"curl": [16, 34, 58, 84, 106, 126, 138], "front": [42, 46, 50, 54, 56, 58, 60]},
-                "big": {"curl": [44, 72, 93, 108, 120, 130, 136], "front": [68, 68, 66, 64, 62, 60, 60]}
-              },
-              "sink": {
-                "small": {"curl": [8, 14, 24, 40, 62, 90, 108], "front": [55, 60, 64, 66, 68, 70, 72]},
-                "normal": {"curl": [8, 14, 24, 40, 62, 90, 108], "front": [55, 60, 64, 66, 68, 70, 72]},
-                "big": {"curl": [18, 30, 44, 60, 78, 98, 112], "front": [68, 70, 72, 72, 72, 72, 72]}
-              }
-            }
-          }
+          "partner_farther": 0.15
         },
         "patchouli": {
           "match": ["patchouli"],
           "hat_tip": {"bone": "patchouli_bonnet", "hinge": 0.6, "keys": [[0, 0], [0.5, 0], [0.95, 4], [2.5, 4.5], [4.2, 4], [5.9, 5], [8.2, 4.5], [9.5, 4.5], [10, 0]]},
-          "curl_limb": {
-            "group": "cheek_lock",
-            "poses": {
-              "beckon": {
-                "small": {"curl": [4, 14, 36, 70, 104, 128, 144], "front": [88, 98, 106, 110, 110, 110, 110]},
-                "normal": {"curl": [3, 6, 14, 36, 74, 114, 142], "front": [76, 84, 92, 98, 100, 100, 100]},
-                "big": {"curl": [10, 20, 38, 66, 98, 124, 144], "front": [78, 82, 86, 88, 90, 90, 90]}
-              },
-              "climb": {
-                "small": {"curl": [10, 28, 62, 100, 126, 140, 144], "front": [60, 64, 68, 70, 70, 70, 70]},
-                "normal": {"curl": [14, 38, 74, 108, 130, 140, 144], "front": [58, 64, 68, 70, 70, 70, 70]},
-                "big": {"curl": [28, 64, 98, 122, 134, 140, 142], "front": [70, 72, 72, 70, 68, 66, 66]}
-              },
-              "reach": {
-                "small": {"curl": [10, 24, 58, 94, 104, 88, 56], "front": [28, 18, 2, -14, -26, -36, -44]},
-                "normal": {"curl": [22, 52, 86, 106, 110, 94, 66], "front": [36, 30, 22, 12, 2, -10, -20]},
-                "big": {"curl": [36, 76, 104, 115, 113, 98, 72], "front": [60, 50, 32, 12, -6, -18, -28]}
-              },
-              "lay": {
-                "small": {"curl": [10, 22, 50, 78, 82, 44, 4], "front": [24, 14, -4, -24, -42, -58, -70]},
-                "normal": {"curl": [22, 50, 81, 95, 84, 46, 8], "front": [31, 22, 8, -10, -30, -50, -64]},
-                "big": {"curl": [36, 74, 101, 108, 98, 66, 26], "front": [58, 46, 22, -6, -30, -50, -64]}
-              },
-              "press": {
-                "small": {"curl": [10, 22, 50, 76, 74, 22, -26], "front": [24, 14, -4, -24, -44, -64, -80]},
-                "normal": {"curl": [22, 50, 81, 93, 77, 24, -22], "front": [31, 22, 8, -10, -32, -56, -74]},
-                "big": {"curl": [36, 74, 101, 106, 91, 44, -6], "front": [58, 46, 22, -6, -32, -56, -74]}
-              },
-              "lift": {
-                "small": {"curl": [10, 24, 56, 90, 106, 106, 100], "front": [26, 17, 2, -12, -20, -24, -26]},
-                "normal": {"curl": [22, 52, 85, 106, 114, 110, 102], "front": [33, 27, 18, 8, 2, -2, -4]},
-                "big": {"curl": [36, 75, 104, 116, 118, 112, 102], "front": [60, 50, 32, 14, 2, -4, -8]}
-              },
-              "fold": {
-                "small": {"curl": [10, 28, 60, 96, 120, 134, 142], "front": [60, 64, 68, 70, 70, 70, 70]},
-                "normal": {"curl": [14, 38, 72, 104, 124, 136, 142], "front": [58, 62, 66, 68, 68, 68, 68]},
-                "big": {"curl": [26, 60, 92, 116, 130, 138, 142], "front": [70, 72, 72, 70, 68, 66, 66]}
-              },
-              "sink": {
-                "small": {"curl": [3, 9, 24, 46, 74, 98, 112], "front": [72, 78, 84, 88, 90, 90, 90]},
-                "normal": {"curl": [3, 9, 24, 46, 74, 98, 112], "front": [72, 78, 84, 88, 90, 90, 90]},
-                "big": {"curl": [8, 18, 36, 60, 86, 104, 114], "front": [76, 80, 84, 88, 90, 90, 90]}
-              }
-            }
-          }
+          "partner_farther": 0.1,
+          "curl_inward": 70
         },
         "predator": {
           "match": ["remilia", "flandre"],
@@ -2551,89 +2502,9 @@
             },
             "far_keys": [[0, [0, 0, 0]], [1.4, [0, 5, 8]], [2.6, [0, 0, -3]], [8.2, [0, 0, -3]], [10, [0, 0, 0]]]
           }
-        },
-        "reimu": {
-          "match": ["reimu", "reimu_face"],
-          "curl_limb": {
-            "group": "sideburn",
-            "poses": {
-              "beckon": {"curl": [2, 5, 14, 36, 74, 112, 150], "front": [40, 50, 62, 72, 76, 78, 80]},
-              "climb": {
-                "small": {"curl": [4, 12, 30, 60, 96, 130, 140], "front": [25, 35, 44, 50, 52, 52, 52]},
-                "normal": {"curl": [9, 28, 58, 90, 122, 138, 140], "front": [25, 35, 44, 50, 52, 52, 52]},
-                "big": {"curl": [14, 38, 72, 102, 122, 126, 124], "front": [30, 42, 52, 58, 60, 60, 60]}
-              },
-              "reach": {
-                "small": {"curl": [8, 18, 38, 68, 100, 84, 56], "front": [14, 18, 20, 22, 24, 26, 28]},
-                "normal": {"curl": [19, 46, 81, 106, 112, 84, 56], "front": [12, 16, 18, 20, 22, 24, 28]},
-                "big": {"curl": [22, 54, 92, 112, 116, 102, 82], "front": [40, 46, 50, 46, 32, 20, 12]}
-              },
-              "lay": {
-                "small": {"curl": [8, 14, 30, 58, 84, 48, 10], "front": [10, 10, 8, 8, 12, 20, 28]},
-                "normal": {"curl": [22, 44, 83, 106, 100, 62, 30], "front": [10, 10, 8, 8, 12, 20, 28]},
-                "big": {"curl": [24, 55, 95, 110, 107, 90, 66], "front": [46, 48, 48, 32, 10, -2, -12]}
-              },
-              "press": {
-                "small": {"curl": [8, 14, 30, 56, 77, 30, -14], "front": [10, 10, 8, 8, 12, 20, 28]},
-                "normal": {"curl": [22, 44, 83, 104, 95, 44, 4], "front": [10, 10, 8, 8, 12, 20, 28]},
-                "big": {"curl": [24, 55, 95, 109, 104, 78, 44], "front": [46, 48, 48, 32, 8, -8, -24]}
-              },
-              "lift": {
-                "small": {"curl": [8, 16, 34, 64, 102, 112, 108], "front": [12, 12, 10, 10, 12, 14, 16]},
-                "normal": {"curl": [20, 45, 80, 104, 114, 112, 108], "front": [12, 12, 10, 10, 12, 14, 16]},
-                "big": {"curl": [22, 50, 84, 108, 118, 118, 112], "front": [42, 48, 50, 46, 34, 28, 24]}
-              },
-              "fold": {
-                "small": {"curl": [4, 14, 30, 58, 92, 120, 136], "front": [30, 38, 42, 45, 45, 45, 45]},
-                "normal": {"curl": [9, 27, 56, 86, 112, 130, 140], "front": [30, 38, 42, 45, 45, 45, 45]},
-                "big": {"curl": [10, 30, 60, 90, 114, 130, 140], "front": [34, 44, 54, 58, 60, 60, 60]}
-              },
-              "sink": {"curl": [2, 8, 22, 44, 72, 96, 110], "front": [40, 55, 65, 70, 72, 74, 76]}
-            }
-          }
-        },
-        "reimu_deibu": {
-          "match": ["reimu_deibu"],
-          "curl_limb": {
-            "group": "sideburn",
-            "poses": {
-              "beckon": {"curl": [2, 5, 14, 36, 74, 112, 150], "front": [40, 50, 62, 72, 76, 78, 80]},
-              "climb": {
-                "small": {"curl": [4, 12, 30, 60, 96, 130, 140], "front": [25, 35, 44, 50, 52, 52, 52]},
-                "normal": {"curl": [9, 28, 58, 90, 122, 138, 140], "front": [25, 35, 44, 50, 52, 52, 52]},
-                "big": {"curl": [14, 38, 72, 102, 122, 126, 124], "front": [30, 42, 52, 58, 60, 60, 60]}
-              },
-              "reach": {
-                "small": {"curl": [8, 18, 38, 68, 100, 84, 56], "front": [14, 18, 20, 22, 24, 26, 28]},
-                "normal": {"curl": [19, 46, 81, 106, 112, 84, 56], "front": [12, 16, 18, 20, 22, 24, 28]},
-                "big": {"curl": [22, 54, 92, 112, 116, 102, 82], "front": [40, 46, 50, 46, 32, 20, 12]}
-              },
-              "lay": {
-                "small": {"curl": [8, 14, 30, 58, 84, 48, 10], "front": [10, 10, 8, 8, 12, 20, 28]},
-                "normal": {"curl": [22, 44, 83, 106, 100, 62, 30], "front": [10, 10, 8, 8, 12, 20, 28]},
-                "big": {"curl": [24, 55, 95, 110, 107, 90, 66], "front": [46, 48, 48, 32, 10, -2, -12]}
-              },
-              "press": {
-                "small": {"curl": [8, 14, 30, 56, 77, 30, -14], "front": [10, 10, 8, 8, 12, 20, 28]},
-                "normal": {"curl": [22, 44, 83, 104, 95, 44, 4], "front": [10, 10, 8, 8, 12, 20, 28]},
-                "big": {"curl": [24, 55, 95, 109, 104, 78, 44], "front": [46, 48, 48, 32, 8, -8, -24]}
-              },
-              "lift": {
-                "small": {"curl": [8, 16, 34, 64, 102, 112, 108], "front": [12, 12, 10, 10, 12, 14, 16]},
-                "normal": {"curl": [20, 45, 80, 104, 114, 112, 108], "front": [12, 12, 10, 10, 12, 14, 16]},
-                "big": {"curl": [22, 50, 84, 108, 118, 118, 112], "front": [42, 48, 50, 46, 34, 28, 24]}
-              },
-              "fold": {
-                "small": {"curl": [4, 14, 30, 58, 92, 120, 136], "front": [30, 38, 42, 45, 45, 45, 45]},
-                "normal": {"curl": [9, 27, 56, 86, 112, 130, 140], "front": [30, 38, 42, 45, 45, 45, 45]},
-                "big": {"curl": [10, 30, 60, 90, 114, 130, 140], "front": [34, 44, 54, 58, 60, 60, 60]}
-              },
-              "sink": {"curl": [2, 8, 22, 44, 72, 96, 110], "front": [40, 55, 65, 70, 72, 74, 76]}
-            }
-          }
         }
       },
-      "lore": "Project design (MD-35, user 2026-12-21): a cowed parent holds her own young while it presses to her (kin_nestle). One slow arc over the ten seconds of the embrace (WoundComfort.CONTACT_TICKS), never repeated: she turns to the young at her side, draws up a little to make room, reaches out the limb of that side in front of herself (Marisa's braid, Reimu's sideburn, Patchouli's cheek lock, the predators' wing from behind), brings it down round the front and far side of the young's head as she leans in and both bodies give, breathes twice with it, then lets go the way she reached. The limb goes in front of the young's head, so it crosses no hat or bonnet whatever species the young is; a hat of her own is tipped up by the young under its brim. A form without such a limb on that side leans in with cheek and body. The body, wing or lock poses that depend on the young's size are keyed for small, normal and big (clips *_small, *_big; family/KinEmbrace picks).",
+      "lore": "Project design (MD-35, user 2026-12-21): a cowed parent holds her own young while it presses to her (kin_nestle). One slow arc over the ten seconds of the embrace (WoundComfort.CONTACT_TICKS), never repeated: she turns to the young at her side, draws up a little to make room, takes it in with the limb of that side (Marisa's braid, Reimu's sideburn, Patchouli's cheek lock, the predators' wing from behind) as an animal does with its tail or a man with his hand (user 2026-12-24): the root stays quiet, the tip curls up first and leads the strand over to the far side of the young's head, holds there and presses softly with two breaths, then uncurls first and the strand sinks back. The limb goes in front of the young's head, so it crosses no hat or bonnet whatever species the young is; a hat of her own is tipped up by the young under its brim. A form without such a limb on that side leans in with cheek and body. The body, wing or lock poses that depend on the young's size are keyed for small, normal and big (clips *_small, *_big; family/KinEmbrace picks).",
       "triggers": ["a cowed parent held by its own young on its right (+X), WoundComfort RIGHT"]
     },
     "kin_hug_right_small": {
@@ -2688,6 +2559,17 @@
       "yaw_keys": [[0, 0], [0.7, -18], [2.5, -12], [4.4, -12], [4.8, -6], [5.2, -14], [5.6, -7], [6.1, -12], [8.2, -12], [9.0, -20], [10, -14]],
       "roll_keys": [[0, 0], [0.7, -4], [2.5, -8], [4.2, -9.2], [5.9, -7.5], [7.4, -9], [8.2, -8], [9.4, -2], [10, 0]],
       "sway_keys": [[0, 0], [0.7, 0.06], [1.3, 0.05], [2.5, 0.1], [8.2, 0.1], [9.6, 0]],
+      "curl_keys": [[0, "rest"], [0.35, "rest"], [0.95, "touch", 0.3], [1.7, "lean", 0.1], [2.95, "snug", 0.2], [4.3, "lean", 0.2], [4.8, "touch", 0.2], [5.3, "lean", 0.1], [5.8, "snug", 0.2], [6.7, "lean", 0.2], [7.6, "snug", 0.2], [8.4, "lean", 0.1], [9.1, "touch", 0.2], [9.95, "rest", -0.3]],
+      "curl_keys_far": [[0, "rest"], [2.2, "rest"], [2.95, "tuck", 0.3], [4.25, "loose", 0.2], [5.4, "tuck", 0.2], [6.65, "loose", 0.2], [7.6, "tuck", 0.2], [8.6, "loose", 0.2], [9.6, "rest", -0.3]],
+      "curl_limb": {
+        "poses": {
+          "touch": {"curl": [0, 1, 4, 11, 26, 48, 66], "front": [50, 54, 58, 62, 66, 70, 72]},
+          "lean": {"curl": [1, 3, 7, 14, 24, 32, 34], "front": [60, 64, 68, 72, 75, 75, 75]},
+          "snug": {"curl": [1, 3, 7, 15, 28, 43, 54], "front": [56, 60, 64, 68, 70, 70, 70]},
+          "loose": {"curl": [0, 0, 1, 3, 6, 10, 13], "front": [60, 60, 60, 60, 60, 60, 60]},
+          "tuck": {"curl": [0, 0, 2, 5, 11, 19, 26], "front": [60, 60, 60, 60, 60, 60, 60]}
+        }
+      },
       "faces": [[0, 2.4, "teary"], [2.4, 10, "closed_smile"]],
       "variants": {
         "marisa": {
@@ -2695,7 +2577,7 @@
           "hat_tip": {"hinge": 0.6, "keys": [[0, 0], [0.7, 5], [1.6, 6], [2.5, 9], [4.2, 10], [5.9, 8], [8.2, 9], [9.6, 0]]}
         }
       },
-      "lore": "Project design (MD-35): the young's side of kin_hug on the same clock: it squeezes in under its parent's cheek, is pressed low as the limb comes down round it, rubs its cheek against her once, breathes with her and looks up at her when she lets go. side -1: the parent is toward its own left.",
+      "lore": "Project design (MD-35): the young's side of kin_hug on the same clock: it squeezes in under its parent's cheek, is pressed low as the limb comes down round it, rubs its cheek against her once, breathes with her and looks up at her when she lets go. Its own locks hang from quiet roots: the tip of the one on her side feels for her and rests against her, the other's gives as her limb presses. side -1: the parent is toward its own left.",
       "triggers": ["a young pressed to its cowed parent, the parent on its left (WoundComfort RIGHT)"]
     },
     "kin_nestle_right": {
