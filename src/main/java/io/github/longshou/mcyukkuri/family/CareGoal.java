@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
+import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.EnumSet;
 import java.util.List;
@@ -53,7 +54,8 @@ public final class CareGoal extends DriveGoal {
 
     @Override public boolean stillValid() { return work.get().canContinue(); }
     @Override public boolean busy() { return work.get().inContact() && !BehaviorContinuity.emergency(body); }
-    @Override public boolean canCommit() { return body.motor().current() == null; }
+    /** A body on its way somewhere can turn to one that needs it at any step; one in the middle of any other act finishes that first. */
+    @Override public boolean canCommit() { return body.motor().current() == null || body.motor().current() instanceof Walk; }
 
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         var target = ((ServerLevel) body.level()).getEntity((UUID) offer.desire().target());

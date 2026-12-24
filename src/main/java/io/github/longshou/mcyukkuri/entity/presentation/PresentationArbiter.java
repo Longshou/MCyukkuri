@@ -495,8 +495,12 @@ public final class PresentationArbiter {
         if(e.life().spicyTicks()>0)return physical("spicy");
         // A body chilled through shivers in its face from the second half of its exposure on, until it curls and freezes (T2).
         if(e.life().temperature().shivering())return physical("chilled");
-        // Parent and young held together: the embrace leads both from their tears to rest as drawn, over the low they are still in.
-        if(clip.equals(e.woundComfort().embraceClip()))return comfort(e,physicalFace(clipFace(clip,start)));
+        // Parent and young held together: the embrace leads both from their tears to rest as drawn, over the low they are still in; a word
+        // said into it brings its own face.
+        if(clip.equals(e.woundComfort().embraceClip())){
+            String said=e.woundComfort().activityFace();
+            return comfort(e,said.isEmpty()?physicalFace(clipFace(clip,start)):from("activity",e.getBehaviorId(),said));
+        }
         String linger=state.lingerFace();
         if(!linger.isEmpty()&&!angerOnFlight(e,linger))return comfort(e,from("linger",state.reactionEvent(),linger));
         if (source.equals("water_distress")) {

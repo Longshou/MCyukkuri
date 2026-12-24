@@ -72,10 +72,10 @@
         }
       ]
     },
-    "joy_nod_closed_smile_short": {
+    "joy_nod_closed_smile_medium": {
       "name": ["笑着点头", "闭口微笑着点一下头"],
       "loop": false,
-      "hold": "SHORT",
+      "hold": "MEDIUM",
       "lean": {"friendliness": 1},
       "steps": [
         {
@@ -99,10 +99,10 @@
         }
       ]
     },
-    "neutral_shake_neutral_short": {
+    "neutral_shake_neutral_medium": {
       "name": ["平静地摇头", "脸色平常地摇一摇头"],
       "loop": false,
-      "hold": "SHORT",
+      "hold": "MEDIUM",
       "steps": [
         {
           "clip": "shake",
@@ -112,10 +112,10 @@
         }
       ]
     },
-    "joy_shake_satisfied_short": {
+    "joy_shake_satisfied_medium": {
       "name": ["满足地摇头", "饱足地闭着眼摇一摇头"],
       "loop": false,
-      "hold": "SHORT",
+      "hold": "MEDIUM",
       "lean": {"friendliness": 1},
       "steps": [
         {
@@ -126,10 +126,10 @@
         }
       ]
     },
-    "disgust_mood_flick_distaste_short": {
+    "disgust_mood_flick_distaste_medium": {
       "name": ["嫌弃地扭头", "闻到怪味，把头扭开"],
       "loop": false,
-      "hold": "SHORT",
+      "hold": "MEDIUM",
       "steps": [
         {
           "clip": "mood_flick",
@@ -7445,10 +7445,10 @@
         }
       ]
     },
-    "anger_puff_puff_open_short": {
+    "anger_puff_puff_open_medium": {
       "name": ["鼓腮瞪视", "鼓起腮帮子瞪着对方"],
       "loop": false,
-      "hold": "SHORT",
+      "hold": "MEDIUM",
       "lean": {"self_control": -1},
       "steps": [
         {
@@ -10826,18 +10826,18 @@
     "sad.pile_mourn": {"name": ["悲伤：对着少了的粮垂头", "取粮者走后回到粮堆前，含泪垂下头"], "family": "sad", "cause": "theft", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_droop_teary_long"}]},
     "anger.pile_friend_took": {"name": ["生气：朋友没说一声就拿", "好朋友没打招呼就取粮，撇着嘴抱怨一句"], "family": "anger", "cause": "theft", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_mood_flick_hmph_medium_t40"}]},
     "fear.child_spotted": {"name": ["惊吓：望见走失的孩子", "寻子途中忽然望见孩子，一愣之后跑过去"], "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "fear_startle_surprise_short"}]},
-    "joy.reunion_home": {"name": ["喜悦：贴够了一起回家", "重逢相拥之后笑着点头，招呼孩子一道回去"], "family": "joy", "cause": "reunion", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_nod_closed_smile_short"}]},
+    "joy.reunion_home": {"name": ["喜悦：贴够了一起回家", "重逢相拥之后笑着点头，招呼孩子一道回去"], "family": "joy", "cause": "reunion", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_nod_closed_smile_medium"}]},
     "neutral.food_muffled": {"name": ["平常：嘴里塞满接不了", "嘴里还有东西，鼓着腮摇头"], "family": "neutral", "cause": "meal", "tag": "plain", "intensity": 0, "rows": [{"row": "neutral_shake_mouth_full_short"}]},
-    "disgust.food_smells_bad": {"name": ["嫌恶：闻着不对", "递来的东西发苦或有毒，把头扭开"], "family": "disgust", "cause": "bad_food", "tag": "distaste", "intensity": 1, "rows": [{"row": "disgust_mood_flick_distaste_short"}]},
-    "neutral.food_later": {"name": ["平常：现在没空吃", "手头有事，摇头请对方先放着"], "family": "neutral", "cause": "meal", "tag": "plain", "intensity": 0, "rows": [{"row": "neutral_shake_neutral_short"}]},
+    "disgust.food_smells_bad": {"name": ["嫌恶：闻着不对", "递来的东西发苦或有毒，把头扭开"], "family": "disgust", "cause": "bad_food", "tag": "distaste", "intensity": 1, "rows": [{"row": "disgust_mood_flick_distaste_medium"}]},
+    "neutral.food_later": {"name": ["平常：现在没空吃", "手头有事，摇头请对方先放着"], "family": "neutral", "cause": "meal", "tag": "plain", "intensity": 0, "rows": [{"row": "neutral_shake_neutral_medium"}]},
     "fear.food_suspicious": {"name": ["惊吓：信不过递来的吃食", "不信任递食的人，伏低了打量"], "family": "fear", "cause": "novelty", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_crouch_watch_confused_small_medium"}]},
     "anger.food_proud": {"name": ["生气：不收陌生人的吃食", "骄傲的个体对陌生人撇嘴扭头"], "family": "anger", "cause": "refused", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_mood_flick_hmph_medium_t40"}]},
     "body.food_greedy_full": {"name": ["身体：吃饱了还馋", "已经吃饱，仍流着口水盯住递来的吃食"], "family": "body", "cause": "treat", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_medium"}]},
-    "joy.food_for_child": {"name": ["喜悦：让给孩子吃", "自己饱了，笑着点头让人拿去喂孩子"], "family": "joy", "cause": "affection", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_nod_closed_smile_short"}]},
+    "joy.food_for_child": {"name": ["喜悦：让给孩子吃", "自己饱了，笑着点头让人拿去喂孩子"], "family": "joy", "cause": "affection", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_nod_closed_smile_medium"}]},
     "anger.food_spoilt": {"name": ["生气：嫌不够甜", "被宠惯的宠物不饿，撇着嘴嫌吃食普通"], "family": "anger", "cause": "refused", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_sulk_hmph_medium"}]},
-    "joy.food_full": {"name": ["喜悦：吃得饱饱的", "饱足地闭着眼摇头谢绝"], "family": "joy", "cause": "meal", "tag": "content", "intensity": 1, "rows": [{"row": "joy_shake_satisfied_short"}]},
-    "joy.hat_food_full": {"name": ["喜悦：帽里装满了", "帽子里的粮满了，得意地挺起身子"], "family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_proud_smug_short"}]},
-    "joy.hat_food_stored": {"name": ["喜悦：收好别人给的粮", "有人往帽里添粮，笑着点头道谢"], "family": "joy", "cause": "affection", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_nod_closed_smile_short"}]},
+    "joy.food_full": {"name": ["喜悦：吃得饱饱的", "饱足地闭着眼摇头谢绝"], "family": "joy", "cause": "meal", "tag": "content", "intensity": 1, "rows": [{"row": "joy_shake_satisfied_medium"}]},
+    "joy.hat_food_full": {"name": ["喜悦：帽里装满了", "帽子里的粮满了，得意地挺起身子"], "family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_proud_smug_medium"}]},
+    "joy.hat_food_stored": {"name": ["喜悦：收好别人给的粮", "有人往帽里添粮，笑着点头道谢"], "family": "joy", "cause": "affection", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_nod_closed_smile_medium"}]},
     "fear.hull_rocked": {
       "name": ["惊吓：船身摇晃", "帽船被摇晃时；成体受惊后缩，其余害怕发抖"],
       "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 2,
@@ -11190,7 +11190,7 @@
     "anger.ousted_shrug": {"name": ["生气：被赶走时哼声", "「生气：被赶走时哼声」：按个体的生气程度停留"], "family": "anger", "cause": "contest_loss", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_idle_hmph_short"}]},
     "anger.curse_stamp": {"name": ["生气：咒骂赶人者", "「生气：咒骂赶人者」：按个体的生气程度停留"], "family": "anger", "cause": "theft", "tag": "indignant", "intensity": 3, "rows": [{"row": "anger_stamp_angry_short_bound_d1"}]},
     "anger.territory_warn": {"name": ["生气：领地警告", "「生气：领地警告」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "sad_idle_angry_short"}]},
-    "anger.territory_puff": {"name": ["生气：领地鼓腮", "「生气：领地鼓腮」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_puff_puff_open_short"}]},
+    "anger.territory_puff": {"name": ["生气：领地鼓腮", "「生气：领地鼓腮」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_puff_puff_open_medium"}]},
     "anger.newborn_jealous": {"name": ["生气：嫉妒新生儿", "「生气：嫉妒新生儿」：按个体的生气程度停留"], "family": "anger", "cause": "rival_gain", "tag": "envy", "intensity": 2, "rows": [{"row": "sad_idle_envy_medium"}]},
     "neutral.newborn_curious": {"name": ["平常：好奇打量新生儿", "「好奇打量新生儿」：微抬眉毛，按个体停留"], "family": "neutral", "cause": "novelty", "tag": "attentive", "intensity": 1, "rows": [{"row": "fear_idle_curious_medium"}]},
     "anger.care_refused": {"name": ["生气：拒绝照料", "「生气：拒绝照料」：按个体的生气程度停留"], "family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "anger_idle_annoyed_medium"}]},
@@ -11203,7 +11203,7 @@
     "anger.sanction_done": {"name": ["生气：制裁收尾", "「生气：制裁收尾」：按个体的生气程度停留"], "family": "anger", "cause": "dominate", "tag": "contempt", "intensity": 2, "rows": [{"row": "anger_mood_flick_fierce_short_t60_crooked_sneer"}]},
     "anger.release_puff": {"name": ["生气：被放下后鼓气", "「生气：被放下后鼓气」：按个体的生气程度停留"], "family": "anger", "cause": "provocation", "tag": "indignant", "intensity": 2, "rows": [{"row": "sad_idle_angry_short"}]},
     "anger.basket_refuse": {"name": ["生气：拒绝进篮", "「生气：拒绝进篮」：按个体的生气程度停留"], "family": "anger", "cause": "refused", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_struggle_angry_short"}]},
-    "disgust.dose_refuse": {"name": ["嫌恶：不肯吞药", "闻到药味把头扭开，不肯张嘴"], "family": "disgust", "cause": "bad_food", "tag": "distaste", "intensity": 1, "rows": [{"row": "disgust_mood_flick_distaste_short"}]},
+    "disgust.dose_refuse": {"name": ["嫌恶：不肯吞药", "闻到药味把头扭开，不肯张嘴"], "family": "disgust", "cause": "bad_food", "tag": "distaste", "intensity": 1, "rows": [{"row": "disgust_mood_flick_distaste_medium"}]},
     "anger.bandit_rally": {"name": ["生气：招呼同伙抢粮", "匪徒踩点后示意附近的同伙上前"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "boss"}, "row": "anger_stand_ground_smug_short"}, {"when": {"band": "bold"}, "row": "anger_stand_ground_snarl_short"}, {"row": "anger_stand_ground_braced_glare_short"}]},
     "anger.den_raid_defend": {"name": ["生气：保卫巢穴", "胆大的住户站稳怒视抢粮者"], "family": "anger", "cause": "theft", "tag": "indignant", "intensity": 3, "rows": [{"when": {"band": "harsh"}, "row": "anger_stand_ground_stare_medium"}, {"row": "anger_stand_ground_angry_medium"}]},
     "anger.stall_food_guard": {"name": ["生气：护着摊位食物", "「生气：护着摊位食物」：按个体的生气程度停留"], "family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "anger_idle_annoyed_short"}]},

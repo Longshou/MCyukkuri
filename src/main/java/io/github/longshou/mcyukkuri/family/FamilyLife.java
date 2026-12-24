@@ -685,7 +685,7 @@ public final class FamilyLife {
         if (carry.lifting() || glass.active()) return "";
         if (searchingChild()) {
             String band = call.worry().band;
-            if (call.running(searchChild)) return StateOverrides.activity("search.found", band);
+            if (call.running(searchChild)) return StateOverrides.activity("search.found");
             var doing = call.activity();
             return StateOverrides.activity(doing == null ? "search.walk" : switch (doing) {
                 case Behaviors.CALL_CHILD -> "search.call";
@@ -2337,7 +2337,7 @@ public final class FamilyLife {
     }
     /** A follower steps out while it lags and falls in with the other's pace as it comes up: the gap settles where both go equally fast. Along
      *  the way it waddles; it breaks into the hopping run only a good two blocks behind. */
-    private double followPace(YukkuriEntity other) {
+    double followPace(YukkuriEntity other) {
         double heel=(entity.getBbWidth()+other.getBbWidth())/2,radius=followRadius(),gap=entity.distanceTo(other);
         return gap<=radius?Mth.clampedLerp(.4,1,(gap-heel)/(radius-heel)):Math.min(1.15,1+.075*(gap-radius));
     }

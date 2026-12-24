@@ -349,7 +349,15 @@ def _family_call_verify(log):
                  (parent, rf'child call unanswered child={child_id} round=1/'),
                  (parent, rf'headcount settled child={child_id} how=reunited '),
                  (parent, rf'child search reunited child={child_id} .*via=SIGHT')]
-    return _family_search_order(search, steps)
+    failure = _family_search_order(search, steps)
+    if failure:
+        return failure
+    # Pressed together once, they go home together: she does not lose it again on the way.
+    walk = re.search(rf'uuid={child_id}[^\n]* embrace child=([\s\S]*?)uuid={mother_id}[^\n]* home together ', log)
+    if not walk:
+        return 'the pair never came home together after the embrace'
+    if 'child call started' in walk.group(1) or 'child search clock started' in walk.group(1):
+        return 'the mother lost her child again on the way home'
 
 
 def _family_glass_verify(log):

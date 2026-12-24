@@ -2810,7 +2810,11 @@ public final class YukkuriLife {
         if (!entity.family().adult()) return ShoreCare.HURRY_REQUEST;
         var personality = entity.life().personality();
         var decision = ShoreCare.decide(personality.attachment(), personality.friendliness(), entity.life().nutrition());
-        if (decision.disposition() != ShoreCare.Disposition.TEND) return ShoreCare.HURRY_REQUEST;
+        return decision.disposition() == ShoreCare.Disposition.TEND ? youngsPace() : ShoreCare.HURRY_REQUEST;
+    }
+
+    /** The walk its dependent young beside it keep up with; the errand's own hurry when there is none. */
+    public double youngsPace() {
         double slowest = Double.POSITIVE_INFINITY;
         boolean tended = false, lagging = false;
         for (var child : level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(ShoreCare.LAG + 5),
@@ -2822,7 +2826,7 @@ public final class YukkuriLife {
             slowest = Math.min(slowest, BodyAbility.of(child).walkSpeed());
             lagging |= entity.distanceTo(child) > ShoreCare.LAG;
         }
-        return tended ? ShoreCare.request(decision, BodyAbility.groundTravel(entity, 1), slowest, lagging) : ShoreCare.HURRY_REQUEST;
+        return tended ? ShoreCare.beside(BodyAbility.groundTravel(entity, 1), slowest, lagging) : ShoreCare.HURRY_REQUEST;
     }
 
     private void refuseDishRoute(String reason) {

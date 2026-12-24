@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
+import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -18,6 +19,7 @@ import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.item.AccessoryItem;
 import io.github.longshou.mcyukkuri.item.OperationToolItem;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
+import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.pet.rules.Penance;
@@ -1124,7 +1126,10 @@ public final class YukkuriSocial implements MotorOwner {
                         if (!reconcile) relations.relate(entity.getUUID(), peer.getUUID(), 2);
                     }
                     else if (!BadgeSocial.greeting(entity, peer)) {
-                        entity.showReaction(peerGreetingFace(peer), bond.closeness() >= BondLevels.AFFINITY_CLOSE ? "known_peer" : "peer", FaceRules.Tier.MEDIUM);
+                        // Kin and its leader it calls by what they are to it, any other by how well it knows them.
+                        var kin = SpeciesLife.kinAddress(entity, peer);
+                        entity.showReaction(peerGreetingFace(peer), kin != null ? SpeechAddress.kin(kin)
+                                : bond.closeness() >= BondLevels.AFFINITY_CLOSE ? "known_peer" : "peer", FaceRules.Tier.MEDIUM);
                         relations.relate(entity.getUUID(), peer.getUUID(), 2);
                     }
 

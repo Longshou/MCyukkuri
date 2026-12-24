@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -59,6 +60,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     private static final int REUNION_TICKS = 200;
     /** The walk home; past it they huddle where they are. */
     private static final int HOME_TICKS = 400;
+    /** The walk home with a young found again, at its pace: time for the farthest a parent goes to look for it. */
+    private static final int REUNITED_TICKS = 1200;
     /** The huddle lasts while the parent's fright is at its peak, within half a minute to a minute (F 「好一阵」). */
     private static final int HUDDLE_MIN = 600, HUDDLE_MAX = 1200;
     /** A plea beat repeats after its clip and a short breath; the huddle trembles every three seconds. */
@@ -80,6 +83,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     /** When the step began; when the walk home began (0: still waiting for the lick to end); when the huddle ends (0: not settled). */
     private long since, homeFrom, nextBeat, until, nextWords;
     private boolean leader, settled;
+    /** Leading its young home it has stopped for it to catch up. */
+    private boolean waits, calledHome;
     /** How the reunion went, for the huddle log ("licked", or why there was no lick). */
     private String reunited;
     private RamPerson shove;
@@ -275,7 +280,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
                     && body.distanceToSqr(kin) <= RANGE * RANGE;
             // A lick begun is seen through to the huddle (its own session bounds it) whenever the body is free again.
             case REUNION -> now - since < REUNION_TICKS + HOME_TICKS || reunited != null;
-            case HUDDLE -> (huddleEnd() != 0 ? now < huddleEnd() : homeFrom != 0 ? now - homeFrom < HOME_TICKS + 40 : now - since < PLEA_TICKS + HOME_TICKS)
+            case HUDDLE -> (huddleEnd() != 0 ? now < huddleEnd() : homeFrom != 0 ? now - homeFrom < homeTicks() + 40 : now - since < PLEA_TICKS + homeTicks())
                     && (leader || kin.kinWitness().leadsHuddleFor(body));
         };
     }
@@ -384,9 +389,10 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         } else home(refused);
     }
 
-    /** The two have found each other again and pressed together (WoundComfort): the parent goes home now, its young at its side. */
+    /** The two have found each other again and pressed together (WoundComfort): the parent goes home now, its young at its side (one that
+     *  cannot keep up on its own is carried, which is the family's own care). */
     public void takeHome(YukkuriEntity young) {
-        if (active()) return;
+        if (active() || ParentCarry.needsCarry(young)) return;
         kin = young;
         actor = null;
         home("reunited");
@@ -396,7 +402,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     private void home(String after) {
         stopMoving();
         reunited = after;
-        phase = Phase.HUDDLE; leader = true; settled = false; until = homeFrom = 0;
+        phase = Phase.HUDDLE; leader = true; settled = waits = calledHome = false; until = homeFrom = 0;
         since = body.level().getGameTime(); nextBeat = since;
     }
 
@@ -428,7 +434,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             settled = true;
             nextWords = now + huddleGap(now);
             if (actor == null) {
-                GameplayLog.event(body, "kin", "home together body={} kin={} leader={} after={}", body.getId(), kin.getUUID(), leader, now - homeFrom);
+                GameplayLog.event(body, "kin", "{} body={} kin={} leader={} after={}", now - homeFrom < homeTicks() ? "home together" : "walk home given up",
+                        body.getId(), kin.getUUID(), leader, now - homeFrom);
                 until = now;
                 return;
             }
@@ -460,22 +467,53 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     private boolean walkHome(long now) {
         var bed = body.life().homeStand();
         var rest = bed == null ? null : FamilyNest.restPosition(body, bed);
-        if (rest == null || now - homeFrom >= HOME_TICKS) return true;
+        if (rest == null || now - homeFrom >= homeTicks()) return true;
+        if (trails()) return false;
+        // Found again: she calls it home on the way, as soon as the words of the embrace are out.
+        if (actor == null && !calledHome && !body.hasDelayedLine() && body.nextSpeech(2) <= now) {
+            calledHome = true;
+            body.speak("reunion_home");
+        }
         if (body.distanceToSqr(rest) < .16) return true;
-        if (SurfaceApproach.walkResult(body, rest, null, .9) == SurfaceApproach.Result.BLOCKED) {
+        if (SurfaceApproach.walkResult(body, rest, null, Math.min(.9, body.life().youngsPace())) == SurfaceApproach.Result.BLOCKED) {
             GameplayLog.event(body, "kin", "huddle home unreachable parent={} nest={}", body.getId(), bed.toShortString());
             return true;
         }
         return false;
     }
 
-    /** The young walks up against its parent once the parent is home (it trails it there). */
+    /** Its young has fallen behind or out of its sight: it stops, turns back to it and calls it on until it has come up. */
+    private boolean trails() {
+        double gap = body.distanceTo(kin);
+        boolean behind = waits ? gap > ShoreCare.LAG / 2 || !Senses.sees(body, kin)
+                : gap > ShoreCare.LAG || !body.family().headcount().assess(kin.getUUID()).settled();
+        if (behind && !waits) {
+            body.speak(SpeechAddress.kin(SpeechAddress.Kin.CHILD));
+            GameplayLog.limited(body, "kin", "waits_for_young", 200, "parent waits for its young parent={} child={} distance={}", body.getId(), kin.getUUID(), round(gap));
+        }
+        waits = behind;
+        if (!behind) return false;
+        SurfaceApproach.halt(body);
+        SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), kin.position()));
+        body.getLookControl().setLookAt(kin, 30, 30);
+        return true;
+    }
+
+    private int homeTicks() { return actor == null ? REUNITED_TICKS : HOME_TICKS; }
+
+    /** The young follows its parent's own way there and walks up against it once the parent is home. */
     private boolean besideLeader(long now) {
         var parent = kin;
         double touch = (parent.getBbWidth() + body.getBbWidth()) / 2;
         if (parent.kinWitness().settled && body.position().subtract(parent.position()).horizontalDistance() < touch + .3) return true;
-        if (now - homeFrom >= HOME_TICKS + 40) return true;
-        return walkBeside(parent, touch + .05, 1.0) == SurfaceApproach.Result.BLOCKED && parent.kinWitness().settled;
+        if (now - homeFrom >= homeTicks() + 40) return true;
+        if (!parent.kinWitness().settled) {
+            // Straight after it: a place at the side of a body that walks is another one at every look.
+            if (body.distanceTo(parent) > touch + .3) SurfaceApproach.walkResult(body, parent.position(), null, body.family().followPace(parent));
+            else SurfaceApproach.halt(body);
+            return false;
+        }
+        return walkBeside(parent, touch + .05, body.family().followPace(parent)) == SurfaceApproach.Result.BLOCKED && parent.kinWitness().settled;
     }
 
     private SurfaceApproach.Result walkBeside(LivingEntity other, double distance, double speed) {
@@ -492,7 +530,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             GameplayLog.event(body, "kin", "huddle ended parent={} child={} settled={} course={}", body.getId(), kin.getUUID(), settled,
                     body.mind().feeling().describe());
         phase = null; kin = null; actor = null; reaction = null; shove = null; reunited = null;
-        stage = shoves = 0; until = homeFrom = 0; settled = leader = false;
+        stage = shoves = 0; until = homeFrom = 0; settled = leader = waits = calledHome = false;
     }
 
     private void stopMoving() {

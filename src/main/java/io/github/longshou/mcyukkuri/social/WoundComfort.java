@@ -97,7 +97,10 @@ public final class WoundComfort implements CareGoal.Work {
     private static final double NUDGED = .1;
     /** Contact ticks after which the held parent's tears give way for good: her limb is round the young and she has breathed out. */
     private static final int HELD_TICKS = 80;
-    /** In a reunion the parent's second word (a scolding or a comfort) comes this long after the first cry, and a scolding face stays so long. */
+    /**
+     * A reunion's words follow each other: the parent's relief as she stops for the young, its cry as it presses to her, then her second word
+     * (a scolding or a comfort), no sooner than WORD_TICKS. So long she smiles through her tears; a scolding face stays SCOLD_TICKS.
+     */
     private static final int WORD_TICKS = 50, SCOLD_TICKS = 50;
     /** The last steps of a reunion are run by both; this near (blocks) the parent stops and takes the young in. */
     private static final double RUN = 1.3, MEET = 2.6;
@@ -131,8 +134,9 @@ public final class WoundComfort implements CareGoal.Work {
         boolean victimJoined, victimMet;
         /** A reunion: she has stopped, and the young has chosen the side it presses to. */
         boolean sided;
-        /** A reunion: the parent has said her second word, and whether it was a scolding ({@link KinReunion#scolds}). */
-        boolean worded, scolds;
+        /** A reunion: the parent has asked for her second word, and the contact tick at which she began to scold with it ({@link KinReunion#scolds}; 0: she does not). */
+        boolean worded;
+        int scoldedAt;
         int easedSteps;
         /** The last reason the lick had not started (see {@link #stalled}); named by an approach timeout. */
         String stall = "none";
@@ -194,15 +198,14 @@ public final class WoundComfort implements CareGoal.Work {
         return licking() ? KinEmbrace.nestle(session.side) : hug(session);
     }
     /**
-     * The face a reunion shows beyond the embrace's own ("" none): the young cries out as it runs to its parent, and a parent that scolds
-     * it for the fright does so through her tears.
+     * The face a reunion shows beyond the embrace's own ("" none): the young cries out as it runs to its parent; she takes it in smiling
+     * through her tears, and scolds it for the fright, if she does, through them too.
      */
     public String activityFace() {
         if (!active() || !session.reunion) return "";
         if (licking()) return session.contact == 0 ? StateOverrides.activity("reunion.run") : "";
-        int into = session.contact - WORD_TICKS;
-        if (session.scolds && into >= 0 && into < SCOLD_TICKS) return StateOverrides.activity("reunion.scold");
-        return session.contact > 0 && session.side == KinEmbrace.Side.FRONT ? StateOverrides.activity("reunion.nuzzle") : "";
+        if (session.scoldedAt > 0 && session.contact - session.scoldedAt < SCOLD_TICKS) return StateOverrides.activity("reunion.scold");
+        return session.contact < WORD_TICKS || session.side == KinEmbrace.Side.FRONT ? StateOverrides.activity("reunion.nuzzle") : "";
     }
     /** The tick the two bodies of the session began to touch; both play the embrace on it. */
     public long contactSince() { return active() ? session.contactSince : 0; }
@@ -346,20 +349,20 @@ public final class WoundComfort implements CareGoal.Work {
             entity.life().personality().protectRelation(licker.getUUID());
             entity.social().stop();
             if (entity.family().yieldsToComfort()) entity.family().stopGoal();
+            if (s.reunion) entity.speak("reunion_relief");
         }
         if (s.contact == 0) s.victimMet = false;
         else if (!s.victimMet) {
             s.victimMet = true;
             entity.family().metChildAtComfortContact(licker);
             // Pressed to her, the young stays; she takes it in, still shaken (priority 2: the two take turns).
-            if (s.reunion) entity.speak("reunion_relief");
-            else if (s.kin) entity.speak("kin_comfort_received");
+            if (s.kin && !s.reunion) entity.speak("kin_comfort_received");
         }
-        if (s.reunion && !s.worded && s.contact >= WORD_TICKS) {
+        if (s.reunion && !s.worded && s.contact >= WORD_TICKS && !entity.hasDelayedLine() && entity.nextSpeech(2) <= level().getGameTime()) {
             s.worded = true;
             var me = entity.life().personality();
-            s.scolds = KinReunion.scolds(me.friendliness(), me.boldness(), me.selfControl(), licker.mind().unease());
-            entity.speak(s.scolds ? "reunion_scold" : "reunion_comfort");
+            boolean scolds = KinReunion.scolds(me.friendliness(), me.boldness(), me.selfControl(), licker.mind().unease());
+            entity.speakResolved(scolds ? "reunion_scold" : "reunion_comfort", spoken -> { if (scolds && spoken) s.scoldedAt = s.contact; });
         }
         easeOwn(s);
     }
@@ -394,8 +397,9 @@ public final class WoundComfort implements CareGoal.Work {
                 // A parent still cowed by its owner keeps the face of its aftermath (the embrace shortens it, it does not end it).
                 if (!s.kin) Performances.play(entity, "joy.lick_wound", Facts.of(""));
                 if (s.reunion) {
-                    Performances.play(entity, "joy.reunion_home", Facts.of("reunion_home").to(s.licker));
-                    entity.kinWitness().takeHome(s.licker);
+                    // A word it has not got out yet comes with the nod. One without a nest has no home to take it to and goes on from there.
+                    Performances.play(entity, "joy.reunion_home", Facts.of(s.worded ? "" : "reunion_comfort").to(s.licker));
+                    if (entity.life().homeStand() != null) entity.kinWitness().takeHome(s.licker);
                 }
                 entity.life().personality().relationshipChanged(s.licker.getUUID(), 4, -3);
             }
@@ -923,6 +927,9 @@ public final class WoundComfort implements CareGoal.Work {
         if(s.contact==0){
             s.contactSince = level().getGameTime();
             s.scoldings = scoldings(s);
+            // Pressed together they need no hello afterwards.
+            entity.social().noteContact(victim);
+            victim.social().noteContact(entity);
             GameplayLog.event(entity,"comfort","mouth contact started; victim={} elapsed={}",victim.getUUID(),s.elapsed);
         }
         // The young presses its cheek beside its parent and she gathers it in with her species' hair, braid, wing or body (MD-35).

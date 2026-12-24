@@ -958,8 +958,8 @@ pond('cargo', '帽里存粮取食，空帽打下', '帽里存粮取食，空帽�
                 + [(20, 'yukkuri scenario tool_operator enter'),
                    (21, f'item replace entity {_CARGO_GIVER} weapon.mainhand with minecraft:apple 16')]
                 + [command for tick, name, target in (
-                    (40, 'a', sel('a')), (52, 'a', sel('a')), (100, 'full', sel('full')), (230, 'full', sel('full')), (360, 'full', sel('full')),
-                    (480, 'full', '@e[type=mcyukkuri:placed_hat,sort=nearest,limit=1]'), (900, 'a', '@e[type=mcyukkuri:placed_hat,sort=nearest,limit=1]'))
+                    (40, 'a', sel('a')), (150, 'a', sel('a')), (100, 'full', '@e[type=mcyukkuri:placed_hat,sort=nearest,limit=1]'),
+                    (230, 'full', sel('full')), (400, 'full', sel('full')), (900, 'a', '@e[type=mcyukkuri:placed_hat,sort=nearest,limit=1]'))
                     # With the eyes level with the brim the look meets the hat, from above it the one that sits in it.
                     for command in ((tick, f'execute at {sel(name)} ' + (f'at {target} positioned ~ ~-1.6' if 'placed_hat' in target else 'positioned ~ ~.4')
                                      + ' ~1.6 run yukkuri scenario tool_operator move'),

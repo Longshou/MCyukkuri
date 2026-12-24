@@ -31,11 +31,10 @@ public final class ShoreCare {
         return new Decision(Disposition.TEND, attachment >= ATTACHMENT_MIN ? "attached" : "friendly");
     }
 
-    /** The walk request to the errand: a tending parent covers the ground the slowest young beside it covers in a tick
-     *  ({@code slowestWalk}, blocks), at most a stroll, easing while one trails; a hurrying one takes the errand's own request.
+    /** The walk request of a parent with its young: it covers the ground the slowest young beside it covers in a tick
+     *  ({@code slowestWalk}, blocks), at most a stroll, easing while one trails.
      *  {@code ownWalk} is the ground the parent itself covers at request 1, and ground grows with the square of the request. */
-    public static double request(Decision decision, double ownWalk, double slowestWalk, boolean lagging) {
-        if (decision.disposition() == Disposition.HURRY) return HURRY_REQUEST;
+    public static double beside(double ownWalk, double slowestWalk, boolean lagging) {
         double cruise = ownWalk <= 0 ? OutingPace.MAX_REQUEST
                 : Math.clamp(Math.sqrt(slowestWalk / ownWalk), OutingPace.MIN_LAG_FLOOR, OutingPace.MAX_REQUEST);
         return lagging ? Math.max(OutingPace.MIN_LAG_FLOOR, cruise * OutingPace.BASE_LAG_FLOOR / OutingPace.BASE_CARING) : cruise;

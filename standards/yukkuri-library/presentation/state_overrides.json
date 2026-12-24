@@ -87,7 +87,7 @@
     "search.call": {"rows": [{"when": {"band": "loud"}, "face": "confused"}, {"when": {"band": "tearful"}, "face": "open_cry"}, {"face": "confused_small"}]},
     "search.listen": {"rows": [{"when": {"band": "loud"}, "face": "anxious_wait"}, {"when": {"band": "tearful"}, "face": "teary"}, {"face": "concerned"}]},
     "search.droop": {"rows": [{"face": "side_teary"}]},
-    "search.found": {"rows": [{"when": {"band": "tearful"}, "face": "teary_smile"}, {"face": "open_smile"}]},
+    "search.found": {"rows": [{"face": "teary_smile"}]},
     "reunion.run": {"rows": [{"face": "open_cry"}]},
     "reunion.scold": {"rows": [{"face": "teary_frown"}]},
     "reunion.nuzzle": {"rows": [{"face": "teary_smile"}]},

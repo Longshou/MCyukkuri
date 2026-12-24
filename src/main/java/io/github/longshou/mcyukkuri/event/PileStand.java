@@ -122,7 +122,8 @@ final class PileStand {
             case CLOSE_IN -> closeIn();
             case PUFF -> {
                 faced(lastAt);
-                if (!ended()) return;
+                // It stays puffed up until it has breath for its next words, so that they come with the stamping and not after it.
+                if (!ended() || ticks <= WORDS && body.nextSpeech(2) > now()) return;
                 driveOff();
                 pressing = true;
                 enter(gone() ? Beat.SCOLD : Beat.CLOSE_IN);

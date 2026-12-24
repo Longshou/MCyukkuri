@@ -167,8 +167,8 @@ public final class NativeDialogue {
     public static int priority(String event) {
         return switch (event) {
             // A child missing, seen again and pressed close: the shout and the cries break in, the calls and the words after take their turn.
-            case "child_call_tears", "child_spotted", "child_sees_parent", "child_answer_cry", "reunion_relief" -> 3;
-            case "child_call_ask", "child_call_loud", "child_answer_here", "reunion_child", "reunion_scold", "reunion_comfort", "reunion_home", "kin_returned" -> 2;
+            case "child_call_tears", "child_spotted", "child_sees_parent", "child_answer_cry" -> 3;
+            case "child_call_ask", "child_call_loud", "child_answer_here", "reunion_relief", "reunion_child", "reunion_scold", "reunion_comfort", "reunion_home", "kin_returned" -> 2;
             // Somebody at the food pile: the gasp breaks in, what is said to the thief and over the food keeps its turn.
             case "pile_thief_seen", "pile_call_others" -> 3;
             case "pile_shout_yukkuri", "pile_shout_human", "pile_press_yukkuri", "pile_press_human", "pile_scold_away", "pile_look_after",

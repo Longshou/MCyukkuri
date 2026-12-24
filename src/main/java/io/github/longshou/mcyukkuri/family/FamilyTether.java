@@ -385,10 +385,13 @@ final class FamilyTether {
         }
     }
 
-    /** What it calls from too far off: the name of the parent it belongs to, whoever else it waits for by the general word. */
+    /** What it calls from too far off: the parent it stays with, or, tied to the nest, the one it waits for there; anyone else by the general word. */
     private String calls() {
-        var kin = anchorActor == null ? null : SpeciesLife.kinAddress(entity(), anchorActor);
-        return kin == null ? "caregiver" : SpeechAddress.kin(kin);
+        var e = entity();
+        var kin = anchorActor == null ? null : SpeciesLife.kinAddress(e, anchorActor);
+        if (kin != null) return SpeechAddress.kin(kin);
+        return e.family().expectsCare(e.family().mother()) ? SpeechAddress.kin(SpeechAddress.Kin.MOTHER)
+                : e.family().expectsCare(e.family().father()) ? SpeechAddress.kin(SpeechAddress.Kin.FATHER) : "caregiver";
     }
 
     /** Waiting at the spot: it looks back toward where she went now and then; past its patience, holding the spot, it calls for her. */
