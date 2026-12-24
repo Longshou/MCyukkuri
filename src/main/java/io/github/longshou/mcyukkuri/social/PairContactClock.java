@@ -22,6 +22,9 @@ final class PairContactClock {
         return now - publishedAt <= allowance;
     }
 
+    /** The start tick at which both draws, at {@code now}, stay on the frame last published; the next one follows on from it. */
+    long heldStart(long now) { return now - (ticks - 1); }
+
     void publish(long now, IntConsumer first, IntConsumer second) {
         if (now == publishedAt || complete()) return;
         first.accept(ticks);

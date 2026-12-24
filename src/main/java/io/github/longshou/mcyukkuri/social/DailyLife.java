@@ -940,7 +940,10 @@ public final class DailyLife {
             return false;
         }
         var settlement = SurfaceApproach.settleContact(entity, feet, other, current.pair != null);
-        if (settlement == SurfaceApproach.Result.WAITING && current.pair != null && current.pair.waitsForClearance()) return false;
+        if (settlement == SurfaceApproach.Result.WAITING && current.pair != null && current.pair.waitsForClearance()) {
+            current.pair.hold();
+            return false;
+        }
         if (settlement != SurfaceApproach.Result.ARRIVED) {
             greetInstead(current, "contact_stand_blocked");
             return false;

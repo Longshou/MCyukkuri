@@ -60,4 +60,13 @@ class PairContactClockTest {
         assertTrue(resumed.finished(140));
         assertEquals(3, resumed.releasedTicks(140));
     }
+
+    @Test void aWaitHoldsTheLastFrameAndTheNextOneFollowsOnFromIt() {
+        var clock = new PairContactClock(10);
+        for (long tick = 100; tick <= 104; tick++) clock.publish(tick, shown -> {}, shown -> {});
+        for (long tick = 105; tick <= 120; tick++) assertEquals(4, tick - clock.heldStart(tick));
+        long held = clock.heldStart(120);
+        clock.publish(121, frame -> assertEquals(121 - held, frame), frame -> assertEquals(121 - held, frame));
+        assertEquals(6, clock.ticks());
+    }
 }

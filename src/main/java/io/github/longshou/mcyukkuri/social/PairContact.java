@@ -54,6 +54,13 @@ public final class PairContact {
                 frame -> second.showPairContact(first, pose.opposite(), now - frame));
     }
 
+    /** While a published pair waits, both draws stay on the frame last published. */
+    void hold() {
+        long start = clock.heldStart(first.level().getGameTime());
+        first.showPairContact(second, pose, start);
+        second.showPairContact(first, pose.opposite(), start);
+    }
+
     /** Clears both poses and returns the number of frames that survived their publication tick. */
     public int release() {
         int shown = clock.releasedTicks(first.level().getGameTime());
