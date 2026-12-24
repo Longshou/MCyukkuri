@@ -37,8 +37,13 @@ public final class Gait {
         return value * value * GROUND_TRAVEL;
     }
 
-    /** The share of its step a body takes while it still turns {@code error} degrees toward where it goes: all of it facing its way, none sideways. */
-    public static double facingShare(double error) { return Math.max(0, Math.cos(Math.toRadians(error))); }
+    /**
+     * The share of its control a body walks at while it still turns {@code error} degrees toward a point {@code left} blocks off: all of it facing
+     * its way. A body that comes about keeps shuffling on, round a curve narrower than itself; only a point inside that curve is turned to first.
+     */
+    public static double facingShare(double error, double left) {
+        return Math.max(.55 * Math.min(1, left / .6), Math.cos(Math.toRadians(error)));
+    }
 
     public static double walk(double pace, double temperament) {
         return ease(pace * temperament, .12, HUMAN_WALK * .82);

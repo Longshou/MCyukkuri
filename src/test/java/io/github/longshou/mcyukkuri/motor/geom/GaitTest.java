@@ -40,21 +40,23 @@ class GaitTest {
 
     /** A walk from the origin facing {@code yaw} to a point: the widest it strays from the straight line and the ticks it takes, or -1 when it never gets there. */
     private static double[] walk(double x, double z, double yaw) {
-        double px = 0, pz = 0, vx = 0, vz = 0, spin = 0, wide = 0, length = Math.hypot(x, z);
+        double px = 0, pz = 0, vx = .05 * Math.cos(Math.toRadians(yaw + 90)), vz = .05 * Math.sin(Math.toRadians(yaw + 90)), spin = 0, wide = 0;
+        double length = Math.hypot(x, z), slowest = 1;
         for (int tick = 1; tick <= 200; tick++) {
             double left = Math.hypot(x - px, z - pz);
-            if (left < .02) return new double[]{wide, tick};
+            if (left < .02) return new double[]{wide, tick, slowest};
             double toward = Math.toDegrees(Math.atan2(z - pz, x - px)) - 90;
             yaw += spin = Effort.swing(yaw, toward, 12, spin);
-            double control = Math.min(Gait.GROUND_ATTRIBUTE, Math.sqrt(left * .2)) * Gait.facingShare(toward - yaw);
+            double control = Math.min(Gait.GROUND_ATTRIBUTE, Math.sqrt(left * .2)) * Gait.facingShare(toward - yaw, left);
             double heading = Math.toRadians(yaw + 90);
             vx = vx * .546 + .98 * control * control * Math.cos(heading);
             vz = vz * .546 + .98 * control * control * Math.sin(heading);
             px += vx;
             pz += vz;
             wide = Math.max(wide, Math.abs(px * z - pz * x) / length);
+            if (left > .6) slowest = Math.min(slowest, Math.hypot(vx, vz));
         }
-        return new double[]{wide, -1};
+        return new double[]{wide, -1, slowest};
     }
 
     @Test void aWalkerCurvesOntoItsWayAndNeverCirclesAPoint() {
@@ -62,16 +64,17 @@ class GaitTest {
             for (double far : new double[]{.05, .1, .2, .4, 1, 3}) {
                 var way = walk(0, far, off);
                 assertTrue(way[1] > 0, "never arrives at " + far + " from " + off);
-                assertTrue(way[0] < .25, "swings " + way[0] + " wide on the way to " + far + " from " + off);
+                assertTrue(way[0] < .3, "swings " + way[0] + " wide on the way to " + far + " from " + off);
+                assertTrue(way[2] > .008, "stops dead on the way to " + far + " from " + off + ": " + way[2]);
             }
     }
 
-    @Test void aStepIsAsLongAsTheBodyFacesItsWay() {
-        assertEquals(1, Gait.facingShare(0), 1e-9);
-        assertEquals(.7071, Gait.facingShare(45), 1e-4);
-        assertEquals(Gait.facingShare(-45), Gait.facingShare(405), 1e-9);
-        assertEquals(0, Gait.facingShare(90), 1e-9);
-        assertEquals(0, Gait.facingShare(180), 1e-9);
+    @Test void aStepIsAsLongAsTheBodyFacesItsWayAndOnlyANearPointIsTurnedToFirst() {
+        assertEquals(1, Gait.facingShare(0, 3), 1e-9);
+        assertEquals(.7071, Gait.facingShare(45, 3), 1e-4);
+        assertEquals(Gait.facingShare(-45, 3), Gait.facingShare(405, 3), 1e-9);
+        assertEquals(.55, Gait.facingShare(180, 3), 1e-9);
+        assertEquals(.055, Gait.facingShare(180, .06), 1e-9);
     }
 
     @org.junit.jupiter.api.Test void aFlierRisesThroughTheDownstrokeAndRepeatsEveryWingbeat() {

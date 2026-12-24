@@ -59,8 +59,9 @@ land_birth('birth_land_missed', '没帽接生，新生儿落地摔伤', '没帽�
            smoke=dict(ticks=_LAND_BIRTH_SMOKE['ticks'],
                       expect=[r'birth landed [^\n]*outcome=GROUND\b', r'birth impact injury '],
                       forbid=[r'birth landed [^\n]*outcome=(?:HAT|WATER)\b', r'\[body\][^\n]* invariant\b']))
-def _passer_by(enter, points, walk_at):
-    """A person who stands in the way at the first point, and from ``walk_at`` on walks past the others at a player's walking pace."""
+def _passer_by(enter, points, walk_at, leave):
+    """A person who stands in the way at the first point, from ``walk_at`` on walks past the others at a player's walking pace, and stands at the
+    last until ``leave``."""
     at = lambda x, z: f'execute positioned ~{x:.2f} ~ ~{z:.2f} run yukkuri scenario tool_operator'
     commands, tick = [(enter, f'{at(*points[0])} enter')], walk_at
     for (x0, z0), (x1, z1) in zip(points, points[1:]):
@@ -68,7 +69,7 @@ def _passer_by(enter, points, walk_at):
         for step in range(1, steps + 1):
             tick += 2
             commands.append((tick, f'{at(x0 + (x1 - x0) * step / steps, z0 + (z1 - z0) * step / steps)} move'))
-    return commands
+    return commands + [(leave, 'yukkuri scenario tool_operator leave')]
 
 
 def _birth_family_ring(sid, far):
@@ -164,7 +165,7 @@ def _birth_family_ring(sid, far):
                ('读冷淡的孩子', f'yukkuri status {sel("cold")} raw'), ('读所有赤油', f'yukkuri status {NEWBORNS} raw')],
         smoke=dict(ticks=3600, verify=verify,
             # Somebody stands on the lost child's way to its mother and later walks along the shed's open side.
-            commands=_passer_by(40, [(-3, .2), (-3, 5), (3, 6), (-3, 5), (-3, 0)], 1500) if far else [],
+            commands=_passer_by(40, [(-3, .2), (-3, 5), (3, 6), (-3, 5), (-3, 0)], 1500, 3580) if far else [],
             expect=[rf'\[family\][^\n]*uuid={_uuid_text(key, "warm")} [^\n]*birth attendance begun ',
                     rf'\[family\][^\n]*uuid={_uuid_text(key, "warm")} [^\n]*birth attendance in place ',
                     rf'\[family\][^\n]*uuid={_uuid_text(key, "warm")} [^\n]*birth attendance greets newborn=',

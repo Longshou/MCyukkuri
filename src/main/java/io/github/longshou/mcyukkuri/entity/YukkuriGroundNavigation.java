@@ -1343,14 +1343,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (passage.last != null)
             passage.maxStep = Math.max(passage.maxStep, passage.last.subtract(body.position()).multiply(1, 0, 1).length());
         passage.last = body.position();
-        float yaw = SurfaceApproach.yaw(body.position(), stand);
         body.getLookControl().setLookAt(stand.x, body.getEyeY(), stand.z);
-        // The body turns to its stand first (never walking backwards), then walks there at its ordinary pace.
-        if (Math.abs(Mth.wrapDegrees(yaw - body.yBodyRot)) > Encounter.TURN_FIRST) {
-            Motor.waitOnFoot(body);
-            Motor.swing(body, yaw);
-            return true;
-        }
         Motor.step(body, stand, 1);
         if (!passage.stepped) {
             passage.stepped = true;

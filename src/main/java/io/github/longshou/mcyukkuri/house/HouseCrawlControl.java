@@ -33,7 +33,7 @@ public final class HouseCrawlControl extends MoveControl {
         }
         boolean wanted = hasWanted();
         boolean moving = operation == Operation.MOVE_TO;
-        double footTop = Double.NaN, toward = Double.NaN;
+        double footTop = Double.NaN, toward = Double.NaN, left = 0;
         boolean blockedByHigherTarget = false;
         if (moving) {
             BlockPos foot = entity.blockPosition();
@@ -42,6 +42,7 @@ public final class HouseCrawlControl extends MoveControl {
             double dx = wantedX - entity.getX(), dz = wantedZ - entity.getZ();
             blockedByHigherTarget = wantedY - entity.getY() > entity.maxUpStep()
                     && dx * dx + dz * dz < Math.max(1.0F, entity.getBbWidth());
+            left = Math.sqrt(dx * dx + dz * dz);
             if (speedModifier > 0 && dx * dx + dz * dz > MIN_SPEED_SQR) toward = Mth.atan2(dz, dx) * Mth.RAD_TO_DEG - 90;
         }
         double requested = speedModifier;
@@ -55,16 +56,16 @@ public final class HouseCrawlControl extends MoveControl {
         if (!Double.isNaN(toward)) {
             Motor.stepped(entity);
             // A body goes where it faces: it steps out as far as it already faces its way and turns meanwhile, so a turn is a curve and not
-            // a stop, and a point beside or behind it is turned to, never circled.
+            // a stop, and no point is circled.
             if (entity.onGround() && !entity.isInWaterOrBubble()) {
-                facing = Gait.facingShare(toward - entity.getYRot());
+                facing = Gait.facingShare(toward - entity.getYRot(), left);
                 entity.setSpeed((float) (entity.getSpeed() * facing));
             }
         }
         // Low rims (nests) are crossed by ordinary step-up collision; vanilla would jump on every tick inside them.
         // A direct Motor.step (requested == 0) drives horizontal motion itself and must not trigger vanilla's tall-shape jump (e.g. a waterer jar).
         // Nor does a body leap before it faces its leap.
-        if (moving && operation == Operation.JUMPING && (facing < .5 || !blockedByHigherTarget
+        if (moving && operation == Operation.JUMPING && (facing < .6 || !blockedByHigherTarget
                 && (requested == 0 || (!Double.isNaN(footTop) && footTop - entity.getY() > 0 && footTop - entity.getY() <= entity.maxUpStep())))) {
             operation = Operation.WAIT;
             if (entity.getJumpControl() instanceof YukkuriJumpControl jump) jump.cancel();

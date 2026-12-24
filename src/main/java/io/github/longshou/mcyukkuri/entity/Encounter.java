@@ -38,8 +38,7 @@ public final class Encounter {
     static final double TRIGGER_GAP = 3.5, REACH = YieldRule.REACH, STATION = YieldRule.STATION;
     /** A detour shorter than this is a shift aside (a veer while walking on), not a yield. */
     private static final double MINOR = 1.2;
-    /** A yielder stands and turns until the way to its next waypoint is within this many degrees of its facing, then walks on while it finishes the turn (never off backwards). */
-    static final double TURN_FIRST = 55;
+
     /** Keeper stops at this gap to a yielder still on its line and goes on once it is off the line or past RELEASE (a band in distance, one stop). */
     static final double HOLD = .6, RELEASE = 2;
     /** Failure bounds (ticks): a yielder that does not move, a keeper that stopped walking or does not move; ticks a body keeps a spoken line to itself. */
@@ -699,16 +698,8 @@ public final class Encounter {
         // A leg is done when the body is on its end or has carried past it (a step's momentum): turning back for a few centimetres would be a backward walk.
         Vec3 left = target.subtract(me.position()).multiply(1, 0, 1);
         if (left.length() < ARRIVED || left.dot(target.subtract(legFrom).multiply(1, 0, 1)) <= 0) { leg++; legFrom = null; return true; }
-        float error = Mth.wrapDegrees(SurfaceApproach.yaw(me.position(), target) - me.yBodyRot);
         me.getLookControl().setLookAt(target.x, me.getEyeY(), target.z);
-        // Never a step more than TURN_FIRST off the facing (a veer is at most 45 degrees by construction): the body turns first, then walks.
-        if (Math.abs(error) > TURN_FIRST) {
-            still = true;
-            SurfaceApproach.haltInput(me);
-            Motor.swing(me, SurfaceApproach.yaw(me.position(), target));
-            samplePos = null;
-            return true;
-        }
+
         still = false;
         if (samplePos == null) { samplePos = me.position(); sampleTick = now; }
         else if (now - sampleTick >= STUCK) {
