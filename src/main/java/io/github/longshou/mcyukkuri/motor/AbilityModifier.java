@@ -17,11 +17,14 @@ public final class AbilityModifier {
     public static final String SWIM = "swim";
     /** The capability keys a species modifier may carry next to the coefficient factors. */
     public static final Set<String> FLAGS = Set.of(HAT_BOAT, FLIGHT, SWIM);
+    /** The one entry of every congenitally deficient body, whatever its form. */
+    private static final String DEFICIENT = "deficient";
     private static final String[] KIND_KEYS = Arrays.stream(Kind.values())
             .map(kind -> kind.name().toLowerCase(Locale.ROOT)).toArray(String[]::new);
 
     /** The data-file key of this body's species, e.g. {@code aquatic_marisa}. */
     public static String speciesKey(YukkuriEntity body) {
+        if (body.subspecies().deficient()) return DEFICIENT;
         Kind kind = body.subspecies().kind().behaviorKind();
         return kind == Kind.NORMAL ? body.getVariant().assetId() : KIND_KEYS[kind.ordinal()];
     }

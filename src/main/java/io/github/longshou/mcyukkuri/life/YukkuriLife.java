@@ -303,8 +303,7 @@ public final class YukkuriLife {
     }
     public HotFloorEscape hotFloor() { return hotFloor; }
     SurfaceApproach approach() { return approach; }
-    /** Project design: equal food units, smaller daily needs for smaller life stages. */
-    public float nutritionDemand() { return switch(entity.family().stage()) { case BABY -> .06f; case JUVENILE -> entity.family().subadult() ? .5f : .18f; case ADULT -> 1f; }; }
+    public float nutritionDemand() { return HungerDrive.demand(entity.family().stage(), entity.family().subadult(), entity.subspecies().deficient()); }
     // ==== rest and wake ====
     public int sleepDuration() { return 200 + 4 * personality.boldness(); }
     public String fatigueDetail() { return "ready="+napReady+" gap="+napCooldown+" ticks="+fatigueTicks+" duration="+fatigueLength+" full="+fullFatigueSleep+" starvation="+starvingTicks; }
@@ -1184,7 +1183,7 @@ public final class YukkuriLife {
         emotionTick();
         if (++metabolismTicks >= Math.max(20, YukkuriConfig.HUNGER_INTERVAL.get() * entity.profile().hungerIntervalMultiplier())) {
             float before = nutrition;
-            metabolismTicks = 0; nutrition = Math.max(0, nutrition - (isSleeping() ? 1 : 2) * nutritionDemand());
+            metabolismTicks = 0; nutrition = Math.max(0, nutrition - HungerDrive.burn(isSleeping(), nutritionDemand()));
             nutritionBoundary(before, "metabolism");
         }
         // An actively growing stem draws from the body itself whenever nutrition runs out.

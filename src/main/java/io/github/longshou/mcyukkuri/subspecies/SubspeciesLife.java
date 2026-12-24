@@ -71,8 +71,9 @@ public final class SubspeciesLife {
     public boolean boatExperienced() { return boatExperienced; }
     public boolean deibu() { return entity.level().isClientSide ? (entity.subspeciesFlags()&DEIBU_FLAG)!=0 : deibu; }
     public float formScale() { return deibu()?1.5f:1; }
-    /** Deficient forms are infertile; Wasa has NORMAL congenital form and remains fertile. */
-    public boolean canReproduce() { return congenital() == Congenital.NORMAL; }
+    /** Any of the three congenital forms: infertile, and one weak body for all three (HungerDrive#demand, and the {@code deficient}
+     *  entry of {@code body/ability.json}). Wasa has NORMAL congenital form and is a sound, fertile body. */
+    public boolean deficient() { return congenital() != Congenital.NORMAL; }
     public int deibuExposure() { return deibuExposure; }
     public boolean deibuPending() { return deibuPending; }
     /** Compact readout of the locked adult outcome and any delayed body expansion. */
@@ -116,10 +117,11 @@ public final class SubspeciesLife {
     public void refreshStage() { if(!entity.level().isClientSide)sync(); }
     public void onNaturalSpawn(MobSpawnType reason) {
         if (initialized || reason != MobSpawnType.NATURAL && reason != MobSpawnType.CHUNK_GENERATION) return;
-        roll(null, null);
+        // A naturally spawned body is a grown one, and a deficient body does not grow up unseen: no congenital form here.
+        initializeBirth(birthFlags(entity.getUUID(), entity.getVariant(), null, null) & 15);
         // Marisa that appear by open water are often the aquatic kind [original rate]; where she joins the world (her hat afloat)
         // is the add-on's natural-spawn hook (entity.DomainHooks). Not during chunk generation: no reads into neighbour chunks then.
-        if (reason == MobSpawnType.NATURAL && kind == Kind.NORMAL && congenital == Congenital.NORMAL && entity.getVariant() == YukkuriVariant.MARISA
+        if (reason == MobSpawnType.NATURAL && kind == Kind.NORMAL && entity.getVariant() == YukkuriVariant.MARISA
                 && nearOpenWater()
                 && new Random(entity.getUUID().getMostSignificantBits() ^ 0x41515541L).nextInt(4) == 0)
             set(Kind.AQUATIC_MARISA, Congenital.NORMAL);

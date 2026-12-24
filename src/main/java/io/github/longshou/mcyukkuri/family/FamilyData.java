@@ -735,9 +735,6 @@ public final class FamilyData extends SavedData {
     YukkuriEntity birth(Brood brood,int index,ServerLevel level,Vec3 position,PlacedHatEntity hat,BirthLaunch.Nominal nominal,boolean aimedCatch){
         if(brood.cancelled||index<0||index>=brood.children.size())return null;
         var mother=brood.detachedHolder==null&&brood.kind!=BirthKind.EGG&&level.getEntity(brood.mother) instanceof YukkuriEntity m?m:null;
-        if(mother!=null&&!mother.subspecies().canReproduce()) {
-            cancel(brood,mother,"mother_cannot_reproduce");return null;
-        }
         Child child=brood.children.get(index);if(child.born||child.eggLost)return null;
         int elapsed=brood.kind==BirthKind.EGG&&child.eggManaged?child.eggElapsed:brood.elapsed;
         if(elapsed<brood.duration+(brood.kind==BirthKind.STEM?index*8:brood.kind==BirthKind.LIVE?LiveBirthGeometry.birthTick(index):0))return null;

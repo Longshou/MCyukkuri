@@ -30,6 +30,9 @@
     },
     "flandre": {
       "flight": 1
+    },
+    "deficient": {
+      "energy_ref": 1.5
     }
   }
 }

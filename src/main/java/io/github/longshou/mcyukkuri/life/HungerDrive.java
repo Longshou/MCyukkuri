@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.social.Temperament;
 import java.util.HashMap;
 import java.util.UUID;
@@ -11,6 +12,18 @@ import java.util.UUID;
  */
 public final class HungerDrive {
     private HungerDrive() {}
+
+    /**
+     * What a body needs of food against a sound grown one (project design): equal food units, smaller daily needs for smaller life stages.
+     * A deficient body keeps so little of what it eats that it has none of that: at every age it needs half as much again as a sound grown one.
+     */
+    static float demand(FamilyLife.Stage stage, boolean subadult, boolean deficient) {
+        if (deficient) return 1.5f;
+        return switch (stage) { case BABY -> .06f; case JUVENILE -> subadult ? .5f : .18f; case ADULT -> 1; };
+    }
+
+    /** The nutrition one metabolic cycle takes: twice as much awake as asleep. */
+    static float burn(boolean asleep, float demand) { return (asleep ? 1 : 2) * demand; }
 
     /** Below this nutrition the plan forages, begs and scavenges (the same line as {@code hasUrgentNeed}). */
     public static final float URGENT = 30;

@@ -884,7 +884,7 @@ public final class FamilyLife {
     private static boolean pregnant(FamilyData.Brood brood) {
         return brood!=null&&!brood.cancelled&&!brood.complete()&&brood.kind!=FamilyData.BirthKind.EGG;
     }
-    public boolean sterile(){return sterile||!entity.subspecies().canReproduce();}
+    public boolean sterile(){return sterile||entity.subspecies().deficient();}
     public int stimulation(){return stimulation;}
     public boolean stimulate(){
         if(!adult()||sterile()||!entity.status().identity().canConceive())return false;
@@ -910,12 +910,6 @@ public final class FamilyLife {
         var finished=brood();
         if(finished!=null&&!finished.cancelled&&finished.kind==FamilyData.BirthKind.STEM&&finished.complete())finishStem(finished);
         else if(finished!=null&&!finished.cancelled&&finished.kind==FamilyData.BirthKind.LIVE&&finished.complete())delivered(finished);
-        if(!entity.subspecies().canReproduce()) {
-            // Retire an invalid maternal gestation while retaining born children and ancestry records.
-            var pending=brood();
-            if(pending!=null&&!pending.cancelled&&!pending.complete())FamilyData.get(level()).cancel(pending,entity,"mother_cannot_reproduce");
-            gestation=null;stimulation=sexDrive=0;
-        }
         if(entity.inert()) {
             // Physics still lands a NoAI body and its own travel judges the contact; confirm it without advancing growth or a birth.
             if(birthId!=null)FamilyData.get(level()).landed(entity);
