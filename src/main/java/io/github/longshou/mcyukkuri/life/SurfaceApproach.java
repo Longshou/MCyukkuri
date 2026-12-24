@@ -578,11 +578,12 @@ public final class SurfaceApproach {
         if (actor.distanceToSqr(stand) <= 12 * 12) return stand;
         var bed = NestDoorway.at(actor, stand);
         var door = bed == null ? null : NestDoorway.stand(actor, bed, stand);
-        var goal = BlockPos.containing(door == null ? stand : door);
-        var path = actor.life().dryTravelPath(Set.of(goal));
+        var goal = BlockPos.containing(stand);
+        // No route goes through the cell of a small nest's doorway: the way ends where the step to the doorway is taken from.
+        var path = actor.life().dryTravelPath(door == null ? Set.of(goal) : lastNodes(actor, door, null, false));
         // A raised fixture (toilet, waterer) is not pathfindable as a ground node; route the long leg to its dry neighbours,
         // and let the final short leg step onto the fixture itself.
-        if (path == null && !actor.level().getBlockState(goal).isPathfindable(PathComputationType.LAND)) {
+        if (path == null && door == null && !actor.level().getBlockState(goal).isPathfindable(PathComputationType.LAND)) {
             var near = new HashSet<BlockPos>();
             for (var dir : Direction.Plane.HORIZONTAL) {
                 var side = goal.relative(dir);
@@ -1100,6 +1101,21 @@ public final class SurfaceApproach {
     }
 
     // ==== planning ====
+    /** The cells a route to this exact stand ends in: a containing block is not one. Only node centres with a clear, supported final segment. */
+    private static Set<BlockPos> lastNodes(YukkuriEntity actor,Vec3 destination,AABB body,boolean landing){
+        double offset=Mth.floor(actor.getBbWidth()+1)*.5;
+        int x=Mth.floor(destination.x-offset+.5),z=Mth.floor(destination.z-offset+.5);
+        var targets=new LinkedHashSet<BlockPos>();
+        for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){
+            var at=floor(actor,new Vec3(x+dx+offset,destination.y,z+dz+offset));
+            // The body may stop up to ARRIVAL short of this node: its remaining step must still fit inside the clear-step reach.
+            if(at!=null&&at.distanceTo(destination)<=reach(actor)-ARRIVAL&&clearOf(actor,at,destination,body)
+                    &&clearLastStep(actor,at,destination)&&(landing||!controller(actor).failedNode(actor,destination,at,body)))
+                targets.add(new BlockPos(x+dx,Mth.floor(at.y+.5),z+dz));
+        }
+        return targets;
+    }
+
     /** {@code straight}: a direct last step (or the way round the first footprint on it) may serve instead of a route. */
     private static Route plan(YukkuriEntity actor,Vec3 destination,AABB body,boolean straight){
         return plan(actor,destination,body,straight,null);
@@ -1110,17 +1126,7 @@ public final class SurfaceApproach {
         if(landing!=null&&straight&&clearLastStep(actor,landing,destination))return new Route(null,landing.distanceTo(destination));
         if(landing==null&&straight&&clearOf(actor,actor.position(),destination,body)&&(arrived(actor,destination)||clearLastStep(actor,destination)&&walkable(actor,destination)))
             return new Route(null,actor.position().distanceTo(destination));
-        // A containing block is not an exact stand. Offer only node centres with a clear, supported final segment.
-        double offset=Mth.floor(actor.getBbWidth()+1)*.5;
-        int x=Mth.floor(destination.x-offset+.5),z=Mth.floor(destination.z-offset+.5);
-        var targets=new LinkedHashSet<BlockPos>();
-        for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){
-            var at=floor(actor,new Vec3(x+dx+offset,destination.y,z+dz+offset));
-            // The body may stop up to ARRIVAL short of this node: its remaining step must still fit inside the clear-step reach.
-            if(at!=null&&at.distanceTo(destination)<=reach(actor)-ARRIVAL&&clearOf(actor,at,destination,body)
-                    &&clearLastStep(actor,at,destination)&&(landing!=null||!controller(actor).failedNode(actor,destination,at,body)))
-                targets.add(new BlockPos(x+dx,Mth.floor(at.y+.5),z+dz));
-        }
+        var targets=lastNodes(actor,destination,body,landing!=null);
         if(targets.isEmpty())return null;
         var navigation=actor.getNavigation();
         Path path;
