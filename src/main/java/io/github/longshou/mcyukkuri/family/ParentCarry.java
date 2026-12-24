@@ -2382,6 +2382,8 @@ public final class ParentCarry {
         GameplayLog.event(carrier, "family", "carry pickup hold={} purpose={} child={} childStage={} seat={} nutrition={} volume={}/{} aboard={}",
                 hold(carrier, child).key(), purpose, child.getUUID(), child.family().stage(), child.position(), child.life().nutrition(),
                 String.format(Locale.ROOT, "%.3f", volume(child)), String.format(Locale.ROOT, "%.3f", volume(carrier)), carrier.getPassengers().size());
+        // The child in its seat ends the carrier's own search or wait for it, so that beat does not hold back the lift.
+        if (carrier.reactingTo("wait_family")) carrier.cancelReaction();
         var hold = hold(carrier, child);
         boolean strained = load(carrier, child, hold, true) >= STRAIN_LOAD;
         // Only an ordinary lift is glad: a flight with the young is no time for "so happy", and effort is not a refusal.
