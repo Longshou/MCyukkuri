@@ -15,7 +15,7 @@
     "buckets": {
       "art/source/placement-fit/swatches/": "ac0a882a3bd1c547ea959efa266c571882647933fa1c23194c101f1b621929ab",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "b18a82769f2b956ec5fad3a121b5144e2a7d3709c7b091da370e0766c8c27bb1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b4986447a337b1fd95f23e0c4294365729c4673ff70da82b7f163ae330baa64e",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "1b4bd922df150a25e778691b4e3c61b17d7eacdf6d01b9e91d165bb60e2e5880",
       "standards/yukkuri-library/drafts/remains/": "bd69364bc3580b8745c55b4a3da64e69589e9a4c4bbadc3cba88c65c58a8f8d4",
       "standards/yukkuri-library/expressions/presets/": "b45080e2b9fc6ed3e15b7e11817a7e79338e3e1760720b1c42ae8626e2022302"
     }
@@ -209,7 +209,7 @@
       "art/source/placement-fit/swatches/": "ac0a882a3bd1c547ea959efa266c571882647933fa1c23194c101f1b621929ab",
       "src/main/resources/assets/mcyukkuri/textures/": "4abd9a283d17b9194156c2366b2bdf1dcc35b4ccbf2fbd36b1e393db0872b3fd",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "722528e7cb1b6b060992047c286b1b1ec01968fd80da64240c846602831f39ff",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b4986447a337b1fd95f23e0c4294365729c4673ff70da82b7f163ae330baa64e",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "1b4bd922df150a25e778691b4e3c61b17d7eacdf6d01b9e91d165bb60e2e5880",
       "standards/yukkuri-library/": "83292a53b29775ec5319a5cfaa4ec5b99d535caa67df9b03ae1ad91dd7dc8e25",
       "standards/yukkuri-library/assembled/alice/textures/": "32190a2d5d3fe9b3cf17d3f82ee539c7cc9cb587aef60a1c116a01e7b2f3574d",
       "standards/yukkuri-library/assembled/chen/textures/": "98beebadbb006bcfdc8e5a9f123540bdcaa1435fa5027c3659b56665951130d8",
@@ -233,7 +233,7 @@
   "listed": {},
   "producers": {
     "alice-appearance": "f6c05ff60eec49cd",
-    "placement-fit": "fdaae92edf46cd4e",
+    "placement-fit": "15d266c540742a9d",
     "predator-assets": "d82f1cfa93a1639c",
     "rare-forms": "142995d86561125a",
     "subspecies": "18ab2ed7bee775eb"

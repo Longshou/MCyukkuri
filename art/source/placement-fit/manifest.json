@@ -4,7 +4,7 @@
   "recipe": "standards/yukkuri-library/presentation/placement-fit/recipe.json",
   "recipe_sha256": "435e9c1f20384fb58e1062a09bdb71b2d1280fd5636f412ad60fee5aaf99b2d7",
   "author": "standards/yukkuri-library/presentation/placement-fit/author.cjs",
-  "author_sha256": "fd45ae79844f5b3033206e096eac00c2e0ad1e299f71acde07553e5f1fb55981",
+  "author_sha256": "ab9ce1e6ac43ca4cb574208ee1e83ea9cb58cf81694f6419026cecb234bb598a",
   "styles": "standards/yukkuri-library/presentation/placement-fit/styles",
   "exporter": "scripts/export_placement_fit.cjs",
   "exporter_sha256": "25f591f977110745ce7aa95826582357e44b2b342430e2839cf61d990d435cab",
@@ -5765,5 +5765,5 @@
       ]
     }
   },
-  "runtime_sha256": "8183d9a9f0619e4916e571be314a2b7c20dc738b9a23af64027490880b04aad5"
+  "runtime_sha256": "1a0bfd532a675b5f8e7a688938d19f4914b147b08c0fa90a5ba3689a8b309c0a"
 }

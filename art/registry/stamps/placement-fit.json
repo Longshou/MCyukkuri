@@ -5,12 +5,12 @@
   "args": [],
   "code": {
     "scripts/export_placement_fit.cjs": "15d31b3d23210c577927e8c1bc7084b7a8fa6cd7",
-    "standards/yukkuri-library/presentation/placement-fit/author.cjs": "742f9cded575339a93c90df414f901ff81e777a4"
+    "standards/yukkuri-library/presentation/placement-fit/author.cjs": "e8fd483c5c35a2ef23c45c1f8c5733b9a6b801c9"
   },
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "cd0ab3906d12e2a8ae2a654b35583c96e25d8b22",
-      "standards/yukkuri-library/presentation/placement-fit/README.md": "42946c805807bff10f797767dbba159eae4b9006",
+      "standards/yukkuri-library/presentation/placement-fit/README.md": "dc498c5f2c4d5cbe85db848ac585fdbe85f21143",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "42a7f7503c681828514b004a46d94edafa068745",
       "standards/yukkuri-library/presentation/placement-fit/styles/alice.py": "6404b6717e4d72e05adfb4979b528ce46b675822",
       "standards/yukkuri-library/presentation/placement-fit/styles/build.py": "4cd2e136618402d93cb5a42ed360156b47aaf112",
@@ -73,7 +73,7 @@
       "src/main/resources/assets/mcyukkuri/textures/": "85056adb4408116c3d9d13db5b3e5e65b7345af912978f2f56193e4247f65c0b",
       "standards/yukkuri-library/expressions/": "1f5e280a4db0edd8f86992ca1c68886b15a78efe0bbe6e88933cf06d1a2f2f50",
       "standards/yukkuri-library/presentation/": "3b82a819a82cd082b4804a1c98256b93bce7c3acf1d7a094c30d0c60d3b974c0",
-      "standards/yukkuri-library/presentation/placement-fit/": "3af622f5ae31f460f63f3b231352601647b9cabe64e87381f2ba55ae6bc26e58",
+      "standards/yukkuri-library/presentation/placement-fit/": "367026a8c0c61432731e3d038dd0287f8e32b1a357f2a8ab5d0321a3a4a77bf2",
       "standards/yukkuri-library/presentation/placement-fit/styles/": "79c96e112a447c5499e763ae625f0a05433e42d73bddf9af8c2df0aa35536250",
       "standards/yukkuri-library/subspecies/rare-forms/": "54e51ef6c5373738f9aae70a0415965b612c37907cf0f3d0f0433780119fa635",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "ada0dd2c911a0b2f80e4d346de3e5c3bfa802edef1cf6212d7ceeb0d6d709c46",
@@ -117,8 +117,8 @@
   "ledger": {
     "path": "art/source/placement-fit/manifest.json",
     "kind": "placement_fit",
-    "blob": "06b7cfa0a2c37e7b2aab8dd0bb74b0179b8cb29d",
+    "blob": "713a2657db78e6b3e0047dadc49379982e07fd2f",
     "inputs_digest": "677550f5d5eeeb4a8d76fde8c2467359e95cad50d52ca360e4ebb61d28545872",
-    "outputs_digest": "2fbad81542eece26a5e8c2ba5f7d697eb852341873cf4aa73c0cad026ec16bce"
+    "outputs_digest": "19d1685b0c61577a597f412ee0df30166f198543aa6cfa0d5daeb3f83db975c8"
   }
 }
