@@ -99,7 +99,7 @@ def write_json(path, value):
 
 
 def page(title, body):
-    return (f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>{E(title)}</title>'
+    return (f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title>'
             f'<style>{STYLE}</style><body><a href="../index.html">预览总入口</a><h1>{E(title)}</h1>{body}</body></html>')
 
 
@@ -161,7 +161,7 @@ def verdict_item_block(topic, items, first):
 
 
 def review_page(title, body, generator):
-    return (f'<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
+    return (f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<meta name="generator" content="{E(generator, quote=True)}">'
             f'<title>{E(title)}</title><link rel="stylesheet" href="/preview/review/verdicts.css">'
             f'<style>{REVIEW_STYLE}</style>'
