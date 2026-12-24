@@ -19,7 +19,7 @@
       "art/source/placement-fit/swatches/marisa_bean.png": "90774e993c32b102aad52ac224d683bf8bfff492",
       "art/source/placement-fit/swatches/marisa_face.png": "e65e79bb4cfb34d1f83c67024ace37b262e8dc4e",
       "art/source/placement-fit/swatches/marisa_kotatsu.png": "b2b6b33b001fe86b6d8ef36cc2e378967c1e8fe2",
-      "art/source/placement-fit/swatches/marisa_sparse.png": "d8c28627ae6a3aebe9fc1492e890853dc4787801",
+      "art/source/placement-fit/swatches/marisa_sparse.png": "946a148289da6ec5216e47194c538c3d84caba23",
       "art/source/placement-fit/swatches/marisa_tsumuri.png": "91cbd22ce57975ad61e7d515b38db655285fcb0a",
       "art/source/placement-fit/swatches/myon.png": "3415bc2fc37d6f56f08eb060d35ee45e2916c2a0",
       "art/source/placement-fit/swatches/myon_redeye.png": "3415bc2fc37d6f56f08eb060d35ee45e2916c2a0",
@@ -28,7 +28,7 @@
       "art/source/placement-fit/swatches/reimu_bean.png": "d0835d947e7e384819fc0253825a4ca60487059c",
       "art/source/placement-fit/swatches/reimu_deibu.png": "cc3dc1cc9d098d947db65d71858bd6c8f92ec9ff",
       "art/source/placement-fit/swatches/reimu_face.png": "942b080d852403adff734cbbf6761b799263258c",
-      "art/source/placement-fit/swatches/reimu_sparse.png": "3b83b139d8a23b34dfad4090481e70c437e3c048",
+      "art/source/placement-fit/swatches/reimu_sparse.png": "176ca8ea242989e3869f14b0e3c7f2fd92c0a403",
       "art/source/placement-fit/swatches/reimu_wasa.png": "e2d8d7cd46caa5652ff592952d88268ccd938801",
       "art/source/placement-fit/swatches/reimu_wasa_deibu.png": "e2d8d7cd46caa5652ff592952d88268ccd938801",
       "standards/yukkuri-library/drafts/rapem-alice/README.md": "d6fe1073ab670ce49369999472195abb9dfdf76c",
@@ -140,6 +140,6 @@
   },
   "listed": {},
   "producers": {
-    "placement-fit": "15d266c540742a9d"
+    "placement-fit": "7ea7885b37a829a1"
   }
 }

@@ -10,7 +10,7 @@
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "cd0ab3906d12e2a8ae2a654b35583c96e25d8b22",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "70044e1cacfc35acb03d8c571f1cff31669e2080",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
@@ -41,16 +41,12 @@
     "files": {}
   },
   "read_patterns": [
-    "src/main/resources/assets/mcyukkuri/textures/effects/leak_puddle.png",
-    "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/leak_wet.png",
     "src/main/resources/assets/mcyukkuri/yukkuri/"
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/textures/effects/leak_puddle.png": "c1d48c333ff6df08f3c725f1c713a76c5ce9c3cc",
-      "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/leak_wet.png": "571fb3bdf458a7f3f9fd421eb4fc33fc999108e9",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "cd0ab3906d12e2a8ae2a654b35583c96e25d8b22",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "70044e1cacfc35acb03d8c571f1cff31669e2080",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
@@ -81,8 +77,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/expressions/derived/manifest.json",
     "kind": "derived_faces",
-    "blob": "29d19df9110cb406f0d26cfe279315bb54e1b515",
+    "blob": "8f38e803348189bf0c2b1fc1ab97a7d0bfa0ca05",
     "inputs_digest": "d1679891d9a0bedc6ef54b3bc12c48489c2b581b283e23309606d2a83fe5f110",
-    "outputs_digest": "13e1bd6e449c1159185b0fcbdaf42cc1566d739b30a50af30398ab36601bc94e"
+    "outputs_digest": "45e9b509166287d66db113f8bfa9fcdd3c6d90d54a4a9cd05d3c8391b274a8ac"
   }
 }

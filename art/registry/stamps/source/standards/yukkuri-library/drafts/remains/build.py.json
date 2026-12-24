@@ -13,9 +13,9 @@
   },
   "inputs": {
     "buckets": {
-      "art/source/placement-fit/swatches/": "ac0a882a3bd1c547ea959efa266c571882647933fa1c23194c101f1b621929ab",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "b18a82769f2b956ec5fad3a121b5144e2a7d3709c7b091da370e0766c8c27bb1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "1b4bd922df150a25e778691b4e3c61b17d7eacdf6d01b9e91d165bb60e2e5880",
+      "art/source/placement-fit/swatches/": "69f3c1a57fa48269684048e95208b420b1a9db48cd073f50df32752af56034ad",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "c431f66ab93067285f806fd749169e263f9bfd433663109494a2ad61384b4d0a",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "a583b53af37b2daf79e9e67340ba3e10c1f24429205200a8f0ce6d22682b8a15",
       "standards/yukkuri-library/drafts/remains/": "bd69364bc3580b8745c55b4a3da64e69589e9a4c4bbadc3cba88c65c58a8f8d4",
       "standards/yukkuri-library/expressions/presets/": "b45080e2b9fc6ed3e15b7e11817a7e79338e3e1760720b1c42ae8626e2022302"
     }
@@ -206,10 +206,10 @@
   ],
   "reads": {
     "buckets": {
-      "art/source/placement-fit/swatches/": "ac0a882a3bd1c547ea959efa266c571882647933fa1c23194c101f1b621929ab",
+      "art/source/placement-fit/swatches/": "69f3c1a57fa48269684048e95208b420b1a9db48cd073f50df32752af56034ad",
       "src/main/resources/assets/mcyukkuri/textures/": "4abd9a283d17b9194156c2366b2bdf1dcc35b4ccbf2fbd36b1e393db0872b3fd",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "722528e7cb1b6b060992047c286b1b1ec01968fd80da64240c846602831f39ff",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "1b4bd922df150a25e778691b4e3c61b17d7eacdf6d01b9e91d165bb60e2e5880",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "a583b53af37b2daf79e9e67340ba3e10c1f24429205200a8f0ce6d22682b8a15",
       "standards/yukkuri-library/": "83292a53b29775ec5319a5cfaa4ec5b99d535caa67df9b03ae1ad91dd7dc8e25",
       "standards/yukkuri-library/assembled/alice/textures/": "32190a2d5d3fe9b3cf17d3f82ee539c7cc9cb587aef60a1c116a01e7b2f3574d",
       "standards/yukkuri-library/assembled/chen/textures/": "98beebadbb006bcfdc8e5a9f123540bdcaa1435fa5027c3659b56665951130d8",
@@ -233,9 +233,9 @@
   "listed": {},
   "producers": {
     "alice-appearance": "f6c05ff60eec49cd",
-    "placement-fit": "15d266c540742a9d",
+    "placement-fit": "7ea7885b37a829a1",
     "predator-assets": "d82f1cfa93a1639c",
     "rare-forms": "142995d86561125a",
-    "subspecies": "18ab2ed7bee775eb"
+    "subspecies": "cdaff9bdaccd3fa7"
   }
 }

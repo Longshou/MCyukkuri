@@ -12,7 +12,7 @@
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "318bc89d5dddd532a3e3e37abc2401a114b084ed",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "cd0ab3906d12e2a8ae2a654b35583c96e25d8b22",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "70044e1cacfc35acb03d8c571f1cff31669e2080",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "59f69fbda9d7478c60d5d799bdf508d041433270",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "67a41ff02577c002171e29464cc75bde341f8e07",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "e5ddcb275516f2099cb7728943fab896de33872f",
@@ -42,7 +42,7 @@
       "standards/yukkuri-library/interactions/marisa-hat-vessel/README.md": "313c886c8d8f273568845064b55901dec1ce99f7",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/check_cabin.py": "2f17991ea978759458c4a7364dd7b518a468f727",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json": "f78eba9d1de94d188e9171bc45fb18b6b4043dac",
-      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "42a7f7503c681828514b004a46d94edafa068745"
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "2aef18513194ea2bd8c513329625173528a3a6be"
     }
   },
   "outputs": {
@@ -67,7 +67,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_vessel.json": null,
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json": "8abad30b23b1c12a916809c050311fea4762fcdc",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json": "f78eba9d1de94d188e9171bc45fb18b6b4043dac",
-      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "42a7f7503c681828514b004a46d94edafa068745"
+      "standards/yukkuri-library/presentation/placement-fit/recipe.json": "2aef18513194ea2bd8c513329625173528a3a6be"
     }
   },
   "listed": {

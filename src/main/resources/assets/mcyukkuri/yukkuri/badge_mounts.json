@@ -823,7 +823,7 @@
       "diameter": 0.1
     },
     "accessory_marisa_sparse": {
-      "model_sha256": "89a649826cba8bf38f804264e1eeada8a4bf60d97e32a7d8380432a9c5e67b3e",
+      "model_sha256": "25f0b781e7090a3dd3317cdf0e3a35e5b1cbc898b55255fa8ef5fa9cabc9b64c",
       "part": "hat_band",
       "triangle": 903,
       "weights": [
@@ -865,9 +865,9 @@
       "diameter": 0.11875
     },
     "accessory_reimu_sparse": {
-      "model_sha256": "c85130e2f4cdbf86ab4223e2b83df83366e614d6a0afce843c4bedd534ed6960",
+      "model_sha256": "2811cac40ec94bb3cdf81525b65a9344caa271d0db44c104ac6ab506191ae082",
       "part": "bow_outer_1",
-      "triangle": 10194,
+      "triangle": 3228,
       "weights": [
         0.531914893617021,
         0.2850404312668462,

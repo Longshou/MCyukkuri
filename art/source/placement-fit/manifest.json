@@ -2,7 +2,7 @@
   "revision": "placement-fit-20261007-v1",
   "status": "pending_user_review",
   "recipe": "standards/yukkuri-library/presentation/placement-fit/recipe.json",
-  "recipe_sha256": "435e9c1f20384fb58e1062a09bdb71b2d1280fd5636f412ad60fee5aaf99b2d7",
+  "recipe_sha256": "3335f1ae7e348686e063d7272094680d859b630d560c05707837a41a42b607cd",
   "author": "standards/yukkuri-library/presentation/placement-fit/author.cjs",
   "author_sha256": "ab9ce1e6ac43ca4cb574208ee1e83ea9cb58cf81694f6419026cecb234bb598a",
   "styles": "standards/yukkuri-library/presentation/placement-fit/styles",
@@ -12,7 +12,7 @@
   "swatches": {
     "art/source/placement-fit/swatches/reimu.png": "486b1614213a6a81e189a8beafe76debab622b6ac9fa63551aec878baf68f28a",
     "art/source/placement-fit/swatches/reimu_face.png": "486b1614213a6a81e189a8beafe76debab622b6ac9fa63551aec878baf68f28a",
-    "art/source/placement-fit/swatches/reimu_sparse.png": "17cdb7a923902db07d2038bd876bf58a5ec39d170f7b6a424ae76f478a047f16",
+    "art/source/placement-fit/swatches/reimu_sparse.png": "4fc3c3c0d1e99b75c25a008abe5bb8b79f78856f95a7eaa2c7db037904204fc4",
     "art/source/placement-fit/swatches/reimu_wasa.png": "992b54fdcbe746eac72efc2d1464a812e345a8435d5c81cf2738da65cefb8a44",
     "art/source/placement-fit/swatches/reimu_deibu.png": "40c8e8ea967c3b4ae3c8b91525fe6a90c8d86d52136c5687072ef27a036da57a",
     "art/source/placement-fit/swatches/reimu_wasa_deibu.png": "992b54fdcbe746eac72efc2d1464a812e345a8435d5c81cf2738da65cefb8a44",
@@ -20,7 +20,7 @@
     "art/source/placement-fit/swatches/house_reimu.png": "52d01f562959bb139da71d5c0711308db9bd5b886ef05738ed604f712b9e3129",
     "art/source/placement-fit/swatches/marisa.png": "7ce7437dc699c563c063de43a0838ae2daed2bda0c774bddf30b83a73005eeae",
     "art/source/placement-fit/swatches/marisa_face.png": "08babfb3e3aa3ca9089193f588cc7197ca2c2a50e581365f1a4bee859c6b33b0",
-    "art/source/placement-fit/swatches/marisa_sparse.png": "09309a48053bbf0c6f099aa1a2694b9f6f185f390b6784bf6483010ebbd641d1",
+    "art/source/placement-fit/swatches/marisa_sparse.png": "d1df71e68bdf90cbe9ad2416e8738bc14d36111768f79df9d457a53ff7c4ddb3",
     "art/source/placement-fit/swatches/marisa_tsumuri.png": "ebac00d2d8bc9f3718b5cef71ba7a13ee094c86f55b8cbf467feb6e1ecdbdc90",
     "art/source/placement-fit/swatches/marisa_bean.png": "d7a02ac32ee13da005072e03df49e264776e769d8ca111ebe77cec9bbe11936c",
     "art/source/placement-fit/swatches/house_marisa.png": "93c4747676d684e3eea9b81ab0f81a28b86fc84900fbdbd4906ccf4c398b609c",
@@ -460,6 +460,24 @@
         "bow_knot_fold"
       ],
       "refined": [
+        "back_lock_0",
+        "back_lock_1",
+        "back_lock_2",
+        "back_lock_3",
+        "back_lock_4",
+        "bang_1",
+        "bang_3",
+        "bang_5",
+        "tied_lock_-1",
+        "cuff_-1",
+        "cuff_top_-1",
+        "cuff_hem_-1",
+        "lock_tip_-1",
+        "tied_lock_1",
+        "cuff_1",
+        "cuff_top_1",
+        "cuff_hem_1",
+        "lock_tip_1",
         "bow_inner_-1",
         "bow_middle_-1",
         "bow_outer_-1",
@@ -475,8 +493,6 @@
         "bow_fold_1_-1",
         "bow_tail_top_-1",
         "bow_tail_mid_-1",
-        "bow_tail_end_-1",
-        "bow_tail_hem_-1",
         "bow_inner_1",
         "bow_middle_1",
         "bow_hem_1",
@@ -491,15 +507,13 @@
         "bow_fold_1_1",
         "bow_tail_top_1",
         "bow_tail_mid_1",
-        "bow_tail_end_1",
-        "bow_tail_hem_1",
         "bow_knot",
         "bow_knot_fold"
       ],
       "bone_pivots": [],
       "log": [
         {
-          "step": "bow tails lie over the sparse scalp and its strands instead of sinking into them"
+          "step": "bow tails hang over the locks at the nape: as far off the bare head as those stand"
         }
       ]
     },
@@ -2791,6 +2805,18 @@
         "bow_right_tail"
       ],
       "refined": [
+        "back_lock_0",
+        "back_lock_1",
+        "back_lock_2",
+        "back_lock_3",
+        "back_lock_4",
+        "bang_1",
+        "bang_3",
+        "bang_5",
+        "side_hair_loose",
+        "braid_lock_core",
+        "braid_lock_ribbon_band",
+        "braid_lock_tuft_0",
         "brim_center",
         "brim_sides",
         "brim_front",
@@ -5765,5 +5791,5 @@
       ]
     }
   },
-  "runtime_sha256": "1a0bfd532a675b5f8e7a688938d19f4914b147b08c0fa90a5ba3689a8b309c0a"
+  "runtime_sha256": "a5ad8f5015ee2df308fef073ed4f27e1ced36107eb23d59d03b5534daed991f2"
 }

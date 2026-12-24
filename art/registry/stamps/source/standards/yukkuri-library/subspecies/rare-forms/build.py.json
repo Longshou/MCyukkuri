@@ -39,9 +39,9 @@
       "art/source/rounded-runtime/reimu_wasa/textures/": "f0c37fa1b4332f31b9e0b925a6718ab1e616073121af22c313bf17d0e4788d1c",
       "art/source/rounded-runtime/reimu_wasa_deibu/": "31a10770e105c44890b33701d751731d8e3bd53441a9c246a0280d69cb3e44d9",
       "art/source/rounded-runtime/reimu_wasa_deibu/textures/": "412589f0491a7978ac92ee71928fff900acda0c4296198ee4a9bd68f0fcdf937",
-      "src/main/resources/assets/mcyukkuri/textures/": "b0b981a5f9f97a17a7ad3e71e5436dde598e15410f12d6a044f12e046510ec04",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "b18a82769f2b956ec5fad3a121b5144e2a7d3709c7b091da370e0766c8c27bb1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "36c4721145e3f560ea55943c57ceafb37f2565b685b1a961b0742b4dcd41055b",
+      "src/main/resources/assets/mcyukkuri/textures/": "e24b9ce24924a93f019f5dffe606847dd02e5da06ad086128faeb4d1b963b7ba",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "c431f66ab93067285f806fd749169e263f9bfd433663109494a2ad61384b4d0a",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "0c40bb468102f1c15bb0034dc2ea3ca8c43eb8db89b5ffcf1325ea1ded4013bf",
       "standards/yukkuri-library/subspecies/rare-forms/": "d4f4901b1536a9035c853d952380b753b75f3b2c5112d4f2a3ed815c3443c3e3"
     }
   },
@@ -78,7 +78,7 @@
       "art/source/rounded-runtime/marisa/": "872523f7a33d6aa7195b5db8118e61bb3a64bc9933373e714468b1c13ba01715",
       "src/main/resources/assets/mcyukkuri/textures/": "8c0cd5ca91455b854b26832fc0e82587d69874ecb3bf7211d02288e2cbff90a8",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "8f88725587a069c5219635c16408ff263c07a00a643b546f11afe5837586e847",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "36c4721145e3f560ea55943c57ceafb37f2565b685b1a961b0742b4dcd41055b",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "0c40bb468102f1c15bb0034dc2ea3ca8c43eb8db89b5ffcf1325ea1ded4013bf",
       "standards/yukkuri-library/subspecies/rare-forms/": "54e51ef6c5373738f9aae70a0415965b612c37907cf0f3d0f0433780119fa635"
     }
   },
