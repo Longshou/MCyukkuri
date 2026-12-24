@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.motor.geom;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GaitTest {
@@ -67,8 +67,11 @@ class GaitTest {
     }
 
     @Test void aStepIsAsLongAsTheBodyFacesItsWay() {
-        assertTrue(Gait.facingShare(0) == 1 && Gait.facingShare(45) > .7 && Gait.facingShare(-45) == Gait.facingShare(405));
-        assertTrue(Gait.facingShare(90) < 1e-9 && Gait.facingShare(180) == 0);
+        assertEquals(1, Gait.facingShare(0), 1e-9);
+        assertEquals(.7071, Gait.facingShare(45), 1e-4);
+        assertEquals(Gait.facingShare(-45), Gait.facingShare(405), 1e-9);
+        assertEquals(0, Gait.facingShare(90), 1e-9);
+        assertEquals(0, Gait.facingShare(180), 1e-9);
     }
 
     @org.junit.jupiter.api.Test void aFlierRisesThroughTheDownstrokeAndRepeatsEveryWingbeat() {

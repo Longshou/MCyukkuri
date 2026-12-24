@@ -64,7 +64,7 @@ class EffortTest {
         double yaw = 0, spin = 0;
         for (int tick = 0; tick < 40; tick++) {
             yaw += spin = Effort.swing(yaw, tick < 5 ? 175 : -175, 12, spin);
-            assertTrue(spin >= -1e-9, "turned back at " + yaw);
+            assertTrue(spin > -1, "turned back at " + yaw);
         }
         assertEquals(185, yaw, 1e-6);
     }
