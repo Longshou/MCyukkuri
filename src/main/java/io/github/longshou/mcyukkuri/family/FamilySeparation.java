@@ -194,7 +194,9 @@ final class FamilySeparation {
             pressure(.12f, e.settlement().society().slave() ? MindLife.UNEASY : e.mind().breakpoint() - 10, "missing_child");
             if (episode.worry == 20) {
                 Performances.play(e, "sad.child_search_start", Facts.of("wait_family"));
-                GameplayLog.event(e, "family", "child search clock started child={} limit={}", id, searchLimit());
+                var known = count.memory().entry(id);
+                GameplayLog.event(e, "family", "child search clock started child={} limit={} age={} emptied={} seen={}", id, searchLimit(),
+                        known.age(o.level().getGameTime()), count.memory().vacant(id), known.observation());
             }
             if (episode.worry >= searchLimit() && !o.glass().tracks(id)) {
                 // The decision depends only on this absence. A present body also needs household cleanup.

@@ -39,17 +39,20 @@ public final class CompanionMath {
     }
 
     public record Observation(Mode mode, double side, boolean shore, Landing landing, boolean home,
-                              boolean attended, boolean riding, boolean needsCarry, float size) {
+                              boolean attended, boolean riding, boolean needsCarry, boolean still, float size) {
         public static Observation sound() {
-            return new Observation(Mode.HEARD, 0, false, null, false, false, false, false, 0);
+            return new Observation(Mode.HEARD, 0, false, null, false, false, false, false, false, 0);
         }
 
         /** Seen lying on dry ground, unable to walk off: it stays there until a sound or the empty place says otherwise. */
         public boolean lying() { return (mode == Mode.CLEAR || mode == Mode.CONTACT) && shore && needsCarry; }
 
+        /** Seen awake and on its own, so it may have walked on since; one asleep, frozen stiff or riding something could not. */
+        public boolean couldWalkOff() { return !still && !riding; }
+
         /** A heard position says nothing about the current surroundings. Body knowledge survives. */
         public Observation heard() {
-            return new Observation(Mode.HEARD, side, false, null, false, false, false, needsCarry, size);
+            return new Observation(Mode.HEARD, side, false, null, false, false, false, needsCarry, false, size);
         }
 
         public boolean replaces(long tick, Observation previous, long previousTick) {

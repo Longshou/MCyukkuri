@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ChildKnowledgeTest {
-    private static final Observation BANK = new Observation(Mode.CLEAR, 3.5, true, new Landing(0, 64, 0), false, false, false, true, .2f);
+    private static final Observation BANK = new Observation(Mode.CLEAR, 3.5, true, new Landing(0, 64, 0), false, false, false, true, false, .2f);
 
     @Test void walkingDoesNotMoveTheLandingPoint() {
         var bank = BANK.landing();
@@ -36,7 +36,7 @@ class ChildKnowledgeTest {
     }
 
     @Test void observerMovementChangesDistanceButHiddenChildMovementAndQueryOrderDoNot() {
-        var point = new Observation(Mode.CLEAR, 3.5, true, null, false, false, false, false, .3f);
+        var point = new Observation(Mode.CLEAR, 3.5, true, null, false, false, false, false, false, .3f);
         var before = assess(point, 20, 3, false);
         assertTrue(before.counted());
         assertTrue(before.settled());
@@ -67,8 +67,28 @@ class ChildKnowledgeTest {
         assertFalse(FamilySearchPolicy.assess(BANK, 4000, 400, false, true, 100, 400, false, false, false).settled());
 
         // One that walks on its own, or was carried or afloat when last seen, may be anywhere by now.
-        assertFalse(assess(new Observation(Mode.CLEAR, 3.5, true, null, false, false, false, false, .3f), 400, 20, false).settled());
-        assertFalse(assess(new Observation(Mode.CONTACT, 3.5, false, null, false, false, true, true, .2f), 400, 20, false).settled());
+        assertFalse(assess(new Observation(Mode.CLEAR, 3.5, true, null, false, false, false, false, false, .3f), 400, 20, false).settled());
+        assertFalse(assess(new Observation(Mode.CONTACT, 3.5, false, null, false, false, true, true, false, .2f), 400, 20, false).settled());
+    }
+
+    @Test void anEmptyPlaceIsNewsOnlyAboutOneThatCouldNotHaveWalkedOff() {
+        // Watched coming ashore awake, it walked on from there: no loss while she remembers the landing, one afterwards.
+        assertTrue(emptied(BANK, 399).settled());
+        assertFalse(emptied(BANK, 400).settled());
+        var baby = new Observation(Mode.CLEAR, 3.5, true, null, false, false, false, true, false, .2f);
+        assertTrue(FamilySearchPolicy.assess(baby, 11, 110, false, true, 100, 400, false, false, false).settled(), "seen a moment ago, ten blocks off");
+        assertFalse(emptied(baby, 400).settled());
+        var walker = new Observation(Mode.CLEAR, 3.5, true, null, false, false, false, false, false, .3f);
+        assertTrue(emptied(walker, 100).settled());
+        assertFalse(emptied(walker, 100).near(), "but it is not at her side");
+        assertFalse(emptied(walker, 101).settled());
+        // One that slept there, or sat on something, is gone the moment she finds the place empty.
+        assertFalse(emptied(new Observation(Mode.CLEAR, 3.5, true, new Landing(0, 64, 0), false, false, false, true, true, .2f), 1).settled());
+        assertFalse(emptied(new Observation(Mode.CLEAR, 3.5, false, null, false, false, true, true, false, .2f), 1).settled());
+    }
+
+    private static FamilySearchPolicy.Assessment emptied(Observation point, long age) {
+        return FamilySearchPolicy.assess(point, age, 9, false, true, 100, 400, false, false, false);
     }
 
     @Test void cryBeforeFirstCountCanRedirectWithoutRenewingVisualDetails() {
@@ -149,7 +169,7 @@ class ChildKnowledgeTest {
     }
 
     @Test void witnessedCareCanExplainAbsenceThroughOcclusionWithoutFillingASeat() {
-        var cared = new Observation(Mode.CLEAR, 3.5, false, null, false, true, false, true, .2f);
+        var cared = new Observation(Mode.CLEAR, 3.5, false, null, false, true, false, true, false, .2f);
         var behindWall = assess(cared, 80, 14, false);
         assertEquals(Sight.Line.HIDDEN, behindWall.sight());
         assertTrue(behindWall.settled());
@@ -158,7 +178,7 @@ class ChildKnowledgeTest {
     }
 
     @Test void reloadRestoresTheAbsenceButNeverCurrentContact() {
-        var held = new Observation(Mode.CONTACT, 3.5, false, null, false, false, true, true, .2f);
+        var held = new Observation(Mode.CONTACT, 3.5, false, null, false, false, true, true, false, .2f);
         var saved = assess(held, 1, 1, false);
         assertFalse(saved.contact());
         assertFalse(HeadcountMath.reunited(true, saved.contact(), saved.visible(), saved.near(), false));

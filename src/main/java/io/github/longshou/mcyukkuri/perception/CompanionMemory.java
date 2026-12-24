@@ -86,7 +86,7 @@ public final class CompanionMemory {
 
     private void born(UUID id, long care) {
         entries.putIfAbsent(id, new Entry(id, Relation.DEPENDENT, true, null, null, -1,
-                new Observation(Mode.HEARD, 0, false, null, false, false, false, true, 0), -1, -1, null, -1, -1, care, new Homecoming()));
+                new Observation(Mode.HEARD, 0, false, null, false, false, false, true, false, 0), -1, -1, null, -1, -1, care, new Homecoming()));
     }
 
     public void forget(UUID id) {
@@ -231,7 +231,7 @@ public final class CompanionMemory {
         boolean attended = dependent && !touching && attended(other);
         var observation = new Observation(mode, Math.max(3.5, 2 * other.family().followRadius()), shore, bank,
                 other.family().atHome(), attended, other.isPassenger(), dependent && ParentCarry.needsCarry(other),
-                other.growthScale() * other.getScale());
+                other.life().isSleeping() || other.coldStiff(), other.growthScale() * other.getScale());
         present.add(id);
         vacant.remove(id);
         var relation = dependent ? Relation.DEPENDENT : child ? Relation.CHILD : Relation.PARENT_OR_MATE;
@@ -307,6 +307,7 @@ public final class CompanionMemory {
             t.putBoolean("Attended", a.attended());
             t.putBoolean("Riding", a.riding());
             t.putBoolean("Carry", a.needsCarry());
+            t.putBoolean("Still", a.still());
             t.putBoolean("Vacant", vacant(e.id()));
             t.putLong("Cry", e.cry());
             if (e.convoy() != null) {
@@ -334,7 +335,7 @@ public final class CompanionMemory {
             var a = new Observation(Mode.valueOf(t.getString("Mode")), t.getDouble("Side"), t.getBoolean("Shore"),
                     t.contains("BankX") ? new Landing(t.getDouble("BankX"), t.getDouble("BankY"), t.getDouble("BankZ")) : null,
                     t.getBoolean("Home"), t.getBoolean("Attended"), t.getBoolean("Riding"),
-                    t.getBoolean("Carry"), t.getFloat("Size"));
+                    t.getBoolean("Carry"), t.getBoolean("Still"), t.getFloat("Size"));
             var relation = t.contains("Relation") ? Relation.valueOf(t.getString("Relation")) : Relation.DEPENDENT;
             entries.put(id, new Entry(id, relation, t.getBoolean("Maternal"), t.getString("Dimension"),
                     new Vec3(t.getDouble("X"), t.getDouble("Y"), t.getDouble("Z")), t.getLong("Tick"), a, t.getLong("Cry"),
