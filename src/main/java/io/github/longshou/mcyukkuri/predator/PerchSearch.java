@@ -14,20 +14,21 @@ import net.minecraft.world.phys.Vec3;
 
 /** Sample nearby branches densely, then rings out to 24 blocks. Test up to eight routes in score order. */
 final class PerchSearch {
+    static final int RADIUS = 24;
     private record Branch(Vec3 feet, double score) {}
 
     static Vec3 find(YukkuriEntity body, BlockPos centre, Long last, Long previous, boolean roost) {
         var level = (ServerLevel) body.level();
-        var zones = body.predator().foreignTerritories(centre, 24);
+        var zones = body.predator().foreignTerritories(centre, RADIUS);
         boolean midday = PerchScore.midday(level.getDayTime(), !level.isRaining());
         var columns = new HashSet<BlockPos>();
         columns.add(centre);
         double rotation = body.getRandom().nextDouble() * Math.PI / 8;
-        for (int radius : new int[]{1, 2, 4, 8, 12, 16, 20, 24}) {
+        for (int radius : new int[]{1, 2, 4, 8, 12, 16, 20, RADIUS}) {
             for (int i = 0; i < 16; i++) {
                 double angle = rotation + i * Math.PI / 8;
                 int x = (int)Math.round(radius * Math.cos(angle)), z = (int)Math.round(radius * Math.sin(angle));
-                if (x*x + z*z <= 24*24) columns.add(centre.offset(x, 0, z));
+                if (x*x + z*z <= RADIUS*RADIUS) columns.add(centre.offset(x, 0, z));
             }
         }
         var branches = new ArrayList<Branch>();

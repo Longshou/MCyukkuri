@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.predator;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.longshou.mcyukkuri.life.NeedDesire;
 import org.junit.jupiter.api.Test;
 
 class PredatorNeedsTest {
@@ -18,9 +19,28 @@ class PredatorNeedsTest {
     }
 
     @Test void homePullGrowsWithDarknessAndTiredness() {
-        assertEquals(100, PredatorNeeds.homePull(true, false, 90));
-        assertTrue(PredatorNeeds.homePull(false, true, 90) > PredatorNeeds.homePull(false, false, 90));
-        assertTrue(PredatorNeeds.homePull(false, false, 10) > PredatorNeeds.homePull(false, false, 34));
+        assertEquals(100, PredatorNeeds.homePull(true, false, 90, 0));
+        assertTrue(PredatorNeeds.homePull(false, true, 90, 0) > PredatorNeeds.homePull(false, false, 34, 0));
+        assertTrue(PredatorNeeds.homePull(false, false, 10, 0) > PredatorNeeds.homePull(false, false, 34, 0));
+    }
+
+    @Test void aRestedOneIsDrawnHomeByDayOnlyFromBeyondItsRange() {
+        assertEquals(0, PredatorNeeds.homePull(false, false, 90, 0));
+        double stray = NeedDesire.homeward(60);
+        assertEquals(stray, PredatorNeeds.homePull(false, false, 90, stray));
+        assertTrue(stray > PredatorNeeds.perch(true) && stray > PredatorNeeds.patrol(true));
+    }
+
+    @Test void theFedOneFliesHomeAndTheHungryOneTakesThePreyItSeesOnTheWay() {
+        double stray = NeedDesire.homeward(60);
+        assertTrue(PredatorNeeds.farPrey(50) > PredatorNeeds.homePull(false, false, 80, stray));
+        assertTrue(PredatorNeeds.farPrey(70) < PredatorNeeds.homePull(false, false, 80, stray));
+        assertTrue(PredatorNeeds.farPrey(50) < PredatorNeeds.homePull(false, true, 80, stray));
+    }
+
+    @Test void theTiredOneWouldRatherFlyHomeThanAnythingButARealHunger() {
+        for (int energy = 15; energy < 25; energy++)
+            assertTrue(PredatorNeeds.homePull(false, false, energy, 0) >= PredatorNeeds.hunger(40), "energy " + energy);
     }
 
     @Test void theIdleFlightNotJustDoneIsStronger() {

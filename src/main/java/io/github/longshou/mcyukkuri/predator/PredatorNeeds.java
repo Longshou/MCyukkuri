@@ -26,10 +26,15 @@ final class PredatorNeeds {
     static double nearPrey(double nutrition) { return clamp(hunger(nutrition) + 10); }
     static double farPrey(double nutrition) { return hunger(nutrition); }
 
-    /** The pull of a home or roost: an order is absolute, night or rain and a spent body each add to it. */
-    static double homePull(boolean ordered, boolean dark, double energy) {
+    /** Energy under which a hunter is tired: it hunts no more by choice and wants its nest. */
+    static final double TIRED = 35;
+
+    /** The pull of a home or roost, 0 when nothing draws her there: an order is absolute, night or rain and tiredness each add to it, and away
+     *  from her range she is drawn back by {@code stray}. {@code arrival} is the energy she would come home with, so from afar she leaves sooner. */
+    static double homePull(boolean ordered, boolean dark, double arrival, double stray) {
         if (ordered) return 100;
-        return clamp(40 + (dark ? 30 : 0) + 2 * Math.max(0, 35 - energy));
+        double tired = 2 * Math.max(0, TIRED - arrival);
+        return clamp(Math.max(stray, dark || tired > 0 ? 40 + (dark ? 30 : 0) + tired : 0));
     }
 
     /** A perch and a patrol are the two idle flights of a calm body: the one it did not just do is the slightly stronger. */

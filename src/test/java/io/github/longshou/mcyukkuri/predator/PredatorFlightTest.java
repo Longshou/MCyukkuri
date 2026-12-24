@@ -228,6 +228,25 @@ class PredatorFlightTest {
         }
     }
 
+    @Test void aTiredOneSetsOutForHomeOnlyAsFarAsItsWingsCarryIt() {
+        double pace = .15;
+        assertTrue(PredatorFlight.carries(35, 20, pace, 50));
+        assertFalse(PredatorFlight.carries(16, 20, pace, 50), "it would land at once");
+        assertFalse(PredatorFlight.carries(PredatorFlight.REST_ENERGY, 0, pace, 100));
+        // Whoever sets out also arrives above its landing line.
+        for (int energy = 15; energy <= 100; energy += 5) for (int distance = 0; distance <= 120; distance += 10)
+            if (PredatorFlight.carries(energy, distance, pace, 100))
+                assertTrue(PredatorFlight.arrival(energy, distance, pace) >= PredatorFlight.REST_ENERGY, energy + " over " + distance);
+        assertTrue(PredatorFlight.arrival(60, 60, pace) < PredatorFlight.arrival(60, 10, pace), "from afar it is time to leave sooner");
+    }
+
+    @Test void onlyAFlightWithNothingOwedIsLeftForPreyInSight() {
+        for (var task : Task.values())
+            if (task.open()) assertFalse(task.idle() || task.indivisible() || task.pursuit(), task + " is owed to something");
+        assertTrue(Task.RETURN.open() && Task.PATROL.open());
+        assertFalse(Task.LAND.open());
+    }
+
     @Test void canopyHeadroomIncludesWornBonnetAbovePlatformTop() {
         double aeriePadY = 7 + 3.0 / 16.0;
         double bodyHeight = 0.60, bonnetHeight = 0.872;

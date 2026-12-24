@@ -31,6 +31,7 @@ import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
+import io.github.longshou.mcyukkuri.life.NeedDesire;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.family.FamilyDutyMath;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
@@ -128,7 +129,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Acquisition stays within a loaded local view; an active hunt uses bounded path segments to continue past it. */
     private static final double HUNT_RANGE = 60;
     /** Prey this close is taken before carrion; below this nutrition (the same line a foul corpse is still eaten at) carrion comes first. */
-    private static final double NEAR_PREY_RANGE = 24, CARRION_NUTRITION = 15;
+    private static final double NEAR_PREY_RANGE = 24, CARRION_NUTRITION = 15, CARRION_RANGE = 10;
     /** Leave margin below the predator-only follow range so a moving target is still reachable by each path search. */
     private static final double FLIGHT_PATH_SEGMENT = 24;
     private static final double PATROL_RADIUS = 60;
@@ -185,8 +186,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean liftRunning;
     private Action carryAction;
     private Outcome carryActionOutcome;
-    /** The lift of a fallen young failed on the body's own try; the chooser refuses it where the parent stands until she has moved. */
-    private boolean liftFailed;
+    /** What she set out to do failed on the body's own try; the chooser refuses it where she stands until she has moved. */
+    private boolean attemptFailed;
     /** The stands beside one fallen young where a lift already failed: a refused lift is tried again from another side, never from the same one. */
     private final java.util.Set<Long> liftTried = new java.util.HashSet<>();
     private java.util.UUID liftTriedFor;
@@ -500,18 +501,18 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private boolean hungry() { return animal.life().canEat() && animal.life().nutrition() < huntLine(); }
     /**
-     * A hungry hunter too spent to pounce lies down where it stands unless it has a real nest home it can still fly back to
-     * (the life sleep takes it, and its hunger no longer wakes it): below its rest line, and once asleep for the whole sleep
-     * (the life sleep's own hunger wake ends it), not a one-second nap that a fast sleep refill would end at the hunt line.
-     * A temporary roof cover (naturalHome) is not a nest, and a hunter already at its nest or too spent to fly home still rests where it stands.
+     * A hunter too worn out lies down where it stands (the life sleep takes it, and its hunger no longer wakes it): below its rest line
+     * unless it still flies home, or tired with its home farther off than its wings carry it. Once asleep it is spent for the whole sleep
+     * (the life sleep's own hunger wake ends it), not for a one-second nap that a fast sleep refill would end at the hunt line. A kept one
+     * that is fed walks to its bed as any pet does.
      */
     public boolean spent() {
-        if (!EcologyRoutines.predator(animal) || !animal.family().adult() || !hungry()) return false;
+        if (!EcologyRoutines.predator(animal) || !animal.family().adult() || !hungry() && !wildAdult()) return false;
         if (animal.life().isSleeping()) return true;
+        double energy = animal.life().energy();
         var home = animal.life().homeStand();
-        if (home != null && !animal.life().naturalHome() && !Task.RETURN.needsLanding(animal.life().energy())
-                && !atHome(home)) return false;
-        return animal.life().energy() < restLine();
+        return energy < restLine() && flightHome() == null
+                || wildAdult() && energy < PredatorNeeds.TIRED && home != null && !atHome(home) && !wingsCarryTo(home);
     }
     private double restLine() { return PredatorStamina.restLine(animal.life().personality().boldness()); }
     /**
@@ -864,6 +865,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         out.add(Desire.offer(DOMAIN, plan.name, plan, strength, 0, tier, fact, () -> plan.name + " " + plan));
     }
 
+    /** The same for a thing she sees, that far aside as a share of the reach she looks for it in. */
+    private void wantAt(List<Desire> out, Plan plan, double strength, net.minecraft.world.entity.Entity thing, double reach) {
+        int before = out.size();
+        want(out, plan, Tier.ORDINARY, strength);
+        if (out.size() > before) out.add(out.removeLast().aside(Math.min(1, animal.distanceTo(thing) / reach)));
+    }
+
     /** Whether the predator Goal may run now: its own task while that is runnable, otherwise any predator body (the offers decide what). */
     boolean eligible() { return active() ? runnable() : EcologyRoutines.predator(animal); }
 
@@ -871,16 +879,37 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var out = new ArrayList<Desire>();
         if (active()) {
             var held = committed != null ? committed : new Plan("resume", null, () -> true, false);
-            if (!task.idle()) { want(out, held, Tier.URGENT, PredatorNeeds.FOLLOW_THROUGH); return out; }
+            if (!task.idle()) {
+                boolean open = task.open() && committed != null;
+                want(out, held, Tier.URGENT, open ? animal.drive().held().score() : PredatorNeeds.FOLLOW_THROUGH);
+                if (open) onTheWing(out);
+                return out;
+            }
             want(out, held, Tier.ORDINARY, task == Task.PERCH ? PredatorNeeds.PERCH : task == Task.PROWL ? PredatorNeeds.PROWL
                     : task == Task.GUARD_YOUNG ? PredatorNeeds.CARE : PredatorNeeds.farPrey(animal.life().nutrition()) - 5);
         } else if (animal.predatorFlying()) {
-            // A body left in the air by an interrupted flight owns its physical return before any want.
-            want(out, plan("land", null, () -> { landAfterInterruption(); return task == Task.LAND; }), Tier.URGENT, PredatorNeeds.FOLLOW_THROUGH);
+            // Left in the air by a flight given up, she goes on to what she can take on the wing; else she comes down before any want.
+            onTheWing(out);
+            if (free()) homeward(out, Tier.URGENT);
+            if (out.isEmpty()) want(out, plan("land", null, () -> { landAfterInterruption(); return task == Task.LAND; }),
+                    Tier.URGENT, PredatorNeeds.FOLLOW_THROUGH);
             return out;
         }
         collect(out);
         return out;
+    }
+
+    /** Prey or a carcass in sight of a flying one. */
+    private void onTheWing(List<Desire> out) {
+        if (!free() || order() == Order.RETURN || animal.life().energy() < 20) return;
+        var seen = new ArrayList<Desire>();
+        feeding(seen);
+        for (var want : seen) out.add(want.as(Tier.URGENT));
+    }
+
+    /** Nobody and nothing is on her wings, and no other part of her life holds her. */
+    private boolean free() {
+        return ready() && !animal.childhood().nestling() && !carryingPrey() && !animal.isVehicle();
     }
 
     /** Whether the held work still stands: a watch ends when something needs the body (nest work, an urgent need, tiredness). */
@@ -890,10 +919,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var home = animal.life().homeStand();
         boolean waiting = (level().isNight() || level().isRaining()) && waitsForRoom(home);
         double pressure = animal.onGround() ? nestBuild.framePressure() : 0;
-        boolean homeBeckons = (level().isNight() || level().isRaining()) && !waiting && hasNestSeat() && !atHome(home)
-                && !Task.RETURN.needsLanding(animal.life().energy()) && returnFeet(home) != null;
+        boolean homeBeckons = (level().isNight() || level().isRaining()) && !waiting && flightHome() != null;
         return pressure == 0 && !nestBuild.wantsSurvey() && !animal.life().hasUrgentNeed() && !homeBeckons
-                && (waiting || animal.life().energy() >= 35);
+                && (waiting || animal.life().energy() >= PredatorNeeds.TIRED);
     }
 
     /** Only an indivisible beat holds the body HARD; the rest of a flight or errand is SOFT (a far stronger want takes it). */
@@ -908,7 +936,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     ExecutorGate.Step advance() {
         if (active()) {
             tickGoal();
-            if (liftFailed) { liftFailed = false; return ExecutorGate.Step.FAILED; }
+            if (attemptFailed) { attemptFailed = false; return ExecutorGate.Step.FAILED; }
             return active() ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
         }
         return committed.instant ? ExecutorGate.Step.DONE : ExecutorGate.Step.FAILED;
@@ -921,8 +949,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             restlessAt = level().getGameTime() + restTicks();
         committed = null;
         if (!active()) return;
-        // Handing an idle walk or watch to another want keeps the wings as they are; any other end lands as before.
-        if (reason.startsWith("drive_switch") && task.idle()) {
+        // Handing an idle walk or watch to another want, or an open flight to another flight, keeps the wings as they are; any other end lands.
+        if (reason.startsWith("drive_switch") && task.idle() || reason.startsWith("drive_switch:" + DOMAIN + ":") && task.open()) {
             task = Task.NONE; watchTicks = 0; searchSweep = List.of(); searchIndex = 0; searchLegTicks = 0;
             return;
         }
@@ -976,14 +1004,14 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** A hungry hunter eats the kill at hand before it flies back to its roost: the meal the hunt was for is never skipped. */
     private void feedFromRemains(List<Desire> out) {
         if (order() == Order.RETURN || !animal.life().canEat() || animal.life().nutrition() >= huntLine()) return;
-        var remains = nearest(RemainsEntity.class, 10, this::edibleCorpse);
+        var remains = nearest(RemainsEntity.class, CARRION_RANGE, this::edibleCorpse);
         if (remains == null) return;
         double pull = PredatorNeeds.carrion(animal.life().nutrition(), animal.life().nutrition() < CARRION_NUTRITION);
         if (dryLanded() && animal.distanceToSqr(remains) <= 9) {
             // On the ground beside the kill the hunter walks the last steps and eats where it stands, however spent it is.
-            want(out, new Plan("eat_here", remains.getUUID(), () -> { rest(EAT_PAUSE, "carrion"); return true; }, true), Tier.ORDINARY, pull);
+            wantAt(out, new Plan("eat_here", remains.getUUID(), () -> { rest(EAT_PAUSE, "carrion"); return true; }, true), pull, remains, CARRION_RANGE);
         } else if (hasAirExit() && !Task.SCAVENGE.needsLanding(animal.life().energy())) {
-            want(out, scavenge(remains, null), Tier.ORDINARY, pull);
+            wantAt(out, scavenge(remains, null), pull, remains, CARRION_RANGE);
         }
     }
 
@@ -1024,7 +1052,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             boolean beside = onGround && animal.distanceToSqr(child) <= 16;
             if (!attended && !beside) continue;
             if (child.predator().reachableHomePerch(pad) != null) {
-                if (!atHome(pad)) returnHome(out, pad, PredatorNeeds.CARE);
+                var feet = atHome(pad) ? null : returnFeet(pad);
+                if (feet != null) want(out, returnPlan(pad, feet), Tier.ORDINARY, PredatorNeeds.CARE);
                 return;
             }
             if (needsCareBreak()) return;
@@ -1104,12 +1133,58 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         want(out, plan("warn", intruder.getUUID(), Task.WARN, () -> territoryTarget = intruder), Tier.URGENT, PredatorNeeds.TERRITORY);
     }
 
-    /** The flight home, admitted on its free landing (a nest resident's own seat) away from foreign territory and with a way to take off. */
-    private boolean returnHome(List<Desire> out, BlockPos home, double pull) {
-        var feet = returnFeet(home);
-        if (feet == null) return false;
-        want(out, plan("return", home, Task.RETURN, () -> { landingStand = home; destination = feet; }), Tier.ORDINARY, pull);
-        return true;
+    private Plan returnPlan(BlockPos home, Vec3 feet) {
+        return plan("return", home, Task.RETURN, () -> { landingStand = home; destination = feet; });
+    }
+
+    /** The flight home, as strong as home draws her. */
+    private void homeward(List<Desire> out, Tier tier) {
+        var feet = flightHome();
+        var home = animal.life().homeStand();
+        if (feet != null) want(out, returnPlan(home, feet), tier, homeCall(home));
+    }
+
+    /** Whether her way home is a flight now: she has wings that carry her there and nothing closed above her. The walk home is for one that has not. */
+    public boolean fliesHome() {
+        var home = animal.life().homeStand();
+        return home != null && !animal.childhood().nestling() && canSustainFlight() && wingsCarryTo(home) && hasAirExit();
+    }
+
+    /** Whether she flies to her own bed instead of lying down here: the flight is hers to take and did not fail from where she is. */
+    public boolean fliesToBed() { return flightHome() != null && !animal.drive().failed(DOMAIN, "return"); }
+
+    /** Her landing on the flight home, or null: it does not draw her, she is there, it has no room for her, or she cannot fly there now. A parent
+     *  with its own seat in the shared nest goes home to sleep beside the young it rears; only one with no seat there keeps provisioning
+     *  (or roosts on a covered branch, see needsRoost). */
+    private Vec3 flightHome() {
+        var home = animal.life().homeStand();
+        if (home == null || homeCall(home) == 0 || !fliesHome() || atHome(home) || wildAdult() && needsRoost(home)
+                || !hasNestSeat() && provisionChild() != null) return null;
+        return returnFeet(home);
+    }
+
+    /** How strongly home draws her now, 0 when it does not. A roof that is no nest is only a place to sleep, and nothing to a hungry one. */
+    private double homeCall(BlockPos home) {
+        boolean ordered = order() == Order.RETURN;
+        if (!ordered && animal.life().naturalHome() && hungry()) return 0;
+        double arrival = PredatorFlight.arrival(animal.life().energy(), distanceTo(home), BodyAbility.flightPace(animal, .9));
+        return PredatorNeeds.homePull(ordered, level().isNight() || level().isRaining(), arrival,
+                strayed(home) ? NeedDesire.homeward(animal.life().personality().attachment()) : 0);
+    }
+
+    /** Beyond the range a wild one keeps around its nest: its stroll's, or a parent's around unweaned young. On a branch it watches from it is home. */
+    private boolean strayed(BlockPos nest) {
+        if (!animal.status().identity().wild() || animal.life().naturalHome()) return false;
+        double away = distanceTo(nest);
+        if (away <= PerchSearch.RADIUS && CanopySite.tree(level().getBlockState(animal.blockPosition().below()))) return false;
+        return away > (animal.family().strollAnchor() == null ? TravelRange.stroll(animal) : TravelRange.nurseRadius(animal));
+    }
+
+    private double distanceTo(BlockPos stand) { return animal.position().distanceTo(Vec3.atBottomCenterOf(stand)); }
+
+    private boolean wingsCarryTo(BlockPos home) {
+        return PredatorFlight.carries(animal.life().energy(), distanceTo(home), BodyAbility.flightPace(animal, .9),
+                animal.life().personality().boldness());
     }
 
     /** The free landing of the way home, or null with the real reason logged: none free, foreign territory, or no way to take off. */
@@ -1129,18 +1204,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         boolean roost = wildAdult && needsRoost(home);
         boolean dark = level().isNight() || level().isRaining();
         double energy = animal.life().energy();
-        // A parent with its own seat in the shared nest goes home to sleep beside the young it rears; only a parent with no seat
-        // there keeps provisioning (or roosts on a covered branch, see needsRoost).
-        if (home != null && !roost && (hasNestSeat() || provisionChild() == null) && !Task.RETURN.needsLanding(energy)
-                && (order() == Order.RETURN || (!animal.life().naturalHome() || !hungry()) && (energy < 35 || dark))
-                && !atHome(home)) {
-            boolean ordered = order() == Order.RETURN;
-            // Its seat is only covered for now: it waits on a branch beside the nest instead of giving the night away.
-            if (!returnHome(out, home, PredatorNeeds.homePull(ordered, dark, energy)) && wildAdult && dark
-                    && !animal.life().hasUrgentNeed() && waitsForRoom(home))
-                want(out, spotPlan("perch_wait", home, Task.PERCH, () -> PerchSearch.find(animal, home, lastPerch, previousPerch, false)),
-                        Tier.ORDINARY, PredatorNeeds.homePull(false, true, energy));
-        }
+        homeward(out, Tier.ORDINARY);
+        // Its seat is only covered for now: it waits on a branch beside the nest instead of giving the night away.
+        if (wildAdult && dark && !roost && !Task.RETURN.needsLanding(energy) && !animal.life().hasUrgentNeed() && waitsForRoom(home))
+            want(out, spotPlan("perch_wait", home, Task.PERCH, () -> PerchSearch.find(animal, home, lastPerch, previousPerch, false)),
+                    Tier.ORDINARY, PredatorNeeds.homePull(false, true, energy, 0));
         if (energy < 20) { prowlOffer(out); return; }
         double hunger = PredatorNeeds.hunger(animal.life().nutrition());
         var leftovers = leftoversAt(broodPad());
@@ -1158,7 +1226,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         else if (animal.onGround() && nestBuild.seesSite())
             want(out, plan("found", null, Task.FOUND, () -> {}), Tier.ORDINARY, PredatorNeeds.SURVEY);
         boolean restless = level().getGameTime() >= restlessAt;
-        if (restless && wildAdult && !nestBuild.wantsSurvey() && !animal.life().hasUrgentNeed() && (roost || energy >= 35 && !dark))
+        if (restless && wildAdult && !nestBuild.wantsSurvey() && !animal.life().hasUrgentNeed() && (roost || energy >= PredatorNeeds.TIRED && !dark))
             want(out, spotPlan("perch", roost, Task.PERCH, () -> PerchSearch.find(animal, home == null ? animal.blockPosition() : home,
                     lastPerch, previousPerch, roost)), Tier.ORDINARY, PredatorNeeds.perch(lastIdle == Task.PATROL));
         if (restless && order() != Order.RETURN && animal.family().adult() && energy > 45 && !dark)
@@ -1197,12 +1265,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     PredatorNeeds.nearPrey(nutrition) + 5);
         if (hunt && nutrition >= CARRION_NUTRITION) preyPlan(out, "hunt_near", NEAR_PREY_RANGE, PredatorNeeds.nearPrey(nutrition));
         if (animal.life().canEat()) {
-            var item = nearest(ItemEntity.class, 10, this::edibleDrop);
-            var remains = nearest(RemainsEntity.class, 10, this::edibleCorpse);
+            var item = nearest(ItemEntity.class, CARRION_RANGE, this::edibleDrop);
+            var remains = nearest(RemainsEntity.class, CARRION_RANGE, this::edibleCorpse);
             double pull = PredatorNeeds.carrion(nutrition, nutrition < CARRION_NUTRITION) - 10;
             if (remains != null && (item == null || animal.distanceToSqr(remains) < animal.distanceToSqr(item)))
-                want(out, scavenge(remains, null), Tier.ORDINARY, pull);
-            else if (item != null) want(out, scavenge(null, item), Tier.ORDINARY, pull);
+                wantAt(out, scavenge(remains, null), pull, remains, CARRION_RANGE);
+            else if (item != null) wantAt(out, scavenge(null, item), pull, item, CARRION_RANGE);
         }
         if (hunt) preyPlan(out, "hunt", HUNT_RANGE, PredatorNeeds.farPrey(nutrition));
     }
@@ -1216,12 +1284,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                         .thenComparingDouble(y -> animal.distanceToSqr(y) + y.getHealth() + (y.mind().nonYukkuri() ? 80 : 0)
                                 + (fightsBack(y) ? ARMED_PREY_PENALTY : 0))).orElse(null);
         if (target == null) return;
-        want(out, plan(name, target.getUUID(), Task.TAKEOFF, () -> {
+        wantAt(out, plan(name, target.getUUID(), Task.TAKEOFF, () -> {
             prey = target;
             GameplayLog.event(animal, "predator", "prey selected target={} stage={} speed={} slow_child={} range={} distance={} covered={}",
                     prey.getUUID(), prey.family().stage(), prey.getAttributeValue(Attributes.MOVEMENT_SPEED), slowChild(prey), range,
                     animal.distanceTo(prey), PreyEyes.covered(prey));
-        }), Tier.ORDINARY, strength);
+        }), strength, target, HUNT_RANGE);
     }
 
     /** Whether the remembered search spot has outlived the hunter's patience, hunger, order or stamina (nothing is cleared by asking). */
@@ -1830,7 +1898,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (!carryChild.getUUID().equals(liftTriedFor)) { liftTried.clear(); liftTriedFor = carryChild.getUUID(); }
         liftTried.add(animal.blockPosition().asLong());
         task = Task.GUARD_YOUNG;
-        liftFailed = true;
+        attemptFailed = true;
         ticks = 0;
     }
 
@@ -3307,14 +3375,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 animal.getLookControl().setLookAt(corpse, 30, 30);
                 if (provisionChild() != null && fetchableBody(corpse)) {
                     if (liftPrey(corpse)) return;
-                    approachCarcass(corpse); return;
+                    goToRemains(corpse); return;
                 }
                 if (!edibleBody(corpse) || !animal.life().canAcceptBodyFood()) { stop(); return; }
                 var feeding = corpse;
-                approachCarcass(feeding);
+                goToRemains(feeding);
                 if (task != Task.SCAVENGE || corpse != feeding) return;
-                double reach = (animal.getBbWidth() + corpse.getBbWidth()) * .5 + .18;
-                if (animal.distanceToSqr(corpse) <= reach * reach && Senses.sees(animal, corpse, Cue.Need.FOOD)) {
+                if (atRemains(corpse) && Senses.sees(animal, corpse, Cue.Need.FOOD)) {
                     takeRemains(corpse, "scavenge");
                     stop();
                 }
@@ -3386,7 +3453,21 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 combat?"predation":"combat",combat?"combat":"predation",reason,task,prey==null?"none":prey.getUUID(),
                 animal.life().nutrition(),animal.getHealth(),animal.getMaxHealth());
     }
-    public void approachCarcass(RemainsEntity body) {
+    private boolean atRemains(RemainsEntity body) {
+        double reach = (animal.getBbWidth() + body.getBbWidth()) * .5 + .18;
+        return animal.distanceToSqr(body) <= reach * reach;
+    }
+    /** A body her feet find no way to she takes on the wing; one out of her wings' reach too is left until she stands elsewhere. */
+    private void goToRemains(RemainsEntity body) {
+        if (approachCarcass(body) || atRemains(body)) return;
+        boolean flies = canSustainFlight() && hasAirExit() && !Task.SCAVENGE.needsLanding(animal.life().energy());
+        GameplayLog.event(animal, "predator", "no way on foot to remains={}; on_the_wing={}", body.getUUID(), flies);
+        if (!flies) { attemptFailed = true; stop(); return; }
+        corpse = body; task = Task.SCAVENGE; ticks = 0;
+        beginFlight();
+    }
+    /** One step towards the stand beside the body, flying or on foot; false when there is no way there on foot. */
+    public boolean approachCarcass(RemainsEntity body) {
         // Stand cleanly outside the solid remains' foot-grown box along a cardinal face so SurfaceApproach.outside
         // never redirects the stand past mouth reach; prefer same-level unoccupied stands (e.g. on a 2x2 aerie floor).
         double standDist = body.getBbWidth() * .5 + Occupancy.foot(animal.getBbWidth()) + .01;
@@ -3419,9 +3500,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         if (animal.position().distanceToSqr(stand) > .0004) {
             if (animal.predatorFlying()) fly(stand, 1);
-            else SurfaceApproach.walkToContact(animal, stand, body, .85);
+            else if (SurfaceApproach.walkToContact(animal, stand, body, .85) == SurfaceApproach.Result.BLOCKED) return false;
         }
         Motor.face(animal, SurfaceApproach.yaw(animal.position(), body.position()));
+        return true;
     }
     private void approachFood(Vec3 at) {
         if (!animal.childhood().nestling()) fly(at, 1);
@@ -3460,15 +3542,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     .min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
         if (eatRemains != null && (!eatRemains.isAlive() || CorpseFood.remaining(eatRemains.data()) <= 0)) eatRemains = null;
         if (eatRemains != null && provisionChild() != null && fetchableBody(eatRemains) && animal.life().mealTicks() == 0) {
-            if (!liftPrey(eatRemains)) approachCarcass(eatRemains);
+            if (!liftPrey(eatRemains)) goToRemains(eatRemains);
             return;
         }
         boolean wantsMore = eatRemains != null && animal.life().nutrition() <= 75;
         if (wantsMore) {
-            double reach = (animal.getBbWidth() + eatRemains.getBbWidth()) * .5 + .18;
-            if (animal.distanceToSqr(eatRemains) > reach * reach) {
+            if (!atRemains(eatRemains)) {
                 // A kill that fell just out of mouth reach: the hunter steps to it and goes on eating where it landed.
-                approachCarcass(eatRemains);
+                goToRemains(eatRemains);
+                if (task != Task.EAT) return;
             } else {
                 animal.getNavigation().stop();
                 if (animal.life().mealTicks() == 0 && animal.life().canAcceptBodyFood()) takeRemains(eatRemains, "eat_pause");

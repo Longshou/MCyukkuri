@@ -38,7 +38,19 @@ public final class ShelfApproach {
                 }
             }
         }
-        return best;
+        return best != null ? best : over(from, goal, clear);
+    }
+
+    /** Those who lie before the goal, a young or a grown one, are flown over: up, level across, and down onto it. */
+    private static Vec over(Vec from, Vec goal, BiPredicate<Vec, Vec> clear) {
+        for (double rise : new double[]{.4, .8}) {
+            var above = new Vec(goal.x(), goal.y() + rise, goal.z());
+            if (!clear.test(above, goal)) return null;
+            if (clear.test(from, above)) return above;
+            var up = new Vec(from.x(), above.y(), from.z());
+            if (clear.test(from, up) && clear.test(up, above)) return up;
+        }
+        return null;
     }
 
     private static Vec across(Vec from, Vec goal, BiPredicate<Vec, Vec> clear) {

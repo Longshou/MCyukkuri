@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.motor.geom;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import java.util.function.BiPredicate;
 import org.junit.jupiter.api.Test;
 
@@ -44,6 +45,27 @@ class ShelfApproachTest {
         var rise = ShelfApproach.next(side, GOAL, clear);
         assertEquals(new Vec(side.x(), 72.08, side.z()), rise);
         assertEquals(GOAL, ShelfApproach.next(rise, GOAL, clear));
+    }
+
+    @Test void fliesOverTheYoungAsleepBeforeItsOwnPlaceInTheNest() {
+        // The parent at the nest's north rim, its place on the south side, and its two red young between them.
+        var rim = new Vec(-307.4634, 70.0105, 491.6);
+        var place = new Vec(-307.5189, 70.1875, 493.2442);
+        var young = List.of(young(-307.2911, 492.6161), young(-307.5487, 492.3079));
+        BiPredicate<Vec, Vec> clear = (a, b) -> young.stream().allMatch(y -> SweptBody.clear(parent(a), b.sub(a), y, Vec.ZERO));
+        var up = ShelfApproach.next(rim, place, clear);
+        assertEquals(new Vec(rim.x(), place.y() + .4, rim.z()), up);
+        var above = ShelfApproach.next(up, place, clear);
+        assertEquals(new Vec(place.x(), place.y() + .4, place.z()), above);
+        assertEquals(place, ShelfApproach.next(above, place, clear));
+    }
+
+    private static SweptBody.Box parent(Vec feet) {
+        return new SweptBody.Box(feet.add(new Vec(-.4, 0, -.4)), feet.add(new Vec(.4, .6, .4)));
+    }
+
+    private static SweptBody.Box young(double x, double z) {
+        return new SweptBody.Box(new Vec(x - .072, 70.1875, z - .072), new Vec(x + .072, 70.2955, z + .072));
     }
 
     @Test void useTheDirectLegWhenOpenAndRefuseAnEnclosedShelf() {

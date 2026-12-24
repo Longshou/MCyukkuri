@@ -37,6 +37,13 @@ enum HomeProvider {
             return entity.predator().canFlyTo(stand);
         }
 
+        @Override boolean fliesHome(YukkuriEntity entity) { return entity.predator().fliesHome(); }
+
+        /** Off its nest it flies there first and sleeps in it. */
+        @Override boolean ordinaryRestAllowed(YukkuriLife life) {
+            return !life.drowsy() || !life.entity().predator().fliesToBed();
+        }
+
         @Override Predicate<BlockPos> quietSites(YukkuriEntity entity, BlockPos centre, int radius) {
             return entity.predator().quietSites(centre, radius);
         }
@@ -73,6 +80,8 @@ enum HomeProvider {
     boolean acceptsPredatorNest() { return false; }
     boolean standsOnLeaves(YukkuriEntity entity, BlockPos support) { return false; }
     boolean canFlyTo(YukkuriEntity entity, BlockPos stand) { return false; }
+    /** Whether its way home is a flight now: then no walk is one. */
+    boolean fliesHome(YukkuriEntity entity) { return false; }
     Predicate<BlockPos> quietSites(YukkuriEntity entity, BlockPos centre, int radius) { return pos -> true; }
     void lostHome(YukkuriEntity entity, BlockPos pos) {}
 

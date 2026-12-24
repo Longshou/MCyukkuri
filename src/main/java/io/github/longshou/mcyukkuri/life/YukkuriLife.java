@@ -1675,7 +1675,7 @@ public final class YukkuriLife {
         if (!entity.isPassenger() && rainOutside() && !covered(entity.blockPosition()) && nutrition >= 30 && !entity.settlement().underway()
                 && !ParentCarry.awaitsCarrier(entity) && !comfortDue()) {
             var nest = homeStand();
-            if (nest != null) want(out, Want.RAIN_HOME, "rain", nest, comfortDue(), covered(nest), shutOut(nest));
+            if (nest != null && !fliesHome()) want(out, Want.RAIN_HOME, "rain", nest, comfortDue(), covered(nest), shutOut(nest));
         }
         float pressure = toiletPressure();
         if (pressure >= 40 && !entity.isPassenger() && !entity.leafSwaddle().wrapped() && toiletTripWorthIt()
@@ -3590,6 +3590,8 @@ public final class YukkuriLife {
     /** An individual without an address takes the nearest free nest its stage and body fit (also the shared nest's release of a grown child). */
     boolean claimNearestNest(){ return home.claimNearestNest(); }
     public BlockPos homeStand(){ return home.homeStand(); }
+    /** Whether its way home is a flight now, which its own hunting life offers: then no walk home is planned. */
+    public boolean fliesHome() { return homeProvider().fliesHome(entity); }
     public Predicate<BlockPos> quietSites(BlockPos centre, int radius) {
         return homeProvider().quietSites(entity, centre, radius);
     }

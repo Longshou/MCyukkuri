@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.human.TownMarkers;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
+import io.github.longshou.mcyukkuri.life.NeedDesire;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.perception.Cue;
@@ -149,7 +150,8 @@ public final class RoamingGoal extends Goal {
         int range = band ? 12 : nurse != null ? TravelRange.nurseRadius(animal)
                 : leash != null ? leash.far() : TravelRange.stroll(animal);
         boolean outside = anchor != null && origin.distSqr(anchor) > range * range;
-        if (outside) out.add(offer(band ? "camp" : "home", anchor, 30 + .15 * p.attachment()));
+        if (outside && (leash != null || !animal.life().fliesHome()))
+            out.add(offer(band ? "camp" : "home", anchor, NeedDesire.homeward(p.attachment())));
         if (animal.family().stage() == Stage.BABY) return out;
         if (!outside && leash == null) {
             var companion = companionSpot();

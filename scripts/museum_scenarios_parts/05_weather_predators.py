@@ -624,13 +624,11 @@ def _clearing_children():
 
 
 def _verify_perch_hunt(window):
-    # The kill is the last bite, the pin's closing press, the lift's grab bite, or a prey that died of its wounds while
-    # the chase was still in sight. Each form logs its own line; a wound death shows only in the pursuit end.
-    beats = [r'\[predator\] remilia [^\n]* perch begin ', r'\[predator\] remilia [^\n]* prey selected ',
-             r'\[predator\] remilia [^\n]* phase CHASE -> DIVE',
-             r'\[predator\] remilia [^\n]*(?:(?:prey bite|pin press|lift snatch) [^\n]*alive=false'
-             r'|pursuit ended;[^\n]*prey_alive=false[^\n]*lost=false)',
-             r'\[meal\] remilia [^\n]* swallowed bodyFood', r'\[predator\] remilia [^\n]* perch begin ']
+    # She starts in her nest and may stoop from it as well as from a branch, and after the meal either is home. Prey she eats is
+    # dead, whatever killed it (a bite, a press, the drop from a lift, or its wounds), so the meal stands for the kill.
+    beats = [r'\[predator\] remilia [^\n]* prey selected ', r'\[predator\] remilia [^\n]* phase CHASE -> DIVE',
+             r'\[meal\] remilia [^\n]* swallowed bodyFood',
+             r'\[predator\] remilia [^\n]* (?:perch begin |activity stopped; task=RETURN )']
     for beat in beats:
         event = re.search(beat, window)
         if not event:
@@ -651,8 +649,8 @@ add('pred_perch_hunt', 'grove', '高枝守望，俯冲捕猎', '高枝守望，�
     # spent hunter may also sleep and re-hunt, so the closing flight back to the branch after the meal needs the margin.
     smoke=dict(ticks=5000, expect=[r'\[home\] remilia [^\n]* assigned kind=care', r'\[meal\] remilia [^\n]* swallowed bodyFood'],
                forbid=[r'\[predator\] remilia [^\n]* combat strike '],
-               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_perch_hunt", n)} ', match=r'cause=(?:mob\b|generic internal=leak)',
-                                why='the perched hunt catches and eats the child it stoops at, whether the kill is the last bite or a leak death between bites') for n in ('forager_a', 'forager_b')],
+               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_perch_hunt", n)} ', match=r'cause=(?:mob\b|generic internal=leak|fall)',
+                                why='the perched hunt catches and eats the child it stoops at, whether the kill is the last bite, a leak death between bites or the drop from a lift in play') for n in ('forager_a', 'forager_b')],
                verify=_verify_perch_hunt))
 
 def _relish_lane(dx, name, sweetness):

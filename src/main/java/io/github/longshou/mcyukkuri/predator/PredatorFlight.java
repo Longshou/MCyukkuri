@@ -35,6 +35,8 @@ final class PredatorFlight {
         boolean pursuit() { return this==TAKEOFF || this==CHASE || this==DIVE; }
         /** A walk or watch with nothing owed to anyone: any real want may take the body from it. */
         boolean idle() { return this==PERCH || this==PROWL || this==SEARCH_PREY || this==GUARD_YOUNG; }
+        /** A flight with nothing owed at its end: prey or a carcass in sight takes her from it on the wing. */
+        boolean open() { return this==RETURN || this==PATROL; }
         /** The beats nothing may cut in the middle, each bounded by its own physics or limit: a dive, a meal, young held in the beak. */
         boolean indivisible() { return this==DIVE || this==THREAT_DIVE || this==EAT || this==CARRY_YOUNG || this==DELIVER; }
         boolean timedOut(int ticks) {
@@ -141,6 +143,14 @@ final class PredatorFlight {
     /** The wings are tiring when the reserve no longer covers the way to the perch with the margin its boldness asks for. */
     static boolean tiring(double reserve, double distance, double pace, int boldness) {
         return reserve < caution(boldness) * perchSeconds(distance, pace);
+    }
+
+    /** The energy a grown one would come down with after a flight of {@code distance}, at the plain cost of 1 a second. */
+    static double arrival(double energy, double distance, double pace) { return energy - perchSeconds(distance, pace); }
+
+    /** Whether her wings carry a grown one that far before her rest line lands her, with the margin her boldness asks for. */
+    static boolean carries(double energy, double distance, double pace, int boldness) {
+        return !tiring(energy - REST_ENERGY, distance, pace, boldness);
     }
 
     /** Energy a second a first flight really costs: unpractised wings waste effort, up to double at no practice, by a share

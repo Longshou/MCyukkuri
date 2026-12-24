@@ -92,6 +92,9 @@ public final class NeedDesire {
         return Math.clamp(36 + tiredness + shelter + timing - hungerPenalty, 12, 72);
     }
 
+    /** Coming back from beyond its range around home, for the more attached the stronger. */
+    public static double homeward(int attachment) { return 30 + .15 * attachment; }
+
     /** Resting during an outing grows with tiredness. */
     public static double outingRest(float energy) {
         return 38 + 20 * span(80 - energy, 80);
