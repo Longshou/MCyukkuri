@@ -2223,12 +2223,13 @@ public final class FamilyLife {
     }
 
     /** While the village moves, a dependent she knows needs carrying (remembered by her own memory, not visible now) is the
-     *  move's carry: on the march, and after her own arrival too, when she could bring only some of them. */
+     *  move's carry: on the march, and after her own arrival too, when she could bring only some of them. One she remembers on the new
+     *  ground is where the family was going. */
     private boolean migrationGather(UUID id, FamilySearchPolicy.Assessment a) {
         var move = entity.settlement();
         if (!(move.familyMarching() || move.migrating() && move.migrationLanded()) || a.visible()) return false;
         var seen = headcount().memory().entry(id);
-        return seen != null && seen.observation().needsCarry();
+        return seen != null && seen.observation().needsCarry() && !move.onNewGround(seen.lastPos());
     }
 
     static boolean withinSearch(YukkuriEntity body, Vec3 at) { return body.distanceToSqr(at) < FAMILY_SEARCH_RANGE * FAMILY_SEARCH_RANGE; }

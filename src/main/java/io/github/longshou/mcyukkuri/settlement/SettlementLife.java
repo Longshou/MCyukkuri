@@ -187,7 +187,7 @@ public final class SettlementLife {
     boolean needsMarch(SettlementData.Group group) {
         if (!reached(group)) return true;
         var carry = entity.family().carry();
-        if (carry.purpose() == ParentCarry.Purpose.MIGRATE && carry.carrying()) return !onSiteGround(entity, group.migrateTo);
+        if (carry.purpose() == ParentCarry.Purpose.MIGRATE && carry.carrying()) return !standsOnNewGround();
         var trip = entity.forageTrip();
         return (trip == null || trip.phase() == ForageTrip.Phase.NONE) && !entity.blockPosition().closerThan(group.migrateTo, FamilyLife.FAMILY_SEARCH_RANGE)
                 || entity.family().youngLeftBehind() != null;
@@ -219,7 +219,7 @@ public final class SettlementLife {
     public boolean atMigrationReleaseGround() {
         var group = group();
         return group != null && (Migration.moving(group)
-                ? reached(group) && onSiteGround(entity, group.migrateTo) : migrationLanded());
+                ? reached(group) && standsOnNewGround() : migrationLanded());
     }
 
     void logMarchDelay(SettlementData.Group group) {
@@ -245,7 +245,7 @@ public final class SettlementLife {
         var group = group();
         if (group == null || !group.id.equals(parent.settlement().groupId())) return false;
         var site = Migration.moving(group) ? group.migrateTo : group.center;
-        return settledAt(site) && !onSiteGround(entity, site);
+        return settledAt(site) && !onNewGround(entity.position()) && !parent.settlement().onNewGround(entity.position());
     }
 
     public void tick() {
@@ -608,7 +608,7 @@ public final class SettlementLife {
                 || reached(group) || !Migration.joins(entity, group) && !entity.childhood().shouldStayWithParents()
                 : !straggler(group) && (!entity.childhood().shouldStayWithParents() || settledAt(site))) return;
         if (entity.isPassenger() || !entity.onGround() || entity.isInWaterOrBubble()
-                || !onSiteGround(entity, site) && !besideArrivedParent(group, site)) return;
+                || !standsOnNewGround() && !besideArrivedParent(group)) return;
         var previous = origin;
         if (!settledAt(site)) {
             entity.habitat().release();
@@ -629,20 +629,43 @@ public final class SettlementLife {
                 groupId, previous, site, entity.childhood().shouldStayWithParents());
     }
 
-    private boolean besideArrivedParent(SettlementData.Group group, BlockPos site) {
+    private boolean besideArrivedParent(SettlementData.Group group) {
         if (!entity.childhood().shouldStayWithParents()) return false;
         for (var id : new UUID[]{entity.family().mother(), entity.family().father()})
             if (id != null && level().getEntity(id) instanceof YukkuriEntity parent && parent.isAlive()
                     && group.id.equals(parent.settlement().groupId()) && parent.settlement().migrationLanded()) {
             if (entity.family().sharesHome(parent) && entity.family().atHome()) return true;
-            if ((onSiteGround(parent, site) || parent.onGround() && parent.family().atHome())
+            if ((parent.settlement().standsOnNewGround() || parent.onGround() && parent.family().atHome())
                     && entity.family().withinFollowDistance(parent)) return true;
         }
         return false;
     }
 
-    private static boolean onSiteGround(YukkuriEntity member, BlockPos site) {
-        return member.onGround() && !member.isInWaterOrBubble() && member.distanceToSqr(Vec3.atBottomCenterOf(site)) <= 8 * 8;
+    /** The ground a move leads to, as this member lives there: within eight blocks of its middle, of the family's home on it (its own, or
+     *  its mate's while it has none), and of the way between the two. A young put down here is where the family was going. */
+    public boolean onNewGround(Vec3 at) {
+        var group = group();
+        if (group == null) return false;
+        var site = Migration.moving(group) ? group.migrateTo : group.center;
+        var middle = Vec3.atBottomCenterOf(site);
+        var home = homeOn(site) instanceof BlockPos family ? Vec3.atBottomCenterOf(family) : middle;
+        return at.distanceTo(middle) + at.distanceTo(home) <= middle.distanceTo(home) + 2 * 8;
+    }
+
+    private boolean standsOnNewGround() {
+        return entity.onGround() && !entity.isInWaterOrBubble() && onNewGround(entity.position());
+    }
+
+    private BlockPos homeOn(BlockPos site) {
+        if (settledAt(site) && home() != null) return home();
+        var partner = entity.family().partner();
+        return partner != null && level().getEntity(partner) instanceof YukkuriEntity mate && mate.settlement().settledAt(site)
+                ? mate.settlement().home() : null;
+    }
+
+    private BlockPos home() {
+        var shelter = entity.habitat().shelter();
+        return shelter == null ? entity.life().homeStand() : shelter.getBlockPos();
     }
 
     void homeSearchStarted() {
@@ -652,8 +675,7 @@ public final class SettlementLife {
     }
 
     private void homeEstablished() {
-        var shelter = entity.habitat().shelter();
-        var home = shelter == null ? entity.life().homeStand() : shelter.getBlockPos();
+        var home = home();
         var partnerId = entity.family().partner();
         if (partnerId == null || !(level().getEntity(partnerId) instanceof YukkuriEntity partner)
                 || partner.settlement().arrivedFor != arrivedFor || partner.settlement().arrivalHomeSearch != null
