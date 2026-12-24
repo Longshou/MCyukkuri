@@ -961,13 +961,15 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (was == null) return;
         // Toward the same point only coming closer counts: neighbours can shove a held-up body to and fro.
         double moved = target.equals(aim) ? leftThen - left : sample.subtract(was).horizontalDistance();
-        if (moved >= (animal.isCrawling() ? .02 : .12) || animal.position().distanceTo(target) < ARRIVING) {
+        if (moved >= gait(animal) * WINDOW / 2 || animal.position().distanceTo(target) < ARRIVING) {
             blockedWindows = 0;
             return;
         }
         Vec3 heading = new Vec3(target.x - animal.getX(), 0, target.z - animal.getZ()).normalize();
         var blocker = blocker(animal, heading, now, goal(target));
         if (blocker == null) { blockedWindows = 0; return; }
+        // Getting on by shoving a body along: an idle one goes aside on its own feet, and nothing else needs doing.
+        if (moved >= (animal.isCrawling() ? .02 : .12)) { blockedWindows = 0; askWay(target); return; }
         int stage = ++blockedWindows;
         var other = blocker.entity();
         // Two bodies walking into each other are one encounter, decided once (a pair in contact before the scan saw it starts here).
@@ -1147,8 +1149,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (ahead < -.1 || lateral >= width + (person ? Passage.MARGIN : 0)) return false;
         double deference = person ? SocialDisposition.humanAwe(blocker, walker, blocker.life().personality().relation(walker.getUUID()))
                 : Encounter.eagerness(blocker);
-        // The body's ordinary walk, or its crawl when weak or burned (a tenth of the walk attribute), once it has turned to its stand.
-        double pace = blocker.crawler() ? blocker.crawlSpeed() : BodyAbility.of(blocker).walkSpeed() * BodyAbility.carrying(blocker);
+        double pace = gait(blocker);
         int notice = (int)Math.round(MAX_YIELD_NOTICE * (1 - deference)), turn = (int)Math.ceil(180 / BodyAbility.of(blocker).turnRate());
         if (person) {
             // Allow the whole turn and step before the front edges meet, including the two-tick player sampling interval. Asked inside the
@@ -1188,7 +1189,15 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         // A hurt or heavy body walks its step slower; the cap ends only a step that cannot finish.
         int limit = (int)Math.ceil(notice + turn + 2 * length / pace) + 20;
         nav.passage = new Yield(walker.getUUID(), start, legs, blocker.level().getGameTime(), notice, limit, person, deference, heading);
-        return !legs.isEmpty();
+        if (legs.isEmpty()) return false;
+        // Its place is no wall in the walker's plans any more.
+        if (walker instanceof YukkuriEntity y && y.directNavigation() instanceof YukkuriGroundNavigation own) own.blockers.remove((long) blocker.getId());
+        return true;
+    }
+
+    /** Blocks a tick of the body's ordinary walk, or its crawl when weak or burned (a tenth of the walk attribute). */
+    private static double gait(YukkuriEntity body) {
+        return body.crawler() ? body.crawlSpeed() : BodyAbility.of(body).walkSpeed() * BodyAbility.carrying(body);
     }
 
     /** A person was noticed but does not awe this body (or the pet chose not to obey): no step, and the pass is remembered. */

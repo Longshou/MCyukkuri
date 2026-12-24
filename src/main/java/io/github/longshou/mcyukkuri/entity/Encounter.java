@@ -147,10 +147,11 @@ public final class Encounter {
 
     public static boolean standFree(YukkuriEntity body, Vec3 stand) { return body.onGround() && standFree(body, body.position(), stand); }
 
-    /** Another living body (not a rider or the mount) stands where {@code body} would stand at {@code stand}. */
+    /** Another living body (not a rider, the mount or one on its way aside for it) stands where {@code body} would stand at {@code stand}. */
     public static boolean occupied(YukkuriEntity body, Vec3 stand) {
         return !body.level().getEntitiesOfClass(LivingEntity.class, box(body, stand), other -> other != body && other.isAlive()
-                && !other.isSpectator() && !body.hasPassenger(other) && body.getVehicle() != other).isEmpty();
+                && !other.isSpectator() && !body.hasPassenger(other) && body.getVehicle() != other
+                && !(other instanceof YukkuriEntity y && y.directNavigation() instanceof YukkuriGroundNavigation way && way.makingRoomFor(body))).isEmpty();
     }
 
     /** Entity ids of living bodies currently overlapping {@code stand} (for {@code WorldSignature} blocker sets). */
