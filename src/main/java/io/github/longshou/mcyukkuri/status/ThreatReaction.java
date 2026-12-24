@@ -112,7 +112,8 @@ public final class ThreatReaction {
     LivingEntity peekHomeRequest() { return response.peekHomeRequest(); }
     void clearHomeRequest() { response.clearHomeRequest(); }
     void boltFrom(LivingEntity danger) { response.flee(danger, false); }
-    boolean airEscape(LivingEntity danger) { return danger != null && y.predator().canWithdrawByAir(); }
+    /** Its way out is by air; without room to take off it is on foot like anyone's. */
+    boolean airEscape(LivingEntity danger) { return danger != null && y.predator().canWithdrawByAir() && y.predator().hasAirExit(); }
 
     public Stage stage() { return stage; }
     public boolean responding() { return stage != Stage.NONE || wants(); }
@@ -273,8 +274,10 @@ public final class ThreatReaction {
             if (fresh) {
                 know(best, now);
                 boolean watching = y.component(YukkuriComponents.VIGILANCE).active();
-                boolean startle = startles(best, d, watching);
-                fright(best, false, startle, y.expedition().alarm());
+                // One that stands up to the predator warns its kin of it, without the fright and the flight it will not take.
+                boolean stands = isPredatorThreat(best) && y.myon().brave();
+                boolean startle = !stands && startles(best, d, watching);
+                if (!stands) fright(best, false, startle, y.expedition().alarm());
                 GameplayLog.event(y, "threat", "alarm threat #{} vigilant={} d={}",
                         best.getId(), watching, String.format(Locale.ROOT, "%.2f", d));
                 if (!response.homeTactic(best) && !y.grief().consider(best) && !y.cannibalism().holdsGroundFrom(best)) {

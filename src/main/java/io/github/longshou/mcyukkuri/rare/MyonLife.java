@@ -67,6 +67,8 @@ public final class MyonLife {
     // Real contact and attack recovery leave room for both combatants to respond.
     private static final int STRIKE_COOLDOWN = 32, FOE_MEMORY = 200, STICK_SEARCH = 200, TWIG_REACH = 12;
     private static final float STICK_DAMAGE = 1.5f, BARE_DAMAGE = 1f;
+    /** It fights what is within this (squared) distance. */
+    private static final double FOE_RANGE_SQR = 256;
     private final YukkuriEntity entity;
     private String quirk;
     private boolean kanroken, initialized;
@@ -211,6 +213,11 @@ public final class MyonLife {
             else Performances.play(entity, "fear.myon_draw", Facts.of("afraid"));
         }
     }
+    /** The predator it has had its eye on, however long, goes for somebody near: it takes up the fight at that moment. */
+    private void takeUp() {
+        if (entity.status().reactions().threat().perceived() instanceof YukkuriEntity seen && seen.profile().dangerToYukkuri()
+                && comesOn(seen) && seen.distanceToSqr(entity) < FOE_RANGE_SQR && Senses.sees(entity, seen)) engage(seen);
+    }
     /** The aim is met: puffed up where it stands, it looks after the other for as long as the puff lasts. */
     private void standDown(LivingEntity other) {
         drivenOff = true;
@@ -225,7 +232,7 @@ public final class MyonLife {
     private LivingEntity foeEntity() {
         if (foe == null || !(entity.level() instanceof ServerLevel level)) return null;
         var found = level.getEntity(foe);
-        return found instanceof LivingEntity living && living.isAlive() && living.distanceToSqr(entity) < 256 ? living : null;
+        return found instanceof LivingEntity living && living.isAlive() && living.distanceToSqr(entity) < FOE_RANGE_SQR ? living : null;
     }
     /** Rejected hits do not push the foe out of retaliation range. */
     private void strike(LivingEntity target) {
@@ -336,17 +343,21 @@ public final class MyonLife {
         }
     }
 
-    /** Walk at the remembered foe and strike; ends when the foe gives up or is gone, the memory fades or courage fails. */
+    /** Take up the fight with a hunter in sight or the remembered foe, walk at it and strike; ends when the foe gives up or is gone, the memory fades or courage fails. */
     private final class FightGoal extends Goal {
         FightGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() {
-            if (!fighting() || !brave() || entity.inert()) return false;
+            if (!brave() || entity.inert()) return false;
+            if (!fighting()) takeUp();
             var target = foeEntity();
             return target != null && Senses.sees(entity, target);
         }
         @Override public boolean canContinueToUse() { return canUse(); }
         @Override public boolean requiresUpdateEveryTick() { return true; }
-        @Override public void start() { GameplayLog.event(entity,"myon","fight goal started; foe={} health={}",foe,entity.getHealth()); }
+        @Override public void start() {
+            entity.life().interrupt();
+            GameplayLog.event(entity,"myon","fight goal started; foe={} health={}",foe,entity.getHealth());
+        }
         @Override public void tick() {
             var target = foeEntity();
             if (target == null) return;

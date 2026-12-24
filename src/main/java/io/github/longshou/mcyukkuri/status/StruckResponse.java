@@ -63,8 +63,8 @@ final class StruckResponse implements MotorOwner {
         if (body.grief().protecting()) return "protecting";
         if (body.shellRetraction().available()) return "shell";
         var fix = contact(danger);
-        return (body.status().reactions().threat().airEscape(danger)
-                ? body.predator().hasAirExit() : fix == null || body.status().reactions().threat().flight().hasExit(fix)) ? null : "no_route";
+        var threat = body.status().reactions().threat();
+        return threat.airEscape(danger) || fix == null || threat.flight().hasExit(fix) ? null : "no_route";
     }
 
     private ThreatEvidence.Fix contact(LivingEntity danger) {
