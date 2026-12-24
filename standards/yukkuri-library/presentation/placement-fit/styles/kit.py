@@ -18,6 +18,7 @@ class Hair:
         self.parts = defaultdict(list)
         self.strip = Image.new('RGBA', STRIP)
         self.tiles = 0
+        self.cells = {}       # flat colours already on the sheet
         self.rigid = set()    # new surfaces that keep the single bone their part already hangs on
         self.stock_uv = {}    # new surfaces that keep sampling the plain atlas
 
@@ -30,6 +31,17 @@ class Hair:
         if tile is not None:
             self.strip.paste(tile, at)
         return at
+
+    def cell(self, rgb):
+        """Middle of a flat 4 px patch in this colour; sixteen colours share one tile."""
+        if rgb not in self.cells:
+            k = len(self.cells)
+            if k%16 == 0:
+                self.sheet = self.swatch()
+            x, y = self.sheet[0]+k%4*4, self.sheet[1]+k//4%4*4
+            self.strip.paste((*bytes.fromhex(rgb), 255), (x, y, x+4, y+4))
+            self.cells[rgb] = x+2, y+2
+        return self.cells[rgb]
 
     def slots(self, *prefixes):
         return [n for n in self.names if n.startswith(prefixes)]
@@ -88,6 +100,36 @@ class Hair:
         if rigid:
             self.rigid.update(slots)
         self.split('panel', slots)
+
+    @staticmethod
+    def loft(rings, paint):
+        """A closed shell through rings of points, two triangles a face, looking outwards. paint(j, i) names the texel of face i
+        between the rings j and j+1, or a pair of texels: the one at its lower and the one at its upper edge."""
+        n, faces = len(rings[0]), []
+
+        def texels(j, i):
+            p = paint(j, i)
+            return [(x/256, (192+y)/256) for x, y in (p if isinstance(p[0], tuple) else (p, p))]
+        for j, (a, b) in enumerate(zip(rings, rings[1:])):
+            for i in range(n):
+                k, (low, high) = (i+1)%n, texels(j, i)
+                faces += [((*a[i], *low), (*b[i], *high), (*b[k], *high)), ((*a[i], *low), (*b[k], *high), (*a[k], *low))]
+        for end, ring, j in ((0, rings[0], 0), (1, rings[-1][::-1], len(rings)-2)):
+            centre = [sum(c)/n for c in zip(*ring)]
+            for i in range(n):
+                uv = texels(j, i if j == 0 else n-1-i)[end]
+                faces.append(((*centre, *uv), (*ring[i], *uv), (*ring[(i+1)%n], *uv)))
+        volume = sum(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]) for a, b, c in faces)
+        return faces if volume > 0 else [(a, c, b) for a, b, c in faces]
+
+    def fill(self, slots, faces, hang):
+        """Share shells hanging on one bone binding out to part names that already exist, in whole faces: the bites of a damaged
+        hat are cut from triangle pairs (HatDamageGeometry.layout)."""
+        pairs = [faces[k:k+2] for k in range(0, len(faces), 2)]
+        assert len(pairs) >= len(slots), slots
+        for j, slot in enumerate(slots):
+            self.parts[slot] = [[(*p, *hang) for p in tri] for pair in pairs[j*len(pairs)//len(slots):(j+1)*len(pairs)//len(slots)]
+                                for tri in pair]
 
     def check_closed(self):
         edges = Counter()
@@ -261,15 +303,12 @@ def _bordered_style(stitch=_none, level=_flat):
 SWATCHES = {
     'strand': _strand, 'fold': _fold, 'cloth': _cloth, 'star': _star, 'velvet': _velvet,
     'plait': lambda base, x, y: _plait(base, x, y, False), 'cross': lambda base, x, y: _plait(base, x, y, True),
-    'metal': lambda base, x, y: [c+(34 if y < 4 else -27 if y >= 12 else 8) for c in base],
     'trim': lambda base, x, y: [c+(-16 if x < 2 or y >= 13 else 14 if y <= 3 or x in (4, 5) else 0) for c in base],
     'shrine': _bordered_style(lambda x, y, e: (255, 182, 150) if e == 2 and x%5 < 3 else None,
                               lambda x, y, e: -16 if abs(y-7) in (3, 4) else 7 if abs(y-7) <= 1 else 0),
     'cuff': _bordered_style(lambda x, y, e: (255, 210, 155) if e == 2 else None,
                             lambda x, y, e: 10 if x in (3, 4, 10) else -11 if x in (1, 12) else 0),
     'alice': _bordered_style(lambda x, y, e: (255, 210, 163) if e == 2 else (255, 145, 125) if e == 4 and x%4 < 2 else None),
-    'lavender': _bordered_style(lambda x, y, e: (177, 124, 171) if e == 2 or (e == 3 and x%4 == 0) else None,
-                                lambda x, y, e: 9 if x%8 < 3 else -8 if x%8 == 6 else 0),
     'silk': _bordered_style(level=lambda x, y, e: (18 if 7 <= x+y <= 10 else -8 if 16 <= x+y <= 18 else 0)
                             + (40 if e == 2 and x%4 != 0 else 0)),
     'satin': _bordered_style(lambda x, y, e: (199, 147, 80) if e == 1 else None,
@@ -284,13 +323,11 @@ def swatch(base, style):
 
 def fabric(kind, name, base):
     """The weave of an existing part no kind names itself."""
-    if 'crescent' in name:
-        return base, 'metal'
     if 'bow' in name and ('outer' in name or 'inner' in name or 'middle' in name or 'loop' in name):
         return base, 'fold'
     if any(k in name for k in ('frill', 'lace', 'hem', 'knot', 'cuff', 'scallop', 'ribbon', 'tie', 'bow_fold')):
         return base, 'trim'
-    if name.startswith(('brim_', 'bow_', 'hat_', 'chen_hat_', 'alice_band_', 'patchouli_bonnet_', 'braid_lock_bow')):
+    if name.startswith(('brim_', 'bow_', 'hat_', 'chen_hat_', 'alice_band_', 'braid_lock_bow')):
         return base, 'cloth'
     if 'sheen' in name:
         return base, 'strand'

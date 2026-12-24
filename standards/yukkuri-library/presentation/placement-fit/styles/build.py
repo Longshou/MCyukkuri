@@ -60,11 +60,11 @@ def dress(h, style, atlas):
         centre = tuple(int((min(a)+max(a))*atlas.width/2) for a in list(zip(*rows))[3:5])
         colour = atlas.getpixel(centre)
         assert colour[3] == 255, (h.form, name, centre)
-        weave = style.fabric(h, name, colour[:3])
+        weave = style.fabric(h, name, colour[:3]) if hasattr(style, 'fabric') else kit.fabric(h.kind, name, colour[:3])
         if weave not in tiles:
             tiles[weave] = h.swatch(kit.swatch(*weave))
         u, v = tiles[weave]
-        if not badge_part(h, name):
+        if hasattr(style, 'headwear') and not badge_part(h, name):
             rows = style.headwear(h, name, rows)
         extent = [(min(a), max(a)-min(a)) for a in kit.axes(rows)]
         extent[1] = (style.grain_range(h, name) if hasattr(style, 'grain_range') else None) or extent[1]

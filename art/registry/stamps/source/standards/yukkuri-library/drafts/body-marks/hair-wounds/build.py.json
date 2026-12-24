@@ -94,9 +94,9 @@
   },
   "producers": {
     "alice-appearance": "f6c05ff60eec49cd",
-    "ecology-expressions": "33466861216e3a57",
+    "ecology-expressions": "9c2486a795294a7b",
     "motion-corrections": "1de11eb8d957dac9",
-    "placement-fit": "329b9d4b8a84b26f",
+    "placement-fit": "fdaae92edf46cd4e",
     "predator-assets": "d82f1cfa93a1639c",
     "rare-forms": "142995d86561125a",
     "subspecies": "18ab2ed7bee775eb"
@@ -107,8 +107,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "f5cd3d944bbcb7bd4ca9e7e5ac18adb2af33d53b",
-    "inputs_digest": "f390d07c7f5080605d66a8190888293cfbe70f3c48eb80d36623707172b2a3e4",
+    "blob": "ba82c831ab7d2ac45a943e3c3706fa02b0347a06",
+    "inputs_digest": "b10c53fad1636312ffe597ba2e15055bd15218a69f03388898663a3674fd22ca",
     "outputs_digest": "0e0d0a088dfbd72341371cd3b863a9a9c76fc05b31f7347e73296374561ebd3f"
   }
 }

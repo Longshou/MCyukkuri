@@ -48,7 +48,7 @@
 | [alice.py](styles/alice.py) | 爱丽丝 |
 | [myon.py](styles/myon.py) | 妖梦、红眼妖梦（侧发与后发沿用爱丽丝） |
 | [chen.py](styles/chen.py) | 橙、长尾橙、圆尾橙 |
-| [patchouli.py](styles/patchouli.py) | 帕秋莉（侧发保留原形） |
+| [patchouli.py](styles/patchouli.py) | 帕秋莉（侧发保留原形；`cap` 整顶重建帽子，`lock_bow` 是侧发上的蝴蝶结） |
 | [soft_reimu.py](styles/soft_reimu.py) | 灵胖、多毛灵梦、多毛灵胖 |
 | [kotatsu.py](styles/kotatsu.py) | 被炉魔理沙的桌板与垂被（头发同魔理沙） |
 | [compact.py](styles/compact.py) | 家灵梦、家魔理沙、豆形灵梦、豆形魔理沙 |
@@ -56,7 +56,8 @@
 模块里 `fringe` 是刘海，`side_hair` 是鬓发与侧发，`back_hair` 是后发，`headwear` 是头饰，`fabric` 决定每个部件的底色与织纹；数值表放在模块开头。共用的造束、倒角与色块在 [kit.py](styles/kit.py)。
 
 - 刘海与发型依据：灵梦保留两侧露眉的方形缺口，中束止于宽切口。魔理沙是两级切口的倒三角，再接入侧发。爱丽丝留细发尖。妖梦的银发末端更宽。橙的侧发参考[短发近景](../../../../wiki/art-references/works/M08.md)，沿耳下贴颊收束，绿帽随发顶弧度下落并接浅色褶边。帕秋莉按五组分束。多毛两侧的发团按[设定](../../../../wiki/hakkei-reference/lore/species/reimu/wasa-reimu.md)做成蓬松圆形。家魔理沙与豆形魔理沙保留原来的方块帽。水生帽船与螺壳也保留原形。
-- 不变的部分：部件名与顺序、骨骼、枢轴、徽章所在的面、辫子夹取点和碰撞用的基础模型。新表面按所在高度取头部切片权重，刚性头饰沿用原来的单根骨骼。
+- 不变的部分：部件名与顺序、骨骼、枢轴、徽章所在的面、辫子夹取点和碰撞用的基础模型。新表面按所在高度取头部切片权重，刚性头饰沿用原来的单根骨骼。帕秋莉的帽子例外在徽章：帽面上另留一块小座，三角顺序不变；侧发上的蝴蝶结整只挂在所在高度的侧发骨骼上。
+- 帕秋莉的帽子与蕾米莉亚的帽子同一套做法（褶边、收口、像素色块的帽冠），比例更宽更矮，没有颈口缎带，两耳上方由红蓝缎带收束后鼓出。
 - 会动的部分要给动作留空：辫子从 `brim_`、`hat_`、`bow_` 开头的部件旁经过时，动作导出按部件包围盒加邻近顶点判断接触，互不相邻的面不要并进同一个部件。
 - 织纹是每形态一张 256×64 的色块条（`art/source/placement-fit/swatches/`），`scripts/hair_swatches.py` 把它放进该形态所有表情图集的空位：256 像素图集在最下方四分之一，128 像素图集在空闲格。各贴图导出器写出图集时都调用同一函数。
 
@@ -69,6 +70,6 @@ node scripts/export_placement_fit.cjs
 <py> scripts/export.py --changed origin/main --check
 ```
 
-第二条列出过期的导出族，`<py> scripts/export.py --family <族> --write` 按依赖顺序重建。掉落与手持的头饰由 `accessories` 从佩戴网格生成，帽托与摘戴由 `hat-interactions` 重测，伤口、遗体、徽章挂点、杂物头饰和动作修订都读适配后的模型。焦干脸图集带着整张身体图集但不在导出表里：色块条变动后用 `drafts/body-marks/hair-wounds/adapt.py --faces <表情,...>` 重画全部表情，再跑同目录的 `select_runtime.py`。增减或改名头发部件后，先跑同目录的 `species.py` 更新伤口用的部件登记。改完用 `node scripts/verify_placement_fit.cjs` 做回归。
+第二条列出过期的导出族，`<py> scripts/export.py --family <族> --write` 按依赖顺序重建。掉落与手持的头饰由 `accessories` 从佩戴网格生成，徽章留在佩戴时的同一处（`badges`），帽托与摘戴由 `hat-interactions` 重测，伤口、遗体、徽章挂点、杂物头饰和动作修订都读适配后的模型。焦干脸图集带着整张身体图集但不在导出表里：色块条变动后用 `drafts/body-marks/hair-wounds/adapt.py --faces <表情,...>` 重画已入库的全部表情（不带 `--faces` 会连同未选用的脸一起写出），再跑同目录的 `select_runtime.py`。增减或改名头发部件后，先跑同目录的 `species.py` 更新伤口用的部件登记。改完用 `node scripts/verify_placement_fit.cjs` 做回归。
 
 `export_placement_fit.cjs --check` 只核对；`--only id,... --out 文件` 将单项输出写到指定文件。果实悬挂点在 `art/props/family-life/recipe.json` 中按魔理沙帽子与橙帽子的位移手工同步（魔理沙 −1.5、橙 −0.0839），改变帽子位移时须一并更新。

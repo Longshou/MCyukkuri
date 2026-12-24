@@ -63,7 +63,8 @@ def fitted(path, fits=None):
 
 
 # The part that carries the badge: the fit seats it but keeps its surface (yukkuri/badge_mounts.json counts its triangles).
-BADGE_PARTS = ('bow_outer_1', 'hat_band', 'alice_band_red_2', 'patchouli_bonnet_body', 'chen_hat_lower')
+# Patchouli's is missing: her cap is built on the seat of the base model, with a badge seat of its own (styles/patchouli.py).
+BADGE_PARTS = ('bow_outer_1', 'hat_band', 'alice_band_red_2', 'chen_hat_lower')
 
 
 def detached(path, prefixes, fits=None):

@@ -61,17 +61,32 @@ def mounts(only=None):
     # The inventory items are the detached accessories of these forms (scripts/export_peripheral_assets.py).
     items=json.loads((ROOT/'art/props/runtime-peripheral/recipe.json').read_text(encoding='utf-8'))['species_accessories']
     for form,item in items.items():recipe['detached'][item]=recipe['detached']['accessory_'+form]
+    worn={name:form for form in recipe['variants'] for name in ('accessory_'+form,items.get(form)) if name in recipe['detached']}
     previous=provenance(ASSETS/'yukkuri/badge_mounts.json')
     if only:
         if only not in recipe['variants']:raise ValueError('Unknown badge variant: '+only)
         result=json.loads((ASSETS/'yukkuri/badge_mounts.json').read_text(encoding='utf-8'))
     for kind in ['variants','detached']:
         specs=recipe[kind]
-        if only:specs={name:spec for name,spec in specs.items() if name==only or name=='accessory_'+only}
-        exported=export_mount_group(specs, 'yukkuri' if kind=='variants' else 'yukkuri_props', previous.get(kind,{}))
+        if only:specs={name:spec for name,spec in specs.items() if only in (name,worn.get(name))}
+        before=previous.get(kind,{})
+        if kind=='variants':exported=export_mount_group(specs,'yukkuri',before)
+        else:exported={**export_mount_group({name:spec for name,spec in specs.items() if name not in worn},'yukkuri_props',before),
+                       **{name:detached_mount(name,worn[name],result['variants'][worn[name]],before) for name in specs if name in worn}}
         if only:result[kind].update(exported)
         else:result[kind]=exported
     return result
+
+def detached_mount(name,form,mount,previous):
+    """A detached accessory is the mesh its form wears: the badge keeps the triangle and the spot on it."""
+    path=ASSETS/'yukkuri_props'/f'{name}.json';raw=path.read_bytes();prop=json.loads(raw)
+    model=json.loads((ASSETS/'yukkuri'/f'{form}.json').read_bytes())
+    begin=lambda mesh:next(p['start'] for p in mesh['parts'] if p['name']==mount['part'])
+    start=mount['triangle']-begin(model)+begin(prop)
+    vs=[prop['vertices'][i*8:i*8+3] for i in range(start,start+3)]
+    normal=cross(sub(vs[1],vs[0]),sub(vs[2],vs[0]))
+    return {**mount,'model_sha256':fingerprint(path,raw,previous.get(name,{}).get('model_sha256')),'triangle':start,
+            'rest_point':[sum(v[k]*w for v,w in zip(vs,mount['weights'])) for k in range(3)],'rest_normal':mul(normal,1/length(normal))}
 
 def export_mount_group(specs,folder,previous):
     out={}

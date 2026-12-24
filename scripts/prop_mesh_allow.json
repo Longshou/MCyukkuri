@@ -1,64 +1,58 @@
 {
   "models": {
     "accessory_alice": {
-      "coplanar_overlap": 41
-    },
-    "accessory_flandre": {
-      "coplanar_overlap": 92
+      "coplanar_overlap": 1
     },
     "accessory_marisa": {
-      "coplanar_overlap": 38
+      "coplanar_overlap": 27
     },
     "accessory_marisa_bean": {
-      "coplanar_overlap": 50
+      "coplanar_overlap": 28
     },
     "accessory_marisa_face": {
-      "coplanar_overlap": 38
+      "coplanar_overlap": 27
     },
     "accessory_marisa_kotatsu": {
-      "coplanar_overlap": 77
+      "coplanar_overlap": 20
     },
     "accessory_marisa_sparse": {
-      "coplanar_overlap": 38
+      "coplanar_overlap": 27
     },
     "accessory_marisa_tsumuri": {
       "coplanar_overlap": 7757
     },
     "accessory_myon": {
-      "coplanar_overlap": 57
+      "coplanar_overlap": 12
     },
     "accessory_myon_redeye": {
-      "coplanar_overlap": 57
+      "coplanar_overlap": 12
     },
     "accessory_patchouli": {
-      "coplanar_overlap": 346
+      "coplanar_overlap": 2
     },
     "accessory_reimu": {
-      "coplanar_overlap": 84
+      "coplanar_overlap": 43
     },
     "accessory_reimu_bean": {
-      "coplanar_overlap": 99
+      "coplanar_overlap": 54
     },
     "accessory_reimu_deibu": {
-      "coplanar_overlap": 114
+      "coplanar_overlap": 78
     },
     "accessory_reimu_face": {
-      "coplanar_overlap": 84
+      "coplanar_overlap": 43
     },
     "accessory_reimu_sparse": {
-      "coplanar_overlap": 81
+      "coplanar_overlap": 42
     },
     "accessory_reimu_wasa": {
-      "coplanar_overlap": 84
+      "coplanar_overlap": 31
     },
     "accessory_reimu_wasa_deibu": {
-      "coplanar_overlap": 114
-    },
-    "accessory_remilia": {
-      "coplanar_overlap": 92
+      "coplanar_overlap": 78
     },
     "alice_headband": {
-      "coplanar_overlap": 104
+      "coplanar_overlap": 1
     },
     "aquatic_basin_hat": {
       "coplanar_overlap": 45
@@ -74,12 +68,6 @@
     },
     "care_vibrator": {
       "coplanar_overlap": 20
-    },
-    "chen_hat": {
-      "coplanar_overlap": 2
-    },
-    "flandre_bonnet": {
-      "coplanar_overlap": 92
     },
     "food_bowl": {
       "boundary_plane": 16
@@ -184,19 +172,19 @@
       "boundary_plane": 48
     },
     "marisa_hat": {
-      "coplanar_overlap": 44
+      "coplanar_overlap": 27
     },
     "marisa_hat_turned": {
       "coplanar_overlap": 160
     },
     "marisa_kotatsu": {
-      "coplanar_overlap": 77
+      "coplanar_overlap": 20
     },
     "marisa_shell": {
       "coplanar_overlap": 7680
     },
     "myon_hairband": {
-      "coplanar_overlap": 57
+      "coplanar_overlap": 12
     },
     "nest_lint": {
       "coplanar_overlap": 24
@@ -211,7 +199,7 @@
       "coplanar_overlap": 48
     },
     "patchouli_bonnet": {
-      "coplanar_overlap": 346
+      "coplanar_overlap": 2
     },
     "personal_leaf_nest": {
       "coplanar_overlap": 81
@@ -220,10 +208,7 @@
       "coplanar_overlap": 16
     },
     "reimu_ribbon": {
-      "coplanar_overlap": 116
-    },
-    "remilia_bonnet": {
-      "coplanar_overlap": 92
+      "coplanar_overlap": 43
     },
     "straw_nest": {
       "boundary_plane": 32
@@ -259,7 +244,7 @@
       "coplanar_overlap": 4
     },
     "wrap_sling_flandre_bare": {
-      "coplanar_overlap": 6
+      "coplanar_overlap": 4
     },
     "wrap_sling_house_marisa": {
       "coplanar_overlap": 12
@@ -373,7 +358,7 @@
       "coplanar_overlap": 4
     },
     "wrap_sling_remilia_bare": {
-      "coplanar_overlap": 6
+      "coplanar_overlap": 4
     },
     "yukkuri_nest": {
       "boundary_plane": 32

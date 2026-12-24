@@ -466,7 +466,7 @@ def table():
         if row['id'] == 'rounded':
             row['sources'].append('standards/yukkuri-library/assembled/')
         if row['id'] == 'badges':
-            row['after'] += ['rounded-attachments', 'accessories']
+            row['after'] += ['rounded-attachments', 'accessories', 'peripheral-assets']
         if row['id'] == 'peripheral-assets':
             row['after'].append('accessories')
         if row['id'] in SWATCH_READERS:
