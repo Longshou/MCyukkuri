@@ -11,11 +11,15 @@ The embrace (kin_hug, the parent's side, and kin_nestle, the young's) is taken o
 the young, and lies EMBRACE_GIVE deeper on each body: the two press into each other there instead of only touching.
 Called after a weather, base-motions or comfort export; writes yukkuri_presentation/side_profile.json.
 """
+from functools import cache as once
 from pathlib import Path
-import json, runpy
+import hashlib, json, runpy, sys
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[4]
+sys.path.insert(0, str(ROOT/'scripts'))
+from motion_compile_cache import map_models, shared_cache
 BAND = 1.          # model units per cell, in height and in depth
 SNUGGLE_HEIGHT_BAND = .25  # model units; a 1/8-block step can put two thin brims in different bands
 EMBRACE_HEIGHT_BAND = .5  # model units; a small young's hat meets the parent's cheek within one unit
@@ -50,47 +54,81 @@ def limb_vertices(model):
     return {i for i, w in enumerate(model['weights']) if int(w[0]) in on}
 
 
-def profiles(carry, action, height_band, hold=None, give=0.):
-    """Reach per model and side over the whole clip, or (`hold`, seconds) over that part of it without the limbs, `give` less."""
-    reach, z0 = {}, 0
-    for ident, revision in sorted(carry['MOTION'].items()):
-        if action+'_right' not in revision['clips']: continue
+def reach_of(body, action, height_band, hold, give):
+    """One model's cells per side as [height, depth, reach] over the whole clip, or (`hold`, seconds) over that part of
+    it without the limbs, `give` less."""
+    keep = np.concatenate([np.arange(p['start'], p['start']+p['count']) for p in body.m['parts']
+                           if not p.get('anatomy') and not p['name'].startswith(SKIP)])
+    if hold:
+        limb = limb_vertices(body.m)
+        keep = np.array([t for t in keep.reshape(-1, 3) if not limb.intersection(t)]).ravel()
+    groups = surface(body.V, keep)
+    out = {}
+    for side, sign in (('right', 1), ('left', -1)):
+        clip = action+'_'+side
+        grid = np.full((int(GRID / height_band), GRID), -np.inf)   # [height][depth + GRID/2]
+        start, end = hold or (0, body.raw[clip]['duration'])
+        step = HOLD_SAMPLE if hold else SAMPLE
+        for i in range(int(round((end-start)/step))+1):
+            posed = body.posed(body.palette([(body.clips[clip], start+i*step)]))
+            P = np.concatenate([np.einsum('kc,tcd->tkd', w, posed[t]).reshape(-1, 3) for t, w in groups])
+            ys, zs = np.floor(P[:, 1]/height_band).astype(int), np.floor(P[:, 2]/BAND).astype(int)+GRID//2
+            np.maximum.at(grid, (np.clip(ys, 0, grid.shape[0]-1), zs), P[:, 0]*sign)
+        out[side] = [[int(y), int(z)-GRID//2, float(grid[y, z])-give] for y, z in zip(*np.nonzero(np.isfinite(grid)))]
+    return out
+
+
+@once
+def carry_preview():
+    """The preview's bodies and clips, loaded once in each process."""
+    return runpy.run_path(str(HERE/'carry_hold_preview.py'))
+
+
+def model_reach(ident, scope, specs):
+    """One model in a worker process: its reach for every spec it has the clips of, and its cache."""
+    carry = carry_preview()
+    revision = carry['MOTION'][ident]
+    path = ROOT/f'src/main/resources/assets/mcyukkuri/yukkuri/{ident}.json'
+    cache = shared_cache(ROOT, scope)
+    # Only the clips posed here, their bones by name, so another clip's edit costs nothing.
+    clips = {action+side: dict(clip, tracks=[dict(t, bone=revision['bone_names'][t['bone']]) for t in clip['tracks']])
+             for action, *_ in specs for side in ('_right', '_left')
+             if (clip := revision['clips'].get(action+side)) is not None}
+    inputs = [hashlib.sha256(path.read_bytes()).hexdigest(), carry['FITS'].get(ident), clips, specs]
+    def build():
         body = carry['Body'](ident)
-        keep = np.concatenate([np.arange(p['start'], p['start']+p['count']) for p in body.m['parts']
-                               if not p.get('anatomy') and not p['name'].startswith(SKIP)])
-        if hold:
-            limb = limb_vertices(body.m)
-            keep = np.array([t for t in keep.reshape(-1, 3) if not limb.intersection(t)]).ravel()
-        groups = surface(body.V, keep)
-        for side, sign in (('right', 1), ('left', -1)):
-            clip = action+'_'+side
-            grid = np.full((int(GRID / height_band), GRID), -np.inf)   # [height][depth + GRID/2]
-            start, end = hold or (0, body.raw[clip]['duration'])
-            step = HOLD_SAMPLE if hold else SAMPLE
-            for i in range(int(round((end-start)/step))+1):
-                posed = body.posed(body.palette([(body.clips[clip], start+i*step)]))
-                P = np.concatenate([np.einsum('kc,tcd->tkd', w, posed[t]).reshape(-1, 3) for t, w in groups])
-                ys, zs = np.floor(P[:, 1]/height_band).astype(int), np.floor(P[:, 2]/BAND).astype(int)+GRID//2
-                np.maximum.at(grid, (np.clip(ys, 0, grid.shape[0]-1), zs), P[:, 0]*sign)
-            cells = {(int(y), int(z)-GRID//2): float(grid[y, z])-give for y, z in zip(*np.nonzero(np.isfinite(grid)))}
-            reach[ident, side] = cells
-            z0 = min(z0, min(z for _, z in cells))
+        return [reach_of(body, *spec) if spec[0]+'_right' in revision['clips'] else None for spec in specs]
+    return cache.memo('side-profile', ident, inputs, build), cache
+
+
+def profiles(reaches, index, height_band):
+    """Reach grids per model and side for the spec at `index`, on the depth origin they share."""
+    found = {ident: reach[index] for ident, reach in reaches.items() if reach[index] is not None}
+    z0 = min([0, *(z for sides in found.values() for cells in sides.values() for _, z, _ in cells)])
     models = {}
-    for (ident, side), cells in reach.items():
-        rows, cols = max(y for y, _ in cells)+1, max(z for _, z in cells)-z0+1
-        models.setdefault(ident, {})[side] = [[round(max(0., cells.get((y, z+z0), 0.)), 2) for z in range(cols)] for y in range(rows)]
+    for ident, sides in found.items():
+        for side, rows_of in sides.items():
+            cells = {(y, z): value for y, z, value in rows_of}
+            rows, cols = max(y for y, _ in cells)+1, max(z for _, z in cells)-z0+1
+            models.setdefault(ident, {})[side] = [[round(max(0., cells.get((y, z+z0), 0.)), 2) for z in range(cols)] for y in range(rows)]
     return models, z0*BAND
 
 
 def build():
-    carry = runpy.run_path(str(HERE/'carry_hold_preview.py'))
-    huddle, huddle_z0 = profiles(carry, 'rain_huddle', BAND)
-    snuggle, snuggle_z0 = profiles(carry, 'snuggle', SNUGGLE_HEIGHT_BAND)
     recipe = json.loads((HERE/'recipe.json').read_text(encoding='utf-8'))
     hold = [recipe['clips']['kin_hug_right']['markers'][k] for k in ('hold', 'release')]
+    specs = [['rain_huddle', BAND, None, 0.], ['snuggle', SNUGGLE_HEIGHT_BAND, None, 0.],
+             ['kin_hug', EMBRACE_HEIGHT_BAND, hold, EMBRACE_GIVE], ['kin_nestle', EMBRACE_HEIGHT_BAND, hold, EMBRACE_GIVE]]
+    scope = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in
+             (Path(__file__), HERE/'carry_hold_preview.py', ROOT/'scripts/placement_fit.py',
+              ROOT/'scripts/runtime_model_fingerprint.py')}
+    carry = carry_preview()
+    reaches = dict(map_models(model_reach, {ident: (ident, scope, specs) for ident in sorted(carry['MOTION'])}))
+    huddle, huddle_z0 = profiles(reaches, 0, BAND)
+    snuggle, snuggle_z0 = profiles(reaches, 1, SNUGGLE_HEIGHT_BAND)
     embrace = {}
-    for part, action in (('parent', 'kin_hug'), ('young', 'kin_nestle')):
-        models, z0 = profiles(carry, action, EMBRACE_HEIGHT_BAND, hold, EMBRACE_GIVE)
+    for part, index in (('parent', 2), ('young', 3)):
+        models, z0 = profiles(reaches, index, EMBRACE_HEIGHT_BAND)
         embrace[part] = {'z0': z0, 'models': models}
     compact = dict(ensure_ascii=False, separators=(',', ':'))
     header = json.dumps({'format': 1, 'units_per_block': 16, 'band': BAND, 'z0': huddle_z0,

@@ -3144,8 +3144,9 @@ def lift_to_posed_skin(model, samples, tracks, keys):
         key[2] = round(key[2]+max(0., floor-lowest), 7)
 
 
-def compile_clips(model, cfg, root, ground, height, cache=None):
-    """ground(scale, rotation) -> y offset that keeps the lowest visible point on the floor."""
+def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
+    """ground(scale, rotation) -> y offset that keeps the lowest visible point on the floor. `recipe` is the whole
+    recipe the cache keys are read from, where cfg holds only some of its clips."""
     out = {}; ident = model['id']
     hat = runpy.run_path(str(Path(__file__).resolve().parent/'hat.py'))
     root_pivot = np.array(model['bones'][root]['pivot'], dtype=float)
@@ -3166,7 +3167,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
         if c.get('motion', name) == 'rump_dance': c = dance_pose_keys(c)
         if cache:
             from motion_compile_cache import lore_inputs
-            key = cache.key('lore', name, [lore_inputs(cfg, name), clip_compilers(c, name, cfg)])
+            key = cache.key('lore', name, [lore_inputs(recipe or cfg, name), clip_compilers(c, name, cfg)])
             saved = cache.get(key)
             if saved is not None:
                 out[name] = saved
@@ -3282,11 +3283,48 @@ def compile_clips(model, cfg, root, ground, height, cache=None):
     return out
 
 
+def height_of(model):
+    raw = np.array(model['vertices']).reshape(-1, 8)
+    body = np.concatenate([raw[p['start']:p['start']+p['count'], :3] for p in model['parts'] if 'body_surface' in p['name']])
+    return float(body[:, 1].max()-body[:, 1].min())
+
+
+def compile_selected(path, model_hash, fits, cfg, recipe, contact_cfg, compiler_hashes, names, follows):
+    """One model of a family export in a worker process: the family's clips and its cache."""
+    import sys
+    sys.path.insert(0, str(ROOT/'scripts'))
+    import placement_fit
+    from motion_compile_cache import model_cache
+    model = placement_fit.fitted(path, fits); ident = model['id']
+    # 'family': this export measures floor and height its own way, so its entries stay apart from the full export's.
+    cache = model_cache(ROOT, ident, model_hash, fits.get(ident), [compiler_hashes, contact_cfg, 'family'])
+    contact_author = runpy.run_path(str(Path(__file__).resolve().parent.parent/'contact-safe/author.py'))
+    root = next(i for i, bone in enumerate(model['bones']) if bone['name'] == 'root')
+    pivot = np.array(model['bones'][root]['pivot'])
+    points = contact_author['support_points'](model); floor = float(points[:, 1].min())
+    def ground(scale, rot):
+        x, y, z = map(math.radians, rot); cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+        row = np.array([sz*cy, (sz*sy*sx+cz*cx), (sz*sy*cx-cz*sx)])*scale
+        return float(floor-((points-pivot)@row+pivot[1]).min())
+    authored = compile_clips(model, cfg, root, ground, height_of(model), cache=cache, recipe=recipe)
+    # A clip whose braid this model lays by key poses keeps them; the follow would replace its chain root.
+    actions = [name for name in cfg['braid_follow'] if name in names and name in authored
+               and not BRAID_KEYS['authored'](variant(cfg['clips'][name], ident))
+               and 'hair_chain_keys' not in variant(cfg['clips'][name], ident)
+               and wrap_chain(model, variant(cfg['clips'][name], ident)) is None] if follows else []
+    follow = dict(contact_cfg['braid_follow'], actions=actions)
+    authored = contact_author['follow_and_chain'](model, dict(contact_cfg, braid_follow=follow), authored,
+                                                  set(TOOLS['EXPORT_CLIPS']), cache)
+    return authored, cache
+
+
 def export_family(family, prune_only=False, check=False):
     """Export only this new clip family, preserving unrelated selected meshes, cheek morphs and existing clips."""
     import hashlib,sys
     sys.path.insert(0,str(ROOT/'scripts'))
-    import placement_fit
+    import headless_server, placement_fit
+    from motion_compile_cache import compiler_scope, map_models
+    headless_server.below_normal_priority()
     from motion_layout import dump_resource
     def write(path, text):
         if check:
@@ -3305,32 +3343,25 @@ def export_family(family, prune_only=False, check=False):
     include_side_profile=selection.get('side_profile',False)
     contact_author=runpy.run_path(str(here.parent/'contact-safe/author.py'))
     names=selection['clips'] if 'clips' in selection else runpy.run_path(str(here/selection['clip_source']))[selection['clip_field']]
-    cfg['clips']={name:resolve(cfg['clips'],name) for name in names}
+    recipe=cfg
+    cfg=dict(cfg,clips={name:resolve(cfg['clips'],name) for name in names})
     payload=json.loads(resource.read_text(encoding='utf-8'));fits=placement_fit.load()
     payload['revision']=RUNTIME_REVISION
     birth_poses={'format':1,'units':'model_pixels','ticks_per_second':20,'variants':{}}
+    compiled={}
+    if not prune_only:
+        compiler_hashes=compiler_scope(ROOT,fingerprints()['aquatic_shared'])[1]
+        sources={ident:ROOT/f'src/main/resources/assets/mcyukkuri/yukkuri/{ident}.json' for ident in payload['models']}
+        compiled=map_models(compile_selected,{ident:(path,hashlib.sha256(path.read_bytes()).hexdigest(),fits,cfg,recipe,contact_cfg,
+                                                     compiler_hashes,names,follows) for ident,path in sources.items()})
+        compiled=dict(compiled)
     for ident,revision in payload['models'].items():
         model=placement_fit.fitted(ROOT/f'src/main/resources/assets/mcyukkuri/yukkuri/{ident}.json',fits)
         revision['clips']={name:clip for name,clip in revision['clips'].items() if name in authored_names or name in model['clips']}
         if prune_only: continue
         root=next(i for i,bone in enumerate(model['bones']) if bone['name']=='root')
-        pivot=np.array(model['bones'][root]['pivot']);raw=np.array(model['vertices']).reshape(-1,8)
-        points=contact_author['support_points'](model);floor=float(points[:,1].min())
-        body=np.concatenate([raw[p['start']:p['start']+p['count'],:3] for p in model['parts'] if 'body_surface' in p['name']])
-        height=float(body[:,1].max()-body[:,1].min())
-        def ground(scale,rot):
-            x,y,z=map(math.radians,rot);cx,sx,cy,sy,cz,sz=math.cos(x),math.sin(x),math.cos(y),math.sin(y),math.cos(z),math.sin(z)
-            row=np.array([sz*cy,(sz*sy*sx+cz*cx),(sz*sy*cx-cz*sx)])*scale
-            return float(floor-((points-pivot)@row+pivot[1]).min())
-        authored=compile_clips(model,cfg,root,ground,height)
-        if follows:
-            # A clip whose braid this model lays by key poses keeps them; the follow would replace its chain root.
-            follow=dict(contact_cfg['braid_follow'],actions=[name for name in cfg['braid_follow'] if name in names and name in authored
-                                                             and not BRAID_KEYS['authored'](variant(cfg['clips'][name],ident))
-                                                             and 'hair_chain_keys' not in variant(cfg['clips'][name],ident)
-                                                             and wrap_chain(model, variant(cfg['clips'][name],ident)) is None])
-            authored.update(contact_author['braid_follow'](model,dict(contact_cfg,braid_follow=follow),authored))
-        authored=contact_author['finish_chain'](model,contact_cfg,authored,set(TOOLS['EXPORT_CLIPS']))
+        pivot=np.array(model['bones'][root]['pivot'])
+        authored=compiled[ident]
         if include_birth:
             clips={}
             for name in ('labor','boat_labor'):
@@ -3350,7 +3381,9 @@ def export_family(family, prune_only=False, check=False):
         write(resource.parent/'live_birth_pose.json',json.dumps(birth_poses,ensure_ascii=False,separators=(',',':'))+'\n')
     write(resource,dump_resource(payload))
     if include_side_profile:
-        write(resource.parent/'side_profile.json',runpy.run_path(str(here/'side_profile.py'))['build']())
+        sys.path.insert(0,str(here))  # imported, not run by path: its worker processes must find it
+        import side_profile
+        write(resource.parent/'side_profile.json',side_profile.build())
     entry=json.loads(manifest.read_text(encoding='utf-8'))
     for field,path in (('recipe',here.parent/'contact-safe/recipe.json'),('author',here.parent/'contact-safe/author.py'),
                        ('lore_recipe',here/'recipe.json'),('lore_author',here/'author.py'),('lore_aquatic_tools',here/'aquatic_tools.py'),('runtime',resource),

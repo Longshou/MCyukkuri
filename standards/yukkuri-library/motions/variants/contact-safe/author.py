@@ -176,6 +176,26 @@ def close_loops(model, clips):
             clips[name] = dict(clip, tracks=tracks)
 
 
+def follow_and_chain(model, cfg, result, owned, cache=None):
+    """The braid follow of cfg['braid_follow'] and then the chain propagation, shared by full and family exports."""
+    if cache:
+        # Each follow consumes exactly one clip; preserve the original list order
+        # (including repeated actions) and the single final update of result.
+        followed = {}
+        for action in cfg['braid_follow']['actions']:
+            spec = dict(cfg, braid_follow=dict(cfg['braid_follow'], actions=[action]))
+            followed.update(cache.memo('follow', action, [spec, result.get(action)],
+                                      lambda: braid_follow(model, spec, result)))
+        result.update(followed)
+        result = {name: cache.memo('chain', name, [cfg['braid_chain'], cfg.get('hair_chain_profiles'), name in owned, clip],
+                                  lambda: finish_chain(model, cfg, {name: clip}, owned))[name]
+                  for name, clip in result.items()}
+    else:
+        result.update(braid_follow(model, cfg, result))
+        result = finish_chain(model, cfg, result, owned)
+    return result
+
+
 def compile_revision(model, cfg, cache=None):
     names = {b['name']: i for i, b in enumerate(model['bones'])}
     root = names['root']; pivot = model['bones'][root]['pivot']
@@ -291,21 +311,7 @@ def compile_revision(model, cfg, cache=None):
         result[name] = dict(duration=start, loop=recipe['loop'], tracks=tracks(splice(parts, recipe['loop'], rest)))
         if faces:
             result[name].update(expression_spans=faces, expression_yield=list(dict.fromkeys(yields)))
-    if cache:
-        # Each follow consumes exactly one clip; preserve the original list order
-        # (including repeated actions) and the single final update of result.
-        followed = {}
-        for action in cfg['braid_follow']['actions']:
-            spec = dict(cfg, braid_follow=dict(cfg['braid_follow'], actions=[action]))
-            followed.update(cache.memo('follow', action, [spec, result.get(action)],
-                                      lambda: braid_follow(model, spec, result)))
-        result.update(followed)
-        result = {name: cache.memo('chain', name, [cfg['braid_chain'], cfg.get('hair_chain_profiles'), name in owned, clip],
-                                  lambda: finish_chain(model, cfg, {name: clip}, owned))[name]
-                  for name, clip in result.items()}
-    else:
-        result.update(braid_follow(model, cfg, result))
-        result = finish_chain(model, cfg, result, owned)
+    result = follow_and_chain(model, cfg, result, owned, cache)
     close_loops(model, result)
     return {'bone_names': [b['name'] for b in model['bones']], 'clips': result,
             'body_height': height, 'hop_height': height*cfg['hop_height_body_ratio']}
