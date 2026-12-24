@@ -1312,7 +1312,7 @@ def _verify_family_night(window):
             return f'{role} never claimed the shared aerie as its home'
         if re.search(rf'\[home\][^\n]* uuid={u} [^\n]* (?:nest_no_body_space|nest no longer fits)\b', window):
             return f'{role} was refused the aerie it should fit in'
-        if re.search(rf'\[sleep\][^\n]* uuid={u} [^\n]* begin source=life occupancy=(?!INSIDE_SUPPORTED)', window):
+        if re.search(rf'\[sleep\][^\n]* uuid={u} [^\n]* begin source=life occupancy=(?!INSIDE_SUPPORTED|PARTIAL)', window):
             return f'{role} slept beside the aerie it should fit in'
         if not re.search(rf'\[home\][^\n]* uuid={u} [^\n]* aerie rain check isRainingAt=false rainOnBody=false', window):
             return f'{role} was not confirmed dry (isRainingAt=false rainOnBody=false) once the rain started'

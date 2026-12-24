@@ -1935,9 +1935,11 @@ public final class YukkuriLife {
         boolean shared = nestOccupancy != null && FamilyNest.shared(entity,targetBlock);
         var spot = nestOccupancy == null ? null : FamilyNest.restPosition(entity, targetBlock);
         boolean atPlace = spot != null && nestOccupancy == Occupancy.INSIDE_SUPPORTED && SurfaceApproach.at(entity, spot);
-        boolean restsHere = nestOccupancy == Occupancy.INSIDE_SUPPORTED
+        // With no free spot in reach it lies down where it is; in its bed that is its place.
+        boolean restShort = bedRefused && SurfaceApproach.supportedGround(entity, entity.position()) && !level().isRainingAt(entity.blockPosition());
+        boolean restsHere = restShort && nestOccupancy == Occupancy.PARTIAL || nestOccupancy == Occupancy.INSIDE_SUPPORTED
                 && (spot == null || entity.childhood().shouldStayWithParents() && (!shared || atPlace));
-        if (bedRefused) targetBlock = null;
+        if (bedRefused && !restsHere) targetBlock = null;
         if (targetBlock != null && !restsHere && ( (shared ? !atPlace : entity.distanceToSqr(Vec3.atBottomCenterOf(targetBlock)) > .16) || !restable(entity.blockPosition())
                 || nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED)) {
             if (spentHere(entity.blockPosition())) targetBlock = null;
@@ -1948,7 +1950,6 @@ public final class YukkuriLife {
         // time: dry ground is all it has.
         boolean penSleep = (penned || targetBlock == null && entity.status().identity() == Identity.STOCK)
                 && dryStand(entity.blockPosition()) && !level().isRainingAt(entity.blockPosition());
-        boolean restShort = bedRefused && SurfaceApproach.supportedGround(entity, entity.position()) && !level().isRainingAt(entity.blockPosition());
         if (targetBlock != null && !restsHere && settleIntoBed()) {
             if (targetBlock == null) return false;
             task = Task.HOME; pursuitTicks = 0; return true;
@@ -2035,7 +2036,7 @@ public final class YukkuriLife {
     private boolean spentHere(BlockPos here) {
         return spentHungry() && dryStand(here) && !level().isRainingAt(here);
     }
-    private boolean wantsOrdinarySleep() {
+    boolean wantsOrdinarySleep() {
         return !entity.family().stemFoodUrgent() && restWait == 0 && drowsy() && !entity.family().mealAwaits() && needWakeCause() == null;
     }
 
@@ -2428,7 +2429,7 @@ public final class YukkuriLife {
                 entity.keepsake().onSleepTick(sleepTicks, wakeAt > 0);
                 boolean drugged = drugSleep() > 0;
                 if(drugged){doses.tickDrugSleep();sleepTicks=Math.min(sleepTicks,600);}
-                // A nest admits only a whole footprint inside it: rolling or being pushed onto the rim ends the sleep.
+                // Where it lies in its bed is its place: only rolling or being pushed onto the rim or off it ends the sleep.
                 // Sampled once a second, not every tick, so a sleeping body costs no geometry work per tick.
                 var site = targetBlock != null ? targetBlock : entity.blockPosition();
                 boolean sampleBed = sleepTicks % 20 == 0;
@@ -2436,7 +2437,7 @@ public final class YukkuriLife {
                 var nestOccupancy = sampleBed ? FamilyNest.bedOccupancy(entity, site) : null;
                 // One that found no room lies as close to its bed as it got.
                 if (targetBlock == null && nestOccupancy != Occupancy.INSIDE_SUPPORTED && homeStand() != null) nestOccupancy = null;
-                if (nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED) {
+                if (nestOccupancy != null && !nestOccupancy.entered()) {
                     GameplayLog.limited(entity, "home", "nest_not_inside", 200,
                             "sleep stopped reason=nest_not_inside nest={} occupancy={} ticks={}", site, nestOccupancy, sleepTicks);
                     stopGoal(); break;
@@ -3463,10 +3464,10 @@ public final class YukkuriLife {
         entity.getNavigation().stop();
     }
 
-    /** It is not in this bed, and there is no room for it or its walk there got nowhere: it sleeps beside it. */
+    /** It is not in this bed, and there is no room for it or its walk there got nowhere, not only for a crowd in the way: it sleeps beside it. */
     private boolean shutOut(BlockPos bed) {
         var spot = FamilyNest.restPosition(entity, bed);
-        return (spot == null || !walkable(spot)) && FamilyNest.bedOccupancy(entity, bed) != Occupancy.INSIDE_SUPPORTED;
+        return (spot == null || !walkable(spot) && !bedSpot.crowded(bed)) && FamilyNest.bedOccupancy(entity, bed) != Occupancy.INSIDE_SUPPORTED;
     }
     boolean walkable(Vec3 spot) { return !walk.failed() || walk.admits(entity, spot); }
     /** At its spot in this bed, wholly inside where the bed is a nest. */

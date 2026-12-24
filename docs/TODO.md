@@ -117,7 +117,7 @@
 
 - 护尸（BD-17 `carrion`、`carrion_predator`）：已接入待试玩。12-07 `f5b85409e`：「BD17 这些场景触发条件太苛刻了 这里留个todo 其他生物来食用尸体的时候也有类似护尸反应」。修法（wp-carrion-other-eaters）：抽共享入口 `Cannibalism.notifyCarrionAttempt` 并将护尸／见证目标放宽到任意 `LivingEntity` 食尸者；捕食种食尸（`PredatorLife`）与喂雏取肉（`FamilyFeeding`）同发 `Cue.CARRION_ATTEMPT`；`CannibalDrive.guard` 与 `CannibalDrive.guardAttacks` 对危险食尸者按胆量与恐惧加重畏惧惩罚并抬高肉搏门槛（中等胆量深哀伴侣守尸含泪连噗、极大胆深哀伴侣勇敢迎前并承受真实反击、低亲密／胆小退避或逃离；捕食种不噗咕回击）；新增场景 `carrion_predator`；胆大者改用共享的 `CloseIn` 逼近食尸者（wp-close-in-1224）。
 
-- 大家庭窝位溢出（FM-34 `nest_overflow`、`night_sleep`）：已接入待试玩。1.2 倍亲油与伴侣及多只幼油共用大窝时，放不下的那只曾无家游荡、误触发归家守望或驱赶。现在已有居民的大窝照样收下它的住址（日志 `overflow=true`），它在窝边睡（`NestOverflow`：优先棚下、窝沿外、避开同伴）；窝里不留位子，困了的各挑走得到的空处躺下（wp-bed-place-1224，`BedSpot`、`NestLayout`）。遗留：门口拥挤时走一次被挡，亲油偶尔就睡到还有空位的窝边（`night_sleep` 12 次里 1 次）。
+- 大家庭窝位溢出（FM-34 `nest_overflow`、`night_sleep`）：已接入待试玩。1.2 倍亲油与伴侣及多只幼油共用大窝时，放不下的那只曾无家游荡、误触发归家守望或驱赶。现在已有居民的大窝照样收下它的住址（日志 `overflow=true`），它在窝边睡（`NestOverflow`：优先棚下、窝沿外、避开同伴）；窝里不留位子，困了的各挑走得到的空处躺下（wp-bed-place-1224，`BedSpot`、`NestLayout`）。
 
 - 哺乳期离巢相扑（`marisa_sumo`、`marisa_explore`）：已接入待试玩。`marisa_explore` 布景曾出现哺乳母油丢下幼油去和邻居相扑。修法（wp-nursing-sumo-guard）：`ContestOdds.sumoEligible` 与 `GroupInteractionGoal.challenge` 排除照料未断奶幼油（`FamilyLife.tendsUnweaned`）或孕期（`FamilyLife.pregnant`，不含已产入窝的蛋）的成体，进行中 `Kind.SUMO` 也复核双方的照料与孕期状态，体力仍按原有局中规则判断，资源争抢 `Kind.CONTEST` 不受影响。
 
