@@ -1020,8 +1020,12 @@ def _headcount_sever(window, scene, parent, far):
     retrieves = re.findall(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* carry lift started[^\n]*purpose=RETRIEVE', after)
     if len(retrieves) > 1:
         return f'{parent}: carried a child home {len(retrieves)} times after the cut (the carry-to-dock loop)'
-    if len(re.findall(r'\[intent\][^\n]*uuid=' + owner + r' [^\n]* end id=set_out result=INTERRUPTED', after)) > 1:
-        return f'{parent}: set_out interrupted more than once'
+    # A young that asks for her or falls asleep on the bank breaks it off as well, each time once: she takes it up where she was.
+    breaks = len(re.findall(r'\[intent\][^\n]*uuid=' + owner + r' [^\n]* end id=set_out result=INTERRUPTED', after))
+    asked = len(re.findall(r'\[action\][^\n]*uuid=' + owner + r' [^\n]* why=drive_switch:(?:daily:join|social:answer)@', after))
+    naps = len(re.findall(rf'\[sleep\][^\n]* uuid=(?!{owner}|{far_id})[^\n]* begin source=life ', after))
+    if breaks > 1 + asked + naps:
+        return f'{parent}: set_out interrupted {breaks} times, with {asked} calls on her by her young and {naps} naps of theirs'
     done = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out complete', after)
     for ashore in re.finditer(r'\[intent\][^\n]*uuid=' + owner + r' [^\n]* start id=come_ashore [^\n]*young_ashore=([1-9])[^\n]*', after[done.end():]):
         if far_id in ashore[0]:

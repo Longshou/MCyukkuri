@@ -384,7 +384,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             // she goes for sticks on the water or comes ashore for one (fetch_stick, come_ashore).
             boolean nearStick = !stick && Waters.stick(body, 10, true) != null;
             double pull = Math.max(Math.max(Math.max(landHunger, weather), breed), tired);
-            boolean asleep = young.stream().anyMatch(y -> y.life().isSleeping() && !AquaticLife.aboard(y, hat));
+            boolean asleep = young.stream().anyMatch(y -> y.life().isSleeping() && !AquaticLife.aboard(y, hat)) || headcount.sleeperNear();
             boolean noRoom = noRoom();
             // a search for a child ends at the child (greeting, halt) before she turns to the water
             boolean searching = body.family().searchingChild();

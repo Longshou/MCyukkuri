@@ -264,6 +264,14 @@ public final class Headcount {
         return memory().local(e) && !memory().vacant(id) && e.observation().lying();
     }
 
+    /** One of her young sleeps on the bank close by, where she last saw it: she knows so while she faces another way, for it cannot have walked off. */
+    public boolean sleeperNear() {
+        return roster().stream().anyMatch(id -> {
+            var e = memory().entry(id);
+            return assess(id).protectedNear() && e.observation().still() && e.observation().shore() && body().distanceToSqr(e.lastPos()) <= 64;
+        });
+    }
+
     /** Whom she has with her: what a departure counts. */
     public Tally tally() { return tally(this::counted); }
 
