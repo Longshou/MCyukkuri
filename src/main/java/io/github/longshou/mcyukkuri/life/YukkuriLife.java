@@ -1706,9 +1706,9 @@ public final class YukkuriLife {
         if (!penned && !entity.isPassenger() && !entity.settlement().underway() && !hasUrgentNeed() && !entity.social().canContinue()
                 && !comfortDue() && home.mayLookForBed())
             want(out, Want.BED_CLAIM, "bed", band(energy), restTime(), comfortDue(), home.nextBedSearch());
-        if (!entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && entity.outing().restsHere()) want(out, Want.OUTING_REST, "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
         // Asleep it says nothing: a line that waits for its turn is said before it settles down, as before a stroll.
         if (entity.hasDelayedLine()) return;
+        if (!entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && entity.outing().restsHere()) want(out, Want.OUTING_REST, "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
         if (mayRest())
             want(out, Want.REST, "energy=" + Math.round(energy), band(energy), restTime(), temperature.unsafeSleep(), bedLook, comfortDue(), quietSite(entity.blockPosition()));
         if (canNap()) want(out, Want.NAP, "nap", band(energy));
