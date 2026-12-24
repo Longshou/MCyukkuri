@@ -276,7 +276,7 @@ public final class Encounter {
     }
 
     /** A body in a bound flight carry is not its own to turn aside (as with FRIGHT at {@code YukkuriEntity}); it waits or keeps as before. */
-    private static boolean canYield(YukkuriEntity body) { return !body.isLeashed() && !body.isPanicking() && !body.family().carry().bound(); }
+    static boolean canYield(YukkuriEntity body) { return !body.isLeashed() && !body.isPanicking() && !body.family().carry().bound(); }
 
     /** A fighter closes on its opponent for contact. It can still pass any other walker. */
     private static boolean opponents(YukkuriEntity a, YukkuriEntity b) {

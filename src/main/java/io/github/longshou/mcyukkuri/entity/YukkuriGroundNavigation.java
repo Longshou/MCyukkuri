@@ -4,12 +4,16 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import io.github.longshou.mcyukkuri.intent.Tier;
+import io.github.longshou.mcyukkuri.motor.action.Face;
+import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.motor.surface.BedContainer;
 import io.github.longshou.mcyukkuri.motor.geom.Detour;
 import io.github.longshou.mcyukkuri.motor.geom.NestApproach;
 import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.pet.CommandMath;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
 import io.github.longshou.mcyukkuri.settlement.GroupPits;
@@ -530,10 +534,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     @Override public void tick() {
         doorStep = null;
         if(mob instanceof YukkuriEntity actor){
-            if (passage != null) tickPassage(actor);
             if(observedGround!=null&&actor.onGround()&&!actor.isPassenger())
                 NestDoorway.observe(actor,observedGround,actor.position(),level.getGameTime()-steerTick<=1?aimed:null);
             observedGround=actor.onGround()&&!actor.isPassenger()?actor.position():null;
+            if (passage != null && tickPassage(actor)) return;
             if(!isDone()&&exitBed(speedModifier)){
                 ++tick;doStuckDetection(actor.position());
                 return;
@@ -681,8 +685,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         return !yielding() && (path != null && !path.isDone() || now - steerTick <= 2);
     }
 
-    /** The encounter drives this body to a passing place under its own deadline. */
-    public boolean yielding() { return encounter != null && encounter.yielder() == mob && encounter.drives(); }
+    /** An encounter drives this body to a passing place, or it is stepping aside as asked, under a deadline of its own: its walk waits. */
+    public boolean yielding() {
+        return encounter != null && encounter.yielder() == mob && encounter.drives() || passage != null && !passage.done;
+    }
 
     /** Whether this walker is standing still for the body it waits for right now. */
     boolean holding() { return holding; }
@@ -932,9 +938,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
     /** The rounds {@link #watch} spends on one body in the way: ask it to move, plan round it, settle the pair. */
     private static final int PASS_ROUNDS = 3;
-    /** Whether this walker is getting round a body in its way: an {@link Encounter} (with its own deadline) or the rounds of {@link #watch}.
+    /** Whether this walker is giving way or getting round a body in its way: an {@link Encounter} or the rounds of {@link #watch}.
      *  A walk does not count that time as standing still. The count belongs to the walk, not to its route: a new route is one of the rounds. */
-    public boolean passing() { return encounter != null || blockedWindows > 0 && blockedWindows <= PASS_ROUNDS; }
+    public boolean passing() { return encounter != null || yielding() || blockedWindows > 0 && blockedWindows <= PASS_ROUNDS; }
 
     private static String kind(Entity e) { return e instanceof PlacedHatEntity ? "hat" : e instanceof RemainsEntity ? "remains" : "yukkuri"; }
 
@@ -1041,7 +1047,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         final UUID walker;
         final Vec3 start;
         /** Its way off the line, the stand last; empty when it keeps its place. */
-        final List<Vec3> legs;
+        List<Vec3> legs;
         final long began;
         final int notice, limit;
         /** A person came near and asked nothing, not a walker held up: noticed from farther off, and answered by awe. */
@@ -1103,23 +1109,26 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     }
 
     private static boolean idleForPassage(YukkuriEntity body) {
-        return body.getNavigation().isDone() && !body.getMoveControl().hasWanted();
+        return body.getNavigation().isDone() && !body.getMoveControl().hasWanted() && body.motor().current() == null && !body.playLife().active();
     }
 
+    /** Its feet are its own: a leash, a carry or an order to stay keeps it where it is. */
     private static boolean canGiveWay(YukkuriEntity body) {
         return body.isAlive() && !body.inert() && !body.isCommandPlaying() && !body.operations().active()
-                && !body.life().isSleeping() && body.nudgeable() && !body.isPanicking() && !body.pet().busy()
+                && !body.life().isSleeping() && body.nudgeable() && Encounter.canYield(body) && !body.pet().busy()
+                && body.pet().care().commands().current() != CommandMath.Command.STAY
                 && !body.life().holdingPaperCover() && !(body.life().restingInPlainGap() && body.life().temperature().cold())
-                && !body.life().protectsStep() && !body.pairedContact() && body.motor().current() == null;
+                && !body.life().protectsStep() && !body.pairedContact();
     }
 
-    /** Everybody idle on this walker's next stretch steps aside, but not the body it walks to, nor one that just answered its wake by keeping
-     *  its place. True while one of them does. */
+    /** Everybody idle on the stretch this walker is about to take steps aside, but not a body it walks to or acts with, nor one that just
+     *  answered its wake by keeping its place. True while one of them does. */
     public boolean askWay(Vec3 toward) {
         var walker = (YukkuriEntity) mob;
         boolean gives = false;
         for (var e : near())
-            if (e instanceof YukkuriEntity other && !other.getUUID().equals(contactPeer) && !other.life().holdsPlaceAgainst(walker))
+            if (e instanceof YukkuriEntity other && !other.getUUID().equals(contactPeer) && !walker.careApproach().cooperatingWith(other)
+                    && !other.life().holdsPlaceAgainst(walker))
                 gives |= giveWay(other, walker, toward);
         return gives;
     }
@@ -1127,19 +1136,21 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** {@code blocker} is asked to leave {@code walker} its way {@code toward} the next point: the one way anybody is sent aside. True while it goes. */
     public static boolean giveWay(YukkuriEntity blocker, Entity walker, Vec3 toward) {
         var line = toward.subtract(walker.position()).multiply(1, 0, 1);
-        return line.lengthSqr() >= 1e-6 && blocker.distanceToSqr(walker) <= ASK_RANGE * ASK_RANGE
-                && giveWay(blocker, walker, line.normalize(), 0, false);
+        if (line.lengthSqr() < 1e-6 || blocker.distanceToSqr(walker) > ASK_RANGE * ASK_RANGE) return false;
+        var heading = line.normalize();
+        var offset = blocker.position().subtract(walker.position());
+        // Standing beyond the point the walk goes to next, on another floor or behind a wall it is not in the way.
+        return offset.dot(heading) < line.length() + Passage.halfWidth(blocker, heading) + Passage.halfWidth(walker, heading)
+                && Math.abs(offset.y) < 1 && blocker.hasLineOfSight(walker) && giveWay(blocker, walker, heading, 0, false);
     }
 
     private static boolean giveWay(YukkuriEntity blocker, Entity walker, Vec3 heading, double walkerPace, boolean person) {
-        if (!(blocker.directNavigation() instanceof YukkuriGroundNavigation nav) || !(blocker.level() instanceof ServerLevel)
-                || !canGiveWay(blocker) || !idleForPassage(blocker)) return false;
-        if (nav.passage != null) {
-            // A step in progress is the walker's alone; a finished one (or one that found no room) is not asked again for
-            // REASK_TICKS, so one pass gets one sidestep and no walker can repeat an ask another walker already made.
-            if (!nav.passage.done) return nav.passage.walker.equals(walker.getUUID());
-            if (blocker.level().getGameTime() - nav.passage.began < REASK_TICKS) return false;
-        }
+        if (!(blocker.directNavigation() instanceof YukkuriGroundNavigation nav) || !(blocker.level() instanceof ServerLevel)) return false;
+        // A step in progress is the walker's alone; a finished one (or one that found no room) is not asked again for
+        // REASK_TICKS, so one pass gets one sidestep and no walker can repeat an ask another walker already made.
+        if (nav.passage != null && !nav.passage.done) return nav.passage.walker.equals(walker.getUUID());
+        if (!canGiveWay(blocker) || !idleForPassage(blocker)
+                || nav.passage != null && blocker.level().getGameTime() - nav.passage.began < REASK_TICKS) return false;
         var side = right(heading);
         var offset = blocker.position().subtract(walker.position());
         double width = Passage.halfWidth(blocker, side) + Passage.halfWidth(walker, side);
@@ -1208,30 +1219,34 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 walker.getUUID(), walker.getType(), cause, choice == null ? "none" : choice, deference);
     }
 
-    private void tickPassage(YukkuriEntity body) {
-        if (!(level instanceof ServerLevel server)) return;
+    /** The step aside in hand: once asked for it is finished, and a walk of the body's own waits for it. True while it has the body. */
+    private boolean tickPassage(YukkuriEntity body) {
+        if (!(level instanceof ServerLevel server)) return false;
         var walker = server.getEntity(passage.walker);
         double range = passage.person ? PERSON_PASSAGE_RANGE : PASSAGE_RANGE;
         if (walker == null || !walker.isAlive() || body.distanceToSqr(walker) > range * range) {
             passage = null;
-            return;
+            return false;
         }
         if (walker.position().subtract(passage.start).dot(passage.heading)
                 > Passage.halfWidth(body, passage.heading) + Passage.halfWidth(walker, passage.heading)) passage.passed = true;
-        if (passage.done) return;
+        if (passage.done) return false;
         long elapsed = level.getGameTime() - passage.began;
-        // A body that has set out on a walk of its own is no longer in the way.
-        if (!canGiveWay(body) || !isDone() || elapsed > passage.limit) {
-            passage.done = true;
-            return;
+        var act = body.motor().current();
+        var held = body.drive().held();
+        // Only an urgent act of its own takes the body from its step.
+        if (!canGiveWay(body) || elapsed > passage.limit || (act != null || !isDone()) && held != null && held.tier() != Tier.ORDINARY)
+            return endPassage();
+        if (act != null && !(act instanceof Walk || act instanceof Face) || !body.onGround()) return true;
+        if (elapsed < passage.notice) {
+            Motor.waitOnFoot(body);
+            return true;
         }
-        if (elapsed < passage.notice || !body.onGround()) return;
         var stand = passage.legs.get(passage.leg);
         var left = stand.subtract(body.position()).multiply(1, 0, 1);
         if (left.length() < .05 || left.dot(stand.subtract(passage.legFrom)) <= 0) {
             passage.legFrom = body.position();
-            if (++passage.leg < passage.legs.size()) return;
-            passage.done = true;
+            if (++passage.leg < passage.legs.size()) return true;
             if (passage.stepped) {
                 var side = stand.subtract(passage.start).normalize();
                 double distance = body.position().subtract(passage.start).dot(side);
@@ -1240,24 +1255,26 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 GameplayLog.event(body, "move", "action=give_way_done walker={} distance={} gap={} max_step={} beat=done face=none line=none",
                         walker.getUUID(), distance, gap, passage.maxStep);
             }
-            return;
+            return endPassage();
         }
         if (!Encounter.standFree(body, stand)) {
-            passage.done = true;
-            return;
+            // Somebody came to stand there: it goes to the next free place.
+            passage.legs = Encounter.offLine(body, passage.heading, walker, !passage.person);
+            passage.leg = 0;
+            passage.legFrom = body.position();
+            return !passage.legs.isEmpty() || endPassage();
         }
         // Actual per-tick travel while the step runs, so the log proves there was no slide.
         if (passage.last != null)
             passage.maxStep = Math.max(passage.maxStep, passage.last.subtract(body.position()).multiply(1, 0, 1).length());
         passage.last = body.position();
-        SurfaceApproach.stopWalking(body);
         float yaw = SurfaceApproach.yaw(body.position(), stand);
         body.getLookControl().setLookAt(stand.x, body.getEyeY(), stand.z);
         // The body turns to its stand first (never walking backwards), then walks there at its ordinary pace.
         if (Math.abs(Mth.wrapDegrees(yaw - body.yBodyRot)) > Encounter.TURN_FIRST) {
-            SurfaceApproach.haltInput(body);
+            Motor.waitOnFoot(body);
             Motor.face(body, yaw);
-            return;
+            return true;
         }
         Motor.step(body, stand, 1);
         if (!passage.stepped) {
@@ -1265,5 +1282,13 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             GameplayLog.event(body, "move", "action=give_way walker={} walker_type={} beat=step face=none line=none stand={}",
                     walker.getUUID(), walker.getType(), GameplayLog.at(stand));
         }
+        return true;
+    }
+
+    /** A walk that was waiting for the step goes on from where it ended. */
+    private boolean endPassage() {
+        passage.done = true;
+        if (!isDone()) resumed();
+        return false;
     }
 }

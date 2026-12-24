@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.motor.action;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.Attach;
 import io.github.longshou.mcyukkuri.motor.AttachState;
@@ -80,6 +81,8 @@ public final class Face implements Action {
         double left = Mth.wrapDegrees(yaw - body.yBodyRot);
         if (Math.abs(left) <= tolerance)
             return new Outcome.Done(String.format(Locale.ROOT, "yaw=%.1f", body.yBodyRot));
+        // One that gives way turns to where it steps: its own turn waits, as a walk does.
+        if (body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.yielding()) return new Running(Math.abs(left), TravelMode.PASS, true);
         double step = Math.min(Math.abs(left), turnRate);
         float turn = (float) Math.copySign(step, left);
         if (step > 0 && Attach.of(body) instanceof AttachState.OnHost on) {
