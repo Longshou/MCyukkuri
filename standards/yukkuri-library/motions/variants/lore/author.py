@@ -2415,22 +2415,23 @@ def hair_chain_tracks(model, samples, c, cfg):
 
 def curl_limbs(model, c):
     """The hair strands a `curl_limb` clip moves from the tip, as (root bone, group, keys, side): the one on the partner's side by
-    the clip's `curl_keys`, the other by its `curl_keys_far`. A body without such a strand on a side has none there (Marisa's only
-    braid is on her right)."""
+    the clip's `curl_keys`, the other by its `curl_keys_far`. A body without such a strand on a side, or with one that has no
+    links, has none there (Marisa's only braid is on her right)."""
     out = []
     for keys, side in (('curl_keys', c['side']), ('curl_keys_far', -c['side'])) if 'curl_limb' in c else ():
         bone = 'hand_right' if side > 0 else 'hand_left'; group = appendage_group(model, bone)[1]
-        if keys in c and group in (*FRONT_LOCK_GROUPS, 'braid_chain'): out.append((bone, group, c[keys], side))
+        if c.get(keys) and group in (*FRONT_LOCK_GROUPS, 'braid_chain') and hair_chain_bones(model, bone): out.append((bone, group, c[keys], side))
     return out
 
 
-def curl_limb_tracks(model, samples, c):
+def curl_limb_tracks(model, samples, tracks, c):
     """The strands of a `curl_limb` clip moved from their tips (braid_keys.curl_tracks). How far the partner is follows from its
     size (the clip's `partner`). What a body forces is a number of its own: `partner_farther` where its hat keeps the partner off,
     `curl_inward` where its strand is longer than the way round."""
+    head = lambda bone: lambda t: TOOLS['palette'](model, tracks, t)[model['bones'][carried(model, bone)[0]]['parent']]
     limb = c.get('curl_limb', {}); far = limb.get('partner_at', {}).get(c.get('partner'), 0.)+c.get('partner_farther', 0.)
     return [track for bone, group, keys, side in curl_limbs(model, c)
-            for track in BRAID_KEYS['curl_tracks'](model, samples, limb, keys, side, far, c.get('curl_inward', 0.), None if group == 'braid_chain' else bone)]
+            for track in BRAID_KEYS['curl_tracks'](model, samples, limb, keys, side, head(bone), far, c.get('curl_inward', 0.), None if group == 'braid_chain' else bone)]
 
 
 def appendage_tracks(model, samples, c):
@@ -3226,7 +3227,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
         tracks += push_tracks(model, c, height)
         tracks += appendage_tracks(model, samples, c)
         tracks += hair_chain_tracks(model, samples, c, cfg)
-        tracks += curl_limb_tracks(model, samples, c)
+        tracks += curl_limb_tracks(model, samples, tracks, c)
         apply_rump_braid_follow(model, samples, tracks, c, height)
         curled = curl_limbs(model, c)
         if not curled: lock_arc_gate(model, name, samples, tracks, c)  # a lock laid round a partner rests on it, it does not hang

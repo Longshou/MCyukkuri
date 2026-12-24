@@ -776,6 +776,7 @@ def video(args, stage):
                             has_before = False
                     if motion:
                         seconds = WORLD_MOTIONS[motion][1]
+                    seconds += args.after
                     count = round(seconds*args.fps)
                     if count < 1:
                         raise ValueError(f'Clip too short for {args.fps} fps: {model}/{clip}')
@@ -783,7 +784,7 @@ def video(args, stage):
                     nd = cur_clip['duration']
                     new_times = [t % nd if cur_clip.get('loop') else min(t, nd) for t in times]
                     opts = options(model, clip, view, face=face_override, before_clip=before_clip_id,
-                                   motion=motion or None, clocks=times if motion else None, step=1/args.fps)
+                                   motion=motion or None, clocks=times if motion or args.after else None, step=1/args.fps)
                     frames = render_strip(opts, stage, new_times)
                     if has_before:
                         bd = before_clip['duration']
@@ -2066,6 +2067,8 @@ def parser():
     vd.add_argument('--face', help='runtime expression id')
     vd.add_argument('--draft-clip', help='draft clip JSON (runtime units, bones by name) played by --model')
     vd.add_argument('--fps', type=int, default=20)
+    vd.add_argument('--after', type=float, default=0, metavar='SEC',
+                    help='go on for so long after a one-shot clip has ended, in its last pose while the hair settles')
     vd.add_argument('--size', type=int, nargs=2, default=[360, 360])
     vd.add_argument('--scale', type=float, help='growth/body scale of --model (e.g. 0.45 for a child)')
     vd.add_argument('--view', type=float, nargs=2, action='append', metavar=('AZ', 'EL'),
