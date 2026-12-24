@@ -88,15 +88,6 @@ public final class MouthOccupancy {
     /** Two or more portions inside: no lip item, both cheeks puffed, only muffled sounds. One portion is a plain carry. */
     public boolean isStashedFull() { return MouthGates.stashedFull(stashCount()); }
 
-    /** An item held between the lips: a single stash portion, work or field load, serving, find or keepsake; stuffed cheeks hold theirs inside. */
-    public boolean gripsItem() {
-        var load = load();
-        return load != null && !load.items().isEmpty() && !isStashedFull();
-    }
-
-    /** Speech with the mouth occupied comes out muffled: stuffed cheeks or an item gripped between the lips. */
-    public boolean mufflesSpeech() { return MouthGates.mufflesSpeech(isStashedFull(), gripsItem()); }
-
     /** Takes one more portion of the same food into the cheeks; false when the mouth is full or holds something else. */
     public boolean addStash(ItemStack one, int cap) {
         if (!one.is(YukkuriEntity.FOOD) || one.getCount() != 1) return false;
@@ -113,13 +104,13 @@ public final class MouthOccupancy {
 
     /** Real danger: the mouth's item goes onto dry ground before the body calls out. Without support it stays held and the voice stays muffled. */
     public boolean spitForAlarm(String reason) {
-        if (!mufflesSpeech()) return true;
+        if (items().isEmpty()) return true;
         var purpose = purpose();
         int count = 0;
         for (var stack : items()) count += stack.getCount();
         interruptWork(reason);
         if (purpose != null && purpose.isFieldCargo()) releaseItems(purpose, 20);
-        boolean freed = !mufflesSpeech();
+        boolean freed = items().isEmpty();
         GameplayLog.event(owner, "body", "mouth spit reason={} purpose={} count={} dropped={}", reason, purpose, count, freed);
         return freed;
     }

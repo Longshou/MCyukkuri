@@ -315,9 +315,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** A line as it was asked for: {@code owner} when it answers what the owner did that very tick, {@code relation} to the person it is said to (or null). */
     private record Utterance(long number, String event, String tier, String style, int floor, boolean owner, SpeechAddress.HumanRelation relation,
                              java.util.function.Consumer<Boolean> outcome) {}
-    /** The body's one line that is not said yet: its clip has not reached it, or the gap or somebody's turn is still on. It belongs to the reaction it came with. */
+    /** The body's one line that is not said yet: its clip has not reached it, or the gap or somebody's turn is still on. It belongs to the reaction it came with,
+     *  unless that reaction gave up only its look ({@link #releaseReaction}). */
     private record WaitingLine(Utterance line, SpeechTurn.Rank rank, long due, long deadline, long plannedEnd) {}
     private WaitingLine waitingLine;
+    /** The number of the waiting line whose reaction gave up its look: it outlives the reactions that follow. */
+    private long releasedLine;
     /** The tick the owner last acted on this body (a click, a stroke): a line begun that same tick answers it. Never saved. */
     private long ownerActionTick = -1;
     // The bridge reads nothing during construction; component instances keep their original timing.
@@ -1298,11 +1301,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return true;
     }
 
-    /** Yield only this beat's look to a new activity, without cutting its voice or an intervening reaction. */
+    /** Yield only this beat's look to a new activity, without cutting its voice (heard now or still waiting for its turn) or an intervening reaction. */
     public boolean releaseReaction(String event) {
         if (!faceHeld() || !reactionEvent.equals(event)) return false;
-        // A line that never got its opening is stale now. A line already being heard keeps playing.
-        if (waitsToSay(event)) endWaiting("released");
+        if (waitsToSay(event)) releasedLine = waitingLine.line().number();
         reactionTicks = 0;
         endFaceHold();
         return true;
@@ -1700,7 +1702,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     private void startReaction(String expression, String dialogue, int ticks, FaceRules.Tier tier, int hold, List<FaceRules.Lead> lead) {
-        endWaiting("reaction_replaced");
+        if (waitingLine != null && waitingLine.line().number() != releasedLine) endWaiting("reaction_replaced");
         reactionStartedAt = level().getGameTime();
         reactionAction = reactionAfter = null;
         reactionMoment = "";
@@ -2100,8 +2102,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         var choices = resolved.choices();
         int natural = NativeDialogue.priority(event);
         boolean urgent = natural >= 3;
-        if (!babbles && component(YukkuriComponents.MOUTH).mufflesSpeech()) {
-            // Mouth occupied (cheeks full or lips gripping an item): chatter stays silent and every other line comes out as a muffled interjection.
+        if (!babbles && component(YukkuriComponents.MOUTH).isStashedFull()) {
+            // Cheeks full of food: chatter stays silent and every other line comes out as a muffled interjection.
             event = ReactionSpeech.mouthMuffled(natural);
             if (event.isEmpty()) return said(asked, false);
             choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), event, asked.relation()).choices();

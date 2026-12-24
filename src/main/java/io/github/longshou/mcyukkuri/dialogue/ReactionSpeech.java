@@ -61,7 +61,7 @@ public final class ReactionSpeech {
         };
     }
 
-    /** Muffled interjection when the mouth holds an item (stuffed cheeks or gripped lips): chatter stays silent; higher-priority speech muffles. */
+    /** Muffled interjection when the mouth is full of stored food: chatter stays silent; higher-priority speech muffles. */
     public static String mouthMuffled(int basePriority) {
         return basePriority <= 0 ? "" : "mouth_muffle";
     }

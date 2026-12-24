@@ -30,6 +30,7 @@ import io.github.longshou.mcyukkuri.pet.PetAftermath;
 import io.github.longshou.mcyukkuri.pet.PetBedtime;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Departure;
+import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.social.RumpDance;
 import io.github.longshou.mcyukkuri.social.RumpDancer;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
@@ -406,6 +407,32 @@ public final class EmotionCourse {
                 if (Senses.sees(entity, other)) { audience = true; break; }
         }
         return audience;
+    }
+
+    /**
+     * The one a lingering anger has still to puff at (M1), or null: at its peak a bold or proud body that sees whoever it is angry at
+     * close by, awake, no predator, and its own owner only for a pet that would. Once puffed, the anger glares and sulks.
+     */
+    private LivingEntity puffTarget() {
+        if (kind != Kind.RAGE || stage() != Stage.PEAK || lineClock.firstLineSaid || about == null || disciplined()) return null;
+        var t = entity.life().personality().temperament();
+        if (!t.is(Gate.BOLDISH) && !t.is(Gate.PROTESTS_EXILE)) return null;
+        if (entity.component(YukkuriComponents.MOUTH).isStashedFull() || entity.body().condition().needsPainExpression()) return null;
+        if (entity.pet().ownedBy(about) && !entity.pet().puffsAtOwner()) return null;
+        if (!(((ServerLevel)entity.level()).getEntity(about) instanceof LivingEntity other) || !other.isAlive() || other.isSpectator()
+                || entity.distanceToSqr(other) > 144) return null;
+        if (other instanceof YukkuriEntity peer && (peer.profile().dangerToYukkuri() || peer.life().isSleeping())) return null;
+        return Senses.sees(entity, other) ? other : null;
+    }
+
+    /** Turns to the one it is angry at and puffs once; a yukkuri answers as it answers any puff ({@link Provocation#puffAt}). */
+    private void puff(LivingEntity target) {
+        if (!calm() || entity.faceHeld()) return;
+        face(entity, target.position());
+        if (yawError(entity, target.position()) > 15 || !Performances.play(entity, "anger.territory_puff", Facts.of("fume").to(target))) return;
+        lineClock.firstLineSaid = true;
+        GameplayLog.event(entity, "emotion", "course puff target={}", target.getUUID());
+        Provocation.puffAt(entity, target);
     }
 
     /** The reading of the individual's own character for this kind's mood (FaceRules.lean), which picks between a stage's looks. */
@@ -1250,12 +1277,13 @@ public final class EmotionCourse {
                 var lost = Bonds.lostRelation(entity, about, null);
                 var t = entity.life().personality().temperament();
                 String event = GriefVow.event(lost, t.is(Gate.SELFISH), hasDependants());
-                if (event != null) return !entity.component(YukkuriComponents.MOUTH).mufflesSpeech()
+                if (event != null) return !entity.component(YukkuriComponents.MOUTH).isStashedFull()
                         && vow(event, lost, GriefVow.style(t.is(Gate.ATTACHED), t.is(Gate.STOIC), t.is(Gate.BOLD)));
             }
         }
-        // Alone it sulks wordlessly.
+        // Alone it sulks wordlessly; while it still has a puff to give, the huff waits for that.
         if (kind == Kind.RAGE && !hasAudience()) return true;
+        if (running && puffTarget() != null) return false;
         // Grief for a thing (a lost ornament) or a non-bereavement slight has no lost companion to sob for: only the face shows it.
         // Cold-specific mourning wording only runs when the mourner itself feels cold.
         String event = switch (kind) {
@@ -1358,13 +1386,13 @@ public final class EmotionCourse {
     // ---- save --------------------------------------------------------------------------------------------------------------------
     static final class LineClock {
         private int ticks;
-        /** The one line of a joy's peak, or the first of an easing grief, has been said. */
+        /** The one line of a joy's peak, or the first of an easing grief, has been said; an anger has given its one puff. */
         boolean firstLineSaid;
 
         void begin(Kind kind, boolean renewal) {
             if (kind == Kind.JOY && renewal) return;
             ticks = ONSET_TICKS + 40;
-            firstLineSaid = false;
+            firstLineSaid = kind == Kind.RAGE && renewal && firstLineSaid;
         }
 
         void stageChanged() { ticks = Math.min(ticks, 40); }
@@ -1761,7 +1789,9 @@ public final class EmotionCourse {
                 }
                 if (watched.result != null && yawError(y, point) <= 3) watched.reportEnd(y, point);
             }
-            // Standing still here: its stage's micro-beats count down on the executor's own tick.
+            // Standing still here: a lingering anger puffs at the one in sight, and its stage's micro-beats count down on the executor's own tick.
+            var offender = f.puffTarget();
+            if (offender != null) f.puff(offender);
             f.stationaryBeat();
             if (f.kind == Kind.PARTING) {
                 var level = (ServerLevel)y.level();

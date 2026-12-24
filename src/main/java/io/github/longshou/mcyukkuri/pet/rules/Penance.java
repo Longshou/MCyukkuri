@@ -373,8 +373,7 @@ public final class Penance {
             case SHIELD -> {
                 // A puff at its own owner is a threat (M1): only a low-quality or arrogant non-predator puffs through its tears;
                 // predators and ordinary parents brace in front of the child, still torn (E10).
-                boolean threatens = !pet.getVariant().isPredator()
-                        && (pet.pet().lowQuality() || pet.life().personality().temperament().is(Gate.PROTESTS_EXILE));
+                boolean threatens = !pet.getVariant().isPredator() && pet.pet().puffsAtOwner();
                 enter(Phase.ACT, "shield", threatens ? YukkuriAction.PUFF : YukkuriAction.BRACE, threatens ? "puff_teary" : TORN_FACE,
                         threatens ? "protect_threat" : "protect_shield", ACT_TICKS);
                 if (inFront(pet.position()) && pet.distanceToSqr(child) <= 2.25) settledAt = now();

@@ -11,14 +11,6 @@ import org.junit.jupiter.api.Test;
 
 class MouthGatesTest {
     @Test
-    void speechMufflesForStuffedCheeksAndAnyGrippedItem() {
-        assertFalse(MouthGates.mufflesSpeech(false, false));
-        assertTrue(MouthGates.mufflesSpeech(true, false), "stuffed cheeks");
-        assertTrue(MouthGates.mufflesSpeech(false, true), "lips gripping an item");
-        assertTrue(MouthGates.mufflesSpeech(true, true));
-    }
-
-    @Test
     void drinkGateRefusesFullMouthAndAllowsEmptyMouth() {
         assertTrue(MouthGates.needsDrink(true, true));
         assertFalse(MouthGates.needsDrink(true, false));

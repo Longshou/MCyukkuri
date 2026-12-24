@@ -165,6 +165,8 @@ public final class PetLife {
         var personality = animal.life().personality();
         return visibleGrade() == BadgeGrade.NONE && (personality.temperament().is(Gate.SELFISH) || personality.intelligence() <= 25);
     }
+    /** A puff is a threat (PERFORMANCE_RULES M1): a pet makes it at its own owner only when very low quality or arrogant. */
+    public boolean puffsAtOwner() { return lowQuality() || animal.life().personality().temperament().is(Gate.PROTESTS_EXILE); }
     public BadgeGrade humanRank() { return effectiveGrade() == BadgeGrade.NONE ? BadgeGrade.NONE : visibleGrade(); }
     public boolean worn() { return worn; }
     public long issuedAt() { return issuedAt; }

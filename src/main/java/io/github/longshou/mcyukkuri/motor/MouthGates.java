@@ -24,11 +24,6 @@ public final class MouthGates {
         return portions >= FULL_AT;
     }
 
-    /** Whether the mouth state muffles speech: stuffed cheeks or an item gripped between the lips. Chatter is silent, other lines muffled. */
-    public static boolean mufflesSpeech(boolean stashedFull, boolean gripsItem) {
-        return stashedFull || gripsItem;
-    }
-
     /** Whether a body with this thirst and mouth state needs to drink. */
     public static boolean needsDrink(boolean thirsty, boolean mouthFree) {
         return thirsty && mouthFree;

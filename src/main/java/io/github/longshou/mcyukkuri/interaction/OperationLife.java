@@ -105,6 +105,9 @@ public final class OperationLife {
     private int remaining,elapsed,cooldown;
     private float turn,abrasion;
     private boolean ownDamage,settlingFlick;
+    /** The ticks a flick's daze still waits for the hit face to end (not saved). */
+    private int dazeWait;
+    private static final int DAZE_WAIT=200;
     private UUID attachedWound;
     private WoundShape settlingShape=WoundShape.NONE;
     /** The hat in the hand: which way it goes and the ticks left (not saved: a reload finds it where the custody put it). */
@@ -447,7 +450,7 @@ public final class OperationLife {
                     Motor.velocity(entity, away.scale(action==CareAction.FLICK?.25:.4).add(0,.16,0), "care_knockback");
                     if(entity.isAlive())begin(player,Pose.SLIDE,30,null);
                 }
-                if(entity.isAlive()&&action==CareAction.FLICK)Performances.play(entity,"vacant.flick_stunned",Facts.of(""));
+                if(action==CareAction.FLICK)dazeWait=DAZE_WAIT;
                 yield true;
             }
             case ROLL -> {
@@ -671,9 +674,18 @@ public final class OperationLife {
         var feet = new AABB(bounds.minX, anchor.y - .08, bounds.minZ, bounds.maxX, anchor.y, bounds.maxZ);
         return entity.level().getBlockCollisions(entity, feet).iterator().hasNext();
     }
+    /** The daze of a flick follows the hit face instead of competing with it; a body that flees or is going under has none. */
+    private void daze(){
+        dazeWait--;
+        if(!entity.isAlive()||entity.body().dying()||entity.isPanicking()){dazeWait=0;return;}
+        if(entity.hasReaction()||entity.faceHeld())return;
+        dazeWait=0;
+        Performances.play(entity,"vacant.flick_stunned",Facts.of(""));
+    }
     public void tick(){
         if(!(entity.level() instanceof ServerLevel level))return;
         if(cooldown>0)cooldown--;
+        if(dazeWait>0)daze();
         if(takeOperator==null&&hatTicks>0){hatTicks--;entity.syncHatMotion(hatTicks==0?"":hatMotion,(HAT_TICKS-hatTicks)/20f);}
         // The take-off has its own hand: it runs over any hold (a strap with no tool, another player's pin or grip).
         if(takeOperator!=null)tickTakeOff(level);
@@ -988,7 +1000,7 @@ public final class OperationLife {
                 reaction = "struggle";
                 clip = YukkuriAction.STRUGGLE;
                 // A puff at the owner is a threat (M1): only the low-quality or arrogant pet makes it.
-                face = entity.pet().lowQuality() || p.temperament().is(Gate.PROTESTS_EXILE) ? "puff_open" : "angry_stare";
+                face = entity.pet().puffsAtOwner() ? "puff_open" : "angry_stare";
             } else {
                 reaction = "startle";
                 clip = YukkuriAction.STARTLE;
