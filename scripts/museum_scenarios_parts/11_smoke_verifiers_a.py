@@ -919,8 +919,8 @@ _HIDE_PARENT, _HIDE_BABY = _uuid_text('sacrifice_hide', 'parent'), _uuid_text('s
 
 def _hidden_baby_unfound(window):
     """The hidden phase: after the baby is set down covered, the hunter stays within 8 blocks of it for at least 3 s of its own log lines,
-    and the search resolves cleanly by its real values: either it gives up empty-handed and the family settles, or it makes out only the bigger
-    adult mother in cover while the tiny baby stays unfound."""
+    and the search resolves cleanly by its real values: either it gives up empty-handed and the family settles, or it comes upon only the bigger
+    adult mother (made out in cover, or followed into it from the open) while the tiny baby stays unfound."""
     begun = re.search(r'\[family\][^\n]* t=(\d+) [^\n]*carry flight hide begun kind=cover at=\((-?[\d.]+),[-\d.]+,(-?[\d.]+)\)[^\n]*young_covered=[1-9]', window)
     if not begun:
         return 'The baby was never set down covered'
@@ -934,14 +934,13 @@ def _hidden_baby_unfound(window):
     settled = re.compile(rf'\[threat\][^\n]*uuid={_HIDE_PARENT} [^\n]*family alarm settled\b')
     if gave_up and settled.search(window):
         return None
+    mother_found = re.search(r'\[family\][^\n]*carry flight bound end reason=found leg=HIDE\b', window)
+    mother_evaded = re.search(rf'\[predator\] remilia [^\n]* stoop cover_missed prey={_HIDE_PARENT}\b', window)
+    if mother_found or mother_evaded:
+        return None
     mother_seen = re.search(rf'\[predator\] remilia [^\n]* prey selected target={_HIDE_PARENT} [^\n]* covered=true', window)
     if mother_seen:
-        pursuit = window[mother_seen.end():]
-        mother_found = re.search(r'\[family\][^\n]*carry flight bound end reason=found leg=HIDE\b', pursuit)
-        mother_evaded = re.search(rf'\[predator\] remilia [^\n]* stoop cover_missed prey={_HIDE_PARENT}\b', pursuit)
-        if mother_found or mother_evaded or settled.search(pursuit):
-            return None
-        return 'The hunter spotted the mother in cover but the encounter never resolved'
+        return None if settled.search(window[mother_seen.end():]) else 'The hunter spotted the mother in cover but the encounter never resolved'
     if not gave_up:
         return 'The hunter neither gave up searching nor spotted the larger mother in cover'
     return 'The hunter gave up searching, but the parent never settled the family alarm'

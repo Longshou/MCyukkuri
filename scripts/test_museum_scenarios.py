@@ -567,6 +567,11 @@ class HiddenBaby(unittest.TestCase):
                     f'[threat] reimu #1 uuid={parent} t=140 dim=world family alarm settled role=PARENT\n'):
             self.assertIsNone(verify(hide + seen + end))
             self.assertIsNotNone(verify(end.replace('t=140', 't=10') + hide + seen))
+        # picked in the open while she ran, then followed into the cover: that pick stands before the hidden phase
+        near = f'{hunter}130 dim=world pos=3, 64, 0 stoop started\n'
+        self.assertIsNone(verify(seen.replace('covered=true', 'covered=false') + hide + near
+                                 + f'{hunter}140 dim=world pos=2, 64, 0 stoop cover_missed prey={parent}\n'))
+        self.assertIsNotNone(verify(seen.replace('covered=true', 'covered=false') + hide + near))
 
 
 class TeaseMovesStandApart(unittest.TestCase):
