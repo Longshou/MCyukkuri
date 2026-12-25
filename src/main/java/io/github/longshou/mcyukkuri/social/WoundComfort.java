@@ -488,7 +488,7 @@ public final class WoundComfort implements CareGoal.Work {
      * nothing to mend unless a mild wound is open).
      */
     private String needReason(YukkuriEntity victim) {
-        if (entity.family().regained() == victim) return "reunited";
+        if (entity.family().regained() == victim && !ownErrand(victim)) return "reunited";
         if (victim.body().condition().hasSkinOrBurnDamage()) return "wound";
         if (victim.body().dying()) return "dying";
         if (victim.body().mold() > 0) return "mold";
@@ -723,9 +723,12 @@ public final class WoundComfort implements CareGoal.Work {
         failed("no_reachable_meeting", hesitated ? 0 : FAILED_COOLDOWN);
     }
 
-    /** Why this young does not run to {@code parent} now (null: it does): the reasons of any embrace, but no pause since one that went well. */
+    /**
+     * Why this young does not run to {@code parent} now (null: it does): the reasons of any embrace, but no pause since one that went
+     * well, and never while she is on her owner's errand, which would break the run off as it began.
+     */
     private String whyNotRunTo(YukkuriEntity parent) {
-        String why = ranInVain && cooldown > 0 ? "ran_in_vain" : unableReason(entity);
+        String why = ownErrand(parent) ? "victim_command" : ranInVain && cooldown > 0 ? "ran_in_vain" : unableReason(entity);
         if (why == null) why = victimReason(parent, false);
         return why == null ? kinReason(parent) : why;
     }
