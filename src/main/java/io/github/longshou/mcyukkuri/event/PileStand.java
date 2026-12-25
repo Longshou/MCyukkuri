@@ -56,6 +56,8 @@ final class PileStand {
     private long seenAt;
     private Beat beat;
     private int ticks, length, watched, away, pleas;
+    /** It has seen who is at its heap and weighed itself against it; before that it is neither bold nor timid. */
+    private boolean judged;
     private boolean bold, familiar, person, pressing, whimpered, looked;
     private double courage, stopAt;
     private Vec3 back;
@@ -90,7 +92,8 @@ final class PileStand {
             case WATCH, GIVE_WAY, SCOLD, RETURN, LOOK -> {
                 if (familiar) return;
                 looked = false;
-                if (bold) { pressing = true; enter(Beat.CLOSE_IN); }
+                if (!judged) enter(Beat.LISTEN);
+                else if (bold) { pressing = true; enter(Beat.CLOSE_IN); }
                 else if (pleas < 2) enter(Beat.PLEAD);
             }
             default -> { }
@@ -169,6 +172,7 @@ final class PileStand {
             courage = goal.courage(thief);
             familiar = HomeTerritoryGoal.familiar(contact);
             bold = TerritoryResponse.respond(true, false, goal.yieldsTo(courage, thief), person) != TerritoryResponse.Response.YIELD;
+            judged = true;
             enter(Beat.START);
             return;
         }
@@ -308,8 +312,8 @@ final class PileStand {
     /** What is left: a bold one that kept some of its food is reassured; the timid one, and whoever lost it all, mourns it. */
     private void lookOver() {
         if (!looked) {
-            // The thief is back before it has said a word over its heap.
-            if (seenAt == now() && !gone()) { enter(Beat.WATCH); return; }
+            // The thief is back before it has said a word over its heap, or is seen there only now.
+            if (seenAt == now() && !gone()) { enter(judged ? Beat.WATCH : Beat.LISTEN); return; }
             if (!faced(Vec3.atCenterOf(site)) && ticks < 60) return;
             looked = true;
             ticks = 0;
@@ -321,7 +325,7 @@ final class PileStand {
             }
             else acted(Performances.play(body, "sad.pile_mourn", say("pile_mourn")));
         } else if (ended()) {
-            if (!bold) body.mind().feeling().wronged(thief.getUUID(), .5f, site);
+            if (judged && !bold) body.mind().feeling().wronged(thief.getUUID(), .5f, site);
             enter(Beat.OVER);
         }
     }

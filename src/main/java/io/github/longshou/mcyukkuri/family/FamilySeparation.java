@@ -70,9 +70,10 @@ final class FamilySeparation {
     /** One of her young is missing right now. */
     boolean missesYoung() { return count.roster().stream().anyMatch(id -> misses(id) && !count.assess(id).remembered()); }
 
-    /** The worry over a missing young is on her, whatever she does meanwhile. */
+    /** The worry over a missing young is on her, whatever she does meanwhile; it lasts as long as she would look for it. */
     boolean worries() {
-        return o.adult() && count.roster().stream().map(count::existing).anyMatch(e -> e != null && e.worry > 0 && !e.dismissed);
+        return o.adult() && count.roster().stream().map(count::existing)
+                .anyMatch(e -> e != null && e.worry > 0 && e.worry < searchLimit() && !e.dismissed);
     }
 
     /**

@@ -758,6 +758,8 @@ public final class WoundComfort implements CareGoal.Work {
     private boolean hesitates(YukkuriEntity parent) {
         if (!"chastened".equals(needReason(parent))) return false;
         long now = level().getGameTime();
+        // With both parents cowed it has its mind on the one it saw first; the other's turn comes when that one is better, comforted or lost to it.
+        if (kinSeen != null && !parent.getUUID().equals(kinSeen) && now - kinLast <= KIN_GRACE) return true;
         var feeling = parent.mind().feeling();
         // The wait is the young's own hesitation: scans that find the parent out of reach (the young busy, the parent in the middle of a
         // beat) do not restart it, only a long gap does (it lost sight of her for good).
