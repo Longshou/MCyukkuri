@@ -30,12 +30,12 @@ class KinComfortTest {
     }
 
     @Test void aWaitServedIsNotServedAgainAndAShutWayOpensOnlyWithAChange() {
-        assertTrue(KinComfort.holdsBack(-1, 9999, false, () -> true));
-        assertTrue(KinComfort.holdsBack(400, 399, false, () -> true));
-        assertFalse(KinComfort.holdsBack(400, 400, false, () -> false));
-        // However long it is shut in, time alone does not send it again; the change does, at once.
-        assertTrue(KinComfort.holdsBack(400, 100_000, true, () -> false));
-        assertFalse(KinComfort.holdsBack(400, 401, true, () -> true));
+        assertTrue(KinComfort.holdsBack(-1, 9999, () -> false));
+        assertTrue(KinComfort.holdsBack(400, 399, () -> false));
+        assertFalse(KinComfort.holdsBack(400, 400, () -> false));
+        // However long it is shut in, time alone does not send it again; the way opening does, at once.
+        assertTrue(KinComfort.holdsBack(400, 100_000, () -> true));
+        assertFalse(KinComfort.holdsBack(400, 401, () -> false));
     }
 
     @Test void theCloserTheParentAndYoungTheFasterTheEmbraceHealsTheParent() {

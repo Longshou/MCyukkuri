@@ -41,10 +41,10 @@ public final class KinComfort {
 
     /**
      * Whether the young still holds back after seeing its parent cowed for {@code waited} ticks: it never comes, its hesitation runs, or
-     * the way it tried was shut and nothing about it has changed since. A wait once served is not served again.
+     * its way there is shut (asked only once the wait is served). A wait once served is not served again.
      */
-    public static boolean holdsBack(int delay, long waited, boolean shut, BooleanSupplier reopened) {
-        return delay < 0 || waited < delay || shut && !reopened.getAsBoolean();
+    public static boolean holdsBack(int delay, long waited, BooleanSupplier wayShut) {
+        return delay < 0 || waited < delay || wayShut.getAsBoolean();
     }
 
     /** How close the pair is, 0-1, from the two attachments (mean 30-90). */

@@ -641,7 +641,8 @@ public final class WoundComfort implements CareGoal.Work {
         if (needReason(parent) == null) return "no_need";
         String why = victimReason(parent, false);
         if (why == null) why = chastenedReason(parent, false);
-        return why == null && ownErrand(parent) ? "victim_command" : why;
+        if (why == null && ownErrand(parent)) why = "victim_command";
+        return why == null && wayShut(parent) ? "shut_out" : why;
     }
 
     private boolean startSeek(YukkuriEntity parent) {
@@ -774,8 +775,10 @@ public final class WoundComfort implements CareGoal.Work {
     private boolean hesitates(YukkuriEntity parent) {
         if (!"chastened".equals(needReason(parent))) return false;
         long now = level().getGameTime();
-        // With both parents cowed it has its mind on the one it saw first; the other's turn comes when that one is better, comforted or lost to it.
-        if (kinSeen != null && !parent.getUUID().equals(kinSeen) && now - kinLast <= KIN_GRACE) return true;
+        // With both parents cowed it has its mind on the one it saw first; the other's turn comes when that one is better, comforted, lost to
+        // it or out of its reach.
+        if (kinSeen != null && !parent.getUUID().equals(kinSeen) && now - kinLast <= KIN_GRACE
+                && !(level().getEntity(kinSeen) instanceof YukkuriEntity first && wayShut(first))) return true;
         var feeling = parent.mind().feeling();
         // The wait is the young's own hesitation: scans that find the parent out of reach (the young busy, the parent in the middle of a
         // beat) do not restart it, only a long gap does (it lost sight of her for good).
@@ -793,13 +796,17 @@ public final class WoundComfort implements CareGoal.Work {
                     entity.getId(), parent.getId(), Math.round(eager * 100) / 100.0, kinDelay < 0 ? "never" : kinDelay, Math.round(dread * 100) / 100.0,
                     Math.round(feeling.strength() * 100) / 100.0, me.attachment(), me.boldness());
         }
-        return KinComfort.holdsBack(kinDelay, now - kinSeenAt, parent.getUUID().equals(kinShut), () -> wayTo(parent));
+        return KinComfort.holdsBack(kinDelay, now - kinSeenAt, () -> wayShut(parent));
     }
 
-    /** A meeting stand that the walk which failed has not ruled out: the stand, the young or who is on the stand has changed since. */
-    private boolean wayTo(YukkuriEntity parent) {
+    /**
+     * This parent cannot be reached now: the walk to it failed, and since then neither the meeting stand, the young nor who is on the
+     * stand has changed. Asked by every way of setting out to it.
+     */
+    private boolean wayShut(YukkuriEntity parent) {
+        if (!parent.getUUID().equals(kinShut)) return false;
         var spot = FamilyFeedingContact.approachSpot(entity, parent);
-        return spot != null && approach.admits(entity, spot);
+        return spot == null || !approach.admits(entity, spot);
     }
 
     /** It has made up its mind to go to its cowed parent. No chance roll: it comes by its own numbers or not at all. Returns whether the session has begun. */
