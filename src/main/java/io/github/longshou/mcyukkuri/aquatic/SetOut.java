@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
+import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.Reason;
@@ -665,7 +666,8 @@ final class SetOut implements Intent {
         GameplayLog.event(owner, "aquatic", "stick target chosen item={} at={} afloat={}", stick.getUUID(), GameplayLog.at(stick.position()), stick.isInWater());
         return List.of(() -> {
                     if (!stick.isAlive()) return null;
-                    var at = SurfaceApproach.beside(owner, stick, owner.getBbWidth() / 2 + .2, 1.2);
+                    var at = stick.isInWater() ? SurfaceApproach.beside(owner, stick, owner.getBbWidth() / 2 + .2, 1.2)
+                            : ItemContact.reachable(owner, stick.position());
                     return at == null ? null : new Step.Do(Walk.stand(at, 1));
                 },
                 () -> !stick.isAlive() ? null : new Step.Do(new Face(SurfaceApproach.yaw(owner.position(), stick.position()))),

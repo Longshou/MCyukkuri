@@ -17,7 +17,11 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.CloseIn;
 import io.github.longshou.mcyukkuri.social.PeerDefense;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.interaction.ItemContact;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
+import io.github.longshou.mcyukkuri.motor.MouthReach.Take;
 import java.util.EnumSet;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -144,16 +148,9 @@ public final class MyonLife {
     /** A dropped stick within reach, or null. */
     private ItemEntity droppedStick() {
         return entity.level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(1.2),
-                item -> item.isAlive() && item.getItem().is(Items.STICK)).stream().findFirst().orElse(null);
+                item -> item.isAlive() && !item.hasPickUpDelay() && item.getItem().is(Items.STICK) && !stickStand.refused(entity, item)).stream().findFirst().orElse(null);
     }
-    /** The dropped stick goes into the mouth. */
-    private void pickUp(ItemEntity stick) {
-        stick.getItem().shrink(1);
-        if (stick.getItem().isEmpty()) stick.discard();
-        armed();
-        GameplayLog.event(entity,"myon","pickup item={} count=1 source={} remaining={} holder=kanroken",
-                Items.STICK,stick.getUUID(),stick.getItem().getCount());
-    }
+    private final ItemContact.Stand stickStand = new ItemContact.Stand();
     /** The nearest leaf or log with a free, supported cell beside it at a height the Myon can pull at, and a way there; null when none. */
     private Twig findTwig() {
         var level = entity.level();
@@ -295,6 +292,8 @@ public final class MyonLife {
         private boolean blocked;
         /** The tree chosen at begin: the clock's later looks may replace or clear {@code twig} while this walk runs. */
         private Twig going;
+        private ItemEntity stick;
+        private final GoTo.Travel walk = new GoTo.Travel();
         StickGoal() { super(entity); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         private boolean ready() { return myon() && !kanroken && free() && !entity.life().hasUrgentNeed() && !entity.isInWaterOrBubble() && entity.onGround(); }
         @Override protected boolean eligible() { return ready(); }
@@ -311,20 +310,16 @@ public final class MyonLife {
         }
         @Override public boolean stillValid() { return pulling > 0 || ready() && ticks < GIVE_UP; }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
-            if (offer.desire().intentId().equals("stick_pickup")) {
-                var stick = droppedStick();
-                if (stick == null) return false;
-                pickUp(stick);
-                return true;
-            }
-            if ((going = twig) == null) return false;
+            stick = offer.desire().intentId().equals("stick_pickup") ? droppedStick() : null;
+            going = twig;
             ticks = 0; blocked = false;
-            return true;
+            return stick != null || going != null;
         }
         @Override public ExecutorGate.Step advance() {
             if (kanroken) return ExecutorGate.Step.DONE;
             if (pulling > 0) return ExecutorGate.Step.RUNNING;
             if (blocked || ++ticks >= GIVE_UP) return ExecutorGate.Step.FAILED;
+            if (stick != null) return pickUp();
             var stand = going.stand();
             double dx = stand.getX() + .5 - entity.getX(), dz = stand.getZ() + .5 - entity.getZ();
             if (dx * dx + dz * dz > .25) {
@@ -337,7 +332,16 @@ public final class MyonLife {
             GameplayLog.event(entity, "myon", "twig pull at={} branch={}", stand, going.branch());
             return ExecutorGate.Step.RUNNING;
         }
+        private ExecutorGate.Step pickUp() {
+            var way = stickStand.come("myon_stick", entity, stick, .9, walk);
+            if (way == IntentRunner.Result.RUNNING) return ExecutorGate.Step.RUNNING;
+            var took = way == IntentRunner.Result.DONE ? ItemContact.take(entity, stick, one -> { armed(); return true; }) : Take.GONE;
+            if (took == Take.TAKEN) GameplayLog.event(entity, "myon", "pickup item={} count=1 source={} remaining={} holder=kanroken",
+                    Items.STICK, stick.getUUID(), stick.getItem().getCount());
+            return took == Take.WAITING ? ExecutorGate.Step.RUNNING : took == Take.TAKEN ? ExecutorGate.Step.DONE : ExecutorGate.Step.FAILED;
+        }
         @Override public void end(String reason) {
+            walk.stop();
             SurfaceApproach.halt(entity);
             twig = null;
         }

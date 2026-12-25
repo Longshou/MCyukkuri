@@ -35,6 +35,7 @@ import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.GreetingStance;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
+import io.github.longshou.mcyukkuri.motor.MouthReach.Take;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.NudgeToy;
 import io.github.longshou.mcyukkuri.motor.action.StepIn;
@@ -1013,19 +1014,16 @@ public final class YukkuriSocial implements MotorOwner {
         }
         if(task==Task.ACCESSORY&&target instanceof ItemEntity item){
             if(!AccessoryItem.matches(entity,item.getItem())){accessoryFailed=true;stop();return;}
-            if(ContactGeometry.inMouthReach(entity,item)){
-                if(item.hasPickUpDelay())return;
-                if(AccessoryItem.receive(entity,item.getItem(),null)){
-                    item.getItem().shrink(1);if(item.getItem().isEmpty())item.discard();else item.setItem(item.getItem().copy());
-                }
-                stop();return;
+            boolean wet=item.isInWater()||entity.isInWaterOrBubble();
+            if(wet?ContactGeometry.inMouthReach(entity,item):ItemContact.touches(entity,item)){
+                itemTravel.stop();SurfaceApproach.stopWalking(entity);
+                if(!item.hasPickUpDelay()&&ItemContact.take(entity,item,one->AccessoryItem.receive(entity,one,null))!=Take.WAITING)stop();
+                return;
             }
             var motor=entity.motor();
             if(motor.owner()==this&&motor.current()!=null)return;
-            var dryStand=item.isInWater()||entity.isInWaterOrBubble()?null:itemStand.by(entity,item.position());
-            if(dryStand!=null){
-                var result=itemTravel.tick("fetch_hat",entity,dryStand,1,()->ContactGeometry.inMouthReach(entity,item));
-                if(result==IntentRunner.Result.EXHAUSTED){
+            if(!wet&&itemStand.by(entity,item.position())!=null){
+                if(itemStand.come("fetch_hat",entity,item,1,itemTravel)==IntentRunner.Result.EXHAUSTED){
                     GameplayLog.limited(entity,"headwear","accessory_no_way",200,"loose accessory retrieval ended item={} reason=no_way",item.getUUID());
                     accessoryFailed=true;stop();
                 }

@@ -9,6 +9,8 @@ import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
@@ -81,6 +83,7 @@ public final class KeepsakeLife implements MotorOwner {
     private Phase phase = Phase.IDLE;
     private PlacedDollEntity target;
     private final ItemContact.Stand itemStand = new ItemContact.Stand();
+    private final GoTo.Travel dollWalk = new GoTo.Travel();
     private DropSpot dropSpot;
     private PlaceMouthItem placeAction;
     private BlockPos blockedDropAt;
@@ -273,7 +276,8 @@ public final class KeepsakeLife implements MotorOwner {
                         && Senses.sees(entity, doll)
                         && !Keepsakes.isWithSomeone(level(), doll, entity)
                         && doll.position().distanceTo(bed.centre()) <= maxCarry
-                        && (ContactGeometry.inMouthReach(entity, doll)
+                        && !itemStand.refused(entity, doll)
+                        && (ItemContact.touches(entity, doll)
                             || ItemContact.reachable(entity, doll.position()) != null))
                 .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
         if (best == null) return false;
@@ -525,26 +529,17 @@ public final class KeepsakeLife implements MotorOwner {
         PlacedDollEntity item = snatchItem;
         if (item == null || !item.isAlive()) { stop(); return; }
         entity.getLookControl().setLookAt(item, 30, 30);
-        if (ContactGeometry.inMouthReach(entity, item)) {
-            if (!mouth().canHold(Purpose.KEEPSAKE)) { stop(); return; }
-            SurfaceApproach.stopWalking(entity);
-            float yaw = SurfaceApproach.yaw(entity.position(), item.position());
-            if (Math.abs(Mth.wrapDegrees(yaw - entity.yBodyRot)) > Face.FACE_ARRIVED) {
-                if (entity.motor().owner() != this || entity.motor().current() == null) {
-                    entity.motor().run(this, new Face(yaw));
-                }
-                return;
-            }
-            boolean started = entity.motor().run(this, new Pick(dollSource(item), one -> {
-                if (!mouth().canHold(Purpose.KEEPSAKE)) return false;
-                mouth().set(Purpose.KEEPSAKE, one);
-                return true;
-            }, YukkuriAction.MOUTH_ITEM_PICK.id()));
-            if (started) picking = true; else stop();
-            return;
-        }
-        Vec3 approach = itemStand.by(entity, item.position());
-        if (approach == null || SurfaceApproach.walkResult(entity, approach, null, 1.0) == SurfaceApproach.Result.BLOCKED) stop();
+        var way = itemStand.come("doll_grab", entity, item, 1, dollWalk);
+        if (way == IntentRunner.Result.RUNNING) return;
+        if (way == IntentRunner.Result.DONE && pickDoll(item)) picking = true; else stop();
+    }
+
+    private boolean pickDoll(PlacedDollEntity doll) {
+        return entity.motor().run(this, new Pick(dollSource(doll), one -> {
+            if (!mouth().canHold(Purpose.KEEPSAKE)) return false;
+            mouth().set(Purpose.KEEPSAKE, one);
+            return true;
+        }, YukkuriAction.MOUTH_ITEM_PICK.id()));
     }
 
     /** The doll has changed holders: the victim's shared theft aftermath, then the taker's own smug beat as it walks off. */
@@ -693,7 +688,8 @@ public final class KeepsakeLife implements MotorOwner {
         }
         claimRival = null;
         entity.getLookControl().setLookAt(target, 30, 30);
-        if (ContactGeometry.inMouthReach(entity, target)) {
+        var way = itemStand.come("doll_fetch", entity, target, 1, dollWalk);
+        if (way == IntentRunner.Result.DONE) {
             if (!mouth().freeForExternalWork()) { stop(); return; }
             // Two adults that both came for one ownerless doll settle it by a contest before either takes it.
             var rival = dollRival(target);
@@ -701,32 +697,11 @@ public final class KeepsakeLife implements MotorOwner {
                 stop();
                 return;
             }
-            SurfaceApproach.stopWalking(entity);
-            float yaw = SurfaceApproach.yaw(entity.position(), target.position());
-            if (Math.abs(Mth.wrapDegrees(yaw - entity.yBodyRot)) > Face.FACE_ARRIVED) {
-                if (entity.motor().owner() != this || entity.motor().current() == null) {
-                    entity.motor().run(this, new Face(yaw));
-                }
-                return;
-            }
             // The mouth takes the doll only once the line it is to speak (a contest winner's claim) has been said.
             if (entity.hasDelayedLine() || entity.speechBusyUntil() > entity.level().getGameTime()) return;
-            boolean started = entity.motor().run(this, new Pick(dollSource(target), one -> {
-                if (!mouth().canHold(Purpose.KEEPSAKE)) return false;
-                mouth().set(Purpose.KEEPSAKE, one);
-                return true;
-            }, YukkuriAction.MOUTH_ITEM_PICK.id()));
-            if (started) {
-                picking = true;
-            } else {
-                cooldown = REFUSED_COOLDOWN;
-                stop();
-            }
-            return;
+            picking = pickDoll(target);
         }
-        Vec3 approach = itemStand.by(entity, target.position());
-        var result = approach == null ? SurfaceApproach.Result.BLOCKED : SurfaceApproach.walkResult(entity, approach, null, 1.0);
-        if (result == SurfaceApproach.Result.BLOCKED) {
+        if (!picking && way != IntentRunner.Result.RUNNING) {
             cooldown = REFUSED_COOLDOWN;
             stop();
         }
@@ -928,7 +903,7 @@ public final class KeepsakeLife implements MotorOwner {
         return new Pick.Source() {
             @Override public ItemStack item() { return doll.isAlive() ? doll.doll() : ItemStack.EMPTY; }
             @Override public double gap(YukkuriEntity body) {
-                return ContactGeometry.inMouthReach(body, doll) ? 0
+                return ItemContact.touches(body, doll) ? 0
                         : Math.max(1E-3, ContactGeometry.mouthGap(body, doll) - ContactGeometry.GRAB_MARGIN);
             }
             @Override public void take() {
@@ -960,6 +935,7 @@ public final class KeepsakeLife implements MotorOwner {
         }
         phase = Phase.IDLE;
         target = null;
+        dollWalk.stop();
         itemStand.clear();
         dropSpot = null;
         elapsed = 0;

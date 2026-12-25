@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
+import io.github.longshou.mcyukkuri.motor.MouthReach.Take;
 import io.github.longshou.mcyukkuri.motor.action.JunkContact;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.item.AccessoryItem;
@@ -86,7 +87,10 @@ public final class Headwear implements MotorOwner {
     private String cause = "";
     // shard gathering (goal)
     private ItemEntity target;
-    private int elapsed, scanWait, lickTicks;
+    private int elapsed, scanWait;
+    /** The mouth stays this long at a piece it licks up. */
+    private static final int LICK_TICKS = 31;
+    private final ItemContact.Stand shardStand = new ItemContact.Stand();
     private final GoTo.Travel shardWalk = new GoTo.Travel();
     private String gatherCheck="not_checked";
     private long gatherScanTick=-1;
@@ -644,7 +648,7 @@ public final class Headwear implements MotorOwner {
     // ---- goal: lick the pieces together ----------------------------------------------------------------------------
     @Override public String ownerId() { return "headwear"; }
     @Override public boolean active() { return target != null || entity.motor().current() instanceof JunkContact; }
-    public String activity() { return target == null ? Behaviors.IDLE : lickTicks > 0 ? Behaviors.SHARD_LICK : Behaviors.SHARD_SEEK; }
+    public String activity() { return target == null ? Behaviors.IDLE : entity.component(YukkuriComponents.MOUTH).isDown() ? Behaviors.SHARD_LICK : Behaviors.SHARD_SEEK; }
     private String inabilityReason() {
         if(!entity.isAlive())return "not_alive";
         if(entity.inert())return "no_ai";
@@ -752,7 +756,7 @@ public final class Headwear implements MotorOwner {
                 item -> item.isAlive() && !item.hasPickUpDelay() && canReceiveTransferredShard(item.getItem()));
         gatherCandidates=candidates.size();gatherReachable=0;gatherScanTick=entity.level().getGameTime();
         for(var item:candidates){
-            if(!entity.life().reachable(item.blockPosition(),false))continue;
+            if(shardStand.refused(entity,item)||!entity.life().reachable(item.blockPosition(),false))continue;
             gatherReachable++;
             if(target==null||entity.distanceToSqr(item)<entity.distanceToSqr(target))target=item;
         }
@@ -760,7 +764,7 @@ public final class Headwear implements MotorOwner {
         if(target==null&&!candidates.isEmpty())GameplayLog.limited(entity,"headwear","shard_scan_no_path",200,
                 "shard scan blocked reason=no_reachable_fragments candidates={} sampleDrop={} samplePosition={} held={} total={}", () -> new Object[]{
                     gatherCandidates,candidates.getFirst().getUUID(),candidates.getFirst().blockPosition(),shardsHeld,shardsTotal});
-        elapsed = lickTicks = 0;
+        elapsed = 0;
     }
     /** A dropped piece this body can still walk to and lick up right now. */
     public boolean gatheringShard() {
@@ -802,32 +806,21 @@ public final class Headwear implements MotorOwner {
         if (target == null) return entity.motor().current() instanceof JunkContact ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
         elapsed++;
         entity.getLookControl().setLookAt(target, 30, 30);
-        if (entity.distanceToSqr(target) < 1.4) {
-            shardWalk.stop();
-            if (++lickTicks >= 32) {
-                var stack = target.getItem();
-                int before=stack.getCount();
-                if (takeShard(stack, null)) {
-                    stack.shrink(1);
-                    GameplayLog.event(entity,"headwear","ground shard consumed drop={} count={} -> {}",target.getUUID(),before,stack.getCount());
-                    if (stack.isEmpty()) target.discard(); else target.setItem(stack);
-                }
-                target = null;
-                // Move on to the next piece at once instead of drooping with nothing to do between them.
-                if (state() == State.SHATTERED) scanWait = 5;
-                return ExecutorGate.Step.DONE;
-            }
-        } else {
-            lickTicks = 0;
-            var drop = target;
-            var walk = shardWalk.tick("shard_gather", entity, drop.position(), 1, () -> entity.distanceToSqr(drop) < 1.4);
-            if (walk == IntentRunner.Result.EXHAUSTED || walk == IntentRunner.Result.LOST) {
-                GameplayLog.limited(entity,"headwear","shard_path_failed",100,"shard gathering interrupted reason=no_path drop={}",target.getUUID());
-                target = null;
-                return ExecutorGate.Step.FAILED;
-            }
+        var way = shardStand.come("shard_gather", entity, target, 1, shardWalk);
+        if (way == IntentRunner.Result.RUNNING) return ExecutorGate.Step.RUNNING;
+        if (way == IntentRunner.Result.EXHAUSTED) {
+            GameplayLog.limited(entity,"headwear","shard_path_failed",100,"shard gathering interrupted reason=no_path drop={}",target.getUUID());
+            target = null;
+            return ExecutorGate.Step.FAILED;
         }
-        return ExecutorGate.Step.RUNNING;
+        int before = target.getItem().getCount();
+        var took = ItemContact.take(entity, target, LICK_TICKS, one -> takeShard(one, null));
+        if (took == Take.WAITING) return ExecutorGate.Step.RUNNING;
+        if (took == Take.TAKEN) GameplayLog.event(entity,"headwear","ground shard consumed drop={} count={} -> {}",target.getUUID(),before,target.getItem().getCount());
+        target = null;
+        // Move on to the next piece at once instead of drooping with nothing to do between them.
+        if (state() == State.SHATTERED) scanWait = 5;
+        return ExecutorGate.Step.DONE;
     }
     private void stopGoal() {
         entity.motor().cancel(this, "headwear_goal_stopped");
@@ -839,7 +832,7 @@ public final class Headwear implements MotorOwner {
         if(target!=null)GameplayLog.limited(entity,"headwear","shard_gather_interrupted",100,
                 "shard gathering interrupted drop={} alive={} elapsed={} held={} total={}",target.getUUID(),target.isAlive(),
                 elapsed,shardsHeld,shardsTotal);
-        target = null; lickTicks = 0; shardWalk.stop(); entity.getNavigation().stop();
+        target = null; shardWalk.stop(); entity.getNavigation().stop();
     }
 
     // ---- what it saw of its young's hats (Recognition) -------------------------------------------------------------------
