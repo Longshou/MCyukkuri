@@ -1,6 +1,6 @@
 # 圆润标准体型
 
-本包通过 `profile.json` 定义连续圆润身体截面，通过 `recipe.json` 和角色专属输入生成合并模型。当前角色选型、批准指纹和候选修订以各登记文件为准；造型来源分别见 [爱丽丝八景造型](features/alice-hakkei/README.md)、[魔理沙单辫](features/marisa-single-braid/README.md)、[后发贴合](features/hair-contact/recipe.json)、[灵胖面容](features/deibu-mature/README.md) 与 [灵胖蝴蝶结](features/deibu-bow/candidate.json)。
+本包通过 `profile.json` 定义连续圆润身体截面，通过 `recipe.json` 和角色专属输入生成合并模型。当前角色选型、批准指纹和候选修订以各登记文件为准；造型来源分别见 [爱丽丝八景造型](features/alice-hakkei/README.md)、[魔理沙单辫](features/marisa-single-braid/README.md)、[后发贴合](features/hair-contact/recipe.json)、[灵胖面容](features/deibu-mature/README.md) 与 [灵胖蝴蝶结](features/deibu-bow/candidate.json)，怀孕造型见[怀孕身体](features/pregnant-body/README.md)。
 
 全部角色预览由 `features/hair-contact/gallery.py` 生成至 `.local/previews/body-standard/all-models/`，仓库入口为 `.local/previews/index.html`。各卡片独立取景，不用于尺寸比较。
 

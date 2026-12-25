@@ -65,7 +65,7 @@ final class LiveBirthRenderer {
                     LiveBirthGeometry.emergenceProgress(mother.liveDeliveryTicks(),next),visible,
                     -(float)LiveBirthGeometry.visibleExitFront(mother,next)*16/mother.growthScale(),.015f*16/mother.growthScale());
             float extension=unborn?LiveBirthGeometry.smooth(mother.liveDeliveryTicks()/5f)
-                    :LiveBirthGeometry.smooth(belly/.22f*LiveBirthGeometry.RECOVERY/13f);
+                    :LiveBirthGeometry.smooth(belly/LiveBirthGeometry.LEFT*LiveBirthGeometry.RECOVERY/13f);
             // The selected mamu_base + mamu_mark, in its authored extended pose. The model's
             // ordinary anatomy pass remains hidden to avoid drawing it twice.
             var own=BodyShape.of(mother.assetId()).outlet();

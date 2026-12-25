@@ -1,7 +1,7 @@
 """The pregnant body offline, as the game draws it: the twin of pose/Belly.java, both on one table.
 
-`<py> standards/yukkuri-library/pregnancy.py --write` reads the modelled body (drafts/pregnant-body/: the ordinary one with the rings and
-columns cut into it and the same body at full term, in the same vertex names) and writes yukkuri_presentation/pregnancy.json. The head with
+`<py> standards/yukkuri-library/pregnancy.py --write` reads the modelled body (body-standard/features/pregnant-body/: the ordinary one with the rings and
+columns cut into it and the same body at full term, in the same vertex names, and the pose of the head and the locks) and writes yukkuri_presentation/pregnancy.json and textures/entity/belly.png. The head with
 everything on it moves as one piece; the skin under it goes over into the belly, every vertex straight from its ordinary to its full-term
 place. Points are model units in the frame of the root bone, an n x 3 array. `layer` says what they belong to: SKIN the body surface, FACE
 a face card, WORN hair, locks and headgear, MARK the mark on the rear."""
@@ -11,15 +11,19 @@ import json
 import sys
 
 import numpy as np
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/pregnancy.json'
-SOURCE = Path(__file__).resolve().parent/'drafts/pregnant-body'
+PICTURE = ROOT/'src/main/resources/assets/mcyukkuri/textures/entity/belly.png'
+SOURCE = Path(__file__).resolve().parent/'body-standard/features/pregnant-body'
 SKIN, FACE, WORN, MARK = range(4)
 COLUMNS = ['f4', 'f5', 'f6', 'f7', 'b0', 'b1', 'b2', 'b3']      # one side, from the front round to the back
 RINGS = 11
 PAINT = np.array([[176, 128], [80, 80]])                         # that corner: its place and its size in pixels
 HEAD = 7                                                         # from this ring up the skin is the head
+LOCKS = dict(lock='reimu', braid='marisa')                         # the model each kind of lock was posed on, its right one
+HANGING = ['house_marisa', 'patchouli']                          # their locks lie better the way they hang
 STANDARD = dict(half=6.4, height=9.6, front=4.83, back=5.9)
 
 
@@ -30,7 +34,7 @@ def _body(name):
 
 
 def export():
-    recipe = json.loads((SOURCE/'recipe.json').read_text(encoding='utf-8'))
+    pose = json.loads((SOURCE/'pose.json').read_text(encoding='utf-8'))
     rest, full = _body('body_ordinary'), _body('body_full')
     rnd = lambda values: [round(float(x), 4) for x in values]
     rings = []
@@ -39,7 +43,12 @@ def export():
     uv = {k: v for face in full['faces'].values() for k, v in face['uv'].items() if v[0] > 170}
     # The modelled body has the paint in a free corner of the skin's sheet; the game has it as a texture of its own.
     paint = [[rnd((np.array(uv[f'r{r}{c}'])-PAINT[0])/PAINT[1]) for c in COLUMNS[:4]] for r in range(RINGS) if all(f'r{r}{c}' in uv for c in COLUMNS[:4])]
-    out = dict(format=1, head=recipe['head'], light=recipe['light'], rings=rings, paint=paint, holds=recipe['holds'], birth=recipe['birth'])
+    head, holds = pose['head'], {}
+    for kind, model in LOCKS.items():
+        joints = [turns for bone, turns in pose['guard'][model].items() if bone.startswith('hand_right')]
+        holds[kind] = {amount: [turns[amount] for turns in joints] for amount in joints[0]}
+    out = dict(format=1, head=dict(grow=head['scale'], lift=head['lift'], tilt=head['look_up'], pivot=head['pivot'][1:]), rings=rings, paint=paint,
+               holds=holds, hanging=HANGING)
     text = json.dumps(out, separators=(',', ':'), ensure_ascii=False)
     return text.replace('{"rest"', '\n{"rest"').replace('"paint"', '\n"paint"').replace('"holds"', '\n"holds"')+'\n'
 
@@ -154,10 +163,12 @@ PRESS, ROUND, MARK_OFF, MARK_GROW = .12, .035, .03, .1            # pose/Belly.j
 def main():
     ap = argparse.ArgumentParser(description=__doc__); ap.add_argument('--write', action='store_true'); ap.add_argument('--check', action='store_true')
     args = ap.parse_args(); text = export()
+    paint = Image.new('RGBA', tuple(PAINT[1])); paint.paste(Image.open(SOURCE/'belly.png').convert('RGBA'))
     if args.write:
+        paint.save(PICTURE, optimize=True)
         TABLE.write_text(text, encoding='utf-8', newline='\n'); print(TABLE.relative_to(ROOT), len(text))
-    elif args.check and TABLE.read_text(encoding='utf-8') != text:
-        sys.exit('pregnancy.json is not what the models give; run --write')
+    elif args.check and (TABLE.read_text(encoding='utf-8') != text or paint.tobytes() != Image.open(PICTURE).convert('RGBA').tobytes()):
+        sys.exit('The pregnant body of the game is not the modelled one; run --write')
 
 
 if __name__ == '__main__':

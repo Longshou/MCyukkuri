@@ -858,8 +858,8 @@ final class LiveBirth extends Choreography {
     }
     /** The newest landing while its greeting lasts (80 ticks, project original). */
     Welcome welcome(long now){return welcome!=null&&now-welcome.tick()<=80?welcome:null;}
-    /** Ticks left of the postpartum rest (the belly's last shrink reads it). */
-    int recoveryLeft(){return live&&"linger".equals(beat())?(int)Math.max(0,LiveBirthGeometry.RECOVERY-(now()-beatTick())):0;}
+    /** What is left of her belly in the postpartum rest. */
+    float restingBelly(){return live&&"linger".equals(beat())?LiveBirthGeometry.restingBelly(now()-beatTick()):0;}
     String hold(){return hold;}
     /** The labour (or the drops) is on: the catcher holds the hat's brim, or cheers beside the outlet. */
     boolean attending(){return live?LABOUR.contains(beat()):STEM_LABOUR.contains(beat());}

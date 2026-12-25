@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
 import io.github.longshou.mcyukkuri.motor.geom.GeometryJson;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -33,11 +34,12 @@ public final class Belly {
     private static final float PRESS=.12f,ROUND=.035f;
     /** The mark on the rear stands off the belly by this and widens with it. */
     private static final float MARK_OFF=.03f,MARK_GROW=.1f;
-    /** How often the light of the skin is evened out over its neighbours ({@link BellySkin}). */
-    static final int LIGHT=TABLE.get("light").getAsInt();
+    /** The models whose locks just hang. */
+    static final Set<String> HANGING=new HashSet<>();
     /** The poses of the locks on the belly by their amount of it, a turn a joint. */
     private static final Map<String,TreeMap<Float,Vector3f[]>> HOLDS=new TreeMap<>();
     static{
+        for(var model:TABLE.getAsJsonArray("hanging"))HANGING.add(model.getAsString());
         for(var lock:TABLE.getAsJsonObject("holds").entrySet()){
             var poses=new TreeMap<Float,Vector3f[]>();HOLDS.put(lock.getKey(),poses);
             for(var pose:lock.getValue().getAsJsonObject().entrySet()){
@@ -84,8 +86,7 @@ public final class Belly {
             if(r==HEAD)neck=high;
             share[r]=r>=HEAD?1:Math.min(1,high/neck);
         }
-        var birth=TABLE.get("birth");var own=body.outlet();
-        outlet=birth.isJsonNull()?new Vector3f((float)own.x(),(float)own.y(),(float)own.z()):at(Rig.floats(birth.getAsJsonArray()));
+        var own=body.outlet();outlet=new Vector3f((float)own.x(),(float)own.y(),(float)own.z());
         reach=far-(float)body.halfWidth();grownHeight=head.transformPosition(new Vector3f(0,height,0)).y;
     }
     private Vector3f[] row(JsonArray side){

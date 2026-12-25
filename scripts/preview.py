@@ -334,7 +334,7 @@ NUZZLE = {f'snuggle_{a}{own}': f'snuggle_{b}{other}' for a, b in (('left', 'righ
 
 
 LABOUR = ('labor', 'boat_labor')
-LEFT = .22    # what is left of the belly once the only child is born (LiveBirthGeometry.belly)
+TAKEN, LEFT = .37, .22    # what the only child takes of the belly, and what is left when it has sunk (LiveBirthGeometry.belly)
 
 
 def contraction(seconds):
@@ -369,6 +369,14 @@ def birth(seconds):
     if phase <= 0 or phase >= 112:
         return 0
     return .42*smooth(phase/24) if phase <= 36 else .42+.58*smooth((phase-36)/28)
+
+
+def sunk(seconds, out):
+    """The share of the belly that is gone at this time of a labour clip with one child (LiveBirthGeometry.drawnBelly, restingBelly)."""
+    def smooth(q):
+        q = min(1, max(0, q))
+        return q*q*(3-2*q)
+    return TAKEN*smooth((out-.42)/.58)+(1-TAKEN-LEFT)*smooth((seconds*20-92)/20)
 
 
 def partner_spec(args):
@@ -472,7 +480,7 @@ def render_strip(args, stage, times, before=False, unyielded=False):
             if getattr(args, 'birth', None):
                 # Her one child comes out over the clip's first seven seconds, and the belly goes down with it (LiveBirthGeometry.drawnBelly).
                 out = [birth(t) for t in times]
-                a['belly'] = [[belly*(1-(1-LEFT)*(lambda q: q*q*(3-2*q))(max(0, (p-.42)/.58))), press] for (belly, press), p in zip(a['belly'], out)]
+                a['belly'] = [[belly*(1-sunk(t, p)), press] for (belly, press), p, t in zip(a['belly'], out, times)]
                 child, _ = actor(args.birth, None, 'idle', [0, 0, 0], source_root)
                 newborn = read(source_root/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json')['growth']['birth']['live']['scale']
                 a['birth'] = dict(id=args.birth, path=child['path'], scale=newborn, progress=out, slot=len(textures))

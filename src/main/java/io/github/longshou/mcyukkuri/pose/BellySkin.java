@@ -186,10 +186,8 @@ public final class BellySkin {
             float angle=p.angle(q);p.cross(q,n);if(n.lengthSquared()>1e-12f&&Float.isFinite(angle))light[k[i]].fma(angle,n.normalize());
         }
         for(var l:light)l.normalize();
-        for(int pass=0;pass<Belly.LIGHT;pass++){
-            for(int i=0;i<light.length;i++){n.zero();for(int k:beside[i])n.add(light[k]);even[i].set(light[i]).fma(1f/beside[i].length,n).normalize();}
-            for(int i=0;i<light.length;i++)light[i].set(even[i]);
-        }
+        for(int i=0;i<light.length;i++){n.zero();for(int k:beside[i])n.add(light[k]);even[i].set(light[i]).fma(1f/beside[i].length,n).normalize();}
+        for(int i=0;i<light.length;i++)light[i].set(even[i]);
         soft=Clips.smooth(belly/SOFT);own=lit;
     }
     private void place(Corner at,Skin.Deform from,Vector3f out){

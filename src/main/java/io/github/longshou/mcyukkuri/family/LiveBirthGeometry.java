@@ -138,15 +138,23 @@ public final class LiveBirthGeometry {
         return .08f*(float)Math.pow(Math.sin((emergence-EMERGENCE)/REST*Math.PI*2),2);
     }
     public static float smooth(float value){float q=Math.clamp(value,0,1);return q*q*(3-2*q);}
-    /** Fast at first so a pregnancy shows early (a quarter of the term is already half a belly), then settles to the full term belly. */
-    public static float belly(float progress,int born,int count){return smooth((float)Math.sqrt(Math.clamp(progress,0f,1f)))*(1-.78f*born/Math.max(1,count));}
+    /** Fast at first so a pregnancy shows early (a quarter of the term is already half a belly), then settles to the full term belly.
+     *  All children together take only {@link #TAKEN} of it: any less belly before the last one is out, and her crying mouth comes down on the opening. */
+    public static float belly(float progress,int born,int count){return smooth((float)Math.sqrt(Math.clamp(progress,0f,1f)))*(1-TAKEN*born/Math.max(1,count));}
+    private static final float TAKEN=.37f;
+    /** What is left of the belly in the postpartum rest at first. */
+    public static final float LEFT=.22f;
+    /** Ticks in which the belly sinks to what the postpartum rest starts with ({@link #LEFT}), once the last child is out. */
+    private static final int SINK=20;
     /** The belly as drawn: the synchronized one steps down when a child is born, the drawn one goes down with it on its way out. */
     public static float drawnBelly(YukkuriView mother){
         float belly=mother.livePregnancyProgress();int born=Integer.bitCount(mother.liveBornMask()),count=mother.liveChildCount();
         if(mother.liveDeliveryTicks()<0||born>=count)return belly;
         float out=smooth((emergenceProgress(mother.liveDeliveryTicks(),born)-.42f)/.58f);
-        return belly*(1-.78f*(born+out)/count)/(1-.78f*born/count);
+        return belly*(1-TAKEN*(born+out)/count)/(1-TAKEN*born/count);
     }
+    /** The belly so many ticks into the postpartum rest, on from the last birth. */
+    public static float restingBelly(float ticks){return LEFT*Math.max(0,1-ticks/RECOVERY)+(1-TAKEN-LEFT)*(1-smooth(ticks/SINK));}
     private static EntityDimensions selectedDimensions(YukkuriVariant variant,int flags){
         return selectedDimensions(variant,SubspeciesLife.assetId(variant,flags));
     }

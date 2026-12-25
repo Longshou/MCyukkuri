@@ -1221,7 +1221,7 @@ public final class FamilyLife {
     public float liveBelly() {
         var p=brood();
         if(p!=null&&!p.cancelled&&!p.complete()&&p.kind==FamilyData.BirthKind.LIVE)return LiveBirthGeometry.belly(p.progress(),p.children.size()-p.unborn(),p.children.size());
-        var running=entity.level().isClientSide?null:liveBirth();return running==null?0:.22f*running.recoveryLeft()/LiveBirthGeometry.RECOVERY;
+        var running=entity.level().isClientSide?null:liveBirth();return running==null?0:running.restingBelly();
     }
     public boolean readyForDelivery(){
         return deliverySupported()&&!entity.isVehicle()&&gestationReady();

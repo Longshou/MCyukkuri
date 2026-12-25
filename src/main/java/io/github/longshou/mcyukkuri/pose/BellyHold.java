@@ -19,8 +19,9 @@ public final class BellyHold {
 
     private BellyHold(String id,float[][] defaults){belly=Belly.of(id);this.defaults=defaults;}
 
-    /** What of this model holds the belly, or null when nothing was posed for it; {@code defaults} is its pose at rest. */
+    /** What of this model holds the belly, or null for one without such locks or whose locks lie better the way they hang; {@code defaults} is its pose at rest. */
     public static BellyHold of(String id,Rig.Bone[] bones,float[][] defaults){
+        if(Belly.HANGING.contains(id))return null;
         var hold=new BellyHold(id,defaults);
         for(String pose:hold.belly.holds())for(int side=-1;side<=1;side+=2){
             String hand=side<0?"hand_left":"hand_right";var found=new ArrayList<Integer>();
