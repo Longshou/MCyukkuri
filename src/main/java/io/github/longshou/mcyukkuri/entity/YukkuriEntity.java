@@ -626,9 +626,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     @Override public void move(MoverType type, Vec3 delta) {
         Vec3 from = position();
-        boolean driving = type == MoverType.SELF && (xxa != 0 || zza != 0 || isCrawling());
-        drivenThisTick |= driving;
-        super.move(type, type == MoverType.SELF ? Motor.groundTravel(this, delta, driving) : delta);
+        // A step straight onto its goal (Motor.step) has no forward input and is a walk all the same.
+        drivenThisTick |= type == MoverType.SELF && (xxa != 0 || zza != 0 || isCrawling());
+        super.move(type, type == MoverType.SELF ? Motor.groundTravel(this, delta, drivenThisTick) : delta);
         if (!level().isClientSide && type == MoverType.SELF) {
             motor.contact.finishMove();
             motor.stride.resolved(tickCount, delta.x, delta.y, delta.z, getX() - from.x, getY() - from.y, getZ() - from.z);
