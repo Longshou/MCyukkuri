@@ -267,7 +267,7 @@ public final class NativeDialogue {
                          "lead_spent", "lead_stranger_on", "lead_stranger_off", "lead_stranger_look",
                          "wait_impatient", "wait_quiet", "yield_pass", "lane_blocked", "lane_blocked_sleep", "lane_giveup" -> 2; // all leash and lane-wait lines rank 2: they never block or cut a hurt or distress line (rank 3)
             // These lines answer an event as it happens.
-            case "thing_san", "treasure_stolen", "narrate_steal", "narrate_flee", "narrate_hide", "doll_talk",
+            case "thing_san", "treasure_stolen", "narrate_steal", "narrate_steal_bold", "narrate_flee", "narrate_hide", "doll_talk",
                  "contest_faceoff", "contest_tussle", "contest_won_food", "contest_won_bed", "contest_won_toy", "contest_lost",
                  "contest_yield_polite", "contest_thanks", "contest_yield_complain", "contest_puff", "contest_puff_raid", "contest_puff_fold", "contest_threat",
                  "contest_won_doll",
