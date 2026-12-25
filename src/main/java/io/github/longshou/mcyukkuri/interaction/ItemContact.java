@@ -145,11 +145,10 @@ public final class ItemContact {
             }
             var beside = by(actor, thing.position());
             var stand = beside != null ? beside : approach(actor, thing.position());
-            String why;
-            if (!SurfaceApproach.arrived(actor, stand)) {
+            boolean there = SurfaceApproach.arrived(actor, stand);
+            if (!there) {
                 var result = travel.tick(id, actor, stand, speed, () -> touches(actor, thing) || SurfaceApproach.arrived(actor, stand));
                 if (result == IntentRunner.Result.RUNNING || result == IntentRunner.Result.DONE) return IntentRunner.Result.RUNNING;
-                why = SurfaceApproach.why(actor, stand);
             } else {
                 travel.stop();
                 float yaw = SurfaceApproach.yaw(actor.position(), thing.position());
@@ -157,11 +156,10 @@ public final class ItemContact {
                     SurfaceApproach.face(actor, yaw);
                     return IntentRunner.Result.RUNNING;
                 }
-                why = "out_of_reach";
             }
             refused.reject(thing.getUUID(), actor.level().getGameTime(), actor.getX(), actor.getZ());
             GameplayLog.limited(actor, "interaction", "out_of_mouth_reach", 200, "take given up thing={} at={} stand={} reason={}",
-                    thing.getUUID(), GameplayLog.at(thing.position()), GameplayLog.at(stand), why);
+                    thing.getUUID(), GameplayLog.at(thing.position()), GameplayLog.at(stand), there ? "out_of_reach" : "no_way");
             return IntentRunner.Result.EXHAUSTED;
         }
 
