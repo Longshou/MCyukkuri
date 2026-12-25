@@ -72,12 +72,12 @@ final class LiveBirthRenderer {
             birth=new BirthOpening(Belly.of(mother.assetId()),model.bellyVertices(),MAMU.computeIfAbsent(model,key->key.deliveryMamuVertices(false)),
                     MARKS.computeIfAbsent(model,key->key.deliveryMamuVertices(true)),new Vector3f((float)own.x(),(float)own.y(),(float)own.z()),belly,contraction,child,extension);
         }
-        boolean drawMotherTriangle(PoseStack pose,VertexConsumer buffer,int light,int overlay,Vector3f[] posed,float[] uv){
-            return drawMotherTriangle(pose,buffer,light,overlay,posed,uv,255,255,255,1,1,1);
+        boolean drawMotherTriangle(PoseStack pose,VertexConsumer buffer,int light,int overlay,Vector3f[] posed,Vector3f[] normals,float[] uv){
+            return drawMotherTriangle(pose,buffer,light,overlay,posed,normals,uv,255,255,255,1,1,1);
         }
-        boolean drawMotherTriangle(PoseStack pose,VertexConsumer buffer,int light,int overlay,Vector3f[] posed,float[] uv,
+        boolean drawMotherTriangle(PoseStack pose,VertexConsumer buffer,int light,int overlay,Vector3f[] posed,Vector3f[] normals,float[] uv,
                                    int red,int green,int blue,float alphaA,float alphaB,float alphaC){
-            return birth.cut(posed,uv,alphaA,alphaB,alphaC,piece->polygon(pose,buffer,light,overlay,piece,red,green,blue));
+            return birth.cut(posed,normals,uv,alphaA,alphaB,alphaC,piece->polygon(pose,buffer,light,overlay,piece,red,green,blue));
         }
         void render(PoseStack pose,MultiBufferSource buffers,int light,Matrix4f start,float partial){
             var evidence=PoseTap.active()?new DrawEvidence(pose.last().pose()):null;
@@ -96,8 +96,8 @@ final class LiveBirthRenderer {
         for(int i=1;i+1<polygon.size();i++){
             BirthOpening.Vertex[] tri={polygon.getFirst(),polygon.get(i),polygon.get(i+1)};
             var normal=new Vector3f(tri[1].point()).sub(tri[0].point()).cross(new Vector3f(tri[2].point()).sub(tri[0].point()));if(normal.lengthSquared()<1e-12)continue;normal.normalize();
-            for(int k=0;k<4;k++){var v=tri[Math.min(k,2)];buffer.addVertex(stack.last().pose(),v.point().x/16,v.point().y/16,v.point().z/16).setColor(r,g,b,
-                    Math.round(Math.clamp(v.alpha(),0,1)*255)).setUv(v.u(),v.v()).setOverlay(overlay).setLight(light).setNormal(stack.last(),normal.x,normal.y,normal.z);}
+            for(int k=0;k<4;k++){var v=tri[Math.min(k,2)];var lit=v.light()==null?normal:v.light();buffer.addVertex(stack.last().pose(),v.point().x/16,v.point().y/16,v.point().z/16).setColor(r,g,b,
+                    Math.round(Math.clamp(v.alpha(),0,1)*255)).setUv(v.u(),v.v()).setOverlay(overlay).setLight(light).setNormal(stack.last(),lit.x,lit.y,lit.z);}
         }
     }
     private LiveBirthRenderer(){}

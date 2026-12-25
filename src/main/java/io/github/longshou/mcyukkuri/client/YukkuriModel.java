@@ -1684,7 +1684,7 @@ public final class YukkuriModel {
     private boolean patched(int first){return woundDisplay!=null&&woundDisplay.replaced(first);}
     /** One triangle of the pregnant skin or its paint, opened where the child comes through. */
     private void bellyTriangle(Vector3f[] points,Vector3f[] normals,float[] uv,ContactBounds observe,int bound,PoseStack stack,VertexConsumer buffer,int light,int overlay,int tint){
-        if(delivery!=null&&normals[0].z<-.15f&&delivery.drawMotherTriangle(stack,buffer,light,overlay,points,uv))return;
+        if(delivery!=null&&normals[0].z<-.15f&&delivery.drawMotherTriangle(stack,buffer,light,overlay,points,normals,uv))return;
         var pose=stack.last();
         for(int i=0;i<4;i++){
             int corner=Math.min(i,2);var point=points[corner];
@@ -2318,7 +2318,7 @@ public final class YukkuriModel {
             PregnancyFaces.render(points,uv,delivery,stack,buffer,light,overlay,pregnancySurface,
                     Skin.faceLayerLift(part),red,green,blue,alphaA,alphaB,alphaC);return true;
         }
-        return delivery!=null&&bodySurface(part)&&delivery.drawMotherTriangle(stack,buffer,light,overlay,points,uv,
+        return delivery!=null&&bodySurface(part)&&delivery.drawMotherTriangle(stack,buffer,light,overlay,points,null,uv,
                 red,green,blue,alphaA,alphaB,alphaC);
     }
 }

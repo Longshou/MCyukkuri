@@ -21,7 +21,7 @@ final class PregnancyFaces {
                 float a=shares[i*3],b=shares[i*3+1],c=shares[i*3+2];
                 at[i*2]=a*uv[0]+b*uv[2]+c*uv[4];at[i*2+1]=a*uv[1]+b*uv[3]+c*uv[5];alpha[i]=a*alphaA+b*alphaB+c*alphaC;
             }
-            if(delivery!=null&&delivery.drawMotherTriangle(stack,buffer,light,overlay,pane,at,red,green,blue,alpha[0],alpha[1],alpha[2]))return;
+            if(delivery!=null&&delivery.drawMotherTriangle(stack,buffer,light,overlay,pane,normals,at,red,green,blue,alpha[0],alpha[1],alpha[2]))return;
             for(int i=0;i<4;i++){
                 int corner=Math.min(i,2);Vector3f point=pane[corner],normal=normals[corner];
                 buffer.addVertex(stack.last().pose(),point.x/16,point.y/16,point.z/16).setColor(red,green,blue,Math.round(Math.clamp(alpha[corner],0,1)*255))

@@ -212,12 +212,12 @@ final class RenderPose implements Overlays.Contact {
         var hers=new ArrayList<Float>();
         var uv=new float[6];
         bellySkin.draw(first->false,(points,normals,at)->{
-            if(opening!=null&&normals[0].z<0&&opening.cut(points,at,1,1,1,piece->fan(piece,scale,turn,hers)))return;
+            if(opening!=null&&normals[0].z<0&&opening.cut(points,normals,at,1,1,1,piece->fan(piece,scale,turn,hers)))return;
             for(int j=0;j<3;j++)vertex(points[j],at[j*2],at[j*2+1],new Vector3f(normals[j]),scale,turn,hers);
         });
         var marks=new ArrayList<Float>();
         bellySkin.paint((points,normals,at)->{
-            if(opening!=null&&opening.cut(points,at,1,1,1,piece->fan(piece,scale,turn,marks)))return;
+            if(opening!=null&&opening.cut(points,normals,at,1,1,1,piece->fan(piece,scale,turn,marks)))return;
             for(int j=0;j<3;j++)vertex(points[j],at[j*2],at[j*2+1],new Vector3f(normals[j]),scale,turn,marks);
         });
         out.add("belly_paint",vertexData(floatsOf(marks),packed));
@@ -231,7 +231,7 @@ final class RenderPose implements Overlays.Contact {
                     bellySurface.lay(new Vector3f[]{grown(i),grown(i+1),grown(i+2)},Skin.faceLayerLift(kind),(pane,light,shares)->{
                         Arrays.fill(uv,0);
                         for(int j=0;j<3;j++)for(int k=0;k<3;k++){uv[j*2]+=shares[j*3+k]*source[first+k*8+3];uv[j*2+1]+=shares[j*3+k]*source[first+k*8+4];}
-                        if(opening!=null&&opening.cut(pane,uv,1,1,1,cut->fan(cut,scale,turn,hers)))return;
+                        if(opening!=null&&opening.cut(pane,light,uv,1,1,1,cut->fan(cut,scale,turn,hers)))return;
                         for(int j=0;j<3;j++)vertex(pane[j],uv[j*2],uv[j*2+1],new Vector3f(light[j]),scale,turn,hers);
                     });
                 }
@@ -265,7 +265,7 @@ final class RenderPose implements Overlays.Contact {
             BirthOpening.Vertex[] corners={piece.getFirst(),piece.get(i),piece.get(i+1)};
             var normal=new Vector3f(corners[1].point()).sub(corners[0].point()).cross(new Vector3f(corners[2].point()).sub(corners[0].point()));
             if(normal.lengthSquared()<1e-12f)continue;normal.normalize();
-            for(var v:corners)vertex(v.point(),v.u(),v.v(),new Vector3f(normal),scale,turn,out);
+            for(var v:corners)vertex(v.point(),v.u(),v.v(),new Vector3f(v.light()==null?normal:v.light()),scale,turn,out);
         }
     }
     /** This frame's root and skin front for {@link #grown}. */

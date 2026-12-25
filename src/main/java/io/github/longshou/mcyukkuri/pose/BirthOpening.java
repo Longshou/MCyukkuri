@@ -13,9 +13,13 @@ import org.joml.Vector3f;
  * preview draw the same birth.
  */
 public final class BirthOpening {
-    public record Vertex(Vector3f point,float u,float v,float alpha){
-        public Vertex(Vector3f point,float u,float v){this(point,u,v,1);}
-        Vertex mix(Vertex other,float q){return new Vertex(new Vector3f(point).lerp(other.point,q),u+(other.u-u)*q,v+(other.v-v)*q,alpha+(other.alpha-alpha)*q);}
+    /** {@code light} is the posed normal of the skin there, null for a piece lit by its own plane. */
+    public record Vertex(Vector3f point,float u,float v,float alpha,Vector3f light){
+        public Vertex(Vector3f point,float u,float v){this(point,u,v,1,null);}
+        Vertex mix(Vertex other,float q){
+            return new Vertex(new Vector3f(point).lerp(other.point,q),u+(other.u-u)*q,v+(other.v-v)*q,alpha+(other.alpha-alpha)*q,
+                    light==null?null:new Vector3f(light).lerp(other.light,q).normalize());
+        }
     }
     /**
      * The child under way: its rest mesh and height, its size in her model units, how far it is ({@code progress} 0..1, shown once it
@@ -143,13 +147,13 @@ public final class BirthOpening {
     public void follow(Matrix4f pose){root.set(pose);rest.set(pose).invert();}
     private Vector3f at(Vector3f p){return root.transformPosition(new Vector3f(p));}
     private List<Vertex> placed(List<Vertex> polygon){
-        var out=new ArrayList<Vertex>(polygon.size());for(var v:polygon)out.add(new Vertex(at(v.point),v.u,v.v,v.alpha));return out;
+        var out=new ArrayList<Vertex>(polygon.size());for(var v:polygon)out.add(new Vertex(at(v.point),v.u,v.v,v.alpha,v.light));return out;
     }
     /**
      * Cut a posed triangle of her skin or face where the child comes through: false leaves it whole, otherwise {@code draw} takes the
-     * convex pieces around the hole.
+     * convex pieces around the hole. {@code light} gives the normals of its corners, null for its own plane.
      */
-    public boolean cut(Vector3f[] posed,float[] uv,float alphaA,float alphaB,float alphaC,Consumer<List<Vertex>> draw){
+    public boolean cut(Vector3f[] posed,Vector3f[] light,float[] uv,float alphaA,float alphaB,float alphaC,Consumer<List<Vertex>> draw){
         if(hole.size()<3)return false;
         // The hole is cut in rest space; the posed skin is brought back there and the pieces placed again.
         Vector3f[] points={rest.transformPosition(new Vector3f(posed[0])),rest.transformPosition(new Vector3f(posed[1])),rest.transformPosition(new Vector3f(posed[2]))};
@@ -158,7 +162,7 @@ public final class BirthOpening {
         for(var p:hole){left=Math.min(left,p.x);right=Math.max(right,p.x);bottom=Math.min(bottom,p.y);top=Math.max(top,p.y);}
         if(Math.min(points[0].x,Math.min(points[1].x,points[2].x))>right||Math.max(points[0].x,Math.max(points[1].x,points[2].x))<left
                 ||Math.min(points[0].y,Math.min(points[1].y,points[2].y))>top||Math.max(points[0].y,Math.max(points[1].y,points[2].y))<bottom)return false;
-        List<Vertex> remaining=new ArrayList<>();for(int i=0;i<3;i++)remaining.add(new Vertex(points[i],uv[i*2],uv[i*2+1],i==0?alphaA:i==1?alphaB:alphaC));
+        List<Vertex> remaining=new ArrayList<>();for(int i=0;i<3;i++)remaining.add(new Vertex(points[i],uv[i*2],uv[i*2+1],i==0?alphaA:i==1?alphaB:alphaC,light==null?null:new Vector3f(light[i])));
         around(remaining,draw);return true;
     }
     /** Subtract the convex hole, keeping every exterior strip of the textured triangle. */
