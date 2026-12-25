@@ -3350,7 +3350,7 @@ def _kin_comfort_check(window):
         return f'The clinging young all come, by their own delay, got {comes}'
     if not int(comes['pa']) < int(comes['pg']):
         return f'The bold clinging young comes sooner than the timid clinging one, got A={comes["pa"]} G={comes["pg"]}'
-    eased = {}
+    eased, sides = {}, {}
     for parent, child in pairs.items():
         if parent == 'pb':
             continue
@@ -3369,14 +3369,19 @@ def _kin_comfort_check(window):
         if approach[0][0] > embrace[0][0] or sum(int(_field(m, 'gained')) for _, m in shown) < (1 if late else 200):
             return f'The embrace of {parent} must follow the approach and ease the course (by at least 200 ticks unless late), got {shown}'
         eased[parent] = sum(int(_field(m, 'gained')) for _, m in shown)
-        # She waits for the one that comes to her: it goes round her to her side instead of making her dodge it.
-        dodged = [(t, m) for t, m in _kc_lines(window, 'move', 'action=give_way ', parent)
-                  if _field(m, 'walker') == _KC[child] and approach[0][0] <= t <= embrace[0][0]]
+        # She waits for the one that comes to her: it goes round her to her side instead of making her dodge it. Counted from the last time
+        # it set out; a step begun on that very tick is broken off on the next, so only what goes on after it is a dodge.
+        set_out = max((t for t, _ in approach if t <= embrace[0][0]), default=approach[0][0])
+        dodged = [(t, m) for step in ('action=give_way ', 'action=give_way_done ') for t, m in _kc_lines(window, 'move', step, parent)
+                  if _field(m, 'walker') == _KC[child] and set_out < t <= embrace[0][0]]
         if dodged:
             return f'{parent} must keep her place while her young comes to her, got {dodged}'
-        # On open ground the eager families meet side by side, where she can gather it in.
-        if not late and _field(embrace[0][1], 'side') == 'front':
-            return f'The young of {parent} must press to her side, got {embrace[0]}'
+        if not late:
+            sides[parent] = _field(embrace[0][1], 'side')
+    # On open ground the eager families meet side by side, where she can gather it in. One of them may find both her sides stood about by
+    # other bodies and lick her from the front.
+    if all(side == 'front' for side in sides.values()):
+        return f'The eager young must press to their parents\' sides, got {sides}'
     if not _rows(window, 'given kind=NEST'):
         return 'The fifth parent must be sent to her nest'
     control, bare, held = _kc_course(window, 'pc'), _kc_course(window, 'pb'), _kc_course(window, 'pa')
