@@ -16,9 +16,9 @@
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
   "lore_hat_sha256": "c1bfb2206fca7911285c6eb6c7a945af27e40a2e3fbe7b8cf844471101d7a9fb",
   "hat_vessel": "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
-  "hat_vessel_sha256": "d38194b0dd432ae7cebb738718f421f87368842989c028a3922f29fca05ffb1c",
+  "hat_vessel_sha256": "2eddeb5bd918e351d942871d4bd3b80b6ea6d0085d4daa98abffdf5d004f7815",
   "aquatic_hull_bounds": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds/aquatic_basin_hat_turned.json",
-  "aquatic_hull_bounds_sha256": "19b1e69da329bcbd33e559a79f4f5fcdce80bd8a54e52aa59147971a9656aca5",
+  "aquatic_hull_bounds_sha256": "96fed6f709d29699ae0a7e32435e17c46f131423cd5e2615e4abda38e6bb4f78",
   "lore_aquatic_tools": "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py",
   "lore_aquatic_tools_sha256": "419113ec00751b4e9abc5f21566c9ed3a70629d93393ac8d2ff79a83bbb99a81",
   "braid_rescue_recipe": "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json",
@@ -32,7 +32,7 @@
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "5502eb04529e5d02ded95690e365cb832fd67275dcad707473d8e7bcff7637ca",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "06e64201fd0492dfa3b77632afe4e78bf69bae462e08dbdf289a84b7ee54cdf5",
+  "runtime_sha256": "85c5a5d6e0529f7af2a4e4c1d84db0a716a0b1702e618f9fa15aed2807a109f8",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
