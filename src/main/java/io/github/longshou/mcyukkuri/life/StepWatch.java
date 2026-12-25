@@ -23,7 +23,7 @@ final class StepWatch {
         long now = body.level().getGameTime(), around = crowd(body);
         double left = body.position().distanceTo(to);
         // Letting another body by is part of the walk.
-        boolean anew = anchor == null || around != crowd || now - last > 2 || body.motor().contact.awaitsTurn(now)
+        boolean anew = anchor == null || around != crowd || now - last > 2
                 || body.getNavigation() instanceof YukkuriGroundNavigation nav && (nav.encountering() || nav.yielding());
         last = now;
         crowd = around;

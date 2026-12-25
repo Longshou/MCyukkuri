@@ -170,7 +170,7 @@ class NestLayoutTest {
         final SeparationStep separation = new SeparationStep();
         NestLayout.Place feet;
         Integer bed = 1;
-        boolean walking, sleeping, pressed, waited, moved;
+        boolean walking, sleeping, pressed;
 
         Walker(int id, NestLayout.Place stand, double x, double z, boolean walking) {
             this.id = id;
@@ -198,15 +198,11 @@ class NestLayoutTest {
             var wanted = walking ? new Vec(dx*scale,0,dz*scale) : Vec.ZERO;
             double x = feet.x()-peer.feet.x(), z = feet.z()-peer.feet.z();
             double width = (feet.width()+peer.feet.width())*.5;
-            waited = turn == Turn.WAIT && peer.moved && SeparationStep.entersWay(x,z,wanted.x(),wanted.z(),
-                    peer.stand.x()-peer.feet.x(),peer.stand.z()-peer.feet.z(),width+SeparationStep.RELEASE_GAP);
-            if (waited) wanted = Vec.ZERO;
             boolean touching = !SeparationStep.clear(x,z,turn.clearance(width,pressed),wanted.x(),wanted.z());
             var step = separation.step(turn,x,z,width,pressed,Integer.compare(id,peer.id),1,wanted,
                     v -> Math.max(Math.abs(x+v.x()),Math.abs(z+v.z())) >= width
                             || FlightCourse.clearsNeighbour(Math.max(Math.abs(x),Math.abs(z))<width,x,z,v.x(),v.z()));
             pressed = touching;
-            moved = Math.hypot(step.x(),step.z()) > .001;
             feet = feet.at(feet.x()+step.x(),feet.z()+step.z());
             if (walking && feet.equals(stand)) {
                 sleeping = true;
@@ -277,26 +273,17 @@ class NestLayoutTest {
         var baby = new NestLayout.Place(0,0,.16f,.1375,false);
         var a = new Walker(0,baby.at(.3,-.2),.28,.8,true);
         var b = new Walker(1,baby.at(.3,-.2),.27,1.05,true);
-        while (!a.sleeping) {
+        for (int tick=0;!a.sleeping;tick++) {
+            var from = b.feet;
             a.tick(b);
             b.tick(a);
             assertTrue(a.clearance(b)>=0);
-            assertTrue(!b.waited || a.sleeping, "stopped at "+b.feet);
+            assertTrue(!b.feet.equals(from) || a.sleeping, "stopped at "+b.feet+" tick "+tick);
         }
         assertTrue(b.feet.z()<.3, "left behind at "+b.feet);
     }
 
-    @Test void nobodyWaitsForOneThatIsHeldUp() {
-        // FM-34 t=7380: the nearer one could not get past the other in the doorway, and that one stood there waiting for it.
-        var held = new Walker(0,admit(.88),.085087,.587615,true);
-        var other = new Walker(1,admit(.88),-.630073,-.099507,true);
-        var from = other.feet;
-        other.tick(held);
-        assertFalse(other.waited);
-        assertNotEquals(from,other.feet);
-    }
-
-    @Test void twoAtOneFreeSpotDoNotPressOnEachOther() {
+    @Test void twoAtOneFreeSpotDoNotKeepEachOtherFromIt() {
         // FM-34 t=21572: the two swung to and fro beside the spot for forty ticks and neither lay down.
         var baby = new NestLayout.Place(0,0,.16f,.1375,false);
         for (boolean nearFirst : new boolean[]{true,false}) {

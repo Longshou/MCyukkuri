@@ -8,14 +8,11 @@ import io.github.longshou.mcyukkuri.motor.action.Grab;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.motor.geom.ContactScan;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse;
-import io.github.longshou.mcyukkuri.motor.geom.OccupancyMath;
 import io.github.longshou.mcyukkuri.motor.geom.SeparationStep;
 import io.github.longshou.mcyukkuri.motor.geom.SeparationStep.Turn;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
-import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.function.Predicate;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,7 +30,7 @@ public final class BodyContact {
     private long lastRecoil = Long.MIN_VALUE;
     /** The gait's own stride, kept across a contact-clipped move so the body does not restart from a standstill at its neighbour's heels. */
     private Vec3 pressedStride;
-    private long pressedTick = Long.MIN_VALUE, turnTick = Long.MIN_VALUE;
+    private long pressedTick = Long.MIN_VALUE;
     private AABB lastBox, queryBox;
     private double lastReach, lastHeight;
 
@@ -105,18 +102,9 @@ public final class BodyContact {
         double reach = Math.max(motion.horizontalDistance(), SeparationStep.SHOVE * SeparationStep.MAX_YIELD) + SeparationStep.RELEASE_GAP;
         var bed = crowd ? body.occupiedBed() : null;
         float distance = body.boardingDistance(bed);
-        boolean boarding = distance != NestLayout.SETTLED && distance != NestLayout.INACTIVE;
-        // Two feet can touch opposite rims of the largest (two-block) layout.
-        if (boarding) reach = Math.max(reach, 2 + 2 * (OccupancyMath.RIM_RING + Occupancy.MARGIN));
         collect(reach, Math.max(Math.abs(motion.y), body.maxUpStep()));
         if (departing || lastRecoil != Long.MIN_VALUE) scan.guard();
         if (!crowd) return motion;
-        if (boarding && waits(bed, distance, motion)) {
-            turnTick = body.level().getGameTime();
-            var rest = new Vec3(0, motion.y, 0);
-            var slide = tip(rest);
-            motion = waits(bed, distance, slide) ? rest : slide;
-        }
         var here = body.getBoundingBox();
         Entity closest = null;
         Turn turn = Turn.ORDINARY;
@@ -158,20 +146,6 @@ public final class BodyContact {
         return result;
     }
 
-    /** Whether this step leads into the way of a nest-mate nearer its own place in the bed that walks on there. One that is held up itself,
-     *  perhaps by this very body, is not waited for. */
-    private boolean waits(BlockPos bed, float distance, Vec3 step) {
-        for (int i = 0; i < scan.neighbours.size(); i++)
-            if (scan.neighbours.get(i) instanceof YukkuriEntity peer && body.bedTurn(bed, distance, peer) == Turn.WAIT && !sharesStand(peer)
-                    && peer.position().subtract(peer.xo, peer.yo, peer.zo).horizontalDistanceSqr() > 1.0E-6 && entersWay(peer, peer.life().boardingStand(bed), step)) return true;
-        return false;
-    }
-
-    private boolean entersWay(YukkuriEntity peer, Vec3 stand, Vec3 step) {
-        return stand != null && SeparationStep.entersWay(body.getX() - peer.getX(), body.getZ() - peer.getZ(), step.x, step.z,
-                stand.x - peer.getX(), stand.z - peer.getZ(), (body.getBbWidth() + peer.getBbWidth()) * .5 + SeparationStep.RELEASE_GAP);
-    }
-
     /** A body stands on an edge (a nest's rim, a step) only while its middle does, whatever it is about there: one that stopped with it over
      *  the open slides off at the pace of a shove, to the side it hangs over. */
     Vec3 tip(Vec3 motion) {
@@ -186,9 +160,6 @@ public final class BodyContact {
 
     /** True while a shove's coast is still carrying the body: its travel is contact, not the body's own walk. */
     public boolean recoiling() { return lastRecoil != Long.MIN_VALUE; }
-
-    /** True while the body stands still at a bed because its next step leads into the way of a nest-mate nearer its own place. */
-    public boolean awaitsTurn(long tick) { return turnTick >= tick - 2; }
 
     /** True when this tick's ground step was shifted by a neighbour instead of being the body's own motion. */
     public boolean pushedThisTick(long tick) { return pressedTick == tick; }
