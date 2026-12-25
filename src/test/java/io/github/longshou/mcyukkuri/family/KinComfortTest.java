@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.family;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
@@ -26,6 +27,15 @@ class KinComfortTest {
         float e = KinComfort.eagerness(80, 40, .3f);
         assertTrue(KinComfort.hesitation(e, .9, .35f) < KinComfort.hesitation(e, 0, .35f));
         assertTrue(KinComfort.hesitation(e, 0, .8f) < KinComfort.hesitation(e, 0, .3f));
+    }
+
+    @Test void aWaitServedIsNotServedAgainAndAShutWayOpensOnlyWithAChange() {
+        assertTrue(KinComfort.holdsBack(-1, 9999, false, () -> true));
+        assertTrue(KinComfort.holdsBack(400, 399, false, () -> true));
+        assertFalse(KinComfort.holdsBack(400, 400, false, () -> false));
+        // However long it is shut in, time alone does not send it again; the change does, at once.
+        assertTrue(KinComfort.holdsBack(400, 100_000, true, () -> false));
+        assertFalse(KinComfort.holdsBack(400, 401, true, () -> true));
     }
 
     @Test void theCloserTheParentAndYoungTheFasterTheEmbraceHealsTheParent() {

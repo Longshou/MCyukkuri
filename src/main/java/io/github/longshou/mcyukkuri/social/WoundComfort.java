@@ -174,6 +174,8 @@ public final class WoundComfort implements CareGoal.Work {
     private UUID kinSeen;
     private long kinSeenAt, kinLast;
     private int kinDelay;
+    /** The cowed parent its last way to was shut (null: none): it goes again once something about that way has changed. */
+    private UUID kinShut;
     /** A cowed parent out of reach this long (ticks, 15 s) is a parent it lost sight of: its hesitation starts over. */
     private static final int KIN_GRACE = 300;
     /** Where the young looks for a parent that left its sight: it turns through this many quarters, this long on each, before giving up. */
@@ -708,6 +710,17 @@ public final class WoundComfort implements CareGoal.Work {
         GameplayLog.event(entity, "kin", "comfort approach child={} parent={} waited={} course={}", entity.getId(), parent.getId(),
                 level().getGameTime() - kinSeenAt, parent.mind().feeling().describe());
         kinSeen = null;
+        kinShut = null;
+    }
+
+    /** No way to the cowed parent it set out for: the wait it has served stands, with no pause on top of it. */
+    private void shutOut(Session s) {
+        boolean hesitated = s.kin && !s.reunion;
+        if (hesitated) {
+            kinSeen = kinShut = s.victim.getUUID();
+            kinLast = level().getGameTime();
+        }
+        failed("no_reachable_meeting", hesitated ? 0 : FAILED_COOLDOWN);
     }
 
     /** Why this young does not run to {@code parent} now (null: it does): the reasons of any embrace, but no pause since one that went well. */
@@ -766,6 +779,7 @@ public final class WoundComfort implements CareGoal.Work {
         boolean fresh = !parent.getUUID().equals(kinSeen) || now - kinLast > KIN_GRACE;
         kinLast = now;
         if (fresh) {
+            kinShut = null;
             var me = entity.life().personality();
             float eager = KinComfort.eagerness(me.attachment(), me.boldness(), entity.family().growthProgress());
             double dread = feeling.about() == null ? 0 : SocialDisposition.ownerDread(parent, feeling.about());
@@ -776,7 +790,13 @@ public final class WoundComfort implements CareGoal.Work {
                     entity.getId(), parent.getId(), Math.round(eager * 100) / 100.0, kinDelay < 0 ? "never" : kinDelay, Math.round(dread * 100) / 100.0,
                     Math.round(feeling.strength() * 100) / 100.0, me.attachment(), me.boldness());
         }
-        return kinDelay < 0 || now - kinSeenAt < kinDelay;
+        return KinComfort.holdsBack(kinDelay, now - kinSeenAt, parent.getUUID().equals(kinShut), () -> wayTo(parent));
+    }
+
+    /** A meeting stand that the walk which failed has not ruled out: the stand, the young or who is on the stand has changed since. */
+    private boolean wayTo(YukkuriEntity parent) {
+        var spot = FamilyFeedingContact.approachSpot(entity, parent);
+        return spot != null && approach.admits(entity, spot);
     }
 
     /** It has made up its mind to go to its cowed parent. No chance roll: it comes by its own numbers or not at all. Returns whether the session has begun. */
@@ -915,11 +935,11 @@ public final class WoundComfort implements CareGoal.Work {
             if (s.reunion && !s.sided) { runToMeet(victim); return; }
             if (beside) { walkToSide(s); return; }
             var spot = FamilyFeedingContact.approachSpot(entity, victim);
-            if (spot == null) { failed("no_reachable_meeting"); return; }
+            if (spot == null) { shutOut(s); return; }
             var route = approach.tick("comfort", entity, spot, .9,
                     () -> SurfaceApproach.arrived(entity, spot), victim);
             if (route == IntentRunner.Result.DONE) FamilyFeedingContact.faceEachOther(entity, victim);
-            else if (route != IntentRunner.Result.RUNNING) { failed("no_reachable_meeting"); return; }
+            else if (route != IntentRunner.Result.RUNNING) { shutOut(s); return; }
             stalled(s, route == IntentRunner.Result.DONE ? SurfaceApproach.Result.ARRIVED : SurfaceApproach.Result.MOVING);
             return;
         }
@@ -1070,11 +1090,13 @@ public final class WoundComfort implements CareGoal.Work {
         end(s.reunion ? INTERRUPTED_COOLDOWN : KIN_COOLDOWN);
     }
 
-    private void failed(String reason) {
+    private void failed(String reason) { failed(reason, FAILED_COOLDOWN); }
+
+    private void failed(String reason, int pause) {
         if(active())GameplayLog.event(session.licker,"comfort","failed; victim={} reason={} elapsed={} contact={} apart={}",
                 session.victim.getUUID(),reason,session.elapsed,session.contact,session.apart);
         if (active() && session.reunion) session.licker.woundComfort().ranInVain = true;
-        end(FAILED_COOLDOWN);
+        end(pause);
     }
 
     public void stop() {

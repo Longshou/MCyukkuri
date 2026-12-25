@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.family;
 
+import java.util.function.BooleanSupplier;
+
 /**
  * The numbers of a young coming to comfort its own parent after the owner's discipline (F 6.2.10 受罚后的亲子相依安慰), pure. The
  * walk, the mouth contact and the session are {@link io.github.longshou.mcyukkuri.social.WoundComfort}'s; this decides how soon the young
@@ -35,6 +37,14 @@ public final class KinComfort {
         float pull = 1 - DREAD_PULL * (float) Math.clamp(dread, 0, 1);
         float distress = 1.3f - .6f * ramp(strength, .2f, .8f);
         return Math.round(wait * pull * distress);
+    }
+
+    /**
+     * Whether the young still holds back after seeing its parent cowed for {@code waited} ticks: it never comes, its hesitation runs, or
+     * the way it tried was shut and nothing about it has changed since. A wait once served is not served again.
+     */
+    public static boolean holdsBack(int delay, long waited, boolean shut, BooleanSupplier reopened) {
+        return delay < 0 || waited < delay || shut && !reopened.getAsBoolean();
     }
 
     /** How close the pair is, 0-1, from the two attachments (mean 30-90). */
