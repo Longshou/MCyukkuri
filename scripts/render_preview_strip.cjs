@@ -21,7 +21,7 @@ const revised=(id,model)=>{
 const facePath=path.join(assets,'yukkuri_presentation/face_library.json');
 const faces=fs.existsSync(facePath)?read(facePath):null;
 const livingPath=path.join(assets,'yukkuri_presentation/living.json');
-const livingFile=fs.existsSync(livingPath)?read(livingPath):{variants:{}},living=livingFile.variants;
+const livingFile=fs.existsSync(livingPath)?read(livingPath):{variants:{}},living={...read(path.join(assets,'yukkuri_presentation/subspecies.json')),...livingFile.variants};
 const actors=job.actors.map((a,index)=>{
  const model=read(a.path);
  if(!a.prop&&faces)model.expression_patches={...model.expression_patches,...faces.models[a.id].expression_patches};
@@ -89,6 +89,12 @@ const posed=(t,frame)=>{
   if(a.pose&&together){neighbours(a);a.pose.step=job.step;}
   if(a.pose&&job.clocks)a.pose.clock=job.clocks[frame];
   if(a.pose)a.pose.paperCover=a.paperSlots?(living[a.id]?.accessory_prefixes||[]):null;
+  if(a.pose)a.pose.belly=a.belly?{amount:a.belly[frame][0],contraction:a.belly[frame][1]}:null;
+  // A birth: the child is another model, how far it is comes per frame.
+  if(a.pose&&a.birth){
+   a.birth.pose??=new RuntimePose(read(a.birth.path),a.birth.scale,null,fits[a.birth.id]);
+   a.pose.birth={child:a.birth.pose.id,scale:a.birth.scale,progress:a.birth.progress[frame]};
+  }
   if(a.pose)a.pose.leashLoop=a.leashSlot!=null?true:null;
   if(a.pose)a.pose.iceShell=a.iceSlot!=null?(Array.isArray(a.iceSchedule)?a.iceSchedule[frame]:(a.iceSpec||{growth:1,crack:0})):null;
   if(a.pose)a.pose.blend=a.blendSchedule?a.blendSchedule[frame]:null;
@@ -147,6 +153,15 @@ const posed=(t,frame)=>{
      v[4]=(slot.y+(v[4]-slot.low[1])*slot.size)/job.textureSize;
      vertices.push(...v);
     }
+   }
+  }
+  if(a.pose&&a.pose.belly)for(const [mesh,slotIdx] of [[a.pose.skin||[],parts[0].slot],[a.pose.birthChild||[],a.birth?.slot],[a.pose.bellyPaint||[],a.bellySlot]]){
+   const slot=job.slots[slotIdx];
+   for(let k=0;k<mesh.length;k+=8){
+    const v=mesh.slice(k,k+8);
+    for(let c=0;c<3;c++)v[c]+=a.offset[c];
+    v[3]=(slot.x+(v[3]-slot.low[0])*slot.size)/job.textureSize;v[4]=(slot.y+(v[4]-slot.low[1])*slot.size)/job.textureSize;
+    (mesh===a.pose.bellyPaint?translucent:vertices).push(...v);
    }
   }
   if(a.pose&&a.leashSlot!=null&&a.pose.leashMesh){

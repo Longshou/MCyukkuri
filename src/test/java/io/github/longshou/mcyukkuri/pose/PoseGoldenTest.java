@@ -54,9 +54,10 @@ class PoseGoldenTest {
             var frame=framesByCase.get(name);frame.run(row);
             for(int i=0;i<frame.world.length;i++)near(row.getAsJsonArray("world").get(i).getAsJsonArray(),frame.world[i].get(new float[16]),name+" bone "+i);
             var p=new Vector3f();float[] points=new float[frame.vertices.length/8*3];
+            var layers=row.getAsJsonArray("layers");var unroot=layers==null?null:new Matrix4f(frame.world[frame.root]).invert();
             for(int i=0;i<points.length/3;i++){
                 frame.skin(i,p);
-                if(name.equals("pregnancy"))Skin.pregnancy(p,.7f,.4f,row.getAsJsonArray("groups").get(i).getAsInt(),new Vector3f(Rig.floats(row.getAsJsonArray("crownLift"))),new Vector3f(Rig.floats(row.getAsJsonArray("braidLift"))));
+                if(unroot!=null)Belly.of(id).swell(p,new Vector3f(frame.vertices[i*8],frame.vertices[i*8+1],frame.vertices[i*8+2]),frame.world[frame.root],unroot,.7f,.4f,Belly.Layer.values()[layers.get(i).getAsInt()]);
                 points[i*3]=p.x;points[i*3+1]=p.y;points[i*3+2]=p.z;
             }
             near(row.getAsJsonArray("vertices"),points,name+" vertices");frames[0]++;
@@ -105,8 +106,9 @@ class PoseGoldenTest {
         final List<Integer> floor=new ArrayList<>();
         final int root;
         float puffAmount,belly;
+        final Belly shape;
         Frame(JsonObject data,String id)throws Exception{
-            this.data=data;bones=Rig.bones(data.getAsJsonArray("bones"));vertices=Rig.floats(data.getAsJsonArray("vertices"));
+            this.data=data;shape=Belly.of(id);bones=Rig.bones(data.getAsJsonArray("bones"));vertices=Rig.floats(data.getAsJsonArray("vertices"));
             transforms=new Matrix4f[bones.length];
             pose=Rig.values(bones.length);defaults=Rig.values(bones.length);world=Rig.matrices(bones.length);compose=new Compose(bones);root=bone("root");
             var rows=data.getAsJsonArray("weights");bindings=new Skin.Binding[rows.size()];
@@ -128,7 +130,7 @@ class PoseGoldenTest {
         public void compose(){compose.world(pose,world,-1,1,null);}
         void skin(int i,Vector3f out){Skin.base(i,out,second,vertices,bindings,world,null,puffAmount,puff,features,transforms);}
         public float minimumY(){float min=Float.MAX_VALUE;for(int i:floor){skin(i,point);min=Math.min(min,point.y);}return min==Float.MAX_VALUE?0:min;}
-        public Vector3f mouth(){var p=new Vector3f(mouth);Skin.deformPregnancy(p,belly,0);return world[root].transformPosition(p);}
+        public Vector3f mouth(){var p=new Vector3f(mouth);shape.swell(p,belly,0,Belly.Layer.FACE);return world[root].transformPosition(p);}
         void run(JsonObject row){
             String name=row.get("case").getAsString(),selected=row.get("clip").getAsString();float time=row.get("t").getAsFloat();
             var clips=data.getAsJsonObject("clips");var overrides=data.getAsJsonObject("behavior_clips");

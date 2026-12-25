@@ -35,7 +35,9 @@ os.environ.setdefault('MCYUKKURI_VANILLA', str(SHARED / '.local/vanilla-ref/tex/
 sys.path[:0] = [
     str(ROOT / 'standards/yukkuri-library/drafts/care-props'),
     str(ROOT / 'scripts'),
+    str(ROOT / 'standards/yukkuri-library'),
 ]
+import pregnancy as BELLY  # noqa: E402
 import render_preview as R  # noqa: E402
 from preview_block_model import mesh as block_mesh  # noqa: E402
 
@@ -86,25 +88,6 @@ def _mat_ry(rad):
 def _mat_rz(rad):
     c, s = math.cos(rad), math.sin(rad)
     return np.array([[c, -s, 0, 0], [s, c, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]], dtype=np.float64)
-
-
-def _smoothstep(x):
-    t = np.clip(x, 0.0, 1.0)
-    return t * t * (3.0 - 2.0 * t)
-
-
-def _deform_pregnancy(pts, belly):
-    """Exact port of pose/Skin.java deformPregnancy (SWELL=0.26, LOW_WIDE=0.16, LOW_DEEP=0.06, LOW_FRONT=0.28)."""
-    s = 1.0 + 0.26 * belly
-    y = pts[:, 1]
-    z = pts[:, 2]
-    low = _smoothstep(y / 1.5) * (1.0 - _smoothstep((y - 1.5) / 4.5))
-    front = np.where(z < 0.0, _smoothstep(-z / 4.0), 0.0)
-    out = pts.copy()
-    out[:, 0] = pts[:, 0] * s * (1.0 + 0.16 * belly * low)
-    out[:, 1] = pts[:, 1] * s
-    out[:, 2] = pts[:, 2] * s * (1.0 + (0.06 + 0.28 * front) * belly * low)
-    return out
 
 
 def _compose_world(bones, clip_tracks):
@@ -201,12 +184,6 @@ class AerieScene(R.Source):
         tracks = d.get('clips', {}).get(clip_name, {}).get('tracks', [])
         world = _compose_world(bones, tracks) if bones else None
 
-        # Precompute rigid crown lift for cap parts when pregnant
-        crown_lift = np.zeros(3, dtype=np.float64)
-        if belly > 0.0:
-            crown_rest = np.array([[0.0, 9.328, 1.2427]], dtype=np.float64)
-            crown_lift = _deform_pregnancy(crown_rest, belly)[0] - crown_rest[0]
-
         rows, parts, n = [], [], 0
         for p in d['parts']:
             pname = p['name']
@@ -240,10 +217,9 @@ class AerieScene(R.Source):
                 pts, nrm = out_p, out_n / lens
 
             if belly > 0.0:
-                if pname.startswith('predator_cap_'):
-                    pts = pts + crown_lift
-                else:
-                    pts = _deform_pregnancy(pts, belly)
+                layer = BELLY.FACE if pname.startswith('face_') else BELLY.SKIN if pname.endswith(('body_surface', 'rump_mark')) else BELLY.WORN
+                root = world[next(i for i, b in enumerate(bones) if b['name'] == 'root')]
+                pts = BELLY.swell_posed(pts, root, belly, layer=layer)
 
             # Slight forward lift for face cards matching Skin.FACE_CARD_LIFT so eyes/mouth stay crisp
             if pname.startswith('face_'):

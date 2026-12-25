@@ -2,9 +2,9 @@
 models, and, as a second tab, each lore clip on the forms it applies to (page.py).
 
 Couples, newborns, Marisa's own hat and the stem are posed per scene on the runtime models with
-their motion corrections. The pregnant body and contractions follow LiveBirthGeometry (deform,
-belly, the shared seven-second delivery cycle and its two pushes); the hat and the braid stay rigid on the
-swollen head as in the game. The hat is Marisa's own hat turned upside down with its soft crown pressed along its axis
+their motion corrections. The pregnant body follows the game (pregnancy.py: the head with its hat and hair rides
+whole on the belly), the contractions LiveBirthGeometry (the shared seven-second delivery cycle and its two
+pushes). The hat is Marisa's own hat turned upside down with its soft crown pressed
 (marisa_hat_turned, hat_vessel.json): flat on the ground where the braid clips set it, a little
 afloat as the aquatic Marisa's larger boat, its inside kept dry (the water is masked over the
 opening, as in the game). The stem
@@ -25,9 +25,11 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[2]/'interactions/marisa-hat-vessel'))
+sys.path.insert(0, str(HERE.parents[2]))
 import preview as P
 import page as viewer
 import delivery as DL
+import pregnancy as BELLY
 
 PRESENT = P.ASSETS/'yukkuri_presentation'
 RENDERER = P.ROOT/'standards/yukkuri-library/runtime/render.js'
@@ -49,11 +51,11 @@ def pack(ident, corrections):
     rest = p.frame('idle', 0)[0]
     keep = np.repeat(np.linalg.norm(np.cross(rest[:, 1]-rest[:, 0], rest[:, 2]-rest[:, 0]), axis=1) > 1e-7, 3)
     prefixes = tuple(json.loads((PRESENT/'living.json').read_text(encoding='utf-8'))['variants'][ident]['accessory_prefixes'])
-    # 1: accessory (hidden without it, rigid on the swollen head), 2: Marisa's braid (rigid from its root), 3: expression panel
+    # 0: hair, 1: accessory (hidden without it), 2: body surface, 3: expression panel
     names = np.concatenate([[part['name']]*part['count'] for part in m['parts'] if not part.get('anatomy')])
-    group = np.array([1 if n.startswith(prefixes) else 2 if n.startswith('braid_lock') else 3 if n.startswith('face_') else 0 for n in names])
-    # The expression panels are a few large flat quads just in front of the face. On a swollen body they must follow the
-    # bulge (the game projects them onto it, PregnancyFaces): keep only their front, cut finely so each point can be deformed.
+    group = np.array([1 if n.startswith(prefixes) else 2 if n.endswith(('_body_surface', '_rump_mark')) else 3 if n.startswith('face_') else 0 for n in names])
+    # The expression panels are a few large flat quads just in front of the face. On a swollen body they lie on the
+    # bulge (the game projects them onto it, PregnancyFaces): keep only their front, cut finely so each point can be fitted.
     v_all, a_all, b_all, q_all, g_all = [], [], [], [], []
     V = np.c_[p.v, p.uv, p.n]
     for t in range(0, len(V), 3):
@@ -136,12 +138,6 @@ def add(a, b): return [x+y for x, y in zip(a, b)]
 def smoothstep(x): x = min(1, max(0, x)); return x*x*(3-2*x)
 
 
-def deform(p, b):
-    """LiveBirthGeometry.deform without a contraction."""
-    x, y, z = p; s = 1+.26*b; low = smoothstep(y/1.5)*(1-smoothstep((y-1.5)/4.5)); front = smoothstep(-z/4) if z < 0 else 0
-    return [x*s*(1+.16*b*low), y*s, z*s*(1+(.06+.28*front)*b*low)]
-
-
 def radius(scale): return DL.radius(D, WIDTH*scale)
 
 
@@ -177,9 +173,9 @@ def emerge(mother, rot_m, belly, boat=False, ident='reimu'):
     out of her swollen front)."""
     geometry = json.loads((PRESENT/'body_geometry.json').read_text(encoding='utf-8'))['variants']['marisa' if boat else ident]
     width = geometry['bounds'][0][1]-geometry['bounds'][0][0]
-    o = deform(geometry['outlet'], belly); y = max(.24, o[1]-geometry['height']*BABY/2)
+    o = BELLY.swell([geometry['outlet']], belly)[0]; y = max(.24, o[1]-geometry['height']*BABY/2)
     inside = [0, y, o[2]-.04-geometry['bounds'][2][0]*BABY]
-    front = -o[2]+width*BABY/2+.32 if boat else max(-o[2]+2.4, width/2*(1+.26*belly)*(1+.16*belly)+2.4)
+    front = -o[2]+width*BABY/2+.32 if boat else max(-o[2]+2.4, width/2+BELLY.reach(belly)+2.4)
     return add(mother, ry(rot_m, release_pose(inside, boat, ident))), add(mother, ry(rot_m, release_pose([0, y, -front], boat, ident)))
 
 
@@ -211,7 +207,7 @@ def helper_for(hat, rot_hat):
 
 def owner_seat(boat, rot_b, k, belly):
     """HatBoatEntity: the owner at the stern on the ledge, her back (LiveBirthGeometry.back) at the opening's rear edge."""
-    back = BODY['bounds'][2][1]*(1+.26*belly)*(1+.06*belly)
+    back = BODY['bounds'][2][1]*BELLY.grown(belly)
     return add(boat, ry(rot_b, [0, VESSEL['bowl']['owner_y']*k, VESSEL['opening'][3]*k-back]))
 
 
@@ -476,7 +472,7 @@ def scene_stems():
 def scene_sizes():
     """The size standard (GrowthSize, profiles/growth.json) side by side, and a turned hat holding five live newborns."""
     G = GROWTH; st = {s['id']: s for s in G['stages']}
-    row = [('reimu', G['fruit']['from'], 'sleep'), ('reimu', G['birth']['live']['scale'], 'sleep'), ('reimu', G['birth']['stem']['scale'], None),
+    row = [('reimu', G['birth']['live']['scale'], 'sleep'), ('reimu', G['birth']['stem']['scale'], None),
            ('marisa', .5, None), ('reimu', st['juvenile']['max_scale'], None), ('marisa', 1.0, None), ('reimu', st['adult']['max_scale'], None)]
     actors, x = [], 0.
     for model, scale, face in row:
@@ -484,9 +480,9 @@ def scene_sizes():
         a = dict(model=model, scale=scale, pos=key([0, x, 0, 0]), yaw=key([0, 0]), clips=[[0, 'idle', 0]])
         if face: a['faces'] = [[0, 99, face]]
         actors.append(a); x += w/2+(5.0 if scale < .3 else 2.0)
-    x += 4; mother = [x+WIDTH*.73, 0, 0]
+    x += 4; mother = [x+(WIDTH/2+BELLY.REACH), 0, 0]
     actors.append(dict(model='reimu', scale=1, pos=key([0, *mother]), yaw=key([0, 0]), belly=key([0, 1]), clips=[[0, 'brood', 0]]))
-    hat_at = [mother[0]+WIDTH*.73+4+VESSEL['brim'][1], 0, 0]; pose, hat = DL.Pose(hat_at, 90, 1.), DL.Hat(VESSEL, 'nest')
+    hat_at = [mother[0]+(WIDTH/2+BELLY.REACH)+4+VESSEL['brim'][1], 0, 0]; pose, hat = DL.Pose(hat_at, 90, 1.), DL.Hat(VESSEL, 'nest')
     for i, place in enumerate(seats(pose, hat, [radius(BABY)]*5, 'catch')):
         actors.append(dict(model=['reimu', 'marisa'][i % 2], scale=BABY, pos=key([0, *place]), yaw=key([0, 0]), clips=[[0, 'hat_cradle', i*.4]]))
     shift = -(hat_at[0]+VESSEL['brim'][1])/2  # centred on the ground
@@ -533,9 +529,7 @@ function smooth(x){x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);}
 function sample(keys,t){const n=keys.length/4;if(t<=keys[0])return [keys[1],keys[2],keys[3]];
   for(let i=1;i<n;i++)if(t<=keys[i*4]){const a=(i-1)*4,b=i*4,q=keys[b]>keys[a]?(t-keys[a])/(keys[b]-keys[a]):0;return [0,1,2].map(k=>keys[a+1+k]+(keys[b+1+k]-keys[a+1+k])*q);}
   const a=(n-1)*4;return [keys[a+1],keys[a+2],keys[a+3]];}
-// LiveBirthGeometry.deform: the whole body grows, the lower front fills out; y up from the floor, -Z the face.
-function deform(x,y,z,b,c){if(b<=0)return [x,y,z];const s=1+.26*b,low=smooth(y/1.5)*(1-smooth((y-1.5)/4.5)),front=z<0?smooth(-z/4):0;
-  return [x*s*(1+.16*b*low)*(1+.035*c),y*s*(1-.04*c),z*s*(1+(.06+.28*front)*b*low)*(1+.035*c)];}
+/*BELLY*/
 function poseModel(M,name,t,hatScale){
   const ck=name+'@'+t.toFixed(3)+'@'+hatScale;if(M.cache.has(ck))return M.cache.get(ck);
   const clip=M.m.clips[name]||M.m.clips.idle,vals=M.m.bones.map(b=>b.slice(4,13));
@@ -551,14 +545,13 @@ function poseModel(M,name,t,hatScale){
   for(let i=0;i<Rv.length/8;i++){const o=i*8,Aa=M.mats[M.w[i*2]],B=M.mats[M.w[i*2+1]],q=M.q[i]/255,x=Rv[o],y=Rv[o+1],z=Rv[o+2];
     for(let r=0;r<3;r++){const a=Aa[r*4]*x+Aa[r*4+1]*y+Aa[r*4+2]*z+Aa[r*4+3],b=B[r*4]*x+B[r*4+1]*y+B[r*4+2]*z+B[r*4+3];O[o+r]=a+(b-a)*q;}
     O[o+3]=Rv[o+3];O[o+4]=Rv[o+4];const nx=Rv[o+5],ny=Rv[o+6],nz=Rv[o+7];let mx=Aa[0]*nx+Aa[1]*ny+Aa[2]*nz,my=Aa[4]*nx+Aa[5]*ny+Aa[6]*nz,mz=Aa[8]*nx+Aa[9]*ny+Aa[10]*nz;const l=Math.hypot(mx,my,mz)||1;O[o+5]=mx/l;O[o+6]=my/l;O[o+7]=mz/l;}
-  // How far the hat and braid are off their rest pose: rigid lift on a swollen head only while they sit on it.
-  const hv=hf>=0?vals[hf]:null,bv=M.m.special.hand_right>=0?vals[M.m.special.hand_right]:null;
-  const out={v:O,root:M.mats[M.m.special.root].slice(),hatW:hv?Math.max(0,1-Math.hypot(hv[0],hv[1],hv[2])/3-Math.max(...hv.slice(3,6).map(Math.abs))/30):1,
-    braidW:bv?Math.max(0,1-Math.max(...bv.slice(3,6).map(Math.abs))/30):1};
+  // How far the hat still rides the head: 1 at its rest mount, 0 once a clip has moved it away (PregnancyAttachments.hatShare).
+  const hv=hf>=0?vals[hf]:null;
+  const out={v:O,root:M.mats[M.m.special.root].slice(),hatW:hv?Math.max(0,1-Math.hypot(hv[0],hv[1],hv[2])/3-Math.max(...hv.slice(3,6).map(Math.abs))/30):1};
   if(M.cache.size>400)M.cache.clear();M.cache.set(ck,out);return out;}
 // PregnancyFaces: each expression-panel point sits just in front of the swollen body's actual front surface.
 function fitPanels(src,grp){const G=.25,X0=-12,Y0=-1,NX=96,NY=64,front=new Float32Array(NX*NY).fill(Infinity);
-  for(let i=0;i<src.length;i+=24){if(grp[i/8]!==0)continue;const a=[src[i],src[i+1],src[i+2]],b=[src[i+8],src[i+9],src[i+10]],c=[src[i+16],src[i+17],src[i+18]];
+  for(let i=0;i<src.length;i+=24){if(grp[i/8]!==2)continue;const a=[src[i],src[i+1],src[i+2]],b=[src[i+8],src[i+9],src[i+10]],c=[src[i+16],src[i+17],src[i+18]];
     if(a[2]>-2||b[2]>-2||c[2]>-2)continue;const d=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(d)<1e-9)continue;
     const gx0=Math.max(0,Math.floor((Math.min(a[0],b[0],c[0])-X0)/G)),gx1=Math.min(NX-1,Math.ceil((Math.max(a[0],b[0],c[0])-X0)/G));
     const gy0=Math.max(0,Math.floor((Math.min(a[1],b[1],c[1])-Y0)/G)),gy1=Math.min(NY-1,Math.ceil((Math.max(a[1],b[1],c[1])-Y0)/G));
@@ -567,7 +560,7 @@ function fitPanels(src,grp){const G=.25,X0=-12,Y0=-1,NX=96,NY=64,front=new Float
       if(wa<-.02||wb<-.02||wc<-.02)continue;const z=wa*a[2]+wb*b[2]+wc*c[2],k=gy*NX+gx;if(z<front[k])front[k]=z;}}
   for(let i=0,vi=0;i<src.length;i+=8,vi++){if(grp[vi]!==3)continue;const gx=Math.round((src[i]-X0)/G),gy=Math.round((src[i+1]-Y0)/G);
     if(gx<0||gy<0||gx>=NX||gy>=NY)continue;let f=Infinity;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=gx+dx,y=gy+dy;if(x>=0&&y>=0&&x<NX&&y<NY)f=Math.min(f,front[y*NX+x]);}
-    if(isFinite(f))src[i+2]=Math.min(src[i+2],f-.035);}}
+    if(isFinite(f))src[i+2]=f-.035;}}
 function keyAt(keys,t){if(t<=keys[0][0])return keys[0].slice(1);for(let i=1;i<keys.length;i++)if(t<=keys[i][0]){const a=keys[i-1],b=keys[i],q=smooth((t-a[0])/Math.max(1e-6,b[0]-a[0]));return a.slice(1).map((v,k)=>v+(b[k+1]-v)*q);}return keys[keys.length-1].slice(1);}
 function stepAt(list,t,def){let v=def;for(const e of list)if(t>=e[0])v=e;return v;}
 function cycleAt(b,u){let r=u-b.preparation,i=0;for(;;){const n=i?b.interval_later:b.interval;if(r<n)return [i,r];r-=n;i++;}}
@@ -634,10 +627,8 @@ function frameItems(scene,t){
     }
     const posed=poseModel(M,clip,local,a.hat_scale||1),belly=a.belly?keyAt(a.belly,t)[0]:0,c=contraction(a,t),hat=a.hat?stepAt(a.hat,t,[0,1])[1]:1;
     let src=posed.v;
-    if(belly>0){src=new Float32Array(posed.v);const s=1+.26*belly,lift=9.6*(s-1)*posed.hatW,br=[6.93,9.33,-2.52],bd=deform(...br,belly,0).map((v,k)=>(v-br[k])*posed.braidW);
-      for(let i=0,vi=0;i<src.length;i+=8,vi++){const g=M.grp[vi];
-        if(g===1)src[i+1]+=lift;else if(g===2){src[i]+=bd[0];src[i+1]+=bd[1];src[i+2]+=bd[2];}
-        else{const d=deform(src[i],src[i+1],src[i+2],belly,c);src[i]=d[0];src[i+1]=d[1];src[i+2]=d[2];}}
+    if(belly>0){src=new Float32Array(posed.v);const back=invert(posed.root),layer=[2,2,0,1];
+      for(let i=0,vi=0;i<src.length;i+=8,vi++){const g=M.grp[vi],d=swell(posed.root,back,src[i],src[i+1],src[i+2],g===1?belly*posed.hatW:belly,c,layer[g]);src[i]=d[0];src[i+1]=d[1];src[i+2]=d[2];}
       fitPanels(src,M.grp);}
     const T=actorT(a,t);
     const v=place(src,new Float32Array(src.length),T,hat?null:(vi=>M.grp[vi]===1));
@@ -707,7 +698,7 @@ def main():
     data['scenes'] = [s(data['models']) if s is scene_land_stem else s() for s in SCENES]
     for scene in data['scenes']:
         for actor in scene['actors']: actor.pop('r', None); actor.pop('landed', None)
-    html = (PAGE.replace('__REVISION__', corrections['revision']).replace('__DATE__', datetime.date.today().isoformat())
+    html = (PAGE.replace('/*BELLY*/', '// The pregnant body (pregnancy.py): y up from the floor, -Z the face.\n'+BELLY.JS).replace('__REVISION__', corrections['revision']).replace('__DATE__', datetime.date.today().isoformat())
             .replace('__RENDERER__', RENDERER.read_text(encoding='utf-8'))
             .replace('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':')))
             .replace('__CLIPS__', json.dumps(viewer.build(corrections), ensure_ascii=False).replace('</', '<\\/')))

@@ -4,8 +4,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.body.WoundPlacement;
-import io.github.longshou.mcyukkuri.family.PregnancyAttachments;
 import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
+import io.github.longshou.mcyukkuri.pose.Belly;
 import io.github.longshou.mcyukkuri.pose.LipGrip;
 import io.github.longshou.mcyukkuri.pose.Rig;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
@@ -56,19 +56,19 @@ public final class HeadTop {
 
     /** Horizontal reach from the body axis and top (blocks above the feet) of the worn piece, or null for a bare head. */
     private static double[] worn(YukkuriEntity y) {
-        double body = y.growthScale() * y.getScale();
+        // The belly carries the crown with everything on it (Belly.crown): measured from the real body top, at the size the head has grown to.
+        double grown = Belly.grown(y.livePregnancyProgress()), body = y.growthScale() * y.getScale() * grown;
         String asset = SubspeciesLife.assetId(y.getVariant(), y.subspeciesFlags());
         double crown = BodyShape.of(asset).height() / 16;
         var junk = y.life().custody().junk();
         if (junk != null) {
             var e = EXTENT.computeIfAbsent("junk_" + junk.id() + "@" + asset, key -> seated("junk_" + junk.id(), asset));
-            // A full belly lifts the crown with everything on it (crownLift): measure from the real body top.
             return new double[]{e[0] * body, y.getBbHeight() + (e[1] - crown) * body,
                     y.getBbHeight() + (e[2] - crown) * body};
         }
         if (!wearsAccessoryExport(y)) return null;
         var e = EXTENT.computeIfAbsent("accessory_" + asset, HeadTop::accessory);
-        double hat = HatScale.of(y.growthScale(), y.subspeciesFlags()) * y.getScale();
+        double hat = HatScale.of(y.growthScale(), y.subspeciesFlags()) * y.getScale() * grown;
         return new double[]{e[0] * hat, y.getBbHeight() + Math.max(0, e[1] - crown) * hat,
                 y.getBbHeight() + (e[2] - crown) * hat};
     }
@@ -111,7 +111,7 @@ public final class HeadTop {
                         .scale(1f / 16);
         var transform = new Matrix4f().rotateY((float) Math.toRadians(y.bodyYaw() - yaw))
                 .mul(WoundPlacement.transform(y)).mul(root)
-                .translate(PregnancyAttachments.crownLift(asset, y.livePregnancyProgress(), null)).mul(toModel);
+                .mul(Belly.of(asset).crown(y.livePregnancyProgress(), 0, new Matrix4f())).mul(toModel);
         var mesh = new Vector3f[points.length / 8];
         for (int i = 0; i < mesh.length; i++)
             mesh[i] = transform.transformPosition(new Vector3f(points[i * 8], points[i * 8 + 1], points[i * 8 + 2]));

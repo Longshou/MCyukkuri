@@ -21,6 +21,7 @@ final class BraidPose {
     private float weight;
     BraidPose(YukkuriModel owner){o=owner;}
     boolean active(){return weight>0;}
+    float weight(){return weight;}
     /** Bend the braid so its tip lies at {@code point} (model units) with this share of the clip's braid; null lets it go. */
     void reach(Vector3f point,float share){weight=point==null?0:Math.clamp(share,0,1);if(point!=null)tip.set(point);}
 
@@ -45,13 +46,16 @@ final class BraidPose {
         return true;
     }
 
-    /** Carry the hat (bone {@code hat} and every bone under it) so its braid grip lies on the braid tip, by this share. */
-    Vector3f drawnTip(){
-        if(!resolve())return null;
+    private Vector3f posedTip(){
         int end=rest.length-3;
         return o.world()[chain[chain.length-1]].transformPosition(new Vector3f(rest[end],rest[end+1],rest[end+2]));
     }
+    /** The braid tip as drawn (model units), or null without a braid. */
+    Vector3f drawnTip(){return resolve()?o.rideBelly(posedTip()):null;}
+    /** How far a pregnant belly carries the posed tip, and with it what the braid holds (model units). */
+    Vector3f tipLift(){if(!resolve())return new Vector3f();var tip=posedTip();return o.rideBelly(new Vector3f(tip)).sub(tip);}
 
+    /** Carry the hat (bone {@code hat} and every bone under it) so its braid grip lies on the braid tip, by this share. */
     void holdHat(int hat,float share,Vector3f grip){
         if(hat<0||share<=0||!resolve())return;
         Overlays.holdHat(o.bones(),o.world(),chain,rest,hat,share,grip);
@@ -61,7 +65,9 @@ final class BraidPose {
     void pose(){
         if(!resolve())return;
         var joints=Overlays.joints(o.world(),chain,rest);
-        Overlays.braid(o.bones(),o.world(),o.pose(),chain,joints,BraidChain.reach(joints,tip.x,tip.y,tip.z),weight,scratch);
+        // The belly carries the posed braid on; the solve aims where it takes the tip from, so the drawn tip meets the point.
+        var aim=o.underBelly(new Vector3f(tip));
+        Overlays.braid(o.bones(),o.world(),o.pose(),chain,joints,BraidChain.reach(joints,aim.x,aim.y,aim.z),weight,scratch);
     }
 
     /** Move the tip of the braid as the clip poses it by {@code offset} (model units), the rest of the braid following. */

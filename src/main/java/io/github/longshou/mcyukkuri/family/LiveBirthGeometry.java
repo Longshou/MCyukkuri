@@ -13,7 +13,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
-import io.github.longshou.mcyukkuri.pose.Skin;
+import io.github.longshou.mcyukkuri.pose.Belly;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -140,12 +140,13 @@ public final class LiveBirthGeometry {
     public static float smooth(float value){float q=Math.clamp(value,0,1);return q*q*(3-2*q);}
     /** Fast at first so a pregnancy shows early (a quarter of the term is already half a belly), then settles to the full term belly. */
     public static float belly(float progress,int born,int count){return smooth((float)Math.sqrt(Math.clamp(progress,0f,1f)))*(1-.78f*born/Math.max(1,count));}
-    /** Whole-body growth of a full belly; the lower body also fills out, most at the front under the mouth. */
-    public static final float SWELL=Skin.SWELL, LOW_WIDE=Skin.LOW_WIDE, LOW_DEEP=Skin.LOW_DEEP, LOW_FRONT=Skin.LOW_FRONT;
-    /** Model units, before the entity's scale and yaw. The body grows from the floor and its lower front rounds out
-     *  below the mouth (CADあき: the lower body swells); the face and the upper body are moved, not stretched.
-     *  Accessories and Marisa's braid do not take this: they ride the swollen head rigidly (YukkuriModel). */
-    public static void deform(Vector3f point,float belly,float contraction){Skin.deformPregnancy(point,belly,contraction);}
+    /** The belly as drawn: the synchronized one steps down when a child is born, the drawn one goes down with it on its way out. */
+    public static float drawnBelly(YukkuriView mother){
+        float belly=mother.livePregnancyProgress();int born=Integer.bitCount(mother.liveBornMask()),count=mother.liveChildCount();
+        if(mother.liveDeliveryTicks()<0||born>=count)return belly;
+        float out=smooth((emergenceProgress(mother.liveDeliveryTicks(),born)-.42f)/.58f);
+        return belly*(1-.78f*(born+out)/count)/(1-.78f*born/count);
+    }
     private static EntityDimensions selectedDimensions(YukkuriVariant variant,int flags){
         return selectedDimensions(variant,SubspeciesLife.assetId(variant,flags));
     }
@@ -154,20 +155,25 @@ public final class LiveBirthGeometry {
         var shape=BodyShape.of(id);
         return original.scale((float)shape.halfWidth()/8/original.width(),(float)shape.height()/16/original.height());
     }
-    /** Her width through a nest doorway: the swollen low belly is soft and presses through where the rest of her body fits. */
-    public static double passWidth(YukkuriEntity entity){return entity.getBbWidth()/(1+LOW_WIDE*entity.livePregnancyProgress());}
-    public static EntityDimensions bodyDimensions(YukkuriEntity entity,float growth,float belly){
-        var size=selectedDimensions(entity.getVariant(),entity.subspeciesFlags());
-        return size.scale(growth*(1+SWELL*belly)*(1+LOW_WIDE*belly),growth*(1+SWELL*belly));
+    /** Her width through a nest doorway: the swollen belly is soft and presses through where the rest of her body fits. */
+    public static double passWidth(YukkuriEntity entity){
+        return entity.getBbWidth()-2*reach(entity.assetId(),entity.livePregnancyProgress())*entity.growthScale()*entity.getScale();
     }
+    public static EntityDimensions bodyDimensions(YukkuriEntity entity,float growth,float belly){
+        String id=SubspeciesLife.assetId(entity.getVariant(),entity.subspeciesFlags());var size=selectedDimensions(entity.getVariant(),id);
+        return size.scale(growth*(1+2*reach(id,belly)/size.width()),growth*Belly.of(id).height(belly)/16/size.height());
+    }
+    /** How far this belly reaches past half her ordinary width at its farthest, in front (blocks, before growth). */
+    private static float reach(String id,float belly){return Belly.of(id).reach(belly)/16;}
     /** The adult body of {@code variant}'s ordinary form (growth 1, no belly), for terrain probes before an entity exists. */
     public static EntityDimensions adultDimensions(YukkuriVariant variant) {
         return selectedDimensions(variant, 0);
     }
-    /** Her footprint radius (blocks) at this belly: the shared foot rule over her farthest reach, the swollen lower front (deform). */
+    /** Her footprint radius (blocks) at this belly: the shared foot rule over her swollen width, her farthest reach ({@link Belly}). */
     public static double footprint(YukkuriEntity mother,float belly){
-        return Occupancy.foot(selectedDimensions(mother.getVariant(),mother.subspeciesFlags()).width()*mother.growthScale()
-                *(1+SWELL*belly)*(1+(LOW_DEEP+LOW_FRONT)*belly)*mother.getScale());
+        String id=SubspeciesLife.assetId(mother.getVariant(),mother.subspeciesFlags());
+        return Occupancy.foot((selectedDimensions(mother.getVariant(),id).width()+2*reach(id,belly))
+                *mother.growthScale()*mother.getScale());
     }
     public static EntityDimensions childDimensions(FamilyData.Child child,float globalScale){
         return unbornDimensions(FamilyData.BirthKind.LIVE,child).scale(globalScale);
@@ -183,8 +189,7 @@ public final class LiveBirthGeometry {
         return selectedDimensions(child.variant,child.subspeciesFlags).scale(GrowthSize.physicalBirth(kind,child));
     }
     public static Vector3f modelOutlet(YukkuriView mother,float belly,float contraction){
-        var at=BodyShape.of(mother.assetId()).outlet();
-        var point=new Vector3f((float)at.x(),(float)at.y(),(float)at.z());deform(point,belly,contraction);return point;
+        return Belly.of(mother.assetId()).outlet(belly,contraction);
     }
     public static Vec3 outlet(YukkuriView mother){
         // Client family state has no brood ledger; museum actors intentionally have no real brood either.

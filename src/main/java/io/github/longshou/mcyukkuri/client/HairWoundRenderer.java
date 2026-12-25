@@ -20,8 +20,8 @@ import io.github.longshou.mcyukkuri.body.WoundKind;
 import io.github.longshou.mcyukkuri.body.WoundProfiles;
 import io.github.longshou.mcyukkuri.body.WoundShape;
 import io.github.longshou.mcyukkuri.body.WoundSurface;
-import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
+import io.github.longshou.mcyukkuri.pose.BellySurface;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayList;
@@ -251,7 +251,7 @@ final class HairWoundRenderer {
         final CavityRenderer cavity;
         private final int tissue;
         private final List<RimEdge> rimEdges=new ArrayList<>();
-        private Matrix4f[] world;
+        private Matrix4f[] world;private Matrix4f unroot;
         private float pregnancyAmount;
         private final Vector3f tissuePoint=new Vector3f();
         final Vector3f a=new Vector3f(),b=new Vector3f(),c=new Vector3f(),normal=new Vector3f(),edge=new Vector3f(),smoothVertex=new Vector3f();
@@ -738,12 +738,12 @@ final class HairWoundRenderer {
             var triangles=patches.get(first);if(triangles==null)return false;
             for(int i=0;i<triangles.size();i++)emit(triangles.get(i),stack,buffer,light,overlay,false,false);return true;
         }
-        boolean pregnancySurface(int first,PregnancyFaces.Surface surface){
+        boolean pregnancySurface(int first,BellySurface surface){
             var triangles=patches.get(first);if(triangles==null)return false;
-            for(int i=0;i<triangles.size();i++){var tri=triangles.get(i);pose(tri.a,a,true);pose(tri.b,b,true);pose(tri.c,c,true);surface.add(posedTriangle);}return true;
+            for(int i=0;i<triangles.size();i++){var tri=triangles.get(i);pose(tri.a,a);pose(tri.b,b);pose(tri.c,c);var flat=new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a)).normalize();surface.add(a,b,c,flat,flat,flat);}return true;
         }
         void render(Matrix4f[] world,float pregnancy,PoseStack stack,MultiBufferSource buffers,int light,int overlay){
-            this.world=world;pregnancyAmount=pregnancy;
+            this.world=world;pregnancyAmount=pregnancy;unroot=mesh.unroot(world,pregnancy);
             if(cavity!=null)cavity.render(world,null,pregnancy,stack,model.evidenceBuffers("body",buffers),light,overlay);
             for(var entry:layers.entrySet()){
                 var buffer=buffers.getBuffer(RenderType.entityTranslucent(entry.getKey()));
@@ -754,16 +754,16 @@ final class HairWoundRenderer {
                 for(var tri:lids)emit(tri,stack,buffer,light,overlay,false,true);
             }
         }
-        private void pose(Corner corner,Vector3f out,boolean pregnancy){
+        private void pose(Corner corner,Vector3f out){
             if(corner.quad!=null){model.woundHatQuad(corner.quad,corner.quadU,corner.quadV,out);return;}
             var point=corner.rest;
-            model.woundSkin(corner.triangle,corner.bary.a(),corner.bary.b(),corner.bary.c(),point,out,pregnancy);
+            model.woundSkin(corner.triangle,corner.bary.a(),corner.bary.b(),corner.bary.c(),point,out);
             if(corner.skinBinding!=null){var binding=corner.skinBinding;
-                model.woundSkin(binding.triangle,binding.bary.a(),binding.bary.b(),binding.bary.c(),point,skinPoint,pregnancy);
+                model.woundSkin(binding.triangle,binding.bary.a(),binding.bary.b(),binding.bary.c(),point,skinPoint);
                 out.lerp(skinPoint,corner.skinWeight);}
             if(corner.deep>0&&world!=null){
                 world[tissue].transformPosition(point,tissuePoint);
-                if(pregnancy&&pregnancyAmount>.001f)LiveBirthGeometry.deform(tissuePoint,pregnancyAmount,0);
+                mesh.swell(tissuePoint,point,world,unroot,pregnancyAmount,0);
                 out.lerp(tissuePoint,corner.deep);
             }
         }
@@ -788,9 +788,9 @@ final class HairWoundRenderer {
         }
         private void emit(Triangle tri,PoseStack stack,VertexConsumer buffer,int light,int overlay,boolean offset,boolean layer){
             if(WoundLod.measuring())WoundLod.triangle(layer);
-            String part=triangleParts.get(tri.a.triangle);boolean pregnancy=!model.woundPregnancyFace(part);
+            String part=triangleParts.get(tri.a.triangle);
             buffer=model.evidenceBuffer(part,buffer);
-            pose(tri.a,a,pregnancy);pose(tri.b,b,pregnancy);pose(tri.c,c,pregnancy);
+            pose(tri.a,a);pose(tri.b,b);pose(tri.c,c);
             normal.set(b).sub(a).cross(edge.set(c).sub(a));if(normal.lengthSquared()<1e-12)return;normal.normalize();
             // Only actual projected overlays use a microscopic normal lift; solid
             // wound edges and wall vertices retain their authored recess/depth.

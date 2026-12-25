@@ -486,6 +486,20 @@ class HairSimTest {
         for (int k = 1; k < s.points(0); k++) assertTrue(s.point(0, k).y > -.01f, "above floor " + k);
     }
 
+    @Test
+    void theBellyCarriesTheLockClearOfTheFloor() {
+        // The same crouch as above under a full belly: the head rides up on it, so the long lock goes down with the head, unbent
+        // by a floor it does not reach.
+        var sim = sim(PATCHOULI);
+        var s = settle(sim, PATCHOULI);
+        var before = s.end(0);
+        sim.belly(s, Belly.of(PATCHOULI.id()), 1, 0);
+        for (int i = 0; i < 180; i++) sim.step(s, pose(PATCHOULI, 0, -1.5f), 1/60f, null);
+        var after = s.end(0);
+        assertTrue(after.y < before.y - 1.4f, "hangs " + before + " -> " + after);
+        assertTrue(Belly.of(PATCHOULI.id()).crown(1, 0, new Matrix4f()).transformPosition(new Vector3f(after)).y > .3f, "drawn clear of the floor " + after);
+    }
+
     /** Deepest lock vertex of the drawn lock (its bones turned onto the simulated particles) inside the ringed body; 0 when none is. */
     static float sink(HairSim sim, HairSim.State s, Rig1 r, Matrix4f[] posed) {
         sim.apply(s, posed);

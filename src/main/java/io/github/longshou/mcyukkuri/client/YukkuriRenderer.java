@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.client;
 
 import io.github.longshou.mcyukkuri.family.FamilyFeedingContact;
+import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.social.TreasureLife;
 import io.github.longshou.mcyukkuri.body.DetachedItems;
 
@@ -360,7 +361,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             }
             if(model.tall()&&!preview&&!operated&&!carried)configureBow(entity,behavior,partialTick,model);
             var delivery=LiveBirthRenderer.prepare(entity,model,partialTick);
-            model.setPregnancy(entity.livePregnancyProgress(),LiveBirthRenderer.contraction(entity,partialTick));model.setDelivery(delivery);
+            model.setPregnancy(LiveBirthGeometry.drawnBelly(entity),LiveBirthRenderer.contraction(entity,partialTick));model.setDelivery(delivery);
             // A braid-held child is cradled; a carrier whose braid reaches plays the braid clip on its Grab's clock.
             boolean cradled=carried&&ParentCarry.hold(parent,entity)==Hold.BRAID;
             // Held through its carrier's hop it tucks in; one on her head sits on it as it does at rest.

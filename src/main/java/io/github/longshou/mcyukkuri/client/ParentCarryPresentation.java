@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
+import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.ParentCarry.Hold;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
@@ -274,7 +275,7 @@ final class ParentCarryPresentation {
         boolean head = carrier.passengerViews().stream().anyMatch(rider -> ParentCarry.hold(carrier, rider) == Hold.HEAD);
         state.head = head ? model.bonePose(ParentCarry.headBone(carrier)) : null;
         state.space = new Matrix4f(space).scale(1 / 16f);
-        state.belly = carrier.livePregnancyProgress();
+        state.belly = LiveBirthGeometry.drawnBelly(carrier);
         state.contraction = LiveBirthRenderer.contraction(carrier, partial);
         state.yaw = yaw;
         state.capturedAt = now(carrier, partial);
@@ -324,7 +325,7 @@ final class ParentCarryPresentation {
                 // turned its own way; the server's seat is the same spot on the same bone in the clip.
                 pitch = roll = 0;
                 if (live && state.head != null) {
-                    feet = state.space.transformPosition(ParentCarry.headPoint(state.head, ParentCarry.headSeat(carrier, child), state.belly, state.contraction));
+                    feet = state.space.transformPosition(ParentCarry.headPoint(carrier.assetId(), state.head, ParentCarry.headSeat(carrier, child), state.belly, state.contraction));
                     new Matrix4f(state.space).mul(state.head).getUnnormalizedRotation(turnTo).rotateY((yaw - yaw(child, partial)) * Mth.DEG_TO_RAD);
                 } else {
                     feet = seated;

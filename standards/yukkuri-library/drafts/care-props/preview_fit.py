@@ -12,6 +12,8 @@ from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_preview as R
+sys.path.insert(0, str(R.ROOT / 'standards/yukkuri-library'))
+import pregnancy as BELLY
 from PIL import Image, ImageDraw, ImageFont
 
 PREVIEWS = Path(os.environ.get('MCYUKKURI_PREVIEWS', R.ROOT / '.local/previews'))
@@ -61,7 +63,7 @@ def boxes_for(nest, src=AFTER):
     return []                                   # wild leaf beds have no collision: bodies stand on the ground
 
 
-TERM = (1 + .26) * (1 + .16), 1 + .26     # full-term belly: box width and height factors (LiveBirthGeometry SWELL, LOW_WIDE)
+TERM = 1 + 2 * BELLY.REACH / 12.8, BELLY.grown(1) + BELLY.LIFT / 9.6     # full-term belly: box width and height factors (LiveBirthGeometry.bodyDimensions)
 
 
 def rest(boxes, x, z, scale, term=False):

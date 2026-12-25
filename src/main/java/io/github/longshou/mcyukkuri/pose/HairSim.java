@@ -33,6 +33,8 @@ public final class HairSim {
     public static final float COARSE_STEP = 1/60f;
     /** Larger frame gaps (unseen, paused, teleported) restart from the posed lock instead of integrating a jump. */
     static final float RESTART_GAP = .5f, RESTART_MOVE = 24;
+    /** Where under the head the floor is measured: below the locks in front of the cheeks. */
+    private static final float FLOOR_AT = -5;
     /** Real gravity in model units (16 a block) per second squared. */
     static final float GRAVITY = 9.81f * 16;
     /** Share of a soft-cone excess turned back each substep. */
@@ -118,6 +120,8 @@ public final class HairSim {
     // Per-step frame (sim space): sideways and forward axes of the root, the rings' blended bone matrices and their inverses.
     private final Vector3f axis = new Vector3f(), forward = new Vector3f();
     private final Matrix4f[] ringWorld, ringInverse;
+    /** The body of this step: the rings, or a pregnant one's. */
+    private Ring[] skin;
     // Scratch.
     private final Vector3f a = new Vector3f(), b = new Vector3f(), d = new Vector3f(), u = new Vector3f(), n = new Vector3f(),
             seg = new Vector3f(), rootVelocity = new Vector3f(), start = new Vector3f(), mid = new Vector3f(), before = new Vector3f();
@@ -129,10 +133,11 @@ public final class HairSim {
 
     private HairSim(Profile profile, Chain[] chains, int root, Ring[] rings) {
         this.profile = profile; this.chains = chains; this.root = root; this.rings = rings;
-        ringWorld = new Matrix4f[rings.length];
-        ringInverse = new Matrix4f[rings.length];
-        for (int i = 0; i < rings.length; i++) { ringWorld[i] = new Matrix4f(); ringInverse[i] = new Matrix4f(); }
-        int most = 0;
+        int most = Math.max(rings.length, Belly.RINGS);
+        ringWorld = new Matrix4f[most];
+        ringInverse = new Matrix4f[most];
+        for (int i = 0; i < most; i++) { ringWorld[i] = new Matrix4f(); ringInverse[i] = new Matrix4f(); }
+        most = 0;
         for (var chain : chains) most = Math.max(most, chain.rest.length);
         authored = points(most); authoredBefore = points(most); drawn = points(most);
         span = new float[most];
@@ -187,7 +192,7 @@ public final class HairSim {
         return new HairSim(profile, chains.toArray(Chain[]::new), root, rings);
     }
 
-    private static int index(Rig.Bone[] bones, String name) {
+    static int index(Rig.Bone[] bones, String name) {
         for (int i = 0; i < bones.length; i++) if (bones[i].name.equals(name)) return i;
         return -1;
     }
@@ -202,7 +207,7 @@ public final class HairSim {
      * The far end of the lock: the point of its centre line (from the last joint through the centre of the vertices that ride the
      * last bone) at the farthest of those vertices. The last segment is then as long as the hair it carries.
      */
-    private static Vector3f lockEnd(Vector3f joint, int tip, float[] rest, Skin.Binding[] bindings) {
+    static Vector3f lockEnd(Vector3f joint, int tip, float[] rest, Skin.Binding[] bindings) {
         var points = new ArrayList<Vector3f>();
         var centre = new Vector3f();
         for (int v = 0; v < bindings.length; v++) if (bound(bindings[v], tip)) { var p = vertex(rest, v); points.add(p); centre.add(p); }
@@ -293,16 +298,20 @@ public final class HairSim {
                 float dx = rest[v * 8] - cx, dz = rest[v * 8 + 2] - cz;
                 if (dx * dx + dz * dz > 1e-4f) corners.put((float) Math.atan2(dz, dx), new float[]{dx, dz});
             }
-            var angle = new float[corners.size()];
-            var px = new float[angle.length];
-            var pz = new float[angle.length];
-            int c = 0;
-            for (var corner : corners.entrySet()) { angle[c] = corner.getKey(); px[c] = corner.getValue()[0]; pz[c] = corner.getValue()[1]; c++; }
             var skin = votes.entrySet().stream().max(java.util.Map.Entry.comparingByValue()).orElseThrow();
-            rings.add(new Ring(skin.getKey().get(0), skin.getKey().get(1), weights.get(skin.getKey()) / skin.getValue(), entry.getKey() / 100f, cx, cz, angle, px, pz));
+            rings.add(ring(skin.getKey().get(0), skin.getKey().get(1), weights.get(skin.getKey()) / skin.getValue(), entry.getKey() / 100f, cx, cz, corners));
         }
         rings.sort((x, y) -> Float.compare(x.y, y.y));
         return rings.size() < 2 ? new Ring[0] : rings.toArray(Ring[]::new);
+    }
+
+    private static Ring ring(int first, int second, float weight, float y, float cx, float cz, TreeMap<Float, float[]> corners) {
+        var angle = new float[corners.size()];
+        var px = new float[angle.length];
+        var pz = new float[angle.length];
+        int c = 0;
+        for (var corner : corners.entrySet()) { angle[c] = corner.getKey(); px[c] = corner.getValue()[0]; pz[c] = corner.getValue()[1]; c++; }
+        return new Ring(first, second, weight, y, cx, cz, angle, px, pz);
     }
 
     /** Horizontal clearance of a rest point from the rest body (negative inside); the body goes straight on past its end rings. */
@@ -323,7 +332,9 @@ public final class HairSim {
         final Vector3f[][] pos, vel, x, target, last;
         boolean ready;
         float carry;
-        private float size = 1;
+        private float size = 1, drop, amount, contraction;
+        /** The skin of a pregnant body in the frame of its head, or null. */
+        private Ring[] pregnant;
         State(Chain[] chains) {
             pos = points(chains); vel = points(chains); x = points(chains);
             target = points(chains); last = points(chains);
@@ -348,6 +359,36 @@ public final class HairSim {
     }
 
     public State state() { return new State(chains); }
+    /**
+     * The belly of this body from now on. The simulation stays in the frame of the ordinary head, which the drawing carries up with
+     * the solved locks ({@link Belly#crown}): there the floor lies deeper, and the skin is the belly as the head sees it.
+     */
+    public void belly(State s, Belly belly, float amount, float contraction) {
+        if (amount == s.amount && contraction == s.contraction) return;
+        s.amount = amount; s.contraction = contraction;
+        if (amount <= 0) { s.drop = 0; s.pregnant = null; return; }
+        var under = belly.crown(amount, contraction, m).invert();
+        s.drop = -under.transformPosition(a.set(0, 0, FLOOR_AT)).y;
+        s.pregnant = new Ring[Belly.RINGS];
+        for (int r = 0; r < s.pregnant.length; r++) {
+            // It rides the bones that the ordinary skin there does.
+            float height = belly.rest[r][0].y;
+            var near = rings[0];
+            for (var ring : rings) if (Math.abs(ring.y - height) < Math.abs(near.y - height)) near = ring;
+            var side = new Vector3f[belly.rest[r].length];
+            float minZ = Float.MAX_VALUE, maxZ = -Float.MAX_VALUE, y = 0;
+            for (int c = 0; c < side.length; c++) {
+                belly.besideHead(r, c, amount, under, side[c] = new Vector3f());
+                minZ = Math.min(minZ, side[c].z); maxZ = Math.max(maxZ, side[c].z); y += side[c].y / side.length;
+            }
+            var corners = new TreeMap<Float, float[]>();
+            for (var point : side) for (int sign = -1; sign <= 1; sign += 2) {
+                float dx = sign * point.x, dz = point.z - (minZ + maxZ) / 2;
+                corners.put((float) Math.atan2(dz, dx), new float[]{dx, dz});
+            }
+            s.pregnant[r] = ring(near.first, near.second, near.weight, y, 0, (minZ + maxZ) / 2, corners);
+        }
+    }
     public int chains() { return chains.length; }
 
     /** {@link #step(State, Matrix4f[], float, Matrix4f, boolean)} at full detail. */
@@ -380,9 +421,10 @@ public final class HairSim {
         if (steps == 0) return;
         forward.set(0, 0, -1); world[root].transformDirection(forward).normalize();
         axis.set(1, 0, 0); world[root].transformDirection(axis).normalize();
-        for (int r = 0; r < rings.length; r++) {
-            ringWorld[r].set(world[rings[r].first]);
-            if (rings[r].weight > 0) ringWorld[r].lerp(world[rings[r].second], rings[r].weight);
+        skin = s.pregnant == null ? rings : s.pregnant;
+        for (int r = 0; r < skin.length; r++) {
+            ringWorld[r].set(world[skin[r].first]);
+            if (skin[r].weight > 0) ringWorld[r].lerp(world[skin[r].second], skin[r].weight);
             ringInverse[r].set(ringWorld[r]).invert();
         }
         for (int i = 0; i < chains.length; i++) {
@@ -392,7 +434,7 @@ public final class HairSim {
                 float share = step / (float) steps, previous = (step - 1) / (float) steps;
                 for (int k = 0; k < count; k++) { authored[k].set(l[k]).lerp(t[k], share); authoredBefore[k].set(l[k]).lerp(t[k], previous); }
                 for (int k = 1; k < count; k++) span[k] = l[k].distance(l[k - 1]) * (1 - share) + t[k].distance(t[k - 1]) * share;
-                integrate(chains[i], s, i, h, world);
+                integrate(chains[i], s, i, h);
             }
             for (int k = 0; k < count; k++) l[k].set(t[k]);
         }
@@ -403,7 +445,7 @@ public final class HairSim {
         for (int k = 1; k < chain.rest.length; k++) { out[k].set(chain.rest[k]); world[chain.bones[k - 1]].transformPosition(out[k]); }
     }
 
-    private void integrate(Chain chain, State s, int i, float h, Matrix4f[] world) {
+    private void integrate(Chain chain, State s, int i, float h) {
         var p = profile; var A = authored;
         var pos = s.pos[i]; var vel = s.vel[i]; var x = s.x[i];
         int last = chain.rest.length - 1;
@@ -444,7 +486,7 @@ public final class HairSim {
                 q.rotationAxis(CONE_RETURN * (angle - cone), n.x, n.y, n.z).transform(u);
                 x[k].set(x[k - 1]).add(u);
             }
-            collide(chain, k, x[k], x[k - 1], pos[k], world);
+            collide(chain, k, x[k], x[k - 1], pos[k], s.drop);
             // Follow the leader: the authored length, exactly; only the child moves, so the root drives.
             u.set(x[k]).sub(x[k - 1]);
             float len = u.length();
@@ -467,12 +509,13 @@ public final class HairSim {
      * has only more hair under the joint, a lock lying down rests on its side); the end particle is the hair's end face and
      * comes down to the floor itself. So a lock that hangs a little low on a landing does not fold its tuft on air.
      */
-    private void collide(Chain chain, int k, Vector3f point, Vector3f parent, Vector3f previous, Matrix4f[] world) {
+    private void collide(Chain chain, int k, Vector3f point, Vector3f parent, Vector3f previous, float drop) {
         float floor = chain.floor[k];
         if (k < chain.rest.length - 1) {
             float sx = point.x - parent.x, sy = point.y - parent.y, sz = point.z - parent.z, flat = sx * sx + sz * sz;
             floor = Math.min(floor, chain.radius[k] * (float) Math.sqrt(flat / (flat + sy * sy)));
         }
+        floor -= drop;
         if (point.y < floor) {
             float depth = floor - point.y;
             point.y = floor;
@@ -491,9 +534,9 @@ public final class HairSim {
      * the ring centre to the ring polygon). Returns the depth pushed, 0 when clear, and leaves the outward direction in n.
      */
     private float pushOut(Vector3f point, float reach) {
-        for (int r = 0; r + 1 < rings.length; r++) {
+        for (int r = 0; r + 1 < skin.length; r++) {
             ringInverse[r].transformPosition(a.set(point));
-            var lo = rings[r]; var hi = rings[r + 1];
+            var lo = skin[r]; var hi = skin[r + 1];
             if (a.y < lo.y || a.y > hi.y) continue;
             float s = (a.y - lo.y) / (hi.y - lo.y);
             float cx = lo.cx + (hi.cx - lo.cx) * s, cz = lo.cz + (hi.cz - lo.cz) * s;

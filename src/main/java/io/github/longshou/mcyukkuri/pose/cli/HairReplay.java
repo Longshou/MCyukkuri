@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.pose.cli;
 
+import io.github.longshou.mcyukkuri.pose.Belly;
+import io.github.longshou.mcyukkuri.pose.BellyHold;
 import io.github.longshou.mcyukkuri.pose.Clips;
 import io.github.longshou.mcyukkuri.pose.Compose;
 import io.github.longshou.mcyukkuri.pose.HairSim;
@@ -43,6 +45,14 @@ final class HairReplay {
         return sim == null ? null : new HairReplay(sim, bones, defaults);
     }
 
+    private BellyHold hold;
+    private float belly, contraction;
+    /** The belly of the body drawn next, and how its locks lie on it (null: they hang). */
+    void belly(Belly shape, BellyHold hold, float belly, float contraction) {
+        this.hold = hold; this.belly = belly; this.contraction = contraction;
+        sim.belly(state, shape, belly, contraction);
+    }
+
     /** Advance to clip time t (no clock) or to the clock's frame, with world motion (null: in place). */
     void advance(Clips.Clip clip, float t, Float clock, PreviewMotion motion) {
         if (clock == null) {
@@ -71,6 +81,7 @@ final class HairReplay {
         for (int b = 0; b < pose.length; b++) System.arraycopy(defaults[b], 0, pose[b], 0, 9);
         clip.sample(time, pose);
         composer.world(pose, world, -1, 1, null);
+        if (hold != null) hold.pose(world, pose, belly, contraction, 0);
         move(world, motion, clock);
         sim.step(state, moved, first ? 0 : FRAME, null);
     }

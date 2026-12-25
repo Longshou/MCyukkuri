@@ -72,17 +72,6 @@ public final class Skin {
         }
         int feature=featureBones[triangle];if(feature>=0)featureTransforms[feature].transformPosition(target);
     }
-    public static void pregnancy(Vector3f target,float belly,float contraction,int group,Vector3f crownLift,Vector3f braidLift){
-        if(belly>0){if(group==1)target.add(crownLift);else if(group==2)target.add(braidLift);else deformPregnancy(target,belly,contraction);}
-    }
-    // Existing live-birth body shape; shared with the game-side geometric queries.
-    public static final float SWELL=.26f, LOW_WIDE=.16f, LOW_DEEP=.06f, LOW_FRONT=.28f;
-    public static void deformPregnancy(Vector3f point,float belly,float contraction){
-        if(belly<=0)return;
-        float s=1+SWELL*belly,low=Clips.smooth(point.y/1.5f)*(1-Clips.smooth((point.y-1.5f)/4.5f)),front=point.z<0?Clips.smooth(-point.z/4):0;
-        float squeeze=1+.035f*contraction;
-        point.set(point.x*s*(1+LOW_WIDE*belly*low)*squeeze,point.y*s*(1-.04f*contraction),point.z*s*(1+(LOW_DEEP+LOW_FRONT*front)*belly*low)*squeeze);
-    }
     /**
      * Swaddle retention swelling (project design, art decision swaddle-neglect): the bottom and the rear of the body round out under the
      * hard leaf. RETAIN_OUT is the outward growth at full swelling, most at the back and none in front of RETAIN_FRONT (the share of the

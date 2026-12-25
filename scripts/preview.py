@@ -333,6 +333,44 @@ NUZZLE = {f'snuggle_{a}{own}': f'snuggle_{b}{other}' for a, b in (('left', 'righ
           for own, other in (('', ''), ('_small', '_big'), ('_big', '_small'))}
 
 
+LABOUR = ('labor', 'boat_labor')
+LEFT = .22    # what is left of the belly once the only child is born (LiveBirthGeometry.belly)
+
+
+def contraction(seconds):
+    """LiveBirthGeometry.contraction over the twelve-second labour clips: the first child's cycle, then the lead-in's growing pains."""
+    def smooth(q):
+        q = min(1, max(0, q))
+        return q*q*(3-2*q)
+    phase = seconds*20
+    if phase >= 140:
+        pain, part = divmod((phase-140)*3/100, 1)
+        return (.12, .22, .32)[min(2, int(pain))]*math.sin(part*math.pi)**2
+    if phase < 28:
+        return .7*smooth(phase/28)
+    phase -= 28
+    if phase < 24:
+        return .7+.3*math.sin(phase/24*math.pi)
+    if phase < 36:
+        return .7-.5*smooth((phase-24)/12)
+    if phase < 56:
+        return .2+.8*smooth((phase-36)/20)
+    if phase < 64:
+        return 1-smooth((phase-56)/8)
+    return .08*math.sin((phase-64)/48*math.pi*2)**2
+
+
+def birth(seconds):
+    """How far the only child is out at this time of a labour clip (LiveBirthGeometry.emergenceProgress); 0 before it moves."""
+    def smooth(q):
+        q = min(1, max(0, q))
+        return q*q*(3-2*q)
+    phase = seconds*20-28
+    if phase <= 0 or phase >= 112:
+        return 0
+    return .42*smooth(phase/24) if phase <= 36 else .42+.58*smooth((phase-36)/28)
+
+
 def partner_spec(args):
     """The clip and the offset of --partner: a mirrored nuzzle has no offset of its own."""
     clip = getattr(args, 'partner_clip', None) or NUZZLE.get(args.clip, args.clip)
@@ -426,6 +464,19 @@ def render_strip(args, stage, times, before=False, unyielded=False):
                 images = [(src_assets/'textures/entity'/model/(face+'.png'),None,[0,0],[1,1]) for face in names]
         a['slots'] = list(range(len(textures), len(textures)+len(images)))
         textures.extend(images)
+        if getattr(args, 'belly', None) is not None and index == 0 and not prop:
+            # A pregnant body (0 none, 1 full term), pressing as in the game while a labour clip plays.
+            a['belly'] = [[args.belly, contraction(t) if clip_id in LABOUR else 0] for t in times]
+            a['bellySlot'] = len(textures)
+            textures.append((source_root/'src/main/resources/assets/mcyukkuri/textures/entity/belly.png', None, [0, 0], [1, 1]))
+            if getattr(args, 'birth', None):
+                # Her one child comes out over the clip's first seven seconds, and the belly goes down with it (LiveBirthGeometry.drawnBelly).
+                out = [birth(t) for t in times]
+                a['belly'] = [[belly*(1-(1-LEFT)*(lambda q: q*q*(3-2*q))(max(0, (p-.42)/.58))), press] for (belly, press), p in zip(a['belly'], out)]
+                child, _ = actor(args.birth, None, 'idle', [0, 0, 0], source_root)
+                newborn = read(source_root/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json')['growth']['birth']['live']['scale']
+                a['birth'] = dict(id=args.birth, path=child['path'], scale=newborn, progress=out, slot=len(textures))
+                textures.append((source_root/'src/main/resources/assets/mcyukkuri/textures/entity'/args.birth/'sleep.png', None, [0, 0], [1, 1]))
         # The main actor's worn prop hat (--hat-prop, at its --hat-form size), the prop between its lips (--mouth-prop) or the hull it
         # sits in (--hull): prop meshes posed by the render job, each part on its own atlas slot. A --before side wears and sits in
         # its own checkout's props.
@@ -1947,6 +1998,8 @@ def parser():
             p.add_argument('--partner-clip', help='clip the partner plays on the same clock (default: --clip, or the other side of a nuzzle)')
             p.add_argument('--scale', type=float, help='growth/body scale of --model (e.g. 0.42 for a baby)')
             p.add_argument('--partner-scale', type=float, help='growth/body scale of --partner')
+            p.add_argument('--belly', type=float, help='pregnant belly of --model, 0..1 (full term); labour clips press as in the game')
+            p.add_argument('--birth', help='with --belly in a labour clip: the form of the one child born over its first seven seconds')
             p.add_argument('--partner-yaw', type=float, default=0, help='degrees the --partner is turned against --model')
             p.add_argument('--partner-to', type=float, nargs=3, help='offset the --partner has moved to by the last time, at an even pace')
             p.add_argument('--step', type=float, help='seconds between the --times: a hat then follows its neighbour as in the game instead of standing settled')
@@ -2093,6 +2146,8 @@ def parser():
     vd.add_argument('--partner-offset', type=float, nargs=3, help='model units, default 20 0 0; the game places a nuzzling pair itself')
     vd.add_argument('--partner-clip', help='clip the partner plays on the same clock (default: the clip, or the other side of a nuzzle)')
     vd.add_argument('--partner-scale', type=float, help='growth/body scale of --partner')
+    vd.add_argument('--belly', type=float, help='pregnant belly of --model, 0..1 (full term); labour clips press as in the game')
+    vd.add_argument('--birth', help='with --belly in a labour clip: the form of the one child born over its first seven seconds')
     vd.add_argument('--partner-yaw', type=float, default=0, help='degrees the --partner is turned against --model')
     vd.add_argument('--partner-to', type=float, nargs=3, help='offset the --partner has moved to by the end, at an even pace')
     vd.add_argument('--camera', type=float, nargs=4, metavar=('X', 'Y', 'Z', 'RADIUS'),

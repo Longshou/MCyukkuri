@@ -243,13 +243,13 @@ final class WallClearance {
     boolean presses() { return !faces.isEmpty() || Double.isFinite(paperCeiling); }
 
     /**
-     * Push the worn hat off the neighbours, as this frame poses both. {@code pose} draws the body, {@code lift} raises its hat over a pregnant belly,
+     * Push the worn hat off the neighbours, as this frame poses both. {@code pose} draws the body, {@code crown} is where a pregnant belly carries its hat,
      * {@code worn} are the bones on {@code hat}, and {@code share} is what a braid holding the hat leaves to the head.
      */
-    void pushHat(Matrix4f pose, Matrix4f[] world, int head, int hat, int[] worn, Vector3f lift, float share) {
+    void pushHat(Matrix4f pose, Matrix4f[] world, int head, int hat, int[] worn, Matrix4f crown, float share) {
         if (brim == null) return;
         hatFrame.translation(-originX, -originY, -originZ).mul(pose).scale(1 / 16f)
-                .translate(lift).mul(world[hat]);
+                .mul(crown).mul(world[hat]);
         share *= brim.free(world[head], world[hat], hatFrame.transformDirection(pressed.set(0, 1, 0)).normalize().y);
         push.begin(free && share == 1);
         if (share > 0) {

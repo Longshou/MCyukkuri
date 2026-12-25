@@ -2,8 +2,14 @@ package io.github.longshou.mcyukkuri.client;
 
 import io.github.longshou.mcyukkuri.client.capture.PoseTap;
 import io.github.longshou.mcyukkuri.client.capture.DrawEvidence;
+import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.pose.check.PoseGeometry;
 
+import io.github.longshou.mcyukkuri.pose.Belly;
+import io.github.longshou.mcyukkuri.pose.BellyHold;
+import io.github.longshou.mcyukkuri.pose.BellySkin;
+import io.github.longshou.mcyukkuri.pose.BellySurface;
+import io.github.longshou.mcyukkuri.pose.BirthOpening;
 import io.github.longshou.mcyukkuri.pose.Clips;
 import io.github.longshou.mcyukkuri.pose.Clips.Clip;
 import io.github.longshou.mcyukkuri.pose.Clips.Track;
@@ -52,7 +58,6 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.family.LeafSwaddle;
-import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.family.PregnancyAttachments;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
@@ -79,6 +84,7 @@ import java.util.stream.IntStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
@@ -194,7 +200,7 @@ public final class YukkuriModel {
     }
     /** The posed head and hat as drawn, for the brims of neighbours; {@code drawn} takes posed model units to their frame. */
     void headFrames(Matrix4f drawn,Matrix4f head,Matrix4f hat){
-        if(pregnancyBelly>.001f)drawn.translate(crownLift);
+        if(pregnancyBelly>.001f)drawn.mul(crown);
         drawn.mul(world[featuresBone()],head);
         drawn.mul(world[hatFollowBone()<0?featuresBone():hatFollowBone()],hat);
     }
@@ -204,9 +210,9 @@ public final class YukkuriModel {
         int hat=hatFollowBone();
         if(wallClearance==null||hat<0)return;
         if(hatBones==null)hatBones=IntStream.range(0,bones.length).filter(bone->descends(bone,hat)).toArray();
-        wallClearance.pushHat(stack.last().pose(),world,featuresBone(),hat,hatBones,pregnancyBelly>.001f?crownLift:NO_LIFT,1-hatInBraid);
+        wallClearance.pushHat(stack.last().pose(),world,featuresBone(),hat,hatBones,pregnancyBelly>.001f?crown:NO_BELLY,1-hatInBraid);
     }
-    private static final Vector3f NO_LIFT=new Vector3f();
+    private static final Matrix4f NO_BELLY=new Matrix4f();
     private int[] ranges(Predicate<Part> chosen){
         return parts.stream().filter(chosen).flatMapToInt(part->IntStream.of(part.start,part.count)).toArray();
     }
@@ -292,7 +298,11 @@ public final class YukkuriModel {
     private final int[] quadFourth;
     private final byte[] quadRotation;
     private final Vector3f fourthCorner=new Vector3f();
-    private final PregnancyFaces.Surface pregnancySurface=new PregnancyFaces.Surface();
+    /** The skin of a pregnant body, of a puffed one too, and its front, which the face lies on. */
+    private final BellySkin[] bellySkins=new BellySkin[2];
+    private BellyHold bellyHold;
+    private boolean bellyHoldChecked;
+    private final BellySurface pregnancySurface=new BellySurface();
     private int woundTriangle=-1;
     private boolean drawingWoundedBody, drawingSurfaceMarks;
     private HairWoundRenderer.Prepared woundDisplay;
@@ -305,10 +315,12 @@ public final class YukkuriModel {
     private float hatScale=1;
     private String hatProp;
     private final HatDamageDraw hatDamageDraw=new HatDamageDraw(this);
-    /** Per vertex: 1 accessory, 2 Marisa's braid. On a swollen body they ride rigidly instead of stretching (lazy). */
     private byte[] rigidGroups;
-    private int hatFollowBone=-2,braidBone=-2;
-    private final Vector3f crownLift=new Vector3f(),braidLift=new Vector3f();
+    private int hatFollowBone=-2;
+    /** How the pregnant body carries the worn hat: how far it still rides the head, what a braid holding it adds, and both together, posed place to drawn place. */
+    private float hatShare;private final Vector3f hatCarry=new Vector3f();private final Matrix4f crown=new Matrix4f();
+    private final Matrix4f rootInverse=new Matrix4f();
+    private final Vector3f restPoint=new Vector3f();
     private LiveBirthRenderer.Delivery delivery;
     private String reproductiveAnatomy;
     private float reproductiveAmount;
@@ -327,44 +339,21 @@ public final class YukkuriModel {
     public void setPregnancy(float belly,float contraction){pregnancyBelly=belly;pregnancyContraction=contraction;}
     public void setDelivery(LiveBirthRenderer.Delivery value){delivery=value;}
     /** Current selected mesh, retaining the visible parts and UVs for the unborn child's emergence. */
-    float[] deliveryVertices(boolean skinOnly){
-        var output=new ArrayList<Float>();
-        for(var part:parts){
-            if(!part.anatomy.isEmpty()||part.name.contains("puff"))continue;
-            if(skinOnly&&!bodySurface(part.name))continue;
-            for(int i=part.start*8;i<(part.start+part.count)*8;i++)output.add(restVertices[i]);
-        }
-        float[] result=new float[output.size()];for(int i=0;i<result.length;i++)result[i]=output.get(i);return result;
+    float[] deliveryVertices(){
+        return BirthOpening.mesh(restVertices,ranges(part->part.anatomy.isEmpty()&&!part.name.contains("puff")));
     }
+    private BellySkin bellySkin(){
+        int puffed=puffAmount>0&&puffSurface!=null?1:0;
+        if(bellySkins[puffed]==null)bellySkins[puffed]=new BellySkin(restVertices,
+                puffed==1?new int[]{puffSurface.start,puffSurface.count}:ranges(part->bodySurface(part.name)),Belly.of(id));
+        return bellySkins[puffed];
+    }
+    /** Her unposed skin as a pregnant body is drawn. */
+    float[] bellyVertices(){return bellySkin().ordinary();}
     /** The selected model's actual mamu, in its authored fully extended pose. No shared pose is mutated. */
     float[] deliveryMamuVertices(boolean markOnly){
-        Clip extend=clips.get("anatomy_mamu_extend");
-        if(extend==null)return new float[0];
-        float[][] sampled=new float[bones.length][9];
-        for(var values:sampled)values[6]=values[7]=values[8]=1;
-        // Only anatomy tracks belong here; body/idle motion is supplied by Delivery.follow().
-        for(var track:extend.tracks)if(bones[track.bone].name.startsWith("anatomy_"))
-            track.sample(extend.duration,sampled[track.bone]);
-        Matrix4f[] transforms=new Matrix4f[bones.length];
-        for(int i=0;i<bones.length;i++){
-            Bone bone=bones[i];float[] v=sampled[i];
-            transforms[i]=bone.parent<0?new Matrix4f():new Matrix4f(transforms[bone.parent]);
-            // The birth opening uses the inspection clip's scale without its hinge rotation.
-            Compose.unrotated(transforms[i],bone,v);
-        }
-        var output=new ArrayList<Float>();
-        for(var part:parts){
-            if(!part.anatomy.equals("mamu")||(markOnly&&!part.name.contains("mamu_mark")))continue;
-            for(int vertex=part.start;vertex<part.start+part.count;vertex++){
-                int offset=vertex*8;Binding binding=bindings[vertex];
-                var point=new Vector3f(restVertices[offset],restVertices[offset+1],restVertices[offset+2]);
-                var other=new Vector3f(point);
-                Skin.blend(point,other,binding,transforms);
-                output.add(point.x);output.add(point.y);output.add(point.z);
-                for(int k=3;k<8;k++)output.add(restVertices[offset+k]);
-            }
-        }
-        float[] result=new float[output.size()];for(int i=0;i<result.length;i++)result[i]=output.get(i);return result;
+        return BirthOpening.extended(bones,clips.get("anatomy_mamu_extend"),bindings,restVertices,
+                ranges(part->part.anatomy.equals("mamu")&&(!markOnly||part.name.contains("mamu_mark"))));
     }
     // ==== attachments ====
     private int[] gripBones;
@@ -549,12 +538,15 @@ public final class YukkuriModel {
         }
     }
     private static final float REMAINS_LIFT=.015f;
+    /** From this much of the belly on its paint is whole. */
+    private static final float BELLY_PAINT=.3f;
+    private static final ResourceLocation BELLY_TEXTURE=MCYukkuri.id("textures/entity/belly.png");
     private void updateSkinLight(SkinLight light){
         if(trunk!=null&&trunk.upright()!=null)light.update((index,point)->skinBase(index,point,trunk.upright()),trunk);
         else light.update(this::skin,null);
     }
     private static boolean bodySurface(String name){return LeashRing.bodySurface(name);}
-    private static boolean wornBody(String name){return bodySurface(name)||name.endsWith("_rump_mark");}
+    private static boolean wornBody(String name){return bodySurface(name)||Belly.rearMark(name);}
     /**
      * Parts that lie over a swaddle (CareWearRenderer.clearHair): every hair, sidelock, braid, tail and accessory part. The body skin,
      * its rump and rear marks (covered by the wrap), the face cards, anatomy and puff meshes are not.
@@ -828,8 +820,9 @@ public final class YukkuriModel {
     // ==== paper tent and ice ====
     private Matrix4f crownMatrix(int bone) {
         var m = new Matrix4f();
-        if (pregnancyBelly > 0) m.translate(crownLift.x / 16, crownLift.y / 16, crownLift.z / 16);
-        m.scale(1 / 16f).mul(world[bone]);
+        m.scale(1 / 16f);
+        if (pregnancyBelly > .001f) m.mul(crown);
+        m.mul(world[bone]);
         if (retention > 0) m.translate(0, 0, retention * retentionCrownZ());
         return m.scale(16f);
     }
@@ -1401,14 +1394,16 @@ public final class YukkuriModel {
         if(trunk!=null)bow(selected,bridge==null?null:bridge.bow,entity==null?0:entity.level().getGameTime()+(double)partial);
         if(!tailCurlChecked){tailCurlChecked=true;tailCurl=CarryTailCurl.of(this);}
         if(tailCurl!=null){if(carryCurlLeft>0||carryCurlRight>0)tailCurl.pose(world,carryCurlLeft,carryCurlRight);else tailCurl.clear();}
+        if(pregnancyBelly>.001f)holdBelly(gripping||holdingItem||hatReach>0||braidUse.contains(selected)?1:braidPose.weight());
         hairDrawn=null;
         if(entity!=null)simulateHair(entity,stack,partial);
-        if(pregnancyBelly>.001f)rigidLifts();
+        if(pregnancyBelly>.001f)rideBelly();
         var authored=hatReach>0?hatGripPoint():null;
         pushHat(stack);
         if(authored!=null)braidPose.lead(hatGripPoint().sub(authored).mul(hatReach));
         if(braidPose.active())braidPose.pose();
         if(hatInBraid>0)braidPose.holdHat(hatFollowBone(),hatInBraid,hatGrip);
+        if(pregnancyBelly>.001f)rideBraid(braidUse.contains(selected));
         itemAttachment=null;
         if(attachItem){
             // A clip with its own grip keys poses the item itself; otherwise the hold's own grip on the tuft carries it, wherever the
@@ -1419,6 +1414,7 @@ public final class YukkuriModel {
             if(prop!=null){
                 var heldProps=own&&hold>0?clipProps.get(heldClip()):null;var grip=heldProps==null?null:heldProps.get("item");
                 itemAttachment=Overlays.item(bones,world,prop,grip,clips.get(from).time(own?adultTime:0),hold);
+                if(pregnancyBelly>.001f)itemAttachment.translateLocal(braidPose.tipLift().div(16));
             }
         }
         if (delivery != null) delivery.follow(world[rootBone()]);
@@ -1576,17 +1572,19 @@ public final class YukkuriModel {
             if(sum.lengthSquared()>1e-16f)cardNormals.put(card.name,sum.normalize());else cardNormals.remove(card.name);
         }
         var pregnantSurface=pregnancyBelly>.001f?pregnancySurface.begin():null;
-        if(pregnancyBelly>.001f)for(int index=0;index<parts.size();index++)if(bodySurface(parts.get(index).name)){
-            Part surface=puffAmount>0&&index==puffPartIndex?puffSurface:parts.get(index);
-            for(int first=surface.start;first<surface.start+surface.count;first+=3){
-                if(woundDisplay!=null&&woundDisplay.pregnancySurface(first,pregnantSurface))continue;
-                for(int corner=0;corner<3;corner++)skin(first+corner,triangle[corner]);pregnantSurface.add(triangle);
-            }
+        if(pregnancyBelly>.001f){
+            var belly=Belly.of(id);
+            bellySkin().pose(pregnancyBelly,this::skinBase,(point,rest,first)->{
+                belly.swell(point,rest,world[rootBone()],rootInverse,pregnancyBelly,pregnancyContraction,Belly.Layer.SKIN);
+                clearOver(first,point);
+            },this::woundVertexNormal);
+            bellySkin().draw(this::patched,(points,normals,uv)->pregnantSurface.add(points[0],points[1],points[2],normals[0],normals[1],normals[2]));
+            if(woundDisplay!=null)for(var part:parts)if(bodySurface(part.name))
+                for(int first=part.start;first<part.start+part.count;first+=3)woundDisplay.pregnancySurface(first,pregnantSurface);
         }
-        if(pregnantSurface!=null)pregnantSurface.finish();
         var rearTransform=mamuPlacement==null?null:mamuPlacement.transform(
                 AgitationPresentation.organSite(id)==null?new Matrix4f():world[rootBone()]);
-        var bodyBuffer=buffer;
+        var bodyBuffer=buffer;boolean bellyDrawn=false;
         for (int partIndex=0;partIndex<parts.size();partIndex++) {
             Part part=puffAmount>0?(puffPartIndex==partIndex?puffSurface:puffAttachments.getOrDefault(partIndex,parts.get(partIndex))):parts.get(partIndex);
             int bound = observe == null ? -1 : boundGroup(part, accessoryPart(part));
@@ -1616,6 +1614,11 @@ public final class YukkuriModel {
             // House cards have no card lift: they take only their layer, along their own flat card's normal.
             float cardLift=Skin.faceCardLift(part.name),layerLift=part.face?Skin.faceLayerLift(part.name):0;
             boolean projectFace=pregnancyBelly>.001f&&part.face;
+            boolean belly=pregnancyBelly>.001f&&bodySurface(parts.get(partIndex).name);
+            if(belly&&!bellyDrawn){
+                bellyDrawn=true;var skinBuffer=buffer;
+                bellySkin().draw(this::patched,(points,normals,uv)->bellyTriangle(points,normals,uv,observe,bound,stack,skinBuffer,light,overlay,tint));
+            }
             for (int first = part.start; first < part.start + part.count; first += 3) {
                 if(woundDisplay!=null&&woundDisplay.triangle(first,stack,buffer,light,overlay))continue;
                 // House expression cards overlap on the curved face. Their opaque
@@ -1625,9 +1628,10 @@ public final class YukkuriModel {
                 if(part.face&&vertices[first*8+7]>=-.15f)continue;
                 if(projectFace){
                     float[] uv=triangleUv;
-                    for(int corner=0;corner<3;corner++){skinBase(first+corner,triangle[corner]);uv[corner*2]=vertices[(first+corner)*8+3];uv[corner*2+1]=vertices[(first+corner)*8+4];}
-                    PregnancyFaces.render(triangle,uv,pregnancyBelly,pregnancyContraction,delivery,stack,buffer,light,overlay,pregnantSurface,layerLift);continue;
+                    for(int corner=0;corner<3;corner++){skinBase(first+corner,triangle[corner]);swell(first+corner,restPoint,triangle[corner]);uv[corner*2]=vertices[(first+corner)*8+3];uv[corner*2+1]=vertices[(first+corner)*8+4];}
+                    PregnancyFaces.render(triangle,uv,delivery,stack,buffer,light,overlay,pregnantSurface,layerLift);continue;
                 }
+                if(belly)continue;
                 for (int corner = 0; corner < 3; corner++) skin(first + corner, triangle[corner]);
                 if(rearAnatomy)for(int corner=0;corner<3;corner++)rearTransform.transformPosition(triangle[corner]);
                 if(curled!=null)for(int corner=0;corner<3;corner++)curled.transformPosition(triangle[corner]);
@@ -1642,10 +1646,6 @@ public final class YukkuriModel {
                 normal.cross(edge);
                 if (normal.lengthSquared() < 1.0e-16f) continue;
                 normal.normalize();
-                if(delivery!=null&&bodySurface(part.name)&&normal.z<-.15f){
-                    float[] uv=triangleUv;for(int corner=0;corner<3;corner++){uv[corner*2]=vertices[(first+corner)*8+3];uv[corner*2+1]=vertices[(first+corner)*8+4];}
-                    if(delivery.drawMotherTriangle(stack,buffer,light,overlay,triangle,uv))continue;
-                }
                 // An affine, flat pair has the same source diagonal as a native quad.
                 // Keep nonlinear pregnancy/puff/delivery and damaged hats on their original triangles.
                 int fourth=pregnancyBelly<=0&&puffAmount<=0&&delivery==null&&!hatPart&&woundDisplay==null&&!pressingDish?quadFourth[first]:-1;
@@ -1679,7 +1679,28 @@ public final class YukkuriModel {
         }
     }
 
+    /** Whether the wound art draws this triangle of the skin. */
+    private boolean patched(int first){return woundDisplay!=null&&woundDisplay.replaced(first);}
+    /** One triangle of the pregnant skin or its paint, opened where the child comes through. */
+    private void bellyTriangle(Vector3f[] points,Vector3f[] normals,float[] uv,ContactBounds observe,int bound,PoseStack stack,VertexConsumer buffer,int light,int overlay,int tint){
+        if(delivery!=null&&normals[0].z<-.15f&&delivery.drawMotherTriangle(stack,buffer,light,overlay,points,uv))return;
+        var pose=stack.last();
+        for(int i=0;i<4;i++){
+            int corner=Math.min(i,2);var point=points[corner];
+            if(bound>=0)observe.add(bound,point);
+            pose.transformNormal(normals[corner],transformedNormal);
+            buffer.addVertex(pose.pose(),point.x/16,point.y/16,point.z/16).setColor(tint>>16&255,tint>>8&255,tint&255,tint>>>24)
+                    .setUv(uv[corner*2],uv[corner*2+1]).setOverlay(overlay).setLight(light)
+                    .setNormal(transformedNormal.x,transformedNormal.y,transformedNormal.z);
+        }
+    }
+
     // ==== hair and mouth point ====
+    /** Her locks lie round the belly, but for this share of them that something else works with. */
+    private void holdBelly(float free){
+        if(!bellyHoldChecked){bellyHoldChecked=true;bellyHold=BellyHold.of(id,bones,rootBone(),restVertices,bindings);}
+        if(bellyHold!=null)bellyHold.pose(world,pose,pregnancyBelly,pregnancyContraction,free);
+    }
     /**
      * Advance this entity's lock state to the frame's game time and turn the lock bones onto it. The frame matrix (model units to
      * world blocks) carries the body's travel and turning into the locks' inertia; a pause holds them, a gap restarts, and an
@@ -1701,7 +1722,7 @@ public final class YukkuriModel {
         var frame=track.now.translation((float)camera.x,(float)camera.y,(float)camera.z).mul(stack.last().pose());
         Matrix4f delta=null;float dt=0;
         if(!Double.isNaN(track.time)){dt=(float)(now-track.time);delta=track.delta.set(frame).invert().mul(track.frame);}
-        track.state.size(entity.getScale()*entity.growthScale());
+        track.state.size(entity.getScale()*entity.growthScale());hairSim.belly(track.state,Belly.of(id),pregnancyBelly,pregnancyContraction);
         hairSim.step(track.state,world,dt,delta,level==HairLod.Level.COARSE);
         track.time=now;track.frame.set(frame);
         hairSim.apply(track.state,world);
@@ -1739,7 +1760,7 @@ public final class YukkuriModel {
     Vector3f mouthPoint(){
         var mouth=LivingPresentation.variants.get(id);if(mouth==null)return new Vector3f();
         var point=new Vector3f(mouth.x()*16,mouth.y()*16,mouth.z()*16);
-        LiveBirthGeometry.deform(point,pregnancyBelly,0);
+        Belly.of(id).swell(point,pregnancyBelly,0,Belly.Layer.FACE);
         (trunk==null?world[rootBone()]:trunk.face(world[rootBone()],point.y)).transformPosition(point);return point;
     }
 
@@ -1798,6 +1819,7 @@ public final class YukkuriModel {
                 render(action,elapsed,stack,buffer,light,overlay,accessory||pieces||hatMotion.equals("HAT_REMOVE"),
                         behavior,behaviorTicks,hairLoss,entity,mode,partial);
             } finally { momentFrame = null; }
+            if(pregnancyBelly>.001f)renderBellyPaint(stack,buffers,light,overlay);
             if(woundDisplay!=null)WoundLod.time(WoundLod.BODY,bodyStart);
             // The shared per-asset model keeps the last capture; every mouth-held prop, including a Myon's
             // free-mouth stick sword, must refresh it or it renders at a stale/root origin under the body.
@@ -1827,6 +1849,13 @@ public final class YukkuriModel {
                 setBoardingPose(Float.NaN,0,1,0);setExpression("");setReproductiveAnatomy(null);}
     }
 
+    /** The glint and the navel of the belly come out as it grows. */
+    private void renderBellyPaint(PoseStack stack,MultiBufferSource buffers,int light,int overlay){
+        int shown=Math.round(255*Clips.smooth(pregnancyBelly/BELLY_PAINT));
+        var buffer=evidenceBuffers("body",buffers).getBuffer(RenderType.entityTranslucent(BELLY_TEXTURE));
+        bellySkin().paint((points,normals,uv)->bellyTriangle(points,normals,uv,null,-1,stack,buffer,light,overlay,shown<<24|0xFFFFFF));
+    }
+
     /** Keep only leak A's mouth-effect card after the expression returns to ordinary life. */
     private void renderLeakStream(PoseStack stack, MultiBufferSource buffers, int light, int overlay, int alpha) {
         for(int index=0;index<parts.size();index++){
@@ -1840,7 +1869,7 @@ public final class YukkuriModel {
                 boolean projected=pregnancyBelly>.001f;
                 for(int corner=0;corner<3;corner++){
                     int vertex=first+corner;
-                    if(projected)skinBase(vertex,triangle[corner]);else skin(vertex,triangle[corner]);
+                    skin(vertex,triangle[corner]);
                     triangleUv[corner*2]=vertices[vertex*8+3];
                     triangleUv[corner*2+1]=vertices[vertex*8+4];
                 }
@@ -1993,8 +2022,9 @@ public final class YukkuriModel {
     }
     private void applyHatFrame(PoseStack stack){applyCrownFrame(stack,hatFollowBone());}
     private void applyCrownFrame(PoseStack stack,int bone){
-        if(pregnancyBelly>0)stack.translate(crownLift.x/16,crownLift.y/16,crownLift.z/16);
-        stack.scale(1/16f,1/16f,1/16f);stack.mulPose(world[bone]);
+        stack.scale(1/16f,1/16f,1/16f);
+        if(pregnancyBelly>.001f)stack.mulPose(crown);
+        stack.mulPose(world[bone]);
         if(retention>0)stack.translate(0,0,retention*retentionCrownZ());
         stack.scale(16,16,16);
     }
@@ -2153,7 +2183,14 @@ public final class YukkuriModel {
     private boolean[] hairVertices;
     void skin(int index, Vector3f target) {
         skinBase(index,target);
-        Skin.pregnancy(target,pregnancyBelly,pregnancyContraction,rigidGroups==null?0:rigidGroups[index],crownLift,braidLift);
+        skinOver(index,target);
+    }
+    /** What the belly, a wrap, a wall and a dish do to a skinned point of this vertex's part. */
+    private void skinOver(int index,Vector3f target){
+        swell(index,restPoint.set(restVertices[index*8],restVertices[index*8+1],restVertices[index*8+2]),target);
+        clearOver(index,target);
+    }
+    private void clearOver(int index,Vector3f target){
         if(wearClear&&overWearVertex(index)&&(retention<=0||rigidGroups()[index]!=1))CareWearRenderer.clearHair(target);
         if(wallTurns!=null)wallTurns.apply(index,target);
         if(pressingDish)dishFit.press(target, hairVertex(index));
@@ -2174,32 +2211,53 @@ public final class YukkuriModel {
         return featuresBone;
     }
     private int hatFollowBone(){
-        if(hatFollowBone==-2){hatFollowBone=-1;braidBone=-1;for(int i=0;i<bones.length;i++){if(bones[i].name().equals("hat_follow"))hatFollowBone=i;
-                if(bones[i].name().equals("hand_right"))braidBone=i;}}
+        if(hatFollowBone==-2){hatFollowBone=-1;for(int i=0;i<bones.length;i++)if(bones[i].name().equals("hat_follow"))hatFollowBone=i;}
         return hatFollowBone;
     }
+    /** Per vertex: 1 an accessory, 2 the body surface, 3 the face, 4 the mark on the rear, 0 the hair and everything else. */
     private byte[] rigidGroups(){
         if(rigidGroups==null){
-            hatFollowBone();int braid=braidBone;
             rigidGroups=new byte[bindings.length];var prefixes=LivingPresentation.variants.get(id).accessoryPrefixes();
             for(var part:parts){
-                byte group=prefixes.stream().anyMatch(part.name::startsWith)?(byte)1:part.name.startsWith("braid_lock")&&braid>=0
-                        &&descends(bindings[part.start].first(),braid)?(byte)2:0;
-                for(int i=part.start;i<part.start+part.count;i++)rigidGroups[i]=group;
+                byte group=prefixes.stream().anyMatch(part.name::startsWith)?(byte)1
+                        :bodySurface(part.name)||!part.anatomy.isEmpty()?(byte)2:part.face?(byte)3:Belly.rearMark(part.name)?(byte)4:0;
+                Arrays.fill(rigidGroups,part.start,part.start+part.count,group);
             }
         }
         return rigidGroups;
     }
-    /** Pregnancy lifts fade out as a clip moves the hat or braid away from its rest mount. */
-    private void rigidLifts(){
-        rigidGroups();
-        int hat=hatFollowBone(),braid=braidBone;
-        crownLift.set(PregnancyAttachments.crownLift(id,pregnancyBelly,hat>=0?pose[hat]:null));
-        braidLift.zero();
-        if(braid>=0){
-            var root=new Vector3f(bones[braid].x(),bones[braid].y(),bones[braid].z());
-            braidLift.set(PregnancyAttachments.braidLift(root,pregnancyBelly,pose[braid]));
-        }
+    /** The posed vertex on the pregnant body: the skin goes over into the belly, everything else rides the head above it. */
+    private void swell(int index,Vector3f rest,Vector3f target){
+        if(pregnancyBelly<=.001f)return;
+        byte group=rigidGroups()[index];
+        Belly.of(id).swell(target,rest,world[rootBone()],rootInverse,group==1?pregnancyBelly*hatShare:pregnancyBelly,pregnancyContraction,
+                switch(group){case 2->Belly.Layer.SKIN;case 3->Belly.Layer.FACE;case 4->Belly.Layer.MARK;default->Belly.Layer.WORN;});
+        if(group==1)target.add(hatCarry);
+    }
+    /** This frame's root for the belly; the hat lets go of it as a clip moves the hat away from its rest mount. */
+    private void rideBelly(){
+        int hat=hatFollowBone();
+        rootInverse.set(world[rootBone()]).invert();hatCarry.zero();
+        hatShare=PregnancyAttachments.hatShare(hat>=0?pose[hat]:null);
+        crown.set(world[rootBone()]).mul(Belly.of(id).crown(pregnancyBelly*hatShare,pregnancyContraction,new Matrix4f())).mul(rootInverse);
+    }
+    /** A posed point worn on the head (model units), carried on by her belly in place. */
+    Vector3f rideBelly(Vector3f posed){
+        if(pregnancyBelly>.001f)Belly.of(id).swell(posed,null,world[rootBone()],rootInverse,pregnancyBelly,pregnancyContraction,Belly.Layer.WORN);
+        return posed;
+    }
+    /** The posed point that her belly carries to this drawn one. */
+    Vector3f underBelly(Vector3f drawn){
+        if(pregnancyBelly>.001f)world[rootBone()].transformPosition(Belly.of(id).crown(pregnancyBelly,pregnancyContraction,new Matrix4f()).invert()
+                .transformPosition(rootInverse.transformPosition(drawn)));
+        return drawn;
+    }
+    /** A hat her braid holds goes with its tip; where the clip itself lays the hat down, the braid follows the hat there. */
+    private void rideBraid(boolean braidWorks){
+        if(hatInBraid>0){
+            var away=braidPose.tipLift();
+            crown.lerp(new Matrix4f().translation(away),hatInBraid);hatShare*=1-hatInBraid;hatCarry.set(away).mul(hatInBraid);
+        }else if(hatShare<1&&braidWorks)braidPose.lead(braidPose.tipLift().mul(hatShare-1));
     }
     private void skinBase(int index, Vector3f target) {
         // Wounds and retained attachments can separate corners that otherwise share a rest-point key.
@@ -2219,12 +2277,9 @@ public final class YukkuriModel {
     boolean woundVisible(Part part,int hairLoss,boolean accessory){return !hairHidden(part,hairLoss)&&((accessory&&hatProp==null)||!accessoryPart(part));}
     /** Reprojected fragment retains the original triangle's exact blended bone binding. */
     void woundSkin(int triangle,float a,float b,float c,Vector3f rest,Vector3f target){
-        woundSkin(triangle,a,b,c,rest,target,true);
-    }
-    void woundSkin(int triangle,float a,float b,float c,Vector3f rest,Vector3f target,boolean pregnancy){
         if(retention>0){retain(triangle,retainedRest.set(rest));rest=retainedRest;}
         Skin.fragment(triangle,a,b,c,rest,target,second,bindings,world,featureBones,featureTransforms);
-        if(pregnancy)Skin.pregnancy(target,pregnancyBelly,pregnancyContraction,rigidGroups==null?0:rigidGroups[triangle],crownLift,braidLift);
+        swell(triangle,rest,target);
         if(hatDamageDraw.fit()<.999f&&woundAccessoryVertex(triangle))target.sub(hatDamageDraw.seat()).mul(hatDamageDraw.fit()).add(hatDamageDraw.seat());
         if(wearClear&&overWearVertex(triangle)&&(retention<=0||rigidGroups()[triangle]!=1))CareWearRenderer.clearHair(target);
         if(wallTurns!=null)wallTurns.apply(triangle,target);
@@ -2253,12 +2308,12 @@ public final class YukkuriModel {
         if(puffNormals!=null&&puffAmount>0&&puffNormals.groups[vertex]>=0)out.lerp(puffNormals.normals[puffNormals.groups[vertex]],puffAmount).normalize();
         return true;
     }
-    boolean woundPregnancyFace(String part){return pregnancyBelly>.001f&&part.startsWith("face_");}
+    private boolean woundPregnancyFace(String part){return pregnancyBelly>.001f&&part.startsWith("face_");}
     /** Replacement triangles retain the same pregnancy projection and real birth outlet subtraction. */
     boolean woundPatch(String part,Vector3f[] points,float[] uv,PoseStack stack,VertexConsumer buffer,int light,int overlay,
                        int red,int green,int blue,float alphaA,float alphaB,float alphaC){
         if(woundPregnancyFace(part)){
-            PregnancyFaces.render(points,uv,pregnancyBelly,pregnancyContraction,delivery,stack,buffer,light,overlay,pregnancySurface,
+            PregnancyFaces.render(points,uv,delivery,stack,buffer,light,overlay,pregnancySurface,
                     Skin.faceLayerLift(part),red,green,blue,alphaA,alphaB,alphaC);return true;
         }
         return delivery!=null&&bodySurface(part)&&delivery.drawMotherTriangle(stack,buffer,light,overlay,points,uv,

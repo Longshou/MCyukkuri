@@ -3,9 +3,9 @@ package io.github.longshou.mcyukkuri.body;
 import com.google.gson.JsonParser;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
-import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
 import io.github.longshou.mcyukkuri.pose.TrunkBow;
+import io.github.longshou.mcyukkuri.pose.Belly;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
@@ -35,7 +35,7 @@ public final class MouthPlacement {
     }
     public static Vec3 position(YukkuriEntity entity){
         var point=new Vector3f(ANCHORS.getOrDefault(entity.subspecies().assetId(),ANCHORS.get(entity.getVariant().assetId())));
-        LiveBirthGeometry.deform(point,entity.livePregnancyProgress(),0);
+        Belly.of(entity.assetId()).swell(point,entity.livePregnancyProgress(),0,Belly.Layer.FACE);
         return entity.position().add(new Vec3(WoundPlacement.transform(entity).transformPosition(point)));
     }
     /** How this body model brings its mouth down, or null for one whose mouth is low already. Every caller lays its own bow. */

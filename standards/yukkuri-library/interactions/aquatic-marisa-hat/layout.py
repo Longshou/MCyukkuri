@@ -534,7 +534,7 @@ def exit_point(hull, z, belly, growth):
     """Where a newborn of this growth is free (hull frame, its feet): LiveBirthGeometry.localExit with the cabin front, its
     centre half its own width beyond her swollen outlet (the ground rule's clearance of her whole collision box would put it
     on the bow lip), her pose at the exit marker at her seat lift."""
-    o = S.deform(np.array([GEO['outlet']], float), belly)[0]; width = (GEO['bounds'][0][1]-GEO['bounds'][0][0])*growth
+    o = S.BELLY.swell([GEO['outlet']], belly)[0]; width = (GEO['bounds'][0][1]-GEO['bounds'][0][0])*growth
     p = released([0., max(.015*16, o[1]-GEO['height']*growth/2), o[2]-width/2])
     return np.array([p[0], p[1]+seat_lift(hull, z, belly), p[2]+z])
 

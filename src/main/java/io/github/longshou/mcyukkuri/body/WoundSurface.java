@@ -19,11 +19,11 @@ import org.joml.Matrix4f;
 import io.github.longshou.mcyukkuri.pose.Clips;
 import io.github.longshou.mcyukkuri.pose.Compose;
 import io.github.longshou.mcyukkuri.pose.LipGrip;
+import io.github.longshou.mcyukkuri.pose.Belly;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import io.github.longshou.mcyukkuri.motor.geom.GeometryJson;
 import org.joml.Vector3f;
 import io.github.longshou.mcyukkuri.headwear.WornHatGeometry;
-import io.github.longshou.mcyukkuri.family.PregnancyAttachments;
 
 /** Immutable selected skin geometry, shared by server hit tests and client attachments. No client classes. */
 public final class WoundSurface {
@@ -46,7 +46,6 @@ public final class WoundSurface {
     private final int root;
     private record Node(float[] box,Node left,Node right,int[] triangles) {}
     public record Hit(int triangle,float u,float v,float distance) {}
-    public record AttachmentLifts(Vector3f crown,Vector3f braid) {}
     private static final String BASE="/assets/mcyukkuri/yukkuri_wounds/";
     private record Patch(int start,float[] points) {}
     private final String resource;
@@ -336,12 +335,19 @@ public final class WoundSurface {
     public Hit ray(Vector3f origin,Vector3f direction,Matrix4f[] world,List<BodyWound> wounds){return ray(origin,direction,world,wounds,0);}
     public Hit ray(Vector3f origin,Vector3f direction,Matrix4f[] world,List<BodyWound> wounds,float pregnancy){Hit best=null;
         if(world==null)return restRay(tree,origin,direction,null);
+        var unroot=unroot(world,pregnancy);
         for(int i=0;i<skinCount;i+=3){var a=world==null?rest(i):posed(i,world,wounds);var b=world==null?rest(i+1):posed(i+1,world,wounds);var c=world==null?rest(i+2):posed(i+2,world,wounds);
-            if(pregnancy>.001f){Skin.deformPregnancy(a,pregnancy,0);Skin.deformPregnancy(b,pregnancy,0);Skin.deformPregnancy(c,pregnancy,0);}
+            if(unroot!=null){swell(a,rest(i),world,unroot,pregnancy,0);swell(b,rest(i+1),world,unroot,pregnancy,0);swell(c,rest(i+2),world,unroot,pregnancy,0);}
             Vector3f e=b.sub(a),f=c.sub(a),h=new Vector3f(direction).cross(f);float det=e.dot(h);if(det<1e-7)continue;
             var s=new Vector3f(origin).sub(a);float u=s.dot(h)/det;if(u<-.0001||u>1.0001)continue;var q=s.cross(e);float v=direction.dot(q)/det;if(v<-.0001||u+v>1.0001)continue;
             float t=f.dot(q)/det;if(t>=0&&(best==null||t<best.distance))best=new Hit(i,u,v,t);
         }return best;
+    }
+    /** The posed root's inverse for {@link #swell}, or null without a visible belly. */
+    public Matrix4f unroot(Matrix4f[] world,float pregnancy){return pregnancy>.001f?new Matrix4f(world[root]).invert():null;}
+    /** A posed skin point on the pregnant body, {@code rest} its place on the unposed one ({@link Belly#swell}). */
+    public void swell(Vector3f posed,Vector3f rest,Matrix4f[] world,Matrix4f unroot,float pregnancy,float contraction){
+        if(unroot!=null)Belly.of(assetId).swell(posed,rest,world[root],unroot,pregnancy,contraction,Belly.Layer.SKIN);
     }
     private float[][] poseValues(Clips.Frame frame,String hatMotion,float hatPhase){
         float[][] values=new float[bones.size()][9];
@@ -352,15 +358,6 @@ public final class WoundSurface {
             WornHatGeometry.applyMotion(values,assetId,hatPhase,hatMotion.equals("HAT_RETURN"));
         }
         return values;
-    }
-    public AttachmentLifts pregnancyLifts(Clips.Frame frame,String hatMotion,float hatPhase,float belly) {
-        if(belly<=.001f)return new AttachmentLifts(new Vector3f(),new Vector3f());
-        var values=poseValues(frame,hatMotion,hatPhase);int hat=-1,braid=-1;
-        for(int i=0;i<bones.size();i++){String name=bones.get(i).getAsJsonObject().get("name").getAsString();
-            if(name.equals("hat_follow"))hat=i;if(name.equals("hand_right"))braid=i;}
-        var root=braid<0?null:new Vector3f(floats(bones.get(braid).getAsJsonObject().getAsJsonArray("pivot")));
-        return new AttachmentLifts(PregnancyAttachments.crownLift(assetId,belly,hat<0?null:values[hat]),
-                PregnancyAttachments.braidLift(root,belly,braid<0?null:values[braid]));
     }
     public Matrix4f[] pose(String action,float elapsed){return pose(new Clips.Frame(action,elapsed));}
     public Matrix4f[] pose(Clips.Frame frame){return composePose(poseValues(frame,"",0));}
@@ -380,7 +377,7 @@ public final class WoundSurface {
         // The held-mouth expression uses the baked lip vertices. Its closing pose was applied above.
         for (int i = mouthPart.start(); i < mouthPart.start() + mouthPart.count(); i++) {
             var point = new Vector3f(points[i * 5], points[i * 5 + 1], points[i * 5 + 2]);
-            Skin.deformPregnancy(point, pregnancy, 0);
+            Belly.of(assetId).swell(point, pregnancy, 0, Belly.Layer.FACE);
             world[mouthPart.bone()].transformPosition(point);
             grip.include(point);
         }

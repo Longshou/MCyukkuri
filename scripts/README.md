@@ -22,6 +22,7 @@
 | `<py> scripts/smoke_baseline.py --lookup <场景>` | 只读查 `origin/main` 缓存冒烟基线 |
 | `<py> scripts/smoke_flakes.py --report [--days 7] [--scene ID]` | 偶发台账报告：主线／分支通过率与常见原因（`--backfill` 补录） |
 | `<py> scripts/preview.py faces\|video <主题> --before-rev REV` | 生成标准改前/改后表情或动作对比页 |
+| `<py> scripts/preview.py strip\|video ... --belly 0..1 [--birth <形态>]` | 画怀孕的身体（1 为满孕，与游戏同一套 `pose/Skin.swell`）；配合 `labor`／`boat_labor` 片段画宫缩，`--birth` 画一只新生儿的娩出全程 |
 | `<py> scripts/preview.py inbox video <卡片ID> [--fps 30]` | 重渲染放映室卡片的流畅 MP4（`inbox add --entry`／`moment --decision` 登记时自动渲染，`--no-video` 跳过） |
 | `<py> scripts/preview.py inbox add\|remove\|set-by\|prune` / `verdicts` | 管理「待你查看」（prune 移除当前结论为通过的演示／试玩卡片、放映室卡片与全部通过的逐项复审卡；放映室卡片的结论记在卡片自己的编号下；手动试玩卡一律列出，纯观看场景也是（有手动卡的场景按动手场景算，由卡自己的结论验收，不再录演示）；各待审计数在页内随结论每 5 秒自动更新）与读用户裁决 |
 | `<py> scripts/demo_record.py` / `demo_digest.py <场景>` | 录交互演示（客户端冻结世界逐 tick 步进，每帧同一时刻渲染，均匀 20 fps）或按 `段:秒` 出诊断摘要 |

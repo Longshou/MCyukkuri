@@ -327,13 +327,13 @@ final class WoundRenderer {
             }
         }
         boolean supine=e.contactPose().equals("FIXED")||e.contactPose().equals("SUPINE");
-        return render(e,e.assetId(),expression,all,signs,e.livePregnancyProgress(),health,e.profile().houseBody(),leakOpacity,supine,world,stack,body,buffers,light,overlay,evidence,contact);
+        return render(e,e.assetId(),expression,all,signs,LiveBirthGeometry.drawnBelly(e),LiveBirthRenderer.contraction(e,0),health,e.profile().houseBody(),leakOpacity,supine,world,stack,body,buffers,light,overlay,evidence,contact);
     }
     static void render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float healthFraction,boolean house,
                        Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay){
-        render(key,asset,expression,wounds,signs,pregnancy,healthFraction,house,0,false,world,stack,body,buffers,light,overlay,null,null);
+        render(key,asset,expression,wounds,signs,pregnancy,0,healthFraction,house,0,false,world,stack,body,buffers,light,overlay,null,null);
     }
-    private static Contact render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float healthFraction,boolean house,
+    private static Contact render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float contraction,float healthFraction,boolean house,
                        int leakOpacity,boolean supine,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence,BodyWound.Site contact){
         var propBuffers=evidence==null?buffers:evidence.buffers("prop",buffers);
         if(evidence!=null){body=evidence.buffer("body",body);buffers=evidence.buffers("body",buffers);}
@@ -360,7 +360,8 @@ final class WoundRenderer {
         // Shared skin weights keep face decals attached; retain the original local face animation on top.
         if(geometry.drawBody)for(var part:mesh.faceParts){var relative=geometry.relative.set(world[part.bone()]);if(part.parent()>=0)relative.mul(geometry.parentInverse.set(world[part.parent()]).invert());
             for(int i=part.start();i<part.start()+part.count();i++)relative.transformPosition(geometry.posed[i]);}
-        if(pregnancy>.001f)for(int i:geometry.activeVertices)LiveBirthGeometry.deform(geometry.posed[i],pregnancy,0);
+        var unroot=mesh.unroot(world,pregnancy);
+        if(unroot!=null)for(int i:geometry.activeVertices)mesh.swell(geometry.posed[i],geometry.rest[i],world,unroot,pregnancy,contraction);
         SurfaceMark.smoothNormals(geometry.posed,geometry.normalTriangles,geometry.normalSlots,geometry.smoothNormals,geometry.normal,geometry.edge);
         if(geometry.drawBody)for(int i=0;i<geometry.posed.length;i+=3){
             if(geometry.cavity!=null&&geometry.cavity.skin(i,mesh,geometry.posed,geometry.smoothNormals,geometry.normalSlots,stack,body,light,overlay))continue;

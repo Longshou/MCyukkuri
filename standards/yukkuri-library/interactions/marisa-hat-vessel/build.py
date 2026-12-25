@@ -30,6 +30,7 @@ sys.path.insert(0, str(HERE))
 import delivery as DL
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT/'scripts')); import placement_fit
+sys.path.insert(0, str(ROOT/'standards/yukkuri-library')); import pregnancy as BELLY
 ASSETS = ROOT/'src/main/resources/assets/mcyukkuri'
 MODEL = ASSETS/'yukkuri/marisa.json'
 BODY = ASSETS/'yukkuri_presentation/body_geometry.json'
@@ -197,7 +198,7 @@ def triangles(boxes, worn, cavity, anchor):
 # ------------------------------------------------------------------ placements
 def body_half(body, belly=1.):
     """Half width of a full belly (LiveBirthGeometry.bodyDimensions), model units."""
-    b = R['pregnancy']; return (body['bounds'][0][1]-body['bounds'][0][0])/2*(1+b['swell']*belly)*(1+b['low_wide']*belly)
+    return (body['bounds'][0][1]-body['bounds'][0][0])/2+BELLY.reach(belly)
 
 
 def braid(model):
@@ -390,7 +391,7 @@ def outputs():
         'bowl': {'freeboard': fb, 'owner_y': round(fb-t.ledge*sw, 4), 'mask': [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]},
         'brim_rects': t.brim_rects, 'braid': {'root': rnd(model_root), 'length': round(length, 4)},
         'delivery': {k: v for k, v in D.items() if k not in ('gap', 'gap_lore', 'self_reach')},
-        'placements': placements, 'float': R['float'], 'pregnancy': R['pregnancy']}
+        'placements': placements, 'float': R['float']}
     runtime = {k: metrics[k] for k in ('scale', 'anchor_worn', 'delivery', 'placements')}
     runtime['delivery'] = {k: D[k] for k in ('gravity', 'tmin', 'tmax', 'max_speed', 'clear', 'young_radius')}
     runtime['placements'] = {kind: {role: {**{k: p[k] for k in ('offset', 'yaw', 'grip_worn', 'gap') if k in p},
@@ -430,7 +431,7 @@ def main():
 def report(V, body):
     """The canonical live births into the hat on land: ticks and highest point of each newborn's arc."""
     D = V['delivery']; hat = DL.Hat(V, 'nest'); width = body['bounds'][0][1]-body['bounds'][0][0]
-    b = R['pregnancy']; y_out = body['outlet'][1]*(1+b['swell'])
+    y_out = float(BELLY.swell([body['outlet']], 1)[0][1])
     start = [0., max(.24, y_out-body['height']*LIVE_BABY/2), -V['placements']['land']['exit_front']]
     r = DL.radius(D, width*LIVE_BABY)
     for role in ('helper', 'self'):

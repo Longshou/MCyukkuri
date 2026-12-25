@@ -6,7 +6,6 @@ import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.body.BodyCavity;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.body.WoundSurface;
-import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -36,6 +35,7 @@ final class CavityRenderer {
     private final Vector3f a = new Vector3f(), b = new Vector3f(), c = new Vector3f();
     private final Vector3f na = new Vector3f(), nb = new Vector3f(), nc = new Vector3f();
     private final int tissue;
+    private final WoundSurface mesh;
     private final Matrix3f normalMatrix = new Matrix3f();
 
     CavityRenderer(WoundSurface mesh, BodyCavity.Opening opening, Vector3f[] original, List<BodyWound> wounds, boolean broken) {
@@ -45,7 +45,7 @@ final class CavityRenderer {
     CavityRenderer(WoundSurface mesh, BodyCavity.Opening opening, Vector3f[] original, List<BodyWound> wounds, boolean broken,boolean cutSkin,boolean walls) {
         long started=System.nanoTime();
         this.opening = opening;
-        tissue=mesh.tissueBone();
+        tissue=mesh.tissueBone();this.mesh=mesh;
         for (int i = 0; cutSkin&&i < original.length; i += 3) {
             var pieces = outside(original[i], original[i+1], original[i+2]);
             if (pieces != null) skinCuts.put(i, pieces);
@@ -170,14 +170,15 @@ final class CavityRenderer {
         return out.set(a).mul(weights[start]).fma(weights[start+1],b).fma(weights[start+2],c);
     }
     void render(Matrix4f[] world,Vector3f[] skin,float pregnancy,PoseStack stack,MultiBufferSource buffers,int light,int overlay) {
+        var unroot=mesh.unroot(world,pregnancy);
         for(int i=0;i<vertices.size();i++) {
             var vertex=vertices.get(i);var p=posed[i].zero();var weights=vertex.weights;
             if(vertex.rim==null){
                 for(int k=0;k<weights.length;k+=2){world[(int)weights[k]].transformPosition(vertex.rest,temp);p.fma(weights[k+1],temp);}
-                if(pregnancy>.001f)LiveBirthGeometry.deform(p,pregnancy,0);
+                mesh.swell(p,vertex.rest,world,unroot,pregnancy,0);
             }else{
                 var hit=vertex.rim;p.set(skin[hit.triangle()]).mul(1-hit.u()-hit.v()).fma(hit.u(),skin[hit.triangle()+1]).fma(hit.v(),skin[hit.triangle()+2]);
-                BodyCavity.poseWall(vertex.rest,vertex.restRim,weights,vertex.deep,p,world,tissue,pregnancy,p,edge,temp);
+                BodyCavity.poseWall(vertex.rest,vertex.restRim,weights,vertex.deep,p,world,mesh,unroot,pregnancy,p,edge,temp);
             }
             normals[i].zero();
         }

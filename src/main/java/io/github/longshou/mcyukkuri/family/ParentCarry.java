@@ -47,6 +47,7 @@ import io.github.longshou.mcyukkuri.motor.surface.HostMove;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.ThreatEvidence.Fix;
+import io.github.longshou.mcyukkuri.pose.Belly;
 import io.github.longshou.mcyukkuri.predator.PreyEyes;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.ThreatReaction;
@@ -1054,17 +1055,15 @@ public final class ParentCarry {
         return headPoint(carrier, headSeat(carrier, child), partial);
     }
     private static Vector3f headPoint(YukkuriView carrier, Vec3 local, float partial) {
-        return headPoint(headPose(carrier, partial), local, carrier.livePregnancyProgress(), 0);
+        return headPoint(carrier.assetId(), headPose(carrier, partial), local, carrier.livePregnancyProgress(), 0);
     }
     /**
      * Where a head spot is on a posed head bone (carrier model units): the bone carries the rest-pose point as it carries the hair
-     * there, then the swollen body moves it as it moves that hair (LiveBirthGeometry.deform). The server poses the bone from the
+     * there, on the pregnant body as far on as that hair (Belly.crown). The server poses the bone from the
      * clip; the client puts the young on the bone and belly its carrier was just drawn with, so it rests on the drawn hair.
      */
-    public static Vector3f headPoint(Matrix4f head, Vec3 local, float belly, float contraction) {
-        var point = head.transformPosition(new Vector3f((float) local.x, (float) local.y, (float) local.z));
-        LiveBirthGeometry.deform(point, belly, contraction);
-        return point;
+    public static Vector3f headPoint(String carrier, Matrix4f head, Vec3 local, float belly, float contraction) {
+        return head.transformPosition(Belly.of(carrier).crown(belly, contraction, new Matrix4f()).transformPosition(local.toVector3f()));
     }
     public static Vec3 headWorld(YukkuriView carrier, Vec3 local, float partial) {
         return world(carrier, partial, headPoint(carrier, local, partial), yaw(carrier, partial));

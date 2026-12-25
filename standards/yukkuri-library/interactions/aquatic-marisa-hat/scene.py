@@ -18,6 +18,7 @@ ASSETS = B.ASSETS
 LORE = ROOT/'standards/yukkuri-library/motions/variants/lore'
 spec = importlib.util.spec_from_file_location('lore_preview', LORE/'preview.py'); P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
 sys.path.insert(0, str(ROOT/'scripts')); import placement_fit
+sys.path.insert(0, str(ROOT/'standards/yukkuri-library')); import pregnancy as BELLY
 CORR_PATH = ASSETS/'yukkuri_presentation/motion_corrections.json'
 LIVING = json.loads((ASSETS/'yukkuri_presentation/living.json').read_text(encoding='utf-8'))
 BRAID = json.loads((ASSETS/'yukkuri_presentation/braid_rescue.json').read_text(encoding='utf-8'))
@@ -26,7 +27,7 @@ CACHE = Path(os.environ.get('MCY_LOCAL', ROOT/'.local'))/'cache/aquatic-marisa-h
 INPUTS = hashlib.sha256(b''.join((ASSETS/n).read_bytes() for n in (
     'yukkuri/marisa.json', 'yukkuri_presentation/motion_corrections.json', 'yukkuri_presentation/placement_fit.json',
     'yukkuri_presentation/living.json', 'yukkuri_presentation/braid_rescue.json'))+(LORE/'preview.py').read_bytes()
-    + Path(__file__).read_bytes()).hexdigest()[:16]
+    + Path(__file__).read_bytes()+Path(BELLY.__file__).read_bytes()+json.dumps(BELLY.NUMBERS).encode()).hexdigest()[:16]
 
 
 # ------------------------------------------------------------------ bodies
@@ -66,23 +67,11 @@ class Body(P.Posed):
 _BODY, _POSES = [], {}
 
 
-def smooth(v): q = np.clip(v, 0., 1.); return q*q*(3-2*q)
-
-
-def deform(P, belly, squeeze=0.):
-    """LiveBirthGeometry.deform on model-unit points (n, 3): the full belly swells the body from the floor, its lower
-    front most (SWELL .26, LOW_WIDE .16, LOW_DEEP .06, LOW_FRONT .28); squeeze is the contraction."""
-    x, y, z = P[:, 0], P[:, 1], P[:, 2]; s = 1+.26*belly
-    low = smooth(y/1.5)*(1-smooth((y-1.5)/4.5)); front = np.where(z < 0, smooth(-z/4), 0.); q = 1+.035*squeeze
-    return np.stack([x*s*(1+.16*belly*low)*q, y*s*(1-.04*squeeze), z*s*(1+(.06+.28*front)*belly*low)*q], axis=1)
-
-
-def pregnant(tris, kinds, belly, squeeze=0.):
-    """A posed mesh as YukkuriModel draws it at this belly: the body and hair deform, the braid rides its root's lift."""
-    out = tris.copy(); P = out[:, :, :3].reshape(-1, 3); braid = np.repeat(kinds == 2, 3)
-    who = body(); root = np.array(who.model['bones'][who.bones['hand_right']]['pivot'], float)
-    P[~braid] = deform(P[~braid], belly, squeeze); P[braid] += deform(root[None], belly)[0]-root
-    out[:, :, :3] = P.reshape(-1, 3, 3); return out
+def pregnant(tris, kinds, root, belly, squeeze=0.):
+    """A mesh posed with this root bone matrix as YukkuriModel draws it at this belly: the skin rounds out, the rest rides the head."""
+    out = tris.copy()
+    out[:, :, :3] = BELLY.swell_posed(out[:, :, :3].reshape(-1, 3), root, belly, squeeze, np.repeat(np.where(kinds == 1, BELLY.SKIN, BELLY.WORN), 3)).reshape(-1, 3, 3)
+    return out
 
 
 def body():
@@ -131,9 +120,11 @@ class Shape:
             for k in cls.FIELDS: setattr(sh, k, data[k] if data[k].ndim else data[k].item())
             sh.face = face; return sh
         pose = json.dumps([clip, t, face, B.R if hat else None], sort_keys=True)   # the same pose at another growth or yaw
-        if pose not in _POSES: _POSES[pose] = body().mesh(clip, t, face=face, hat=B.worn_mesh() if hat else None)
-        tris, kinds = _POSES[pose]
-        sh = cls(pregnant(tris, kinds, belly, squeeze) if belly else tris, kinds, yaw, scale); sh.face = face
+        if pose not in _POSES:
+            mesh = body().mesh(clip, t, face=face, hat=B.worn_mesh() if hat else None)
+            _POSES[pose] = *mesh, body().last_matrices[body().bones['root']]
+        tris, kinds, root = _POSES[pose]
+        sh = cls(pregnant(tris, kinds, root, belly, squeeze) if belly else tris, kinds, yaw, scale); sh.face = face
         CACHE.mkdir(parents=True, exist_ok=True); np.savez_compressed(path, **{k: getattr(sh, k) for k in cls.FIELDS})
         return sh
 

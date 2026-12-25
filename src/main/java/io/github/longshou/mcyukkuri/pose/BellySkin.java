@@ -1,0 +1,226 @@
+package io.github.longshou.mcyukkuri.pose;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.function.IntPredicate;
+import org.joml.Vector3f;
+
+/**
+ * The skin of a pregnant body as it is drawn: the rings and columns the belly was modelled with ({@link Belly}), lying on the body's own
+ * surface. The ordinary model has one flat pane across the whole front, which cannot be round. A corner is posed as the place of the
+ * model's skin it lies on is, then goes to its place on the belly, so an ordinary body and one with no belly yet look the same.
+ */
+public final class BellySkin {
+    /** From this much of the belly on the skin has the soft light of the belly; less of it keeps part of the model's own. */
+    private static final float SOFT=.3f;
+    /** A pane bent by more than this folds along the edge where it is fuller. */
+    private static final float BENT=.02f;
+    /** Where a corner of the skin lies: the first vertex of a model triangle, the shares of its corners, and the place on the unposed body. */
+    private record Corner(int first,float a,float b,float c,Vector3f rest) {}
+    /** The part of a triangle that lies on one model triangle: that one's first vertex, and a polygon by its corners' shares of the triangle. */
+    private record Piece(int first,List<float[]> shape) {}
+    /** Moves a posed point with the belly: where the unposed body has it, and the model triangle it lies on. */
+    @FunctionalInterface public interface Move { void swell(Vector3f point,Vector3f rest,int first); }
+    /** A triangle of the skin as drawn: its corners, the light there and the texture (u and v each); all are read at once. */
+    @FunctionalInterface public interface Sheet { void draw(Vector3f[] points,Vector3f[] normals,float[] uv); }
+    /** How far the paint lies over the skin; the face lies further ({@link BellySurface}). */
+    private static final float PAINT_OVER=.02f;
+
+    private final float[] mesh;
+    private final int[] firsts;
+    private final Corner[] corners;
+    private final Vector3f[] points,light,even;
+    /** Three corners a triangle; what it lies on; where its corners lie on the model triangle under its middle; the paint under them, or null. */
+    private final int[][] triangles;
+    private final Piece[][] pieces;
+    private final Corner[][] on;
+    private final float[][] paint;
+    private final int[][] beside;
+    private final float[] ordinary;
+    private float soft;
+    private Skin.Deform own;
+    private final Vector3f p=new Vector3f(),q=new Vector3f(),n=new Vector3f();
+    private final Vector3f[] tri=three(),lit=three(),cut=three(),cutLit=three();
+    private final float[] uv=new float[6],cutUv=new float[6];
+
+    /** For these parts (start and count pairs) of a rest mesh of eight floats a vertex. */
+    public BellySkin(float[] mesh,int[] parts,Belly belly){
+        this.mesh=mesh;var all=new ArrayList<Integer>();float top=0;
+        for(int i=0;i<parts.length;i+=2)for(int first=parts[i];first<parts[i]+parts[i+1];first+=3){all.add(first);for(int k=0;k<3;k++)top=Math.max(top,mesh[(first+k)*8+1]);}
+        firsts=all.stream().mapToInt(Integer::intValue).toArray();
+        // The modelled rings, and on a body with a rounder head its own rings there.
+        var heights=new ArrayList<Float>();int rings=belly.rest.length;
+        for(var ring:belly.rest)heights.add(ring[0].y);
+        float head=belly.rest[rings-1][0].y*2/3;
+        for(int first:firsts)for(int k=0;k<3;k++){float y=mesh[(first+k)*8+1];if(y>head&&heights.stream().noneMatch(h->Math.abs(h-y)<.02f))heights.add(y);}
+        heights.sort(null);
+        int sides=belly.rest[0].length-2,round=sides*2,rows=heights.size();
+        corners=new Corner[rows*round+2];
+        for(int r=0;r<rows;r++){
+            float y=heights.get(r);int low=0;while(low<rings-2&&y>=belly.rest[low+1][0].y)low++;
+            var a=belly.rest[low];var b=belly.rest[low+1];float s=Math.clamp((y-a[0].y)/(b[0].y-a[0].y),0,1);
+            for(int c=0;c<round;c++){
+                int column=c<sides?c+1:round-c;float side=c<sides?1:-1;
+                corners[r*round+c]=horizontal(side*(a[column].x+(b[column].x-a[column].x)*s),a[column].z+(b[column].z-a[column].z)*s,y,top);
+            }
+        }
+        corners[rows*round]=vertical(-1);corners[rows*round+1]=vertical(1);
+        var grown=new Vector3f[corners.length];
+        for(int i=0;i<grown.length;i++)belly.swell(grown[i]=new Vector3f(corners[i].rest),1,0,Belly.Layer.SKIN);
+        var list=new ArrayList<int[]>();var colours=new ArrayList<float[]>();
+        for(int c=0;c<round;c++){int d=(c+1)%round;list.add(new int[]{rows*round,d,c});colours.add(null);list.add(new int[]{rows*round+1,(rows-1)*round+c,(rows-1)*round+d});colours.add(null);}
+        for(int r=0;r+1<rows;r++)for(int c=0;c<round;c++){
+            int d=(c+1)%round;int[] pane={r*round+c,r*round+d,(r+1)*round+d,(r+1)*round+c};
+            var out=new Vector3f(grown[pane[2]]).sub(grown[pane[0]]).cross(new Vector3f(grown[pane[1]]).sub(grown[pane[3]]));
+            if(out.dot(new Vector3f(corners[pane[0]].rest).add(corners[pane[2]].rest).mul(1,0,1))<0)out.negate();
+            float one=out.dot(new Vector3f(grown[pane[0]]).add(grown[pane[2]])),other=out.dot(new Vector3f(grown[pane[1]]).add(grown[pane[3]]));
+            int[][] halves=one+BENT*out.length()>=other?new int[][]{{0,2,1},{0,3,2}}:new int[][]{{1,3,2},{1,0,3}};
+            // The paint belongs to the modelled rings of the front.
+            float[][] at=new float[4][];for(int k=0;k<4;k++)at[k]=paint(belly,heights.get(r+(k>>1)),pane[k]%round,sides);
+            for(int[] half:halves){
+                list.add(new int[]{pane[half[0]],pane[half[1]],pane[half[2]]});
+                colours.add(at[half[0]]==null||at[half[1]]==null||at[half[2]]==null?null
+                        :new float[]{at[half[0]][0],at[half[0]][1],at[half[1]][0],at[half[1]][1],at[half[2]][0],at[half[2]][1]});
+            }
+        }
+        triangles=list.toArray(int[][]::new);paint=colours.toArray(float[][]::new);pieces=new Piece[triangles.length][];on=new Corner[triangles.length][];
+        for(int t=0;t<triangles.length;t++){
+            var k=triangles[t];Vector3f a=corners[k[0]].rest,b=corners[k[1]].rest,c=corners[k[2]].rest;
+            var middle=new Vector3f(a).add(b).add(c).div(3);var normal=new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a)).normalize();
+            int home=nearest(middle,normal);
+            var lies=new ArrayList<Piece>();
+            for(int first:firsts){var shape=cover(first,a,b,c,normal);if(shape.size()>2)lies.add(new Piece(first,shape));}
+            pieces[t]=lies.toArray(Piece[]::new);
+            on[t]=new Corner[]{shares(home,a),shares(home,b),shares(home,c)};
+        }
+        var near=new ArrayList<HashSet<Integer>>();for(int i=0;i<corners.length;i++)near.add(new HashSet<>());
+        for(var k:triangles)for(int i=0;i<3;i++){near.get(k[i]).add(k[(i+1)%3]);near.get(k[(i+1)%3]).add(k[i]);}
+        beside=near.stream().map(set->set.stream().mapToInt(Integer::intValue).toArray()).toArray(int[][]::new);
+        points=vectors();light=vectors();even=vectors();
+        ordinary=new float[triangles.length*24];
+        for(int t=0,at=0;t<triangles.length;t++)for(int i=0;i<3;i++,at+=8){
+            var rest=corners[triangles[t][i]].rest;ordinary[at]=rest.x;ordinary[at+1]=rest.y;ordinary[at+2]=rest.z;
+            ordinary[at+3]=texture(on[t][i],3);ordinary[at+4]=texture(on[t][i],4);
+        }
+    }
+    private Vector3f[] vectors(){var out=new Vector3f[corners.length];for(int i=0;i<out.length;i++)out[i]=new Vector3f();return out;}
+    private static Vector3f[] three(){return new Vector3f[]{new Vector3f(),new Vector3f(),new Vector3f()};}
+    /** What of the triangle a, b, c the model triangle covers, seen along the triangle's normal, as shares of a, b and c. */
+    private List<float[]> cover(int first,Vector3f a,Vector3f b,Vector3f c,Vector3f normal){
+        Vector3f x=vertex(first),y=vertex(first+1),z=vertex(first+2);
+        var over=new Vector3f(y).sub(x).cross(new Vector3f(z).sub(x));
+        if(over.dot(normal)<=1e-5f||Math.abs(new Vector3f(x).add(y).add(z).div(3).sub(a).dot(normal))>3)return List.of();
+        List<float[]> shape=List.of(new float[]{1,0,0},new float[]{0,1,0},new float[]{0,0,1});
+        Vector3f[] edge={x,y,z};
+        for(int i=0;i<3&&shape.size()>2;i++){
+            var from=edge[i];var inward=new Vector3f(normal).cross(new Vector3f(edge[(i+1)%3]).sub(from)).normalize();
+            var kept=new ArrayList<float[]>();
+            for(int k=0;k<shape.size();k++){
+                float[] s=shape.get(k),t=shape.get((k+1)%shape.size());
+                float in=side(s,a,b,c,from,inward),next=side(t,a,b,c,from,inward);
+                if(in>=0)kept.add(s);
+                if(in>0&&next<0||in<0&&next>0){float q=in/(in-next);kept.add(new float[]{s[0]+(t[0]-s[0])*q,s[1]+(t[1]-s[1])*q,s[2]+(t[2]-s[2])*q});}
+            }
+            shape=kept;
+        }
+        return shape;
+    }
+    private static float side(float[] s,Vector3f a,Vector3f b,Vector3f c,Vector3f from,Vector3f inward){
+        float far=new Vector3f(a).mul(s[0]).fma(s[1],b).fma(s[2],c).sub(from).dot(inward);return Math.abs(far)<1e-4f?0:far;
+    }
+    private static float[] paint(Belly belly,float y,int c,int sides){
+        int column=c<sides?c:2*sides-1-c;if(column>3)return null;
+        for(int r=0;r<belly.rest.length;r++)if(Math.abs(belly.rest[r][0].y-y)<1e-4f){
+            var at=Belly.paint(r,column);if(at==null)return null;
+            return c<sides?at:new float[]{1-at[0],at[1]};
+        }
+        return null;
+    }
+    private Vector3f vertex(int i){return new Vector3f(mesh[i*8],mesh[i*8+1],mesh[i*8+2]);}
+    /** The place of the skin that the body shows at this height in this direction from its axis. */
+    private Corner horizontal(float x,float z,float y,float top){
+        float at=Math.clamp(y,top*1e-4f,top*(1-1e-4f)),length=(float)Math.sqrt(x*x+z*z),best=-1;Vector3f to=new Vector3f(x/length,0,z/length),from=new Vector3f(0,at,0);int home=-1;
+        for(int first:firsts){float far=hit(first,from,to);if(far>best){best=far;home=first;}}
+        if(home<0)throw new IllegalArgumentException("The skin has no place at height "+y);
+        return shares(home,new Vector3f(to.x*best,y,to.z*best));
+    }
+    private Corner vertical(float up){
+        var to=new Vector3f(0,up,0);var from=new Vector3f(1e-3f,1,.3f);float best=-1;int home=-1;
+        for(int first:firsts){float far=hit(first,from,to);if(far>best){best=far;home=first;}}
+        return shares(home,from.fma(best,to));
+    }
+    private float hit(int first,Vector3f from,Vector3f to){
+        Vector3f a=vertex(first),e=vertex(first+1).sub(a),f=vertex(first+2).sub(a),h=new Vector3f(to).cross(f);float det=e.dot(h);
+        if(Math.abs(det)<1e-9f)return -1;
+        var s=new Vector3f(from).sub(a);float u=s.dot(h)/det;var k=s.cross(e);float v=to.dot(k)/det;
+        return u<-1e-4f||v<-1e-4f||u+v>1.0002f?-1:f.dot(k)/det;
+    }
+    /** A point near this model triangle by the shares of its corners. */
+    private Corner shares(int first,Vector3f point){
+        Vector3f a=vertex(first),e=vertex(first+1).sub(a),f=vertex(first+2).sub(a),n=new Vector3f(e).cross(f),d=new Vector3f(point).sub(a);
+        float area=n.lengthSquared(),u=new Vector3f(d).cross(f).dot(n)/area,v=new Vector3f(e).cross(d).dot(n)/area;
+        return new Corner(first,1-u-v,u,v,point);
+    }
+    private int nearest(Vector3f point,Vector3f normal){
+        float best=Float.MAX_VALUE;int home=firsts[0];
+        for(int first:firsts){
+            Vector3f a=vertex(first),e=vertex(first+1).sub(a),f=vertex(first+2).sub(a),n=new Vector3f(e).cross(f);if(n.normalize().dot(normal)<.5f)continue;
+            var c=shares(first,point);float out=Math.max(0,-Math.min(c.a,Math.min(c.b,c.c))),off=Math.abs(new Vector3f(point).sub(a).dot(n))+out*4;
+            if(off<best){best=off;home=first;}
+        }
+        return home;
+    }
+
+    /** This frame's skin at this amount of belly: {@code posed} gives a model vertex on the ordinary body, {@code lit} its light there. */
+    public void pose(float belly,Skin.Deform posed,Move swell,Skin.Deform lit){
+        for(int i=0;i<corners.length;i++){place(corners[i],posed,points[i]);swell.swell(points[i],corners[i].rest,corners[i].first);}
+        for(var l:light)l.zero();
+        for(var k:triangles)for(int i=0;i<3;i++){
+            var at=points[k[i]];p.set(points[k[(i+1)%3]]).sub(at);q.set(points[k[(i+2)%3]]).sub(at);
+            float angle=p.angle(q);p.cross(q,n);if(n.lengthSquared()>1e-12f&&Float.isFinite(angle))light[k[i]].fma(angle,n.normalize());
+        }
+        for(var l:light)l.normalize();
+        for(int pass=0;pass<Belly.LIGHT;pass++){
+            for(int i=0;i<light.length;i++){n.zero();for(int k:beside[i])n.add(light[k]);even[i].set(light[i]).fma(1f/beside[i].length,n).normalize();}
+            for(int i=0;i<light.length;i++)light[i].set(even[i]);
+        }
+        soft=Clips.smooth(belly/SOFT);own=lit;
+    }
+    private void place(Corner at,Skin.Deform from,Vector3f out){
+        from.deform(at.first,p);from.deform(at.first+1,q);from.deform(at.first+2,n);
+        out.set(p).mul(at.a).fma(at.b,q).fma(at.c,n);
+    }
+    /** The whole skin, without what lies on the model triangles (by first vertex) that something else draws. */
+    public void draw(IntPredicate gone,Sheet out){
+        for(int t=0;t<triangles.length;t++){
+            pick(t);boolean whole=true;
+            for(var piece:pieces[t])whole&=!gone.test(piece.first);
+            if(whole){out.draw(tri,lit,uv);continue;}
+            for(var piece:pieces[t])if(!gone.test(piece.first))for(int i=1;i+1<piece.shape.size();i++){
+                share(piece.shape.getFirst(),0);share(piece.shape.get(i),1);share(piece.shape.get(i+1),2);out.draw(cut,cutLit,cutUv);
+            }
+        }
+    }
+    /** The belly's own paint over the skin, in its own texture. */
+    public void paint(Sheet out){
+        for(int t=0;t<triangles.length;t++)if(paint[t]!=null){
+            pick(t);for(int i=0;i<3;i++)tri[i].fma(PAINT_OVER,lit[i]);
+            out.draw(tri,lit,paint[t]);
+        }
+    }
+    private void pick(int t){
+        for(int i=0;i<3;i++){
+            int k=triangles[t][i];tri[i].set(points[k]);
+            if(soft>=1)lit[i].set(light[k]);else{place(on[t][i],own,lit[i]);lit[i].lerp(light[k],soft).normalize();}
+            uv[i*2]=ordinary[(t*3+i)*8+3];uv[i*2+1]=ordinary[(t*3+i)*8+4];
+        }
+    }
+    private void share(float[] s,int i){
+        cut[i].set(tri[0]).mul(s[0]).fma(s[1],tri[1]).fma(s[2],tri[2]);cutLit[i].set(lit[0]).mul(s[0]).fma(s[1],lit[1]).fma(s[2],lit[2]).normalize();
+        for(int k=0;k<2;k++)cutUv[i*2+k]=uv[k]*s[0]+uv[2+k]*s[1]+uv[4+k]*s[2];
+    }
+    private float texture(Corner at,int k){return at.a*mesh[at.first*8+k]+at.b*mesh[at.first*8+8+k]+at.c*mesh[at.first*8+16+k];}
+    /** The unposed ordinary body in these triangles, vertices of eight floats. */
+    public float[] ordinary(){return ordinary;}
+}

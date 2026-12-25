@@ -51,16 +51,6 @@
     "lore": "the helper keeps clear of the swollen mother and of the hat's brim (user 2026-10-15: the father stood too close and went through), holds the brim on her braid side and looks toward the outlet; the brim point the braid holds stays out of the newborn's path (corridor: half width beside the outlet line)",
     "corridor": 2.6
   },
-  "pregnancy": {
-    "swell": 0.26,
-    "low_wide": 0.16,
-    "low_front": 0.28,
-    "low_back": 0.06,
-    "low_peak": 1.5,
-    "low_fade": 4.5,
-    "front_ramp": 4.0,
-    "lore": "LiveBirthGeometry.deform; used for the live exit (the body's half width at a full belly)"
-  },
   "delivery": {
     "brim_standing": {"margin": 0.15, "lore": "User 2026-10-16: small juveniles stand on their floating parent's brim. The whole body footprint must fit the front and forward-side brim, with space for each worn hat; eating, sleeping and danger send them inside. The first voyage starts in small childhood at scale 0.20 (project balance), after solid feeding, jumping and learning are available, from a parent's hat and back to a reserved berth. After the lesson, young live and sleep in their own hats near the parent, observe and practise, and return inside the parent hat for protection. Leaving the family remains a separate subadult transition. Preview siblings use actual early-juvenile scales 0.20-0.25."},
     "gravity": 1.28,

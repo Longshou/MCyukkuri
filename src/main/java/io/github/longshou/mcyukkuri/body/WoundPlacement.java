@@ -2,7 +2,6 @@ package io.github.longshou.mcyukkuri.body;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.pose.Clips;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -68,18 +67,16 @@ public final class WoundPlacement {
         var hit = WoundSurface.get(e.assetId()).ray(origin, direction, pose(e), e.body().wounds(), e.livePregnancyProgress());
         return hit == null || hit.distance() > length ? null : from.lerp(toward, hit.distance() / length);
     }
-    public static WoundSurface.AttachmentLifts pregnancyLifts(YukkuriEntity e) {
-        return WoundSurface.get(e.subspecies().assetId()).pregnancyLifts(poseFrame(e),e.hatMotion(),e.hatPhase(),e.livePregnancyProgress());
-    }
     public static WoundSurface.Hit hit(YukkuriEntity e,DamageSource source){return hit(e,source,true);}
     /** Lowest posed tissue touching the supporting floor, including the body's actual rolling angle. */
     public static WoundSurface.Hit groundContact(YukkuriEntity e) {
         if(!e.onGround())return null;
         var mesh=WoundSurface.get(e.subspecies().assetId());var world=pose(e);var transform=transform(e);var wounds=e.body().wounds();
         int lowest=-1;float height=Float.POSITIVE_INFINITY,pregnancy=e.livePregnancyProgress();
+        var unroot=mesh.unroot(world,pregnancy);
         for(int i=0;i<mesh.skinCount;i+=3){
             var a=mesh.posed(i,world,wounds);var b=mesh.posed(i+1,world,wounds);var c=mesh.posed(i+2,world,wounds);
-            if(pregnancy>.001f){LiveBirthGeometry.deform(a,pregnancy,0);LiveBirthGeometry.deform(b,pregnancy,0);LiveBirthGeometry.deform(c,pregnancy,0);}
+            mesh.swell(a,mesh.rest(i),world,unroot,pregnancy,0);mesh.swell(b,mesh.rest(i+1),world,unroot,pregnancy,0);mesh.swell(c,mesh.rest(i+2),world,unroot,pregnancy,0);
             var center=a.add(b).add(c).div(3);
             transform.transformPosition(center);
             if(center.y<height){height=center.y;lowest=i;}
