@@ -1,0 +1,445 @@
+{
+  "schema": 1,
+  "note": "One true (expected hit) and one false (expected no hit) synthetic [trace] fixture per active behaviour_rules.py rule, plus real-log calibration anchors from play1226/b.log.",
+  "cases": [
+    {
+      "id": "face_clip_mismatch_true",
+      "rule": "face_clip_mismatch",
+      "expect_hit": true,
+      "source": "play1226/b.log pile_guard t=3727 (MD38)",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "fs", "src": "server", "from": "course", "id": "terror.peak", "face": "afraid"},
+        {"v": 1, "run": "fx", "seq": 3, "t": 110, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "action", "msg": "start id=lunge_ram owner=home_territory", "pos": [0, 64, 0], "at": ["territory/HomeTerritoryGoal.java:120"]}
+      ]
+    },
+    {
+      "id": "face_clip_mismatch_false",
+      "rule": "face_clip_mismatch",
+      "expect_hit": false,
+      "source": "angry attacker on lunge_ram; intentional row pair",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "fs", "src": "server", "from": "reaction", "id": "hurt_defy", "face": "angry"},
+        {"v": 1, "run": "fx", "seq": 3, "t": 110, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "action", "msg": "start id=lunge_ram owner=home_territory", "pos": [0, 64, 0], "at": ["territory/HomeTerritoryGoal.java:120"]}
+      ]
+    },
+    {
+      "id": "false_speech_claim_true",
+      "rule": "false_speech_claim",
+      "expect_hit": true,
+      "source": "playtest-1226 MD38 (shaken_check right after struck/human seen)",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "emotion", "msg": "course begun kind=terror strength=0.4 length=900 about=p1 at=null", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 120, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "threat", "msg": "struck stance=PUFF_FIGHT attacker=p1 loss=1.0 exit=true", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 4, "t": 200, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=shaken_check class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": ["mind/EmotionCourse.java:1314"]}
+      ]
+    },
+    {
+      "id": "false_speech_claim_false",
+      "rule": "false_speech_claim",
+      "expect_hit": false,
+      "source": "shaken_check long after threat vanished; thanks after gift",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "emotion", "msg": "course begun kind=terror strength=0.4 length=900 about=p1 at=null", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 110, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "threat", "msg": "struck stance=FLEE attacker=p1 loss=1.0 exit=true", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 4, "t": 500, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=shaken_check class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": ["mind/EmotionCourse.java:1314"]},
+        {"v": 1, "run": "fx", "seq": 5, "t": 520, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "meal", "msg": "received item=minecraft:apple count=1 holder=mouth", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 6, "t": 530, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=request_thanks class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "false_speech_claim_count_true",
+      "rule": "false_speech_claim",
+      "expect_hit": true,
+      "source": "claims count_children_3 with only 1 child",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "p1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "c1", "k": "ev", "src": "server", "cat": "family", "msg": "born brood=b1 index=0 kind=LIVE mother=p1 father=null", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 200, "dim": "minecraft:overworld", "win": "fx", "u": "p1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=count_children_3 class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": ["life/SpeciesLife.java:198"]}
+      ]
+    },
+    {
+      "id": "false_speech_claim_thanks_true",
+      "rule": "false_speech_claim",
+      "expect_hit": true,
+      "source": "thanks without any prior gift/care/help",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 300, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=request_thanks class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "wrong_occasion_line_true",
+      "rule": "wrong_occasion_line",
+      "expect_hit": true,
+      "source": "play1226/b.log carrion_guard t=23428 (BD37)",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "cannibal", "msg": "started mode=CARRION body=x prey=null nutrition=2.0", "pos": [0, 64, 0], "at": ["social/Cannibalism.java:932"]},
+        {"v": 1, "run": "fx", "seq": 3, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=stench class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "wrong_occasion_line_false",
+      "rule": "wrong_occasion_line",
+      "expect_hit": false,
+      "source": "ordinary non-carrion stench; contest loser downcast",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=stench class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 120, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "social", "msg": "contest beat=sumo_push_out prize=bed role=loser face=sad_droop line=contest_yield_complain accepted=true", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "sleep_danger_anomaly_true",
+      "rule": "sleep_danger_anomaly",
+      "expect_hit": true,
+      "source": "play1226/b.log nest_overflow t=21423/21440/21866 (FM34)",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "sleep", "msg": "begin source=life energy=99.0 reason=rest_time", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 200, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "sleep", "msg": "woken by danger reason=damage sleepiness=0.0 -> 0.0", "pos": [0, 64, 0], "at": ["life/YukkuriLife.java:444"]},
+        {"v": 1, "run": "fx", "seq": 4, "t": 201, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "fs", "src": "server", "from": "state", "id": "struck.wound", "face": "impact_teary"},
+        {"v": 1, "run": "fx", "seq": 5, "t": 217, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "fs", "src": "server", "from": "reaction", "id": "puff", "face": "angry"},
+        {"v": 1, "run": "fx", "seq": 6, "t": 400, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "sleep", "msg": "begin source=life energy=98.0 reason=rest_time", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "sleep_danger_anomaly_false",
+      "rule": "sleep_danger_anomaly",
+      "expect_hit": false,
+      "source": "woken by damage, shows dazed face first, waits long before sleeping again",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "sleep", "msg": "begin source=life energy=90.0 reason=rest_time", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 200, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "sleep", "msg": "woken by danger reason=damage sleepiness=0.0 -> 0.0", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 4, "t": 205, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "fs", "src": "server", "from": "reaction", "id": "wake_daze", "face": "blank_confused"},
+        {"v": 1, "run": "fx", "seq": 5, "t": 230, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "fs", "src": "server", "from": "reaction", "id": "hurt_defy", "face": "angry"},
+        {"v": 1, "run": "fx", "seq": 6, "t": 1200, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "sleep", "msg": "begin source=life energy=40.0 reason=energy", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "bad_context_bout_or_leisure_true",
+      "rule": "bad_context_bout_or_leisure",
+      "expect_hit": true,
+      "source": "play1226/b.log birth_land_caught t=8441 (couples sumo)",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "m1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "f1", "k": "pr", "src": "server", "species": "marisa", "form": "marisa", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 3, "t": 110, "dim": "minecraft:overworld", "win": "fx", "u": "m1", "k": "ev", "src": "server", "cat": "family", "msg": "partnership formed partner=f1 allowWidow=true", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 4, "t": 200, "dim": "minecraft:overworld", "win": "fx", "u": "m1", "k": "ev", "src": "server", "cat": "social", "msg": "bout reserved kind=SUMO peer=f1", "pos": [0, 64, 0], "at": ["social/GroupInteractionGoal.java:197"]}
+      ]
+    },
+    {
+      "id": "bad_context_bout_or_leisure_false",
+      "rule": "bad_context_bout_or_leisure",
+      "expect_hit": false,
+      "source": "unpartnered calm peers playing sumo",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a2", "k": "pr", "src": "server", "species": "marisa", "form": "marisa", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 3, "t": 200, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "social", "msg": "bout reserved kind=SUMO peer=a2", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "unreacted_strong_event_true",
+      "rule": "unreacted_strong_event",
+      "expect_hit": true,
+      "source": "struck while awake with zero reaction for 60t",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "threat", "msg": "struck stance=FLEE attacker=p1 loss=2.0 exit=true", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 200, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "roam", "msg": "step", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "unreacted_strong_event_false",
+      "rule": "unreacted_strong_event",
+      "expect_hit": false,
+      "source": "struck followed by face and emotion response",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "threat", "msg": "struck stance=FLEE attacker=p1 loss=2.0 exit=true", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 101, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "fs", "src": "server", "from": "state", "id": "struck.wound", "face": "impact_teary"}
+      ]
+    },
+    {
+      "id": "disproportionate_feeling_true",
+      "rule": "disproportionate_feeling",
+      "expect_hit": true,
+      "source": "play1226/b.log nest_overflow t=20920 (mood_good right after fear.territory_yield)",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "baby", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pf", "src": "server", "sem": "fear.territory_yield", "row": "fear_tremble_afraid_short", "shown": true, "facts": {"line": "afraid"}, "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 122, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=mood_good class=BEAT by=own:afraid reason=turn", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "disproportionate_feeling_false",
+      "rule": "disproportionate_feeling",
+      "expect_hit": false,
+      "source": "mood_good long after calm rest, no preceding fear",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "baby", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "fs", "src": "server", "from": "presenter", "id": "idle", "face": "neutral"},
+        {"v": 1, "run": "fx", "seq": 3, "t": 500, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=mood_good class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "goal_oscillation_true",
+      "rule": "goal_oscillation",
+      "expect_hit": true,
+      "source": "two drives swap A-B-A-B within 200t without moving",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "life", "msg": "drive evaluated gameTime=100 from=life:rest to=territory:guard", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 2, "t": 120, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "life", "msg": "drive evaluated gameTime=120 from=territory:guard to=life:rest", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 140, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "life", "msg": "drive evaluated gameTime=140 from=life:rest to=territory:guard", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 4, "t": 160, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "life", "msg": "drive evaluated gameTime=160 from=territory:guard to=life:rest", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "goal_oscillation_false",
+      "rule": "goal_oscillation",
+      "expect_hit": false,
+      "source": "swaps spread across >200t with real progress",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "life", "msg": "drive evaluated gameTime=100 from=life:rest to=life:forage", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 2, "t": 220, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "life", "msg": "drive evaluated gameTime=220 from=life:forage to=life:rest", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 340, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "life", "msg": "drive evaluated gameTime=340 from=life:rest to=life:forage", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 4, "t": 460, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "life", "msg": "drive evaluated gameTime=460 from=life:forage to=life:rest", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "pushing_occupied_target_true",
+      "rule": "pushing_occupied_target",
+      "expect_hit": true,
+      "source": "play1226/b.log birth_land_caught t=6282 (FM32)",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "action", "msg": "start id=walk owner=bout_approach", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 2, "t": 105, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "action", "msg": "end id=walk outcome=BLOCKED reason=NO_PATH shortfall=0.2", "pos": [0, 64, 0], "at": ["motor/BodyDriver.java:393"]},
+        {"v": 1, "run": "fx", "seq": 3, "t": 125, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "action", "msg": "end id=walk outcome=BLOCKED reason=NO_PATH shortfall=0.2", "pos": [0, 64, 0], "at": ["motor/BodyDriver.java:393"]},
+        {"v": 1, "run": "fx", "seq": 4, "t": 150, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "action", "msg": "end id=walk outcome=BLOCKED reason=NO_PATH shortfall=0.18", "pos": [0, 64, 0], "at": ["motor/BodyDriver.java:393"]}
+      ]
+    },
+    {
+      "id": "pushing_occupied_target_false",
+      "rule": "pushing_occupied_target",
+      "expect_hit": false,
+      "source": "blocked twice only, or moved >0.6m between attempts",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "action", "msg": "start id=walk owner=bout_approach", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 2, "t": 105, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "action", "msg": "end id=walk outcome=BLOCKED reason=NO_PATH shortfall=0.2", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 125, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "action", "msg": "end id=walk outcome=BLOCKED reason=NO_PATH shortfall=0.2", "pos": [2, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 4, "t": 150, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "action", "msg": "end id=walk outcome=BLOCKED reason=NO_PATH shortfall=0.2", "pos": [4, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "clip_bounce_true",
+      "rule": "clip_bounce",
+      "expect_hit": true,
+      "source": "play1226/b.log birth_land_caught t=6096-6150 (postpartum/waddle bounce)",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "family", "msg": "birth presentation source=goal.family behavior=postpartum clip=postpartum", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 2, "t": 120, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "family", "msg": "birth presentation source=goal.family behavior=postpartum clip=waddle", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 140, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "family", "msg": "birth presentation source=goal.family behavior=postpartum clip=postpartum", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 4, "t": 160, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "family", "msg": "birth presentation source=goal.family behavior=postpartum clip=waddle", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "clip_bounce_false",
+      "rule": "clip_bounce",
+      "expect_hit": false,
+      "source": "normal walk/idle alternation",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ch", "src": "server", "key": "behavior.animation", "a": "idle", "b": "waddle"},
+        {"v": 1, "run": "fx", "seq": 2, "t": 120, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ch", "src": "server", "key": "behavior.animation", "a": "waddle", "b": "idle"},
+        {"v": 1, "run": "fx", "seq": 3, "t": 140, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ch", "src": "server", "key": "behavior.animation", "a": "idle", "b": "waddle"},
+        {"v": 1, "run": "fx", "seq": 4, "t": 160, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ch", "src": "server", "key": "behavior.animation", "a": "waddle", "b": "idle"}
+      ]
+    },
+    {
+      "id": "repeated_remark_true",
+      "rule": "repeated_remark",
+      "expect_hit": true,
+      "source": "play1226/b.log birth_land_caught t=6287-7578 (FM01 counting)",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=count_children_many class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 2, "t": 300, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=count_children_many class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 500, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=count_children_many class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "repeated_remark_false",
+      "rule": "repeated_remark",
+      "expect_hit": false,
+      "source": "calling a lost child every 20 seconds is normal",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=child_call_ask class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 2, "t": 500, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=child_call_ask class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 900, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=child_call_ask class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "frozen_face_true",
+      "rule": "frozen_face",
+      "expect_hit": true,
+      "source": "non-neutral face held >60s while awake",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "fs", "src": "server", "from": "row", "id": "sad_droop_teary_long", "face": "teary"},
+        {"v": 1, "run": "fx", "seq": 2, "t": 1500, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "roam", "msg": "step", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "frozen_face_false",
+      "rule": "frozen_face",
+      "expect_hit": false,
+      "source": "sleep face held >60s while sleeping is normal",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "sleep", "msg": "begin source=life energy=20 reason=energy", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 2, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "fs", "src": "server", "from": "state", "id": "sleep", "face": "sleep"},
+        {"v": 1, "run": "fx", "seq": 3, "t": 1500, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "roam", "msg": "tick", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "ungrounded_puff_word_true",
+      "rule": "ungrounded_puff_word",
+      "expect_hit": true,
+      "source": "verdicts #256 (saying puff without puffing)",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "action", "msg": "start id=waddle owner=life", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 2, "t": 110, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=puff class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "ungrounded_puff_word_false",
+      "rule": "ungrounded_puff_word",
+      "expect_hit": false,
+      "source": "puff speech paired with puff clip",
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "action", "msg": "start id=puff owner=struck", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 2, "t": 110, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=puff class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "floating_body_true",
+      "rule": "floating_body",
+      "expect_hit": true,
+      "dense": true,
+      "generator": "floating_true"
+    },
+    {
+      "id": "floating_body_false",
+      "rule": "floating_body",
+      "expect_hit": false,
+      "dense": true,
+      "generator": "floating_false"
+    },
+    {
+      "id": "supine_drift_true",
+      "rule": "supine_drift",
+      "expect_hit": true,
+      "dense": true,
+      "generator": "supine_true"
+    },
+    {
+      "id": "supine_drift_false",
+      "rule": "supine_drift",
+      "expect_hit": false,
+      "dense": true,
+      "generator": "supine_false"
+    },
+    {
+      "id": "young_left_in_flight_true",
+      "rule": "young_left_in_flight",
+      "expect_hit": true,
+      "generator": "young_left_true"
+    },
+    {
+      "id": "young_left_in_flight_false",
+      "rule": "young_left_in_flight",
+      "expect_hit": false,
+      "generator": "young_left_false"
+    },
+    {
+      "id": "newborn_far_from_parents_true",
+      "rule": "newborn_far_from_parents",
+      "expect_hit": true,
+      "generator": "newborn_far_true"
+    },
+    {
+      "id": "newborn_far_from_parents_false",
+      "rule": "newborn_far_from_parents",
+      "expect_hit": false,
+      "generator": "newborn_far_false"
+    },
+    {
+      "id": "no_return_to_hurt_kin_true",
+      "rule": "no_return_to_hurt_kin",
+      "expect_hit": true,
+      "generator": "no_return_true"
+    },
+    {
+      "id": "no_return_to_hurt_kin_false",
+      "rule": "no_return_to_hurt_kin",
+      "expect_hit": false,
+      "generator": "no_return_false"
+    },
+    {
+      "id": "silent_strong_scene_true",
+      "rule": "silent_strong_scene",
+      "expect_hit": true,
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "threat", "msg": "struck stance=FLEE attacker=p1 loss=1.0 exit=true", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 2, "t": 900, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "roam", "msg": "step", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "silent_strong_scene_false",
+      "rule": "silent_strong_scene",
+      "expect_hit": false,
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "threat", "msg": "struck stance=FLEE attacker=p1 loss=1.0 exit=true", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 2, "t": 120, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech queued event=afraid class=BEAT by=none reason=turn", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 900, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "roam", "msg": "step", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "excessive_speech_lost_true",
+      "rule": "excessive_speech_lost",
+      "expect_hit": true,
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech lost event=afraid class=BEAT by=none reason=gap (suppressed=2)", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "excessive_speech_lost_false",
+      "rule": "excessive_speech_lost",
+      "expect_hit": false,
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "arbiter", "msg": "speech lost event=afraid class=BEAT by=none reason=gap", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "strong_reaction_no_cause_true",
+      "rule": "strong_reaction_no_cause",
+      "expect_hit": true,
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 400, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "emotion", "msg": "course begun kind=terror strength=0.6 length=900 about=null at=null", "pos": [0, 64, 0], "at": []}
+      ]
+    },
+    {
+      "id": "strong_reaction_no_cause_false",
+      "rule": "strong_reaction_no_cause",
+      "expect_hit": false,
+      "records": [
+        {"v": 1, "run": "fx", "seq": 1, "t": 100, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "pr", "src": "server", "species": "reimu", "form": "reimu", "stage": "adult", "traits": {}},
+        {"v": 1, "run": "fx", "seq": 2, "t": 390, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "threat", "msg": "struck stance=FLEE attacker=p1 loss=2.0 exit=true", "pos": [0, 64, 0], "at": []},
+        {"v": 1, "run": "fx", "seq": 3, "t": 400, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "emotion", "msg": "course begun kind=terror strength=0.6 length=900 about=null at=null", "pos": [0, 64, 0], "at": []}
+      ]
+    }
+  ]
+}
