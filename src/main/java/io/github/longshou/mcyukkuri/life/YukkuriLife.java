@@ -634,16 +634,19 @@ public final class YukkuriLife {
     public float boardingDistance(BlockPos bed) {
         if (bed == null) return NestLayout.INACTIVE;
         if (goingToSleep()) return NestLayout.SETTLED;
+        var stand = boardingStand(bed);
+        return stand == null ? NestLayout.INACTIVE : (float)entity.distanceToSqr(stand.x, entity.getY(), stand.z);
+    }
+
+    /** The place in this bed its final walk goes to; null while it is on no such walk. */
+    public Vec3 boardingStand(BlockPos bed) {
         var ground = entity.getNavigation() instanceof YukkuriGroundNavigation nav ? nav : null;
         boolean homeStep = task == Task.HOME && bed.equals(targetBlock) && ground != null && ground.walking();
         var walk = approach.walkingStand(entity);
-        if (!homeStep && walk == null) return NestLayout.INACTIVE;
+        if (!homeStep && walk == null) return null;
         var stand = FamilyNest.restPosition(entity, bed);
-        if (stand == null) return NestLayout.INACTIVE;
-        if (homeStep && Double.isFinite(ground.way(stand))
-                || walk != null && walk.distanceToSqr(stand) < SurfaceApproach.ARRIVAL * SurfaceApproach.ARRIVAL)
-            return (float)entity.distanceToSqr(stand.x, entity.getY(), stand.z);
-        return NestLayout.INACTIVE;
+        return stand != null && (homeStep && Double.isFinite(ground.way(stand))
+                || walk != null && walk.distanceToSqr(stand) < SurfaceApproach.ARRIVAL * SurfaceApproach.ARRIVAL) ? stand : null;
     }
 
     /** Its free spot in this bed of its own ({@link FamilyNest#restPosition}). */

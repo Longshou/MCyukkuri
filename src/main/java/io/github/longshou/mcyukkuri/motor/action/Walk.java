@@ -243,8 +243,9 @@ public final class Walk implements Action {
         }
         if (SurfaceApproach.lastResult(body, target) == SurfaceApproach.Result.BLOCKED)
             return Outcome.of(Reason.NO_PATH, left, String.format(Locale.ROOT, "left=%.2f route=blocked why=%s", left, SurfaceApproach.why(body, target)));
-        // While the navigation gets round a body in the way, that has its own end: the watchdog waits for it.
-        return new Running(metric, TravelMode.PASS, body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.passing());
+        // Getting round a body in the way, or letting a nest-mate by at the bed, has its own end: the watchdog waits for it.
+        return new Running(metric, TravelMode.PASS, body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.passing()
+                || body.motor().contact.awaitsTurn(body.level().getGameTime()));
     }
 
     private double measured(YukkuriEntity body) { return SurfaceApproach.left(body, goal, progress); }

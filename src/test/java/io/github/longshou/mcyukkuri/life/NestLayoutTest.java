@@ -170,7 +170,7 @@ class NestLayoutTest {
         final SeparationStep separation = new SeparationStep();
         NestLayout.Place feet;
         Integer bed = 1;
-        boolean walking, sleeping, pressed;
+        boolean walking, sleeping, pressed, waited;
 
         Walker(int id, NestLayout.Place stand, double x, double z, boolean walking) {
             this.id = id;
@@ -195,9 +195,12 @@ class NestLayoutTest {
             var turn = turn(peer);
             double dx = stand.x()-feet.x(), dz = stand.z()-feet.z();
             double length = Math.hypot(dx,dz), scale = length > .03 ? .03/length : 1;
-            var wanted = walking && turn != Turn.WAIT ? new Vec(dx*scale,0,dz*scale) : Vec.ZERO;
+            var wanted = walking ? new Vec(dx*scale,0,dz*scale) : Vec.ZERO;
             double x = feet.x()-peer.feet.x(), z = feet.z()-peer.feet.z();
             double width = (feet.width()+peer.feet.width())*.5;
+            waited = turn == Turn.WAIT && SeparationStep.entersWay(x,z,wanted.x(),wanted.z(),
+                    peer.stand.x()-peer.feet.x(),peer.stand.z()-peer.feet.z(),width);
+            if (waited) wanted = Vec.ZERO;
             boolean touching = !SeparationStep.clear(x,z,turn.clearance(width,pressed),wanted.x(),wanted.z());
             var step = separation.step(turn,x,z,width,pressed,Integer.compare(id,peer.id),1,wanted,
                     v -> Math.max(Math.abs(x+v.x()),Math.abs(z+v.z())) >= width
@@ -266,6 +269,20 @@ class NestLayoutTest {
         var a = new Walker(0,admit(.88),-.48,.26,true);
         var b = new Walker(1,admit(.88),a.stand.x(),a.stand.z(),true);
         replayEntry(a,b,true);
+    }
+
+    @Test void aBabyBehindAnotherWalksOverTheRimWithoutAStop() {
+        // FM-34: both on their way to the same free spot, the second just behind the first over the lip.
+        var baby = new NestLayout.Place(0,0,.16f,.1375,false);
+        var a = new Walker(0,baby.at(.3,-.2),.28,.8,true);
+        var b = new Walker(1,baby.at(.3,-.2),.27,1.05,true);
+        while (!a.sleeping) {
+            a.tick(b);
+            b.tick(a);
+            assertTrue(a.clearance(b)>=0);
+            assertTrue(!b.waited || a.sleeping, "stopped at "+b.feet);
+        }
+        assertTrue(b.feet.z()<.3, "left behind at "+b.feet);
     }
 
     @Test void idleResidentsSeparateOnTheShopRimAndStayApart() {

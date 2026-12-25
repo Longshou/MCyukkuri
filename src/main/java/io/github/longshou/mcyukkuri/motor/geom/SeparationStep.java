@@ -26,6 +26,17 @@ public final class SeparationStep {
         return clear(x, dx, clearance) || clear(z, dz, clearance);
     }
 
+    /** Whether a step leads into the way another still has before it, from its feet at the origin to its stand: at (x, z) the body leaves it
+     *  room to pass, one step on it does not. One that only follows it, or already stands in its way, goes on. */
+    public static boolean entersWay(double x, double z, double dx, double dz, double standX, double standZ, double width) {
+        return Double.isNaN(meets(x, z, standX, standZ, width)) && meets(x + dx, z + dz, standX, standZ, width) > 0;
+    }
+
+    /** How far along its way (0 to 1) the other one meets a body at (x, z); NaN when it passes clear. */
+    private static double meets(double x, double z, double standX, double standZ, double width) {
+        return new Detour.Box(0, x, z, width, width, 1, 0).enter(0, 0, standX, standZ, 0);
+    }
+
     /** Start at the real body face. Once pressed, finish opening a little daylight even at rest. */
     public Vec crowd(double x, double z, double width, boolean pressed, int order, double yield,
                             Vec wanted, Predicate<Vec> walkable) {

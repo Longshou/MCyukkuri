@@ -40,8 +40,12 @@ public final class BodyContact {
         this.body = body;
     }
 
+    private boolean standing() {
+        return body.onGround() && !body.isInLiquid() && body.hurtTime == 0;
+    }
+
     private boolean grounded() {
-        return body.onGround() && !body.isInLiquid() && body.hurtTime == 0 && body.usesCrowdSpacing();
+        return standing() && body.usesCrowdSpacing();
     }
 
     private boolean free() {
@@ -108,7 +112,8 @@ public final class BodyContact {
         if (!crowd) return motion;
         if (boarding) {
             for (int i = 0; i < scan.neighbours.size(); i++) {
-                if (scan.neighbours.get(i) instanceof YukkuriEntity peer && body.bedTurn(bed, distance, peer) == Turn.WAIT && !sharesStand(peer)) {
+                if (scan.neighbours.get(i) instanceof YukkuriEntity peer && body.bedTurn(bed, distance, peer) == Turn.WAIT && !sharesStand(peer)
+                        && entersWay(peer, peer.life().boardingStand(bed), motion)) {
                     motion = new Vec3(0, motion.y, 0);
                     turnTick = body.level().getGameTime();
                     break;
@@ -156,10 +161,15 @@ public final class BodyContact {
         return result;
     }
 
-    /** A body stands on an edge (a nest's rim, a step) only while its middle does: one that stopped with it over the open slides off at the
-     *  pace of a shove, to the side it hangs over. */
+    private boolean entersWay(YukkuriEntity peer, Vec3 stand, Vec3 step) {
+        return stand != null && SeparationStep.entersWay(body.getX() - peer.getX(), body.getZ() - peer.getZ(), step.x, step.z,
+                stand.x - peer.getX(), stand.z - peer.getZ(), (body.getBbWidth() + peer.getBbWidth()) * .5);
+    }
+
+    /** A body stands on an edge (a nest's rim, a step) only while its middle does, whatever it is about there: one that stopped with it over
+     *  the open slides off at the pace of a shove, to the side it hangs over. */
     Vec3 tip(Vec3 motion) {
-        if (motion.horizontalDistanceSqr() > 1.0E-6 || !grounded() || !free()) return motion;
+        if (motion.horizontalDistanceSqr() > 1.0E-6 || !standing() || !free()) return motion;
         var way = SurfaceApproach.tips(body);
         if (way == null) return motion;
         var slide = way.scale(SeparationStep.SHOVE);
@@ -171,7 +181,7 @@ public final class BodyContact {
     /** True while a shove's coast is still carrying the body: its travel is contact, not the body's own walk. */
     public boolean recoiling() { return lastRecoil != Long.MIN_VALUE; }
 
-    /** True while the body stands still at a bed to let a nest-mate nearer its own place go first. */
+    /** True while the body stands still at a bed because its next step leads into the way of a nest-mate nearer its own place. */
     public boolean awaitsTurn(long tick) { return turnTick >= tick - 2; }
 
     /** True when this tick's ground step was shifted by a neighbour instead of being the body's own motion. */

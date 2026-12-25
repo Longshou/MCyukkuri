@@ -163,6 +163,15 @@ class SeparationStepTest {
         assertEquals(new Vec(0, -.08, 0), SeparationStep.away(.9, 0, 1, wanted, step -> false));
     }
 
+    @Test void aStepEntersOnlyAWayItWouldCloseToOneStillToCome() {
+        // The other walks from the origin to (0, 2), both of width 1.
+        assertTrue(SeparationStep.entersWay(1.05, 1.5, -.1, 0, 0, 2, 1), "across its way, ahead of it");
+        assertFalse(SeparationStep.entersWay(1.05, 1.5, 0, .1, 0, 2, 1), "along its way, beside it");
+        assertFalse(SeparationStep.entersWay(0, -1.05, 0, .1, 0, 2, 1), "on its heels");
+        assertFalse(SeparationStep.entersWay(.95, 1.5, .1, 0, 0, 2, 1), "out of its way");
+        assertFalse(SeparationStep.entersWay(1.05, 3.5, -.1, 0, 0, 2, 1), "beyond its stand");
+    }
+
     @Test void aBodyUnderNewRemainsIsEasedOutAtTheShovePaceAndNeverMovesIn() {
         double width = (.75 + .75) / 2, x = .1, z = 0;
         int ticks = 0;
