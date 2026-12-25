@@ -37,6 +37,7 @@ public final class MouthOccupancy {
 
     private final YukkuriEntity owner;
     private final CarrierSlot<Load> held = new CarrierSlot<>();
+    private final MouthReach reach = new MouthReach();
     private BlockPos paperDropRefusedAt;
 
     public MouthOccupancy(YukkuriEntity owner) { this.owner = owner; }
@@ -53,6 +54,18 @@ public final class MouthOccupancy {
     public static int capacity(YukkuriEntity entity) {
         return MouthGates.capacity(entity.profile().houseBody(), BodyAbility.frail(entity), cheekExtra(entity));
     }
+
+    /** Holds the mouth down at {@code at} for this tick; true once it has come down there and stayed {@code stay} ticks more. A round
+     *  body's mouth is there as it arrives, a tall one bows ({@link MouthPlacement#bowTicks}). */
+    public boolean goDown(Vec3 at, int stay) {
+        return reach.at(at.x, at.y, at.z, owner.level().getGameTime(), stay + MouthPlacement.bowTicks(owner, at.y));
+    }
+
+    /** Whether the mouth is down at something it takes. */
+    public boolean isDown() { return reach.down(owner.level().getGameTime()); }
+
+    /** The world height of what the mouth is down at, or NaN. */
+    public double downAt() { return isDown() ? reach.y() : Double.NaN; }
 
     public Purpose purpose() { var load = load(); return load == null ? null : load.purpose(); }
     private Load load() { return held.contents().orElse(null); }

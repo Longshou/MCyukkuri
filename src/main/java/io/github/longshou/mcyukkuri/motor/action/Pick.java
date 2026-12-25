@@ -1,7 +1,9 @@
 package io.github.longshou.mcyukkuri.motor.action;
 
+import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
@@ -44,7 +46,7 @@ public final class Pick implements Action {
     private String taken = "";
     private final StowStep stow = new StowStep();
 
-    public Pick(ItemEntity item, Predicate<ItemStack> into) { this(loose(item), into, YukkuriAction.MOUTH_ITEM_PICK.id()); }
+    public Pick(ItemEntity item, Predicate<ItemStack> into) { this(ItemContact.lying(item), into, YukkuriAction.MOUTH_ITEM_PICK.id()); }
 
     public Pick(Source source, Predicate<ItemStack> into) { this(source, into, CLIP); }
 
@@ -53,17 +55,6 @@ public final class Pick implements Action {
         this.source = source;
         this.into = into;
         this.clip = clip;
-    }
-
-    private static Source loose(ItemEntity item) {
-        return new Source() {
-            @Override public ItemStack item() { return item.isAlive() ? item.getItem() : ItemStack.EMPTY; }
-            @Override public double gap(YukkuriEntity body) {
-                return ContactGeometry.inMouthReach(body, item) ? 0 : Math.max(1E-3, ContactGeometry.mouthGap(body, item) - ContactGeometry.GRAB_MARGIN);
-            }
-            @Override public void take() { item.getItem().shrink(1); if (item.getItem().isEmpty()) item.discard(); }
-            @Override public Vec3 at() { return item.position(); }
-        };
     }
 
     @Override public String id() { return ID; }
@@ -95,13 +86,16 @@ public final class Pick implements Action {
         }
         int bite = ClipMarkers.of(clip).ticks("bite", 10);
         long elapsed = body.level().getGameTime() - startTick;
-        if (elapsed < bite) return new Running(bite - elapsed, TravelMode.PASS);
         var still = check(body);
         if (!still.ok()) return Outcome.of(still.reason(), still.shortfall(), still.detail());
         var one = source.item().copyWithCount(1);
         boolean kept = !body.hatKit().isEmpty();
-        if (!into.test(one)) return Outcome.of(Reason.NO_ROOM, 0, "not_taken item=" + one.getItem());
-        source.take();
+        // A tall body goes down while its clip opens the lips: the bite falls when both are there.
+        switch (ItemContact.take(body, source, Math.max(0, bite - MouthPlacement.bowTicks(body, source.at().y)), into)) {
+            case WAITING -> { return new Running(Math.max(1, bite - elapsed), TravelMode.PASS); }
+            case GONE -> { return Outcome.of(Reason.NO_ROOM, 0, "not_taken item=" + one.getItem()); }
+            case TAKEN -> { }
+        }
         if (!kept && !body.hatKit().isEmpty()) {
             // Bitten into her kit: it is in her mouth now, and her free braid takes it from there.
             body.life().custody().placeKit(ContactGeometry.braided(body) ? Held.Place.MOUTH : Held.Place.GRIP, null, null, "bitten");
