@@ -26,10 +26,11 @@ public final class SeparationStep {
         return clear(x, dx, clearance) || clear(z, dz, clearance);
     }
 
-    /** Whether a step leads into the way another still has before it, from its feet at the origin to its stand: at (x, z) the body leaves it
-     *  room to pass, one step on it does not. One that only follows it, or already stands in its way, goes on. */
+    /** Whether a step leads into the way another still has before it, from its feet at the origin to its stand: one step on, the body at
+     *  (x, z) stands in that way or treads on its heels. One that already stands in the way goes on out of it, one at its heels away. */
     public static boolean entersWay(double x, double z, double dx, double dz, double standX, double standZ, double width) {
-        return Double.isNaN(meets(x, z, standX, standZ, width)) && meets(x + dx, z + dz, standX, standZ, width) > 0;
+        double now = meets(x, z, standX, standZ, width);
+        return (now == 0 ? x * dx + z * dz < 0 : Double.isNaN(now)) && !Double.isNaN(meets(x + dx, z + dz, standX, standZ, width));
     }
 
     /** How far along its way (0 to 1) the other one meets a body at (x, z); NaN when it passes clear. */

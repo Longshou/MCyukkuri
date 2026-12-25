@@ -163,7 +163,7 @@ public final class BodyContact {
 
     private boolean entersWay(YukkuriEntity peer, Vec3 stand, Vec3 step) {
         return stand != null && SeparationStep.entersWay(body.getX() - peer.getX(), body.getZ() - peer.getZ(), step.x, step.z,
-                stand.x - peer.getX(), stand.z - peer.getZ(), (body.getBbWidth() + peer.getBbWidth()) * .5);
+                stand.x - peer.getX(), stand.z - peer.getZ(), (body.getBbWidth() + peer.getBbWidth()) * .5 + SeparationStep.RELEASE_GAP);
     }
 
     /** A body stands on an edge (a nest's rim, a step) only while its middle does, whatever it is about there: one that stopped with it over

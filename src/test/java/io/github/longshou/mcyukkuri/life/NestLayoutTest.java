@@ -199,7 +199,7 @@ class NestLayoutTest {
             double x = feet.x()-peer.feet.x(), z = feet.z()-peer.feet.z();
             double width = (feet.width()+peer.feet.width())*.5;
             waited = turn == Turn.WAIT && SeparationStep.entersWay(x,z,wanted.x(),wanted.z(),
-                    peer.stand.x()-peer.feet.x(),peer.stand.z()-peer.feet.z(),width);
+                    peer.stand.x()-peer.feet.x(),peer.stand.z()-peer.feet.z(),width+SeparationStep.RELEASE_GAP);
             if (waited) wanted = Vec.ZERO;
             boolean touching = !SeparationStep.clear(x,z,turn.clearance(width,pressed),wanted.x(),wanted.z());
             var step = separation.step(turn,x,z,width,pressed,Integer.compare(id,peer.id),1,wanted,
@@ -283,6 +283,21 @@ class NestLayoutTest {
             assertTrue(!b.waited || a.sleeping, "stopped at "+b.feet);
         }
         assertTrue(b.feet.z()<.3, "left behind at "+b.feet);
+    }
+
+    @Test void twoAtOneFreeSpotDoNotPressOnEachOther() {
+        // FM-34 t=21572: the two swung to and fro beside the spot for forty ticks and neither lay down.
+        var baby = new NestLayout.Place(0,0,.16f,.1375,false);
+        for (boolean nearFirst : new boolean[]{true,false}) {
+            var near = new Walker(0,baby,.03,.05,true);
+            var far = new Walker(1,baby,-.12,.08,true);
+            int ticks = 0;
+            while (!near.sleeping) {
+                (nearFirst ? near : far).tick(nearFirst ? far : near);
+                (nearFirst ? far : near).tick(nearFirst ? near : far);
+                assertTrue(++ticks<20, "near "+near.feet+" far "+far.feet);
+            }
+        }
     }
 
     @Test void idleResidentsSeparateOnTheShopRimAndStayApart() {

@@ -167,7 +167,9 @@ class SeparationStepTest {
         // The other walks from the origin to (0, 2), both of width 1.
         assertTrue(SeparationStep.entersWay(1.05, 1.5, -.1, 0, 0, 2, 1), "across its way, ahead of it");
         assertFalse(SeparationStep.entersWay(1.05, 1.5, 0, .1, 0, 2, 1), "along its way, beside it");
-        assertFalse(SeparationStep.entersWay(0, -1.05, 0, .1, 0, 2, 1), "on its heels");
+        assertFalse(SeparationStep.entersWay(0, -1.2, 0, .1, 0, 2, 1), "behind it");
+        assertTrue(SeparationStep.entersWay(0, -1.05, 0, .1, 0, 2, 1), "on its heels");
+        assertFalse(SeparationStep.entersWay(.95, 0, .1, 0, 0, 2, 1), "away from it");
         assertFalse(SeparationStep.entersWay(.95, 1.5, .1, 0, 0, 2, 1), "out of its way");
         assertFalse(SeparationStep.entersWay(1.05, 3.5, -.1, 0, 0, 2, 1), "beyond its stand");
     }
