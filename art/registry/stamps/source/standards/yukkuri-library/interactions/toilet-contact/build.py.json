@@ -35,7 +35,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "4fd1311377a708ddab74296d40567c33fd0c9b1a",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "b702d6ac0af893fcd7fca1e1d44f3b726b7c52b7",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "9a1e0b529ad18350f5bdf12aaaff7e8e3cd0d402",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "13564dadb1176f53fd98e3451ec74ccb3db10079",
       "standards/yukkuri-library/interactions/toilet-contact/README.md": "145ab534c8d9078c6a870ef1e24b9c876a68ba7b",
       "standards/yukkuri-library/interactions/toilet-contact/check_reach.cjs": "d3f173a0f18e83497bbeed9fff65d6444eec8a2d",
@@ -86,7 +86,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "4fd1311377a708ddab74296d40567c33fd0c9b1a",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "b702d6ac0af893fcd7fca1e1d44f3b726b7c52b7",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "9a1e0b529ad18350f5bdf12aaaff7e8e3cd0d402",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "13564dadb1176f53fd98e3451ec74ccb3db10079",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "de3f3d8d692defd53e8b96d4829d540de6908d64"
     }
@@ -94,7 +94,7 @@
   "listed": {},
   "producers": {
     "alice-appearance": "f6c05ff60eec49cd",
-    "motion-corrections": "dd3ea11fe6414991",
+    "motion-corrections": "d4192cdc53654b8e",
     "placement-fit": "1cee223020aef49a",
     "predator-assets": "d82f1cfa93a1639c",
     "rare-forms": "142995d86561125a",

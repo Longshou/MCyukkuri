@@ -94,7 +94,7 @@
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "b702d6ac0af893fcd7fca1e1d44f3b726b7c52b7",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "9a1e0b529ad18350f5bdf12aaaff7e8e3cd0d402",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/README.md": "cd25b7d064ad385837151fe1d525a014757e6547",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/geometry.json": "cbca03fcf9613062618d7fda58c6146abce06a8c",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1bed2ba9dd69c833acf2ab9a0c84014a3239af8d",
@@ -118,7 +118,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json": "5fb8fbc8d36a8b4c0ff76dc064330a8cf79b48ce",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json": "e5bee6cddc51c557db2c7647911a9d122a6eea8e",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "b702d6ac0af893fcd7fca1e1d44f3b726b7c52b7",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "9a1e0b529ad18350f5bdf12aaaff7e8e3cd0d402",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/pregnancy.json": "4a4fc92bc86583a0765c226c22bae9ec8f2e4fab",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "1bed2ba9dd69c833acf2ab9a0c84014a3239af8d",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "c304f217a4867b5e0dceed0105434fb77f2d919a"
