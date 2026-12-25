@@ -217,9 +217,10 @@ class AerieScene(R.Source):
                 pts, nrm = out_p, out_n / lens
 
             if belly > 0.0:
-                layer = BELLY.FACE if pname.startswith('face_') else BELLY.SKIN if pname.endswith(('body_surface', 'rump_mark')) else BELLY.WORN
+                layer = BELLY.FACE if pname.startswith('face_') else BELLY.SKIN if pname.endswith('body_surface') else BELLY.MARK if pname.endswith('rump_mark') else BELLY.WORN
                 root = world[next(i for i, b in enumerate(bones) if b['name'] == 'root')]
-                pts = BELLY.swell_posed(pts, root, belly, layer=layer)
+                shape = BELLY.Shape(body=json.loads((YUK_DIR / 'yukkuri_presentation/body_geometry.json').read_text(encoding='utf-8'))['variants'][species])
+                pts = shape.swell_posed(pts, root, belly, layer=layer, rest=sub[:, :3])
 
             # Slight forward lift for face cards matching Skin.FACE_CARD_LIFT so eyes/mouth stay crisp
             if pname.startswith('face_'):

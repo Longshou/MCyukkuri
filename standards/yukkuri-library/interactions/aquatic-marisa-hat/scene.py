@@ -27,7 +27,7 @@ CACHE = Path(os.environ.get('MCY_LOCAL', ROOT/'.local'))/'cache/aquatic-marisa-h
 INPUTS = hashlib.sha256(b''.join((ASSETS/n).read_bytes() for n in (
     'yukkuri/marisa.json', 'yukkuri_presentation/motion_corrections.json', 'yukkuri_presentation/placement_fit.json',
     'yukkuri_presentation/living.json', 'yukkuri_presentation/braid_rescue.json'))+(LORE/'preview.py').read_bytes()
-    + Path(__file__).read_bytes()+Path(BELLY.__file__).read_bytes()+json.dumps(BELLY.NUMBERS).encode()).hexdigest()[:16]
+    + Path(__file__).read_bytes()+Path(BELLY.__file__).read_bytes()+BELLY.TABLE.read_bytes()).hexdigest()[:16]
 
 
 # ------------------------------------------------------------------ bodies
@@ -68,10 +68,19 @@ _BODY, _POSES = [], {}
 
 
 def pregnant(tris, kinds, root, belly, squeeze=0.):
-    """A mesh posed with this root bone matrix as YukkuriModel draws it at this belly: the skin rounds out, the rest rides the head."""
-    out = tris.copy()
-    out[:, :, :3] = BELLY.swell_posed(out[:, :, :3].reshape(-1, 3), root, belly, squeeze, np.repeat(np.where(kinds == 1, BELLY.SKIN, BELLY.WORN), 3)).reshape(-1, 3, 3)
-    return out
+    """A mesh posed with this root bone matrix as the game draws it at this belly, and its kinds: the skin, in small triangles, rounds
+    out; the rest rides the head."""
+    rest = tris[:, :, :3].copy(); own = body().v.reshape(-1, 3, 3); rest[:len(own)] = own
+    whole = np.concatenate((tris, rest), axis=2); skin = whole[kinds == 1]
+    for _ in range(2):
+        a, b, c = skin[:, 0], skin[:, 1], skin[:, 2]; ab, bc, ca = (a+b)/2, (b+c)/2, (c+a)/2
+        skin = np.concatenate([np.stack(t, axis=1) for t in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca))])
+    whole = np.concatenate((skin, whole[kinds != 1])); kinds = np.r_[np.ones(len(skin), int), kinds[kinds != 1]]
+    out, rest = whole[:, :, :-3].copy(), whole[:, :, -3:]
+    shape = BELLY.Shape(body=json.loads((ASSETS/'yukkuri_presentation/body_geometry.json').read_text(encoding='utf-8'))['variants']['marisa'])
+    out[:, :, :3] = shape.swell_posed(out[:, :, :3].reshape(-1, 3), root, belly, squeeze,
+                                      np.repeat(np.where(kinds == 1, BELLY.SKIN, BELLY.WORN), 3), rest.reshape(-1, 3)).reshape(-1, 3, 3)
+    return out, kinds
 
 
 def body():
@@ -124,7 +133,7 @@ class Shape:
             mesh = body().mesh(clip, t, face=face, hat=B.worn_mesh() if hat else None)
             _POSES[pose] = *mesh, body().last_matrices[body().bones['root']]
         tris, kinds, root = _POSES[pose]
-        sh = cls(pregnant(tris, kinds, root, belly, squeeze) if belly else tris, kinds, yaw, scale); sh.face = face
+        sh = cls(*(pregnant(tris, kinds, root, belly, squeeze) if belly else (tris, kinds)), yaw, scale); sh.face = face
         CACHE.mkdir(parents=True, exist_ok=True); np.savez_compressed(path, **{k: getattr(sh, k) for k in cls.FIELDS})
         return sh
 

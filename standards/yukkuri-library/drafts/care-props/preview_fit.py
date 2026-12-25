@@ -63,7 +63,7 @@ def boxes_for(nest, src=AFTER):
     return []                                   # wild leaf beds have no collision: bodies stand on the ground
 
 
-TERM = 1 + 2 * BELLY.REACH / 12.8, BELLY.grown(1) + BELLY.LIFT / 9.6     # full-term belly: box width and height factors (LiveBirthGeometry.bodyDimensions)
+TERM = 1 + 2 * BELLY.Shape().reach / 12.8, BELLY.Shape().height(1) / 9.6     # full-term belly: box width and height factors (LiveBirthGeometry.bodyDimensions)
 
 
 def rest(boxes, x, z, scale, term=False):

@@ -198,7 +198,7 @@ def triangles(boxes, worn, cavity, anchor):
 # ------------------------------------------------------------------ placements
 def body_half(body, belly=1.):
     """Half width of a full belly (LiveBirthGeometry.bodyDimensions), model units."""
-    return (body['bounds'][0][1]-body['bounds'][0][0])/2+BELLY.reach(belly)
+    return (body['bounds'][0][1]-body['bounds'][0][0])/2+BELLY.Shape(body=body).reaches(belly)
 
 
 def braid(model):
@@ -431,7 +431,7 @@ def main():
 def report(V, body):
     """The canonical live births into the hat on land: ticks and highest point of each newborn's arc."""
     D = V['delivery']; hat = DL.Hat(V, 'nest'); width = body['bounds'][0][1]-body['bounds'][0][0]
-    y_out = float(BELLY.swell([body['outlet']], 1)[0][1])
+    y_out = float(BELLY.Shape(body=body).swell([body['outlet']], 1)[0][1])
     start = [0., max(.24, y_out-body['height']*LIVE_BABY/2), -V['placements']['land']['exit_front']]
     r = DL.radius(D, width*LIVE_BABY)
     for role in ('helper', 'self'):

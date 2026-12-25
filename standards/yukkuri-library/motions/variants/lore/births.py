@@ -173,9 +173,9 @@ def emerge(mother, rot_m, belly, boat=False, ident='reimu'):
     out of her swollen front)."""
     geometry = json.loads((PRESENT/'body_geometry.json').read_text(encoding='utf-8'))['variants']['marisa' if boat else ident]
     width = geometry['bounds'][0][1]-geometry['bounds'][0][0]
-    o = BELLY.swell([geometry['outlet']], belly)[0]; y = max(.24, o[1]-geometry['height']*BABY/2)
+    shape = BELLY.Shape(body=geometry); o = shape.swell([geometry['outlet']], belly)[0]; y = max(.24, o[1]-geometry['height']*BABY/2)
     inside = [0, y, o[2]-.04-geometry['bounds'][2][0]*BABY]
-    front = -o[2]+width*BABY/2+.32 if boat else max(-o[2]+2.4, width/2+BELLY.reach(belly)+2.4)
+    front = -o[2]+width*BABY/2+.32 if boat else max(-o[2]+2.4, width/2+shape.reaches(belly)+2.4)
     return add(mother, ry(rot_m, release_pose(inside, boat, ident))), add(mother, ry(rot_m, release_pose([0, y, -front], boat, ident)))
 
 
@@ -207,7 +207,7 @@ def helper_for(hat, rot_hat):
 
 def owner_seat(boat, rot_b, k, belly):
     """HatBoatEntity: the owner at the stern on the ledge, her back (LiveBirthGeometry.back) at the opening's rear edge."""
-    back = BODY['bounds'][2][1]*BELLY.grown(belly)
+    back = BODY['bounds'][2][1]*BELLY.Shape(body=BODY).grown(belly)
     return add(boat, ry(rot_b, [0, VESSEL['bowl']['owner_y']*k, VESSEL['opening'][3]*k-back]))
 
 
@@ -480,9 +480,9 @@ def scene_sizes():
         a = dict(model=model, scale=scale, pos=key([0, x, 0, 0]), yaw=key([0, 0]), clips=[[0, 'idle', 0]])
         if face: a['faces'] = [[0, 99, face]]
         actors.append(a); x += w/2+(5.0 if scale < .3 else 2.0)
-    x += 4; mother = [x+(WIDTH/2+BELLY.REACH), 0, 0]
+    x += 4; mother = [x+(WIDTH/2+BELLY.Shape().reach), 0, 0]
     actors.append(dict(model='reimu', scale=1, pos=key([0, *mother]), yaw=key([0, 0]), belly=key([0, 1]), clips=[[0, 'brood', 0]]))
-    hat_at = [mother[0]+(WIDTH/2+BELLY.REACH)+4+VESSEL['brim'][1], 0, 0]; pose, hat = DL.Pose(hat_at, 90, 1.), DL.Hat(VESSEL, 'nest')
+    hat_at = [mother[0]+(WIDTH/2+BELLY.Shape().reach)+4+VESSEL['brim'][1], 0, 0]; pose, hat = DL.Pose(hat_at, 90, 1.), DL.Hat(VESSEL, 'nest')
     for i, place in enumerate(seats(pose, hat, [radius(BABY)]*5, 'catch')):
         actors.append(dict(model=['reimu', 'marisa'][i % 2], scale=BABY, pos=key([0, *place]), yaw=key([0, 0]), clips=[[0, 'hat_cradle', i*.4]]))
     shift = -(hat_at[0]+VESSEL['brim'][1])/2  # centred on the ground
@@ -628,7 +628,7 @@ function frameItems(scene,t){
     const posed=poseModel(M,clip,local,a.hat_scale||1),belly=a.belly?keyAt(a.belly,t)[0]:0,c=contraction(a,t),hat=a.hat?stepAt(a.hat,t,[0,1])[1]:1;
     let src=posed.v;
     if(belly>0){src=new Float32Array(posed.v);const back=invert(posed.root),layer=[2,2,0,1];
-      for(let i=0,vi=0;i<src.length;i+=8,vi++){const g=M.grp[vi],d=swell(posed.root,back,src[i],src[i+1],src[i+2],g===1?belly*posed.hatW:belly,c,layer[g]);src[i]=d[0];src[i+1]=d[1];src[i+2]=d[2];}
+      for(let i=0,vi=0;i<src.length;i+=8,vi++){const g=M.grp[vi],d=swell(D.belly[a.model],posed.root,back,src[i],src[i+1],src[i+2],M.rest[i],M.rest[i+1],M.rest[i+2],g===1?belly*posed.hatW:belly,c,layer[g]);src[i]=d[0];src[i+1]=d[1];src[i+2]=d[2];}
       fitPanels(src,M.grp);}
     const T=actorT(a,t);
     const v=place(src,new Float32Array(src.length),T,hat?null:(vi=>M.grp[vi]===1));
@@ -691,7 +691,8 @@ def main():
     ap.add_argument('--corrections', default=str(PRESENT/'motion_corrections.json')); a = ap.parse_args()
     corrections = json.loads(Path(a.corrections).read_text(encoding='utf-8'))
     family = json.loads((PRESENT/'family.json').read_text(encoding='utf-8'))
-    data = dict(models={ident: pack(ident, corrections) for ident in ('reimu', 'marisa')}, hat=hat_prop(), metrics=dict(VESSEL, birth=dict(preparation=PREP,strain=STRAIN,strain_later=STRAIN_LATER,emergence=EMERGE,rest=REST,interval=INTERVAL,interval_later=INTERVAL_LATER,recovery=RECOVERY)),
+    bodies = json.loads((PRESENT/'body_geometry.json').read_text(encoding='utf-8'))['variants']
+    data = dict(models={ident: pack(ident, corrections) for ident in ('reimu', 'marisa')}, belly={ident: BELLY.Shape(body=bodies[ident]).page() for ident in ('reimu', 'marisa')}, hat=hat_prop(), metrics=dict(VESSEL, birth=dict(preparation=PREP,strain=STRAIN,strain_later=STRAIN_LATER,emergence=EMERGE,rest=REST,interval=INTERVAL,interval_later=INTERVAL_LATER,recovery=RECOVERY)),
                 family=dict(stem=family['stem'], growth=family['growth'], lengthScale=family['lengthScale'], radiusScale=family['radiusScale'],
                             pedicelReach=family['pedicelReach'], pedicelSide=family['pedicelSide'], variants={k: family['variants'][k] for k in ('reimu', 'marisa')}),
                 scenes=[])

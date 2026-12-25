@@ -157,7 +157,47 @@ class Shape:
         return out
 
 
+    def grown(self, belly):
+        """How much the head and what it wears have grown."""
+        return 1+(self.grow-1)*np.clip(belly, 0, 1)
+
+    def reaches(self, belly):
+        """How far the belly reaches past half the ordinary width at its farthest, in front."""
+        return self.reach*np.clip(belly, 0, 1)
+
+    def height(self, belly):
+        """How high the head is."""
+        top = self.size[1]*STANDARD['height']
+        return top+(self.head@[0, top, 0, 1]-[0, top, 0, 0])[1]*np.clip(belly, 0, 1)
+
+    def page(self):
+        """The numbers of this form for `swell` in a page (JS)."""
+        move = self.full-self.rest; rnd = lambda values: np.round(values, 4).tolist()
+        return dict(rest=rnd(self.rest), move=rnd(move), inner=rnd(move[:, 1:-1].mean(axis=1)), share=rnd(self.share), head=rnd(self.head[:3].ravel()), press=rnd(PRESS*self.lift))
+
+
 PRESS, ROUND, MARK_OFF, MARK_GROW = .12, .035, .03, .1            # pose/Belly.java has the same
+
+# swell_posed for one point in a page: S is Shape.page(), root and its inverse are 3 x 4 rows.
+JS = f'''const clamp01=v=>Math.min(1,Math.max(0,v));
+function invert(m){{const [a,b,c,x,d,e,f,y,g,h,i,z]=m,A=e*i-f*h,B=f*g-d*i,C=d*h-e*g,D=a*A+b*B+c*C,
+  r=[A,c*h-b*i,b*f-c*e,B,a*i-c*g,c*d-a*f,C,b*g-a*h,a*e-b*d].map(v=>v/D);
+  return [r[0],r[1],r[2],-(r[0]*x+r[1]*y+r[2]*z),r[3],r[4],r[5],-(r[3]*x+r[4]*y+r[5]*z),r[6],r[7],r[8],-(r[6]*x+r[7]*y+r[8]*z)];}}
+function apply(m,x,y,z){{return [m[0]*x+m[1]*y+m[2]*z+m[3],m[4]*x+m[5]*y+m[6]*z+m[7],m[8]*x+m[9]*y+m[10]*z+m[11]];}}
+function bellyWay(S,x,y,z){{const H=S.rest;if(y>=H[{HEAD}][0][1]){{const p=apply(S.head,x,y,z);return [p[0]-x,p[1]-y,p[2]-z,1];}}
+  let r=0;while(r<{HEAD-1}&&y>=H[r+1][0][1])r++;const low=H[r][0][1],s=clamp01((y-low)/(H[r+1][0][1]-low)),wide=Math.abs(x),between=(a,b,q)=>a.map((v,k)=>v+(b[k]-v)*q),at=(T,c)=>between(T[r][c],T[r+1][c],s);
+  for(let c=1,a=at(H,0);;c++){{const b=at(H,c);if(wide*b[2]-z*b[0]<0&&c<H[r].length-1){{a=b;continue;}}
+    const ex=b[0]-a[0],ez=b[2]-a[2],cross=wide*ez-z*ex,far=Math.abs(cross)>1e-9?(a[0]*ez-a[2]*ex)/cross:Infinity;
+    const q=isFinite(far)?clamp01(Math.abs(ex)>Math.abs(ez)?(wide*far-a[0])/ex:(z*far-a[2])/ez):0,depth=far>0?Math.min(1,1/far):1;
+    const m=between(at(S.move,c-1),at(S.move,c),q),i=between(S.inner[r],S.inner[r+1],s);
+    return [(x<0?-1:1)*m[0]*depth,i[1]+(m[1]-i[1])*depth,i[2]+(m[2]-i[2])*depth,S.share[r]+(S.share[r+1]-S.share[r])*s];}}}}
+function swell(S,root,back,px,py,pz,rx,ry,rz,b,c,layer){{if(b<=0)return [px,py,pz];
+  const [x,y,z]=apply(back,px,py,pz),t=Math.min(1,b),press=S.press*t*c,worn=apply(S.head,x,y,z);let o;
+  if(layer==={SKIN}){{const w=bellyWay(S,rx,ry,rz),d=[x-rx,y-ry,z-rz],h=S.head,a=t*w[3],round=1+{ROUND}*c*t*(1-w[3]);
+    o=[(x+t*w[0]+a*(h[0]-1)*d[0])*round,y+t*w[1]+a*((h[5]-1)*d[1]+h[6]*d[2])-press*w[3],(z+t*w[2]+a*(h[9]*d[1]+(h[10]-1)*d[2]))*round];}}
+  else if(layer==={MARK}){{const w=bellyWay(S,0,ry,rz);o=[x*(1+{MARK_GROW}*t),y+t*w[1]-press*w[3],z+t*(w[2]+{MARK_OFF})];}}
+  else o=[x+t*(worn[0]-x),y+t*(worn[1]-y)-press,z+t*(worn[2]-z)];
+  const p=apply(root,...o);p[1]=Math.max(p[1],Math.min(py,0));return p;}}'''
 
 
 def main():
