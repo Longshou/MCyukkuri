@@ -2572,8 +2572,8 @@ public final class FamilyLife {
                 if(shelter!=null&&shelter.prepareLargeBed(entity)){SurfaceApproach.halt(entity);entity.showReaction("pursed","",FaceRules.Tier.SHORT);return;}
                 if(home==null){stop();return;}
                 var resting=FamilyNest.restPosition(entity,home);
-                if(resting!=null&&entity.distanceToSqr(resting)>.04) { SurfaceApproach.walk(entity,resting,.9); }
-                else {
+                // All the way to her place, like anyone who lies down: whoever stands at its place in the bed counts as lying there (BedSpot).
+                if(resting==null||SurfaceApproach.walk(entity,resting,.9)) {
                     entity.getNavigation().stop();
                     var care=FamilyNest.care(entity);
                     var out=care!=null?care.centre().add(NestDoorway.shape(care).offset(0,2)):shelter!=null?Vec3.atCenterOf(shelter.entrance()):null;
