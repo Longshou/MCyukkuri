@@ -147,13 +147,16 @@ public final class BodyContact {
     }
 
     /** A body stands on an edge (a nest's rim, a step) only while its middle does, whatever it is about there: one that stopped with it over
-     *  the open slides off at the pace of a shove, to the side it hangs over. */
+     *  the open slides off at the pace of a shove, to the side it hangs over, unless another body is there, level with it or below the edge. */
     Vec3 tip(Vec3 motion) {
         if (motion.horizontalDistanceSqr() > 1.0E-6 || !standing() || !free()) return motion;
         var way = SurfaceApproach.tips(body);
         if (way == null) return motion;
         var slide = way.scale(SeparationStep.SHOVE);
         if (!Motor.nestStep(body, slide).equals(slide)) return motion;
+        double drop = body.maxUpStep();
+        collect(SeparationStep.SHOVE, drop);
+        if (!clearOfNeighbours(body.getBoundingBox().expandTowards(0, -drop, 0), slide.x, 0, slide.z)) return motion;
         pressedTick = body.level().getGameTime();
         return motion.add(slide);
     }
@@ -225,8 +228,11 @@ public final class BodyContact {
 
     private boolean clearStep(double dx, double dy, double dz) {
         var here = body.getBoundingBox();
+        return !body.level().getBlockCollisions(body, here.move(dx, dy, dz)).iterator().hasNext() && clearOfNeighbours(here, dx, dy, dz);
+    }
+
+    private boolean clearOfNeighbours(AABB here, double dx, double dy, double dz) {
         var next = here.move(dx, dy, dz);
-        if (body.level().getBlockCollisions(body, next).iterator().hasNext()) return false;
         for (int i = 0; i < scan.neighbours.size(); i++) {
             var neighbour = scan.neighbours.get(i);
             var box = neighbour.getBoundingBox();
