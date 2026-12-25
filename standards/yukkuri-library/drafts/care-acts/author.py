@@ -20,7 +20,7 @@ ROOT = HERE.parents[3]
 OUT = ROOT/'.local/drafts/care-acts'
 sys.path.insert(0, str(ROOT/'scripts'))
 sys.path.insert(1, str(HERE.parents[1]/'motions/variants/lore'))
-import placement_fit, aquatic_tools
+import placement_fit, aquatic_tools, check_presentation
 LORE = runpy.run_path(str(HERE.parents[1]/'motions/variants/lore/author.py'))
 CONTACT = runpy.run_path(str(HERE.parents[1]/'motions/variants/contact-safe/author.py'))
 RECIPE = json.loads((HERE.parents[1]/'motions/variants/lore/recipe.json').read_text(encoding='utf-8'))
@@ -220,6 +220,9 @@ def take(name):
     if 'braid' in row: row.update(braid_keys=braid_rows(parent, row, row.pop('braid')), braid_frame='body')
     rows = [(act['model'], name+'_parent', lore_row(row)),
             (act.get('kid', 'reimu'), name+'_child', lore_row(act['child'], tilt_max=70, tilt_why=CHILD_TILT))]
+    for _, clip, own in rows:
+        bad = check_presentation.findings(check_presentation.Timeline('clip', clip, own['duration'], False, [list(s) for s in own['faces']]))
+        if bad: raise ValueError(f'{clip}: faces {bad}')
     out = [(ident, clip, row, kept_clip(ident, clip, row)) for ident, clip, row in rows]
     if 'braid' in act['parent']: braid_touch(name, parent, kid, act, turned, out[0][3])
     return out

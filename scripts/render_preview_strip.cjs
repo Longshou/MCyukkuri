@@ -159,7 +159,7 @@ const posed=(clock,frame)=>{
   });
   if(a.pose&&a.hat)placed(a.hat.model,a.hat.slots,a.pose.hatRows);
   if(a.pose&&a.held)placed(a.held.model,a.held.slots,a.pose.heldRows);
-  // Props of a staged scene carried by this body: at a rest point of its root (which moves with the pose), each frame its own size (0: not there).
+  // Props of a staged scene carried by this body: at a rest point of its root (which moves with the pose), each frame its own size (0: not there; upright: in the world, else of the body).
   if(a.pose)for(const c of a.carried||[]){
    const size=c.sizes[frame];if(!size.some(v=>v))continue;
    c.model??=read(c.path);

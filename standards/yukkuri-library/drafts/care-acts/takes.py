@@ -143,7 +143,7 @@ rear('rear_tuft', 'marisa', S, .75, parent, rocked(S, .75, (-4, -28, 4), (.93, 1
      root_weight=1.2, braid=[[0, "rest", "stop"], [.6, "rest", "stop"], [1.3, tuft(1.2, 1.2, -6.5), "turn", "swap_lead"],
                              *brush(S, .75, tuft(.8, .5, -6.8), tuft(.2, 1.9, -7.1), tuft(1.5, 1.4, -6.8)), [E+.1, tuft(1.6, 1.6, -6.4)], [E+.8, "rest", "stop", "turn", "swap_lead"], [E+3.6, "rest", "stop"]])
 
-act('relief', 'reimu', 1.6, {}, merge(shaken('yaw_keys', .1, .7, .3, 16), dict(height_keys=[[.1, .97], [.8, 1.05], [1.2, .98]]), dict(hops=[[.75, .85, 1.1, 1.25, .5]])),
+act('relief', 'reimu', 1.6, {}, merge(shaken('yaw_keys', .1, .7, .3, 16), dict(height_keys=[[.1, .97], [.8, 1.05], [1.2, .98]]), dict(hops=[[.75, .85, 1.1, 1.25, .5]], reach_keys=[[.75, 0], [1.15, .75], [1.6, .75]])),   # one hop off what it left, so that it shows
     [], [[0, 60, 'closed_smile']], [[0, 60, 'satisfied']])
 
 
@@ -182,7 +182,7 @@ side = [1 if i % 2 else -1 for i in range(6)]
 wipe = dict(near=[], yaw_keys=[[.5, 0], [1.15, TURN], [E, TURN], [E+.8, 0]], pitch_keys=[[1.2, -6], [E, -5]], height_keys=[[1.2, .98], [E, .98]], roll_keys=[[1.2, -4]]+[[t+.25, -4+2*q] for t, q in zip(S, side)]+[[E, -4], [E+.7, 0]])
 rolled = dict(roll_keys=[[1.35, 0]]+[[t+.32, 13*q] for t, q in zip(S, side)]+[[E-.3, 0]], yaw_keys=[[1.35, 0]]+[[t+.32, 24*q] for t, q in zip(S, side)]+[[E-.3, 0]],
               sway_keys=[[1.35, 0]]+[[t+.32, .1*q] for t, q in zip(S, side)]+[[E-.3, 0]], height_keys=[[1.4, .94], [E-.3, .95], [E-.15, .84], [E+.05, 1.02]], pitch_keys=[[E-.3, 2], [E-.15, 12], [E+.1, -4]])
-face('face_tuft', 'marisa', 1.4, E, wipe, rolled, [[.8, E, 'fond_look']], [], step=[[.5, 0], [1.15, -.12], [E, -.12], [E+.8, 0]], root_weight=1.2,
+face('face_tuft', 'marisa', 1.4, E, wipe, rolled, [[.8, E, 'fond_look']], [], step=[[.5, 0], [1.15, -.3], [E, -.3], [E+.8, 0]], root_weight=1.2,
      braid=[[0, "rest", "stop"], [.6, "rest", "stop"], [1.3, tuft(1.4, 1.0, -6.5), "turn", "swap_lead"], *[[t+.25, tuft(1.5 if q < 0 else -.25, .9, -6.85)] for t, q in zip(S, side)],
             [E-.3, tuft(1.0, 1.6, -6.9)], [E-.15, tuft(.4, 1.0, -7.0)], [E+.1, tuft(1.6, 1.6, -6.4)], [E+.8, "rest", "stop", "turn", "swap_lead"], [E+2, "rest", "stop"]])
 
@@ -236,8 +236,8 @@ patted = merge(*[dict(height_keys=[[t+.05, 1.02], [t+.17, .84], [t+.32, 1.03]], 
 act('feed_pat', 'marisa', F+1.2, merge({k: [q for q in A['parent'][k] if q[0] <= E+.5] for k in ('pitch_keys', 'height_keys')}, pat),
     merge({k: [q for q in A['child'][k] if q[0] <= E+1.2] for k in CHANNELS}, patted), [q for q in A['near'] if q[0] < E+.5],
     [[0, .7, 'closed_smile'], [.7, E, 'pursed'], [E, E+.9, 'licking'], [E+.9, 60+F, 'fond_look']],
-    [[0, .9, 'sparkle'], [.9, E, 'mouth_full'], [E, F, 'chewing'], [F, 60+F, 'satisfied']], face_to_face=True, press=A['press'], step=[[E+.3, 0], [E+1.05, -.3], [F, -.3], [F+.8, 0]], root_weight=1.2,
-    braid=[[0, "rest", "stop"], [E+.5, "rest", "stop"], [E+1.2, tuft(.3, 3.1, -8.0), "turn", "swap_lead"], *[k for t in S for k in ([t, tuft(.2, 3.2, -8.3)], [t+.15, tuft(0, 1.3, -8.4)])],
+    [[0, .9, 'sparkle'], [.9, E, 'mouth_full'], [E, F, 'chewing'], [F, 60+F, 'satisfied']], face_to_face=True, press=A['press'], step=[[E+.3, 0], [E+1.05, -.36], [F, -.36], [F+.8, 0]], root_weight=1.2,
+    braid=[[0, "rest", "stop"], [E+.5, "rest", "stop"], [E+1.2, tuft(.3, 2.7, -8.1), "turn", "swap_lead"], *[k for t in S for k in ([t, tuft(.2, 2.7, -8.3)], [t+.15, tuft(0, 1.3, -8.4)])],
            [F, tuft(.8, 2.4, -7.6)], [F+.8, "rest", "stop", "turn", "swap_lead"], [F+1.2, "rest", "stop"]])
 ACTS['feed_pat']['mash'] = A['mash']
 
@@ -256,17 +256,17 @@ def sections(out):
             for x, y in ((-p, a), (-q, b), (q, b), (-p, a), (q, b), (p, a))[::k]: card += [x/2, -y, 0, .5, .5, 0, 0, z]
     path = out/'tongue.json'
     path.write_text(json.dumps(dict(vertices=card, parts=[dict(start=0, count=len(card)//8, texture='mcyukkuri:textures/entity/care_tongue.png')])), encoding='utf-8')
-    def views(center, near, side=62): return [dict(label='玩家站在三格外看', angle=[50, 25], center=center, radius=10.5), dict(label='近看', angle=[side, 14], center=near, radius=6)]
+    def views(center, near): return [dict(label='玩家站在三格外看', angle=[50, 25], center=center, radius=10.5), dict(label='近看', angle=[62, 14], center=near, radius=6)]
     def carried(keys, point=(0, 1.75, -4.95)): return dict(mesh=str(path), point=list(point), sizes=keys)
     def kid(steps, turned=False, **more): return dict(model='reimu', scale=KID, offset=[0, 0, -DIST], yaw=180 if turned else 0, steps=steps, **more)
     def stool(t0, z=-DIST+1.35):   # pushed out from tick 12 to 34 of the straining clip, then lying where it fell
-        grown = [.065/KID]*3
+        grown = [.065]*3      # WastePresentation.scale of a newborn two thirds full; an upright carried prop has its size in the world
         return (dict(mesh='yukkuri_waste', point=OUTLET, upright=True, sizes=[[t0+.6, [v*.35 for v in grown]], [t0+1.7, grown]]),
                 dict(mesh='yukkuri_waste', at=[0, 0, z], size=.065*.98, **{'from': t0+1.7}))
     def rear_take(name, label, question):
         a = ACTS[name]; t = a['child']['duration']; coming, lying = stool(t)
         return dict(label=label, question=question, seconds=a['parent']['duration'], props=[lying], actors=[
-            dict(model=a['model'], steps=[[name+'_parent', 99]], carried=[carried(a['tongue'])]),
+            dict(model=a['model'], steps=[[name+'_parent', 99]], carried=[carried(a['tongue'])] if a['tongue'] else []),
             kid([[name+'_child', t], ['ground_toilet', 2.0], ['relief_child', 9]], carried=[coming])])
     coming, lying = stool(2.5)
     old_rear = dict(label='原来', seconds=6, props=[lying], actors=[
@@ -288,19 +288,19 @@ def sections(out):
     choose = '最左边是现在游戏里的样子。可以选一种，也可以选几种轮着用。'
     return [
         dict(id='rear', title='一、舔屁股帮孩子排便', views=views(far, near), text=[
-            '亲油先看见孩子憋得左右晃，凑到它屁股后面舔；舔完退开半步陪它使劲，看见拉出来了点点头，孩子松一口气蹦一下。', choose],
+            '亲油先看见孩子憋得左右晃，凑到它屁股后面舔；舔完退开半步陪它使劲，看见拉出来了点点头，孩子松一口气往前蹦一步，露出身后拉的那一小粒。', choose],
             takes=[old_rear, *pick((
                 ('rear_long', '1A 长舔', '1A 长舔：舌头从下往上慢慢舔四下，孩子每次都被舔得翘起来。要这种吗？'),
                 ('rear_quick', '1B 快舔', '1B 快舔：三阵小快舔，中间歪头从左右两边看看好了没有。要这种吗？'),
                 ('rear_up', '1C 托起来舔', '1C 托起来舔：用嘴把孩子的屁股托高，让它额头着地再舔。要这种吗？'),
                 ('rear_tuft', '1D 辫子扫', '1D 辫子扫：魔理沙侧过身，用辫梢往上扫孩子的屁股。要这种吗？')), rear_take)]),
-        dict(id='face', title='二、擦擦脸', views=views(far, near, 100), text=[
+        dict(id='face', title='二、擦擦脸', views=views(far, near), text=[
             '亲油低头凑近给孩子弄干净脸，再退开看看干净没有；孩子眯着眼被弄得东倒西歪，最后甩甩头、笑着蹦一下。', choose],
             takes=[old_face, *pick((
                 ('face_lick', '2A 舔脸', '2A 舔脸：舌头从下往上舔四下，孩子被舔得往后仰。要这种吗？'),
                 ('face_cheek', '2B 脸颊蹭', '2B 脸颊蹭：用自己的脸当毛巾左右来回擦，孩子跟着滚来滚去。要这种吗？'),
                 ('face_tuft', '2C 辫子擦', '2C 辫子擦：魔理沙侧过身，用辫梢左右擦，最后在脸上点一下。要这种吗？')), facing)]),
-        dict(id='feed', title='三、嘴对嘴喂食', views=views(far, near, 100), text=[
+        dict(id='feed', title='三、嘴对嘴喂食', views=views(far, near), text=[
             '亲油嘴边先露出嚼好的糊糊，孩子伸长身子要；嘴对嘴喂过去，糊糊一口口变少，亲油舔舔嘴看着它嚼，孩子吃完蹦一下。', choose],
             takes=[old_feed, *pick((
                 ('feed_press', '3A 贴着喂', '3A 贴着喂：嘴一直贴着孩子，分三口推过去。要这种吗？'),

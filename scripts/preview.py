@@ -12,6 +12,7 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
         [--no-inbox] [--by "MODEL · EFFORT"]   # one verdict control per section under its question; --verdict-item replaces
         # them with one per listed form; --append continues the numbering; supports world-motion suffixes
         # `clip~turn|hop|walk` (pose/cli/PreviewMotion.java); writes generator meta
+        # --scene FILE: staged takes side by side with their own draft clips, bodies and props (drafts/care-acts)
     faces <topic> --pair "label|clip|old_face|new_face[|time]" [--model reimu marisa] [--before-rev REV]
         [--decision Q] [--no-inbox] [--by "MODEL · EFFORT"]   # one verdict control per pair under its question; standard
         # before/after expression page with generator meta
