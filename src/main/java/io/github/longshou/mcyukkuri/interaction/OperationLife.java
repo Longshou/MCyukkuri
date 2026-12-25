@@ -10,6 +10,8 @@ import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
+import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.body.BodyHit;
 import io.github.longshou.mcyukkuri.body.BodyWound;
@@ -677,7 +679,9 @@ public final class OperationLife {
     /** The daze of a flick follows the hit face instead of competing with it; a body that flees or is going under has none. */
     private void daze(){
         dazeWait--;
-        if(!entity.isAlive()||entity.body().dying()||entity.isPanicking()){dazeWait=0;return;}
+        if(!entity.isAlive()||entity.body().dying()||entity.isPanicking()
+                ||entity.status().reactions().threat().stage()==ThreatReaction.Stage.RETREAT
+                ||entity.getNavigation() instanceof YukkuriGroundNavigation ground&&ground.retreating()&&!ground.isDone()){dazeWait=0;return;}
         if(entity.hasReaction()||entity.faceHeld())return;
         dazeWait=0;
         Performances.play(entity,"vacant.flick_stunned",Facts.of(""));

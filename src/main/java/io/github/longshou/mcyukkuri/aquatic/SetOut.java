@@ -73,6 +73,8 @@ final class SetOut implements Intent {
     private static final double NEAR = .10;
     /** Less than this (blocks) nearer is a turn or a nudge, not a young on its way. */
     private static final double NEARER = .1;
+    /** The longest (ticks) she holds her departure in all for her mouth to be free for the order to stay. */
+    private static final int ORDER_WAIT = 2 * SpeechTurn.MAX_WAIT;
 
     private final YukkuriEntity owner;
     private final long started;
@@ -90,6 +92,8 @@ final class SetOut implements Intent {
     private UUID called;
     /** The young she already called this setting out: one call is her try, answered or not, so no round is repeated. */
     private final Set<UUID> callTried = new HashSet<>();
+    /** When she stops waiting for her mouth and gives the order to stay as it is (game time; 0 before she first had to wait). */
+    private long orderBy;
     /** The far shore she is heading for, or null. */
     private Waters.Edge heading;
     /** The young she already called to lift this setting out: one that did not come, or was let go on the way, is led from then on. */
@@ -301,12 +305,16 @@ final class SetOut implements Intent {
         return tellToStay(headcount);
     }
 
-    /** One line to all the children who are to stay with the food; she goes on with her departure while it comes. A line that already
-     *  waits in her mouth (the relish after the meal) is said first: a second one would find no room, and the order would go with it. */
+    /** One line to all the children who are to stay with the food; she goes on with her departure while it comes. A line lost takes
+     *  the order with it, so she first lets the words before it out (the relish after the meal), {@link #ORDER_WAIT} at the most. */
     private List<Supplier<Step>> tellToStay(Headcount count) {
         var staying = count.perceivedNow().stream().filter(y -> !count.stayingHere(y.getUUID()) && stayForFerry(y, count)).toList();
         if (staying.isEmpty()) return null;
-        if (owner.hasDelayedLine()) return List.of(() -> new Step.Wait(() -> !owner.hasDelayedLine(), SpeechTurn.MAX_WAIT, Behaviors.BOAT_CALL));
+        long now = owner.level().getGameTime();
+        if (orderBy == 0) orderBy = now + ORDER_WAIT;
+        if (!orderCanBeSaid() && now < orderBy) // one tick past orderBy, so the wait ends as met and not as failed
+            return List.of(() -> new Step.Wait(() -> orderCanBeSaid() || owner.level().getGameTime() >= orderBy, (int) (orderBy - now) + 1,
+                    Behaviors.BOAT_CALL));
         for (var y : staying) count.tellStay(y.getUUID(), y.blockPosition());
         owner.speakResolved(ReactionSpeech.leftAshore(false, false, false), 2, spoken -> {
             for (var y : staying)
@@ -314,6 +322,11 @@ final class SetOut implements Intent {
                 else count.tellStay(y.getUUID(), null);
         });
         return null;
+    }
+
+    /** No line waits in her mouth, and one asked for now would have its turn before it is given up. */
+    private boolean orderCanBeSaid() {
+        return !owner.hasDelayedLine() && owner.nextSpeech(2) - owner.level().getGameTime() <= SpeechTurn.MAX_WAIT;
     }
 
     /** Her way aboard. A child hops after her once it sees her on the hull, so while one is to stay her own hop comes after the order. */
