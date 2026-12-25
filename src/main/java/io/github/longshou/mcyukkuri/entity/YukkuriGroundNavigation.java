@@ -878,6 +878,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (d == null) return false;
         if (walk.subtract(d.errand()).multiply(1, 0, 1).lengthSqr() > 4) return false;
         var blocker = level.getEntity(d.blocker());
+        // One it now comes to is where the walk goes, not what holds it up; the refusal stands for its other errands.
+        if (comeTogether((YukkuriEntity) mob, blocker)) return false;
         boolean present = blocker != null;
         double moved = present ? blocker.position().distanceTo(d.at()) : Double.POSITIVE_INFINITY;
         if (YieldRule.refusalLifted(present, present && blocker.isAlive(), moved,
@@ -1239,7 +1241,6 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         boolean gives = false;
         for (var e : near())
             if (e instanceof YukkuriEntity other && !other.getUUID().equals(contactPeer) && !walker.careApproach().cooperatingWith(other)
-                    && !walker.family().comingTogether(other)
                     && !other.life().holdsPlaceAgainst(walker))
                 gives |= giveWay(other, walker, toward);
         return gives;
@@ -1258,6 +1259,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
     private static boolean giveWay(YukkuriEntity blocker, Entity walker, Vec3 heading, double walkerPace, boolean person) {
         if (!(blocker.directNavigation() instanceof YukkuriGroundNavigation nav) || !(blocker.level() instanceof ServerLevel)) return false;
+        // Nobody makes way for one that is coming to it: it keeps its place or turns to it.
+        if (comeTogether(blocker, walker)) return false;
         // A step in progress is the walker's alone; a finished one (or one that found no room) is not asked again for
         // REASK_TICKS, so one pass gets one sidestep and no walker can repeat an ask another walker already made.
         if (nav.passage != null && !nav.passage.done) return nav.passage.walker.equals(walker.getUUID());
@@ -1318,6 +1321,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         return true;
     }
 
+    /** The two are on their way to each other (a comforting, a search): neither is in the other's way. */
+    private static boolean comeTogether(YukkuriEntity body, Entity other) {
+        return other instanceof YukkuriEntity y && body.family().comingTogether(y);
+    }
+
     /** Blocks a tick of the body's ordinary walk, or its crawl when weak or burned (a tenth of the walk attribute). */
     private static double gait(YukkuriEntity body) {
         return body.crawler() ? body.crawlSpeed() : BodyAbility.of(body).walkSpeed() * BodyAbility.carrying(body);
@@ -1346,8 +1354,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         long elapsed = level.getGameTime() - passage.began;
         var act = body.motor().current();
         var held = body.drive().held();
-        // Only an urgent act of its own takes the body from its step.
-        if (!canGiveWay(body) || elapsed > passage.limit || (act != null || !isDone()) && held != null && held.tier() != Tier.ORDINARY)
+        // Only an urgent act of its own takes the body from its step, or the walker turning out to come to it.
+        if (comeTogether(body, walker) || !canGiveWay(body) || elapsed > passage.limit
+                || (act != null || !isDone()) && held != null && held.tier() != Tier.ORDINARY)
             return endPassage();
         if (act != null && !(act instanceof Walk || act instanceof Face) || !body.onGround()) return true;
         if (elapsed < passage.notice) {
