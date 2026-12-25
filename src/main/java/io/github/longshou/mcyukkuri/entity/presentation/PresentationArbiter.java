@@ -546,14 +546,15 @@ public final class PresentationArbiter {
         }
         // A fading course is only the quiet background: a row or clip that paints a face of its own keeps it.
         String quiet = e.mind().fadingFace();
-        if (quiet == null) quiet = e.family().missingFace();
+        boolean course = quiet != null;
+        if (!course) quiet = e.family().missingFace();
         String row = e.getExpressionId();
         boolean fades = quiet != null && row.equals(StateOverrides.face("rest"));
         String fallback = fades ? quiet : row;
         String sampled = suppressesClipFace(e, clip) ? fallback
                 : ExpressionClips.sample(e.subspecies().assetId(), clip, Math.max(0, e.level().getGameTime() - start) / 20f, fallback);
         String shown = !sampled.equals(fallback) ? from("clip", clip, sampled)
-                : fades ? from("course", "", sampled) : from("presenter", e.getBehaviorId(), sampled);
+                : fades ? from(course ? "course" : "activity", course ? "" : "search.walk", sampled) : from("presenter", e.getBehaviorId(), sampled);
         return comfort(e, shown);
     }
 
