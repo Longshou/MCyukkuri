@@ -48,17 +48,20 @@ class BellyBowTest {
             var name = id + " " + amount + " " + way;
             var face = new Vector3f(rest);
             belly.swell(face, amount, 0, Belly.Layer.FACE);
+            float groundWay = bow.reach(face, 0, Toward.GROUND);
             var placed = bow.place(way, Toward.GROUND, face);
             assertEquals(0, placed.distance(world[0].transformPosition(new Vector3f(face))), .02f, "mouth " + name);
+            assertTrue(world[0].m11() > .2f, "head never turns upside down " + name);
             var back = new Matrix4f(world[0]).invert();
-            for (var ring : belly.rest) for (var point : ring) {
+            for (int r = 0; r < belly.rest.length; r++) for (var point : belly.rest[r]) {
                 var plain = new Vector3f(point);
                 belly.swell(plain, amount, 0, Belly.Layer.SKIN);
                 var bowed = world[0].transformPosition(new Vector3f(point));
                 belly.swell(bowed, point, world[0], back, amount, 0, Belly.Layer.SKIN, bow);
                 assertTrue(bowed.y >= 0, "under the floor " + name);
-                // It rocks on the front edge of the foot, which spreads and is never carried off with the head.
-                if (point.y == 0 && point.x == 0 && point.z < 0) assertTrue(Math.abs(bowed.z - plain.z) < Math.abs(plain.z) * .4f && bowed.y < .02f, "foot " + name + " " + plain + " " + bowed);
+                if (r > 0 && way <= groundWay + 1e-4f) assertTrue(bowed.y > .05f, "belly ring folded onto floor " + name + " r=" + r);
+                // The sole stays on the ground, spreading a little and never carried off with the head.
+                if (point.y == 0 && point.x == 0) assertTrue(Math.abs(bowed.z - plain.z) < Math.abs(plain.z) * .25f && bowed.y < .02f, "foot " + name + " " + plain + " " + bowed);
             }
         }
     }

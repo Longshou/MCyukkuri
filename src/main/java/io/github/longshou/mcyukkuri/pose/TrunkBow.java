@@ -41,10 +41,8 @@ public final class TrunkBow {
     /** The front edge of the foot, and how low the mouth comes at the most. */
     private final float height, front, trunk, edge, low;
     private final boolean belly;
-    /** How many times as long as at rest a belly has made the trunk of a tall body: it bends as sharply as ever, so it leans so much further. */
-    private final float longer;
-    /** The share of the trunk the body settles at the most: a round body gives way as much as it has a belly. */
-    private final float gives;
+    /** The share of the trunk the body settles at the most, and how much of that widens the foot. */
+    private final float gives, spreads;
     /** What the bow last applied does to the head of a body with a belly, and back. */
     private final Matrix4f head = new Matrix4f(), back = new Matrix4f();
     private final Matrix4f inverse = new Matrix4f(), frame = new Matrix4f(), bow = new Matrix4f();
@@ -55,31 +53,35 @@ public final class TrunkBow {
     private Matrix4f[] upright;
     private boolean bowed;
 
-    private TrunkBow(float height, float front, float edge, float mouthY, boolean belly, float low, float longer, float soft) {
+    private TrunkBow(float height, float front, float edge, float mouthY, boolean belly, float low, float gives, float spreads) {
         this.height = height;
         this.front = front;
         this.edge = edge;
         this.belly = belly;
         this.low = low;
-        this.longer = longer;
         trunk = mouthY - CHIN;
-        gives = SINK * height * soft / trunk;
+        this.gives = gives;
+        this.spreads = spreads;
         settle(Held.at(Toward.PARTNER, 0));
     }
     /** The bow of this shape, or null when its mouth lies at or below its middle. */
     public static TrunkBow of(BodyShape shape, float mouthY) {
         if (mouthY <= shape.height() / 2) return null;
-        float front = (float) shape.front();
-        return new TrunkBow((float) shape.height(), front, front * EDGE, mouthY, false, Float.NEGATIVE_INFINITY, 1, 1);
+        float height = (float) shape.height(), front = (float) shape.front(), gives = SINK * height / (mouthY - CHIN);
+        return new TrunkBow(height, front, front * EDGE, mouthY, false, Float.NEGATIVE_INFINITY, gives, gives);
     }
     /** The bow of this shape over so much of a belly, which has lifted its {@code mouth} (at rest): it comes down as low as it does without the belly. */
     public static TrunkBow of(BodyShape shape, Belly belly, float amount, Vector3f mouth) {
+        float t = Math.clamp(amount, 0, 1);
         var lifted = new Vector3f(mouth);
-        belly.swell(lifted, amount, 0, Belly.Layer.FACE);
+        belly.swell(lifted, t, 0, Belly.Layer.FACE);
         var plain = of(shape, mouth.y);
         boolean round = plain == null;
-        return new TrunkBow(belly.height(amount), belly.front(amount), belly.foot(amount), lifted.y, true,
-                round ? mouth.y : plain.place(1, Toward.GROUND, mouth).y, round ? 1 : (lifted.y - CHIN) / (mouth.y - CHIN), round ? amount : 1);
+        float trunk = lifted.y - CHIN, plainTrunk = mouth.y - CHIN, plainHeight = (float) shape.height();
+        float gives = round ? SINK * t : 1 - (plainTrunk - SINK * plainHeight) / trunk;
+        float spreads = round ? gives : SINK * plainHeight / plainTrunk;
+        return new TrunkBow(belly.height(t), belly.front(t), belly.foot(t), lifted.y, true,
+                round ? mouth.y : plain.place(1, Toward.GROUND, mouth).y, gives, spreads);
     }
 
     private static float sin(float a) { return (float) Math.sin(a); }
@@ -87,20 +89,35 @@ public final class TrunkBow {
 
     private void settle(Held held) {
         sunk = gives * held.low;
-        wide = 1 / (float) Math.sqrt(1 - sunk);
+        wide = 1 / (float) Math.sqrt(1 - spreads * held.low);
         float left = 1 - Math.min(1, held.lean / BENT), over = Math.max(0, held.lean - ROCKS) / (1 - ROCKS);
-        bend = BEND * longer * (1 - left * left);
-        rock = ROCK * longer * over * over;
+        float curved = BEND * (1 - left * left), rocked = ROCK * over * over;
+        // Over a belly the sole stays flat on the ground while the waist above it takes the whole turn.
+        bend = belly ? curved + rocked : curved;
+        rock = belly ? 0 : rocked;
         crownBack = belly || held.toward == Toward.GROUND ? 0 : BACK;
     }
     /** How far the body is bent forward at {@code y} (its height at rest). */
     private float turn(float y) {
-        return y < trunk ? bend * Math.max(0, y) / trunk : bend * (1 - crownBack * Clips.smooth((y - trunk) / (height - trunk)));
+        if (y < trunk) {
+            float u = Math.max(0, y) / trunk;
+            return bend * (belly ? u * u : u);
+        }
+        return bend * (1 - crownBack * Clips.smooth((y - trunk) / (height - trunk)));
     }
     /** Where the middle of the body at {@code y} (its height at rest) lies: x ahead, y up. */
     private void middle(float y, Vector3f out) {
-        float half = turn(Math.min(y, trunk)) / 2, length = Math.clamp(y, 0, trunk) * (1 - sunk) * (half < 1e-4f ? 1 : sin(half) / half);
-        out.set(length * sin(half), length * cos(half), 0);
+        if (!belly) {
+            float half = turn(Math.min(y, trunk)) / 2, length = Math.clamp(y, 0, trunk) * (1 - sunk) * (half < 1e-4f ? 1 : sin(half) / half);
+            out.set(length * sin(half), length * cos(half), 0);
+        } else {
+            out.zero();
+            float top = Math.clamp(y, 0, trunk), step = top / 8;
+            for (int i = 0; i < 8 && top > 0; i++) {
+                float turn = turn((i + .5f) * step);
+                out.add(step * (1 - sunk) * sin(turn), step * (1 - sunk) * cos(turn), 0);
+            }
+        }
         for (int i = 0; i < 4 && y > trunk; i++) {
             float step = (y - trunk) / 4, turn = turn(trunk + (i + .5f) * step);
             out.add(step * sin(turn), step * cos(turn), 0);
