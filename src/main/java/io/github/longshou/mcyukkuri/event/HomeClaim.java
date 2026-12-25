@@ -647,6 +647,8 @@ public final class HomeClaim {
         c.retreat=GlobalPos.of(level.dimension(),c.site.pos().offset((int)Math.round(dx/len*20),0,(int)Math.round(dz/len*20)));
         for (UUID id:c.members) if (level.getEntity(id) instanceof YukkuriEntity y && y.isAlive()) {
             if(c.occupation&&c.site.equals(y.life().home()))y.life().releaseHome();
+            // The way out is its next errand from this moment: a stroll begun meanwhile would walk into its answer.
+            y.drive().urgent();
             if (y!=hit) {
                 interruptDeclaration(y);
                 y.life().personality().confiscated(actor.getUUID());
