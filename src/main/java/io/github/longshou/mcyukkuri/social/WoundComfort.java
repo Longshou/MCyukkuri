@@ -601,7 +601,7 @@ public final class WoundComfort implements CareGoal.Work {
         if (regained != null && whyNotRunTo(regained) == null) return List.of(offer(regained));
         if (cooldown > 0 || unableReason(entity) != null) return List.of();
         var found = scan.nearby(entity, NOTICE_RANGE, SCAN_TICKS + Math.floorMod(entity.getId(), 20),
-                other -> other != entity && needReason(other) != null && whyNot(other) == null)
+                other -> other != entity && needReason(other) != null && whyNot(other) == null && !hesitates(other))
                 .stream().map(this::offer).toList();
         var unseen = unseenParent();
         if (unseen == null) return found;
@@ -724,7 +724,8 @@ public final class WoundComfort implements CareGoal.Work {
         if (active() ? session.reunion : "reunited".equals(needReason(victim))) return CareGoal.offer(entity, victim, "reunion", 90, true);
         boolean urgent = victim.body().dying() || victim.body().healthRatio() < .35f;
         double pressure = Math.max(1 - victim.body().healthRatio(), entity.life().personality().helpProbability(true, urgent));
-        return CareGoal.offer(entity, victim, "comfort", 100 * pressure, urgent);
+        // It has it before its eyes: like any thing at a known place it draws the body away from a lesser errand at once.
+        return CareGoal.offer(entity, victim, "comfort", 100 * pressure, urgent).aside(Math.min(1, entity.distanceTo(victim) / NOTICE_RANGE));
     }
 
     @Override public boolean startCare(String need, YukkuriEntity found) {
@@ -751,10 +752,11 @@ public final class WoundComfort implements CareGoal.Work {
     /**
      * Its own parent, cowed by the owner, is in sight (F 6.2.10): the young hesitates by how it clings and how bold it is (never, if it
      * does not cling), a parent that dreads the owner and a harder discipline drawing it in sooner ({@link KinComfort#hesitation}); the
-     * wait counts from the first scan that found the parent cowed, and any scan that does not restarts it. No chance roll: it comes by
-     * its own numbers or not at all. Returns whether the session has begun.
+     * wait counts from the first scan that found the parent cowed, and any scan that does not restarts it. Meanwhile it goes on with
+     * what it does. False for any other hurt one.
      */
-    private boolean comeToCowedParent(YukkuriEntity parent) {
+    private boolean hesitates(YukkuriEntity parent) {
+        if (!"chastened".equals(needReason(parent))) return false;
         long now = level().getGameTime();
         var feeling = parent.mind().feeling();
         // The wait is the young's own hesitation: scans that find the parent out of reach (the young busy, the parent in the middle of a
@@ -772,7 +774,11 @@ public final class WoundComfort implements CareGoal.Work {
                     entity.getId(), parent.getId(), Math.round(eager * 100) / 100.0, kinDelay < 0 ? "never" : kinDelay, Math.round(dread * 100) / 100.0,
                     Math.round(feeling.strength() * 100) / 100.0, me.attachment(), me.boldness());
         }
-        if (kinDelay < 0 || now - kinSeenAt < kinDelay) return false;
+        return kinDelay < 0 || now - kinSeenAt < kinDelay;
+    }
+
+    /** It has made up its mind to go to its cowed parent. No chance roll: it comes by its own numbers or not at all. Returns whether the session has begun. */
+    private boolean comeToCowedParent(YukkuriEntity parent) {
         if (ownErrand(parent)) {
             GameplayLog.limited(entity, "kin", "comfort_held_victim_command", 200, "comfort held back child={} parent={} reason=victim_command",
                     () -> new Object[]{entity.getId(), parent.getId()});
