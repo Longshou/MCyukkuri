@@ -368,7 +368,7 @@ def birth(clip, seconds):
         return q*q*(3-2*q)
     ticks = seconds*20
     if clip not in LABOUR:
-        return LEFT*max(0, 1-ticks/160)+(1-TAKEN-LEFT)*(1-smooth(ticks/20)), 1, ticks
+        return LEFT*max(0, 1-ticks/160)+(1-TAKEN-LEFT)*(1-.55*smooth((ticks-6)/20)-.45*smooth((ticks-30)/20)), 1, ticks
     phase = ticks-28
     if phase <= 0 or phase >= 112:
         return 1, 0, 0
@@ -481,7 +481,7 @@ def render_strip(args, stage, times, before=False, unyielded=False):
                 a['belly'] = [[belly*left, press] for (belly, press), (left, _, _) in zip(a['belly'], course)]
                 child, _ = actor(args.birth, None, 'idle', [0, 0, 0], source_root)
                 newborn = read(source_root/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json')['growth']['birth']['live']['scale']
-                a['birth'] = dict(id=args.birth, path=child['path'], scale=newborn, progress=[out for _, out, _ in course], air=[min(7, air) for _, _, air in course], slot=len(textures))
+                a['birth'] = dict(id=args.birth, path=child['path'], scale=newborn, progress=[out for _, out, _ in course], air=[air for _, _, air in course], slot=len(textures))
                 textures.append((source_root/'src/main/resources/assets/mcyukkuri/textures/entity'/args.birth/'sleep.png', None, [0, 0], [1, 1]))
         # The main actor's worn prop hat (--hat-prop, at its --hat-form size), the prop between its lips (--mouth-prop) or the hull it
         # sits in (--hull): prop meshes posed by the render job, each part on its own atlas slot. A --before side wears and sits in

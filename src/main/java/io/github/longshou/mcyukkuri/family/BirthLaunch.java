@@ -31,12 +31,12 @@ public final class BirthLaunch {
     static final double YAW_SIGMA=8, YAW_MAX=25;
     /** A lined-up catch uses a quarter of the free push error, about a tenth of a block at a typical hat distance. */
     static final double CATCH_SPREAD=.25;
-    /** Upward speed of a live kit (blocks per tick) with its relative spread. 项目设计 */
-    static final double LIFT=.22, LIFT_SPREAD=.1;
+    /** Upward speed of a live kit (blocks per tick) with its relative spread: it slides out and drops before her, only just off the ground. 项目设计 */
+    static final double LIFT=.07, LIFT_SPREAD=.1;
     /** A cautious mother aims short; even the boldest aims inside half the room so the strongest push has floor left. */
     private static final double NEST_REACH_LOW=.28, NEST_REACH_HIGH=.42;
-    /** Planned reach of a kit pushed out with neither hat nor nest (blocks). 项目设计 */
-    static final double GROUND_REACH=.35;
+    /** How far a kit pushed out with neither hat nor nest comes to lie (blocks). 项目设计 */
+    static final double GROUND_REACH=.44;
     /** Stem fruit toss: horizontal speed = clamp(STEM_MEDIAN * exp(N(0, STEM_SIGMA)), 0, STEM_MAX) in a random direction, then a gentle fall. 项目设计 */
     static final double STEM_MEDIAN=.012, STEM_SIGMA=.9, STEM_MAX=.06, STEM_DROP=-.015;
     /** The longest aim any birth launch is given: a catching hat's catchment reach, the same 1.25 blocks a hat zone is chosen within. */
@@ -51,7 +51,7 @@ public final class BirthLaunch {
     public static final double MAX_SPEED;
     static {
         double low=LIFT*(1-LIFT_SPREAD),high=LIFT*(1+LIFT_SPREAD);
-        double live=Math.hypot(speedFor(MAX_AIM,low)*PUSH_MAX,high);
+        double live=Math.hypot(speedFor(MAX_AIM,low,0)*PUSH_MAX,high);
         double hatHorizontal=HatGeometry.MAX_SPEED/16*PUSH_MAX,hatLift=0;
         for(int ticks=LiveBirthGeometry.CATCH_ARC_TICKS;ticks<=HatGeometry.TMAX;ticks++)
             hatLift=Math.max(hatLift,Ballistic.forward(new Vec(1,HAT_RISE,0),new Vec(1,0,0),ticks).y());
@@ -102,24 +102,23 @@ public final class BirthLaunch {
     }
     static double push(RandomSource random){return Mth.clamp(Math.exp(PUSH_LOG_MEAN+random.nextGaussian()*PUSH_LOG_SIGMA),PUSH_MIN,PUSH_MAX);}
     static double yaw(RandomSource random){return Mth.clamp(random.nextGaussian()*YAW_SIGMA,-YAW_MAX,YAW_MAX);}
-    /** Horizontal launch speed that covers {@code distance} in the air against vanilla air drag. */
-    static double speedFor(double distance,double vy){
-        return Ballistic.speedFor(distance,Math.ceil(Ballistic.airTicks(vy,0)));
+    /** Horizontal launch speed with which a kit comes to lie {@code distance} away, on a floor {@code rise} above the start. */
+    private static double speedFor(double distance,double vy,double rise){
+        return distance/Ballistic.glide(Math.ceil(Ballistic.airTicks(vy,rise)));
     }
     /** Ground room covers the strongest push and longest fall without drawing or changing the actual impulse. */
     static double groundReach(double drop){
-        double speed=speedFor(GROUND_REACH,LIFT*(1-LIFT_SPREAD))*PUSH_MAX;
-        double ticks=Math.ceil(Ballistic.airTicks(LIFT*(1+LIFT_SPREAD),-drop));
-        return speed/Ballistic.speedFor(1,ticks);
+        double speed=speedFor(GROUND_REACH,LIFT*(1-LIFT_SPREAD),0)*PUSH_MAX;
+        return speed*Ballistic.glide(Math.ceil(Ballistic.airTicks(LIFT*(1+LIFT_SPREAD),-drop)));
     }
     /** The first impulse of a push out of the outlet toward {@code direction} (unit, horizontal) for a planned reach. */
     private static Vec3 impulse(RandomSource random,Vec3 direction,double distance,double push,double yawDeg){
         double vy=LIFT*(1-LIFT_SPREAD+random.nextDouble()*2*LIFT_SPREAD);
         var heading=direction.yRot((float)Math.toRadians(yawDeg));
-        double vh=speedFor(distance,vy)*push;
+        double vh=speedFor(distance,vy,0)*push;
         return new Vec3(heading.x*vh,vy,heading.z*vh);
     }
-    /** A live kit pushed out with no hat: into the large nest the mother lies in, otherwise a short hop onto the ground. */
+    /** A live kit pushed out with no hat: into the large nest the mother lies in, otherwise down onto the ground before her. */
     static Plan live(RandomSource random,YukkuriEntity mother,YukkuriEntity kit,Vec3 start){
         double push=push(random),yaw=yaw(random);
         var centre=FamilyNest.largeCentre(mother);
@@ -143,7 +142,7 @@ public final class BirthLaunch {
             double distance=room*share;
             double vy=LIFT*(1-LIFT_SPREAD+random.nextDouble()*2*LIFT_SPREAD);
             var aim=new Vec3(start.x+best.x*distance,centre.y,start.z+best.z*distance);
-            double nominal=Ballistic.speedFor(distance,Ballistic.airTicks(vy,aim.y-start.y));
+            double nominal=speedFor(distance,vy,aim.y-start.y);
             var heading=best.yRot((float)Math.toRadians(yaw));
             return new Plan(Target.NEST,null,start,aim,room,nominal,push,yaw,
                     new Vec3(heading.x*nominal*push,vy,heading.z*nominal*push));

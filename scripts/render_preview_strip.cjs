@@ -77,14 +77,16 @@ if(still&&mover){
  const spacing=request({op:'render',...still.at,partner:mover.at}).partnerSpacing;
  actors[1].offset=[actors[1]===still.a?spacing:-spacing,0,0];
 }
-// A child under way; once born it no longer moves with her, flies the short arc of a ground birth (BirthLaunch) and lies where it lands.
+// A child under way; once born it no longer moves with her, slides out and drops before her as in a ground birth (BirthLaunch) and lies there.
 const child=(a,frame)=>{
  const n=a.birth.air[frame];
  if(!n)return a.pose.birthChild;
  const mesh=a.birth.born??=a.pose.birthChild.slice();let low=Infinity;
  for(let k=1;k<mesh.length;k+=8)low=Math.min(low,mesh[k]);
- const up=Math.max(-low,16*(.22*n-.04*n*n));
- return mesh.map((v,k)=>k%8===1?v+up:k%8===2?v-16*.05*n:v);
+ let x=0,y=0,v=.44/4.4,w=.07;
+ for(let left=n;left>0&&v>1e-4;left--){const q=Math.min(1,left),down=16*y<=-low&&w<0;x+=q*v;y+=q*w;v*=down?.546:.91;w=(w-.08)*.98;}
+ const up=Math.max(-low,16*y);
+ return mesh.map((c,k)=>k%8===1?c+up:k%8===2?c-16*x:c);
 };
 const posed=(t,frame)=>{
  const vertices=[],translucent=[];

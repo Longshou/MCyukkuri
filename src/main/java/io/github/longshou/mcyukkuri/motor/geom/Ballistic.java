@@ -7,6 +7,8 @@ import java.util.List;
 public final class Ballistic {
     /** Vanilla gravity per tick, vertical drag and air horizontal drag. */
     public static final double GRAVITY=.08,VERTICAL_DRAG=.98,AIR_DRAG=.91;
+    /** What an ordinary block leaves of a sliding body's speed each tick. */
+    private static final double GROUND_DRAG=.6*AIR_DRAG;
     /** Longest air time considered, in ticks, and the height tolerance of a grazing crossing. */
     static final int MAX_TICKS=80;
     static final double TOUCH=1e-9;
@@ -29,6 +31,12 @@ public final class Ballistic {
     /** Horizontal speed that covers {@code dx} in {@code n} ticks against air drag; {@code n} may be fractional. */
     public static double speedFor(double dx,double n){
         return dx*(1-AIR_DRAG)/(1-Math.pow(AIR_DRAG,n));
+    }
+
+    /** How far a body thrown at a horizontal speed of 1 comes to lie: {@code n} ticks through the air, then sliding out on ordinary ground. */
+    public static double glide(double n){
+        double landed=Math.pow(AIR_DRAG,n);
+        return (1-landed)/(1-AIR_DRAG)+landed/(1-GROUND_DRAG);
     }
 
     /** Reach at a given horizontal takeoff speed, on the same drag curve as speedFor. */

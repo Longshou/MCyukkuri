@@ -76,8 +76,8 @@ public final class LiveBirthGeometry {
      *  the later children strain for less (STRAIN_LATER), as a practised, more tired mother does. */
     public static final int PREPARATION=100, STRAIN=28, STRAIN_LATER=20, EMERGENCE=64, REST=48,
             INTERVAL=STRAIN+EMERGENCE+REST, RECOVERY=160;
-    /** Newborns catch in a hat over a readable arc of at least this many ticks (originally a 5 tick flash). */
-    public static final int CATCH_ARC_TICKS=9;
+    /** The shortest flight into a hat (ticks): low over its brim, never up before her face. */
+    public static final int CATCH_ARC_TICKS=6;
     public static int strain(int index){return index<=0?STRAIN:STRAIN_LATER;}
     public static int interval(int index){return strain(index)+EMERGENCE+REST;}
     public static int cycleStart(int index){int start=PREPARATION;for(int i=0;i<Math.max(0,index);i++)start+=interval(i);return start;}
@@ -144,8 +144,6 @@ public final class LiveBirthGeometry {
     private static final float TAKEN=.37f;
     /** What is left of the belly in the postpartum rest at first. */
     public static final float LEFT=.22f;
-    /** Ticks in which the belly sinks to what the postpartum rest starts with ({@link #LEFT}), once the last child is out. */
-    private static final int SINK=20;
     /** The belly as drawn: the synchronized one steps down when a child is born, the drawn one goes down with it on its way out. */
     public static float drawnBelly(YukkuriView mother){
         float belly=mother.livePregnancyProgress();int born=Integer.bitCount(mother.liveBornMask()),count=mother.liveChildCount();
@@ -153,8 +151,10 @@ public final class LiveBirthGeometry {
         float out=smooth((emergenceProgress(mother.liveDeliveryTicks(),born)-.42f)/.58f);
         return belly*(1-TAKEN*(born+out)/count)/(1-TAKEN*born/count);
     }
-    /** The belly so many ticks into the postpartum rest, on from the last birth. */
-    public static float restingBelly(float ticks){return LEFT*Math.max(0,1-ticks/RECOVERY)+(1-TAKEN-LEFT)*(1-smooth(ticks/SINK));}
+    /** The belly so many ticks into the postpartum rest, on from the last birth: it sinks as she breathes out twice in the {@code postpartum} clip. */
+    public static float restingBelly(float ticks){
+        return LEFT*Math.max(0,1-ticks/RECOVERY)+(1-TAKEN-LEFT)*(1-.55f*smooth((ticks-6)/20)-.45f*smooth((ticks-30)/20));
+    }
     private static EntityDimensions selectedDimensions(YukkuriVariant variant,int flags){
         return selectedDimensions(variant,SubspeciesLife.assetId(variant,flags));
     }

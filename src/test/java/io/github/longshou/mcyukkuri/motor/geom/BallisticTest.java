@@ -51,6 +51,11 @@ class BallisticTest {
             assertEquals(birthLaunchSpeedFor(dx,vy),Ballistic.speedFor(dx,birthLaunchAirTicks(vy)),1e-12);
     }
 
+    @Test void aGlideEndsWhereTheSlideDoes(){
+        double x=0,v=1;for(int n=0;n<60;n++){x+=v;v*=n<3?AIR_DRAG:.6*AIR_DRAG;}
+        assertEquals(x,Ballistic.glide(3),1e-9);
+    }
+
     @Test void discreteRangeMatchesSolvedSpeed(){
         for(double vy:new double[]{.08,.22,.42})for(double dx:new double[]{.3,.5,.9}){
             double ticks=Ballistic.airTicks(vy,0);
