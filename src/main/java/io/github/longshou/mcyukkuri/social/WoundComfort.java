@@ -156,6 +156,8 @@ public final class WoundComfort implements CareGoal.Work {
     private final YukkuriEntity entity;
     private Session session;
     private int cooldown, relief;
+    /** Its last run to a parent found no way to her: it does not run again until that pause is over. */
+    private boolean ranInVain;
     private final CareScan scan = new CareScan();
     /** Mouth-contact ticks of the last lick this body gave (0: it never touched); the outcome its reunion reports (family/KinWitness). */
     private int lastContact;
@@ -708,9 +710,9 @@ public final class WoundComfort implements CareGoal.Work {
         kinSeen = null;
     }
 
-    /** Why this young does not run to {@code parent} now (null: it does): the reasons of any embrace, but no pause since its last one. */
+    /** Why this young does not run to {@code parent} now (null: it does): the reasons of any embrace, but no pause since one that went well. */
     private String whyNotRunTo(YukkuriEntity parent) {
-        String why = unableReason(entity);
+        String why = ranInVain && cooldown > 0 ? "ran_in_vain" : unableReason(entity);
         if (why == null) why = victimReason(parent, false);
         return why == null ? kinReason(parent) : why;
     }
@@ -811,6 +813,7 @@ public final class WoundComfort implements CareGoal.Work {
         var victim = next.victim;
         if (active() || victim.woundComfort().session != null || victim.life().personality().fear(entity.getUUID()) >= 60) return false;
         session = next;
+        ranInVain = false;
         lastContact = 0;
         interruption = null;
         entity.life().personality().protectRelation(victim.getUUID());
@@ -898,7 +901,7 @@ public final class WoundComfort implements CareGoal.Work {
         if (s.calm < s.settle && Senses.sees(entity, victim) && ++s.calm == s.settle)
             GameplayLog.event(entity, "comfort", "victim settled; victim={} settle={} waited={} elapsed={}", victim.getUUID(), s.settle, s.waited, s.elapsed);
         s.elapsed++;
-        if (s.reunion && !s.sided && s.victimJoined) { approach.stop(); takeSide(s); beside = s.side != KinEmbrace.Side.FRONT; }
+        if (s.reunion && !s.sided && s.victimJoined && s.contact == 0) { approach.stop(); takeSide(s); beside = s.side != KinEmbrace.Side.FRONT; }
         if (s.contact == 0 && (s.calm < s.settle || !touching(s))) {
             if (s.elapsed > APPROACH_LIMIT) { failed("approach_timeout stalled=" + s.stall); return; }
             if (s.reunion && !s.sided) { runToMeet(victim); return; }
@@ -1062,6 +1065,7 @@ public final class WoundComfort implements CareGoal.Work {
     private void failed(String reason) {
         if(active())GameplayLog.event(session.licker,"comfort","failed; victim={} reason={} elapsed={} contact={} apart={}",
                 session.victim.getUUID(),reason,session.elapsed,session.contact,session.apart);
+        if (active() && session.reunion) session.licker.woundComfort().ranInVain = true;
         end(FAILED_COOLDOWN);
     }
 

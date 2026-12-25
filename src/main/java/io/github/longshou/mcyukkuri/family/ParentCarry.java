@@ -1591,6 +1591,7 @@ public final class ParentCarry {
         if (home != null && fallsBehind(child, child.position().distanceTo(Vec3.atBottomCenterOf(home)))
                 && !fetchedByOther(child) && canRetryHome(child, home)
                 && (carrier.habitat().movingHome() || carrier.life().drowsy() || carrier.family().searchingFor(child.getUUID())
+                || carrier.kinWitness().fetches(child)
                 || !carrier.family().headcount().accompanies(child))) return Purpose.RETRIEVE;
         return null;
     }

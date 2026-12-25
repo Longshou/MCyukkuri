@@ -26,7 +26,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * One keeper at its own food heap from the moment somebody takes from it until it has looked at what is left; {@link HomeTerritoryGoal}
  * gives it the body. It starts at what it sees, turns to the thief and answers by its own courage ({@link TerritoryResponse}). A bold
- * one shouts, comes nearer a stretch at a time, puffs, presses and drives the thief out, scolds after it and looks its heap over. A
+ * one shouts, comes nearer a stretch at a time, puffs, presses and drives the thief out, scolds after it and looks its heap over; a
+ * thief that will not go it keeps in its eye and presses again from time to time. A
  * timid one wavers between the heap and the thief, pleads, gives ground a step at a time with its face to the thief, and mourns the
  * heap once the thief is gone; only one that is pressed with no ground left runs. A friend hears one complaint. A clever one calls the
  * heap's other keepers first.
@@ -37,6 +38,8 @@ final class PileStand {
     /** The thief has left once it is this far from the heap or was not seen for a while; the whole matter is forgotten after a time. */
     private static final double GONE = 5;
     private static final int UNSEEN = 40, PATIENCE = 400, LASTS = 2400;
+    /** The longest one drive at a thief that gives no way (ticks). */
+    private static final int DRIVES = 200;
     /** How long a wavering one looks at the heap or the thief before its eyes go to the other, and the longest a beat waits for its words. */
     private static final int GLANCE = 18, WORDS = 120;
     /** A timid one gives ground to whoever comes this near, one short step each time. */
@@ -137,13 +140,13 @@ final class PileStand {
             case DRIVE_OUT -> {
                 body.getLookControl().setLookAt(thief, 30, 30);
                 if (gone()) enter(Beat.SCOLD);
-                else if (goal.driveOut(thief, courage)) enter(Beat.WATCH);
+                else if (goal.driveOut(thief, courage) || ticks > DRIVES) enter(Beat.WATCH);
             }
             case SCOLD -> { faced(lastAt); if (ended()) enter(Beat.RETURN); }
             case WAVER -> {
                 // Its eyes go from the heap to the thief and back while the body is still held by the fright.
                 look(ticks / GLANCE % 2 == 0 ? Vec3.atCenterOf(site) : lastAt.add(0, thief.getBbHeight() * .7, 0));
-                if (ended()) enter(Beat.PLEAD);
+                if (ended()) enter(gone() ? Beat.RETURN : Beat.PLEAD);
             }
             case PLEAD -> { faced(lastAt); if (ended()) enter(Beat.WATCH); }
             case WATCH -> watch();
@@ -240,8 +243,12 @@ final class PileStand {
         boolean faced = faced(lastAt);
         away = gone() ? away + 1 : 0;
         if (away > 30) { enter(bold ? Beat.SCOLD : Beat.RETURN); return; }
-        if (++watched > PATIENCE) { enter(bold ? Beat.RETURN : Beat.OVER); return; }
-        if (bold || !faced || ticks < 15) return;
+        if (!faced || ticks < 15) return;
+        if (bold) {
+            if (ticks > warnsAgain()) warnAgain();
+            return;
+        }
+        if (++watched > PATIENCE) { enter(Beat.OVER); return; }
         if (gap() < GIVES_WAY) {
             back = behind();
             if (back != null) enter(Beat.GIVE_WAY);
@@ -253,6 +260,17 @@ final class PileStand {
             whimpered = true;
             acted(Performances.play(body, "fear.pile_whimper", say("pile_whimper")));
         }
+    }
+
+    /** A thief that stands there still is pressed again after 8 to 18 seconds, by how well this one keeps its temper. */
+    private int warnsAgain() { return 160 + 2 * body.life().personality().selfControl(); }
+
+    /** The thief will not go: it presses it once more, unless its nerve has left it since. */
+    private void warnAgain() {
+        courage = goal.courage(thief);
+        bold = !goal.yieldsTo(courage, thief);
+        pressing = true;
+        enter(bold ? Beat.CLOSE_IN : Beat.PLEAD);
     }
 
     /** One short step that leads away from the thief, best where the heap comes to lie between the two. */
@@ -276,7 +294,7 @@ final class PileStand {
     }
 
     private void goBack() {
-        if (!bold && !gone()) { enter(Beat.WATCH); return; }
+        if (!gone()) { enter(Beat.WATCH); return; }
         var heap = heap();
         if (heap == null || ticks > 240 || reached(heap, bold ? 1 : .8)) enter(Beat.LOOK);
     }
@@ -290,6 +308,8 @@ final class PileStand {
     /** What is left: a bold one that kept some of its food is reassured; the timid one, and whoever lost it all, mourns it. */
     private void lookOver() {
         if (!looked) {
+            // The thief is back before it has said a word over its heap.
+            if (seenAt == now() && !gone()) { enter(Beat.WATCH); return; }
             if (!faced(Vec3.atCenterOf(site)) && ticks < 60) return;
             looked = true;
             ticks = 0;
