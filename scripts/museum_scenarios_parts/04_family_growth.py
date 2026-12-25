@@ -334,7 +334,9 @@ def _family_worry_kept(log, trace):
     mother = _uuid_of(_fs['parent'])
     calls = [int(t) for t in re.findall(rf'uuid={mother} t=(\d+) [^\n]* child call started ', log)]
     found = re.search(rf'uuid={mother} t=(\d+) [^\n]* (?:missing child spotted|child search reunited) ', log)
-    if not calls or not found:
+    # A call after that belongs to another search.
+    calls = [t for t in calls if found and t < int(found[1])]
+    if not calls:
         return 'the mother never called for her child and found it'
     for one, other in zip(calls, calls[1:] + [int(found[1])]):
         if other - one > 600:
