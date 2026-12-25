@@ -140,12 +140,35 @@ class BehaviourRulesTest(unittest.TestCase):
             self.assertEqual(payload['schema'], 1)
             self.assertTrue(any(h['rule'] == 'wrong_occasion_line' and h['call_site'] == 'social/Cannibalism.java:932' for h in payload['hits']))
 
-    def test_reused_fate_skips_nonfatal_player_damage(self):
-        report = br.analyze_records(
-            [{'v': 1, 'run': 'fx', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'body', 'msg': 'accepted damage cause=player health=10.0 -> 9.0 loss=1.0', 'pos': [0, 64, 0], 'at': []}],
-            smoke_reports=[{'scene': 'fx', 'findings': [{'check': 'FATE', 'verdict': 'suspect', 'detail': 'accepted damage cause=player health=10.0 -> 9.0 loss=1.0', 'actor': 'a1', 't': 100}]}],
-        )
-        self.assertFalse(any(h['rule'] == 'fate_fail' for h in report['hits']))
+    def test_reused_fate_skips_nonfatal_damage(self):
+        for cause in ('player', 'generic', 'mob'):
+            report = br.analyze_records(
+                [{'v': 1, 'run': 'fx', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'body', 'msg': f'accepted damage cause={cause} health=10.0 -> 9.0 loss=1.0', 'pos': [0, 64, 0], 'at': []}],
+                smoke_reports=[{'scene': 'fx', 'findings': [{'check': 'FATE', 'verdict': 'suspect', 'detail': f'accepted damage cause={cause} health=10.0 -> 9.0 loss=1.0', 'actor': 'a1', 't': 100}]}],
+            )
+            self.assertFalse(any(h['rule'] == 'fate_fail' for h in report['hits']), cause)
+
+    def test_tuned_false_positives_stay_quiet(self):
+        # Exhaustion sleep (energy < 30) deep into grief.easing (>1200t).
+        grief_sleep = [
+            {'v': 1, 'run': 'fx', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'emotion', 'msg': 'course begun kind=grief strength=0.5 length=5000 about=null', 'pos': [0, 64, 0], 'at': []},
+            {'v': 1, 'run': 'fx', 'seq': 2, 't': 200, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'emotion', 'msg': 'course stage kind=grief stage=easing', 'pos': [0, 64, 0], 'at': []},
+            {'v': 1, 'run': 'fx', 'seq': 3, 't': 2500, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'sleep', 'msg': 'begin source=life energy=18.5 reason=energy', 'pos': [0, 64, 0], 'at': []},
+        ]
+        self.assertFalse(any(h['rule'] == 'sleep_danger_anomaly' for h in br.analyze_records(grief_sleep)['hits']))
+        # Internal motor actions `face <-> await` are not visual clip bounces.
+        motor_bounce = [
+            {'v': 1, 'run': 'fx', 'seq': i + 1, 't': 100 + i * 10, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'action', 'msg': f'start id={"face" if i % 2 == 0 else "await"} owner=x', 'pos': [0, 64, 0], 'at': []}
+            for i in range(6)
+        ]
+        self.assertFalse(any(h['rule'] == 'clip_bounce' for h in br.analyze_records(motor_bounce)['hits']))
+        # Dead corpse `state:death` face and calm `clip:hat_cradle` are not frozen faces.
+        corpse_cradle = [
+            {'v': 1, 'run': 'fx', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'fs', 'src': 'server', 'from': 'state', 'id': 'death', 'face': 'blank_cry'},
+            {'v': 1, 'run': 'fx', 'seq': 2, 't': 100, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a2', 'k': 'fs', 'src': 'server', 'from': 'clip', 'id': 'hat_cradle', 'face': 'closed_smile'},
+            {'v': 1, 'run': 'fx', 'seq': 3, 't': 2000, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'roam', 'msg': 'end', 'pos': [0, 64, 0], 'at': []},
+        ]
+        self.assertFalse(any(h['rule'] == 'frozen_face' for h in br.analyze_records(corpse_cradle)['hits']))
 
 
 if __name__ == '__main__':

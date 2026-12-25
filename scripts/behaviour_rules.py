@@ -964,10 +964,14 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                 recent_strike = next((s for s in reversed(strikes.get(u, ())) if 0 <= t - s[0] <= 600), None)
                 recent_woken = last_stop if last_stop and last_stop[1] == 'woken_danger' and 0 <= t - last_stop[0] <= 600 else None
                 if course and course['kind'] in ('terror', 'grief', 'rage') and course['stage'] in ('onset', 'peak', 'easing'):
-                    add('sleep_danger_anomaly', t, u,
-                        [f'falls asleep at t={t} while {course["kind"]}.{course["stage"]} course is active (energy={en})',
-                         f'course started t={course["start"]} length={course["length"]}'],
-                        call or course['call_site'], dedup_bucket=('resleep_course', t // 400))
+                    # Exhaustion sleep (energy < 30) deep into a long grief course (>60s) is natural, not a danger bounce.
+                    exhaustion_grief = (course['kind'] == 'grief' and course['stage'] == 'easing'
+                                        and en is not None and en < 30.0 and t - course['start'] >= 1200)
+                    if not exhaustion_grief:
+                        add('sleep_danger_anomaly', t, u,
+                            [f'falls asleep at t={t} while {course["kind"]}.{course["stage"]} course is active (energy={en})',
+                             f'course started t={course["start"]} length={course["length"]}'],
+                            call or course['call_site'], dedup_bucket=('resleep_course', t // 400))
                 elif recent_strike or recent_woken:
                     why = (f'struck {t - recent_strike[0]}t ago at t={recent_strike[0]}' if recent_strike
                            else f'woken by danger {t - recent_woken[0]}t ago at t={recent_woken[0]}')
@@ -1334,9 +1338,11 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                 last_t = r['t']
 
     # --- 11. clip_bounce ---
+    # Skip internal motor actions (`face`, `await`, `walk`, `turn`) that are not visible body-animation clips.
+    internal_acts = {'idle', 'walk', 'waddle', 'face', 'turn', 'await', 'look_around', 'none'}
     for u, clist in clips_by_u.items():
-        seq = [(t, c, call) for t, c, src, call in clist if src != 'ch' or c not in ('idle',)]
-        # Deduplicate consecutive identical clips.
+        seq = [(t, c, call) for t, c, src, call in clist
+               if c not in ('face', 'await', 'none') and (src != 'ch' or c != 'idle')]
         dedup = []
         for item in seq:
             if not dedup or dedup[-1][1] != item[1]:
@@ -1349,7 +1355,7 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
             if len(q) >= 4:
                 names = [x[1] for x in q]
                 if names[-4] == names[-2] and names[-3] == names[-1] and names[-4] != names[-3]:
-                    if not ({names[-4], names[-3]} <= {'walk', 'waddle', 'idle', 'face', 'turn', 'look_around'}):
+                    if not ({names[-4], names[-3]} <= internal_acts):
                         add('clip_bounce', t, u,
                             [f'clips toggled {names[-4]} <-> {names[-3]} 4 times in {t - q[-4][0]}t',
                              f'sequence: {" -> ".join(names[-4:])}'],
@@ -1404,19 +1410,24 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
         for a, b, face, fsrc, fid in runs:
             if _is_dead_at(deaths, u, a):
                 continue
+            if fsrc == 'state' and fid in ('death', 'dying', 'sleep', 'sleep_teary'):
+                continue
             fam = face_family(face, pres)
             if fam in demo_digest.STATE_FAMILIES or face in ('sleep', 'sleep_teary', 'dying', 'dead'):
                 continue
             if _sleeping_at(sleep_evs, s_by_u, u, a) is True:
                 continue
             dur = b - a
+            inside = [e for e in ev_ts if a < e < b]
+            # Calmly cradled babies wearing closed_smile with no events are resting peacefully, not frozen.
+            if fsrc == 'clip' and fid == 'hat_cradle' and not inside:
+                continue
             if dur >= 1200 and face != 'neutral':
                 add('frozen_face', a, u,
                     [f'non-neutral face={face} ({fsrc}:{fid}) held {dur}t ({dur / 20:.0f}s) from t={a} to t={b}',
                      f'same face for over a minute while awake'],
                     '', dedup_bucket=('long_face', face, a // 1200))
             elif dur >= demo_digest.STIFF_SECONDS * 20:
-                inside = [e for e in ev_ts if a < e < b]
                 if len(inside) >= max(demo_digest.STIFF_EVENTS, 3):
                     add('frozen_face', a, u,
                         [f'face={face} ({fsrc}:{fid}) stayed fixed for {dur / 20:.1f}s across {len(inside)} events',
@@ -1603,10 +1614,8 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
         if not rule:
             continue
         detail = f.get('detail', '')
-        # Skip non-fatal player/generic damage lines (ordinary player hits and scenario corpse setup).
-        if f.get('check') == 'FATE' and f.get('verdict') == 'suspect' and (
-            'cause=player ' in detail or 'cause=generic ' in detail
-        ):
+        # Only emit fate_fail for actual fate failures (death/drown/in_wall/starve/400x loop), not non-fatal damage lines.
+        if f.get('check') == 'FATE' and f.get('verdict') != 'fail':
             continue
         sev = 'high' if f['verdict'] == 'fail' else 'med'
         extra = {k: v for k, v in f.items() if k in ('duration', 'cycles', 'repeats', 'flips', 'residual', 'items')}
@@ -1678,14 +1687,16 @@ def format_table(report, include_hints=False):
         lines.append('counts: ' + ' '.join(f'{k}={v}' for k, v in report['summary']['by_rule'].items()))
     if not hits:
         return '\n'.join(lines)
-    lines.append(f'{"SEV":<4} {"RULE":<26} {"WIN":<22} {"TICK":>7} {"ACTOR":<18} {"CALL":<34} EVIDENCE')
+    lines.append(f'{"SEV":<4} {"RULE":<26} {"WIN":<22} {"TICK":>7} {"ACTOR":<20} {"CALL":<34} EVIDENCE')
     for h in hits:
-        actor = f'{h["actor_label"] or _short_uid(h["actor"])}'[:18]
+        uid4 = (h['actor'] or '')[:4]
+        actor = f'{h["actor_label"]}#{uid4}' if h['actor_label'] and uid4 else (h['actor_label'] or _short_uid(h['actor']))
+        actor = actor[:20]
         ev0 = h['evidence'][0][:90] if h['evidence'] else ''
         ev1 = h['evidence'][1][:90] if len(h['evidence']) > 1 else ''
-        lines.append(f'{h["severity"]:<4} {h["rule"]:<26} {h["win"][:22]:<22} {h["tick"]:>7} {actor:<18} {h["call_site"][:34]:<34} {ev0}')
+        lines.append(f'{h["severity"]:<4} {h["rule"]:<26} {h["win"][:22]:<22} {h["tick"]:>7} {actor:<20} {h["call_site"][:34]:<34} {ev0}')
         if ev1:
-            lines.append(f'{"":<116} {ev1}')
+            lines.append(f'{"":<118} {ev1}')
     return '\n'.join(lines)
 
 
