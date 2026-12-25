@@ -19,7 +19,6 @@ import io.github.longshou.mcyukkuri.social.PeerDefense;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.intent.GoTo;
-import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MouthReach.Take;
 import java.util.EnumSet;
@@ -333,9 +332,7 @@ public final class MyonLife {
             return ExecutorGate.Step.RUNNING;
         }
         private ExecutorGate.Step pickUp() {
-            var way = stickStand.come("myon_stick", entity, stick, .9, walk);
-            if (way == IntentRunner.Result.RUNNING) return ExecutorGate.Step.RUNNING;
-            var took = way == IntentRunner.Result.DONE ? ItemContact.take(entity, stick, one -> { armed(); return true; }) : Take.GONE;
+            var took = stickStand.fetch("myon_stick", entity, stick, .9, walk, 0, one -> { armed(); return true; });
             if (took == Take.TAKEN) GameplayLog.event(entity, "myon", "pickup item={} count=1 source={} remaining={} holder=kanroken",
                     Items.STICK, stick.getUUID(), stick.getItem().getCount());
             return took == Take.WAITING ? ExecutorGate.Step.RUNNING : took == Take.TAKEN ? ExecutorGate.Step.DONE : ExecutorGate.Step.FAILED;

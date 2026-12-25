@@ -62,15 +62,10 @@ public final class ItemContact {
     }
 
     /** One tick of taking one from a loose stack with the mouth. */
-    public static Take take(YukkuriEntity actor,ItemEntity item,Predicate<ItemStack> into) { return take(actor,item,0,into); }
-
-    /** The same, with the mouth staying {@code stay} ticks at it first. */
-    public static Take take(YukkuriEntity actor,ItemEntity item,int stay,Predicate<ItemStack> into) {
-        return take(actor,lying(item),stay,into);
-    }
+    public static Take take(YukkuriEntity actor,ItemEntity item,Predicate<ItemStack> into) { return take(actor,lying(item),0,into); }
 
     /** The one way a mouth takes a thing from where it lies: it is at the thing, goes down to it, and has it in the tick the thing leaves
-     *  its place. Asked every tick until it is not {@code WAITING}. */
+     *  its place, {@code stay} ticks after it came down. Asked every tick until it is not {@code WAITING}. */
     public static Take take(YukkuriEntity actor,Pick.Source source,int stay,Predicate<ItemStack> into) {
         return Take.of(()->!source.item().isEmpty()&&source.gap(actor)<=0,
                 ()->actor.component(YukkuriComponents.MOUTH).goDown(source.at().add(0,LYING,0),stay),
@@ -168,6 +163,15 @@ public final class ItemContact {
             GameplayLog.limited(actor, "interaction", "out_of_mouth_reach", 200, "take given up thing={} at={} stand={} reason={}",
                     thing.getUUID(), GameplayLog.at(thing.position()), GameplayLog.at(stand), why);
             return IntentRunner.Result.EXHAUSTED;
+        }
+
+        /** One tick of the walk to {@code item} and of the take there; {@code GONE} also when the mouth does not get to it. */
+        public Take fetch(String id, YukkuriEntity actor, ItemEntity item, double speed, GoTo.Travel travel, int stay, Predicate<ItemStack> into) {
+            return switch (come(id, actor, item, speed, travel)) {
+                case DONE -> take(actor, lying(item), stay, into);
+                case RUNNING -> Take.WAITING;
+                default -> Take.GONE;
+            };
         }
 
         /** This body has found that its mouth does not get to {@code thing}; it looks for another. */

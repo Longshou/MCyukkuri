@@ -861,9 +861,7 @@ public final class HabitatLife {
     }
     /** Walks to the wanted item and takes one of it with the mouth; true in the tick {@code into} has it. One it cannot take is left. */
     private boolean takes(Consumer<ItemStack> into) {
-        var way=itemStand.come("habitat_item",entity,targetItem,1,travel);
-        if(way==IntentRunner.Result.RUNNING)return false;
-        var took=way==IntentRunner.Result.DONE?ItemContact.take(entity,targetItem,one->{into.accept(one);return true;}):Take.GONE;
+        var took=itemStand.fetch("habitat_item",entity,targetItem,1,travel,0,one->{into.accept(one);return true;});
         if(took==Take.GONE)stop();
         return took==Take.TAKEN;
     }

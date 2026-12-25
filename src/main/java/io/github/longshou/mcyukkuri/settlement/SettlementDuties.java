@@ -296,9 +296,7 @@ public final class SettlementDuties {
         if (task == Task.PICKUP) {
             if (item == null || !item.isAlive() || item.hasPickUpDelay() || !item.getItem().is(ModItems.WASTE.get())
                     || !workArea(item.blockPosition()) || !entity.hasLineOfSight(item)) { stop(); return; }
-            var way = itemStand.come("duty_waste", entity, item, 1, walk);
-            if (way == IntentRunner.Result.RUNNING) return;
-            var took = way == IntentRunner.Result.DONE ? ItemContact.take(entity, item, one -> { store(one); return true; }) : Take.GONE;
+            var took = itemStand.fetch("duty_waste", entity, item, 1, walk, 0, one -> { store(one); return true; });
             if (took == Take.GONE) { routeFailed = true; stop(); }
             else if (took == Take.TAKEN) {
                 GameplayLog.event(entity, "settlement", "cleanup lifted source=ground waste={}", item.getUUID());

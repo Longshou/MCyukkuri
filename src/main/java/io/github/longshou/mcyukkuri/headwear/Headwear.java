@@ -41,7 +41,6 @@ import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.DriveWeights;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
-import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.List;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -806,15 +805,8 @@ public final class Headwear implements MotorOwner {
         if (target == null) return entity.motor().current() instanceof JunkContact ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
         elapsed++;
         entity.getLookControl().setLookAt(target, 30, 30);
-        var way = shardStand.come("shard_gather", entity, target, 1, shardWalk);
-        if (way == IntentRunner.Result.RUNNING) return ExecutorGate.Step.RUNNING;
-        if (way == IntentRunner.Result.EXHAUSTED) {
-            GameplayLog.limited(entity,"headwear","shard_path_failed",100,"shard gathering interrupted reason=no_path drop={}",target.getUUID());
-            target = null;
-            return ExecutorGate.Step.FAILED;
-        }
         int before = target.getItem().getCount();
-        var took = ItemContact.take(entity, target, LICK_TICKS, one -> takeShard(one, null));
+        var took = shardStand.fetch("shard_gather", entity, target, 1, shardWalk, LICK_TICKS, one -> takeShard(one, null));
         if (took == Take.WAITING) return ExecutorGate.Step.RUNNING;
         if (took == Take.TAKEN) GameplayLog.event(entity,"headwear","ground shard consumed drop={} count={} -> {}",target.getUUID(),before,target.getItem().getCount());
         target = null;

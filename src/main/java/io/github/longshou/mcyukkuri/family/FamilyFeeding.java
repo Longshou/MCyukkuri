@@ -495,9 +495,7 @@ final class FamilyFeeding {
             if(foodSource!=null) {
                 if(!foodSource.isAlive()||foodSource.hasPickUpDelay()||!o.entity().life().acceptsFood(foodSource.getItem())) { travel.stop();foodSource=null;itemStand.clear();return; }
                 o.entity().getLookControl().setLookAt(foodSource,20,20);
-                var way=itemStand.come("feed_source",o.entity(),foodSource,1.1,travel);
-                if(way==IntentRunner.Result.RUNNING)return;
-                var took=way==IntentRunner.Result.DONE?ItemContact.take(o.entity(),foodSource,this::hold):Take.GONE;
+                var took=itemStand.fetch("feed_source",o.entity(),foodSource,1.1,travel,0,this::hold);
                 if(took==Take.WAITING)return;
                 if(took==Take.TAKEN)GameplayLog.event(o.entity(),"family","feed portion reserved source={} item={} remaining={}",
                         foodSource.getUUID(),carrying(),foodSource.getItem().getCount());
