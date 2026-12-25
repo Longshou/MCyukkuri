@@ -566,7 +566,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
         model.setCareContact(target.x,target.y,target.z,blend,rim);
     }
 
-    /** What a tall body's mouth comes down to now: a partner it feeds, licks, rubs or is fed by, or its food and drink; its own are upright again. */
+    /** What a tall body's mouth comes down to now: a partner it feeds, licks, rubs or is fed by, or whatever it eats, drinks or takes; upright without one. */
     private static void configureBow(YukkuriView body,String behavior,float partialTick,YukkuriModel model) {
         // Two cheek to cheek are laid against each other by their clips alone; settling, she would widen into the other's skin.
         if(body.cheekToCheek())return;
@@ -583,13 +583,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             var toward=theirs.subtract(at).multiply(1,0,1).normalize();
             boolean ahead=Vec3.directionFromRotation(0,Mth.rotLerp(partialTick,body.previousBodyYaw(),body.bodyYaw())).dot(toward)>.5;
             model.setBow(ahead?TrunkBow.Toward.PARTNER:TrunkBow.Toward.SIDE,(float)(theirs.y-at.y+reach)*unit);
-        } else if(behavior.equals(Behaviors.TAKE_FOOD)||behavior.equals(Behaviors.DRINK)) {
-            var dish=body.dishContact();
-            // A serving handed over or carried is in the mouth already: there is nothing below to go down to.
-            if(behavior.equals(Behaviors.TAKE_FOOD)&&dish.equals(Vec3.ZERO)&&!body.getMouthItem().isEmpty())return;
-            double y=dish.equals(Vec3.ZERO)?.06:dish.y+body.blockPosition().getY()-at.y;
-            model.setBow(TrunkBow.Toward.GROUND,(float)y*unit);
-        }
+        } else model.setBow(TrunkBow.Toward.GROUND,body.mouthDown()*unit);
     }
 
     private static void dailyMotion(YukkuriView entity,float partialTick,PoseStack pose) {

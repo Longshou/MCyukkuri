@@ -689,6 +689,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean foodOnBraid() { return level().isClientSide ? sync().foodOnBraid() : life.braidHasFood(); }
     public BlockPos braidMealBin() { return sync().braidMealBin(); }
     public Vec3 dishContact() { return sync().dishContact(); }
+    public float mouthDown() { return sync().mouthDown(); }
     public BodyFood.Bite getMouthBodyFood() { return sync().getMouthBodyFood(); }
     /** Synchronizes a transient non-item mouthful after the server has committed its bite. */
     public void syncMouthBodyFood(BodyFood.Bite bite) { sync().syncMouthBodyFood(bite); }

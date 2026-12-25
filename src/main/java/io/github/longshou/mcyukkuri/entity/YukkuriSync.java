@@ -61,6 +61,7 @@ final class YukkuriSync {
     private static final EntityDataAccessor<ItemStack> MOUTH = YukkuriEntity.defineSyncedValue( EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Boolean> FOOD_ON_BRAID = YukkuriEntity.defineSyncedValue(EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Vector3f> DISH_CONTACT = YukkuriEntity.defineSyncedValue(EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Float> MOUTH_DOWN = YukkuriEntity.defineSyncedValue(EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Optional<BlockPos>> BRAID_MEAL_BIN = YukkuriEntity.defineSyncedValue(EntityDataSerializers.OPTIONAL_BLOCK_POS);
     /** A body-food bite is display-only transport, deliberately separate from real mouth items. */
     private static final EntityDataAccessor<CompoundTag> MOUTH_BODY_FOOD = YukkuriEntity.defineSyncedValue(EntityDataSerializers.COMPOUND_TAG);
@@ -217,6 +218,7 @@ final class YukkuriSync {
     String speechVoiceTier() { return owner.getEntityData().get(SPEECH_VOICE_TIER); }
     ItemStack getMouthItem() { return owner.getEntityData().get(MOUTH); }
     boolean foodOnBraid() { return owner.getEntityData().get(FOOD_ON_BRAID); }
+    float mouthDown() { return owner.getEntityData().get(MOUTH_DOWN); }
     Vec3 dishContact() { return new Vec3(owner.getEntityData().get(DISH_CONTACT)); }
     BlockPos braidMealBin() { return owner.getEntityData().get(BRAID_MEAL_BIN).orElse(null); }
     BodyFood.Bite getMouthBodyFood() { return BodyFood.Bite.load(owner.getEntityData().get(MOUTH_BODY_FOOD)); }
@@ -463,6 +465,7 @@ final class YukkuriSync {
         owner.getEntityData().set(FOOD_ON_BRAID, owner.life().braidHasFood());
         owner.getEntityData().set(BRAID_MEAL_BIN, Optional.ofNullable(owner.life().braidMealBin()));
         syncDishContact();
+        setChanged(MOUTH_DOWN, owner.life().mouthDown());
         if (!ItemStack.matches(owner.getEntityData().get(CARRYING), carried)) owner.getEntityData().set(CARRYING, carried.copy());
         owner.getEntityData().set(MEDAL, owner.pet().visibleGrade().id() | (owner.pet().disqualified() ? 8 : 0));
         owner.getEntityData().set(ACCESSORY, owner.life().hasAccessory());
@@ -522,6 +525,7 @@ final class YukkuriSync {
         builder.define(FOOD_ON_BRAID, false);
         builder.define(BRAID_MEAL_BIN, Optional.empty());
         builder.define(DISH_CONTACT, new Vector3f());
+        builder.define(MOUTH_DOWN, Float.NaN);
         builder.define(CARRYING,ItemStack.EMPTY);
         builder.define(WOUND,0);
         builder.define(WOUNDS,new CompoundTag());builder.define(BODY_SIGNS,0);

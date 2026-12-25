@@ -135,6 +135,8 @@ public interface YukkuriView {
     boolean foodOnBraid();
     BlockPos braidMealBin();
     Vec3 dishContact();
+    /** How far over the feet the mouth is down now at what it eats, drinks or takes; NaN while it is up. */
+    float mouthDown();
     /** A transient, non-item mouthful from a successful body-food bite. */
     BodyFood.Bite getMouthBodyFood();
     /** House hair-grip, forage or habitat load. */
