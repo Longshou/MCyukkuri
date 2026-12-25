@@ -102,7 +102,7 @@ public final class MouthOccupancy {
         return true;
     }
 
-    /** Real danger: the mouth's item goes onto dry ground before the body calls out. Without support it stays held and the voice stays muffled. */
+    /** Real danger: the mouth's item goes onto dry ground before the body calls out. Without support it stays held. */
     public boolean spitForAlarm(String reason) {
         if (items().isEmpty()) return true;
         var purpose = purpose();

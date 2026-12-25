@@ -310,11 +310,13 @@ final class SetOut implements Intent {
     private List<Supplier<Step>> tellToStay(Headcount count) {
         var staying = count.perceivedNow().stream().filter(y -> !count.stayingHere(y.getUUID()) && stayForFerry(y, count)).toList();
         if (staying.isEmpty()) return null;
-        long now = owner.level().getGameTime();
-        if (orderBy == 0) orderBy = now + ORDER_WAIT;
-        if (!orderCanBeSaid() && now < orderBy) // one tick past orderBy, so the wait ends as met and not as failed
-            return List.of(() -> new Step.Wait(() -> orderCanBeSaid() || owner.level().getGameTime() >= orderBy, (int) (orderBy - now) + 1,
-                    Behaviors.BOAT_CALL));
+        if (!orderCanBeSaid()) {
+            long now = owner.level().getGameTime();
+            if (orderBy == 0) orderBy = now + ORDER_WAIT;
+            if (now < orderBy) // one tick past orderBy, so the wait ends as met and not as failed
+                return List.of(() -> new Step.Wait(() -> orderCanBeSaid() || owner.level().getGameTime() >= orderBy, (int) (orderBy - now) + 1,
+                        Behaviors.BOAT_CALL));
+        }
         for (var y : staying) count.tellStay(y.getUUID(), y.blockPosition());
         owner.speakResolved(ReactionSpeech.leftAshore(false, false, false), 2, spoken -> {
             for (var y : staying)

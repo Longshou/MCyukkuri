@@ -33,6 +33,14 @@ public final class SpeechTurn {
         return theirNumber < number && theirDue < now + LINE_TICKS + TURN_BREATH;
     }
 
+    /**
+     * Whether a reaction that begins ends the waiting line (number {@code waiting}). A line whose own beat gave up only its look
+     * ({@code released}) outlives a reaction that brings no {@code words}; one that brings its own takes the place.
+     */
+    public static boolean endsWaiting(long waiting, long released, String words) {
+        return waiting != released || words != null && !words.isEmpty();
+    }
+
     /** First tick this speaker may start relative to the latest busy neighbor within turn radius. */
     public static long nextSlot(long now, long neighborBusyUntil) {
         if (neighborBusyUntil <= 0 || now >= neighborBusyUntil + TURN_BREATH) return now;

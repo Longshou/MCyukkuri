@@ -23,6 +23,13 @@ class SpeechTurnTest {
         assertEquals(Rank.CHATTER, Rank.of(0, false, false, false));
     }
 
+    @Test void aReleasedLineOutlivesOnlyAReactionWithoutWords() {
+        assertFalse(SpeechTurn.endsWaiting(7, 7, ""), "the swallow shows a face only");
+        assertFalse(SpeechTurn.endsWaiting(7, 7, null));
+        assertTrue(SpeechTurn.endsWaiting(7, 7, "kin_died_brief"), "words of its own take the place");
+        assertTrue(SpeechTurn.endsWaiting(8, 7, ""), "a line nobody released ends with the next reaction");
+    }
+
     @Test void onlyAHigherRankOrACryTakesTheWaitingPlace() {
         assertTrue(Rank.ADDRESSED.replaces(Rank.BEAT));
         assertFalse(Rank.BEAT.replaces(Rank.ADDRESSED));

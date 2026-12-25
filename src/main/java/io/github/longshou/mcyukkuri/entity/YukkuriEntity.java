@@ -319,7 +319,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
      *  unless that reaction gave up only its look ({@link #releaseReaction}). */
     private record WaitingLine(Utterance line, SpeechTurn.Rank rank, long due, long deadline, long plannedEnd) {}
     private WaitingLine waitingLine;
-    /** The number of the waiting line whose reaction gave up its look: it outlives the reactions that follow. */
+    /** The number of the waiting line whose reaction gave up its look: it outlives the reactions that bring no words ({@link SpeechTurn#endsWaiting}). */
     private long releasedLine;
     /** The tick the owner last acted on this body (a click, a stroke): a line begun that same tick answers it. Never saved. */
     private long ownerActionTick = -1;
@@ -1296,7 +1296,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         reactionAction = clip;
         var asked = asked(line, style, priorityFloor, listener,
                 spoken -> ended.accept(new DeferredLine(fits ? level().getGameTime() : -1, now + hold, spoken)));
-        if (fits) waitingLine = new WaitingLine(asked, rank(asked), due, Math.min(now + hold, due + SpeechTurn.MAX_WAIT), due + expectedTicks(asked));
+        if (fits) keepWaiting(new WaitingLine(asked, rank(asked), due, Math.min(now + hold, due + SpeechTurn.MAX_WAIT), due + expectedTicks(asked)), "superseded");
         else lost(asked, rank(asked), "hold");
         return true;
     }
@@ -1702,7 +1702,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     private void startReaction(String expression, String dialogue, int ticks, FaceRules.Tier tier, int hold, List<FaceRules.Lead> lead) {
-        if (waitingLine != null && waitingLine.line().number() != releasedLine) endWaiting("reaction_replaced");
+        if (waitingLine != null && SpeechTurn.endsWaiting(waitingLine.line().number(), releasedLine, dialogue)) endWaiting("reaction_replaced");
         reactionStartedAt = level().getGameTime();
         reactionAction = reactionAfter = null;
         reactionMoment = "";
