@@ -19,7 +19,6 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
-import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
@@ -902,10 +901,7 @@ public final class KeepsakeLife implements MotorOwner {
     private Pick.Source dollSource(PlacedDollEntity doll) {
         return new Pick.Source() {
             @Override public ItemStack item() { return doll.isAlive() ? doll.doll() : ItemStack.EMPTY; }
-            @Override public double gap(YukkuriEntity body) {
-                return ItemContact.touches(body, doll) ? 0
-                        : Math.max(1E-3, ContactGeometry.mouthGap(body, doll) - ContactGeometry.GRAB_MARGIN);
-            }
+            @Override public double gap(YukkuriEntity body) { return ItemContact.gap(body, doll); }
             @Override public void take() {
                 var left = doll.doll().copy();
                 left.shrink(1);

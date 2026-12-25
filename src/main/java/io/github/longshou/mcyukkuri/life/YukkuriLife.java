@@ -2780,10 +2780,10 @@ public final class YukkuriLife {
         return null;
     }
 
-    /** How far over the feet the mouth is down now, at a dish, at water or at a thing it takes; NaN while it is up. */
+    /** How far over the feet the mouth is down now, at a dish, at water, at remains or at a thing it takes; NaN while it is up. */
     public float mouthDown() {
         var dish = dishContactPoint();
-        if (dish == null && task == Task.DRINK && drinkTicks > 0 && !guardingDish()) return .06f;
+        if (dish == null && (task == Task.DRINK && drinkTicks > 0 && !guardingDish() || !oral().bite().isEmpty() && mealTicks() < LifeMeal.TAKE_TICKS)) return .06f;
         return (float) ((dish != null ? dish.y : oral().downAt()) - entity.getY());
     }
 

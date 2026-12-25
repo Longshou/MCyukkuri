@@ -668,7 +668,7 @@ final class SetOut implements Intent {
                     if (!stick.isAlive()) return null;
                     var at = stick.isInWater() ? SurfaceApproach.beside(owner, stick, owner.getBbWidth() / 2 + .2, 1.2)
                             : ItemContact.reachable(owner, stick.position());
-                    return at == null ? null : new Step.Do(Walk.stand(at, 1));
+                    return at == null ? null : new Step.Do(Walk.stand(at, 1, SurfaceApproach.ARRIVAL));
                 },
                 () -> !stick.isAlive() ? null : new Step.Do(new Face(SurfaceApproach.yaw(owner.position(), stick.position()))),
                 () -> !stick.isAlive() ? null : new Step.Do(new Pick(stick, one -> {

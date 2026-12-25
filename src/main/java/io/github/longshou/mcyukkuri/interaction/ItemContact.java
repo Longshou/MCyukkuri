@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.MouthReach.Take;
+import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Pick;
 import io.github.longshou.mcyukkuri.pose.DishFit;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -55,10 +56,16 @@ public final class ItemContact {
         return item!=null&&!item.hasPickUpDelay()&&touches(actor,item);
     }
 
-    /** The mouth is at a thing lying loose: within its lips' reach of an item, at the side of anything bigger. */
+    /** The mouth is at a loose thing: its lips reach an item, or the side of anything bigger. Over water the body leans out to it. */
     public static boolean touches(YukkuriEntity actor,Entity thing) {
-        return thing.isAlive()&&thing.level()==actor.level()
-                &&reaches(actor,thing.position().add(0,LYING,0),thing instanceof ItemEntity?LYING:thing.getBbWidth()/2);
+        if(!thing.isAlive()||thing.level()!=actor.level())return false;
+        return thing.isInWater()||actor.isInWaterOrBubble()||actor.isPassenger()?ContactGeometry.inMouthReach(actor,thing)
+                :reaches(actor,thing.position().add(0,LYING,0),thing instanceof ItemEntity?LYING:thing.getBbWidth()/2);
+    }
+
+    /** How far short of {@link #touches} the body is, as {@link Pick.Source#gap} tells it. */
+    public static double gap(YukkuriEntity actor,Entity thing) {
+        return touches(actor,thing)?0:Math.max(1E-3,ContactGeometry.mouthGap(actor,thing)-ContactGeometry.GRAB_MARGIN);
     }
 
     /** One tick of taking one from a loose stack with the mouth. */
@@ -72,14 +79,10 @@ public final class ItemContact {
                 ()->into.test(source.item().copyWithCount(1)),source::take);
     }
 
-    /** A loose stack. One that floats, or is wanted by a body afloat, is leaned out to over the water. */
     public static Pick.Source lying(ItemEntity item) {
         return new Pick.Source() {
             @Override public ItemStack item() { return item.isAlive()&&!item.hasPickUpDelay()?item.getItem():ItemStack.EMPTY; }
-            @Override public double gap(YukkuriEntity body) {
-                boolean met=item.isInWater()||body.isInWaterOrBubble()||body.isPassenger()?ContactGeometry.inMouthReach(body,item):touches(body,item);
-                return met?0:Math.max(1E-3,ContactGeometry.mouthGap(body,item)-ContactGeometry.GRAB_MARGIN);
-            }
+            @Override public double gap(YukkuriEntity body) { return ItemContact.gap(body,item); }
             @Override public void take() { debit(item); }
             @Override public Vec3 at() { return item.position(); }
         };
@@ -141,9 +144,10 @@ public final class ItemContact {
             if (touches(actor, thing)) {
                 travel.stop();
                 SurfaceApproach.stopWalking(actor);
-                return IntentRunner.Result.DONE;
+                return turned(actor, thing, Face.FACE_ARRIVED) ? IntentRunner.Result.DONE : IntentRunner.Result.RUNNING;
             }
-            var beside = by(actor, thing.position());
+            var beside = thing.isInWater() ? SurfaceApproach.beside(actor, thing, actor.getBbWidth() / 2 + .2, ContactGeometry.GRAB_HEIGHT)
+                    : by(actor, thing.position());
             var stand = beside != null ? beside : approach(actor, thing.position());
             boolean there = SurfaceApproach.arrived(actor, stand);
             if (!there) {
@@ -151,16 +155,19 @@ public final class ItemContact {
                 if (result == IntentRunner.Result.RUNNING || result == IntentRunner.Result.DONE) return IntentRunner.Result.RUNNING;
             } else {
                 travel.stop();
-                float yaw = SurfaceApproach.yaw(actor.position(), thing.position());
-                if (Math.abs(Mth.wrapDegrees(yaw - actor.bodyYaw())) > .1) {
-                    SurfaceApproach.face(actor, yaw);
-                    return IntentRunner.Result.RUNNING;
-                }
+                if (!turned(actor, thing, .1)) return IntentRunner.Result.RUNNING;
             }
             refused.reject(thing.getUUID(), actor.level().getGameTime(), actor.getX(), actor.getZ());
             GameplayLog.limited(actor, "interaction", "out_of_mouth_reach", 200, "take given up thing={} at={} stand={} reason={}",
                     thing.getUUID(), GameplayLog.at(thing.position()), GameplayLog.at(stand), there ? "out_of_reach" : "no_way");
             return IntentRunner.Result.EXHAUSTED;
+        }
+
+        private static boolean turned(YukkuriEntity actor, Entity thing, double within) {
+            float yaw = SurfaceApproach.yaw(actor.position(), thing.position());
+            if (Math.abs(Mth.wrapDegrees(yaw - actor.bodyYaw())) <= within) return true;
+            SurfaceApproach.face(actor, yaw);
+            return false;
         }
 
         /** One tick of the walk to {@code item} and of the take there; {@code GONE} also when the mouth does not get to it. */

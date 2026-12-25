@@ -825,7 +825,8 @@ public final class HabitatLife {
         } else if(task==Task.PICKUP) {
             if(targetItem==null||!targetItem.isAlive()||targetItem.hasPickUpDelay()
                     ||!(targetItem.getItem().is(ModItems.WASTE.get())&&value.contains(targetItem.blockPosition())
-                    ||wantsMaterial(value,targetItem.getItem())||recoverable(value,targetItem))){stop();return;}
+                    ||wantsMaterial(value,targetItem.getItem())||recoverable(value,targetItem)
+                    ||ItemStack.isSameItemSameComponents(targetItem.getItem(),carrying()))){stop();return;}
             if(takes(one->{if(carrying().isEmpty())carry(one);else carrying().grow(1);})) {
                 GameplayLog.event(entity,"habitat","pickup item={} count=1 source={} remaining={} holder=mouth carried={}",
                         carrying().getItem(),targetItem.getUUID(),targetItem.getItem().getCount(),carrying().getCount());
