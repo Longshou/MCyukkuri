@@ -15,7 +15,6 @@ import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
-import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
@@ -24,7 +23,6 @@ import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
-import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.GriefMath;
 import io.github.longshou.mcyukkuri.mind.GriefVow.Lost;
@@ -44,8 +42,6 @@ import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.motor.action.Walk;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -53,7 +49,6 @@ import java.util.Locale;
 import java.util.EnumSet;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -792,17 +787,6 @@ public final class Cannibalism extends DriveGoal {
     /** Only a target on the ground is reached by walking; nothing is bitten from across a gap. */
     private boolean reachable(Entity target) {
         return EcologyMovement.reachable(entity, target.blockPosition());
-    }
-    /** The mouth must meet the target's real body. */
-    private boolean mouthTouches(Entity target) {
-        Vec3 toward = target.position().subtract(entity.position());
-        SurfaceApproach.face(entity, (float)(Math.toDegrees(Math.atan2(toward.z, toward.x)) - 90));
-        var box = target.getBoundingBox();
-        Vec3 mouth = MouthPlacement.position(entity, box.maxY);
-        Vec3 point = new Vec3(Math.clamp(mouth.x, box.minX, box.maxX), Math.clamp(mouth.y, box.minY, box.maxY),
-                Math.clamp(mouth.z, box.minZ, box.maxZ));
-        return mouth.distanceToSqr(point) <= .04 && entity.level().clip(new ClipContext(mouth, point,
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getType() == HitResult.Type.MISS;
     }
     private boolean enter(Mode next, String reason) {
         mode = next; elapsed = 0; bites = 0; biteClock = 20; closeIn.breathe(20); lastReason = reason; hesitation = 0; arrived = false;
