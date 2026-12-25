@@ -797,8 +797,8 @@ public final class Cannibalism extends DriveGoal {
     private boolean mouthTouches(Entity target) {
         Vec3 toward = target.position().subtract(entity.position());
         SurfaceApproach.face(entity, (float)(Math.toDegrees(Math.atan2(toward.z, toward.x)) - 90));
-        Vec3 mouth = MouthPlacement.position(entity);
         var box = target.getBoundingBox();
+        Vec3 mouth = MouthPlacement.position(entity, box.maxY);
         Vec3 point = new Vec3(Math.clamp(mouth.x, box.minX, box.maxX), Math.clamp(mouth.y, box.minY, box.maxY),
                 Math.clamp(mouth.z, box.minZ, box.maxZ));
         return mouth.distanceToSqr(point) <= .04 && entity.level().clip(new ClipContext(mouth, point,

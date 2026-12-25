@@ -35,17 +35,23 @@ public final class MouthPlacement {
     }
     public static Vec3 position(YukkuriEntity entity){
         var point=new Vector3f(ANCHORS.getOrDefault(entity.subspecies().assetId(),ANCHORS.get(entity.getVariant().assetId())));
-        Belly.of(entity.assetId()).swell(point,entity.livePregnancyProgress(),0,Belly.Layer.FACE);
+        swell(entity,point);
         return entity.position().add(new Vec3(WoundPlacement.transform(entity).transformPosition(point)));
     }
+    private static void swell(YukkuriEntity entity,Vector3f mouth){Belly.of(entity.assetId()).swell(mouth,entity.livePregnancyProgress(),0,Belly.Layer.FACE);}
     /** How this body model brings its mouth down, or null for one whose mouth is low already. Every caller lays its own bow. */
     public static TrunkBow bow(String model){
         var mouth=ANCHORS.get(model);return mouth==null?null:TrunkBow.of(BodyShape.of(model),mouth.y);
     }
-    /** Where this mouth comes to when it goes for something on the ground or in a dish at the world height {@code y}: a tall body bows over it. */
+    /** Where this mouth comes to when it goes for something on the ground or in a dish at the world height {@code y}: a tall body bows over
+     *  it, a round one with a belly brings its lifted face down over that, as low as its mouth lies at rest. */
     public static Vec3 position(YukkuriEntity entity,double y){
-        var bow=bow(entity.assetId());if(bow==null)return position(entity);
-        var mouth=anchor(entity);
+        var bow=bow(entity.assetId());var mouth=anchor(entity);
+        if(bow==null){
+            float rest=mouth.y;swell(entity,mouth);
+            mouth.y=Math.clamp(modelHeight(entity,y),Math.min(rest,mouth.y),mouth.y);
+            return entity.position().add(new Vec3(WoundPlacement.transform(entity).transformPosition(mouth)));
+        }
         var lowered=bow.place(bow.reach(mouth,modelHeight(entity,y),TrunkBow.Toward.GROUND),TrunkBow.Toward.GROUND,mouth);
         return entity.position().add(new Vec3(WoundPlacement.transform(entity).transformPosition(lowered)));
     }

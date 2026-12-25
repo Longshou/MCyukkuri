@@ -2171,7 +2171,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
 
     public boolean touchesPrey(RemainsEntity body) {
-        var mouth = MouthPlacement.position(animal);
+        var mouth = MouthPlacement.position(animal, body.getBoundingBox().maxY);
         return touchesPoint(mouth, MouthPlacement.outward(animal), contactPoint(mouth, body.getBoundingBox()));
     }
 
@@ -2195,7 +2195,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         float width = RemainsEntity.dimension(data,"Width",.75f);
         float height = RemainsEntity.dimension(data,"Height",.35f);
         var box = EntityDimensions.scalable(width, height).makeBoundingBox(at);
-        if (offered != null && (!touchesPoint(mouth, MouthPlacement.outward(animal), contactPoint(mouth, box))
+        var lowered = MouthPlacement.position(animal, box.maxY);
+        if (offered != null && (!touchesPoint(lowered, MouthPlacement.outward(animal), contactPoint(lowered, box))
                 || box.deflate(.001).intersects(animal.getBoundingBox()))
                 || !level().getEntities(animal,box.deflate(.001), e -> e instanceof LivingEntity || e instanceof RemainsEntity).isEmpty()) return false;
         boolean released = animal.component(YukkuriComponents.MOUTH).handOne(Purpose.CARE,
@@ -2231,7 +2232,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var data = FillingResource.data(animal.family().carrying());
         float preyWidth = RemainsEntity.dimension(data, "Width", .75f);
         float preyHeight = RemainsEntity.dimension(data, "Height", .35f);
-        var mouthOffset = MouthPlacement.position(animal).subtract(animal.position());
+        var mouthOffset = MouthPlacement.position(animal, animal.getY() + preyHeight).subtract(animal.position());
         var entrance = animal.life().homeEntrance(pad);
         var preferred = entrance == null ? null : Direction.getNearest(entrance.x - centre.x, 0, entrance.z - centre.z);
         var sides = new ArrayList<Direction>(4);
@@ -3643,7 +3644,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (toward.lengthSqr() < 1e-6) toward = MouthPlacement.outward(animal).multiply(1, 0, 1);
         if (toward.lengthSqr() < 1e-6) return null;
         toward = toward.normalize();
-        Vec3 mouthOffset = MouthPlacement.position(animal).subtract(animal.position());
+        Vec3 mouthOffset = MouthPlacement.position(animal, animal.getY()).subtract(animal.position());
         double back = target.getBbWidth() * edgeShare;
         Vec3 contact = new Vec3(target.getX() - toward.x * back, target.getBoundingBox().maxY, target.getZ() - toward.z * back);
         Vec3 goal = contact.subtract(toward.scale(mouthOffset.horizontalDistance())).add(0, -mouthOffset.y, 0);
@@ -3657,7 +3658,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return plannedMouth.distanceToSqr(nearestBodyPoint(target, plannedMouth)) <= mouthReach() * mouthReach() ? goal : null;
     }
     boolean mouthTouches(YukkuriEntity target) {
-        Vec3 mouth = MouthPlacement.position(animal);
+        Vec3 mouth = MouthPlacement.position(animal, target.getBoundingBox().maxY);
         Vec3 contact = nearestBodyPoint(target, mouth);
         Vec3 towards = target.getBoundingBox().getCenter().subtract(mouth).multiply(1, 0, 1);
         return mouth.distanceToSqr(contact) <= mouthReach() * mouthReach()
