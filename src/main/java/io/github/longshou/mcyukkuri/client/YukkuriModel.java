@@ -1877,7 +1877,7 @@ public final class YukkuriModel {
                 }
                 if(projected){
                     float opacity=alpha/255f;
-                    woundPatch(part.name,triangle,triangleUv,stack,out,light,overlay,255,255,255,opacity,opacity,opacity);
+                    woundPatch(part.name,triangle,null,triangleUv,stack,out,light,overlay,255,255,255,opacity,opacity,opacity);
                     continue;
                 }
                 normal.set(triangle[1]).sub(triangle[0]).cross(edge.set(triangle[2]).sub(triangle[0]));
@@ -2311,14 +2311,14 @@ public final class YukkuriModel {
         return true;
     }
     private boolean woundPregnancyFace(String part){return pregnancyBelly>.001f&&part.startsWith("face_");}
-    /** Replacement triangles retain the same pregnancy projection and real birth outlet subtraction. */
-    boolean woundPatch(String part,Vector3f[] points,float[] uv,PoseStack stack,VertexConsumer buffer,int light,int overlay,
+    /** Replacement triangles retain the same pregnancy projection and real birth outlet subtraction; {@code normals} null: lit by its own plane. */
+    boolean woundPatch(String part,Vector3f[] points,Vector3f[] normals,float[] uv,PoseStack stack,VertexConsumer buffer,int light,int overlay,
                        int red,int green,int blue,float alphaA,float alphaB,float alphaC){
         if(woundPregnancyFace(part)){
             PregnancyFaces.render(points,uv,delivery,stack,buffer,light,overlay,pregnancySurface,
                     Skin.faceLayerLift(part),red,green,blue,alphaA,alphaB,alphaC);return true;
         }
-        return delivery!=null&&bodySurface(part)&&delivery.drawMotherTriangle(stack,buffer,light,overlay,points,null,uv,
+        return delivery!=null&&bodySurface(part)&&delivery.drawMotherTriangle(stack,buffer,light,overlay,points,normals,uv,
                 red,green,blue,alphaA,alphaB,alphaC);
     }
 }

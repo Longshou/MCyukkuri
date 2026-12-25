@@ -801,7 +801,7 @@ final class HairWoundRenderer {
             boolean perVertex=card==null&&bodySurfacePart(part)&&smoothNormals(tri);
             if(perVertex)normal.set(smooth[0]).add(smooth[1]).add(smooth[2]).normalize();
             triangleUv[0]=tri.a.u;triangleUv[1]=tri.a.v;triangleUv[2]=tri.b.u;triangleUv[3]=tri.b.v;triangleUv[4]=tri.c.u;triangleUv[5]=tri.c.v;
-            if(model.woundPatch(part,posedTriangle,triangleUv,stack,buffer,light,overlay,
+            if(model.woundPatch(part,posedTriangle,perVertex?smooth:null,triangleUv,stack,buffer,light,overlay,
                     Math.round(tri.red),Math.round(tri.green),Math.round(tri.blue),tri.a.alpha,tri.b.alpha,tri.c.alpha))return;
             var transform=stack.last();
             if(!perVertex)transform.transformNormal(normal.x,normal.y,normal.z,transformedNormal);
