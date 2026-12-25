@@ -496,7 +496,7 @@ console.log(JSON.stringify(sampleTimeline(track, clips, 0.16, 'auto')));
         with self.actor(entry['model']) as left, self.actor(spec['model']) as right:
             for seconds in (0, 2.4, 3.4, 5.4, 7):
                 face = next(face for start, end, face in left['clips'][left_clip]['faces'] if start <= seconds < end)
-                peer = dict(id=right['id'], action=right_clip, scale=spec['scale'], expression=face)
+                peer = dict(id=right['id'], action=right_clip, time=seconds, scale=spec['scale'], expression=face)
                 payload = dict(op='render', id=left['id'], action=left_clip, time=seconds,
                                expression=face, scale=1, partner=peer)
                 with self.request_pose(payload, 'application/octet-stream') as response:
