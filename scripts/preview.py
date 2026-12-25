@@ -483,7 +483,7 @@ def render_strip(args, stage, times, before=False, unyielded=False):
                 a['belly'] = [[belly*(1-sunk(t, p)), press] for (belly, press), p, t in zip(a['belly'], out, times)]
                 child, _ = actor(args.birth, None, 'idle', [0, 0, 0], source_root)
                 newborn = read(source_root/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json')['growth']['birth']['live']['scale']
-                a['birth'] = dict(id=args.birth, path=child['path'], scale=newborn, progress=out, slot=len(textures))
+                a['birth'] = dict(id=args.birth, path=child['path'], scale=newborn, progress=out, air=[min(7, max(0, t*20-92)) for t in times], slot=len(textures))
                 textures.append((source_root/'src/main/resources/assets/mcyukkuri/textures/entity'/args.birth/'sleep.png', None, [0, 0], [1, 1]))
         # The main actor's worn prop hat (--hat-prop, at its --hat-form size), the prop between its lips (--mouth-prop) or the hull it
         # sits in (--hull): prop meshes posed by the render job, each part on its own atlas slot. A --before side wears and sits in

@@ -157,9 +157,13 @@ const posed=(t,frame)=>{
   }
   if(a.pose&&a.pose.belly)for(const [mesh,slotIdx] of [[a.pose.skin||[],parts[0].slot],[a.pose.birthChild||[],a.birth?.slot],[a.pose.bellyPaint||[],a.bellySlot]]){
    const slot=job.slots[slotIdx];
+   // Once born the child flies the short arc of a ground birth (BirthLaunch) and lies where it lands.
+   const n=mesh===a.pose.birthChild?a.birth.air[frame]:0;let low=Infinity;
+   if(n)for(let k=1;k<mesh.length;k+=8)low=Math.min(low,mesh[k]);
+   const fly=n?[0,Math.max(-low,16*(.22*n-.04*n*n)),-16*.05*n]:[0,0,0];
    for(let k=0;k<mesh.length;k+=8){
     const v=mesh.slice(k,k+8);
-    for(let c=0;c<3;c++)v[c]+=a.offset[c];
+    for(let c=0;c<3;c++)v[c]+=a.offset[c]+fly[c];
     v[3]=(slot.x+(v[3]-slot.low[0])*slot.size)/job.textureSize;v[4]=(slot.y+(v[4]-slot.low[1])*slot.size)/job.textureSize;
     (mesh===a.pose.bellyPaint?translucent:vertices).push(...v);
    }

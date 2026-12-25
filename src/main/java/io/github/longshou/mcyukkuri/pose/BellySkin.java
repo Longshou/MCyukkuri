@@ -72,7 +72,7 @@ public final class BellySkin {
         var grown=new Vector3f[corners.length];
         for(int i=0;i<grown.length;i++)belly.swell(grown[i]=new Vector3f(corners[i].rest),1,0,Belly.Layer.SKIN);
         var whole=new ArrayList<int[]>();var list=new ArrayList<int[]>();var colours=new ArrayList<float[]>();
-        for(int c=0;c<round;c++){int d=(c+1)%round;list.add(new int[]{rows*round,d,c});colours.add(null);list.add(new int[]{rows*round+1,(rows-1)*round+c,(rows-1)*round+d});colours.add(null);}
+        for(int c=0;c<round;c++){int d=(c+1)%round;list.add(new int[]{rows*round,c,d});colours.add(null);list.add(new int[]{rows*round+1,(rows-1)*round+d,(rows-1)*round+c});colours.add(null);}
         whole.addAll(list);
         for(int r=0;r+1<rows;r++)for(int c=0;c<round;c++){
             int d=(c+1)%round;int[] pane={r*round+c,r*round+d,(r+1)*round+d,(r+1)*round+c};whole.add(new int[]{pane[0],pane[3],pane[2],pane[1]});
