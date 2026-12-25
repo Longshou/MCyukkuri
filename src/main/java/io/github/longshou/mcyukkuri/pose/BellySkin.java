@@ -24,6 +24,9 @@ public final class BellySkin {
     @FunctionalInterface public interface Move { void swell(Vector3f point,Vector3f rest,int first); }
     /** A triangle of the skin as drawn: its corners, the light there and the texture (u and v each); all are read at once. */
     @FunctionalInterface public interface Sheet { void draw(Vector3f[] points,Vector3f[] normals,float[] uv); }
+    /** Where something drawn on the skin lies on it: for each of its pieces the triangle of the skin, and the shares of that one's corners and
+     *  of its own at the piece's three corners. */
+    public record Laid(int[] on,float[] skin,float[] own) {}
     /** How far the paint lies over the skin; the face lies further ({@link BellySurface}). */
     private static final float PAINT_OVER=.02f;
 
@@ -113,7 +116,9 @@ public final class BellySkin {
     private static Vector3f[] three(){return new Vector3f[]{new Vector3f(),new Vector3f(),new Vector3f()};}
     /** What of the triangle a, b, c the model triangle covers, seen along the triangle's normal, as shares of a, b and c. */
     private List<float[]> cover(int first,Vector3f a,Vector3f b,Vector3f c,Vector3f normal){
-        Vector3f x=vertex(first),y=vertex(first+1),z=vertex(first+2);
+        return cover(vertex(first),vertex(first+1),vertex(first+2),a,b,c,normal);
+    }
+    private static List<float[]> cover(Vector3f x,Vector3f y,Vector3f z,Vector3f a,Vector3f b,Vector3f c,Vector3f normal){
         var over=new Vector3f(y).sub(x).cross(new Vector3f(z).sub(x));
         if(over.dot(normal)<=1e-5f||Math.abs(new Vector3f(x).add(y).add(z).div(3).sub(a).dot(normal))>3)return List.of();
         List<float[]> shape=List.of(new float[]{1,0,0},new float[]{0,1,0},new float[]{0,0,1});
@@ -205,13 +210,61 @@ public final class BellySkin {
             }
         }
     }
-    /** The belly's own paint over the skin, in its own texture. */
-    public void paint(Sheet out){
+    /** The belly's own paint over the skin, in its own texture; none where something else draws the skin. */
+    public void paint(IntPredicate gone,Sheet out){
         for(int t=0;t<triangles.length;t++)if(paint[t]!=null){
+            boolean whole=true;for(var piece:pieces[t])whole&=!gone.test(piece.first);if(!whole)continue;
             pick(t);for(int i=0;i<3;i++)tri[i].fma(PAINT_OVER,lit[i]);
             out.draw(tri,lit,paint[t]);
         }
     }
+    /** Lay a triangle given by its corners' shares of the model triangle at {@code first} on the skin it covers. */
+    public Laid lay(int first,float[] a,float[] b,float[] c){
+        Vector3f x=on(first,a),y=on(first,b),z=on(first,c),e=new Vector3f(y).sub(x),f=new Vector3f(z).sub(x);
+        var on=new ArrayList<Integer>();var skin=new ArrayList<float[]>();var own=new ArrayList<float[]>();
+        for(int t=0;t<triangles.length;t++){
+            Vector3f p=corners[triangles[t][0]].rest,q=corners[triangles[t][1]].rest,r=corners[triangles[t][2]].rest;
+            var normal=new Vector3f(q).sub(p).cross(new Vector3f(r).sub(p)).normalize();
+            var shape=cover(x,y,z,p,q,r,normal);
+            float area=new Vector3f(e).cross(f).dot(normal);
+            for(int i=1;i+1<shape.size();i++){
+                on.add(t);
+                for(var s:List.of(shape.getFirst(),shape.get(i),shape.get(i+1))){
+                    var d=new Vector3f(p).mul(s[0]).fma(s[1],q).fma(s[2],r).sub(x);
+                    float v=new Vector3f(d).cross(f).dot(normal)/area,w=new Vector3f(e).cross(d).dot(normal)/area;
+                    skin.add(s);own.add(new float[]{1-v-w,v,w});
+                }
+            }
+        }
+        return new Laid(on.stream().mapToInt(Integer::intValue).toArray(),flat(skin),flat(own));
+    }
+    /** The place on the unposed body with these shares of the model triangle at {@code first}. */
+    public Vector3f on(int first,float... s){return vertex(first).mul(s[0]).fma(s[1],vertex(first+1)).fma(s[2],vertex(first+2));}
+    private static float[] flat(List<float[]> shares){
+        var out=new float[shares.size()*3];for(int i=0;i<shares.size();i++)System.arraycopy(shares.get(i),0,out,i*3,3);return out;
+    }
+    /** The place of the skin over this place of the unposed body, as one piece whose corners all lie there. */
+    public Laid lay(Vector3f rest){
+        float best=Float.MAX_VALUE;int home=0;var shares=new float[]{1,0,0};
+        for(int t=0;t<triangles.length;t++){
+            Vector3f p=corners[triangles[t][0]].rest,e=new Vector3f(corners[triangles[t][1]].rest).sub(p),f=new Vector3f(corners[triangles[t][2]].rest).sub(p),
+                    normal=new Vector3f(e).cross(f),d=new Vector3f(rest).sub(p);
+            float area=normal.lengthSquared(),b=new Vector3f(d).cross(f).dot(normal)/area,c=new Vector3f(e).cross(d).dot(normal)/area;
+            float over=Math.max(0,-Math.min(1-b-c,Math.min(b,c))),far=Math.abs(d.dot(normal))/(float)Math.sqrt(area)+4*over;
+            if(far<best){best=far;home=t;shares=new float[]{1-b-c,b,c};}
+        }
+        return new Laid(new int[]{home},flat(List.of(shares,shares,shares)),new float[9]);
+    }
+    /** The corners of one piece of it this frame, and the light there. */
+    public void piece(Laid laid,int piece,Vector3f[] out,Vector3f[] normals){
+        pick(laid.on[piece]);
+        for(int i=0;i<3;i++){
+            int at=(piece*3+i)*3;float a=laid.skin[at],b=laid.skin[at+1],c=laid.skin[at+2];
+            out[i].set(tri[0]).mul(a).fma(b,tri[1]).fma(c,tri[2]);normals[i].set(lit[0]).mul(a).fma(b,lit[1]).fma(c,lit[2]).normalize();
+        }
+    }
+    /** Where a vertex of {@link #ordinary} is this frame. */
+    public void vertex(int index,Vector3f out){out.set(points[triangles[index/3][index%3]]);}
     private void pick(int t){
         for(int i=0;i<3;i++){
             int k=triangles[t][i];tri[i].set(points[k]);

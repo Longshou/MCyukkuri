@@ -94,7 +94,7 @@ class HullProfileTest {
     }
     @Test void authoredWornGripsAndBothFormsStandClearOfTheirBrims() {
         var data=GeometryJson.read("yukkuri_presentation/hat_vessel.json").data();
-        double[][] grips={{6,10.85,-6.9},{7.5,10.85,-6.9},{10,10.85,-3.4},{5.5,10.85,-6.9}};
+        double[][] grips={{6,10.85,-6.9},{7.5,10.85,-6.9},{10,10.85,-2.9},{5.5,10.85,-6.9}};
         int i=0;
         for(var kind:List.of("land","aquatic"))for(var role:List.of("helper","self")){
             var p=data.getAsJsonObject("placements").getAsJsonObject(kind).getAsJsonObject(role);

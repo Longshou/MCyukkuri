@@ -36,6 +36,16 @@ public final class BellySurface {
     /** A piece of the face: three corners on the skin, the skin's normals there, and for each its shares of the three corners of the card's triangle. */
     @FunctionalInterface public interface Pane { void draw(Vector3f[] points,Vector3f[] normals,float[] shares); }
 
+    /** Bring a posed point that sits on the face out to where the face is drawn. */
+    public Vector3f fit(Vector3f point){
+        back.transformPosition(point,p);
+        for(int i=0;i<count;i++){
+            var on=triangles.get(i);float a=on.share(0,p.x,p.y),b=on.share(1,p.x,p.y),c=1-a-b;
+            if(a>=0&&b>=0&&c>=0)return root.transformPosition(point.set(p.x,p.y,a*on.z[0]+b*on.z[1]+c*on.z[2]-COVER));
+        }
+        return point;
+    }
+
     /** Lay a posed triangle of a face card on the skin before it, {@code layer} further over it, and draw it piece by piece. */
     public void lay(Vector3f[] card,float layer,Pane draw){
         back.transformPosition(card[0],p);back.transformPosition(card[1],q);back.transformPosition(card[2],r);

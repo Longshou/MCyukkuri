@@ -21,12 +21,14 @@ import io.github.longshou.mcyukkuri.body.WoundProfiles;
 import io.github.longshou.mcyukkuri.body.WoundShape;
 import io.github.longshou.mcyukkuri.body.WoundSurface;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
+import io.github.longshou.mcyukkuri.pose.BellySkin;
 import io.github.longshou.mcyukkuri.pose.BellySurface;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -145,13 +147,19 @@ final class HairWoundRenderer {
         float deep;
         int[] quad;
         float quadU,quadV;
+        /** Where its place on the skin lies on a pregnant body, laid there once. */
+        BellySkin.Laid onBelly;
         Corner(int triangle,Bary bary,Vector3f rest,float u,float v,float alpha){
             this.triangle=triangle;this.bary=bary;this.rest=rest;this.u=u;this.v=v;this.alpha=alpha;
         }
     }
-    private record Triangle(Corner a,Corner b,Corner c,float red,float green,float blue,float inset) {
-        Triangle(Corner a,Corner b,Corner c,float red,float green,float blue){this(a,b,c,red,green,blue,0);}
+    /** {@code skin}: it lies on the skin of the body, on the one model triangle its corners name. */
+    private record Triangle(Corner a,Corner b,Corner c,float red,float green,float blue,float inset,boolean skin) {
+        Triangle(Corner a,Corner b,Corner c,float red,float green,float blue){this(a,b,c,red,green,blue,0,false);}
+        Corner corner(int i){return i==0?a:i==1?b:c;}
     }
+    /** A triangle of a wound as it lies on the skin of a pregnant body, and how far each of its corners is pressed in there. */
+    private record OnBelly(BellySkin.Laid laid,float[] pressed) {}
     private record Sample(int triangle,Bary bary,Vector3f point) {}
     /** One edge of a kept body piece that lies on outline segment j of a hole cut; the hole wall hangs from it. */
     private record RimEdge(Cut cut,int first,Bary a,Bary b,int j) {}
@@ -253,6 +261,7 @@ final class HairWoundRenderer {
         private final List<RimEdge> rimEdges=new ArrayList<>();
         private Matrix4f[] world;private Matrix4f unroot;
         private float pregnancyAmount;
+        private final Map<Triangle,OnBelly> onBelly=new IdentityHashMap<>();
         private final Vector3f tissuePoint=new Vector3f();
         final Vector3f a=new Vector3f(),b=new Vector3f(),c=new Vector3f(),normal=new Vector3f(),edge=new Vector3f(),smoothVertex=new Vector3f();
         private final Vector3f transformedNormal=new Vector3f();
@@ -261,7 +270,8 @@ final class HairWoundRenderer {
         /** The display deformation of this body's wounds; allocation free per vertex, used only while the constructor runs. */
         private final WoundSurface.Deformer deformer;
         final Vector3f[] posedTriangle={a,b,c};
-        final float[] triangleUv=new float[6];
+        private final Vector3f[] edgePlace={new Vector3f(),new Vector3f(),new Vector3f()},edgeLight={new Vector3f(),new Vector3f(),new Vector3f()};
+        final float[] triangleUv=new float[6],alpha=new float[3];
         Prepared(YukkuriModel model,String asset,List<BodyWound> wounds,int signs,int hairLoss,boolean accessory,
                  BodyWound coreWound,Prepared donor,boolean simple){
             this.model=model;this.simple=simple;mesh=WoundSurface.get(asset);tissue=mesh.tissueBone();info=HairWoundAssets.model(asset);deformer=mesh.deformer(wounds);
@@ -414,9 +424,9 @@ final class HairWoundRenderer {
             }
         }
         private Triangle triangle(int first,Bary[] bary,Cut decal,float alpha){
-            int tint=tint(triangleParts.get(first));
+            String part=triangleParts.get(first);int tint=tint(part);
             return new Triangle(corner(first,bary[0],decal,alpha),corner(first,bary[1],decal,alpha),corner(first,bary[2],decal,alpha),
-                    tint>>16&255,tint>>8&255,tint&255);
+                    tint>>16&255,tint>>8&255,tint&255,0,bodySurfacePart(part));
         }
         /** Packed RGB multiplied into this part's base draw: whole-body burn darkens the surface instead of overlaying texture. */
         int tint(String part){
@@ -470,7 +480,7 @@ final class HairWoundRenderer {
                         corners[j]=new Corner(first,tri[j],p,u,v,coverage*weights[axis]/sum);
                         bindHair(corners[j]);
                         p.set(deformRest(part,new Vector3f(p)));
-                    }if(corners[0].alpha>0||corners[1].alpha>0||corners[2].alpha>0)layer.add(new Triangle(corners[0],corners[1],corners[2],255,255,255));
+                    }if(corners[0].alpha>0||corners[1].alpha>0||corners[2].alpha>0)layer.add(new Triangle(corners[0],corners[1],corners[2],255,255,255,0,bodySurfacePart(part)));
                 }
             }
         }
@@ -738,9 +748,35 @@ final class HairWoundRenderer {
             var triangles=patches.get(first);if(triangles==null)return false;
             for(int i=0;i<triangles.size();i++)emit(triangles.get(i),stack,buffer,light,overlay,false,false);return true;
         }
-        boolean pregnancySurface(int first,BellySurface surface){
-            var triangles=patches.get(first);if(triangles==null)return false;
-            for(int i=0;i<triangles.size();i++){var tri=triangles.get(i);pose(tri.a,a);pose(tri.b,b);pose(tri.c,c);var flat=new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a)).normalize();surface.add(a,b,c,flat,flat,flat);}return true;
+        void pregnancySurface(int first,BellySurface surface){
+            var triangles=patches.get(first);if(triangles==null)return;
+            var belly=model.woundBelly();
+            for(var tri:triangles){
+                if(belly==null){pose(tri.a,a);pose(tri.b,b);pose(tri.c,c);var flat=new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a)).normalize();surface.add(a,b,c,flat,flat,flat);continue;}
+                var on=onBelly(tri,belly);
+                for(int piece=0;piece<on.laid.on().length;piece++){piece(on,belly,piece);surface.add(a,b,c,smooth[0],smooth[1],smooth[2]);}
+            }
+        }
+        /** Where this triangle lies on her drawn skin; it is laid there once. */
+        private OnBelly onBelly(Triangle tri,BellySkin belly){
+            return onBelly.computeIfAbsent(tri,ignored->{
+                int first=tri.a.triangle;
+                Vector3f p=belly.on(first,1,0,0),out=belly.on(first,0,1,0).sub(p).cross(belly.on(first,0,0,1).sub(p)).normalize();
+                var pressed=new float[3];var shares=new float[3][];
+                for(int i=0;i<3;i++){
+                    var corner=tri.corner(i);var at=corner.bary;shares[i]=new float[]{at.a(),at.b(),at.c()};
+                    pressed[i]=new Vector3f(corner.rest).sub(belly.on(first,shares[i])).dot(out);
+                }
+                return new OnBelly(belly.lay(first,shares[0],shares[1],shares[2]),pressed);
+            });
+        }
+        /** One piece of it, posed into a, b and c with its light in smooth. */
+        private void piece(OnBelly on,BellySkin belly,int piece){
+            belly.piece(on.laid,piece,posedTriangle,smooth);
+            for(int i=0;i<3;i++)posedTriangle[i].fma(share(on,piece,i,on.pressed[0],on.pressed[1],on.pressed[2]),smooth[i]);
+        }
+        private static float share(OnBelly on,int piece,int corner,float x,float y,float z){
+            int at=(piece*3+corner)*3;var own=on.laid.own();return own[at]*x+own[at+1]*y+own[at+2]*z;
         }
         void render(Matrix4f[] world,float pregnancy,PoseStack stack,MultiBufferSource buffers,int light,int overlay){
             this.world=world;pregnancyAmount=pregnancy;unroot=mesh.unroot(world,pregnancy);
@@ -761,6 +797,17 @@ final class HairWoundRenderer {
             if(corner.skinBinding!=null){var binding=corner.skinBinding;
                 model.woundSkin(binding.triangle,binding.bary.a(),binding.bary.b(),binding.bary.c(),point,skinPoint);
                 out.lerp(skinPoint,corner.skinWeight);}
+            else if(bodySurfacePart(triangleParts.get(corner.triangle))){
+                // The drawn skin of a pregnant body is flat between its corners: the edge of a hole goes with it.
+                var belly=model.woundBelly();
+                if(belly!=null){
+                    var at=corner.bary;var place=belly.on(corner.triangle,at.a(),at.b(),at.c());
+                    if(corner.onBelly==null)corner.onBelly=belly.lay(place);
+                    belly.piece(corner.onBelly,0,edgePlace,edgeLight);
+                    model.woundSkin(corner.triangle,at.a(),at.b(),at.c(),place,skinPoint);
+                    out.add(edgePlace[0].sub(skinPoint));
+                }
+            }
             if(corner.deep>0&&world!=null){
                 world[tissue].transformPosition(point,tissuePoint);
                 mesh.swell(tissuePoint,point,world,unroot,pregnancyAmount,0);
@@ -790,6 +837,21 @@ final class HairWoundRenderer {
             if(WoundLod.measuring())WoundLod.triangle(layer);
             String part=triangleParts.get(tri.a.triangle);
             buffer=model.evidenceBuffer(part,buffer);
+            var belly=tri.skin?model.woundBelly():null;
+            if(belly!=null){
+                var on=onBelly(tri,belly);
+                for(int i=0;i<on.laid.on().length;i++){
+                    piece(on,belly,i);
+                    normal.set(smooth[0]).add(smooth[1]).add(smooth[2]).normalize();
+                    WoundInk.lift(a,b,c,normal,offset,tri.a.u,tri.inset);
+                    for(int k=0;k<3;k++){
+                        triangleUv[k*2]=share(on,i,k,tri.a.u,tri.b.u,tri.c.u);triangleUv[k*2+1]=share(on,i,k,tri.a.v,tri.b.v,tri.c.v);
+                        alpha[k]=share(on,i,k,tri.a.alpha,tri.b.alpha,tri.c.alpha);
+                    }
+                    draw(tri,part,true,stack,buffer,light,overlay);
+                }
+                return;
+            }
             pose(tri.a,a);pose(tri.b,b);pose(tri.c,c);
             normal.set(b).sub(a).cross(edge.set(c).sub(a));if(normal.lengthSquared()<1e-12)return;normal.normalize();
             // Only actual projected overlays use a microscopic normal lift; solid
@@ -801,20 +863,25 @@ final class HairWoundRenderer {
             boolean perVertex=card==null&&bodySurfacePart(part)&&smoothNormals(tri);
             if(perVertex)normal.set(smooth[0]).add(smooth[1]).add(smooth[2]).normalize();
             triangleUv[0]=tri.a.u;triangleUv[1]=tri.a.v;triangleUv[2]=tri.b.u;triangleUv[3]=tri.b.v;triangleUv[4]=tri.c.u;triangleUv[5]=tri.c.v;
+            alpha[0]=tri.a.alpha;alpha[1]=tri.b.alpha;alpha[2]=tri.c.alpha;
+            draw(tri,part,perVertex,stack,buffer,light,overlay);
+        }
+        /** The triangle now posed in a, b and c, with its texture and opacity. */
+        private void draw(Triangle tri,String part,boolean perVertex,PoseStack stack,VertexConsumer buffer,int light,int overlay){
             if(model.woundPatch(part,posedTriangle,perVertex?smooth:null,triangleUv,stack,buffer,light,overlay,
-                    Math.round(tri.red),Math.round(tri.green),Math.round(tri.blue),tri.a.alpha,tri.b.alpha,tri.c.alpha))return;
+                    Math.round(tri.red),Math.round(tri.green),Math.round(tri.blue),alpha[0],alpha[1],alpha[2]))return;
             var transform=stack.last();
             if(!perVertex)transform.transformNormal(normal.x,normal.y,normal.z,transformedNormal);
             for(int i=0;i<4;i++){
-                var corner=i==0?tri.a:i==1?tri.b:tri.c;var point=i==0?a:i==1?b:c;
+                int at=Math.min(i,2);var point=posedTriangle[at];
                 if(perVertex&&i<3){
                     var shade=smooth[i];
                     transform.transformNormal(shade.x,shade.y,shade.z,transformedNormal);
                 }
                 transform.pose().transformPosition(point.x/16,point.y/16,point.z/16,edge);
                 buffer.addVertex(edge.x,edge.y,edge.z)
-                        .setColor(Math.round(tri.red),Math.round(tri.green),Math.round(tri.blue),Math.round(Math.clamp(corner.alpha,0,1)*255))
-                        .setUv(corner.u,corner.v).setOverlay(overlay).setLight(light)
+                        .setColor(Math.round(tri.red),Math.round(tri.green),Math.round(tri.blue),Math.round(Math.clamp(alpha[at],0,1)*255))
+                        .setUv(triangleUv[at*2],triangleUv[at*2+1]).setOverlay(overlay).setLight(light)
                         .setNormal(transformedNormal.x,transformedNormal.y,transformedNormal.z);
             }
         }

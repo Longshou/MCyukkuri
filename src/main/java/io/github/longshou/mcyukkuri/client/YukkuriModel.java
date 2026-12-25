@@ -675,7 +675,9 @@ public final class YukkuriModel {
         var grip=new LipGrip(world[mouthBone]);
         for(var part:parts)if(part.name.equals("face_mouth"))
             for(int i=part.start;i<part.start+part.count;i++){skin(i,point);grip.include(point);found=true;}
-        Vector3f center=(found?grip.point():mouthPoint()).div(16);
+        Vector3f center=found?grip.point():mouthPoint();
+        if(pregnancyBelly>.001f)pregnancySurface.fit(center);
+        center.div(16);
         // A rigid object turns with the mouth, but lip closing must not squash that object.
         mouthAttachment.translationRotate(center,grip.rotation());
         mouthFit=found?grip.fit():1;
@@ -792,29 +794,42 @@ public final class YukkuriModel {
     }
     int wearBodyLength() { return wearBody; }
 
-    private LeashRing leashRing;
-    private final LeashRing.Skin leashSkin = (vertex, out) -> { skin(vertex, out); out.div(16); };
+    private LeashRing leashRing, bellyRing;
+    private final LeashRing.Skin leashSkin = (vertex, out) -> { skin(vertex, out); out.div(16); },
+            bellySkinned = (vertex, out) -> { bellySkin().vertex(vertex, out); out.div(16); };
     /**
      * The lead's rope for the last render pose, built from this body's own skinned girth points in blocks. The ring is fitted once
      * per model from the rest mesh (the hair it must pass under included); a frame then only skins its {@link LeashRing#BINS} bins
      * and writes into the ring's own buffers. Render thread only.
      */
     LeashRing leashRing(int bits) {
-        if (leashRing == null) {
+        boolean pregnant = pregnancyBelly > .001f;
+        var fitted = pregnant ? bellyRing : leashRing;
+        if (fitted == null) {
             var body = new ArrayList<Integer>();
             var hair = new ArrayList<Integer>();
             for (var part : parts) {
                 var into = bodySurface(part.name) ? body : LeashRing.hair(part.name, !part.anatomy.isEmpty()) ? hair : null;
                 if (into != null) { into.add(part.start); into.add(part.count); }
             }
-            leashRing = LeashRing.fit(vertices, 8, body.stream().mapToInt(Integer::intValue).toArray(),
-                    hair.stream().mapToInt(Integer::intValue).toArray());
+            var mesh = vertices;
+            int[] skin = body.stream().mapToInt(Integer::intValue).toArray(), over = hair.stream().mapToInt(Integer::intValue).toArray();
+            if (pregnant) {
+                // The skin of a pregnant body as it is drawn, with the hair after it.
+                var drawn = bellyVertices();
+                mesh = Arrays.copyOf(drawn, drawn.length + vertices.length);
+                System.arraycopy(vertices, 0, mesh, drawn.length, vertices.length);
+                skin = new int[]{0, drawn.length / 8};
+                for (int i = 0; i < over.length; i += 2) over[i] += drawn.length / 8;
+            }
+            fitted = LeashRing.fit(mesh, 8, skin, over);
+            if (pregnant) bellyRing = fitted; else leashRing = fitted;
         }
         float drawn = retention;
         retention = (bits >> 9 & 15) / 15f;
-        leashRing.build(leashSkin, 1 / 16f, CareWearRenderer.wrapOnBody(bits));
+        fitted.build(pregnant ? bellySkinned : leashSkin, 1 / 16f, CareWearRenderer.wrapOnBody(bits));
         retention = drawn;
-        return leashRing;
+        return fitted;
     }
 
     // ==== paper tent and ice ====
@@ -1466,6 +1481,7 @@ public final class YukkuriModel {
                     holdBelly();
                     composeWorld();
                     if(trunk!=null)bow(selected,bridge.bow,entity.level().getGameTime()+(double)partial);
+                    if(pregnancyBelly>.001f){rideBelly();rideBraid(braidUse.contains(selected));}
                     if (hairDrawn != null) hairSim.apply(hairDrawn, world);
                     pushHat(stack);
                     Compose.features(bones,world,featureTransforms,featureParentInverse);
@@ -1855,7 +1871,7 @@ public final class YukkuriModel {
     private void renderBellyPaint(PoseStack stack,MultiBufferSource buffers,int light,int overlay){
         int shown=Math.round(255*Clips.smooth(pregnancyBelly/BELLY_PAINT));
         var buffer=evidenceBuffers("body",buffers).getBuffer(RenderType.entityTranslucent(BELLY_TEXTURE));
-        bellySkin().paint((points,normals,uv)->bellyTriangle(points,normals,uv,null,-1,stack,buffer,light,overlay,shown<<24|0xFFFFFF));
+        bellySkin().paint(this::patched,(points,normals,uv)->bellyTriangle(points,normals,uv,null,-1,stack,buffer,light,overlay,shown<<24|0xFFFFFF));
     }
 
     /** Keep only leak A's mouth-effect card after the expression returns to ordinary life. */
@@ -2310,6 +2326,8 @@ public final class YukkuriModel {
         if(puffNormals!=null&&puffAmount>0&&puffNormals.groups[vertex]>=0)out.lerp(puffNormals.normals[puffNormals.groups[vertex]],puffAmount).normalize();
         return true;
     }
+    /** The skin of a pregnant body, on which the wounds lie; null for one drawn on its own triangles. */
+    BellySkin woundBelly(){return pregnancyBelly>.001f&&puffAmount<=0?bellySkin():null;}
     private boolean woundPregnancyFace(String part){return pregnancyBelly>.001f&&part.startsWith("face_");}
     /** Replacement triangles retain the same pregnancy projection and real birth outlet subtraction; {@code normals} null: lit by its own plane. */
     boolean woundPatch(String part,Vector3f[] points,Vector3f[] normals,float[] uv,PoseStack stack,VertexConsumer buffer,int light,int overlay,

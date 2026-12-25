@@ -216,7 +216,7 @@ final class RenderPose implements Overlays.Contact {
             for(int j=0;j<3;j++)vertex(points[j],at[j*2],at[j*2+1],new Vector3f(normals[j]),scale,turn,hers);
         });
         var marks=new ArrayList<Float>();
-        bellySkin.paint((points,normals,at)->{
+        bellySkin.paint(first->false,(points,normals,at)->{
             if(opening!=null&&opening.cut(points,normals,at,1,1,1,piece->fan(piece,scale,turn,marks)))return;
             for(int j=0;j<3;j++)vertex(points[j],at[j*2],at[j*2+1],new Vector3f(normals[j]),scale,turn,marks);
         });
