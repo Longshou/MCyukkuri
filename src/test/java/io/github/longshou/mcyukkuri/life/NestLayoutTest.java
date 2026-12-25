@@ -170,7 +170,7 @@ class NestLayoutTest {
         final SeparationStep separation = new SeparationStep();
         NestLayout.Place feet;
         Integer bed = 1;
-        boolean walking, sleeping, pressed, waited;
+        boolean walking, sleeping, pressed, waited, moved;
 
         Walker(int id, NestLayout.Place stand, double x, double z, boolean walking) {
             this.id = id;
@@ -198,7 +198,7 @@ class NestLayoutTest {
             var wanted = walking ? new Vec(dx*scale,0,dz*scale) : Vec.ZERO;
             double x = feet.x()-peer.feet.x(), z = feet.z()-peer.feet.z();
             double width = (feet.width()+peer.feet.width())*.5;
-            waited = turn == Turn.WAIT && SeparationStep.entersWay(x,z,wanted.x(),wanted.z(),
+            waited = turn == Turn.WAIT && peer.moved && SeparationStep.entersWay(x,z,wanted.x(),wanted.z(),
                     peer.stand.x()-peer.feet.x(),peer.stand.z()-peer.feet.z(),width+SeparationStep.RELEASE_GAP);
             if (waited) wanted = Vec.ZERO;
             boolean touching = !SeparationStep.clear(x,z,turn.clearance(width,pressed),wanted.x(),wanted.z());
@@ -206,6 +206,7 @@ class NestLayoutTest {
                     v -> Math.max(Math.abs(x+v.x()),Math.abs(z+v.z())) >= width
                             || FlightCourse.clearsNeighbour(Math.max(Math.abs(x),Math.abs(z))<width,x,z,v.x(),v.z()));
             pressed = touching;
+            moved = Math.hypot(step.x(),step.z()) > .001;
             feet = feet.at(feet.x()+step.x(),feet.z()+step.z());
             if (walking && feet.equals(stand)) {
                 sleeping = true;
@@ -283,6 +284,16 @@ class NestLayoutTest {
             assertTrue(!b.waited || a.sleeping, "stopped at "+b.feet);
         }
         assertTrue(b.feet.z()<.3, "left behind at "+b.feet);
+    }
+
+    @Test void nobodyWaitsForOneThatIsHeldUp() {
+        // FM-34 t=7380: the nearer one could not get past the other in the doorway, and that one stood there waiting for it.
+        var held = new Walker(0,admit(.88),.085087,.587615,true);
+        var other = new Walker(1,admit(.88),-.630073,-.099507,true);
+        var from = other.feet;
+        other.tick(held);
+        assertFalse(other.waited);
+        assertNotEquals(from,other.feet);
     }
 
     @Test void twoAtOneFreeSpotDoNotPressOnEachOther() {

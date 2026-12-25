@@ -158,11 +158,12 @@ public final class BodyContact {
         return result;
     }
 
-    /** Whether this step leads into the way of a nest-mate nearer its own place in the bed. */
+    /** Whether this step leads into the way of a nest-mate nearer its own place in the bed that walks on there. One that is held up itself,
+     *  perhaps by this very body, is not waited for. */
     private boolean waits(BlockPos bed, float distance, Vec3 step) {
         for (int i = 0; i < scan.neighbours.size(); i++)
             if (scan.neighbours.get(i) instanceof YukkuriEntity peer && body.bedTurn(bed, distance, peer) == Turn.WAIT && !sharesStand(peer)
-                    && entersWay(peer, peer.life().boardingStand(bed), step)) return true;
+                    && peer.position().subtract(peer.xo, peer.yo, peer.zo).horizontalDistanceSqr() > 1.0E-6 && entersWay(peer, peer.life().boardingStand(bed), step)) return true;
         return false;
     }
 
