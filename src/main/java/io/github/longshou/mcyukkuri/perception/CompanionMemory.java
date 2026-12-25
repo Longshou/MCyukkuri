@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.CompanionMath.Homecoming;
 import io.github.longshou.mcyukkuri.perception.CompanionMath.Landing;
 import io.github.longshou.mcyukkuri.perception.CompanionMath.Mode;
@@ -25,7 +26,8 @@ import net.minecraft.world.phys.Vec3;
 /** One observer's latest located evidence. Recognition survives an empty scan, current sight never survives reload. */
 public final class CompanionMemory {
     public enum Relation { DEPENDENT, CHILD, PARENT_OR_MATE }
-    public record Entry(UUID id, Relation relation, boolean maternal, String dimension, Vec3 lastPos, long lastTick,
+    /** {@code heading}: the way it faced when it was last seen, or from which it was last heard (degrees). */
+    public record Entry(UUID id, Relation relation, boolean maternal, String dimension, Vec3 lastPos, float heading, long lastTick,
                         Observation observation, long cry, long coldUntil, UUID convoy, long announced,
                         long edgeCall, long newbornCare, Homecoming homecoming) {
         public long age(long now) { return now - lastTick; }
@@ -85,7 +87,7 @@ public final class CompanionMemory {
     public void born(UUID id) { born(id, now()); }
 
     private void born(UUID id, long care) {
-        entries.putIfAbsent(id, new Entry(id, Relation.DEPENDENT, true, null, null, -1,
+        entries.putIfAbsent(id, new Entry(id, Relation.DEPENDENT, true, null, null, 0, -1,
                 new Observation(Mode.HEARD, 0, false, null, false, false, false, true, false, 0), -1, -1, null, -1, -1, care, new Homecoming()));
     }
 
@@ -235,7 +237,7 @@ public final class CompanionMemory {
         present.add(id);
         vacant.remove(id);
         var relation = dependent ? Relation.DEPENDENT : child ? Relation.CHILD : Relation.PARENT_OR_MATE;
-        entries.put(id, new Entry(id, relation, body.getUUID().equals(other.family().mother()), dimension(), other.position(), now(),
+        entries.put(id, new Entry(id, relation, body.getUUID().equals(other.family().mother()), dimension(), other.position(), other.yBodyRot, now(),
                 observation, -1, old == null ? -1 : old.coldUntil(), touching || old == null ? null : old.convoy(),
                 old == null ? -1 : old.announced(), touching || !local(old) ? -1 : old.edgeCall(),
                 dependent && other.childhood().needsNewbornCare() ? now() : -1, homecoming(old)));
@@ -269,7 +271,7 @@ public final class CompanionMemory {
         boolean sound = !local(old) || heard.replaces(now, old.observation(), old.lastTick());
         if (sound) vacant.remove(id);
         entries.put(id, new Entry(id, old == null ? Relation.DEPENDENT : old.relation(), body.getUUID().equals(child.family().mother()), dimension(),
-                sound ? child.position() : old.lastPos(), now, sound ? heard : old.observation(),
+                sound ? child.position() : old.lastPos(), sound ? SurfaceApproach.yaw(body.position(), child.position()) : old.heading(), now, sound ? heard : old.observation(),
                 cue == Cue.LOST_CRY && sound ? now : -1, cue == Cue.COLD_CRY ? child.speechEnd() : old == null ? -1 : old.coldUntil(),
                 hull != null ? hull : old == null ? null : old.convoy(), hull != null ? now : old == null ? -1 : old.announced(),
                 cue == Cue.TETHER_CALL ? now : local(old) ? old.edgeCall() : -1, old == null ? -1 : old.newbornCare(), homecoming(old)));
@@ -292,6 +294,7 @@ public final class CompanionMemory {
             t.putDouble("X", e.lastPos().x);
             t.putDouble("Y", e.lastPos().y);
             t.putDouble("Z", e.lastPos().z);
+            t.putFloat("Heading", e.heading());
             t.putLong("Tick", e.lastTick());
             var a = e.observation();
             t.putString("Mode", a.mode().name());
@@ -338,7 +341,7 @@ public final class CompanionMemory {
                     t.getBoolean("Carry"), t.getBoolean("Still"), t.getFloat("Size"));
             var relation = t.contains("Relation") ? Relation.valueOf(t.getString("Relation")) : Relation.DEPENDENT;
             entries.put(id, new Entry(id, relation, t.getBoolean("Maternal"), t.getString("Dimension"),
-                    new Vec3(t.getDouble("X"), t.getDouble("Y"), t.getDouble("Z")), t.getLong("Tick"), a, t.getLong("Cry"),
+                    new Vec3(t.getDouble("X"), t.getDouble("Y"), t.getDouble("Z")), t.getFloat("Heading"), t.getLong("Tick"), a, t.getLong("Cry"),
                     -1, t.hasUUID("Convoy") ? t.getUUID("Convoy") : null, t.getLong("Announced"), -1, care, new Homecoming()));
             if (t.getBoolean("Vacant")) vacant.add(id);
         }

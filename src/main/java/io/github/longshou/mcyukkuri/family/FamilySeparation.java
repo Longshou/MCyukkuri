@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.shop.ShopRegistry;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -53,6 +54,44 @@ final class FamilySeparation {
     /** Where it was seen last, however far off that is; null once she has looked there. */
     Vec3 remembered(UUID id) {
         return count.waypointTick(id) < 0 ? null : count.memory().entry(id).lastPos();
+    }
+
+    /** She has lost it and has not given it up yet: neither in her sight nor in any company or home she knows of. */
+    boolean misses(UUID id) {
+        var episode = count.existing(id);
+        var a = count.assess(id);
+        return count.searchingAllowed(id) && count.memory().local(count.memory().entry(id)) && !a.visible() && !a.company()
+                && (episode == null || episode.worry < searchLimit());
+    }
+
+    /** She misses it, and where she saw it last tells her nothing more: she looks for it wherever else it may be. */
+    boolean looksOn(UUID id) { return misses(id) && (remembered(id) == null || lastSeen(id) != null); }
+
+    /** One of her young is missing right now. */
+    boolean missesYoung() { return count.roster().stream().anyMatch(id -> misses(id) && !count.assess(id).remembered()); }
+
+    /** The worry over a missing young is on her, whatever she does meanwhile. */
+    boolean worries() {
+        return o.adult() && count.roster().stream().map(count::existing).anyMatch(e -> e != null && e.worry > 0 && !e.dismissed);
+    }
+
+    /**
+     * Where she looks next for one that is not where she saw it last ({@link FamilyDutyMath#searchPlace}): on the way it went, about
+     * there, and at home. A place with no way to it is passed over; where there is no other she calls from where she stands.
+     */
+    Vec3 nextPlace(UUID id) {
+        var e = o.entity();
+        var p = e.life().personality();
+        var seen = count.memory().entry(id);
+        var episode = count.episode(id);
+        int fan = FamilyDutyMath.searchWaypoints(p.attachment(), p.selfControl());
+        for (int tried = 0; tried <= fan; tried++) {
+            var offset = FamilyDutyMath.searchPlace(seen.heading(), episode.places++, fan, FamilyDutyMath.searchSpread(p.intelligence()),
+                    KinAbsence.SEARCH_RADIUS * p.exploreMultiplier());
+            var at = offset == null ? FamilyProvision.entranceStand(e) : SurfaceApproach.floor(e, seen.lastPos().add(offset[0], 0, offset[1]));
+            if (at != null && FamilyLife.withinSearch(e, at) && SurfaceApproach.canApproach(e, at)) return at;
+        }
+        return e.position();
     }
 
     void searchedLastSight(UUID id) {
@@ -189,10 +228,13 @@ final class FamilySeparation {
             }
             if (a.sight() == Sight.Line.GLASS && !e.life().reachable(count.lastSeen(id), false)) count.episode(id).glass += 20;
             else if (episode != null && (a.visible() || !a.remembered())) episode.glass = 0;
-            // Either parent may search. Only the mother advances the worry clock.
-            if (!count.memory().entry(id).maternal()) continue;
             if (a.settled()) {
                 if (episode != null) episode.worry = 0;
+                continue;
+            }
+            // Either parent searches as long as this lasts. The father only stops then; the mother feels it and gives the young up.
+            if (!count.memory().entry(id).maternal()) {
+                count.episode(id).worry += 20;
                 continue;
             }
             episode = count.existing(id);

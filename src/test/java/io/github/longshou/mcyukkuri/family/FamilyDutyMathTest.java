@@ -45,6 +45,24 @@ class FamilyDutyMathTest {
     }
 
     @Test
+    void looksOnAlongTheWayItWentThenAboutThereThenAtHomeAndRoundAgain() {
+        // Yaw 0 faces +Z.
+        assertArrayEquals(new double[]{0, 8}, FamilyDutyMath.searchPlace(0, 0, 3, 40, 20), EPSILON);
+        var one = FamilyDutyMath.searchPlace(0, 1, 3, 40, 20);
+        var other = FamilyDutyMath.searchPlace(0, 2, 3, 40, 20);
+        assertEquals(-one[0], other[0], EPSILON);
+        assertTrue(one[1] > 0 && other[1] > 0 && Math.abs(one[0]) > 4);
+        assertNull(FamilyDutyMath.searchPlace(0, 3, 3, 40, 20), "home");
+        var next = FamilyDutyMath.searchPlace(0, 4, 3, 40, 20);
+        assertEquals(8, Math.hypot(next[0], next[1]), EPSILON);
+        assertTrue(next[1] < 0, "the next round begins behind");
+        for (int n = 0; n < 60; n++) {
+            var at = FamilyDutyMath.searchPlace(75, n, 6, 60, 12);
+            assertTrue(at == null || Math.hypot(at[0], at[1]) <= 12 + EPSILON);
+        }
+    }
+
+    @Test
     void sweepStartsAtTheSightingAndFansOutWithinRange() {
         var offsets = FamilyDutyMath.searchSweep(20, 0, 90, 12, 6, 60);
         assertEquals(6, offsets.length);

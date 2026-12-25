@@ -30,6 +30,21 @@ public final class FamilyDutyMath {
         return offsets;
     }
 
+    /** How far on from the last sighting she looks first (blocks), and how far the round about it turns before it begins again (degrees). */
+    private static final double AHEAD = 8, TURN = 137.5;
+
+    /**
+     * The {@code n}th place to look for one that is not where it was last seen, as an offset from there: on the way it faced
+     * ({@code yaw}), then to both sides of that and farther out, {@code fan} places in all; then null for home; then the same round
+     * turned on. {@code radius}: the farthest she goes from the sighting.
+     */
+    static double[] searchPlace(float yaw, int n, int fan, double spread, double radius) {
+        int round = n / (fan + 1), place = n % (fan + 1);
+        if (place == fan) return null;
+        double heading = Math.toRadians(yaw + 90 + TURN * round);
+        return searchSweep(AHEAD * Math.cos(heading), AHEAD * Math.sin(heading), 0, radius, fan, spread)[place];
+    }
+
     /** Headings and fan angles use the horizontal +X axis as zero. */
     public static double[][] searchSweep(double seenX, double seenZ, double fallbackHeading, double radius, int count, double spreadDeg) {
         double distance = Math.hypot(seenX, seenZ);

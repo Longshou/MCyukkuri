@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Parent: while she searches and the child is out of sight, she stops, turns toward her last sighting,
  * calls ({@code call_child}) and listens ({@code look_around}). An answer sends her on at
- * once; silence sends her on looking, or makes one near tears droop first ({@code droop}). What she calls, how soon again and with which
+ * once; silence sends her on looking, or makes one near tears droop first ({@code droop}). At each place she looks she calls once more. What she calls, how soon again and with which
  * face follows her {@link SearchWorry}: first a question, then shouts, then a breaking voice, each stage with rounds of its own (more for a
  * warm parent). Every pause lasts its clip. The missing one coming into view is a beat: she starts, shouts and runs to it.</p>
  *
@@ -61,6 +61,8 @@ final class ChildCall {
     private static final long UNSEEN = Long.MIN_VALUE / 2;
     /** Out of sight this long (ticks), the child coming into view again is news to her. */
     private static final int LOST_AGAIN = 200;
+    /** A call this recent (ticks) still counts for the place she comes to. */
+    private static final int JUST_NOW = 100;
     /** A child runs to the parent whose searching call it heard this recently (ticks). */
     private static final int CALLED_FOR = 400;
     private FamilyCall emitted, reply;
@@ -162,6 +164,8 @@ final class ChildCall {
 
     private void turnToward(Vec3 at) {
         var e = o.entity();
+        // On the very spot she calls the way she came.
+        if (e.position().subtract(at).horizontalDistanceSqr() < .25) return;
         float yaw = SurfaceApproach.yaw(e.position(), at);
         if (Math.abs(Mth.wrapDegrees(yaw - e.yBodyRot)) > Face.FACE_ARRIVED) e.motor().run(body, new Face(yaw));
     }
@@ -263,6 +267,7 @@ final class ChildCall {
         rounds = 0;
         nextCall = 0;
         since = -1;
+        voiced = SearchWorry.ASKING;
         sighted = spotted = UNSEEN;
     }
 
@@ -275,6 +280,17 @@ final class ChildCall {
 
     /** She has called for {@code child} and not had it back since: finding it is a reunion, not the gathering of a stray. */
     boolean missed(UUID child) { return child.equals(called) && since >= 0 && rounds + voiced.ordinal() > 0; }
+
+    /** She has come to a place where it may be: she calls from there too, however often she has called already, unless she did just now. */
+    void callsHere() {
+        long now = o.level().getGameTime();
+        if (now - callStart < JUST_NOW) return;
+        rounds = Math.min(rounds, rounds(o.entity()) - 1);
+        nextCall = now;
+    }
+
+    /** She has called since {@code tick}. */
+    boolean calledSince(long tick) { return callStart >= tick; }
 
     /** She has seen the child she called for and runs to it. */
     boolean running(UUID child) { return missed(child) && spotted != UNSEEN; }
@@ -314,7 +330,7 @@ final class ChildCall {
         var e = o.entity();
         long now = o.level().getGameTime();
         if (phase == Phase.NONE) {
-            if (!child.equals(called)) { called = child; rounds = 0; nextCall = 0; since = -1; sighted = spotted = UNSEEN; }
+            if (!child.equals(called)) { called = child; rounds = 0; nextCall = 0; since = -1; voiced = SearchWorry.ASKING; sighted = spotted = UNSEEN; }
             if (visible) return false;
             if (since < 0) since = now;
             var worry = worry();

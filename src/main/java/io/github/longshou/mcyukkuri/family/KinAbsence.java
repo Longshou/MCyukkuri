@@ -44,6 +44,8 @@ final class KinAbsence {
         boolean home;
     }
 
+    /** The farthest a grown one of middling boldness goes about a place in a search (blocks). */
+    static final double SEARCH_RADIUS = 20;
     private final FamilyLife family;
     private final Map<UUID, Memory> kin = new LinkedHashMap<>(2);
     /** The dead among its young and its mate whose loss this body has taken in already (transient). */
@@ -344,7 +346,7 @@ final class KinAbsence {
         if (last == null) return;
         var e = body();
         var p = e.life().personality();
-        double radius = (family.adult() ? 20 : 12) * e.life().personality().exploreMultiplier();
+        double radius = (family.adult() ? SEARCH_RADIUS : 12) * e.life().personality().exploreMultiplier();
         var origin = Vec3.atBottomCenterOf(home);
         var toward = Vec3.atBottomCenterOf(last).subtract(origin);
         var shelter = e.habitat().shelter();

@@ -38,13 +38,15 @@ public final class Headcount {
     static final class Episode {
         Account account = Account.NONE;
         int tried, lefts, worry, glass;
+        /** How many other places she has looked for it since she found its last one empty. */
+        int places;
         boolean seek, apart, dismissed;
         long leftAt, noticedAt = -1, searchedAt = -1, triedRegion = Long.MIN_VALUE;
         BlockPos toldStayAt;
 
         void clear() {
             account = Account.NONE;
-            tried = worry = glass = 0;
+            tried = worry = glass = places = 0;
             seek = apart = dismissed = false;
             noticedAt = searchedAt = -1;
             triedRegion = Long.MIN_VALUE;
@@ -373,6 +375,7 @@ public final class Headcount {
     public void checked(UUID id, long tick) {
         if (tick < 0 || !searchingAllowed(id)) return;
         var e = episode(id);
+        if (tick > e.searchedAt) e.places = 0;
         e.searchedAt = Math.max(e.searchedAt, tick);
     }
 
@@ -559,6 +562,7 @@ public final class Headcount {
             var value = new CompoundTag();
             value.putUUID("Child", id);
             value.putInt("Worry", kid.worry);
+            value.putInt("Places", kid.places);
             value.putInt("Glass", kid.glass);
             value.putBoolean("Dismissed", kid.dismissed);
             value.putLong("SearchedAt", kid.searchedAt);
@@ -583,6 +587,7 @@ public final class Headcount {
             if (!value.hasUUID("Child")) continue;
             var kid = new Episode();
             kid.worry = value.getInt("Worry");
+            kid.places = Math.max(0, value.getInt("Places"));
             kid.glass = value.getInt("Glass");
             kid.dismissed = value.getBoolean("Dismissed");
             kid.searchedAt = value.getLong("SearchedAt");

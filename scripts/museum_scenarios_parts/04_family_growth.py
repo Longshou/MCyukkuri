@@ -301,7 +301,7 @@ _fs_x, _fs_z = BY_ID['family'].spots['hurt_kin']
 # The north mother saw her child around the south end of the wall before the child turned behind it.
 _fs_seen_x, _fs_seen_z = _fs_x + 2, _fs_z + 8
 _fs_sighting = (f'KnownYoung:[{{Child:{uuid_nbt(_fs["child"])},Maternal:1b,Dimension:"minecraft:overworld",'
-                f'X:{_fs_seen_x + .5}d,Y:{FEET}d,Z:{_fs_seen_z + .5}d,Mode:"CLEAR",Tick:0L,Cry:-1L}}]')
+                f'X:{_fs_seen_x + .5}d,Y:{FEET}d,Z:{_fs_seen_z + .5}d,Heading:180f,Mode:"CLEAR",Tick:0L,Cry:-1L}}]')
 
 
 def _uuid_of(ints):
@@ -329,7 +329,31 @@ def _family_search_order(log, steps, once=(), absent=()):
             return f'{_uuid_of(actor)} unexpectedly reached {event}'
 
 
-def _family_call_verify(log):
+def _family_worry_kept(log, trace):
+    """From her first call until she has it back in sight the mother neither falls silent nor walks about untroubled."""
+    mother = _uuid_of(_fs['parent'])
+    calls = [int(t) for t in re.findall(rf'uuid={mother} t=(\d+) [^\n]* child call started ', log)]
+    found = re.search(rf'uuid={mother} t=(\d+) [^\n]* (?:missing child spotted|child search reunited) ', log)
+    if not calls or not found:
+        return 'the mother never called for her child and found it'
+    for one, other in zip(calls, calls[1:] + [int(found[1])]):
+        if other - one > 600:
+            return f'the mother fell silent for {other - one} ticks after her call at t={one} with her child still missing'
+    face, since = None, None
+    for line in trace:
+        row = json.loads(line.split('[trace] ', 1)[1])
+        if row['k'] != 'st' or row['u'] != mother or not calls[0] <= row['t'] <= int(found[1]):
+            continue
+        face = row['st'].get('face', face)
+        if face != 'neutral':
+            since = None
+        elif since is None:
+            since = row['t']
+        elif row['t'] - since > 40:
+            return f'the mother walked about untroubled from t={since} with her child still missing'
+
+
+def _family_call_verify(log, trace):
     parent, child = _fs['parent'], _fs['child']
     mother_id, child_id = _uuid_of(parent), _uuid_of(child)
     seen = re.escape(f'({_fs_seen_x + .5:.2f},{FEET:.2f},{_fs_seen_z + .5:.2f})')
@@ -358,6 +382,7 @@ def _family_call_verify(log):
         return 'the pair never came home together after the embrace'
     if 'child call started' in walk.group(1) or 'child search clock started' in walk.group(1):
         return 'the mother lost her child again on the way home'
+    return _family_worry_kept(log, trace)
 
 
 def _family_glass_verify(log):

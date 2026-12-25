@@ -546,6 +546,7 @@ public final class PresentationArbiter {
         }
         // A fading course is only the quiet background: a row or clip that paints a face of its own keeps it.
         String quiet = e.mind().fadingFace();
+        if (quiet == null) quiet = e.family().missingFace();
         String row = e.getExpressionId();
         boolean fades = quiet != null && row.equals(StateOverrides.face("rest"));
         String fallback = fades ? quiet : row;

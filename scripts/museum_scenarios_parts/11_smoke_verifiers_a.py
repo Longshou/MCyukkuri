@@ -1852,7 +1852,7 @@ _smoke('growth', 200, [r'\[growth\][^\n]* stage=BABY -> JUVENILE', r'\[growth\][
                        r'\[growth\][^\n]* lifespan reached'])
 _smoke('family_search', 7200, [r'\[family\][^\n]* child search reunited', r'\[family\][^\n]* child call started ',
                                r'\[kin\][^\n]* embrace child=', r'\[kin\][^\n]* home together '])
-next(s for s in S if s.id == 'family_search').smoke['verify'] = _family_call_verify
+next(s for s in S if s.id == 'family_search').smoke.update(verify=_family_call_verify, verify_trace=True)
 _smoke('family_search_glass', 2400, [r'\[family\][^\n]* glass vigil started ', r'\[family\][^\n]* glass farewell ',
                                      r'\[family\][^\n]* parent dismissed '])
 next(s for s in S if s.id == 'family_search_glass').smoke['verify'] = _family_glass_verify
