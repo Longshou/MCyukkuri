@@ -543355,6 +543355,4164 @@
    "english": "Kinbao... weird... no...",
    "origin": "project-original",
    "basis": "project-original; wp-acting-1224 food_suspicious species/age/temper lines"
+  },
+  {
+   "id": "reimu.baby.ln_narrate_flee_plain",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_flee"
+   ],
+   "japanese": "ゆぅ…… にげる だよ……",
+   "chinese": "油呜……逃逃惹哟……",
+   "english": "Yuu... running away...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_narrate_flee_timid",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "timid",
+   "events": [
+    "narrate_flee"
+   ],
+   "japanese": "こわい よぉ…… ばいばい だよぉ……",
+   "chinese": "口怕惹……快跑快跑……",
+   "english": "Scary... run run...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_narrate_flee_plain",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_flee"
+   ],
+   "japanese": "にげる ぜぇ…… ぽんぽん まもる ぜぇ……",
+   "chinese": "逃跑惹杰……保护彭彭……",
+   "english": "Running off... save tummy...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_narrate_flee_timid",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "timid",
+   "events": [
+    "narrate_flee"
+   ],
+   "japanese": "うわぁん…… まりしゃ にげる ぜ……",
+   "chinese": "呜哇……魔理沙逃惹杰……",
+   "english": "Waaah... Marisa runs...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "alice.baby.ln_narrate_flee_plain",
+   "species": "alice",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_flee"
+   ],
+   "japanese": "とかいは も にげる わぁ……",
+   "chinese": "都会派也逃逃惹哇……",
+   "english": "Urban style runs too...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "patchouli.baby.ln_narrate_flee_plain",
+   "species": "patchouli",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_flee"
+   ],
+   "japanese": "むきゅぅ…… おうち へ にげる わ……",
+   "chinese": "姆啾……逃回家惹哇……",
+   "english": "Mukyuu... running home...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "chen.baby.ln_narrate_flee_plain",
+   "species": "chen",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_flee"
+   ],
+   "japanese": "みゃあ…… はやく にげる よぉ——！",
+   "chinese": "喵……快点逃跑哟——！",
+   "english": "Myaa... run fast—!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "myon.miyo.baby.ln_narrate_flee_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_flee"
+   ],
+   "japanese": "みょん…… にげる みょん……",
+   "chinese": "咪呦……逃逃妙……",
+   "english": "Myon... running...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "myon.kinbao.baby.ln_narrate_flee_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_flee"
+   ],
+   "japanese": "ちーんぽ…… にげる よ……",
+   "chinese": "金寶……逃逃哦……",
+   "english": "Kinbao... running...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "remilia.baby.ln_narrate_flee_plain",
+   "species": "remilia",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_flee"
+   ],
+   "japanese": "うぅ…… にげる のだ……！",
+   "chinese": "呜——……逃逃咚……！",
+   "english": "Uuu... fleeing...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "flandre.baby.ln_narrate_flee_plain",
+   "species": "flandre",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_flee"
+   ],
+   "japanese": "うぅ…… かくれっこ にげる よぉ！",
+   "chinese": "呜——……跑跑游戏逃逃哦！",
+   "english": "Uuu... running game!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_narrate_hide_plain",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_hide"
+   ],
+   "japanese": "しぃっ…… みつからない よぉ……",
+   "chinese": "嘘……找不到灵梦惹哟……",
+   "english": "Shh... can't find me...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_narrate_hide_plain",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_hide"
+   ],
+   "japanese": "ここ なら みえない ぜぇ……",
+   "chinese": "介里看不到惹杰……",
+   "english": "Can't see me here...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "alice.baby.ln_narrate_hide_plain",
+   "species": "alice",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_hide"
+   ],
+   "japanese": "じっ と する わぁ……",
+   "chinese": "乖乖藏好惹哇……",
+   "english": "Hiding neatly...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "patchouli.baby.ln_narrate_hide_plain",
+   "species": "patchouli",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_hide"
+   ],
+   "japanese": "むきゅ…… おと を たてない わ……",
+   "chinese": "姆啾……不出声惹哇……",
+   "english": "Mukyu... staying quiet...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "chen.baby.ln_narrate_hide_plain",
+   "species": "chen",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_hide"
+   ],
+   "japanese": "ちぇん は かくれた よぉ——！",
+   "chinese": "橙藏起来哟——！",
+   "english": "Chen hid away—!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "myon.miyo.baby.ln_narrate_hide_plain",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_hide"
+   ],
+   "japanese": "みょん…… じっ と してる みょん……",
+   "chinese": "咪呦……躲稳稳妙……",
+   "english": "Myon... staying still...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "myon.kinbao.baby.ln_narrate_hide_plain",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_hide"
+   ],
+   "japanese": "ちーんぽ…… しずか に する よ……",
+   "chinese": "金寶……静悄悄哦……",
+   "english": "Kinbao... being quiet...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "remilia.baby.ln_narrate_hide_plain",
+   "species": "remilia",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_hide"
+   ],
+   "japanese": "うぅ…… みつからない のだ……",
+   "chinese": "呜——……找不到咚……",
+   "english": "Uuu... can't find me...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "flandre.baby.ln_narrate_hide_plain",
+   "species": "flandre",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "narrate_hide"
+   ],
+   "japanese": "うぅ…… かくれんぼ だよぉ！",
+   "chinese": "呜——……躲猫猫哦！",
+   "english": "Uuu... hide-and-seek!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_wait_family_plain",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "おちびちゃん、 はやく おいで ぜ！",
+   "chinese": "小贝比酱，快点跟上来贼！",
+   "english": "Come on quick, little ones!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_wait_family_warm",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "ゆっくり で いい ぞ、 まりさ が まってる ぜ！",
+   "chinese": "慢慢来也没事，魔理沙等着呢贼！",
+   "english": "Take your time, Marisa's waiting!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_wait_family_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "ほれほれ、 まりさ の うしろ に つけよ！",
+   "chinese": "嘿嘿，跟到魔理沙身后排好队贼！",
+   "english": "Line up behind Marisa, come on!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_wait_family_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "おーい、 まだ まってる ぞぉ！",
+   "chinese": "喂——，魔理沙还在等呢贼！",
+   "english": "Hey—still waiting right here!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_wait_family_with_young",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "みんな そろってる か？ いく ぜ！",
+   "chinese": "小贝比酱都齐了吗？准备走咯贼！",
+   "english": "Everybody here? Ready to go!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.young.ln_wait_family_plain",
+   "species": "marisa",
+   "age": "young",
+   "variant": "plain",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "おやしゃん、 まってる ぜ……",
+   "chinese": "亲亲油，窝等一下下惹杰……",
+   "english": "Waiting for Parent...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.young.ln_wait_family_timid",
+   "species": "marisa",
+   "age": "young",
+   "variant": "timid",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "うぅ…… ひとり は こわい ぜ……",
+   "chinese": "呜呜……自己好口怕惹杰……",
+   "english": "Scared all alone...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.young.ln_wait_family_warm",
+   "species": "marisa",
+   "age": "young",
+   "variant": "warm",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "ゆっくり まつ ぜぇ、 いそがなくて いい ぜ！",
+   "chinese": "乖乖等亲亲油惹杰，不急哦！",
+   "english": "Waiting nicely, no rush!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.young.ln_wait_family_again",
+   "species": "marisa",
+   "age": "young",
+   "variant": "again",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "まだ かな…… まりしゃ いいこ で まってる ぜ。",
+   "chinese": "还没回来吗……魔理沙乖乖等惹杰。",
+   "english": "Still not back...? Being good and waiting.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_wait_family_plain",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "plain",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "おちびちゃん、 こっち へ おいで よぉ。",
+   "chinese": "小贝比酱，快到灵梦这边来哟。",
+   "english": "Little ones, come over to Reimu.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_wait_family_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "だいじょうぶ よ、 れいむ は ずっと まってる ね。",
+   "chinese": "没事的哦，灵梦一直等着呢。",
+   "english": "It's okay, Reimu waits right here.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_wait_family_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "もう、 はやく こない と おいてっちゃう よ？",
+   "chinese": "真是的，再不来灵梦要先走咯？",
+   "english": "Come on, or Reimu heads off!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_wait_family_with_young",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "そろった かな？ いっしょ に ゆっくり しよう ね。",
+   "chinese": "都到齐了吗？一起慢慢走哟。",
+   "english": "Everyone together? Let's go easy.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.young.ln_wait_family_plain",
+   "species": "reimu",
+   "age": "young",
+   "variant": "plain",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "おやしゃん、 ここ で まってる よぉ。",
+   "chinese": "亲亲油，灵梦在介里等惹哟。",
+   "english": "Waiting right here for Parent.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.young.ln_wait_family_timid",
+   "species": "reimu",
+   "age": "young",
+   "variant": "timid",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "はやく かえってきて よぉ……",
+   "chinese": "快点回来接窝惹哟……",
+   "english": "Please come back soon...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.young.ln_wait_family_again",
+   "species": "reimu",
+   "age": "young",
+   "variant": "again",
+   "events": [
+    "wait_family"
+   ],
+   "japanese": "まだ かな…… おめめ ねむく なっちゃう よぉ……",
+   "chinese": "还没到吗……眼皮都要困惹哟……",
+   "english": "Still waiting... getting sleepy...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_water_help_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "water_help"
+   ],
+   "japanese": "ぷはっ、 また のみそう だぜ！ たすけてぇ！",
+   "chinese": "噗哈，又快呛水了贼！快来帮帮我！",
+   "english": "Puhah, swallowing water again! Help!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_water_help_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "water_help"
+   ],
+   "japanese": "だめ ぜ…… ちから が でない ぜ……！",
+   "chinese": "不行了贼……全身都没力气了……！",
+   "english": "Can't... no strength left...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_water_help_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "water_help"
+   ],
+   "japanese": "ちっ、 みずさん に まける もんか ぜ！",
+   "chinese": "啧，魔理沙才不会输给水先生贼！",
+   "english": "Tch, won't lose to Mr. Water!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_water_help_with_young",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "water_help"
+   ],
+   "japanese": "おちびちゃん に いかせない で！ まりさ を ひきあげて ぜ！",
+   "chinese": "别让小贝比酱下水！快拉魔理沙上去贼！",
+   "english": "Keep the little ones back! Pull Marisa up!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_water_help_plain",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "water_help"
+   ],
+   "japanese": "ぷくぷく…… おみず いやぁ……！",
+   "chinese": "咕噜噜……水水好口怕……！",
+   "english": "Glub-glub... scary water...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_water_help_again",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "again",
+   "events": [
+    "water_help"
+   ],
+   "japanese": "まだ しずむ ぜぇ…… おやしゃん——！",
+   "chinese": "又往下沉惹杰……亲亲油——！",
+   "english": "Sinking again... Parent—!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_water_help_timid",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "timid",
+   "events": [
+    "water_help"
+   ],
+   "japanese": "うわぁん…… ぽんぽん ぬれる ぜぇ……！",
+   "chinese": "呜哇……彭彭全湿惹杰……！",
+   "english": "Waaah... tummy's all wet...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.young.ln_water_help_plain",
+   "species": "marisa",
+   "age": "young",
+   "variant": "plain",
+   "events": [
+    "water_help"
+   ],
+   "japanese": "ぐぶぶ…… みずさん どいて ぜ！",
+   "chinese": "咕卟卟……水先生快让开惹杰！",
+   "english": "Glub... Mr. Water move aside!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.young.ln_water_help_again",
+   "species": "marisa",
+   "age": "young",
+   "variant": "again",
+   "events": [
+    "water_help"
+   ],
+   "japanese": "また おちた ぜ…… ぷはっ！",
+   "chinese": "怎么又掉下来惹杰……噗哈！",
+   "english": "Fell in again... puhah!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_water_help_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "water_help"
+   ],
+   "japanese": "ゆぶぶ…… また みずさん に はまった よぉ！",
+   "chinese": "油卟卟……又掉进水先生里了哟！",
+   "english": "Glub... stuck in Mr. Water again!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_water_help_timid",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "water_help"
+   ],
+   "japanese": "こわい よぉ…… ぷかぷか できない よぉ……",
+   "chinese": "好可怕哟……灵梦不会飘呀……",
+   "english": "So scary... Reimu can't float...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_water_help_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "water_help"
+   ],
+   "japanese": "もう およげない よぉ…… だれか ひっぱって……",
+   "chinese": "游不动了哟……快拉灵梦一把……",
+   "english": "Can't swim anymore... pull Reimu out...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_water_help_plain",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "water_help"
+   ],
+   "japanese": "ぶくぶく…… くるしい よぉ……！",
+   "chinese": "卟咕卟咕……好难受惹哟……！",
+   "english": "Blub-blub... can't breathe...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_water_help_again",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "again",
+   "events": [
+    "water_help"
+   ],
+   "japanese": "まだ おみず の なか だよぉ……",
+   "chinese": "还在水水里惹哟……快来呀……",
+   "english": "Still inside the water... help...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_caregiver_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "caregiver"
+   ],
+   "japanese": "えへへ、 また そば に いてくれる の？ うれしい よ。",
+   "chinese": "嘿嘿，又来陪灵梦了吗？好开心哟。",
+   "english": "Hehe, staying by Reimu again? So happy.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_caregiver_with_young",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "caregiver"
+   ],
+   "japanese": "おちびちゃん も いっしょ に ゆっくり できる ね！",
+   "chinese": "有你在，小贝比酱也能一起安心油库里呢！",
+   "english": "With you here, even the little ones feel cozy!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_caregiver_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "caregiver"
+   ],
+   "japanese": "いたい の まだ のこってる けど、 そば なら がんばれる よ。",
+   "chinese": "虽然还痛痛的，但有你在灵梦就能撑住哟。",
+   "english": "Still hurts, yet with you Reimu can hold on.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_caregiver_proud",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "caregiver"
+   ],
+   "japanese": "ほら、 れいむ の そば が いちばん ゆっくり できる でしょ！",
+   "chinese": "哼哼，灵梦身边才是最能油库里的地方哟！",
+   "english": "See, right by Reimu is the coziest spot!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_caregiver_simple",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "caregiver"
+   ],
+   "japanese": "ぽかぽか だねぇ…… れいむ にこにこ だ よぉ。",
+   "chinese": "暖乎乎的呢……灵梦一直笑眯眯哟。",
+   "english": "So warm... Reimu's all smiles.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_caregiver_plain",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "caregiver"
+   ],
+   "japanese": "おやしゃん、 ぽかぽか だよぉ……",
+   "chinese": "亲亲油，暖乎乎惹……",
+   "english": "Parent feels warm...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_caregiver_again",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "again",
+   "events": [
+    "caregiver"
+   ],
+   "japanese": "また なでて くれゆ？ えへへ……",
+   "chinese": "又来摸摸窝惹？嘿嘿……",
+   "english": "Petting me again? Hehe...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_caregiver_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "caregiver"
+   ],
+   "japanese": "へへ、 また みまもって くれる のか ぜ！",
+   "chinese": "嘿嘿，又来照顾魔理沙啦贼！",
+   "english": "Hehe, looking out for Marisa again!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_caregiver_warm",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "caregiver"
+   ],
+   "japanese": "ありがとう ぜ…… まりさ すごく あんしん する ぜ。",
+   "chinese": "谢谢啦贼……有你在魔理沙特别安心贼。",
+   "english": "Thanks... Marisa feels so safe with you.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_caregiver_with_young",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "caregiver"
+   ],
+   "japanese": "おちびちゃん たち も おまえ が すき だ ぜ！",
+   "chinese": "小贝比酱们也很喜欢你陪着呢贼！",
+   "english": "The little ones love having you around too!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_caregiver_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "caregiver"
+   ],
+   "japanese": "いたたた…… でも、 おまえ が いれば だいじょうぶ ぜ。",
+   "chinese": "嘶——好痛……不过有你在就没事贼。",
+   "english": "Ow... still, with you here it'll be fine.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_caregiver_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "caregiver"
+   ],
+   "japanese": "おまえ が いれば、 まりさ は むてき だ ぜ！",
+   "chinese": "只要你在旁边，魔理沙就是无敌的贼！",
+   "english": "With you around, Marisa's unstoppable!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_caregiver_plain",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "caregiver"
+   ],
+   "japanese": "ぽかぽか して うれしい ぜぇ……",
+   "chinese": "暖暖的好开心惹杰……",
+   "english": "So warm and happy...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_caregiver_again",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "again",
+   "events": [
+    "caregiver"
+   ],
+   "japanese": "また そば に いる ぜぇ！",
+   "chinese": "又来陪魔理沙惹杰！",
+   "english": "Staying close again!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_afraid_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "うぅ…… もう いたい の に、 これ いじょう こわい よぉ……",
+   "chinese": "呜呜……已经伤成这样了，别再吓灵梦了哟……",
+   "english": "Sniff... already hurt so bad, no more scares...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_afraid_with_young",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "おちびちゃん、 うしろ に かくれて！ れいむ が いる よ！",
+   "chinese": "小贝比酱快躲到灵梦身后！不怕不怕哟！",
+   "english": "Little one, hide behind Reimu! Stay back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_afraid_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "また こわい おと…… もう いやだよぉ……",
+   "chinese": "怎么又是可怕的东西……灵梦受不了了哟……",
+   "english": "Scary thing again... Reimu can't take more...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_afraid_to_predator",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "to_predator",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "ゆぅ…… こっち みないでぇ…… たべないで よぉ……",
+   "chinese": "油呜……别看灵梦这边……别吃灵梦哟……",
+   "english": "Yuu... don't look this way... don't eat Reimu...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_afraid_to_human",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "to_human",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "にんげんさん、 こわい よぉ…… そば に こないで……",
+   "chinese": "人类先生好可怕哟……别靠这么近嘛……",
+   "english": "Mr. Human is scary... please don't come close...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_afraid_cocky",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "な、 なんだよ…… べつに びびって なんか ない ぞ！",
+   "chinese": "干、干嘛呀……灵梦才没有吓到呢！",
+   "english": "Wh-what... Reimu isn't scared one bit!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_afraid_clever",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "clever",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "まずい よ…… あれ は ちかづいちゃ いけない あいて だ よ。",
+   "chinese": "不妙哟……那个是绝对不能靠近的对手。",
+   "english": "Trouble... definitely shouldn't get near that.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_afraid_simple",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "ひぃっ…… おっきくて へん なの きたぁ……",
+   "chinese": "咿——……好大好怪的来了哟……",
+   "english": "Eek... something big and weird is here...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_afraid_with_young",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "with_young",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "おやしゃん…… ぎゅっ と して よぉ……",
+   "chinese": "亲亲油……抱紧窝惹哟……",
+   "english": "Parent... hold me tight...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_afraid_again",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "again",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "また こわい よぉ…… もう いやぁ……",
+   "chinese": "又吓吓惹哟……不要不要……",
+   "english": "Scared again... no more...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_afraid_hurt_bad",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "hurt_bad",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "いたい し こわい よぉ…… うわぁん……",
+   "chinese": "又痛又口怕惹哟……呜哇……",
+   "english": "Hurts and scary... waaah...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_afraid_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "くそっ…… からだ が うごかない の に…… こわい ぜ……",
+   "chinese": "可恶……浑身都在痛……真的好怕贼……",
+   "english": "Darn... too hurt to move... really scared...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_afraid_with_young",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "おちびちゃん に さわらせる か！ さがってろ ぜ！",
+   "chinese": "别想碰小贝比酱！快退到魔理沙后面贼！",
+   "english": "Won't let it touch the little one! Get back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_afraid_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "また でた ぜ！ きょう は なんて ひ だ！",
+   "chinese": "怎么又冒出来了贼！今天太倒霉了贼！",
+   "english": "Popped up again! What a rotten day!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_afraid_to_predator",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "to_predator",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "ゆぶっ…… お、 おまえ こっち くるな ぜ……！",
+   "chinese": "油卟……捕、别靠魔理沙这么近贼……！",
+   "english": "Yubu... d-don't come near Marisa...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_afraid_to_human",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "to_human",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "うわぁ、 でっかい にんげん だぜ…… にげる が かち だぜ……",
+   "chinese": "呜哇，好大的人类先生……快溜为妙贼……",
+   "english": "Whoa, huge human... better scatter!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_afraid_cocky",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "ちっ、 ちょっと おどろいた だけ だぜ！",
+   "chinese": "切，魔理沙只是稍微吓了一跳而已贼！",
+   "english": "Tch, only caught Marisa off guard!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_afraid_clever",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "clever",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "きょり を とれ、 むこう の きょうさ を みきわめる ぜ！",
+   "chinese": "先拉开距离，看清那边有多危险贼！",
+   "english": "Keep distance and size up the danger!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_afraid_simple",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "うわぁ…… なにか きた ぜぇ…… こわい ぜ……",
+   "chinese": "呜哇……来了怪怪的贼……好怕贼……",
+   "english": "Whoa... something weird came... scary...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_afraid_again",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "again",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "また こわい ぜぇ…… まりしゃ ふるえる ぜ……",
+   "chinese": "又口怕惹杰……魔理沙发抖惹……",
+   "english": "Scary again... Marisa's shaking...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_afraid_hurt_bad",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "hurt_bad",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "いたたた…… もう いじめない で ぜ……",
+   "chinese": "痛痛惹杰……不要欺负窝惹……",
+   "english": "Ow ow... please stop...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "alice.adult.ln_afraid_with_young",
+   "species": "alice",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "おちびちゃん、 うしろ へ！ とかいは が まもる わ！",
+   "chinese": "小贝比酱快躲后面！都会派会保护你的哇！",
+   "english": "Behind me, little one! Urban style protects you!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "alice.adult.ln_afraid_again",
+   "species": "alice",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "もう、 また この じょうきょう…… ほんとう に かなわない わ。",
+   "chinese": "真是的，怎么又是这样……实在受不了哇。",
+   "english": "Again? Honestly, this is too much.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "alice.adult.ln_afraid_hurt_bad",
+   "species": "alice",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "こんな に いたんで いては…… にげる ほか ない わ……",
+   "chinese": "都伤成这样了……只能先避开哇……",
+   "english": "Hurt this badly... only choice is to retreat...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "patchouli.adult.ln_afraid_clever",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "clever",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "むきゅ…… きけん です、 さき に たいひ しなければ。",
+   "chinese": "姆啾……太危险了，得先撤退观察哇。",
+   "english": "Mukyu... danger—must fall back first.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "patchouli.adult.ln_afraid_with_young",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "むきゅ、 おちびちゃん を そっと さがらせます わ。",
+   "chinese": "姆啾，得让小贝比酱先退到安全处哇。",
+   "english": "Mukyu, guiding the little one back safely.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "patchouli.adult.ln_afraid_hurt_bad",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "むきゅぅ…… もう たいりょく が のこって ません わ……",
+   "chinese": "姆啾……体力已经撑不住了哇……",
+   "english": "Mukyuu... no stamina left to endure...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "chen.adult.ln_afraid_again",
+   "species": "chen",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "みゃあっ！ また きた よ——！ わからない よ——！",
+   "chinese": "喵！又来啦——！橙瓦卡拉奈哟——！",
+   "english": "Myaa! Back again—! Don't get it—!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "chen.adult.ln_afraid_with_young",
+   "species": "chen",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "おちびちゃん、 ちぇん に ついて にげる よ——！",
+   "chinese": "小贝比酱，快跟着橙一起跑哟——！",
+   "english": "Little one, run right behind Chen—!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "myon.miyo.adult.ln_afraid_again",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "みょんっ！ また いやな きはい が する みょん！",
+   "chinese": "咪呦！又有讨厌的气息了妙！",
+   "english": "Myon! That bad feeling is back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "myon.miyo.adult.ln_afraid_with_young",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "みょん！ おちびちゃん に は ふれさせない みょん！",
+   "chinese": "咪呦！绝不让碰小贝比酱妙！",
+   "english": "Myon! Won't let it touch the little one!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "myon.kinbao.adult.ln_afraid_again",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "ちーんぽ！ また きた よ…… き を つけて！",
+   "chinese": "金寶！又来啦……大家小心哦！",
+   "english": "Kinbao! It's back—watch out!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "myon.kinbao.adult.ln_afraid_with_young",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "ちーんぽ！ おちびちゃん は まもる よ！",
+   "chinese": "金寶！小贝比酱由我来守哦！",
+   "english": "Kinbao! I'll guard the little one!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "remilia.adult.ln_afraid_with_young",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "うぅ…… おちび は われ が まもる のだ！",
+   "chinese": "呜——……小贝比由本小姐来护着咚！",
+   "english": "Uuu... I shield the little one!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "remilia.adult.ln_afraid_again",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "うぅ…… また じゃま する のか どん！",
+   "chinese": "呜——……怎么又来捣乱咚！",
+   "english": "Uuu... disturbing me again!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "flandre.adult.ln_afraid_again",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "うぅ…… この あそび、 もう あきた よぉ！",
+   "chinese": "呜——……这个吓人游戏不好玩了哦！",
+   "english": "Uuu... tired of this scary game!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "flandre.adult.ln_afraid_hurt_bad",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "afraid"
+   ],
+   "japanese": "うぅ…… いたい から おしまい に して よぉ……",
+   "chinese": "呜——……好痛，快停下不玩了哦……",
+   "english": "Uuu... hurts—let's stop playing...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_flee_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "いたた…… もう たおれそう…… にげる しかない よぉ！",
+   "chinese": "好痛……要倒下了……不逃不行了哟！",
+   "english": "Ow... about to collapse... have to flee!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_flee_with_young",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "おちびちゃん、 はやく！ れいむ の うしろ から はしって！",
+   "chinese": "小贝比酱快点！跟在灵梦后面跑哟！",
+   "english": "Hurry, little one! Run behind Reimu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_flee_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "また おいかけられてる！ ひぃっ！",
+   "chinese": "又被追上了！咿——！",
+   "english": "Chased again! Eek!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_flee_cocky",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "きょう は みのがして あげる よ！ さらばだ！",
+   "chinese": "今天灵梦先放你一马！溜啦——！",
+   "english": "Letting you off today! Bye—!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_flee_clever",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "clever",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "まっすぐ にげる と つかまる、 まがる よ！",
+   "chinese": "直线跑会被追上，灵梦绕个弯哟！",
+   "english": "Straight lines get caught—turn!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_flee_simple",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "あしさん はやくぅ！ ぽんぽん が おいつかれちゃう！",
+   "chinese": "脚脚先生快跑！彭彭要被追上啦！",
+   "english": "Mr. Feet faster! Tummy's getting caught!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_flee_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "くっ…… いま の まりさ じゃ むり だ、 にげる ぜ！",
+   "chinese": "唔……伤成这样撑不住了，先撤贼！",
+   "english": "Gah... can't fight hurt like this—bail!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_flee_with_young",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "おちびちゃん ついてこい ぜ！ ぜったい にげる ぞ！",
+   "chinese": "小贝比酱跟紧魔理沙！绝不丢下你贼！",
+   "english": "Stick close, little one! We're getting out!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_flee_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "また ずらか る はめ か ぜ！",
+   "chinese": "怎么又得拔腿溜啦贼！",
+   "english": "Running for it again!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_flee_cocky",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "おぼえてろ ぜ！ つぎ は まりさ の かち だ！",
+   "chinese": "给我记住贼！下次一定赢回来贼！",
+   "english": "Remember this! Next time Marisa wins!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_flee_clever",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "clever",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "しょうぶ は あと だ、 いま は いのち が さき だ ぜ！",
+   "chinese": "胜负以后再说，先保命要紧贼！",
+   "english": "Rematch later—survive first!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_flee_simple",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "うわぁ——！ はしれ はしれ、 まりさ びゅーん ぜ！",
+   "chinese": "呜哇——！跑啊跑啊，嗖一下溜走贼！",
+   "english": "Whoa—! Run run, Marisa zooms!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "alice.adult.ln_hurt_flee_again",
+   "species": "alice",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "もう、 また みっともない すがた で にげる なんて わ！",
+   "chinese": "真是的，又得这么狼狈地逃跑哇！",
+   "english": "Honestly, fleeing so messily again!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "patchouli.adult.ln_hurt_flee_hurt_bad",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "むきゅ…… これ いじょう は たいりょく が もたない わ……",
+   "chinese": "姆啾……再挨一下真的会撑不住哇……",
+   "english": "Mukyu... can't take one more hit...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "chen.adult.ln_hurt_flee_again",
+   "species": "chen",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "みゃーっ！ また にげる よ、 ぜったい つかまらない よ！",
+   "chinese": "喵！又逃跑咯，绝对追不上橙哟！",
+   "english": "Myaa! Running again, won't catch Chen!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "myon.miyo.adult.ln_hurt_flee_again",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "みょん、 せんりゃく てき てったい みょん！",
+   "chinese": "咪呦，这叫战略撤退妙！",
+   "english": "Myon, tactical retreat!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "myon.kinbao.adult.ln_hurt_flee_again",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "ちーんぽ、 いったん ひく よ！",
+   "chinese": "金寶，先退一步哦！",
+   "english": "Kinbao, falling back for now!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "remilia.adult.ln_hurt_flee_again",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "うぅ…… また ひきさがる のだ…… ぶじょく どん！",
+   "chinese": "呜——……又要暂避锋芒咚……好不甘心！",
+   "english": "Uuu... stepping back again... humph!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "flandre.adult.ln_hurt_flee_again",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_flee"
+   ],
+   "japanese": "うぅ…… おにごっこ なら まけ ない よぉ！",
+   "chinese": "呜——……比抓人的话芙兰不会输哦！",
+   "english": "Uuu... won't lose at tag!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_defy_with_young",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "おちびちゃん に は さわらせない よ！ ぷくーっ！",
+   "chinese": "不许碰灵梦的小贝比酱！噗咕——！",
+   "english": "Hands off Reimu's little one! Puff!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_defy_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "いたく て も…… れいむ は まだ おこってる よ！",
+   "chinese": "就算痛成这样……灵梦也还没认输哟！",
+   "english": "Hurts so bad... still mad at you!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_defy_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "また たたく の？！ もう がまん できない よ！",
+   "chinese": "又打灵梦？！这回可不忍了哟！",
+   "english": "Hitting again?! Had enough!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_defy_cocky",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "ふんっ、 その ていど じゃ れいむ は たおれない よ！",
+   "chinese": "哼，这点力气哪打得倒灵梦哟！",
+   "english": "Hmph, that weak bop won't drop Reimu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_defy_clever",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "clever",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "すき が あいた よ！ いま が はんげき だ よ！",
+   "chinese": "露出破绽了哟！轮到灵梦还手啦！",
+   "english": "Found an opening! Reimu strikes back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_defy_simple",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "ぷんぷん！ いじわる には ぶーぶー だ よ！",
+   "chinese": "哼哼气死啦！欺负灵梦的都撞飞哟！",
+   "english": "So mad! Bonk the meanie back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_defy_with_young",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "おちびちゃん に ゆび いっぽん ふれさせる か ぜ！",
+   "chinese": "别想碰小贝比酱一下！魔理沙跟你拼了贼！",
+   "english": "Touch one hair on them and Marisa fights!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_defy_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "へっ、 まだまだ まりさ の きあい は まけ ねえ ぜ！",
+   "chinese": "哼，伤成这样魔理沙的气势也不输贼！",
+   "english": "Heh, Marisa's spirit isn't broken yet!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_defy_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "なんど やっても まりさ は まけ ない ぜ！",
+   "chinese": "来几次魔理沙都不会退缩贼！",
+   "english": "Try again, Marisa won't back down!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_defy_cocky",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "おまえ なんか まりさ の ひとっぱら で おわり ぜ！",
+   "chinese": "这点本事，魔理沙一头就能撞飞贼！",
+   "english": "One bonk from Marisa finishes you!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_defy_clever",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "clever",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "くせ が わかった ぜ！ つぎ は さき に あてる ぞ！",
+   "chinese": "看穿你的套路了贼！下次先撞到你！",
+   "english": "Figured out your move—striking first!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_defy_simple",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "おこった ぜ！ ぷくぷく で どーん ぜ！",
+   "chinese": "生气了贼！气鼓鼓直接撞过去贼！",
+   "english": "Mad now! Big puff bonk!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "alice.adult.ln_hurt_defy_cocky",
+   "species": "alice",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "とかいは の プライド に かけて、 ゆずらない わ！",
+   "chinese": "赌上都会派的体面，绝不退让哇！",
+   "english": "On urban pride, I will not yield!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "patchouli.adult.ln_hurt_defy_clever",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "clever",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "むきゅ…… おなじ て は にど も つうじません わ！",
+   "chinese": "姆啾……同一招别想用第二次哇！",
+   "english": "Mukyu... the same trick won't work twice!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "chen.adult.ln_hurt_defy_again",
+   "species": "chen",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "みゃーっ！ わかる よ、 また いじわる してきた よ！",
+   "chinese": "喵！橙瓦卡鲁哟，你又来欺负橙了！",
+   "english": "Myaa! I know—you're being mean again!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "myon.miyo.adult.ln_hurt_defy_proud",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "みょん！ ただしい ものが かつ みょん！",
+   "chinese": "咪呦！正气凛然绝不退缩妙！",
+   "english": "Myon! What's right wins out!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "myon.kinbao.adult.ln_hurt_defy_proud",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "ちーんぽ！ まっすぐ たちむかう よ！",
+   "chinese": "金寶！堂堂正正迎战哦！",
+   "english": "Kinbao! Standing my ground!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "remilia.adult.ln_hurt_defy_proud",
+   "species": "remilia",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "うぅ…… なめる な どん！ ほんき を みせる のだ！",
+   "chinese": "呜——……少小看本小姐咚！动真格咯！",
+   "english": "Uuu... don't underestimate me!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "flandre.adult.ln_hurt_defy_proud",
+   "species": "flandre",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "hurt_defy"
+   ],
+   "japanese": "うぅ…… やりかえす あそび、 スタート だよぉ！",
+   "chinese": "呜——……反击游戏，现在开始哦！",
+   "english": "Uuu... payback game starts now!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_plea_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "hurt_plea"
+   ],
+   "japanese": "もう ゆるしてぇ…… ほんとう に こわれちゃう よぉ……",
+   "chinese": "求求放过灵梦吧……真的要坏掉了哟……",
+   "english": "Please spare Reimu... really breaking...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_plea_with_young",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "hurt_plea"
+   ],
+   "japanese": "おねがい、 おちびちゃん が みてる の…… もう やめて……",
+   "chinese": "求你了……小贝比酱还在看着呢……别打了……",
+   "english": "Please, the little one's watching... stop...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_plea_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_plea"
+   ],
+   "japanese": "また ぶつのぉ…… ごめんなさい から やめて よぉ……",
+   "chinese": "怎么又打……灵梦道歉了，别打了哟……",
+   "english": "Again...? Reimu's sorry, please stop...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_plea_simple",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "hurt_plea"
+   ],
+   "japanese": "いたいの いやぁ…… ぽんぽん ぺちゃんこ に なる よぉ……",
+   "chinese": "不要痛痛啦……彭彭都要瘪掉了哟……",
+   "english": "No more owies... tummy's getting squished...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_plea_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "hurt_plea"
+   ],
+   "japanese": "まいった ぜ…… ほんとう に もう たたかない で ぜ……",
+   "chinese": "魔理沙认输了贼……真的别再打了贼……",
+   "english": "Marisa gives up... please stop hitting...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_plea_with_young",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "hurt_plea"
+   ],
+   "japanese": "まりさ だけ で いい から…… おちび は みのがして ぜ……",
+   "chinese": "打魔理沙就行……放过小贝比酱吧贼……",
+   "english": "Just hit Marisa... spare the little ones...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_plea_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_plea"
+   ],
+   "japanese": "まだ たたく のか ぜ…… いたすぎる ぜ……",
+   "chinese": "还要打吗贼……太痛了受不了贼……",
+   "english": "Still hitting...? Hurts way too much...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_plea_simple",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "hurt_plea"
+   ],
+   "japanese": "ごめんなさい ぜ…… もう いたい の いや ぜ……",
+   "chinese": "对不起贼……不要再痛痛了贼……",
+   "english": "Sorry... no more hurting...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "alice.adult.ln_hurt_plea_hurt_bad",
+   "species": "alice",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "hurt_plea"
+   ],
+   "japanese": "どうか おやめ くださいまし…… もう げんかい わ……",
+   "chinese": "求求快停手哇……已经到极限了哇……",
+   "english": "Please stop... truly at my limit...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "patchouli.adult.ln_hurt_plea_hurt_bad",
+   "species": "patchouli",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "hurt_plea"
+   ],
+   "japanese": "むきゅ…… もう いっぱつ で たおれて しまいます わ……",
+   "chinese": "姆啾……再来一下真的会倒下的哇……",
+   "english": "Mukyu... one more hit finishes me...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "chen.adult.ln_hurt_plea_hurt_bad",
+   "species": "chen",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "hurt_plea"
+   ],
+   "japanese": "みゃあ…… ちぇん ごめんなさい よぉ、 もう やめて……",
+   "chinese": "喵……橙知道错了哟，别再打了……",
+   "english": "Myaa... Chen's sorry, please stop...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "myon.miyo.adult.ln_hurt_plea_hurt_bad",
+   "species": "myon",
+   "quirk": "miyo",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "hurt_plea"
+   ],
+   "japanese": "みょん…… もう たてない みょん…… ゆるして……",
+   "chinese": "咪呦……已经站不起来了妙……饶了我吧……",
+   "english": "Myon... can't stand anymore... spare me...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "myon.kinbao.adult.ln_hurt_plea_hurt_bad",
+   "species": "myon",
+   "quirk": "kinbao",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "hurt_plea"
+   ],
+   "japanese": "ちーんぽ…… ほんとう に いたい よぉ……",
+   "chinese": "金寶……真的太痛了哦……",
+   "english": "Kinbao... it really hurts...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_endure_proud",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "hurt_endure"
+   ],
+   "japanese": "ぐっ…… これくらい、 れいむ は たえる よ！",
+   "chinese": "唔……这点痛，灵梦忍得住哟！",
+   "english": "Guh... Reimu can bear this much!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_endure_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "hurt_endure"
+   ],
+   "japanese": "はぁ、 はぁ…… もう きつい けど…… うぅ……",
+   "chinese": "哈啊、哈啊……真的快撑不住了哟……",
+   "english": "Huff, huff... barely holding on...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_endure_with_young",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "hurt_endure"
+   ],
+   "japanese": "おちびちゃん に しんぱい かけない で…… がまん だ よ……",
+   "chinese": "不能让小贝比酱担心……忍住忍住哟……",
+   "english": "Don't worry the little one... endure it...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_endure_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_endure"
+   ],
+   "japanese": "また いたく された…… でも なかない よ……",
+   "chinese": "又被弄痛了……灵梦忍着不哭哟……",
+   "english": "Hurt again... holding back tears...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_hurt_endure_simple",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "hurt_endure"
+   ],
+   "japanese": "うぐぐ…… ぽんぽん ぎゅっ て しとく よ……",
+   "chinese": "唔咕咕……紧紧憋住彭彭忍着哟……",
+   "english": "Ugh... squeezing tummy tight to endure...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_endure_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "hurt_endure"
+   ],
+   "japanese": "くっ、 こんな の へっちゃら だ ぜ！",
+   "chinese": "切，这点疼算什么贼！",
+   "english": "Tch, barely felt a thing!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_endure_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "hurt_endure"
+   ],
+   "japanese": "ぐぅ…… さすが に ひびく ぜ……",
+   "chinese": "唔……这次真的疼到骨头里了贼……",
+   "english": "Ugh... that one shook Marisa hard...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_endure_with_young",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "hurt_endure"
+   ],
+   "japanese": "まりさ が ころんだら だめ だ…… ふんばる ぜ！",
+   "chinese": "魔理沙不能倒下……为了孩子咬牙撑住贼！",
+   "english": "Can't fall now... brace up for the kids!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_endure_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "hurt_endure"
+   ],
+   "japanese": "また かよ…… いいかげん こたえる ぜ……",
+   "chinese": "又挨一下……真是吃不消了贼……",
+   "english": "Again...? Starting to wear Marisa down...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_hurt_endure_simple",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "hurt_endure"
+   ],
+   "japanese": "んぐぐ…… がまん がまん ぜ……",
+   "chinese": "嗯咕咕……忍住忍住贼……",
+   "english": "Mmgh... hold it in, hold it in...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_wounded_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "wounded"
+   ],
+   "japanese": "ぎゃあっ！ もう ぼろぼろ だよぉ……！",
+   "chinese": "呀啊——！灵梦都快碎掉了哟……！",
+   "english": "Gyaah! Reimu's falling apart...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_wounded_with_young",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "wounded"
+   ],
+   "japanese": "いたっ！ おちびちゃん、 こっち きちゃ だめぇ！",
+   "chinese": "好痛！小贝比酱快别过来哟！",
+   "english": "Ow! Little one, stay away!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_wounded_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "wounded"
+   ],
+   "japanese": "また たたかれたぁ！ いたい よぉ！",
+   "chinese": "又打灵梦了！好痛好痛哟！",
+   "english": "Hit again! Ow ow!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_wounded_cocky",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "wounded"
+   ],
+   "japanese": "いてっ！ なに する の さ、 ばかぁ！",
+   "chinese": "痛死啦！干嘛打灵梦呀，笨蛋！",
+   "english": "Ow! Hey, what's the big idea, dummy!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_wounded_simple",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "wounded"
+   ],
+   "japanese": "ゆぎゃっ！ ぽんぽん びりびり だよぉ！",
+   "chinese": "油嘎！彭彭啪一下麻掉了哟！",
+   "english": "Yugya! Tummy went zap!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_wounded_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "wounded"
+   ],
+   "japanese": "ぐわっ！ も、 もう だめ かも だぜ……！",
+   "chinese": "咕哇！真、真的快撑不住了贼……！",
+   "english": "Gwah! M-might be done for...!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_wounded_with_young",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "wounded"
+   ],
+   "japanese": "あがっ！ おちびちゃん にげる ぜ！",
+   "chinese": "啊嘎！小贝比酱快逃贼！",
+   "english": "Agh! Run, little ones!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_wounded_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "wounded"
+   ],
+   "japanese": "また やりやがった な！ いてえ ぜ！",
+   "chinese": "又来一下是吧！痛死魔理沙了贼！",
+   "english": "Did it again! Hurts like heck!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_wounded_cocky",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "wounded"
+   ],
+   "japanese": "痛ぇな！ まりさ に ケンカ うる のか ぜ！",
+   "chinese": "痛死啦！敢跟魔理沙找茬是吧贼！",
+   "english": "Ow! Picking a fight with Marisa?!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_wounded_simple",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "wounded"
+   ],
+   "japanese": "ぴぎゃっ！ おめめ くるくる ぜぇ！",
+   "chinese": "劈嘎！眼珠子转圈圈了贼！",
+   "english": "Pigya! Eyes are spinning!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_puff_cocky",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "puff"
+   ],
+   "japanese": "ぷくーっ！ れいむ を おこらせる と こわい ぞ！",
+   "chinese": "噗咕——！惹灵梦生气可是很可怕的哟！",
+   "english": "Puff! Don't make Reimu mad!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_puff_with_young",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "puff"
+   ],
+   "japanese": "おちびちゃん に ちかづく な！ ぷくぷくーっ！",
+   "chinese": "不许靠近小贝比酱！鼓成大圆球哟！",
+   "english": "Stay back from the little ones! Puff!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_puff_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "puff"
+   ],
+   "japanese": "また おこった よ！ ほっぺ ぱんぱん だ よ！",
+   "chinese": "灵梦又生气了哟！脸颊都鼓圆圆了！",
+   "english": "Mad again! Cheeks all puffed up!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_puff_timid",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "puff"
+   ],
+   "japanese": "ふ、 ふくらんだ ぞ…… ちかづかない で よぉ……",
+   "chinese": "灵、灵梦也鼓起来了……别靠过来哟……",
+   "english": "P-puffing up... stay back...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_puff_simple",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "puff"
+   ],
+   "japanese": "ぷんぷん！ おっきく なって ぽんぽん だ よ！",
+   "chinese": "气鼓鼓！变大大吓唬你哟！",
+   "english": "Grump! Getting super big!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_puff_cocky",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "puff"
+   ],
+   "japanese": "ぷくーっ！ まりさ の ほっぺ を みろ ぜ！",
+   "chinese": "噗咕——！见识一下魔理沙的厉害贼！",
+   "english": "Puff! Look at Marisa's scary cheeks!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_puff_with_young",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "puff"
+   ],
+   "japanese": "ぷくっ！ おちび は まりさ が まもる ぜ！",
+   "chinese": "噗咕！小贝比酱由魔理沙护着贼！",
+   "english": "Puff! Marisa guards the little ones!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_puff_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "puff"
+   ],
+   "japanese": "なんど でも ぷくぷく して やる ぜ！",
+   "chinese": "想气魔理沙，鼓几次都奉陪贼！",
+   "english": "Puffing up all over again!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_puff_timid",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "puff"
+   ],
+   "japanese": "うぅ…… いっぱい ふくらんだ ぜ、 あっち いけ ぜ……",
+   "chinese": "呜……鼓好大了贼，快走开呀……",
+   "english": "Uuu... all puffed up, go away...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_puff_simple",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "puff"
+   ],
+   "japanese": "ぶーっ！ まりさ まんまる ばくだん ぜ！",
+   "chinese": "噗——！魔理沙变圆滚滚炸弹贼！",
+   "english": "Boom! Marisa's a round ball!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_protect_taunt_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "protect_taunt"
+   ],
+   "japanese": "まだ しつこい よ！ れいむ の ほう を みて よ！",
+   "chinese": "还这么死缠烂打！看灵梦这边哟！",
+   "english": "Still chasing?! Look at Reimu!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_protect_taunt_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "protect_taunt"
+   ],
+   "japanese": "いたく て も ここ を どかない よ！ こっち こい！",
+   "chinese": "就算痛死灵梦也不让开！冲灵梦来哟！",
+   "english": "Hurts, yet Reimu won't budge! Come at me!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_protect_taunt_to_predator",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "to_predator",
+   "events": [
+    "protect_taunt"
+   ],
+   "japanese": "おちび より れいむ の ほうが おおきい よ！ こっち おいで！",
+   "chinese": "灵梦比小贝比酱大得多哟！追灵梦吧！",
+   "english": "Reimu's way bigger! Chase Reimu instead!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_protect_taunt_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "protect_taunt"
+   ],
+   "japanese": "こわい けど…… おちびちゃん を にがす まで まけ ない よ！",
+   "chinese": "虽然好怕……护送小贝比酱逃跑前绝不退哟！",
+   "english": "Scared, yet holding till the little one's safe!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_protect_taunt_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "protect_taunt"
+   ],
+   "japanese": "まだ わかんない か ぜ！ あいて は まりさ だ！",
+   "chinese": "还没长记性吗贼！对手是魔理沙！",
+   "english": "Still don't get it? Marisa's your match!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_protect_taunt_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "protect_taunt"
+   ],
+   "japanese": "はぁ、 はぁ…… まりさ を こえて みろ ぜ！",
+   "chinese": "哈啊……想过去先跨过魔理沙贼！",
+   "english": "Huff... try getting past Marisa first!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_protect_taunt_to_predator",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "to_predator",
+   "events": [
+    "protect_taunt"
+   ],
+   "japanese": "おちび じゃ ものたりない だろ！ まりさ を みろ ぜ！",
+   "chinese": "小贝比酱不够塞牙缝吧！盯紧魔理沙贼！",
+   "english": "Little one's too small—eye Marisa!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_protect_shield_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "だいじょうぶ だよ、 おちびちゃん は ゆっくり してて ね。",
+   "chinese": "别怕哦，小贝比酱躲在后面放心油库里呢。",
+   "english": "All safe behind Reimu, take it easy.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_protect_shield_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "うぅ…… れいむ まだ まもれる よ…… さがってて ね……",
+   "chinese": "呜……灵梦还能挡住哟……快退后呢……",
+   "english": "Reimu can still shield you... stay back...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_protect_shield_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "また きても、 れいむ が まえ に たつ よ！",
+   "chinese": "再来多少次，灵梦都挡在最前面哟！",
+   "english": "No matter how many times, Reimu stands front!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_protect_shield_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "まりさ の うしろ は いちばん あんぜん だ ぜ！",
+   "chinese": "魔理沙身后可是最安全的地方贼！",
+   "english": "Safest spot in the world—behind Marisa!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_protect_shield_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "ぐっ…… どんな いたみ も まりさ が うける ぜ！",
+   "chinese": "唔……再痛也由魔理沙全接下贼！",
+   "english": "Guh... Marisa takes every hit for you!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_protect_shield_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "protect_shield"
+   ],
+   "japanese": "なんど でも まもって やる ぜ、 びびる な！",
+   "chinese": "护你多少次都没问题贼，别怕！",
+   "english": "I'll block it again and again—no fear!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_protect_child_flee_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "protect_child_flee"
+   ],
+   "japanese": "また だ！ おちびちゃん はやくぅ！",
+   "chinese": "又来了！小贝比酱快点跑哟！",
+   "english": "Again! Hurry, little one!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_protect_child_flee_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "protect_child_flee"
+   ],
+   "japanese": "こっち こっち！ れいむ と いっしょ に にげよう ね！",
+   "chinese": "这边这边！跟灵梦一起逃走哦！",
+   "english": "This way! Let's run together!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_protect_child_flee_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "protect_child_flee"
+   ],
+   "japanese": "れいむ の こと は いい から、 はやく はしって！",
+   "chinese": "别管灵梦了，小贝比酱快跑哟！",
+   "english": "Don't wait for Reimu—run fast!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_protect_child_flee_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "protect_child_flee"
+   ],
+   "japanese": "また ずらか る ぞ、 おちび ついてこい ぜ！",
+   "chinese": "又要溜咯，小贝比酱跟紧贼！",
+   "english": "Scramming again—keep up, kid!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_protect_child_flee_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "protect_child_flee"
+   ],
+   "japanese": "はやく！ まりさ が みち を あける ぜ！",
+   "chinese": "快点！魔理沙在前面带路贼！",
+   "english": "Quick! Marisa leads the way!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_protect_child_flee_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "protect_child_flee"
+   ],
+   "japanese": "さき に にげろ ぜ！ まりさ も すぐ おいかける ぞ！",
+   "chinese": "先往那边跑贼！魔理沙马上追上去！",
+   "english": "Run ahead! Marisa's right behind!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_protect_child_worry_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "protect_child_worry"
+   ],
+   "japanese": "はぐれちゃ だめ よ！ おちびちゃん！",
+   "chinese": "千万别又走散啦！小贝比酱！",
+   "english": "Don't split up again, little one!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_protect_child_worry_timid",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "protect_child_worry"
+   ],
+   "japanese": "どきどき…… おちびちゃん ぶじ かな……",
+   "chinese": "心跳得好快……小贝比酱没事吧……",
+   "english": "Heart racing... hope the little one's safe...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_protect_child_worry_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "protect_child_worry"
+   ],
+   "japanese": "しっかり ついてきて ね、 はなれちゃ だめ だよ！",
+   "chinese": "紧紧跟着灵梦哦，别掉队了呢！",
+   "english": "Stay right beside Reimu, don't drift!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_protect_child_worry_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "protect_child_worry"
+   ],
+   "japanese": "おーい！ また おくれてる ぞ！",
+   "chinese": "喂——！怎么又落后面啦贼！",
+   "english": "Hey! Falling behind again!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_protect_child_worry_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "protect_child_worry"
+   ],
+   "japanese": "しっかり つけよ！ まりさ から め を はなす な ぜ！",
+   "chinese": "盯紧魔理沙，一步都不许掉队贼！",
+   "english": "Keep eyes on Marisa—no straggling!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_gentle_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "gentle"
+   ],
+   "japanese": "ふわぁ…… やさしい の、 れいむ だいすき だよぉ。",
+   "chinese": "呼哇……这样轻轻的，灵梦最喜欢哟。",
+   "english": "Mmm... gentle pets are Reimu's favorite.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_gentle_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "gentle"
+   ],
+   "japanese": "えへへ、 また なでて くれた の？ ぽかぽか だね。",
+   "chinese": "嘿嘿，又摸摸灵梦啦？暖呼呼的呢。",
+   "english": "Hehe, petting again? So cozy.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_gentle_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "gentle"
+   ],
+   "japanese": "いたかった の…… なでて もらえて ほっと した よ……",
+   "chinese": "刚才好痛……被摸摸就安心多啦……",
+   "english": "Hurt earlier... pets make it feel better...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_gentle_proud",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "gentle"
+   ],
+   "japanese": "いいこ の れいむ を もっと なでて いい よ！",
+   "chinese": "灵梦这么乖，再多摸摸也没关系哟！",
+   "english": "Reimu's so good—pet away!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_gentle_warm",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "gentle"
+   ],
+   "japanese": "へへ…… やさしい な、 ありがとう ぜ。",
+   "chinese": "嘿嘿……好温柔呢，谢谢啦贼。",
+   "english": "Hehe... that's real nice, thanks.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_gentle_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "gentle"
+   ],
+   "japanese": "また なでて くれる のか！ てれる ぜ。",
+   "chinese": "又来摸魔理沙呀！怪不好意思的贼。",
+   "english": "Petting again? Making Marisa blush.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_gentle_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "gentle"
+   ],
+   "japanese": "えっへん、 まりさ の なでられごこち は さいこう だ ぜ！",
+   "chinese": "哼哼，魔理沙摸起来最舒服对吧贼！",
+   "english": "Hehe, best head to pet around!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.young.ln_gentle_plain",
+   "species": "reimu",
+   "age": "young",
+   "variant": "plain",
+   "events": [
+    "gentle"
+   ],
+   "japanese": "ぽかぽか だよぉ…… にこにこ だよぉ……",
+   "chinese": "暖乎乎惹……灵梦笑眯眯哟……",
+   "english": "So warm... all smiles...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.young.ln_gentle_plain",
+   "species": "marisa",
+   "age": "young",
+   "variant": "plain",
+   "events": [
+    "gentle"
+   ],
+   "japanese": "えへへ…… もっとなでて ぜぇ……",
+   "chinese": "嘿嘿……再多摸摸惹杰……",
+   "english": "Hehe... more pets please...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_nuzzle_to_mate",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "to_mate",
+   "events": [
+    "nuzzle"
+   ],
+   "japanese": "ずっと いっしょ に すりすり しよう ね。",
+   "chinese": "要一直像这样蹭蹭贴贴哟。",
+   "english": "Rub cheeks together forever, okay?",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_nuzzle_to_kin",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "to_kin",
+   "events": [
+    "nuzzle"
+   ],
+   "japanese": "かぞく の ほっぺ は いちばん あったかい ね。",
+   "chinese": "家人的脸颊永远最暖和哟。",
+   "english": "Family cheeks are always the warmest.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_nuzzle_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "nuzzle"
+   ],
+   "japanese": "もう いっかい すりすり♪ しあわせ だよぉ。",
+   "chinese": "再来蹭一次♪ 好幸福哟。",
+   "english": "One more rub-rub♪ So happy.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_nuzzle_with_young",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "nuzzle"
+   ],
+   "japanese": "おちびちゃん も まざって すりすり しよう ね！",
+   "chinese": "小贝比酱也一起来擦擦脸吧哟！",
+   "english": "Little one, join the cheek-rub!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_nuzzle_to_mate",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "to_mate",
+   "events": [
+    "nuzzle"
+   ],
+   "japanese": "てれる けど…… おまえ と なら いい ぜ。",
+   "chinese": "有点害羞……不过是你的话就可以贼。",
+   "english": "Kinda shy... fine since it's you.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_nuzzle_to_kin",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "to_kin",
+   "events": [
+    "nuzzle"
+   ],
+   "japanese": "ほらほら、 みんな ぽかぽか だ ぜ！",
+   "chinese": "嘿嘿，贴在一起全都暖呼呼贼！",
+   "english": "Look, everyone's warm together!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_nuzzle_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "nuzzle"
+   ],
+   "japanese": "また くっつく のか！ しかたない ぜ、 えへへ。",
+   "chinese": "又贴过来呀！真拿你没办法贼，嘿嘿。",
+   "english": "Clinging again? Well okay, hehe.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_fed_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "fed"
+   ],
+   "japanese": "また もぐもぐ！ ぽんぽん まんまる だ よぉ！",
+   "chinese": "又嚼嚼啦！彭彭越来越圆鼓鼓哟！",
+   "english": "Munching again! Tummy's super round!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_fed_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "fed"
+   ],
+   "japanese": "もぐもぐ…… たべたら すこし げんき でてきた よ……",
+   "chinese": "嚼嚼……吃了饭好像有点力气了哟……",
+   "english": "Munch... food helps a little...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_fed_with_young",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "fed"
+   ],
+   "japanese": "おちびちゃん と いっしょ に たべると おいしい ね！",
+   "chinese": "和小贝比酱一起吃更香香哟！",
+   "english": "Tastes sweeter eating with the little one!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_fed_clever",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "clever",
+   "events": [
+    "fed"
+   ],
+   "japanese": "うん、 これ は えいよう が たっぷり の ごはん さん だ よ！",
+   "chinese": "嗯，这顿饭先生吃得很实在哟！",
+   "english": "Mmm, nice hearty Mr. Food!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_fed_simple",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "fed"
+   ],
+   "japanese": "あまあま ぽんぽん ぴょんぴょん だ よぉ！",
+   "chinese": "甜甜满彭彭，开心得想蹦蹦哟！",
+   "english": "Sweet tummy makes Reimu hop!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_fed_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "fed"
+   ],
+   "japanese": "おかわり ぜ！ まりさ まだまだ たべられる ぜ！",
+   "chinese": "再来一份贼！魔理沙还吃得下贼！",
+   "english": "Seconds! Marisa still has room!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_fed_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "fed"
+   ],
+   "japanese": "もぐ…… はぁ、 げんき が もどって くる ぜ。",
+   "chinese": "嚼……呼，力气慢慢回来啦贼。",
+   "english": "Munch... phew, strength coming back.",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_fed_with_young",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "fed"
+   ],
+   "japanese": "うまい ぜ！ おちび も たくさん たべろ よ！",
+   "chinese": "真香贼！小贝比酱也多吃点哦！",
+   "english": "Tasty! Eat lots, little ones!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_fed_clever",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "clever",
+   "events": [
+    "fed"
+   ],
+   "japanese": "よし、 これで あした も たっぷり 動ける ぜ！",
+   "chinese": "好，这样明天也精神满满贼！",
+   "english": "Nice, all fueled up for tomorrow!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_fed_simple",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "fed"
+   ],
+   "japanese": "うまうま！ ぽんぽん ぱんぱん ぜ！",
+   "chinese": "好香好香！彭彭圆鼓鼓贼！",
+   "english": "Yum yum! Belly's super full!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_addr_child_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "addr_child"
+   ],
+   "japanese": "いいこ の おちびちゃん、 ぎゅっ と しよう ね！",
+   "chinese": "乖乖的小贝比酱，来贴贴脸哟！",
+   "english": "Good little one, come snuggle!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_addr_child_proud",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "addr_child"
+   ],
+   "japanese": "ほら、 れいむ の かっこいい おちびちゃん だ よ！",
+   "chinese": "看，这是灵梦最棒的小贝比酱哟！",
+   "english": "Look at Reimu's awesome little one!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_addr_child_timid",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "addr_child"
+   ],
+   "japanese": "おちびちゃん…… はなれないで そば に いて ね……",
+   "chinese": "小贝比酱……别走太远，待在身边哟……",
+   "english": "Little one... stay right close...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_addr_child_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "addr_child"
+   ],
+   "japanese": "また よんじゃった♪ かわいい おちびちゃん！",
+   "chinese": "又忍不住叫你啦♪ 可爱的小贝比酱！",
+   "english": "Called you again♪ Cute little one!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_addr_child_warm",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "addr_child"
+   ],
+   "japanese": "よしよし、 まりさ の ちび ちゃん だ ぜ！",
+   "chinese": "乖乖，魔理沙最疼你啦贼！",
+   "english": "There there, Marisa's little pal!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_addr_child_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "addr_child"
+   ],
+   "japanese": "げんき いっぱい の おちび ちゃん だ ぜ！",
+   "chinese": "真精神呀，不愧是魔理沙的小贝比酱贼！",
+   "english": "What a lively little one!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_addr_child_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "addr_child"
+   ],
+   "japanese": "おっ、 また げんき に してる か ぜ！",
+   "chinese": "哦，又这么有精神啦贼！",
+   "english": "Still bouncing strong, eh!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_cold_again",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "again",
+   "events": [
+    "cold"
+   ],
+   "japanese": "まだ さむい よぉ…… ぶるぶる だよぉ……",
+   "chinese": "还是好冷惹哟……抖抖惹……",
+   "english": "Still chilly... brrr...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_cold_timid",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "timid",
+   "events": [
+    "cold"
+   ],
+   "japanese": "ぽかぽか どこ かな…… うぅ……",
+   "chinese": "暖乎乎在哪里呀……呜呜……",
+   "english": "Where's the warmth... sniff...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_cold_simple",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "simple",
+   "events": [
+    "cold"
+   ],
+   "japanese": "つめたっ！ ぷるぷる だよぉ……",
+   "chinese": "凉凉的！一直哆嗦惹哟……",
+   "english": "Cold! Shivering all over...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_cold_again",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "again",
+   "events": [
+    "cold"
+   ],
+   "japanese": "まだ ぷるぷる だ ぜぇ……",
+   "chinese": "还是冷得发抖惹杰……",
+   "english": "Still shivering... brrr...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_cold_timid",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "timid",
+   "events": [
+    "cold"
+   ],
+   "japanese": "うぅ…… おやしゃん あっためて ぜぇ……",
+   "chinese": "呜呜……亲亲油帮窝暖暖惹杰……",
+   "english": "Sniff... warm me up, Parent...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_cold_simple",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "simple",
+   "events": [
+    "cold"
+   ],
+   "japanese": "さむっ！ ちぢんじゃう ぜぇ……",
+   "chinese": "好冷！缩成小小团惹杰……",
+   "english": "Brrr! Shrinking up tiny...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_need_toilet_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "need_toilet"
+   ],
+   "japanese": "ゆぅ…… また うんうん さん きちゃう よぉ……",
+   "chinese": "油呜……嗯嗯先生又来敲门了哟……",
+   "english": "Yuu... Mr. Poop is knocking again...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_need_toilet_timid",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "timid",
+   "events": [
+    "need_toilet"
+   ],
+   "japanese": "ど、 どこ で しよう…… はずかしい よぉ……",
+   "chinese": "该、该去哪里呀……好害羞哟……",
+   "english": "Wh-where to go... embarrassing...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_need_toilet_proud",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "need_toilet"
+   ],
+   "japanese": "ちゃんと とおい ところ で すっきり する よ！",
+   "chinese": "灵梦会乖乖去远处清爽的哟！",
+   "english": "Reimu'll go tidy far away!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_need_toilet_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "need_toilet"
+   ],
+   "japanese": "むぅ、 また きそう だ ぜ…… いそぐ ぜ！",
+   "chinese": "唔，又有点想去了贼……快找地方贼！",
+   "english": "Mmm, need to go again—hurry!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_need_toilet_proud",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "proud",
+   "events": [
+    "need_toilet"
+   ],
+   "japanese": "べんじょ さん まで いっき に いく ぜ！",
+   "chinese": "一口气冲去厕所先生那里贼！",
+   "english": "Dashing straight to Mr. Toilet!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_need_toilet_plain",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "need_toilet"
+   ],
+   "japanese": "ぽんぽん むずむず だよぉ…… うんうん くる よぉ……",
+   "chinese": "彭彭痒痒惹……嗯嗯要来惹哟……",
+   "english": "Tummy feels squirmy... potty coming...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_need_toilet_plain",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "plain",
+   "events": [
+    "need_toilet"
+   ],
+   "japanese": "うぅ…… しーしー でそう ぜぇ……",
+   "chinese": "呜……嘘嘘要出来惹杰……",
+   "english": "Uuu... pee-pee coming...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_newborn_warm",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "warm",
+   "events": [
+    "newborn"
+   ],
+   "japanese": "ぽかぽか…… おやしゃん こんにちは だよぉ……",
+   "chinese": "暖乎乎……亲亲油，油库里惹哟……",
+   "english": "Warm... hi Parent, take it easy...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.baby.ln_newborn_proud",
+   "species": "reimu",
+   "age": "baby",
+   "variant": "proud",
+   "events": [
+    "newborn"
+   ],
+   "japanese": "うまれた だよ！ れいむ げんき だよ！",
+   "chinese": "出生惹哟！灵梦好精神捏！",
+   "english": "I'm born! Reimu feels bright!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_newborn_warm",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "warm",
+   "events": [
+    "newborn"
+   ],
+   "japanese": "おやしゃん…… あったかい ぜぇ……",
+   "chinese": "亲亲油……暖暖的好舒服惹杰……",
+   "english": "Parent... feels so cozy...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.baby.ln_newborn_proud",
+   "species": "marisa",
+   "age": "baby",
+   "variant": "proud",
+   "events": [
+    "newborn"
+   ],
+   "japanese": "ぴょん！ うまれた ぜぇ！",
+   "chinese": "蹦！魔理沙出生惹杰！",
+   "english": "Boing! Marisa's born!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_pile_shout_yukkuri_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "また とった の？！ ほんとう に もう だめ だよ！",
+   "chinese": "又偷拿？！这回灵梦真生气了哟！",
+   "english": "Took it again?! Really mad now!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_pile_shout_yukkuri_with_young",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "おちびちゃん の ごはん だよ！ かえして よ！",
+   "chinese": "那是小贝比酱的饭饭！快还回来哟！",
+   "english": "That's the little one's food! Give it back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_pile_shout_yukkuri_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "いたく て も…… れいむ の ごはん は わたさない よ！",
+   "chinese": "就算受伤了……也不白给你拿哟！",
+   "english": "Even hurt, won't hand Reimu's food over!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_pile_shout_yukkuri_cocky",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "こらっ、 どろぼう ゆ！ すぐ はきだせ よ！",
+   "chinese": "喂，小偷油！快把嘴里的吐出来哟！",
+   "english": "Hey thief! Spit it right out!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_pile_shout_yukkuri_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "また きた か ぜ！ こんど は ゆるさない ぞ！",
+   "chinese": "还敢再来贼！这次绝不放过你！",
+   "english": "Back again?! Won't let it slide!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_pile_shout_yukkuri_with_young",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "おちび の ぶん に て を だす な ぜ！",
+   "chinese": "别动小贝比酱的那份贼！",
+   "english": "Don't touch the little ones' share!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_pile_shout_yukkuri_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "くっ…… まりさ の ごはん を なめる な ぜ！",
+   "chinese": "唔……别小看受伤的魔理沙贼！",
+   "english": "Gah... don't mess with Marisa's stash!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_pile_shout_yukkuri_cocky",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "pile_shout_yukkuri"
+   ],
+   "japanese": "おいてけ ぜ！ そっち で じぶん の を さがせ！",
+   "chinese": "给我放下贼！自己去找饭吃！",
+   "english": "Drop it! Find your own food!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_pile_shout_human_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "また なの？！ にんげんさん、 もう だめ だよ！",
+   "chinese": "怎么又拿？！人类先生不许拿了哟！",
+   "english": "Again?! Mr. Human, stop taking!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_pile_shout_human_with_young",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "おちびちゃん が たべる の…… にんげんさん かえして！",
+   "chinese": "那是留给小贝比酱吃的……还给我们哟！",
+   "english": "That's for the little ones... give it back!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_pile_shout_human_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "うぅ…… いたい から って ぜんぶ とらない で……",
+   "chinese": "呜……别趁灵梦受伤全拿走哟……",
+   "english": "Sniff... don't take it all while I'm hurt...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_pile_shout_human_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "また とった ぜ！ おっきい の に ずうずうしい ぜ！",
+   "chinese": "又拿啦贼！这么大个还耍赖贼！",
+   "english": "Took again! So huge and still greedy!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_pile_shout_human_with_young",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "おちび の ぶん は わたさない ぜ！ かえせ！",
+   "chinese": "小贝比酱的口粮绝不让步贼！",
+   "english": "Not giving up the little ones' share!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_pile_shout_human_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "pile_shout_human"
+   ],
+   "japanese": "くそっ…… きずもの の ごはん まで とる の か ぜ！",
+   "chinese": "可恶……连受伤的饭都要抢吗贼！",
+   "english": "Darn... robbing an injured yukkuri?!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_pile_plead_human_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "さっき も わたした でしょ…… もう かんべん して……",
+   "chinese": "刚才已经拿走啦……求求别再拿了哟……",
+   "english": "Already took some... please no more...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_pile_plead_human_with_young",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "おねがい…… おちびちゃん の ぶん だけ のこして ね……",
+   "chinese": "求求您……至少留给小贝比酱一点点……",
+   "english": "Please... leave a little for the young...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_pile_plead_human_hurt_bad",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "いたい よぉ…… これ なくなったら ほんとう に だめ なの……",
+   "chinese": "好痛哟……没有这些真的活不下去啦……",
+   "english": "Hurts... without this we won't make it...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_pile_plead_human_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "また か ぜ…… まりさ もう からっぽ だ ぜ……",
+   "chinese": "又拿呀贼……魔理沙真的快没存粮了贼……",
+   "english": "Again...? Marisa's running dry...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_pile_plead_human_with_young",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "with_young",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "たのむ ぜ…… おちび に ひもじい おもい させたくない んだ……",
+   "chinese": "拜托了贼……不想让小贝比酱饿肚子……",
+   "english": "Please... don't let the little ones starve...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_pile_plead_human_hurt_bad",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "hurt_bad",
+   "events": [
+    "pile_plead_human"
+   ],
+   "japanese": "い、 いま は さがし に いけない んだ…… すこし のこして ぜ……",
+   "chinese": "现、现在伤得走不动了……留一点点吧贼……",
+   "english": "C-can't forage hurt... leave a tiny bit...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_sumo_start_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "sumo_start"
+   ],
+   "japanese": "もう いっかい！ こんど こそ はっけよい だよ！",
+   "chinese": "再来一局！这次灵梦认真咯哟！",
+   "english": "One more match! Hakkeyoi for real!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_sumo_start_cocky",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "sumo_start"
+   ],
+   "japanese": "ふんっ、 れいむ の どすこい で ころがしちゃう よ！",
+   "chinese": "哼，灵梦一记多斯阔伊把你推翻哟！",
+   "english": "Hmph, Reimu's dosukoi rolls you right over!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_sumo_start_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "sumo_start"
+   ],
+   "japanese": "たのしく おすもう しよう ね！ はっけよい！",
+   "chinese": "开开心心玩相扑哦！哈克哟伊！",
+   "english": "Let's have a fun sumo match!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_sumo_start_simple",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "sumo_start"
+   ],
+   "japanese": "ぽんぽん どーん！ おすもう さん はじまる よ！",
+   "chinese": "彭彭砰砰！相扑先生开始咯哟！",
+   "english": "Tummy bump! Mr. Sumo starts!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_sumo_start_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "sumo_start"
+   ],
+   "japanese": "にせんめ だ ぜ！ まけない ぞ！",
+   "chinese": "第二回合贼！魔理沙绝不输贼！",
+   "english": "Round two! Won't lose!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_sumo_start_cocky",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "sumo_start"
+   ],
+   "japanese": "まりさ の ぶちかまし、 うけてみろ ぜ！",
+   "chinese": "接招吧，魔理沙的全力推撞贼！",
+   "english": "Try stopping Marisa's charge!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_sumo_start_warm",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "sumo_start"
+   ],
+   "japanese": "けが しない よう に あそぼう ぜ！",
+   "chinese": "注意别弄疼，开心比一场贼！",
+   "english": "Play nice and have a blast!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_sumo_start_simple",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "simple",
+   "events": [
+    "sumo_start"
+   ],
+   "japanese": "どすこい！ ぐるぐる おすもう ぜ！",
+   "chinese": "多斯阔伊！圆滚滚撞起来贼！",
+   "english": "Dosukoi! Round sumo go!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_sumo_win_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "sumo_win"
+   ],
+   "japanese": "れんしょう だ よ！ れいむ すっごく つよい ね！",
+   "chinese": "连胜啦哟！灵梦超级厉害呢！",
+   "english": "Winning streak! Reimu's so strong!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_sumo_win_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "sumo_win"
+   ],
+   "japanese": "いい しょうぶ だった ね！ また あそぼう よ！",
+   "chinese": "真是场好比赛呢！下次再一起玩哟！",
+   "english": "Great match! Let's play again!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_sumo_win_cocky",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "sumo_win"
+   ],
+   "japanese": "やっぱり れいむ が いちばん だよ！ どすこい！",
+   "chinese": "果然还是灵梦第一名哟！多斯阔伊！",
+   "english": "Course Reimu's number one! Dosukoi!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_sumo_win_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "sumo_win"
+   ],
+   "japanese": "また かち だ ぜ！ まりさ さいきょう ぜ！",
+   "chinese": "又赢啦贼！魔理沙无敌强贼！",
+   "english": "Won again! Marisa's the strongest!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_sumo_win_warm",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "sumo_win"
+   ],
+   "japanese": "へへ、 おまえ も つよかった ぜ！ ありがとう な！",
+   "chinese": "嘿嘿，你也很厉害呢贼！玩得好开心！",
+   "english": "Hehe, you put up a good fight!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_sumo_win_cocky",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "sumo_win"
+   ],
+   "japanese": "よゆー だ ぜ！ だれ でも かかってこい！",
+   "chinese": "轻轻松松贼！还有谁想挑战！",
+   "english": "Easy peasy! Who's next!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_sumo_lose_again",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "sumo_lose"
+   ],
+   "japanese": "また まけたぁ…… おなか おもく ないのに ぃ……",
+   "chinese": "又输掉了……明明彭彭很有劲呀……",
+   "english": "Lost again... thought tummy had power...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_sumo_lose_warm",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "sumo_lose"
+   ],
+   "japanese": "つよかった ねぇ！ もう いっかい おしえて よ！",
+   "chinese": "你好厉害呢！下次再陪灵梦练哟！",
+   "english": "You're strong! Teach Reimu next time!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "reimu.adult.ln_sumo_lose_cocky",
+   "species": "reimu",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "sumo_lose"
+   ],
+   "japanese": "い、 いま のは すべった だけ だよ！ つぎ は かつ よ！",
+   "chinese": "刚、刚才只是脚滑了哟！下次准赢！",
+   "english": "Th-that was just a slip! Next time!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_sumo_lose_again",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "again",
+   "events": [
+    "sumo_lose"
+   ],
+   "japanese": "ぐぬぬ…… また ころがされた ぜ……",
+   "chinese": "咕努努……又被推翻了贼……",
+   "english": "Grr... got rolled again...",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_sumo_lose_warm",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "warm",
+   "events": [
+    "sumo_lose"
+   ],
+   "japanese": "まいった ぜ！ おまえ ほんとう に すごい な！",
+   "chinese": "魔理沙服气了贼！你真的超强呢！",
+   "english": "Fair win! You're seriously strong!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
+  },
+  {
+   "id": "marisa.adult.ln_sumo_lose_cocky",
+   "species": "marisa",
+   "age": "adult",
+   "variant": "cocky",
+   "events": [
+    "sumo_lose"
+   ],
+   "japanese": "くそっ、 ぼうし さん が ずれた だけ だ ぜ！",
+   "chinese": "切，只是帽子先生歪了才输的贼！",
+   "english": "Tch, Mr. Hat just slipped!",
+   "origin": "project-original",
+   "basis": "project-original; wp-lines-1226 high-frequency branched dialogue"
   }
  ]
 }

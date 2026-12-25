@@ -10,6 +10,15 @@ import java.util.Set;
 
 /** Ordered dialogue variant preferences derived from temperament, identity, emotion and species. */
 public final class DialogueStyle {
+    /**
+     * Situational and cognitive variants that must only be picked when the matching condition holds
+     * (never admitted as an arbitrary fallback once unconditional lines have been spoken).
+     */
+    public static final Set<String> STATE_VARIANTS = Set.of(
+            "hurt_bad", "with_young", "again",
+            "to_human", "to_peer", "to_predator", "to_kin", "to_mate",
+            "clever", "simple");
+
     public static List<String> preferences(Temperament t, Identity identity, boolean subdued, boolean joy, boolean angry,
                                            float unease, String species) {
         boolean isTimid = subdued || unease >= 55f || t.is(Gate.TIMID);
@@ -50,6 +59,32 @@ public final class DialogueStyle {
         if (unease >= 55f || t.is(Gate.TIMID)) return "timid";
         if (t.is(Gate.BOLD) && unease < 40f) return "proud";
         return "plain";
+    }
+
+    /**
+     * Enriches an existing preference chain with situational context (injury, repeat, young nearby,
+     * listener kind) and cognitive temper tags ({@code clever} / {@code simple}).
+     * Situational tags precede {@code base} so listeners hear what matters right now first;
+     * {@code clever}/{@code simple} sit after the temper tags and before identity/{@code plain}.
+     */
+    public static List<String> withContext(List<String> base, Temperament t, boolean badlyHurt, boolean again,
+                                           boolean withYoung, String other) {
+        Set<String> out = new LinkedHashSet<>();
+        if (badlyHurt) out.add("hurt_bad");
+        if (withYoung) out.add("with_young");
+        if (again) out.add("again");
+        if (other != null && STATE_VARIANTS.contains(other)) out.add(other);
+        String cog = t == null ? null : t.is(Gate.CLEVER) ? "clever" : t.intelligence() <= 35 ? "simple" : null;
+        boolean inserted = false;
+        for (String s : base) {
+            if (!inserted && cog != null && ("wild".equals(s) || "pet".equals(s) || "stray".equals(s) || "plain".equals(s))) {
+                out.add(cog);
+                inserted = true;
+            }
+            out.add(s);
+        }
+        if (!inserted && cog != null) out.add(cog);
+        return List.copyOf(new ArrayList<>(out));
     }
 
     /**

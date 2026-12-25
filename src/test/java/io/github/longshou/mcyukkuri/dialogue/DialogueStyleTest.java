@@ -88,6 +88,49 @@ class DialogueStyleTest {
         assertEquals(50, line("species", null).ticksFor("reimu", "adult"));
     }
 
+    @Test void withContextPrependsSituationalTagsAndPlacesCognitiveTagsBeforeFallback() {
+        var clever = new Temperament(80, 50, 75, 50, 50);
+        var simple = new Temperament(25, 80, 50, 50, 50);
+        var baseClever = DialogueStyle.preferences(clever, Identity.WILD_FAMILY, false, false, false, 10f, "reimu");
+        assertEquals(List.of("hurt_bad", "with_young", "again", "to_predator", "wild_proud", "proud", "clever", "wild", "plain"),
+                DialogueStyle.withContext(baseClever, clever, true, true, true, "to_predator"));
+
+        var baseSimple = DialogueStyle.preferences(simple, Identity.PET, false, false, false, 10f, "reimu");
+        assertEquals(List.of("to_human", "pet_warm", "warm", "simple", "pet", "plain"),
+                DialogueStyle.withContext(baseSimple, simple, false, false, false, "to_human"));
+
+        // Plain body without situational flags leaves base untouched.
+        var mid = new Temperament(50, 50, 50, 50, 50);
+        var baseMid = DialogueStyle.preferences(mid, Identity.WILD_FAMILY, false, false, false, 10f, "reimu");
+        assertEquals(baseMid, DialogueStyle.withContext(baseMid, mid, false, false, false, null));
+    }
+
+    @Test void selectNeverFallsBackToUnmatchedStateVariants() {
+        var choices = List.of(
+                line("plain1", null),
+                line("hurt_bad", "hurt_bad"),
+                line("with_young", "with_young"),
+                line("again", "again"),
+                line("simple", "simple"));
+        IntUnaryOperator rng = bound -> 0;
+
+        // Even when plain1 was already spoken, an unhurt childless clever body rotates to plain1, never hurt_bad/with_young/again/simple.
+        assertEquals("plain1", NativeDialogue.selectLine(
+                choices, List.of("proud", "clever", "plain"), List.of("k.plain1"), Set.of(), rng).id());
+        // When badly hurt, hurt_bad is admitted and preferred.
+        assertEquals("hurt_bad", NativeDialogue.selectLine(
+                choices, List.of("hurt_bad", "plain"), List.of("k.plain1"), Set.of(), rng).id());
+        // When with_young and not hurt_bad, with_young is admitted and preferred.
+        assertEquals("with_young", NativeDialogue.selectLine(
+                choices, List.of("with_young", "plain"), List.of(), Set.of(), rng).id());
+        // On repeat (again), again is admitted and preferred.
+        assertEquals("again", NativeDialogue.selectLine(
+                choices, List.of("again", "plain"), List.of("k.plain1"), Set.of(), rng).id());
+        // A simple body gets simple lines when available.
+        assertEquals("simple", NativeDialogue.selectLine(
+                choices, List.of("simple", "plain"), List.of(), Set.of(), rng).id());
+    }
+
     @Test void shownResolvesChineseDialogueTextAndPlaceholders() {
         String keyWithSelf = NativeDialogue.lines().stream()
                 .map(NativeDialogue.Line::key)

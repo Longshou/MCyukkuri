@@ -36,8 +36,8 @@
   "reads": {
     "files": {
       "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "8b6c57bf09ee8dd3a8ce439797df02901bcda873",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "a5ab58e4460e406e19a84157aa04e837110eeaf8"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "2031e2795589ba2194172446d463884cfe8ad0ad",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "76dacc0647cce8b136a03bad3b93c971d27aeade"
     }
   },
   "listed": {},

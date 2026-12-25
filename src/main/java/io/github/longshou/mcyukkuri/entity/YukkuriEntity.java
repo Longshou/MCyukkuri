@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.entity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
+import io.github.longshou.mcyukkuri.social.PeerDefense;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.body.DetachedItems;
 
@@ -312,9 +313,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private boolean faceQuiet;
     /** Lines asked for so far, in every body: neighbours whose lines wait say them in the order of asking. */
     private static long linesAsked;
-    /** A line as it was asked for: {@code owner} when it answers what the owner did that very tick, {@code relation} to the person it is said to (or null). */
+    /** A line as it was asked for: {@code owner} when it answers what the owner did that very tick, {@code relation} to the person it is said to (or null),
+     *  {@code listenerKind} the general class of the listener ({@code to_human}/{@code to_predator}/{@code to_mate}/{@code to_kin}/{@code to_peer}, or null). */
     private record Utterance(long number, String event, String tier, String style, int floor, boolean owner, SpeechAddress.HumanRelation relation,
-                             java.util.function.Consumer<Boolean> outcome) {}
+                             String listenerKind, java.util.function.Consumer<Boolean> outcome) {}
     /** The body's one line that is not said yet: its clip has not reached it, or the gap or somebody's turn is still on. It belongs to the reaction it came with,
      *  unless that reaction gave up only its look ({@link #releaseReaction}). */
     private record WaitingLine(Utterance line, SpeechTurn.Rank rank, long due, long deadline, long plannedEnd) {}
@@ -1822,6 +1824,57 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 feeling.subdued(), feeling.kind() == EmotionCourse.Kind.JOY,
                 feeling.kind() == EmotionCourse.Kind.RAGE, mind.unease(), variant.dialogueSpecies());
     }
+
+    /** Context-enriched style preference chain for {@code event} and {@code listenerKind}, reading only variants present in {@code choices}. */
+    private List<String> speechStyleOrder(String event, String listenerKind, List<NativeDialogue.Line> choices) {
+        List<String> base = speechStyleOrder();
+        boolean checkYoung = false;
+        boolean checkAgain = false;
+        boolean checkHurt = false;
+        boolean checkOther = false;
+        for (var line : choices) {
+            String v = line.variant();
+            if (v == null) continue;
+            if ("with_young".equals(v)) checkYoung = true;
+            else if ("again".equals(v)) checkAgain = true;
+            else if ("hurt_bad".equals(v)) checkHurt = true;
+            else if (v.startsWith("to_")) checkOther = true;
+        }
+        boolean badlyHurt = checkHurt && body().healthRatio() <= PeerDefense.FLEE_HEALTH;
+        boolean again = checkAgain && spokenEventRecently(event);
+        boolean withYoung = checkYoung && hasNearbyYoung();
+        String other = checkOther ? listenerKind : null;
+        return DialogueStyle.withContext(base, life.personality().temperament(), badlyHurt, again, withYoung, other);
+    }
+
+    private boolean spokenEventRecently(String event) {
+        for (String key : recentSpeech) {
+            var line = NativeDialogue.byKey(key);
+            if (line != null && line.events().contains(event)) return true;
+        }
+        return false;
+    }
+
+    private boolean hasNearbyYoung() {
+        for (Entity passenger : getPassengers()) {
+            if (passenger instanceof YukkuriEntity y && y.isAlive() && family.caresFor(y)) return true;
+        }
+        return !level().getEntitiesOfClass(YukkuriEntity.class, getBoundingBox().inflate(12),
+                y -> y != this && y.isAlive() && family.caresFor(y)).isEmpty();
+    }
+
+    private String listenerKind(Entity listener) {
+        if (listener == null) return null;
+        if (listener instanceof Player || listener instanceof HumanNpc) return "to_human";
+        if (listener instanceof YukkuriEntity y) {
+            if (y.profile().dangerToYukkuri()) return "to_predator";
+            if (y.getUUID().equals(family.partner())) return "to_mate";
+            if (family.caresFor(y) || y.family().caresFor(this)
+                    || (level() instanceof ServerLevel sl && FamilyData.get(sl).related(getUUID(), y.getUUID()))) return "to_kin";
+            return "to_peer";
+        }
+        return null;
+    }
     /** A line can still sound like an echo once the nearby quiet gap ends. */
     private Set<String> nearbySpeech(long now) {
         Set<String> heard = new HashSet<>();
@@ -1909,7 +1962,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** Say a line of this event in the given voice tier (its fallback chain as {@link NativeDialogue#select}). */
     public boolean speak(String event, String tier) {
-        return sayNow(new Utterance(++linesAsked, event, tier, null, 0, ownerLine(), null, null));
+        return sayNow(new Utterance(++linesAsked, event, tier, null, 0, ownerLine(), null, null, null));
     }
 
     /** Say a line through ordinary turn-taking and report its real outcome once: said now, said after waiting for its turn, or not said. */
@@ -2014,7 +2067,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** A line of this body asked for now. */
     private Utterance asked(String event, String style, int floor, Entity listener, java.util.function.Consumer<Boolean> outcome) {
-        return new Utterance(++linesAsked, event, speechTier(), style, floor, ownerLine(), humanRelation(listener), outcome);
+        return new Utterance(++linesAsked, event, speechTier(), style, floor, ownerLine(), humanRelation(listener), listenerKind(listener), outcome);
     }
 
     private static SpeechTurn.Rank rank(Utterance line) {
@@ -2129,7 +2182,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 : admitSpeech(now, priority, urgent, event, mode) ? now : Long.MAX_VALUE;
         if (at > Math.max(now, waits ? window : 0)) return lost(asked, rank, mode == SpeechMode.DEFERRED ? "expired" : "gap");
         var line = babbles ? null : NativeDialogue.select(choices,
-                DialogueStyle.forRelation(asked.style() == null ? speechStyleOrder() : List.of(asked.style(), "plain"), asked.relation()),
+                DialogueStyle.forRelation(asked.style() == null ? speechStyleOrder(event, asked.listenerKind(), choices) : List.of(asked.style(), "plain"), asked.relation()),
                 recentSpeech, nearbySpeech(now), RandomSource.create(getUUID().getLeastSignificantBits() ^ now ^ event.hashCode()));
         if (line == null && !babbles) return lost(asked, rank, "no_line");
         int duration = babbles ? 40 : line.ticksFor(variant.dialogueSpecies(), tier);

@@ -134,9 +134,11 @@ public final class NativeDialogue {
     static Line selectLine(List<Line> choices, List<String> styleOrder, List<String> recent, Set<String> nearby, IntUnaryOperator nextInt) {
         if (choices.isEmpty()) return null;
         boolean addressCarrying = isAddressCarrying(choices);
-        List<Line> allowed = addressCarrying
-                ? choices.stream().filter(line -> line.variant() == null || "plain".equals(line.variant()) || styleOrder.contains(line.variant())).toList()
-                : choices;
+        List<Line> allowed = choices.stream().filter(line -> {
+            String v = line.variant();
+            if (v != null && DialogueStyle.STATE_VARIANTS.contains(v) && !styleOrder.contains(v)) return false;
+            return !addressCarrying || v == null || "plain".equals(v) || styleOrder.contains(v);
+        }).toList();
         if (allowed.isEmpty()) return null;
         var candidates = allowed.stream().filter(line -> !nearby.contains(line.key())).toList();
         if (candidates.isEmpty()) candidates = allowed;
