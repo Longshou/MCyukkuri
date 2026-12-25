@@ -3341,7 +3341,10 @@ def _kin_comfort_check(window):
             return f'The young of {parent} must read the same delay from the same numbers, got {notice}'
     if comes['pb'] != 'never':
         return f'A young that does not cling never comes to its parent, got delay={comes["pb"]}'
-    if _kc_lines(window, 'kin', 'comfort approach ', 'cb') or _kc_lines(window, 'kin', 'embrace ', 'cb') or _kc_lines(window, 'course', 'eased_by_kin ', 'pb'):
+    # A parent it lost on the way and found again it embraces like any young: that is no comforting, though it shortens her course too.
+    refound = any(' cause=reunited ' in m for _, m in _kc_lines(window, 'comfort', 'approach started; ', 'cb'))
+    embraced = _kc_lines(window, 'kin', 'embrace ', 'cb') or _kc_lines(window, 'course', 'eased_by_kin ', 'pb')
+    if _kc_lines(window, 'kin', 'comfort approach ', 'cb') or embraced and not refound:
         return 'The young that does not cling came to its parent all the same'
     if any(not comes[p].isdigit() for p in ('pa', 'pd', 'pe', 'pg')):
         return f'The clinging young all come, by their own delay, got {comes}'
@@ -3381,7 +3384,7 @@ def _kin_comfort_check(window):
         return f'The scold courses of the control, the unembraced and the embraced parent must all end in the window, got {control} / {bare} / {held}'
     # The same scold at the same character: left alone a course lasts its length (1.0); the embrace shortens it by what it gained.
     ratios = {name: round(real / length, 2) for name, (length, real) in (('control', control), ('unembraced', bare), ('embraced', held))}
-    if ratios['control'] < .95 or ratios['unembraced'] < .95 or ratios['embraced'] > ratios['control'] - .1:
+    if ratios['control'] < .95 or ratios['unembraced'] < .95 and not refound or ratios['embraced'] > ratios['control'] - .1:
         return f'The parent held by her young gets over the scold sooner than the control with no young, got {ratios} gained={eased}'
     return None
 
