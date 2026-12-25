@@ -360,23 +360,20 @@ def contraction(seconds):
     return .08*math.sin((phase-64)/48*math.pi*2)**2
 
 
-def birth(seconds):
-    """How far the only child is out at this time of a labour clip (LiveBirthGeometry.emergenceProgress); 0 before it moves."""
+def birth(clip, seconds):
+    """The only child's birth at this time of a labour clip or of the postpartum rest: how much of the belly there still is, how far the child is
+    out and for how many ticks it is on its way since (LiveBirthGeometry.drawnBelly, emergenceProgress, restingBelly)."""
     def smooth(q):
         q = min(1, max(0, q))
         return q*q*(3-2*q)
-    phase = seconds*20-28
+    ticks = seconds*20
+    if clip not in LABOUR:
+        return LEFT*max(0, 1-ticks/160)+(1-TAKEN-LEFT)*(1-smooth(ticks/20)), 1, ticks
+    phase = ticks-28
     if phase <= 0 or phase >= 112:
-        return 0
-    return .42*smooth(phase/24) if phase <= 36 else .42+.58*smooth((phase-36)/28)
-
-
-def sunk(seconds, out):
-    """The share of the belly that is gone at this time of a labour clip with one child (LiveBirthGeometry.drawnBelly, restingBelly)."""
-    def smooth(q):
-        q = min(1, max(0, q))
-        return q*q*(3-2*q)
-    return TAKEN*smooth((out-.42)/.58)+(1-TAKEN-LEFT)*smooth((seconds*20-92)/20)
+        return 1, 0, 0
+    out = .42*smooth(phase/24) if phase <= 36 else .42+.58*smooth((phase-36)/28)
+    return 1-TAKEN*smooth((out-.42)/.58), out, max(0, phase-64)
 
 
 def partner_spec(args):
@@ -474,16 +471,17 @@ def render_strip(args, stage, times, before=False, unyielded=False):
         textures.extend(images)
         if getattr(args, 'belly', None) is not None and index == 0 and not prop:
             # A pregnant body (0 none, 1 full term), pressing as in the game while a labour clip plays.
-            a['belly'] = [[args.belly, contraction(t) if clip_id in LABOUR else 0] for t in times]
+            playing = schedule or [clip_id]*len(times)
+            a['belly'] = [[args.belly, contraction(t) if c in LABOUR else 0] for c, t in zip(playing, times)]
             a['bellySlot'] = len(textures)
             textures.append((source_root/'src/main/resources/assets/mcyukkuri/textures/entity/belly.png', None, [0, 0], [1, 1]))
             if getattr(args, 'birth', None):
-                # Her one child comes out over the clip's first seven seconds, and the belly goes down with it (LiveBirthGeometry.drawnBelly).
-                out = [birth(t) for t in times]
-                a['belly'] = [[belly*(1-sunk(t, p)), press] for (belly, press), p, t in zip(a['belly'], out, times)]
+                # Her one child comes out, and the belly goes down with it and after it.
+                course = [birth(c, t) for c, t in zip(playing, times)]
+                a['belly'] = [[belly*left, press] for (belly, press), (left, _, _) in zip(a['belly'], course)]
                 child, _ = actor(args.birth, None, 'idle', [0, 0, 0], source_root)
                 newborn = read(source_root/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json')['growth']['birth']['live']['scale']
-                a['birth'] = dict(id=args.birth, path=child['path'], scale=newborn, progress=out, air=[min(7, max(0, t*20-92)) for t in times], slot=len(textures))
+                a['birth'] = dict(id=args.birth, path=child['path'], scale=newborn, progress=[out for _, out, _ in course], air=[min(7, air) for _, _, air in course], slot=len(textures))
                 textures.append((source_root/'src/main/resources/assets/mcyukkuri/textures/entity'/args.birth/'sleep.png', None, [0, 0], [1, 1]))
         # The main actor's worn prop hat (--hat-prop, at its --hat-form size), the prop between its lips (--mouth-prop) or the hull it
         # sits in (--hull): prop meshes posed by the render job, each part on its own atlas slot. A --before side wears and sits in
@@ -720,39 +718,41 @@ def video(args, stage):
                             for spec in clip_specs:
                                 cid, sep, dur_txt = spec.partition('=')
                                 cdata = resolved_clip(ROOT, model, cid)
-                                seg_sec = float(dur_txt) if sep else cdata['duration']
-                                steps.append((cid, cdata, min(seg_sec, cdata['duration'])))
+                                first, dash, last = dur_txt.partition('-')
+                                start_at = float(first) if dash else 0.
+                                seg_sec = float(last or first) if sep else cdata['duration']
+                                steps.append((cid, cdata, start_at, min(seg_sec, cdata['duration'])-start_at))
                         except ValueError:
                             if multi or len(parsed) > 1:
                                 continue
                             raise
-                        clip_names = [cid for cid, _, _ in steps]
+                        clip_names = [cid for cid, *_ in steps]
                         chain_label_zh = ' → '.join(clip_names_zh.get(cid, cid) for cid in clip_names)
                         transition_ticks = getattr(args, 'transition_ticks', 0) or 0
                         compare_snap = getattr(args, 'compare_snap', False) and transition_ticks > 0
                         times, clip_schedule, blend_schedule, frame_labels, timeline_rows = [], [], [], [], []
                         offset = 0.0
                         prev_end = None
-                        for cid, cdata, seconds in steps:
+                        for cid, cdata, start_at, seconds in steps:
                             count = round(seconds * args.fps)
                             if count < 1:
                                 raise ValueError(f'Clip too short for {args.fps} fps: {model}/{cid}')
                             spans = cdata.get('expression_spans', [])
                             win_sec = transition_ticks / 20.0
                             for i in range(count):
-                                t = i / args.fps
+                                t = start_at + i / args.fps
                                 fallback = spans[-1][2] if spans and t >= spans[-1][0] else 'neutral'
                                 face = args.face or next((f for a, b, f in spans if a <= t < b), fallback)
                                 times.append(t)
                                 clip_schedule.append(cid)
-                                if prev_end and win_sec > 0 and t < win_sec:
-                                    blend_schedule.append(dict(action=prev_end[0], time=prev_end[1], weight=t / win_sec))
+                                if prev_end and win_sec > 0 and t - start_at < win_sec:
+                                    blend_schedule.append(dict(action=prev_end[0], time=prev_end[1], weight=(t - start_at) / win_sec))
                                 else:
                                     blend_schedule.append(None)
                                 frame_labels.append(f'{cid} · {face}')
-                            prev_end = (cid, (count - 1) / args.fps)
-                            parts = [f'{offset+max(0.0, a):.2f}–{offset+min(seconds, b):.2f}s {f}'
-                                     for a, b, f in spans if min(seconds, b) > max(0.0, a) + 1e-6]
+                            prev_end = (cid, start_at + (count - 1) / args.fps)
+                            parts = [f'{offset+max(0.0, a-start_at):.2f}–{offset+min(seconds, b-start_at):.2f}s {f}'
+                                     for a, b, f in spans if min(seconds, b-start_at) > max(0.0, a-start_at) + 1e-6]
                             span_text = (f'{offset:.2f}–{offset+seconds:.2f}s {args.face or "neutral"}'
                                          if args.face or not parts else ' → '.join(parts))
                             timeline_rows.append(f'<li><strong>{E(cid)}</strong> ({offset:.2f}–{offset+seconds:.2f}s, {seconds:g}s)：{E(span_text)}</li>')
@@ -2007,7 +2007,7 @@ def parser():
             p.add_argument('--scale', type=float, help='growth/body scale of --model (e.g. 0.42 for a baby)')
             p.add_argument('--partner-scale', type=float, help='growth/body scale of --partner')
             p.add_argument('--belly', type=float, help='pregnant belly of --model, 0..1 (full term); labour clips press as in the game')
-            p.add_argument('--birth', help='with --belly in a labour clip: the form of the one child born over its first seven seconds')
+            p.add_argument('--birth', help='with --belly in a labour clip and the postpartum rest after it: the form of the one child born')
             p.add_argument('--partner-yaw', type=float, default=0, help='degrees the --partner is turned against --model')
             p.add_argument('--partner-to', type=float, nargs=3, help='offset the --partner has moved to by the last time, at an even pace')
             p.add_argument('--step', type=float, help='seconds between the --times: a hat then follows its neighbour as in the game instead of standing settled')
@@ -2122,8 +2122,8 @@ def parser():
     vd.add_argument('--clip', nargs='+', default=['idle'],
                     help='one video per clip; CLIP@FACE shows that face, CLIP~MOTION adds a world-motion preset the hair feels '
                          '(turn, hop, walk)')
-    vd.add_argument('--sequence', action='append', metavar='CLIP[=SEC],CLIP[=SEC],...',
-                    help='comma-separated clip chain rendered as one continuous video per model (optional =SEC cuts a clip early), with phase and face timeline under each video; repeat for variants')
+    vd.add_argument('--sequence', action='append', metavar='CLIP[=SEC],CLIP[=FROM-TO],...',
+                    help='comma-separated clip chain rendered as one continuous video per model (optional =SEC cuts a clip early, =FROM-TO plays that part of it), with phase and face timeline under each video; repeat for variants')
     vd.add_argument('--transition-ticks', type=int, default=0,
                     help='blend across clip switches in --sequence over N game ticks via ClipBlend.applyAll')
     vd.add_argument('--compare-snap', action='store_true',
@@ -2155,7 +2155,7 @@ def parser():
     vd.add_argument('--partner-clip', help='clip the partner plays on the same clock (default: the clip, or the other side of a nuzzle)')
     vd.add_argument('--partner-scale', type=float, help='growth/body scale of --partner')
     vd.add_argument('--belly', type=float, help='pregnant belly of --model, 0..1 (full term); labour clips press as in the game')
-    vd.add_argument('--birth', help='with --belly in a labour clip: the form of the one child born over its first seven seconds')
+    vd.add_argument('--birth', help='with --belly in a labour clip and the postpartum rest after it: the form of the one child born')
     vd.add_argument('--partner-yaw', type=float, default=0, help='degrees the --partner is turned against --model')
     vd.add_argument('--partner-to', type=float, nargs=3, help='offset the --partner has moved to by the end, at an even pace')
     vd.add_argument('--camera', type=float, nargs=4, metavar=('X', 'Y', 'Z', 'RADIUS'),
