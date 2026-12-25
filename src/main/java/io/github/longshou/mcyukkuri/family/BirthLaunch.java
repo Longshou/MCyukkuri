@@ -32,7 +32,7 @@ public final class BirthLaunch {
     /** A lined-up catch uses a quarter of the free push error, about a tenth of a block at a typical hat distance. */
     static final double CATCH_SPREAD=.25;
     /** Upward speed of a live kit (blocks per tick) with its relative spread: it slides out and drops before her, only just off the ground. 项目设计 */
-    static final double LIFT=.07, LIFT_SPREAD=.1;
+    static final double LIFT=.03, LIFT_SPREAD=.1;
     /** A cautious mother aims short; even the boldest aims inside half the room so the strongest push has floor left. */
     private static final double NEST_REACH_LOW=.28, NEST_REACH_HIGH=.42;
     /** How far a kit pushed out with neither hat nor nest comes to lie (blocks). 项目设计 */
