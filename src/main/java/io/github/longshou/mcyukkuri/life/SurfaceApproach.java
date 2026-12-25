@@ -317,10 +317,14 @@ public final class SurfaceApproach {
         return supported(actor,feet,true);
     }
     /** A step aside for a neighbour: a full stand, or from a rim the body has only part of its sole on, ground the sole
-     *  still meets and no wetter than where it stands (the same partly-over-the-edge footing a path's last step may use). */
+     *  still meets and no wetter than where it stands (the same partly-over-the-edge footing a path's last step may use), or down to the
+     *  side it {@link #tips} to. */
     public static boolean stepsAside(YukkuriEntity actor, Vec3 feet) {
-        return stands(actor, feet)
-                || !stands(actor, actor.position()) && supportedStep(actor, feet, wetArea(actor, actor.position(), false));
+        if (stands(actor, feet)) return true;
+        if (stands(actor, actor.position())) return false;
+        if (supportedStep(actor, feet, wetArea(actor, actor.position(), false))) return true;
+        var way = tips(actor);
+        return way != null && way.dot(feet.subtract(actor.position())) > 0;
     }
     /** Dry stands on the actual collision tops of a block, including individual stair treads. */
     static void collectStands(YukkuriEntity actor, BlockPos block, List<Vec3> out) {

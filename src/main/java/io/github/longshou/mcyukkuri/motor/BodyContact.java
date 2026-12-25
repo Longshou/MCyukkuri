@@ -15,6 +15,7 @@ import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -110,15 +111,11 @@ public final class BodyContact {
         collect(reach, Math.max(Math.abs(motion.y), body.maxUpStep()));
         if (departing || lastRecoil != Long.MIN_VALUE) scan.guard();
         if (!crowd) return motion;
-        if (boarding) {
-            for (int i = 0; i < scan.neighbours.size(); i++) {
-                if (scan.neighbours.get(i) instanceof YukkuriEntity peer && body.bedTurn(bed, distance, peer) == Turn.WAIT && !sharesStand(peer)
-                        && entersWay(peer, peer.life().boardingStand(bed), motion)) {
-                    motion = new Vec3(0, motion.y, 0);
-                    turnTick = body.level().getGameTime();
-                    break;
-                }
-            }
+        if (boarding && waits(bed, distance, motion)) {
+            turnTick = body.level().getGameTime();
+            var rest = new Vec3(0, motion.y, 0);
+            var slide = tip(rest);
+            motion = waits(bed, distance, slide) ? rest : slide;
         }
         var here = body.getBoundingBox();
         Entity closest = null;
@@ -159,6 +156,14 @@ public final class BodyContact {
         var result = new Vec3(step.x(), motion.y, step.z());
         if (result.x != motion.x || result.z != motion.z) pressedTick = body.level().getGameTime();
         return result;
+    }
+
+    /** Whether this step leads into the way of a nest-mate nearer its own place in the bed. */
+    private boolean waits(BlockPos bed, float distance, Vec3 step) {
+        for (int i = 0; i < scan.neighbours.size(); i++)
+            if (scan.neighbours.get(i) instanceof YukkuriEntity peer && body.bedTurn(bed, distance, peer) == Turn.WAIT && !sharesStand(peer)
+                    && entersWay(peer, peer.life().boardingStand(bed), step)) return true;
+        return false;
     }
 
     private boolean entersWay(YukkuriEntity peer, Vec3 stand, Vec3 step) {
