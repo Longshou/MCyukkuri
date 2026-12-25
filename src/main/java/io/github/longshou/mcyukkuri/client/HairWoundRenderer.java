@@ -783,7 +783,8 @@ final class HairWoundRenderer {
             if(cavity!=null)cavity.render(world,null,pregnancy,stack,model.evidenceBuffers("body",buffers),light,overlay);
             for(var entry:layers.entrySet()){
                 var buffer=buffers.getBuffer(RenderType.entityTranslucent(entry.getKey()));
-                for(var tri:entry.getValue())emit(tri,stack,buffer,light,overlay,true,true);
+                // The face of a pregnant body rises further than its skin; the marks are drawn on the skin under it.
+                for(var tri:entry.getValue())if(!model.woundPregnancyFace(triangleParts.get(tri.a.triangle)))emit(tri,stack,buffer,light,overlay,true,true);
             }
             if(!lids.isEmpty()){
                 var buffer=buffers.getBuffer(RenderType.entityCutout(MCYukkuri.id("textures/props/body_cavity_white.png")));

@@ -1637,7 +1637,8 @@ public final class YukkuriModel {
                 bellySkin().draw(this::patched,(points,normals,uv)->bellyTriangle(points,normals,uv,observe,bound,stack,skinBuffer,light,overlay,tint));
             }
             for (int first = part.start; first < part.start + part.count; first += 3) {
-                if(woundDisplay!=null&&woundDisplay.triangle(first,stack,buffer,light,overlay))continue;
+                // A face on a belly lies on the skin that is left there, so a hole leaves it out where the hole is drawn.
+                if(woundDisplay!=null&&!projectFace&&woundDisplay.triangle(first,stack,buffer,light,overlay))continue;
                 // House expression cards overlap on the curved face. Their opaque
                 // backs can hide neighbouring eyes with the no-cull entity material.
                 // Keep the authored front ink; the head already supplies the skin.
@@ -2328,7 +2329,7 @@ public final class YukkuriModel {
     }
     /** The skin of a pregnant body, on which the wounds lie; null for one drawn on its own triangles. */
     BellySkin woundBelly(){return pregnancyBelly>.001f&&puffAmount<=0?bellySkin():null;}
-    private boolean woundPregnancyFace(String part){return pregnancyBelly>.001f&&part.startsWith("face_");}
+    boolean woundPregnancyFace(String part){return pregnancyBelly>.001f&&part.startsWith("face_");}
     /** Replacement triangles retain the same pregnancy projection and real birth outlet subtraction; {@code normals} null: lit by its own plane. */
     boolean woundPatch(String part,Vector3f[] points,Vector3f[] normals,float[] uv,PoseStack stack,VertexConsumer buffer,int light,int overlay,
                        int red,int green,int blue,float alphaA,float alphaB,float alphaC){
