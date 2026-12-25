@@ -70,7 +70,7 @@ const together=!job.wall&&actors.filter(a=>a.pose).length>1;
 // Two in the game's nuzzle stand one distance apart for the whole of it (SideProfile.nuzzle); their clips keep them out of each other.
 const side=name=>{
  const a=actors.find(x=>x.pose&&(x.clipSchedule||[x.clip]).some(c=>c.startsWith(name)));
- return a&&{a,at:{id:a.pose.id,action:(a.clipSchedule||[a.clip]).find(c=>c.startsWith(name)),time:0,expression:'neutral',scale:a.scale}};
+ return a&&{a,at:{id:a.pose.id,action:(a.clipSchedule||[a.clip]).find(c=>c.startsWith(name)),time:0,expression:'neutral',scale:a.scale,...(a.belly?{belly:{amount:a.belly[0][0],contraction:0}}:{})}};
 };
 const still=side('snuggle_left'),mover=side('snuggle_right');
 if(still&&mover){

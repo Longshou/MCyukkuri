@@ -95,7 +95,7 @@ final class ReviewPair {
         return Math.max(ContactStand.courtRear(first.width(),second.width()),tangent);
     }
 
-    private double rubStand() {return RenderPose.cheeks(first.pose(),first.scale(),second.pose(),second.scale());}
+    private double rubStand() {return RenderPose.cheeks(first.pose(),first.request(),second.pose(),second.request());}
 
     private JsonObject free(float bearing,float yaw,float otherYaw,double distance,double travel,Anatomy anatomy) {
         var a=first.draw(anatomy);

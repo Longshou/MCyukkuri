@@ -695,7 +695,7 @@ final class RenderPose implements Overlays.Contact {
 
     /** Two in the game's nuzzle, the second at the first one's left: their clips keep them from entering each other. */
     private static JsonObject nuzzle(RenderPose model, RenderPose peer, JsonObject request, JsonObject partner, boolean worldSpace) {
-        float spacing = (float) cheeks(model, request.get("scale").getAsFloat(), peer, partner.get("scale").getAsFloat());
+        float spacing = (float) cheeks(model, request, peer, partner);
         var first = model.draw(request, null);
         var second = peer.draw(partner, null);
         if (worldSpace) ReviewPair.place(first.vertices(), new Matrix4f().translate(spacing * 16, 0, 0));
@@ -703,8 +703,12 @@ final class RenderPose implements Overlays.Contact {
     }
 
     /** The centre distance of the nuzzle (blocks). */
-    static double cheeks(RenderPose still, float scale, RenderPose mover, float moverScale) {
-        return SideProfile.nuzzle(still.data.get("id").getAsString(), scale / 16d, mover.data.get("id").getAsString(), moverScale / 16d, 0).across();
+    static double cheeks(RenderPose still, JsonObject request, RenderPose mover, JsonObject partner) {
+        return SideProfile.nuzzle(still.beside(request), mover.beside(partner), 0).across();
+    }
+    private SideProfile.Body beside(JsonObject request) {
+        return new SideProfile.Body(data.get("id").getAsString(), request.get("scale").getAsFloat() / 16d,
+                request.has("belly") ? request.getAsJsonObject("belly").get("amount").getAsFloat() : 0);
     }
     private static RenderPose registered(String id) throws IOException {
         if(!SOURCES.containsKey(id))throw new IllegalArgumentException("Unknown registered pose: "+id);

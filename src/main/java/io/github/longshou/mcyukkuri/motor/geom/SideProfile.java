@@ -1,8 +1,11 @@
 package io.github.longshou.mcyukkuri.motor.geom;
 
 import com.google.gson.JsonArray;
+import io.github.longshou.mcyukkuri.pose.Belly;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import org.joml.Vector3f;
 
 /**
  * How far one body reaches toward one of its sides, per cell of its height and depth (model units, the depth front -Z to back
@@ -13,7 +16,30 @@ public final class SideProfile {
     /** One body's reach to its right and to its left. */
     public record Sides(SideProfile right, SideProfile left) {}
     public static final GeometryJson JSON = GeometryJson.read("yukkuri_presentation/side_profile.json");
-    private static final Map<String, Sides> NUZZLE = table("snuggle", JSON.number("snuggle.height_band"));
+    /** One of two that press together: its model, its blocks per model unit and how pregnant it is (0..1). */
+    public record Body(String model, double scale, float belly) {}
+    /** Every kind's reach in one of these clips, in which a body is turned so far (degrees) to the side it presses on. */
+    public static final class Table {
+        private final Map<String, Sides> models;
+        private final double turn;
+        private final Map<String, Sides> pregnant = new ConcurrentHashMap<>();
+
+        private Table(Map<String, Sides> models, double turn) { this.models = models; this.turn = turn; }
+
+        /** This body's reach, or null when its kind was not measured. A belly counts in sixteenths. */
+        public Sides of(Body body) {
+            var sides = models.get(body.model());
+            int part = Math.round(body.belly() * 16);
+            if (sides == null || part <= 0) return sides;
+            return pregnant.computeIfAbsent(body.model() + part, key -> {
+                var belly = Belly.of(body.model());
+                return new Sides(sides.right().on(belly, part / 16f, 1, turn), sides.left().on(belly, part / 16f, -1, turn));
+            });
+        }
+    }
+    private static final Table NUZZLE = table("snuggle", JSON.number("snuggle.height_band"), 45);
+    /** Cells a pregnant body may reach beyond the ordinary one, in front and behind. */
+    private static final int ROOM = 6;
 
     private final double heightBand, depthBand, z0;
     private final double[][] reach;
@@ -40,8 +66,8 @@ public final class SideProfile {
         }
     }
 
-    /** Every kind's reach in one section of the fitted table ("": the rain huddle's). */
-    public static Map<String, Sides> table(String section, double heightBand) {
+    /** Every kind's reach in one section of the fitted table ("": the rain huddle's), whose clip turns a body {@code turn} degrees to that side. */
+    public static Table table(String section, double heightBand, double turn) {
         String at = section.isEmpty() ? "" : section + ".";
         double depthBand = JSON.number("band"), z0 = JSON.number(at + "z0");
         var out = new HashMap<String, Sides>();
@@ -50,7 +76,30 @@ public final class SideProfile {
             out.put(entry.getKey(), new Sides(new SideProfile(heightBand, depthBand, z0, rows(sides.getAsJsonArray("right"))),
                     new SideProfile(heightBand, depthBand, z0, rows(sides.getAsJsonArray("left")))));
         }
-        return Map.copyOf(out);
+        return new Table(Map.copyOf(out), turn);
+    }
+
+    /** This reach toward {@code side} (1 right, -1 left) with every cell of the surface where the belly has it. */
+    private SideProfile on(Belly belly, float amount, int side, double turn) {
+        int rows = (int) Math.ceil(belly.height(amount) / heightBand) + ROOM, columns = 0;
+        for (var row : reach) columns = Math.max(columns, row.length + 2 * ROOM);
+        var out = new double[Math.max(rows, reach.length + ROOM)][columns];
+        float yaw = (float) Math.toRadians(-side * turn);
+        var p = new Vector3f();
+        for (int y = 0; y < reach.length; y++) for (int z = 0; z < reach[y].length; z++) {
+            if (reach[y][z] <= 0) continue;
+            double low = Double.MAX_VALUE, high = 0, front = Double.MAX_VALUE, back = -Double.MAX_VALUE, far = 0;
+            for (int corner = 0; corner < 4; corner++) {
+                p.set((float) (side * reach[y][z]), (float) ((y + (corner & 1)) * heightBand), (float) (z0 + (z + (corner >> 1)) * depthBand)).rotateY(-yaw);
+                belly.swell(p, amount, 0, Belly.Layer.SKIN);
+                p.rotateY(yaw);
+                low = Math.min(low, p.y); high = Math.max(high, p.y); front = Math.min(front, p.z); back = Math.max(back, p.z); far = Math.max(far, side * p.x);
+            }
+            int y0 = Math.max(0, (int) Math.floor(low / heightBand + 1e-3)), y1 = Math.min(out.length, (int) Math.ceil(high / heightBand - 1e-3));
+            int d0 = Math.max(0, (int) Math.floor((front - z0) / depthBand + 1e-3) + ROOM), d1 = Math.min(columns, (int) Math.ceil((back - z0) / depthBand - 1e-3) + ROOM);
+            for (int h = y0; h < y1; h++) for (int d = d0; d < d1; d++) out[h][d] = Math.max(out[h][d], far);
+        }
+        return new SideProfile(heightBand, depthBand, z0 - ROOM * depthBand, out);
     }
 
     private static double[][] rows(JsonArray json) {
@@ -65,8 +114,8 @@ public final class SideProfile {
 
     /** Where the bare cheeks of two turned to each other in a nuzzle just meet at its closest moment, one distance for the whole of it:
      *  {@code still} has the {@code mover}, its feet {@code dy} blocks higher, at its left. Null when their cheeks share no height. */
-    public static Contact nuzzle(String still, double stillScale, String mover, double moverScale, double dy) {
-        return contact(NUZZLE.get(still).left(), stillScale, NUZZLE.get(mover).right(), moverScale, dy, 0);
+    public static Contact nuzzle(Body still, Body mover, double dy) {
+        return contact(NUZZLE.of(still).left(), still.scale(), NUZZLE.of(mover).right(), mover.scale(), dy, 0);
     }
 
     /** The closest stand among the offsets {@code behind} (blocks): a little in front or behind lets bows and hair pass each

@@ -74,11 +74,23 @@ class SideProfileTest {
 
     /** A tiny cheek meets the grown one a little under its fullest line: half a pixel is left to that. */
     @Test void cheeksOfAnyTwoSizesMeetAtOnePointBesideTheFeet() {
-        double adults = SideProfile.nuzzle("reimu", UNIT, "marisa", UNIT, 0).across();
+        double adults = SideProfile.nuzzle(body("reimu", UNIT, 0), body("marisa", UNIT, 0), 0).across();
         for (double small : new double[]{.2, .45, .8}) {
-            assertEquals(adults * (1 + small) / 2, SideProfile.nuzzle("reimu", UNIT, "marisa", UNIT * small, 0).across(), .5 * UNIT);
-            assertEquals(adults * (1 + small) / 2, SideProfile.nuzzle("reimu", UNIT * small, "marisa", UNIT, 0).across(), .5 * UNIT);
+            assertEquals(adults * (1 + small) / 2, SideProfile.nuzzle(body("reimu", UNIT, 0), body("marisa", UNIT * small, 0), 0).across(), .5 * UNIT);
+            assertEquals(adults * (1 + small) / 2, SideProfile.nuzzle(body("reimu", UNIT * small, 0), body("marisa", UNIT, 0), 0).across(), .5 * UNIT);
         }
-        assertNull(SideProfile.nuzzle("reimu", UNIT, "marisa", UNIT, 1));
+        assertNull(SideProfile.nuzzle(body("reimu", UNIT, 0), body("marisa", UNIT, 0), 1));
     }
+
+    /** A belly keeps the other as far off as it reaches, more the bigger it is, and ends where the ordinary body does. */
+    @Test void aBellyStandsBetweenTwoCheeks() {
+        double last = SideProfile.nuzzle(body("reimu", UNIT, 0), body("marisa", UNIT, 0), 0).across();
+        for (float belly : new float[]{.25f, .5f, 1}) {
+            double across = SideProfile.nuzzle(body("reimu", UNIT, belly), body("marisa", UNIT, 0), 0).across();
+            assertTrue(across > last && across < last + 5 * UNIT, belly + ": " + across + " after " + last);
+            last = across;
+        }
+    }
+
+    private static SideProfile.Body body(String model, double scale, float belly) { return new SideProfile.Body(model, scale, belly); }
 }
