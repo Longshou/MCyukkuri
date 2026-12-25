@@ -27,6 +27,8 @@ const actors=job.actors.map((a,index)=>{
  if(!a.prop&&faces)model.expression_patches={...model.expression_patches,...faces.models[a.id].expression_patches};
  if(!a.prop&&a.draftFace)model.expression_patches={...model.expression_patches,[a.face]:a.draftFace};
  if(a.draftClip)model.clips={...model.clips,[a.clip]:a.draftClip};
+ // A staged scene's own clips (preview.py video --scene), each actor on its own clock.
+ if(a.draftClips)model.clips={...model.clips,...a.draftClips};
  const pose=a.prop?null:new RuntimePose(model,a.scale,revised(a.id,model),fits[a.id]);
  // A worn prop hat (the aquatic basin hat): the game hides the model's own hat and draws the prop on hat_follow at its form's size.
  if(pose&&a.hat){
@@ -52,6 +54,7 @@ const actors=job.actors.map((a,index)=>{
   for(let f=0;f<job.times.length;f++){
    const c=clipAt(f);
    if(!pose.clips[c])throw Error('Unknown clip '+a.id+'/'+c);
+   if(a.clipTimes)continue;
    // The clock is the first actor's; a partner's looping clip goes round on it.
    if(!(index&&pose.clips[c].loop)&&job.times[f]>pose.clips[c].duration)throw Error('Beat time exceeds clip duration: '+a.id+'/'+c);
   }
@@ -60,7 +63,7 @@ const actors=job.actors.map((a,index)=>{
 });
 // Where an actor stands in one frame: on its way from its offset to "to" at an even pace.
 const starts=actors.map(a=>a.offset);
-const stand=frame=>actors.forEach((a,k)=>{if(a.to)a.offset=starts[k].map((v,i)=>v+(a.to[i]-v)*frame/Math.max(1,job.times.length-1));});
+const stand=frame=>actors.forEach((a,k)=>{if(a.track){a.offset=a.track[frame].slice(0,3);a.yaw=a.track[frame][3];}if(a.to)a.offset=starts[k].map((v,i)=>v+(a.to[i]-v)*frame/Math.max(1,job.times.length-1));});
 // Actors standing together see each other as neighbours in the game do: a brim gives way to the other's head and hat.
 const neighbours=a=>{
  a.pose.yaw=a.yaw;
@@ -88,12 +91,14 @@ const child=(a,frame)=>{
  const up=Math.max(-low,16*y);
  return mesh.map((c,k)=>k%8===1?c+up:k%8===2?c-16*x:c);
 };
-const posed=(t,frame)=>{
+const posed=(clock,frame)=>{
  const vertices=[],translucent=[];
+ let t=clock;
  stand(frame);
  // Each hat answers the other as last drawn: a still frame, and the first one of a video, is drawn settled.
- if(together&&(!job.step||frame===0))for(let pass=0;pass<3;pass++)for(const a of actors)if(a.pose){neighbours(a);a.pose.step=null;a.pose.frame(a.clipSchedule?a.clipSchedule[frame]:a.clip,t);}
+ if(together&&(!job.step||frame===0))for(let pass=0;pass<3;pass++)for(const a of actors)if(a.pose){neighbours(a);a.pose.step=null;a.pose.frame(a.clipSchedule?a.clipSchedule[frame]:a.clip,a.clipTimes?a.clipTimes[frame]:t);}
  for(const a of actors){
+  t=a.clipTimes?a.clipTimes[frame]:clock;
   const firstVertex=vertices.length,firstTranslucent=translucent.length;
   // Each actor stands beside its own copy of the walls: it turns by this frame's yaw and, with yield, gives way as in the game.
   if(a.pose&&job.wall)a.pose.wall={yaw:job.wall.yaws[frame],faces:job.wall.faces,yield:job.wall.yield};
@@ -127,13 +132,13 @@ const posed=(t,frame)=>{
    if(a.face&&!faces)throw Error('Checkout has no face library: '+job.root);
    a.pose.expression(face);selectedFace=face;
   }
-  const raw=a.pose?a.pose.frame(clip,t):a.model.vertices;
+  const raw=a.pose?a.pose.frame(clip,t,null,null,a.care?a.care[frame]:null):a.model.vertices;
   const parts=a.pose?[{start:0,count:raw.length/8,slot:a.faceSlots?a.faceSlots[selectedFace]:a.slots[a.face?phase:0]}]:a.model.parts.map((p,i)=>({...p,slot:a.slots[i]}));
   for(const p of parts){
    const out=p.translucent?translucent:vertices;
    for(let i=p.start;i<p.start+p.count;i++){
     const k=i*8,v=Array.from(raw.slice(k,k+8));
-    for(let c=0;c<3;c++)v[c]=(a.prop?v[c]*a.scale:v[c])+a.offset[c];
+    for(let c=0;c<3;c++)v[c]=(a.prop?v[c]*(a.sizes?a.sizes[frame]:a.scale):v[c])+a.offset[c];
     const slot=job.slots[p.slot];
     v[3]=(slot.x+(v[3]-slot.low[0])*slot.size)/job.textureSize;
     v[4]=(slot.y+(v[4]-slot.low[1])*slot.size)/job.textureSize;
@@ -154,6 +159,15 @@ const posed=(t,frame)=>{
   });
   if(a.pose&&a.hat)placed(a.hat.model,a.hat.slots,a.pose.hatRows);
   if(a.pose&&a.held)placed(a.held.model,a.held.slots,a.pose.heldRows);
+  // Props of a staged scene carried by this body: at a rest point of its root (which moves with the pose), each frame its own size (0: not there).
+  if(a.pose)for(const c of a.carried||[]){
+   const size=c.sizes[frame];if(!size.some(v=>v))continue;
+   c.model??=read(c.path);
+   const m=a.pose.world[a.pose.rootBone],k=a.scale,rows=[0,1,2].map(r=>{const w=[0,1,2,3].map(i=>m[r*4+i]);
+    const n=c.upright?[0,1,2].map(i=>i===r?1/k:0):w.slice(0,3);
+    return [...n.map((v,i)=>v*k*size[i]),k*(w[0]*c.point[0]+w[1]*c.point[1]+w[2]*c.point[2]+w[3])];});
+   placed(c.model,c.slots,rows);
+  }
   if(a.pose&&a.hull){const k=a.hull.scale*a.scale,o=a.hull.seat.map(x=>-x*a.scale);placed(a.hull.model,a.hull.slots,[[k,0,0,o[0]],[0,k,0,o[1]],[0,0,k,o[2]]]);}
   if(a.pose&&a.paperSlots){
    for(const [sheet,slotIdx] of [[a.pose.paperTop,a.paperSlots[0]],[a.pose.paperUnder,a.paperSlots[1]]])if(sheet){
@@ -235,6 +249,12 @@ const posed=(t,frame)=>{
   quad([corner(-span,low*16,thick),corner(-span,low*16,0),corner(-span,high*16,0),corner(-span,high*16,thick)],-3);
   quad([corner(span,low*16,0),corner(span,low*16,thick),corner(span,high*16,thick),corner(span,high*16,0)],-3);
  }
+ // The ground of a staged scene: one block to a tile, just under the soles.
+ if(job.floor){
+  const [x0,x1,z0,z1]=job.floor;
+  for(let x=x0;x<x1;x+=16)for(let z=z0;z<z1;z+=16)for(const v of [[x,z],[x,z+16],[x+16,z+16],[x,z],[x+16,z+16],[x+16,z]])
+   vertices.push(v[0],-.02,v[1],-1-((Math.round(x/16)+Math.round(z/16))&1),0,0,1,0);
+ }
  return {vertices,translucent};
 };
 // Lock one camera to the union of all samples, so motion is visible between frames. A given camera needs no frame kept.
@@ -244,7 +264,6 @@ for(const f of frames)for(const v of [f.vertices,f.translucent])for(let i=0;i<v.
  min[c]=Math.min(min[c],v[i+c]);max[c]=Math.max(max[c],v[i+c]);
 }
 const camera=job.camera||{center:min.map((v,i)=>(v+max[i])/2),radius:Math.hypot(...max.map((v,i)=>(v-min[i])/2))};
-const {center,radius}=camera;
 fs.writeFileSync(path.join(job.work,'camera.json'),JSON.stringify(camera));
 const texture=fs.readFileSync(job.texture);
 function blendTranslucent(pixels,opaqueVerts,transVerts,width,height,az,el,span,textureSize){
@@ -301,12 +320,16 @@ function blendTranslucent(pixels,opaqueVerts,transVerts,width,height,az,el,span,
   }
  }
 }
+// One picture per frame, or one per camera of a staged scene (job.views), all of the same posed bodies.
+const views=job.views||[{az:job.az,el:job.el,...camera}];
 for(let i=0;i<job.times.length;i++){
- const {vertices:v,translucent:tv}=frames[i]||posed(job.times[i],i);
- for(const arr of [v,tv])for(let k=0;k<arr.length;k+=8)for(let c=0;c<3;c++)arr[k+c]-=center[c];
+ const posing=frames[i]||posed(job.times[i],i);
+ for(const [n,{az,el,center,radius}] of views.entries()){
+ const [v,tv]=[posing.vertices,posing.translucent].map(arr=>arr.map((x,k)=>k%8<3?x-center[k%8]:x));
  const span=radius*1.1*Math.max(1,job.height/job.width);
- const pixels=raster.renderModel(v,texture,job.width,job.height,job.az,job.el,
+ const pixels=raster.renderModel(v,texture,job.width,job.height,az,el,
   span,{centerY:0,textureSize:job.textureSize,colors:[[176,172,164],[150,146,140],[120,116,112]]});
- if(tv.length)blendTranslucent(pixels,v,tv,job.width,job.height,job.az,job.el,span,job.textureSize);
- fs.writeFileSync(path.join(job.work,i+'.rgba'),Buffer.from(pixels));
+ if(tv.length)blendTranslucent(pixels,v,tv,job.width,job.height,az,el,span,job.textureSize);
+ fs.writeFileSync(path.join(job.work,(job.views?n+'-':'')+i+'.rgba'),Buffer.from(pixels));
+ }
 }

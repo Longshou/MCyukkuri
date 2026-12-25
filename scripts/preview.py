@@ -39,6 +39,7 @@ from html.parser import HTMLParser
 import json
 import math
 import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
 import shutil
@@ -260,7 +261,7 @@ def beat_times(args):
 
 def actor(model, prop, clip, offset, root=ROOT):
     assets = root/'src/main/resources/assets/mcyukkuri'
-    path = assets / ('yukkuri_props' if prop else 'yukkuri') / f'{prop or model}.json'
+    path = Path(prop) if prop and prop.endswith('.json') else assets / ('yukkuri_props' if prop else 'yukkuri') / f'{prop or model}.json'
     data = read(path)
     if prop:
         textures = []
@@ -532,12 +533,35 @@ def render_strip(args, stage, times, before=False, unyielded=False):
             if getattr(args, 'ice_schedule', None):
                 a['iceSchedule'] = args.ice_schedule
         actors.append(a)
+    fields = {}
+    if getattr(args, 'wall', None):
+        # Faces span the floor to 1.25 blocks; the unyielded pass shows the same wall with the model as authored.
+        turn = args.yaw + args.yaw[-1:]
+        fields['wall'] = dict(yaws=[turn[0]+(turn[1]-turn[0])*i/max(1, len(times)-1) for i in range(len(times))], faces=[[x/math.hypot(x, z), z/math.hypot(x, z), d, 0, 1.25] for x, z, d in args.wall],
+                              **{'yield': not unyielded})
+    if getattr(args, 'clocks', None):
+        fields['clocks'] = args.clocks
+    if getattr(args, 'step', None):
+        fields['step'] = args.step
+    if before or unyielded:
+        fields['camera'] = read(stage/'camera.json')
+    elif getattr(args, 'camera', None):
+        fields['camera'] = dict(center=args.camera[:3], radius=args.camera[3])
+    return raster(source_root, actors, textures, times, stage, args.size, args.view, args.node, fields, keep_camera=not before)
+
+
+def raster(source_root, actors, textures, times, stage, size, view, node, fields, keep_camera=False):
+    """Pack the textures and draw every frame of these actors through render_preview_strip.cjs; with `views` in the fields, a list of
+    frames per camera."""
     loaded = []
     for path, tint, low, extent in textures:
         with Image.open(path) as image:
             image = image.convert('RGBA')
-            if image.width != image.height:
-                raise ValueError(f'Non-square texture: {path}')
+            if image.width != image.height:   # UVs run 0..1 on both axes: whole texels stretch to a square tile
+                side = max(image.size)
+                if side % min(image.size):
+                    raise ValueError(f'Texture sides are no multiple of each other: {path}')
+                image = image.resize((side, side), Image.NEAREST)
             if tint:
                 channels = image.split()
                 image = Image.merge('RGBA', tuple(channels[i].point(lambda v, c=tint[i]: round(v*c/255)) for i in range(3)) + (channels[3],))
@@ -558,28 +582,126 @@ def render_strip(args, stage, times, before=False, unyielded=False):
         work = Path(directory)
         texture = work/'texture.rgba'
         texture.write_bytes(atlas.tobytes())
-        job = dict(root=str(source_root), actors=actors, times=times, slots=slots, textureSize=side,
-                   texture=str(texture), width=args.size[0], height=args.size[1], work=str(work),
-                   az=math.radians(args.view[0]), el=math.radians(args.view[1]))
-        if getattr(args, 'wall', None):
-            # Faces span the floor to 1.25 blocks; the unyielded pass shows the same wall with the model as authored.
-            turn = args.yaw + args.yaw[-1:]
-            job['wall'] = dict(yaws=[turn[0]+(turn[1]-turn[0])*i/max(1, len(times)-1) for i in range(len(times))], faces=[[x/math.hypot(x, z), z/math.hypot(x, z), d, 0, 1.25] for x, z, d in args.wall],
-                               **{'yield': not unyielded})
-        if getattr(args, 'clocks', None):
-            job['clocks'] = args.clocks
-        if getattr(args, 'step', None):
-            job['step'] = args.step
-        if before or unyielded:
-            job['camera'] = read(stage/'camera.json')
-        elif getattr(args, 'camera', None):
-            job['camera'] = dict(center=args.camera[:3], radius=args.camera[3])
-        write_json(work/'job.json', job)
-        subprocess.run([args.node, str(ROOT/'scripts/render_preview_strip.cjs'), str(work/'job.json')], check=True)
-        if not before:
+        write_json(work/'job.json', dict(root=str(source_root), actors=actors, times=times, slots=slots, textureSize=side,
+                   texture=str(texture), width=size[0], height=size[1], work=str(work),
+                   az=math.radians(view[0]), el=math.radians(view[1]), **fields))
+        subprocess.run([node, str(ROOT/'scripts/render_preview_strip.cjs'), str(work/'job.json')], check=True)
+        if keep_camera:
             shutil.copy2(work/'camera.json', stage/'camera.json')
-        frames = [Image.frombytes('RGBA', tuple(args.size), (work/f'{i}.rgba').read_bytes()) for i in range(len(times))]
-    return frames
+        def frames(prefix=''):
+            return [Image.frombytes('RGBA', tuple(size), (work/f'{prefix}{i}.rgba').read_bytes()) for i in range(len(times))]
+        return [frames(f'{n}-') for n in range(len(fields['views']))] if 'views' in fields else frames()
+
+
+def linear(t, keys):
+    """A value (number or list) between [seconds, value] keys."""
+    if t <= keys[0][0]:
+        return keys[0][1]
+    for (a, x), (b, y) in zip(keys, keys[1:]):
+        if t < b:
+            q = (t-a)/(b-a)
+            return [u+(v-u)*q for u, v in zip(x, y)] if isinstance(x, list) else x+(y-x)*q
+    return keys[-1][1]
+
+
+def scene_take(take, clips, times, args, views, stage):
+    """The frames of one take of a staged scene, a list per camera: several bodies, each through its own chain of clips on its own clock (`steps`:
+    [clip, seconds] or [clip, seconds, from]), and the props they carry or that lie on the ground."""
+    assets = ROOT/'src/main/resources/assets/mcyukkuri'
+    library = read(assets/'yukkuri_presentation/face_library.json')
+    actors, textures = [], []
+    def prop_images(mesh):
+        prop, images = actor(None, mesh, None, [0, 0, 0])
+        first = len(textures)
+        textures.extend(images)
+        return prop['path'], list(range(first, len(textures)))
+    for spec in take['actors']:
+        model = spec['model']
+        a, _ = actor(model, None, spec['steps'][0][0], spec.get('offset', [0, 0, 0]))
+        a.update(scale=spec.get('scale', 1), yaw=spec.get('yaw', 0))
+        own = {name: per_model[model] for name, per_model in clips.items() if model in per_model}
+        bones = {b['name']: i for i, b in enumerate(read(a['path'])['bones'])}
+        a['draftClips'] = {name: dict(clip, tracks=[dict(t, bone=bones[t['bone']]) for t in clip['tracks']]) for name, clip in own.items()
+                           if any(step[0] == name for step in spec['steps'])}
+        schedule, clocks, blends, faces = [], [], [], {'neutral'}
+        for t in times:
+            at = 0.
+            for index, (name, seconds, *start) in enumerate(spec['steps']):
+                if t < at+seconds or index == len(spec['steps'])-1:
+                    break
+                at += seconds
+            clip = own.get(name) or resolved_clip(ROOT, model, name)
+            clock = (start[0] if start else 0)+t-at
+            schedule.append(name)
+            clocks.append(clock % clip['duration'] if clip.get('loop') else min(clock, clip['duration']))
+            faces |= {face for _, _, face in clip.get('expression_spans', [])}
+            weight = (t-at)*20/spec.get('blend', 4)
+            if index and weight < 1:
+                before_name, before_seconds, *before_start = spec['steps'][index-1]
+                before = own.get(before_name) or resolved_clip(ROOT, model, before_name)
+                last = (before_start[0] if before_start else 0)+before_seconds
+                blends.append(dict(action=before_name, time=last % before['duration'] if before.get('loop') else min(last, before['duration']),
+                                   weight=weight))
+            else:
+                blends.append(None)
+        a.update(clip=schedule[0], clipSchedule=schedule, clipTimes=clocks)
+        if any(blends):
+            a['blendSchedule'] = blends
+        faces |= {frame for face in list(faces) for frame in library['animations'].get(face, {}).get('frames', [])}
+        folder = assets/'textures/entity'/model
+        a['faceSlots'] = {face: len(textures)+i for i, face in enumerate(sorted(faces))}
+        a['slots'] = list(a['faceSlots'].values())
+        textures.extend((folder/f'{face}.png', None, [0, 0], [1, 1]) for face in sorted(faces))
+        if 'track' in spec:
+            a['track'] = [linear(t, spec['track']) for t in times]
+        if 'care' in spec:
+            a['care'] = [dict(anchor=spec['care']['anchor'], target=spec['care']['target'], blend=linear(t, spec['care']['blend'])) if spec['care']['from'] <= t < spec['care']['until'] else None for t in times]
+        for prop in spec.get('carried', []):
+            path, slots = prop_images(prop['mesh'])
+            a.setdefault('carried', []).append(dict(path=path, slots=slots, point=prop['point'], upright=prop.get('upright', False),
+                sizes=[linear(t, prop['sizes']) if prop['sizes'][0][0] <= t < prop['sizes'][-1][0] else [0, 0, 0] for t in times]))
+        actors.append(a)
+    for prop in take.get('props', []):
+        path, slots = prop_images(prop['mesh'])
+        actors.append(dict(id=prop['mesh'], prop=True, path=path, clip=None, offset=prop['at'], slots=slots, scale=1, yaw=prop.get('yaw', 0),
+                           sizes=[prop.get('size', 1) if prop.get('from', 0) <= t < prop.get('until', math.inf) else 0 for t in times]))
+    cameras = [dict(az=math.radians(v['angle'][0]), el=math.radians(v['angle'][1]), center=v['center'], radius=v['radius']) for v in views]
+    return raster(ROOT, actors, textures, times, stage, args.size, [0, 0], args.node,
+                  dict(camera=cameras[0], views=cameras, floor=take.get('floor', [-48, 48, -48, 48]), step=1/args.fps))
+
+
+def scene(args, stage):
+    """Staged scenes side by side (preview.py video --scene): a file holds the drafts' compiled clips and sections, each section
+    its takes in one picture, one row per camera, and one verdict control for every take that carries a question."""
+    body, number = '', getattr(args, 'verdict_start', 0)
+    label_font = font(max(14, args.size[1]//22))
+    for index, path in enumerate(args.scene, 1):
+        data = read(Path(path))
+        clips = read(Path(path).parent/data['clips'])
+        for order, section in enumerate(data['sections'], 1):
+            seconds = max(take['seconds'] for take in section['takes'])
+            times = [i/args.fps for i in range(round(seconds*args.fps))]
+            rows = []
+            with ThreadPoolExecutor(4) as pool:   # each take is a renderer process of its own
+                taken = list(pool.map(lambda take: scene_take(take, clips, times, args, section['views'], stage), section['takes']))
+            for view, columns in zip(section['views'], zip(*taken)):
+                w, h = args.size
+                frames = []
+                for shown in zip(*columns):
+                    frame = Image.new('RGB', (w*len(shown), h), REVIEW_BG)
+                    for i, (image, take) in enumerate(zip(shown, section['takes'])):
+                        frame.paste(image, (i*w, 0), image)
+                        ImageDraw.Draw(frame).text((i*w+8, 6), take['label'], font=label_font, fill='#222', stroke_width=2, stroke_fill=REVIEW_BG)
+                    frames.append(frame)
+                name = f'{section["id"]}-{len(rows)+1}.mp4'
+                encode_video(frames, stage/name, args.fps)
+                rows.append(f'<p>{E(view["label"])}</p><video autoplay loop muted controls preload="metadata" src="{E(name, quote=True)}"></video>')
+            body += f'<h2>{E(section["title"])}</h2>' + ''.join(f'<p>{E(line)}</p>' for line in section.get('text', [])) + ''.join(rows)
+            for take in section['takes']:
+                if 'question' in take:
+                    number += 1
+                    body += verdict_control(args.topic, number, 'motion', take['label'], take['question'])
+    return body
 
 
 def strip(args, stage):
@@ -664,6 +786,8 @@ WORLD_MOTIONS = {'turn': ('转身', 3.6), 'hop': ('跳跃前进', 3.2), 'walk': 
 
 def video(args, stage):
     """Every frame of each clip at its real speed from the front, as one loopable MP4."""
+    if args.scene:
+        return scene(args, stage)
     questions = item_questions(getattr(args, 'decision', None))
     items = verdict_item_questions(getattr(args, 'verdict_item', None))
     start = getattr(args, 'verdict_start', 0)
@@ -2128,6 +2252,9 @@ def parser():
     vd.add_argument('--clip', nargs='+', default=['idle'],
                     help='one video per clip; CLIP@FACE shows that face, CLIP~MOTION adds a world-motion preset the hair feels '
                          '(turn, hop, walk)')
+    vd.add_argument('--scene', nargs='+', metavar='FILE',
+                    help='staged scenes with their own draft clips, several bodies on their own clocks and props (JSON written by a draft '
+                         'package, e.g. drafts/care-acts); takes stand side by side, each take with a question gets a verdict control')
     vd.add_argument('--sequence', action='append', metavar='CLIP[=SEC],CLIP[=FROM-TO],...',
                     help='comma-separated clip chain rendered as one continuous video per model (optional =SEC cuts a clip early, =FROM-TO plays that part of it), with phase and face timeline under each video; repeat for variants')
     vd.add_argument('--transition-ticks', type=int, default=0,
