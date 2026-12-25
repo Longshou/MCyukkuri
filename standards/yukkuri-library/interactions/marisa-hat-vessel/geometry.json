@@ -183,16 +183,16 @@
       "helper": {
         "mode": "nest",
         "offset": [
-          15.9844,
+          15.6905,
           0.0,
-          -10.2109
+          -10.2896
         ],
         "yaw": 195,
         "hat_in_mother": {
           "origin": [
             0.0,
             0.0,
-            -25.797
+            -25.4927
           ],
           "yaw": 90
         },
@@ -213,11 +213,11 @@
           -6.9
         ],
         "reach": {
-          "hold": 1.007,
-          "set_down": 1.021,
-          "above": 0.698
+          "hold": 0.992,
+          "set_down": 1.024,
+          "above": 0.702
         },
-        "look": 0.4,
+        "look": 0.76,
         "gap": 6.05,
         "near_brim": 7.2132
       },
@@ -226,14 +226,14 @@
         "offset": [
           0.0,
           0.0,
-          -21.247
+          -20.9427
         ],
         "yaw": 90,
         "hat_in_mother": {
           "origin": [
             0.0,
             0.0,
-            -21.247
+            -20.9427
           ],
           "yaw": 90
         },
@@ -249,55 +249,55 @@
         ],
         "bow": -14,
         "reach": {
-          "set_down": 1.498,
-          "above": 1.426
+          "set_down": 1.461,
+          "above": 1.387
         },
         "gap": 1.5,
         "near_brim": 7.2132
       },
-      "mother_half": 9.3542,
-      "exit_front": 11.7542
+      "mother_half": 9.05,
+      "exit_front": 11.45
     },
     "aquatic": {
       "scale": 1.4,
       "helper": {
         "mode": "bowl",
         "offset": [
-          15.7212,
+          12.5876,
           -1.8,
-          -14.4225
+          -15.9637
         ],
-        "yaw": 195,
+        "yaw": 185,
         "hat_in_mother": {
           "origin": [
             0.0,
             -1.8,
-            -17.4527
+            -17.1484
           ],
           "yaw": 90
         },
         "at_mother": [
-          18.0,
+          17.0,
           0.0,
           -6.0
         ],
-        "angle": 105,
+        "angle": 95,
         "rim": [
-          4.0699,
+          2.5979,
           0.0,
-          -7.0492
+          -7.1376
         ],
         "grip_worn": [
           10.0,
           9.35,
-          -3.4
+          -2.9
         ],
         "reach": {
-          "hold": 1.426,
-          "set_down": 1.369,
-          "above": 0.951
+          "hold": 1.429,
+          "set_down": 1.368,
+          "above": 0.95
         },
-        "look": 25.56,
+        "look": 15.17,
         "near_brim": 7.2132
       },
       "self": {
@@ -305,14 +305,14 @@
         "offset": [
           0.0,
           -1.8,
-          -17.4527
+          -17.1484
         ],
         "yaw": 90,
         "hat_in_mother": {
           "origin": [
             0.0,
             -1.8,
-            -17.4527
+            -17.1484
           ],
           "yaw": 90
         },
@@ -328,13 +328,13 @@
         ],
         "bow": -14,
         "reach": {
-          "set_down": 1.269,
-          "above": 1.112
+          "set_down": 1.256,
+          "above": 1.097
         },
         "near_brim": 7.2132
       },
-      "mother_half": 9.3542,
-      "exit_front": 11.7542,
+      "mother_half": 9.05,
+      "exit_front": 11.45,
       "worn_drop": 1.5
     }
   },
@@ -343,15 +343,5 @@
     "under_bank": 2.0,
     "helper_back": 3.0,
     "lore": "at a bank the aquatic Marisa catches in her hat floated at the water's edge before the outlet, its near brim slipped under the bank; a newborn pushed too hard flies past it into the river (user, 2026-10-14). bank_drop: the water surface below the bank top"
-  },
-  "pregnancy": {
-    "swell": 0.26,
-    "low_wide": 0.16,
-    "low_front": 0.28,
-    "low_back": 0.06,
-    "low_peak": 1.5,
-    "low_fade": 4.5,
-    "front_ramp": 4.0,
-    "lore": "LiveBirthGeometry.deform; used for the live exit (the body's half width at a full belly)"
   }
 }
