@@ -1572,7 +1572,7 @@ public final class YukkuriModel {
             }
             if(sum.lengthSquared()>1e-16f)cardNormals.put(card.name,sum.normalize());else cardNormals.remove(card.name);
         }
-        var pregnantSurface=pregnancyBelly>.001f?pregnancySurface.begin():null;
+        var pregnantSurface=pregnancyBelly>.001f?pregnancySurface.begin(world[rootBone()]):null;
         if(pregnancyBelly>.001f){
             var belly=Belly.of(id);
             bellySkin().pose(pregnancyBelly,this::skinBase,(point,rest,first)->{

@@ -285,7 +285,7 @@ final class RenderPose implements Overlays.Contact {
         if(bellySkin==null)bellySkin=new BellySkin(rest,ranges(part->OfflineModel.group(part.get("name").getAsString()).equals("body")),shape);
         bellySkin.pose(belly,(i,p)->p.set(skin(i)),(point,at,first)->shape.swell(point,at,world[root],rootInverse,belly,contraction,Belly.Layer.SKIN),
                 (i,p)->p.set(skinLight.normal(i)));
-        bellySurface.begin();
+        bellySurface.begin(world[root]);
         bellySkin.draw(first->false,(points,normals,uv)->bellySurface.add(points[0],points[1],points[2],normals[0],normals[1],normals[2]));
     }
     private Vector3f skin(int i){return skin(i,world);}

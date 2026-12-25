@@ -794,7 +794,7 @@ def video(args, stage):
                             frames = comparison(old_frames, raw_frames, frame_labels)
                             col_before = True
                         else:
-                            frames = [compose(frame, '' if partner else label) for frame, label in zip(raw_frames, frame_labels)]
+                            frames = [compose(frame, '' if partner or args.birth else label) for frame, label in zip(raw_frames, frame_labels)]
                         angle = f'-{view[0]:g}' if len(views) > 1 else ''
                         suffix = (f'-with-{partner}-s{args.partner_scale or 1:g}' if partner else '') + (f'-seq{seq_idx+1}' if len(parsed) > 1 else '-seq')
                         name = ((f'{model}-{clip_names[0]}{suffix}' if getattr(args, 'append', False) else f'{model}{suffix}') if multi or getattr(args, 'append', False) else suffix.lstrip('-')) + angle + '.mp4'
