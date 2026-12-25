@@ -3556,11 +3556,13 @@ public final class YukkuriLife {
             return;
         }
         var rival = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(2),
-                y -> y != entity && y.life().task == Task.CLAIM_BED && targetBlock.equals(y.life().targetBlock)
+                y -> y != entity && (y.life().task == Task.CLAIM_BED && targetBlock.equals(y.life().targetBlock)
+                                || !bed.canClaim(entity) && bed.owns(y.getUUID()))
                         && y.distanceToSqr(stand) <= Math.pow(y.getBbWidth() + entity.getBbWidth(), 2)
                         && entity.hasLineOfSight(y)).stream().findFirst();
-        // Two claimants at one lip contest it in a bout (the verdict lands in bedVerdict); a pair that cannot stage one settles it
-        // silently by the same odds, so exactly one of them yields.
+        // Two claimants at one lip contest it in a bout (the verdict lands in bedVerdict), also when the other came a moment sooner and has
+        // just taken the bed, which was free when this one set out; a pair that cannot stage one settles it silently by the same odds,
+        // so exactly one of them yields.
         var prize = ContestPrizes.bed(targetBlock);
         if (rival.isPresent() && entity.groupInteraction().contest(rival.get(), prize)) return;
         boolean beaten = rival.isPresent() && !Contest.beats(entity, rival.get(), prize);
