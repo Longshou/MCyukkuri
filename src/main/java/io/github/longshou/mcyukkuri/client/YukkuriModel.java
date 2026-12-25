@@ -1334,6 +1334,7 @@ public final class YukkuriModel {
             puffAmount = bridge.puff;
         }
         else if (!allowPuff) puffAmount = 0;
+        holdBelly();
         if(reproductiveAnatomy!=null&&reproductiveAmount>0&&delivery==null) {
             Clip extend=clips.get("anatomy_"+reproductiveAnatomy+"_extend");
             if(extend!=null)Overlays.extendAnatomy(bones,pose,extend,reproductiveAmount);
@@ -1394,7 +1395,6 @@ public final class YukkuriModel {
         if(trunk!=null)bow(selected,bridge==null?null:bridge.bow,entity==null?0:entity.level().getGameTime()+(double)partial);
         if(!tailCurlChecked){tailCurlChecked=true;tailCurl=CarryTailCurl.of(this);}
         if(tailCurl!=null){if(carryCurlLeft>0||carryCurlRight>0)tailCurl.pose(world,carryCurlLeft,carryCurlRight);else tailCurl.clear();}
-        if(pregnancyBelly>.001f)holdBelly(gripping||holdingItem||hatReach>0||braidUse.contains(selected)?1:braidPose.weight());
         hairDrawn=null;
         if(entity!=null)simulateHair(entity,stack,partial);
         if(pregnancyBelly>.001f)rideBelly();
@@ -1463,6 +1463,7 @@ public final class YukkuriModel {
                     bridgeWeight = bridge.weight;
                     if (!allowPuff) bridge.puff = 0;
                     puffAmount = bridge.puff;
+                    holdBelly();
                     composeWorld();
                     if(trunk!=null)bow(selected,bridge.bow,entity.level().getGameTime()+(double)partial);
                     if (hairDrawn != null) hairSim.apply(hairDrawn, world);
@@ -1696,10 +1697,11 @@ public final class YukkuriModel {
     }
 
     // ==== hair and mouth point ====
-    /** Her locks lie round the belly, but for this share of them that something else works with. */
-    private void holdBelly(float free){
-        if(!bellyHoldChecked){bellyHoldChecked=true;bellyHold=BellyHold.of(id,bones,rootBone(),restVertices,bindings);}
-        if(bellyHold!=null)bellyHold.pose(world,pose,pregnancyBelly,pregnancyContraction,free);
+    /** Her locks lie round the belly while nothing works with them. */
+    private void holdBelly(){
+        if(pregnancyBelly<=.001f)return;
+        if(!bellyHoldChecked){bellyHoldChecked=true;bellyHold=BellyHold.of(id,bones,defaultPose);}
+        if(bellyHold!=null)bellyHold.pose(pose,pregnancyBelly,gripping||holdingItem||hatReach>0?1:braidPose.weight());
     }
     /**
      * Advance this entity's lock state to the frame's game time and turn the lock bones onto it. The frame matrix (model units to

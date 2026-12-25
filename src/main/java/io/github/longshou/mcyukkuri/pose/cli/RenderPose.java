@@ -125,7 +125,7 @@ final class RenderPose implements Overlays.Contact {
             BrimTip.crown(rest,ranges((name,bone)->ornament(name)&&(hatBone<0||!Rig.descends(bones,bone,hatBone)))),
             BrimTip.crown(rest,ranges((name,bone)->ornament(name)&&hatBone>=0&&Rig.descends(bones,bone,hatBone)))};
         hair=HairReplay.of(data.get("id").getAsString(),bones,defaults,rest,bindings,partNames,partStarts,partCounts);
-        shape=Belly.of(data.get("id").getAsString());hold=BellyHold.of(data.get("id").getAsString(),bones,root,rest,bindings);
+        shape=Belly.of(data.get("id").getAsString());hold=BellyHold.of(data.get("id").getAsString(),bones,defaults);
         blendFrom=new float[bones.length*9];
         clipBlend=new ClipBlend(bones,bindings,partList);
         retain=(index,point)->Skin.deformRetention(point,retention,body,overSkin.get(index));
@@ -346,10 +346,9 @@ final class RenderPose implements Overlays.Contact {
             hatScale = 1;
         }
         if(request.has("held")&&request.getAsJsonObject("held").has("closed"))pose[bone(request.getAsJsonObject("held").get("mouthBone").getAsString())][7]*=LipGrip.HELD_HEIGHT;
+        readBelly(request);if(hold!=null)hold.pose(pose,belly,0);
         compose();
         if(hatScale!=1)Overlays.basinHat(action,pose[root][3],world[bones[hat].parent],world[hat],hatScale,hatAnchor);
-        readBelly(request);
-        if(hold!=null)hold.pose(world,pose,belly,contraction,0);
         if(hair!=null){hair.belly(shape,hold,belly,contraction);hair.advance(clips.get(action),t,clock,motion);hair.apply(world,motion,clock==null?0:clock);updateFeatures();}
         var rear=anatomy!=null&&anatomy.rear()!=null?anatomy.rear().transform(world[root]):null;
         if(request.has("care")){

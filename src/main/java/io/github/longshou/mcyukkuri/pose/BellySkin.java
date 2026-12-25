@@ -34,6 +34,8 @@ public final class BellySkin {
     /** Three corners a triangle; what it lies on; where its corners lie on the model triangle under its middle; the paint under them, or null. */
     private final int[][] triangles;
     private final Piece[][] pieces;
+    /** The panes and caps, whose light the corners share. */
+    private final int[][] faces;
     private final Corner[][] on;
     private final float[][] paint;
     private final int[][] beside;
@@ -42,7 +44,8 @@ public final class BellySkin {
     private Skin.Deform own;
     private final Vector3f p=new Vector3f(),q=new Vector3f(),n=new Vector3f();
     private final Vector3f[] tri=three(),lit=three(),cut=three(),cutLit=three();
-    private final float[] uv=new float[6],cutUv=new float[6];
+    /** The skin of every form is one flat colour, so a single place of its texture serves everywhere. */
+    private final float[] uv=new float[6];
 
     /** For these parts (start and count pairs) of a rest mesh of eight floats a vertex. */
     public BellySkin(float[] mesh,int[] parts,Belly belly){
@@ -68,10 +71,11 @@ public final class BellySkin {
         corners[rows*round]=vertical(-1);corners[rows*round+1]=vertical(1);
         var grown=new Vector3f[corners.length];
         for(int i=0;i<grown.length;i++)belly.swell(grown[i]=new Vector3f(corners[i].rest),1,0,Belly.Layer.SKIN);
-        var list=new ArrayList<int[]>();var colours=new ArrayList<float[]>();
+        var whole=new ArrayList<int[]>();var list=new ArrayList<int[]>();var colours=new ArrayList<float[]>();
         for(int c=0;c<round;c++){int d=(c+1)%round;list.add(new int[]{rows*round,d,c});colours.add(null);list.add(new int[]{rows*round+1,(rows-1)*round+c,(rows-1)*round+d});colours.add(null);}
+        whole.addAll(list);
         for(int r=0;r+1<rows;r++)for(int c=0;c<round;c++){
-            int d=(c+1)%round;int[] pane={r*round+c,r*round+d,(r+1)*round+d,(r+1)*round+c};
+            int d=(c+1)%round;int[] pane={r*round+c,r*round+d,(r+1)*round+d,(r+1)*round+c};whole.add(new int[]{pane[0],pane[3],pane[2],pane[1]});
             var out=new Vector3f(grown[pane[2]]).sub(grown[pane[0]]).cross(new Vector3f(grown[pane[1]]).sub(grown[pane[3]]));
             if(out.dot(new Vector3f(corners[pane[0]].rest).add(corners[pane[2]].rest).mul(1,0,1))<0)out.negate();
             float one=out.dot(new Vector3f(grown[pane[0]]).add(grown[pane[2]])),other=out.dot(new Vector3f(grown[pane[1]]).add(grown[pane[3]]));
@@ -84,7 +88,7 @@ public final class BellySkin {
                         :new float[]{at[half[0]][0],at[half[0]][1],at[half[1]][0],at[half[1]][1],at[half[2]][0],at[half[2]][1]});
             }
         }
-        triangles=list.toArray(int[][]::new);paint=colours.toArray(float[][]::new);pieces=new Piece[triangles.length][];on=new Corner[triangles.length][];
+        triangles=list.toArray(int[][]::new);faces=whole.toArray(int[][]::new);paint=colours.toArray(float[][]::new);pieces=new Piece[triangles.length][];on=new Corner[triangles.length][];
         for(int t=0;t<triangles.length;t++){
             var k=triangles[t];Vector3f a=corners[k[0]].rest,b=corners[k[1]].rest,c=corners[k[2]].rest;
             var middle=new Vector3f(a).add(b).add(c).div(3);var normal=new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a)).normalize();
@@ -95,13 +99,14 @@ public final class BellySkin {
             on[t]=new Corner[]{shares(home,a),shares(home,b),shares(home,c)};
         }
         var near=new ArrayList<HashSet<Integer>>();for(int i=0;i<corners.length;i++)near.add(new HashSet<>());
-        for(var k:triangles)for(int i=0;i<3;i++){near.get(k[i]).add(k[(i+1)%3]);near.get(k[(i+1)%3]).add(k[i]);}
+        for(var k:faces)for(int i=0;i<k.length;i++){int next=k[(i+1)%k.length];near.get(k[i]).add(next);near.get(next).add(k[i]);}
         beside=near.stream().map(set->set.stream().mapToInt(Integer::intValue).toArray()).toArray(int[][]::new);
+        for(int i=0;i<6;i++)for(int k=0;k<3;k++)uv[i]+=mesh[(firsts[0]+k)*8+3+i%2]/3;
         points=vectors();light=vectors();even=vectors();
         ordinary=new float[triangles.length*24];
         for(int t=0,at=0;t<triangles.length;t++)for(int i=0;i<3;i++,at+=8){
             var rest=corners[triangles[t][i]].rest;ordinary[at]=rest.x;ordinary[at+1]=rest.y;ordinary[at+2]=rest.z;
-            ordinary[at+3]=texture(on[t][i],3);ordinary[at+4]=texture(on[t][i],4);
+            ordinary[at+3]=uv[0];ordinary[at+4]=uv[1];
         }
     }
     private Vector3f[] vectors(){var out=new Vector3f[corners.length];for(int i=0;i<out.length;i++)out[i]=new Vector3f();return out;}
@@ -176,8 +181,8 @@ public final class BellySkin {
     public void pose(float belly,Skin.Deform posed,Move swell,Skin.Deform lit){
         for(int i=0;i<corners.length;i++){place(corners[i],posed,points[i]);swell.swell(points[i],corners[i].rest,corners[i].first);}
         for(var l:light)l.zero();
-        for(var k:triangles)for(int i=0;i<3;i++){
-            var at=points[k[i]];p.set(points[k[(i+1)%3]]).sub(at);q.set(points[k[(i+2)%3]]).sub(at);
+        for(var k:faces)for(int i=0;i<k.length;i++){
+            var at=points[k[i]];p.set(points[k[(i+1)%k.length]]).sub(at);q.set(points[k[(i+k.length-1)%k.length]]).sub(at);
             float angle=p.angle(q);p.cross(q,n);if(n.lengthSquared()>1e-12f&&Float.isFinite(angle))light[k[i]].fma(angle,n.normalize());
         }
         for(var l:light)l.normalize();
@@ -198,7 +203,7 @@ public final class BellySkin {
             for(var piece:pieces[t])whole&=!gone.test(piece.first);
             if(whole){out.draw(tri,lit,uv);continue;}
             for(var piece:pieces[t])if(!gone.test(piece.first))for(int i=1;i+1<piece.shape.size();i++){
-                share(piece.shape.getFirst(),0);share(piece.shape.get(i),1);share(piece.shape.get(i+1),2);out.draw(cut,cutLit,cutUv);
+                share(piece.shape.getFirst(),0);share(piece.shape.get(i),1);share(piece.shape.get(i+1),2);out.draw(cut,cutLit,uv);
             }
         }
     }
@@ -213,14 +218,11 @@ public final class BellySkin {
         for(int i=0;i<3;i++){
             int k=triangles[t][i];tri[i].set(points[k]);
             if(soft>=1)lit[i].set(light[k]);else{place(on[t][i],own,lit[i]);lit[i].lerp(light[k],soft).normalize();}
-            uv[i*2]=ordinary[(t*3+i)*8+3];uv[i*2+1]=ordinary[(t*3+i)*8+4];
         }
     }
     private void share(float[] s,int i){
         cut[i].set(tri[0]).mul(s[0]).fma(s[1],tri[1]).fma(s[2],tri[2]);cutLit[i].set(lit[0]).mul(s[0]).fma(s[1],lit[1]).fma(s[2],lit[2]).normalize();
-        for(int k=0;k<2;k++)cutUv[i*2+k]=uv[k]*s[0]+uv[2+k]*s[1]+uv[4+k]*s[2];
     }
-    private float texture(Corner at,int k){return at.a*mesh[at.first*8+k]+at.b*mesh[at.first*8+8+k]+at.c*mesh[at.first*8+16+k];}
     /** The unposed ordinary body in these triangles, vertices of eight floats. */
     public float[] ordinary(){return ordinary;}
 }

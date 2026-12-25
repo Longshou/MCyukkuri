@@ -24,29 +24,14 @@ STANDARD = dict(half=6.4, height=9.6, front=4.83, back=5.9)
 
 
 # ------------------------------------------------------------------ the export
-def _body(path):
-    model = json.loads(path.read_text(encoding='utf-8'))
-    return next(e for e in model['elements'] if 'body_surface' in e['name'])
-
-
-def _nearest(ring, point):
-    """Where on the full-term skin a point lies over: ring and column as fractions (columns with the middle of front and back)."""
-    best = None
-    for v in np.arange(0, len(ring)-1+1e-9, .05):
-        i = min(int(v), len(ring)-2)
-        row = ring[i]+(ring[i+1]-ring[i])*(v-i)
-        for c in range(len(row)-1):
-            a, b = row[c], row[c+1]
-            q = np.clip(np.dot(point-a, b-a)/max(1e-9, np.dot(b-a, b-a)), 0, 1)
-            d = np.linalg.norm(point-a-(b-a)*q)
-            if best is None or d < best[0]:
-                best = d, v, c+q, point-a-(b-a)*q
-    return best[1:]
+def _body(name):
+    model = json.loads((SOURCE/'body.bbmodel').read_text(encoding='utf-8'))
+    return next(e for e in model['elements'] if e['name'] == name)
 
 
 def export():
     recipe = json.loads((SOURCE/'recipe.json').read_text(encoding='utf-8'))
-    rest, full = _body(SOURCE/'body_ordinary.bbmodel'), _body(SOURCE/'body_full.bbmodel')
+    rest, full = _body('body_ordinary'), _body('body_full')
     rnd = lambda values: [round(float(x), 4) for x in values]
     rings = []
     for r in range(RINGS):
@@ -54,15 +39,7 @@ def export():
     uv = {k: v for face in full['faces'].values() for k, v in face['uv'].items() if v[0] > 170}
     # The modelled body has the paint in a free corner of the skin's sheet; the game has it as a texture of its own.
     paint = [[rnd((np.array(uv[f'r{r}{c}'])-PAINT[0])/PAINT[1]) for c in COLUMNS[:4]] for r in range(RINGS) if all(f'r{r}{c}' in uv for c in COLUMNS[:4])]
-    grid = np.array([_closed([v for v in ring['full']]) for ring in rings], float)
-    holds = {}
-    for name, hold in recipe['holds'].items():
-        path = []
-        for point in hold['path']:
-            v, c, off = _nearest(grid, np.array(point, float))
-            path.append(dict(ring=round(float(v), 3), column=round(float(c), 3), off=rnd(off)))
-        holds[name] = path
-    out = dict(format=1, head=recipe['head'], light=recipe['light'], rings=rings, paint=paint, holds=holds, birth=recipe['birth'])
+    out = dict(format=1, head=recipe['head'], light=recipe['light'], rings=rings, paint=paint, holds=recipe['holds'], birth=recipe['birth'])
     text = json.dumps(out, separators=(',', ':'), ensure_ascii=False)
     return text.replace('{"rest"', '\n{"rest"').replace('"paint"', '\n"paint"').replace('"holds"', '\n"holds"')+'\n'
 

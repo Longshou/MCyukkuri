@@ -5,6 +5,8 @@ import com.google.gson.JsonObject;
 import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
 import io.github.longshou.mcyukkuri.motor.geom.GeometryJson;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -33,6 +35,18 @@ public final class Belly {
     private static final float MARK_OFF=.03f,MARK_GROW=.1f;
     /** How often the light of the skin is evened out over its neighbours ({@link BellySkin}). */
     static final int LIGHT=TABLE.get("light").getAsInt();
+    /** The poses of the locks on the belly by their amount of it, a turn a joint. */
+    private static final Map<String,TreeMap<Float,Vector3f[]>> HOLDS=new TreeMap<>();
+    static{
+        for(var lock:TABLE.getAsJsonObject("holds").entrySet()){
+            var poses=new TreeMap<Float,Vector3f[]>();HOLDS.put(lock.getKey(),poses);
+            for(var pose:lock.getValue().getAsJsonObject().entrySet()){
+                var joints=pose.getValue().getAsJsonArray();var turns=new Vector3f[joints.size()];
+                for(int i=0;i<turns.length;i++)turns[i]=new Vector3f(Rig.floats(joints.get(i).getAsJsonArray()));
+                poses.put(Float.parseFloat(pose.getKey()),turns);
+            }
+        }
+    }
 
     /** The rings from the floor up, each one side from the middle of the front round to the middle of the back: at rest and at full term. */
     final Vector3f[][] rest,full;
@@ -155,18 +169,17 @@ public final class Belly {
     void besideHead(int ring,int column,float belly,Matrix4f crownInverse,Vector3f out){
         crownInverse.transformPosition(out.set(rest[ring][column]).fma(Math.clamp(belly,0,1),move[ring][column]));
     }
-    /** The way a lock takes over the belly at this amount, from the head down; {@code side} is the sign of x. Null when none was modelled under this name. */
-    Vector3f[] hold(String name,float belly,float side){
-        var holds=TABLE.getAsJsonObject("holds");if(!holds.has(name))return null;
-        var path=holds.getAsJsonArray(name);var out=new Vector3f[path.size()];float t=Math.clamp(belly,0,1);
-        for(int i=0;i<out.length;i++){
-            var p=path.get(i).getAsJsonObject();float ring=p.get("ring").getAsFloat(),column=p.get("column").getAsFloat();
-            int r=Math.min((int)ring,rest.length-2),c=Math.min((int)column,rest[r].length-2);float s=ring-r,q=column-c;
-            var at=new Vector3f();
-            for(int k=0;k<4;k++){int rr=r+(k>>1),cc=c+(k&1);float w=((k>>1)==0?1-s:s)*((k&1)==0?1-q:q);at.fma(w,rest[rr][cc]).fma(w*t,move[rr][cc]);}
-            var off=Rig.floats(p.getAsJsonArray("off"));at.add(off[0],off[1],off[2]);at.x*=side;out[i]=at;
+    /** The locks that were posed on the belly, by the name of their bones. */
+    Set<String> holds(){return HOLDS.keySet();}
+    /** How far a joint of such a lock turns to lie on this belly (degrees, counted from the head down, on the side of +x): straight from pose to pose. */
+    Vector3f hold(String name,int joint,float belly){
+        float t=Math.clamp(belly,0,1),from=0;var before=new Vector3f();
+        for(var pose:HOLDS.get(name).entrySet()){
+            var turn=new Vector3f(pose.getValue()[joint]);
+            if(t<=pose.getKey())return before.lerp(turn,(t-from)/(pose.getKey()-from));
+            from=pose.getKey();before=turn;
         }
-        return out;
+        return before;
     }
     /** The belly's own paint, one texture for every skin (textures/entity/belly.png): the place in it of a front corner (columns from the middle to +x), a row a ring from the floor; null above it. */
     static float[] paint(int ring,int column){

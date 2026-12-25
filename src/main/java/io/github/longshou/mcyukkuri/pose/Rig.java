@@ -34,5 +34,7 @@ public final class Rig {
     }
     public static float[][] values(int count){var result=new float[count][9];for(var v:result)v[6]=v[7]=v[8]=1;return result;}
     public static Matrix4f[] matrices(int count){var result=new Matrix4f[count];for(int i=0;i<count;i++)result[i]=new Matrix4f();return result;}
+    /** The bone of this name, -1 without one. */
+    static int index(Bone[] bones,String name){for(int i=0;i<bones.length;i++)if(bones[i].name.equals(name))return i;return -1;}
     public static boolean descends(Bone[] bones,int bone,int ancestor){for(int i=bone;i>=0;i=bones[i].parent)if(i==ancestor)return true;return false;}
 }

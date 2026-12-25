@@ -161,17 +161,17 @@ public final class HairSim {
     }
 
     static HairSim of(String id, Profile profile, Rig.Bone[] bones, float[] rest, Skin.Binding[] bindings, String[] names, int[] starts, int[] counts) {
-        int root = index(bones, "root");
+        int root = Rig.index(bones, "root");
         var rings = rings(rest, bindings, names, starts, counts);
         var chains = new ArrayList<Chain>();
         for (String side : new String[]{"left", "right"}) {
             String hand = "hand_" + side;
-            if (index(bones, hand + "_lock_1") < 0) continue;
+            if (Rig.index(bones, hand + "_lock_1") < 0) continue;
             var list = new ArrayList<Integer>();
-            list.add(index(bones, hand));
-            for (int k = 1; k <= 4; k++) list.add(index(bones, hand + "_lock_" + k));
-            list.add(index(bones, hand + "_tip"));
-            for (int k = 2; index(bones, hand + "_tip_" + k) >= 0; k++) list.add(index(bones, hand + "_tip_" + k));
+            list.add(Rig.index(bones, hand));
+            for (int k = 1; k <= 4; k++) list.add(Rig.index(bones, hand + "_lock_" + k));
+            list.add(Rig.index(bones, hand + "_tip"));
+            for (int k = 2; Rig.index(bones, hand + "_tip_" + k) >= 0; k++) list.add(Rig.index(bones, hand + "_tip_" + k));
             int[] chain = list.stream().mapToInt(Integer::intValue).toArray();
             int count = chain.length;
             for (int k = 0; k < count; k++) if (chain[k] < 0 || k > 0 && bones[chain[k]].parent != chain[k - 1])
@@ -192,11 +192,6 @@ public final class HairSim {
         return new HairSim(profile, chains.toArray(Chain[]::new), root, rings);
     }
 
-    static int index(Rig.Bone[] bones, String name) {
-        for (int i = 0; i < bones.length; i++) if (bones[i].name.equals(name)) return i;
-        return -1;
-    }
-
     private static boolean bound(Skin.Binding w, int bone) {
         return w.first() == bone && w.weight() < .5f || w.second() == bone && w.weight() >= .5f;
     }
@@ -207,7 +202,7 @@ public final class HairSim {
      * The far end of the lock: the point of its centre line (from the last joint through the centre of the vertices that ride the
      * last bone) at the farthest of those vertices. The last segment is then as long as the hair it carries.
      */
-    static Vector3f lockEnd(Vector3f joint, int tip, float[] rest, Skin.Binding[] bindings) {
+    private static Vector3f lockEnd(Vector3f joint, int tip, float[] rest, Skin.Binding[] bindings) {
         var points = new ArrayList<Vector3f>();
         var centre = new Vector3f();
         for (int v = 0; v < bindings.length; v++) if (bound(bindings[v], tip)) { var p = vertex(rest, v); points.add(p); centre.add(p); }
