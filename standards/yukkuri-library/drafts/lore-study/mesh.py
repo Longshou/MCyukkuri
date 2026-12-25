@@ -4,10 +4,15 @@ from collections import Counter
 
 from PIL import Image
 
-from finish import stock
-from hair import split_panels
-
 FRONT = 8         # pixels across a sheet
+
+
+def stock(raw, fit, model):
+    """Vertex rows (x, y, z, u, v, bone a, bone b, blend) of a part as the coarse fit leaves it."""
+    if fit:
+        v, w = fit['vertices'], fit['weights']
+        return [(*v[5*i:5*i+5], *w[3*i:3*i+3]) for i in fit['indices']]
+    return [(*model['vertices'][8*i:8*i+5], *model['weights'][i]) for i in range(raw['start'], raw['start']+raw['count'])]
 
 
 def paint(ramp, level, base):
@@ -180,9 +185,10 @@ class Sculptor:
             fn = weight if callable(weight) else lambda p:weight
             tris = [tuple((*v,*fn(v)) for v in t) for t in tris]
         self.check(tris,slots[0])
-        self.study.parts['panel'] = [list(t) for t in tris]
         # A plain shape has fewer faces than the old one had parts. The rest of the parts stay empty.
-        split_panels(self.study,'panel',slots[:len(tris)])
+        used = slots[:len(tris)]
+        for j, slot in enumerate(used):
+            self.study.parts[slot] = [list(t) for t in tris[j*len(tris)//len(used):(j+1)*len(tris)//len(used)]]
         self.study.parts.update({n:[] for n in slots[len(tris):]})
         for n in slots:
             self.finish[n] = 'mesh'

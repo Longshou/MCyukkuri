@@ -7,8 +7,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from finish import stock
-from mesh import Sculptor, even, octagon, paint
+from mesh import Sculptor, even, octagon, paint, stock
 
 
 # ---- shared ---------------------------------------------------------------
@@ -249,7 +248,8 @@ def bonnet(s, slots, colours, ribbons, weight, z0=.15):
 
 
 def patchouli(s, mount):
-    """Soft mob cap with puffs at the sides and one bow on each side lock (hakkei 8508, 5358; EH14-002, M07-001)."""
+    """Soft mob cap with puffs at the sides and one bow on each side lock (hakkei 8508, 5358; EH14-002, M07-001).
+    Graduated to presentation/placement-fit/styles/patchouli.py (art-lore-round4.1)."""
     rig = s.rig('patchouli_bonnet_rim')
     ribbons = {-1:('263f8c','3557b4','4a72d6'),1:('8c1f2b','b32a35','d23c44')}
     for sign,side in ((-1,'left'),(1,'right')):
@@ -407,7 +407,7 @@ def moon(s, slots, at, face, weight, radius=1.72, turn=0):
 
 MOUNTS = json.loads((Path(__file__).resolve().parents[4]/'src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json')
                     .read_text(encoding='utf-8'))
-KINDS = {'reimu':reimu,'chen':chen,'patchouli':patchouli}
+KINDS = {'reimu':reimu,'chen':chen}
 
 
 def refine(study, model, fits, mount, form):
