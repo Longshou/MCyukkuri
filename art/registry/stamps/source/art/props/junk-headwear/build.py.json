@@ -37,8 +37,8 @@
   "ledger": {
     "path": "art/props/junk-headwear/provenance.json",
     "kind": "provenance",
-    "blob": "f5fde42c796c51da73341d185e2fea1e4ba60f4c",
-    "inputs_digest": "0a1d22eda69b0db36953edc15026f9a8335109e31220a450583f1ae73e6fac58",
+    "blob": "91374f49e6aaf66c826652b6551670870bd1306d",
+    "inputs_digest": "35974be3e7e688b6de37bf117b5ff892bb12b3c9c1ba1eef5c0a28468b45dd7f",
     "outputs_digest": "7b127b094f3b45803c614590dad399f954382a000f7ffa1424b409e7dab2e64f"
   }
 }

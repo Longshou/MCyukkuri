@@ -93,9 +93,9 @@
     "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "17523487a05309bbe6efc1af61a5229afd3ac37751e7074a2efacf25e725ab87",
     "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "d1a9647709b17b6cd0322911137298e149580b0ad9bbc8d7b163d6cbba76e417",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "100ac1a2bbe476b5e65ae77481e379f2ed73a6089322238e00f5ffdb91c0cca9",
-    "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "dd3d683e29fe8a539d0e8bc7124942734e4374b17b2b61028d5b1e63dbde7364",
+    "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "21e39493a5ae1a62bc2b08e2544ac81dd642843f46e0c27c2d50df9b8fbe2dbc",
     "standards/yukkuri-library/body-standard/features/deibu-mature/author.py": "786a413ba32563c712c7b9a6bed1b7545b7ba20c79222d2afa97fae4ff38954f",
-    "preview/review/pose.js": "4cf4e12bd32c836f19fd0c9dc3fe751f7c1ce0490cde0de4dd10613efa067895",
+    "preview/review/pose.js": "5473739bdb1a09f3a0882e79c838dbd30975c22218bbeceb38a4883590da5677",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "5502eb04529e5d02ded95690e365cb832fd67275dcad707473d8e7bcff7637ca",
     "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "ff1c178218ec22d3a631ecbf08c6b05090f0f4b595a43d3a2993ab0d83579328",
     "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "1b8f63ce2d969681b78dd720f3460d4080a1ac25e2814184e4409783293b8a6a"

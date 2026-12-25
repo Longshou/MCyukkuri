@@ -6,8 +6,9 @@
   "code": {
     "scripts/placement_fit.py": "8e0550a14d685aaf5cf0d8254ff47b7424b408b1",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
-    "standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "7a9b2b28b9144eb526f85898c4250ccb82b1babe",
-    "standards/yukkuri-library/interactions/marisa-hat-vessel/delivery.py": "e865b946750d2e7098aff622c1f3805659fe639e"
+    "standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "1a96bf45f77b325794cc5382e471f5b65aae085b",
+    "standards/yukkuri-library/interactions/marisa-hat-vessel/delivery.py": "e865b946750d2e7098aff622c1f3805659fe639e",
+    "standards/yukkuri-library/pregnancy.py": "0937c7e6f061e4998466efc51dabf3c2dbbf4a59"
   },
   "inputs": {
     "files": {
@@ -39,9 +40,9 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json": "5fb8fbc8d36a8b4c0ff76dc064330a8cf79b48ce",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json": "e5bee6cddc51c557db2c7647911a9d122a6eea8e",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json": "8abad30b23b1c12a916809c050311fea4762fcdc",
-      "standards/yukkuri-library/interactions/marisa-hat-vessel/README.md": "313c886c8d8f273568845064b55901dec1ce99f7",
+      "standards/yukkuri-library/interactions/marisa-hat-vessel/README.md": "48c1e56059dcf190a86b71d9980bcaa1858c6fe8",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/check_cabin.py": "2f17991ea978759458c4a7364dd7b518a468f727",
-      "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json": "f78eba9d1de94d188e9171bc45fb18b6b4043dac",
+      "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json": "a7f7e23d49579949623bd1c7689aceff2989e2e9",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "c304f217a4867b5e0dceed0105434fb77f2d919a"
     }
   },
@@ -52,6 +53,9 @@
     "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/pregnancy.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_nest.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_vessel.json",
     "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json",
     "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json",
     "standards/yukkuri-library/presentation/placement-fit/recipe.json"
@@ -61,8 +65,11 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "5746a610621b5c3c73f21d660c3100fc6f0c1306",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/body_geometry.json": "5fb8fbc8d36a8b4c0ff76dc064330a8cf79b48ce",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json": "e5bee6cddc51c557db2c7647911a9d122a6eea8e",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/pregnancy.json": "4a4fc92bc86583a0765c226c22bae9ec8f2e4fab",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_nest.json": null,
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat_vessel.json": null,
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/recipe.json": "8abad30b23b1c12a916809c050311fea4762fcdc",
-      "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json": "f78eba9d1de94d188e9171bc45fb18b6b4043dac",
+      "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json": "a7f7e23d49579949623bd1c7689aceff2989e2e9",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "c304f217a4867b5e0dceed0105434fb77f2d919a"
     }
   },
@@ -73,8 +80,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/interactions/marisa-hat-vessel/manifest.json",
     "kind": "provenance",
-    "blob": "91ff7992c905f7e48b2853fabb717855b33b0f36",
+    "blob": "814621ee73a2abef138a0a81ad34bf04dbcd67fa",
     "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "outputs_digest": "654b0fe457feca3ecc530f73f9a57880ba0f93ee50bb9f07cf8f5e91ddbf29f9"
+    "outputs_digest": "a0ed4412ba979c7f0c2273a04d6da924f07a4b01ce28999af8f8777a7827081f"
   }
 }

@@ -210,7 +210,7 @@
       "art/source/standard-runtime/house_reimu/": "f57b4f43734d5e1cc62d9ea6531b2c45bd5dc8888a54c289f40504963db036dc",
       "art/source/standard-runtime/remilia/": "00b667c979b6e6bd14c8c63c6f4dca2ff3194c2c0c6281435b922819b5b8ef34",
       "scripts/": "fa5ddc98166bd2bcef1ea14cf0db451c61fccc65947483fe95e8720118f70913",
-      "src/main/resources/assets/": "fd676da21a5bc9b13af32be0b3327bb9facbef38d60f4e68675e28fc25a71ab8",
+      "src/main/resources/assets/": "51352f8c0e3e4a4eafd4420dd7c60932aec9e9386e548c532d40ba5b2658d208",
       "standards/yukkuri-library/": "83292a53b29775ec5319a5cfaa4ec5b99d535caa67df9b03ae1ad91dd7dc8e25",
       "standards/yukkuri-library/assembled/alice/": "a3d0fa4ff61a4f985d749bf76db4e02e0a94efc1d3af341c2c9a70d4cb2a55ff",
       "standards/yukkuri-library/assembled/chen/": "fb102fc058a872e49e5fb6976443639969d5367a34dc3ceb6d26e2fcf2390627",
@@ -239,7 +239,7 @@
   },
   "listed": {
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation": "6b86196a75cd",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation": "6c6fbc49cf96",
     "standards/yukkuri-library/expressions/parts": "8accbc48fd13"
   },
   "producers": {

@@ -4,10 +4,10 @@
   "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py",
   "args": [],
   "code": {
-    "preview/review/pose.js": "d4f3ca0319cde7d1a45e8a2d26744a53f5291ac1",
+    "preview/review/pose.js": "8757e12585b3eba4a063010567b868e537bcb42c",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
-    "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "41c4e956fb9137b8ef6da189d0c71c5173fb86b7",
+    "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "0f724826dd7cde53d2b06f949b389d3dba97fdcd",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "e93711189754b1ec280975847912a4b9b131489f",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "3656c223adb622ca9b22869fa700f919646c4346",
     "src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java": "a2e75fecb1f7aeba2c7ecdee8bec797c0594a466",
@@ -83,12 +83,12 @@
   "reads": {
     "buckets": {
       "scripts/": "86ed4bcc0410ea1eeeef74eeed8bf9d602a12c038f8356594508bd75ead77879",
-      "src/main/java/io/github/longshou/": "abdcbf014648cc94d83019e594bd9f8832527841254901b833a3f4342d4dd435",
+      "src/main/java/io/github/longshou/": "188dfcf287490f08961ec790c4b8d52a1735f2cc407dd7bc3f351667f921c5ab",
       "wiki/art-references/ehentai/images/EH16/": "c7d56a790cd4253535ef4708bc866988bfd20bb11241ee6511fe4105d3de626d"
     }
   },
   "listed": {
-    "src/main/java/io/github/longshou/mcyukkuri/pose": "3b6e5fa50132",
+    "src/main/java/io/github/longshou/mcyukkuri/pose": "13c0b8890eea",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "43c561c9b2ae",
@@ -110,8 +110,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "3ad14fd0262a4d697602d0e50fa2b2f9792d624f",
-    "inputs_digest": "5f5193edc58c3ef5cca19cd0b781d083c573b218c8d6391c594176de3c585e54",
+    "blob": "ddeb0f944357330d17771f7f2699c87de485f2da",
+    "inputs_digest": "d2e06aa8d2f1a2a15c13010b5632e75efc899ecc118ce2a20dc0fb24a72ae6a8",
     "outputs_digest": "0e0d0a088dfbd72341371cd3b863a9a9c76fc05b31f7347e73296374561ebd3f"
   }
 }
