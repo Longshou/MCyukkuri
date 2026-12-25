@@ -140,6 +140,9 @@ def slave_survives(window):
     for line in window.splitlines():
         if token in line and re.search(r'non-yukkuri onset|died of non-yukkuri|stage \w+ -> (?:distress|non_yukkuri_\w+)|starvation damage|death settled', line):
             return 'the slave fell: ' + line.strip()
+    # The scene makes it a slave without a word; long after that a member at the pit still gives it a real order. Whether there is
+    # anything to clean near that member's home is the colony's own affair: with a slave in the pit they mostly walk there.
+    if not re.search(token.replace('#', r'\#') + r'uuid=\S+ t=\d+[^\n]* cleanup ordered\b', window): return 'nobody ordered the slave to clean'
     if not meals: return 'the slave never took a portion'
     if meals[-1] < start + (end - start) * 2 // 3: return f'the slave stopped eating at t={meals[-1]} of {start}..{end}'
     return colony_death(window)

@@ -1,8 +1,10 @@
 package io.github.longshou.mcyukkuri.settlement;
 
+import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
 
@@ -158,10 +160,7 @@ public final class SettlementSociety {
         }
         String event = record.role == SettlementData.Role.OUTCAST ? "settlement_drive"
                 : record.role == SettlementData.Role.UNUN_SLAVE ? "settlement_assign" : "settlement_shun";
-        // An assignment is a bounded order by a real member, never remote group omniscience.
-        if (record.role == SettlementData.Role.UNUN_SLAVE) {
-            data.assign(group,record,observer.getUUID(),now+1200);
-        }
+        if (record.role == SettlementData.Role.UNUN_SLAVE) orderedBy(observer);
         observer.getLookControl().setLookAt(entity, 25, 25);
         Performances.play(observer, "anger.role_drive", Facts.of(event));
         if (record.role == SettlementData.Role.UNUN_SLAVE) entity.mind().feltSlavePressure(EmotionEvent.SUBMITTED);
@@ -171,13 +170,21 @@ public final class SettlementSociety {
         if (record.role != SettlementData.Role.UNUN_SLAVE) entity.frightenFrom(observer);
         data.setDirty();
     }
+    /** This slave cleans round that member's home for a while: a bounded order by a real member, never remote group omniscience. */
+    private void orderedBy(YukkuriEntity member) {
+        var data = SettlementData.get(level());
+        data.assign(entity.settlement().group(), record(), member.getUUID(), level().getGameTime() + 1200);
+        data.setDirty();
+        GameplayLog.event(entity, "settlement", "cleanup ordered by={}", member.getUUID());
+    }
     /** After a member's own mockery of a slave kept in the pit: one per slave per 400 ticks. Transient. */
     private static final Map<YukkuriEntity, Long> MOCKED = new WeakHashMap<>();
 
     /**
      * A member has just let go at the pit bank. Any 嗯嗯奴隶 of the group in sight of it is jeered at by the harsh members who can
      * see it (up to three, including this one): their angry reaction and a small, real drop of their regard for it; the slave
-     * feels submitted and is splashed (hygiene). Project design; one witness gives a short order (pit_order), the rest and the slave only show faces.
+     * feels submitted and is splashed (hygiene). Project design; one witness gives a short order (pit_order) and the slave goes cleaning on it, the
+     * rest only show faces.
      */
     public void pitExcreted() {
         var group = entity.settlement().group();
@@ -198,8 +205,16 @@ public final class SettlementSociety {
             for (var witness : witnesses) {
                 witness.getLookControl().setLookAt(slave, 25, 25);
                 // The assignment speech was made once, when the slave was appointed; each excretion gets one short order from one witness.
-                Performances.play(witness, "anger.pit_order", Facts.of(ordered ? "" : "pit_order"));
-                ordered = true;
+                if (!ordered) {
+                    ordered = Performances.play(witness, "anger.pit_order", Facts.of("pit_order").to(slave).whenSpoken(said -> {
+                        var line = NativeDialogue.byKey(witness.getDialogueKey());
+                        if (said && line != null && line.events().contains("pit_order")
+                                && witness.isAlive() && sameGroup(slave, witness) && accepted(witness)
+                                && slave.settlement().society().slave()
+                                && Senses.perceives(slave, witness.getEyePosition(), null, Cue.COMPANION_CALL) != null)
+                            slave.settlement().society().orderedBy(witness);
+                    }));
+                } else Performances.play(witness, "anger.pit_order", Facts.of(""));
                 YukkuriWorldData.get(level()).relate(witness.getUUID(), slave.getUUID(), -1);
             }
             float before = slave.life().hygiene();
