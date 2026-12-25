@@ -254,7 +254,7 @@ def kid_play_shelter(window):
 
 
 pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐玩耍，打雷躲避',
-     '亲油坐在池心的帽船里，两只赤油都吃饱了：胆小的在舱里，胆大的在她头顶。舱里那只先跳上帽檐，辫子朝外拍水玩（亲油划桨时改成学划水）。第 8 秒起天暗下雨：胆小的受惊跳回舱里缩身；'
+     '亲油坐在池心的帽船里，两只赤油都吃饱了：胆小的在舱里，胆大的在她头顶。舱里那只先跳上帽檐，辫子朝外拍水玩（亲油划桨时改成学划水）。第 4 秒起天暗下雨：胆小的受惊跳回舱里缩身；'
      '亲油转向岸边；头顶那只从她头顶跳到帽檐上，挨着她瑟瑟发抖，她护着它继续划。远处池面落下一道雷，胆小的满脸恐惧，胆大的只是吃一惊。'
      '靠岸停稳后两只先后上岸（跳不上去的由她叼上去），亲油也跟着上岸，几秒后雨停。空手右击赤油看它问候',
      '约 1 分钟',
@@ -267,21 +267,21 @@ pond('kid_boat_play', '赤油在帽檐玩耍，打雷躲避', '赤油在帽檐�
       _aquatic_young('kid_boat_play', 'c2', bank_dx(2), 2, 'baby', 'a', boldness=75, childhood=CHILDHOOD_HOPPING, also=('crew',)),
       # PD-09 (user 12-08): farther out and a bolder captain, so she rows home through the rain long enough for the huddle to be seen.
       # South of the middle: she then rows to the south bank, on the visitor's side, and not to whichever bank she had paddled towards.
-      afloat_now('a', water_at(4, 14), True, sel_all('crew'), food=4, stick=False)],
+      afloat_now('a', water_at(3, 14), True, sel_all('crew'), food=4, stick=False)],
      vantage=(1, 6, -95, 16),
-     late=['schedule function mcylab:util/weather_thunder 120t replace',
+     late=['schedule function mcylab:util/weather_thunder 40t replace',
            # The strike lands on the open water north of her, never within 8 blocks of anybody, and after the huddle has been
            # seen. It rains until she stands on the bank: were the
            # sky to clear earlier, she would have no reason left to land and row on. The fallback only fires if she never lands.
            'schedule function mcylab:util/weather_clear 1600t replace',
            Retry('execute positioned ~12 ~-1 ~-6 unless entity @e[distance=..8] run summon minecraft:lightning_bolt',
-                 sel('a'), tries=16, every=50, first=380),
+                 sel('a'), tries=16, every=50, first=310),
            Retry(f'execute at {sel("a")} if block ~ ~-1 ~ #minecraft:dirt run schedule function mcylab:util/weather_clear 100t replace',
                  sel('a'), tries=70, every=20, first=300)],
      note='日志：舱内赤油自己 hop 上帽檐 → [aquatic] play kind=kid_brim_splash start spot=brim reason=brim_water braid_out=true（亲油在划桨时是 kind=kid_mimic_paddle reason=captain_paddle，两者都是水上动作）'
           '→ 头顶那只 play kind=hat_cradle start spot=head reason=head_dry（静坐，不做水上动作）。'
-          '第 8 秒转雷暴（起雨预警）：帽船露天，帽檐那只先按自己淋到的雨受惊，[aquatic] rain reaction（teary/rain_run）→ [choreo] beat=rain_hide→ 舱内还有它的空位，play return inside place=cabin reason=fear:rain 后跳回舱里缩身；亲油自己的 rain reaction（neutral/rain_run，reason=ashore）与 start id=come_ashore 同刻，头顶那只 play huddle leap（reason=fear:rain）→ play kind=kid_brim_huddle start spot=brim ... huddle，至少持续 150 tick（一整圈 7.2 秒），随后雷声里 play kind=kid_hide_behind start spot=brim reason=fear:thunder。'
-          '雨起后池塘远水真实落雷（重试从 late+380 起每 50 tick 一次，共 16 次；亲油踩上岸边草地后 100 tick 转晴，late+1600 兜底）：[weather] thunder clap heard via=HEARD|SAW（共享感知层）→ 躲雨改成躲雷，[choreo] beat=thunder_hide（胆小 horrified/afraid，胆大 surprise/thunder）'
+          '第 4 秒转雷暴（起雨预警）：帽船露天，帽檐那只先按自己淋到的雨受惊，[aquatic] rain reaction（teary/rain_run）→ [choreo] beat=rain_hide→ 舱内还有它的空位，play return inside place=cabin reason=fear:rain 后跳回舱里缩身；亲油自己的 rain reaction（neutral/rain_run，reason=ashore）与 start id=come_ashore 同刻，头顶那只 play huddle leap（reason=fear:rain）→ play kind=kid_brim_huddle start spot=brim ... huddle，至少持续 150 tick（一整圈 7.2 秒），随后雷声里 play kind=kid_hide_behind start spot=brim reason=fear:thunder。'
+          '雨起后池塘远水真实落雷（重试从 late+310 起每 50 tick 一次，共 16 次；亲油踩上岸边草地后 100 tick 转晴，late+1600 兜底）：[weather] thunder clap heard via=HEARD|SAW（共享感知层）→ 躲雨改成躲雷，[choreo] beat=thunder_hide（胆小 horrified/afraid，胆大 surprise/thunder）'
           '→ 帽檐那只舱内有空位时 play return inside place=cabin reason=fear:thunder，再 play kind=kid_hide_behind start spot=cabin；舱内无位且 head=free 时先在帽檐缩身，亲油 shelter_young → carry lowering clip=braid_head_set → seat landed place=HEAD，随后在头顶缩身。'
           '帽船靠岸停稳后两只先后跳上岸（跳不上去的由她叼上岸），亲油等它们离开后跟着上岸，不留下看着孩子上岸自己却划走的空档，也不为亲眼看着上岸的孩子起找娃警报（找娃计时如出现在 come_ashore DONE 之后，是她再出海离开、过了头数宽限的宽限期：不超过 HeadcountMath.grace 的近期目击窗，只有靠共享 Senses 重新看见或听见孩子才续上）。'
           '读 hat.float 的 play：各类演出开始次数、fear_* 原因次数；body.attach 看实际帽内坐标。点击赤油与点击空帽檐不同：前者问候，后者摇船；准备入座不算行为成功。' + _DESIRE_NOTE,

@@ -5,13 +5,16 @@ public final class SpeechTiming {
     private long start, end, next, quiet;
     private int priority = -1;
     private boolean addressed;
+    private String event = "";
 
     /**
-     * No line starts while one runs, and none starts inside the gap after it, except an urgent one (wounds, fright, loss: its own
-     * natural priority is 3 or more, never a floor a caller gave it) of a higher priority than the line it breaks in on. After an
-     * ordinary line (priority below 2) a further quiet keeps ordinary chatter apart.
+     * No line starts while one runs, except an urgent one (wounds, fright, loss: its own natural priority is 3 or more, never a floor a
+     * caller gave it) of a higher priority than the line it breaks in on. Inside the gap after a finished line, a new urgent event enters
+     * at once while repeats of the same cry keep the gap. After an ordinary line (priority below 2) a further quiet keeps chatter apart.
      */
-    private boolean available(long now, int incomingPriority, boolean urgent) {
+    private boolean available(long now, int incomingPriority, boolean urgent, String incomingEvent) {
+        if (now < end) return urgent && incomingPriority > priority;
+        if (urgent && distinct(incomingEvent)) return true;
         if (now < opens(incomingPriority)) return urgent && incomingPriority > priority;
         return !(now < quiet && incomingPriority < 2);
     }
@@ -19,10 +22,22 @@ public final class SpeechTiming {
     /** What a body goes on to say after its own cry belongs to that cry: a beat follows it after a breath, any other line after the gap. */
     private long opens(int incomingPriority) { return incomingPriority == 2 && priority >= 3 ? end + SpeechTurn.TURN_BREATH : next; }
 
+    /** Whether {@code incomingEvent} is a named event other than the one this body spoke last. */
+    public boolean distinct(String incomingEvent) {
+        return incomingEvent != null && !incomingEvent.isEmpty() && !incomingEvent.equals(event);
+    }
+
+    /** Whether a line opened on this exact tick (so a same-hit secondary trigger does not queue behind it). */
+    public boolean startedAt(long now) { return end > 0 && start == now; }
+
     /** Whether a line may start now (the body's own turn among its neighbours is checked beside this, in {@code YukkuriEntity}).
      *  Whether a refused line waits or ends is decided there too. */
     public boolean canSpeak(long now, int incomingPriority, boolean urgent) {
-        return available(now, incomingPriority, urgent);
+        return canSpeak(now, incomingPriority, urgent, "");
+    }
+
+    public boolean canSpeak(long now, int incomingPriority, boolean urgent, String incomingEvent) {
+        return available(now, incomingPriority, urgent, incomingEvent);
     }
 
     /** Whether the speaker is between lines: nothing running and the gap after the last one over. */
@@ -31,6 +46,11 @@ public final class SpeechTiming {
     /** The first tick a line of {@code incomingPriority} may start: after the last line (and, below a performance floor, after its
      *  chatter quiet); {@code now} itself when that is already past. A beat that must be heard defers to this tick. */
     public long nextStart(long now, int incomingPriority) {
+        return nextStart(now, incomingPriority, false, "");
+    }
+
+    public long nextStart(long now, int incomingPriority, boolean urgent, String incomingEvent) {
+        if (urgent && distinct(incomingEvent)) return incomingPriority > priority ? now : Math.max(now, end);
         return Math.max(now, Math.max(opens(incomingPriority), incomingPriority < 2 ? quiet : 0));
     }
 
@@ -49,15 +69,24 @@ public final class SpeechTiming {
     public void defer(long until) { quiet = Math.max(quiet, until); }
 
     public boolean admit(long now, int duration, int incomingPriority, boolean urgent) {
-        if (!available(now, incomingPriority, urgent)) return false;
-        begin(now, duration, incomingPriority, false);
+        return admit(now, duration, incomingPriority, urgent, "");
+    }
+
+    public boolean admit(long now, int duration, int incomingPriority, boolean urgent, String incomingEvent) {
+        if (!available(now, incomingPriority, urgent, incomingEvent)) return false;
+        begin(now, duration, incomingPriority, false, incomingEvent);
         return true;
     }
 
     /** {@code toPerson}: the line is an answer to a person, which another such answer does not talk over. */
     public void begin(long now, int duration, int incomingPriority, boolean toPerson) {
+        begin(now, duration, incomingPriority, toPerson, "");
+    }
+
+    public void begin(long now, int duration, int incomingPriority, boolean toPerson, String spokenEvent) {
         priority = incomingPriority;
         addressed = toPerson;
+        event = spokenEvent == null ? "" : spokenEvent;
         start = now;
         end = now + duration;
         next = end + 30 + duration / 2;
@@ -73,5 +102,5 @@ public final class SpeechTiming {
     public boolean addressed() { return addressed; }
     /** Whether an ordinary line (below the urgent rank of cries, 3) is still being said. */
     public boolean ordinaryRunning(long now) { return now < end && priority < 3; }
-    public void interrupt() { start = end = next = quiet = 0; priority = -1; }
+    public void interrupt() { start = end = next = quiet = 0; priority = -1; event = ""; }
 }

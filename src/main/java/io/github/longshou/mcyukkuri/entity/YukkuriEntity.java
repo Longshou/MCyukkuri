@@ -1456,7 +1456,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return onsetHandover(leadFace(holdFace));
     }
 
-    private boolean waitsToSay(String event) { return waitingLine != null && waitingLine.line().event().equals(event); }
+    public boolean waitsToSay(String event) { return waitingLine != null && waitingLine.line().event().equals(event); }
 
     /** A new walk or a successful arrival ends any complaint still waiting for a gap in speech. */
     public void resumeTrip() {
@@ -1467,7 +1467,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     public void cancelReaction() {
-        endWaiting("reaction_ended");
+        if (waitingLine != null && waitingLine.rank() != SpeechTurn.Rank.URGENT) endWaiting("reaction_ended");
         reactionTicks = 0;
         reactionMoment = "";
         reactionEntry = "";
@@ -1703,7 +1703,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     private void startReaction(String expression, String dialogue, int ticks, FaceRules.Tier tier, int hold, List<FaceRules.Lead> lead) {
-        if (waitingLine != null && SpeechTurn.endsWaiting(waitingLine.line().number(), releasedLine, dialogue)) endWaiting("reaction_replaced");
+        if (waitingLine != null && waitingLine.rank() != SpeechTurn.Rank.URGENT
+                && SpeechTurn.endsWaiting(waitingLine.line().number(), releasedLine, dialogue)) endWaiting("reaction_replaced");
         reactionStartedAt = level().getGameTime();
         reactionAction = reactionAfter = null;
         reactionMoment = "";
@@ -1938,21 +1939,21 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     private long nextSpeech(int priority, Entity listener, long deadline) {
         var rank = SpeechTurn.Rank.of(priority, priority >= 3, ownerLine(), humanRelation(listener) != null);
-        return nextSpeech(priority, rank, ownerLine(), Long.MAX_VALUE, deadline);
+        return nextSpeech(priority, rank, ownerLine(), Long.MAX_VALUE, deadline, priority >= 3, "");
     }
 
     /** A beat whose moment would be over by its turn ({@code deadline}) is said over the neighbours' talk, though never over an answer to a person. */
-    private long nextSpeech(int priority, SpeechTurn.Rank rank, boolean owner, long number, long deadline) {
+    private long nextSpeech(int priority, SpeechTurn.Rank rank, boolean owner, long number, long deadline, boolean urgent, String event) {
         long now = level().getGameTime();
         if (owner && rank == SpeechTurn.Rank.ADDRESSED) return speechTiming.ownerStart(now, ownerDwell());
-        long own = speechTiming.nextStart(now, priority);
+        long own = speechTiming.nextStart(now, priority, urgent, event);
         if (priority < 2) {
             long busy = nearbyBusyUntil(now, NEARBY_RADIUS, NEARBY_QUIET_TICKS);
             return busy > 0 ? Math.max(own, busy + NEARBY_QUIET_TICKS) : own;
         }
         if (priority > 2) return own;
         long turn = Math.max(own, SpeechTurn.nextSlot(now, turnHeldUntil(rank, number)));
-        return turn > deadline && rank == SpeechTurn.Rank.BEAT ? nextSpeech(priority, SpeechTurn.Rank.ADDRESSED, owner, number, deadline) : turn;
+        return turn > deadline && rank == SpeechTurn.Rank.BEAT ? nextSpeech(priority, SpeechTurn.Rank.ADDRESSED, owner, number, deadline, urgent, event) : turn;
     }
 
     /** The owner or whoever holds its lead has just acted on this body (a click, a stroke, a question, a pull): the line it begins this tick is the answer to that, so it
@@ -2002,8 +2003,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** Ordinary speech takes turns locally; only urgent lines (wounds, fright, loss) bypass the gap after the last line. A retry is
      *  staggered without consuming the ecology/behaviour random stream. */
-    private boolean admitSpeech(long now, int priority, boolean urgent, SpeechMode mode) {
-        if (!mode.canSpeak(speechTiming, now, priority, urgent)) return false;
+    private boolean admitSpeech(long now, int priority, boolean urgent, String event, SpeechMode mode) {
+        if (!mode.canSpeak(speechTiming, now, priority, urgent, event)) return false;
         if (priority < 2 && nearbyBusyUntil(now, NEARBY_RADIUS, NEARBY_QUIET_TICKS) > 0) {
             speechTiming.defer(now + 40 + Math.floorMod(getUUID().hashCode(), 41));
             return false;
@@ -2113,14 +2114,20 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         int priority = Math.max(asked.floor(), natural);
         boolean synchronizedBeat = mode == SpeechMode.SYNCHRONIZED;
         var rank = SpeechTurn.Rank.of(priority, urgent, asked.owner(), asked.relation() != null);
+        if (waitingLine != null && !synchronizedBeat
+                && (waitingLine.line().event().equals(asked.event()) || waitingLine.line().event().equals(event))) return said(asked, false);
         if (waitingLine != null && !synchronizedBeat && !rank.replaces(waitingLine.rank())) return lost(asked, rank, "slot");
         // The grunt of a full mouth is over once the mouth is empty: the line that was waiting for it (the relish after a swallow) takes over.
         if (!choices.isEmpty() && !event.equals("mouth_muffle") && muffledRunning(now)) cutSpeech();
-        boolean waits = !synchronizedBeat && (rank == SpeechTurn.Rank.BEAT || rank == SpeechTurn.Rank.ADDRESSED)
-                && (asked.owner() || asked.floor() < 2 || asked.outcome() != null || mode == SpeechMode.DEFERRED);
-        long over = mode == SpeechMode.DEFERRED || asked.floor() >= 2 ? deadline : Long.MAX_VALUE;
-        long at = waits ? nextSpeech(priority, rank, asked.owner(), asked.number(), over) : admitSpeech(now, priority, urgent, mode) ? now : Long.MAX_VALUE;
-        if (at > Math.max(now, waits ? deadline : 0)) return lost(asked, rank, mode == SpeechMode.DEFERRED ? "expired" : "gap");
+        boolean distinctCry = rank == SpeechTurn.Rank.URGENT && speechTiming.distinct(event) && !speechTiming.startedAt(now);
+        boolean waits = !synchronizedBeat && (mode == SpeechMode.DEFERRED && rank == SpeechTurn.Rank.URGENT || distinctCry
+                || (rank == SpeechTurn.Rank.BEAT || rank == SpeechTurn.Rank.ADDRESSED)
+                        && (asked.owner() || asked.floor() < 2 || asked.outcome() != null || mode == SpeechMode.DEFERRED));
+        long window = rank == SpeechTurn.Rank.URGENT && mode != SpeechMode.DEFERRED ? now + SpeechTurn.CRY_WAIT : deadline;
+        long over = mode == SpeechMode.DEFERRED || asked.floor() >= 2 ? window : Long.MAX_VALUE;
+        long at = waits ? nextSpeech(priority, rank, asked.owner(), asked.number(), over, urgent, event)
+                : admitSpeech(now, priority, urgent, event, mode) ? now : Long.MAX_VALUE;
+        if (at > Math.max(now, waits ? window : 0)) return lost(asked, rank, mode == SpeechMode.DEFERRED ? "expired" : "gap");
         var line = babbles ? null : NativeDialogue.select(choices,
                 DialogueStyle.forRelation(asked.style() == null ? speechStyleOrder() : List.of(asked.style(), "plain"), asked.relation()),
                 recentSpeech, nearbySpeech(now), RandomSource.create(getUUID().getLeastSignificantBits() ^ now ^ event.hashCode()));
@@ -2129,11 +2136,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (at > now) {
             logSpeech("queued", asked, rank, "turn");
             extendHoldForTurn(now, at);
-            keepWaiting(new WaitingLine(asked, rank, at, deadline, at + duration), "superseded");
+            keepWaiting(new WaitingLine(asked, rank, at, window, at + duration), "superseded");
             return false; // the outcome comes with the turn
         }
         if (synchronizedBeat) traceSpeechCut(now);
-        speechTiming.begin(now, duration, priority, rank == SpeechTurn.Rank.ADDRESSED);
+        speechTiming.begin(now, duration, priority, rank == SpeechTurn.Rank.ADDRESSED, event);
         endWaiting("superseded");
         showSpeech(event, babbles ? "dialogue.mcyukkuri.deficient.babble" : line.key(), tier, now);
         if (asked.event().equals("newborn")) BirthStaging.greeting(this);

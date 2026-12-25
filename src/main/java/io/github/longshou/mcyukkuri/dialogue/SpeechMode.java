@@ -5,8 +5,12 @@ public enum SpeechMode {
     NORMAL, DEFERRED, SYNCHRONIZED;
 
     public boolean canSpeak(SpeechTiming timing, long now, int priority, boolean urgent) {
+        return canSpeak(timing, now, priority, urgent, "");
+    }
+
+    public boolean canSpeak(SpeechTiming timing, long now, int priority, boolean urgent, String event) {
         if (this == SYNCHRONIZED && !urgent)
             return now >= timing.end() || timing.ordinaryRunning(now);
-        return timing.canSpeak(now, priority, urgent);
+        return timing.canSpeak(now, priority, urgent, event);
     }
 }

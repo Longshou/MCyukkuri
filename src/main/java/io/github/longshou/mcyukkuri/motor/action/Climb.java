@@ -39,6 +39,7 @@ public final class Climb implements Action {
     private int t, pullStart, pullEnd;
     private long startTick;
     private double rise, top;
+    private boolean gripped, strain;
     private Hop seating;
 
     private Climb(SurfaceHost host, Vec3 edge, Vec3 stand) { this.host = host; this.edge = edge; this.stand = stand; }
@@ -99,13 +100,16 @@ public final class Climb implements Action {
         pullEnd = Math.max(pullStart + 1, clip.ticks("pull_end", 31));
         from = host == null ? body.position() : host.frame().toLocal(body.position());
         top = Math.max(edge.y, stand.y) + CLEAR / (host == null ? 1 : host.frame().unit());
-        body.speakCue("self_rescue_grip");
-        if (host == null && rise > ability.climbRise()) {
+        strain = host == null && rise > ability.climbRise();
+        if (strain) {
+            gripped = false;
             body.life().spendEnergy(STRAIN_COST);
             Performances.play(body, "sad.scramble_strain", Facts.of(""));
             GameplayLog.event(body, "move", "scramble strain rise={} climbRise={} scrambleRise={} energy={}",
                     String.format(Locale.ROOT, "%.2f", rise), String.format(Locale.ROOT, "%.2f", ability.climbRise()),
                     String.format(Locale.ROOT, "%.2f", ability.scrambleRise()), String.format(Locale.ROOT, "%.1f", body.life().energy()));
+        } else {
+            gripped = body.speakCue("self_rescue_grip") || body.waitsToSay("self_rescue_grip");
         }
     }
 
@@ -119,7 +123,7 @@ public final class Climb implements Action {
         Motor.move(body, aim.subtract(body.position()), "climb");
         double behind = body.position().distanceTo(aim);
         if (behind > HOLD) return Outcome.of(Reason.SLIPPED, behind, "lost_edge at=" + GameplayLog.at(body.position()));
-        if (t == pullStart + 1) body.speakCue("self_rescue_climb");
+        if (!gripped && (strain || !body.speaking()) && t == pullStart + 1) body.speakCue("self_rescue_climb");
         if (t < pullEnd) return new Running(pullEnd - t, TravelMode.CONSUMED);
         Motor.velocity(body, Vec3.ZERO, "climb");
         if (host == null) {

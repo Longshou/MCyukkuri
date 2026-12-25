@@ -103,4 +103,43 @@ class SpeechTimingTest {
         assertFalse(timing.idle(179));
         assertTrue(timing.idle(180));
     }
+
+    @Test void aDistinctUrgentCryEntersTheGapWithoutCuttingAnEqualOrHigherCry() {
+        var timing = new SpeechTiming();
+        assertTrue(timing.admit(0, 45, 3, true, "boat_rock_startle"));
+        assertFalse(timing.admit(20, 45, 3, true, "self_rescue_hat_seek"), "an equal cry never cuts a running cry");
+        assertEquals(45, timing.nextStart(20, 3, true, "self_rescue_hat_seek"), "it follows as soon as the running cry ends");
+        assertTrue(timing.admit(45, 45, 3, true, "self_rescue_hat_seek"), "a new urgent event enters the post-line gap at once");
+
+        var afterHigher = new SpeechTiming();
+        assertTrue(afterHigher.admit(0, 69, 4, true, "braid_rescue_offer"));
+        assertFalse(afterHigher.admit(50, 63, 3, true, "braid_rescue_grip"));
+        assertEquals(69, afterHigher.nextStart(50, 3, true, "braid_rescue_grip"));
+        assertTrue(afterHigher.admit(81, 63, 3, true, "braid_rescue_grip"), "a rank-3 rescue cry enters the gap after a finished rank-4 cry");
+
+        var cutByHigher = new SpeechTiming();
+        assertTrue(cutByHigher.admit(0, 67, 3, true, "self_rescue_hat_seek"));
+        assertEquals(30, cutByHigher.nextStart(30, 4, true, "braid_rescue_offer"));
+        assertTrue(cutByHigher.admit(30, 69, 4, true, "braid_rescue_offer"), "a higher urgent priority still breaks in immediately");
+    }
+
+    @Test void repeatingTheSameUrgentCryKeepsTheFullGap() {
+        var timing = new SpeechTiming();
+        assertTrue(timing.admit(0, 46, 3, true, "water_help"));
+        assertFalse(timing.admit(55, 46, 3, true, "water_help"), "periodic repeat of the same cry does not spam inside the gap");
+        assertEquals(46 + 53, timing.nextStart(55, 3, true, "water_help"));
+        assertTrue(timing.admit(46 + 53, 46, 3, true, "water_help"));
+    }
+
+    @Test void startedAtMarksOnlyTheOpeningTickOfALine() {
+        var timing = new SpeechTiming();
+        assertFalse(timing.startedAt(0));
+        timing.begin(10, 45, 3, false, "sole_burned");
+        assertTrue(timing.startedAt(10));
+        assertFalse(timing.startedAt(11));
+        assertFalse(timing.distinct("sole_burned"));
+        assertTrue(timing.distinct("wounded"));
+        timing.interrupt();
+        assertFalse(timing.startedAt(10));
+    }
 }

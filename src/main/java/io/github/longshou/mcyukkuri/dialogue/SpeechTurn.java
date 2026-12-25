@@ -8,6 +8,8 @@ public final class SpeechTurn {
     public static final int TURN_RADIUS = 10;
     public static final int TURN_BREATH = 10;
     public static final int MAX_WAIT = 110;
+    /** Longest tail of a running cry a new urgent cry waits out so it follows at once without going stale after its moment. */
+    public static final int CRY_WAIT = 40;
     /** An ordinary line's length, for a turn that is asked about before the words are chosen. */
     public static final int LINE_TICKS = 60;
 

@@ -682,8 +682,8 @@ public final class ThreatReaction {
                 double d = s.distance(y);
                 if (safeAt(s)) { stage = Stage.HIDE; ticks = 0; return; }
                 if (familyAlarmActive && !familyFleeSpoken && s.predator()
-                        && familyAlarmRole() != AlarmRole.NONE && y.speak("family_alarm_flee")) {
-                    familyFleeSpoken = true;
+                        && familyAlarmRole() != AlarmRole.NONE && !y.waitsToSay("family_alarm_flee")) {
+                    y.speakResolved("family_alarm_flee", spoken -> { if (spoken) familyFleeSpoken = true; });
                 }
                 flight.flee(s);
                 if (flight.cornered(s) || d > 20 || ticks > 400 && d > 16) { stage = Stage.HIDE; ticks = 0; }
