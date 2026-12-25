@@ -1,0 +1,28 @@
+{
+  "id": "ingratiating",
+  "label": "赔笑讨好",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.look_up",
+    "brow": "brow.worry_calm",
+    "blush": "blush.happy",
+    "tear": "tear.none",
+    "mouth": "mouth.forced_smile",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "drafts/face-parts/parts/145f751423d0a3d6dbbc.png",
+    "face_eye_right": "drafts/face-parts/parts/145f751423d0a3d6dbbc.png",
+    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
+    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
+    "face_blush_left": "expressions/parts/4f872d58d23bdb669e29.png",
+    "face_blush_right": "expressions/parts/1890bec72eaae44508bf.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "drafts/face-parts/parts/8b1899c30856ce9ad9c0.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": false,
+  "status": "draft",
+  "origin": "project design"
+}

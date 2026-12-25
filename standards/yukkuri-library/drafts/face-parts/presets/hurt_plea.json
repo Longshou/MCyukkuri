@@ -1,0 +1,28 @@
+{
+  "id": "hurt_plea",
+  "label": "重伤求饶",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.one_shut",
+    "brow": "brow.worry_strong",
+    "blush": "blush.normal",
+    "tear": "tear.pool",
+    "mouth": "mouth.frown_open_small",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/f0a73afebc16f9a314ae.png",
+    "face_eye_right": "drafts/face-parts/parts/145f751423d0a3d6dbbc.png",
+    "face_brow_left": "expressions/parts/5419c05d5a0eaa42aa20.png",
+    "face_brow_right": "expressions/parts/a9426c8b40206e4339d7.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/b4de304488d21cfb7dc4.png",
+    "face_tear_right": "expressions/parts/b62de104d6bc1525861d.png",
+    "face_mouth": "expressions/parts/b50459080fb6a93c1efd.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": false,
+  "status": "draft",
+  "origin": "project design"
+}

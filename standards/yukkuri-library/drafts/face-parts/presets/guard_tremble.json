@@ -1,0 +1,28 @@
+{
+  "id": "guard_tremble",
+  "label": "含泪也不退",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.flare",
+    "brow": "brow.angry_strong",
+    "blush": "blush.normal",
+    "tear": "tear.sheen",
+    "mouth": "mouth.clench",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "drafts/face-parts/parts/5c2386080698e9a685c5.png",
+    "face_eye_right": "drafts/face-parts/parts/c3ca4102baea4ee334f2.png",
+    "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
+    "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/7c62334750401df0155c.png",
+    "face_tear_right": "expressions/parts/39b41e59365e046f5320.png",
+    "face_mouth": "drafts/face-parts/parts/4540a5ec1c15c888879f.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": false,
+  "status": "draft",
+  "origin": "project design"
+}

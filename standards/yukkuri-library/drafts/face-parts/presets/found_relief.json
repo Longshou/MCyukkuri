@@ -1,0 +1,28 @@
+{
+  "id": "found_relief",
+  "label": "眉头还皱着就笑了",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.downcast",
+    "brow": "brow.worry_calm",
+    "blush": "blush.happy",
+    "tear": "tear.none",
+    "mouth": "mouth.parted_smile",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/cb3be6921449b7f86bf4.png",
+    "face_eye_right": "expressions/parts/cb3be6921449b7f86bf4.png",
+    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
+    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
+    "face_blush_left": "expressions/parts/4f872d58d23bdb669e29.png",
+    "face_blush_right": "expressions/parts/1890bec72eaae44508bf.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "expressions/parts/2286576db4e30a204fc5.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": false,
+  "status": "draft",
+  "origin": "project design"
+}
