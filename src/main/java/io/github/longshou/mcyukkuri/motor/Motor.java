@@ -329,10 +329,12 @@ public final class Motor {
         return body.yBodyRotO + (float) Effort.swing(body.yBodyRotO, yaw, BodyAbility.of(body).turnRate(), body.motor().spin);
     }
 
-    /** Turns the whole body within its ability, for an action that plans its own turn; host-derived rider facing is applied separately. */
+    /** Turns the whole body within its ability, for an action that plans its own turn and ends it itself: no swing of it carries the body
+     *  on past the mark. Host-derived rider facing is applied separately. */
     public static void face(YukkuriEntity body, float yaw) {
         if (body == null) return;
         applyFacing(body, turnYaw(body, yaw));
+        body.motor().planned = true;
     }
 
     /** Turns the whole body softly toward {@code yaw}: a free body that looks somewhere. */
@@ -377,7 +379,14 @@ public final class Motor {
                 body.setYBodyRot(swingYaw(body, body.getYHeadRot()));
             }
         }
-        body.motor().spin = Mth.wrapDegrees(body.bodyYaw() - body.yBodyRotO);
+        settleSpin(body);
+    }
+
+    /** The swing this tick's turn leaves in the body. */
+    private static void settleSpin(YukkuriEntity body) {
+        var motor = body.motor();
+        motor.spin = motor.planned ? 0 : Mth.wrapDegrees(body.bodyYaw() - body.yBodyRotO);
+        motor.planned = false;
     }
 
     /** Hold a flying body's yaw on {@code yaw} during this tick's step (backing off, hovering or circling while watching). */
@@ -392,7 +401,7 @@ public final class Motor {
         float heading = flight.holdingFacing() ? flight.heldFacing() : body.getYRot();
         body.setYBodyRot(body.yBodyRotO + (float) Effort.turn(body.yBodyRotO, heading, FlightMoveControl.TURN_RATE));
         body.setYHeadRot(Mth.rotateIfNecessary(body.bodyYaw(), body.getYHeadRot(), (float) body.getMaxHeadYRot()));
-        body.motor().spin = Mth.wrapDegrees(body.bodyYaw() - body.yBodyRotO);
+        settleSpin(body);
         return true;
     }
 

@@ -60,6 +60,12 @@ class EffortTest {
     }
 
 
+    /** Why a turn an action planned leaves no swing (Motor.face): one it left would carry the body past the mark it was turned to. */
+    @Test void onlyLeftoverSwingCarriesABodyOffItsHeading() {
+        assertEquals(0, Effort.swing(180, 180, 12, 0), 1e-9);
+        assertTrue(Effort.swing(180, 180, 12, 9) > 3, "past the mark by more than counts as facing it");
+    }
+
     @Test void aTurnUnderWayGoesOnRoundWhenTheTargetSlipsPastBehind() {
         double yaw = 0, spin = 0;
         for (int tick = 0; tick < 40; tick++) {
