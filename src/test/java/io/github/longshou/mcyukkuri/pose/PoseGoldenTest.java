@@ -57,7 +57,7 @@ class PoseGoldenTest {
             var layers=row.getAsJsonArray("layers");var unroot=layers==null?null:new Matrix4f(frame.world[frame.root]).invert();
             for(int i=0;i<points.length/3;i++){
                 frame.skin(i,p);
-                if(unroot!=null)Belly.of(id).swell(p,new Vector3f(frame.vertices[i*8],frame.vertices[i*8+1],frame.vertices[i*8+2]),frame.world[frame.root],unroot,.7f,.4f,Belly.Layer.values()[layers.get(i).getAsInt()]);
+                if(unroot!=null)Belly.of(id).swell(p,new Vector3f(frame.vertices[i*8],frame.vertices[i*8+1],frame.vertices[i*8+2]),frame.world[frame.root],unroot,.7f,.4f,Belly.Layer.values()[layers.get(i).getAsInt()],null);
                 points[i*3]=p.x;points[i*3+1]=p.y;points[i*3+2]=p.z;
             }
             near(row.getAsJsonArray("vertices"),points,name+" vertices");frames[0]++;

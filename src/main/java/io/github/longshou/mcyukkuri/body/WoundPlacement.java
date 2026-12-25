@@ -76,7 +76,7 @@ public final class WoundPlacement {
         var unroot=mesh.unroot(world,pregnancy);
         for(int i=0;i<mesh.skinCount;i+=3){
             var a=mesh.posed(i,world,wounds);var b=mesh.posed(i+1,world,wounds);var c=mesh.posed(i+2,world,wounds);
-            mesh.swell(a,mesh.rest(i),world,unroot,pregnancy,0);mesh.swell(b,mesh.rest(i+1),world,unroot,pregnancy,0);mesh.swell(c,mesh.rest(i+2),world,unroot,pregnancy,0);
+            mesh.swell(a,mesh.rest(i),world,unroot,pregnancy,0,null);mesh.swell(b,mesh.rest(i+1),world,unroot,pregnancy,0,null);mesh.swell(c,mesh.rest(i+2),world,unroot,pregnancy,0,null);
             var center=a.add(b).add(c).div(3);
             transform.transformPosition(center);
             if(center.y<height){height=center.y;lowest=i;}

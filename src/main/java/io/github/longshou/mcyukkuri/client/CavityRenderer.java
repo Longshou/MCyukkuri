@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.body.BodyCavity;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.body.WoundSurface;
+import io.github.longshou.mcyukkuri.pose.TrunkBow;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -169,16 +170,16 @@ final class CavityRenderer {
     private static Vector3f blend(Vector3f a,Vector3f b,Vector3f c,float[] weights,int start,Vector3f out) {
         return out.set(a).mul(weights[start]).fma(weights[start+1],b).fma(weights[start+2],c);
     }
-    void render(Matrix4f[] world,Vector3f[] skin,float pregnancy,PoseStack stack,MultiBufferSource buffers,int light,int overlay) {
+    void render(Matrix4f[] world,Vector3f[] skin,float pregnancy,TrunkBow bow,PoseStack stack,MultiBufferSource buffers,int light,int overlay) {
         var unroot=mesh.unroot(world,pregnancy);
         for(int i=0;i<vertices.size();i++) {
             var vertex=vertices.get(i);var p=posed[i].zero();var weights=vertex.weights;
             if(vertex.rim==null){
                 for(int k=0;k<weights.length;k+=2){world[(int)weights[k]].transformPosition(vertex.rest,temp);p.fma(weights[k+1],temp);}
-                mesh.swell(p,vertex.rest,world,unroot,pregnancy,0);
+                mesh.swell(p,vertex.rest,world,unroot,pregnancy,0,bow);
             }else{
                 var hit=vertex.rim;p.set(skin[hit.triangle()]).mul(1-hit.u()-hit.v()).fma(hit.u(),skin[hit.triangle()+1]).fma(hit.v(),skin[hit.triangle()+2]);
-                BodyCavity.poseWall(vertex.rest,vertex.restRim,weights,vertex.deep,p,world,mesh,unroot,pregnancy,p,edge,temp);
+                BodyCavity.poseWall(vertex.rest,vertex.restRim,weights,vertex.deep,p,world,mesh,unroot,pregnancy,bow,p,edge,temp);
             }
             normals[i].zero();
         }

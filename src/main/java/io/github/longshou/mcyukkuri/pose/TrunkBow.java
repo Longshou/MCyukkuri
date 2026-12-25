@@ -9,7 +9,7 @@ import org.joml.Vector3f;
  * it settles, lower and wider; it bends in one even curve over its foot; and what is still missing it rocks forward over the front edge
  * of the foot like any other body going down to its food, keeping its shape, the back of the foot off the ground. Face, hair, hat and
  * held things go along, because the bone matrices themselves are carried. A round body has its mouth below its middle, so it has no
- * trunk to bow.
+ * trunk to bow; with a belly it bows over that, and the root bone goes with the head while the skin below the chin stays behind.
  */
 public final class TrunkBow {
     /** What the mouth goes to: another's, whose face she keeps in sight; the ground or a dish; or one at her side, to whom she only settles down. */
@@ -38,7 +38,15 @@ public final class TrunkBow {
     /** The front edge of the foot lies this share of the way to the front of the body: above it the front swells out. */
     private static final float EDGE = .78f;
 
-    private final float height, front, trunk;
+    /** The front edge of the foot, and how low the mouth comes at the most. */
+    private final float height, front, trunk, edge, low;
+    private final boolean belly;
+    /** How many times as long as at rest a belly has made the trunk of a tall body: it bends as sharply as ever, so it leans so much further. */
+    private final float longer;
+    /** The share of the trunk the body settles at the most: a round body gives way as much as it has a belly. */
+    private final float gives;
+    /** What the bow last applied does to the head of a body with a belly, and back. */
+    private final Matrix4f head = new Matrix4f(), back = new Matrix4f();
     private final Matrix4f inverse = new Matrix4f(), frame = new Matrix4f(), bow = new Matrix4f();
     private final Vector3f at = new Vector3f(), axis = new Vector3f();
     /** The bow last laid: its settling, bend and rocking, the widening of the foot and how far the crown turns back. */
@@ -47,27 +55,43 @@ public final class TrunkBow {
     private Matrix4f[] upright;
     private boolean bowed;
 
-    private TrunkBow(BodyShape shape, float mouthY) {
-        height = (float) shape.height();
-        front = (float) shape.front();
+    private TrunkBow(float height, float front, float edge, float mouthY, boolean belly, float low, float longer, float soft) {
+        this.height = height;
+        this.front = front;
+        this.edge = edge;
+        this.belly = belly;
+        this.low = low;
+        this.longer = longer;
         trunk = mouthY - CHIN;
+        gives = SINK * height * soft / trunk;
         settle(Held.at(Toward.PARTNER, 0));
     }
     /** The bow of this shape, or null when its mouth lies at or below its middle. */
     public static TrunkBow of(BodyShape shape, float mouthY) {
-        return mouthY <= shape.height() / 2 ? null : new TrunkBow(shape, mouthY);
+        if (mouthY <= shape.height() / 2) return null;
+        float front = (float) shape.front();
+        return new TrunkBow((float) shape.height(), front, front * EDGE, mouthY, false, Float.NEGATIVE_INFINITY, 1, 1);
+    }
+    /** The bow of this shape over so much of a belly, which has lifted its {@code mouth} (at rest): it comes down as low as it does without the belly. */
+    public static TrunkBow of(BodyShape shape, Belly belly, float amount, Vector3f mouth) {
+        var lifted = new Vector3f(mouth);
+        belly.swell(lifted, amount, 0, Belly.Layer.FACE);
+        var plain = of(shape, mouth.y);
+        boolean round = plain == null;
+        return new TrunkBow(belly.height(amount), belly.front(amount), belly.foot(amount), lifted.y, true,
+                round ? mouth.y : plain.place(1, Toward.GROUND, mouth).y, round ? 1 : (lifted.y - CHIN) / (mouth.y - CHIN), round ? amount : 1);
     }
 
     private static float sin(float a) { return (float) Math.sin(a); }
     private static float cos(float a) { return (float) Math.cos(a); }
 
     private void settle(Held held) {
-        sunk = SINK * height / trunk * held.low;
+        sunk = gives * held.low;
         wide = 1 / (float) Math.sqrt(1 - sunk);
         float left = 1 - Math.min(1, held.lean / BENT), over = Math.max(0, held.lean - ROCKS) / (1 - ROCKS);
-        bend = BEND * (1 - left * left);
-        rock = ROCK * over * over;
-        crownBack = held.toward == Toward.GROUND ? 0 : BACK;
+        bend = BEND * longer * (1 - left * left);
+        rock = ROCK * longer * over * over;
+        crownBack = belly || held.toward == Toward.GROUND ? 0 : BACK;
     }
     /** How far the body is bent forward at {@code y} (its height at rest). */
     private float turn(float y) {
@@ -84,17 +108,17 @@ public final class TrunkBow {
     }
     /** What the bow last laid does to the slice of the body at {@code y} (its height at rest), in root space. */
     private Matrix4f slice(float y) {
-        float edge = front * EDGE * wide;
+        float over = edge * wide;
         middle(y, at);
-        bow.translation(0, 0, -edge).rotateX(-rock).translate(0, at.y, edge - at.x).rotateX(-turn(y));
+        bow.translation(0, 0, -over).rotateX(-rock).translate(0, at.y, over - at.x).rotateX(-turn(y));
         if (y < trunk) {
             float widened = 1 + (wide - 1) * Clips.smooth(2 * (1 - Math.max(0, y) / trunk));
             bow.scale(widened, 1 - sunk, widened);
         }
         return bow.translate(0, -y, 0);
     }
-    /** The turn of the head at {@code y} (its height at rest) in the bow last laid, before {@code root}. */
-    public Matrix4f face(Matrix4f root, float y) { return new Matrix4f(root).mul(slice(y)); }
+    /** The turn of the head at {@code y} (its height at rest) in the bow last laid, before {@code root}, which over a belly has turned already. */
+    public Matrix4f face(Matrix4f root, float y) { return belly ? new Matrix4f(root) : new Matrix4f(root).mul(slice(y)); }
     /** Where a place on the face (root space at rest) has gone {@code way} down. */
     public Vector3f place(float way, Toward toward, Vector3f rest) {
         settle(Held.at(toward, way));
@@ -102,6 +126,7 @@ public final class TrunkBow {
     }
     /** How far down this resting mouth (root space) has to go to be at height {@code y}: 0 when it is there or lower, 1 at the most. */
     public float reach(Vector3f mouth, float y, Toward toward) {
+        y = Math.max(y, low);
         if (!(mouth.y > y)) return 0;
         if (place(1, toward, mouth).y >= y) return 1;
         float less = 0, more = 1;
@@ -137,6 +162,13 @@ public final class TrunkBow {
         settle(held);
         bowed = !held.upright();
         if (!bowed) return;
+        if (belly) {
+            head.set(slice(trunk)).invert(back);
+            inverse.set(world[root]).invert();
+            frame.set(world[root]).mul(head).mul(inverse);
+            for (int i = 0; i < bones.length; i++) if (i == root || Rig.descends(bones, i, root)) world[i].mulLocal(frame);
+            return;
+        }
         if (upright == null) upright = Rig.matrices(world.length);
         for (int i = 0; i < world.length; i++) upright[i].set(world[i]);
         world[root].transformDirection(axis.set(1, 0, 0)).normalize();
@@ -149,6 +181,12 @@ public final class TrunkBow {
     }
     /** The bones as they stood before the bow last applied, or null when the body is upright: its skin is lit as it was there, and {@link #light turned}. */
     public Matrix4f[] upright() { return bowed ? upright : null; }
+    /** Leave a point of the belly's skin (root space, on the belly) over the foot, though the root bone has gone with the head; false when nothing has moved. */
+    boolean stay(Vector3f point) {
+        if (!belly || !bowed) return false;
+        if (point.y < trunk) back.transformPosition(slice(point.y).transformPosition(point));
+        return true;
+    }
     /** Turn the light (a normal) of the upright body's skin at {@code y} (its height at rest) with the bow last applied. */
     public void light(Vector3f normal, float y) { normal.rotateAxis(-turn(y) - rock, axis.x, axis.y, axis.z); }
 

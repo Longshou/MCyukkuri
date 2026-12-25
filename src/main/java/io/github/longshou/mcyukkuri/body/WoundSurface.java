@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.pose.Clips;
 import io.github.longshou.mcyukkuri.pose.Compose;
 import io.github.longshou.mcyukkuri.pose.LipGrip;
 import io.github.longshou.mcyukkuri.pose.Belly;
+import io.github.longshou.mcyukkuri.pose.TrunkBow;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import io.github.longshou.mcyukkuri.motor.geom.GeometryJson;
 import org.joml.Vector3f;
@@ -337,7 +338,7 @@ public final class WoundSurface {
         if(world==null)return restRay(tree,origin,direction,null);
         var unroot=unroot(world,pregnancy);
         for(int i=0;i<skinCount;i+=3){var a=world==null?rest(i):posed(i,world,wounds);var b=world==null?rest(i+1):posed(i+1,world,wounds);var c=world==null?rest(i+2):posed(i+2,world,wounds);
-            if(unroot!=null){swell(a,rest(i),world,unroot,pregnancy,0);swell(b,rest(i+1),world,unroot,pregnancy,0);swell(c,rest(i+2),world,unroot,pregnancy,0);}
+            if(unroot!=null){swell(a,rest(i),world,unroot,pregnancy,0,null);swell(b,rest(i+1),world,unroot,pregnancy,0,null);swell(c,rest(i+2),world,unroot,pregnancy,0,null);}
             Vector3f e=b.sub(a),f=c.sub(a),h=new Vector3f(direction).cross(f);float det=e.dot(h);if(det<1e-7)continue;
             var s=new Vector3f(origin).sub(a);float u=s.dot(h)/det;if(u<-.0001||u>1.0001)continue;var q=s.cross(e);float v=direction.dot(q)/det;if(v<-.0001||u+v>1.0001)continue;
             float t=f.dot(q)/det;if(t>=0&&(best==null||t<best.distance))best=new Hit(i,u,v,t);
@@ -346,8 +347,8 @@ public final class WoundSurface {
     /** The posed root's inverse for {@link #swell}, or null without a visible belly. */
     public Matrix4f unroot(Matrix4f[] world,float pregnancy){return pregnancy>.001f?new Matrix4f(world[root]).invert():null;}
     /** A posed skin point on the pregnant body, {@code rest} its place on the unposed one ({@link Belly#swell}). */
-    public void swell(Vector3f posed,Vector3f rest,Matrix4f[] world,Matrix4f unroot,float pregnancy,float contraction){
-        if(unroot!=null)Belly.of(assetId).swell(posed,rest,world[root],unroot,pregnancy,contraction,Belly.Layer.SKIN);
+    public void swell(Vector3f posed,Vector3f rest,Matrix4f[] world,Matrix4f unroot,float pregnancy,float contraction,TrunkBow bow){
+        if(unroot!=null)Belly.of(assetId).swell(posed,rest,world[root],unroot,pregnancy,contraction,Belly.Layer.SKIN,bow);
     }
     private float[][] poseValues(Clips.Frame frame,String hatMotion,float hatPhase){
         float[][] values=new float[bones.size()][9];

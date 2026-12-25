@@ -359,9 +359,9 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 model.dishTarget(new Matrix4f(pose.last().pose()).invert().transformPosition(offset).mul(16),
                         1 / (entity.getScale() * entity.growthScale() * BodySigns.sagWidth(health,open)));
             }
-            if(model.tall()&&!preview&&!operated&&!carried)configureBow(entity,behavior,partialTick,model);
-            var delivery=LiveBirthRenderer.prepare(entity,model,partialTick);
-            model.setPregnancy(LiveBirthGeometry.drawnBelly(entity),LiveBirthRenderer.contraction(entity,partialTick));model.setDelivery(delivery);
+            var delivery=LiveBirthRenderer.prepare(entity,model,partialTick);float belly=LiveBirthGeometry.drawnBelly(entity);
+            model.setPregnancy(belly,LiveBirthRenderer.contraction(entity,partialTick));model.setDelivery(delivery);
+            if((model.tall()||belly>0)&&!preview&&!operated&&!carried)configureBow(entity,behavior,partialTick,model);
             // A braid-held child is cradled; a carrier whose braid reaches plays the braid clip on its Grab's clock.
             boolean cradled=carried&&ParentCarry.hold(parent,entity)==Hold.BRAID;
             // Held through its carrier's hop it tucks in; one on her head sits on it as it does at rest.
@@ -567,7 +567,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
         model.setCareContact(target.x,target.y,target.z,blend,rim);
     }
 
-    /** What a tall body's mouth comes down to now: a partner it feeds, licks, rubs or is fed by, or whatever it eats, drinks or takes; upright without one. */
+    /** What the mouth of a tall body, or one with a belly, comes down to now: whatever it eats, drinks or takes, and for a tall one a partner it feeds, licks, rubs or is fed by; upright without one. */
     private static void configureBow(YukkuriView body,String behavior,float partialTick,YukkuriModel model) {
         // Two cheek to cheek are laid against each other by their clips alone; settling, she would widen into the other's skin.
         if(body.cheekToCheek())return;
@@ -577,7 +577,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
         YukkuriView other=cares?body.yukkuriView(body.carePartnerId())
                 :behavior.equals(Behaviors.NUZZLE)||body.pairedContact()?body.yukkuriView(body.nuzzlePartnerId()):PoseNeighbors.caregiver(body);
         // Whoever is tended at the rear keeps standing as it is.
-        if(other!=null&&!cares&&ToiletPresentation.rearCare(other.getBehaviorId()))return;
+        if(other!=null&&(!model.tall()||!cares&&ToiletPresentation.rearCare(other.getBehaviorId())))return;
         if(other!=null) {
             var theirs=other.getPosition(partialTick);
             float reach=cares&&ToiletPresentation.rearCare(behavior)?.04f:LivingPresentation.variants.get(other.assetId()).y()*other.getScale()*other.growthScale();

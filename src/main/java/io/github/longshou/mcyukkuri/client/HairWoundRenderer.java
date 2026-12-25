@@ -780,7 +780,7 @@ final class HairWoundRenderer {
         }
         void render(Matrix4f[] world,float pregnancy,PoseStack stack,MultiBufferSource buffers,int light,int overlay){
             this.world=world;pregnancyAmount=pregnancy;unroot=mesh.unroot(world,pregnancy);
-            if(cavity!=null)cavity.render(world,null,pregnancy,stack,model.evidenceBuffers("body",buffers),light,overlay);
+            if(cavity!=null)cavity.render(world,null,pregnancy,model.bowing(),stack,model.evidenceBuffers("body",buffers),light,overlay);
             for(var entry:layers.entrySet()){
                 var buffer=buffers.getBuffer(RenderType.entityTranslucent(entry.getKey()));
                 // The face of a pregnant body rises further than its skin; the marks are drawn on the skin under it.
@@ -811,7 +811,7 @@ final class HairWoundRenderer {
             }
             if(corner.deep>0&&world!=null){
                 world[tissue].transformPosition(point,tissuePoint);
-                mesh.swell(tissuePoint,point,world,unroot,pregnancyAmount,0);
+                mesh.swell(tissuePoint,point,world,unroot,pregnancyAmount,0,model.bowing());
                 out.lerp(tissuePoint,corner.deep);
             }
         }

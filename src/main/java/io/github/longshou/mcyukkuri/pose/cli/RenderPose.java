@@ -46,6 +46,7 @@ final class RenderPose implements Overlays.Contact {
     private float bowReach,bowAhead;
     private final TrunkBow.Ease bowEase=new TrunkBow.Ease();
     private Vector3f bowMouth;
+    private TrunkBow bowing;
     private SkinLight skinLight;
     /** The request's pregnant body ("belly": amount and contraction), drawn as the game draws it. */
     private float belly,contraction;
@@ -189,7 +190,7 @@ final class RenderPose implements Overlays.Contact {
     private void updateFeatures(){Compose.features(bones,world,featureTransforms,featureInverse);}
     /** The skinned vertex on the pregnant body. */
     private Vector3f grown(int i){var p=skin(i);swell(i,p);return p;}
-    private void swell(int i,Vector3f p){shape.swell(p,new Vector3f(rest[i*8],rest[i*8+1],rest[i*8+2]),world[root],rootInverse,hatGroup[i]?belly*hatShare:belly,contraction,layers[i]);}
+    private void swell(int i,Vector3f p){shape.swell(p,new Vector3f(rest[i*8],rest[i*8+1],rest[i*8+2]),world[root],rootInverse,hatGroup[i]?belly*hatShare:belly,contraction,layers[i],bowing);}
     private void readBelly(JsonObject request){
         var spec=request.has("belly")&&!request.get("belly").isJsonNull()?request.getAsJsonObject("belly"):null;
         belly=spec==null?0:spec.get("amount").getAsFloat();contraction=spec==null?0:spec.get("contraction").getAsFloat();
@@ -283,7 +284,7 @@ final class RenderPose implements Overlays.Contact {
         rootInverse.set(world[root]).invert();
         hatShare=PregnancyAttachments.hatShare(hatBone>=0?pose[hatBone]:null);
         if(bellySkin==null)bellySkin=new BellySkin(rest,ranges(part->OfflineModel.group(part.get("name").getAsString()).equals("body")),shape);
-        bellySkin.pose(belly,(i,p)->p.set(skin(i)),(point,at,first)->shape.swell(point,at,world[root],rootInverse,belly,contraction,Belly.Layer.SKIN),
+        bellySkin.pose(belly,(i,p)->p.set(skin(i)),(point,at,first)->shape.swell(point,at,world[root],rootInverse,belly,contraction,Belly.Layer.SKIN,bowing),
                 (i,p)->p.set(skinLight.normal(i)));
         bellySurface.begin(world[root]);
         bellySkin.draw(first->false,(points,normals,uv)->bellySurface.add(points[0],points[1],points[2],normals[0],normals[1],normals[2]));
@@ -357,11 +358,13 @@ final class RenderPose implements Overlays.Contact {
             Overlays.care(this,pose,world,root,!action.equals("first_toilet_assist"),care.has("rim")&&care.get("rim").getAsBoolean(),
                     target[0],target[1],target[2],care.get("blend").getAsFloat());updateFeatures();
         }
-        TrunkBow trunkLight=null;
+        TrunkBow trunkLight=null;bowing=null;
         if(request.has("bow")){
-            // A tall body's bow: to the height "y" or by a round body's "nod" (degrees); there at once, or as the game eases it to the tick "now".
+            // The bow of a tall body, or over a belly: to the height "y" or by a round body's "nod" (degrees); there at once, or as the game eases it to the tick "now".
             var bow=request.getAsJsonObject("bow");var mouth=new Vector3f(Rig.floats(bow.getAsJsonArray("anchor")));
-            var trunk=trunkLight=TrunkBow.of(BodyShape.of(data.get("id").getAsString()),mouth.y);
+            var body=BodyShape.of(data.get("id").getAsString());
+            var trunk=trunkLight=bowing=belly>0?TrunkBow.of(body,shape,belly,mouth):TrunkBow.of(body,mouth.y);
+            if(belly>0)shape.swell(mouth,belly,0,Belly.Layer.FACE);
             if(trunk!=null){
                 var toward=TrunkBow.Toward.valueOf(bow.get("toward").getAsString());
                 bowReach=bow.has("nod")?trunk.nod(mouth,bow.get("nod").getAsFloat()):Overlays.bowReach(this,trunk,pose,world,root,mouth,bow.get("y").getAsFloat(),toward);

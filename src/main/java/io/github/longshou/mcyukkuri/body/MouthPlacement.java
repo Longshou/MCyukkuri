@@ -39,25 +39,23 @@ public final class MouthPlacement {
         return entity.position().add(new Vec3(WoundPlacement.transform(entity).transformPosition(point)));
     }
     private static void swell(YukkuriEntity entity,Vector3f mouth){Belly.of(entity.assetId()).swell(mouth,entity.livePregnancyProgress(),0,Belly.Layer.FACE);}
-    /** How this body model brings its mouth down, or null for one whose mouth is low already. Every caller lays its own bow. */
-    public static TrunkBow bow(String model){
-        var mouth=ANCHORS.get(model);return mouth==null?null:TrunkBow.of(BodyShape.of(model),mouth.y);
+    /** How this body model with so much of a belly brings its mouth down, or null for one whose mouth is low already. Every caller lays its own bow. */
+    public static TrunkBow bow(String model,float belly){
+        var mouth=ANCHORS.get(model);if(mouth==null)return null;
+        var shape=BodyShape.of(model);return belly>.001f?TrunkBow.of(shape,Belly.of(model),belly,mouth):TrunkBow.of(shape,mouth.y);
     }
-    /** Where this mouth comes to when it goes for something on the ground or in a dish at the world height {@code y}: a tall body bows over
-     *  it, a round one with a belly brings its lifted face down over that, as low as its mouth lies at rest. */
+    /** Where this mouth comes to when it goes for something on the ground or in a dish at the world height {@code y}: a tall body, or one with
+     *  a belly, bows over it. */
     public static Vec3 position(YukkuriEntity entity,double y){
-        var bow=bow(entity.assetId());var mouth=anchor(entity);
-        if(bow==null){
-            float rest=mouth.y;swell(entity,mouth);
-            mouth.y=Math.clamp(modelHeight(entity,y),Math.min(rest,mouth.y),mouth.y);
-            return entity.position().add(new Vec3(WoundPlacement.transform(entity).transformPosition(mouth)));
-        }
+        var bow=bow(entity.assetId(),entity.livePregnancyProgress());if(bow==null)return position(entity);
+        var mouth=anchor(entity);swell(entity,mouth);
         var lowered=bow.place(bow.reach(mouth,modelHeight(entity,y),TrunkBow.Toward.GROUND),TrunkBow.Toward.GROUND,mouth);
         return entity.position().add(new Vec3(WoundPlacement.transform(entity).transformPosition(lowered)));
     }
     /** How long this body takes to bring its mouth down to its food at the world height {@code y}: a round one has it there as it arrives. */
     public static int bowTicks(YukkuriEntity entity,double y){
-        var bow=bow(entity.assetId());return bow==null?0:bow.ticks(anchor(entity),modelHeight(entity,y),TrunkBow.Toward.GROUND);
+        var bow=bow(entity.assetId(),entity.livePregnancyProgress());if(bow==null)return 0;
+        var mouth=anchor(entity);swell(entity,mouth);return bow.ticks(mouth,modelHeight(entity,y),TrunkBow.Toward.GROUND);
     }
     private static float modelHeight(YukkuriEntity entity,double y){
         return new Matrix4f(WoundPlacement.transform(entity)).invert().transformPosition(new Vector3f(0,(float)(y-entity.getY()),0)).y;

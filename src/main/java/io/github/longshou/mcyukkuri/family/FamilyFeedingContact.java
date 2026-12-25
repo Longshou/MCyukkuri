@@ -43,7 +43,7 @@ public final class FamilyFeedingContact {
 
     /** How far this body brings its mouth down toward a partner by bowing (blocks): not at all when it is round. */
     private static double stoop(YukkuriView body) {
-        var bow = MouthPlacement.bow(body.assetId());
+        var bow = MouthPlacement.bow(body.assetId(), 0);
         if (bow == null) return 0;
         var mouth = MouthPlacement.anchor(body);
         return (mouth.y - bow.place(1, TrunkBow.Toward.PARTNER, mouth).y) * body.growthScale() * body.getScale() / 16;
@@ -59,7 +59,7 @@ public final class FamilyFeedingContact {
     private static double overhang(YukkuriView one, YukkuriView other) {
         boolean first = mouthHeight(one) > mouthHeight(other);
         YukkuriView bower = first ? one : other, met = first ? other : one;
-        var bow = MouthPlacement.bow(bower.assetId());
+        var bow = MouthPlacement.bow(bower.assetId(), 0);
         if (bow == null) return 0;
         double own = bower.growthScale() * bower.getScale() / 16, theirs = met.growthScale() * met.getScale() / 16;
         var shape = BodyShape.of(met.assetId());

@@ -364,10 +364,13 @@ public final class YukkuriModel {
     private final DishFit dishFit = new DishFit();
     /** How this body brings its mouth down, null when it is round enough to have it low; how low it is wanted in this draw, for what, and the ticks that takes. */
     private final TrunkBow trunk;
+    /** The bow of the body now drawn: over its belly, or that of a tall one. A body in labour keeps upright. */
+    private TrunkBow bowing;
     private float bowTo=Float.NaN;
     private int bowTicks;
     private TrunkBow.Toward bowToward=TrunkBow.Toward.GROUND;
     boolean tall(){return trunk!=null;}
+    TrunkBow bowing(){return bowing;}
     /** The height (model units) a tall body's mouth is wanted at in the next draw. */
     void setBow(TrunkBow.Toward toward,float y){bowToward=toward;bowTo=y;}
     private Vector3f dishTarget;
@@ -542,7 +545,7 @@ public final class YukkuriModel {
     private static final float BELLY_PAINT=.3f;
     private static final ResourceLocation BELLY_TEXTURE=MCYukkuri.id("textures/entity/belly.png");
     private void updateSkinLight(SkinLight light){
-        if(trunk!=null&&trunk.upright()!=null)light.update((index,point)->skinBase(index,point,trunk.upright()),trunk);
+        if(bowing!=null&&bowing.upright()!=null)light.update((index,point)->skinBase(index,point,bowing.upright()),bowing);
         else light.update(this::skin,null);
     }
     private static boolean bodySurface(String name){return LeashRing.bodySurface(name);}
@@ -644,7 +647,7 @@ public final class YukkuriModel {
      *  outside the skinned mesh (held food, stem, delivery) follow it so whole-body motion does not detach them. */
     public Matrix4f rootPose() { return new Matrix4f(world[rootBone()]); }
     /** The same for what sits on the face, which a tall body carries along as it bows. */
-    Matrix4f facePose() { return trunk==null?rootPose():trunk.face(world[rootBone()],LivingPresentation.variants.get(id).y()*16); }
+    Matrix4f facePose() { return bowing==null?rootPose():bowing.face(world[rootBone()],LivingPresentation.variants.get(id).y()*16); }
     /** Captured from the rendered lip surface before its expression patch is restored. */
     public Matrix4f mouthAttachmentPose() { return new Matrix4f(mouthAttachment); }
     /** Size of her lips against a standard adult's (LipGrip.fit). */
@@ -1023,7 +1026,7 @@ public final class YukkuriModel {
         sourceHash=hash;
         if(data.has("patch_source"))data.getAsJsonObject("patch_source").entrySet().forEach(e->patchSources.put(e.getKey(),e.getValue().getAsString()));
         id = data.get("id").getAsString();
-        trunk = MouthPlacement.bow(id);
+        trunk = MouthPlacement.bow(id,0);
         if (data.get("format").getAsInt() != 1 || data.get("units_per_block").getAsInt() != 16)
             throw new IllegalArgumentException("Unsupported Yukkuri model format");
         vertices = floats(data.getAsJsonArray("vertices"));
@@ -1400,6 +1403,7 @@ public final class YukkuriModel {
             Overlays.boarding(pose[rootBone()],boardingPitch,boardingRoll,boardingSquash,boardingYaw);
         }
         composeWorld();
+        bowing=pregnancyBelly<=.001f?trunk:delivery==null?MouthPlacement.bow(id,pregnancyBelly):null;
         if(careContact&&trunk==null){
             Overlays.care(contact,pose,world,rootBone(),!ToiletPresentation.rearCare(behavior),careAtRim,
                     careTargetMouthX,careTargetMouthY,careTargetMouthZ,careBlend);
@@ -1407,7 +1411,7 @@ public final class YukkuriModel {
         if(carryLean>0&&!careContact&&!Float.isFinite(boardingPitch)){
             Overlays.carryLean(contact,pose,world,rootBone(),carryLean);
         }
-        if(trunk!=null)bow(selected,bridge==null?null:bridge.bow,entity==null?0:entity.level().getGameTime()+(double)partial);
+        if(bowing!=null)bow(selected,bridge==null?null:bridge.bow,entity==null?0:entity.level().getGameTime()+(double)partial);
         if(!tailCurlChecked){tailCurlChecked=true;tailCurl=CarryTailCurl.of(this);}
         if(tailCurl!=null){if(carryCurlLeft>0||carryCurlRight>0)tailCurl.pose(world,carryCurlLeft,carryCurlRight);else tailCurl.clear();}
         hairDrawn=null;
@@ -1480,7 +1484,7 @@ public final class YukkuriModel {
                     puffAmount = bridge.puff;
                     holdBelly();
                     composeWorld();
-                    if(trunk!=null)bow(selected,bridge.bow,entity.level().getGameTime()+(double)partial);
+                    if(bowing!=null)bow(selected,bridge.bow,entity.level().getGameTime()+(double)partial);
                     if(pregnancyBelly>.001f){rideBelly();rideBraid(braidUse.contains(selected));}
                     if (hairDrawn != null) hairSim.apply(hairDrawn, world);
                     pushHat(stack);
@@ -1592,7 +1596,7 @@ public final class YukkuriModel {
         if(pregnancyBelly>.001f){
             var belly=Belly.of(id);
             bellySkin().pose(pregnancyBelly,this::skinBase,(point,rest,first)->{
-                belly.swell(point,rest,world[rootBone()],rootInverse,pregnancyBelly,pregnancyContraction,Belly.Layer.SKIN);
+                belly.swell(point,rest,world[rootBone()],rootInverse,pregnancyBelly,pregnancyContraction,Belly.Layer.SKIN,bowing);
                 clearOver(first,point);
             },this::woundVertexNormal);
             bellySkin().draw(this::patched,(points,normals,uv)->pregnantSurface.add(points[0],points[1],points[2],normals[0],normals[1],normals[2]));
@@ -1748,15 +1752,16 @@ public final class YukkuriModel {
         hairDrawn=track.state;
     }
 
-    /** A tall body's mouth comes down to what it is wanted at, and a meal's bites nod it no further than they do a round one's. */
+    /** The mouth of a tall body, or one lifted by a belly, comes down to what it is wanted at, and a meal's bites nod it no further than they do a round one's. */
     private void bow(String clip,TrunkBow.Ease ease,double now){
         var anchor=LivingPresentation.variants.get(id);var mouth=new Vector3f(anchor.x(),anchor.y(),anchor.z()).mul(16);
+        Belly.of(id).swell(mouth,pregnancyBelly,0,Belly.Layer.FACE);
         float[] value=pose[rootBone()];
-        float deep=Float.isFinite(bowTo)?Overlays.bowReach(contact,trunk,pose,world,rootBone(),mouth,bowTo,bowToward)
-                :clip.equals("eat")?trunk.nod(mouth,-value[3]):0;
-        bowTicks=dishTarget==null?0:trunk.ticks(mouth,bowTo,bowToward);
+        float deep=Float.isFinite(bowTo)?Overlays.bowReach(contact,bowing,pose,world,rootBone(),mouth,bowTo,bowToward)
+                :clip.equals("eat")?bowing.nod(mouth,-value[3]):0;
+        bowTicks=dishTarget==null?0:bowing.ticks(mouth,bowTo,bowToward);
         var wanted=TrunkBow.Held.at(bowToward,deep);
-        Overlays.bow(contact,trunk,bones,pose,world,rootBone(),ease==null?wanted:ease.next(wanted,now));
+        Overlays.bow(contact,bowing,bones,pose,world,rootBone(),ease==null?wanted:ease.next(wanted,now));
     }
 
     private void composeWorld(){
@@ -1780,7 +1785,7 @@ public final class YukkuriModel {
         var mouth=LivingPresentation.variants.get(id);if(mouth==null)return new Vector3f();
         var point=new Vector3f(mouth.x()*16,mouth.y()*16,mouth.z()*16);
         Belly.of(id).swell(point,pregnancyBelly,0,Belly.Layer.FACE);
-        (trunk==null?world[rootBone()]:trunk.face(world[rootBone()],point.y)).transformPosition(point);return point;
+        (bowing==null?world[rootBone()]:bowing.face(world[rootBone()],point.y)).transformPosition(point);return point;
     }
 
     /** Squared distance from the camera to the entity origin: the render pose is camera-relative. */
@@ -2250,7 +2255,7 @@ public final class YukkuriModel {
         if(pregnancyBelly<=.001f)return;
         byte group=rigidGroups()[index];
         Belly.of(id).swell(target,rest,world[rootBone()],rootInverse,group==1?pregnancyBelly*hatShare:pregnancyBelly,pregnancyContraction,
-                switch(group){case 2->Belly.Layer.SKIN;case 3->Belly.Layer.FACE;case 4->Belly.Layer.MARK;default->Belly.Layer.WORN;});
+                switch(group){case 2->Belly.Layer.SKIN;case 3->Belly.Layer.FACE;case 4->Belly.Layer.MARK;default->Belly.Layer.WORN;},bowing);
         if(group==1)target.add(hatCarry);
     }
     /** This frame's root for the belly; the hat lets go of it as a clip moves the hat away from its rest mount. */
@@ -2262,7 +2267,7 @@ public final class YukkuriModel {
     }
     /** A posed point worn on the head (model units), carried on by her belly in place. */
     Vector3f rideBelly(Vector3f posed){
-        if(pregnancyBelly>.001f)Belly.of(id).swell(posed,null,world[rootBone()],rootInverse,pregnancyBelly,pregnancyContraction,Belly.Layer.WORN);
+        if(pregnancyBelly>.001f)Belly.of(id).swell(posed,null,world[rootBone()],rootInverse,pregnancyBelly,pregnancyContraction,Belly.Layer.WORN,null);
         return posed;
     }
     /** The posed point that her belly carries to this drawn one. */

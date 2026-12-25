@@ -56,7 +56,7 @@ public final class Belly {
     private final Vector3f[] inner;
     private final float[] share;
     private final Matrix4f head=new Matrix4f();
-    private final float lift,reach,height,grownHeight;
+    private final float lift,reach,height,grownHeight,farFront,grownFront;
     private final float wide,tall,front,back;
     private final Vector3f outlet;
 
@@ -87,7 +87,8 @@ public final class Belly {
             share[r]=r>=HEAD?1:Math.min(1,high/neck);
         }
         var own=body.outlet();outlet=new Vector3f((float)own.x(),(float)own.y(),(float)own.z());
-        reach=far-(float)body.halfWidth();grownHeight=head.transformPosition(new Vector3f(0,height,0)).y;
+        float before=0,after=0;for(int r=0;r<n;r++){before=Math.max(before,-rest[r][0].z);after=Math.max(after,-full[r][0].z);}
+        farFront=before;grownFront=after;reach=far-(float)body.halfWidth();grownHeight=head.transformPosition(new Vector3f(0,height,0)).y;
     }
     private Vector3f[] row(JsonArray side){
         var out=new Vector3f[side.size()+2];
@@ -107,6 +108,9 @@ public final class Belly {
     public float reach(float belly){return reach*Math.clamp(belly,0,1);}
     /** How high the crown of the head stands. */
     public float height(float belly){return height+(grownHeight-height)*Math.clamp(belly,0,1);}
+    /** How far ahead its front lies, and the front edge of its foot. */
+    float front(float belly){return farFront+(grownFront-farFront)*Math.clamp(belly,0,1);}
+    float foot(float belly){return -rest[0][0].z-move[0][0].z*Math.clamp(belly,0,1);}
     /** How much the head has grown. */
     public static float grown(float belly){return 1+(TABLE.getAsJsonObject("head").get("grow").getAsFloat()-1)*Math.clamp(belly,0,1);}
     /** Where the birth opening is on this belly. */
@@ -158,12 +162,14 @@ public final class Belly {
 
     /**
      * {@link #swell} for a posed point: the belly belongs to the body, so it turns, hops and squashes with the root bone. Soft as it
-     * is, it lies flat on the floor where a leaning body presses it down.
+     * is, it lies flat on the floor where a leaning body, or one in this {@code bow} (or null), presses it down.
      */
-    public void swell(Vector3f posed,Vector3f rest,Matrix4f root,Matrix4f rootInverse,float belly,float contraction,Layer layer){
+    public void swell(Vector3f posed,Vector3f rest,Matrix4f root,Matrix4f rootInverse,float belly,float contraction,Layer layer,TrunkBow bow){
         if(belly<=0)return;
         float floor=Math.min(posed.y,0);
-        rootInverse.transformPosition(posed);swell(posed,rest==null?new Vector3f(posed):rest,belly,contraction,layer);root.transformPosition(posed);
+        rootInverse.transformPosition(posed);swell(posed,rest==null?new Vector3f(posed):rest,belly,contraction,layer);
+        if(bow!=null&&(layer==Layer.SKIN||layer==Layer.MARK)&&bow.stay(posed))floor=0;
+        root.transformPosition(posed);
         posed.y=Math.max(posed.y,floor);
     }
     /** A corner of the skin in the frame of the head that carries it: what hangs from the head meets it there. */

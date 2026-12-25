@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.zip.GZIPInputStream;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.pose.TrunkBow;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -83,10 +84,10 @@ public final class BodyCavity {
         for(var entry:combined.entrySet()){result[i++]=entry.getKey();result[i++]=entry.getValue();}return result;
     }
     public static Vector3f poseWall(Vector3f rest,Vector3f restRim,float[] weights,float deep,Vector3f posedRim,
-                                   Matrix4f[] world,WoundSurface mesh,Matrix4f unroot,float pregnancy,Vector3f out,Vector3f offset,Vector3f temp) {
+                                   Matrix4f[] world,WoundSurface mesh,Matrix4f unroot,float pregnancy,TrunkBow bow,Vector3f out,Vector3f offset,Vector3f temp) {
         out.set(posedRim);offset.set(rest).sub(restRim);
         for(int k=0;k<weights.length;k+=2){world[(int)weights[k]].transformDirection(offset,temp);out.fma(weights[k+1],temp);}
-        if(deep>0){world[mesh.tissueBone()].transformPosition(rest,temp);mesh.swell(temp,rest,world,unroot,pregnancy,0);out.lerp(temp,deep);}
+        if(deep>0){world[mesh.tissueBone()].transformPosition(rest,temp);mesh.swell(temp,rest,world,unroot,pregnancy,0,bow);out.lerp(temp,deep);}
         return out;
     }
     public static Vector3f coreRest(Opening opening,float[] source,int index) {
@@ -96,7 +97,7 @@ public final class BodyCavity {
         var mesh=WoundSurface.get(entity.subspecies().assetId());
         var world=WoundPlacement.pose(entity);float pregnancy=entity.livePregnancyProgress();
         var point=world[mesh.tissueBone()].transformPosition(new Vector3f(opening.center));
-        mesh.swell(point,new Vector3f(opening.center),world,mesh.unroot(world,pregnancy),pregnancy,0);
+        mesh.swell(point,new Vector3f(opening.center),world,mesh.unroot(world,pregnancy),pregnancy,0,null);
         WoundPlacement.transform(entity).transformPosition(point);return entity.position().add(new Vec3(point));
     }
 
