@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
+import io.github.longshou.mcyukkuri.motor.MouthReach.Take;
 import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.PoopBlockEntity;
@@ -52,6 +53,7 @@ public final class SettlementDuties {
     private boolean pending;
     private int wait;
     private final GoTo.Travel walk = new GoTo.Travel();
+    private final ItemContact.Stand itemStand = new ItemContact.Stand();
     public SettlementDuties(YukkuriEntity entity) { this.entity = entity; pit = new PitSlave(entity); }
     public PitSlave pit() { return pit; }
     private ServerLevel level() { return (ServerLevel)entity.level(); }
@@ -111,7 +113,7 @@ public final class SettlementDuties {
         if (center == null || !local(center)) return false;
         if (!carrying().isEmpty()) return true;
         for (var waste : level().getEntitiesOfClass(ItemEntity.class, new AABB(center).inflate(6, 2, 6), candidate -> candidate.isAlive()
-                && candidate.getItem().is(ModItems.WASTE.get()) && !candidate.hasPickUpDelay()
+                && candidate.getItem().is(ModItems.WASTE.get()) && !candidate.hasPickUpDelay() && !itemStand.refused(entity, candidate)
                 && candidate.getPersistentData().getLong("YukkuriClearedUntil") <= level().getGameTime()))
             if (waste.blockPosition().distSqr(center) <= 6 * 6) return true;
         for (var pos : BlockPos.betweenClosed(center.offset(-6, -2, -6), center.offset(6, 2, 6)))
@@ -184,7 +186,7 @@ public final class SettlementDuties {
         if (dump == null) return null;
         if (!carrying().isEmpty()) return new Plan(Task.DUMP, null, null, null, dump, center, assigner);
         var wasteItem = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(8), waste -> waste.isAlive()
-                && waste.getItem().is(ModItems.WASTE.get()) && !waste.hasPickUpDelay() && workArea(center, waste.blockPosition())
+                && waste.getItem().is(ModItems.WASTE.get()) && !waste.hasPickUpDelay() && !itemStand.refused(entity, waste) && workArea(center, waste.blockPosition())
                 && !GroupPits.inPit(level(), entity.settlement().group(), waste.blockPosition())
                 && waste.getPersistentData().getLong("YukkuriClearedUntil") <= level().getGameTime() && entity.hasLineOfSight(waste))
                 .stream().sorted(Comparator.comparingDouble(entity::distanceToSqr))
@@ -294,10 +296,12 @@ public final class SettlementDuties {
         if (task == Task.PICKUP) {
             if (item == null || !item.isAlive() || item.hasPickUpDelay() || !item.getItem().is(ModItems.WASTE.get())
                     || !workArea(item.blockPosition()) || !entity.hasLineOfSight(item)) { stop(); return; }
-            if (approach(item.blockPosition()) && entity.distanceToSqr(item) < 2.25) {
-                store(item.getItem().copyWithCount(1));
-                var remaining = item.getItem().copy(); remaining.shrink(1);
-                if (remaining.isEmpty()) item.discard(); else item.setItem(remaining);
+            var way = itemStand.come("duty_waste", entity, item, 1, walk);
+            if (way == IntentRunner.Result.RUNNING) return;
+            var took = way == IntentRunner.Result.DONE ? ItemContact.take(entity, item, one -> { store(one); return true; }) : Take.GONE;
+            if (took == Take.GONE) { routeFailed = true; stop(); }
+            else if (took == Take.TAKEN) {
+                GameplayLog.event(entity, "settlement", "cleanup lifted source=ground waste={}", item.getUUID());
                 item = null; task = Task.DUMP;
             }
         } else if (task == Task.SCOOP) {

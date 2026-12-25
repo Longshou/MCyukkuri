@@ -25,7 +25,6 @@ import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
-import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.MotionPose;
 import io.github.longshou.mcyukkuri.motor.Motor;
@@ -91,6 +90,7 @@ import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.social.Kindness.ShelterReply;
@@ -156,6 +156,7 @@ public final class FoundShelter implements MotorOwner {
     private int babyWaitTicks;
     private final Beckoning beckon;
     private final GoTo.Travel travel = new GoTo.Travel();
+    private final ItemContact.Stand itemStand = new ItemContact.Stand();
     private Vec3 aim;
     private Phase phase;
     private long nextScan, deadline, began;
@@ -1109,10 +1110,7 @@ public final class FoundShelter implements MotorOwner {
         Paper best = null;
         double bestDist = Double.MAX_VALUE;
         for (var item : drops.stream().limit(4).toList()) {
-            double reachFromFeet = MouthPlacement.position(body).subtract(body.position()).horizontalDistance();
-            Vec3 stand = ContactGeometry.inMouthReach(body, item) ? body.position()
-                    : SurfaceApproach.beside(body, item.position(), reachFromFeet,
-                            at -> ContactGeometry.inMouthReach(body, at, item));
+            Vec3 stand = ItemContact.reaches(body, item) ? body.position() : ItemContact.reachable(body, item.position());
             if (stand == null) continue;
             best = new Paper(item, null, stand);
             bestDist = body.distanceToSqr(item);
@@ -1190,10 +1188,9 @@ public final class FoundShelter implements MotorOwner {
     private Step tickLoosePaperFetch() {
         var item = loosePaper;
         if (!loosePaperAvailable(item) || !canPullPaper(body)) return abortPullAttempt("paper_source_unavailable");
-        if (ContactGeometry.inMouthReach(body, item) && body.onGround()) {
-            travel.stop();
-            SurfaceApproach.halt(body);
-            SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), item.position()));
+        var way = itemStand.come("paper_fetch", body, item, 1, travel);
+        if (way == IntentRunner.Result.EXHAUSTED) return abortPullAttempt("paper_approach_blocked");
+        if (way == IntentRunner.Result.DONE && body.onGround()) {
             pullAction = new Pick(item, one -> {
                 if (!body.onGround() || !canPullPaper(body) || !loosePaperAvailable(item)) return false;
                 body.component(YukkuriComponents.MOUTH).set(MouthOccupancy.Purpose.PAPER, one);
@@ -1203,9 +1200,7 @@ public final class FoundShelter implements MotorOwner {
             });
             return body.motor().run(this, pullAction) ? Step.ACTIVE : abortPullAttempt("paper_pick_refused");
         }
-        var result = walk();
-        return result == SurfaceApproach.Result.ARRIVED || result == SurfaceApproach.Result.BLOCKED
-                ? abortPullAttempt("paper_approach_blocked") : Step.ACTIVE;
+        return Step.ACTIVE;
     }
 
     public boolean usingPaperAt(BlockPos pos) { return resting() && pos.equals(gap) && paperAt(pos); }

@@ -15,6 +15,7 @@ import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Task;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Serving;
 import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.motor.MouthReach.Take;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
@@ -340,6 +341,7 @@ final class FamilyFeeding {
         boolean outside=FamilyProvision.canFetchOutside(o.entity()), mother=o.entity().getUUID().equals(child.family().mother());
         return o.level().getEntitiesOfClass(ItemEntity.class,o.entity().getBoundingBox().inflate(FOOD_REACH),item->item.isAlive()&&!item.hasPickUpDelay()
                         &&(outside||FamilyProvision.nearHome(o.entity(),item.blockPosition()))
+                        &&!itemStand.refused(o.entity(),item)
                         &&o.entity().life().acceptsFood(item.getItem())&&child.life().canReceiveCareFood(item.getItem())
                         &&Senses.sees(o.entity(),item,Cue.Need.FOOD))
                 .stream().sorted(Comparator.<ItemEntity>comparingInt(item -> mother && item.getItem().is(ModItems.YUKKURI_STEM.get()) ? 0 : 1)
@@ -348,7 +350,7 @@ final class FamilyFeeding {
     }
 
     private boolean canReachDrop(ItemEntity item) {
-        return o.entity().distanceToSqr(item)<.5&&o.entity().hasLineOfSight(item)
+        return ItemContact.touches(o.entity(),item)
                 ||travel.admits(o.entity(),ItemContact.approach(o.entity(),item.position()));
     }
 
@@ -493,14 +495,13 @@ final class FamilyFeeding {
             if(foodSource!=null) {
                 if(!foodSource.isAlive()||foodSource.hasPickUpDelay()||!o.entity().life().acceptsFood(foodSource.getItem())) { travel.stop();foodSource=null;itemStand.clear();return; }
                 o.entity().getLookControl().setLookAt(foodSource,20,20);
-                var item=foodSource;
-                if(reach(itemStand.by(o.entity(),item.position()),1.1,()->o.entity().distanceToSqr(item)<.5&&o.entity().hasLineOfSight(item))) {
-                    ItemStack remaining=foodSource.getItem().copy();store(remaining.split(1));careChewTicks=0;
-                    if(remaining.isEmpty())foodSource.discard();else foodSource.setItem(remaining);
-                    GameplayLog.event(o.entity(),"family","feed portion reserved source={} item={} remaining={}",
-                            foodSource.getUUID(),carrying(),remaining.getCount());
-                    foodSource=null;
-                }
+                var way=itemStand.come("feed_source",o.entity(),foodSource,1.1,travel);
+                if(way==IntentRunner.Result.RUNNING)return;
+                var took=way==IntentRunner.Result.DONE?ItemContact.take(o.entity(),foodSource,this::hold):Take.GONE;
+                if(took==Take.WAITING)return;
+                if(took==Take.TAKEN)GameplayLog.event(o.entity(),"family","feed portion reserved source={} item={} remaining={}",
+                        foodSource.getUUID(),carrying(),foodSource.getItem().getCount());
+                foodSource=null;
                 return;
             }
             if(foodStore!=null) {

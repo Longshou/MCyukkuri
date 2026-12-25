@@ -28,11 +28,13 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
+import io.github.longshou.mcyukkuri.motor.MouthReach.Take;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.UUID;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyProvision;
@@ -116,6 +118,7 @@ public final class HabitatLife {
     }
     private int wait,ticks,buildTicks;
     private final GoTo.Travel travel = new GoTo.Travel();
+    private final ItemContact.Stand itemStand = new ItemContact.Stand();
     private final PlantBedding plants;
     /** Mouth contact with the forage pile, for stocking it and for taking portions out. */
     private final PileContact contact;
@@ -516,7 +519,7 @@ public final class HabitatLife {
         var value=shelter();
         if(carrying().isEmpty()&&freeForWork()&&fitForWork()&&value!=null&&value.usable(entity)) {
             var item=recoveredItem;
-            if(recoverable(value,item)&&entity.life().reachable(item.blockPosition(),false))
+            if(recoverable(value,item)&&!itemStand.refused(entity,item)&&entity.life().reachable(item.blockPosition(),false))
                 out.add(plan("recover",item.getUUID(),()->carrying().isEmpty()&&freeForWork()&&fitForWork()&&recoverable(value,item),()->beginPickup(item)));
         }
         return out;
@@ -604,8 +607,8 @@ public final class HabitatLife {
         }
         if(!mayWork)return out;
         if(!gazing) {
-            var item=value.wasteInside().stream().filter(it->!it.hasPickUpDelay()).findFirst().orElse(null);
-            if(item==null)item=level().getEntitiesOfClass(ItemEntity.class,entity.getBoundingBox().inflate(10),it->it.isAlive()&&!it.hasPickUpDelay()
+            var item=value.wasteInside().stream().filter(it->!it.hasPickUpDelay()&&!itemStand.refused(entity,it)).findFirst().orElse(null);
+            if(item==null)item=level().getEntitiesOfClass(ItemEntity.class,entity.getBoundingBox().inflate(10),it->it.isAlive()&&!it.hasPickUpDelay()&&!itemStand.refused(entity,it)
                     &&(wantsMaterial(value,it.getItem())||recoverable(value,it)))
                     .stream().sorted(Comparator.<ItemEntity>comparingDouble(entity::distanceToSqr)).limit(3)
                     .filter(it->entity.life().reachable(it.blockPosition(),false)).findFirst().orElse(null);
@@ -676,7 +679,7 @@ public final class HabitatLife {
     private NestWork peekNestBedding(ShelterBlockEntity value) {
         var site=plants.look(value.bed(entity.getUUID()),4,pos->nearNest(value,pos));
         if(site!=null)return new NestWork(Task.NEST_HARVEST,site,null);
-        var item=level().getEntitiesOfClass(ItemEntity.class,value.interior().inflate(3),it->it.isAlive()&&!it.hasPickUpDelay()
+        var item=level().getEntitiesOfClass(ItemEntity.class,value.interior().inflate(3),it->it.isAlive()&&!it.hasPickUpDelay()&&!itemStand.refused(entity,it)
                 &&nearNest(value,it.blockPosition())&&nestBedding(it.getItem())
                 &&entity.life().reachable(it.blockPosition(),false)).stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
         return item==null?null:new NestWork(Task.NEST_PICKUP,null,item);
@@ -792,12 +795,9 @@ public final class HabitatLife {
         } else if(task==Task.NEST_PICKUP) {
             if(targetItem==null||!targetItem.isAlive()||targetItem.hasPickUpDelay()||!nestEligible(value)
                     ||!nearNest(value,targetItem.blockPosition())||!nestBedding(targetItem.getItem())){stop();return;}
-            if(approach(targetItem.blockPosition())&&entity.distanceToSqr(targetItem)<2.25) {
-                var remaining=targetItem.getItem().copy();var gathered=remaining.split(1);
-                if(remaining.isEmpty())targetItem.discard();else targetItem.setItem(remaining);
-                takeNestMaterial(value,gathered);
-                GameplayLog.event(entity,"habitat","pickup item={} count={} source={} remaining={} purpose=nest_material",
-                        gathered.getItem(),gathered.getCount(),targetItem.getUUID(),remaining.getCount());
+            if(takes(one->takeNestMaterial(value,one))) {
+                GameplayLog.event(entity,"habitat","pickup item={} count=1 source={} remaining={} purpose=nest_material",
+                        carrying().getItem(),targetItem.getUUID(),targetItem.getItem().getCount());
                 targetItem=null;ticks=0;
                 task=Task.NEST_BUILD;targetBlock=value.bed(entity.getUUID());buildTicks=0;
             }
@@ -826,13 +826,11 @@ public final class HabitatLife {
             if(targetItem==null||!targetItem.isAlive()||targetItem.hasPickUpDelay()
                     ||!(targetItem.getItem().is(ModItems.WASTE.get())&&value.contains(targetItem.blockPosition())
                     ||wantsMaterial(value,targetItem.getItem())||recoverable(value,targetItem))){stop();return;}
-            // A body fallen over what it carried keeps the walker off the item's own block: within reach is near enough.
-            if(approach(targetItem.blockPosition(),()->entity.distanceToSqr(targetItem)<1)&&entity.distanceToSqr(targetItem)<2.25) {
-                carry(targetItem.getItem().split(1));
-                GameplayLog.event(entity,"habitat","pickup item={} count=1 source={} remaining={} holder=mouth",
-                        carrying().getItem(),targetItem.getUUID(),targetItem.getItem().getCount());
-                cheekFill();if(targetItem.getItem().isEmpty())targetItem.discard();targetItem=null;
-                task=carrying().is(ModItems.WASTE.get())?Task.CLEAN:Task.DEPOSIT;ticks=0;
+            if(takes(one->{if(carrying().isEmpty())carry(one);else carrying().grow(1);})) {
+                GameplayLog.event(entity,"habitat","pickup item={} count=1 source={} remaining={} holder=mouth carried={}",
+                        carrying().getItem(),targetItem.getUUID(),targetItem.getItem().getCount(),carrying().getCount());
+                targetItem=moreForCheeks();ticks=0;
+                if(targetItem==null)task=carrying().is(ModItems.WASTE.get())?Task.CLEAN:Task.DEPOSIT;
             }
         } else if(task==Task.HARVEST) {
             if(!wantsHarvest(value)){stop();return;}
@@ -861,10 +859,17 @@ public final class HabitatLife {
             }
         }
     }
-    boolean approach(BlockPos pos) { return approach(pos, () -> false); }
-    private boolean approach(BlockPos pos, BooleanSupplier contact) {
+    /** Walks to the wanted item and takes one of it with the mouth; true in the tick {@code into} has it. One it cannot take is left. */
+    private boolean takes(Consumer<ItemStack> into) {
+        var way=itemStand.come("habitat_item",entity,targetItem,1,travel);
+        if(way==IntentRunner.Result.RUNNING)return false;
+        var took=way==IntentRunner.Result.DONE?ItemContact.take(entity,targetItem,one->{into.accept(one);return true;}):Take.GONE;
+        if(took==Take.GONE)stop();
+        return took==Take.TAKEN;
+    }
+    boolean approach(BlockPos pos) {
         var stand = Vec3.atBottomCenterOf(pos);
-        var result = travel.tick("habitat", entity, stand, 1, () -> contact.getAsBoolean() || entity.distanceToSqr(stand) < .64);
+        var result = travel.tick("habitat", entity, stand, 1, () -> entity.distanceToSqr(stand) < .64);
         if (result == IntentRunner.Result.DONE) return true;
         if (result != IntentRunner.Result.RUNNING) stop();
         return false;
@@ -885,20 +890,12 @@ public final class HabitatLife {
             if(entity.level() instanceof ServerLevel level)SearchBudget.cancel(level,entity,Purpose.GRANARY,0);
             stealing=rationLoad=false;homes.stop(task);plants.stop();contact.reset();seasonal.resetLoad();task=Task.NONE;targetItem=null;targetBlock=null;
             seasonal.clearShareTarget();granary=null;wait=(int)(80/entity.species().traits().chore());ticks=buildTicks=0;entity.getNavigation().stop(); }
-    /** Cheek pouches (Reimu only): after the first portion, take more of the same food lying within reach, up to the species' capacity (never past the mouth's). */
-    private void cheekFill() {
-        if(!carrying().is(YukkuriEntity.FOOD))return;
-        int cap=Math.min(entity.species().cheekCapacity(),MouthOccupancy.capacity(entity));
-        while(carrying().getCount()<cap) {
-            var source=!targetItem.getItem().isEmpty()&&ItemStack.isSameItemSameComponents(targetItem.getItem(),carrying())?targetItem
-                    :level().getEntitiesOfClass(ItemEntity.class,entity.getBoundingBox().inflate(2.5),it->it!=targetItem&&it.isAlive()&&!it.hasPickUpDelay()
-                            &&ItemStack.isSameItemSameComponents(it.getItem(),carrying())).stream().findFirst().orElse(null);
-            if(source==null)break;
-            source.getItem().shrink(1);carrying().grow(1);
-            GameplayLog.event(entity,"habitat","pickup item={} count=1 source={} remaining={} holder=mouth carried={}",
-                    carrying().getItem(),source.getUUID(),source.getItem().getCount(),carrying().getCount());
-            if(source.getItem().isEmpty())source.discard();
-        }
+    /** Cheek pouches (Reimu only): the next portion of the same food lying close by, up to the species' capacity (never past the mouth's). */
+    private ItemEntity moreForCheeks() {
+        if(!carrying().is(YukkuriEntity.FOOD)||carrying().getCount()>=Math.min(entity.species().cheekCapacity(),MouthOccupancy.capacity(entity)))return null;
+        return level().getEntitiesOfClass(ItemEntity.class,entity.getBoundingBox().inflate(2.5),it->it.isAlive()&&!it.hasPickUpDelay()
+                        &&!itemStand.refused(entity,it)&&ItemStack.isSameItemSameComponents(it.getItem(),carrying()))
+                .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
     }
     /** One portion at a time goes onto the pile (it only takes single portions); a full cheek is emptied by repeated mouth contact. */
     private void depositCarried(ShelterBlockEntity value,boolean stock) {

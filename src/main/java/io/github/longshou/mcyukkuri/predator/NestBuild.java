@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
+import io.github.longshou.mcyukkuri.motor.MouthReach.Take;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -304,11 +305,10 @@ final class NestBuild {
         if (!mouth().freeForExternalWork()) { flight.stop(); return; }
         if (stick != null) {
             if (!face(stick.position())) return;
-            if (!ItemContact.reaches(body, stick)) { failed("stick_out_of_reach", Reason.NO_CONTACT); return; }
-            var stack = stick.getItem();
-            mouth().set(Purpose.NEST, stack.split(1));
-            if (stack.isEmpty()) stick.discard(); else stick.setItem(stack.copy());
-            GameplayLog.event(body, "predator", "nest twig taken source=stick drop={} remaining={}", stick.getUUID(), stack.getCount());
+            var took = ItemContact.take(body, stick, one -> { mouth().set(Purpose.NEST, one); return true; });
+            if (took == Take.WAITING) return;
+            if (took == Take.GONE) { failed("stick_out_of_reach", Reason.NO_CONTACT); return; }
+            GameplayLog.event(body, "predator", "nest twig taken source=stick drop={} remaining={}", stick.getUUID(), stick.getItem().getCount());
         } else {
             if (!face(Vec3.atBottomCenterOf(site.cell()))) return;
             if (++gesture < ClipMarkers.of(Behaviors.NEST_HARVEST).length()) return;

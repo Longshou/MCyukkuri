@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
+import io.github.longshou.mcyukkuri.motor.MouthReach.Take;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -1169,13 +1170,12 @@ public final class HouseLife implements EcologyRoutine {
                 store(taken);
             } else if (interaction == 7) {
                 // One bite of real food: the item loses one portion only once the meal has begun, so nothing is eaten twice or lost.
-                if (!carrying().isEmpty() || !feeding || !foodAvailable() || !entity.life().canEat() || !ItemContact.reaches(entity, foodTarget.position().add(0, .05, 0), .10)
-                        || !canSeeContact(foodTarget.position())) { stop(); return; }
-                var food = foodTarget; var bite = food.getItem().copyWithCount(1);
-                if (!entity.life().beginMeal(bite, null, false)) { stop(); return; }
-                var rest = food.getItem().copy(); rest.shrink(1);
-                if (rest.isEmpty()) food.discard(); else food.setItem(rest);
-                GameplayLog.event(entity,"house","nibble item={} remaining={} source={}",bite.getItem(),rest.getCount(),food.getUUID());
+                if (!carrying().isEmpty() || !feeding || !foodAvailable() || !entity.life().canEat()) { stop(); return; }
+                var food = foodTarget; var item = food.getItem().getItem();
+                var took = ItemContact.take(entity, food, one -> entity.life().beginMeal(one, null, false));
+                if (took == Take.WAITING) { interactionTicks--; return; }
+                if (took == Take.GONE) { stop(); return; }
+                GameplayLog.event(entity,"house","nibble item={} remaining={} source={}",item,food.getItem().getCount(),food.getUUID());
                 count(Stat.ATE);
                 Performances.play(entity, "joy.houseware_pickup", Facts.of("house_pickup"));
                 stop(); return;
