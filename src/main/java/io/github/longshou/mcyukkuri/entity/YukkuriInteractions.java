@@ -111,7 +111,7 @@ final class YukkuriInteractions {
         var contact = SocialDisposition.contact(owner, giver);
         var feeling = owner.mind().feeling();
         boolean fed = owner.life().fed(food);
-        var answer = FoodAnswer.of(new FoodAnswer.Offer(owner.component(YukkuriComponents.MOUTH).mufflesSpeech() || owner.life().mealTicks() > 0,
+        var answer = FoodAnswer.of(new FoodAnswer.Offer(owner.component(YukkuriComponents.MOUTH).isStashedFull(),
                 Toxins.dose(food) > 0 || !owner.life().acceptsFood(food),
                 feeling.kind() != null && feeling.kind() != EmotionCourse.Kind.JOY && !feeling.fading(),
                 !fed, own, !own && contact.closeness() < BondLevels.TRUST_FAMILIAR, contact.wariness(), fed && hungryYoungNear(),

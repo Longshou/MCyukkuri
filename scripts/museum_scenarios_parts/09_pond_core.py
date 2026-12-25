@@ -966,7 +966,7 @@ pond('cargo', '帽里存粮取食，空帽打下', '帽里存粮取食，空帽�
                                     (tick + 1, f'execute at {sel(name)} run yukkuri scenario shop_stock_click {target}'))]
                 + [(1150, 'yukkuri scenario tool_operator leave')],
                 expect=[r'\[interaction\][^\n]* food offered; [^\n]*meal_started=true ',
-                        r'\[interaction\][^\n]* food answer=MUFFLED shown=true ',
+                        r'\[interaction\][^\n]* food answer=LATER shown=true ',
                         r'\[interaction\][^\n]* food answer=(?:FULL|GREEDY|PROUD|SUSPICIOUS) shown=true ',
                         r'\[speech\][^\n]* line event=hat_food_full ', r'\[speech\][^\n]* line event=hat_food_stored ',r'\[hat\][^\n]* stores put by=scenario [^\n]*accepted=3[^\n]*total=0 -> 3 tier=2',
                         r'\[hat\][^\n]* stores put by=scenario [^\n]*accepted=8[^\n]*total=0 -> 8 tier=3',
