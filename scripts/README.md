@@ -21,6 +21,8 @@
 | `<py> scripts/smoke_museum.py [--worktree P] [场景...]` | 本机冒烟（`--repeat --compare`／`--layout`／`--as-played`／`--script`） |
 | `<py> scripts/smoke_baseline.py --lookup <场景>` | 只读查 `origin/main` 缓存冒烟基线 |
 | `<py> scripts/smoke_flakes.py --report [--days 7] [--scene ID]` | 偶发台账报告：主线／分支通过率与常见原因（`--backfill` 补录） |
+| `<py> scripts/behaviour_rules.py <log> [--explain RULE]` | 通用行为规则扫描（仅报告；复用 `smoke_checks.py`/`demo_digest.py`） |
+| `<py> scripts/behaviour_diff.py compare <base> <new>` | 对比两版场景行为指纹并过滤种子噪声（存于 `.local/smoke/fingerprints/`） |
 | `<py> scripts/preview.py faces\|video <主题> --before-rev REV` | 生成标准改前/改后表情或动作对比页 |
 | `<py> scripts/preview.py strip\|video ... --belly 0..1 [--birth <形态>]` | 画怀孕的身体（1 为满孕，与游戏同一套 `pose/Belly`）；配合 `labor`／`boat_labor` 片段画宫缩，`--birth` 画一只新生儿的娩出与落地；`video --sequence labor=7-12,labor=0-4.6,postpartum` 是从阵痛到产后的一整场 |
 | `<py> scripts/preview.py inbox video <卡片ID> [--fps 30]` | 重渲染放映室卡片的流畅 MP4（`inbox add --entry`／`moment --decision` 登记时自动渲染，`--no-video` 跳过） |
@@ -49,7 +51,8 @@
 ## 冒烟与已知问题台账
 
 - 冒烟只作自查不算验收；默认走 Colab，本机 `smoke_museum.py` 与截图共用 `headless_server.py`、用户客户端避让、全机名额（`smoke_slots.py`）与 F: <50 GB 清理（`smoke_prune.py` 保留文档/活跃包引用的目录）。
-- Colab 冒烟结果下载到主检出 `.local/smoke/colab-<时间戳>-<随机后缀>/`：`results.json`、`colab_meta.json`、`checks/*.checks.json`、`smoke_stdout.txt` 与失败场景去 `[trace]` 的日志；服务端退出（崩溃）或有场景失败时另附本任务写入的崩溃报告 `failed/crash-*.txt`，不回传完整 trace。
+- Colab 冒烟结果下载到主检出 `.local/smoke/colab-<时间戳>-<随机后缀>/`：`results.json`、`colab_meta.json`、`checks/*.checks.json`、`checks/*.behaviour.json`、`checks/*.fingerprint.json`、`smoke_stdout.txt` 与失败场景去 `[trace]` 的日志；服务端退出（崩溃）或有场景失败时另附本任务写入的崩溃报告 `failed/crash-*.txt`，不回传完整 trace。
+- 通用行为规则与版本行为对比（均仅报告不拦截合入）：`smoke_checks.report_log` 同场输出 `behaviour.json`（`behaviour_rules.py`，复用 `smoke_checks.py` 与 `demo_digest.py` 规则并读运行副本 `presentation_fit.json`/`moments.json`，`--explain RULE` 查说明）与 `fingerprint.json`（`behaviour_diff.py`，按提交存入主检出 `.local/smoke/fingerprints/<commit>.json`，`compare <base> <new>` 过滤种子噪声后按严重度列出变动场景、一句说明与可见 tick）；冒烟结果表附 `rules=<n>`。全量场景可按场景子集分片并发跑在 Colab 热池 4 台 `highmem` 机器上。
 - 每场校验场景期望、命运门槛（`smoke_fate.py`／`smoke_checks.py`、`allow_fate` 例外）与已校准 `GATING_CHECKS`（`ORPHAN`、`SPAWN`；其余与 `smoke.end` 只报告，回归在 `scripts/fixtures/timeline/`），运行前告警相对 `origin/main` 放宽的期望。
 - 两层（`smoke_tiers.py`）：FLOOR 包括命运门槛、空日志、`ORPHAN`／`SPAWN` 与场景已启用的 `FATE`／`LEDGER`／`PROGRESS`。PATH 是场景自己的期望（`expect`／`forbid`／`verify`／`END` 路径），`expect` 条目可用 `AnyOf(...)` 表示多种合法结局。PATH 失败才自动换种子重跑，2 次通过标 `FLAKY`，累计 2 次失败且主线同样失败标 `MAIN-FLAKY(过/次)`（见下）。单场景至多 3 次，显式 `--repeat` 与基线补跑不自动重跑。其余按 `scripts/smoke_known.json` 标 `KNOWN(<id>)` 或 `NEW`，FLOOR 失败只会有这两种标签。默认有 `NEW` 才因场景失败退出非零，`--strict` 对任意失败运行退出非零。
 - 偶发台账：每次冒烟（本机在写结果时，Colab 在 `colab_smoke.py` 收到结果时，并在本地重判标签）往主检出 `.local/smoke/flake-ledger.jsonl` 追加每个场景一行（时间、场景、提交、来源树、种子、是否通过、失败层、规范化原因、结果路径）。`<py> scripts/smoke_flakes.py --backfill [--days 14]` 补录 `.local/smoke/{colab-*,instance-*}/results.json` 与 `results/*.json`；`--report [--days 7] [--scene ID]` 按场景列主线提交（`origin/main` 的祖先）与分支提交的通过率及最常见原因，最差在前。`MAIN-FLAKY` 的判据：主线近 7 天在同一规范化原因上失败过，通过率低于 90% 且不少于 3 次；以 `origin/main` 的本地引用为准，先 `git fetch`。`smoke_baseline.py --lookup` 仍可只读查缓存基线。
@@ -88,6 +91,8 @@
 |脚本|说明|
 |---|---|
 |`agent_guard.py`|Tool-call guard for repository agents…|
+|`behaviour_diff.py`|Compare scene behaviour fingerprints…|
+|`behaviour_rules.py`|General behaviour-rule checker over…|
 |`build_script_index.py`|Generate or verify the script index…|
 |`gates.py`|One table of the checks a change must pass…|
 |`hair_swatches.py`|The swatches of the fine hair and…|
@@ -283,6 +288,8 @@
 |---|---|
 |`test_agent_guard.py`|Fixture tables for scripts/agent_guard.py…|
 |`test_asset_index.py`|Offline tests of the asset index…|
+|`test_behaviour_diff.py`|Unit tests for scripts/behaviour_diff.py.|
+|`test_behaviour_rules.py`|Unit tests for…|
 |`test_build_script_index.py`|Unit tests and negative controls for…|
 |`test_capture_readout.py`|Offline unit tests for capture_readout.py…|
 |`test_capture_review.py`|Capture review CLI time alignment and…|

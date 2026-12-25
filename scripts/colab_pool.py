@@ -1125,6 +1125,10 @@ def run_smoke_job(job, job_dir, tree, actual, timing):
                 dst_obs = stage / 'checks' / f'{run_entry["scene"]}-{run_entry["index"]}.checks.json'
                 dst_obs.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(obs, dst_obs)
+                for extra_name in ('behaviour.json', 'fingerprint.json'):
+                    extra = obs.with_name(extra_name)
+                    if extra.is_file():
+                        shutil.copy2(extra, stage / 'checks' / f'{run_entry["scene"]}-{run_entry["index"]}.{extra_name}')
             if (as_played or not run_entry['passed']) and run_entry.get('log'):  # a session-abort entry has an empty log
                 log_path = Path(run_entry['log'])
                 if log_path.is_file():

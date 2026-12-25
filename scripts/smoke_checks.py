@@ -1628,6 +1628,31 @@ def report_log(log, output, smoke=None, seed=None, rerun=None, evidence='R', den
     if not reports:
         reports.append(dict(scene=only, **observations([], issues, raw, seed=seed, rerun=rerun, evidence=evidence, dense=dense)))
     (output / 'checks.json').write_text(json.dumps(reports, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    try:
+        import behaviour_diff
+        import behaviour_rules
+        beh = behaviour_rules.analyze_records(records, raw=raw, issues=issues, only=only, dense=dense,
+                                              smoke_reports=reports)
+        (output / 'behaviour.json').write_text(json.dumps(beh, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        fps = []
+        for key in dict.fromkeys(timeline.scope(r) for r in records):
+            scoped = [r for r in records if timeline.scope(r) == key]
+            scene_id = scoped[0]['win']
+            if only is not None and scene_id != only:
+                continue
+            samples = timeline.states(scoped)
+            first_tick, last_tick = min(r['t'] for r in scoped), max(r['t'] for r in scoped)
+            actors = {r['u'] for r in scoped if r.get('u') is not None}
+            legacy = ''.join(line for line in raw.splitlines(keepends=True) if (event := EVENT.search(line))
+                             and event['uuid'] in actors and first_tick <= int(re.search(r'\bt=(\d+)', line)[1]) <= last_tick
+                             and f'dim={key[1]} ' in line)
+            fps.append(behaviour_diff.fingerprint_window(scoped, samples, legacy, win=scene_id, seed=seed))
+        if fps:
+            fp_doc = fps[0] if len(fps) == 1 else dict(schema=1, scenes={fp['scene']: [fp] for fp in fps})
+            (output / 'fingerprint.json').write_text(json.dumps(fp_doc, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    except Exception as error:
+        # Report-only companion checks must never abort smoke_checks itself.
+        print(f'WARNING behaviour analysis failed: {error}', file=sys.stderr, flush=True)
     return reports
 
 

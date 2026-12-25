@@ -72,6 +72,22 @@ def judge_returned(out_dir, run_info, rerun, as_played=False):
             rc = rc or 1
     if runs and not as_played:
         smoke_flakes.ingest(path, 'colab', run_info['source'])
+        fp_files = sorted((out_dir / 'checks').glob('*.fingerprint.json')) if (out_dir / 'checks').is_dir() else []
+        if fp_files:
+            try:
+                import behaviour_diff
+                fps = []
+                for fp_path in fp_files:
+                    fp_doc = json.loads(fp_path.read_text(encoding='utf-8'))
+                    if 'scenes' in fp_doc:
+                        for sc_runs in fp_doc['scenes'].values():
+                            fps.extend(sc_runs)
+                    else:
+                        fps.append(fp_doc)
+                if fps:
+                    behaviour_diff.record_fingerprints(run_info['commit'], fps)
+            except Exception as error:
+                print(f'WARNING fingerprint recording failed: {error}', flush=True)
     return table, rc
 
 

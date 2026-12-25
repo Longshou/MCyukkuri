@@ -546,6 +546,16 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
                 met[category] = met.get(category, 0) + 1
             print(f'VISITOR {scene.id}: ' + (' '.join(f'{key}={count}' for key, count in met.items()) or 'nobody took notice'), flush=True)
         tick_stats = next((r.get('tick_stats') for r in reports if r.get('scene') == scene.id and r.get('tick_stats')), None)
+        behaviour_summary = None
+        beh_path = observations_dir / 'behaviour.json'
+        if beh_path.is_file():
+            beh_doc = json.loads(beh_path.read_text(encoding='utf-8'))
+            non_hint = [h for h in beh_doc.get('hits', ()) if h.get('tier') != 'hint']
+            beh_counts = {}
+            for h in non_hint:
+                beh_counts[h['rule']] = beh_counts.get(h['rule'], 0) + 1
+            behaviour_summary = dict(total=len(non_hint), all_total=beh_doc.get('summary', {}).get('total', len(non_hint)),
+                                     by_rule=beh_counts)
         lost = lost_lines(window)
         for _, text, tier in problems:
             print(f'FAIL {scene.id}: [{tier} run {run_index}] {text}', flush=True)
@@ -556,10 +566,12 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
             ts = report.get('tick_stats')
             extra = (f' tick_ms={ts["mean_ms"]}/{ts["p95_ms"]}/{ts["max_ms"]} rec_ms={ts["rec_mean_ms"]} n={ts["ticks"]}'
                      if ts and ts.get('mean_ms') is not None else '')
+            rules_txt = f' RULES={behaviour_summary["total"]}' if behaviour_summary is not None else ''
             print(f'REPORT {scene.id}: seed={seed} ' + ' '.join(f'{r["check"]}={r["verdict"]}' for r in report['summary'])
-                  + f' LOST={sum(lost.values())}' + extra, flush=True)
+                  + f' LOST={sum(lost.values())}' + rules_txt + extra, flush=True)
         return dict(scene=scene.id, index=run_index, log=str(log), passed=not problems,
                     seed=seed, rerun=rerun, observations=str(observations_dir / 'checks.json'), checks=checks, lost_lines=lost,
+                    **({'behaviour': behaviour_summary} if behaviour_summary is not None else {}),
                     **({'beats': came, 'visitor': met} if as_played else {}),
                     **({'tick_stats': tick_stats} if tick_stats is not None else {}),
                     reasons=list(dict.fromkeys(reason for reason, _, _ in problems)), problems=[text for _, text, _ in problems],
@@ -921,6 +933,11 @@ def tally(results, ledger=None, rerun=False, main_lookup=None):
                 row['checks'][check] = verdict
         for reason in run['reasons']:
             row['reasons'][reason] = row['reasons'].get(reason, 0) + 1
+        if 'behaviour' in run:
+            beh = row.setdefault('behaviour', dict(total=0, by_rule={}))
+            beh['total'] += run['behaviour'].get('total', 0)
+            for rk, rv in run['behaviour'].get('by_rule', {}).items():
+                beh['by_rule'][rk] = beh['by_rule'].get(rk, 0) + rv
     for sid, row in table.items():
         verdict = tiers.judge(sid, [run for run in results if run['scene'] == sid], ledger, rerun, main_lookup)
         row.update(tier=verdict['tier'], label=verdict['label'], known=verdict['known'], unmatched=verdict['unmatched'],
@@ -940,7 +957,12 @@ def print_table(table, title):
     print(title, flush=True)
     width = max([len(sid) for sid in table] + [5])
     for sid, row in table.items():
-        print(f'  {sid:<{width}}  {row["passed"]}/{row["runs"]} passed  {row.get("label", ""):<11}  {reasons_text(row["reasons"])}'.rstrip(),
+        beh = row.get('behaviour')
+        beh_txt = ''
+        if beh is not None:
+            top = ','.join(f'{k}={v}' for k, v in sorted(beh.get('by_rule', {}).items(), key=lambda x: -x[1])[:3])
+            beh_txt = f'  rules={beh["total"]}' + (f'({top})' if top else '')
+        print(f'  {sid:<{width}}  {row["passed"]}/{row["runs"]} passed  {row.get("label", ""):<11}{beh_txt}  {reasons_text(row["reasons"])}'.rstrip(),
               flush=True)
     if any('label' in row for row in table.values()):
         known, new = smoke_known.counts(table)
@@ -956,6 +978,27 @@ def record_runs(source, commit, dirty, repeat, table, results, aborted=None, led
     print(f'Results written to {record}', flush=True)
     if ledger:
         smoke_flakes.append(smoke_flakes.rows_from_runs(results, commit, source, record, dirty), dedupe=True)
+    if not dirty:
+        try:
+            import behaviour_diff
+            fps = []
+            for run in results:
+                obs = run.get('observations')
+                if not obs:
+                    continue
+                fp_path = Path(obs).with_name('fingerprint.json')
+                if not fp_path.is_file():
+                    continue
+                fp_doc = json.loads(fp_path.read_text(encoding='utf-8'))
+                if 'scenes' in fp_doc:
+                    for sc_runs in fp_doc['scenes'].values():
+                        fps.extend(sc_runs)
+                else:
+                    fps.append(fp_doc)
+            if fps:
+                behaviour_diff.record_fingerprints(commit, fps)
+        except Exception as error:
+            print(f'WARNING fingerprint recording failed: {error}', flush=True)
 
 
 @contextmanager
