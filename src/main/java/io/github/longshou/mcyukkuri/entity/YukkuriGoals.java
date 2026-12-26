@@ -727,6 +727,7 @@ final class YukkuriGoals {
         DestinationGoal() { super(Flag.MOVE); }
         @Override protected List<Desire> wants() { return roaming.offers(); }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return roaming.begin(offer.desire()); }
+        @Override public boolean refusesWhenDeclined() { return true; }
         @Override public boolean stillValid() { return roaming.canContinueToUse(); }
         @Override public Step advance() { return roaming.advance(); }
         @Override public void end(String reason) { roaming.stop(); }
