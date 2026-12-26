@@ -46,6 +46,7 @@ public final class YukkuriCommands {
                 .then(HumanCommands.command())
                 .then(ScenarioCommands.command())
                 .then(MuseumMenuHandler.command())
+                .then(MuseumMenuHandler.goCommand())
                 .then(ScenarioCommands.clear())
                 .then(ScenarioCommands.field())
                 .then(ScenarioCommands.observe())
