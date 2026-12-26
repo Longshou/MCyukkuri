@@ -1490,11 +1490,14 @@ def render_player_video(entry, fps=30):
     scratch = ROOT/'.local/tmp'
     scratch.mkdir(parents=True, exist_ok=True)
     below_normal = getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0)
-    result = subprocess.run(
-        [node, str(ROOT/'scripts/player_video.mjs'), '--base', os.environ.get('MCYUKKURI_PLAYER_BASE', REVIEW_BASE),
-         '--entry', entry, '--out', str(target), '--ffmpeg', str(ffmpeg_path()), '--fps', str(fps),
-         '--tools', str(SHARED/'.local/tools/player-render'), '--tmp', str(scratch)],
-        text=True, encoding='utf-8', capture_output=True, creationflags=below_normal)
+    cmd = [node, str(ROOT/'scripts/player_video.mjs'), '--base', os.environ.get('MCYUKKURI_PLAYER_BASE', REVIEW_BASE),
+           '--entry', entry, '--out', str(target), '--ffmpeg', str(ffmpeg_path()), '--fps', str(fps),
+           '--tools', str(SHARED/'.local/tools/player-render'), '--tmp', str(scratch)]
+    if os.environ.get('MCYUKKURI_CHROME'):
+        cmd += ['--chrome', os.environ['MCYUKKURI_CHROME']]
+    if os.environ.get('MCYUKKURI_CHROME_ARGS'):
+        cmd += ['--chrome-args', os.environ['MCYUKKURI_CHROME_ARGS']]
+    result = subprocess.run(cmd, text=True, encoding='utf-8', capture_output=True, creationflags=below_normal)
     if result.returncode:
         raise ValueError(f'player video for {entry} failed: {result.stderr.strip()[-600:]}')
     print(result.stdout.strip())

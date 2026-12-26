@@ -26,7 +26,7 @@
 
 ## 4. 命令与自查
 
-- **门禁**：`<py> scripts/gates.py --changed origin/main`（`javac_check.sh` 经 `javac_serial.py` 全机排队；稀疏工作树缺目录时先 `git sparse-checkout disable`）。
+- **门禁**：`<py> scripts/gates.py --changed origin/main`（`javac_check.sh` 经 `javac_serial.py` 全机排队；稀疏工作树缺目录时先 `git sparse-checkout disable`）；用户在游玩时改走 `<py> scripts/colab_run.py --worktree <工作树> -- python scripts/gates.py --changed origin/main`（重导出、门禁与预览视频渲染都可放云端）。
 - **冒烟**：默认走 Colab 热池 `<py> scripts/colab_smoke.py --worktree <工作树> [场景...]`，不可用时退回本机 `<py> scripts/smoke_museum.py`。同包受影响场景并入同一次调用；建议每场景 1 次、整包至多 6 次（如确需多跑，在报告说明原因即可，无需审批）。
 - **分层与不钻牛角尖**：硬卡 **FLOOR**（未声明死亡／溺水／饥饿／400 次重复拒绝、空日志、`ORPHAN`／`SPAWN` 与启用的 `FATE`／`LEDGER`／`PROGRESS`）与主角命运；`FLAKY`、`MAIN-FLAKY`、`KNOWN` 或与本包无关的既有偶发直接记入报告即可，不反复重跑调参；多结局用 `AnyOf(...)`；查历史通过率用 `<py> scripts/smoke_flakes.py --report [--days 7] [--scene ID]`。
 - **验证器**：判断“发生了什么、怎么收尾”，不卡精确时长与先后时机；卡死交给通用的无进展（`PROGRESS`）、循环（`LOOP`、同一拒绝 400 次）检查与场景总时长，单步时限只作宽松兜底。不靠改松 `expect`／`forbid` 过关，期望确实错了要给日志证据。

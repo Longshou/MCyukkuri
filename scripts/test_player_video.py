@@ -14,7 +14,7 @@ NODE = shutil.which('node')
 
 
 def evaluate(expression):
-    script = (f"import {{frameTimes, ffmpegArgs, audioFilter}} from {json.dumps((HERE/'player_video.mjs').as_uri())};"
+    script = (f"import {{frameTimes, ffmpegArgs, audioFilter, parseChromeArgs, DEFAULT_CHROME_ARGS}} from {json.dumps((HERE/'player_video.mjs').as_uri())};"
               f"console.log(JSON.stringify({expression}));")
     result = subprocess.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, check=True)
     return json.loads(result.stdout)
@@ -43,6 +43,12 @@ class RenderPlanTests(unittest.TestCase):
         self.assertIn('libx264', args)
         self.assertIn('-an', args)
         self.assertEqual(args[-1], 'o.mp4')
+
+    def test_chrome_args_default_unchanged_and_custom_parsed(self):
+        self.assertEqual(evaluate("parseChromeArgs('')"),
+                         ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'])
+        self.assertEqual(evaluate("parseChromeArgs('--no-sandbox  --use-angle=swiftshader-webgl')"),
+                         ['--no-sandbox', '--use-angle=swiftshader-webgl'])
 
     def test_voice_line_is_mixed_at_its_playback_rate(self):
         plan = {'pitch': 1.2, 'end': 1.5}
