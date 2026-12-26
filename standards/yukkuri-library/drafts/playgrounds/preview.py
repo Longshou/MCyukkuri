@@ -195,21 +195,21 @@ def park(old, new, styles):
     items = [(*model(old, new, toy, styles[toy] if styles else None), 99, 0, at, 1) for toy, at in PARK.items()]
     items += [(new if styles else old, 'yukkuri_pool_juice', 3, 0, PARK['yukkuri_pool'], 1), body(ADULT, -128, 8, 0, 200),
               body(YOUNG, 34, 0, 62, 230, .42), body(ADULT, 104, 0, 26, 200)]
-    return shoot(items, (8, 40, 172), (8, 4, 0), (1240, 400), 34)
+    return shoot(items, (10, 40, 176), (10, 2, 0), (1240, 400), 36)
 
 
 # ---- films ------------------------------------------------------------------------------------------------------------
 FPS = 20
 
 
-def bounce(old, new, style, seconds=3.2):
+def bounce(old, new, toy, style, seconds=3.2):
     """An adult bounces three times; every landing presses the bed (PlayBlockEntity: two units, back in four ticks)."""
-    src, name = model(old, new, 'yukkuri_trampoline', style)
+    src, name = model(old, new, toy, style)
     height, speed, landed = 0.0, .42, -99
     for tick in range(int(seconds * FPS)):
         press = -2 * max(0, 1 - (tick - landed) / 4) ** 2
         y = 8 + height * 16 if height > 0 else 8 + press
-        yield shoot([(src, name, 99, 0, (0, 0, 0), 1, 'bed', press), body(ADULT, 0, y, 0, 25 + tick * 2)], (18, 27, 40), (0, 11, 0), (400, 360), 56, 1)
+        yield shoot([(src, name, 99, 0, (0, 0, 0), 1, 'bed', press), body(ADULT, 0, y, 0, 200)], (18, 27, 44), (0, 15, 0), (400, 380), 58)
         height += speed
         speed = (speed - .08) * .98
         if height <= 0:
@@ -234,12 +234,6 @@ def roll(old, new, toy, style, seconds=3.2):
 FILMS = {'yukkuri_trampoline': bounce, 'yarn_ball': roll, 'glass_marble': roll}
 
 
-def frames(job):
-    old, new, toy, style, tmp = job
-    make = FILMS[toy](old, new, style) if toy == 'yukkuri_trampoline' else FILMS[toy](old, new, toy, style)
-    return [np.asarray(f) for f in make]
-
-
 def work(job):
     kind, *rest, old, new, out = job
     old, new = R.Source(old), R.Source(new)
@@ -254,7 +248,7 @@ def work(job):
         spec = importlib.util.spec_from_file_location('preview_tool', ROOT / 'scripts/preview.py')
         tool = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(tool)
-        tool.encode_video([Image.fromarray(f) for f in frames((old, new, toy, style, None))], (Path(out) / f'{toy}-film-{style or "old"}.mp4').resolve(), FPS)
+        tool.encode_video(FILMS[toy](old, new, toy, style), Path(out) / f'{toy}-film-{style or "old"}.mp4', FPS)
     return ' '.join(str(r) for r in rest)
 
 

@@ -46,17 +46,6 @@ def strip(w, h, painter):
     return img
 
 
-def ring(centre, radius, axis_turn, offset, lift=0.0, segs=20):
-    """Points of a circle on a ball: the latitude `offset` along the axis turned by axis_turn, `lift` above the surface."""
-    axis = [axis_turn[i][1] for i in range(3)]
-    e1 = [axis_turn[i][0] for i in range(3)]
-    e2 = [axis_turn[i][2] for i in range(3)]
-    r = math.sqrt(radius ** 2 - offset ** 2) + lift
-    c = [centre[i] + axis[i] * offset for i in range(3)]
-    return [[c[i] + r * (math.cos(t) * e1[i] + math.sin(t) * e2[i]) for i in range(3)]
-            for t in (2 * math.pi * k / segs for k in range(segs))]
-
-
 # ---- balls that roll --------------------------------------------------------------------------------------------------
 # Both turn about their centre as they roll, so neither has a flat side, and their bounds stay centred on the ball.
 YARN_R = 3.33                        # over the topmost strands

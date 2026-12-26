@@ -8,8 +8,8 @@ vinyl:  a woven black mat with a sewn hem and webbing tabs, coil springs, a stuf
 timber: a canvas bed laced with rope to a hoop of sixteen thick boards, held by iron straps, on six braced posts with iron shoes.
 """
 import math
-from surface import (AMBER, CREAM, GOLD, INK, IRON, PLANK, RED, ROPE, TAU, WOOD, Model, Paint, add, bar, columns, end_grain, lerp, mul, pipe,
-                     polar, rng, rust, steel, wood)
+from surface import (ANKO, CREAM, DRUM, GOLD, INK, IRON, PLANK, RED, ROPE, TAU, WOOD, Model, Paint, add, bar, columns, lerp, mul, pipe, polar,
+                     rng, rust, steel, wood)
 
 BED, RIM = 8.0, 9.0
 BED_R, PAD_IN, PAD_OUT = 13.8, 15.6, 19.4
@@ -40,18 +40,19 @@ def collision():
     return result + columns({c: (0.0, 6.0) for c in legs})
 
 
-def cloth_well(m, ramp, dark, light):
-    """The cone under the bed: dark where it shows between the springs, the bed's cloth with pull creases further in."""
+def cloth_well(m, top, dark):
+    """The cone under the bed. Outside the bed it is a dark skirt between the springs; inside it carries the bed's own cloth, painted as
+    seen from above, so when the bed is down the cloth just looks pulled into a dish."""
+    part, half = m.part('well'), top.w / 2
     (r_out, y_out), (r_in, y_in) = WELL
-    p = Paint(64, 11, ramp, light, wrap=True)
-    for v in range(p.h):
-        for u in range(p.w):
-            p.add(u, v, -.5 if (u // 2 + v // 2) % 2 else 0)
-            if u % 4 == 0 and v > 1:
-                p.add(u, v, -.5)
-        if v < 3:
-            p.row(v, (dark - light) * (3 - v) / 3)
-    m.revolve(m.part('well'), [(r_out, y_out), (r_in, y_in)], p, [0, 11], SEGS, 'well')
+    y_edge = lerp(y_in, y_out, (BED_R - r_in) / (r_out - r_in))
+    skirt = Paint(56, 2, dark, 0, wrap=True)
+    m.revolve(part, [(BED_R, y_edge), (r_out, y_out)], skirt, [2, 0], SEGS, 'skirt')
+    key, rows = m.reg(top, 'bed'), [circle(r_in, y_in), circle(BED_R, y_edge)]
+    for j in range(SEGS):
+        k = (j + 1) % SEGS
+        pts = [rows[0][j], rows[0][k], rows[1][k], rows[1][j]]
+        m.quad(part, pts, (0, 1, 0), key, [(p[0] + half, p[2] + half) for p in pts])
 
 
 def bed(m, top, edge, bottom):
@@ -195,8 +196,6 @@ def vinyl():
 
     for k in range(24):
         coil_spring(m, frame, TAU * (k + .5) / 24, 13.9, 16.4, 7.55)
-    cloth_well(m, INK, 0, 1.5)
-
     mat = weave(28, INK, 2)
 
     def spots(u, v, r, a):
@@ -213,6 +212,7 @@ def vinyl():
     ring_marks(mat, spots)
     hem = Paint(56, 2, INK, 1.5, wrap=True)
     hem.row(1, -1)
+    cloth_well(m, mat, DRUM)
     part = bed(m, mat, hem, Paint(28, 28, INK, .5))
     tab = Paint(2, 2, GOLD, 2.5)
     tab.row(1, -1)
@@ -288,7 +288,8 @@ def timber():
         for s in (-1, 1):
             m.sweep(frame, bar(1.2, 1.2, .2), [at(2.9), polar(17.4, ang + s * .24, 6.4)], brace, 'brace', up=out)
 
-    # Rope from eyelet to peg and back, all the way round.
+    # Rope from eyelet to peg and back, all the way round; it comes up through the eyelets from below, so nothing stands in the air
+    # while the bed is down.
     strand = Paint(4, 6, ROPE, 3)
     for v in range(6):
         for u in range(4):
@@ -296,10 +297,8 @@ def timber():
     n = 24
     for k in range(n):
         a, b, c = TAU * k / n, TAU * (k + .5) / n, TAU * (k + 1) / n
-        for p0, p1 in ((polar(13.2, a, 8.0), polar(16.1, b, 7.75)), (polar(16.1, b, 7.75), polar(13.2, c, 8.0))):
+        for p0, p1 in ((polar(13.35, a, 7.95), polar(16.1, b, 8.1)), (polar(16.1, b, 8.1), polar(13.35, c, 7.95))):
             m.sweep(frame, pipe(.38, 5), [p0, p1], strand, 'rope', smooth=True)
-    cloth_well(m, CREAM, 0, 2)
-
     canvas = weave(28, CREAM, 3)
 
     def spots(u, v, r, a):
@@ -314,6 +313,7 @@ def timber():
     ring_marks(canvas, spots)
     hem = Paint(56, 2, CREAM, 2, wrap=True)
     hem.row(1, -1)
+    cloth_well(m, canvas, ANKO)
     part = bed(m, canvas, hem, Paint(28, 28, CREAM, 1))
     eye = Paint(4, 4, IRON, 2.5)
     eye.fill(1, 1, 3, 3, INK, 0)

@@ -14,7 +14,7 @@
     "standards/yukkuri-library/drafts/playgrounds/build.py": "887bc08e578dcb528c3f7be089ae9f4735797549",
     "standards/yukkuri-library/drafts/playgrounds/slide.py": "865fef852f208729bfdab2bc670c068fd6366db6",
     "standards/yukkuri-library/drafts/playgrounds/surface.py": "dcb08fa3a4d9a4bb3bcf5b1e6d7f45a98d29f555",
-    "standards/yukkuri-library/drafts/playgrounds/trampoline.py": "d860de86d231ed5e85d33b815dafe7c65046f40d",
+    "standards/yukkuri-library/drafts/playgrounds/trampoline.py": "5ad0f95191955ec36f3b71125de2524e02f197ed",
     "standards/yukkuri-library/drafts/playgrounds/tub.py": "5599f90a99120d01ce31ed99a371cc5ab3599909",
     "standards/yukkuri-library/drafts/playgrounds/tunnel.py": "a4968d8c05bbad79bd9b261359d76fbf8b2c91d9"
   },
@@ -62,7 +62,7 @@
       "standards/yukkuri-library/drafts/block-props/preview.py": "f91f907e53c8437710a01b5b0f7c121ba7861f7d",
       "standards/yukkuri-library/drafts/item-icons/preview.py": "659f9d6d3ad1decd78b30f973fd39f1e817dff1b",
       "standards/yukkuri-library/drafts/playgrounds/README.md": "93d6e8d201068e158ad604a9350fcd0c0a3cf1d8",
-      "standards/yukkuri-library/drafts/playgrounds/preview.py": "fb7ea7e4d30b68379eff916cc46db955382bb8ff"
+      "standards/yukkuri-library/drafts/playgrounds/preview.py": "40a85c4d63860c63ef65eff129aa84597e8c0a5f"
     }
   },
   "outputs": {
@@ -85,8 +85,8 @@
   "ledger": {
     "path": "art/props/playgrounds/manifest.json",
     "kind": "manifest_files",
-    "blob": "e9ca2b32c4ced932eb04ac715d7394d25f4e4ab8",
-    "inputs_digest": "89605bb705561f6e3704dcbabf03c8550f8d6cd484ee04d3ac562e7a37eecc39",
-    "outputs_digest": "0bb471692535c4a2a4470789303eccccc569dd174eefc176a141d0ae2f45eef6"
+    "blob": "c1f5139b5b9ced7302d5f65ebcb04d9acfaa9880",
+    "inputs_digest": "4c63c791e5fd3e97af2243d7f13b98aa9cb3b570ad7a7898f42479f16ae94871",
+    "outputs_digest": "45b344d2853b1f9faf719062c5a2b453b6b0111655a106e93656bf3f0eafde11"
   }
 }
