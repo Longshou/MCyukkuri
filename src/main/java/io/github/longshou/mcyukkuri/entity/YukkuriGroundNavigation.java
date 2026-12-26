@@ -714,19 +714,24 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         var blocker=bedBlocker(actor,bed,targetDoor);
         if(blocker!=null){
             if(blocker.life().isSleeping()&&!triedWakeRecently(blocker)){
-                var style=PeerWake.choose(actor,blocker);
-                if(style==WakeMath.Style.NONE&&(actor.life().nutrition()<40||actor.isPanicking()||actor.life().hasUrgentNeed())){
-                    style=WakeMath.Style.GENTLE;
-                    GameplayLog.event(actor,"home","nest exit waking sleeper overridden style=GENTLE nest={} sleeper=#{} nutrition={}",
-                            bed.getBlockPos(),blocker.getId(),actor.life().nutrition());
-                }
-                triedWake(blocker);
-                if(style!=WakeMath.Style.NONE){
-                    bedWake=new PeerWake(actor,blocker,style,targetDoor);
-                    bedWakeSleeper=blocker;
-                    GameplayLog.event(actor,"home","nest exit waking sleeper nest={} sleeper=#{} style={}",
-                            bed.getBlockPos(),blocker.getId(),style);
-                    return tickBedWake(actor);
+                boolean urgent=actor.life().nutrition()<40||actor.isPanicking()||actor.life().hasUrgentNeed();
+                if(urgent||!declinedWakeRecently(blocker)){
+                    var style=PeerWake.choose(actor,blocker);
+                    if(style==WakeMath.Style.NONE&&urgent){
+                        style=WakeMath.Style.GENTLE;
+                        GameplayLog.event(actor,"home","nest exit waking sleeper overridden style=GENTLE nest={} sleeper=#{} nutrition={}",
+                                bed.getBlockPos(),blocker.getId(),actor.life().nutrition());
+                    }
+                    if(style!=WakeMath.Style.NONE){
+                        triedWake(blocker);
+                        bedWake=new PeerWake(actor,blocker,style,targetDoor);
+                        bedWakeSleeper=blocker;
+                        GameplayLog.event(actor,"home","nest exit waking sleeper nest={} sleeper=#{} style={}",
+                                bed.getBlockPos(),blocker.getId(),style);
+                        return tickBedWake(actor);
+                    }
+                    wakeDeclined=blocker.getUUID();
+                    wakeDeclinedAt=now;
                 }
             }else if(!blocker.life().isSleeping()){
                 if(blocker.directNavigation() instanceof YukkuriGroundNavigation bnav&&bnav.makingRoomFor(actor)){
@@ -959,10 +964,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     }
 
     /** The sleeper this body last tried to wake and when: one try per sleeper per {@link WakeMath#RETRY}, whether or not it woke. */
-    private UUID wakeTried;
-    private long wakeTriedAt;
+    private UUID wakeTried, wakeDeclined;
+    private long wakeTriedAt, wakeDeclinedAt = -1000;
     boolean triedWakeRecently(Entity sleeper) { return sleeper.getUUID().equals(wakeTried) && level.getGameTime() - wakeTriedAt < WakeMath.RETRY; }
     void triedWake(Entity sleeper) { wakeTried = sleeper.getUUID(); wakeTriedAt = level.getGameTime(); }
+    private boolean declinedWakeRecently(Entity sleeper) { return sleeper.getUUID().equals(wakeDeclined) && level.getGameTime() - wakeDeclinedAt < 40; }
 
     /** Gave up a walk within the last {@code ticks}. */
     boolean gaveUpWithin(int ticks) { return level.getGameTime() - gaveUpAt <= ticks; }
