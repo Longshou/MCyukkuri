@@ -39,19 +39,19 @@
       "art/source/rounded-runtime/reimu_wasa/textures/": "f0c37fa1b4332f31b9e0b925a6718ab1e616073121af22c313bf17d0e4788d1c",
       "art/source/rounded-runtime/reimu_wasa_deibu/": "31a10770e105c44890b33701d751731d8e3bd53441a9c246a0280d69cb3e44d9",
       "art/source/rounded-runtime/reimu_wasa_deibu/textures/": "412589f0491a7978ac92ee71928fff900acda0c4296198ee4a9bd68f0fcdf937",
-      "src/main/resources/assets/mcyukkuri/textures/": "1284f446b45fd372c5f31bbc3c32c056e2b9cfda08079a32c28cb5c3d78726f0",
+      "src/main/resources/assets/mcyukkuri/textures/": "2fdd806ea3134696a0f13a4de64cbb2df81adbbef2bac2bef41d38fcc72fb8bd",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "bd29bc0781f22c928058c47ca17efd9e6a860946d744a1035ff6bcba4f1a86f1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "80b900bc53324a6604ad4faa683f004145fdab2e519a15e341532c83a0dd2031",
-      "standards/yukkuri-library/subspecies/rare-forms/": "d4f4901b1536a9035c853d952380b753b75f3b2c5112d4f2a3ed815c3443c3e3"
+      "standards/yukkuri-library/subspecies/rare-forms/": "9186c126d1ef85fe6c3cb168db2cc4b83d50c14d1d696b68d2b1d0a4206504ea"
     }
   },
   "outputs": {
     "buckets": {
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "3b8c6fec7ea1318ce02449269a7bd2751768c7e6a4cd0cdb81284ab99ad7548a",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "4c968485c5194ff457871b8733d29ff5f98ed09f0f36f7f8d56bebf4ff1d6a50",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/": "7a7aa5bbaa1611317fb152715cb6ed75271655104a6ca631ec088cc297902ad3",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/": "b0b1f0f607c94be7ece1fbb3677eceb6dfa4f010e6cc5b7b581fd7c756c1d6f5",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/": "d8c49c67794fb97e84c3652cfe9e9daba33c72cb17040c5bfc3a52e3748defbe"
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "19e287b3ada375b10426ea84e493b23d5181c11d54c8491723627d3b26252829",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "33fcb8fae5c348ede6ea2d0a5fc0cd4a7a903ce6bb0e961951ba125ab22d41f5",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/": "0ab9e94ebc6b13a0e0c6dd8be915b86e18b4f288aabfaa7fd2bb532dc7c28fc9",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/": "93f6c4098bccea6e02058c2449aa43b16d07a9343e1f4bbc11f8dc4e7a0335bf",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/": "290a61d5fc37b98c819fd41490018a6ec6bd15b8958abb035f4a300323a059e7"
     }
   },
   "read_patterns": [
@@ -76,16 +76,16 @@
       "art/source/rounded-runtime/alice/": "1c2a4afe9e236aeb08075c45179f6357a58bc9a40bb043dc4c0fe1701af05f26",
       "art/source/rounded-runtime/chen/": "26f5355baf93336a06de117bae46a07f206cb307692ad0b0f09145749b493d8a",
       "art/source/rounded-runtime/marisa/": "24571bce63831d32a6b603cdcf69400c3be7f737112b1c32e7b32a05403fe9a5",
-      "src/main/resources/assets/mcyukkuri/textures/": "f1327f439b14808e825c394439e76774ad0993ee8a1d7265b93049a85a333499",
+      "src/main/resources/assets/mcyukkuri/textures/": "06d69e21781e7c228334d5c028623fc5631930444033280c64da56ce6cfa487b",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "c348d5403732d92ff85502d4430c2142fea3becb61a524183ea748ad71895265",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "80b900bc53324a6604ad4faa683f004145fdab2e519a15e341532c83a0dd2031",
       "standards/yukkuri-library/subspecies/rare-forms/": "54e51ef6c5373738f9aae70a0415965b612c37907cf0f3d0f0433780119fa635"
     }
   },
   "listed": {
-    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "8e5ef9ea1b21",
-    "src/main/resources/assets/mcyukkuri/textures/entity/chen": "6451995f9184",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "6451995f9184"
+    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "c227558af8a0",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen": "3a0e888d67ec",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "3a0e888d67ec"
   },
   "producers": {}
 }
