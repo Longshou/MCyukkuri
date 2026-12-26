@@ -351,7 +351,7 @@ public final class NativeDialogue {
                  "person_curious_approach", "person_ingratiate", "person_insolent_stand",
                  "kin_lift_follow", "kin_lift_protest", "kin_lift_plead", "kin_lift_dare_not",
                  "lifted_stranger_hold", "lifted_known_start", "lifted_known_hold", "lifted_put_down",
-                 "peer_stranger_greet" -> 2;
+                 "peer_stranger_greet", "parent_feed_care", "parent_accept_care", "parent_meet_kin" -> 2;
             // The dead and the smell of them: the stench, brief/cold kin-death beats, the taboo meal and the hunt of a hatless monster answer something happening right now.
             case "stench", "eat_kin", "hunt_sweet", "pit_order", "kin_died_brief", "kin_died_cold" -> 2;
             // Seeing someone eat the dead: the guard's alarm outranks chatter and the drive, relent and give-up words, the witness's disgust and the

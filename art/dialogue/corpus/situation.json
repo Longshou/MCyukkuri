@@ -732,7 +732,10 @@
     {"id":"territory_yield_fear","event":"territory_yield_fear","zh":"被迫让出领地窝","ja":"なわばりのねぐらをゆずってさがる","en":"Forced to yield territory and nest","basis":["P"],"status":"rule","axis_refs":["common.home_san","common.self_pity"]},
     {"id":"toilet_accident","event":"toilet_accident","zh":"没忍住发生排泄意外","ja":"がまんできずにもらしてしまった","en":"Involuntary toilet accident","basis":["P"],"status":"rule","axis_refs":["common.unun","common.self_pity"]},
     {"id":"treatment_panic","event":"treatment_panic","zh":"慌乱抗拒上药治疗","ja":"とりみだしててあてをいやがる","en":"Panicking during treatment attempt","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu","common.uneasy_feeling"]},
-    {"id":"witnessed_attack","event":"witnessed_attack","zh":"目击同油被袭击","ja":"仲間がおそわれるのを目にする","en":"Witnessed a peer struck","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu","common.uneasy_feeling"]}
+    {"id":"witnessed_attack","event":"witnessed_attack","zh":"目击同油被袭击","ja":"仲間がおそわれるのを目にする","en":"Witnessed a peer struck","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu","common.uneasy_feeling"]},
+    {"id":"parent_accept_care","event":"parent_accept_care","zh":"亲油答应去觅食照顾幼油","ja":"おやが子のねがいをきいてえさをさがしにいく","en":"Parent accepts youngs plea to fetch food","basis":["P"],"status":"rule","axis_refs":["common.little_one","common.food_san"]},
+    {"id":"parent_feed_care","event":"parent_feed_care","zh":"亲油开始喂食幼油","ja":"おやが子にたべものをあげはじめる","en":"Parent starts feeding its young","basis":["P"],"status":"rule","axis_refs":["common.little_one","common.food_san"]},
+    {"id":"parent_meet_kin","event":"parent_meet_kin","zh":"亲油初见刚出生的幼油","ja":"おやがうまれたばかりの子にあいさつする","en":"Parent or mate greets its newborn","basis":["P"],"status":"rule","axis_refs":["common.little_one","common.happiness"]}
   ],
   "lines": [
     {"id":"hello.fixed","event":"hello","zh":"油库里洗跌一跌捏！","ja":"ゆっくりしていってね！","en":"Take it easy!","basis":["D01"],"status":"ready","common_ref":"common.welcome_take_it_easy"},
