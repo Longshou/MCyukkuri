@@ -740,7 +740,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                     Motor.waitOnFoot(actor);
                     return true;
                 }
-                if(!blocker.life().holdsPlaceAgainst(actor)&&giveWay(blocker,actor,targetDoor)){
+                if(!blocker.life().holdsPlaceAgainst(actor)&&giveWay(blocker,actor,targetDoor,true)){
                     bedBlocker=blocker;bedBlockerTick=now;
                     Motor.waitOnFoot(actor);
                     return true;
@@ -1377,16 +1377,24 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
     /** {@code blocker} is asked to leave {@code walker} its way {@code toward} the next point: the one way anybody is sent aside. True while it goes. */
     public static boolean giveWay(YukkuriEntity blocker, Entity walker, Vec3 toward) {
+        return giveWay(blocker, walker, toward, false);
+    }
+
+    private static boolean giveWay(YukkuriEntity blocker, Entity walker, Vec3 toward, boolean nestExit) {
         var line = toward.subtract(walker.position()).multiply(1, 0, 1);
         if (line.lengthSqr() < 1e-6 || blocker.distanceToSqr(walker) > ASK_RANGE * ASK_RANGE) return false;
         var heading = line.normalize();
         var offset = blocker.position().subtract(walker.position());
         // Standing beyond the point the walk goes to next, on another floor or behind a wall it is not in the way.
         return offset.dot(heading) < line.length() + Passage.halfWidth(blocker, heading) + Passage.halfWidth(walker, heading)
-                && Math.abs(offset.y) < 1 && blocker.hasLineOfSight(walker) && giveWay(blocker, walker, heading, 0, false);
+                && Math.abs(offset.y) < 1 && blocker.hasLineOfSight(walker) && giveWay(blocker, walker, heading, 0, false, nestExit);
     }
 
     private static boolean giveWay(YukkuriEntity blocker, Entity walker, Vec3 heading, double walkerPace, boolean person) {
+        return giveWay(blocker, walker, heading, walkerPace, person, false);
+    }
+
+    private static boolean giveWay(YukkuriEntity blocker, Entity walker, Vec3 heading, double walkerPace, boolean person, boolean nestExit) {
         if (!(blocker.directNavigation() instanceof YukkuriGroundNavigation nav) || !(blocker.level() instanceof ServerLevel)) return false;
         // Nobody makes way for one that is coming to it: it keeps its place or turns to it.
         if (comeTogether(blocker, walker)) return false;
@@ -1402,8 +1410,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         double width = Passage.halfWidth(blocker, side) + Passage.halfWidth(walker, side);
         double lateral = Math.abs(offset.dot(side)), ahead = offset.dot(heading);
         // A body asked in words is in the way only while it overlaps that way: one already clear of it would answer with a step of a
-        // few hundredths that opens nothing. A person's approach keeps a margin round itself.
-        if (ahead < -.1 || lateral >= width + (person ? Passage.MARGIN : 0)) return false;
+        // few hundredths that opens nothing. A person's approach keeps a margin round itself. When exitBed already proved every doorway
+        // stand is shut, the blocker inside the same nest still counts even if only clearance separates it from the exit line.
+        if (!nestExit && (ahead < -.1 || lateral >= width + (person ? Passage.MARGIN : 0))) return false;
         double deference = person ? SocialDisposition.humanAwe(blocker, walker, blocker.life().personality().relation(walker.getUUID()))
                 : Encounter.eagerness(blocker);
         double pace = gait(blocker);
