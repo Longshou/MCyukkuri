@@ -1,7 +1,8 @@
 """Draft: the birth as films, live and from the stalk, what the game shows today beside the new acting (user 2026-12-26 on the versions before:
 「都不行 包子褶那个有漩涡花纹很丑 那个弹射更是有夸张的水波纹效果 而且凸出来有点恶心的感觉」, 「不需要看孩子的互动啊 胎生咋可能孩子生到一半眨眨眼的
-胎生出生到帽子里前都是闭眼的 另外茎生的动画也可以优化」). Her skin stays as it is, the opening is a flat pixel drawing in the outline and the colours of our
-mouths, the child is asleep all the way; the acting (acting.json) tells the rest.
+胎生出生到帽子里前都是闭眼的 另外茎生的动画也可以优化」). The user on the fourth live birth (12-27):
+「这完全是开个口没有挤压感」. So her soft skin bulges where the child pushes, the line of the opening is stretched to a ring by the child itself and closes with
+the skin, and the child, asleep all the way, is squeezed narrow and long until it slips out at once; the acting (acting.json) tells the rest.
 
 `<py> .../birth-board/show.py strip FILM --at 100 128 ... [--only new] [--view front]` draws moments side by side, `film FILM` the whole film, `sheet FILM` its
 contact sheet; all into .local/tmp/birth-board/. Drawn frames are kept there, so an interruption loses little. Nothing here is read by the game."""
@@ -27,10 +28,10 @@ import stalk as S
 ASSETS, OUT = ROOT/'src/main/resources/assets/mcyukkuri', M.OUT
 ACTING = P.read(HERE/'acting.json')
 PREPARATION, STRAIN, LATER, EMERGENCE, RESTING = 100, 28, 20, 64, 48       # LiveBirthGeometry
-BIRTH = .165        # within what a live child may be (family.json, growth.birth.live: 0.10 to 0.19)
+BIRTH = .185        # within what a live child may be (family.json, growth.birth.live: 0.10 to 0.19)
 GRAVITY, DRAG = 1.28, .98       # the server's fall, model units a tick
-# One pixel of the face's mouths on her body, and the middle of the mark under her mouth.
-PIXEL, MARK = [.255, .286], [0, 3.75]
+# One pixel of the face's mouths on her body, and half the thickness of the line of the opening.
+PIXEL, LIP = [.255, .286], [.13, .145]
 # The outline and the inside of the face's open mouths (tools/face_palette.py, mouth.open_oval_wide), the soft outline of the closed ones, two greens of the floor, the green of the stalk.
 PALETTE = [[72, 53, 46], [166, 84, 72], [220, 137, 116], [128, 80, 68], [176, 190, 148], [168, 182, 141], [66, 186, 57]]
 smooth, keyed = S.smooth, M.keyed
@@ -50,11 +51,6 @@ def course(tick, count):
     phase = tick-starts(i)
     if i: phase = phase*STRAIN/LATER if phase < LATER else phase-LATER+STRAIN
     return i, phase, i+(phase >= STRAIN+EMERGENCE)
-
-
-def held(keys, frame):
-    """The last of these stages that has begun."""
-    return next((v for f, v in reversed(keys) if frame >= f), keys[0][1])
 
 
 def face_of(clip, seconds):
@@ -106,7 +102,7 @@ def flight(start, end, ticks=None):
 
 def fall(film, i, since, start, new):
     """A child that is out: over the brim into the hat, or down on the cushion and a little on. Asleep; today it wakes half a second after it lands."""
-    way, land = flight(start, film['seats'][i], film['air'][new]); at, after = way(since), since-land
+    way, land = flight(start, film['seats'][new][i], film['air'][new]); at, after = way(since), since-land
     if not new:
         wake = film['wake']; seconds = max(0, after)/20
         return dict(at=at, clip='first_wake' if after >= 0 else 'idle', time=min(seconds, 2) if after >= 0 else 0, face=face_of(wake, seconds) if after >= 0 else 'sleep')
@@ -152,12 +148,12 @@ def live(film, tick, new):
     her['face'] = face_of(data, seconds) if new else present_face(tick, count, data, seconds)
     if new:
         cycle = frame if nxt is not None else M.BORN+min(frame, M.CYCLE-M.BORN-.01); work, way = row['body'], row['way']
-        f['birth'] = dict({k: round(keyed(work[k], cycle), 4) for k in ('draw', 'low', 'give')}, shut=held(work['shut'], cycle) if cycle < M.CYCLE else 0, y=round(keyed(way['y'], min(cycle, 92)), 4))
+        f['birth'] = dict({k: round(keyed(work[k], cycle), 4) for k in ('draw', 'low', 'give')}, shut=0 if out == count and cycle > 95 else round(keyed(work['shut'], cycle), 4), y=round(keyed(way['y'], cycle), 4))
         i = nxt if nxt is not None and nxt == out else None
         if i is not None and STRAIN < frame < M.BORN:
-            at = lambda key: round(keyed(way[key], frame), 4); shiver = .035*at('shiver')*math.sin(2*math.pi*8*frame/20)
-            f['coming'] = dict(name=f'kid{i}', id=kids[i], scale=BIRTH, middle=6.1*BIRTH, sag=.18, swell=.85, broad=at('broad'), high=at('high'), clip='idle', time=0, face=turning('sleep', tick), out=at('out')+shiver, y=at('y'), side=at('side'),
-                               sx=at('sx'), sy=at('sy'), long=at('long'), turn=[at('pitch'), 0, at('roll')], free=at('free'), tick=tick)
+            at = lambda key: round(keyed(way[key], frame), 4); shiver = .035*at('shiver')*math.sin(2*math.pi*8*frame/20); slip = way['slip']; fast = max(0, (frame-slip['from'])/(M.BORN-slip['from']))**slip['power']; place = at('out'); place += (slip['out']-place)*fast
+            f['coming'] = dict(name=f'kid{i}', id=kids[i], scale=BIRTH, middle=6.1*BIRTH, sag=.18, swell=.85, broad=at('broad'), high=at('high'), clip='idle', time=0, face=turning('sleep', tick), out=round(place+shiver, 4), y=at('y'), bend=at('bend'),
+                               sx=at('sx'), sy=at('sy'), long=at('long'), turn=[0, 0, at('roll')], free=at('free'), tick=tick)
     else:
         close = smooth((belly/(1-P.TAKEN)-.87)/.11) if nxt is None else smooth(tick/5)
         if close > 0: her['birth'] = dict(child=kids[min(count-1, nxt if nxt is not None else count-1)], scale=BIRTH, progress=round(progress, 5) if nxt is not None else 0, extension=round(close, 4))
@@ -225,7 +221,7 @@ def hold_time(tick, count):
 
 HAT, FLAT = 'marisa_hat_turned', .2935
 # What a view has to hold: her face and front, the hat across before her or along under the stalk, the fruit.
-HER, CAP, LONG, FRUIT = [[-8.5, 0, -8], [8.5, 11.5, -5]], [[-9.5, 1, -32], [9.5, 3.2, -19]], [[-6, 0, -23], [6, 3.2, -5]], [[-3, 12, -17], [2, 20.5, -4]]
+HER, CAP, LONG, FRUIT, WHOLE = [[-8.5, 0, -8], [8.5, 11.5, -5]], [[-9.5, 1, -32], [9.5, 3.2, -19]], [[-6, 0, -23], [6, 3.2, -5]], [[-3, 12, -17], [2, 20.5, -4]], [[-9, 0, -8], [9, 12, 4]]
 LOW, NEAR = [[-3, 8, -14], [2, 17, -4]], [[-8.6, 0, -9], [8.6, 9.6, -6]]
 def helper(x, z, yaw): return dict(name='helper', id='marisa', clip='hat_hold', at=[x, 0, z], yaw=yaw, bareheaded=True)
 
@@ -239,13 +235,13 @@ def films():
     nest = lambda z, yaw: dict(id='large_yukkuri_nest', at=[0, -1.75, z], scale=[1, 1, 1], turn=[0, yaw, 0])
     table = {
         # The hat lies where the game puts it before the outlet, the helper beside its end with her braid on the brim (hat_vessel.json, helper).
-        'live-hat': dict(base, ticks=[52, 280], kids=['reimu'], others=[helper(14, -13, 105)], props=[side('across')], ground=0,
-                         start={False: [[0, 2.41, -10.7]], True: [[0, 2.72, -10.98]]}, seats=[[0, 1.14, -24.9]], air={False: 5, True: 4}, yaw=[0],
-                         size=[880, 740], near=[look('front', 0, 25, [[-8, .4, -9], [8, 9.6, -6]]), look('above', -40, 36, [[-7.4, .4, -9], [7.6, 9.4, -6]])], views=[look('front', 0, 25, NEAR, [[-8.6, 1, -30], [8.6, 3.2, -19]]), look('above', -40, 36, NEAR, [[-7, 1, -30], [8.6, 3.2, -19]])]),
+        'live-hat': dict(base, ticks=[88, 250], kids=['reimu'], others=[helper(14, -13, 105)], props=[side('across')], ground=0,
+                         start={False: [[0, 2.41, -10.7]], True: [[0, 2.66, -14.2]]}, seats={False: [[0, 1.14, -24.9]], True: [[0, 1.14, -24.9]]}, air={False: 5, True: 4}, yaw=[0],
+                         size=[880, 740], views=[look('front', 0, 27, WHOLE, CAP), look('above', -40, 38, WHOLE, CAP)]),
         # She lies in the big nest, nobody helps; the second comes a little sooner.
-        'live-nest': dict(base, ticks=[52, 412], kids=['reimu', 'marisa'], props=[nest(-9, 0)], ground=-1.75,
-                          start={False: [[0, 2.68, -10.6], [0, 1.76, -10.7]], True: [[0, 2.48, -10.92]]*2}, seats=[[2.3, 0, -16.2], [-2.4, 0, -15.6]], air={False: None, True: None},
-                          yaw=[10, -12], views=[look('front', 0, 32, HER, [[-7, 0, -19], [7, 2, -12]]), look('above', -36, 36, HER, [[-7, 0, -19], [7, 2, -12]])]),
+        'live-nest': dict(base, ticks=[88, 372], kids=['reimu', 'marisa'], props=[nest(-11, 0)], ground=-1.75,
+                          start={False: [[0, 2.68, -10.6], [0, 1.76, -10.7]], True: [[0, 2.7, -14.55], [0, 2.66, -14.2]]}, seats={False: [[2.3, 0, -16.2], [-2.4, 0, -15.6]], True: [[2.3, 0, -18], [-2.4, 0, -17.4]]}, air={False: None, True: None},
+                          yaw=[10, -12], size=[880, 740], views=[look('front', 0, 34, WHOLE, [[-7, 0, -21], [7, 2, -12]]), look('above', -40, 38, WHOLE, [[-7, 0, -21], [7, 2, -12]])]),
         # The hat lies along under the stalk and she helps from its far end.
         'stem-hat': dict(grown, ticks=[-84, 92], kids=['marisa', 'reimu', 'marisa'], sizes=[.145, .152, .138], others=[helper(12.49, -26, 195)], props=[side('along')], ground=0,
                          seats=[[-1.7, 1.14, -15.9], [-1.2, 1.14, -12.7], [-1.9, 1.79, -9.4]], tilt=[[0, 8, 10], [0, -10, -9], [0, 5, 7]],
@@ -254,6 +250,8 @@ def films():
                           seats=[[-2.4, 0, -12.8], [-1.0, 0, -8.9]], tilt=[[0, 10, -10], [0, -8, 9]],
                           views=[look('front', -26, 29, HER, LOW, [[-6, 0, -17], [6, 1, -5]]), look('above', -58, 32, HER, LOW, [[-6, 0, -17], [6, 1, -5]])]),
     }
+    # The same birth from close by, a little from the side; when the child is out the picture draws back to where it lands.
+    table['live-near'] = dict(table['live-hat'], ticks=[96, 224], near=[look('near', -55, 18, [[-4.4, 0, -14], [4.4, 9, -4]])], views=[look('near', -55, 18, NEAR, [[-4, 1, -29], [4, 3.2, -20]])])
     for film in table.values():
         if film['moment'] is stem: film['stalk'] = S.Stalk('reimu', film['kids'], film['sizes'], ACTING['stem'])
     return table
@@ -286,11 +284,11 @@ def pictures(film):
 def draw(film, wanted, size, looks):
     """(side, tick, view) -> picture, kept on disk by what is in it."""
     frames = {(new, t): film['moment'](film, t, new) for new, t in wanted}
-    if 'near' in film:      # both views stay close to her until the child is out, then they draw back to where it lands
+    if 'near' in film:
         for (_, t), f in frames.items():
-            q = smooth((t-190.5)/9); f['camera'] = {near['name']: dict(center=[round(a+(b-a)*q, 3) for a, b in zip(near['center'], far['center'])], radius=round(near['radius']+(far['radius']-near['radius'])*q, 3)) for near, far in zip(film['near'], film['views'])}
+            q = smooth((t-190)/6); f['camera'] = {near['name']: dict(center=[round(a+(b-a)*q, 3) for a, b in zip(near['center'], far['center'])], radius=round(near['radius']+(far['radius']-near['radius'])*q, 3)) for near, far in zip(film['near'], film['views'])}
     film['faces'] = {a['face'] for f in frames.values() for a in [*f['actors'], *f['children'], *([f['coming']] if 'coming' in f else [])]} | {'sleep'}
-    source = hashlib.sha256((HERE/'show.cjs').read_bytes()+json.dumps([film['props'], film['ground'], size, film.get('clips'), PALETTE, PIXEL, MARK], sort_keys=True).encode()).hexdigest()
+    source = hashlib.sha256((HERE/'show.cjs').read_bytes()+json.dumps([film['props'], film['ground'], size, film.get('clips'), PALETTE, PIXEL, LIP], sort_keys=True).encode()).hexdigest()
     folder = OUT/'frames'; folder.mkdir(parents=True, exist_ok=True)
     name = lambda key, v: folder/(hashlib.sha256((source+json.dumps([frames[key], v], sort_keys=True)).encode()).hexdigest()[:24]+'.png')
     missing = [k for k in frames if not all(name(k, v).is_file() for v in looks)]
@@ -302,7 +300,7 @@ def draw(film, wanted, size, looks):
             work = Path(work); (work/'t.rgba').write_bytes(sheet.tobytes())
             for begin in range(0, len(missing), 90):
                 part = missing[begin:begin+90]
-                P.write_json(work/'job.json', dict(root=str(ROOT), work=str(work), texture=str(work/'t.rgba'), textureSize=sheet.width, slots=slots, width=size[0], height=size[1], views=looks, palette=PALETTE, pixel=PIXEL, mark=MARK,
+                P.write_json(work/'job.json', dict(root=str(ROOT), work=str(work), texture=str(work/'t.rgba'), textureSize=sheet.width, slots=slots, width=size[0], height=size[1], views=looks, palette=PALETTE, pixel=PIXEL, lip=LIP,
                                                    ground=film['ground'], props=props, clips={'reimu': {f'new:{k}': v for k, v in film.get('clips', {}).items()}}, frames=[frames[k] for k in part]))
                 subprocess.run([os.environ.get('NODE', 'node'), str(HERE/'show.cjs'), str(work/'job.json')], check=True)
                 for i, k in enumerate(part):
@@ -332,7 +330,7 @@ def main():
     if args.do == 'sheet': ticks = ticks[::max(1, len(ticks)//args.moments)]
     drawn = draw(film, [(s, t) for t in ticks for s in (False, True)], size, film['views']); w, h = size
     def page(t):
-        sheet = Image.new('RGB', (2*w+GAP, 2*h+GAP+BAR), '#fff'); pen = ImageDraw.Draw(sheet)
+        sheet = Image.new('RGB', (2*w+GAP, len(film['views'])*(h+GAP)-GAP+BAR), '#fff'); pen = ImageDraw.Draw(sheet)
         for c, (side, text) in enumerate(((False, '现在的'), (True, '新的'))):
             pen.text((c*(w+GAP)+10, 4), text, font=P.font(24), fill='#222')
             for k, v in enumerate(film['views']): sheet.paste(drawn[side, t, v['name']], (c*(w+GAP), BAR+k*(h+GAP)))

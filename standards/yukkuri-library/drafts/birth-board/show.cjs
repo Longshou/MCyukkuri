@@ -1,5 +1,5 @@
 /* Draft: frames of a birth, live or from the stalk (show.py writes the job). Bodies, bellies, faces and hats are the game's own pose service, one
-   server for all frames; the new opening is a flat pixel drawing laid on her skin, just as wide as the child that is squeezed through it.
+   server for all frames; the new opening is a flat pixel drawing laid on her skin, a line stretched to a ring by the child that is squeezed through it.
    Drawn on the processor. */
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -54,6 +54,15 @@ const undone=m=>{
  return v=>{const p=[v[0]-x,v[1]-y,v[2]-z];return [0,3,6].map(k=>n[k]*p[0]+n[k+1]*p[1]+n[k+2]*p[2]);};
 };
 const through=(m,v)=>{for(const [o,w] of [[0,1],[5,0]]){const [x,y,z]=[v[o],v[o+1],v[o+2]];for(let r=0;r<3;r++)v[o+r]=m[r*4]*x+m[r*4+1]*y+m[r*4+2]*z+w*m[r*4+3];}};
+/* A way of moving places, with the light following the surface it makes (the normal through the neighbourhood of each place). */
+const lit=move=>{
+ const near=[0,1,2].map(()=>new Float64Array(3)),e=.01;
+ return v=>{
+  const n=[v[5],v[6],v[7]];for(let k=0;k<3;k++){const q=near[k];q[0]=v[0];q[1]=v[1];q[2]=v[2];q[k]+=e;move(q);}
+  move(v);const [a,b,c]=near.map(q=>[(q[0]-v[0])/e,(q[1]-v[1])/e,(q[2]-v[2])/e]),cross=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],x=cross(b,c),y=cross(c,a),z=cross(a,b);
+  const m=[0,1,2].map(k=>x[k]*n[0]+y[k]*n[1]+z[k]*n[2]),l=Math.hypot(...m)||1;v[5]=m[0]/l;v[6]=m[1]/l;v[7]=m[2]/l;
+ };
+};
 function put(list,mesh,slot,place,skip=[]){
  const s=job.slots[slot];if(!s)throw Error('No picture '+slot);list.room(mesh.length);
  for(let i=0;i<mesh.length;i+=8){
@@ -123,18 +132,32 @@ const set=(c,at)=>v=>{
 const lowest=(c,mesh)=>{const place=set(c,[0,0,0]);let low=Infinity;for(let i=0;i<mesh.length;i+=8){const v=Array.from(mesh.subarray(i,i+8));place(v);low=Math.min(low,v[1]);}return low;};
 const ease=q=>{q=Math.min(1,Math.max(0,q));return q*q*(3-2*q);};
 /* What her soft body does under a press, in her own space: drawn together above (`draw`, a share), bulging low in front (`low`, units), and the skin
-   round the opening giving to what pushes from inside (`give`, units; `y`: the height of the opening). Only places move, the light stays that of her flat skin. */
+   round the opening giving to what pushes from inside (`give`, units; `y`: the height of the opening). `lit` lets the light follow. */
 const working=w=>v=>{
  const u=(v[1]-8)/3.2,b=(v[1]-2.2)/2.6,k=1-w.draw*Math.exp(-u*u),m=Math.exp(-b*b),ahead=ease(-v[2]/6);
  v[0]*=k*(1+.045*w.low*m);v[2]=.5+(v[2]-.5)*k-w.low*m*ahead;
- const x=v[0]/2,y=(v[1]-w.y)/1.7;v[2]-=w.give*Math.exp(-x*x-y*y)*ease((-v[2]-3)/3);
+ const x=v[0]/1.8,y=(v[1]-w.y)/1.5;v[2]-=w.give*Math.exp(-x*x-y*y)*ease((-v[2]-3)/3);
 };
 /* A child on its way through, in her space: soft, drawn out along its way (`long`), and no wider at her skin than the opening lets it (`sx`, `sy`, shares of
-   its own size); what is out swells up again within `swell`, to `broad` and `high`. */
-const squeezed=(c,base)=>v=>{
- const mid=c.middle;v[1]-=mid;v[1]*=c.soft?.[1]??1;v[0]*=c.soft?.[0]??1;turned(v,[0,0,0],c.turn||[0,0,0]);v[2]*=c.long||1;
- const d=c.out-v[2],q=ease(d/c.swell),h=.35*ease(-d/1.6),x=d>0?c.sx+(c.broad-c.sx)*q:c.sx+(1-c.sx)*h,y=d>0?c.sy+(c.high-c.sy)*q:c.sy+(1-c.sy)*h;
- v[0]=v[0]*x+(c.side||0);v[1]=c.y+v[1]*y-c.sag*ease(d/1.5);v[2]=base-d;
+   its own size); what is out swells up again within `swell`, to `broad` and `high`, and its way bends down by `bend` degrees over the first BENT units. Every
+   point passes her skin where it stands (`stand`), so what is still inside never shows through it. */
+const BENT=1.6,squeezed=(c,stand)=>{
+ const base=stand(0,c.y),turn=rad(c.bend);
+ return v=>{
+  v[1]-=c.middle;turned(v,[0,0,0],c.turn);v[2]*=c.long;
+  const d=c.out-v[2],q=ease(d/c.swell),h=.35*ease(-d/1.6),wide=d>0?c.sx+(c.broad-c.sx)*q:c.sx+(1-c.sx)*h,tall=d>0?c.sy+(c.high-c.sy)*q:c.sy+(1-c.sy)*h;
+  const t=turn*Math.min(1,Math.max(0,d)/BENT),far=Math.max(0,d-BENT),up=v[1]*tall,down=turn?(1-Math.cos(t))*BENT/turn:0,ahead=d<=0||!turn?d:Math.sin(t)*BENT/turn+far*Math.cos(t);
+  v[0]*=wide;v[1]=c.y-down-far*Math.sin(t)+up*Math.cos(t);const skin=stand(v[0],v[1]);v[2]=skin+(base-skin)*ease(d/1.5)-ahead-up*Math.sin(t);
+ };
+};
+/* The outline of these points, drawn tight like skin. */
+const hull=points=>{
+ const by=points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),half=list=>{const out=[];for(const p of list){while(out.length>1){const [a,b]=out.slice(-2);if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>1e-9)break;out.pop();}out.push(p);}return out.slice(0,-1);};
+ return [...half(by),...half(by.reverse())];
+};
+/* How far this outline is from a point inside it, in the direction (x,y). */
+const reach=(outline,[cx,cy],x,y)=>{
+ let far=0;outline.forEach((p,k)=>{const q=outline[(k+1)%outline.length],ex=q[0]-p[0],ey=q[1]-p[1],D=x*ey-y*ex;if(Math.abs(D)<1e-12)return;const t=((p[0]-cx)*ey-(p[1]-cy)*ex)/D,u=((p[0]-cx)*y-(p[1]-cy)*x)/D;if(u>=-1e-6&&u<=1+1e-6)far=Math.max(far,t);});return far;
 };
 function frame(f){
  const solid=new List(),window=new List(),paint=new List(),child=new List();
@@ -146,41 +169,37 @@ function frame(f){
    if(p.child.length)put(solid,p.child,a.birth.child+'/sleep',place);
    continue;
   }
-  const g=f.birth,back=undone(p.world),work=working(g),ride=v=>through(p.world,v),press=v=>{const a=v[5],b=v[6],c=v[7],at=back(v);v[0]=at[0];v[1]=at[1];v[2]=at[2];work(v);ride(v);v[5]=a;v[6]=b;v[7]=c;},bend=mesh=>fine(mesh,.6,(x,y,z)=>z<-2.5&&y<9.5);
-  list(solid,bend(p.mesh),job.slots[slot],press);if(p.skin.length)list(solid,bend(p.skin),job.slots[slot],press);if(p.paint.length)list(paint,bend(p.paint),job.slots[g.shut===0?'belly':'belly:open'],press);
-  // Her own skin as she sits still, then at work; what is drawn on it goes with her body.
-  const calm=posed({...a,clip:'idle',time:0}),flat=calm.skin.length?calm.skin:new Float32Array([].concat(...p.pose.body.map(([s,e])=>Array.from(calm.mesh.subarray(s,e))))),skin=bend(flat);for(let i=0;i<skin.length;i+=8){const v=skin.subarray(i,i+3);work(v);}const stand=fronts(skin);
-  const [px,py]=job.pixel,[ox,oy]=job.mark,cells=new Map(),cell=(i,j,c)=>cells.set(i+' '+j,[i,j,c]);
+  const g=f.birth,back=undone(p.world),work=working(g),ride=v=>through(p.world,v),press=lit(v=>{const at=back(v);v[0]=at[0];v[1]=at[1];v[2]=at[2];work(v);for(let r=0;r<3;r++)at[r]=p.world[r*4]*v[0]+p.world[r*4+1]*v[1]+p.world[r*4+2]*v[2]+p.world[r*4+3];v[0]=at[0];v[1]=at[1];v[2]=at[2];}),bend=mesh=>fine(mesh,.6,(x,y,z)=>z<-2.5&&y<9.5);
+  list(solid,bend(p.mesh),job.slots[slot],press);if(p.skin.length)list(solid,bend(p.skin),job.slots[slot],press);if(p.paint.length)list(paint,bend(p.paint),job.slots['belly:open'],press);
+  // Her skin at this moment, read off in her own space.
+  const flat=p.skin.length?p.skin:new Float32Array([].concat(...p.pose.body.map(([s,e])=>Array.from(p.mesh.subarray(s,e))))),skin=bend(flat);for(let i=0;i<skin.length;i+=8){const v=skin.subarray(i,i+3);v.set(back(v));work(v);}const stand=fronts(skin);
+  // What holds the opening apart: the two ends of the line it is when shut, and whatever of the child passes through it.
+  const [tx,ty]=job.lip,ends=Math.max(0,g.shut*job.pixel[0]/2-tx);let apart=g.shut>.5?[[-ends,g.y],[ends,g.y]]:[];
   if(f.coming){
-   const c=f.coming,q=posed(c),base=stand(c.side||0,c.y),form=squeezed(c,base);
+   const c=f.coming,q=posed(c),base=stand(0,c.y),form=squeezed(c,stand);
    // Its skin under the hair is left out: the hair always covers it, but not when both are pressed so small.
    if(!q.fine){
     const kept=[];for(let t=0;t<q.mesh.length;t+=24)if(!q.pose.body.some(([s,e])=>t>=s&&t<e)||(q.mesh[t+1]+q.mesh[t+9]+q.mesh[t+17])/3<7.7*c.scale)kept.push(t);
     const some=new Float32Array(kept.length*24);kept.forEach((t,k)=>some.set(q.mesh.subarray(t,t+24),k*24));q.fine=fine(some,.32,()=>true);
    }
    const points=Float64Array.from(q.fine);for(let i=0;i<points.length;i+=8)form(points.subarray(i,i+8));
-   // Where it passes her skin. The opening is just as wide as that: it is the child that pushes it open.
-   let most=[0,0],cut=[];const deep=new Float64Array(points.length/8);for(let i=0;i<deep.length;i++)deep[i]=points[i*8+2]-stand(points[i*8],points[i*8+1]);
+   const deep=new Float64Array(points.length/8);for(let i=0;i<deep.length;i++)deep[i]=points[i*8+2]-stand(points[i*8],points[i*8+1]);
    for(let i=0;i<deep.length;i+=3)for(const [m,n] of [[0,1],[1,2],[2,0]]){
-    const a=(i+m)*8,b=(i+n)*8,da=deep[i+m],db=deep[i+n];if(da*db>=0)continue;const k=da/(da-db);cut.push([points[a]+(points[b]-points[a])*k-ox,points[a+1]+(points[b+1]-points[a+1])*k]);
+    const a=(i+m)*8,b=(i+n)*8,da=deep[i+m],db=deep[i+n];if(da*db<0){const k=da/(da-db);apart.push([points[a]+(points[b]-points[a])*k,points[a+1]+(points[b+1]-points[a+1])*k]);}
    }
-   if(cut.length){
-    let low=Infinity,high=-Infinity,wide=0;for(const [x,y] of cut){low=Math.min(low,y);high=Math.max(high,y);wide=Math.max(wide,Math.abs(x));}const cy=(low+high)/2;most=[wide,(high-low)/2];
-    const ring=(x,y)=>(Math.abs(x)/(most[0]*1.06+.3*px))**3+(Math.abs(y-cy)/(most[1]*1.06+.3*py))**3;
-    for(let i=-9;i<=9;i++)for(let j=-12;j<=4;j++)if(ring(i*px,oy+j*py)<=1)cell(i,j,oy+j*py<cy-most[1]*.55?'C':'B');
-    for(const [i,j] of [...cells.values()])for(const [m,n] of [[1,0],[-1,0],[0,1],[0,-1]])if(!cells.has((i+m)+' '+(j+n)))cell(i+m,j+n,'A');
-   }
-   if(process.env.TIMES)console.log('tick',c.tick,'opening',(2*most[0]/px).toFixed(1),'x',(2*most[1]/py).toFixed(1),'pixels');
+   if(process.env.TIMES)console.log('tick',c.tick,'opening',[0,1].map(k=>(Math.max(...apart.map(p=>p[k]))-Math.min(...apart.map(p=>p[k]))).toFixed(2)).join(' x '));
    // Free of her it hangs upright again, whatever her own tilt is.
-   const centre=[c.side||0,c.y,base-c.out,0,0,0,0,0],still=[...centre];ride(centre);let bottom=Infinity;
+   const centre=[0,c.y,base-c.out,0,0,0,0,0],still=[...centre];ride(centre);let bottom=Infinity;
    list(child,points,job.slots[c.id+'/'+c.face],v=>{const w=Array.from(v);ride(w);for(let k=0;k<3;k++)v[k]=w[k]*(1-c.free)+(v[k]-still[k]+centre[k])*c.free;bottom=Math.min(bottom,v[1]);});
    if(process.env.TIMES)console.log('  its middle',centre.slice(0,3).map(v=>v.toFixed(2)).join(' '),'lowest',bottom.toFixed(2));
   }
-  // Shut: the line of a closed mouth, drawn wider by what presses behind it.
-  if(!cells.size&&g.shut)for(let i=-(g.shut-1)/2;i<=(g.shut-1)/2;i++)cell(i,0,'D');
-  for(const [i,j,c] of cells.values()){
-   const l=ox+(i+.5)*px,t=oy+(j+.5)*py,q=[[l,t],[l-px,t],[l-px,t-py],[l,t-py]].map(([x,y])=>[x,y,stand(x,y)-.05]);
-   for(const k of [0,1,2,0,2,3]){const v=[...q[k],-1-'ABCD'.indexOf(c),0,0,0,-1];ride(v);(c==='B'||c==='C'?window:solid).push(...v);}
+  // The line of a closed mouth, stretched to a ring by what is pushed through it; the inside shows where the child leaves it free.
+  if(apart.length){
+   const inner=hull(apart),outer=hull(apart.flatMap(([x,y])=>[[x-tx,y-ty],[x+tx,y-ty],[x-tx,y+ty],[x+tx,y+ty]])),middle=[0,1].map(k=>(Math.max(...inner.map(p=>p[k]))+Math.min(...inner.map(p=>p[k])))/2);
+   const turns=[...Array(48)].map((_,k)=>k*Math.PI/24-Math.PI);for(const p of [...inner,...outer])turns.push(Math.atan2(p[1]-middle[1],p[0]-middle[0]));turns.sort((a,b)=>a-b);
+   const rays=turns.map(a=>[Math.cos(a),Math.sin(a)]).map(([x,y])=>[x,y,reach(inner,middle,x,y),reach(outer,middle,x,y)]),on=(ray,far,lift)=>{const x=middle[0]+ray[0]*far,y=middle[1]+ray[1]*far;return [x,y,stand(x,y)-lift];};
+   const quad=(to,a,b,c,d,colour)=>{for(const p of [a,b,c,a,c,d]){const v=[...p,-1-colour,0,0,0,-1];ride(v);to.push(...v);}};
+   rays.forEach((a,k)=>{const b=rays[(k+1)%rays.length];quad(solid,on(a,a[2],.05),on(a,a[3],.05),on(b,b[3],.05),on(b,b[2],.05),3);for(let n=0;n<5;n++)quad(window,on(a,a[2]*n/5,.04),on(a,a[2]*(n+1)/5,.04),on(b,b[2]*(n+1)/5,.04),on(b,b[2]*n/5,.04),1);});
   }
  }
  for(const c of f.children||[]){const mesh=posed(c).mesh;put(solid,mesh,c.id+'/'+c.face,set(c,c.low?[c.at[0],c.at[1]-lowest(c,mesh),c.at[2]]:c.at));}
