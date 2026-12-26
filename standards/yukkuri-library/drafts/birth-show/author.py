@@ -86,8 +86,11 @@ def recipe(row):
     mother = row['body']
     for name in ('labor', 'boat_labor'):
         clips[name] = {**clips[name], **mother, 'faces': spans(mother['faces'], FRAMES), 'effort_keys': [[a/20, v] for a, v in mother['press']]}
+    # A predator never puffs her cheeks (docs/PERFORMANCE_RULES.md E10): she presses her lips together instead.
+    for clip in (clips['labor'], clips['boat_labor']):
+        clip['variants'] = dict(clip.get('variants', {}), predator=dict(match=['remilia', 'flandre'], faces=[[a, b, 'landing' if face == 'puff' else face] for a, b, face in clip['faces']]))
     clips['boat_labor']['afloat'] = mother.get('afloat', .5)
-    clips['postpartum'] = {**clips['postpartum'], **{k: v for k, v in mother.items() if k != 'faces'}, 'resting': clips['postpartum'], 'faces': spans(mother['rest_faces'], 65*20)}
+    clips['postpartum'] = {**clips['postpartum'], **{k: v for k, v in mother.items() if k != 'faces'}, 'resting': cfg['clips']['postpartum'], 'faces': spans(mother['rest_faces'], 65*20)}
     return dict(cfg, clips=clips), cfg
 
 

@@ -310,7 +310,8 @@ public final class BirthOpening {
         };
         for(var tri:mamu){
             if(mould==null){around(List.of(tri),lying);continue;}
-            var lit=new ArrayList<Vertex>(3);for(var v:tri)lit.add(new Vertex(v.point,v.u,v.v,v.alpha,belly.light(at(v.point))));
+            // A little further over the skin, whose cells are flat between their corners.
+            var lit=new ArrayList<Vertex>(3);for(var v:tri)lit.add(new Vertex(new Vector3f(v.point).sub(0,0,.025f),v.u,v.v,v.alpha,belly.light(at(v.point))));
             if(lit.stream().anyMatch(v->v.light==null))lit.replaceAll(v->new Vertex(v.point,v.u,v.v,v.alpha,null));
             pieces(lit,draw);
         }

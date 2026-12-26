@@ -67,13 +67,13 @@ function frame(f){
   let x=s[0]+(e[0]-s[0])*q,y=s[1]+(e[1]-s[1])*(c.arc>0?q:q*q)+4*c.arc*q*(1-q)+hop,z=s[2]+(e[2]-s[2])*q;
   // It lands soft: flat for a moment, then a little too tall, then still.
   let flat=after>=0?(bounce?(after<2?.2*(1-after/2):after>8&&after<13?.16*(1-(after-8)/5):0):.22*Math.exp(-after/3)*Math.cos(after*.9)):0;
-  const wake=after-c.wake,turn=smooth((wake-6)/10)*180,call=wake>20&&wake<48?Math.abs(Math.sin((wake-20)/7*Math.PI/2))*.5:0;
+  const wake=after-c.wake,turn=c.spin?540*(1-Math.pow(1-Math.min(1,since/(c.flight+12)),2)):smooth((wake-6)/10)*180,call=wake>20&&wake<48?Math.abs(Math.sin((wake-20)/7*Math.PI/2))*.5:0;
   pose.expression(wake<0?'sleep':wake<12?'waking':wake<20?'neutral':'open_smile');
-  const mesh=pose.frame('idle',(since/20)%2),spin=c.spin?2*Math.PI*smooth(since/(c.flight+8)):0,mid=c.scale*4.6,a=turn*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cs=Math.cos(spin),ss=Math.sin(spin);
+  const mesh=pose.frame('idle',(since/20)%2),a=turn*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
   add(mesh,c.id+'/'+pose.selectedExpression,v=>{
    let [px,py,pz]=v;const wide=1+flat*.5;px*=wide;pz*=wide;py*=1-flat;
-   [py,pz]=[mid+(py-mid)*cs-pz*ss,(py-mid)*ss+pz*cs];[px,pz]=[px*ca+pz*sa,-px*sa+pz*ca];
-   v[0]=x+px;v[1]=y+call+py;v[2]=z+pz;[v[6],v[7]]=[v[6]*cs-v[7]*ss,v[6]*ss+v[7]*cs];[v[5],v[7]]=[v[5]*ca+v[7]*sa,-v[5]*sa+v[7]*ca];
+   [px,pz]=[px*ca+pz*sa,-px*sa+pz*ca];
+   v[0]=x+px;v[1]=y+call+py;v[2]=z+pz;[v[5],v[7]]=[v[5]*ca+v[7]*sa,-v[5]*sa+v[7]*ca];
   });
  }
  for(const p of job.props){
@@ -89,19 +89,23 @@ function frame(f){
  // The ground in tiles of a quarter block, or the water.
  const g=job.ground;
  for(let x=-24;x<24;x+=g.tile)for(let z=-44;z<20;z+=g.tile)
-  for(const [dx,dz] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]])out.push(x+dx*g.tile,g.y,z+dz*g.tile,-1-((Math.round(x/g.tile)+Math.round(z/g.tile))&1),0,0,1,0);
+  if(!g.hollow||Math.hypot(x+g.tile/2-g.hollow[0],z+g.tile/2-g.hollow[1])>g.hollow[2])for(const [dx,dz] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]])out.push(x+dx*g.tile,g.y,z+dz*g.tile,-1-((Math.round(x/g.tile)+Math.round(z/g.tile))&1),0,0,1,0);
  return {out,glass};
 }
 const texture=fs.readFileSync(job.texture);
 /* Thin paint over the skin: blended where it is not hidden, a second pass with the depth of the first. */
 function blend(pixels,solid,glass,az,el,span){
  const {width:w,height:h,textureSize:size}=job,{right,up,eye}=raster.orthographicBasis(az,el),scale=h/(2*span),depth=new Float64Array(w*h).fill(-Infinity);
+ // Only where the paint is does the depth matter.
+ const box=[Infinity,-Infinity,Infinity,-Infinity];
+ for(let k=0;k<glass.length;k+=8){const x=w/2+(glass[k]*right[0]+glass[k+2]*right[2])*scale,y=h/2-(glass[k]*up[0]+glass[k+1]*up[1]+glass[k+2]*up[2])*scale;box[0]=Math.min(box[0],x);box[1]=Math.max(box[1],x);box[2]=Math.min(box[2],y);box[3]=Math.max(box[3],y);}
  const walk=(list,visit)=>{
   for(let i=0;i<list.length;i+=24){
    const t=[0,8,16].map(k=>{const x=list[i+k],y=list[i+k+1],z=list[i+k+2];return [w/2+(x*right[0]+z*right[2])*scale,h/2-(x*up[0]+y*up[1]+z*up[2])*scale,x*eye[0]+y*eye[1]+z*eye[2],list[i+k+3]*size,list[i+k+4]*size];});
-   const [a,b,c]=t,det=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(det)<1e-8)continue;
-   for(let y=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1])));y<=Math.min(h-1,Math.ceil(Math.max(a[1],b[1],c[1])));y++)
-    for(let x=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0])));x<=Math.min(w-1,Math.ceil(Math.max(a[0],b[0],c[0])));x++){
+   const [a,b,c]=t;if(Math.max(a[0],b[0],c[0])<box[0]||Math.min(a[0],b[0],c[0])>box[1]||Math.max(a[1],b[1],c[1])<box[2]||Math.min(a[1],b[1],c[1])>box[3])continue;
+   const det=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(det)<1e-8)continue;
+   for(let y=Math.max(0,Math.floor(Math.max(box[2],Math.min(a[1],b[1],c[1]))));y<=Math.min(h-1,box[3],Math.ceil(Math.max(a[1],b[1],c[1])));y++)
+    for(let x=Math.max(0,Math.floor(Math.max(box[0],Math.min(a[0],b[0],c[0]))));x<=Math.min(w-1,box[1],Math.ceil(Math.max(a[0],b[0],c[0])));x++){
      const u=((b[1]-c[1])*(x+.5-c[0])+(c[0]-b[0])*(y+.5-c[1]))/det,v=((c[1]-a[1])*(x+.5-c[0])+(a[0]-c[0])*(y+.5-c[1]))/det,k=1-u-v;
      if(u<-1e-7||v<-1e-7||k<-1e-7)continue;
      visit(y*w+x,u*a[2]+v*b[2]+k*c[2],list[i+3]<0?-1:(Math.min(size-1,Math.max(0,Math.floor(u*a[4]+v*b[4]+k*c[4])))*size+Math.min(size-1,Math.max(0,Math.floor(u*a[3]+v*b[3]+k*c[3]))))*4);
@@ -117,7 +121,7 @@ for(let i=0;i<job.frames.length;i++){
  for(const v of job.views){
   const move=list=>{const m=list.a.slice(0,list.length);for(let k=0;k<m.length;k+=8)for(let c=0;c<3;c++)m[k+c]-=v.center[c];return m;};
   const solid=move(out),pixels=raster.renderModel(solid,texture,job.width,job.height,v.az*Math.PI/180,v.el*Math.PI/180,v.radius,{centerY:0,textureSize:job.textureSize,colors:job.ground.colours});
-  blend(pixels,solid,move(glass),v.az*Math.PI/180,v.el*Math.PI/180,v.radius);
+  if(glass.length)blend(pixels,solid,move(glass),v.az*Math.PI/180,v.el*Math.PI/180,v.radius);
   fs.writeFileSync(path.join(job.work,`${i}-${v.name}.rgba`),Buffer.from(pixels));
  }
 }

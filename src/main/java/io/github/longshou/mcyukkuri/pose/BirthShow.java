@@ -57,8 +57,8 @@ public final class BirthShow {
             int count=one.has("count")?one.get("count").getAsInt():1,colour=one.get("colour").getAsInt();
             float half=one.get("size").getAsFloat()*(age<.25f?Clips.smooth(age/.25f):1-Clips.smooth((age-.45f)/.55f)),far=1-(1-age)*(1-age),drop=one.has("drop")?one.get("drop").getAsFloat()*age*age:0;
             if(one.has("ring")){
-                // A ring in the plane of her front, opening round the place.
-                float radius=one.get("ring").getAsFloat()*far;
+                // A ring in the plane of her front, opening round the place and what comes out there.
+                float radius=one.get("ring").getAsFloat()*(.4f+.6f*far);
                 for(int i=0;i<count;i++){
                     double turn=2*Math.PI*i/count;
                     out.add(new Speck(new Vector3f(a[0]+way[0]*far+radius*(float)Math.cos(turn),a[1]+way[1]*far-drop+radius*.8f*(float)Math.sin(turn),a[2]+way[2]*far),half,(float)turn,colour));

@@ -17,7 +17,7 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
         # before/after expression page with generator meta
     capture <topic> --source <view-dir> [--ticks A B --crop X Y W H --zoom Z] [--compare <dir>] [--decision Q]
     motion <topic> [--storyboard/--animatic/--strip/--capture/--review] [--decision Q]
-    collection <topic> --source <dir> [--decision Q]
+    collection <topic> --source <dir> [--decision Q] [--verdict-item "label|question" --by "MODEL · EFFORT"]
     viewer <topic> --model M --clip C [--expression E] [--decision Q]   # live 3D snapshot link
     moment <ID> [--model M] [--paper-cover]   # direct live player.html?entry=<ID> link
     kit | hub   # expression/symbol usage kit or refresh live player catalog
@@ -1180,7 +1180,20 @@ def collection(args, stage):
     if not videos:
         raise ValueError(f'No mp4 or png files: {source}')
     # Videos open straight into looping playback, as every page shown to the user (docs/roles/art.md).
-    return ''.join(media(copy_media(p, stage, p.stem), p.stem, loop=p.suffix.lower() == '.mp4') for p in videos)
+    shown = {p: media(copy_media(p, stage, p.stem), p.stem, loop=p.suffix.lower() == '.mp4') for p in videos}
+    items = verdict_item_questions(args.verdict_item)
+    if not items:
+        return ''.join(shown.values())
+    # With verdict items the files are numbered: "2 …" and "2b …" stand above the verdict of item 2, files of no item before them all.
+    rest, body = '', ''
+    of = {p: int(m[1]) if (m := re.match(r'(\d+)', p.stem)) else 0 for p in videos}
+    for p in videos:
+        if not 1 <= of[p] <= len(items):
+            rest += shown[p]
+    for number, (label, question) in enumerate(items, 1):
+        body += (f'<h2>{number}. {E(label)}</h2>' + ''.join(shown[p] for p in videos if of[p] == number)
+                 + verdict_control(args.topic, number, 'motion', label, question))
+    return rest + body
 
 
 def moment_url(args):
@@ -2054,6 +2067,10 @@ def parser():
             p.add_argument('--review', help='capture-review JSON; displayed without interpreting verdicts')
         else:
             p.add_argument('--source', required=True)
+            p.add_argument('--verdict-item', action='append', metavar='LABEL|QUESTION',
+                           help='one verdict for the files whose names begin with its number ("1 …", "1b …"); with --decision for the question of the whole page')
+            p.add_argument('--by', help='the model and effort answering for it')
+            p.add_argument('--no-inbox', action='store_true', help='write the page only')
     ib = commands.add_parser('inbox').add_subparsers(dest='action', required=True)
     for action in ('add', 'remove'):
         p = ib.add_parser(action)
@@ -2249,7 +2266,9 @@ def main():
                 raise ValueError('--sequence cannot be combined with --draft-clip')
             questions = decision_questions(getattr(args, 'decision', None))
             verdict_items = verdict_item_questions(getattr(args, 'verdict_item', None))
-            if verdict_items and questions:
+            if args.command == 'collection' and verdict_items and not (args.by or '').strip():
+                raise ValueError('--by "<模型> · <推理强度>" is required for a page with verdicts.')
+            if verdict_items and questions and args.command != 'collection':
                 raise ValueError('--verdict-item replaces the per-section controls; drop --decision')
             if (args.command in ('faces', 'video') and not getattr(args, 'no_inbox', False)
                     and (questions or verdict_items) and not (args.by or '').strip()):
@@ -2271,25 +2290,25 @@ def main():
                 if appended is not None:
                     body = appended + body
                 title = args.title or args.topic
-                if args.command in ('faces', 'video'):
+                if args.command in ('faces', 'video') or verdict_items:
                     doc = review_page(title, body, f'preview.py {args.command}')
                 else:
                     doc = page(title, body)
                 (stage/'index.html').write_text(doc, encoding='utf-8')
                 write_json(stage/'topic.json', dict(title=title, command=args.command, inputs=vars(args)))
             per_item = args.command in ('faces', 'video') and (questions or verdict_items)
-            if (per_item or questions) and not getattr(args, 'no_inbox', False):
+            if (per_item or questions or verdict_items) and not getattr(args, 'no_inbox', False):
                 from build_player_entries import moment_entry_id
 
                 inbox(argparse.Namespace(action='add', id=args.topic, title=title,
                        url=(f'../{args.topic}/viewer.html?'+viewer_query(args) if args.command == 'viewer'
                             else (moment_url(args) if args.command == 'moment' else f'../{args.topic}/index.html')),
-                       decision=ITEM_DECISION if per_item else decision_summary(questions),
+                       decision=ITEM_DECISION if per_item else decision_summary(questions) or ITEM_DECISION,
                        entry=moment_entry_id(args.topic) if args.command == 'moment' else None,
                        look_only=args.command == 'viewer', scene=None, questions_json=None,
                        by=getattr(args, 'by', None), no_video=getattr(args, 'no_video', False),
                        kind=('review' if args.command in ('faces', 'video')
-                             else ('motion' if args.command == 'viewer' else None))))
+                             else ('motion' if args.command == 'viewer' or verdict_items else None))))
         elif args.command == 'inbox':
             inbox(args)
         if args.command in ('hub', 'kit'):
