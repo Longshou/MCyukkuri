@@ -1470,5 +1470,13 @@
       12
     ],
     "sha256": "9ebe89509df485a2ee0fc1dfe4fb6f8b24b90f38b80ea085f3c615e3f40fc77c"
+  },
+  "01989bc06caaaca43bf2": {
+    "path": "expressions/parts/01989bc06caaaca43bf2.png",
+    "size": [
+      14,
+      12
+    ],
+    "sha256": "b8b8f1f7293f1ef3d97bc346d33a2ac5c3de98d97f981478d4e7666747d6d9f6"
   }
 }

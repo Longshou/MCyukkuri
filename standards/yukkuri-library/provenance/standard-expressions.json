@@ -1117,7 +1117,7 @@
     "expressions/presets/cry.json": "11c28e532b1acea36c286da50bcec2a750ec7ee2a3877eaaa84c5cd5b70d172d",
     "expressions/presets/cry_b.json": "dfea0507f6269e93c4880e9b8b4533027d2ceebf5c315d52e5e511eb4b5859cc",
     "expressions/presets/dead_tongue.json": "0bc7f19b72dc074fc72ccbc47dd3de64e125b4f926cd2e02beb6b51da567953f",
-    "expressions/presets/down_angry.json": "e4976ac8592b9ae85e9b656854b8a18834b6aadce3e6c857d456939535d68591",
+    "expressions/presets/down_angry.json": "7c1166fa748966bef70e0cf9addf72f4b714187b0a227a4e1c978e7ab69fa8df",
     "expressions/presets/drool.json": "bcf289b049efdf6bcf8e1e88d753cd7bb8fb263440f4328c5fce77771eb9ecc2",
     "expressions/presets/drool_b.json": "fc9c8fb3ceedd3518d48ec3bb32b6e8d6e09d1ee69e428387267e495e23c9922",
     "expressions/presets/dry_dead.json": "bdb8e7fc7a952031c7c3d18baf32aaadd412daa662852ef74af48f4d5885dbff",
@@ -1355,7 +1355,8 @@
     "expressions/presets/admonish.json": "01ea284a78bcf42f486d324b62ed1a090e43aa261c66fbacce93f1589fe5909d",
     "expressions/thumbnails/admonish.png": "8522834d29eb9e2907ef65b95d2e66a999590e3c689f7fff0cc9eedeca384c51",
     "expressions/presets/pleased_aside.json": "07e296fea7f870c01adf25d7b8cad7191b8f1a2397d94da374ce74a0f8f4c3ba",
-    "expressions/thumbnails/pleased_aside.png": "50b40e17f0efe477ffd1660a8add50f126514953e97d5090123c799c7e89081c"
+    "expressions/thumbnails/pleased_aside.png": "50b40e17f0efe477ffd1660a8add50f126514953e97d5090123c799c7e89081c",
+    "expressions/thumbnails/down_angry.png": "d49ee9c81cccf17c0353d1172118aacd57d266cc745d2457e5093d2e37197560"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",

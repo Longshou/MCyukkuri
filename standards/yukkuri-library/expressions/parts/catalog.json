@@ -3271,6 +3271,30 @@
     "terror"
    ],
    "desc": "tiny pursed lips pushed forward, a pink middle; reads as prim: telling somebody off, or not admitting to be pleased"
+  },
+  "mouth.pout_triangle": {
+   "slot": "mouth",
+   "files": [
+    "01989bc06caaaca43bf2"
+   ],
+   "fits": [
+    "sulk"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "affection",
+    "asleep",
+    "content",
+    "delight",
+    "glad",
+    "plain",
+    "playful",
+    "rapture"
+   ],
+   "desc": "upside-down triangle in the middle of the face, blunt tip, both sides equally long; reads as pouting"
   }
  }
 }

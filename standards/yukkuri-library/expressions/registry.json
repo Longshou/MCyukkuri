@@ -801,7 +801,7 @@
     },
     "down_angry": {
       "name": ["低头生气", "低着头闷闷地生气"],
-      "approved": {"card": "face-mouths-r2.25", "rev": "235e928166f18f33252032b6e7dfca095492923f"},
+      "approved": {"card": "face-moods-r5.1", "rev": "07991c863a3f99bd0b169137b3cb4790beb2c7a7"},
       "kind": "standard",
       "family": "anger",
       "rung": -0.3,
