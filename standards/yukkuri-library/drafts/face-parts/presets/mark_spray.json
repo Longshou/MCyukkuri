@@ -29,18 +29,20 @@
   "origin": "project design",
   "mark": {
     "rows": [
-      "..xx......",
-      ".xwyx.....",
-      "..xyx..xx.",
-      "...xx.xwyx",
-      ".......xyx",
-      "xxx.....xx",
-      "xwyx......",
-      ".xxx......"
+      ".xxx.........",
+      "xwyyx........",
+      "xyyyyx..xxx..",
+      ".xyyyx.xwyyx.",
+      "..xxx..xyyyyx",
+      "........xyyyx",
+      "xxxx.....xxx.",
+      "xwyyxx.......",
+      ".xyyyyx......",
+      "..xxxx......."
     ],
     "side": "left",
-    "out": 7,
-    "up": 2,
+    "out": 5,
+    "up": 3,
     "colors": {
       "x": [
         70,

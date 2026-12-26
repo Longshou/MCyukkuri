@@ -4,7 +4,7 @@
 
 | 入口 | 用途 |
 | --- | --- |
-| [待选表情](face-parts/author.py) | 等用户挑选的表情草稿。`author.py` 是唯一制作源，写着新部件、每张脸的组合、用在什么场景和那里现在用的脸，`parts/`、`presets/` 由它生成（`--check` 核对）；`--pairs` 输出 `scripts/preview.py faces` 的参数。选中的归入正式表情，没选中的删去。 |
+| [待选表情](face-parts/author.py) | 等用户挑选的表情草稿。`author.py` 是唯一制作源，写着新部件、每张脸的组合、用在什么场景和那里现在用的脸，以及画在头上的符号，`parts/`、`presets/` 由它生成（`--check` 核对）；`--pairs <页>` 输出 `scripts/preview.py faces` 的参数。选中的归入正式表情，没选中的删去。 |
 | [鼓腮试模](cheek-model/README.md) | 已暂停 |
 | [身体纹样](body-marks/README.md) | 伤口与身体标记制作源 |
 | [照料扩展](care-expansion/README.md) | 照料设施与物品草稿 |

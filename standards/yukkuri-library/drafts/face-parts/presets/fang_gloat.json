@@ -1,0 +1,32 @@
+{
+  "id": "fang_gloat",
+  "label": "得意忘形",
+  "about": "每颗牙三格。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.smug_lidded",
+    "brow": "brow.perked",
+    "blush": "blush.happy",
+    "tear": "tear.none",
+    "mouth": "mouth.grin_wide",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/4e7eae754fe20e93e2a8.png",
+    "face_eye_right": "expressions/parts/8ea6755ac79ae95560df.png",
+    "face_brow_left": "expressions/parts/55fb51b7a9747091a807.png",
+    "face_brow_right": "expressions/parts/d19cd4f75e4bbb50a85d.png",
+    "face_blush_left": "expressions/parts/4f872d58d23bdb669e29.png",
+    "face_blush_right": "expressions/parts/1890bec72eaae44508bf.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "expressions/parts/11aab17d3ec363877836.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "predator_parts": {
+    "face_mouth": "drafts/face-parts/parts/648e26f448efe8bb330c.png"
+  },
+  "open_mouth": false,
+  "status": "draft",
+  "origin": "project design"
+}

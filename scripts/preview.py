@@ -421,15 +421,15 @@ def face_stills(model, faces, args, stage, scale=None, camera=None, turn=0):
     if scale:
         a['scale'] = scale
     data, atlases = read(a['path']), []
-    drawn = {face: DRAFT_FACES/(face.partition('+')[0]+'.json') for face in faces}
-    marks = {face: read(path).get('mark') for face, path in drawn.items() if path.is_file()}
+    textures = ROOT/'src/main/resources/assets/mcyukkuri/textures/entity'/model
+    drawn = {face: composed_preset(face.partition('+')[0], textures) for face in faces}
+    marks = {face: read(path).get('mark') for face, path in drawn.items() if path}
     # The two faces between which only the eyes turn white give the place and the pixel size of the eyes on the still.
     gauge = ['neutral', 'blank_confused'] if any(marks.values()) or any('+' in face for face in faces) else []
     shown = [*faces, *gauge]
     for face in shown:
-        draft, name = drawn.get(face), face.partition('+')[0]
-        draft = draft if draft and draft.is_file() else None
-        with Image.open(ROOT/'src/main/resources/assets/mcyukkuri/textures/entity'/model/('neutral.png' if draft else name+'.png')) as known:
+        draft = drawn.get(face)
+        with Image.open(textures/('neutral.png' if draft else face.partition('+')[0]+'.png')) as known:
             atlases.append(draft_face(model, data, draft)[0] if draft else known.convert('RGBA'))
     a.update(clip='draft:faces', draftFace={}, faceSlots={f'{i}': i for i in range(len(shown))}, slots=[0],
              draftClip=dict(duration=len(shown), loop=False, tracks=[], expression_spans=[[i, i+1, f'{i}'] for i in range(len(shown))]))
@@ -500,9 +500,10 @@ def with_symbol(still, symbol, eyes, place):
     return still
 
 
-def draft_name(face):
-    preset = DRAFT_FACES/(face+'.json')
-    return read(preset)['label'] if preset.is_file() else ''
+def composed_preset(face, textures):
+    """The preset to compose a face from when there is no exported texture yet: a draft, or a face filed since the last export."""
+    draft, filed = DRAFT_FACES/(face+'.json'), ROOT/f'standards/yukkuri-library/expressions/presets/{face}.json'
+    return draft if draft.is_file() else filed if not (textures/(face+'.png')).is_file() and filed.is_file() else None
 
 
 def draft_spec(proposal):
@@ -514,7 +515,7 @@ def drafts(args, stage):
     """Faces waiting for a choice, one table per scene: a row per form (and, with --child, the first form as a young one of that body
     scale under the same camera), a column for the face shown there now and one for each proposal (`draft_spec`), numbered through
     the page, each with a verdict of its own. The label is `name / scene`; a fifth field names the one form a scene is meant for.
-    --cover puts a picture above the tables."""
+    --cover puts a picture above the tables, with a title after its caption it is an item to judge itself."""
     rows = [([field.strip() for field in pair.split('|')]+[''])[:5] for pair in args.pair]
     model_names, _, face_names = zh_labels()
     symbol_names = {icon['id']: icon['meaning'] for icon in read(ROOT/'standards/yukkuri-library/emotes/assembled/emotes.json')['emotes']}
@@ -526,7 +527,7 @@ def drafts(args, stage):
             camera = cameras.get(model) if scale else None
             if not camera and any('+' in face for face, _ in (beat for _, beat in cells)):
                 foot, size = overhead(model)
-                camera = [0, (foot+size-1)/2, .5, (foot+size+2)/2/1.05]
+                camera = dict(center=[0, (foot+size-1)/2, .5], radius=(foot+size+2)/2/1.05)
             for turn in dict.fromkeys(turn for of, (_, turn) in cells if of == own):
                 faces = list(dict.fromkeys(face for of, (face, at) in cells if of == own and at == turn))
                 images, seen = face_stills(model, faces, args, stage, scale, camera, turn)
@@ -535,14 +536,18 @@ def drafts(args, stage):
             cameras.setdefault(model, camera)
     question, body, number = question_at(item_questions(args.decision), 0), '', 0
     for index, spec in enumerate(args.cover or [], 1):
-        picture, _, caption = spec.partition('|')
+        picture, caption, title = (spec.split('|')+['', ''])[:3]
         file = f'cover-{index}{Path(picture).suffix}'
         shutil.copyfile(picture, stage/file)
+        if title:
+            number += 1
+            body += f'<h2>{number}. {E(title)}</h2>'
         body += f'<p style="font-size:17px">{E(caption)}</p><img src="{file}" alt="{E(caption[:20])}" style="max-width:100%">\n'
+        body += verdict_control(args.topic, number, 'art', f'{number}. {title}', question) if title else ''
     for scene, (label, _, old, new, own) in enumerate(rows, 1):
         name, _, about = label.partition(' / ')
         face, _, symbol = old.partition('+')
-        now = (draft_name(face) or face_names.get(face, face)) + (f'<br>＋头顶“{E(symbol_names[symbol])}”' if symbol else '')
+        now = (face_names.get(face) or read(ROOT/f'standards/yukkuri-library/expressions/presets/{face}.json')['label']) + (f'<br>＋头顶“{E(symbol_names[symbol])}”' if symbol else '')
         columns, controls = [('now', f'现在用的<br><small>{now}</small>', old)], ''
         for proposal in new.split(','):
             number += 1
@@ -2264,7 +2269,7 @@ def parser():
     fp.add_argument('--pair', action='append', required=True, metavar='LABEL|CLIP|BEFORE|AFTER[|TIME]')
     fp.add_argument('--model', nargs='+', default=['reimu', 'marisa'])
     fp.add_argument('--child', type=float, metavar='SCALE', help='draft faces: add the first model as a young one of this body scale')
-    fp.add_argument('--cover', action='append', metavar='IMAGE|CAPTION', help='draft faces: a picture above the pairs')
+    fp.add_argument('--cover', action='append', metavar='IMAGE|CAPTION[|TITLE]', help='draft faces: a picture above the tables; with a title it gets a verdict')
     fp.add_argument('--before-rev', help='Git revision for the 改前 column')
     fp.add_argument('--size', type=int, nargs=2, default=[180, 180])
     fp.add_argument('--view', type=float, nargs=2, default=[0, 5], metavar=('AZ', 'EL'))

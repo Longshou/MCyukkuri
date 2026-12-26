@@ -1,0 +1,32 @@
+{
+  "id": "fang_snarl",
+  "label": "怒目低吼",
+  "about": "牙露足三格，匪帮的狠脸才有分量。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.snarl",
+    "brow": "brow.angry_strong",
+    "blush": "blush.normal",
+    "tear": "tear.none",
+    "mouth": "mouth.snarl",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/5394ec0d4d9d5eea39cd.png",
+    "face_eye_right": "expressions/parts/2f2a359a388ab0126718.png",
+    "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
+    "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "expressions/parts/a50bbacb884a33632a90.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "predator_parts": {
+    "face_mouth": "drafts/face-parts/parts/6741dc7d8b5bd388cbb3.png"
+  },
+  "open_mouth": false,
+  "status": "draft",
+  "origin": "project design"
+}

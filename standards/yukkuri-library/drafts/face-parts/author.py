@@ -18,7 +18,7 @@ from face_palette import PALETTE, draw_grid, encode_part, mirror_lr, read_json  
 
 # Colours on trial: the shadow under a starved eye, and those of the marks.
 TRIAL = dict(PALETTE, **{'5': (176, 138, 108, 255), 'r': (214, 40, 44, 255), 'R': (150, 20, 30, 255), 'x': (70, 132, 176, 255),
-                         'y': (140, 200, 226, 255), 'w': (255, 255, 255, 255), 'g': (98, 102, 150, 255)})
+                         'y': (140, 200, 226, 255), 'w': (255, 255, 255, 255)})
 _ = '...............'
 m = '..............'
 
@@ -68,20 +68,32 @@ ART = {
     'mouth.oval_wet': mouth(2, '...AAAAAAA....', '...AMMMMMMA...', '..AMMMMMMMMA..', '..AMTTTTTTMA..', '..AMTTTTTTA...', '...ATTTTUTA...',
                             '....AAAAUA....'),
     'mouth.oval_wet_fanged': mouth(3, '....WWWWWW....', '...WBBMMBBW...', '...WBMMMMBW...', '...WMTTTTMW...', '....WTTTUW....', '.....WWWUO....'),
-    'effect.drop': drip(5, '.......OUO....', '.......OUO....', '.......OBO....', '........O.....'),
+    'effect.drop': drip(5, '......OUO.....', '......OUO.....', '......OBO.....', '.......O......'),
     'effect.thread': drip(5, '.......U......', '.......U......', '.......O......', '......OUO.....', '......OBO.....', '.......O......'),
     'effect.drop_oval': drip(7, '......OUO.....', '......OUO.....', '......OBO.....', '.......O......'),
-    'effect.drop_oval_fanged': drip(8, '.......OUO....', '.......OBO....', '........O.....'),
+    'effect.drop_oval_fanged': drip(7, '......OUO.....', '......OUO.....', '......OBO.....', '.......O......'),
+    'mouth.sleep_wet': mouth(3, '.....WWWW.....', '....WSSSSW....', '....WSSSSW....', '....WSSSUW....', '.....WWWUO....'),
+    'mouth.sleep_wet_fanged': mouth(3, '.....WWWW.....', '....WBSSBW....', '....WSSSSW....', '....WSSSUW....', '.....WWWUO....'),
+    # The other way: a thin line from the corner of the mouth, one drop at its end.
+    'effect.corner': drip(4, '..........U...', '..........U...', '..........O...', '.........OUO..', '.........OBO..', '..........O...'),
+    'effect.corner_fanged': drip(5, '.........U....', '.........U....', '........OUO...', '........OBO...', '.........O....'),
+    # A predator's fangs, two or three pixels each in a mouth that is wide open; a mouth that is only a small round has none (its one odd
+    # pixel keeps the exporter from giving it any).
+    'mouth.frown_open_wide_fanged': mouth(3, '.....AAAA.....', '...AAMMMMAA...', '..ABBMMMMBBA..', '..ABMAAAAMBA..', '..AAA....AAA..'),
+    'mouth.grin_wide_fanged': mouth(3, '..AA......AA..', '..AMAAAAAAMA..', '..ABBMMMMBBA..', '...ABTTTTBA...', '....AAAAAA....'),
+    'mouth.yell_fanged': mouth(2, '.....AAAA.....', '....ABMMBA....', '....ABMMBA....', '...AMMTTMMA...', '...AMTTTTMA...', '....AAAAAA....'),
+    'mouth.snarl_fanged': mouth(3, '....AAAAAAA...', '...ABBMMMBBA..', '..AMBAAAAABA..', '..AAA.....A...'),
+    'mouth.small_o_pink_fanged': mouth(3, '......WWW.....', '.....WSSSW....', '....WSSSSSW...', '....WSSTSSW...', '.....WSSSW....', '......WWW.....'),
     # Shadows under eyes that have not slept or eaten.
     'tear.shadow': grid(15, 16, 6, '...5.......5...', '....5555555....'),
 }
 # Mark -> (rows as seen on the viewer's side it stands on, side, columns outwards from the outer corner of the eye, rows upwards from its top).
 MARKS = {
-    'vein': (['...r...r...', '...rr.rr...', '.rrrR.Rrrr.', '..rR...Rr..', '...........', '..rR...Rr..', '.rrrR.Rrrr.', '...rr.rr...',
-              '...r...r...'], 'right', -3, 1),
-    'sweat': (['..x..', '..x..', '.xyx.', '.xyx.', 'xyyyx', 'xwyyx', 'xwyyx', '.xxx.'], 'left', 1, -4),
-    'spray': (['..xx......', '.xwyx.....', '..xyx..xx.', '...xx.xwyx', '.......xyx', 'xxx.....xx', 'xwyx......', '.xxx......'], 'left', 7, 2),
-    'gloom': (['g.g.g.g.g.g', 'g.g.g.g.g.g', 'g.g.g.g.g..', 'g.g.g.g.g..', 'g.g.g.g....', 'g.g...g....', '..g........'], 'left', -9, -4),
+    'vein': (['...rr...rr...', '...rr...rr...', '...rR...Rr...', 'rrrrR...Rrrrr', 'rrRR.....RRrr', '.............', '.............', 'rrRR.....RRrr',
+              'rrrrR...Rrrrr', '...rR...Rr...', '...rr...rr...', '...rr...rr...'], 'right', -5, 1),
+    'sweat': (['...x...', '...x...', '..xyx..', '..xyx..', '.xyyyx.', '.xwyyx.', 'xwwyyyx', 'xwwyyyx', 'xwyyyyx', '.xyyyx.', '..xxx..'], 'left', 1, -6),
+    'spray': (['.xxx.........', 'xwyyx........', 'xyyyyx..xxx..', '.xyyyx.xwyyx.', '..xxx..xyyyyx', '........xyyyx', 'xxxx.....xxx.', 'xwyyxx.......',
+               '.xyyyyx......', '..xxxx.......'], 'left', 5, 3),
 }
 # Pairs of parts that differ from side to side.
 PAIRS = {'brow.one_up': ('brow.worry_calm', 'brow.perked')}
@@ -115,10 +127,17 @@ FACES = {
     'mark_vein': ('太阳穴爆青筋', '画在眼角斜上方，压在头发外面，跟着生气的脸一起在。', 'neutral', 'angry_strong', 'normal', 'none', 'open_scowl', 'none', 'vein'),
     'mark_sweat': ('太阳穴一滴汗', '尴尬、心虚、硬撑的时候挂着，表情没过去它就不走。', 'happy', 'worry_calm', 'normal', 'none', 'closed_smile', 'none', 'sweat'),
     'mark_spray': ('甩出几滴汗', '手忙脚乱、慌张的那一下，几滴汗往外飞。', 'blank', 'worry_tall_calm', 'normal', 'none', 'wah', 'none', 'spray'),
-    'mark_gloom': ('半边脸发暗', '从刘海往下垂几道竖线，心里沉着事，还没到哭。', 'downcast', 'worry_calm', 'normal', 'none', 'mild_frown', 'none', 'gloom'),
-    'drool_joined': ('口水从舌头上漫下来', '从嘴里漫过嘴唇再挂下来，换成眼泪那种蓝，和牙分得开。', 'neutral', 'soft_calm', 'normal', 'none', 'oval_wet', 'drop_oval'),
+    'drool_joined': ('从舌头上漫下来', '从嘴里漫过嘴唇再挂下来，用眼泪那种蓝。', 'neutral', 'soft_calm', 'normal', 'none', 'oval_wet', 'drop_oval'),
+    'drool_corner': ('嘴角一道细线', '从嘴角拉一道细线，末尾一滴，也是眼泪那种蓝。', 'neutral', 'soft_calm', 'normal', 'none', 'open_oval_wide', 'corner'),
+    'drool_asleep': ('睡着时也一样', '小嘴同样从嘴里漫出来。', 'sleep', 'soft_calm', 'normal', 'none', 'sleep_wet', 'drop'),
+    # a predator's fangs
+    'fang_snarl': ('怒目低吼', '牙露足三格，匪帮的狠脸才有分量。', 'snarl', 'angry_strong', 'normal', 'none', 'snarl', 'none'),
+    'fang_shout': ('吓一跳又火大', '每颗牙两格。', 'neutral', 'angry_tall_strong', 'normal', 'none', 'yell', 'none'),
+    'fang_gloat': ('得意忘形', '每颗牙三格。', 'smug_lidded', 'perked', 'happy', 'none', 'grin_wide', 'none'),
+    'fang_horrified': ('惊惧', '每颗牙三格。', 'horrified', 'worry_calm', 'normal', 'sheen', 'frown_open_wide', 'none'),
+    'fang_none': ('小圆嘴不画牙', '嘴只张开一个小圆，不画牙，嘴里干净。', 'neutral', 'worry_calm', 'normal', 'none', 'small_o_pink', 'none'),
 }
-# Page -> [(what is asked for, the scene, the face shown there now, the proposals)]. A proposal is a face, `face@degrees` with the body
+# Page -> [(what is asked for, the scene, the face shown there now, the proposals[, the one form it is about])]. A proposal is a face, `face@degrees` with the body
 # turned that far, or `face>face` for two beats after each other.
 PAGES = {
     'r3': [
@@ -136,8 +155,15 @@ PAGES = {
         ('生气', '现在：头顶冒一个怒气符号，两秒就没。', 'angry+anger', ['mark_vein']),
         ('尴尬、心虚', '现在：头顶冒一滴冷汗，两秒就没。', 'closed_smile+sweat', ['mark_sweat']),
         ('慌张', '现在：头顶也是同一滴冷汗，和尴尬分不开。', 'surprise+sweat', ['mark_spray']),
-        ('心里沉着事', '现在：头顶一团阴云。', 'disappointed+gloom', ['mark_gloom']),
-        ('口水', '现在：近白的一条，挂在嘴角外面，和蕾米的牙同色，和嘴接不上。', 'open_drool', ['drool_joined']),
+    ],
+    'drool': [
+        ('睁眼流口水', '现在：近白的一条挂在嘴角外面，和牙同色，和嘴没接上。', 'open_drool', ['drool_joined', 'drool_corner']),
+        ('睡着流口水', '现在：同一条口水，小嘴更接不上。', 'sleep', ['drool_asleep']),
+        ('牙露清楚：怒目低吼', '现在每边只有一格白点，两三米外看不见。', 'snarl', ['fang_snarl'], 'remilia'),
+        ('牙露清楚：吓一跳又火大', '同样每边一格。', 'indignant_start', ['fang_shout'], 'remilia'),
+        ('牙露清楚：得意忘形', '同样每边一格。', 'gloating', ['fang_gloat'], 'remilia'),
+        ('牙露清楚：惊惧', '同样每边一格。', 'horrified', ['fang_horrified'], 'remilia'),
+        ('小圆嘴的牙', '困惑、低头、好奇、睡觉这些小圆嘴，现在两格白点像沾了东西。', 'confused', ['fang_none'], 'remilia'),
     ],
 }
 
@@ -186,7 +212,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.pairs:
         sys.stdout.reconfigure(encoding='utf-8')
-        print('\n'.join(f'{name} / {scene}|idle|{now}|{",".join(proposals)}' for name, scene, now, proposals in PAGES[args.pairs]))
+        print('\n'.join(f'{name} / {scene}|idle|{now}|{",".join(proposals)}'+(f'|{own[0]}' if own else '') for name, scene, now, proposals, *own in PAGES[args.pairs]))
         sys.exit()
     files = outputs()
     present = {p for folder in ('parts', 'presets') for p in (HERE/folder).glob('*.*')}

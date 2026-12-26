@@ -29,18 +29,21 @@
   "origin": "project design",
   "mark": {
     "rows": [
-      "...r...r...",
-      "...rr.rr...",
-      ".rrrR.Rrrr.",
-      "..rR...Rr..",
-      "...........",
-      "..rR...Rr..",
-      ".rrrR.Rrrr.",
-      "...rr.rr...",
-      "...r...r..."
+      "...rr...rr...",
+      "...rr...rr...",
+      "...rR...Rr...",
+      "rrrrR...Rrrrr",
+      "rrRR.....RRrr",
+      ".............",
+      ".............",
+      "rrRR.....RRrr",
+      "rrrrR...Rrrrr",
+      "...rR...Rr...",
+      "...rr...rr...",
+      "...rr...rr..."
     ],
     "side": "right",
-    "out": -3,
+    "out": -5,
     "up": 1,
     "colors": {
       "r": [
