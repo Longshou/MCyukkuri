@@ -129,10 +129,16 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
                 || visitor instanceof YukkuriEntity peer && body.life().seesRaid(peer, at.site);
     }
 
+    /** A strange young one it bears near it is no visitor to answer for: it may be the very one it feeds or takes in. */
+    private boolean toleratedYoung(YukkuriEntity peer) {
+        var contact = SocialDisposition.contact(body, peer);
+        return contact.fear() < BondLevels.AFFECTION_FEAR_LIMIT && SocialDisposition.toleratesStrangeYoung(body, peer, contact);
+    }
+
     private boolean nestVisitor(Home at, LivingEntity visitor) {
         return at.softNest && body.family().adult() && visitor instanceof YukkuriEntity peer && peer != body
                 && visit(at, peer) && !peer.isPassenger() && !peer.profile().dangerToYukkuri() && Recognition.recognizes(body, peer)
-                && !FamilyNest.sameNest(body, peer) && !body.family().courting(peer) && body.hasLineOfSight(peer)
+                && !FamilyNest.sameNest(body, peer) && !body.family().courting(peer) && body.hasLineOfSight(peer) && !toleratedYoung(peer)
                 && !(body.getNavigation() instanceof YukkuriGroundNavigation nav && nav.inEncounterWith(peer))
                 && at.site.distToCenterSqr(peer.getX(), peer.getY(), peer.getZ()) <= 4;
     }
@@ -148,9 +154,8 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
             var den = body.habitat().shelter();
             var claim = HomeClaim.of(body);
             if (den != null && den.owns(peer.getUUID()) || claim != null && claim.members.contains(peer.getUUID())) return false;
+            if (toleratedYoung(peer)) return false;
             var contact = SocialDisposition.contact(body, peer);
-            if (contact.fear() < BondLevels.AFFECTION_FEAR_LIMIT && SocialDisposition.toleratesStrangeYoung(body, peer, contact))
-                return false;
             return contact.closeness() < BondLevels.TRUST_FAMILIAR || contact.fear() >= BondLevels.AFFECTION_FEAR_LIMIT;
         }
         if (!(visitor instanceof Player || visitor instanceof HumanNpc)
