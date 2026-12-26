@@ -279,7 +279,7 @@ def fang_tile(tile):
     y, lx, rx, half = next(row for row in rows if row[2] - row[1] >= apart)
     fangs = [(lx, y), (rx, y)]
     for low in ((lx, rx), (lx - 1, rx + 1)):  # straight down, or along the slope of a downturned mouth
-        if y + 1 < bottom and all(px[x, y + 1] in fill for x in low):
+        if apart > 1 and y + 1 < bottom and all(px[x, y + 1] in fill for x in low):
             fangs += [(x, y + 1) for x in low]
             if low[0] == lx and half >= 3 and apart >= 3 and rx - lx >= 4:
                 fangs += [(lx + 1, y), (rx - 1, y)]
