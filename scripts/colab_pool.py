@@ -599,7 +599,7 @@ def ensure_node(min_major=18):
 def ensure_junit():
     """Ensure junit-platform-console-standalone-1.10.3.jar exists with verified SHA-256."""
     import hashlib
-    expected = '1455afad75d4eb4f44b493febc4a1bc32bc5f02ebc5679361abd55e0f6421050'
+    expected = '1455afad75d4eb4f44b493febc4a1bc32bc5f02eb25679361abd55e0f6421050'
     jar = REPO / '.local/tools/junit/junit-platform-console-standalone-1.10.3.jar'
     if jar.is_file() and hashlib.sha256(jar.read_bytes()).hexdigest() == expected:
         return jar
