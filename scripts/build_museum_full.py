@@ -289,11 +289,28 @@ def _find_client_extra_jar():
     props = (ROOT / 'gradle.properties').read_text(encoding='utf-8')
     neo = re.search(r'^neo_version=(\S+)', props, re.M).group(1)
     name = f'neoforge-{neo}-client-extra-aka-minecraft-resources.jar'
-    for base in (ROOT, *ROOT.parents):
+    from headless_server import git_common_root
+    checked = []
+    for base in (ROOT, *ROOT.parents, git_common_root(ROOT)):
+        if base in checked:
+            continue
+        checked.append(base)
         candidate = base / 'build/moddev/artifacts' / name
         if candidate.is_file():
             return candidate
-    raise FileNotFoundError(f'Missing {name} under build/moddev/artifacts')
+    common = git_common_root(ROOT)
+    config_path = common / '.local/experimental-map/museum-runtime.json'
+    if config_path.is_file():
+        runtime = common / json.loads(config_path.read_text(encoding='utf-8-sig'))['runtime']
+        for list_name in ('clientRunClasspath.txt', 'clientLegacyClasspath.txt'):
+            list_path = runtime / list_name
+            if not list_path.is_file():
+                continue
+            for entry in re.split(r'[;\n:]' if sys.platform != 'win32' else r'[;\n]', list_path.read_text(encoding='utf-8')):
+                path = Path(entry.strip())
+                if path.name == name and path.is_file():
+                    return path
+    raise FileNotFoundError(f'Missing {name} under build/moddev/artifacts (checked {[str(b) for b in checked]})')
 
 
 def write_wild_dimensions(pack_root):
