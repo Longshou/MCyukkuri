@@ -106,7 +106,6 @@ import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.body.DetachedItems;
 import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.body.BodyLife;
-import io.github.longshou.mcyukkuri.body.HungerLook;
 import io.github.longshou.mcyukkuri.headwear.HatCustody;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
@@ -168,8 +167,6 @@ public final class YukkuriLife {
     private final DenRaid denRaid;
     private final YukkuriPersonality personality;
     private float nutrition = 60, energy = 80, hygiene = 100, wetness;
-    /** Not saved: a body that comes back shows what its nutrition says (-1 until asked). */
-    private int hungerLook = -1;
     private final ToiletNeeds toiletNeeds = new ToiletNeeds();
     /** 舌肥 (FG-03): how choosey this body is about ordinary and coarse food; innate from the UUID, then moved by meals. */
     private float pickiness;
@@ -982,16 +979,6 @@ public final class YukkuriLife {
     }
     public void adjustPickiness(int delta) { setPickiness(pickiness() + delta); }
     public float nutrition() { return nutrition; }
-    /** How far the hunger shows in the skin now, a step of {@link HungerLook}. */
-    public int hungerLook() { return hungerLook < 0 ? hungerLook = HungerLook.of(nutrition, hungerOwn()) : hungerLook; }
-    private void tickHungerLook() {
-        if (ageTicks % HungerLook.PACE != 0) return;
-        int was = hungerLook();
-        hungerLook = HungerLook.next(was, nutrition, hungerOwn());
-        if (hungerLook != was) entity.syncBody();
-    }
-    /** Where this body stands between those that show hunger soon and those that hold out: its own for life. */
-    private float hungerOwn() { return (entity.getUUID().getLeastSignificantBits() & 255) / 255f; }
     public boolean spendNutrition(float amount) {
         if(!Float.isFinite(amount)||amount<0||nutrition<amount)return false;
         float before = nutrition; nutrition-=amount; nutritionBoundary(before, "spent"); return true;
@@ -1511,7 +1498,6 @@ public final class YukkuriLife {
         entity.homeClaim().look();
         ageTicks++;
         personality.tick();
-        tickHungerLook();
         if(exerciseReliefTicks>0)exerciseReliefTicks--;
         if (socialWait > 0) socialWait--;
         if (restWait > 0) restWait--;

@@ -76,8 +76,7 @@ final class RenderPose implements Overlays.Contact {
     private final int headBone,hatBone;
     private LeashRing leashRing;
     private final IceShell iceShell = new IceShell();
-    private ReviewMarks.Laid wet;
-    private final Map<Integer, ReviewMarks.Laid> hunger = new HashMap<>();
+    private ReviewMarks.Wet wet;
     private ReviewMarks.Scratch scratchMark;
     private JsonObject reviewActor;
     /** The game's hair simulation replayed behind each frame, or null when the form has none. */
@@ -501,16 +500,9 @@ final class RenderPose implements Overlays.Contact {
             int age = request.get("leakAge").getAsInt();
             int alpha = ExcitedLeak.soleOpacity(ExcitedLeak.opacity(expression, age >= 0, age), puff, false);
             if (alpha > 0) {
-                if (wet == null) wet = new ReviewMarks.Laid(data.get("id").getAsString(),
-                        (mesh, marks) -> SurfaceMark.soleTexture(mesh, SurfaceMark.LEAK_WET_MATERIAL, marks));
+                if (wet == null) wet = new ReviewMarks.Wet(data.get("id").getAsString());
                 addMark(out, wet.draw(world, scale), SurfaceMark.LEAK_WET_TEXTURE, alpha, packed);
             }
-        }
-        // The skin of a hungry body; a puffed cheek is not hollow (client/YukkuriModel).
-        if (request.has("hunger") && request.get("hunger").getAsInt() > 0 && !(puff > 0)) {
-            var laid = hunger.computeIfAbsent(request.get("hunger").getAsInt(), step ->
-                    new ReviewMarks.Laid(data.get("id").getAsString(), (mesh, marks) -> SurfaceMark.hunger(mesh, step, marks)));
-            out.add("hunger", vertexData(laid.draw(world, scale), packed));
         }
         if (request.has("bow")) { out.addProperty("bow_reach", bowReach); out.addProperty("bow_ahead", bowAhead); if (bowMouth != null) out.add("bow_mouth", OfflineModel.array(new float[]{bowMouth.x, bowMouth.y, bowMouth.z})); }
         if (request.has("outlet")) {
