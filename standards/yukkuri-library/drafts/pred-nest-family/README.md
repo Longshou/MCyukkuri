@@ -1,6 +1,6 @@
 # 捕食种 2×2 树冠大巢（美术草案源）
 
-本目录保存 `wp-pred-nest-family` 产出的 **2×2 树冠大巢与四阶段搭建模型**制作源（完工模型已由 `drafts/care-props/wild.py` 的 `predator_nest_large` 提升进素材管线，运行资源 `yukkuri_props/predator_nest.json` 由 `care-props` 导出；四阶段搭建模型仅作制作源）。
+本目录是 2×2 树冠大巢与四阶段搭建模型的美术草稿。完工模型已并入 `drafts/care-props/wild.py` 的 `predator_nest_large`（运行资源 `yukkuri_props/predator_nest.json`）；四阶段搭建模型没有接入游戏，现行巢架见[捕食种道具](../../../../art/props/predators/README.md)。
 
 ## 结构与风格
 

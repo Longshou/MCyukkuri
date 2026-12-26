@@ -6,7 +6,7 @@
 | --- | --- |
 | 角色与部件 | [`characters/`](characters/) 登记角色组件、骨架与表情资源；`components/`、`rigs/`、`bindings/`、`textures/` 保存源文件 |
 | 圆润标准身体 | [`body-standard/`](body-standard/README.md) 的配方与角色专属输入生成合并模型；排除范围见该页 |
-| 表情 | [`expressions/`](expressions/) 保存部件与配方；89 项已确认集合和文件指纹以 [`provenance/standard-expressions.json`](provenance/standard-expressions.json) 为准，N033 默认采用 A，备选见 `expressions/variants/dull/index.json` |
+| 表情 | [`expressions/`](expressions/) 保存部件与配方；已确认集合和文件指纹以 [`provenance/standard-expressions.json`](provenance/standard-expressions.json) 为准，N033 默认采用 A，备选见 `expressions/variants/dull/index.json` |
 | 动作 | [`motions/`](motions/) 保存单骨架基础与复合配方；茎生和胎生等多角色动作由 [`motions/procedural/index.json`](motions/procedural/index.json) 登记独立程序包 |
 | 互动与生态 | [`interactions/`](interactions/)、[`ecology/`](ecology/)、[`subspecies/`](subspecies/) 保存专属配方及来源 |
 | 用户认可 | `provenance/standard-species.json` 与各资产包的来源登记保存认可状态和指纹；候选源不继承其他资产的认可状态 |
@@ -23,7 +23,7 @@ python standards/yukkuri-library/body-standard/render_preview.py
 python standards/yukkuri-library/body-standard/verify_sources.py
 ```
 
-茎生、胎生动作包分别由包内 `build_lifecycle.py`、`build_viviparous.py` 重建；动作包登记手工维护于 `motions/procedural/index.json`。它们有独立程序状态，不进入单骨架关键帧编译器。
+茎生、胎生动作包是 `motions/procedural/packages/` 下的自含压缩包，解压后分别由包内 `build_lifecycle.py`、`build_viviparous.py` 重建；登记手工维护于 `motions/procedural/index.json`。它们有独立程序状态，不进入单骨架关键帧编译器。
 
 离线预览使用 [共用正交相机](runtime/render.js)。方位角 0 从 −Z 看向原点，画面左侧对应 +X。生成预览时直接使用渲染输出。
 
