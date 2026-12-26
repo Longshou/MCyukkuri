@@ -152,6 +152,7 @@ public final class PersonGoal extends DriveGoal {
             case WATCH -> {
                 watchedFor = person().stirredAt();
                 if (wary > .3) Performances.play(body, "fear.human_watch", Facts.of("").to(from));
+                else if (body.life().personality().boldness() >= 50) Performances.play(body, "neutral.human_look", Facts.of("").to(from));
                 GameplayLog.event(body, "social", "human watch target={} wariness={} attitude={} ticks={}", from.getUUID(), round(wary),
                         person().attitude(), PersonMath.look(wary));
             }
@@ -185,7 +186,7 @@ public final class PersonGoal extends DriveGoal {
     private void express(boolean afraid, boolean stamp) {
         if (stamp) spokenFor = person().stirredAt();
         if (afraid) Performances.play(body, "fear.human_retreat", Facts.of("afraid").to(from));
-        else Performances.play(body, "anger.human_retreat", Facts.of("").to(from));
+        else Performances.play(body, "anger.human_retreat", Facts.of("").to(from).band(body.life().personality().boldness() >= 50 ? "bold" : ""));
     }
 
     /** A young one goes behind the parent it sees; any other to a stand that gives it its room. With none it cowers where it is. */

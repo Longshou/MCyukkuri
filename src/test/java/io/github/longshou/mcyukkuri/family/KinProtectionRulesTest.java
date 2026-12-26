@@ -22,6 +22,6 @@ class KinProtectionRulesTest {
         assertTrue(braces(Response.FREEZE));
         assertEquals("horrified", faceFor(Response.FREEZE, false));
         assertEquals("puff_open", faceFor(Response.SHIELD, true));
-        assertEquals("puff_teary", faceFor(Response.PRESS, false));
+        assertEquals("guard_tremble", faceFor(Response.PRESS, false));
     }
 }

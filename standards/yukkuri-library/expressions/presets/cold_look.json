@@ -1,14 +1,15 @@
 {
   "id": "cold_look",
   "label": "冷眼看着",
+  "group": "生气",
   "recipe": {
-    "source": "drafts/face-parts/author.py",
-    "eye": "eye.smug_lidded",
-    "brow": "brow.flat_calm",
-    "blush": "blush.normal",
-    "tear": "tear.none",
-    "mouth": "mouth.flat_short",
-    "effect": "effect.none"
+    "source": "expressions/parts/catalog.json",
+    "brow": "flat_calm",
+    "eye": "smug_lidded",
+    "mouth": "flat_short",
+    "blush": "normal",
+    "tear": "none",
+    "effect": "none"
   },
   "parts": {
     "face_eye_left": "expressions/parts/4e7eae754fe20e93e2a8.png",
@@ -22,7 +23,15 @@
     "face_mouth": "expressions/parts/7454961f2ae5874b432a.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
-  "open_mouth": false,
-  "status": "draft",
-  "origin": "project design"
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the current eye, brow and mouth parts",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-26",
+    "card": "face-moods-r2.7"
+  }
 }

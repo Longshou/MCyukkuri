@@ -117,6 +117,7 @@ def outputs(bases=False):
     approved = read(LIB/index['standard_set'])['entries']
     selection = read(LIB/'expressions/runtime.json')
     faces = {r['id']: read(LIB/r['preset']) for r in approved}
+    registry = read(LIB/'expressions/registry.json')['faces']
     files = {}
     models = {}
     common = {e['name']: e for e in read(LIB/'components/common/face.json')['elements']}
@@ -128,7 +129,9 @@ def outputs(bases=False):
             data = (ROOT/source).read_bytes()
             files[ASSETS/'textures/entity'/ident/(name+'.png')] = data if name.startswith(hair_swatches.GRADED) else hair_swatches.stamped(ident, data)
         patches = {}
-        for name, preset in faces.items():
+        # A face drawn for some forms only (registry `models`) stays off every other one.
+        own = {name: preset for name, preset in faces.items() if ident in registry[name].get('models', [ident])}
+        for name, preset in own.items():
             assert preset['status'] == 'accepted', name
             composed = None
             if 'texture_source' in row:
@@ -154,10 +157,9 @@ def outputs(bases=False):
                 patches[name] = composed[1]
         models[ident] = dict(bone_names=[b['name'] for b in model['bones']],clips={},
                             expression_patches=patches,
-                            selectable=sorted(set(faces)|set(row['existing_textures'])|set(row['legacy_faces'])))
+                            selectable=sorted(set(own)|set(row['existing_textures'])|set(row['legacy_faces'])))
     if bases:
         return files
-    registry = read(LIB/'expressions/registry.json')['faces']
     animations = {a: dict(frames=[a, a+'_b'], frame_ticks=row['frame_ticks']) for a, row in registry.items() if 'frame_ticks' in row}
     for face, animation in animations.items():
         if registry[face].get('hold_last'):

@@ -921,7 +921,7 @@
       ]
     },
     "behavior_threat_watch": {
-      "name": ["警惕张望", "盯着威胁张望"],
+      "name": ["警惕张望", "竖着耳朵听，张望威胁在哪里"],
       "loop": true,
       "steps": [
         {
@@ -931,7 +931,7 @@
           "faces": [
             [
               0,
-              "thinking"
+              "listening"
             ]
           ]
         }
@@ -1072,7 +1072,7 @@
       ]
     },
     "behavior_cower": {
-      "name": ["畏缩", "缩成一团又怕又嫌，头顶发抖线"],
+      "name": ["畏缩", "缩成一团又怕又嫌，挤着眼哭时偷偷瞄一眼，头顶发抖线"],
       "loop": true,
       "steps": [
         {
@@ -1098,6 +1098,14 @@
           "faces": [
             [
               0,
+              "squeezed_sob"
+            ],
+            [
+              0.8,
+              "one_eye_peek"
+            ],
+            [
+              1.6,
               "squeezed_sob"
             ]
           ],
@@ -2326,7 +2334,7 @@
       ]
     },
     "behavior_call_listen": {
-      "name": ["听回应", "呼唤后张望着听"],
+      "name": ["听回应", "呼唤后停下来，竖着耳朵听"],
       "loop": true,
       "steps": [
         {
@@ -2336,7 +2344,7 @@
           "faces": [
             [
               0,
-              "thinking"
+              "listening"
             ]
           ]
         }
@@ -6894,6 +6902,20 @@
         }
       ]
     },
+    "neutral_idle_look_up_curious_short": {
+      "name": ["抬头打量（短）", "抬着头，张着小嘴，眼睛亮亮地看"],
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"boldness": 0.7},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "look_up_curious"]]
+        }
+      ]
+    },
     "fear_idle_curious_medium": {
       "name": ["好奇打量", "微抬眉毛好奇地打量，停留一拍"],
       "loop": true,
@@ -7271,7 +7293,7 @@
       ]
     },
     "sad_startle_impact_teary_medium": {
-      "name": ["受击含泪", "受惊一缩，眼里含着泪"],
+      "name": ["受击求饶", "受惊一缩，疼过了抬起眼，含满泪望着对方"],
       "loop": false,
       "hold": "MEDIUM",
       "lean": {"attachment": 0.6, "self_control": -0.4},
@@ -7281,6 +7303,26 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "impact_teary"]]
+        },
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "begging_mercy"]]
+        }
+      ]
+    },
+    "sad_idle_humiliated_medium": {
+      "name": ["又气又羞（中）", "红着脸躲开旁人的眼，瘪着嘴，快要哭出来"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "humiliated"]]
         }
       ]
     },
@@ -7382,21 +7424,6 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "teary"]]
-        }
-      ]
-    },
-    "sad_puff_teary_puff_teary_medium_force": {
-      "name": ["鼓腮含泪（强制）", "鼓起腮帮子，眼里含着泪，不被其他反应顶掉"],
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 0.6, "self_control": -0.4},
-      "force": true,
-      "steps": [
-        {
-          "clip": "puff_teary",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "puff_teary"]]
         }
       ]
     },
@@ -7866,6 +7893,78 @@
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "angry"]]
+        }
+      ]
+    },
+    "anger_idle_indignant_start_medium_force": {
+      "name": ["挨打喝问（强制）", "冷不丁挨了一下，先是一惊，火气上来张口喝问，不被其他反应顶掉"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "force": true,
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "indignant_start"]]
+        }
+      ]
+    },
+    "anger_stand_ground_guard_tremble_medium": {
+      "name": ["含泪守着不退", "眼里含着泪，抿紧了嘴，扎稳了挡在前面"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"boldness": 0.7},
+      "steps": [
+        {
+          "clip": "stand_ground",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "guard_tremble"]]
+        }
+      ]
+    },
+    "anger_stand_ground_guard_tremble_medium_force": {
+      "name": ["含泪挡住来者（强制）", "眼里含着泪，抿紧了嘴，扎稳了不让开，不被其他反应顶掉"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "force": true,
+      "steps": [
+        {
+          "clip": "stand_ground",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "guard_tremble"]]
+        }
+      ]
+    },
+    "anger_idle_bluster_medium": {
+      "name": ["嘴硬着退开（中）", "眉毛还凶着，眼睛已经飘开，嘴里没有底气"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "bluster"]]
+        }
+      ]
+    },
+    "anger_idle_cold_look_short": {
+      "name": ["冷眼看着（短）", "半垂着眼站着不动，一声不吭地看对方"],
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"self_control": 1},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "cold_look"]]
         }
       ]
     },
@@ -11093,7 +11192,7 @@
     "sad.birth_nervous": {"name": ["悲伤：临产不安", "「悲伤：临产不安」：按个体的悲伤程度停留"], "family": "sad", "cause": "birth", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_short"}]},
     "sad.bitter_swallow": {"name": ["悲伤：苦涩吞咽", "「悲伤：苦涩吞咽」：按个体的悲伤程度停留"], "family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"when": {"state": "swallow"}, "row": "sad_idle_distaste_short_t8_amb"}, {"row": "sad_idle_distaste_medium_t100_amb"}]},
     "sad.braid_rescue_offer": {"name": ["悲伤：辫子救援招呼", "「悲伤：辫子救援招呼」：按个体的悲伤程度停留"], "family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_side_teary_short"}]},
-    "sad.bullied_hatless": {"name": ["悲伤：无帽受欺", "「悲伤：无帽受欺」：按个体的悲伤程度停留"], "family": "sad", "cause": "dominate", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
+    "sad.bullied_hatless": {"name": ["悲伤：无帽受欺", "「悲伤：无帽受欺」：当着旁人被欺负，又气又羞，按个体停留"], "family": "sad", "cause": "dominate", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_idle_humiliated_medium"}]},
     "sad.care_approach_failed": {"name": ["悲伤：照料接近失败", "「悲伤：照料接近失败」：按个体的悲伤程度停留"], "family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_mood_droop_confused_small_short_t60"}]},
     "sad.carrion_flinch": {"name": ["悲伤：尸臭退缩", "「悲伤：尸臭退缩」：按个体的悲伤程度停留"], "family": "sad", "cause": "bad_food", "tag": "revulsion", "intensity": 2, "rows": [{"when": {"band": "high"}, "row": "sad_startle_horrified_medium_from_startle"}, {"when": {"band": "mid"}, "row": "sad_shake_bad_taste_small_medium"}, {"row": "sad_shake_distaste_medium"}]},
     "sad.carrion_probe": {"name": ["悲伤：尸臭试探", "「悲伤：尸臭试探」：凑近遗体时左右张望嗅探"], "family": "sad", "cause": "hunger", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "high"}, "row": "sad_look_around_concerned_short"}, {"when": {"band": "mid"}, "row": "fear_look_around_look_down_medium"}, {"row": "sad_look_around_concerned_short"}]},
@@ -11107,7 +11206,7 @@
     "sad.cold_complaint": {"name": ["悲伤：寒冷哭诉", "「悲伤：寒冷哭诉」：按个体的悲伤程度停留"], "family": "sad", "cause": "cold", "tag": "chilled", "intensity": 3, "rows": [{"row": "sad_idle_cold_medium"}]},
     "sad.comfort_child": {"name": ["悲伤：安抚孩子", "「悲伤：安抚孩子」：按个体的悲伤程度停留"], "family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_side_teary_short"}]},
     "sad.corpse_eater_unwilling": {"name": ["悲伤：目睹食尸", "「悲伤：目睹食尸」：按个体的悲伤程度停留"], "family": "sad", "cause": "dying", "tag": "grief", "intensity": 3, "rows": [{"when": {"band": "bold"}, "row": "anger_mood_flick_down_angry_medium"}, {"row": "sad_startle_horrified_medium"}]},
-    "sad.corpse_guard_drive": {"name": ["悲伤：护尸驱赶", "「悲伤：护尸驱赶」：按个体的悲伤程度停留"], "family": "sad", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"when": {"band": "tearful"}, "row": "sad_puff_teary_puff_teary_medium_force"}, {"row": "sad_puff_puff_open_medium"}]},
+    "sad.corpse_guard_drive": {"name": ["悲伤：护尸驱赶", "「悲伤：护尸驱赶」：按个体的悲伤程度停留"], "family": "sad", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"when": {"band": "tearful"}, "row": "anger_stand_ground_guard_tremble_medium_force"}, {"row": "sad_puff_puff_open_medium"}]},
     "sad.den_call": {"name": ["悲伤：洞口呼唤", "「悲伤：洞口呼唤」：按个体的悲伤程度停留"], "family": "sad", "cause": "wait", "tag": "lonely", "intensity": 1, "rows": [{"row": "sad_idle_neutral_short"}]},
     "sad.dish_gave_up": {"name": ["悲伤：等食放弃", "「悲伤：等食放弃」：按个体的悲伤程度停留"], "family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "sad_idle_endure_short"}, {"row": "sad_idle_disappointed_short"}]},
     "sad.dish_wait": {"name": ["悲伤：等候分食", "「悲伤：等候分食」：按个体的悲伤程度停留"], "family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "sad_idle_endure_medium"}, {"when": {"band": "boldish"}, "row": "sad_idle_puff_open_medium"}, {"row": "sad_idle_neutral_medium"}]},
@@ -11248,6 +11347,7 @@
     "anger.territory_warn": {"name": ["生气：领地警告", "「生气：领地警告」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "sad_idle_angry_short"}]},
     "anger.territory_puff": {"name": ["生气：领地鼓腮", "「生气：领地鼓腮」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_puff_puff_open_medium"}]},
     "anger.newborn_jealous": {"name": ["生气：嫉妒新生儿", "「生气：嫉妒新生儿」：按个体的生气程度停留"], "family": "anger", "cause": "rival_gain", "tag": "envy", "intensity": 2, "rows": [{"row": "sad_idle_envy_medium"}]},
+    "neutral.human_look": {"name": ["平常：抬头打量人", "「抬头打量人」：不怕人的看见人走近，抬头打量，按个体停留"], "family": "neutral", "cause": "novelty", "tag": "attentive", "intensity": 1, "rows": [{"row": "neutral_idle_look_up_curious_short"}]},
     "neutral.newborn_curious": {"name": ["平常：好奇打量新生儿", "「好奇打量新生儿」：微抬眉毛，按个体停留"], "family": "neutral", "cause": "novelty", "tag": "attentive", "intensity": 1, "rows": [{"row": "fear_idle_curious_medium"}]},
     "anger.care_refused": {"name": ["生气：拒绝照料", "「生气：拒绝照料」：按个体的生气程度停留"], "family": "anger", "cause": "obstacle", "tag": "annoyed", "intensity": 1, "rows": [{"row": "anger_idle_annoyed_medium"}]},
     "anger.junk_mock": {"name": ["生气：嘲笑破头饰", "「生气：嘲笑破头饰」：按个体的生气程度停留"], "family": "anger", "cause": "dominate", "tag": "contempt", "intensity": 2, "rows": [{"row": "sad_idle_crooked_sneer_short"}]},
@@ -11289,11 +11389,11 @@
     "anger.hatless_intruder": {"name": ["生气：驱赶失饰闯入者", "「生气：驱赶失饰闯入者」：按个体的生气程度停留"], "family": "anger", "cause": "dominate", "tag": "contempt", "intensity": 2, "rows": [{"row": "sad_idle_angry_medium"}]},
     "anger.shelter_puff": {"name": ["生气：争抢住处", "「生气：争抢住处」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "sad_idle_puff_open_short"}]},
     "anger.migrate_object": {"name": ["生气：反对迁徙", "「生气：反对迁徙」：按个体的生气程度停留"], "family": "anger", "cause": "rule", "tag": "indignant", "intensity": 2, "rows": [{"row": "sad_idle_angry_medium"}]},
-    "anger.mold_scorn": {"name": ["生气：斥骂发霉者", "「生气：斥骂发霉者」：按个体的生气程度停留"], "family": "anger", "cause": "dominate", "tag": "contempt", "intensity": 2, "rows": [{"row": "anger_mood_flick_angry_short_t50"}]},
+    "anger.mold_scorn": {"name": ["生气：斥骂发霉者", "「生气：斥骂发霉者」：懂霉病的开口骂，不懂的只冷眼看着"], "family": "anger", "cause": "dominate", "tag": "contempt", "intensity": 2, "rows": [{"when": {"band": "quiet"}, "row": "anger_idle_cold_look_short"}, {"row": "anger_mood_flick_angry_short_t50"}]},
     "anger.mold_drive_puff": {"name": ["生气：鼓腮驱赶发霉者", "「生气：鼓腮驱赶发霉者」：按个体的生气程度停留"], "family": "anger", "cause": "dominate", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_idle_puff_short"}]},
     "anger.role_drive": {"name": ["生气：给流浪者定身份", "「生气：给流浪者定身份」：按个体的生气程度停留"], "family": "anger", "cause": "dominate", "tag": "contempt", "intensity": 2, "rows": [{"row": "sad_idle_angry_medium"}]},
     "anger.pit_order": {"name": ["生气：呵斥坑中奴隶", "「生气：呵斥坑中奴隶」：按个体的生气程度停留"], "family": "anger", "cause": "dominate", "tag": "contempt", "intensity": 2, "rows": [{"row": "sad_idle_angry_medium"}]},
-    "anger.corpse_guard_warn": {"name": ["生气：护尸警告", "「护尸警告」：怀疑同类靠近亲油遗体时先站定警告"], "family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"when": {"band": "harsh"}, "row": "anger_stand_ground_stare_medium"}, {"when": {"band": "timid"}, "row": "anger_stand_ground_braced_glare_short"}, {"row": "anger_stand_ground_angry_medium"}]},
+    "anger.corpse_guard_warn": {"name": ["生气：护尸警告", "「护尸警告」：怀疑同类靠近亲油遗体时先站定警告"], "family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"when": {"band": "harsh"}, "row": "anger_stand_ground_stare_medium"}, {"when": {"band": "timid"}, "row": "anger_stand_ground_guard_tremble_medium"}, {"row": "anger_stand_ground_angry_medium"}]},
     "anger.corpse_guard_seen": {"name": ["生气：被撞见护尸", "「生气：被撞见护尸」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 3, "rows": [{"when": {"band": "harsh"}, "row": "anger_idle_fierce_medium_force"}, {"row": "anger_idle_angry_medium_force"}]},
     "anger.corpse_guard_strike": {"name": ["生气：扑打食尸者", "「生气：扑打食尸者」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_lunge_ram_fierce_medium_force"}]},
     "anger.corpse_guard_chase": {"name": ["生气：追赶食尸者", "「生气：追赶食尸者」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_puff_fierce_short_force"}]},
@@ -11301,7 +11401,7 @@
     "anger.depart_curse": {"name": ["生气：咒骂着离开", "「生气：咒骂着离开」：按个体的生气程度停留"], "family": "anger", "cause": "refused", "tag": "indignant", "intensity": 3, "rows": [{"row": "anger_stamp_angry_long_force"}]},
     "anger.depart_shrug": {"name": ["生气：甩脸离开", "「生气：甩脸离开」：按个体的生气程度停留"], "family": "anger", "cause": "refused", "tag": "sulk", "intensity": 1, "rows": [{"when": {"band": "flick"}, "row": "anger_mood_flick_hmph_long_force"}, {"row": "anger_idle_hmph_medium_force"}]},
     "anger.depart_loss": {"name": ["生气：离开后不消气", "「生气：离开后不消气」：按个体的生气程度停留"], "family": "anger", "cause": "refused", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_idle_hmph_long_force"}]},
-    "anger.defense_counter": {"name": ["生气：挨打后还手", "「生气：挨打后还手」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 3, "rows": [{"when": {"band": "harsh"}, "row": "anger_idle_fierce_medium_force"}, {"row": "anger_idle_angry_medium_force"}]},
+    "anger.defense_counter": {"name": ["生气：挨打后还手", "「生气：挨打后还手」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 3, "rows": [{"when": {"band": "harsh"}, "row": "anger_idle_fierce_medium_force"}, {"row": "anger_idle_indignant_start_medium_force"}]},
     "anger.defense_strike": {"name": ["生气：打架还击", "「生气：打架还击」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 3, "rows": [{"when": {"band": "harsh"}, "row": "anger_idle_fierce_short_force"}, {"row": "anger_idle_angry_short_force"}]},
     "anger.puff_answer": {"name": ["生气：回敬鼓腮", "「生气：回敬鼓腮」：按个体的生气程度停留"], "family": "anger", "cause": "provocation", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_puff_puff_open_short_force"}]},
     "anger.puff_stand": {"name": ["生气：鼓腮对峙", "「生气：鼓腮对峙」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "harsh"}, "row": "anger_idle_fierce_short_force"}, {"row": "anger_idle_angry_short_force"}]},
@@ -11309,7 +11409,7 @@
     "anger.protect_taunt": {"name": ["生气：护幼挑衅", "「生气：护幼挑衅」：按个体的生气程度停留"], "family": "anger", "cause": "confront", "tag": "threat", "intensity": 3, "rows": [{"row": "anger_puff_fierce_short"}]},
     "anger.protect_angered": {"name": ["生气：被护幼者激怒", "「生气：被护幼者激怒」：按个体的生气程度停留"], "family": "anger", "cause": "provocation", "tag": "indignant", "intensity": 3, "rows": [{"row": "sad_idle_angry_short"}]},
     "anger.jealous_puff": {"name": ["生气：吃醋鼓腮", "「生气：吃醋鼓腮」：按个体的生气程度停留"], "family": "anger", "cause": "rival_gain", "tag": "envy", "intensity": 2, "rows": [{"row": "anger_sulk_envy_medium_t40"}]},
-    "anger.human_retreat": {"name": ["生气：怒视退开的人", "「困惑小嘴：怒视退开的人」：按个体的困惑小嘴程度停留"], "family": "anger", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "sad_idle_confused_small_medium"}]},
+    "anger.human_retreat": {"name": ["生气：怒视退开的人", "「生气：怒视退开的人」：胆大的嘴硬着退开，其余只是不安"], "family": "anger", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"when": {"band": "bold"}, "row": "anger_idle_bluster_medium"}, {"row": "sad_idle_confused_small_medium"}]},
     "anger.human_cower": {"name": ["生气：缩着甩脸", "「困惑小嘴：缩着甩脸」：按个体的困惑小嘴程度停留"], "family": "anger", "cause": "danger", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_short"}]},
     "anger.wait_impatient": {"name": ["生气：等得不耐烦", "「生气：等得不耐烦」：按个体的生气程度停留"], "family": "anger", "cause": "wait", "tag": "impatient", "intensity": 1, "rows": [{"when": {"band": "impatient"}, "row": "anger_mood_flick_down_angry_medium"}, {"when": {"band": "restless"}, "row": "anger_look_around_impatient_medium"}, {"row": "anger_look_around_pursed_medium"}]},
     "fear.birth_wait": {"name": ["等候新生", "亲人在产房旁等宝宝出生：期待、焦急或担心，按个体的数值与亲疏"], "family": "fear", "cause": "wait", "tag": "worry", "intensity": 2, "rows": [{"when": {"band": "eager"}, "row": "joy_idle_sparkle_long"}, {"when": {"band": "concerned"}, "row": "fear_idle_concerned_long"}, {"row": "fear_idle_anxious_wait_long"}]},

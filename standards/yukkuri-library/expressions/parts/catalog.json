@@ -142,7 +142,8 @@
     "pleading",
     "threat",
     "wronged",
-    "strain"
+    "strain",
+    "indignant"
    ],
    "intensity": [
     3,
@@ -167,7 +168,8 @@
    ],
    "fits": [
     "dazed",
-    "dead"
+    "dead",
+    "contempt"
    ],
    "intensity": [
     0,
@@ -292,10 +294,12 @@
     "grief",
     "pain",
     "pleading",
-    "sorrow"
+    "sorrow",
+    "lonely",
+    "wronged"
    ],
    "intensity": [
-    3,
+    2,
     4
    ],
    "forbid": [
@@ -325,7 +329,9 @@
     "pain",
     "pleading",
     "sorrow",
-    "startle"
+    "startle",
+    "worry",
+    "dread"
    ],
    "intensity": [
     1,
@@ -933,11 +939,14 @@
     "6d15efbba2592d0edceb"
    ],
    "fits": [
-    "bashful"
+    "bashful",
+    "wronged",
+    "ashamed",
+    "indignant"
    ],
    "intensity": [
     1,
-    1
+    2
    ],
    "desc": "neutral-sized eyes with both pupils turned to one side for a bashful peek"
   },
@@ -1334,7 +1343,8 @@
    "fits": [
     "chew",
     "distaste",
-    "hold"
+    "hold",
+    "ashamed"
    ],
    "intensity": [
     0,
@@ -1582,7 +1592,8 @@
     "42dc133c041ba64d3123"
    ],
    "fits": [
-    "pondering"
+    "pondering",
+    "annoyed"
    ],
    "intensity": [
     1,
@@ -1607,7 +1618,8 @@
    "fits": [
     "dazed",
     "lonely",
-    "sorrow"
+    "sorrow",
+    "contempt"
    ],
    "intensity": [
     2,
@@ -1632,11 +1644,14 @@
     "dead",
     "lonely",
     "sorrow",
-    "wronged"
+    "wronged",
+    "indignant",
+    "pleading",
+    "pain"
    ],
    "intensity": [
     0,
-    2
+    3
    ],
    "forbid": [
     "affection",
@@ -2209,7 +2224,8 @@
     "threat",
     "uneasy",
     "worry",
-    "wronged"
+    "wronged",
+    "attentive"
    ],
    "intensity": [
     1,
@@ -2693,7 +2709,8 @@
     "eager",
     "relief",
     "affection",
-    "glad"
+    "glad",
+    "sheepish"
    ],
    "intensity": [
     1,
@@ -2775,6 +2792,273 @@
     "rage"
    ],
    "desc": "one small bead left at the outer corner of each eye; reads as having cried a while ago"
+  },
+  "mouth.yell": {
+   "slot": "mouth",
+   "open": true,
+   "files": [
+    "9df7ea844f752d8cea2f"
+   ],
+   "fits": [
+    "indignant"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "grief",
+    "plain"
+   ],
+   "desc": "small open mouth, narrow top and broad foot, tongue low; reads as one shout at somebody"
+  },
+  "mouth.roar": {
+   "slot": "mouth",
+   "open": true,
+   "files": [
+    "b87c14fd21e5326d042b"
+   ],
+   "fits": [
+    "threat",
+    "indignant"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "grief",
+    "plain"
+   ],
+   "desc": "broad open mouth, flat foot, tongue low; reads as roaring at somebody to keep off"
+  },
+  "mouth.press": {
+   "slot": "mouth",
+   "files": [
+    "76b55480cb29a44509d9"
+   ],
+   "fits": [
+    "threat",
+    "indignant"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "playful"
+   ],
+   "desc": "flat pressed lip with both corners turned down; reads as holding out"
+  },
+  "mouth.sob_lip": {
+   "slot": "mouth",
+   "files": [
+    "894e09964d86af430dce"
+   ],
+   "fits": [
+    "wronged",
+    "ashamed",
+    "sorrow",
+    "lonely"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "playful",
+    "pride"
+   ],
+   "desc": "arched lip over a small quivering dent; reads as about to cry and holding it"
+  },
+  "eye.sulk_aside": {
+   "slot": "eye",
+   "files": [
+    "b31b46b047f6ff7b64f2",
+    "b31b46b047f6ff7b64f2"
+   ],
+   "fits": [
+    "sulk"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "delight",
+    "glad",
+    "rapture",
+    "terror"
+   ],
+   "desc": "flat lid, iris turned down and away on both eyes; the chubby reimu refusing to look at the winner"
+  },
+  "mouth.pout_lip": {
+   "slot": "mouth",
+   "files": [
+    "8b28f6334b25729c7823"
+   ],
+   "fits": [
+    "sulk"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "playful"
+   ],
+   "desc": "wide drooping lip with a short line under it; the sulking lip of the chubby reimu"
+  },
+  "blush.pallor": {
+   "slot": "blush",
+   "files": [
+    "ad0be37f1e3af51a2124",
+    "9aac3c918a8a8c005332"
+   ],
+   "fits": [
+    "worry",
+    "dread"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "playful",
+    "pride"
+   ],
+   "desc": "thin grey-blue strokes in place of the blush; reads as the blood gone from the face"
+  },
+  "eye.look_up": {
+   "slot": "eye",
+   "files": [
+    "a13cd48f5a66ec21c04e",
+    "a13cd48f5a66ec21c04e"
+   ],
+   "fits": [
+    "sorrow",
+    "lonely",
+    "attentive",
+    "pleading",
+    "pain"
+   ],
+   "intensity": [
+    1,
+    3
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "contempt",
+    "rage"
+   ],
+   "desc": "standard eye looking up: the glint rises to the top, the warm light below grows, no white strip under it"
+  },
+  "eye.bright": {
+   "slot": "eye",
+   "files": [
+    "50cf71ba676d528ce1f8",
+    "50cf71ba676d528ce1f8"
+   ],
+   "fits": [
+    "glad",
+    "sheepish"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "grief",
+    "terror"
+   ],
+   "desc": "standard eye with a larger glint and a second small one; reads as wide awake, moved"
+  },
+  "eye.listen": {
+   "slot": "eye",
+   "files": [
+    "ce9a108339af65a0d6cd",
+    "ce9a108339af65a0d6cd"
+   ],
+   "fits": [
+    "attentive"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "rage"
+   ],
+   "desc": "standard-sized eye, iris up and off to one side on both eyes; reads as listening to something out of sight"
+  },
+  "eye.one_shut": {
+   "slot": "eye",
+   "files": [
+    "f0a73afebc16f9a314ae",
+    "145f751423d0a3d6dbbc"
+   ],
+   "fits": [
+    "pain",
+    "wronged"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "plain"
+   ],
+   "desc": "one eye squeezed shut, the other wide open; a glimpse of a second at most, never a lasting face"
+  },
+  "eye.dead_fish": {
+   "slot": "eye",
+   "files": [
+    "0f4927b7b7c8b624f7f3",
+    "0f4927b7b7c8b624f7f3"
+   ],
+   "fits": [
+    "annoyed"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "delight",
+    "grief",
+    "rapture",
+    "terror"
+   ],
+   "desc": "flat straight lid over a forward iris with no glint; reads as having nothing left to say"
   }
  }
 }

@@ -1,14 +1,15 @@
 {
   "id": "caught_mouthful",
-  "label": "嘴里塞着东西，不好意思",
+  "label": "含食难为情",
+  "group": "害羞",
   "recipe": {
-    "source": "drafts/face-parts/author.py",
-    "eye": "eye.downcast",
-    "brow": "brow.worry_calm",
-    "blush": "blush.flush",
-    "tear": "tear.sheen",
-    "mouth": "mouth.cheek_stuffed",
-    "effect": "effect.none"
+    "source": "expressions/parts/catalog.json",
+    "brow": "worry_calm",
+    "eye": "downcast",
+    "mouth": "cheek_stuffed",
+    "blush": "flush",
+    "tear": "sheen",
+    "effect": "none"
   },
   "parts": {
     "face_eye_left": "expressions/parts/cb3be6921449b7f86bf4.png",
@@ -22,7 +23,15 @@
     "face_mouth": "expressions/parts/75895f20439994b493f3.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
-  "open_mouth": false,
-  "status": "draft",
-  "origin": "project design"
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the current eye, brow and mouth parts",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-26",
+    "card": "face-moods-r2.22"
+  }
 }

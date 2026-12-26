@@ -296,9 +296,9 @@ public final class ContestOdds {
         return defiant(boldness) && friendliness < 45 ? "gloating" : "smug";
     }
 
-    /** The loser of a sumo played for fun: a good loser laughs it off, a proud one will not look, a timid one is embarrassed or downcast. */
+    /** The loser of a sumo played for fun: a good loser beams at the winner, a proud one will not look, a timid one is embarrassed or downcast. */
     public static String sumoLoserFace(int boldness, int selfControl, int friendliness) {
-        if (friendliness >= 50 && (defiant(boldness) || selfControl >= 50)) return "closed_smile";
+        if (friendliness >= 50 && (defiant(boldness) || selfControl >= 50)) return "good_loser";
         return defiant(boldness) ? "hmph" : friendliness >= 50 ? "ashamed" : "disappointed";
     }
 

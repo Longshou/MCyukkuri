@@ -72,7 +72,7 @@ public final class KinProtection extends DriveGoal implements MotorOwner {
         Choice choice = Choice.valueOf(picked.name());
         boolean guarding = KinProtectionRules.guarding(picked);
         boolean puff = guarding && injured && ProtectivePuff.humanWitness(parent, child, actor);
-        YukkuriAction pose = guarding ? YukkuriAction.PUFF : KinProtectionRules.braces(picked) ? YukkuriAction.BRACE : YukkuriAction.IDLE;
+        YukkuriAction pose = puff ? YukkuriAction.PUFF : guarding ? YukkuriAction.STAND_GROUND : KinProtectionRules.braces(picked) ? YukkuriAction.BRACE : YukkuriAction.IDLE;
         String face = KinProtectionRules.faceFor(picked, puff);
         parent.forceReaction(pose, face, guarding ? "protect_taunt" : "");
         if (puff) Provocation.puffAt(parent, actor);

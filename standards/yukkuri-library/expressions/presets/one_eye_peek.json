@@ -1,18 +1,19 @@
 {
   "id": "one_eye_peek",
-  "label": "挨了打偷偷瞄一眼",
+  "label": "挨打偷瞄",
+  "group": "难过",
   "recipe": {
-    "source": "drafts/face-parts/author.py",
-    "eye": "eye.one_shut",
-    "brow": "brow.worry_strong",
-    "blush": "blush.normal",
-    "tear": "tear.pool",
-    "mouth": "mouth.frown_open_small",
-    "effect": "effect.none"
+    "source": "expressions/parts/catalog.json",
+    "brow": "worry_strong",
+    "eye": "one_shut",
+    "mouth": "frown_open_small",
+    "blush": "normal",
+    "tear": "pool",
+    "effect": "none"
   },
   "parts": {
     "face_eye_left": "expressions/parts/f0a73afebc16f9a314ae.png",
-    "face_eye_right": "drafts/face-parts/parts/145f751423d0a3d6dbbc.png",
+    "face_eye_right": "expressions/parts/145f751423d0a3d6dbbc.png",
     "face_brow_left": "expressions/parts/5419c05d5a0eaa42aa20.png",
     "face_brow_right": "expressions/parts/a9426c8b40206e4339d7.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
@@ -22,7 +23,15 @@
     "face_mouth": "expressions/parts/b50459080fb6a93c1efd.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
-  "open_mouth": false,
-  "status": "draft",
-  "origin": "project design"
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the current eye, brow and mouth parts and one new part",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-26",
+    "card": "face-moods-r2.23"
+  }
 }

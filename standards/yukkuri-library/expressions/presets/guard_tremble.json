@@ -1,14 +1,15 @@
 {
   "id": "guard_tremble",
   "label": "含泪也不退",
+  "group": "生气",
   "recipe": {
-    "source": "drafts/face-parts/author.py",
-    "eye": "eye.neutral",
-    "brow": "brow.angry_strong",
-    "blush": "blush.normal",
-    "tear": "tear.sheen",
-    "mouth": "mouth.press",
-    "effect": "effect.none"
+    "source": "expressions/parts/catalog.json",
+    "brow": "angry_strong",
+    "eye": "neutral",
+    "mouth": "press",
+    "blush": "normal",
+    "tear": "sheen",
+    "effect": "none"
   },
   "parts": {
     "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
@@ -19,10 +20,18 @@
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/7c62334750401df0155c.png",
     "face_tear_right": "expressions/parts/39b41e59365e046f5320.png",
-    "face_mouth": "drafts/face-parts/parts/76b55480cb29a44509d9.png",
+    "face_mouth": "expressions/parts/76b55480cb29a44509d9.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
-  "open_mouth": false,
-  "status": "draft",
-  "origin": "project design"
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the current eye, brow and mouth parts and one new part",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-26",
+    "card": "face-moods-r2.3"
+  }
 }

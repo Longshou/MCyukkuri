@@ -11,8 +11,8 @@
     "effect": "effect.none"
   },
   "parts": {
-    "face_eye_left": "drafts/face-parts/parts/a13cd48f5a66ec21c04e.png",
-    "face_eye_right": "drafts/face-parts/parts/a13cd48f5a66ec21c04e.png",
+    "face_eye_left": "expressions/parts/a13cd48f5a66ec21c04e.png",
+    "face_eye_right": "expressions/parts/a13cd48f5a66ec21c04e.png",
     "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
     "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
     "face_blush_left": "expressions/parts/cef8e0a1ebaf2b15b078.png",

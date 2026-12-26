@@ -97,7 +97,7 @@ final class ScornLadderTest {
         assertTrue(boredFriendly.bored());
         assertTrue(boredFriendly.quietSnub());
         assertEquals("", boredFriendly.event());
-        assertEquals("dull", boredFriendly.face());
+        assertEquals("speechless", boredFriendly.face());
         assertEquals(2, boredFriendly.cooldownMultiplier());
 
         var boredHarsh = ScornLadder.choose(5, HARSH_MARISA, true, 0.0, Set.of("hatless_jeer"), "hatless_jeer");
@@ -113,10 +113,11 @@ final class ScornLadderTest {
 
     @Test
     void targetBranchesByStatsAndHistory() {
-        // Round 1: shock (teary, 1/3 chance scorn_hurt).
+        // Round 1: shock (a bold one angry and ashamed at once, 1/3 chance scorn_hurt).
         var first = ScornLadder.chooseTarget(1, false, new TargetProfile(95, 65, 0, false, false), 0.1);
         assertEquals(TargetKind.SHOCK, first.kind());
-        assertEquals("teary", first.face());
+        assertEquals("humiliated", first.face());
+        assertEquals("teary", ScornLadder.chooseTarget(1, false, new TargetProfile(20, 65, 0, false, false), 0.1).face());
         assertEquals("scorn_hurt", first.event());
 
         // Repeated: bold + high esteem answers back with hatless_answer.

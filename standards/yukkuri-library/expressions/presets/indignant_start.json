@@ -1,14 +1,15 @@
 {
   "id": "indignant_start",
   "label": "吓一跳又火大",
+  "group": "生气",
   "recipe": {
-    "source": "drafts/face-parts/author.py",
-    "eye": "eye.neutral",
-    "brow": "brow.angry_tall_strong",
-    "blush": "blush.normal",
-    "tear": "tear.none",
-    "mouth": "mouth.yell",
-    "effect": "effect.none"
+    "source": "expressions/parts/catalog.json",
+    "brow": "angry_tall_strong",
+    "eye": "neutral",
+    "mouth": "yell",
+    "blush": "normal",
+    "tear": "none",
+    "effect": "none"
   },
   "parts": {
     "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
@@ -19,10 +20,18 @@
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "drafts/face-parts/parts/9df7ea844f752d8cea2f.png",
+    "face_mouth": "expressions/parts/9df7ea844f752d8cea2f.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
-  "open_mouth": true,
-  "status": "draft",
-  "origin": "project design"
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the current eye, brow and mouth parts and one new part",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-26",
+    "card": "face-moods-r2.1"
+  }
 }

@@ -387,7 +387,7 @@ class ContestOddsTest {
 
     @Test
     void aPlayedSumoIsLostWithoutTearsOrRage() {
-        assertEquals("closed_smile", ContestOdds.sumoLoserFace(85, 30, 70));
+        assertEquals("good_loser", ContestOdds.sumoLoserFace(85, 30, 70));
         assertEquals("hmph", ContestOdds.sumoLoserFace(85, 30, 30));
         assertEquals("ashamed", ContestOdds.sumoLoserFace(12, 30, 70));
         assertEquals("disappointed", ContestOdds.sumoLoserFace(12, 80, 30));

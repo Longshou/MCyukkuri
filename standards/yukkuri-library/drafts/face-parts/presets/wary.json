@@ -19,7 +19,7 @@
     "face_blush_right": "expressions/parts/0fa6d9dedc86a49f382f.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "drafts/face-parts/parts/76b55480cb29a44509d9.png",
+    "face_mouth": "expressions/parts/76b55480cb29a44509d9.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "open_mouth": false,
