@@ -137,7 +137,9 @@ class Scenario:
         if not said:
             if self.life_area:
                 said.append(['tellraw @s ' + _text(text, color) for text, color in
-                             ((f'【{self.label}】生活区：自由逛看或打扰，没有脚本。', 'gold'), (self.watch, 'aqua'))])
+                             ((f'【{self.label}】生活区：自由逛看或打扰，没有脚本。', 'gold'),
+                              (self.watch, 'aqua'),
+                              ('按 M 打开菜单回大厅、重开或去别处。', 'yellow'))])
                 return said
             # Until every hand scene has its steps, one that hands the player an item or is listed in HANDS_ON does not claim to run by
             # itself, unless it was seen to (RUNS_ALONE).

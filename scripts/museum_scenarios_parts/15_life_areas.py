@@ -46,7 +46,7 @@ def _life_board(sid, dx, dz, sign_lines, facing='south'):
         f'{{Command:"execute as @p[distance=..16] run function mcylab:jump/{sid}"}}',
         block(bx + fx, 1, bz + fz, f'minecraft:oak_button[face=wall,facing={facing}]'),
         block(bx, 2, bz, 'minecraft:oak_planks'),
-        _wall_sign(bx + fx, 2, bz + fz, facing, ['重新开始', '点击下方按钮']),
+        _wall_sign(bx + fx, 2, bz + fz, facing, ['重新开始', '点击下方按钮', '', '按 M 回大厅']),
     ]
 
 
