@@ -2026,6 +2026,17 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         });
     }
 
+    /** Queues a listener-addressed cue up to {@code waitTicks} so another speaker's greeting does not drop it on {@code gap}. */
+    public void speakCueQueued(String event, String style, int waitTicks, Entity listener, Runnable effect) {
+        String routed = SpeechAddress.toward(event, humanRelation(listener));
+        say(asked(event, style, 0, listener, spoken -> {
+            if (!spoken) return;
+            var line = NativeDialogue.byKey(sync().getDialogueKey());
+            if (line != null && (line.events().contains(event) || line.events().contains(routed)
+                    || "dialogue.mcyukkuri.deficient.babble".equals(line.key()))) effect.run();
+        }), SpeechMode.DEFERRED, level().getGameTime() + waitTicks);
+    }
+
     public boolean speakCueTo(String event, String style, Entity listener) {
         return speakCueTo(event, style, 0, listener);
     }

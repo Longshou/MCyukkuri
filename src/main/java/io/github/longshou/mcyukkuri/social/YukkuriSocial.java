@@ -615,6 +615,7 @@ public final class YukkuriSocial implements MotorOwner {
                         && person.isAlive() && contactReady(person) && entity.hasLineOfSight(person)
                         && entity.distanceToSqr(person) <= 36
                         && personality().relation(person.getUUID()).closeness() >= 0 && !entity.person().shuns(person)
+                        && !(entity.person().knows(person.getUUID()) && entity.person().wariness() >= .5)
                         && (!ask || mayRequestFrom(person) && !LearnedFear.waryOf(entity, person))).isEmpty();
     }
 
@@ -1345,8 +1346,9 @@ public final class YukkuriSocial implements MotorOwner {
         }
         final Entity asked = target;
         final float askedNutrition = entity.life().nutrition();
-        // Run the request state and log only when this cue is actually spoken, including after a deferred speech turn.
-        entity.speakCueThen(line, null, 0, asked, () -> {
+        // Wait up to 8s in the speech queue so a neighbour's greeting does not drop the food request on the gap.
+        duration = Math.max(duration, elapsed + 160);
+        entity.speakCueQueued(line, null, 160, asked, () -> {
             if (!contactWith(asked)) return;
             lastFoodRequest = askedNutrition;
             foodDemand = demand;
