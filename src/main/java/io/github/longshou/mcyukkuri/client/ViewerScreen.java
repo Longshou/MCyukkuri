@@ -184,7 +184,9 @@ final class ViewerScreen extends Screen {
         if (todo != null) {
             long failed = todo.items().stream().filter(ViewerTodo.Item::failed).count();
             long fresh = todo.items().stream().filter(ViewerTodo.Item::fresh).count();
-            heading = tr("todo.summary", failed, todo.items().size() - failed, fresh, shortCommit(todo.since()), shortCommit(todo.until()));
+            heading = todo.items().isEmpty() ? tr("todo.empty")
+                    : todo.since() == null ? tr("todo.summary_cards", failed, todo.items().size() - failed, fresh)
+                    : tr("todo.summary", failed, todo.items().size() - failed, fresh, shortCommit(todo.since()), shortCommit(todo.until()));
             slots = todoSlots();
         }
         var lines = new ArrayList<>(font.split(heading, right - left - 2 * PAD));
@@ -322,7 +324,7 @@ final class ViewerScreen extends Screen {
         var activeField = fields.stream().filter(field -> field.id().equals(activeScene.field())).findFirst();
         var active = activeField.flatMap(field -> field.scenes().stream().filter(scene -> scene.id().equals(activeScene.scene())).findFirst());
         var label = active.map(scene -> scene.label() + " · " + activeField.orElseThrow().title()).orElse(activeScene.scene());
-        boolean chooseField = activeField.isEmpty() && !fields.isEmpty();
+        boolean chooseField = activeField.isEmpty() && fields.size() > 1;
         museumHeight = LINE + (chooseField && cols == 2 ? 3 : 2) * PITCH + Math.ceilDiv(3, cols) * PITCH
                 + UTILITIES.stream().mapToInt(group -> PAD + LINE + Math.ceilDiv(group.keys().size(), cols) * PITCH).sum();
         scroll = Mth.clamp(scroll, 0, Math.max(0, museumHeight - (listBottom - museumTop)));
@@ -338,10 +340,11 @@ final class ViewerScreen extends Screen {
         if (graphics == null && museumVisible(y, BUTTON)) {
             museumButton(tr("util.rerun"), x, y, cell - 4, () -> dispatch(Action.RERUN_SCENE, ""))
                     .active = !activeScene.scene().isEmpty();
-            if (!fields.isEmpty()) {
-                var field = activeField.orElse(fields.get(fieldIndex));
-                museumButton(tr("util.clear_field", field.title()), x + cell, y, cell - 4,
-                        () -> dispatch(Action.RUN_UTIL, "field/" + field.id() + "/clear"));
+            String clearId = !activeScene.field().isEmpty() ? activeScene.field() : "";
+            if (!clearId.isEmpty()) {
+                String clearTitle = activeField.map(MuseumIndex.Field::title).orElse(clearId);
+                museumButton(tr("util.clear_field", clearTitle), x + cell, y, cell - 4,
+                        () -> dispatch(Action.RUN_UTIL, "field/" + clearId + "/clear"));
             }
         }
         if (chooseField) {
