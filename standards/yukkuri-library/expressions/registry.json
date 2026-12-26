@@ -2065,7 +2065,7 @@
       "intensity": 2
     },
     "starved_white": {
-      "name": ["饿翻白眼", "翻着白眼，脸颊发青，口水拉成一条线"],
+      "name": ["饿翻白眼", "翻着白眼，脸上没有血色，口水拉成一条线"],
       "approved": {"card": "face-complex-r1.13", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"},
       "kind": "standard",
       "family": "body",
