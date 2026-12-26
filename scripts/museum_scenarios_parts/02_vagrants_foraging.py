@@ -305,7 +305,7 @@ def _stray_child_flight(window, trace):
               if t < tick + 96 and len(bodies) == 2 and bodies[_stray_child_log]['behavior'] == 'flee']
     if not flight:
         return 'The baby never entered flight'
-    _, start, parent = flight[0]
+    begun, start, parent = flight[0]
     def gap(child):
         return math.hypot(child[0] - parent[0], child[2] - parent[2])
     # The operator strikes from three blocks south. A mother that bolts without the baby, or that goes for the person (family/KinStand), is no
@@ -317,10 +317,10 @@ def _stray_child_flight(window, trace):
     if not any(gap(child) <= gap(start) - .4 or left and from_blow(child) >= from_blow(start) + .4 for _, child, _ in flight):
         return 'The fleeing baby moved neither toward its mother nor, with her gone or busy with the person, away from the blow'
     # A mother reaching for her young in the flight has it stand still for the lift (bracingForPickup); its steering is judged from the
-    # moment her reach ends (a lift, or she leaves it), not from the blow.
+    # moment her reach ends (a lift, or she leaves it), otherwise from where the flight begins: the blow itself lifts and staggers it first.
     freed = max((row['t'] for row in events if row['u'] == mother and row['msg'].startswith('carry flight')
-                 and row['msg'].split(' ')[2] in ('pickup', 'leaves', 'bound')), default=tick)
-    if not any(t <= max(tick, freed) + 30 and math.hypot(child[0] - start[0], child[2] - start[2]) >= .4 for t, child, _ in flight):
+                 and row['msg'].split(' ')[2] in ('pickup', 'leaves', 'bound')), default=begun)
+    if not any(t <= max(begun, freed) + 30 and math.hypot(child[0] - start[0], child[2] - start[2]) >= .4 for t, child, _ in flight):
         return 'The flight did not steer the baby after it landed from the blow'
     return _stray_box_arrival(events, tick)
 

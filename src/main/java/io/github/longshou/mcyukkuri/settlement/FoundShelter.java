@@ -926,10 +926,14 @@ public final class FoundShelter implements MotorOwner {
         return HeadTop.clearsOverhead(body, stand, yaw, WoundSurface.get(body.assetId()).rootAt(clip, marker / 20f));
     }
 
+    /** Clearance for the hair and brim overhanging the infant's collision box at the drape frame. The sheet hangs that far from the lips. */
+    private static final double DRAPE_CLEARANCE = .068;
+
     private double flankSpacing(YukkuriEntity baby) {
-        // Clearance for the hair and brim overhanging the infant's collision box at the drape frame.
-        return (body.getBbWidth() + baby.getBbWidth()) * .5 + .068 * body.growthScale() * body.getScale();
+        return (body.getBbWidth() + baby.getBbWidth()) * .5 + DRAPE_CLEARANCE * body.growthScale() * body.getScale();
     }
+
+    private static boolean sheetReaches(double distance, double scale) { return LipGrip.reaches(distance - DRAPE_CLEARANCE * scale, scale); }
 
     private Vec3 flankStandForBaby(YukkuriEntity baby) {
         BlockPos babyCell = baby.blockPosition();
@@ -2012,9 +2016,9 @@ public final class FoundShelter implements MotorOwner {
                     Vec3 lip = actor.position().add(MouthPlacement.heldOffset(actor, CLIP, DRAPE_TICK / 20f, actor.bodyYaw()));
                     double scale = actor.growthScale() * actor.getScale();
                     Vec3 skin = WoundPlacement.skinBetween(baby, lip, baby.getBoundingBox().getCenter());
-                    Vec3 contact = skin != null && LipGrip.reaches(lip.distanceTo(skin), scale)
+                    Vec3 contact = skin != null && sheetReaches(lip.distanceTo(skin), scale)
                             ? skin : HeadTop.nearestWornPoint(baby, lip);
-                    if (contact == null || !LipGrip.reaches(lip.distanceTo(contact), scale) || !ItemContact.clear(actor, lip, contact))
+                    if (contact == null || !sheetReaches(lip.distanceTo(contact), scale) || !ItemContact.clear(actor, lip, contact))
                         return Outcome.of(Reason.NO_CONTACT, 0, "child_contact_lost lip=" + GameplayLog.at(lip)
                                 + (contact == null ? " contact=none" : " lip_gap=" + lip.distanceTo(contact)));
                     var mouth = actor.component(YukkuriComponents.MOUTH);
