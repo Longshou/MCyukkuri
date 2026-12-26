@@ -84,7 +84,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     static final String DOMAIN = "aquatic";
     /** The clips of the boat life the presentation may show while this goal drives the body. */
     private static final Set<String> SHOWN = Set.of(Behaviors.BOAT_CALL, Behaviors.BOAT_DRIFT, Behaviors.BOAT_DRINK,
-            Behaviors.BOAT_EAT, Behaviors.BOAT_FEED_YOUNG, Behaviors.BOAT_NUZZLE, Behaviors.BOAT_REASSURE, Behaviors.FAMILY_CHEW,
+            Behaviors.BOAT_EAT, Behaviors.BOAT_REASSURE, Behaviors.FAMILY_CHEW,
             Behaviors.KID_BRIM_SPLASH, Behaviors.KID_MIMIC_PADDLE, Behaviors.BOAT_RIM_PEEK, Behaviors.KID_HIDE_BEHIND, Behaviors.KID_BRIM_HUDDLE, Behaviors.BOAT_TOILET, Behaviors.BOAT_RUMP_DANCE,
             Behaviors.CALL_LISTEN, Behaviors.CALL_UNANSWERED, Behaviors.BECKON_CHILD);
     /** How many comforted young she remembers. */

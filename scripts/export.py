@@ -305,7 +305,7 @@ OUTPUTS.update({
     'source:standards/yukkuri-library/drafts/remains/export.py': (
         'art/source/remains/', ASSET_ROOT+'textures/entity/', PRESENTATION_ROOT+'remains_forms.json'),
     'source:standards/yukkuri-library/interactions/toilet-contact/build.py': (
-        'art/source/toilet-contact/', PRESENTATION_ROOT+'toilet_contact.json', ASSET_ROOT+'textures/entity/care_tongue.png'),
+        'art/source/toilet-contact/', PRESENTATION_ROOT+'toilet_contact.json'),
 })
 # Every recipe export family writes the lore clips back into the shared motion resource and its manifest.
 OUTPUTS.update({family: LORE_EXPORTED for family in read(ROOT/LORE/'recipe.json')['export_families']})

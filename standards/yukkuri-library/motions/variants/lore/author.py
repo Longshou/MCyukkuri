@@ -899,7 +899,7 @@ def clip_boat_reassure(action, t, c, height):
     return s, r, lift, shift
 
 
-@clip('boat_paddle', 'boat_gather', 'boat_eat', 'boat_drink', 'boat_board', 'boat_toilet', 'boat_feed_young', 'boat_nuzzle', 'boat_first_balance')
+@clip('boat_paddle', 'boat_gather', 'boat_eat', 'boat_drink', 'boat_board', 'boat_toilet', 'boat_first_balance')
 def clip_boat_paddle(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
     d = c['duration']
@@ -909,17 +909,11 @@ def clip_boat_paddle(action, t, c, height):
         settle = 1-smooth(t/d)
         r = [-2, 12*bump((t-.7)/1.3), 7*settle*math.sin(phase*2)]
         s[1] -= .04*settle
-    elif action == 'boat_feed_young':
-        reach = smooth(t/.6)*(1-smooth((t-1.2)/1.2))
-        r = [-6*reach, -2*reach, -1*reach]; s[1] -= .01*reach
     elif action == 'boat_toilet':
         # The boat has already selected the water-facing rear yaw.  This clip only lowers
         # the seated body there, keeping the face out of the child-care interaction.
         brace = .75+.25*math.sin(phase)
         r = [9*brace, 0, 0]; s = [1.02, c['height']-.035*brace, 1.05]
-    elif action == 'boat_nuzzle':
-        lean = smooth(t/.5)*(1-smooth((t-1.9)/.5))
-        r = [-9*lean, 0, 3*math.sin(phase*2)*lean]; s[1] -= .025*lean
     elif action == 'boat_gather':
         reach = bump(t/d); r = [-7*reach, -9*reach, -3*reach]
         s[1] -= .025*reach
@@ -1008,28 +1002,12 @@ def clip_aquatic_hat_care(action, t, c, height):
     return s, r, lift, shift
 
 
-@clip('nuzzle', 'comfort_lick')
+@clip('nuzzle')
 def clip_nuzzle(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
     d = c['duration']
     w = math.sin(2*math.pi*c.get('rub_cycles', 1)*t/d)
     r = [c['lean'], c.get('rub_yaw', 0.)*w, c['rub']*w]; shift[0] = c['rub_shift']*height*w; s = [1., 1-.015*abs(w), 1.]
-    return s, r, lift, shift
-
-
-@clip('feed_child', 'first_toilet_assist')
-def clip_feed_child(action, t, c, height):
-    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
-    d = c['duration']
-    # Both are deliberate care approaches, but they stay separate clips: mouth-to-mouth
-    # feeding faces the child, while first-toilet care is positioned by the server at its rear.
-    # The brief crouch is neutral support, never a nuzzle, wash, or toilet exercise.
-    settle = smooth(t/c['settle'])
-    leave = 1-smooth((t-c['withdraw'])/(d-c['withdraw'])) if t >= c['withdraw'] else 1.
-    reach = settle*leave
-    r[0] = c['lean']*reach
-    if 'crouch' in c:
-        k = c['crouch']*reach; s = [1+.45*k, 1-k, 1+.45*k]
     return s, r, lift, shift
 
 
@@ -1060,14 +1038,6 @@ def clip_newborn_crawl(action, t, c, height):
     s = [1.04, c['height'], 1.07]
     r = [c['lean'], 0., c['wobble']*math.sin(phase)]
     shift[1] = -c['push']*height*(.5+.5*math.sin(phase))
-    return s, r, lift, shift
-
-
-@clip('care_finish')
-def clip_care_finish(action, t, c, height):
-    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
-    d = c['duration']
-    r[0] = -3; s[1] = .985+.006*math.sin(math.tau*t/d)
     return s, r, lift, shift
 
 
@@ -3117,6 +3087,39 @@ def resolve(clips, name):
     return {**base, 'motion': base.get('motion', entry['base']), **{k: v for k, v in entry.items() if k != 'base'}}
 
 
+MOUTH_HOLD = .6  # the upper lip on the mouth card, a share of its half height above its middle
+
+
+def mouth_tracks(model, samples, c):
+    """`mouth_keys` [second, height]: the painted mouth drawn longer or shorter than it is, held at its upper lip, so the tongue of a licking
+    face reaches down and draws back and lips open and close on the one face."""
+    bone = next((i for i, b in enumerate(model['bones']) if b['name'] == 'face_mouth'), None)
+    if 'mouth_keys' not in c or bone is None: return []
+    card = [model['vertices'][i*8+1] for p in model['parts'] if p['name'] == 'face_mouth' for i in range(p['start'], p['start']+p['count'])]
+    lip = MOUTH_HOLD*(max(card)-model['bones'][bone]['pivot'][1])
+    heights = [(round(t, 8), keyed(t, c['mouth_keys'])) for t in samples]
+    return [{'bone': bone, 'channel': 'scale', 'keys': [[t, 1., round(h, 5), 1.] for t, h in heights]},
+            {'bone': bone, 'channel': 'position', 'keys': [[t, 0., round((1-h)*lip, 5), 0.] for t, h in heights]}]
+
+
+def pair_fields(c):
+    """What a clip of two bodies says besides its tracks, for the game to work out on the two as they stand (pose/SkinGap): `approach_keys`
+    with `near` [second, share of the way to the other's skin], `press` [second, how deep it then lies on it], `stand` [second, share of the
+    way to the `distance` of the two middles the clip was authored at]; `serving_keys` [second, size of the food left at the lips]; `still`
+    and `lively`: the clips this one leans to when the other body is much smaller or much bigger."""
+    pair = {}
+    if 'approach_keys' in c:
+        n = math.ceil(c['duration']/.05); rows = []
+        for i in range(n+1):
+            t = c['duration']*i/n
+            rows.append([round(t, 4), *[round(keyed(t, c['approach_keys'].get(k, [[0, 0]])), 4) for k in ('near', 'press', 'stand')]])
+        pair['approach'] = [r for i, r in enumerate(rows) if i in (0, n) or not rows[i-1][1:] == r[1:] == rows[i+1][1:]]
+        if 'stand' in c['approach_keys']: pair['distance'] = c['approach_keys']['distance']
+    if 'serving_keys' in c: pair['serving'] = c['serving_keys']
+    pair.update({k: c[k] for k in ('still', 'lively') if c.get(k)})
+    return pair
+
+
 def lift_to_posed_skin(model, samples, tracks, keys):
     """A clip whose bones bend the skin after the root is grounded (the rump dance swings the rear down) is grounded again on
     the final posed body skin (not hair, which hangs on its own chains): the root rises by what the posed lowest point sits
@@ -3207,7 +3210,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
         tracks += flourish_tracks(model, name, samples, cfg, c)+family_braid_tracks(model, name, samples, keys, root, hat, c)
         tracks += predator_wing_tracks(model, name, samples, c, height)
         tracks += headwear_press_tracks(model, samples, c)+hat_tip_tracks(model, samples, c, height)
-        tracks += rump_dance_tracks(model, samples, c, height)
+        tracks += rump_dance_tracks(model, samples, c, height)+mouth_tracks(model, samples, c)
         if c.get('rump_dance'): lift_to_posed_skin(model, samples, tracks, keys)
         tracks += push_tracks(model, c, height)
         tracks += appendage_tracks(model, samples, c)
@@ -3227,6 +3230,10 @@ def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
         elif name in TOOLS['EXPORT_CLIPS']:
             if name not in NEW_BRAID_CLIPS: tracks += TOOLS['braid_tracks'](model, name, samples, c)
             more, fields = TOOLS['extras'](model, name, samples, tracks, c); tracks += more
+        elif 'braid_path' in c:  # a land clip played by the captain of a hat boat: only her braid lies elsewhere
+            tracks += TOOLS['path_tracks'](model, name, samples, tracks, c)
+            TOOLS['hull_gate'](model, name, samples, tracks, None, c)
+            if 'markers' in c: fields = {'markers': dict(c['markers'])}
         elif 'markers' in c: fields = {'markers': dict(c['markers'])}  # beats the game reads (ClipMarkers), e.g. hop_leg
         if 'hair_chain_keys' in c and any(v.get('group') == 'braid_chain' for v in c['hair_chain_keys'].values()):
             tip = BRAID_KEYS['tip_track'](model, samples, tracks, TOOLS['palette'])
@@ -3237,6 +3244,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
             appendage_gate(model, name, samples, tracks, {**c, 'hair_chain_keys': {bone: {'group': group} for bone, group, *_ in curled}}, height, TOOLS['palette'])
         elif 'appendage_keys' in c or 'hair_chain_keys' in c:
             appendage_gate(model, name, samples, tracks, c, height, TOOLS['palette'])
+        if pair_fields(c): fields['pair'] = pair_fields(c)
         out[name] = {'duration': d, 'loop': c['loop'], 'tracks': tracks,
                      'expression_spans': faces(cfg, c, ident), 'expression_yield': cfg['expression_yield'], **fields}
         if 'tilt_max' in c:

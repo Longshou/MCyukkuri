@@ -65,7 +65,9 @@ final class FamilyFeeding {
     private PlacedHatEntity hatLarder;
     private Vec3 hatLarderStand;
     private int searchTicks, plantContact;
-    private int careCarryTicks, careChewTicks, careFinishTicks;
+    private int careCarryTicks, careChewTicks;
+    /** The food is through: she stays with the young to the end of the act. */
+    private boolean handed;
     private final GoTo.Travel travel = new GoTo.Travel();
     private Vec3 searchStand;
     private final ItemContact.Stand itemStand = new ItemContact.Stand();
@@ -79,19 +81,19 @@ final class FamilyFeeding {
     private MouthOccupancy mouth() { return o.entity().component(YukkuriComponents.MOUTH); }
     private void store(ItemStack stack) { mouth().set(Purpose.CARE, stack); refusedIdleRelease=null; }
     int chewTicks() { return careChewTicks; }
-    String describe() { return "phase="+(o.task()!=Task.FEED_CHILD?"idle":careFinishTicks>0?"finish":carrying().isEmpty()?"search":InfantFood.isMash(carrying())?"offer":"chew")
+    String describe() { return "phase="+(o.task()!=Task.FEED_CHILD?"idle":handed?"finish":carrying().isEmpty()?"search":InfantFood.isMash(carrying())?"offer":"chew")
             +" searchTicks="+searchTicks+" drop="+(foodSource==null?"none":foodSource.getUUID())+" store="+foodStore
             +" plant="+plantSource+" larder="+(hatLarder==null?"none":hatLarder.getUUID())
             +" carrying="+carrying()+" chew="+careChewTicks+" contact="+o.entity().careApproach().contactTicks(); }
     String activity() {
-        return careFinishTicks>0 ? Behaviors.CARE_FINISH : !carrying().isEmpty() && o.target()!=null && o.target().family().needsMash()
+        return handed ? Behaviors.CARE_FINISH : !carrying().isEmpty() && o.target()!=null && o.target().family().needsMash()
                 && !InfantFood.isMash(carrying()) ? Behaviors.FAMILY_CHEW : Behaviors.FEED_CHILD;
     }
     boolean canContinue() {
-        return careContinuationReady()&&(careFinishTicks>0&&o.target()!=null&&o.target().isAlive()||validCareTarget())&&o.taskTicks()<1200;
+        return careContinuationReady()&&(handed&&o.target()!=null&&o.target().isAlive()||validCareTarget())&&o.taskTicks()<1200;
     }
     void reset() {
-        foodSource=null;preySource=null;foodStore=null;careFinishTicks=0;
+        foodSource=null;preySource=null;foodStore=null;handed=false;
         travel.stop(); searchStand=null;itemStand.clear();
         hatLarder=null;hatLarderStand=null;
         clearPlant();searchTicks=0;
@@ -475,9 +477,9 @@ final class FamilyFeeding {
     }
 
     void tickCare() {
-        if(careFinishTicks>0) {
+        if(handed) {
             o.entity().careApproach().hold();
-            if(++careFinishTicks>=72 || o.target()==null || !o.target().isAlive())o.stop();
+            if(o.entity().careApproach().actOver() || o.target()==null || !o.target().isAlive())o.stop();
             return;
         }
         if(!validCareTarget()) {
@@ -582,7 +584,7 @@ final class FamilyFeeding {
             return;
         }
         switch(serve(o.target())) {
-            case HANDED -> careFinishTicks=1;
+            case HANDED -> handed=true;
             case REFUSED -> {
                 Performances.play(o.entity(), "sad.care_approach_failed", Facts.of(""));
                 endCare("meal_refused");
@@ -616,8 +618,8 @@ final class FamilyFeeding {
             return Serving.READY;
         }
         var meeting=o.entity().careApproach();
-        if(meeting.tick(child,CareApproach.Kind.FEED)==CareApproach.Result.FAILED)return Serving.REFUSED;
-        if(meeting.contactTicks()<FamilyFeedingContact.REQUIRED_CONTACT_TICKS)return Serving.MEETING;
+        if(meeting.tick(child,CareAct.Work.MEAL)==CareApproach.Result.FAILED)return Serving.REFUSED;
+        if(!meeting.actDone())return Serving.MEETING;
         return hand(child) ? Serving.HANDED : Serving.REFUSED;
     }
 

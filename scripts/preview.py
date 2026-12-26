@@ -12,7 +12,7 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
         [--no-inbox] [--by "MODEL · EFFORT"]   # one verdict control per section under its question; --verdict-item replaces
         # them with one per listed form; --append continues the numbering; supports world-motion suffixes
         # `clip~turn|hop|walk` (pose/cli/PreviewMotion.java); writes generator meta
-        # --scene FILE: staged takes side by side with their own draft clips, bodies and props (drafts/care-acts)
+        # --scene FILE: staged takes side by side with their own draft clips, bodies and props
     faces <topic> --pair "label|clip|old_face|new_face[|time]" [--model reimu marisa] [--before-rev REV]
         [--decision Q] [--no-inbox] [--by "MODEL · EFFORT"]   # one verdict control per pair under its question; standard
         # before/after expression page with generator meta
@@ -622,8 +622,9 @@ def scene_take(take, clips, times, args, views, stage):
         a.update(scale=spec.get('scale', 1), yaw=spec.get('yaw', 0))
         own = {name: per_model[model] for name, per_model in clips.items() if model in per_model}
         bones = {b['name']: i for i, b in enumerate(read(a['path'])['bones'])}
-        a['draftClips'] = {name: dict(clip, tracks=[dict(t, bone=bones[t['bone']]) for t in clip['tracks']]) for name, clip in own.items()
-                           if any(step[0] == name for step in spec['steps'])}
+        played = {step[0] for step in spec['steps']}
+        played |= {own[name]['pair'].get(way) for name in played & own.keys() if 'pair' in own[name] for way in ('still', 'lively')}   # mixed in by the two sizes
+        a['draftClips'] = {name: dict(clip, tracks=[dict(t, bone=bones[t['bone']]) for t in clip['tracks']]) for name, clip in own.items() if name in played}
         schedule, clocks, blends, faces = [], [], [], {'neutral'}
         for t in times:
             at = 0.
@@ -655,8 +656,8 @@ def scene_take(take, clips, times, args, views, stage):
         textures.extend((folder/f'{face}.png', None, [0, 0], [1, 1]) for face in sorted(faces))
         if 'track' in spec:
             a['track'] = [linear(t, spec['track']) for t in times]
-        if 'care' in spec:
-            a['care'] = [dict(anchor=spec['care']['anchor'], target=spec['care']['target'], blend=linear(t, spec['care']['blend'])) if spec['care']['from'] <= t < spec['care']['until'] else None for t in times]
+        if 'tends' in spec:   # the other body of a care pair (its index in the take)
+            a['tends'] = spec['tends']
         for prop in spec.get('carried', []):
             path, slots = prop_images(prop['mesh'])
             a.setdefault('carried', []).append(dict(path=path, slots=slots, point=prop['point'], upright=prop.get('upright', False),
@@ -669,6 +670,21 @@ def scene_take(take, clips, times, args, views, stage):
     cameras = [dict(az=math.radians(v['angle'][0]), el=math.radians(v['angle'][1]), center=v['center'], radius=v['radius']) for v in views]
     return raster(ROOT, actors, textures, times, stage, args.size, [0, 0], args.node,
                   dict(camera=cameras[0], views=cameras, floor=take.get('floor', [-48, 48, -48, 48]), step=1/args.fps))
+
+
+def filmed_take(take, times, args, views):
+    """A take of an earlier page beside the new ones: column `column` of its videos, `{view}` in the path counting the cameras from 1."""
+    w, h = args.size
+    columns = []
+    for view in range(1, len(views)+1):
+        raw = subprocess.run([str(ffmpeg_path()), '-hide_banner', '-loglevel', 'error', '-i', take['video'].format(view=view),
+                              '-vf', f'fps={args.fps},crop={w}:{h}:{w*take["column"]}:0', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'],
+                             check=True, stdout=subprocess.PIPE).stdout
+        frames = [Image.frombytes('RGBA', (w, h), raw[k:k+w*h*4]) for k in range(0, len(raw), w*h*4)]
+        for image in frames:   # its own label goes
+            ImageDraw.Draw(image).rectangle((0, 0, w, h//13), fill=REVIEW_BG)
+        columns.append([frames[min(i, len(frames)-1)] for i in range(len(times))])
+    return columns
 
 
 def scene(args, stage):
@@ -684,7 +700,8 @@ def scene(args, stage):
             times = [i/args.fps for i in range(round(seconds*args.fps))]
             rows = []
             with ThreadPoolExecutor(4) as pool:   # each take is a renderer process of its own
-                taken = list(pool.map(lambda take: scene_take(take, clips, times, args, section['views'], stage), section['takes']))
+                taken = list(pool.map(lambda take: filmed_take(take, times, args, section['views']) if 'video' in take
+                                      else scene_take(take, clips, times, args, section['views'], stage), section['takes']))
             for view, columns in zip(section['views'], zip(*taken)):
                 w, h = args.size
                 frames = []
@@ -2255,7 +2272,7 @@ def parser():
                          '(turn, hop, walk)')
     vd.add_argument('--scene', nargs='+', metavar='FILE',
                     help='staged scenes with their own draft clips, several bodies on their own clocks and props (JSON written by a draft '
-                         'package, e.g. drafts/care-acts); takes stand side by side, each take with a question gets a verdict control')
+                         'package); takes stand side by side, a take may be a column of an earlier page\'s video, each take with a question gets a verdict control')
     vd.add_argument('--sequence', action='append', metavar='CLIP[=SEC],CLIP[=FROM-TO],...',
                     help='comma-separated clip chain rendered as one continuous video per model (optional =SEC cuts a clip early, =FROM-TO plays that part of it), with phase and face timeline under each video; repeat for variants')
     vd.add_argument('--transition-ticks', type=int, default=0,

@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.pose.cli;
 
 import com.google.gson.*;
+import io.github.longshou.mcyukkuri.motor.geom.ContactStand;
 import io.github.longshou.mcyukkuri.pose.check.PoseChecks;
 import java.io.*;
 import java.nio.*;
@@ -48,12 +49,14 @@ public final class PoseCli {
             var partners = new LinkedHashMap<String, JsonObject>();
             if (request.has("partner")) for (var raw : request.getAsJsonArray("partner")) {
                 String[] named = raw.getAsString().split("=", 2), placed = named[1].split("@", 2), kind = placed[0].split(":", 2);
-                var partner = new OfflineModel(assets, kind[0]); partner.sample("idle", 0, null);
+                var partner = new OfflineModel(assets, kind[0]); partner.sample("idle", 0);
                 float scale = partnerScale(assets, kind[1]);
                 partners.put(named[0], partner.meshes(scale, new Vector3f(csv(placed[1]))));
             }
+            var tended = request.has("care") ? tended(assets, model.id, PoseChecks.s(request, "care")) : null;
             for (int i = 0; i < times.size(); i++) {
-                var frame = model.frame(clip, times.get(i), i, request.getAsJsonArray("care"));
+                var frame = model.frame(clip, times.get(i), i, tended);
+                if (tended != null) partners.put("tended", tended.body().meshes(tended.scale(), tended.at(), tended.yaw()));
                 double previous = i == 0 ? -1e-8 : times.get(i - 1);
                 var crossed = frame.getAsJsonArray("markers");
                 var c = model.clip(clip); double duration = c.get("duration").getAsDouble();
@@ -113,6 +116,15 @@ public final class PoseCli {
     }
     private static JsonObject pair(String a, String b) {
         var p = new JsonObject(); p.addProperty("a", a); p.addProperty("b", b); p.add("allowed", new JsonArray()); return p;
+    }
+    /** The body a care act tends, at the game's stand before the model: {@code model:scale:clip:facing|away}. */
+    private static OfflineModel.Tended tended(Path assets, String model, String text) throws IOException {
+        String[] parts = text.split(":");
+        if (parts.length != 4 || !List.of("facing", "away").contains(parts[3])) throw new IllegalArgumentException("care: model:scale:clip:facing|away");
+        float scale = Float.parseFloat(parts[1]);
+        double stand = ContactStand.feeding(ReviewActor.describe(assets, model, 1).get("width").getAsDouble(),
+                ReviewActor.describe(assets, parts[0], 1).get("width").getAsDouble() * scale);
+        return new OfflineModel.Tended(new OfflineModel(assets, parts[0]), parts[2], scale, new Vector3f(0, 0, (float) -stand * 16), parts[3].equals("facing") ? 180 : 0);
     }
     private static float partnerScale(Path assets, String age) throws IOException {
         if (age.equals("adult")) return 1;

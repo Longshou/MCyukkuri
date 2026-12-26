@@ -17,52 +17,37 @@ public final class Overlays {
         float minimumY();
         Vector3f mouth();
     }
-    public static float careBlend(float progress) { return .35f+.65f*Math.clamp(progress,0,1); }
-
     public static void extendAnatomy(Rig.Bone[] bones,float[][] pose,Clips.Clip extend,float amount) {
         for(var track:extend.tracks)if(bones[track.bone].name.startsWith("anatomy_"))
             track.sample(extend.duration*amount,pose[track.bone]);
     }
-    public static void care(Contact contact,float[][] pose,Matrix4f[] world,int root,boolean feeding,boolean rim,
-                            float careTargetMouthX,float careTargetMouthY,float careTargetMouthZ,float careBlend){
-            float floor=contact.minimumY();float[] value=pose[root];
-            float maximumPitch=feeding?10:12;
-            value[3]=Math.max(-maximumPitch,value[3]);contact.compose();
-            float basePitch=value[3],baseMouth=contact.mouth().y;
-            float target=baseMouth+(careTargetMouthY+(feeding?0:.035f*16)-baseMouth)*careBlend;
-            float low=0,high=Math.max(0,maximumPitch+basePitch)*careBlend;
-            if(baseMouth>target)for(int i=0;i<7;i++){
-                float pitch=(low+high)*.5f;value[3]=basePitch-pitch;contact.compose();
-                float lifted=Math.max(0,floor-contact.minimumY());
-                if(contact.mouth().y+lifted>target)low=pitch;else high=pitch;
-            }
-            value[3]=basePitch-(baseMouth>target?high:0);contact.compose();
-            // A nestling on the raised pad offers its mouth above the adult's. Keep the same pitch budget and sole height.
-            if (rim && baseMouth < target) {
-                low=0; high=Math.max(0,maximumPitch-basePitch)*careBlend;
-                for (int i=0;i<7;i++) {
-                    float pitch=(low+high)*.5f; value[3]=basePitch+pitch; contact.compose();
-                    if (contact.mouth().y+floor-contact.minimumY()<target) low=pitch; else high=pitch;
-                }
-                value[3]=basePitch+high; contact.compose();
-            }
-            // Pitch changes the mouth's depth. Align the composed anchor, rather than estimating
-            // reach from the upright face mesh; keep the extra lean small and tied to real contact.
-            var mouth=contact.mouth();
-            float lateral=rim?.08f:feeding?.02f:.04f,forward=feeding?.03f:.18f;
-            value[0]+=Math.clamp((careTargetMouthX-mouth.x)*careBlend,-lateral*16,lateral*16);
-            value[2]+=Math.clamp((careTargetMouthZ+(feeding?0:.07f*16)-mouth.z)*careBlend,-forward*16,forward*16);
-            contact.compose();float lowered=contact.minimumY();
-            if(rim || lowered<floor)Compose.raise(world,floor-lowered);
-            if (rim) {
-                // Stretch about the heel. The sole centre shifts at most .7 model pixels toward the rim.
-                float rear=2.5f, lip=contact.mouth().z;
-                float stretch=Math.clamp(1+(lip-careTargetMouthZ)*careBlend/(rear-lip),1,1.28f);
-                for (var bone:world) {
-                    bone.scaleLocal(1,1,stretch);
-                    bone.m32(bone.m32()+rear*(1-stretch));
-                }
-            }
+    /** The pitch a feeding body may lean with (degrees), and how far it goes sideways and ahead over a nest's rim (model units). */
+    private static final float RIM_PITCH=10,RIM_SIDE=.08f*16,RIM_AHEAD=.03f*16;
+    /**
+     * Feeding over the rim of a nest: the young on its raised pad offers its mouth above hers. The rim keeps her soles where they are, so she leans
+     * her mouth to {@code target} (the young's, in her frame) and stretches about her heel, as far as the contact has come ({@code blend} 0..1).
+     */
+    public static void overRim(Contact contact,float[][] pose,Matrix4f[] world,int root,Vector3f target,float blend){
+        float floor=contact.minimumY();float[] value=pose[root];
+        value[3]=Math.max(-RIM_PITCH,value[3]);contact.compose();
+        float base=value[3],mouthY=contact.mouth().y,height=mouthY+(target.y-mouthY)*blend;
+        // Down to a lower mouth or up to a higher one, inside the same pitch budget and at the same sole height.
+        float side=mouthY>height?-1:1,low=0,high=Math.max(0,RIM_PITCH-side*base)*blend;
+        for(int i=0;i<7;i++){
+            float pitch=(low+high)*.5f;value[3]=base+side*pitch;contact.compose();
+            if((contact.mouth().y+floor-contact.minimumY()-height)*side<0)low=pitch;else high=pitch;
+        }
+        value[3]=base+side*high;contact.compose();
+        var mouth=contact.mouth();
+        value[0]+=Math.clamp((target.x-mouth.x)*blend,-RIM_SIDE,RIM_SIDE);
+        value[2]+=Math.clamp((target.z-mouth.z)*blend,-RIM_AHEAD,RIM_AHEAD);
+        contact.compose();Compose.raise(world,floor-contact.minimumY());
+        // Stretch about the heel. The sole centre shifts at most .7 model pixels toward the rim.
+        float rear=2.5f,lip=contact.mouth().z,stretch=Math.clamp(1+(lip-target.z)*blend/(rear-lip),1,1.28f);
+        for(var bone:world){
+            bone.scaleLocal(1,1,stretch);
+            bone.m32(bone.m32()+rear*(1-stretch));
+        }
     }
     /** How far a tall body has to bow for its mouth to come down to {@code y} (model units). */
     public static float bowReach(Contact contact,TrunkBow trunk,float[][] pose,Matrix4f[] world,int root,Vector3f mouth,float y,TrunkBow.Toward toward){

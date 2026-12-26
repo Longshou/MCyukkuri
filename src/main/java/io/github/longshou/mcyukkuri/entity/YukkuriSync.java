@@ -7,7 +7,6 @@ import io.github.longshou.mcyukkuri.body.WoundTags;
 import io.github.longshou.mcyukkuri.entity.YukkuriSyncState.Field;
 import io.github.longshou.mcyukkuri.entity.component.SyncSlot;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
-import io.github.longshou.mcyukkuri.family.ChildhoodLife;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.GrowthSize;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
@@ -50,7 +49,7 @@ final class YukkuriSync {
     private static final EntityDataAccessor<Integer> CARE_PARTNER = YukkuriEntity.defineSyncedValue( EntityDataSerializers.INT);
     private static final EntityDataAccessor<Optional<BlockPos>> OCCUPIED_BED = YukkuriEntity.defineSyncedValue(EntityDataSerializers.OPTIONAL_BLOCK_POS);
     private static final EntityDataAccessor<Float> BOARDING_DISTANCE = YukkuriEntity.defineSyncedValue(EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> CARE_PROGRESS = YukkuriEntity.defineSyncedValue( EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> CARE_CONTACT = YukkuriEntity.defineSyncedValue(EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> TOILET_VOLUME = YukkuriEntity.defineSyncedValue(EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> CRAWLING = YukkuriEntity.defineSyncedValue( EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Long> CRAWL_START = YukkuriEntity.defineSyncedValue( EntityDataSerializers.LONG);
@@ -196,7 +195,7 @@ final class YukkuriSync {
     int carePartnerId() { return owner.getEntityData().get(CARE_PARTNER); }
     BlockPos occupiedBed() { return owner.getEntityData().get(OCCUPIED_BED).orElse(null); }
     float boardingDistance() { return owner.getEntityData().get(BOARDING_DISTANCE); }
-    float careContactProgress() { return owner.getEntityData().get(CARE_PROGRESS); }
+    boolean careContact() { return owner.getEntityData().get(CARE_CONTACT); }
     float toiletVolume() { return owner.getEntityData().get(TOILET_VOLUME); }
     boolean isCrawling() { return owner.getEntityData().get(CRAWLING); }
     long getCrawlStartTick() { return owner.getEntityData().get(CRAWL_START); }
@@ -436,23 +435,21 @@ final class YukkuriSync {
         setChanged(TOILET_VOLUME, owner.life().urinating() ? 0f : (float) DetachedItems.wasteAmount(owner));
         owner.getEntityData().set(NUZZLE_PARTNER,owner.dailyLife().nuzzlePartnerId());
         int careTarget = owner.family().careTargetId();
-        float careProgress = owner.family().careContactProgress() / 20f;
+        boolean careContact = owner.careApproach().acting();
         if (owner.childhood().active() && owner.childhood().careTargetId() != null) {
             var partner = ((ServerLevel) owner.level()).getEntity(owner.childhood().careTargetId());
             careTarget = partner == null ? -1 : partner.getId();
-            careProgress = owner.childhood().careProgress() / (float) ChildhoodLife.FIRST_TOILET_CONTACT_TICKS;
         }
         if (owner.leafSwaddle().caring()) {
             var partner = owner.leafSwaddle().careTarget();
             careTarget = partner == null ? -1 : partner.getId();
-            careProgress = owner.leafSwaddle().contactProgress();
         }
-        if (owner.woundComfort().licking()) { careTarget = owner.woundComfort().victimId(); careProgress = owner.woundComfort().contactProgress(); }
+        if (owner.woundComfort().licking()) { careTarget = owner.woundComfort().victimId(); careContact = owner.woundComfort().inContact(); }
         owner.getEntityData().set(CARE_PARTNER, careTarget);
         var bed = owner.occupiedBed();
         owner.getEntityData().set(OCCUPIED_BED, Optional.ofNullable(bed));
         owner.getEntityData().set(BOARDING_DISTANCE, owner.boardingDistance(bed));
-        owner.getEntityData().set(CARE_PROGRESS, Mth.clamp(careProgress, 0, 1));
+        owner.getEntityData().set(CARE_CONTACT, careContact);
     }
     void syncAppearance() {
         var oral = owner.component(YukkuriComponents.MOUTH);
@@ -514,7 +511,7 @@ final class YukkuriSync {
         builder.define(BEHAVIOR_START, 0L);
         builder.define(NUZZLE_PARTNER, -1);
         builder.define(PAIR_PEER, -1); builder.define(PAIR_POSE, Pose.NONE.ordinal()); builder.define(PAIR_START, -1L);
-        builder.define(CARE_PARTNER, -1); builder.define(CARE_PROGRESS, 0f);
+        builder.define(CARE_PARTNER, -1); builder.define(CARE_CONTACT, false);
         builder.define(OCCUPIED_BED, Optional.empty());
         builder.define(BOARDING_DISTANCE, NestLayout.INACTIVE);
         builder.define(TOILET_VOLUME,0f);

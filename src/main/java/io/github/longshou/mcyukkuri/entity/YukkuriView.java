@@ -156,7 +156,7 @@ public interface YukkuriView {
                 ? NestLayout.turn(distance, peer.boardingDistance(bed), Integer.compare(getId(), peer.getId()))
                 : Turn.ORDINARY;
     }
-    float careContactProgress();
+    boolean careContact();
     boolean isCrawling();
     long getCrawlStartTick();
     boolean predatorFlying();

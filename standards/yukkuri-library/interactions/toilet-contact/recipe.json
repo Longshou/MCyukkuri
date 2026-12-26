@@ -1,7 +1,7 @@
 {
   "version": 1,
   "status": "pending_user_review",
-  "basis": "EH08-008 rear-side parent licking; timing and supported strain/twitch poses are original game staging.",
+  "basis": "Straining and supported twitch poses are original game staging; what a parent does at the young's rear is authored in motions/variants/lore/care_acts.py.",
   "sample_ticks": 1,
   "expression_yield": [
     "cry"
@@ -26,50 +26,6 @@
     ],
     "pursed": [
       "neutral"
-    ]
-  },
-  "tongue": {
-    "texture": "mcyukkuri:textures/entity/care_tongue.png",
-    "cycle_ticks": 10,
-    "contact_window_ticks": [
-      2,
-      7
-    ],
-    "width": 0.045,
-    "max_reach": 0.22,
-    "rgba": [
-      226,
-      126,
-      137,
-      255
-    ],
-    "tip_rgba": [
-      226,
-      126,
-      137,
-      255
-    ],
-    "note": "Flat facial expression in the mouth XY plane, following the posed face. Animate length downward from 15% to 100% during ticks 2..7; no depth extrusion or geometry reaching toward the child. Constant .003 block offset only prevents z-fighting. max_reach is retained solely as a mouth-position audit threshold, not a rendered tongue length.",
-    "placement": "face_plane",
-    "length": 0.055,
-    "face_offset": 0.003,
-    "profile": [
-      [
-        0,
-        0.8
-      ],
-      [
-        0.25,
-        1
-      ],
-      [
-        0.8,
-        1
-      ],
-      [
-        1,
-        0.55
-      ]
     ]
   },
   "stool": {
@@ -602,134 +558,6 @@
           0,
           40,
           "confused"
-        ]
-      ]
-    },
-    "first_toilet_stimulated": {
-      "duration_ticks": 10,
-      "loop": true,
-      "keys": [
-        [
-          0,
-          -2,
-          0,
-          0,
-          1.03,
-          0.94,
-          1.03
-        ],
-        [
-          3,
-          -4,
-          0,
-          2.2,
-          1.065,
-          0.88,
-          1.045
-        ],
-        [
-          6,
-          -2,
-          0,
-          -1.4,
-          1.045,
-          0.92,
-          1.035
-        ],
-        [
-          10,
-          -2,
-          0,
-          0,
-          1.03,
-          0.94,
-          1.03
-        ]
-      ],
-      "faces": [
-        [
-          0,
-          2,
-          "surprise"
-        ],
-        [
-          2,
-          3,
-          "impact_teary"
-        ],
-        [
-          3,
-          6,
-          "puff"
-        ],
-        [
-          6,
-          7,
-          "impact_teary"
-        ],
-        [
-          7,
-          10,
-          "teary"
-        ]
-      ]
-    },
-    "first_toilet_assist": {
-      "duration_ticks": 10,
-      "loop": true,
-      "keys": [
-        [
-          0,
-          -9,
-          0,
-          0,
-          1.04,
-          0.91,
-          1.04
-        ],
-        [
-          3,
-          -10,
-          0,
-          0,
-          1.045,
-          0.9,
-          1.045
-        ],
-        [
-          6,
-          -9.5,
-          0,
-          0,
-          1.043,
-          0.905,
-          1.043
-        ],
-        [
-          10,
-          -9,
-          0,
-          0,
-          1.04,
-          0.91,
-          1.04
-        ]
-      ],
-      "faces": [
-        [
-          0,
-          2,
-          "pursed"
-        ],
-        [
-          2,
-          7,
-          "chewing"
-        ],
-        [
-          7,
-          10,
-          "pursed"
         ]
       ]
     }

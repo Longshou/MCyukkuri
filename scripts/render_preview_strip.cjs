@@ -80,6 +80,13 @@ if(still&&mover){
  const spacing=request({op:'render',...still.at,partner:mover.at}).partnerSpacing;
  actors[1].offset=[actors[1]===still.a?spacing:-spacing,0,0];
 }
+// A care pair: this body goes to the other as its clip says, and the motion they share falls to them by their sizes (pose/SkinGap).
+const approach=(a,other,frame)=>{
+ const turn=-a.yaw*Math.PI/180,[x,y,z]=other.offset.map((v,i)=>v-a.offset[i]),part=(own,peer)=>2/(1+Math.pow(own/peer,1.5));
+ a.pose.part=part(a.scale,other.scale);
+ return {id:other.pose.id,action:other.clipSchedule?other.clipSchedule[frame]:other.clip,time:other.clipTimes?other.clipTimes[frame]:job.times[frame],scale:other.scale,
+  part:part(other.scale,a.scale),yaw:other.yaw-a.yaw,offset:[x*Math.cos(turn)+z*Math.sin(turn),y,z*Math.cos(turn)-x*Math.sin(turn)]};
+};
 // A child under way; once born it no longer moves with her, slides out and drops before her as in a ground birth (BirthLaunch) and lies there.
 const child=(a,frame)=>{
  const n=a.birth.air[frame];
@@ -132,7 +139,8 @@ const posed=(clock,frame)=>{
    if(a.face&&!faces)throw Error('Checkout has no face library: '+job.root);
    a.pose.expression(face);selectedFace=face;
   }
-  const raw=a.pose?a.pose.frame(clip,t,null,null,a.care?a.care[frame]:null):a.model.vertices;
+  if(a.pose)a.pose.approach=a.tends!=null?approach(a,actors[a.tends],frame):null;
+  const raw=a.pose?a.pose.frame(clip,t):a.model.vertices;
   const parts=a.pose?[{start:0,count:raw.length/8,slot:a.faceSlots?a.faceSlots[selectedFace]:a.slots[a.face?phase:0]}]:a.model.parts.map((p,i)=>({...p,slot:a.slots[i]}));
   for(const p of parts){
    const out=p.translucent?translucent:vertices;

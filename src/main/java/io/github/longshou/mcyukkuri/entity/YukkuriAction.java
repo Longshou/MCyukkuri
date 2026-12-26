@@ -83,8 +83,6 @@ public enum YukkuriAction {
     BOAT_EAT("boat_eat"),
     BOAT_DRINK("boat_drink"),
     BOAT_BOARD("boat_board"),
-    BOAT_FEED_YOUNG("boat_feed_young"),
-    BOAT_NUZZLE("boat_nuzzle"),
     BOAT_TOILET("boat_toilet"),
     KID_BRIM_SPLASH("kid_brim_splash"),
     KID_MIMIC_PADDLE("kid_mimic_paddle"),

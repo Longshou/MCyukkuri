@@ -73,7 +73,7 @@ def main():
             corners=corners@P.euler([0,yaw,0]).T+center
             holes.append([corners[:,0].min(),corners[:,0].max(),corners[:,2].min(),corners[:,2].max()])
             return at
-        boat(parent,'boat_nuzzle' if index==5 else 'boat_drift',time%2.4,1,[0,0,0],(0,0))
+        boat(parent,'boat_cheek_rub' if index==5 else 'boat_drift',time%2.4,1,[0,0,0],(0,0))
         seats=small if index==0 else family[1:]
         for n,(ss,at,brim) in enumerate(seats):
             actor(young,'hat_brim' if brim else 'hat_cradle',time%3,ss,0,at,(.5,0))

@@ -57,14 +57,11 @@ final class ReviewPair {
         float childYaw=PI;
         if(kind.equals("feed-approach")) distance*=2-stage.get("progress").getAsFloat();
         if(kind.equals("feed-offer")) {
-            var target=new Vector3f(child.anchor()).mul(child.scale()).rotateY(childYaw)
-                    .sub(0,0,distance).div(parent.scale());
-            var care=new JsonObject();
-            care.add("anchor",parent.data().get("mouth"));
-            care.add("target",OfflineModel.array(new float[]{target.x,target.y,target.z}));
-            // One second of admitted offer grows the exact same blend as CARE_PROGRESS.
-            care.addProperty("blend",Overlays.careBlend(stage.get("elapsed").getAsFloat()));
-            parent.request().add("care",care);
+            var young=new JsonObject();
+            for(String key:new String[]{"id","action","time","scale"})young.add(key,child.request().get(key));
+            young.add("offset",OfflineModel.array(new float[]{0,0,-distance}));
+            young.addProperty("yaw",180);
+            parent.request().add("approach",young);
         }
         return positioned(parent.draw(null),child.draw(null),
                 new Matrix4f().translate(0,0,distance),new Matrix4f().rotateY(childYaw));

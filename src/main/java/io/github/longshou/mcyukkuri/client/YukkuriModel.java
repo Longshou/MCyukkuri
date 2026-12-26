@@ -34,6 +34,7 @@ import io.github.longshou.mcyukkuri.pose.ReproductionPose;
 import io.github.longshou.mcyukkuri.pose.Rig;
 import io.github.longshou.mcyukkuri.pose.Rig.Bone;
 import io.github.longshou.mcyukkuri.pose.Skin;
+import io.github.longshou.mcyukkuri.pose.SkinGap;
 import io.github.longshou.mcyukkuri.pose.SkinLight;
 import io.github.longshou.mcyukkuri.pose.Skin.Binding;
 import io.github.longshou.mcyukkuri.pose.Skin.Patch;
@@ -379,12 +380,31 @@ public final class YukkuriModel {
 
     void dishTarget(Vector3f target, float rimWidth) { dishTarget = target; dishRimWidth = rimWidth; }
     /**
-     * Small presentation-only addition to a contact-safe care clip.  The server has already
-     * stopped the two bodies at its real mouth envelope; this uses their synchronized mouth
-     * anchors to close the last visible gap without translating a parent below the ground.
+     * The other body of a care act: its model, its clip on its own clock, its size against this one, how far it is turned (radians) and where its
+     * middle is, in this body's frame (model units). {@code mouth}: its mouth over the rim of a nest, where she cannot step up to it, else null.
      */
-    private float careTargetMouthX,careTargetMouthY=Float.NaN,careTargetMouthZ,careBlend;
-    private boolean careAtRim;
+    record Care(YukkuriModel other,String clip,float seconds,float ratio,float turn,Vector3f at,Vector3f mouth) {}
+    private Care care;
+    private SkinGap.Body gapBody;
+    private SkinGap.Body gapBody(){
+        if(gapBody==null)gapBody=SkinGap.body(restVertices,ranges(part->part.name.contains("body_surface")),
+                ranges(part->part.anatomy.isEmpty()&&!part.name.startsWith("face_")&&!part.name.startsWith("puff_")));
+        return gapBody;
+    }
+    /** Mixes the still or the lively way into a clip two bodies share, by their sizes, and brings this body to the other as the clip says. */
+    private void takeCare(Clip drawn,float seconds){
+        if(care==null)return;
+        float part=SkinGap.part(1/care.ratio);
+        SkinGap.sample(clips,drawn,seconds,part,defaultPose,pose);
+        int root=rootBone();
+        if(trunk!=null||care.mouth!=null||!drawn.pair.nears())return;
+        var theirs=care.other;
+        var posed=new Matrix4f().translate(care.at).rotateY(care.turn).scale(care.ratio).mul(SkinGap.root(theirs.clips,theirs.clips.getOrDefault(care.clip,theirs.clips.get("idle")),
+                care.seconds,SkinGap.part(care.ratio),theirs.bones,theirs.rootBone(),theirs.defaultPose[theirs.rootBone()]));
+        SkinGap.approach(pose[root],clips,drawn,seconds,part,gapBody(),Compose.local(new Matrix4f(),bones[root],pose[root]),theirs.gapBody(),posed,care.at);
+    }
+    /** The share of its full size the food at the lips has left in the clip last drawn. */
+    float serving(){return clips.get(sampledClip).pair.serving(sampledTime);}
     private final BraidPose braidPose=new BraidPose(this);
     private float boardingPitch=Float.NaN,boardingRoll,boardingSquash=1,boardingYaw;
     /** Bend a Marisa's braid to {@code tip} (model units) with this share of the clip's braid, for this render; null lets it go. */
@@ -451,11 +471,7 @@ public final class YukkuriModel {
     Matrix4f bonePose(int bone){return new Matrix4f(world[bone]);}
     /** The seat on one curled tail in the last render (model units), or null. */
     Matrix4f carryCradle(int side){return tailCurl==null?null:tailCurl.cradle(side);}
-    void setCareContact(float targetMouthX,float targetMouthY,float targetMouthZ,float progress,boolean rim){
-        careTargetMouthX=targetMouthX;careTargetMouthY=targetMouthY;careTargetMouthZ=targetMouthZ;
-        careBlend=Math.clamp(progress,0,1);
-        careAtRim=rim;
-    }
+    void setCare(Care value){care=value;}
     // ==== clips and expressions ====
     private final Map<String, Clip> clips = new HashMap<>();
     /** The motion clips this model carries, for the menu's clip picker. */
@@ -1269,18 +1285,15 @@ public final class YukkuriModel {
         if(gripBones!=null&&(behavior.equals(Behaviors.HOUSE_SLEEP)||behavior.equals(Behaviors.HOUSE_HIDE))&&action.equals("idle"))selected="sleep";
         // Ecology state is more specific than the shared base action: care must never collapse
         // into ordinary nuzzling, and early learning keeps its low crawl/short-hop rig.
-        if (behavior.equals(Behaviors.FEED_CHILD) || behavior.equals(Behaviors.FIRST_TOILET_ASSIST)
-                || behavior.equals(Behaviors.NEWBORN_CRAWL)
-                || ToiletPresentation.authored(behavior)) selected=behavior;
-        // Leaf-swaddle care reuses the first-toilet rear contact; harvesting and folding the leaves reuse the bedding clips.
-        if (ToiletPresentation.rearCare(behavior)) selected=Behaviors.FIRST_TOILET_ASSIST;
-        else if (behavior.equals(Behaviors.LEAF_SWADDLE_HARVEST)) selected=Behaviors.NEST_HARVEST;
+        if (behavior.equals(Behaviors.NEWBORN_CRAWL) || ToiletPresentation.authored(behavior)) selected=behavior;
+        // Harvesting and folding the leaves of a swaddle reuse the bedding clips.
+        if (behavior.equals(Behaviors.LEAF_SWADDLE_HARVEST)) selected=Behaviors.NEST_HARVEST;
         else if (behavior.equals(Behaviors.LEAF_SWADDLE_FOLD)) selected=Behaviors.NEST_PRESS;
         // A transfer already chose its clip and clock. The old carry pose folds both locks by 52 degrees
         // (Marisa's left lock is ordinary hair) and tilts the child independently of the live contact.
         boolean liftClip=action.equals(YukkuriAction.BRAID_CRADLE_LIFT.id())||action.equals(YukkuriAction.MOUTH_BITE_HOLD.id())
                 ||action.equals(YukkuriAction.BE_CRADLED.id());
-        if(behavior.equals(Behaviors.HAT_WALK)||behavior.equals(Behaviors.CARE_FINISH)||
+        if(behavior.equals(Behaviors.HAT_WALK)||
                 !liftClip&&(behavior.equals(Behaviors.BOAT_CARRY_YOUNG)||behavior.equals(Behaviors.BOAT_BE_CARRIED)||behavior.equals(Behaviors.BOAT_PREPARE_CARRY)||behavior.equals(Behaviors.BOAT_RELEASE_CARRY))
                 ||behavior.equals(Behaviors.NEST_HARVEST)||behavior.equals(Behaviors.NEST_PLACE)||behavior.equals(Behaviors.NEST_SPREAD)||behavior.equals(Behaviors.NEST_PRESS))selected=behavior;
         if(carrying&&gripBones!=null&&(selected.equals("idle")||selected.equals("waddle")))selected="house_carry";
@@ -1301,6 +1314,7 @@ public final class YukkuriModel {
         var frame = mode == PoseBridge.Mode.OFF ? new Clips.Frame(sampledClip, adultTime)
                 : entity.bodyFrame(sampledClip, elapsed, adultTime);
         frame.sample(drawn, pose, rootBone());
+        takeCare(drawn, frame.seconds());
         adultTime = frame.seconds();
         sampledTime = drawn.time(adultTime);
         float intensity = 1;
@@ -1333,7 +1347,7 @@ public final class YukkuriModel {
             // A solver in an external frame can move the skin even under a common rigid bone transform.
             boolean constrained = wallClearance != null && wallClearance.presses() || dishTarget != null || wear != 0 || delivery != null || pregnancyBelly > 0
                     || woundDisplay != null || drawingSurfaceMarks || holdingItem || mouthHolding || gripping || braidPose.active()
-                    || Float.isFinite(careTargetMouthY) || Float.isFinite(bowTo) || !bridge.bow.held().upright() || Float.isFinite(boardingPitch) || carryLean > 0
+                    || care != null || Float.isFinite(bowTo) || !bridge.bow.held().upright() || Float.isFinite(boardingPitch) || carryLean > 0
                     || carryCurlLeft > 0 || carryCurlRight > 0 || carryLoad > 0 || carryCheeks > 0 || stashCheeks > 0 || hatInBraid > 0
                     || entity.isPassenger() || entity.isVehicle() || !ContactBounds.uniformFrame(stack.last().pose())
                     || braidClearance != null && (puffAmount > 0 || hatScale != 1);
@@ -1396,17 +1410,15 @@ public final class YukkuriModel {
         if(!hatMotion.isEmpty()){
             WornHatGeometry.applyMotion(pose,id,hatPhase,hatMotion.equals("HAT_RETURN"));
         }
-        boolean careContact=Float.isFinite(careTargetMouthY)&&(behavior.equals(Behaviors.FEED_CHILD)||behavior.equals(Behaviors.BOAT_FEED_YOUNG)||ToiletPresentation.rearCare(behavior));
         if(Float.isFinite(boardingPitch)){
             Overlays.boarding(pose[rootBone()],boardingPitch,boardingRoll,boardingSquash,boardingYaw);
         }
         composeWorld();
         bowing=pregnancyBelly<=.001f?trunk:delivery==null?MouthPlacement.bow(id,pregnancyBelly):null;
-        if(careContact&&trunk==null){
-            Overlays.care(contact,pose,world,rootBone(),!ToiletPresentation.rearCare(behavior),careAtRim,
-                    careTargetMouthX,careTargetMouthY,careTargetMouthZ,careBlend);
+        if(care!=null&&care.mouth!=null&&trunk==null&&drawn.pair.approach()!=null){
+            Overlays.overRim(contact,pose,world,rootBone(),care.mouth,drawn.pair.approach().near(sampledTime));
         }
-        if(carryLean>0&&!careContact&&!Float.isFinite(boardingPitch)){
+        if(carryLean>0&&care==null&&!Float.isFinite(boardingPitch)){
             Overlays.carryLean(contact,pose,world,rootBone(),carryLean);
         }
         if(bowing!=null)bow(selected,bridge==null?null:bridge.bow,entity==null?0:entity.level().getGameTime()+(double)partial);
@@ -1862,8 +1874,7 @@ public final class YukkuriModel {
             if (!entity.visibleStiff()) { iceFits.remove(entity); activeIceShell = null; }
             PoseTap.model(entity, this, accessory, hairLoss, bridgeWeight, bridgeFrom);
             return contact;
-        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;woundDisplay=null;drain=0;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;hatDamageDraw.reset();setCareContact(0,
-                Float.NaN,0,0,false);setBraidReach(null,0);
+        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;woundDisplay=null;drain=0;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
                 pressingDish=false;dishTarget=null;setBow(TrunkBow.Toward.GROUND,Float.NaN);
                 setBoardingPose(Float.NaN,0,1,0);setExpression("");setReproductiveAnatomy(null);}
     }

@@ -1,7 +1,7 @@
 """Compile/cache the pure Java pose checker and run its JSON protocol (no Gradle).
 
 Usage:
-    <py> scripts/pose_check.py --model marisa --clip bank_beckon --t 0:1.6:0.05 --metric tilt,wet,pass [--water 0.5] [--partner child=marisa:baby@0,8,-2] [--care x,y,z]
+    <py> scripts/pose_check.py --model marisa --clip bank_beckon --t 0:1.6:0.05 --metric tilt,wet,pass [--water 0.5] [--partner child=marisa:baby@0,8,-2] [--care reimu:.15:rear_licked_long:away]
     <py> scripts/pose_check.py --frames <capture>/pose.jsonl [--metric plane --context <json>] [--actor UUID] [--from-tick T] [--until-tick T] [--report out.json]
     <py> scripts/pose_check.py --serve                 # line-delimited JSON server (used by pose_client / pose_worker)
 
@@ -116,7 +116,7 @@ def main():
             if value is not None:
                 request[key] = str(value) if isinstance(value, Path) else value
         if args.care:
-            request['care'] = [float(v) for v in args.care.split(',')]
+            request['care'] = args.care
         if args.context:
             request['context'] = json.loads(args.context.read_text(encoding='utf-8'))
         def evidence(frame):

@@ -83,7 +83,7 @@ def leaf_panels():
             rows.append(row)
     extra = []
     for pid, actor, az, label in (
-            ('open-34', {'model': 'reimu', 'action': 'first_toilet_assist', 'phase': 0.0, 'wear': 'open', 'scale': .4}, .75, '解开照护：叶片摊开在身下 3/4'),
+            ('open-34', {'model': 'reimu', 'action': 'rear_tuck', 'phase': 0.0, 'wear': 'open', 'scale': .4}, .75, '解开照护：叶片摊开在身下 3/4'),
             ('open-side', {'model': 'marisa', 'action': 'idle', 'wear': 'open', 'scale': .4}, 1.5708, '解开照护：摊开的叶 侧面'),
             ('soil-1', {'model': 'reimu', 'action': 'idle', 'wear': 'leaf', 'soil': 1, 'scale': .4}, 2.4, '积便 1 份：下部染色'),
             ('soil-3', {'model': 'reimu', 'action': 'idle', 'wear': 'leaf', 'soil': 3, 'scale': .4}, 2.4, '积便 3 份：染色更高'),

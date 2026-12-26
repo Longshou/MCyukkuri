@@ -4,14 +4,15 @@
   "export_families": {
     "weather": {"clips": ["rain_huddle_right", "rain_huddle_left", "cower", "cover_hide", "sunbathe"], "braid_follow": true, "side_profile": true},
     "life": {"clips": ["call_child", "wake", "meal_content", "puff_teary", "sneeze_c"], "braid_follow": true},
-    "comfort": {"clips": ["comfort_lick", "nuzzle", "kin_hug_right", "kin_hug_right_small", "kin_hug_right_big", "kin_hug_left", "kin_hug_left_small", "kin_hug_left_big", "kin_nestle_left", "kin_nestle_right"], "braid_follow": true, "side_profile": true},
+    "care-acts": {"clips": ["rear_lick_long", "rear_licked_long", "rear_lick_hoist", "rear_licked_hoist", "rear_lick_braid", "rear_licked_braid", "rear_relieved", "rear_tuck", "rear_tucked", "cheek_rub", "cheek_rub_still", "cheek_rub_lively", "mouth_feed_press", "mouth_fed_press", "mouth_feed_peck", "mouth_fed_peck", "mouth_feed_pat", "mouth_fed_pat", "boat_rear_lick_long", "boat_rear_lick_hoist", "boat_mouth_feed_press", "boat_mouth_feed_peck", "boat_cheek_rub", "boat_cheek_rub_still", "boat_cheek_rub_lively"], "braid_follow": true},
+    "comfort": {"clips": ["comfort_lick", "comfort_lick_small", "nuzzle", "kin_hug_right", "kin_hug_right_small", "kin_hug_right_big", "kin_hug_left", "kin_hug_left_small", "kin_hug_left_big", "kin_nestle_left", "kin_nestle_right"], "braid_follow": true, "side_profile": true},
     "bin-rummage": {"clips": ["bin_sniff", "bin_nose_in", "bin_nose_in_tail"], "braid_follow": true},
     "brim-carry": {"clips": ["braid_brim_lift", "braid_brim_lower"]},
     "carry": {"clips": ["boat_carry_young", "boat_be_carried", "boat_prepare_carry", "boat_release_carry", "mouth_release"]},
     "birth": {"clips": ["labor", "boat_labor", "midwife", "postpartum", "first_wake", "hat_hold", "hat_hold_aq", "hat_off_self", "hat_on_self", "hat_off_self_aq", "hat_on_self_aq"], "braid_follow": true, "birth_pose": true},
-    "badge": {"clips": ["snatch_pull", "stand_ground", "offer_bite", "eat", "drink", "first_toilet_assist", "newborn_crawl", "nest_harvest", "nest_place", "nest_spread", "greet", "hat_off_aq", "hat_on_aq", "water_plunge", "water_recover"], "braid_follow": true},
+    "badge": {"clips": ["snatch_pull", "stand_ground", "offer_bite", "eat", "drink", "newborn_crawl", "nest_harvest", "nest_place", "nest_spread", "greet", "hat_off_aq", "hat_on_aq", "water_plunge", "water_recover"], "braid_follow": true},
     "distress": {"clips": ["hat_stumble", "hat_jostle", "water_plunge", "water_struggle", "water_struggle_tail", "water_flail", "water_flail_tail", "water_gasp", "water_recover", "boat_reassure", "boat_alarm_call", "boat_alarm_wait", "boat_answer_call", "boat_calm", "braid_rescue_reach", "braid_rescue_hold", "braid_rescue_settle", "water_hat_flip", "water_hat_grip", "water_hat_climb", "hat_brim_offer", "hat_hop_up", "water_bob_lunge", "hat_slide_over", "water_mouth_grip", "water_hat_shake", "water_hat_push", "boat_nudge_young", "braid_reach_low"]},
-    "base-motions": {"clips": ["lunge_ram", "glass_press", "nod", "stamp", "walk_look_back", "run", "frail_walk", "weak_crawl", "swagger_walk", "swagger_idle", "reject_or_spit", "spit_alone", "farewell", "turn_away_tearful", "snuggle_right", "snuggle_right_small", "snuggle_right_big", "snuggle_left", "snuggle_left_small", "snuggle_left_big", "crouch_watch", "crouch_watch_weary", "mood_flutter", "mood_flick", "mood_droop", "cough_mukyu", "rump_dance", "rump_dance_aq", "boat_rump_dance"], "braid_follow": true, "side_profile": true},
+    "base-motions": {"clips": ["lunge_ram", "glass_press", "nod", "stamp", "walk_look_back", "run", "frail_walk", "weak_crawl", "swagger_walk", "swagger_idle", "reject_or_spit", "spit_alone", "farewell", "turn_away_tearful", "snuggle_right", "snuggle_right_still", "snuggle_right_lively", "snuggle_left", "snuggle_left_still", "snuggle_left_lively", "crouch_watch", "crouch_watch_weary", "mood_flutter", "mood_flick", "mood_droop", "cough_mukyu", "rump_dance", "rump_dance_aq", "boat_rump_dance"], "braid_follow": true, "side_profile": true},
     "pet": {"clips": ["think", "nervous", "proud", "joy_jump", "sulk", "hide_face", "beg", "bow", "shy", "doze_off", "struggle", "basket_in", "basket_out", "ignore", "restrain"], "braid_follow": true},
     "territory": {"clips": ["home_declare", "home_declare_timid"], "braid_follow": true},
     "sukkiri": {"clips": ["sukkiri_after_dazed", "sukkiri_after_tender", "sukkiri_after_proud", "sukkiri_after_manic", "sukkiri_pair_loop", "sukkiri_mamu_loop", "sukkiri_pair_climax", "sukkiri_mamu_climax", "sukkiri_alice_loop", "sukkiri_held_loop", "sukkiri_held_climax", "sukkiri_alice_chase"], "braid_follow": true},
@@ -727,23 +728,6 @@
         "hat_walk while actually traversing a supported route"
       ]
     },
-    "care_finish": {
-      "label": "留在身边等照料结束",
-      "duration": 2.4,
-      "loop": true,
-      "requires": ["all"],
-      "faces": [
-        [
-          0,
-          2.4,
-          "closed_smile"
-        ]
-      ],
-      "lore": "A parent remains at the contact position through swallowing or the end of toileting before either participant returns.",
-      "triggers": [
-        "care_finish"
-      ]
-    },
     "nest_harvest": {
       "label": "贴近叶丛衔取材料",
       "duration": 1.8,
@@ -914,50 +898,6 @@
         "server first-voyage balance phase, 40 ticks"
       ]
     },
-    "boat_feed_young": {
-      "label": "停桨微倾递食给子油",
-      "duration": 2.4,
-      "loop": false,
-      "requires": ["aquatic_marisa"],
-      "height": 0.97,
-      "width": 1.015,
-      "faces": [
-        [
-          0,
-          0.55,
-          "closed_smile"
-        ],
-        [
-          0.55,
-          1.05,
-          "mouth_full"
-        ],
-        [
-          1.05,
-          1.55,
-          "open_smile"
-        ],
-        [
-          1.55,
-          62.4,
-          "happy"
-        ]
-      ],
-      "lore": "User 2026-10-16: feeding uses a slight forward inclination, calm expressions and care speech, with stable weight. The composed pose including contact tracking must stay within ten degrees. The real serving remains at its current owner's mouth until handoff; the braid never carries food.",
-      "triggers": [
-        "server parent reserves a meal for its own hungry child and reaches sustained mouth contact"
-      ],
-      "braid_path": [
-        [
-          0,
-          "rest"
-        ],
-        [
-          2.4,
-          "rest"
-        ]
-      ]
-    },
     "boat_toilet": {
       "label": "帽沿向水后侧排泄",
       "duration": 1.4,
@@ -975,35 +915,6 @@
       "lore": "Project rule: an afloat hat owner holds position, turns the body to the water-facing rear side selected by the boat, and braces low while actual waste falls outside the hat. This is ordinary toileting, never a child-care or feeding posture.",
       "triggers": [
         "boat_toilet while the afloat owner has a real toilet need"
-      ]
-    },
-    "boat_nuzzle": {
-      "label": "俯身亲昵安抚子油",
-      "duration": 2.4,
-      "loop": false,
-      "requires": ["aquatic_marisa"],
-      "height": 0.95,
-      "width": 1.025,
-      "faces": [
-        [
-          0,
-          0.5,
-          "happy"
-        ],
-        [
-          0.5,
-          1.9,
-          "closed_smile"
-        ],
-        [
-          1.9,
-          62.4,
-          "satisfied"
-        ]
-      ],
-      "lore": "Original seated adaptation of suri-suri (E06, N2, W2). Affection only, never washing, food or wound treatment.",
-      "triggers": [
-        "safe dry parent and child need companionship"
       ]
     },
     "aquatic_hat_care": {
@@ -2590,98 +2501,7 @@
       "lore": "Mirror of kin_nestle_left for a parent toward its right.",
       "triggers": ["a young pressed to its cowed parent, the parent on its right (WoundComfort LEFT)"]
     },
-    "comfort_lick": {
-      "label": "担心地舔舐安抚",
-      "duration": 1.6,
-      "loop": true,
-      "requires": ["all"],
-      "lean": -4,
-      "rub": 2.5,
-      "rub_shift": 0.012,
-      "faces": [
-        [
-          0,
-          1.6,
-          "teary"
-        ]
-      ],
-      "lore": "Wiki: a worried, crying lick on a companion's hurt (deibu.html: ぺーろぺーろした跡). Project design: a gentle face-to-face comfort lick with a small pitch and yaw sway; the tongue is the shared facial tongue of toilet_contact. It soothes mood and stress only and does not treat wounds (N65 limits: licking is not a general treatment).",
-      "triggers": [
-        "a recognised mate or kin licking an injured companion beside it"
-      ]
-    },
-    "feed_child": {
-      "label": "轻微前倾递喂",
-      "duration": 1.8,
-      "loop": true,
-      "requires": ["all"],
-      "lean": -6,
-      "crouch": 0.025,
-      "settle": 0.42,
-      "withdraw": 1.45,
-      "faces": [
-        [
-          0,
-          0.5,
-          "closed_smile"
-        ],
-        [
-          0.5,
-          1.0,
-          "mouth_full"
-        ],
-        [
-          1.0,
-          1.5,
-          "open_smile"
-        ],
-        [
-          1.5,
-          61.8,
-          "happy"
-        ]
-      ],
-      "lore": "User 2026-10-16: a slight six-degree inclination and gentle settling keep the parent's weight supported. Expressions and care speech convey the handoff. Contact tracking shares a ten-degree total pitch budget with this source clip and must not add a second deep bend.",
-      "triggers": [
-        "feed_child while the server has a real care target and direct mouth contact"
-      ]
-    },
-    "first_toilet_assist": {
-      "label": "新生首便俯身照料",
-      "duration": 1.8,
-      "loop": true,
-      "requires": ["all"],
-      "lean": -10,
-      "crouch": 0.075,
-      "settle": 0.42,
-      "withdraw": 1.45,
-      "faces": [
-        [
-          0,
-          0.42,
-          "neutral"
-        ],
-        [
-          0.42,
-          1.45,
-          "closed_smile"
-        ],
-        [
-          1.45,
-          1.8,
-          "neutral"
-        ]
-      ],
-      "lore": "EH08-008 describes parent licking to stimulate a newborn's first defecation. Project presentation keeps this as a brief, neutral rear-side care posture; it is not affection, bathing, ordinary toileting, or exercise.",
-      "triggers": [
-        "newborn first-toilet assistance with a real dependent child"
-      ],
-      "mouth_comp": {
-        "pitch": 10,
-        "forward": 0.03,
-        "sink": 0.06
-      }
-    },
+    "comfort_lick": {"label": "担心地舔舐安抚", "duration": 2.4, "loop": true, "requires": ["all"], "faces": [[0, 60, "teary_tongue"]], "pitch_keys": [[0, -3.0], [0.244, -5], [0.82, 2], [1.444, -5], [2.02, 2], [2.4, -3.0]], "height_keys": [[0, 0.98], [0.244, 0.97], [0.82, 1.04], [1.444, 0.97], [2.02, 1.04], [2.4, 0.98]], "approach_keys": {"near": [[0, 0.2], [0.1, 0.4], [0.82, 0.4], [1.06, 0.2], [1.3, 0.4], [2.02, 0.4], [2.26, 0.2], [2.4, 0.2]], "press": [[0, 0.06]]}, "mouth_keys": [[0, 0.85], [0.22, 0.8], [0.82, 1.15], [1.156, 0.9], [1.42, 0.8], [2.02, 1.15], [2.356, 0.9], [2.4, 0.85]], "still": "comfort_lick_small", "lore": "Wiki: a worried, crying lick on a companion's hurt (deibu.html: ぺーろぺーろした跡). It soothes and closes small wounds only (N65). One tongue, the painted one. ", "triggers": ["a recognised mate or kin licking an injured companion beside it"]},
     "newborn_crawl": {
       "label": "新生短距爬行",
       "duration": 1.2,
@@ -7618,6 +7438,8 @@
       ]
     },
     "snuggle_right": {
+      "still": "snuggle_right_still",
+      "lively": "snuggle_right_lively",
       "label": "贴脸蹭（同伴在右）",
       "duration": 9.0,
       "sample_seconds": 0.075,
@@ -7663,42 +7485,19 @@
         "a bonded pair's nuzzle (DailyLife.peerContact), partner on its right"
       ]
     },
-    "snuggle_right_small": {
-      "base": "snuggle_right",
-      "label": "贴脸蹭（矮小的同伴在右）",
-      "pitch": -6,
-      "lore": "snuggle_right of the clearly bigger one of two: she looks down a little to the small one.",
-      "triggers": ["snuggle_right, partner clearly smaller"]
-    },
-    "snuggle_right_big": {
-      "base": "snuggle_right",
-      "label": "贴脸蹭（高大的同伴在右）",
-      "pitch": 7,
-      "hat_gain": 1.25,
-      "lore": "snuggle_right of the clearly smaller one of two: it looks up to the big one.",
-      "triggers": ["snuggle_right, partner clearly bigger"]
-    },
     "snuggle_left": {
+      "still": "snuggle_left_still",
+      "lively": "snuggle_left_lively",
       "base": "snuggle_right",
       "label": "贴脸蹭（同伴在左）",
       "side": -1,
       "lore": "Mirror of snuggle_right.",
       "triggers": ["a bonded pair's nuzzle (DailyLife.peerContact), partner on its left"]
     },
-    "snuggle_left_small": {
-      "base": "snuggle_right_small",
-      "label": "贴脸蹭（矮小的同伴在左）",
-      "side": -1,
-      "lore": "Mirror of snuggle_right_small.",
-      "triggers": ["snuggle_left, partner clearly smaller"]
-    },
-    "snuggle_left_big": {
-      "base": "snuggle_right_big",
-      "label": "贴脸蹭（高大的同伴在左）",
-      "side": -1,
-      "lore": "Mirror of snuggle_right_big.",
-      "triggers": ["snuggle_left, partner clearly bigger"]
-    },
+    "snuggle_right_still": {"still": null, "lively": null, "base": "snuggle_right", "label": "贴脸蹭（同伴在右，小得多）", "pitch": -7, "rub_keys": [[1.6, 0], [7.6, 0]], "lore": "snuggle_right of one with a tiny partner: she looks down to it, holds still and only breathes against it; the game mixes it in by the two sizes (pose/SkinGap.part, user 2026-12-26: of a big and a small one the small one does the moving).", "triggers": ["snuggle_right, mixed in by the sizes"]},
+    "snuggle_right_lively": {"still": null, "lively": null, "base": "snuggle_right", "label": "贴脸蹭（同伴在右，大得多）", "pitch": 6, "stretch": 0.13, "swing_roll": 5.5, "swing_yaw": 14, "hat_gain": 1.25, "approach_keys": {"near": [[1.4, 0], [2.0, 1], [7.3, 1], [7.9, 0]], "press": [[0, 0.05]]}, "lore": "snuggle_right of one with a huge partner: it looks up to it and does the rubbing, stretching along the big cheek; the game mixes it in by the two sizes.", "triggers": ["snuggle_right, mixed in by the sizes"]},
+    "snuggle_left_still": {"still": null, "lively": null, "base": "snuggle_right_still", "label": "贴脸蹭（同伴在左，小得多）", "side": -1, "lore": "Mirror of snuggle_right_still.", "triggers": ["snuggle_left, mixed in by the sizes"]},
+    "snuggle_left_lively": {"still": null, "lively": null, "base": "snuggle_right_lively", "label": "贴脸蹭（同伴在左，大得多）", "side": -1, "lore": "Mirror of snuggle_right_lively.", "triggers": ["snuggle_left, mixed in by the sizes"]},
     "lunge_ram": {
       "label": "前冲撞击",
       "duration": 1.1,
@@ -9274,7 +9073,33 @@
       "triggers": [
         "sad.rebuff_child (tearful refusal / turning away from a pleading child)"
       ]
-    }
+    },
+    "rear_lick_long": {"label": "慢慢长舔：亲油", "duration": 7.75, "loop": false, "requires": ["all"], "faces": [[0, 0.8, "look_down"], [0.8, 4.15, "licking"], [4.15, 5.75, "pursed"], [5.75, 64.15, "closed_smile"]], "pitch_keys": [[0, 0], [0.3, 4], [0.8, -7], [1.046, -11], [1.43, 8], [1.846, -11], [2.23, 8], [2.646, -11], [3.03, 8], [3.446, -11], [3.83, 8], [4.25, 1], [4.7, -5], [5.55, -6], [6.0, 2], [6.45, -6], [6.85, 1], [7.25, -3], [7.75, 0]], "height_keys": [[0, 1], [0.3, 1.07], [0.8, 0.96], [1.046, 0.9], [1.43, 1.16], [1.846, 0.9], [2.23, 1.16], [2.646, 0.9], [3.03, 1.16], [3.446, 0.9], [3.83, 1.16], [4.25, 1.05], [4.7, 0.98], [4.9, 0.94], [5.2, 0.985], [5.55, 0.93], [6.0, 1.05], [7.75, 1]], "approach_keys": {"near": [[0, 0], [0.5, 0], [0.95, 1], [1.43, 1], [1.59, 0.6], [1.75, 1], [2.23, 1], [2.39, 0.6], [2.55, 1], [3.03, 1], [3.19, 0.6], [3.35, 1], [3.83, 1], [3.99, 0.6], [4.15, 0.6], [4.55, 0], [7.75, 0]], "press": [[0, 0.06]]}, "markers": {"done": 4.25}, "lore": "EH08-008: a parent licks a newborn so that it can relieve itself. User 2026-12-26 (take 1A): four long licks from below, the young is tipped up by each. One tongue only, the painted one of the licking face, drawn longer as it drags.", "triggers": ["CareAct: the first toilet of a newborn, the assisted toilet and the cleaning of a swaddled one"], "mouth_keys": [[0.75, 0.8], [1.03, 0.8], [1.43, 1.2], [1.654, 0.9], [1.83, 0.8], [2.23, 1.2], [2.454, 0.9], [2.63, 0.8], [3.03, 1.2], [3.254, 0.9], [3.43, 0.8], [3.83, 1.2], [4.054, 0.9], [4.15, 0.7]]},
+    "rear_licked_long": {"label": "慢慢长舔：孩子", "duration": 4.25, "loop": false, "requires": ["all"], "faces": [[0, 0.95, "confused_small"], [0.95, 60, "landing"]], "pitch_keys": [[0, 0], [0.8, -3], [1.046, -6], [1.43, -30], [1.654, 5], [1.846, -6], [2.23, -30], [2.454, 5], [2.646, -6], [3.03, -30], [3.254, 5], [3.446, -6], [3.83, -30], [4.054, 5], [4.25, 0]], "height_keys": [[0, 1], [1.046, 0.92], [1.43, 1.08], [1.654, 0.92], [1.846, 0.92], [2.23, 1.08], [2.454, 0.92], [2.646, 0.92], [3.03, 1.08], [3.254, 0.92], [3.446, 0.92], [3.83, 1.08], [4.054, 0.92], [4.25, 1]], "roll_keys": [[0, 0], [0.1, 0.0], [0.181, -5.0], [0.344, 5.0], [0.506, -5.0], [0.669, 5.0], [0.75, 0.0], [1.046, 0], [1.43, 6], [1.654, -2.4], [1.846, 0], [2.23, -6], [2.454, 2.4], [2.646, 0], [3.03, 6], [3.254, -2.4], [3.446, 0], [3.83, -6], [4.054, 2.4], [4.25, 0]], "reach_keys": [[0, 0], [1.046, 0], [1.43, 0.2], [1.654, 0.04000000000000001], [1.846, 0], [2.23, 0.2], [2.454, 0.04000000000000001], [2.646, 0], [3.03, 0.2], [3.254, 0.04000000000000001], [3.446, 0], [3.83, 0.2], [4.054, 0.04000000000000001], [4.25, 0]], "hops": [[1.19, 1.286, 1.606, 1.734, 0.3, 0], [1.99, 2.086, 2.406, 2.534, 0.3, 0], [2.79, 2.886, 3.206, 3.334, 0.3, 0], [3.59, 3.686, 4.006, 4.134, 0.3, 0]], "tilt_max": 70, "tilt_why": "a newborn a seventh as large as the tongue that pushes it is tipped by it like a ball; the parent stays within the 12 degree budget", "lore": "The young under rear_lick_long, on the same clock.", "triggers": ["CareAct: the receiver of rear_lick_long"]},
+    "rear_lick_hoist": {"label": "托起来舔：亲油", "duration": 7.6, "loop": false, "requires": ["all"], "faces": [[0, 0.8, "look_down"], [0.8, 4.0, "licking"], [4.0, 5.6, "pursed"], [5.6, 64.0, "closed_smile"]], "pitch_keys": [[0, 0], [0.3, 4], [0.8, -7], [0.95, -12], [1.4, -4], [1.56, -7], [1.8, 0], [2.06, -7], [2.3, 0], [2.56, -7], [2.8, 0], [3.06, -7], [3.3, 0], [3.56, -7], [3.8, 0], [4.1, 1], [4.55, -5], [5.4, -6], [5.85, 2], [6.3, -6], [6.7, 1], [7.1, -3], [7.6, 0]], "height_keys": [[0, 1], [0.3, 1.07], [0.8, 0.96], [0.95, 0.88], [1.4, 1.02], [1.56, 0.99], [1.8, 1.08], [2.06, 0.99], [2.3, 1.08], [2.56, 0.99], [2.8, 1.08], [3.06, 0.99], [3.3, 1.08], [3.56, 0.99], [3.8, 1.08], [4.1, 1.05], [4.55, 0.98], [4.75, 0.94], [5.05, 0.985], [5.4, 0.93], [5.85, 1.05], [7.6, 1]], "approach_keys": {"near": [[0, 0], [0.5, 0], [0.95, 1], [1.5, 1], [1.8, 1], [1.9, 0.97], [2.0, 1], [2.3, 1], [2.4, 0.97], [2.5, 1], [2.8, 1], [2.9, 0.97], [3.0, 1], [3.3, 1], [3.4, 0.97], [3.5, 1], [3.8, 1], [3.9, 0.97], [4.0, 0.97], [4.4, 0], [7.6, 0]], "press": [[0, 0.06]]}, "markers": {"done": 4.1}, "lore": "User 2026-12-26 (take 1C): she lifts its rear on her mouth and licks it while it stands on its forehead.", "triggers": ["CareAct: the first toilet of a newborn, the assisted toilet and the cleaning of a swaddled one"], "mouth_keys": [[1.3, 0.8], [1.55, 0.8], [1.8, 1.1], [1.94, 0.9], [2.05, 0.8], [2.3, 1.1], [2.44, 0.9], [2.55, 0.8], [2.8, 1.1], [2.94, 0.9], [3.05, 0.8], [3.3, 1.1], [3.44, 0.9], [3.55, 0.8], [3.8, 1.1], [3.94, 0.9], [4.0, 0.7]]},
+    "rear_licked_hoist": {"label": "托起来舔：孩子", "duration": 4.1, "loop": false, "requires": ["all"], "faces": [[0, 1.5, "confused_small"], [1.5, 60, "landing"]], "pitch_keys": [[0, 0], [0.8, -3], [0.95, -6], [1.4, -50], [1.56, -48], [1.8, -58], [2.06, -48], [2.3, -58], [2.56, -48], [2.8, -58], [3.06, -48], [3.3, -58], [3.56, -48], [3.8, -58], [4.0, -48], [4.1, 0]], "height_keys": [[0, 1], [0.95, 0.94], [1.4, 1.05], [4.1, 1]], "roll_keys": [[0, 0], [0.1, 0.0], [0.181, -5.0], [0.344, 5.0], [0.506, -5.0], [0.669, 5.0], [0.75, 0.0], [1.56, 0], [1.8, 7], [1.95, 0], [2.06, 0], [2.3, -7], [2.45, 0], [2.56, 0], [2.8, 7], [2.95, 0], [3.06, 0], [3.3, -7], [3.45, 0], [3.56, 0], [3.8, 7], [3.95, 0], [4.1, 0]], "reach_keys": [[0, 0], [0.95, 0], [1.4, 0.1], [4.1, 0]], "tilt_max": 70, "tilt_why": "a newborn a seventh as large as the tongue that pushes it is tipped by it like a ball; the parent stays within the 12 degree budget", "lore": "The young under rear_lick_hoist, on the same clock.", "triggers": ["CareAct: the receiver of rear_lick_hoist"]},
+    "rear_lick_braid": {"label": "辫梢扫一扫：亲油", "duration": 8.0, "loop": false, "requires": ["marisa_braid"], "faces": [[0, 0.8, "look_down"], [0.8, 4.4, "fond_look"], [4.4, 6.0, "pursed"], [6.0, 64.4, "closed_smile"]], "pitch_keys": [[0, 0], [0.3, 4], [0.8, -7], [1.3, -4], [1.48, -5], [1.82, 0], [2.23, -5], [2.57, 0], [2.98, -5], [3.32, 0], [3.73, -5], [4.07, 0], [4.4, -3], [4.5, 1], [4.95, -5], [5.8, -6], [6.25, 2], [6.7, -6], [7.1, 1], [7.5, -3], [8.0, 0]], "height_keys": [[0, 1], [0.3, 1.07], [0.8, 0.96], [1.3, 0.98], [1.48, 0.97], [1.82, 1.03], [2.23, 0.97], [2.57, 1.03], [2.98, 0.97], [3.32, 1.03], [3.73, 0.97], [4.07, 1.03], [4.4, 1], [4.5, 1.05], [4.95, 0.98], [5.15, 0.94], [5.45, 0.985], [5.8, 0.93], [6.25, 1.05], [8.0, 1]], "yaw_keys": [[0, 0], [0.5, 0], [1.15, 46], [4.4, 46], [5.2, 0], [8.0, 0]], "roll_keys": [[0, 0], [1.3, -4], [4.4, -4], [5.1, 0], [8.0, 0]], "reach_keys": [[0, 0], [0.5, 0], [1.15, -0.08], [4.4, -0.08], [5.2, 0], [8.0, 0]], "approach_keys": {"stand": [[0, 0], [0.5, 0], [1.15, 1], [4.4, 1], [5.2, 0], [8.0, 0]], "distance": 8.16}, "markers": {"done": 4.5}, "lore": "User 2026-12-26 (take 1D): Marisa turns her braid side to it and strokes its rear upward with the tuft.", "triggers": ["CareAct: the first toilet of a newborn, the assisted toilet and the cleaning of a swaddled one"], "root_weight": 1.2, "braid_frame": "body", "braid_keys": [[0.0, "rest", "stop"], [0.6, "rest", "stop"], [1.3, {"tip": [6.8414, 1.3452, -3.7224], "root": [0.8551, -0.9754, -0.1785], "arrive": [0.3784, 0.8331, 0.1637]}, "turn", "swap_lead"], [1.475, {"tip": [6.7842, 0.6404, -4.1913], "root": [0.8508, -0.9821, -0.1939], "arrive": [0.3765, 0.8385, 0.1768]}], [1.8125, {"tip": [6.7105, 1.6127, -5.1183], "root": [0.8767, -0.9381, -0.115], "arrive": [0.388, 0.802, 0.1097]}], [2.0, {"tip": [7.3387, 1.4846, -3.8258], "root": [0.8662, -0.9563, -0.148], "arrive": [0.3833, 0.8171, 0.1377]}], [2.225, {"tip": [6.7843, 0.6404, -4.1913], "root": [0.8508, -0.9821, -0.1939], "arrive": [0.3765, 0.8385, 0.1768]}], [2.5625, {"tip": [6.7105, 1.6127, -5.1183], "root": [0.8767, -0.9381, -0.115], "arrive": [0.388, 0.802, 0.1097]}], [2.75, {"tip": [7.3387, 1.4846, -3.8258], "root": [0.8662, -0.9563, -0.148], "arrive": [0.3833, 0.8171, 0.1377]}], [2.975, {"tip": [6.7843, 0.6404, -4.1913], "root": [0.8508, -0.9821, -0.1939], "arrive": [0.3765, 0.8385, 0.1768]}], [3.3125, {"tip": [6.7105, 1.6127, -5.1183], "root": [0.8767, -0.9381, -0.115], "arrive": [0.388, 0.802, 0.1097]}], [3.5, {"tip": [7.3387, 1.4846, -3.8258], "root": [0.8662, -0.9563, -0.148], "arrive": [0.3833, 0.8171, 0.1377]}], [3.725, {"tip": [6.7843, 0.6404, -4.1913], "root": [0.8508, -0.9821, -0.1939], "arrive": [0.3765, 0.8385, 0.1768]}], [4.0625, {"tip": [6.7105, 1.6127, -5.1183], "root": [0.8767, -0.9381, -0.115], "arrive": [0.388, 0.802, 0.1097]}], [4.25, {"tip": [7.3663, 1.4375, -3.8534], "root": [0.8694, -0.9501, -0.1428], "arrive": [0.3848, 0.8119, 0.1333]}], [4.5, {"tip": [7.078, 1.2753, -3.88], "root": [0.8779, -0.9243, -0.1317], "arrive": [0.3977, 0.7868, 0.0846]}], [5.2, "rest", "stop", "turn", "swap_lead"], [8.0, "rest", "stop"]]},
+    "rear_licked_braid": {"label": "辫梢扫一扫：孩子", "duration": 4.5, "loop": false, "requires": ["all"], "faces": [[0, 1.4, "confused_small"], [1.4, 60, "landing"]], "pitch_keys": [[0, 0], [0.8, -3], [1.49, -4], [1.85, -28], [2.06, 4], [2.24, -4], [2.6, -28], [2.81, 4], [2.99, -4], [3.35, -28], [3.56, 4], [3.74, -4], [4.1, -28], [4.31, 4], [4.5, 0]], "height_keys": [[0, 1], [1.49, 0.93], [1.85, 1.06], [2.06, 0.93], [2.24, 0.93], [2.6, 1.06], [2.81, 0.93], [2.99, 0.93], [3.35, 1.06], [3.56, 0.93], [3.74, 0.93], [4.1, 1.06], [4.31, 0.93], [4.5, 1]], "roll_keys": [[0, 0], [0.1, 0.0], [0.181, -5.0], [0.344, 5.0], [0.506, -5.0], [0.669, 5.0], [0.75, 0.0], [1.49, 0], [1.85, 7], [2.06, -2.8], [2.24, 0], [2.6, -7], [2.81, 2.8], [2.99, 0], [3.35, 7], [3.56, -2.8], [3.74, 0], [4.1, -7], [4.31, 2.8], [4.5, 0]], "reach_keys": [[0, 0], [1.49, 0], [1.85, 0.12], [2.06, 0.024], [2.24, 0], [2.6, 0.12], [2.81, 0.024], [2.99, 0], [3.35, 0.12], [3.56, 0.024], [3.74, 0], [4.1, 0.12], [4.31, 0.024], [4.5, 0]], "hops": [[1.625, 1.715, 2.015, 2.135, 0.3, 0], [2.375, 2.465, 2.765, 2.885, 0.3, 0], [3.125, 3.215, 3.515, 3.635, 0.3, 0], [3.875, 3.965, 4.265, 4.385, 0.3, 0]], "tilt_max": 70, "tilt_why": "a newborn a seventh as large as the tongue that pushes it is tipped by it like a ball; the parent stays within the 12 degree budget", "lore": "The young under rear_lick_braid, on the same clock.", "triggers": ["CareAct: the receiver of rear_lick_braid"]},
+    "rear_relieved": {"label": "排完松口气", "duration": 1.6, "loop": false, "requires": ["all"], "faces": [[0, 60, "closed_smile"]], "height_keys": [[0, 1], [0.1, 0.97], [0.65, 0.97], [0.75, 0.86], [0.85, 1.12], [1.1, 0.9], [1.3, 1.02], [1.6, 1]], "yaw_keys": [[0, 0], [0.1, 0.0], [0.163, -16.0], [0.287, 16.0], [0.412, -16.0], [0.537, 16.0], [0.6, 0.0], [1.6, 0]], "markers": {"hop": 0.8}, "lore": "The young relieved: it shakes itself and hops once, one real step away from what it left, so that it shows.", "triggers": ["CareAct: after the release"]},
+    "rear_tuck": {"label": "用嘴掖好叶片：亲油", "duration": 2.4, "loop": false, "requires": ["all"], "faces": [[0, 60, "pursed"]], "pitch_keys": [[0, 0], [0.3, -6], [0.51, -9], [0.75, -2], [1.01, -9], [1.25, -2], [1.51, -9], [1.75, -2], [2.4, 0]], "height_keys": [[0, 1], [0.3, 0.96], [0.51, 0.93], [0.75, 1.02], [1.01, 0.93], [1.25, 1.02], [1.51, 0.93], [1.75, 1.02], [2.4, 1]], "approach_keys": {"near": [[0, 0], [0.1, 0], [0.45, 1], [0.75, 1], [0.85, 0.7], [0.95, 1], [1.25, 1], [1.35, 0.7], [1.45, 1], [1.75, 1], [1.85, 0.7], [1.95, 0.7], [2.35, 0], [2.4, 0]], "press": [[0, 0.06]]}, "lore": "Opening, wrapping and closing a leaf swaddle at the young's rear (family/LeafSwaddle): nudges with the closed mouth.", "triggers": ["CareAct: leaf swaddle work"]},
+    "rear_tucked": {"label": "用嘴掖好叶片：孩子", "duration": 2.4, "loop": false, "requires": ["all"], "faces": [[0, 60, "closed_smile"]], "pitch_keys": [[0, 0], [0.51, -2], [0.75, -10], [0.89, 2], [1.01, -2], [1.25, -10], [1.39, 2], [1.51, -2], [1.75, -10], [1.89, 2], [2.4, 0]], "height_keys": [[0, 1], [0.51, 0.97], [0.75, 1.03], [0.89, 0.97], [1.01, 0.97], [1.25, 1.03], [1.39, 0.97], [1.51, 0.97], [1.75, 1.03], [1.89, 0.97], [2.4, 1]], "roll_keys": [[0, 0], [0.51, 0], [0.75, 4], [0.89, -1.6], [1.01, 0], [1.25, -4], [1.39, 1.6], [1.51, 0], [1.75, 4], [1.89, -1.6], [2.4, 0]], "reach_keys": [[0, 0], [0.51, 0], [0.75, 0.05], [0.89, 0.010000000000000002], [1.01, 0], [1.25, 0.05], [1.39, 0.010000000000000002], [1.51, 0], [1.75, 0.05], [1.89, 0.010000000000000002], [2.4, 0]], "lore": "The young under rear_tuck, on the same clock.", "triggers": ["CareAct: the receiver of rear_tuck"]},
+    "cheek_rub": {"label": "面对面蹭脸", "duration": 5.2, "loop": false, "requires": ["all"], "faces": [[0, 0.95, "fond_look"], [0.95, 4.62, "closed_smile"], [4.62, 60, "satisfied"]], "pitch_keys": [[0, 0], [0.35, 4], [0.95, -2.0], [4.42, -2.0], [4.92, 1], [5.2, 0]], "height_keys": [[0, 1], [0.35, 1.05], [1.039, 0.95], [1.468, 1.091], [1.819, 0.95], [2.248, 1.091], [2.599, 0.95], [3.028, 1.091], [3.379, 0.95], [3.808, 1.091], [4.42, 0.985], [5.2, 1]], "yaw_keys": [[0, 0], [0.35, 0], [1.078, 18.0], [1.585, -22.0], [1.858, -22.0], [2.365, 18.0], [2.638, 18.0], [3.145, -22.0], [3.418, -22.0], [3.925, 18.0], [4.42, -2.0], [4.57, -2.0], [5.2, 0]], "roll_keys": [[0, 0], [0.6, 0], [1.078, 5.25], [1.507, -5.25], [1.858, -5.25], [2.287, 5.25], [2.638, 5.25], [3.067, -5.25], [3.418, -5.25], [3.847, 5.25], [4.42, 0], [5.2, 0]], "reach_keys": [[0, 0], [0.95, 0], [1.858, 0], [2.17, 0.011], [2.521, 0], [3.418, 0], [3.73, 0.011], [4.081, 0], [4.32, 0], [5.2, 0]], "sway_keys": [[0, 0], [0.6, 0], [1.0, 0.21], [1.546, -0.21], [1.78, -0.21], [2.326, 0.21], [2.56, 0.21], [3.106, -0.21], [3.34, -0.21], [3.886, 0.21], [4.37, 0], [5.2, 0]], "hops": [[1.484, 1.562, 1.764, 1.874, 0.15, 0.06], [2.264, 2.342, 2.544, 2.654, 0.15, 0.06], [3.044, 3.122, 3.324, 3.434, 0.15, 0.06], [3.824, 3.902, 4.104, 4.214, 0.15, 0.06]], "approach_keys": {"near": [[0, 0], [0.45, 0], [0.98, 0.5], [4.57, 0.5], [4.97, 0], [5.2, 0]], "press": [[0, 0.1]]}, "still": "cheek_rub_still", "lively": "cheek_rub_lively", "lore": "すーりすーり (E06, N2). User 2026-12-26: rubbing the face is no cleaning but closeness, like a nuzzle; of a big and a small one the small one does the moving, of two alike both. Both alike.", "triggers": ["CareAct: a parent and its young rub cheeks"]},
+    "cheek_rub_still": {"label": "面对面蹭脸（对方小得多）", "duration": 5.2, "loop": false, "requires": ["all"], "faces": [[0, 0.95, "fond_look"], [0.95, 4.62, "closed_smile"], [4.62, 60, "satisfied"]], "pitch_keys": [[0, 0], [0.35, 4], [0.95, -7], [4.42, -7], [4.92, 1], [5.2, 0]], "height_keys": [[0, 1], [0.35, 1.05], [1.039, 0.993], [1.468, 1.012], [1.819, 0.993], [2.248, 1.012], [2.599, 0.993], [3.028, 1.012], [3.379, 0.993], [3.808, 1.012], [4.42, 0.985], [5.2, 1]], "yaw_keys": [[0, 0], [0.35, 0], [1.078, 30], [1.585, 30], [1.858, 30], [2.365, 30], [2.638, 30], [3.145, 30], [3.418, 30], [3.925, 30], [4.42, 30], [4.57, 30], [5.2, 0]], "roll_keys": [[0, 0], [0.6, 0], [1.078, 1.5], [1.507, -1.5], [1.858, -1.5], [2.287, 1.5], [2.638, 1.5], [3.067, -1.5], [3.418, -1.5], [3.847, 1.5], [4.42, 0], [5.2, 0]], "reach_keys": [[0, 0], [0.95, 0], [1.858, 0], [2.17, 0.022], [2.521, 0], [3.418, 0], [3.73, 0.022], [4.081, 0], [4.32, 0], [5.2, 0]], "lore": "すーりすーり (E06, N2). User 2026-12-26: rubbing the face is no cleaning but closeness, like a nuzzle; of a big and a small one the small one does the moving, of two alike both. The big one: she turns her cheek to it, leans down, holds still and presses back a little.", "triggers": ["cheek_rub, mixed in by the sizes"]},
+    "cheek_rub_lively": {"label": "面对面蹭脸（对方大得多）", "duration": 5.2, "loop": false, "requires": ["all"], "faces": [[0, 0.95, "fond_look"], [0.95, 4.62, "closed_smile"], [4.62, 60, "satisfied"]], "pitch_keys": [[0, 0], [0.35, 4], [0.95, 3], [4.42, 3], [4.92, 1], [5.2, 0]], "height_keys": [[0, 1], [0.35, 1.05], [1.039, 0.906], [1.468, 1.17], [1.819, 0.906], [2.248, 1.17], [2.599, 0.906], [3.028, 1.17], [3.379, 0.906], [3.808, 1.17], [4.42, 0.985], [5.2, 1]], "yaw_keys": [[0, 0], [0.35, 0], [1.078, 6], [1.585, -74], [1.858, -74], [2.365, 6], [2.638, 6], [3.145, -74], [3.418, -74], [3.925, 6], [4.42, -34], [4.57, -34], [5.2, 0]], "roll_keys": [[0, 0], [0.6, 0], [1.078, 9], [1.507, -9], [1.858, -9], [2.287, 9], [2.638, 9], [3.067, -9], [3.418, -9], [3.847, 9], [4.42, 0], [5.2, 0]], "sway_keys": [[0, 0], [0.6, 0], [1.0, 0.42], [1.546, -0.42], [1.78, -0.42], [2.326, 0.42], [2.56, 0.42], [3.106, -0.42], [3.34, -0.42], [3.886, 0.42], [4.37, 0], [5.2, 0]], "hops": [[1.484, 1.562, 1.764, 1.874, 0.3, 0.06], [2.264, 2.342, 2.544, 2.654, 0.3, 0.06], [3.044, 3.122, 3.324, 3.434, 0.3, 0.06], [3.824, 3.902, 4.104, 4.214, 0.3, 0.06]], "approach_keys": {"near": [[0, 0], [0.45, 0], [0.98, 1], [4.57, 1], [4.97, 0], [5.2, 0]], "press": [[0, 0.1]]}, "lore": "すーりすーり (E06, N2). User 2026-12-26: rubbing the face is no cleaning but closeness, like a nuzzle; of a big and a small one the small one does the moving, of two alike both. The small one: it slides along her cheek with one cheek, then the other, stretching and hopping a little.", "triggers": ["cheek_rub, mixed in by the sizes"]},
+    "mouth_feed_press": {"label": "贴着嘴喂：亲油", "duration": 6.0, "loop": false, "requires": ["all"], "faces": [[0, 0.7, "closed_smile"], [0.7, 3.1500000000000004, "feeding"], [3.1500000000000004, 66.0, "closed_smile"]], "pitch_keys": [[0, 0], [0.35, 3], [1.2, -6], [1.55, -10], [1.87, -4], [2.2, -10], [2.52, -4], [2.85, -10], [3.17, -4], [3.9, 3], [4.6, -5], [5.4, -3], [6.0, 0]], "height_keys": [[0, 1], [0.35, 1.06], [1.2, 0.95], [1.55, 0.9], [1.87, 0.98], [2.2, 0.9], [2.52, 0.98], [2.85, 0.9], [3.17, 0.98], [3.9, 1.05], [4.6, 0.98], [6.0, 1]], "approach_keys": {"near": [[0, 0], [0.6, 0], [1.2, 1], [3.3, 1], [3.8, 0], [6.0, 0]], "press": [[0, -0.55], [1.5, -0.55], [2.3, -0.3], [3, 0.05]]}, "serving_keys": [[0, 1], [1.5, 1], [1.65, 0.72], [2.15, 0.72], [2.3, 0.42], [2.8, 0.42], [2.95, 0]], "mouth_keys": [[0, 1], [1.23, 0.7], [1.51, 1.15], [1.77, 0.7], [1.88, 0.7], [2.16, 1.15], [2.42, 0.7], [2.53, 0.7], [2.81, 1.15], [3.07, 0.7], [3.2, 1]], "markers": {"pass": 2.95}, "lore": "User 2026-12-26: a small open mouth gives and takes, closed once the mash has passed, no tongue afterwards. Take 3A: her mouth stays on its mouth, three pushes.", "triggers": ["CareAct: a parent feeds its young"]},
+    "mouth_fed_press": {"label": "贴着嘴喂：孩子", "duration": 6.0, "loop": false, "requires": ["all"], "faces": [[0, 0.8, "sparkle"], [0.8, 3.1500000000000004, "suckling"], [3.1500000000000004, 5.1, "mouth_full"], [5.1, 66.0, "closed_smile"]], "pitch_keys": [[0, 0], [0.3, 4], [0.6, 14], [1.1, 12], [1.55, 15], [1.85, 8], [2.2, 15], [2.5, 8], [2.85, 15], [3.15, 8], [3.4, 4], [3.5, 4], [5.1, 3], [6.0, 0]], "height_keys": [[0, 1], [0.3, 1], [0.55, 1.14], [0.9, 1.1], [1.55, 1.0], [1.85, 1.14], [2.2, 1.0], [2.5, 1.14], [2.85, 1.0], [3.15, 1.14], [3.4, 1], [3.6, 0.93], [3.8, 1.05], [4.0, 0.93], [4.2, 1.05], [4.4, 0.93], [4.6, 1.05], [4.8, 0.93], [5.0, 1.05], [6.0, 1]], "yaw_keys": [[0, 0], [0.3, 0.0], [0.375, -10.0], [0.525, 10.0], [0.675, -10.0], [0.825, 10.0], [0.9, 0.0], [6.0, 0]], "roll_keys": [[0, 0], [3.55, 0.0], [3.75, -5.0], [4.15, 5.0], [4.55, -5.0], [4.95, 5.0], [5.15, 0.0], [6.0, 0]], "reach_keys": [[0, 0], [1.35, 0], [1.55, -0.07], [1.85, 0], [2.0, 0], [2.2, -0.07], [2.5, 0], [2.65, 0], [2.85, -0.07], [3.15, 0], [6.0, 0]], "hops": [[5.2, 5.3, 5.55, 5.7, 0.6]], "mouth_keys": [[0, 1], [1.23, 0.6], [1.51, 1.2], [1.77, 0.6], [1.88, 0.6], [2.16, 1.2], [2.42, 0.6], [2.53, 0.6], [2.81, 1.2], [3.07, 0.6], [3.2, 1]], "lore": "The young fed by mouth_feed_press, on the same clock.", "triggers": ["CareAct: the receiver of mouth_feed_press"], "tilt_max": 20, "tilt_why": "a newborn with its mouth at the height of her lower lip looks up to it"},
+    "mouth_feed_peck": {"label": "一口一口喂：亲油", "duration": 6.45, "loop": false, "requires": ["all"], "faces": [[0, 0.7, "closed_smile"], [0.7, 3.5500000000000003, "feeding"], [3.5500000000000003, 66.45, "closed_smile"]], "pitch_keys": [[0, 0], [0.35, 3], [0.8, 3], [1.1, -11], [1.28, -9], [1.6, 4], [1.85, 3], [2.15, -11], [2.33, -9], [2.65, 4], [2.9, 3], [3.2, -11], [3.38, -9], [3.7, 4], [4.35, 3], [5.05, -5], [5.85, -3], [6.45, 0]], "height_keys": [[0, 1], [0.35, 1.06], [0.8, 1.06], [1.1, 0.88], [1.28, 0.92], [1.6, 1.08], [1.85, 1.06], [2.15, 0.88], [2.33, 0.92], [2.65, 1.08], [2.9, 1.06], [3.2, 0.88], [3.38, 0.92], [3.7, 1.08], [4.35, 1.05], [5.05, 0.98], [6.45, 1]], "approach_keys": {"near": [[0, 0], [0.5, 0], [0.8, 0.15], [1.08, 1], [1.3, 1], [1.52, 0.15], [1.85, 0.15], [2.13, 1], [2.35, 1], [2.57, 0.15], [2.9, 0.15], [3.18, 1], [3.4, 1], [3.62, 0.15], [3.85, 0], [6.45, 0]], "press": [[0, -0.5], [1.2, -0.5], [2.3, -0.3], [3.4, 0.05]]}, "serving_keys": [[0, 1], [1.15, 1], [1.25, 0.7], [2.2, 0.7], [2.3, 0.42], [3.25, 0.42], [3.35, 0]], "mouth_keys": [[0, 1], [0.93, 0.7], [1.21, 1.15], [1.47, 0.7], [1.98, 0.7], [2.26, 1.15], [2.52, 0.7], [3.03, 0.7], [3.31, 1.15], [3.57, 0.7], [3.6, 1]], "markers": {"pass": 3.35}, "lore": "User 2026-12-26: a small open mouth gives and takes, closed once the mash has passed, no tongue afterwards. Take 3B: like a bird, dip after dip, and it hops up begging between them.", "triggers": ["CareAct: a parent feeds its young"]},
+    "mouth_fed_peck": {"label": "一口一口喂：孩子", "duration": 6.45, "loop": false, "requires": ["all"], "faces": [[0, 0.8, "sparkle"], [0.8, 3.5500000000000003, "suckling"], [3.5500000000000003, 5.55, "mouth_full"], [5.55, 66.45, "closed_smile"]], "pitch_keys": [[0, 0], [0.7, 12], [1.05, 15], [1.22, 2], [1.45, 5], [1.75, 12], [2.1, 15], [2.27, 2], [2.5, 5], [2.8, 12], [3.15, 15], [3.32, 2], [3.55, 5], [3.95, 4], [5.55, 3], [6.45, 0]], "height_keys": [[0, 1], [0.7, 1.1], [1.05, 1.16], [1.22, 0.86], [1.45, 1.05], [1.75, 1.1], [2.1, 1.16], [2.27, 0.86], [2.5, 1.05], [2.8, 1.1], [3.15, 1.16], [3.32, 0.86], [3.55, 1.05], [4.05, 0.93], [4.25, 1.05], [4.45, 0.93], [4.65, 1.05], [4.85, 0.93], [5.05, 1.05], [5.25, 0.93], [5.45, 1.05], [6.45, 1]], "roll_keys": [[0, 0], [4.0, 0.0], [4.2, -5.0], [4.6, 5.0], [5.0, -5.0], [5.4, 5.0], [5.6, 0.0], [6.45, 0]], "hops": [[0.38, 0.46, 0.64, 0.74, 0.5], [1.43, 1.51, 1.69, 1.79, 0.5], [2.48, 2.56, 2.74, 2.84, 0.5], [5.65, 5.75, 6.0, 6.15, 0.6]], "mouth_keys": [[0, 1], [0.93, 0.6], [1.21, 1.2], [1.47, 0.6], [1.98, 0.6], [2.26, 1.2], [2.52, 0.6], [3.03, 0.6], [3.31, 1.2], [3.57, 0.6], [3.6, 1]], "lore": "The young fed by mouth_feed_peck, on the same clock.", "triggers": ["CareAct: the receiver of mouth_feed_peck"], "tilt_max": 20, "tilt_why": "a newborn with its mouth at the height of her lower lip looks up to it"},
+    "mouth_feed_pat": {"label": "喂完轻拍背：亲油", "duration": 9.15, "loop": false, "requires": ["marisa_braid"], "faces": [[0, 0.7, "closed_smile"], [0.7, 3.1500000000000004, "feeding"], [3.1500000000000004, 69.15, "fond_look"]], "pitch_keys": [[0, 0], [0.35, 3], [1.2, -6], [1.55, -10], [1.87, -4], [2.2, -10], [2.52, -4], [2.85, -10], [3.17, -4], [3.85, 0], [3.9, 3], [4.5, -5], [4.6, -5], [4.8, -4], [5.2, -5.5], [5.4, -3], [5.8, -4], [6.2, -5.5], [6.8, -4], [7.2, -5.5], [7.85, -4], [8.75, 0], [9.15, 0]], "height_keys": [[0, 1], [0.35, 1.06], [1.2, 0.95], [1.55, 0.9], [1.87, 0.98], [2.2, 0.9], [2.52, 0.98], [2.85, 0.9], [3.17, 0.98], [3.85, 1.02], [3.9, 1.05], [4.5, 0.98], [4.6, 0.98], [7.85, 0.98], [9.15, 1]], "yaw_keys": [[0, 0], [3.7, 0], [4.55, 46], [7.85, 46], [8.75, 0], [9.15, 0]], "roll_keys": [[0, 0], [3.8, 0], [4.55, -4], [7.85, -4], [8.65, 0], [9.15, 0]], "reach_keys": [[0, 0], [3.7, 0], [4.55, -0.34], [7.85, -0.34], [8.75, 0], [9.15, 0]], "approach_keys": {"near": [[0, 0], [0.6, 0], [1.2, 1], [3.3, 1], [3.8, 0], [9.15, 0]], "press": [[0, -0.55], [1.5, -0.55], [2.3, -0.3], [3, 0.05]], "stand": [[0, 0], [3.8, 0], [4.55, 1], [7.85, 1], [8.75, 0], [9.15, 0]], "distance": 8.16}, "serving_keys": [[0, 1], [1.5, 1], [1.65, 0.72], [2.15, 0.72], [2.3, 0.42], [2.8, 0.42], [2.95, 0]], "mouth_keys": [[0, 1], [1.23, 0.7], [1.51, 1.15], [1.77, 0.7], [1.88, 0.7], [2.16, 1.15], [2.42, 0.7], [2.53, 0.7], [2.81, 1.15], [3.07, 0.7], [3.2, 1]], "markers": {"pass": 2.95}, "lore": "User 2026-12-26: a small open mouth gives and takes, closed once the mash has passed, no tongue afterwards. Take 3C: as 3A by Marisa, then she lays the tuft on its back three times, slowly, each time resting on it (user 2026-12-26: softer, no hammering).", "triggers": ["CareAct: a parent feeds its young"], "root_weight": 1.2, "braid_frame": "body", "braid_keys": [[0.0, "rest", "stop"], [0.78, "rest", "stop"], [1.56, "rest", "stop"], [2.34, "rest", "stop"], [3.12, "rest", "stop"], [3.9, "rest", "stop"], [4.65, {"tip": [9.1806, 3.0583, -7.1381], "root": [0.8551, -0.9726, -0.1924], "arrive": [0.3784, 0.8305, 0.1755]}, "turn", "swap_lead"], [5.17, {"tip": [9.1524, 2.3888, -7.42], "root": [0.8551, -0.9704, -0.2028], "arrive": [0.3784, 0.8285, 0.1844]}, "stop"], [5.32, {"tip": [9.1451, 2.2953, -7.4785], "root": [0.8551, -0.9758, -0.1765], "arrive": [0.3784, 0.8334, 0.162]}], [5.47, {"tip": [9.1414, 2.248, -7.5085], "root": [0.8551, -0.9783, -0.1633], "arrive": [0.3784, 0.8357, 0.1507]}, "stop"], [5.77, {"tip": [9.1767, 3.0124, -7.1801], "root": [0.8551, -0.9755, -0.1782], "arrive": [0.3784, 0.8331, 0.1634]}], [6.17, {"tip": [9.1524, 2.3888, -7.42], "root": [0.8551, -0.9704, -0.2028], "arrive": [0.3784, 0.8285, 0.1844]}, "stop"], [6.32, {"tip": [9.1518, 2.3811, -7.4248], "root": [0.8551, -0.9709, -0.2006], "arrive": [0.3784, 0.8289, 0.1826]}], [6.47, {"tip": [9.1496, 2.353, -7.4423], "root": [0.8551, -0.9726, -0.1927], "arrive": [0.3784, 0.8304, 0.1758]}, "stop"], [6.77, {"tip": [9.1768, 3.0139, -7.1787], "root": [0.8551, -0.9754, -0.1787], "arrive": [0.3784, 0.833, 0.1638]}], [7.17, {"tip": [9.1524, 2.3888, -7.42], "root": [0.8551, -0.9704, -0.2028], "arrive": [0.3784, 0.8285, 0.1844]}, "stop"], [7.32, {"tip": [9.1519, 2.3823, -7.424], "root": [0.8551, -0.9708, -0.201], "arrive": [0.3784, 0.8288, 0.1829]}], [7.47, {"tip": [9.15, 2.3575, -7.4395], "root": [0.8551, -0.9723, -0.194], "arrive": [0.3784, 0.8302, 0.1769]}, "stop"], [7.77, {"tip": [9.177, 3.0167, -7.1762], "root": [0.8551, -0.9752, -0.1795], "arrive": [0.3784, 0.8329, 0.1645]}], [8.75, "rest", "stop", "turn", "swap_lead"], [9.15, "rest", "stop"]]},
+    "mouth_fed_pat": {"label": "喂完轻拍背：孩子", "duration": 9.15, "loop": false, "requires": ["all"], "faces": [[0, 0.8, "sparkle"], [0.8, 3.1500000000000004, "suckling"], [3.1500000000000004, 8.25, "mouth_full"], [8.25, 69.15, "closed_smile"]], "pitch_keys": [[0, 0], [0.3, 4], [0.6, 14], [1.1, 12], [1.55, 15], [1.85, 8], [2.2, 15], [2.5, 8], [2.85, 15], [3.15, 8], [3.4, 4], [3.5, 4], [4.3, 3], [4.85, 1], [5.2, -3], [5.55, 1], [5.85, 1], [6.2, -3], [6.55, 1], [6.85, 1], [7.2, -3], [7.55, 1], [8.15, 5], [9.15, 0]], "height_keys": [[0, 1], [0.3, 1], [0.55, 1.14], [0.9, 1.1], [1.55, 1.0], [1.85, 1.14], [2.2, 1.0], [2.5, 1.14], [2.85, 1.0], [3.15, 1.14], [3.4, 1], [3.6, 0.93], [3.8, 1.05], [4.0, 0.93], [4.2, 1.05], [4.85, 1.0], [5.2, 0.955], [5.55, 1.0], [5.85, 1.0], [6.2, 0.955], [6.55, 1.0], [6.85, 1.0], [7.2, 0.955], [7.55, 1.0], [9.15, 1]], "yaw_keys": [[0, 0], [0.3, 0.0], [0.375, -10.0], [0.525, 10.0], [0.675, -10.0], [0.825, 10.0], [0.9, 0.0], [9.15, 0]], "roll_keys": [[0, 0], [3.55, 0.0], [3.75, -5.0], [4.15, 5.0], [4.35, 0.0], [9.15, 0]], "reach_keys": [[0, 0], [1.35, 0], [1.55, -0.07], [1.85, 0], [2.0, 0], [2.2, -0.07], [2.5, 0], [2.65, 0], [2.85, -0.07], [3.15, 0], [9.15, 0]], "hops": [[8.1, 8.2, 8.45, 8.6, 0.5]], "mouth_keys": [[0, 1], [1.23, 0.6], [1.51, 1.2], [1.77, 0.6], [1.88, 0.6], [2.16, 1.2], [2.42, 0.6], [2.53, 0.6], [2.81, 1.2], [3.07, 0.6], [3.2, 1]], "lore": "The young fed by mouth_feed_pat, on the same clock.", "triggers": ["CareAct: the receiver of mouth_feed_pat"], "tilt_max": 20, "tilt_why": "a newborn with its mouth at the height of her lower lip looks up to it"},
+    "comfort_lick_small": {"label": "担心地舔舐安抚（对方小得多）", "duration": 2.4, "loop": true, "requires": ["all"], "faces": [[0, 60, "teary_tongue"]], "pitch_keys": [[0, -6.0], [0.244, -10], [0.82, 5], [1.444, -10], [2.02, 5], [2.4, -6.0]], "height_keys": [[0, 0.92], [0.244, 0.91], [0.82, 1.1], [1.444, 0.91], [2.02, 1.1], [2.4, 0.92]], "approach_keys": {"near": [[0, 0.6], [0.1, 1], [0.82, 1], [1.06, 0.6], [1.3, 1], [2.02, 1], [2.26, 0.6], [2.4, 0.6]], "press": [[0, 0.06]]}, "mouth_keys": [[0, 0.85], [0.22, 0.8], [0.82, 1.15], [1.156, 0.9], [1.42, 0.8], [2.02, 1.15], [2.356, 0.9], [2.4, 0.85]], "lore": "Wiki: a worried, crying lick on a companion's hurt (deibu.html: ぺーろぺーろした跡). It soothes and closes small wounds only (N65). One tongue, the painted one. The way of a big one with a small one.", "triggers": ["comfort_lick, mixed in by the sizes"]},
+    "boat_rear_lick_long": {"base": "rear_lick_long", "label": "慢慢长舔：亲油（帽船上）", "requires": ["aquatic_marisa"], "braid_path": [[0, "rest"], [7.75, "rest"]], "lore": "rear_lick_long by the captain of a hat boat.", "triggers": ["CareAct aboard: rear_lick_long"]},
+    "boat_rear_lick_hoist": {"base": "rear_lick_hoist", "label": "托起来舔：亲油（帽船上）", "requires": ["aquatic_marisa"], "braid_path": [[0, "rest"], [7.6, "rest"]], "lore": "rear_lick_hoist by the captain of a hat boat.", "triggers": ["CareAct aboard: rear_lick_hoist"]},
+    "boat_mouth_feed_press": {"base": "mouth_feed_press", "label": "贴着嘴喂：亲油（帽船上）", "requires": ["aquatic_marisa"], "braid_path": [[0, "rest"], [6.0, "rest"]], "lore": "mouth_feed_press by the captain of a hat boat.", "triggers": ["CareAct aboard: mouth_feed_press"]},
+    "boat_mouth_feed_peck": {"base": "mouth_feed_peck", "label": "一口一口喂：亲油（帽船上）", "requires": ["aquatic_marisa"], "braid_path": [[0, "rest"], [6.45, "rest"]], "lore": "mouth_feed_peck by the captain of a hat boat.", "triggers": ["CareAct aboard: mouth_feed_peck"]},
+    "boat_cheek_rub": {"base": "cheek_rub", "label": "面对面蹭脸（帽船上）", "requires": ["aquatic_marisa"], "braid_path": [[0, "rest"], [5.2, "rest"]], "still": "boat_cheek_rub_still", "lively": "boat_cheek_rub_lively", "sway_keys": [[0, 0.0], [0.6, 0.0], [1.0, 0.042], [1.546, -0.042], [1.78, -0.042], [2.326, 0.042], [2.56, 0.042], [3.106, -0.042], [3.34, -0.042], [3.886, 0.042], [4.37, 0.0], [5.2, 0.0]], "roll_keys": [[0, 0.0], [0.6, 0.0], [1.078, 2.1], [1.507, -2.1], [1.858, -2.1], [2.287, 2.1], [2.638, 2.1], [3.067, -2.1], [3.418, -2.1], [3.847, 2.1], [4.42, 0.0], [5.2, 0.0]], "hops": [], "lore": "cheek_rub by the captain of a hat boat.", "triggers": ["CareAct aboard: cheek_rub"]},
+    "boat_cheek_rub_still": {"base": "cheek_rub_still", "label": "面对面蹭脸（对方小得多）（帽船上）", "requires": ["aquatic_marisa"], "braid_path": [[0, "rest"], [5.2, "rest"]], "lore": "cheek_rub_still by the captain of a hat boat.", "triggers": ["CareAct aboard: cheek_rub_still"]},
+    "boat_cheek_rub_lively": {"base": "cheek_rub_lively", "label": "面对面蹭脸（对方大得多）（帽船上）", "requires": ["aquatic_marisa"], "braid_path": [[0, "rest"], [5.2, "rest"]], "sway_keys": [[0, 0.0], [0.6, 0.0], [1.0, 0.084], [1.546, -0.084], [1.78, -0.084], [2.326, 0.084], [2.56, 0.084], [3.106, -0.084], [3.34, -0.084], [3.886, 0.084], [4.37, 0.0], [5.2, 0.0]], "roll_keys": [[0, 0.0], [0.6, 0.0], [1.078, 3.6], [1.507, -3.6], [1.858, -3.6], [2.287, 3.6], [2.638, 3.6], [3.067, -3.6], [3.418, -3.6], [3.847, 3.6], [4.42, 0.0], [5.2, 0.0]], "hops": [], "lore": "cheek_rub_lively by the captain of a hat boat.", "triggers": ["CareAct aboard: cheek_rub_lively"]}
   },
   "flourishes": {
     "braid_wave": {
@@ -9328,6 +9153,23 @@
     }
   },
   "braid_follow": [
+    "rear_lick_long",
+    "rear_licked_long",
+    "rear_lick_hoist",
+    "rear_licked_hoist",
+    "rear_licked_braid",
+    "rear_relieved",
+    "rear_tuck",
+    "rear_tucked",
+    "cheek_rub",
+    "cheek_rub_still",
+    "cheek_rub_lively",
+    "mouth_feed_press",
+    "mouth_fed_press",
+    "mouth_feed_peck",
+    "mouth_fed_peck",
+    "mouth_fed_pat",
+    "comfort_lick_small",
     "eat",
     "drink",
     "sleep",
@@ -9394,11 +9236,11 @@
     "spit_alone",
     "farewell",
     "snuggle_right",
-    "snuggle_right_small",
-    "snuggle_right_big",
+    "snuggle_right_still",
+    "snuggle_right_lively",
     "snuggle_left",
-    "snuggle_left_small",
-    "snuggle_left_big",
+    "snuggle_left_still",
+    "snuggle_left_lively",
     "shelter_dig",
     "sneeze_c",
     "paper_pull",
