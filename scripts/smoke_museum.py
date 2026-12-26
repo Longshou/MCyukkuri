@@ -227,15 +227,22 @@ def build_pack(builder, pack_root, layout=False):
     if not layout:
         observation = pack / 'data' / builder.NS / 'function/observe'
         observation.mkdir()
-        (observation / 'first.mcfunction').write_text('yukkuri scenario geometry record\n', encoding='utf-8')
-        (observation / 'loop.mcfunction').write_text(
-            'yukkuri scenario geometry record\nschedule function mcylab:observe/loop 20t replace\n', encoding='utf-8')
+        dims = sorted({builder.BY_ID[s.field].dimension for s in builder.museum_scenarios.S})
+        for dim in dims:
+            suffix = '' if dim == 'minecraft:overworld' else '_' + dim.replace(':', '_')
+            prefix = '' if dim == 'minecraft:overworld' else f'execute in {dim} run '
+            (observation / f'first{suffix}.mcfunction').write_text(f'{prefix}yukkuri scenario geometry record\n', encoding='utf-8')
+            (observation / f'loop{suffix}.mcfunction').write_text(
+                f'{prefix}yukkuri scenario geometry record\nschedule function mcylab:observe/loop{suffix} 20t replace\n', encoding='utf-8')
+        by_id = {s.id: s for s in builder.museum_scenarios.S}
         for path in (pack / 'data' / builder.NS / 'function/scn').glob('*.mcfunction'):
-            if path.stem not in {s.id for s in builder.museum_scenarios.S}:
+            if path.stem not in by_id:
                 continue
+            dim = builder.BY_ID[by_id[path.stem].field].dimension
+            suffix = '' if dim == 'minecraft:overworld' else '_' + dim.replace(':', '_')
             with path.open('a', encoding='utf-8') as output:
-                output.write('\nschedule function mcylab:observe/first 1t replace\n'
-                             'schedule function mcylab:observe/loop 20t replace\n')
+                output.write(f'\nschedule function mcylab:observe/first{suffix} 1t replace\n'
+                             f'schedule function mcylab:observe/loop{suffix} 20t replace\n')
     if layout:
         (pack / 'data' / builder.NS / 'function/layout_ready.mcfunction').write_text('say MCYLAYOUT_READY\n', encoding='utf-8')
         # Observe creation results at the point they occur, before death/consumption can remove an actor.
@@ -268,8 +275,9 @@ def build_pack(builder, pack_root, layout=False):
         directory.mkdir(parents=True)
         x, z = scene.anchor
         for i, (tick, command) in enumerate(commands):
+            field = builder.BY_ID[scene.field]
             (directory / f'{i}.mcfunction').write_text(
-                f'execute positioned {x}.0 {builder.FEET} {z}.0 run {command}\n', encoding='utf-8')
+                f'execute in {field.dimension} positioned {x}.0 {field.base_y} {z}.0 run {command}\n', encoding='utf-8')
         (directory / 'start.mcfunction').write_text(''.join(
             f'schedule function {builder.NS}:smoke/{scene.id}/{i} {tick + hold_ticks(builder)}t\n'
             for i, (tick, _) in enumerate(commands)), encoding='utf-8')
@@ -308,10 +316,12 @@ def clear_all(st, fields):
     server.sprint(st, 60)  # the reset runs 3 s (60 ticks) after it loads the fields; later retries are 20 ticks each
     # The generated reset removes every field's forced chunks only after all field clears return.
     # Its tellraw @a completion is invisible without players; observe the last removal instead.
-    x, z = sorted(fields[-1].chunks())[-1]
-    deadline = time.monotonic() + 120
+    last_field = fields[-1]
+    x, z = sorted(last_field.source_chunks() if last_field.source_dimension else last_field.chunks())[-1]
+    dim = last_field.source_dimension or last_field.dimension
+    deadline = time.monotonic() + 180
     while time.monotonic() < deadline:
-        server.run_cmd(st, f'execute store success score #smoke_reset museum run forceload query {x} {z}')
+        server.run_cmd(st, f'execute in {dim} store success score #smoke_reset museum run forceload query {x} {z}')
         server.run_cmd(st, 'execute if score #smoke_reset museum matches 0 run say MCYSMOKE_RESET_COMPLETE')
         if 'MCYSMOKE_RESET_COMPLETE' in server.log_text(st, offset):
             return
@@ -319,18 +329,24 @@ def clear_all(st, fields):
     raise TimeoutError('Museum clear_all did not finish; see ' + st['rundir'] + '/logs/latest.log')
 
 
-def load_field(st, field, feet, fast=False):
-    chunks = sorted(field.chunks())
-    for x, z in chunks:
-        server.run_cmd(st, f'forceload add {x} {z}')
+def load_field(st, field, feet=None, fast=False):
+    y = field.base_y if feet is None else feet
+    pairs = [(field.dimension, sorted(field.chunks()))]
+    if field.source_dimension:
+        pairs.append((field.source_dimension, sorted(field.source_chunks())))
+    for dim, chunks in pairs:
+        for x, z in chunks:
+            server.run_cmd(st, f'execute in {dim} run forceload add {x} {z}')
     # Vanilla RCON reads at most 1460 bytes per packet and drops the connection on a longer command,
     # so the readiness questions go out in bounded batches, one marker each.
     batch = 40
-    for start in range(0, len(chunks), batch):
-        group = chunks[start:start + batch]
-        marker = f'MCYSMOKE_FIELD_READY_{start // batch}'
-        loaded = ' '.join(f'if loaded {x} {feet} {z}' for x, z in group)
-        wait_command(st, f'execute {loaded} run say {marker}', marker, fast=fast)
+    for dim, chunks in pairs:
+        tag = dim.replace(':', '_')
+        for start in range(0, len(chunks), batch):
+            group = chunks[start:start + batch]
+            marker = f'MCYSMOKE_FIELD_READY_{tag}_{start // batch}'
+            loaded = ' '.join(f'if loaded {x} {y} {z}' for x, z in group)
+            wait_command(st, f'execute in {dim} {loaded} run say {marker}', marker, fast=fast)
 
 
 def failure(smoke, window, trace=(), readout=''):
@@ -437,10 +453,13 @@ def beats(smoke, window, released, view):
 def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=False, script=False):
     """Run one scene on the server and return a future of its result: the checks of the finished window read only the copied
     log, so they run on ``pool`` (one worker, so output stays in scene order) while the next scene's setup uses the server."""
-    server.run_cmd(st, 'schedule clear mcylab:observe/loop')
-    server.run_cmd(st, 'schedule clear mcylab:observe/first')
+    for dim in {builder.BY_ID[s.field].dimension for s in builder.museum_scenarios.S}:
+        suffix = '' if dim == 'minecraft:overworld' else '_' + dim.replace(':', '_')
+        server.run_cmd(st, f'schedule clear mcylab:observe/loop{suffix}')
+        server.run_cmd(st, f'schedule clear mcylab:observe/first{suffix}')
     clear_all(st, builder.FIELDS)
-    load_field(st, builder.BY_ID[scene.field], builder.FEET, fast=True)
+    field = builder.BY_ID[scene.field]
+    load_field(st, field, field.base_y, fast=True)
     server.run_cmd(st, 'yukkuri status trace dense')
     server.run_cmd(st, 'kill @e[tag=mcyv]')
     server.run_cmd(st, 'summon minecraft:marker 0 100 0 {Tags:["mcyv"]}')
@@ -465,15 +484,15 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
         elapsed, selector = scene.smoke['reload']
         elapsed += hold_ticks(builder)  # smoke times count from the scene start, which holds its mobs first
         server.sprint(st, elapsed)
-        command = f'execute positioned {x}.0 {builder.FEET} {z}.0 run data get entity {selector}'
+        command = f'execute in {field.dimension} positioned {x}.0 {field.base_y} {z}.0 run data get entity {selector}'
         paths = scene.smoke.get('reload_paths', ('Riders', 'Passengers[0].UUID', 'Passengers[1].UUID'))
         before = [server.run_cmd(st, f'{command} {path}') for path in paths]
         server.run_cmd(st, 'save-all flush')
-        for cx, cz in sorted(builder.BY_ID[scene.field].chunks()):
-            server.run_cmd(st, f'forceload remove {cx} {cz}')
+        for cx, cz in sorted(field.chunks()):
+            server.run_cmd(st, f'execute in {field.dimension} run forceload remove {cx} {cz}')
         server.sprint(st, 400)
         unloaded = 'No entity was found' in server.run_cmd(st, f'{command} UUID')
-        load_field(st, builder.BY_ID[scene.field], builder.FEET)
+        load_field(st, field, field.base_y)
         server.sprint(st, 1)
         after = [server.run_cmd(st, f'{command} {path}') for path in paths]
         normalize = lambda rows: re.sub(r'Yaw: [-+.\deE]+f', 'Yaw: observed', '\n'.join(rows))
@@ -495,7 +514,7 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
         if 'readout_at' in scene.smoke:
             tick = re.search(r'\d+', server.run_cmd(st, 'time query gametime'))[0]
             readings.append(f'MCYSMOKE_READOUT {stop} {tick}')
-        readings.extend(server.run_cmd(st, f'execute positioned {x}.0 {builder.FEET} {z}.0 run {command}')
+        readings.extend(server.run_cmd(st, f'execute in {field.dimension} positioned {x}.0 {field.base_y} {z}.0 run {command}')
                         for command in scene.smoke.get('readout', ()))
     readout = '\n'.join(readings)
     (Path(st['rundir']).parent / f'{scene.id}-{run_index}.readout.txt').write_text(readout, encoding='utf-8')
@@ -593,12 +612,12 @@ def geometry_rows(reply):
     return [json.loads(row) for row in re.findall(r'MCYGEOMETRY (\{[^\n]*?\})(?=MCY|\r?\n|$)', reply)]
 
 
-def geometry(st):
-    reply = server.run_cmd(st, 'yukkuri scenario geometry')
+def geometry(st, dimension='minecraft:overworld', require_player=True):
+    reply = server.run_cmd(st, f'execute in {dimension} run yukkuri scenario geometry')
     if 'MCYGEOMETRY_END' not in reply:
         raise RuntimeError('Incomplete geometry response: ' + reply)
     rows = geometry_rows(reply)
-    if sum(row['player'] for row in rows) != 1:
+    if require_player and sum(row['player'] for row in rows) != 1:
         raise RuntimeError('Missing player geometry: ' + reply)
     return rows
 
@@ -610,8 +629,8 @@ def check_layout(st, builder, scene):
     rect = scene.plot
     server.run_cmd(st, 'tick freeze')
     offset = server.log_offset(st)
-    server.run_cmd(st, 'summon minecraft:marker 0 100 0 {Tags:["mcyv"]}')
-    existing = {row['uuid'] for row in geometry(st)}
+    server.run_cmd(st, 'execute in minecraft:overworld run summon minecraft:marker 0 100 0 {Tags:["mcyv"]}')
+    existing = {row['uuid'] for row in geometry(st, field.dimension, require_player=False)}
     server.run_cmd(st, f'function {builder.NS}:start/{scene.id}', timeout=180)
     server.run_cmd(st, f'execute as @e[tag=mcyv,limit=1] run function {builder.NS}:view/{scene.id}')
     snapshots = []
@@ -632,7 +651,7 @@ def check_layout(st, builder, scene):
         # Creation records run synchronously before the actor's first physics tick (including delayed flying predators).
         created = [row for row in geometry_rows(server.log_text(st, geometry_offset)) if not row['player']]
         geometry_offset = server.log_offset(st)
-        rows = [row for row in created + geometry(st) if row['player'] or row['uuid'] not in existing
+        rows = [row for row in created + geometry(st, field.dimension) if row['player'] or row['uuid'] not in existing
                 or (field.x1 <= row['box'][0] <= field.x2 and field.z1 <= row['box'][2] <= field.z2)]
         snapshots.append(dict(tick=tick, entities=rows))
         for row in rows:
@@ -654,7 +673,7 @@ def check_layout(st, builder, scene):
         for row in rows:
             b = row['box']
             for other in builder.FIELDS:
-                if other.id != scene.field and b[0] < other.x2 + 1 and b[3] > other.x1 and b[2] < other.z2 + 1 and b[5] > other.z1:
+                if other.id != scene.field and other.dimension == field.dimension and b[0] < other.x2 + 1 and b[3] > other.x1 and b[2] < other.z2 + 1 and b[5] > other.z1:
                     problems.append(f't={tick} {row["uuid"]} overlaps field {other.id}')
     problems += unsupported.values()
     for setup in scene.late:
@@ -909,7 +928,7 @@ def session(source, compile_tree, builder, scenes, args, label, stop=None, rerun
                 raise RuntimeError('Generated functions failed to load; see ' + st['rundir'] + '/logs/latest.log')
             if args.layout:
                 for field in {builder.BY_ID[scene.field] for scene in scenes}:
-                    load_field(st, field, builder.FEET)
+                    load_field(st, field, field.base_y)
                 return [check_layout(st, builder, scene) for scene in scenes]
             with ThreadPoolExecutor(max_workers=1) as pool:
                 results = run_scenes(scenes, args.seed, rerun, stop,
