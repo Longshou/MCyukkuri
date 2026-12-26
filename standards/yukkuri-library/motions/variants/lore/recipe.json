@@ -7459,25 +7459,16 @@
       "rub_keys": [[1.6, 0], [2.4, 1], [3.4, -0.85], [4.3, 0.7], [5.1, -0.1], [5.7, -0.1], [6.3, -0.6], [7.0, 0.25], [7.6, 0]],
       "breaths": [[4.9, 5.9]],
       "curl_keys": [[0, "rest"], [0.1, "rest"], [1.6, "back", 0.2], [7.5, "back"], [8.8, "rest", -0.2]],
-      "curl_limb": {"poses": {"back": {"curl": [0, 3, 8, 13, 18, 22, 24], "front": [-85, -85, -85, -85, -85, -85, -85]}}},
+      "curl_limb": {"aside": "back", "poses": {"back": {"curl": [40, 70, 75, 65, 50, 35, 25], "front": [-75, -75, -75, -75, -75, -75, -75]}, "out": {"curl": [3, 8, 14, 20, 25, 28, 30], "front": [-5, -5, -5, -5, -5, -5, -5]}}},
       "faces": [
         [0, 1.6, "open_smile"],
         [1.6, 6.9, "closed_smile"],
         [6.9, 9.0, "satisfied"]
       ],
       "variants": {
-        "marisa": {
-          "match": ["marisa", "marisa_face", "marisa_sparse", "marisa_kotatsu"],
-          "hat_tip": {"hinge": 0.6, "slide": 0.35, "keys": [[0, 0], [1.4, 15], [7.75, 15], [9.0, 0]]}
-        },
         "patchouli": {
           "match": ["patchouli"],
-          "curl_keys": [[0, "rest"], [0.05, "rest"], [0.8, "out"], [1.7, "back", 0.2], [7.45, "back"], [8.2, "out"], [8.95, "rest"]],
-          "curl_limb": {"poses": {"out": {"curl": [3, 8, 14, 20, 25, 28, 30], "front": [-5, -5, -5, -5, -5, -5, -5]}, "back": {"curl": [3, 14, 32, 52, 64, 70, 70], "front": [-72, -72, -72, -72, -72, -72, -72]}}}
-        },
-        "house_marisa": {
-          "match": ["house_marisa"],
-          "curl_limb": {"poses": {"back": {"curl": [0, 3, 8, 13, 18, 22, 24], "front": [-60, -60, -60, -60, -60, -60, -60]}}}
+          "curl_keys": [[0, "rest"], [0.05, "rest"], [0.8, "out"], [1.7, "back", 0.2], [7.45, "back"], [8.2, "out"], [8.95, "rest"]]
         }
       },
       "lore": "Project design (user 2026-12-24: the nuzzle done the clever way, no model squeezed by its partner; wiki rub_nuzzle F14, L36, N2): two standing side by side turn to each other until the front corners of their cheeks, bare skin between fringe and side lock, meet straight between their feet. That point is the pivot: each strokes up while the other goes down, the body swinging and stretching a little behind the cheek, no two strokes alike, then a still moment with closed eyes, two small strokes, a last rest and a soft parting. The skin never passes the point, so the partner is met and not entered whatever its kind and size.",
@@ -7495,7 +7486,7 @@
       "triggers": ["a bonded pair's nuzzle (DailyLife.peerContact), partner on its left"]
     },
     "snuggle_right_still": {"still": null, "lively": null, "base": "snuggle_right", "label": "贴脸蹭（同伴在右，小得多）", "pitch": -7, "rub_keys": [[1.6, 0], [7.6, 0]], "lore": "snuggle_right of one with a tiny partner: she looks down to it, holds still and only breathes against it; the game mixes it in by the two sizes (pose/SkinGap.part, user 2026-12-26: of a big and a small one the small one does the moving).", "triggers": ["snuggle_right, mixed in by the sizes"]},
-    "snuggle_right_lively": {"still": null, "lively": null, "base": "snuggle_right", "label": "贴脸蹭（同伴在右，大得多）", "pitch": 6, "stretch": 0.18, "rub_keys": [[1.5, 0], [1.95, 1], [2.5, -1], [3.05, 1], [3.6, -1], [4.15, 1], [4.7, 0], [5.6, 0], [6.05, 1], [6.6, -1], [7.1, 0.8], [7.6, 0]], "swing_roll": 7, "swing_yaw": 14, "hat_gain": 1.25, "approach_keys": {"near": [[1.4, 0], [2.0, 1], [7.3, 1], [7.9, 0]], "press": [[0, 0.05]]}, "lore": "snuggle_right of one with a huge partner: it looks up to it and does the rubbing, stretching along the big cheek; the game mixes it in by the two sizes.", "triggers": ["snuggle_right, mixed in by the sizes"]},
+    "snuggle_right_lively": {"still": null, "lively": null, "base": "snuggle_right", "label": "贴脸蹭（同伴在右，大得多）", "pitch": 6, "stretch": 0.18, "rub_keys": [[1.5, 0], [1.95, 1], [2.5, -1], [3.05, 1], [3.6, -1], [4.15, 1], [4.7, 0], [5.6, 0], [6.05, 1], [6.6, -1], [7.1, 0.8], [7.6, 0]], "swing_roll": 7, "swing_yaw": 14, "approach_keys": {"near": [[1.4, 0], [2.0, 1], [7.3, 1], [7.9, 0]], "press": [[0, 0.05]]}, "lore": "snuggle_right of one with a huge partner: it looks up to it and does the rubbing, stretching along the big cheek; the game mixes it in by the two sizes.", "triggers": ["snuggle_right, mixed in by the sizes"]},
     "snuggle_left_still": {"still": null, "lively": null, "base": "snuggle_right_still", "label": "贴脸蹭（同伴在左，小得多）", "side": -1, "lore": "Mirror of snuggle_right_still.", "triggers": ["snuggle_left, mixed in by the sizes"]},
     "snuggle_left_lively": {"still": null, "lively": null, "base": "snuggle_right_lively", "label": "贴脸蹭（同伴在左，大得多）", "side": -1, "lore": "Mirror of snuggle_right_lively.", "triggers": ["snuggle_left, mixed in by the sizes"]},
     "lunge_ram": {

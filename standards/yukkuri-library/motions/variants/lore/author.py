@@ -2377,22 +2377,28 @@ def hair_chain_tracks(model, samples, c, cfg):
 def curl_limbs(model, c):
     """The hair strands a `curl_limb` clip moves from the tip, as (root bone, group, keys, side): the one on the partner's side by
     the clip's `curl_keys`, the other by its `curl_keys_far`. A body without such a strand on a side, or with one that has no
-    links, has none there (Marisa's only braid is on her right)."""
+    links, has none there (Marisa's only braid is on her right); but whatever hangs between two cheek to cheek is moved `aside`."""
     out = []
     for keys, side in (('curl_keys', c['side']), ('curl_keys_far', -c['side'])) if 'curl_limb' in c else ():
-        bone = 'hand_right' if side > 0 else 'hand_left'; group = appendage_group(model, bone)[1]
-        if c.get(keys) and group in (*FRONT_LOCK_GROUPS, 'braid_chain') and hair_chain_bones(model, bone): out.append((bone, group, c[keys], side))
+        for bone in (f'{kind}_{"right" if side > 0 else "left"}' for kind in ('hand', 'sideburn')) if c.get(keys) else ():
+            group = appendage_group(model, bone)[1]
+            if group and 'aside' in c['curl_limb'] or group in (*FRONT_LOCK_GROUPS, 'braid_chain') and hair_chain_bones(model, bone):
+                out.append((bone, group, c[keys], side))
     return out
 
 
-def curl_limb_tracks(model, samples, tracks, c):
+def curl_limb_tracks(model, samples, tracks, c, height):
     """The strands of a `curl_limb` clip moved from their tips (braid_keys.curl_tracks). How far the partner is follows from its
     size (the clip's `partner`). What a body forces is a number of its own: `partner_farther` where its hat keeps the partner off,
-    `curl_inward` where its strand is longer than the way round."""
+    `curl_inward` where its strand is longer than the way round. Two cheek to cheek meet beside the feet, where `clip_snuggle` brings the cheek."""
     head = lambda bone: lambda t: TOOLS['palette'](model, tracks, t)[model['bones'][carried(model, bone)[0]]['parent']]
-    limb = c.get('curl_limb', {}); far = limb.get('partner_at', {}).get(c.get('partner'), 0.)+c.get('partner_farther', 0.)
+    limb = c.get('curl_limb', {}); cheek = None
+    if 'aside' in limb:
+        x, _, z = c['cheek']; angle = math.radians(c['turn'])
+        cheek = [t for t in samples[::4] if keyed(t, c['near_keys']) == 1], x*math.cos(angle)-z*math.sin(angle)+c['slide']*height
+    far = limb.get('partner_at', {}).get(c.get('partner'), 0.)+c.get('partner_farther', 0.)
     return [track for bone, group, keys, side in curl_limbs(model, c)
-            for track in BRAID_KEYS['curl_tracks'](model, samples, limb, keys, side, head(bone), far, c.get('curl_inward', 0.), None if group == 'braid_chain' else bone)]
+            for track in BRAID_KEYS['curl_tracks'](model, samples, limb, keys, side, head(bone), far, c.get('curl_inward', 0.), None if group == 'braid_chain' else bone, cheek)]
 
 
 def appendage_tracks(model, samples, c):
@@ -2849,19 +2855,15 @@ def headwear_press_tracks(model, samples, c):
 
 def hat_tip_tracks(model, samples, c, height):
     """`hat_tip`: the worn hat tipped up on the side of the partner. `keys` are degrees (times a form's own `gain`, for a lower hanging
-    hat, and the clip's `hat_gain`), `hinge` the half width of the crown it sits on (share of the body height): it tips over the far
-    edge of the crown, which keeps the far brim off her hair and face, and slides out over that edge by up to `slide` (share of the
-    height). The partner is straight beside her, or as far in front as the clip's `turn` turns her to it."""
+    hat), `hinge` the half width of the crown it sits on (share of the body height): it tips over the far
+    edge of the crown, which keeps the far brim off her hair and face. The partner is straight beside her."""
     if 'hat_tip' not in c: return []
     tip = c['hat_tip']; bone = next(i for i, b in enumerate(model['bones']) if b['name'] == tip.get('bone', 'hat_follow'))
-    gain = tip.get('gain', {}).get(model['id'], 1.)*c.get('hat_gain', 1.); hinge, slide = tip['hinge']*height, gain*tip.get('slide', 0.)*height
-    angle = math.radians(c.get('turn', 0.)); x, z = c['side']*math.cos(angle), -math.sin(angle); top = max(a for _, a in tip['keys'])
-    turn, move = [], []
+    gain = tip.get('gain', {}).get(model['id'], 1.); hinge = tip['hinge']*height; turn, move = [], []
     for t in samples:
-        a = keyed(t, tip['keys']); q = math.radians(gain*a); n, m, k = -z*math.sin(q), x*math.sin(q), 1-math.cos(q); out = slide*a/top
-        R = np.array([[1-k*x*x, -m, -k*x*z], [m, 1-k, -n], [-k*x*z, n, 1-k*z*z]]); back = hinge*k+out
-        turn.append([round(t, 8), *[round(v, 5)+0. for v in TOOLS['to_euler'](R)]])
-        move.append([round(t, 8), round(-x*back, 5)+0., round(hinge*math.sin(q)-out*math.tan(q), 5), round(-z*back, 5)+0.])
+        q = math.radians(gain*keyed(t, tip['keys']))
+        turn.append([round(t, 8), 0., 0., round(math.degrees(c['side']*q), 5)+0.])
+        move.append([round(t, 8), round(-c['side']*hinge*(1-math.cos(q)), 5)+0., round(hinge*math.sin(q), 5), 0.])
     return [{'bone': bone, 'channel': 'rotation', 'keys': turn}, {'bone': bone, 'channel': 'position', 'keys': move}]
 
 
@@ -3217,7 +3219,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
         tracks += push_tracks(model, c, height)
         tracks += appendage_tracks(model, samples, c)
         tracks += hair_chain_tracks(model, samples, c, cfg)
-        tracks += curl_limb_tracks(model, samples, tracks, c)
+        tracks += curl_limb_tracks(model, samples, tracks, c, height)
         apply_rump_braid_follow(model, samples, tracks, c, height)
         curled = curl_limbs(model, c)
         if not curled: lock_arc_gate(model, name, samples, tracks, c)  # a lock laid round a partner rests on it, it does not hang
