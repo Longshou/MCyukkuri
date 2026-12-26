@@ -374,7 +374,7 @@ final class Migration {
             if (last != null && now - last < OMEN_REPEAT) continue;
             group.sighted.put(visitor.getUUID(), now);
             omen((ServerLevel) caller.level(), group, visitor.blockPosition());
-            caller.mind().felt(EmotionEvent.FRIGHTENED); Performances.play(caller, "fear.omen", Facts.of("afraid"));
+            caller.mind().felt(EmotionEvent.FRIGHTENED); Performances.play(caller, "fear.omen", Facts.of("red_eye_omen"));
             return;
         }
     }

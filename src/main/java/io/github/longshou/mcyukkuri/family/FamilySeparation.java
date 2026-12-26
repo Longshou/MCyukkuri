@@ -345,7 +345,7 @@ final class FamilySeparation {
                 if (o.level().getEntity(id) instanceof YukkuriEntity child && child.isAlive())
                     Bonds.sever(o.level(), e.getUUID(), e, child, "search_abandoned");
                 else FamilyData.get(o.level()).dismissChild(e, id, "search_abandoned");
-                Performances.play(e, "sad.search_abandoned", Facts.of(""));
+                Performances.play(e, "sad.search_abandoned", Facts.of("give_up_search"));
                 BirthStaging.caption(e,"搜寻太久，母油放弃寻找；断亲是双方的，孩子也不再认母油");
                 if (o.searchingFor(id)) o.stop();
             }

@@ -777,7 +777,7 @@ public final class MindLife {
         put("lonely", rate);
         if (!lonely) {
             lonely = true;
-            Performances.play(entity, "fear.lost_parent", Facts.of(entity.family().disowned() ? "afraid" : pick("lost_parent", "afraid")));
+            Performances.play(entity, "fear.lost_parent", Facts.of(entity.family().disowned() ? "disowned_alone" : pick("lost_parent", "disowned_alone")));
             GameplayLog.limited(entity, "mind", "lonely", 24000, "alone {} ticks, lonely +{}/min (unease {})",
                     aloneTicks, Math.round(rate * 10) / 10f, Math.round(unease));
         }

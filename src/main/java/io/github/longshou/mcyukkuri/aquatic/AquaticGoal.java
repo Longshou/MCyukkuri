@@ -835,7 +835,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         var threat = body.status().reactions().threat().evidence();
         var live = threat == null ? null : threat.live();
         if (live != null) body.status().reactions().threat().cryForHelp(live);
-        Performances.play(body, "fear.cower", live == null ? Facts.of("afraid") : Facts.of("afraid").to(live));
+        Performances.play(body, "fear.cower", live == null ? Facts.of("predator_cornered") : Facts.of("predator_cornered").to(live));
     }
 
     /** On the water: in it, or aboard (or carried by one aboard) a hull on the water. */

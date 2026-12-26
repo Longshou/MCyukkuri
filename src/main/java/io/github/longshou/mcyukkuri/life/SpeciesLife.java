@@ -271,7 +271,7 @@ public final class SpeciesLife {
         String eventId = "vomit:" + now;
         if (slavePressure) entity.mind().feltSlavePressure(EmotionEvent.BITTER_TASTE, 3, eventId);
         else entity.mind().felt(EmotionEvent.BITTER_TASTE, 3, eventId);
-        Performances.play(entity, "sad.gulp_sick", Facts.of("")); // gulping hungry made it sick, not a bitter taste
+        Performances.play(entity, "sad.gulp_sick", Facts.of("gulp_sick")); // gulping hungry made it sick, not a bitter taste
         return true;
     }
 

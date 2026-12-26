@@ -44,7 +44,7 @@ class ThunderFearTest {
         assertTrue(ThunderFear.ashoreNeed(60, 80) < 30.0);
 
         assertEquals("horrified", ThunderFear.hideFace(20));
-        assertEquals("afraid", ThunderFear.hideLine(20));
+        assertEquals("thunder", ThunderFear.hideLine(20));
         assertEquals("teary", ThunderFear.hideFace(50));
         assertEquals("thunder", ThunderFear.hideLine(50));
         assertEquals("surprise", ThunderFear.hideFace(75));
