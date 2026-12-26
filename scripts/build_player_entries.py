@@ -137,10 +137,10 @@ def staged_performances(models):
 # EmotionWalkthroughTest.theShowcaseQuotesTheseTrajectories (not hand-picked): (title, bold phases, timid phases), each phase a face and
 # its ticks. The last phase of a story is where the face stays; it is shown for LAST_HOLD seconds.
 WALKTHROUGHS = (
-    ('笑着看孩子受伤', [('happy', 20), ('surprise', 100), ('afraid', 138), ('confused_small', 362)],
+    ('笑着看孩子受伤', [('happy', 20), ('surprise', 100), ('afraid', 138), ('wary_turned', 220), ('confused_small', 142)],
      [('happy', 20), ('surprise', 16), ('horrified', 357), ('teary', 227)]),
-    ('平静时一声雷', [('neutral', 20), ('surprise', 100), ('afraid', 84), ('confused_small', 249), ('neutral', 167)],
-     [('neutral', 20), ('surprise', 16), ('horrified', 84), ('afraid', 174), ('confused_small', 326)]),
+    ('平静时一声雷', [('neutral', 20), ('surprise', 100), ('afraid', 84), ('wary_turned', 133), ('confused_small', 116), ('neutral', 167)],
+     [('neutral', 20), ('surprise', 16), ('horrified', 84), ('afraid', 174), ('wary_turned', 277), ('confused_small', 49)]),
     ('哭着被亲油安慰', [('teary', 20), ('neutral', 10), ('teary_smile', 20), ('closed_smile', 47), ('neutral', 12), ('satisfied', 10),
                      ('closed_smile', 511)],
      [('teary', 20), ('neutral', 10), ('teary_smile', 20), ('closed_smile', 47), ('neutral', 53), ('satisfied', 10), ('closed_smile', 470)]),
