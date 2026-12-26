@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 142,
+  "count": 151,
   "entries": [
     {
       "id": "neutral",
@@ -896,6 +896,69 @@
       "label": "无话可说",
       "preset": "expressions/presets/speechless.json",
       "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "wary_squint",
+      "code": "F53",
+      "label": "眯眼提防",
+      "preset": "expressions/presets/wary_squint.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "wary_turned",
+      "code": "F54",
+      "label": "斜眼提防",
+      "preset": "expressions/presets/wary_turned.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "fawn_stiff",
+      "code": "F55",
+      "label": "眯眼干笑",
+      "preset": "expressions/presets/fawn_stiff.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "fawn_aside",
+      "code": "F56",
+      "label": "嘴笑眼躲",
+      "preset": "expressions/presets/fawn_aside.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "drawn_recoil",
+      "code": "F57",
+      "label": "恶心闭眼",
+      "preset": "expressions/presets/drawn_recoil.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "drawn_peek",
+      "code": "F58",
+      "label": "恶心又偷看",
+      "preset": "expressions/presets/drawn_peek.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "drawn_frown",
+      "code": "F59",
+      "label": "皱眉犯馋",
+      "preset": "expressions/presets/drawn_frown.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "starved_white",
+      "code": "F60",
+      "label": "饿翻白眼",
+      "preset": "expressions/presets/starved_white.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "feigned_innocence",
+      "code": "F61",
+      "label": "装没事",
+      "preset": "expressions/presets/feigned_innocence.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
     }
   ],
   "deferred_ids": [],
@@ -938,7 +1001,6 @@
     "expressions/parts/3b9c6d89915676f44eaa.png": "b1cdf7a3198de094dbf800158d5ff4337416c0e2cddca8bde844f24e2507468c",
     "expressions/parts/3ebf6c7bfe6b460cd049.png": "4e668473aea4f204596a09b1b5e95a911fdcfacc8b088afd267e6015a987c898",
     "expressions/parts/485d013f2c55cd7c245a.png": "e7a4d994befa4563ffb186c86ee54266f050cfb61eb7d6b8157c189cd6584b11",
-    "expressions/parts/48de96a6e005fcba17dd.png": "2aa34c2c4a90cefca89e2a8676368196aa06a3e70c5692acadf9436df91211b7",
     "expressions/parts/49f8cbd04c7b4262afc2.png": "a3c3b4351cda1dc7014b55b62275ed986727de228bdc144e7b535a024cc9871f",
     "expressions/parts/4a98859cf98b258429a1.png": "d8a8ca30da49173da33ed60a368515c573e9538cdc49847cd90110b37b4252b6",
     "expressions/parts/4f872d58d23bdb669e29.png": "3eaff351e1c8cce64ebc8d05640c19f2c4d9d9d052a90492517614130ffa9db8",
@@ -1042,8 +1104,8 @@
     "expressions/presets/cry_b.json": "dfea0507f6269e93c4880e9b8b4533027d2ceebf5c315d52e5e511eb4b5859cc",
     "expressions/presets/dead_tongue.json": "0bc7f19b72dc074fc72ccbc47dd3de64e125b4f926cd2e02beb6b51da567953f",
     "expressions/presets/down_angry.json": "e4976ac8592b9ae85e9b656854b8a18834b6aadce3e6c857d456939535d68591",
-    "expressions/presets/drool.json": "d2be600bc894e04cfa7f38c09852355cd04adb57743dadea75278096f135159a",
-    "expressions/presets/drool_b.json": "851e143841e012c01d775244a64086522c639db598452038cd1a8c84ffcb4dff",
+    "expressions/presets/drool.json": "bcf289b049efdf6bcf8e1e88d753cd7bb8fb263440f4328c5fce77771eb9ecc2",
+    "expressions/presets/drool_b.json": "fc9c8fb3ceedd3518d48ec3bb32b6e8d6e09d1ee69e428387267e495e23c9922",
     "expressions/presets/dry_dead.json": "bdb8e7fc7a952031c7c3d18baf32aaadd412daa662852ef74af48f4d5885dbff",
     "expressions/presets/dull.json": "3a6ac1f1e9115396ff4c9c94b99ff2ad870acf804b6003e9cdddf0d15a7a5e45",
     "expressions/presets/dying.json": "081a5c11c40c1ac56756a67c597894751f9b9a0529391c23016fae0486584672",
@@ -1067,8 +1129,8 @@
     "expressions/presets/old_dead.json": "7923307765059947840679b51427fe09b76f4dbcfdd1a4d8d930f9fdc9052d9f",
     "expressions/presets/open_cry.json": "7c464e104eba601ea08a0b32bab1b42cbcf56226a340707c8502c43594fad46e",
     "expressions/presets/open_cry_b.json": "1cfc873f27abb1b593ef5432fc86bd3b9f8f2473e44b92dc5f7f3865c92ff80a",
-    "expressions/presets/open_drool.json": "6da8e1728324bf44521bacf1f64c90bdce132d9f07d5525244b6a21217a3888d",
-    "expressions/presets/open_drool_b.json": "a5638f569ae8e6cbcc63ebed19700cb5f1291f2945fab907ed9620845f0edb30",
+    "expressions/presets/open_drool.json": "1a41b9d510eeed35f0e7ba3d852ab9434db0763e2199beb01bb7ac5f64accf7e",
+    "expressions/presets/open_drool_b.json": "4c96a293365e26ae50788f543687b091197609ea0d7cfabc25d7225907a54180",
     "expressions/presets/open_smile.json": "f0e32ebeb795c45aa8bb2f8a5f3c1f49e7167bc26045359f00d8bbcb30754c7f",
     "expressions/presets/pin_cry.json": "36f9398a4aef978e4f342a07f191b5d0f37519bc1fb425098cc0c880a9a55680",
     "expressions/presets/pin_cry_b.json": "5b17cbd01c31027e6c8bc290b1976b0e27e325252d390c3e612aad76fe4466e9",
@@ -1081,9 +1143,9 @@
     "expressions/presets/satisfied.json": "fcb716ecf4c70cbbbbbc298261b1f2d3d20bd9aa6578d38af56620c2656faac9",
     "expressions/presets/side_teary.json": "55d34686d9e425eb4b8d7544e32a29189660bca16245fe950fb5230692765af3",
     "expressions/presets/side_teary_b.json": "0d51f21f4ed3a577c190ea04d6a4934c41f8edcc0d27dde4e6ed5c855db33920",
-    "expressions/presets/sleep.json": "b01b3f7c6512ea1007bb951c106e66a9b21954d148a9c2ac09485fcbb009059b",
-    "expressions/presets/sleep_b.json": "b15d11c595335a7a50bfe7d9dc37ce4e9009d8bd68966a63c49f0497fc35c58b",
-    "expressions/presets/sleepy.json": "8f81959cc509f6756969aed0b2e8a165098bfdbfa6b5162082a8874634297388",
+    "expressions/presets/sleep.json": "747263f37e20d2d7d254e555bbd5979b284e87ebeedc9e694d567705372ce60f",
+    "expressions/presets/sleep_b.json": "74323620c74d3ae0e913b6b6c0817244d7cd371e186b4db37680f5d8adc2bda6",
+    "expressions/presets/sleepy.json": "664e1b32081dbee5e5f7c711674d42b1d568eb0cf89df4d76f181ca22d09e2dc",
     "expressions/presets/smug.json": "c1ae5fde05e4b9b3edf1371a3c39f83a932f29615c1eb226eb1d4f9e3ab8191a",
     "expressions/presets/squashed.json": "a0f81896873362c30e37ea39e40520cfd72f4fc332aa289bfab7ab314c5cad5a",
     "expressions/presets/squeezed_cry_tears.json": "0238a6dab31433d2aed4df9f6f75f6f98a7a6b3ab5334b0561794feefc579738",
@@ -1104,7 +1166,7 @@
     "expressions/presets/teary_tongue_b.json": "a245d79d119a5afff6cbf40f80b06994ada8da11566c7094cd2258ab8f6dfae8",
     "expressions/presets/tongue_cry.json": "9ff689283c84d690b3b2ebdce584d4e4be222c9ae36c1c0b0bfbd00415f6138e",
     "expressions/presets/tongue_cry_b.json": "656ab3576fe49502099d3cf0005ee5f4d8b4f5793803d5c23d3c2e5224e846f9",
-    "expressions/presets/waking.json": "0cf4a512e87f8fa99559c3fb3c5ec650f9d91dc402239859eaf8e3e044e2b270",
+    "expressions/presets/waking.json": "c09168e36c2a584354aac4badfaaa97a8af769dc3f78e34bb7593ca2f441ff63",
     "expressions/presets/yawn.json": "2da7307e55b7a2207ff240c3dc6f432a1b33a4c30cd0ca8bc2c602add95033f1",
     "expressions/presets/yawn_b.json": "be3d1106cb52d23e35e2d238d179c3115e027f1d3f8b0d2003994501ab3203a7",
     "expressions/variants/dull/a.json": "f4cbb2488bb0091e8690eb6bbfd13259323d88e163dfc5a171175f59c7d3c1da",
@@ -1257,7 +1319,25 @@
     "expressions/presets/one_eye_peek.json": "b0dacd9939277fdba16eeec46b53d37e55ce9333d68a2f417f9dd681f99cddf7",
     "expressions/thumbnails/one_eye_peek.png": "ee36778a8f7031bd70bedcd537e9eba15b681425ea0fe53903fb2917a9f6ce0e",
     "expressions/presets/speechless.json": "7c09e997465e627f42a0887fcc4ee4e2c3ac15f6d05cc51a85b375d26669992e",
-    "expressions/thumbnails/speechless.png": "309dcaf14838000aba146425a1ef8d35f9d9a7ecaba3d553da31bcf9f8d16d19"
+    "expressions/thumbnails/speechless.png": "309dcaf14838000aba146425a1ef8d35f9d9a7ecaba3d553da31bcf9f8d16d19",
+    "expressions/presets/drawn_frown.json": "ad51576dbd3a1420ab0a247a5131e3ecb10a6870a5dbc9c79e41cf45369f077f",
+    "expressions/presets/drawn_peek.json": "36a2cec0f889bd66f5392f515a7c64214820cced94b969f3ee073761bc4ddf86",
+    "expressions/presets/drawn_recoil.json": "ddbc58cc161e0988e9ed702e3ee4cbb52d356bc08e36fad998b10c612cd0503c",
+    "expressions/presets/fawn_aside.json": "ac0ef47b6ddb72323a09cf9096ef50bb07e431f9b2d509f801e63f2c476fe6a4",
+    "expressions/presets/fawn_stiff.json": "d3cde9ab0b05b8cfb572520f3f9cdfd64edab9881be13866d4b694c33fca834f",
+    "expressions/presets/feigned_innocence.json": "a4e66b2a36dc71bbfba18497732ae1559e2a6d349e971df954d3540c9beab655",
+    "expressions/presets/starved_white.json": "38b5b66ec97384793c4d5afeaddbafb853ecc04c5d111661373c859483327701",
+    "expressions/presets/wary_squint.json": "499ca0aa97f6e8ba05d947364da39e450d4a04b1037ac9ed4efa64f98f3ab058",
+    "expressions/presets/wary_turned.json": "2051d9eae59c9c4168604588646204d1b74c84d685ae90906f265ea83ee99ca6",
+    "expressions/thumbnails/drawn_frown.png": "b689cb4e9597c967d782ce79fc495294aaefc335d66867a81be9380741a79a72",
+    "expressions/thumbnails/drawn_peek.png": "b61e490f569a7166ac7270553af91e963571cd8277ce70337aa7687381ac8038",
+    "expressions/thumbnails/drawn_recoil.png": "13d0f31652182546652130bb284f6b78108b60c0362a2265f6ec92f6777903fe",
+    "expressions/thumbnails/fawn_aside.png": "f776fef6a8a23431f8065578190b6c1f81c7ac8527d3d78146cd19735a203e2d",
+    "expressions/thumbnails/fawn_stiff.png": "dfe831c0543e225a47159dc1086f2cbdb2f82920c1267196e096dc0ad504bfd6",
+    "expressions/thumbnails/feigned_innocence.png": "875e3e41c02113b69c607441b2379bc957fdadecfd6f2d1750edbba64341b77d",
+    "expressions/thumbnails/starved_white.png": "4577f1f621fd703ab3ce5c7321c211580a2fa002272838dac5fa6ac9160d3e23",
+    "expressions/thumbnails/wary_squint.png": "d9cc007600ce4255b3e301169dbc5755ee3aff0dd5d2d18a2bec5e4cecc4f97c",
+    "expressions/thumbnails/wary_turned.png": "d11295c0b2949c2e0905e4a1da4c81bd03bf7fba3dff83352e1cd83da47ea890"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",

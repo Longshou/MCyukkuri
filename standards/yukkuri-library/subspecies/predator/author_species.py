@@ -255,41 +255,37 @@ def open_mouths():
             for stem in part['files']}
 
 
+def corner_drool(names):
+    folder = LIB / 'expressions/parts'
+    parts = read(folder / 'catalog.json')['parts']
+    return {Image.open(folder / (stem + '.png')).convert('RGBA').tobytes() for name in names for stem in parts[name]['files']}
+
+
 def fang_tile(tile):
-    """Clip ivory canines to the upper corners of the visible cavity."""
+    """Clip ivory canines, two pixels tall where the mouth has the room, to the upper corners of the visible cavity."""
     px = tile.load()
     left, top, right, bottom = tile.getbbox()
     fill = {fp.MOUTH_CAVITY, fp.MOUTH_TONGUE, fp.MOUTH_SOFT_FILL, fp.MOUTH_TONGUE_HI, fp.MOUTH_DRY_MID}
     center = (left + right) // 2
-    best = None
+    rows = []
     for y in range(top, bottom):
-        l_in = [x for x in range(left, center) if px[x, y] in fill]
-        r_in = [x for x in range(right - 1, center - 1, -1) if px[x, y] in fill]
-        if not (l_in and r_in):
-            continue
-        lx, rx = l_in[0], r_in[0]
-        if best is None:
-            best = (y, lx, rx, l_in, r_in)
-        if rx - lx >= 2:
-            best = (y, lx, rx, l_in, r_in)
-            break
-    if best is not None:
-        y, lx, rx, l_in, r_in = best
-        px[lx, y] = fp.MOUTH_TEETH
-        px[rx, y] = fp.MOUTH_TEETH
-        l_big = len(l_in) >= 3 and y + 1 < bottom and px[lx, y + 1] in fill
-        r_big = len(r_in) >= 3 and y + 1 < bottom and px[rx, y + 1] in fill
-        if l_big and r_big and (rx - lx) >= 4:
-            px[lx + 1, y] = px[lx, y + 1] = fp.MOUTH_TEETH
-            px[rx - 1, y] = px[rx, y + 1] = fp.MOUTH_TEETH
+        half = [[x for x in span if px[x, y] in fill] for span in (range(left, center), range(center, right))]
+        if all(half):
+            rows.append((y, half[0][0], half[1][-1], min(map(len, half))))
+    if not rows:
         return tile
-    for sign in (-1, 1):
-        half = range(left, center) if sign < 0 else range(right - 1, center - 1, -1)
-        for y in range(top, bottom):
-            inside = [x for x in half if px[x, y] in fill]
-            if inside:
-                px[inside[0], y] = fp.MOUTH_TEETH
-                break
+    # The highest row that leaves cavity between the fangs; a slit narrower than that takes its widest row.
+    apart = min(3, max(rx - lx for _, lx, rx, _ in rows))
+    y, lx, rx, half = next(row for row in rows if row[2] - row[1] >= apart)
+    fangs = [(lx, y), (rx, y)]
+    for low in ((lx, rx), (lx - 1, rx + 1)):  # straight down, or along the slope of a downturned mouth
+        if y + 1 < bottom and all(px[x, y + 1] in fill for x in low):
+            fangs += [(x, y + 1) for x in low]
+            if low[0] == lx and half >= 3 and apart >= 3 and rx - lx >= 4:
+                fangs += [(lx + 1, y), (rx - 1, y)]
+            break
+    for spot in fangs:
+        px[spot] = fp.MOUTH_TEETH
     return tile
 
 
@@ -310,6 +306,7 @@ def variant_recipe(shared, ident):
         wing_type=variant['wing_type'],
         fang_mouths=mouths,
         open_parts=open_mouths(),
+        corner_parts=corner_drool(shared['corner_drool']['parts']),
         palette=shared['palette'] | variant['palette'],
         wing=shared['wing'] | variant['wing'],
     )
@@ -331,6 +328,17 @@ def style_mouth_box(atlas, mouth_box, recipe, preset_id=None):
     if tile.getbbox() and not any(c == fp.MOUTH_TEETH for _, c in (tile.getcolors(4096) or [])):
         raise ValueError(f'Missing fang on {recipe["id"]}/{preset_id or "composed"}')
     atlas.paste(tile.resize((mouth_box[2] - mouth_box[0], mouth_box[3] - mouth_box[1]), Image.Resampling.NEAREST), mouth_box[:2])
+    return atlas
+
+
+def style_drool(atlas, box, recipe):
+    """The corner of a fanged chewing mouth lies further in than the shared one; its drool goes with it."""
+    size = fp.SLOT_SIZES['face_effect_mouth']
+    raw = atlas.crop(box).resize(size, Image.Resampling.NEAREST)
+    if raw.tobytes() in recipe['corner_parts']:
+        moved = Image.new('RGBA', size)
+        moved.paste(raw, tuple(recipe['corner_drool']['shift']))
+        atlas.paste(moved.resize((box[2] - box[0], box[3] - box[1]), Image.Resampling.NEAREST), box[:2])
     return atlas
 
 
@@ -364,6 +372,7 @@ def style_for(ident):
         styled = atlas.copy().convert('RGBA')
         recolor_ruby_eyes(styled, eye_boxes, recipe['palette'])
         style_mouth_box(styled, mouth_box, recipe, preset_id=None)
+        style_drool(styled, boxes['face_effect_mouth'], recipe)
         return fp.recolor_brows(styled, ident)
 
     return repaint
@@ -1325,6 +1334,7 @@ def compose_assembled_atlas(base_atlas, preset_id, recipe, face_boxes, preset_in
         atlas.paste(bite.resize((box[2]-box[0], box[3]-box[1]), Image.Resampling.NEAREST), box[:2])
     else:
         style_mouth_box(atlas, box, recipe, preset_id=preset_id)
+        style_drool(atlas, face_boxes['face_effect_mouth'], recipe)
     recolor_ruby_eyes(atlas, [face_boxes['face_eye_left'], face_boxes['face_eye_right']], recipe['palette'])
     atlas = fp.recolor_brows(atlas, recipe['id'])
 

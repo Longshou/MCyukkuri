@@ -142,7 +142,16 @@
     "listening": "expressions/presets/listening.json",
     "caught_mouthful": "expressions/presets/caught_mouthful.json",
     "one_eye_peek": "expressions/presets/one_eye_peek.json",
-    "speechless": "expressions/presets/speechless.json"
+    "speechless": "expressions/presets/speechless.json",
+    "wary_squint": "expressions/presets/wary_squint.json",
+    "wary_turned": "expressions/presets/wary_turned.json",
+    "fawn_stiff": "expressions/presets/fawn_stiff.json",
+    "fawn_aside": "expressions/presets/fawn_aside.json",
+    "drawn_recoil": "expressions/presets/drawn_recoil.json",
+    "drawn_peek": "expressions/presets/drawn_peek.json",
+    "drawn_frown": "expressions/presets/drawn_frown.json",
+    "starved_white": "expressions/presets/starved_white.json",
+    "feigned_innocence": "expressions/presets/feigned_innocence.json"
   },
   "parts": "expressions/parts/index.json",
   "source_coverage": "provenance/expression-coverage.json",

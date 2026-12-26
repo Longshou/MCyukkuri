@@ -13,12 +13,12 @@
     "face_eye_right": "expressions/parts/5977a2811d629eb958f7.png",
     "face_brow_left": "expressions/parts/9130e65ac17f97e8f4f2.png",
     "face_brow_right": "expressions/parts/7b11ed6965bd64548cc5.png",
-    "face_mouth": "expressions/parts/bf1f31aab5850332bb60.png",
+    "face_mouth": "expressions/parts/3d1f9a052a2a4cd4a9a7.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_effect_mouth": "expressions/parts/0004f70252b78333edaa.png"
+    "face_effect_mouth": "expressions/parts/e633d8bbfeed6cee3768.png"
   },
   "sources": [
     {
@@ -38,7 +38,7 @@
   "review_pair": null,
   "review_decision": {
     "status": "accepted",
-    "date": "2026-09-12",
-    "note": "用户将 89 项已核对表情保存为标准；沿用当前展示造型，仅补齐正式确认状态。"
+    "date": "2026-12-26",
+    "card": "face-drool-r1.3"
   }
 }

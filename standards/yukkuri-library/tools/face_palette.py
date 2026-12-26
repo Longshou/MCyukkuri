@@ -20,7 +20,8 @@ Rendering contract:
   - Blush: one 7x3 (17 px) mirrored oval footprint (L=[2,1,9,4], R=[1,1,8,4]), zero
     geometry_offsets, 3 visible tiers + none (normal peach, happy pink, deep two-tone flush). A face gone pale has
     the pallor strokes in the same slot instead (`BLUSH_PALLOR`, footprint `PALLOR_*`; user 2026-12-26).
-  - Drool: slim teal drool (`DROOL_PALETTE`: #71999d / #d8f5f1), no dark-brown outline.
+  - Drool: the colours of the tears, so that no fang is mistaken for it; it wells up inside the open mouth, breaks the lower lip
+    and hangs on in the effect slot (user 2026-12-26).
 """
 from pathlib import Path
 import hashlib
@@ -113,11 +114,6 @@ TEAR_FILL = (190, 224, 228, 255)     # #bee0e4
 TEAR_GLINT = SCLERA                  # #fff8e9
 TEAR_PALETTE = (TEAR_OUTLINE, TEAR_FILL, TEAR_GLINT)
 
-# Drool — slim teal saliva without dark-brown outline
-DROOL_OUTLINE = (113, 153, 157, 255)  # #71999d
-DROOL_FILL = (216, 245, 241, 255)     # #d8f5f1
-DROOL_PALETTE = (DROOL_OUTLINE, DROOL_FILL)
-
 # Sugar-water leak stream (derived leak_startle / leak_flow)
 LEAK_CORE = (248, 236, 160, 255)     # #f8eca0
 LEAK_EDGE = (158, 124, 58, 255)      # #9e7c3a
@@ -148,8 +144,6 @@ PALETTE = {
     'Q': BROW_CALM_SOURCE,
     'O': TEAR_OUTLINE,
     'U': TEAR_FILL,
-    'N': DROOL_OUTLINE,
-    'V': DROOL_FILL,
 }
 
 # ---------------------------------------------------------------------------
@@ -185,7 +179,7 @@ ALLOWED_BROW_COLORS = frozenset({BROW_CALM_SOURCE, BROW_STRONG_SOURCE})
 ALLOWED_BLUSH_COLORS = frozenset({BLUSH_NORMAL, BLUSH_HAPPY, BLUSH_FLUSH_OUT, BLUSH_FLUSH_CORE, BLUSH_PALLOR})
 ALLOWED_MOUTH_COLORS = frozenset({
     MOUTH_SOFT_INK, MOUTH_OPEN_INK, MOUTH_CAVITY, MOUTH_TONGUE, MOUTH_TONGUE_HI,
-    MOUTH_SOFT_FILL, MOUTH_TEETH, MOUTH_DRY_DARK, MOUTH_DRY_MID,
+    MOUTH_SOFT_FILL, MOUTH_TEETH, MOUTH_DRY_DARK, MOUTH_DRY_MID, TEAR_OUTLINE, TEAR_FILL,  # the last two: drool on the lip
 })
 ALLOWED_EYE_COLORS = frozenset({
     INK, SCLERA, IRIS, EYE_GLOW, EYE_MID, EYE_LIGHT, EYE_DIM_HI, STAR_GOLD,
@@ -194,7 +188,7 @@ ALLOWED_EYE_COLORS = frozenset({
     EYE_DYING_DARK, EYE_DYING_MID, EYE_DYING_LIGHT,
 })
 ALLOWED_TEAR_COLORS = frozenset(TEAR_PALETTE)
-ALLOWED_EFFECT_COLORS = frozenset({*DROOL_PALETTE, LEAK_CORE, LEAK_EDGE, LEAK_SHINE})
+ALLOWED_EFFECT_COLORS = frozenset({*TEAR_PALETTE, LEAK_CORE, LEAK_EDGE, LEAK_SHINE})
 
 ALLOWED_SLOT_COLORS = {
     'face_brow_left': ALLOWED_BROW_COLORS,
@@ -254,7 +248,6 @@ STD_PARTS = {
     'mouth_angry': '57a99722f1',
     'mouth_open_scowl': 'd92c4a641d',
     'mouth_open_smile': '288585a94c',
-    'drool_slim': '48de96a6e0',
 }
 
 # ---------------------------------------------------------------------------

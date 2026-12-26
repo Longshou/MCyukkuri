@@ -63,7 +63,8 @@
     "dazed",
     "dead",
     "dying",
-    "frozen"
+    "frozen",
+    "uneasy"
    ],
    "intensity": [
     0,
@@ -331,7 +332,9 @@
     "sorrow",
     "startle",
     "worry",
-    "dread"
+    "dread",
+    "craving",
+    "exhausted"
    ],
    "intensity": [
     1,
@@ -376,83 +379,6 @@
    ],
    "desc": "high strong dark worried slant (/ \\, inner high) above tall eyes"
   },
-  "effect.drool_open": {
-   "slot": "effect",
-   "files": [
-    "e10951b63d488091b5e4"
-   ],
-   "fits": [
-    "craving"
-   ],
-   "intensity": [
-    2,
-    2
-   ],
-   "forbid": [
-    "composed",
-    "contempt",
-    "dead",
-    "grief",
-    "pride",
-    "rage",
-    "revulsion",
-    "terror",
-    "threat"
-   ],
-   "desc": "upper-positioned slim teal drool strand for a wide-open craving mouth"
-  },
-  "effect.drool_short": {
-   "slot": "effect",
-   "files": [
-    "0004f70252b78333edaa"
-   ],
-   "fits": [
-    "asleep",
-    "craving"
-   ],
-   "intensity": [
-    2,
-    2
-   ],
-   "forbid": [
-    "composed",
-    "contempt",
-    "dead",
-    "grief",
-    "pride",
-    "rage",
-    "revulsion",
-    "terror",
-    "threat"
-   ],
-   "desc": "short slim teal drool strand at the corner of a relaxed mouth; reads as sleeping or craving"
-  },
-  "effect.drool_slim": {
-   "slot": "effect",
-   "files": [
-    "48de96a6e005fcba17dd"
-   ],
-   "fits": [
-    "asleep",
-    "craving",
-    "sleepy"
-   ],
-   "intensity": [
-    1,
-    2
-   ],
-   "forbid": [
-    "composed",
-    "contempt",
-    "dead",
-    "grief",
-    "pride",
-    "rage",
-    "terror",
-    "threat"
-   ],
-   "desc": "slim teal drool strand hanging low from the mouth corner; reads as drowsy or craving"
-  },
   "effect.none": {
    "slot": "effect",
    "files": [
@@ -482,7 +408,9 @@
     "pain",
     "pleading",
     "sorrow",
-    "startle"
+    "startle",
+    "craving",
+    "exhausted"
    ],
    "intensity": [
     0,
@@ -841,7 +769,8 @@
     "glad",
     "lick",
     "playful",
-    "sleepy"
+    "sleepy",
+    "sheepish"
    ],
    "intensity": [
     0,
@@ -918,11 +847,13 @@
     "733b177e3e9ad30fcb07"
    ],
    "fits": [
-    "distaste"
+    "distaste",
+    "revulsion",
+    "craving"
    ],
    "intensity": [
     1,
-    1
+    2
    ],
    "forbid": [
     "delight",
@@ -943,7 +874,11 @@
     "bashful",
     "wronged",
     "ashamed",
-    "indignant"
+    "indignant",
+    "uneasy",
+    "sheepish",
+    "revulsion",
+    "craving"
    ],
    "intensity": [
     1,
@@ -1594,7 +1529,8 @@
    ],
    "fits": [
     "pondering",
-    "annoyed"
+    "annoyed",
+    "uneasy"
    ],
    "intensity": [
     1,
@@ -1845,31 +1781,6 @@
    ],
    "desc": "small soft warm-brown smile with tiny pink fill; standard neutral mouth"
   },
-  "mouth.open_oval_wide": {
-   "slot": "mouth",
-   "open": true,
-   "files": [
-    "561dbc71858458c6edf9"
-   ],
-   "fits": [
-    "craving"
-   ],
-   "intensity": [
-    2,
-    2
-   ],
-   "forbid": [
-    "composed",
-    "dead",
-    "dying",
-    "grief",
-    "rage",
-    "revulsion",
-    "terror",
-    "threat"
-   ],
-   "desc": "wide rounded open oval mouth filled with pink tongue; reads as hungry craving"
-  },
   "mouth.open_smile": {
    "slot": "mouth",
    "open": true,
@@ -2062,32 +1973,6 @@
     "threat"
    ],
    "desc": "small soft-outlined pink round O mouth; reads as mild confusion or wonder"
-  },
-  "mouth.small_o_sleep": {
-   "slot": "mouth",
-   "open": true,
-   "files": [
-    "bf1f31aab5850332bb60"
-   ],
-   "fits": [
-    "asleep",
-    "sleepy"
-   ],
-   "intensity": [
-    1,
-    2
-   ],
-   "forbid": [
-    "dead",
-    "dying",
-    "grief",
-    "rage",
-    "rapture",
-    "revulsion",
-    "terror",
-    "threat"
-   ],
-   "desc": "small soft-outlined rounded pink mouth; reads as relaxed sleeping or drowsy"
   },
   "mouth.small_oval_soft": {
    "slot": "mouth",
@@ -2622,7 +2507,9 @@
    "fits": [
     "uneasy",
     "worry",
-    "dread"
+    "dread",
+    "revulsion",
+    "craving"
    ],
    "intensity": [
     1,
@@ -2935,10 +2822,13 @@
    ],
    "fits": [
     "worry",
-    "dread"
+    "dread",
+    "revulsion",
+    "craving",
+    "exhausted"
    ],
    "intensity": [
-    3,
+    2,
     3
    ],
    "forbid": [
@@ -3062,6 +2952,305 @@
     "terror"
    ],
    "desc": "flat straight lid over a forward iris with no glint; reads as having nothing left to say"
+  },
+  "eye.side_lidded": {
+   "slot": "eye",
+   "files": [
+    "38502d32de21588d205c",
+    "38502d32de21588d205c"
+   ],
+   "fits": [
+    "uneasy"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "playful",
+    "asleep",
+    "dead",
+    "grief"
+   ],
+   "desc": "flat lid over an iris turned aside, glint kept; reads as sizing somebody up without trusting him"
+  },
+  "mouth.stiff_smile": {
+   "slot": "mouth",
+   "files": [
+    "6989d04b1dc1f7e5dc14"
+   ],
+   "fits": [
+    "sheepish"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "grief",
+    "rage",
+    "terror"
+   ],
+   "desc": "straight line with both corners forced up; reads as a dry put-on smile"
+  },
+  "mouth.stiff_open_smile": {
+   "slot": "mouth",
+   "open": true,
+   "files": [
+    "40981988042bc07c6e97"
+   ],
+   "fits": [
+    "sheepish"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "grief",
+    "rage",
+    "terror"
+   ],
+   "desc": "flat open smile with forced corners and no tongue; the mouth smiles, the eyes do not"
+  },
+  "mouth.gag": {
+   "slot": "mouth",
+   "open": true,
+   "files": [
+    "1787fb845d242f080c50"
+   ],
+   "fits": [
+    "revulsion"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "playful"
+   ],
+   "desc": "small open mouth with a raised lower lip; reads as gagging"
+  },
+  "mouth.pout_three": {
+   "slot": "mouth",
+   "files": [
+    "5d2dd27e24d61e757546"
+   ],
+   "fits": [
+    "sheepish"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "grief",
+    "rage",
+    "terror"
+   ],
+   "desc": "lips pushed out like a small 3; reads as whistling past one's own mischief"
+  },
+  "mouth.slack_wet": {
+   "slot": "mouth",
+   "open": true,
+   "files": [
+    "eaff108e2993d956239d"
+   ],
+   "fits": [
+    "craving",
+    "exhausted",
+    "revulsion"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "composed",
+    "grief",
+    "rage"
+   ],
+   "desc": "small slack open mouth; drool wells up on the tongue and breaks the lower lip, the effect tile hangs on from there"
+  },
+  "mouth.open_oval_wet": {
+   "slot": "mouth",
+   "open": true,
+   "files": [
+    "42bdcfa6d23e5a3d9797"
+   ],
+   "fits": [
+    "craving"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "composed",
+    "dead",
+    "dying",
+    "grief",
+    "rage",
+    "revulsion",
+    "terror",
+    "threat"
+   ],
+   "desc": "wide rounded open oval mouth filled with pink tongue; drool wells up on the tongue and breaks the lower lip, the effect tile hangs on from there"
+  },
+  "mouth.small_o_sleep_wet": {
+   "slot": "mouth",
+   "open": true,
+   "files": [
+    "3d1f9a052a2a4cd4a9a7"
+   ],
+   "fits": [
+    "asleep",
+    "sleepy"
+   ],
+   "intensity": [
+    1,
+    2
+   ],
+   "forbid": [
+    "dead",
+    "dying",
+    "grief",
+    "rage",
+    "rapture",
+    "revulsion",
+    "terror",
+    "threat"
+   ],
+   "desc": "small soft-outlined rounded pink mouth of a sleeper; drool wells up on the tongue and breaks the lower lip, the effect tile hangs on from there"
+  },
+  "effect.drop": {
+   "slot": "effect",
+   "files": [
+    "ddd1249cd8f17b264383"
+   ],
+   "fits": [
+    "asleep",
+    "craving",
+    "sleepy",
+    "revulsion"
+   ],
+   "intensity": [
+    1,
+    2
+   ],
+   "forbid": [
+    "composed",
+    "contempt",
+    "dead",
+    "grief",
+    "pride",
+    "rage",
+    "terror",
+    "threat"
+   ],
+   "desc": "a drop of drool under the wet lip of a small mouth"
+  },
+  "effect.drop_low": {
+   "slot": "effect",
+   "files": [
+    "1c13c2ffa2566102c280"
+   ],
+   "fits": [
+    "craving"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "composed",
+    "contempt",
+    "dead",
+    "grief",
+    "pride",
+    "rage",
+    "terror",
+    "threat"
+   ],
+   "desc": "a drop of drool under the wet lip of the wide oval mouth"
+  },
+  "effect.thread": {
+   "slot": "effect",
+   "files": [
+    "e5e0cb268a1eb2beced8"
+   ],
+   "fits": [
+    "craving",
+    "exhausted"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "composed",
+    "contempt",
+    "dead",
+    "grief",
+    "pride",
+    "rage",
+    "terror",
+    "threat"
+   ],
+   "desc": "drool drawn out to a thread with a drop at its end"
+  },
+  "effect.corner": {
+   "slot": "effect",
+   "files": [
+    "4e6cd2f48a14e0dacf86"
+   ],
+   "fits": [
+    "asleep",
+    "craving",
+    "sleepy"
+   ],
+   "intensity": [
+    1,
+    2
+   ],
+   "forbid": [
+    "composed",
+    "contempt",
+    "dead",
+    "grief",
+    "pride",
+    "rage",
+    "terror",
+    "threat"
+   ],
+   "desc": "a thin line of drool from the corner of a chewing mouth, one drop at its end"
+  },
+  "effect.drop_bead_b": {
+   "slot": "effect",
+   "files": [
+    "e633d8bbfeed6cee3768"
+   ],
+   "frame_of": "effect.drop"
+  },
+  "effect.drop_low_bead_b": {
+   "slot": "effect",
+   "files": [
+    "d1f0e27ef38998eeffdd"
+   ],
+   "frame_of": "effect.drop_low"
+  },
+  "effect.corner_short_b": {
+   "slot": "effect",
+   "files": [
+    "3cffee6c75242964ace4"
+   ],
+   "frame_of": "effect.corner"
   }
  }
 }

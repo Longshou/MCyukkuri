@@ -285,11 +285,13 @@
         "asleep",
         "craving"
       ],
-      "intensity": 2
+      "intensity": 2,
+      "approved": {"card": "face-drool-r1.2", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"}
     },
     "drool_b": {
       "kind": "standard",
-      "frame_of": "drool"
+      "frame_of": "drool",
+      "approved": {"card": "face-drool-r1.2", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"}
     },
     "confused": {
       "name": ["困惑张嘴", "不明所以、张着嘴发愣"],
@@ -383,11 +385,13 @@
       "tags": [
         "asleep"
       ],
-      "intensity": 2
+      "intensity": 2,
+      "approved": {"card": "face-drool-r1.3", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"}
     },
     "sleep_b": {
       "kind": "standard",
-      "frame_of": "sleep"
+      "frame_of": "sleep",
+      "approved": {"card": "face-drool-r1.3", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"}
     },
     "teary_sleep": {
       "name": ["含泪睡眠", "带着泪睡着"],
@@ -454,7 +458,8 @@
         "intensity": 2,
         "verdict": "series",
         "why": "wake clip sleep>sleepy>waking>yawn>neutral"
-      }
+      },
+      "approved": {"card": "face-drool-r1.2", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"}
     },
     "puff": {
       "name": ["闭眼噗咕", "闭眼鼓起脸颊生闷气"],
@@ -485,7 +490,8 @@
       "tags": [
         "indignant"
       ],
-      "intensity": 2
+      "intensity": 2,
+      "mark": "vein"
     },
     "puff_open": {
       "name": ["睁眼噗咕", "睁着眼鼓腮瞪人"],
@@ -875,11 +881,13 @@
       "tags": [
         "craving"
       ],
-      "intensity": 2
+      "intensity": 2,
+      "approved": {"card": "face-drool-r1.1", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"}
     },
     "open_drool_b": {
       "kind": "standard",
-      "frame_of": "open_drool"
+      "frame_of": "open_drool",
+      "approved": {"card": "face-drool-r1.1", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"}
     },
     "landing": {
       "name": ["挤眼抿嘴", "落地或用力时挤眼抿嘴"],
@@ -997,7 +1005,8 @@
       "tags": [
         "indignant"
       ],
-      "intensity": 3
+      "intensity": 3,
+      "mark": "vein"
     },
     "blank_happy": {
       "name": ["白眼张嘴", "翻白眼张嘴的空洞笑"],
@@ -1282,7 +1291,8 @@
         "intensity": 2,
         "verdict": "series",
         "why": "wake, doze_off and postpartum clips between sleep and waking"
-      }
+      },
+      "approved": {"card": "face-drool-r1.3", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"}
     },
     "sukkiri_squeeze": {
       "name": ["潮红挤眼喊", "配对中脸红挤眼喊"],
@@ -1455,7 +1465,8 @@
         "intensity": 2,
         "verdict": "series",
         "why": "shy clip ashamed>shy_peek>closed_smile>ashamed"
-      }
+      },
+      "mark": "sweat"
     },
     "sparkle": {
       "name": ["闪亮眼", "眼里放光的期待与狂喜"],
@@ -1683,7 +1694,8 @@
         "threat",
         "indignant"
       ],
-      "intensity": 3
+      "intensity": 3,
+      "mark": "vein"
     },
     "braced_glare": {
       "name": ["强撑凶相", "瞪眼强装凶悍，绷紧的嘴唇在一侧微微打颤"],
@@ -1695,7 +1707,8 @@
       "tags": [
         "indignant"
       ],
-      "intensity": 2
+      "intensity": 2,
+      "mark": "sweat"
     },
     "anxious_wait": {
       "name": ["焦急等待", "眉头拧紧、嘴唇发颤地干等着"],
@@ -1842,7 +1855,8 @@
       "family": "anger",
       "rung": -0.5,
       "tags": ["indignant"],
-      "intensity": 3
+      "intensity": 3,
+      "mark": "vein"
     },
     "guard_roar": {
       "name": ["护亲怒吼", "压着眉、红着脸，张大嘴吼，露出舌头"],
@@ -1852,7 +1866,8 @@
       "rung": -0.5,
       "tags": ["threat", "indignant"],
       "intensity": 3,
-      "open_mouth": true
+      "open_mouth": true,
+      "mark": "vein"
     },
     "guard_tremble": {
       "name": ["含泪也不退", "眼里含着泪，眉毛压低，嘴抿得紧紧的"],
@@ -1879,7 +1894,8 @@
       "family": "anger",
       "rung": -0.2,
       "tags": ["indignant"],
-      "intensity": 2
+      "intensity": 2,
+      "mark": "sweat"
     },
     "cold_look": {
       "name": ["冷眼看着", "半垂着眼，眉毛是平的，嘴只有一条短线"],
@@ -1962,7 +1978,8 @@
       "family": "shy",
       "rung": -0.3,
       "tags": ["ashamed"],
-      "intensity": 2
+      "intensity": 2,
+      "mark": "sweat"
     },
     "one_eye_peek": {
       "name": ["挨打偷瞄", "一只眼挤着哭，另一只睁开一点偷偷看"],
@@ -1981,6 +1998,90 @@
       "rung": -0.2,
       "tags": ["annoyed"],
       "intensity": 1
+    },
+    "wary_squint": {
+      "name": ["眯眼提防", "皱着眉，眯起眼斜看，嘴抿成一条线"],
+      "approved": {"card": "face-complex-r1.2", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"},
+      "kind": "standard",
+      "family": "fear",
+      "rung": -0.2,
+      "tags": ["uneasy"],
+      "intensity": 1
+    },
+    "wary_turned": {
+      "name": ["斜眼提防", "眉头皱拢，脸上没有血色，两只眼都斜向一边"],
+      "approved": {"card": "face-complex-r1.3", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"},
+      "kind": "standard",
+      "family": "fear",
+      "rung": -0.3,
+      "tags": ["uneasy"],
+      "intensity": 1
+    },
+    "fawn_stiff": {
+      "name": ["眯眼干笑", "弯着眼，嘴角硬提成一条直线，太阳穴挂一滴汗"],
+      "approved": {"card": "face-complex-r1.4", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"},
+      "kind": "standard",
+      "family": "shy",
+      "rung": 0,
+      "tags": ["sheepish"],
+      "intensity": 2,
+      "mark": "sweat"
+    },
+    "fawn_aside": {
+      "name": ["嘴笑眼躲", "嘴咧开陪着笑，眼睛躲到一边，太阳穴挂一滴汗"],
+      "approved": {"card": "face-complex-r1.5", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"},
+      "kind": "standard",
+      "family": "shy",
+      "rung": 0,
+      "tags": ["sheepish"],
+      "intensity": 2,
+      "mark": "sweat"
+    },
+    "drawn_recoil": {
+      "name": ["恶心闭眼", "脸颊发青，挤着眼，小嘴张开作呕"],
+      "approved": {"card": "face-complex-r1.8", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"},
+      "kind": "standard",
+      "family": "disgust",
+      "rung": 0,
+      "tags": ["revulsion"],
+      "intensity": 2
+    },
+    "drawn_peek": {
+      "name": ["恶心又偷看", "脸颊发青，眼睛斜过去看着，嘴边挂下口水"],
+      "approved": {"card": "face-complex-r1.9", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"},
+      "kind": "standard",
+      "family": "disgust",
+      "rung": 0,
+      "tags": ["revulsion", "craving"],
+      "intensity": 2
+    },
+    "drawn_frown": {
+      "name": ["皱眉犯馋", "脸颊发青，皱着眉半垂着眼，嘴边挂下口水"],
+      "approved": {"card": "face-complex-r1.10", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"},
+      "kind": "standard",
+      "family": "disgust",
+      "rung": 0,
+      "tags": ["revulsion", "craving"],
+      "intensity": 2
+    },
+    "starved_white": {
+      "name": ["饿翻白眼", "翻着白眼，脸颊发青，口水拉成一条线"],
+      "approved": {"card": "face-complex-r1.13", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"},
+      "kind": "standard",
+      "family": "body",
+      "rung": 0,
+      "tags": ["craving", "exhausted"],
+      "intensity": 2
+    },
+    "feigned_innocence": {
+      "name": ["装没事", "嘴往前撅成一个小“3”，像在吹口哨，太阳穴挂一滴汗"],
+      "approved": {"card": "face-moods-r3.1", "rev": "0591d9314e27f09ddfbced2411f2abd672967926"},
+      "kind": "standard",
+      "family": "shy",
+      "rung": 0,
+      "tags": ["sheepish"],
+      "intensity": 1,
+      "mark": "sweat"
     },
     "afraid_b": {
       "approved": {"card": "face-mouths-r4.4", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},
@@ -2114,7 +2215,8 @@
       "tags": [
         "urge"
       ],
-      "intensity": 4
+      "intensity": 4,
+      "mark": "sweat"
     },
     "leak_startle": {
       "name": ["漏尿受惊", "受惊瞬间脸红睁大湿眼、小圆嘴，漏出第一股"],
