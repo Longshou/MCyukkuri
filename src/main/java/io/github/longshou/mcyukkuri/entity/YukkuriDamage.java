@@ -75,7 +75,8 @@ final class YukkuriDamage {
                 return HurtResult.REJECTED;
             current=transaction;
             boolean accepted=owner.hurtBase(source,amount);
-            if(accepted && InjuryModel.underfoot(source) && !owner.coldStiff() && !owner.inert())owner.life().hotFloor().burned();
+            if(accepted && (InjuryModel.underfoot(source) || InjuryModel.plantHazard(source)) && !owner.coldStiff() && !owner.inert())
+                owner.life().hotFloor().burned();
             boolean physicalHit=accepted&&transaction.hit.physical()&&!YukkuriLife.isWaterDamage(source);
             boolean notify=physicalHit&&owner.isAlive();
             // One activation spike for the impact, including a knock that leaves no wound.

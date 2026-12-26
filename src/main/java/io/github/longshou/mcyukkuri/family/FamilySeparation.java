@@ -296,17 +296,19 @@ final class FamilySeparation {
                         BirthStaging.tears(e);
                         GameplayLog.event(e,"family","child separation lost=true stage=CRY apart={} grace={} unease={} boldness={} sameNest={} nearby={}",lostTicks,grace,e.mind().unease(),p.boldness(),sameNest,nearby);
                     }
-                }else if(nearby&&!e.isPanicking()){
+                }else{
                     e.clearSpeechMatter("lost_parent");
-                    float relief=KinReunion.reunionRelief(hadLostTicks,hadMaxDist,hadDanger||inDanger(e),p.attachment());
-                    boolean teary=KinReunion.tearyReunion(relief);
-                    lastReunionTeary=teary;
-                    lastReunionPeer=null;
-                    lastReunionAt=o.level().getGameTime();
-                    regainedAt=o.level().getGameTime();
-                    Performances.play(e,"joy.family_reunion",Facts.of(teary?"child_sees_parent":"").band(teary?"missed":""));
-                    BirthStaging.affection(e);
-                    GameplayLog.event(e,"family","child separation lost=false apart={} maxDist={} danger={} relief={} teary={} unease={} boldness={} sameNest={} nearby={}",hadLostTicks,Math.round(hadMaxDist*100)/100.0,hadDanger,Math.round(relief*100)/100.0,teary,e.mind().unease(),p.boldness(),sameNest,nearby);
+                    if(nearby&&!e.isPanicking()){
+                        float relief=KinReunion.reunionRelief(hadLostTicks,hadMaxDist,hadDanger||inDanger(e),p.attachment());
+                        boolean teary=KinReunion.tearyReunion(relief);
+                        lastReunionTeary=teary;
+                        lastReunionPeer=null;
+                        lastReunionAt=o.level().getGameTime();
+                        regainedAt=o.level().getGameTime();
+                        Performances.play(e,"joy.family_reunion",Facts.of(teary?"child_sees_parent":"").band(teary?"missed":""));
+                        BirthStaging.affection(e);
+                        GameplayLog.event(e,"family","child separation lost=false apart={} maxDist={} danger={} relief={} teary={} unease={} boldness={} sameNest={} nearby={}",hadLostTicks,Math.round(hadMaxDist*100)/100.0,hadDanger,Math.round(relief*100)/100.0,teary,e.mind().unease(),p.boldness(),sameNest,nearby);
+                    }
                 }
             }
         }else{lostTicks=0;lostMaxDist=0;lostDanger=false;lastLostStage=KinReunion.ChildLostStage.PLAY;e.clearSpeechMatter("lost_parent");}
@@ -328,6 +330,7 @@ final class FamilySeparation {
             if (a.sight() == Sight.Line.GLASS && !e.life().reachable(count.lastSeen(id), false)) count.episode(id).glass += 20;
             else if (episode != null && (a.visible() || !a.remembered())) episode.glass = 0;
             if (a.settled()) {
+                e.clearSpeechMatter("child_search:" + id);
                 if (episode != null) episode.worry = 0;
                 continue;
             }

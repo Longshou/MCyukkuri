@@ -220,7 +220,9 @@ class NightWatchTest(unittest.TestCase):
         records = [
             {'k': 'ev', 't': 100, 'u': 'u1', 'cat': 'family', 'msg': 'drive evaluated gameTime=100 from=null to=family:land_search top=[land_search:80]'},
             {'k': 'ev', 't': 120, 'u': 'u1', 'cat': 'person', 'msg': 'drive evaluated gameTime=120 from=family:land_search to=person:keep_off@p1 top=[keep_off@p1:85!urgent]'},
+            {'k': 'ev', 't': 139, 'u': 'u1', 'cat': 'person', 'msg': 'drive ended key=person:keep_off@p1 reason=ineligible held=19'},
             {'k': 'ev', 't': 140, 'u': 'u1', 'cat': 'family', 'msg': 'drive evaluated gameTime=140 from=person:keep_off@p1 to=family:land_search top=[land_search:80]'},
+            {'k': 'ev', 't': 155, 'u': 'u1', 'cat': 'care', 'msg': 'drive declined key=care:gather_leaves refused=true'},
             {'k': 'ev', 't': 200, 'u': 'u1', 'cat': 'forage', 'msg': 'drive evaluated gameTime=200 from=null to=forage:graze top=[graze:12]'},
             {'k': 'ev', 't': 202, 'u': 'u1', 'cat': 'forage', 'msg': 'drive evaluated gameTime=202 from=forage:graze to=null top=[]'},
             {'k': 'ev', 't': 120, 'u': 'u1', 'cat': 'intent', 'msg': 'end id=child_search result=INTERRUPTED reasons=[]'},
@@ -238,6 +240,11 @@ class NightWatchTest(unittest.TestCase):
         self.assertEqual(m['window_ticks'], 1201)
         self.assertEqual(m['drive_switches'], 2)
         self.assertEqual(m['drive_switches_under_3s'], 2)
+        self.assertEqual(m['drive_switches_under_3s_valid'], 1)
+        self.assertEqual(m['drive_switches_under_3s_fault'], 1)
+        self.assertEqual(m['drive_fault_pairs'], [['person:keep_off', 'family:land_search', 'ineligible', 1]])
+        self.assertEqual(m['drive_declined_total'], 1)
+        self.assertEqual(m['drive_declined_by_key'], {'care:gather_leaves': 1})
         self.assertEqual(m['drive_back_and_forth_10s'], 1)
         self.assertEqual(m['drive_null_graze'], 2)
         self.assertEqual(m['intent_interrupted_by_kind'], {'child_search': 1})
@@ -252,7 +259,7 @@ class NightWatchTest(unittest.TestCase):
             store = Path(tmp) / 'nw'
             fp_store = Path(tmp) / 'fps'
             base_c, new_c = '1' * 40, '2' * 40
-            for c, metric in ((base_c, m), (new_c, br.compute_persistence_metrics(records[:1] + records[7:]))):
+            for c, metric in ((base_c, m), (new_c, br.compute_persistence_metrics(records[:1] + records[9:]))):
                 d = store / c / 'runs/s1'
                 d.mkdir(parents=True)
                 (d / 'sc_a.behaviour.json').write_text(json.dumps({'hits': [], 'metrics': metric}), encoding='utf-8')
@@ -260,6 +267,7 @@ class NightWatchTest(unittest.TestCase):
                 nw.collect_commit_artifacts(store / c, c, fp_store=fp_store)
             rep = nw.build_report(new_c, Path(tmp), store / new_c, [], base_commit=base_c, store=store, fp_store=fp_store)
             self.assertEqual(rep['metrics_compare']['delta']['drive_switches_under_3s'], -2)
+            self.assertEqual(rep['metrics_compare']['delta']['drive_switches_under_3s_fault'], -1)
             self.assertEqual(rep['metrics_compare']['delta']['intent_interrupted_total'], -1)
             html = nw.render_html(rep)
             self.assertIn('行为持续与台词重复统计', html)

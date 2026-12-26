@@ -96,6 +96,18 @@ public final class Drive implements ExecutorGate.Port<Drive.Executor> {
     /** Records that the winning {@code offer} could not begin: refused on the facts it was read on, until they change. */
     public void refuse(Chooser.Offer<Executor> offer) { chooser.refuse(offer); }
 
+    @Override public void noteDeclined(Chooser.Offer<Executor> offer, boolean refused) {
+        GameplayLog.limited(body, offer.key().domain(), "drive_declined:" + offer.key(), 100,
+                "drive declined key={} refused={}", offer.key(), refused);
+    }
+
+    @Override public void noteEnd(Executor executor, String reason) {
+        var h = chooser.held();
+        if (h == null || h.executor() != executor) return;
+        long held = chooser.heldTicks(now());
+        GameplayLog.event(body, h.key().domain(), "drive ended key={} reason={} held={}", h.key(), reason, held);
+    }
+
     /** Records why a winning offer deferred starting (diagnostic only, e.g. {@code held_by_other}). */
     public void noteBlocked(String why) { chooser.noteBlocked(why); }
 

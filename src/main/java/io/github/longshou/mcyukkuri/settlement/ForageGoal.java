@@ -62,7 +62,7 @@ public final class ForageGoal extends DriveGoal {
     private BlockPos searchSpot;
     /** A plant whose walk stalled: the next search passes it over once, so the same tuft is not re-picked at once. */
     private BlockPos stalledPlant;
-    private boolean running;
+    private boolean running, finished;
     private int elapsed;
     private long scanAfter, bitePauseUntil;
     /** Ticks spent waiting at a food holder's hand that cannot be asked (counted in the 10-tick attend steps). */
@@ -129,7 +129,7 @@ public final class ForageGoal extends DriveGoal {
     private boolean baseEligible() {
         float nutrition = entity.life().nutrition();
         return !entity.pet().care().walk().towed()
-                && (committed() || !entity.duty().claimed() || entity.life().hungryUrgent())
+                && (committed() || !entity.duty().claimed())
                 && !entity.isPassenger() && !entity.profile().houseBody() && !entity.family().awaitingLanding()
                 && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.isInWaterOrBubble()
                 && !entity.groupInteraction().active() && entity.life().raidDen() == null
@@ -373,7 +373,7 @@ public final class ForageGoal extends DriveGoal {
         scanMissed = target == null;
     }
     private void beginPrepared() {
-        running = true; parked = 0; attendingHolder = false; faceHold.reset();
+        running = true; finished = false; parked = 0; attendingHolder = false; faceHold.reset();
         GameplayLog.limited(entity,"forage","start",1200,"food search started target={} nutrition={}",target,entity.life().nutrition());
     }
     @Override public boolean stillValid() {
@@ -385,9 +385,9 @@ public final class ForageGoal extends DriveGoal {
     }
     @Override public Step advance() {
         elapsed++;
-        if (!stillValid()) return Step.DONE;
+        if (finished || !stillValid()) return Step.DONE;
         stepBody();
-        return running && stillValid() ? Step.RUNNING : Step.DONE;
+        return !finished && running && stillValid() ? Step.RUNNING : Step.DONE;
     }
     private void stepBody() {
         if (entity.level().getGameTime() < bitePauseUntil) {
@@ -459,6 +459,7 @@ public final class ForageGoal extends DriveGoal {
                     && entity.life().beginCropMeal(new ItemStack(Items.SHORT_GRASS), () -> Grazing.graze(level(), target))) {
                 GameplayLog.event(entity, "forage", "gathered item={} count=1 source={} holder=mouth", Items.SHORT_GRASS, target);
             }
+            finished = true;
             stop();
         } else {
             Vec3 stand = Vec3.atBottomCenterOf(target);
@@ -476,7 +477,7 @@ public final class ForageGoal extends DriveGoal {
         SearchBudget.cancel(level(),entity,Purpose.FORAGE,0);
         targetWalk.stop();
         holderWalk.stop(); holderWalking = false;
-        running = false; searchSpot = null; scanMissed = false; attendingHolder = false; faceHold.reset();
+        running = false; finished = false; searchSpot = null; scanMissed = false; attendingHolder = false; faceHold.reset();
         bitePauseUntil = 0;
         target = null; entity.getNavigation().stop();
     }

@@ -11,7 +11,7 @@ import java.util.Objects;
  *  commitment holds it, the harder the farther aside the thing lies, and any other ordinary want takes it once the held one has been beaten by its
  *  commitment's margin on ten evaluations running, whichever others beat it, to the best one of the tenth. */
 public final class DriveMath {
-    public static final double SWITCH_FACTOR = 1.15, SWITCH_SLACK = 5, SOFT_FACTOR = 2, DESIRE_MAX = 100, URGENT_SLACK = 3;
+    public static final double SWITCH_FACTOR = 1.15, SWITCH_SLACK = 5, SOFT_FACTOR = 2, DESIRE_MAX = 100;
     /** Consecutive evaluations the held choice must be beaten by the margin (evaluations, not ticks); ticks between two evaluations. */
     public static final int SUSTAIN_EVALUATIONS = 10, EVALUATE_EVERY = 10;
 
@@ -94,18 +94,6 @@ public final class DriveMath {
         return (int) Math.clamp(Math.round(SUSTAIN_EVALUATIONS + 8.0 * (h.sc() - 0.5) + (h.kinOrCare() ? 4.0 * (h.att() - 0.5) : 0)), 6, 16);
     }
 
-    /** Relative margin required for one urgent offer to take the body from another urgent offer; scaled by commitment, progress and self-control. */
-    public static double urgentFactor(Commitment commitment, Hold hold) {
-        Commitment c = commitment == null ? Commitment.NONE : commitment;
-        Hold h = hold == null ? Hold.NEUTRAL : hold;
-        double trait = 0.04 * (h.sc() - 0.5);
-        return switch (c) {
-            case HARD -> 1.16 + 0.08 * h.progress() + trait;
-            case SOFT -> 1.10 + 0.08 * h.progress() + trait;
-            case NONE -> 1.06 + 0.06 * h.progress() + trait;
-        };
-    }
-
     /**
      * Whether {@code candidate} takes the body from the held choice using neutral hold traits (steady-state margin checks).
      */
@@ -115,10 +103,10 @@ public final class DriveMath {
 
     /**
      * Whether {@code candidate} takes the body from the held choice. A more pressing class switches at once, whatever the commitment;
-     * a less pressing one holds. Between two urgent (or control) offers the challenger must beat the incumbent by {@link #urgentFactor}
-     * plus {@link #URGENT_SLACK}. Between ordinary wants HARD holds. Within {@link #minHoldTicks}, a SOFT commitment resists non-adjacent
-     * ordinary lures ({@code aside > 0}). A thing at a known place ({@code aside} below 1) switches at once when stronger than NONE, or
-     * than SOFT by {@code held * (1 + aside + 0.35 * progress)}. Any other want needs its sustain margin across
+     * a less pressing one holds. Between two urgent (or control) offers, the strictly stronger one wins at once ({@code candidate > held}).
+     * Between ordinary wants HARD holds. Within {@link #minHoldTicks}, a SOFT commitment resists non-adjacent ordinary lures
+     * ({@code aside > 0}). A thing at a known place ({@code aside} below 1) switches at once when stronger than NONE, or than SOFT by
+     * {@code held * (1 + aside + 0.35 * progress)}. Any other want needs its sustain margin across
      * {@link #sustainEvaluations(Hold)} evaluations running.
      */
     public static Verdict verdict(Tier candidateTier, double candidate, double aside, Tier heldTier, double held, Commitment commitment, Hold hold) {
@@ -126,8 +114,7 @@ public final class DriveMath {
         if (candidateTier.ordinal() > heldTier.ordinal()) return Verdict.HOLD;
         Commitment c = commitment == null ? Commitment.NONE : commitment;
         Hold h = hold == null ? Hold.NEUTRAL : hold;
-        if (candidateTier != Tier.ORDINARY)
-            return candidate >= held * urgentFactor(c, h) + URGENT_SLACK ? Verdict.SWITCH : Verdict.HOLD;
+        if (candidateTier != Tier.ORDINARY) return candidate > held ? Verdict.SWITCH : Verdict.HOLD;
         if (c == Commitment.HARD) return Verdict.HOLD;
         if (c == Commitment.SOFT && aside > 0 && h.heldTicks() < minHoldTicks(c, h)) return Verdict.HOLD;
         if (aside < 1) return candidate > held * (c == Commitment.SOFT ? 1 + aside + 0.35 * h.progress() : 1) ? Verdict.SWITCH : Verdict.HOLD;

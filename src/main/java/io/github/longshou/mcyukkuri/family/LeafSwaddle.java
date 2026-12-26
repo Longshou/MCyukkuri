@@ -88,6 +88,8 @@ public final class LeafSwaddle implements CareGoal.Work {
     private static final int POLL_TICKS = 40;
     private final CareScan scan = new CareScan();
     private int contactTicks, taskTicks, carryIdle;
+    private long gatherRetryAt;
+    private boolean declined;
     private BlockPos refusedCarryDrop;
     private final Map<UUID, Long> refusedUntil = new HashMap<>();
 
@@ -349,16 +351,19 @@ public final class LeafSwaddle implements CareGoal.Work {
     private static boolean canAssist(YukkuriEntity child) { return child.life().bowel() >= 10 && !child.life().constipated(); }
 
     @Override public boolean inContact() { return contactTicks > 0; }
+    @Override public boolean refusesWhenDeclined() { return declined; }
 
     @Override public List<Desire> offers() {
         if (active() || !ChildhoodLife.parentAvailable(entity) || entity.isPassenger()
                 || entity.family().birthDuty() || entity.family().active()
+                || entity.family().hasUrgentlyHungryChild()
                 || entity.habitat().active()) return List.of();
         var children = scan.nearby(entity, SEARCH_RADIUS, POLL_TICKS, entity.family()::caresFor);
         if (children.isEmpty() || children.stream().anyMatch(FamilyLife::urgentHunger)) return List.of();
         var offers = new ArrayList<Desire>();
         var skills = entity.skills();
         boolean canMake = canHoldLeaves() && (!skills.assessed(Ability.LEAF_SWADDLE) || skills.knows(Ability.LEAF_SWADDLE));
+        long now = entity.level().getGameTime();
         for (var child : children) {
             if (!ready(child)) continue;
             var wrap = child.leafSwaddle();
@@ -369,7 +374,7 @@ public final class LeafSwaddle implements CareGoal.Work {
             } else if (canMake && wrapCandidate(child)
                     && !entity.family().careDecisions().refused(child, CareDecisionLedger.Need.SWADDLE)) {
                 String need = folded ? "wrap" : leafCount() < LEAVES_PER_WRAP ? "gather_leaves" : "fold_leaves";
-                if (need.equals("gather_leaves") && plants.barren(LEAF_RADIUS)) continue;
+                if (need.equals("gather_leaves") && (plants.barren(LEAF_RADIUS) || now < gatherRetryAt)) continue;
                 offers.add(CareGoal.offer(entity, child, need, 100 * entity.life().personality().helpProbability(true, false), false));
             }
         }
@@ -377,11 +382,12 @@ public final class LeafSwaddle implements CareGoal.Work {
     }
 
     @Override public boolean startCare(String need, YukkuriEntity child) {
-        if (entity.family().hasUrgentlyHungryChild()) return false;
+        declined = false;
+        if (entity.family().hasUrgentlyHungryChild()) { declined = true; return false; }
         refusedUntil.entrySet().removeIf(entry -> entry.getValue() <= entity.level().getGameTime());
         if (need.equals("tend_wrap")) {
             var wrap = child.leafSwaddle();
-            if (!accepts(child, "care", wrap.soil > 0 || child.life().bowel() >= 70)) return false;
+            if (!accepts(child, "care", wrap.soil > 0 || child.life().bowel() >= 70)) { declined = true; return false; }
             begin(child, !wrap.open ? Task.UNWRAP : canAssist(child) ? Task.ASSIST : Task.CLEAN);
             GameplayLog.event(entity, "family", "leaf swaddle care start child={} open={} soil={} bladder={} hygiene={}",
                     target, wrap.open, wrap.soil, child.life().bowel(), child.life().hygiene());
@@ -389,8 +395,11 @@ public final class LeafSwaddle implements CareGoal.Work {
         }
         boolean gather = need.equals("gather_leaves");
         if (gather && !plants.find(entity.blockPosition(), LEAF_RADIUS, pos -> entity.level().getBlockState(pos).is(BlockTags.LEAVES))) {
+            declined = true;
             scan.defer(POLL_TICKS);
-            if (!plants.refused()) {
+            if (plants.refused()) {
+                gatherRetryAt = entity.level().getGameTime() + 100;
+            } else {
                 GameplayLog.limited(entity, "family", "leaf_swaddle.no_leaves." + child.getUUID(), 1200,
                         "leaf swaddle refused child={} reason=no_reachable_leaf_block carried={}", () -> new Object[]{child.getUUID(), leafCount()});
                 // No leaf to be had is a fact about the ground round her, whichever child she had in mind.
@@ -399,6 +408,8 @@ public final class LeafSwaddle implements CareGoal.Work {
             return false;
         }
         if (!maker() || !entity.family().careDecisions().decide(child, CareDecisionLedger.Need.SWADDLE, false).accepted()) {
+            declined = true;
+            scan.defer(POLL_TICKS);
             if (gather) plants.stop();
             return false;
         }
@@ -507,7 +518,10 @@ public final class LeafSwaddle implements CareGoal.Work {
         var source = plants.source();
         var portion = plants.tick();
         if (portion.isEmpty()) {
-            if (!plants.active()) stop("source_lost");
+            if (!plants.active()) {
+                gatherRetryAt = entity.level().getGameTime() + 100;
+                stop("source_lost");
+            }
             return;
         }
         mouth().add(Purpose.SWADDLE, portion.copyWithCount(1));

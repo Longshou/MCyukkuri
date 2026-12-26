@@ -2057,16 +2057,37 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
 
 
 DRIVE_EVAL_RE = re.compile(r'drive evaluated .*?from=(\S+) to=(\S+)(?: top=\[(.*?)\])?')
+DRIVE_END_RE = re.compile(r'drive ended key=(\S+) reason=(\S+) held=(\d+)')
+DRIVE_DECLINED_RE = re.compile(r'drive declined key=(\S+) refused=(\w+)')
 INTENT_END_RE = re.compile(r'^end id=(\S+) (?:result|outcome)=(\w+)')
 SPEECH_LINE_RE = re.compile(r'\[speech\] [^\n]*?uuid=([0-9a-f-]+) t=(\d+) [^\n]*? line event=(\S+) ')
+VALID_SWITCH_TO_PREFIXES = (
+    'weather:flood', 'hot_floor', 'life:flee', 'person:keep_off',
+    'threat:', 'predator:', 'water:', 'rescue:', 'combat:', 'hurt:', 'danger:', 'safety:',
+)
+VALID_END_REASONS = frozenset({'done', 'urgent', 'danger', 'hurt', 'flee', 'panicked', 'water'})
+
+
+def _classify_short_switch(from_key, to_key, end_reason, to_urgent):
+    """True when a <3s drive switch is right (act finished, danger/blow/urgent override, or meal handoff), False for churn."""
+    if end_reason in VALID_END_REASONS or to_urgent:
+        return True
+    if any(to_key.startswith(p) for p in VALID_SWITCH_TO_PREFIXES):
+        return True
+    return from_key == 'forage:graze' and to_key == 'life:resume'
 
 
 def compute_persistence_metrics(records, raw=''):
-    """Measure drive churn (<3s drops, A->B->A, null<->graze), interrupted intents, pf line repeats, and spoken-line repeats."""
+    """Measure drive churn (<3s drops split valid vs fault with end reasons, A->B->A, null<->graze), declines, interrupts, and line repeats."""
     drive_by_u = defaultdict(list)
+    ends_by_u = defaultdict(list)
+    declines_by_u = defaultdict(list)
+    declined_by_key = Counter()
     seen_drive = set()
     ends = Counter()
     seen_end = set()
+    seen_drive_end = set()
+    seen_declined = set()
     said = {}
     spoken = {}
     ticks_min = ticks_max = None
@@ -2086,7 +2107,27 @@ def compute_persistence_metrics(records, raw=''):
                 m = DRIVE_EVAL_RE.search(msg)
                 if m and (u, t) not in seen_drive:
                     seen_drive.add((u, t))
-                    drive_by_u[u].append((t, m[1].split('@')[0], m[2].split('@')[0]))
+                    to_raw = m[2]
+                    top_s = m[3] or ''
+                    top_first = top_s.split(',', 1)[0].strip() if top_s else ''
+                    to_short = to_raw.split(':', 1)[-1]
+                    to_urgent = '!urgent' in top_first and (top_first.startswith(to_short + ':') or top_first.startswith(to_raw + ':'))
+                    drive_by_u[u].append((t, m[1].split('@')[0], to_raw.split('@')[0], to_urgent))
+            elif 'drive ended ' in msg:
+                m = DRIVE_END_RE.search(msg)
+                if m:
+                    k_clean = m[1].split('@')[0]
+                    if (u, t, k_clean, m[2]) not in seen_drive_end:
+                        seen_drive_end.add((u, t, k_clean, m[2]))
+                        ends_by_u[u].append((t, k_clean, m[2], int(m[3])))
+            elif 'drive declined ' in msg:
+                m = DRIVE_DECLINED_RE.search(msg)
+                if m:
+                    k_clean = m[1].split('@')[0]
+                    if (u, t, k_clean) not in seen_declined:
+                        seen_declined.add((u, t, k_clean))
+                        declines_by_u[u].append((t, k_clean, m[2]))
+                        declined_by_key[k_clean] += 1
             elif r.get('cat') == 'intent':
                 m = INTENT_END_RE.match(msg)
                 if m and (u, t, m[1]) not in seen_end:
@@ -2105,11 +2146,16 @@ def compute_persistence_metrics(records, raw=''):
 
     switches = 0
     under_3s = 0
+    under_3s_valid = 0
+    under_3s_fault = 0
     short_pairs = Counter()
+    fault_pairs = Counter()
     back_forth = 0
     null_graze = 0
-    for rows in drive_by_u.values():
+    for u, rows in drive_by_u.items():
         rows.sort(key=lambda x: x[0])
+        u_ends = sorted(ends_by_u.get(u, ()), key=lambda x: x[0])
+        u_decl = sorted(declines_by_u.get(u, ()), key=lambda x: x[0])
         for row in rows:
             if (row[1] == 'null' and row[2] == 'forage:graze') or (row[1] == 'forage:graze' and row[2] == 'null'):
                 null_graze += 1
@@ -2121,6 +2167,21 @@ def compute_persistence_metrics(records, raw=''):
             if dt < 60:
                 under_3s += 1
                 short_pairs[(a[2], b[2])] += 1
+                reason = 'unknown'
+                for et, ek, er, _ in reversed(u_ends):
+                    if a[0] <= et <= b[0] and ek == a[2]:
+                        reason = er
+                        break
+                if reason == 'unknown':
+                    for dt_t, dk, _ in reversed(u_decl):
+                        if a[0] <= dt_t <= b[0] and dk == a[2]:
+                            reason = 'declined'
+                            break
+                if _classify_short_switch(a[2], b[2], reason, b[3]):
+                    under_3s_valid += 1
+                else:
+                    under_3s_fault += 1
+                    fault_pairs[(a[2], b[2], reason)] += 1
         for a, b, c in zip(rows, rows[1:], rows[2:]):
             if a[2] == c[2] != b[2] and c[0] - a[0] < 200:
                 back_forth += 1
@@ -2158,9 +2219,14 @@ def compute_persistence_metrics(records, raw=''):
         window_ticks=window_ticks,
         drive_switches=switches,
         drive_switches_under_3s=under_3s,
+        drive_switches_under_3s_valid=under_3s_valid,
+        drive_switches_under_3s_fault=under_3s_fault,
         drive_back_and_forth_10s=back_forth,
         drive_null_graze=null_graze,
         drive_aborted_pairs=[[a, b, n] for (a, b), n in short_pairs.most_common(15)],
+        drive_fault_pairs=[[a, b, reason, n] for (a, b, reason), n in fault_pairs.most_common(20)],
+        drive_declined_total=sum(declined_by_key.values()),
+        drive_declined_by_key=dict(declined_by_key.most_common(15)),
         intent_interrupted_total=sum(interrupted_by_kind.values()),
         intent_interrupted_by_kind=dict(interrupted_by_kind.most_common()),
         intent_ends_by_kind={k: dict(v) for k, v in sorted(ends_by_kind.items())},
@@ -2181,8 +2247,10 @@ def compute_persistence_metrics(records, raw=''):
 def merge_persistence_metrics(items):
     """Aggregate per-window or per-run persistence metric dicts into one comparable summary."""
     window_ticks = 0
-    switches = under_3s = back_forth = null_graze = lines = rep_30s = spoken_lines = spoken_rep_30s = 0
+    switches = under_3s = under_3s_valid = under_3s_fault = back_forth = null_graze = lines = rep_30s = spoken_lines = spoken_rep_30s = 0
     short_pairs = Counter()
+    fault_pairs = Counter()
+    declined_by_key = Counter()
     interrupted = Counter()
     ends = defaultdict(Counter)
     rep_lines = Counter()
@@ -2195,6 +2263,8 @@ def merge_persistence_metrics(items):
         window_ticks += int(m.get('window_ticks') or 0)
         switches += int(m.get('drive_switches') or 0)
         under_3s += int(m.get('drive_switches_under_3s') or 0)
+        under_3s_valid += int(m.get('drive_switches_under_3s_valid') or 0)
+        under_3s_fault += int(m.get('drive_switches_under_3s_fault') or 0)
         back_forth += int(m.get('drive_back_and_forth_10s') or 0)
         null_graze += int(m.get('drive_null_graze') or 0)
         lines += int(m.get('lines_shown') or 0)
@@ -2204,6 +2274,11 @@ def merge_persistence_metrics(items):
         for row in m.get('drive_aborted_pairs') or ():
             if isinstance(row, (list, tuple)) and len(row) == 3:
                 short_pairs[(str(row[0]), str(row[1]))] += int(row[2])
+        for row in m.get('drive_fault_pairs') or ():
+            if isinstance(row, (list, tuple)) and len(row) == 4:
+                fault_pairs[(str(row[0]), str(row[1]), str(row[2]))] += int(row[3])
+        for k, v in (m.get('drive_declined_by_key') or {}).items():
+            declined_by_key[str(k)] += int(v)
         for k, v in (m.get('intent_interrupted_by_kind') or {}).items():
             interrupted[str(k)] += int(v)
         for k, outcomes in (m.get('intent_ends_by_kind') or {}).items():
@@ -2232,9 +2307,14 @@ def merge_persistence_metrics(items):
         window_ticks=window_ticks,
         drive_switches=switches,
         drive_switches_under_3s=under_3s,
+        drive_switches_under_3s_valid=under_3s_valid,
+        drive_switches_under_3s_fault=under_3s_fault,
         drive_back_and_forth_10s=back_forth,
         drive_null_graze=null_graze,
         drive_aborted_pairs=[[a, b, n] for (a, b), n in short_pairs.most_common(15)],
+        drive_fault_pairs=[[a, b, reason, n] for (a, b, reason), n in fault_pairs.most_common(20)],
+        drive_declined_total=sum(declined_by_key.values()),
+        drive_declined_by_key=dict(declined_by_key.most_common(15)),
         intent_interrupted_total=sum(interrupted.values()),
         intent_interrupted_by_kind=dict(interrupted.most_common()),
         intent_ends_by_kind={k: dict(v) for k, v in sorted(ends.items())},

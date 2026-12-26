@@ -33,6 +33,10 @@ public final class InjuryModel {
     public static boolean underfoot(DamageSource s) {
         return s.is(DamageTypes.HOT_FLOOR) || s.is(DamageTypes.CAMPFIRE);
     }
+    /** Damaging contact plants (sweet berry bush, cactus) the body must leave at once without altering wound shape. */
+    public static boolean plantHazard(DamageSource s) {
+        return s.is(DamageTypes.SWEET_BERRY_BUSH) || s.is(DamageTypes.CACTUS);
+    }
     /** Damage from inside or from the air (hunger, cold, poison, wither): it wears the body down and leaves no wound. */
     public static boolean attrition(DamageSource s) {
         return s.is(DamageTypes.STARVE) || s.is(DamageTypeTags.IS_FREEZING) || s.is(DamageTypes.MAGIC) || s.is(DamageTypes.INDIRECT_MAGIC)

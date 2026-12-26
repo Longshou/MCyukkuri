@@ -79,6 +79,8 @@ public final class Chooser<E> {
 
     public Offer<E> held() { return held; }
 
+    public long heldTicks(long now) { return held == null || committedAt == Long.MIN_VALUE ? 0 : Math.max(0, now - committedAt); }
+
     public List<Offer<E>> ranked() { return ranked; }
 
     public DriveMath.Refusals refusals() { return refusals; }

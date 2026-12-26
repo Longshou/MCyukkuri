@@ -285,7 +285,6 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private final SpeechTiming speechTiming = new SpeechTiming();
     private String lastChorusKey = "";
     private long lastChorusTick = Long.MIN_VALUE / 2;
-    private record Matter(String key, int severity) {}
 
     public boolean hasSpeechMatter(String key) { return speechTiming.hasMatter(key); }
     public int speechMatterSeverity(String key) { return speechTiming.matterSeverity(key); }
@@ -325,7 +324,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** A line as it was asked for: {@code owner} when it answers what the owner did that very tick, {@code relation} to the person it is said to (or null),
      *  {@code listenerKind} the general class of the listener ({@code to_human}/{@code to_predator}/{@code to_mate}/{@code to_kin}/{@code to_peer}, or null). */
     private record Utterance(long number, String event, String tier, String style, int floor, boolean owner, SpeechAddress.HumanRelation relation,
-                             String listenerKind, java.util.function.Consumer<Boolean> outcome) {}
+                             String listenerKind, java.util.function.Consumer<Boolean> outcome,
+                             UUID listenerId, String semantic, String reason, String phase) {}
     /** The body's one line that is not said yet: its clip has not reached it, or the gap or somebody's turn is still on. It belongs to the reaction it came with,
      *  unless that reaction gave up only its look ({@link #releaseReaction}). */
     private record WaitingLine(Utterance line, SpeechTurn.Rank rank, long due, long deadline, long plannedEnd) {}
@@ -1235,10 +1235,18 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             long now = level().getGameTime();
             var fix = person().fix();
             String activePerson = fix != null && (fix.perceived() || fix.age(now) < 200) ? fix.id().toString() : null;
+            boolean protectActive = kinProtection.active() || kinWitness.engaged() || status().reactions().threat().responding();
+            var feeling = mind.feeling();
+            boolean terrorOpen = feeling.kind() == EmotionCourse.Kind.TERROR && !feeling.fading();
+            boolean reunionOpen = woundComfort.active() || family.searchingChild();
+            boolean spottedOpen = reunionOpen || family.lost();
             speechTiming.clearMatchingMatters(k ->
-                    (k.startsWith("human_retreat:") || k.startsWith("human_watch:"))
-                            && (activePerson == null || !k.endsWith(":" + activePerson))
-                    || k.startsWith("wait_child:") && family.waitChildResolved(k.substring("wait_child:".length())));
+                    k.startsWith("human:") && (activePerson == null || !k.startsWith("human:" + activePerson + ":"))
+                    || k.startsWith("wait_child:") && family.waitChildResolved(k.substring("wait_child:".length()))
+                    || ("protect".equals(k) || k.startsWith("protect:")) && !protectActive
+                    || "shaken_after".equals(k) && !terrorOpen
+                    || k.startsWith("spotted:") && !spottedOpen
+                    || k.startsWith("reunion:") && !reunionOpen);
         }
         components.tick(ComponentSpec.TickPhase.BEFORE_ALIVE_CHECK);
         if (!isAlive()) return;
@@ -1699,6 +1707,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
      *  with its lead-in (Performances#play) plays it first on its own clock, its clip restarted with it, and holds the lead's ticks longer. */
     public boolean showPerformance(String semantic, String moment, String face, String dialogue, Entity listener,
                                    java.util.function.Consumer<Boolean> onSpoken, int priorityFloor, int speechDelay) {
+        return showPerformance(semantic, moment, face, dialogue, listener, onSpoken, priorityFloor, speechDelay, "", "");
+    }
+    public boolean showPerformance(String semantic, String moment, String face, String dialogue, Entity listener,
+                                   java.util.function.Consumer<Boolean> onSpoken, int priorityFloor, int speechDelay,
+                                   String reason, String phase) {
         if (level().isClientSide) return false;
         boolean decorative = Moments.decorative(moment);
         if (decorative && ambientDropped(face)) return false;
@@ -1724,55 +1737,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         }
         faceBound = Moments.bound(moment);
         int delay = Math.max(Moments.delay(moment), speechDelay);
-        boolean owner = ownerLine();
-        Matter matter = dialogue.isEmpty() ? null : performanceMatter(semantic, dialogue, listener);
-        String chorusKey = dialogue.isEmpty() ? "" : matter != null ? matter.key() : semantic;
-        boolean matterBlocked = !owner && matter != null && !speechTiming.allowsMatter(matter.key(), matter.severity());
-        boolean chorusBlocked = !owner && onSpoken == null && !chorusKey.isEmpty() && !mayJoinChorus(chorusKey, urgent(dialogue));
-        if (matterBlocked || chorusBlocked) {
-            if (onSpoken != null) onSpoken.accept(false);
-        } else {
-            var line = asked(reactionEvent, null, priorityFloor, listener, onSpoken);
-            boolean queued = delay > 0 && !dialogue.isEmpty();
-            boolean spoken = false;
-            if (queued) sayAfter(line, delay); else spoken = sayNow(line);
-            if (!dialogue.isEmpty() && (spoken || queued || waitingLine != null && waitingLine.line().number() == line.number())) {
-                if (!owner && matter != null) speechTiming.admitMatter(matter.key(), matter.severity());
-                if (!owner && !chorusKey.isEmpty()) {
-                    lastChorusKey = chorusKey;
-                    lastChorusTick = level().getGameTime();
-                }
-            }
-        }
+        var line = asked(reactionEvent, null, priorityFloor, listener, onSpoken, semantic, reason, phase);
+        if (delay > 0 && !dialogue.isEmpty()) sayAfter(line, delay);
+        else sayNow(line);
         if (decorative) decorate();
         return true;
-    }
-
-    private Matter performanceMatter(String semantic, String dialogue, Entity listener) {
-        if ("sad.cold_complaint".equals(semantic)) {
-            var temp = life().temperature();
-            return new Matter("cold", temp.curlingCold() ? 3 : temp.shivering() ? 2 : 1);
-        }
-        if ("hungry".equals(dialogue) && ("sad.forage_hungry".equals(semantic) || "sad.child_hungry".equals(semantic)
-                || "sad.infant_starvation".equals(semantic) || "sad.house_hungry".equals(semantic)
-                || "sad.quarrel_child_hungry".equals(semantic))) {
-            float n = life().nutrition();
-            return new Matter("hungry", n < 10 ? 3 : n < 20 ? 2 : 1);
-        }
-        if (listener != null && ("fear.human_retreat".equals(semantic) || "anger.human_retreat".equals(semantic))) {
-            return new Matter("human_retreat:" + listener.getUUID(), "fear.human_retreat".equals(semantic) ? 2 : 1);
-        }
-        if (listener != null && "fear.human_watch".equals(semantic)) {
-            return new Matter("human_watch:" + listener.getUUID(), 1);
-        }
-        if (listener != null && "sad.wait_child".equals(semantic)) {
-            return new Matter("wait_child:" + listener.getUUID(), 1);
-        }
-        if ("sad.child_lost".equals(semantic) || "sad.child_missing".equals(semantic)
-                || "fear.lost_parent".equals(semantic) || "sad.search_lost_parent".equals(semantic)) {
-            return new Matter("lost_parent", 1);
-        }
-        return null;
     }
 
     private boolean mayJoinChorus(String key, boolean urgent) {
@@ -2101,7 +2070,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** Say a line of this event in the given voice tier (its fallback chain as {@link NativeDialogue#select}). */
     public boolean speak(String event, String tier) {
-        return sayNow(new Utterance(++linesAsked, event, tier, null, 0, ownerLine(), null, null, null));
+        return sayNow(new Utterance(++linesAsked, event, tier, null, 0, ownerLine(), null, null, null, null, "", "", ""));
     }
 
     /** Say a line through ordinary turn-taking and report its real outcome once: said now, said after waiting for its turn, or not said. */
@@ -2208,7 +2177,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** A line of this body asked for now. */
     private Utterance asked(String event, String style, int floor, Entity listener, java.util.function.Consumer<Boolean> outcome) {
-        return new Utterance(++linesAsked, event, speechTier(), style, floor, ownerLine(), humanRelation(listener), listenerKind(listener), outcome);
+        return asked(event, style, floor, listener, outcome, "", "", "");
+    }
+    private Utterance asked(String event, String style, int floor, Entity listener, java.util.function.Consumer<Boolean> outcome,
+                            String semantic, String reason, String phase) {
+        return new Utterance(++linesAsked, event, speechTier(), style, floor, ownerLine(), humanRelation(listener), listenerKind(listener), outcome,
+                listener == null ? null : listener.getUUID(), semantic == null ? "" : semantic, reason == null ? "" : reason, phase == null ? "" : phase);
     }
 
     private static SpeechTurn.Rank rank(Utterance line) {
@@ -2318,6 +2292,23 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             natural = NativeDialogue.priority(event);
         }
         int priority = Math.max(asked.floor(), natural);
+        // Single episode-matter and nearby-chorus gate for every speech path (showPerformance, forceReaction, showReaction, speak, PetScenes.act).
+        // Muffled grunts replace event with mouth_muffle so they never consume the real matter.
+        var temp = life().temperature();
+        float food = life().nutrition();
+        SpeechTiming.Matter matter = "mouth_muffle".equals(event) ? null : SpeechTiming.matterFor(
+                asked.semantic(), event, asked.listenerId() == null ? null : asked.listenerId().toString(),
+                asked.reason(), asked.phase(),
+                temp.curlingCold() ? 3 : temp.shivering() ? 2 : 1,
+                food < 10 ? 3 : food < 20 ? 2 : 1);
+        String chorusKey = matter != null ? matter.key() : asked.semantic();
+        if (!asked.owner()) {
+            // Lines with an onSpoken callback own their trigger/gating (e.g. a lost child crying to parents, cold complaint to a parent).
+            if (asked.outcome() == null && matter != null && !speechTiming.allowsMatter(matter.key(), matter.severity())) return said(asked, false);
+            // A line addressed directly to one yukkuri with no episode matter (e.g. partner match intro) is not a group chorus.
+            boolean partnerLine = matter == null && asked.listenerId() != null;
+            if (asked.outcome() == null && !partnerLine && !chorusKey.isEmpty() && !mayJoinChorus(chorusKey, urgent)) return said(asked, false);
+        }
         boolean synchronizedBeat = mode == SpeechMode.SYNCHRONIZED;
         var rank = SpeechTurn.Rank.of(priority, urgent, asked.owner(), asked.relation() != null);
         if (waitingLine != null && !synchronizedBeat
@@ -2349,6 +2340,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (synchronizedBeat) traceSpeechCut(now);
         speechTiming.begin(now, duration, priority, rank == SpeechTurn.Rank.ADDRESSED, event);
         endWaiting("superseded");
+        if (!asked.owner()) {
+            if (matter != null) speechTiming.admitMatter(matter.key(), matter.severity());
+            if (!chorusKey.isEmpty()) {
+                lastChorusKey = chorusKey;
+                lastChorusTick = now;
+            }
+        }
         showSpeech(event, babbles ? "dialogue.mcyukkuri.deficient.babble" : line.key(), tier, now);
         if (asked.event().equals("newborn")) BirthStaging.greeting(this);
         return said(asked, true);

@@ -172,4 +172,59 @@ class SpeechTimingTest {
         assertFalse(timing.hasMatter("human_retreat:p1"));
         assertTrue(timing.hasMatter("human_watch:p2"));
     }
+
+    @Test void humanMattersKeyByPersonAndReasonAndReSpeakAcrossPhases() {
+        var timing = new SpeechTiming();
+        var stranger = SpeechTiming.matterFor("fear.human_watch", "stranger", "p1", "stranger_near", "noticed", 1, 1);
+        assertEquals("human:p1:stranger_near", stranger.key());
+        assertEquals(1, stranger.severity());
+        assertTrue(timing.admitMatter(stranger.key(), stranger.severity()));
+        assertFalse(timing.allowsMatter("human:p1:stranger_near", 1), "same reason and phase suppressed");
+
+        var running = SpeechTiming.matterFor("fear.human_retreat", "flee", "p1", "came_running", "draw_back", 1, 1);
+        assertEquals("human:p1:came_running", running.key());
+        assertEquals(3, running.severity());
+        assertTrue(timing.allowsMatter(running.key(), running.severity()), "came_running is not silenced by stranger_near");
+        assertTrue(timing.admitMatter(running.key(), running.severity()));
+
+        var ended = SpeechTiming.matterFor("joy.mood_turn", "shaken_over", "p1", "came_running", "ended", 1, 1);
+        assertEquals(4, ended.severity());
+        assertTrue(timing.allowsMatter(ended.key(), ended.severity()), "new phase (ended) speaks again");
+        assertTrue(timing.admitMatter(ended.key(), ended.severity()));
+        assertFalse(timing.allowsMatter(ended.key(), ended.severity()));
+
+        var otherPerson = SpeechTiming.matterFor("fear.human_watch", "stranger", "p2", "stranger_near", "noticed", 1, 1);
+        assertTrue(timing.allowsMatter(otherPerson.key(), otherPerson.severity()), "different person is independent");
+
+        timing.clearMatchingMatters(k -> k.startsWith("human:") && !k.startsWith("human:p2:"));
+        assertFalse(timing.hasMatter("human:p1:stranger_near"));
+        assertFalse(timing.hasMatter("human:p1:came_running"));
+    }
+
+    @Test void nonPerformanceEventsShareMatterGate() {
+        var timing = new SpeechTiming();
+        var taunt = SpeechTiming.matterFor("", "protect_taunt", "a1", "", "", 1, 1);
+        assertEquals("protect:a1", taunt.key());
+        assertTrue(timing.admitMatter(taunt.key(), taunt.severity()));
+        assertFalse(timing.allowsMatter("protect:a1", 2));
+        assertTrue(timing.allowsMatter("protect:a1", SpeechTiming.matterFor("", "kin_stand", "a1", "", "", 1, 1).severity()));
+
+        var shaken = SpeechTiming.matterFor("", "shaken_after", null, "", "", 1, 1);
+        assertTrue(timing.admitMatter(shaken.key(), shaken.severity()));
+        assertFalse(timing.allowsMatter("shaken_after", 1));
+
+        var lost = SpeechTiming.matterFor("", "lost_parent", null, "", "", 1, 1);
+        assertTrue(timing.admitMatter(lost.key(), lost.severity()));
+        assertFalse(timing.allowsMatter("lost_parent", 1));
+
+        var spotted = SpeechTiming.matterFor("", "child_spotted", "c1", "", "", 1, 1);
+        assertTrue(timing.admitMatter(spotted.key(), spotted.severity()));
+        assertFalse(timing.allowsMatter(SpeechTiming.matterFor("", "child_sees_parent", "c1", "", "", 1, 1).key(), 1));
+
+        var relief = SpeechTiming.matterFor("", "reunion_relief", "c1", "", "", 1, 1);
+        var scold = SpeechTiming.matterFor("", "reunion_scold", "c1", "", "", 1, 1);
+        assertTrue(timing.admitMatter(relief.key(), relief.severity()));
+        assertFalse(timing.allowsMatter(relief.key(), relief.severity()));
+        assertTrue(timing.allowsMatter(scold.key(), scold.severity()), "distinct reunion stage may speak once");
+    }
 }

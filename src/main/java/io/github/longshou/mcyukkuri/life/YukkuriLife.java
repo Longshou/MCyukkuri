@@ -1870,9 +1870,9 @@ public final class YukkuriLife {
         return BehaviorContinuity.emergency(entity) || entity.family().carry().setDownDue() || !protectsStep();
     }
 
-    /** True when hunger itself should preempt recurring ordinary errands (starving, or right after saying it is hungry). */
+    /** True when hunger itself should preempt recurring ordinary errands (nutrition alone, never speech state). */
     public boolean hungryUrgent() {
-        return canEat() && (nutrition < HungerDrive.STARVING || entity.hasSpeechMatter("hungry") && nutrition < 45);
+        return canEat() && nutrition < HungerDrive.STARVING;
     }
 
     private static boolean isFoodWant(Want want) {
@@ -1887,7 +1887,8 @@ public final class YukkuriLife {
     private double offerStrength(Want want) {
         double base = strength(want);
         if (foodTier(want) != Tier.URGENT) return base;
-        double cap = want == Want.WINTER_MEAL ? 87 : want == Want.MEAL ? 86 : 82;
+        // Tier.URGENT already beats ordinary errands; cap below first_meal (45), land_search (56-70), keep_off (88) and kin (95).
+        double cap = want == Want.WINTER_MEAL ? 42 : want == Want.MEAL ? 40 : 38;
         return Math.min(base, cap);
     }
 

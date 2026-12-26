@@ -24,6 +24,7 @@ public final class CareGoal extends DriveGoal {
         boolean startCare(String need, YukkuriEntity target);
         boolean canContinue();
         boolean inContact();
+        default boolean refusesWhenDeclined() { return false; }
         void tickGoal();
         void stop();
     }
@@ -57,6 +58,7 @@ public final class CareGoal extends DriveGoal {
         var current = work.get();
         return current.inContact() ? Commitment.HARD : committed() && current.canContinue() ? Commitment.SOFT : Commitment.NONE;
     }
+    @Override public boolean refusesWhenDeclined() { return work.get().refusesWhenDeclined(); }
     @Override public boolean stillValid() { return work.get().canContinue(); }
     @Override public boolean busy() { return work.get().inContact() && !BehaviorContinuity.emergency(body); }
     /** A body on its way somewhere can turn to one that needs it at any step; one in the middle of any other act finishes that first. */
@@ -70,8 +72,9 @@ public final class CareGoal extends DriveGoal {
     }
 
     @Override public ExecutorGate.Step advance() {
-        work.get().tickGoal();
-        return ExecutorGate.Step.RUNNING;
+        var current = work.get();
+        current.tickGoal();
+        return current.canContinue() ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
     }
 
     @Override public void end(String reason) { work.get().stop(); }

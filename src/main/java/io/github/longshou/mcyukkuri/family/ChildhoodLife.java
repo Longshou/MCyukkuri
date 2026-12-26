@@ -388,8 +388,8 @@ public final class ChildhoodLife implements CareGoal.Work {
             if (parent != null && entity.hasLineOfSight(parent) && !Participation.beingTended(entity, null))
                 offers.add(CareGoal.offer(entity, parent, "beg_food", 100 - entity.life().nutrition(), !firstMealDone));
         }
-        if (!crawled && practiceRest <= 0 && firstToiletDone && !entity.isPassenger() && safePracticeState())
-            offers.add(CareGoal.offer(entity, entity, "crawl", entity.life().energy(), false));
+        if (!crawled && practiceRest <= 0 && firstToiletDone && !entity.isPassenger() && safePracticeState() && hasPracticeTarget())
+            offers.add(CareGoal.offer(entity, entity, "crawl", 46 + 16 * Math.clamp(entity.life().energy() / 100.0, 0, 1), false));
         return offers;
     }
 
@@ -529,13 +529,13 @@ public final class ChildhoodLife implements CareGoal.Work {
 
     private void tickCrawl() {
         if (practiceTarget == null) practiceTarget = nextPracticeTarget();
-        if (practiceTarget == null) { stop(); return; }
+        if (practiceTarget == null) { practiceRest = 200; stop(); return; }
         var stand = Vec3.atBottomCenterOf(practiceTarget);
         var result = crawl.tick("crawl", entity, stand, .40, () -> entity.distanceToSqr(stand) < .09);
         if (result == IntentRunner.Result.DONE) practiceTarget = null;
         else if (result != IntentRunner.Result.RUNNING) {
             practiceTarget = null;
-            practiceRest = 40;
+            practiceRest = 200;
             stop();
         }
     }
@@ -593,6 +593,17 @@ public final class ChildhoodLife implements CareGoal.Work {
         if (parentAvailable(mother) && CareApproach.sameFloor(mother,entity) && entity.distanceToSqr(mother) <= 144) return mother;
         var father = entity.family().expectsCare(entity.family().father()) ? person(entity.family().father()) : null;
         return parentAvailable(father) && CareApproach.sameFloor(father,entity) && entity.distanceToSqr(father) <= 144 ? father : null;
+    }
+
+    private boolean hasPracticeTarget() {
+        BlockPos center = entity.habitat().shelter() == null ? entity.blockPosition() : entity.habitat().shelter().bed(entity.getUUID());
+        if (center == null) center = entity.blockPosition();
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            if (dx == 0 && dz == 0) continue;
+            BlockPos candidate = center.offset(dx, 0, dz);
+            if (entity.life().dryStand(candidate) && crawl.admits(entity, Vec3.atBottomCenterOf(candidate))) return true;
+        }
+        return false;
     }
 
     private BlockPos nextPracticeTarget() {

@@ -530,17 +530,19 @@ class DriveMathTest {
         assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 95, 0.5, Tier.ORDINARY, 40, Commitment.SOFT, calm));
         assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.ORDINARY, 95, 0, Tier.ORDINARY, 40, Commitment.SOFT, calm));
 
-        // Progress increases hold strength on ordinary distant lures and urgent-vs-urgent margins.
+        // Progress increases hold strength on ordinary distant lures; urgent offers still preempt strictly by score (keep_off 88 < retreat 90 < kin 95).
         var fresh = new DriveMath.Hold(50, 50, 0.0, Long.MAX_VALUE, false);
         var nearlyDone = new DriveMath.Hold(50, 50, 1.0, Long.MAX_VALUE, false);
         assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.ORDINARY, 65, 0.5, Tier.ORDINARY, 40, Commitment.SOFT, fresh));
         assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 65, 0.5, Tier.ORDINARY, 40, Commitment.SOFT, nearlyDone));
-        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.URGENT, 71, 1, Tier.URGENT, 70, Commitment.SOFT, fresh));
 
-        // Even a stubborn nearly-done parent holding the max urgent land_search (70) always yields to kin protection (95).
+        // Urgent offers always interrupt weaker urgent offers (no margin cap that blocks rescue/flight/protection).
         var stubborn = new DriveMath.Hold(100, 100, 1.0, Long.MAX_VALUE, true);
-        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 95, 1, Tier.URGENT, 70, Commitment.HARD, stubborn));
-        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 95, 1, Tier.URGENT, 70, Commitment.SOFT, stubborn));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 95, 1, Tier.URGENT, 88, Commitment.NONE, stubborn));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 90, 1, Tier.URGENT, 88, Commitment.NONE, stubborn));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 95, 1, Tier.URGENT, 93, Commitment.SOFT, stubborn));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 96, 1, Tier.URGENT, 93, Commitment.HARD, stubborn));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.URGENT, 93, 1, Tier.URGENT, 93, Commitment.HARD, stubborn));
     }
 
     @Test

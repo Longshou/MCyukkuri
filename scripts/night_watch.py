@@ -1144,8 +1144,10 @@ def build_report(new_commit, new_worktree, new_run_dir, known_entries, base_comm
                 new=_slim(n_agg),
                 delta={
                     k: n_agg[k] - b_agg[k]
-                    for k in ('drive_switches', 'drive_switches_under_3s', 'drive_back_and_forth_10s',
-                              'drive_null_graze', 'intent_interrupted_total', 'lines_shown', 'same_line_within_30s')
+                    for k in ('drive_switches', 'drive_switches_under_3s', 'drive_switches_under_3s_valid',
+                              'drive_switches_under_3s_fault', 'drive_back_and_forth_10s',
+                              'drive_null_graze', 'intent_interrupted_total', 'lines_shown', 'same_line_within_30s',
+                              'spoken_lines', 'spoken_same_line_within_30s')
                 },
             )
     report_metrics = None
@@ -1460,7 +1462,7 @@ def render_html(report):
         int_parts = [f'{k}={v}' for k, v in list((ms.get('intent_interrupted_by_kind') or {}).items())[:8]]
         rep_parts = [f'{k}={v}' for k, v in list((ms.get('same_line_within_30s_by_line') or {}).items())[:8]]
         m_items = [
-            _item('chg', '欲望切换', f'共 {ms["drive_switches"]} 次{_fmt_d("drive_switches")}，不足 3 秒 {ms["drive_switches_under_3s"]} 次{_fmt_d("drive_switches_under_3s")}，10 秒往返 {ms["drive_back_and_forth_10s"]} 次{_fmt_d("drive_back_and_forth_10s")}，null↔graze {ms["drive_null_graze"]} 次{_fmt_d("drive_null_graze")}'),
+            _item('chg', '欲望切换', f'共 {ms["drive_switches"]} 次{_fmt_d("drive_switches")}，不足 3 秒 {ms["drive_switches_under_3s"]} 次{_fmt_d("drive_switches_under_3s")}（合理 {ms.get("drive_switches_under_3s_valid", 0)}，问题 {ms.get("drive_switches_under_3s_fault", 0)}），10 秒往返 {ms["drive_back_and_forth_10s"]} 次{_fmt_d("drive_back_and_forth_10s")}，null↔graze {ms["drive_null_graze"]} 次{_fmt_d("drive_null_graze")}'),
             _item('chg', '意图被中断', f'共 {ms["intent_interrupted_total"]} 次{_fmt_d("intent_interrupted_total")}' + (f'：{"、".join(int_parts)}' if int_parts else '')),
             _item('chg', '台词重复', f'显示 {ms["lines_shown"]} 句（{ms["lines_per_minute"]:g}/分），同体 30 秒重复 {ms["same_line_within_30s"]} 次{_fmt_d("same_line_within_30s")}'
                   + (f'，中位间隔 {ms["same_line_median_gap_s"]:g} 秒' if ms.get('same_line_median_gap_s') is not None else '')

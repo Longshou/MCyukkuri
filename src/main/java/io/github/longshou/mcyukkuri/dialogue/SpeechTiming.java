@@ -119,6 +119,76 @@ public final class SpeechTiming {
     public boolean addressed() { return addressed; }
     /** Whether an ordinary line (below the urgent rank of cries, 3) is still being said. */
     public boolean ordinaryRunning(long now) { return now < end && priority < 3; }
+    public record Matter(String key, int severity) {}
+
+    public static boolean humanMatterSemantic(String semantic) {
+        return "fear.human_retreat".equals(semantic) || "anger.human_retreat".equals(semantic)
+                || "fear.human_watch".equals(semantic) || "anger.human_cower".equals(semantic)
+                || "fear.cower".equals(semantic) || "anger.territory_warn".equals(semantic)
+                || "joy.human_greeting".equals(semantic) || "fear.human_greeting_wary".equals(semantic)
+                || "sad.beg_food".equals(semantic) || "joy.mood_turn".equals(semantic);
+    }
+
+    public static int humanPhaseRank(String phase, String semantic) {
+        if (phase != null && !phase.isEmpty()) {
+            return switch (phase) {
+                case "noticed", "looked" -> 1;
+                case "wary" -> 2;
+                case "draw_back", "approached", "held" -> 3;
+                case "ended" -> 4;
+                default -> 2;
+            };
+        }
+        return "fear.human_retreat".equals(semantic) ? 3 : "fear.human_watch".equals(semantic) ? 1 : 2;
+    }
+
+    /** Resolves the episode matter key and severity shared by every speech path (returns null for ungated events). */
+    public static Matter matterFor(String semantic, String event, String listenerId, String reason, String phase,
+                                   int coldSeverity, int hungrySeverity) {
+        String sem = semantic == null ? "" : semantic;
+        String ev = event == null ? "" : event;
+        String rsn = reason == null ? "" : reason;
+        String ph = phase == null ? "" : phase;
+        boolean hasListener = listenerId != null && !listenerId.isEmpty();
+        if ("sad.cold_complaint".equals(sem) || "cold".equals(ev)) {
+            return new Matter("cold", Math.max(1, coldSeverity));
+        }
+        if ("hungry".equals(ev) && (sem.isEmpty() || "sad.forage_hungry".equals(sem) || "sad.child_hungry".equals(sem)
+                || "sad.infant_starvation".equals(sem) || "sad.house_hungry".equals(sem)
+                || "sad.quarrel_child_hungry".equals(sem))) {
+            return new Matter("hungry", Math.max(1, hungrySeverity));
+        }
+        // Key human matters by person AND reason so a new reason (e.g. came_running) is never silenced by stranger_near.
+        if (hasListener && (humanMatterSemantic(sem) || !rsn.isEmpty())) {
+            String reasonKey = !rsn.isEmpty() ? rsn : (!sem.isEmpty() ? sem : ev);
+            return new Matter("human:" + listenerId + ":" + reasonKey, humanPhaseRank(ph, sem));
+        }
+        if ("sad.wait_child".equals(sem) && hasListener) {
+            return new Matter("wait_child:" + listenerId, 1);
+        }
+        if ("lost_parent".equals(ev) || "sad.child_lost".equals(sem) || "sad.child_missing".equals(sem)
+                || "fear.lost_parent".equals(sem) || "sad.search_lost_parent".equals(sem)) {
+            return new Matter("lost_parent", 1);
+        }
+        if ("protect_taunt".equals(ev) || "kin_stand".equals(ev) || "kin_beg".equals(ev)
+                || "anger.protect_taunt".equals(sem)) {
+            int sev = "kin_stand".equals(ev) ? 3 : "kin_beg".equals(ev) ? 1 : 2;
+            return new Matter(hasListener ? "protect:" + listenerId : "protect", sev);
+        }
+        if ("shaken_after".equals(ev)) {
+            return new Matter("shaken_after", 1);
+        }
+        if ("child_spotted".equals(ev) || "child_sees_parent".equals(ev)) {
+            return new Matter(hasListener ? "spotted:" + listenerId : "spotted:" + ev, 1);
+        }
+        if ("reunion_relief".equals(ev) || "reunion_brief".equals(ev) || "reunion_scold".equals(ev)
+                || "reunion_comfort".equals(ev) || "reunion_home".equals(ev) || "reunion_child".equals(ev)
+                || "kin_returned".equals(ev)) {
+            return new Matter((hasListener ? "reunion:" + listenerId : "reunion") + ":" + ev, 1);
+        }
+        return null;
+    }
+
     /** Pure read: whether a line about {@code key} at {@code severity} is new or worse than the open matter already spoken. */
     public boolean allowsMatter(String key, int severity) {
         return key == null || key.isEmpty() || !openMatters.containsKey(key) || severity > openMatters.get(key);

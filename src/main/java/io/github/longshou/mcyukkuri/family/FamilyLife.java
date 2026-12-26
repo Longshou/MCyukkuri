@@ -200,6 +200,7 @@ public final class FamilyLife {
     /** She has come to where she looks for it and looks round since this tick (-1: on her way). */
     private long lookedFrom=-1;
     private UUID searchChild;
+    private boolean resumingSearch;
     private Vec3 reunionAt;
     /** The last steps between two who were lost to each other are run; she waits so long (ticks) for a young that comes running into her side. */
     private static final double RUN = 1.3;
@@ -667,6 +668,7 @@ public final class FamilyLife {
         return home!=null&&home==other.habitat().shelter()||FamilyNest.sameNest(entity,other);
     }
     /** A parent on her way to a child she searches for (the aquatic life does not set out under it); current family work only. */
+    public boolean lost() { return separation.selfLostLastTick(); }
     public boolean searchingChild() { return task==Task.SEARCH&&searchChild!=null; }
     /** She would go now to a young that has strayed from her side and that she sees plainly: an outing that gathers it first answers the same worry. */
     public boolean strayInSight() {
@@ -2054,7 +2056,10 @@ public final class FamilyLife {
                         &&other.childhood().shouldStayWithParents()&&Bonds.parentOf(entity,other)&&entity.life().canRecognize(other))
                         .stream().filter(other->entity.distanceToSqr(other)>6.25&&entity.hasLineOfSight(other)).min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
                 if(child==null)yield false;
-                task=Task.WAIT_CHILD;target=child;taskTicks=0;Performances.play(entity, "sad.wait_child", Facts.of("wait_family").to(child));yield true;
+                task=Task.WAIT_CHILD;target=child;taskTicks=0;
+                if(!entity.hasSpeechMatter("wait_child:"+child.getUUID()))
+                    Performances.play(entity, "sad.wait_child", Facts.of("wait_family").to(child));
+                yield true;
             }
             case "courtship" -> commitCourtship();
             default -> false;
@@ -2161,16 +2166,18 @@ public final class FamilyLife {
         if (!canSearchDuty() || !canSearchForChild(child) || seen == null && !elsewhere) return false;
         boolean coldCry = call.hearsColdCry(child);
         if (coldCry) GameplayLog.event(entity, "family", "heard cold cry child={} heardFrom={}", child, GameplayLog.at(seen));
+        var prevEp = headcount().existing(child);
+        boolean wasApart = prevEp != null && prevEp.apart;
         var evidence = headcount().assess(child);
         if (!evidence.settled() || evidence.sight() == Sight.Line.GLASS || coldCry)
             headcount().episode(child).apart = true;
         entity.duty().replace(Kind.SEARCH,1400,0,coldCry ? "child_cold" : "child_lost",Kind.WATCH,Kind.RULES);
         task=Task.SEARCH;searchChild=child;target=visibleChild(child);taskTicks=0;
         searchAt=elsewhere?separation.nextPlace(child):seen;passedOver=elsewhere?seen:null;
+        resumingSearch=call.missed(child)||wasApart;
         if(elsewhere)GameplayLog.event(entity,"family","child search goes on child={} at={} worry={}",child,GameplayLog.at(searchAt),call.worry());
         // The first look round; a search taken up again goes on where her worry had got to. The words are the call's (ChildCall).
-        var existingEp = headcount().existing(child);
-        if (!call.missed(child) && (existingEp == null || !existingEp.apart))
+        if (!resumingSearch)
             Performances.play(entity, "sad.search_child", Facts.of(""));
         return true;
     }
@@ -2754,6 +2761,7 @@ public final class FamilyLife {
             case COURT, RECEIVE_COURT -> courtship.roundTimeCap();
             case FOLLOW, SEARCH -> Integer.MAX_VALUE; // the walk ends itself
             case WATCH_LEAVE -> FamilyTether.watchLeaveTicks();
+            case WAIT_CHILD -> 600;
             default -> 240;
         };
         return taskTicks<timeCap
@@ -2996,8 +3004,6 @@ public final class FamilyLife {
             return;
         }
         // Play the warning only when first leaving; a resumed search continues directly without pausing again.
-        var existingEp = headcount().existing(searchChild);
-        boolean resumingSearch = call.missed(searchChild) || existingEp != null && existingEp.apart;
         if (!resumingSearch && taskTicks <= 80 && entity.hasReaction()) { SurfaceApproach.halt(entity); return; }
         // A child last seen at a nest's rim or a wall is not a spot her body fits on: she goes to a stand beside it and looks from there.
         if(sightStandFor==null||!sightStandFor.equals(searchAt)){
@@ -3026,6 +3032,7 @@ public final class FamilyLife {
     private static final int LOOK_ROUND=100;
     private void endChildSearch(End end, String reason) {
         entity.duty().release(Kind.SEARCH,end,reason);
+        resumingSearch=false;
         stop();
     }
     private boolean receivingComfortFromSearchTarget() {
