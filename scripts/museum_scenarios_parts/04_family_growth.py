@@ -783,3 +783,58 @@ add('family_tether', 'family', '暖亲油回头叫孩子，冷亲油不叫', '�
                        r'\[family\][^\n]*tether young anchor=BlockPos\{[^}]*\} parent=\S+ near=\d+ far=\d+ distance=[\d.]+'],
                forbid=[rf'uuid={_uuid_text("family_tether", "cold_parent")}[^\n]*tether watch',
                        r'death settled', r'\[body\][^\n]* invariant\b']))
+
+# Four wild Reimu mothers (tender, proud, harsh/insolent, timid) each meet a hungry young, see it lifted, search and find it.
+_TP_SPECS = (
+    ('tender', '温柔', -27, dict(friendliness=85, boldness=50, attachment=85, self_control=70, intelligence=50)),
+    ('proud', '骄傲', -9, dict(friendliness=35, boldness=85, attachment=55, self_control=55, intelligence=60)),
+    ('harsh', '嚣张', 9, dict(friendliness=15, boldness=85, attachment=45, self_control=20, intelligence=45)),
+    ('timid', '胆小', 27, dict(friendliness=55, boldness=15, attachment=80, self_control=50, intelligence=50)),
+)
+_tp_ids = {name: uid('temper_parents', f'm_{name}') for name, _, _, _ in _TP_SPECS}
+_tp_kids = {name: uid('temper_parents', f'b_{name}') for name, _, _, _ in _TP_SPECS}
+_tp_cmds = [
+    (1, 'yukkuri scenario tool_operator enter'),
+    # Gentle lift of each young before its own mother's eyes (one hand: staggered 50 ticks apart).
+    *[cmd for i, (name, _, _, _) in enumerate(_TP_SPECS) for cmd in (
+        (80 + i * 50, f'yukkuri scenario care_click {sel(f"tp_b_{name}")} lift'),
+        (115 + i * 50, f'yukkuri scenario care_click {sel(f"tp_b_{name}")} release'),
+    )],
+    # Hide each young behind a 3-tall planks screen so the mother searches, then return it right before her eyes.
+    *[(420, f'execute at {sel(f"tp_m_{name}")} run tp {sel(f"tp_b_{name}")} ~ ~ ~-16') for name, _, _, _ in _TP_SPECS],
+    *[(580, f'execute at {sel(f"tp_m_{name}")} run tp {sel(f"tp_b_{name}")} ~ ~ ~-2') for name, _, _, _ in _TP_SPECS],
+    (720, 'yukkuri scenario tool_operator leave'),
+]
+
+
+def _temper_parents_verify(log):
+    seen = {}
+    for name, _, _, _ in _TP_SPECS:
+        m_uid = _uuid_text('temper_parents', f'm_{name}')
+        tones = re.findall(rf'\[presentation\][^\n]*uuid={m_uid} [^\n]*play semantic=\S+ row=\S+ face=\S+ tone=(\w+)', log)
+        seen[name] = sorted(set(tones))
+    want = {'tender': 'welcoming', 'proud': 'proud', 'harsh': 'insolent', 'timid': 'timid'}
+    missing = {k: v for k, v in want.items() if v not in seen[k]}
+    if missing:
+        return f'missing expected parent tones {missing}; got {seen}'
+    return None
+
+
+add('temper_parents', 'meadow', '四种性情亲油带孩子：同一件事各自不同的脸与台词', '四种性情亲油带孩子',
+    '四对野生灵梦母子隔开站立：温柔、骄傲、嚣张、胆小。场景依次让每对经历喂食/讨食、在亲油面前轻轻抱起小油、孩子躲到墙后走失又被寻回，'
+    '看四位亲油按各自性情露出不同的脸与台词。',
+    '约 50 秒，自动演示', [
+        *[line for name, label, x, traits in _TP_SPECS for line in (
+            yk('reimu', x, 0, f'tp_m_{name}', uuid=_tp_ids[name], label=f'{label}亲油',
+               yaw=180, lead=(name == 'tender'), **traits, **pair_ready()),
+            yk('reimu', x, -2, f'tp_b_{name}', uuid=_tp_kids[name], stage='baby', label=f'{label}小油',
+               nutrition=25, energy=95, yaw=0, kin=kin_of(Mother=_tp_ids[name])),
+            item('minecraft:apple', 2, x, 2),
+            box(x - 2, 0, -10, x + 2, 2, -10, 'minecraft:oak_planks'),
+        )],
+    ],
+    env=DAY, vantage=(0, 14, 180, 12),
+    reads=[(f'读{label}亲油', f'yukkuri status {sel(f"tp_m_{name}")} raw') for name, label, _, _ in _TP_SPECS],
+    smoke=dict(ticks=950, commands=_tp_cmds, verify=_temper_parents_verify,
+               expect=[r'\[presentation\][^\n]*play semantic=joy\.(?:kin_lift_calm|family_share|kin_feed|child_found)\b'],
+               forbid=[r'death settled', r'\[body\][^\n]* invariant\b']))

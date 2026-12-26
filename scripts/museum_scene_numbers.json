@@ -493,6 +493,7 @@
     "life_pond": "PD-55",
     "life_park": "PK-26",
     "life_riverbank": "PD-56",
-    "person_attitudes": "MD-43"
+    "person_attitudes": "MD-43",
+    "temper_parents": "MD-44"
   }
 }
