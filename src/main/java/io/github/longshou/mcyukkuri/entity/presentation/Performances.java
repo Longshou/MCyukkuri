@@ -2,14 +2,20 @@ package io.github.longshou.mcyukkuri.entity.presentation;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
+import io.github.longshou.mcyukkuri.social.Disposition;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
+import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.StatusEvents;
 import io.github.longshou.mcyukkuri.status.TraceRecorder;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 
 /**
  * The one entry of a performance: the body, a semantic id and its facts. The selector (simply {@code moments.json}) picks the row;
@@ -28,6 +34,7 @@ public final class Performances {
 
     /** Show the reaction immediately even when the listener needs a moment to answer aloud. */
     public static boolean play(YukkuriEntity body, String semantic, Facts facts, int speechDelay) {
+        facts = withTone(body, facts);
         String family = Moments.performanceFamily(semantic);
         String opening = Moments.face(Moments.performanceRow(semantic, facts), 0, Moments.familyFace(family));
         // A glad opening this body does not admit is answered by the entry's quieter authored row (the mood fact), chosen before the lead is computed.
@@ -49,6 +56,9 @@ public final class Performances {
         fit(body, semantic, authored, family);
         boolean shown = body.showPerformance(semantic, row, face(semantic, facts), facts.line(), facts.listener(),
                 facts.onSpoken(), facts.priority(), speechDelay, facts.tone());
+        if (StatusEvents.trace())
+            GameplayLog.event(body, "presentation", "play semantic={} row={} face={} tone={} line={} shown={}",
+                    semantic, row, face(semantic, facts), facts.tone(), facts.line(), shown);
         TraceRecorder.performed(body, semantic, row, facts, shown);
         return shown;
     }
@@ -85,6 +95,63 @@ public final class Performances {
         if (!(body.level() instanceof ServerLevel level) || !body.life().canRecognize(party)) return "";
         if (Bonds.careOrMate(body, party)) return "kin";
         return YukkuriWorldData.get(level).affinity(body.getUUID(), party.getUUID()) >= BondLevels.AFFINITY_ATTACHED ? "friend" : "";
+    }
+
+    /** Familiar closeness floor for own young/kin or self-directed events (zeros stranger guard in Disposition.reckon). */
+    private static final int KIN_CLOSENESS = 20;
+
+    /** Ensures {@code facts.tone()} is settled once before row selection and speech; preserves any caller-supplied tone. */
+    static Facts withTone(YukkuriEntity body, Facts facts) {
+        return facts.tone().isEmpty() ? facts.tone(toneFor(body, facts.listener())) : facts;
+    }
+
+    private static String toneFor(YukkuriEntity body, Entity listener) {
+        if (listener != null && !(listener instanceof YukkuriEntity peer && Bonds.careOrMate(body, peer)))
+            return SocialDisposition.tone(body, listener);
+        var p = body.life().personality();
+        int closeness = KIN_CLOSENESS, fear = 0;
+        if (listener instanceof YukkuriEntity peer) {
+            var rel = p.relation(peer.getUUID());
+            closeness = rel.closeness() < 0 ? rel.closeness() : Math.max(rel.closeness(), KIN_CLOSENESS);
+            fear = rel.fear();
+        }
+        var feeling = body.mind().feeling();
+        var in = new Disposition.Inputs(p.temperament(), SocialDisposition.group(body), SocialDisposition.speciesLean(body),
+                SocialDisposition.grown(body), closeness, fear, false, false, SocialDisposition.selfEsteem(body),
+                body.mind().unease(), body.body().healthRatio(), 0, 0, Disposition.Target.PEER, false);
+        return KinTone.resolve(in, feeling.kind() == EmotionCourse.Kind.RAGE, feeling.kind() == EmotionCourse.Kind.JOY, feeling.subdued());
+    }
+
+    /** Pure kin/self tone helper (no Minecraft types) so JUnit can verify it directly. */
+    static final class KinTone {
+        private KinTone() {}
+
+        /**
+         * Runs {@link Disposition#reckon} and {@link Disposition#tone} with no stranger guard, then lets a distinctly
+         * timid or proud character show through where {@link Disposition#tone} would flatten a zero-guard bond.
+         */
+        static String resolve(Disposition.Inputs in, boolean angry, boolean joy, boolean subdued) {
+            Disposition.Answer answer = Disposition.reckon(in);
+            Disposition.Tone base = Disposition.tone(answer, in, angry, joy, subdued);
+            Temperament t = in.temperament();
+            if (base == Disposition.Tone.WELCOMING || base == Disposition.Tone.POLITE) {
+                if (t.is(Temperament.Gate.TIMID) && !angry) return Disposition.Tone.TIMID.id();
+                if (!t.is(Temperament.Gate.WARM) && t.is(Temperament.Gate.BOLD) && in.unease() < 40
+                        && !(in.group() == Disposition.Group.OWNED && (t.is(Temperament.Gate.CLEVER) || t.is(Temperament.Gate.PATIENT))))
+                    return Disposition.Tone.PROUD.id();
+            }
+            return base.id();
+        }
+    }
+
+    /** The face the same facts select for {@code body}, with tone settled as {@link #play} settles it. */
+    public static String face(YukkuriEntity body, String semantic, Facts facts) {
+        return face(semantic, withTone(body, facts));
+    }
+
+    /** The clip the same facts select for {@code body}, with tone settled as {@link #play} settles it. */
+    public static String clip(YukkuriEntity body, String semantic, Facts facts) {
+        return clip(semantic, withTone(body, facts));
     }
 
     /** The face the same facts select, for a beat or a log that names the face the performance declares: the row's opening face as authored. */

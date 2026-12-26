@@ -1340,7 +1340,7 @@ public final class FamilyLife {
         if(since==0&&mate&&!hurt){
             var b=FamilyData.get(level()).brood(baby.family().birthId());
             if(b!=null&&entity.getUUID().equals(b.father))FamilyData.get(level()).markFatherAtBirth(b);
-            Performances.play(entity, "joy.meet_kin", Facts.of("caregiver"));
+            Performances.play(entity, "joy.meet_kin", Facts.of("parent_meet_kin"));
         }
         if(hurt&&since==6&&greetingSupported()){
             entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity, "fear.hurt_newborn", Facts.of("newborn_hurt_fear"));BirthStaging.sweat(entity);
