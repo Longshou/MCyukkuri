@@ -425,10 +425,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             // water is left moored while she does something on the bank; only an unreachable one she means to set out on is gone after.
             boolean leavingWater = nightAshore || AquaticLife.weatherAshore(body);
             if (AquaticLife.ashore(body) && (!usable || !boardable || floor(setOut) == 0 || setOutFailed)) {
-                for (var rider : body.family().carry().riders()) if (ParentCarry.hold(body, rider) == ParentCarry.Hold.HEAD) {
+                for (var rider : body.family().carry().riders()) if (ParentCarry.hold(body, rider) == ParentCarry.Hold.HEAD || overladen) {
                     var riderId = rider.getUUID();
                     out.add(Desire.of(DOMAIN, "set_down_young", PlayAboard.number("hide_want"), () -> List.of(body.blockPosition(), riderId),
-                            () -> "head_rider_ashore child=" + riderId, () -> new Care.Transfer(body, rider, null)).on(riderId));
+                            () -> (overladen ? "overladen_ashore" : "head_rider_ashore") + " child=" + riderId, () -> new Care.Transfer(body, rider, null)).on(riderId));
                     break;
                 }
                 // The young still riding the afloat hull come ashore too, through the family landing: a capable one hops off by
