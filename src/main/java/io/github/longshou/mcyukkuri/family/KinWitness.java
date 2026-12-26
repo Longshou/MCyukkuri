@@ -25,6 +25,7 @@ import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.ThreatEvidence.Fix;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
+import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -347,6 +348,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             }
             if (act == Act.RELEASE || !parent.life().canRecognize(young) || PunishmentReaction.decidesAsPlantParent(parent, young, actor)
                     || parent.pet().conscience().payingTo(actor) || !perceives(parent, young, actor, act)) continue;
+            if (act == Act.LIFT && (parent.status().identity() == Identity.STOCK || parent.settlement().society().slave()
+                    || parent.inert() || parent.operations().active() || parent.mind().nonYukkuri())) continue;
             switch (act) {
                 case LIFT -> witness.lifted(young, actor);
                 case GRIP -> witness.gripped(young, actor);
@@ -395,12 +398,15 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
                     body.getId(), young.getUUID(), calm ? "calm_smile" : "tense_watch", p.attachment(), round(dread), tone, person.getUUID());
             return;
         }
-        // Non-owner lifts react by closeness, attitude and courage through the hold: attack, protest, plead, follow or dare not.
+        // Non-owner lifts react by closeness to the young, trust in the holder, attitude and courage; trusted holders are only watched.
         double closeness = in.closeness(), nerve = in.nerve();
+        boolean trustsHolder = p.relation(person.getUUID()).closeness() >= BondLevels.TRUST_AT_20;
         Reaction chosen;
         String label;
         if (closeness < .20) {
             chosen = Reaction.DARE_NOT; label = "dare_not";
+        } else if (trustsHolder) {
+            chosen = answer.guard() < .45 ? Reaction.FOLLOW : Reaction.DARE_NOT; label = chosen == Reaction.FOLLOW ? "follow" : "dare_not";
         } else if (nerve >= .65 && closeness >= .50 && answer.guard() < .80) {
             chosen = Reaction.CHARGE; label = "attack";
         } else if (nerve >= .42 && closeness >= .40) {
@@ -417,14 +423,14 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
                 body.getId(), young.getUUID(), label, round(closeness), round(answer.guard()), round(nerve), tone, mobile, person.getUUID());
         body.getLookControl().setLookAt(young, 30, 30);
         if (chosen == Reaction.DARE_NOT) {
-            Performances.play(body, "task.child_lift_tense", Facts.of("kin_lift_tense").to(person)
+            Performances.play(body, "task.child_lift_tense", Facts.of("kin_lift_dare_not").to(person)
                     .reason("young_lifted").phase("wary").tone(tone));
         } else {
-            body.forceReaction(clip(chosen, 1), face(chosen, 1), line(chosen, 1), person);
+            body.forceReaction(clip(chosen, 1), face(chosen, 1), liftLine(chosen), person, tone);
         }
         if (!mobile) return;
         stopMoving();
-        phase = Phase.PLEAD; kin = young; actor = person; reaction = chosen; stage = 1; shoves = 0; blow = false; liftAlarm = true;
+        phase = Phase.PLEAD; kin = young; actor = person; reaction = chosen; stage = 1; shoves = 0; blow = false; liftAlarm = false; liftAlarm = true;
         since = body.level().getGameTime(); nextBeat = since + clip(chosen, 1).durationTicks();
         body.drive().urgent();
     }
@@ -455,7 +461,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             return;
         }
         stopMoving();
-        phase = Phase.PLEAD; kin = young; actor = person; reaction = chosen; stage = 1; shoves = 0; blow = false;
+        phase = Phase.PLEAD; kin = young; actor = person; reaction = chosen; stage = 1; shoves = 0; blow = false; liftAlarm = false;
         since = body.level().getGameTime(); nextBeat = since;
     }
 
@@ -1068,6 +1074,17 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             case SHIELD, PUFF -> "protect_taunt";
             case CRY_PLEA -> more ? "kin_plea_cry_more" : "kin_plea_cry";
             case FOLLOW, DARE_NOT -> "kin_lift_tense";
+        };
+    }
+
+    private static String liftLine(Reaction r) {
+        return switch (r) {
+            case CHARGE -> "kin_lift_attack";
+            case PUFF -> "kin_lift_protest";
+            case CRY_PLEA -> "kin_lift_plead";
+            case FOLLOW -> "kin_lift_follow";
+            case DARE_NOT -> "kin_lift_dare_not";
+            default -> "kin_lift_tense";
         };
     }
 

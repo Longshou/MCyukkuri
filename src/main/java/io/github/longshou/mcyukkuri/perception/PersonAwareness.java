@@ -205,10 +205,10 @@ public final class PersonAwareness {
     /** A blow or another harm by {@code person} to this body ({@code self}) or its kin: it knows where they are and resets habituation. */
     public void harmed(LivingEntity person, boolean self) {
         if (!PunishmentReaction.isHuman(person) || body.pet().ownedBy(person.getUUID()) || !minds()) return;
+        perceive(person, true);
         harmedBy = person.getUUID();
         harmedKind = self ? "struck_me" : "struck_kin";
         reason = harmedKind;
-        perceive(person, true);
         stage = Stage.DRAW_BACK;
         stageAt = now();
         judge();
@@ -313,7 +313,7 @@ public final class PersonAwareness {
         var home = body.life().homeStand();
         double keeps = ward != null ? 1 : home != null && Vec3.atBottomCenterOf(home).distanceTo(fix.at()) < 5 ? .5 : 0;
         boolean offers = person != null && body.life().seeksOfferedFood(person);
-        if (!knowsHarm() && !rushing && !"keeps_following".equals(reason)) {
+        if (!knowsHarm() && !rushing && !"came_running".equals(reason) && !"keeps_following".equals(reason)) {
             if (ward != null) reason = "young_beside";
             else if (offers) reason = "food_in_hand";
             else reason = relation.closeness() >= BondLevels.TRUST_AT_20 ? "known_near" : "stranger_near";

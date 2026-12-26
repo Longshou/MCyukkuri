@@ -106,11 +106,13 @@ class DispositionTest {
 
     @Test void walkIsNotRushWhileSprintAndLungeAreAndPersonAttackMatchesSpec() {
         assertFalse(isRush(4.3, 4.3));
+        assertFalse(isRush(4.3, 0.0));
         assertEquals(0.0, rushWariness(4.3, 4.3, 3.0));
+        assertEquals(0.0, rushWariness(4.3, 0.0, 3.0));
         assertTrue(isRush(5.6, 5.6));
         assertTrue(rushWariness(5.6, 5.6, 3.0) > .5);
-        assertTrue(isRush(3.4, 0.4));
-        assertTrue(rushWariness(3.4, 0.4, 3.0) > .4);
+        assertTrue(isRush(4.75, 0.4));
+        assertTrue(rushWariness(4.75, 0.4, 3.0) > .4);
 
         assertEquals(0.5f, PersonAttack.DAMAGE);
         int impulsive = PersonAttack.cooldownTicks(new Temperament(50, 30, 90, 30, 10));

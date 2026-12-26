@@ -732,7 +732,10 @@
     {"id":"territory_yield_fear","event":"territory_yield_fear","zh":"被迫让出领地窝","ja":"なわばりのねぐらをゆずってさがる","en":"Forced to yield territory and nest","basis":["P"],"status":"rule","axis_refs":["common.home_san","common.self_pity"]},
     {"id":"toilet_accident","event":"toilet_accident","zh":"没忍住发生排泄意外","ja":"がまんできずにもらしてしまった","en":"Involuntary toilet accident","basis":["P"],"status":"rule","axis_refs":["common.unun","common.self_pity"]},
     {"id":"treatment_panic","event":"treatment_panic","zh":"慌乱抗拒上药治疗","ja":"とりみだしててあてをいやがる","en":"Panicking during treatment attempt","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu","common.uneasy_feeling"]},
-    {"id":"witnessed_attack","event":"witnessed_attack","zh":"目击同油被袭击","ja":"仲間がおそわれるのを目にする","en":"Witnessed a peer struck","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu","common.uneasy_feeling"]}
+    {"id":"witnessed_attack","event":"witnessed_attack","zh":"目击同油被袭击","ja":"仲間がおそわれるのを目にする","en":"Witnessed a peer struck","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu","common.uneasy_feeling"]},
+    {"id":"owner_slight","event":"owner_slight","zh":"被主人板脸嫌弃","ja":"かいぬしさんにいやなかおをされる","en":"Owner expressed dislike","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu","common.self_pity"]},
+    {"id":"boxed_fear","event":"boxed_fear","zh":"被关在漆黑狭小箱里害怕","ja":"くらいはこのなかにとじこめられてこわがる","en":"Frightened while shut in a dark box","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu","common.uneasy_feeling"]},
+    {"id":"peer_retreat_fear","event":"peer_retreat_fear","zh":"害怕对方同伴而退开","ja":"ほかのこがこわくてさがる","en":"Retreating from a feared peer","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu","common.uneasy_feeling"]}
   ],
   "lines": [
     {"id":"hello.fixed","event":"hello","zh":"油库里洗跌一跌捏！","ja":"ゆっくりしていってね！","en":"Take it easy!","basis":["D01"],"status":"ready","common_ref":"common.welcome_take_it_easy"},

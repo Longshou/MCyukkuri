@@ -406,7 +406,7 @@ public final class OperationLife {
                 else statApplied = false;
                 // A pet paying penance answers with its own performance, not the generic startled face.
                 if (!entity.pet().conscience().judged(player, Penance.Verdict.PUNISHED, false))
-                    Performances.play(entity, "fear.owner_dislike", Facts.of("afraid").to(player));
+                    Performances.play(entity, "fear.owner_dislike", Facts.of("owner_slight").to(player).reason("owner_slight").phase("noticed"));
                 // An own pet slighted by its owner: a beat of its aftermath (after the startle above it shrinks or braces).
                 entity.mind().feeling().disciplined(player, EmotionCourse.Discipline.SLIGHT, EmotionCourse.Discipline.SLIGHT.power);
                 yield true;
@@ -750,7 +750,7 @@ public final class OperationLife {
             if (!calm) entity.mind().felt(EmotionEvent.FRIGHTENED);
             if (calm) Performances.play(entity, "body.box_calm", Facts.of("").band(
                     FaceRules.Tier.ofTicks(Math.min(remaining, BOX_BEAT)) == FaceRules.Tier.MEDIUM ? "medium" : "short").to(actor));
-            else Performances.play(entity, elapsed / BOX_BEAT % 2 == 0 ? "fear.boxed_shock" : "fear.boxed_cry", Facts.of("afraid").to(actor));
+            else Performances.play(entity, elapsed / BOX_BEAT % 2 == 0 ? "fear.boxed_shock" : "fear.boxed_cry", Facts.of("boxed_fear").to(actor).reason("boxed").phase("held"));
         }
         if(pose==Pose.ASSIST){
             if(actor.distanceToSqr(entity)>2.25||entity.position().distanceToSqr(anchor)>.04
@@ -940,7 +940,8 @@ public final class OperationLife {
         String reason = known ? "lifted_known" : "lifted_stranger";
         var answer = SocialDisposition.disposition(entity, holder);
         String tone = SocialDisposition.tone(entity, holder);
-        var facts = Facts.of("").to(holder).reason(reason).phase("held").tone(tone);
+        String line = known ? (beat == 0 ? "lifted_known_start" : "lifted_known_hold") : (beat == 0 ? "lifted_stranger_start" : "lifted_stranger_hold");
+        var facts = Facts.of(line).to(holder).reason(reason).phase("held").tone(tone);
         String semantic;
         YukkuriAction clip;
         if (known) {
@@ -962,7 +963,7 @@ public final class OperationLife {
             if (beat == 1 || beat == 3) {
                 semantic = "anger.territory_warn";
                 clip = YukkuriAction.PUFF;
-                Performances.play(entity, "anger.territory_warn", Facts.of("puff").to(holder).reason(reason).phase("held").tone(tone));
+                Performances.play(entity, "anger.territory_warn", facts);
             } else {
                 semantic = "anger.human_retreat";
                 clip = YukkuriAction.STRUGGLE;
@@ -976,7 +977,7 @@ public final class OperationLife {
             } else if (beat == 2) {
                 semantic = "fear.human_retreat";
                 clip = YukkuriAction.BEG;
-                Performances.play(entity, "fear.human_retreat", Facts.of("afraid").to(holder).reason(reason).phase("held").tone(tone));
+                Performances.play(entity, "fear.human_retreat", facts);
             } else {
                 semantic = "fear.cower";
                 clip = YukkuriAction.TREMBLE;
@@ -996,10 +997,11 @@ public final class OperationLife {
     private void playNonOwnerGripHold(LivingEntity holder) {
         var answer = SocialDisposition.disposition(entity, holder);
         String tone = SocialDisposition.tone(entity, holder);
-        boolean bold = answer.insolence() >= .25 || entity.life().personality().boldness() >= 65;
+        boolean bold = !entity.settlement().society().slave()
+                && (answer.insolence() >= .25 || entity.life().personality().boldness() >= 65);
         String semantic = bold ? "anger.territory_warn" : "fear.lifted";
         YukkuriAction clip = bold ? YukkuriAction.STRUGGLE : YukkuriAction.TREMBLE;
-        var facts = Facts.of(bold ? "puff" : "").to(holder).reason("gripped_stranger").phase("held").tone(tone);
+        var facts = Facts.of("gripped_stranger_hold").to(holder).reason("gripped_stranger").phase("held").tone(tone);
         if (bold) Performances.play(entity, "anger.territory_warn", facts);
         else Performances.play(entity, "fear.lifted", facts);
         entity.fillIdleReactionClip(clip);
@@ -1013,7 +1015,7 @@ public final class OperationLife {
         boolean known = rel.closeness() >= BondLevels.TRUST_AT_20;
         var answer = SocialDisposition.disposition(entity, holder);
         String tone = SocialDisposition.tone(entity, holder);
-        var facts = Facts.of("").to(holder).reason("put_down").phase("ended").tone(tone);
+        var facts = Facts.of("lifted_put_down").to(holder).reason("put_down").phase("ended").tone(tone);
         String semantic;
         YukkuriAction clip = YukkuriAction.SHAKE;
         if ("insolent".equals(tone) || "proud".equals(tone) && !known) {
@@ -1025,7 +1027,7 @@ public final class OperationLife {
             Performances.play(entity, "joy.feel_valued", facts);
         } else if (answer.guard() >= .48 || "timid".equals(tone)) {
             semantic = "fear.human_retreat";
-            Performances.play(entity, "fear.human_retreat", Facts.of("afraid").to(holder).reason("put_down").phase("ended").tone(tone));
+            Performances.play(entity, "fear.human_retreat", facts);
             entity.pet().stepAwayFrom(holder, 3.0, 1.1, 45);
         } else {
             semantic = "fear.human_watch";

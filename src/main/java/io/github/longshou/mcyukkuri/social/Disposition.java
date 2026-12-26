@@ -137,7 +137,7 @@ public final class Disposition {
     }
 
     /** Whether a person's closing motion (blocks/s) counts as a rush rather than a normal walk (4.3 b/s). */
-    public static final double SPRINT_START = 4.65, SPRINT_FULL = 5.8, RUSH_AT = 5.0, LUNGE_JUMP = 2.2, LUNGE_MIN = 3.0;
+    public static final double SPRINT_START = 4.65, SPRINT_FULL = 5.8, RUSH_AT = 5.0, LUNGE_JUMP = 2.2, LUNGE_MIN = SPRINT_START;
 
     public static boolean isRush(double closingSpeed, double prevClosingSpeed) {
         return closingSpeed >= RUSH_AT || closingSpeed >= LUNGE_MIN && closingSpeed - prevClosingSpeed >= LUNGE_JUMP;

@@ -1844,9 +1844,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         forceReaction(action, expression, dialogue, (Entity) null);
     }
     public void forceReaction(YukkuriAction action, String expression, String dialogue, Entity listener) {
+        forceReaction(action, expression, dialogue, listener, "");
+    }
+    /** A forced action and face whose line uses a pre-settled {@code tone} when non-empty. */
+    public void forceReaction(YukkuriAction action, String expression, String dialogue, Entity listener, String tone) {
         if (level().isClientSide) return;
         startReaction(expression, dialogue, action.durationTicks());
-        speakTo(reactionEvent, listener);
+        sayNow(asked(reactionEvent, null, tone, 0, listener, null));
         reactionAction = action;
     }
     /** A forced clip of the action's length with a face of the given tier: the clip plays for its length, the face holds for the tier. */

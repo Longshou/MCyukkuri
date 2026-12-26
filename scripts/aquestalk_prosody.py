@@ -130,6 +130,7 @@ URGENT_EVENTS = {
     'shelter_removed_fear', 'street_kicked', 'food_dreaded', 'treatment_panic', 'bout_fear',
     'person_came_running', 'person_struck_me', 'person_struck_kin', 'person_tool_in_hand',
     'lifted_stranger_start', 'gripped_stranger_hold', 'kin_lift_attack',
+    'boxed_fear', 'peer_retreat_fear',
 }
 ANGRY_EVENTS = {
     'fume', 'puff', 'food_complain', 'food_grudge', 'food_spit', 'beg_curse', 'beg_grudge',
@@ -166,7 +167,7 @@ SAD_EVENTS = {
     'rule_cower', 'rule_guilty_shy', 'rule_sulk', 'rule_tighten_sad', 'shop_sold_sad',
     'sumo_lose', 'contest_lost', 'food_reluctant', 'bitter', 'stench', 'uneasy', 'shy',
     'basket_refuse_weary', 'lead_struggle_tired', 'lead_spent', 'request_sulk', 'badge_pity',
-    'badge_taken', 'left_ashore_cold', 'sever_cold_mutter', 'sever_cold_leave',
+    'badge_taken', 'left_ashore_cold', 'sever_cold_mutter', 'sever_cold_leave', 'owner_slight',
     'sibling_sever_cold', 'ask_good_sweat', 'question_wronged', 'question_confess',
     'cmd_nest_sulk',
     'load_hesitate', 'left_ashore_again_cold', 'left_ashore_last_warm', 'left_ashore_last_cold',

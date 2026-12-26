@@ -840,8 +840,8 @@ public final class YukkuriSocial implements MotorOwner {
         var clip = plead ? YukkuriAction.BEG : YukkuriAction.SHY;
         if (!plead) humanEscapeStand = CoverSearch.escapeStand(entity, person, 4, Set.of());
         duration = ClipMarkers.of(clip.id()).length();
-        if (plead) entity.showReaction(clip, "teary_smile", "tool_appease", clip.durationTicks(), FaceRules.Tier.MEDIUM, person, tone);
-        else Performances.play(entity, "fear.tool_seen", Facts.of("afraid").to(person).reason("tool_in_hand").phase("wary").tone(tone));
+        if (plead) entity.showReaction(clip, "teary_smile", "tool_appease", clip.durationTicks(), FaceRules.Tier.MEDIUM, person);
+        else Performances.play(entity, "fear.tool_seen", Facts.of("person_tool_in_hand").to(person).reason("tool_in_hand").phase("wary").tone(tone));
         GameplayLog.event(entity, "social", "tool response target={} tool={} choice={} tone={} appeal={} caution={} escape={}",
                 person.getUUID(), ((OperationToolItem) person.getMainHandItem().getItem()).tool().id,
                 plead ? "plead" : "withdraw", tone, appeal, caution, humanEscapeStand);
@@ -1071,7 +1071,7 @@ public final class YukkuriSocial implements MotorOwner {
                 greeted = true;
                 boolean afraid = personality().fear(target.getUUID()) > BondLevels.FEAR_AT_15;
                 String tone = SocialDisposition.tone(entity, target);
-                var facts = Facts.of(afraid ? "afraid" : "shy").to(target).reason("peer_stranger").phase("draw_back").tone(tone);
+                var facts = Facts.of(afraid ? "peer_retreat_fear" : "shy").to(target).reason("peer_stranger").phase("draw_back").tone(tone);
                 if (afraid) entity.mind().felt(EmotionEvent.FRIGHTENED);
                 if (afraid) Performances.play(entity, "fear.peer_retreat", facts);
                 else Performances.play(entity, "fear.peer_retreat_shy", facts);
@@ -1148,8 +1148,10 @@ public final class YukkuriSocial implements MotorOwner {
                     else if (!BadgeSocial.greeting(entity, peer)) {
                         // Kin and its leader it calls by what they are to it, any other by how well it knows them.
                         var kin = SpeciesLife.kinAddress(entity, peer);
-                        entity.showReaction(peerGreetingFace(peer), kin != null ? SpeechAddress.kin(kin)
-                                : bond.closeness() >= BondLevels.AFFINITY_CLOSE ? "known_peer" : "peer", FaceRules.Tier.MEDIUM);
+                        String peerLine = kin != null ? SpeechAddress.kin(kin)
+                                : bond.closeness() >= BondLevels.AFFINITY_CLOSE ? "known_peer"
+                                : bond.closeness() < BondLevels.AFFINITY_ACQUAINTED ? "peer_stranger_greet" : "peer";
+                        entity.showReaction(peerGreetingFace(peer), peerLine, FaceRules.Tier.MEDIUM);
                         relations.relate(entity.getUUID(), peer.getUUID(), 2);
                     }
 
@@ -1244,7 +1246,7 @@ public final class YukkuriSocial implements MotorOwner {
         duration = Math.max(duration, elapsed + 40);
         boolean keeper = entity.status().identity().companion() && entity.pet().ownedBy(target.getUUID());
         if (keeper && target instanceof Player && entity.pet().lessons().studyWithOwner()) return;
-        String line = keeper || relation.closeness() >= BondLevels.TRUST_AT_20 ? "caregiver" : "hello";
+        String line = keeper ? "caregiver" : relation.closeness() >= BondLevels.TRUST_AT_20 ? "person_known_near" : "person_stranger_near";
         boolean visitor = visitor(target);
         String tone = SocialDisposition.tone(entity, target);
         String reason = keeper || relation.closeness() >= BondLevels.TRUST_AT_20 ? "known_near" : "stranger_near";
@@ -1404,7 +1406,8 @@ public final class YukkuriSocial implements MotorOwner {
     }
     public void startGreeting(YukkuriEntity peer, String why) {
         greetingBody("greet");
-        entity.showReaction("apology".equals(why) ? "side_teary" : peerGreetingFace(peer), "apology".equals(why) ? "quarrel_apology" : "hello", FaceRules.Tier.MEDIUM);
+        String line = "apology".equals(why) ? "quarrel_apology" : "first_meet".equals(why) ? "peer_stranger_greet" : "hello";
+        entity.showReaction("apology".equals(why) ? "side_teary" : peerGreetingFace(peer), line, FaceRules.Tier.MEDIUM);
         logGreet(peer, why);
     }
     private String peerGreetingFace(YukkuriEntity peer) {
@@ -1414,14 +1417,16 @@ public final class YukkuriSocial implements MotorOwner {
         double wary = SocialDisposition.peerWariness(entity, peer, bond);
         if (wary >= .4) return "teary";
         double esteem = SocialDisposition.selfEsteem(entity);
-        if (answer.insolence() >= .38 || SocialDisposition.insistence(p, esteem, wary, bond) >= .52) return "smug";
+        if (!Bonds.careOrMate(entity, peer)
+                && (answer.insolence() >= .38 || SocialDisposition.insistence(p, esteem, wary, bond) >= .52)) return "smug";
         return SocialDisposition.confidence(esteem) >= .55 || bond.closeness() >= BondLevels.AFFINITY_CLOSE
                 || Bonds.careKin(entity, peer) ? "happy" : "closed_smile";
     }
     public void answerGreeting(YukkuriEntity peer, String clip, String why) {
         greetingBody(clip);
         entity.getLookControl().setLookAt(peer, 30, 30);
-        entity.showReaction(peerGreetingFace(peer), "apology".equals(why) ? "quarrel_apology_answered" : "hello", FaceRules.Tier.MEDIUM);
+        String line = "apology".equals(why) ? "quarrel_apology_answered" : "first_meet".equals(why) ? "peer_stranger_greet" : "hello";
+        entity.showReaction(peerGreetingFace(peer), line, FaceRules.Tier.MEDIUM);
         noteContact(peer);
         GameplayLog.limited(entity, "social", "answer." + peer.getUUID(), 200,
                 "greet answer from={} to={} why={} answer={}", entity.getUUID(), peer.getUUID(), why, clip);

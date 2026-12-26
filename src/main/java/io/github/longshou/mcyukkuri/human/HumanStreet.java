@@ -202,7 +202,7 @@ final class HumanStreet {
         if (!own && (!y.status().identity().free() || Custody.harmRefusal(null, y, y.blockPosition()) != null)) return false;
         if (y.life().mealTicks() > 0 || !y.component(YukkuriComponents.MOUTH).freeForExternalWork()) return false;
         var relation = y.life().personality().relation(npc.getUUID());
-        return SocialDisposition.humanWariness(y, npc, relation) <= .50
+        return SocialDisposition.humanWariness(y, npc, relation) <= .65
                 && (own || y.social().contactWith(npc) || y.status().identity() == Identity.STRAY && npc.distanceToSqr(y) <= CONTACT_SQ)
                 && (lastPetted != y || eligibleMeal(y))
                 && !remembersScold(y);
