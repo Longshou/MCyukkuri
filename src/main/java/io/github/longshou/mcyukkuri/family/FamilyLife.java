@@ -1277,7 +1277,7 @@ public final class FamilyLife {
     public boolean shoreBirthDue(){
         var b=brood();
         return attachedStem(b)||b!=null&&!b.cancelled&&!b.complete()&&b.kind==FamilyData.BirthKind.LIVE
-                &&b.duration-b.elapsed<=shoreBirthLead()&&!cabinBirth();
+                &&b.duration-b.elapsed<=shoreBirthLead()&&b.id.equals(cabinCheckedBrood)&&!cabinBirth();
     }
     private boolean tiredOnly(){
         var life=entity.life();
