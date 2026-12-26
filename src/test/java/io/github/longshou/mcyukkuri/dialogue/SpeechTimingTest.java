@@ -152,4 +152,24 @@ class SpeechTimingTest {
         timing.interrupt();
         assertFalse(timing.startedAt(10));
     }
+
+    @Test void openMattersSpeakOnceUnlessWorseOrCleared() {
+        var timing = new SpeechTiming();
+        assertTrue(timing.allowsMatter("cold", 1));
+        assertTrue(timing.admitMatter("cold", 1));
+        assertFalse(timing.allowsMatter("cold", 1), "same severity is suppressed");
+        assertFalse(timing.admitMatter("cold", 1));
+        timing.interrupt();
+        assertTrue(timing.hasMatter("cold"), "interrupting a line does not resolve the matter");
+        assertTrue(timing.allowsMatter("cold", 2), "worsening severity speaks again");
+        assertTrue(timing.admitMatter("cold", 2));
+        assertFalse(timing.allowsMatter("cold", 2));
+        timing.clearMatter("cold");
+        assertTrue(timing.allowsMatter("cold", 1), "resolved matter may reopen later");
+        assertTrue(timing.admitMatter("human_retreat:p1", 1));
+        assertTrue(timing.admitMatter("human_watch:p2", 1));
+        timing.clearMatchingMatters(k -> k.startsWith("human_retreat:"));
+        assertFalse(timing.hasMatter("human_retreat:p1"));
+        assertTrue(timing.hasMatter("human_watch:p2"));
+    }
 }

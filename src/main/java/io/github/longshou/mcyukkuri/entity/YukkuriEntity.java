@@ -283,6 +283,14 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private final ShellRetraction shellRetraction = new ShellRetraction(this);
     private int reactionTicks;
     private final SpeechTiming speechTiming = new SpeechTiming();
+    private String lastChorusKey = "";
+    private long lastChorusTick = Long.MIN_VALUE / 2;
+    private record Matter(String key, int severity) {}
+
+    public boolean hasSpeechMatter(String key) { return speechTiming.hasMatter(key); }
+    public int speechMatterSeverity(String key) { return speechTiming.matterSeverity(key); }
+    public boolean admitSpeechMatter(String key, int severity) { return speechTiming.admitMatter(key, severity); }
+    public void clearSpeechMatter(String key) { speechTiming.clearMatter(key); }
     /** Up to 16 distinct spoken keys, oldest first. */
     private static final int SPEECH_MEMORY = 16;
     /** A neighbour whose line ended less than this many ticks ago still holds the turn; the radius is the shared quiet range. */
@@ -1223,6 +1231,15 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             else say(due.line(), SpeechMode.DEFERRED, due.deadline());
         }
         if (level().getGameTime() >= speechEnd()) sync().dialogue("");
+        if (tickCount % 20 == 0) {
+            long now = level().getGameTime();
+            var fix = person().fix();
+            String activePerson = fix != null && (fix.perceived() || fix.age(now) < 200) ? fix.id().toString() : null;
+            speechTiming.clearMatchingMatters(k ->
+                    (k.startsWith("human_retreat:") || k.startsWith("human_watch:"))
+                            && (activePerson == null || !k.endsWith(":" + activePerson))
+                    || k.startsWith("wait_child:") && family.waitChildResolved(k.substring("wait_child:".length())));
+        }
         components.tick(ComponentSpec.TickPhase.BEFORE_ALIVE_CHECK);
         if (!isAlive()) return;
         components.tick(ComponentSpec.TickPhase.AFTER_ALIVE_CHECK);
@@ -1707,10 +1724,64 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         }
         faceBound = Moments.bound(moment);
         int delay = Math.max(Moments.delay(moment), speechDelay);
-        var line = asked(reactionEvent, null, priorityFloor, listener, onSpoken);
-        if (delay > 0) sayAfter(line, delay); else sayNow(line);
+        boolean owner = ownerLine();
+        Matter matter = dialogue.isEmpty() ? null : performanceMatter(semantic, dialogue, listener);
+        String chorusKey = dialogue.isEmpty() ? "" : matter != null ? matter.key() : semantic;
+        boolean matterBlocked = !owner && matter != null && !speechTiming.allowsMatter(matter.key(), matter.severity());
+        boolean chorusBlocked = !owner && onSpoken == null && !chorusKey.isEmpty() && !mayJoinChorus(chorusKey, urgent(dialogue));
+        if (matterBlocked || chorusBlocked) {
+            if (onSpoken != null) onSpoken.accept(false);
+        } else {
+            var line = asked(reactionEvent, null, priorityFloor, listener, onSpoken);
+            boolean queued = delay > 0 && !dialogue.isEmpty();
+            boolean spoken = false;
+            if (queued) sayAfter(line, delay); else spoken = sayNow(line);
+            if (!dialogue.isEmpty() && (spoken || queued || waitingLine != null && waitingLine.line().number() == line.number())) {
+                if (!owner && matter != null) speechTiming.admitMatter(matter.key(), matter.severity());
+                if (!owner && !chorusKey.isEmpty()) {
+                    lastChorusKey = chorusKey;
+                    lastChorusTick = level().getGameTime();
+                }
+            }
+        }
         if (decorative) decorate();
         return true;
+    }
+
+    private Matter performanceMatter(String semantic, String dialogue, Entity listener) {
+        if ("sad.cold_complaint".equals(semantic)) {
+            var temp = life().temperature();
+            return new Matter("cold", temp.curlingCold() ? 3 : temp.shivering() ? 2 : 1);
+        }
+        if ("hungry".equals(dialogue) && ("sad.forage_hungry".equals(semantic) || "sad.child_hungry".equals(semantic)
+                || "sad.infant_starvation".equals(semantic) || "sad.house_hungry".equals(semantic)
+                || "sad.quarrel_child_hungry".equals(semantic))) {
+            float n = life().nutrition();
+            return new Matter("hungry", n < 10 ? 3 : n < 20 ? 2 : 1);
+        }
+        if (listener != null && ("fear.human_retreat".equals(semantic) || "anger.human_retreat".equals(semantic))) {
+            return new Matter("human_retreat:" + listener.getUUID(), "fear.human_retreat".equals(semantic) ? 2 : 1);
+        }
+        if (listener != null && "fear.human_watch".equals(semantic)) {
+            return new Matter("human_watch:" + listener.getUUID(), 1);
+        }
+        if (listener != null && "sad.wait_child".equals(semantic)) {
+            return new Matter("wait_child:" + listener.getUUID(), 1);
+        }
+        if ("sad.child_lost".equals(semantic) || "sad.child_missing".equals(semantic)
+                || "fear.lost_parent".equals(semantic) || "sad.search_lost_parent".equals(semantic)) {
+            return new Matter("lost_parent", 1);
+        }
+        return null;
+    }
+
+    private boolean mayJoinChorus(String key, boolean urgent) {
+        long now = level().getGameTime();
+        int count = 0;
+        for (var other : speakersWithin(SpeechTurn.TURN_RADIUS)) {
+            if (other.lastChorusKey.equals(key) && now - other.lastChorusTick <= SpeechTurn.CHORUS_WINDOW) count++;
+        }
+        return SpeechTurn.mayJoinChorus(count, urgent);
     }
     /** The face flight itself shows: a newborn cries, a weak body tears up, a body in real terror (a predator's full fright at its onset
      *  or peak) shows dread, anyone else is startled. */

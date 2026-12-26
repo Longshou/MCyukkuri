@@ -1531,6 +1531,8 @@ public final class YukkuriLife {
             GameplayLog.event(entity,"needs","starvation damage accepted={} health={} -> {}",accepted,before,entity.getHealth());
         }
         if (ageTicks % 20 == 0) {
+            if (entity.hasSpeechMatter("hungry") && (nutrition >= 45 || nutrition >= 36 && !entity.family().needsMash()))
+                entity.clearSpeechMatter("hungry");
             if(starving())entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,40,0,false,false,true));
             boolean slow = starving() || energy <= 25 && !BodyAbility.runsOnAdrenaline(entity) || dryness >= SEVERE_THIRST;
             if(slow)entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,40,1,false,false,true));
@@ -1868,6 +1870,27 @@ public final class YukkuriLife {
         return BehaviorContinuity.emergency(entity) || entity.family().carry().setDownDue() || !protectsStep();
     }
 
+    /** True when hunger itself should preempt recurring ordinary errands (starving, or right after saying it is hungry). */
+    public boolean hungryUrgent() {
+        return canEat() && (nutrition < HungerDrive.STARVING || entity.hasSpeechMatter("hungry") && nutrition < 45);
+    }
+
+    private static boolean isFoodWant(Want want) {
+        return want == Want.MEAL || want == Want.WINTER_MEAL || want == Want.CROP
+                || want == Want.STALL || want == Want.GARBAGE || want == Want.RAID || want == Want.BEG;
+    }
+
+    private Tier foodTier(Want want) {
+        return hungryUrgent() && isFoodWant(want) ? Tier.URGENT : Tier.ORDINARY;
+    }
+
+    private double offerStrength(Want want) {
+        double base = strength(want);
+        if (foodTier(want) != Tier.URGENT) return base;
+        double cap = want == Want.WINTER_MEAL ? 87 : want == Want.MEAL ? 86 : 82;
+        return Math.min(base, cap);
+    }
+
     /** The offers of this body now: each want it feels, or while a task runs that task's own at its present strength and, unless its step is
      *  indivisible, the wants for a thing near enough to take it from there. Reads only. */
     public List<Desire> offers() {
@@ -1882,7 +1905,8 @@ public final class YukkuriLife {
             drinkWant(out, doing);
             if (!homeProvider().routineDue(this)) foodWants(out, doing);
         }
-        out.add(Desire.offer(DOMAIN, doing.id(), doing == Want.RESUME ? null : entity.drive().held().key().target(), strength(doing), 0, Tier.ORDINARY,
+        out.add(Desire.offer(DOMAIN, doing.id(), doing == Want.RESUME ? null : entity.drive().held().key().target(),
+                offerStrength(doing), 0, foodTier(doing),
                 () -> List.of(task, entity.blockPosition()), () -> "task=" + task));
         return out;
     }
@@ -1925,7 +1949,7 @@ public final class YukkuriLife {
         world.add(entity.blockPosition());
         world.add(hasUrgentNeed());
         Collections.addAll(world, facts);
-        out.add(Desire.offer(DOMAIN, want.id(), null, strength(want), 0, Tier.ORDINARY, () -> world, () -> why));
+        out.add(Desire.offer(DOMAIN, want.id(), null, offerStrength(want), 0, foodTier(want), () -> world, () -> why));
     }
 
     /** The same for a thing whose place it knows, that far aside as a share of its search reach. */
@@ -1989,7 +2013,7 @@ public final class YukkuriLife {
 
     /** An errand to the one thing at {@code at}: given up, it is refused apart from the others of its kind, for as long as {@code facts} hold. */
     private void errand(List<Desire> out, Want want, String why, BlockPos at, Supplier<Object> facts) {
-        out.add(Desire.offer(DOMAIN, want.id(), at, strength(want), 0, Tier.ORDINARY, facts, () -> why).aside(aside(Vec3.atBottomCenterOf(at))));
+        out.add(Desire.offer(DOMAIN, want.id(), at, offerStrength(want), 0, foodTier(want), facts, () -> why).aside(aside(Vec3.atBottomCenterOf(at))));
     }
 
     private void collectWants(List<Desire> out) {

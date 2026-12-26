@@ -183,7 +183,9 @@ public final class DailyLife {
     public boolean inContact() { return observedContactTicks() > 0; }
     /** True only during the short bound side-rub contact. */
     public boolean inPairContact() { return active() && session.pair != null && !session.pair.complete(); }
-    public Commitment commitment() { return inPairContact() || observedGreetingWait() > 0 ? Commitment.HARD : Commitment.NONE; }
+    public Commitment commitment() {
+        return inPairContact() || observedGreetingWait() > 0 ? Commitment.HARD : active() ? Commitment.SOFT : Commitment.NONE;
+    }
     public boolean allowInterrupt() {
         if (observedGreetingWait() > 0) return BehaviorContinuity.emergency(entity);
         return !inPairContact() || BehaviorContinuity.emergency(entity)

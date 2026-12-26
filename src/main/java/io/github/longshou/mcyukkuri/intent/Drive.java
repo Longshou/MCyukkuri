@@ -26,6 +26,9 @@ public final class Drive implements ExecutorGate.Port<Drive.Executor> {
         /** Pure: how hard the currently committed work holds against ordinary contenders. */
         default Commitment commitment() { return Commitment.NONE; }
 
+        /** Pure: progress through the currently committed natural stretch on {@code 0..1}. */
+        default double progress() { return 0; }
+
         /** Pure: whether the currently committed work is still eligible to continue (false ends it before hysteresis). */
         default boolean stillValid() { return true; }
 
@@ -42,7 +45,15 @@ public final class Drive implements ExecutorGate.Port<Drive.Executor> {
     public Drive(YukkuriEntity body) {
         this.body = body;
         this.chooser = new Chooser<>(Executor::offers, this::weight, Executor::commitment, Executor::stillValid,
-                Executor::busy, this::logTopChange);
+                Executor::busy, this::logTopChange, this::holdOf);
+    }
+
+    private DriveMath.Hold holdOf(Chooser.Offer<Executor> offer, long heldTicks) {
+        var p = body.life().personality();
+        String domain = offer.key().domain();
+        boolean kinOrCare = "family".equals(domain) || "care".equals(domain) || "kin".equals(domain)
+                || "social".equals(domain) || "daily".equals(domain);
+        return new DriveMath.Hold(p.selfControl(), p.attachment(), offer.executor().progress(), heldTicks, kinOrCare);
     }
 
     /** The want's own weight, less what a person on this body's mind takes off an ordinary act that needs peace ({@code drive/unguarded.json}). */

@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
@@ -126,15 +127,21 @@ public final class ForageGoal extends DriveGoal {
         return BadgeArcs.running(entity) && BadgeArcs.handlesFoodHunger(entity);
     }
     private boolean baseEligible() {
+        float nutrition = entity.life().nutrition();
         return !entity.pet().care().walk().towed()
-                && (committed() || !entity.duty().claimed())
+                && (committed() || !entity.duty().claimed() || entity.life().hungryUrgent())
                 && !entity.isPassenger() && !entity.profile().houseBody() && !entity.family().awaitingLanding()
                 && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.isInWaterOrBubble()
                 && !entity.groupInteraction().active() && entity.life().raidDen() == null
                 && !entity.settlement().duties().pit().penned() && EventHooks.canEntityGrief(level(), entity)
                 && grazes() && entity.life().canEat()
+                && (nutrition < HungerDrive.URGENT || entity.life().seeksFood(new ItemStack(Items.SHORT_GRASS)))
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !yieldsToMarch()
                 && !yieldsToBadgeBeg() && !entity.forageTrip().provisioningFirst();
+    }
+
+    @Override public Commitment commitment() {
+        return running && (target != null || entity.life().nutrition() < HungerDrive.URGENT) ? Commitment.SOFT : Commitment.NONE;
     }
 
     @Override protected boolean eligible() {
@@ -148,9 +155,16 @@ public final class ForageGoal extends DriveGoal {
     }
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
-        double want = NeedDesire.graze(entity.life().nutrition(), target != null, running, seekThreshold());
-        return List.of(Desire.offer("forage", "graze", null, want, 0, Tier.ORDINARY,
-                () -> List.of(entity.blockPosition(), (int) (entity.life().nutrition() / 10)),
+        float nutrition = entity.life().nutrition();
+        double want = NeedDesire.graze(nutrition, target != null, running, seekThreshold());
+        Tier tier = entity.life().hungryUrgent() ? Tier.URGENT : Tier.ORDINARY;
+        return List.of(Desire.offer("forage", "graze", null, want, 0, tier,
+                () -> {
+                    var at = entity.blockPosition();
+                    Object where = target == null && nutrition >= HungerDrive.URGENT
+                            ? (at.getX() >> 3) + "," + (at.getZ() >> 3) : at;
+                    return List.of(where, (int) (entity.life().nutrition() / 10));
+                },
                 () -> target == null ? "search" : "plant=" + target.toShortString()));
     }
 

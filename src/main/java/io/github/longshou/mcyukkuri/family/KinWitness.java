@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
@@ -477,6 +478,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         return calling != null && calling.kinWitness().leadsHuddleFor(body) ? calling : null;
     }
 
+    @Override public Commitment commitment() { return phase != null && phase != Phase.AWAY ? Commitment.SOFT : Commitment.NONE; }
+
     /** One standing response to a witnessed act on the young, whatever its step (plea, lick, huddle home): an urgent offer of this body's Drive. */
     @Override protected List<Desire> wants() {
         if (phase == Phase.AWAY && active()) {
@@ -488,7 +491,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         if (held != null && held.executor() == this && !held.desire().intentId().equals("go_back")) return List.of(held.desire());
         var young = active() ? kin : huddlingParent();
         if (young == null) return List.of();
-        return List.of(Desire.offer("kin", "witness", young.getUUID(), 85, body.distanceTo(young), Tier.URGENT,
+        return List.of(Desire.offer("kin", "witness", young.getUUID(), 95, body.distanceTo(young), Tier.URGENT,
                 () -> List.of(body.blockPosition(), young.blockPosition()), () -> phase + " young=" + young.getUUID()));
     }
 

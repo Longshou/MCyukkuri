@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
@@ -116,12 +117,14 @@ public final class KinProtection extends DriveGoal implements MotorOwner {
         return mobile() && perceived();
     }
 
+    @Override public Commitment commitment() { return active() ? Commitment.SOFT : Commitment.NONE; }
+
     @Override protected List<Desire> wants() {
         var held = parent.drive().held();
         if (held != null && held.executor() == this) return List.of(held.desire());
         var child = response.child();
         var actor = response.actor();
-        return List.of(Desire.offer("kin", "protect", child.getUUID(), 85, parent.distanceTo(child), Tier.URGENT,
+        return List.of(Desire.offer("kin", "protect", child.getUUID(), 95, parent.distanceTo(child), Tier.URGENT,
                 () -> List.of(parent.blockPosition(), child.blockPosition(), actor.blockPosition()),
                 () -> response.choice() + " child=" + child.getUUID()));
     }

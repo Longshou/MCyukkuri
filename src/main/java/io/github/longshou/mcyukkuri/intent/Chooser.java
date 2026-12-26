@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.intent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -34,13 +35,14 @@ public final class Chooser<E> {
     private final Predicate<E> validCheck;
     private final Predicate<E> busyCheck;
     private final Consumer<TopChange<E>> onTopChange;
+    private final BiFunction<Offer<E>, Long, DriveMath.Hold> holdReader;
 
     private final List<E> executors = new ArrayList<>();
     /** Fresh evaluations running on which the held choice has been beaten by enough, whichever offer beat it. */
     private int beaten;
     private final DriveMath.Refusals refusals = new DriveMath.Refusals();
     private List<Offer<E>> offered = List.of(), ranked = List.of();
-    private long rankedAt = Long.MIN_VALUE, evalSeq = 0, decidedSeq = -1;
+    private long rankedAt = Long.MIN_VALUE, committedAt = Long.MIN_VALUE, evalSeq = 0, decidedSeq = -1;
     private boolean urgent = true;
     private Offer<E> held;
     private Offer<E> nextWinner;
@@ -51,12 +53,19 @@ public final class Chooser<E> {
     public Chooser(Function<E, List<Desire>> offerReader, ToDoubleFunction<Desire> weightLookup,
                    Function<E, Commitment> commitmentCheck, Predicate<E> validCheck, Predicate<E> busyCheck,
                    Consumer<TopChange<E>> onTopChange) {
+        this(offerReader, weightLookup, commitmentCheck, validCheck, busyCheck, onTopChange, (o, t) -> DriveMath.Hold.NEUTRAL);
+    }
+
+    public Chooser(Function<E, List<Desire>> offerReader, ToDoubleFunction<Desire> weightLookup,
+                   Function<E, Commitment> commitmentCheck, Predicate<E> validCheck, Predicate<E> busyCheck,
+                   Consumer<TopChange<E>> onTopChange, BiFunction<Offer<E>, Long, DriveMath.Hold> holdReader) {
         this.offerReader = Objects.requireNonNull(offerReader, "offerReader");
         this.weightLookup = Objects.requireNonNull(weightLookup, "weightLookup");
         this.commitmentCheck = Objects.requireNonNull(commitmentCheck, "commitmentCheck");
         this.validCheck = Objects.requireNonNull(validCheck, "validCheck");
         this.busyCheck = Objects.requireNonNull(busyCheck, "busyCheck");
         this.onTopChange = onTopChange;
+        this.holdReader = Objects.requireNonNull(holdReader, "holdReader");
     }
 
     public void bind(List<? extends E> add) { executors.addAll(add); }
@@ -128,6 +137,7 @@ public final class Chooser<E> {
     public void commit(E executor, Offer<E> offer) {
         if (offer == null || offer.executor() != executor) return;
         held = offer;
+        committedAt = rankedAt;
         decidedSeq = evalSeq;
         beaten = 0;
         releaseReason = null;
@@ -139,6 +149,7 @@ public final class Chooser<E> {
     public void released(E executor) {
         if (held == null || held.executor() != executor) return;
         held = null;
+        committedAt = Long.MIN_VALUE;
         releaseReason = null;
         nextWinner = null;
         beaten = 0;
@@ -153,6 +164,7 @@ public final class Chooser<E> {
         var key = held.key();
         var atFailure = held.desire().readWorld();
         held = null;
+        committedAt = Long.MIN_VALUE;
         releaseReason = null;
         nextWinner = null;
         beaten = 0;
@@ -167,6 +179,7 @@ public final class Chooser<E> {
     /** Clears held state and recorded refusals on death or removal. */
     public void clear() {
         held = null;
+        committedAt = Long.MIN_VALUE;
         releaseReason = null;
         nextWinner = null;
         beaten = 0;
@@ -251,12 +264,17 @@ public final class Chooser<E> {
         Offer<E> best = ranked.isEmpty() ? null : ranked.getFirst();
         if (best == null || best.key().equals(key)) { beaten = 0; return; }
         Offer<E> liveHeld = find(ranked, key);
-        var verdict = DriveMath.verdict(best.tier(), best.score(), best.desire().aside(), liveHeld == null ? Tier.ORDINARY : liveHeld.tier(),
-                liveHeld == null ? 0 : liveHeld.score(), commitmentCheck.apply(executor));
+        long heldTicks = committedAt == Long.MIN_VALUE ? 0 : Math.max(0, now - committedAt);
+        DriveMath.Hold hold = holdReader.apply(held, heldTicks);
+        Commitment commitment = commitmentCheck.apply(executor);
+        boolean keepUrgent = liveHeld == null && held.tier() != Tier.ORDINARY && heldTicks < DriveMath.minHoldTicks(commitment, hold);
+        Tier heldTier = liveHeld != null ? liveHeld.tier() : keepUrgent ? held.tier() : Tier.ORDINARY;
+        double heldScore = liveHeld != null ? liveHeld.score() : keepUrgent ? held.score() : 0;
+        var verdict = DriveMath.verdict(best.tier(), best.score(), best.desire().aside(), heldTier, heldScore, commitment, hold);
         switch (verdict) {
             case HOLD -> beaten = 0;
             case SUSTAIN -> {
-                if (++beaten >= DriveMath.SUSTAIN_EVALUATIONS) {
+                if (++beaten >= DriveMath.sustainEvaluations(hold)) {
                     releaseReason = "drive_switch:" + best.key();
                     nextWinner = best;
                 }

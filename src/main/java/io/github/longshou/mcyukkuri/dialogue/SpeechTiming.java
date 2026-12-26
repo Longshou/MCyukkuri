@@ -1,11 +1,16 @@
 package io.github.longshou.mcyukkuri.dialogue;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Predicate;
+
 /** Server-only transient admission state; deliberately never saved in entity NBT. */
 public final class SpeechTiming {
     private long start, end, next, quiet;
     private int priority = -1;
     private boolean addressed;
     private String event = "";
+    private final Map<String, Integer> openMatters = new HashMap<>();
 
     /**
      * No line starts while one runs, except an urgent one (wounds, fright, loss: its own natural priority is 3 or more, never a floor a
@@ -114,5 +119,31 @@ public final class SpeechTiming {
     public boolean addressed() { return addressed; }
     /** Whether an ordinary line (below the urgent rank of cries, 3) is still being said. */
     public boolean ordinaryRunning(long now) { return now < end && priority < 3; }
+    /** Pure read: whether a line about {@code key} at {@code severity} is new or worse than the open matter already spoken. */
+    public boolean allowsMatter(String key, int severity) {
+        return key == null || key.isEmpty() || !openMatters.containsKey(key) || severity > openMatters.get(key);
+    }
+
+    /** Records an open matter at {@code severity}; returns false when the same matter at equal or lower severity was already spoken. */
+    public boolean admitMatter(String key, int severity) {
+        if (key == null || key.isEmpty()) return true;
+        Integer prev = openMatters.get(key);
+        if (prev != null && severity <= prev) return false;
+        openMatters.put(key, severity);
+        return true;
+    }
+
+    public boolean hasMatter(String key) { return key != null && openMatters.containsKey(key); }
+
+    public int matterSeverity(String key) { return key == null ? 0 : openMatters.getOrDefault(key, 0); }
+
+    public void clearMatter(String key) {
+        if (key != null && !key.isEmpty()) openMatters.remove(key);
+    }
+
+    public void clearMatchingMatters(Predicate<String> resolved) { openMatters.keySet().removeIf(resolved); }
+
+    public void clearAllMatters() { openMatters.clear(); }
+
     public void interrupt() { start = end = next = quiet = 0; priority = -1; event = ""; }
 }

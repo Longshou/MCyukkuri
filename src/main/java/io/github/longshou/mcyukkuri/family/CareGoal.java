@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
@@ -52,6 +53,10 @@ public final class CareGoal extends DriveGoal {
         return work.get().offers();
     }
 
+    @Override public Commitment commitment() {
+        var current = work.get();
+        return current.inContact() ? Commitment.HARD : committed() && current.canContinue() ? Commitment.SOFT : Commitment.NONE;
+    }
     @Override public boolean stillValid() { return work.get().canContinue(); }
     @Override public boolean busy() { return work.get().inContact() && !BehaviorContinuity.emergency(body); }
     /** A body on its way somewhere can turn to one that needs it at any step; one in the middle of any other act finishes that first. */

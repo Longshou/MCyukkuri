@@ -166,4 +166,14 @@ class NeedDesireTest {
             assertTrue(v >= 0 && v <= 100, "desire out of range: " + v);
         }
     }
+
+    @Test
+    void urgentGrazeStaysBelowConcreteSitesAndMeal() {
+        assertTrue(NeedDesire.graze(20, false, false) > 35);
+        assertTrue(NeedDesire.graze(0, true, true) >= 60);
+        for (float n = 0; n < HungerDrive.URGENT; n += 5) {
+            assertTrue(NeedDesire.meal(n) > NeedDesire.graze(n, true, true));
+            assertTrue(NeedDesire.garbageErrand(n, 50) >= NeedDesire.graze(n, true, true) * 1.15 + 5);
+        }
+    }
 }
