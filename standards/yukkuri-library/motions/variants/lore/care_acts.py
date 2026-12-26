@@ -217,10 +217,10 @@ def meal(name, fed, label, E, parent, child, near, press, serving, opened, tail=
     look = dict(pitch_keys=[[.35, 3], [E+.5, 3], [E+1.2, -5], [E+2, -3]], height_keys=[[.35, 1.06], [E+.5, 1.05], [E+1.2, .98]])
     lips = lambda shut, wide: [[0, 1], *[k for t in opened for k in ([round(t-.12, 3), shut], [round(t+.16, 3), wide], [round(t+.42, 3), shut])], [round(given+.25, 3), 1]]
     CLIPS[name] = row(label+'：亲油', d, [[0, .7, 'closed_smile'], [.7, given+.2, 'feeding'], [given+.2, d+EASED, more.pop('after', 'closed_smile')]], look, parent, near=near, press=press,
-                      serving_keys=serving, mouth_keys=lips(.7, 1.15), markers={'pass': given}, lore=FED+lore,
+                      serving_keys=serving, mouth_keys=lips(.7, 1.15), lips_on_skin=True, markers={'pass': given}, lore=FED+lore,
                       triggers=['CareAct: a parent feeds its young'], **more)
     CLIPS[fed] = row(label+'：孩子', d, [[0, .8, 'sparkle'], [.8, given+.2, 'suckling'], [given+.2, d-.9, 'mouth_full'], [d-.9, d+EASED, 'closed_smile']], child, chewed(E+.1, d),
-                     mouth_keys=lips(.6, 1.2), lore=f'The young fed by {name}, on the same clock.', triggers=[f'CareAct: the receiver of {name}'], tilt_max=20,
+                     mouth_keys=lips(.6, 1.2), lips_on_skin=True, lore=f'The young fed by {name}, on the same clock.', triggers=[f'CareAct: the receiver of {name}'], tilt_max=20,
                      tilt_why='a newborn with its mouth at the height of her lower lip looks up to it')
 
 
@@ -262,7 +262,7 @@ meal('mouth_feed_pat', 'mouth_fed_pat', '喂完轻拍背', E, merge(nods, turned
      lore='Take 3C: as 3A by Marisa, then she lays the tuft on its back three times, slowly, each time resting on it (user 2026-12-26: softer, no hammering).')
 fed = CLIPS['mouth_fed_pat']; d = fed['duration']
 CLIPS['mouth_fed_pat'] = row(fed['label'], d, fed['faces'], gulp, {k: [q for q in v if q[0] < pats[0]] for k, v in chewed(E+.1, E+1.8).items() if k != 'hops'}, patted,
-                             dict(hops=[[round(F+q, 3) for q in (.25, .35, .6, .75)]+[.5]]), **{k: fed[k] for k in ('mouth_keys', 'lore', 'triggers', 'tilt_max', 'tilt_why')})
+                             dict(hops=[[round(F+q, 3) for q in (.25, .35, .6, .75)]+[.5]]), **{k: fed[k] for k in ('mouth_keys', 'lips_on_skin', 'lore', 'triggers', 'tilt_max', 'tilt_why')})
 
 
 # ---- 4. licking a hurt one's face ------------------------------------------------------------------------------------------------

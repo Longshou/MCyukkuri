@@ -38,6 +38,8 @@ const actors=job.actors.map((a,index)=>{
  }
  // Held between the lips: the mouth closes on it as in the game (YukkuriModel.setMouthHolding).
  if(pose&&a.held){pose.heldProp={joint:'mouth',mouthBone:livingFile.mouth_bone,closed:true};a.held.model=read(a.held.path);}
+ // Food in the open mouth of a staged scene: where the game holds it, on the lips as they are drawn.
+ if(pose&&(a.carried||[]).some(c=>c.point==='mouth'))pose.heldProp={joint:'mouth',mouthBone:livingFile.mouth_bone};
  // Seated in a hull (the hat boat): the hull prop at its hull_bounds scale, the rider's feet on the captain seat (aquatic_paddle_preview).
  if(pose&&a.hull){
   const bounds=read(path.join(assets,'yukkuri_presentation/hull_bounds',a.hull.form+'.json'));
@@ -167,10 +169,11 @@ const posed=(clock,frame)=>{
   });
   if(a.pose&&a.hat)placed(a.hat.model,a.hat.slots,a.pose.hatRows);
   if(a.pose&&a.held)placed(a.held.model,a.held.slots,a.pose.heldRows);
-  // Props of a staged scene carried by this body: at a rest point of its root (which moves with the pose), each frame its own size (0: not there; upright: in the world, else of the body).
+  // Props of a staged scene carried by this body: at a rest point of its root (which moves with the pose) or on its `mouth`, each frame its own size (0: not there; upright: in the world, else of the body).
   if(a.pose)for(const c of a.carried||[]){
    const size=c.sizes[frame];if(!size.some(v=>v))continue;
    c.model??=read(c.path);
+   if(c.point==='mouth'){placed(c.model,c.slots,a.pose.heldRows.map(r=>r.map((v,i)=>i<3?v*size[i]:v)));continue;}
    const m=a.pose.world[a.pose.rootBone],k=a.scale,rows=[0,1,2].map(r=>{const w=[0,1,2,3].map(i=>m[r*4+i]);
     const n=c.upright?[0,1,2].map(i=>i===r?1/k:0):w.slice(0,3);
     return [...n.map((v,i)=>v*k*size[i]),k*(w[0]*c.point[0]+w[1]*c.point[1]+w[2]*c.point[2]+w[3])];});
