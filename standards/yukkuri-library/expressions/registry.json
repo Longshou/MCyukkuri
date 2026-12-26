@@ -2083,6 +2083,24 @@
       "intensity": 1,
       "mark": "sweat"
     },
+    "admonish": {
+      "name": ["正经告诫", "压着眉，撅起小嘴，正正经经地叫人打住，不是发火"],
+      "approved": {"card": "face-moods-r4.1", "rev": "c3edad0dbad5c00e23bcc08ab47ca308b32e2e20"},
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.2,
+      "tags": ["annoyed"],
+      "intensity": 1
+    },
+    "pleased_aside": {
+      "name": ["嘴硬", "偏过眼、红着脸撅起小嘴，心里高兴不肯承认"],
+      "approved": {"card": "face-moods-r4.2", "rev": "c3edad0dbad5c00e23bcc08ab47ca308b32e2e20"},
+      "kind": "standard",
+      "family": "shy",
+      "rung": 0,
+      "tags": ["bashful"],
+      "intensity": 2
+    },
     "afraid_b": {
       "approved": {"card": "face-mouths-r4.4", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},
       "kind": "derived",

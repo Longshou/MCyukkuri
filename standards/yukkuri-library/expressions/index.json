@@ -151,7 +151,9 @@
     "drawn_peek": "expressions/presets/drawn_peek.json",
     "drawn_frown": "expressions/presets/drawn_frown.json",
     "starved_white": "expressions/presets/starved_white.json",
-    "feigned_innocence": "expressions/presets/feigned_innocence.json"
+    "feigned_innocence": "expressions/presets/feigned_innocence.json",
+    "admonish": "expressions/presets/admonish.json",
+    "pleased_aside": "expressions/presets/pleased_aside.json"
   },
   "parts": "expressions/parts/index.json",
   "source_coverage": "provenance/expression-coverage.json",

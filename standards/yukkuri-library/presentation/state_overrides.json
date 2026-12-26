@@ -118,7 +118,7 @@
     "search.droop": {"rows": [{"when": {"band": "tearful"}, "face": "side_teary"}, {"when": {"band": "loud"}, "face": "dread_for"}, {"face": "concerned"}]},
     "search.found": {"rows": [{"when": {"band": "missed"}, "face": "teary_smile"}, {"face": "open_smile"}]},
     "reunion.run": {"rows": [{"when": {"band": "missed"}, "face": "open_cry"}, {"when": {"band": "loud"}, "face": "anxious_wait"}, {"face": "open_smile"}]},
-    "reunion.scold": {"rows": [{"when": {"band": "missed"}, "face": "teary_frown"}, {"face": "angry"}]},
+    "reunion.scold": {"rows": [{"when": {"band": "missed"}, "face": "teary_frown"}, {"face": "admonish"}]},
     "reunion.nuzzle": {"rows": [{"when": {"band": "missed"}, "face": "teary_smile"}, {"face": "closed_smile"}]},
     "pile.listen": {"rows": [{"face": "listening"}]},
     "pile.guard": {"rows": [{"when": {"band": "bold"}, "face": "angry"}, {"face": "afraid"}]},

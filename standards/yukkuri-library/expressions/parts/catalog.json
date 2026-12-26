@@ -3251,6 +3251,26 @@
     "3cffee6c75242964ace4"
    ],
    "frame_of": "effect.corner"
+  },
+  "mouth.pout_lips": {
+   "slot": "mouth",
+   "files": [
+    "f7a2f43c10202f6dbe51"
+   ],
+   "fits": [
+    "annoyed",
+    "bashful"
+   ],
+   "intensity": [
+    1,
+    2
+   ],
+   "forbid": [
+    "grief",
+    "rage",
+    "terror"
+   ],
+   "desc": "tiny pursed lips pushed forward, a pink middle; reads as prim: telling somebody off, or not admitting to be pleased"
   }
  }
 }

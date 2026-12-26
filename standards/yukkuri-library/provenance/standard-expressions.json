@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 151,
+  "count": 153,
   "entries": [
     {
       "id": "neutral",
@@ -959,6 +959,20 @@
       "label": "装没事",
       "preset": "expressions/presets/feigned_innocence.json",
       "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "admonish",
+      "code": "F62",
+      "label": "正经告诫",
+      "preset": "expressions/presets/admonish.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "pleased_aside",
+      "code": "F63",
+      "label": "嘴硬",
+      "preset": "expressions/presets/pleased_aside.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
     }
   ],
   "deferred_ids": [],
@@ -1337,7 +1351,11 @@
     "expressions/thumbnails/feigned_innocence.png": "875e3e41c02113b69c607441b2379bc957fdadecfd6f2d1750edbba64341b77d",
     "expressions/thumbnails/starved_white.png": "4577f1f621fd703ab3ce5c7321c211580a2fa002272838dac5fa6ac9160d3e23",
     "expressions/thumbnails/wary_squint.png": "d9cc007600ce4255b3e301169dbc5755ee3aff0dd5d2d18a2bec5e4cecc4f97c",
-    "expressions/thumbnails/wary_turned.png": "d11295c0b2949c2e0905e4a1da4c81bd03bf7fba3dff83352e1cd83da47ea890"
+    "expressions/thumbnails/wary_turned.png": "d11295c0b2949c2e0905e4a1da4c81bd03bf7fba3dff83352e1cd83da47ea890",
+    "expressions/presets/admonish.json": "01ea284a78bcf42f486d324b62ed1a090e43aa261c66fbacce93f1589fe5909d",
+    "expressions/thumbnails/admonish.png": "8522834d29eb9e2907ef65b95d2e66a999590e3c689f7fff0cc9eedeca384c51",
+    "expressions/presets/pleased_aside.json": "07e296fea7f870c01adf25d7b8cad7191b8f1a2397d94da374ce74a0f8f4c3ba",
+    "expressions/thumbnails/pleased_aside.png": "50b40e17f0efe477ffd1660a8add50f126514953e97d5090123c799c7e89081c"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",
