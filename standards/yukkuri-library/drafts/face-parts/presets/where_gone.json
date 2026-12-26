@@ -1,0 +1,29 @@
+{
+  "id": "where_gone",
+  "label": "人呢？有点慌",
+  "about": "眼珠转到一边去找，眉头皱起，脸上没了血色，嘴角往下张开。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.listen",
+    "brow": "brow.knit_calm",
+    "blush": "blush.none",
+    "tear": "tear.none",
+    "mouth": "mouth.worry_open",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/ce9a108339af65a0d6cd.png",
+    "face_eye_right": "expressions/parts/ce9a108339af65a0d6cd.png",
+    "face_brow_left": "expressions/parts/3dc19618d818cf7c83e1.png",
+    "face_brow_right": "expressions/parts/af8c8e5bcfdccd4652d9.png",
+    "face_blush_left": "expressions/parts/0fa6d9dedc86a49f382f.png",
+    "face_blush_right": "expressions/parts/0fa6d9dedc86a49f382f.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "drafts/face-parts/parts/2fde6ebc71e15c2f98f0.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design"
+}

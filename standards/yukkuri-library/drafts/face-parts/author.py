@@ -26,33 +26,35 @@ def mouth(start, *rows): return grid(14, 12, start, *rows)
 
 # Part id -> rows. Both eyes take the same rows; a tear is mirrored for the right side. A predator gets the exporter's fangs in an open mouth.
 ART = {
-    # Lips pushed out: four pixels wide, in the middle.
-    'mouth.pout_lips': mouth(4, '......WW......', '.....WSSW.....', '......WW......'),
-    # "Eh?": a small open mouth, narrow above and round below, no corner sticks out.
-    'mouth.eh': mouth(3, '......WW......', '.....WMMW.....', '....WMMMMW....', '....WMTTMW....', '.....WWWW.....'),
-    'mouth.eh_small': mouth(3, '......WW......', '.....WMMW.....', '.....WMMW.....', '......WW......'),
-    # The standard eye with a small glint: it hangs on one thing, and is still alive.
-    'eye.small_glint': eye(2, '......AAA......', '.....ACCCA.....', '....ACBBCCA....', '...ACCBBCCCA...', '...ACCCCCCCA...', '...ACCCCCCCA...',
-                           '...ACCCCCCCA...', '....ACCCCDA....', '.....EEEEA.....', '......AAA......'),
+    # The upside-down triangle of mouth.angry, in the middle of the face and without the needle at its tip.
+    'mouth.pout_triangle': mouth(3, '......WW......', '.....W..W.....', '....W....W....', '...W......W...'),
+    # A small open mouth, both corners pulled down: a first worry.
+    'mouth.worry_open': mouth(3, '.....WWWW.....', '....WMMMMW....', '...WMMWWMMW...', '...WWW..WWW...'),
+    'mouth.gape_wet': mouth(2, '....AAAAAA....', '...AMMMMMMA...', '...AMMMMMMA...', '...AMTTTTMA...', '...ATTTTUTA...', '....AATTUA....', '......AAUO....'),
+    # eye.listen and eye.peek turned to the other side.
+    'eye.listen_back': eye(2, '......AAA......', '.....ACCBA.....', '....ACCCBBA....', '...ACCCBCBBA...', '...ACCCCCBBA...', '...ACCCCCBBA...',
+                           '...ABCCCBBBA...', '....ABEEEBA....', '.....BBBBB.....', '......AAA......'),
+    'eye.peek_back': eye(2, '......AAA......', '.....ACCCA.....', '....ACBBCCA....', '...ACBBCCBBA...', '...ACCCCCBBA...', '...ACCCCCBBA...',
+                         '...ACCCCCCBA...', '....ADCCCCA....', '.....AEEEE.....', '......AAA......'),
 }
-# Pairs of parts that differ from side to side.
-PAIRS = {'brow.one_up': ('brow.worry_calm', 'brow.perked')}
+# Pairs of parts that differ from side to side: both eyes on one thing before the nose.
+PAIRS = {'eye.fixed_before': ('eye.peek', 'eye.peek_back')}
 # id: (label, what it says, eye, brow, blush, tear, mouth, effect)
 FACES = {
-    'pout_small': ('噘着小嘴', '嘴缩小了，只有四格宽，正在脸中间；眉毛压低。', 'neutral', 'angry_strong', 'normal', 'none', 'pout_lips', 'none'),
-    'pout_look_away': ('噘着小嘴，不看你', '同一张小嘴，眼睛扭开，脸憋红了。', 'peek', 'angry_strong', 'flush', 'none', 'pout_lips', 'none'),
-    'eh': ('诶？', '去掉了三角的尖角：上面窄、下面圆的小嘴。', 'peek', 'one_up', 'normal', 'none', 'eh', 'none'),
-    'eh_small': ('诶？嘴更小', '嘴再小一圈，只张一条小圆缝。', 'peek', 'one_up', 'normal', 'none', 'eh_small', 'none'),
-    'starved_dazed': ('盯得发直', '眼睛留着一点亮光，脸上还有血色，只是盯住不动，口水拉成一条线。', 'small_glint', 'worry_tall_calm', 'normal', 'none', 'slack_wet', 'thread'),
-    'starved_listless': ('饿得没精神', '去掉了眼睛下面的黑影：眼皮耷拉下来，嘴合不上。', 'downcast', 'worry_tall_calm', 'none', 'none', 'slack_wet', 'drop'),
+    'pout_triangle': ('倒三角嘴，修过', '还是原来那张倒三角嘴，只修了嘴：挪到脸正中，尖顶改钝，两边一样长。', 'downcast', 'angry_strong', 'normal', 'none', 'pout_triangle', 'none'),
+    'where_gone': ('人呢？有点慌', '眼珠转到一边去找，眉头皱起，脸上没了血色，嘴角往下张开。', 'listen', 'knit_calm', 'none', 'none', 'worry_open', 'none'),
+    'where_gone_back': ('先看一边', '同一张脸，两拍：先看一边没有，再转去看另一边。', 'listen_back', 'knit_calm', 'none', 'none', 'worry_open', 'none'),
+    'starved_locked': ('眼睛被食物勾住', '两只眼都盯住鼻子前面那一点，挪不开；脸发青，口水拉成一条线。亮光还在，不吓人。', 'fixed_before', 'worry_tall_calm', 'pallor', 'none',
+                       'slack_wet', 'thread'),
+    'starved_gaping': ('勾住了，嘴也合不上', '同样挪不开眼，嘴张大了等着，口水往下淌。', 'fixed_before', 'worry_tall_calm', 'pallor', 'none', 'gape_wet', 'drop_low'),
 }
 # Page -> [(what is asked for, the scene, the face shown there now, the proposals[, the one form it is about])]. A proposal is a face, `face@degrees` with the body
 # turned that far, or `face>face` for two beats after each other.
 PAGES = {
-    'r4': [
-        ('噘嘴赌气', '抢床输了、不给它吃，不服气，噘着嘴生闷气。小脾气，不是真发火。', 'down_angry', ['pout_small', 'pout_look_away']),
-        ('咦，人呢', '回头数孩子，发现少了一个：还没着急，只是对不上数。', 'look_down', ['eh', 'eh_small']),
-        ('饿得眼发直', '饿到极点，看着吃的。已通过的“翻白眼”用在最重的时候，这两张用在那之前。', 'open_drool', ['starved_dazed', 'starved_listless']),
+    'r5': [
+        ('噘嘴赌气', '抢床输了、不给它吃，不服气，噘着嘴生闷气。小脾气，不是真发火。', 'down_angry', ['pout_triangle']),
+        ('咦，人呢', '回头数孩子，发现少了一个：想不通，也开始担心，四处找。', 'look_down', ['where_gone', 'where_gone_back>where_gone']),
+        ('饿得眼发直', '饿到极点，盯着吃的，什么都听不进去。', 'open_drool', ['starved_locked', 'starved_gaping']),
     ],
 }
 
