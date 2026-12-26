@@ -74129,7 +74129,8 @@
       "protect_taunt"
     ],
     "ticks": 104,
-    "sound": "voice.original.myon.adult.retest_protect_taunt"
+    "sound": "voice.original.myon.adult.retest_protect_taunt",
+    "quirk": "kinbao"
   },
   {
     "id": "myon.baby.retest_protect_child_worry",
