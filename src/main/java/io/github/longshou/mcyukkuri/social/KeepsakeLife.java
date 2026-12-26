@@ -152,9 +152,11 @@ public final class KeepsakeLife implements MotorOwner {
                 && !ExamSession.running(entity);
     }
 
-    /** Shared eligibility for doll comfort / talk (requires a free mouth; called from DailyLife too). */
+    /** Shared eligibility for doll comfort / talk (requires a free mouth and no active terror/threat; called from DailyLife too). */
     public boolean comfortEligible(boolean allowDailyActive) {
-        return bodyEligible(allowDailyActive) && MouthGates.allowsKeepsakeComfort(mouth().freeForExternalWork());
+        return bodyEligible(allowDailyActive) && !Participation.frightened(entity)
+                && entity.mind().feeling().kind() != EmotionCourse.Kind.TERROR
+                && MouthGates.allowsKeepsakeComfort(mouth().freeForExternalWork());
     }
 
     /** Eligibility for offering the bite currently in the mouth ({@code Purpose.MEAL}) to a doll. */

@@ -252,7 +252,8 @@ public final class DailyLife {
         var s = Participation.snapshot(e);
         // A longing look after someone keeps a body from play, not from the bowel's exercise nor out of a nuzzle it is pressed to.
         boolean kindOk = comfortReceiver
-                ? Participation.allowsPartner(s, Participation.Kind.COMFORT, continuing, false)
+                ? !Participation.frightened(e) && e.mind().feeling().kind() != EmotionCourse.Kind.TERROR
+                    && Participation.allowsPartner(s, Participation.Kind.COMFORT, continuing, false)
                     // Its own pressing need comes before being nuzzled; one already nuzzled bears it down to the danger line.
                     && (continuing ? Participation.hasReserve(s, true) : !s.urgentNeed())
                 : Participation.can(s, Participation.Kind.PLAY, continuing)
@@ -265,7 +266,8 @@ public final class DailyLife {
     }
     private static boolean dollAvailable(YukkuriEntity e, boolean continuing) {
         var s = Participation.snapshot(e);
-        return Participation.allowsPartner(s, Participation.Kind.COMFORT, continuing, false)
+        return !Participation.frightened(e) && e.mind().feeling().kind() != EmotionCourse.Kind.TERROR
+                && Participation.allowsPartner(s, Participation.Kind.COMFORT, continuing, false)
                 && Participation.hasReserve(s, continuing) && dailyFree(e, continuing, false);
     }
     private static boolean dailyFree(YukkuriEntity e, boolean continuing, boolean playerInvited) {

@@ -1289,6 +1289,10 @@ public final class EmotionCourse {
         if (renewal) { power = Math.max(strength, power); duration = Math.max(duration, length - elapsed); }
         else if (displaced[next.ordinal()] != null) displaced[next.ordinal()] = null;
         kind = next; strength = power; length = duration; elapsed = 0; origin = source;
+        if (next == Kind.TERROR) {
+            entity.dailyLife().stop();
+            entity.drive().urgent();
+        }
         if (source != EmotionEvent.DISCIPLINED) { beat = rung = 0; rungSince = 0; aftermathKind = null; aftermathWithdrawn = false; aftermathSulk = false; }
         // A renewal that brings no target of its own (a social hurt, kin still dying, a fright with no source) keeps what the course mourns.
         if (cause != null || about == null) { about = cause; where = at; }
