@@ -172,13 +172,13 @@
 
 - 聚落与驱逐场景（`den_mold_keep`、`den_mold_exile`、`den_mold_child_exile`、`colony_mold_exile`、`colony_migrate`、`settle_pit`、`settle_pit_drive`）：已接入待试玩。修法（wp-red-settle3-1223）：油霉见闻与驱逐令改为每只病者一份记录，说到哪一步、谁来赶都不会被打断忘掉（`MoldExile`）；大窝里躺哪儿由一处决定（`BedSpot`、`NestLayout`），窝里绕着睡着的同窝和窝沿走；行军逐站走、走不通换办法，亲油先接幼体再上路（`March`）；走路的进度、绕人、让路各归一处判断（`Walk`、`RouteProgress`）。完成标准：试玩场里各场演出自然、没有成员停在半路或站在窝沿过夜。遗留：`colony_mold_exile` 偶发失败，被赶者第二次离开时因油霉变虚弱、在场景时限内走不出范围。
 
-- 12-26 夜巡遗留：未做。完成标准：下列各场两颗种子都过，或规则改定后场景同步。
+- 12-26 夜巡遗留：部分接入。完成标准：下列各场两颗种子都过，或规则改定后场景同步。
   - `stray_paper_young`：部分接入。盖纸已稳定；点火后孩子偶尔挤不到妈妈身边的火前，只喊冷。平时少见，按用户 12-26「修了两轮还不稳、平时难碰到的先列给我判」不再单独修。
-  - `pocket_park_rest`：未做。`ceramic_tunnel.json` 内沿间距（0.875）窄于成体灵梦碰撞箱（0.92），需加宽内沿或放宽 `PlayMotion` 净空。
+  - `pocket_park_rest`：已接入待试玩。成体能钻：原先按错的地面高度（0.125，实为 3/16）和同伴碰肩误判成台沿，在口上原地跳；特别大的钻不进去时改为有反应（`wp-react-1226`）。
   - `punishment`（`a3_freeze`）：部分接入。已改为确认无逃路后才僵住（先试逃、失败再僵），待冒烟确认。
   - `hat_sever_tearful`：已接入待试玩。改为仅在存在可认领的窝时才提出 `bed_claim`（`LifeHome.claimableBed` 只读查询）。
-  - `kin_stand_afloat`：已接入待试玩。上岸找挨打伴侣到末次所见／听见处若看不见便呼唤（复用 `ChildCall.beginAbsence`），无人应答则结束并保持无聊值以便回船守望，不再长途追寻。
-  - `event_matrix.py`：未做。`searching_child` 出生点与棚柱重叠；“捕食种来到”应从接近到能听见时起算，现在从出现起算会误判睡过头。
+  - `kin_stand_afloat`：已接入待试玩。除此前上岸寻偶呼唤外，`AquaticGoal` 的 `breed` 需求现要求伴侣在感知内（看见或 `COMPANION_MEMORY.current`），不再被远处看不见的伴侣拖住不出航，待冒烟确认。
+  - `hat_left_ashore_sever`、`sacrifice_hide`、`carry_home`、`marisa_explore`、`alice_hunt`、`settle_desert`、`rescue_child`：已接入待试玩。`Headcount.company()` 保留刚移出视线点的可走动幼体；`ParentCarry.runToRefuge()` 落地后再选避难点；`SurfaceApproach` 换目标时重置 `doorwayWatch` 且 `Detour.open` 不让绕行角切进负 ID 实墙、`NestApproach.rim` 补上大窝圆角；`ExpeditionDrive` 开场让路时不抢朝向且 `idleForPassage` 不打断正在播反应的个体；`Hop.withinReach()` 与 `ArcSolver.running` 对齐；`ShelterPlacement.canPlace()` 放行 `DEAD_BUSH`；`Motor.groundTravel` 不拦截爬行幼体被外力推过岸沿的惯性，待冒烟确认。
   - 云端冒烟打包：未做。`colab_pool.py` 每个任务都上传整条分支，应以 GitHub 上已有的提交为基准。
   - `sweet_lure_box` 掉落表引用了不存在的物品，启动时报一条解析错误（加工所道具，旧有）：未做。
 

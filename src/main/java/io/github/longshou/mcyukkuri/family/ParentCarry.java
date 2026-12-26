@@ -2128,7 +2128,10 @@ public final class ParentCarry {
     private boolean runToRefuge() {
         var threat = danger();
         homeless = true;
-        if (refuge == null && !planRefuge(threat, false)) return true;
+        if (refuge == null) {
+            if (falling()) return false;
+            if (!planRefuge(threat, false)) return true;
+        }
         if (!standReached()) walkRefuge();
         if (giveUp == null && !standReached()) return false;
         if (giveUp == null && !refugeCover && threat != null && sensed(threat) != null && openLegs < MAX_OPEN_LEGS) {

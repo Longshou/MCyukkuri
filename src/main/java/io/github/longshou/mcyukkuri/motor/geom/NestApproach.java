@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.motor.geom;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** The last way to a resting spot in a nest: over the low lip, inside the rim, among the bodies already lying there. */
@@ -14,14 +15,23 @@ public final class NestApproach {
      * shoulders beside the low lip. In the nest's frame from its centre ({@code facingX, facingZ}: toward the entrance): {@code half} the level
      * floor's half width, {@code inner} where it ends toward the entrance, {@code outer} the shell's reach there, {@code opening} the lip's half width.
      */
-    public static List<Detour.Box> rim(double x, double z, int facingX, int facingZ, double half, double inner, double outer, double opening) {
+    public static List<Detour.Box> rim(double x, double z, int facingX, int facingZ, double half, double inner, double outer, double opening, double corner) {
         double far = outer + 2, side = (far + half) / 2, across = (far - half) / 2, shoulder = (far + opening) / 2, wide = (far - opening) / 2;
-        return List.of(
-                wall(-1, x, z, facingX, facingZ, 0, -side, far, across),
-                wall(-2, x, z, facingX, facingZ, -side, (inner - far) / 2, across, (inner + far) / 2),
-                wall(-3, x, z, facingX, facingZ, side, (inner - far) / 2, across, (inner + far) / 2),
-                wall(-4, x, z, facingX, facingZ, -shoulder, (inner + outer) / 2, wide, (outer - inner) / 2),
-                wall(-5, x, z, facingX, facingZ, shoulder, (inner + outer) / 2, wide, (outer - inner) / 2));
+        var out = new ArrayList<Detour.Box>(9);
+        out.add(wall(-1, x, z, facingX, facingZ, 0, -side, far, across));
+        out.add(wall(-2, x, z, facingX, facingZ, -side, (inner - far) / 2, across, (inner + far) / 2));
+        out.add(wall(-3, x, z, facingX, facingZ, side, (inner - far) / 2, across, (inner + far) / 2));
+        out.add(wall(-4, x, z, facingX, facingZ, -shoulder, (inner + outer) / 2, wide, (outer - inner) / 2));
+        out.add(wall(-5, x, z, facingX, facingZ, shoulder, (inner + outer) / 2, wide, (outer - inner) / 2));
+        if (corner > 0) {
+            double p = half - corner + corner / Math.sqrt(2);
+            double mid = (far + p) / 2, span = (far - p) / 2;
+            out.add(wall(-6, x, z, facingX, facingZ, -mid, -mid, span, span));
+            out.add(wall(-7, x, z, facingX, facingZ, mid, -mid, span, span));
+            out.add(wall(-8, x, z, facingX, facingZ, -mid, mid, span, span));
+            out.add(wall(-9, x, z, facingX, facingZ, mid, mid, span, span));
+        }
+        return out;
     }
 
     /** The edge of a hollow without a rim or an opening of its own (bedding on a burrow's floor), {@code half} from its middle on every side. */

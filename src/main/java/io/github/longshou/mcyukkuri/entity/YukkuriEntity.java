@@ -856,6 +856,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if(isCrawling()){crawlNudgeX+=x;crawlNudgeZ+=z;}
         else push(x,0,z);
     }
+    public boolean crawlShoved() { return crawlNudgeX * crawlNudgeX + crawlNudgeZ * crawlNudgeZ > 1.0E-6; }
     private double crawlNudgeX,crawlNudgeZ;
     public IndependenceLife independence() { return independence; }
     public WinteringLife wintering() { return wintering; }

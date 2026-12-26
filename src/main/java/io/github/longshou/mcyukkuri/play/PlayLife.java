@@ -648,12 +648,13 @@ public final class PlayLife {
     }
 
     private List<Vec3> ceramicLocal(PlayBlockEntity target) {
-        // Symmetric tunnel: enter from whichever mouth is closer to where the body currently stands.
+        // Symmetric tunnel: enter from whichever mouth is closer to where the body currently stands; floor slab top is 3/16.
+        double floorY = 3 / 16.0;
         double bz = PlayGeometry.local(target.getBlockPos(), target.facing(), entity.position()).z;
         if (bz > 0) {
-            return List.of(new Vec3(0, 0, 2), new Vec3(0, .125, 1), new Vec3(0, .125, 0), new Vec3(0, .125, -1), new Vec3(0, 0, -2));
+            return List.of(new Vec3(0, 0, 2), new Vec3(0, floorY, 1), new Vec3(0, floorY, 0), new Vec3(0, floorY, -1), new Vec3(0, 0, -2));
         }
-        return List.of(new Vec3(0, 0, -2), new Vec3(0, .125, -1), new Vec3(0, .125, 0), new Vec3(0, .125, 1), new Vec3(0, 0, 2));
+        return List.of(new Vec3(0, 0, -2), new Vec3(0, floorY, -1), new Vec3(0, floorY, 0), new Vec3(0, floorY, 1), new Vec3(0, 0, 2));
     }
 
     public boolean begin(PlayBlockEntity target) {

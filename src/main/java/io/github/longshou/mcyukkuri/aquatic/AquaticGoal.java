@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.aquatic;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.DomainHooks;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -364,8 +365,12 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean aboard = input.aboard(), birth = input.birth(), saving = input.saving(), dusk = input.dusk(), rain = input.rain();
         boolean stick = AquaticLife.stick(body), soaked = input.soaked(), nightAshore = input.nightAshore(), landFood = foodItem != null;
         double weather = input.weather(), hunger = input.hunger(), foodNeed = input.foodNeed(), landHunger = landFood ? foodNeed : 0;
-        // A grieving adult does not leave the water to seek a mate while still mourning.
-        double breed = body.family().ready(false) && body.family().partner() != null && !body.mind().feeling().mourning()
+        // A grieving adult does not leave the water to seek a mate while still mourning; an unseen mate far away pulls nothing either.
+        var mateId = body.family().partner();
+        boolean mateNear = mateId != null && body.level() instanceof ServerLevel server
+                && server.getEntity(mateId) instanceof YukkuriEntity mate && mate.isAlive()
+                && (Senses.sees(body, mate) || body.component(YukkuriComponents.COMPANION_MEMORY).current(mateId));
+        double breed = body.family().ready(false) && mateNear && !body.mind().feeling().mourning()
                 ? num("breed_need", 35) : 0;
         double tired = dusk && !nightAshore ? 0 : Math.max(0, num("voyage_energy", 30) - life.energy()) * num("tired_slope", 2);
         double birthWant = birth ? num("birth_ashore_want", 200) : 0;
