@@ -54,11 +54,11 @@ class PoseBridgePenetrationTest {
     }
 
     private static Geometry.Mesh mesh(Draw draw, String group, float weight, boolean external) {
-        model.sample(draw.outgoing, draw.last, null);
+        model.sample(draw.outgoing, draw.last);
         if (weight >= 0) {
             var from = new float[model.pose.length * 9];
             for (int i = 0; i < model.pose.length; i++) System.arraycopy(model.pose[i], 0, from, i * 9, 9);
-            model.sample(draw.incoming, draw.now, null);
+            model.sample(draw.incoming, draw.now);
             if (weight < 1) {
                 // A wall takes its fitted frame immediately. A peer can claim it after the bounds test.
                 fit.apply(model.pose, from, weight, external && draw.againstNest);

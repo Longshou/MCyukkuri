@@ -48,7 +48,9 @@ class PoseGoldenTest {
     @Test void clientGoldenParity()throws Exception{
         var sources=new HashMap<String,JsonObject>();var framesByCase=new HashMap<String,Frame>();int[] frames={0};
         rows(row->{
-            String name=row.get("case").getAsString();if(name.equals("wounds"))return;
+            String name=row.get("case").getAsString();
+            // The lean of the old care clips is gone; a caregiver now goes to the other's skin (SkinGapTest).
+            if(name.equals("wounds")||name.equals("feed")||name.equals("rear"))return;
             String id=row.get("model").getAsString();if(!sources.containsKey(id))sources.put(id,model(id));
             if(!framesByCase.containsKey(name))framesByCase.put(name,new Frame(sources.get(id),id));
             var frame=framesByCase.get(name);frame.run(row);
@@ -62,8 +64,8 @@ class PoseGoldenTest {
             }
             near(row.getAsJsonArray("vertices"),points,name+" vertices");frames[0]++;
         });
-        assertEquals(33,frames[0]);
-        System.out.println("PASS pose golden: 33 client frames, every matrix and vertex <= 1e-5 model units");
+        assertEquals(27,frames[0]);
+        System.out.println("PASS pose golden: 27 client frames, every matrix and vertex <= 1e-5 model units");
     }
     @Test void woundGoldenParity()throws Exception{
         JsonObject[] found={null};rows(row->{if(row.get("case").getAsString().equals("wounds"))found[0]=row;});
@@ -150,7 +152,6 @@ class PoseGoldenTest {
             if(name.equals("boarding"))Overlays.boarding(pose[root],17,-9,.85f,.6f);
             if(name.equals("pregnancy"))belly=.7f;
             compose();
-            if(name.equals("feed")||name.equals("rear"))Overlays.care(this,pose,world,root,name.equals("feed"),false,.3f,2,-7,.8f);
             if(name.equals("braid")){
                 var chain=new ArrayList<Integer>();chain.add(bone("hand_right"));for(int k=1,b;(b=bone("hand_right_braid_"+k))>=0;k++)chain.add(b);chain.add(bone("hand_right_tip"));
                 float[] rest=new float[chain.size()*3+3];for(int i=0;i<chain.size();i++){var b=bones[chain.get(i)];rest[i*3]=b.x;rest[i*3+1]=b.y;rest[i*3+2]=b.z;}

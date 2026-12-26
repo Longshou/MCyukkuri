@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.family.CareAct;
 import io.github.longshou.mcyukkuri.family.CareApproach;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
@@ -40,12 +41,12 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  *       mash, stands mouth to mouth with it and, their mouths meeting for the contact time, hands it into its meal. Done once
  *       handed; a young turned away or moved on ends the wait and the next try aims again.</li>
  *   <li>{@code comfort_young}: a young gasping after the water, or cold: it approaches her and she nuzzles it
- *       ({@code boat_nuzzle}).</li>
+ *       ({@code CareAct.RUB}).</li>
  * </ul>
  */
 final class Care implements Intent {
-    /** The longest feeding and comfort (ticks); how long a contact may take to come about; the nuzzle's length. */
-    private static final int FEED = 900, COMFORT = 400, CONTACT = 160, NUZZLE = 120;
+    /** The longest feeding and comfort (ticks); how long a contact may take to come about. */
+    private static final int FEED = 900, COMFORT = 400, CONTACT = 160;
 
     private final YukkuriEntity parent, child;
     private final boolean feed;
@@ -175,6 +176,8 @@ final class Care implements Intent {
         private final PlacedHatEntity floor;
         private long startedAt, end;
         private String clip;
+        /** The food is through: she stays with the young to the end of the act. */
+        private boolean handed;
 
         Contact(PlacedHatEntity floor) { this.floor = floor; }
         @Override public String id() { return Care.this.id(); }
@@ -187,9 +190,9 @@ final class Care implements Intent {
             } else meet();
         }
         private void meet() {
-            clip = feed ? Behaviors.BOAT_FEED_YOUNG : Behaviors.BOAT_NUZZLE;
+            clip = Behaviors.BOAT_DRIFT;
             startedAt = parent.level().getGameTime();
-            end = Math.min(deadline(), startedAt + CONTACT + (feed ? 0 : NUZZLE));
+            end = Math.min(deadline(), startedAt + CONTACT);
         }
         @Override public MotionPose pose() { return new MotionPose(clip, startedAt, true); }
         @Override public Progress tick(YukkuriEntity body) {
@@ -197,26 +200,30 @@ final class Care implements Intent {
             if (parent.getVehicle() != floor || child.getVehicle() != floor || !child.isAlive())
                 return Outcome.of(Reason.TARGET_MOVED, 0, "left_floor");
             if (left < 0) return Outcome.of(Reason.NO_CONTACT, 0, "contact_timeout");
-            if (feed) {
+            var meeting = parent.careApproach();
+            // What the act itself takes is not time without a contact.
+            if (meeting.acting()) end = Math.min(deadline(), parent.level().getGameTime() + CONTACT);
+            if (handed) {
+                meeting.hold();
+                done = meeting.actOver();
+            } else if (feed) {
                 switch (parent.family().serve(child)) {
                     case READY -> meet();
                     case REFUSED -> { return Outcome.of(Reason.NO_CONTACT, 0, "meal_refused"); }
                     case HANDED -> {
-                        done = true;
+                        handed = true;
                         GameplayLog.event(parent, "aquatic", "feed_young handed child={} nutrition={}", child.getUUID(), Math.round(child.life().nutrition()));
                     }
                     default -> { }
                 }
             } else {
-                var meeting = parent.careApproach();
-                if (meeting.tick(child, CareApproach.Kind.FEED) == CareApproach.Result.FAILED)
+                if (meeting.tick(child, CareAct.Work.RUB) == CareApproach.Result.FAILED)
                     return Outcome.of(Reason.NO_CONTACT, 0, "comfort_refused");
-                int ticks = meeting.contactTicks();
-                if (ticks == 10) {
+                if (meeting.contactTicks() == 10) {
                     Performances.play(parent, "joy.care_nuzzle", Facts.of("nuzzle"));
                     Performances.play(child, "joy.care_answer", Facts.of("caregiver"));
                 }
-                if (ticks >= NUZZLE) {
+                if (meeting.acting() && meeting.actOver()) {
                     done = true;
                     child.mind().soothe(4, "care_nuzzle");
                     parent.mind().soothe(2, "care_nuzzle");

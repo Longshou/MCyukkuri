@@ -467,8 +467,6 @@ public final class FamilyLife {
     public int careChewTicks() { return feeding.chewTicks(); }
     /** Client-sync source: the child a caregiver is currently approaching, or {@code -1}. */
     public int careTargetId() { return task == Task.FEED_CHILD && target != null ? target.getId() : entity.careApproach().feedingTarget(); }
-    /** Client-sync source: uninterrupted mouth-contact progress, from zero through twenty. */
-    public int careContactProgress() { return entity.careApproach().feedingTarget() >= 0 ? entity.careApproach().contactTicks() : 0; }
     private String courtActivity() { return courtship.courtActivity(); }
     public long courtAnimationStart() { return courtship.courtAnimationStart(); }
     public YukkuriAction courtContactAction() { return courtship.contactAction(); }
@@ -1412,7 +1410,13 @@ public final class FamilyLife {
             entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity, "fear.newborn_hurt_turn", Facts.of("afraid"));BirthStaging.sweat(entity);BirthStaging.caption(entity,"母油见孩子摔伤，惊慌地转向它");
         }
         if(age==88){Performances.play(entity, "joy.family_nuzzle", Facts.of("nuzzle"));BirthStaging.affection(entity);if(baby.family().bumped())BirthStaging.caption(entity,"母油蹭脸安抚摔伤的孩子，随后轻舔");}
+        if(age>=88&&rubsNewborn(baby))entity.careApproach().tick(baby,CareAct.Work.RUB);
         if(age==116){Performances.play(entity, "joy.home_glad", Facts.of(""));BirthStaging.affection(entity);}
+    }
+    /** Whether the newborn lies so near that her nuzzle after the birth is a real one, cheek to cheek, without either going anywhere for it. */
+    private boolean rubsNewborn(YukkuriEntity baby){
+        return comfortTicks==0&&supported()&&baby.family().supported()&&!Participation.beingTended(baby,entity)
+                &&entity.position().subtract(baby.position()).multiply(1,0,1).length()<=FamilyFeedingContact.mouthDistance(entity,baby)+.3;
     }
     /** One bounded turn toward the baby (Face) from a decision tick; a running turn of these beats is left alone. */
     private void turnTo(YukkuriEntity baby){
@@ -1461,11 +1465,18 @@ public final class FamilyLife {
             if(stand==null)SurfaceApproach.halt(entity);else SurfaceApproach.walkAround(entity,stand,baby,1.1);
             return;
         }
-        // The head looks where the body turns: a head left on an older target drags the body yaw back off the turn every tick, restarting it.
-        SurfaceApproach.halt(entity);entity.getLookControl().setLookAt(baby,20,20);turnTo(baby);comfortNear++;
+        // Close by, they rub cheeks: the same real contact as every other care. Where that does not come about (it is wet, she has another within
+        // her, no ground for it) she stays beside it and looks at it.
+        var rub=outlet==null?entity.careApproach().tick(baby,CareAct.Work.RUB):CareApproach.Result.FAILED;
+        if(rub==CareApproach.Result.APPROACHING)return;
+        if(rub==CareApproach.Result.FAILED){
+            // The head looks where the body turns: a head left on an older target drags the body yaw back off the turn every tick, restarting it.
+            SurfaceApproach.halt(entity);entity.getLookControl().setLookAt(baby,20,20);turnTo(baby);
+        }
+        comfortNear++;
         if(comfortNear==10){Performances.play(entity, "joy.comfort_nuzzle", Facts.of("nuzzle"));BirthStaging.affection(entity);BirthStaging.caption(entity,"蹭脸安抚");}
         if(comfortNear==70){Performances.play(entity, "joy.home_glad", Facts.of(""));BirthStaging.affection(entity);BirthStaging.caption(entity,"轻轻舔舐安抚");}
-        if(comfortNear>=130){comfortTicks=0;comfortNear=0;}
+        if(comfortNear>=130||rub==CareApproach.Result.CONTACT&&entity.careApproach().actOver()){comfortTicks=0;comfortNear=0;entity.careApproach().cancel();}
     }
     /**
      * The room a labouring mother's outlet needs right now, at the yaw she holds: the next unborn child's release box (the box
@@ -3003,7 +3014,7 @@ public final class FamilyLife {
                 task,searchChild!=null?searchChild:target==null?null:target.getUUID(),taskTicks,feeding.carrying());
         courtship.reset();
         reunionAt=null;reunionWait=0;sightStand=null;sightStandFor=null;
-        if(task==Task.FEED_CHILD)entity.careApproach().cancel();task=Task.NONE;target=null;followingCall=false;searchAt=null;passedOver=null;lookedFrom=-1;searchChild=null;taskTicks=0;feeding.reset();
+        if(task==Task.FEED_CHILD||task==Task.COMFORT)entity.careApproach().cancel();task=Task.NONE;target=null;followingCall=false;searchAt=null;passedOver=null;lookedFrom=-1;searchChild=null;taskTicks=0;feeding.reset();
         wait=Math.max(wait,40);
     }
     // ==== death and save ====

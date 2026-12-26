@@ -25,7 +25,7 @@ class CowerPoseTest {
         assertEquals(24684, skin.ray(origin, direction, loop, List.of()).triangle());
         for (int tick : new int[]{38, 102}) {
             var frame = Clips.Frame.cower(action.id(), tick / 20f, clip.duration, 1, adult);
-            model.sample("idle", 0, null);
+            model.sample("idle", 0);
             frame.sample(clip, model.pose, model.root);
             model.compose();
             var contact = skin.pose(frame);

@@ -356,7 +356,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             model.setMouthHolding(!HeldItemPresentation.stashedFull(entity)&&(HeldItemPresentation.closedGrip(entity)||!entity.getMouthBodyFood().isEmpty()||ParentCarry.mouthCarrying(entity)
                     ||operated&&!entity.getMouthItem().isEmpty()
                     ||heldNow!=null&&heldNow.mouth()));
-            configureCareContact(entity,behavior,partialTick,model);
+            configureCare(entity,partialTick,model);
             var dish = entity.dishContact();
             if (!preview && (behavior.equals(Behaviors.DRINK) || behavior.equals(Behaviors.TAKE_FOOD)) && !dish.equals(Vec3.ZERO)) {
                 var offset = dish.add(Vec3.atLowerCornerOf(entity.blockPosition())).subtract(entity.getPosition(partialTick)).toVector3f();
@@ -408,7 +408,6 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             PoseTap.body(entity,start,pose.last().pose(),partialTick);
             if(!preview)PoseNeighbors.posed(source,model,start,pose.last().pose(),operated,partialTick);
             if(!preview&&!carried)ParentCarryPresentation.capture(entity,model,start,pose.last().pose(),renderedBodyYaw,partialTick);
-            ToiletPresentation.renderTongue(entity,behavior,phaseTicks,partialTick,model,pose,buffers,packedLight,overlay);
             // The stool keeps the clock its body clip is sampled on (YukkuriModel: the action's own clock when the action is that clip), so
             // the server's release at clip tick DROP_TICKS is the tick this prop hands over to the item.
             ToiletPresentation.renderStool(entity,behavior,behavior.equals(action)?clock*20:phaseTicks,pose,buffers,packedLight);
@@ -437,7 +436,10 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 else if (heldIndex == 0) HeldItemPresentation.meal(pose, model, entity, action, clock);
                 else HeldItemPresentation.mouth(pose,model);
                 if(mash){
-                    float portionScale=entity.profile().portionScale();
+                    // It lies on her lower lip under the open mouth and gets less as she gives it.
+                    float portionScale=entity.profile().portionScale()*(entity.careContact()?model.serving():1);
+                    if(portionScale<=0){pose.popPose();continue;}
+                    if(entity.careContact())pose.translate(0,-ON_LIP,0);
                     pose.scale(portionScale,portionScale,portionScale);
                     PropModels.render("food_mash_serving",1,pose,buffers,packedLight,overlay);pose.popPose();continue;
                 }
@@ -539,38 +541,24 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
         }
     }
 
-    /**
-     * Follow the server's care partner: feeding reaches the child's mouth, while first-toilet
-     * assistance reaches its rear. Model-space anchors differ with age, so close the rendered
-     * gap with a bounded root lean while keeping the caregiver's body supported.
-     */
-    private static void configureCareContact(YukkuriView parent,String behavior,float partialTick,YukkuriModel model) {
-        boolean firstToilet=ToiletPresentation.rearCare(behavior);
-        YukkuriView child;
-        if (!(behavior.equals(Behaviors.FEED_CHILD) || firstToilet) || parent.carePartnerId() < 0
-                || (child=parent.yukkuriView(parent.carePartnerId()))==null) {
-            model.setCareContact(0,Float.NaN,0,0,false);
-            return;
-        }
-        var parentPresentation=LivingPresentation.variants.get(parent.assetId());
-        var childPresentation=LivingPresentation.variants.get(child.assetId());
-        if (parentPresentation == null || childPresentation == null) { model.setCareContact(0,Float.NaN,0,0,false); return; }
-        float parentScale=parent.getScale()*parent.growthScale();
-        float childScale=child.getScale()*child.growthScale();
-        var parentAt=parent.getPosition(partialTick); var childAt=child.getPosition(partialTick);
-        float parentYaw=(180-Mth.rotLerp(partialTick,parent.previousBodyYaw(),parent.bodyYaw()))*Mth.DEG_TO_RAD;
-        float childYaw=(180-Mth.rotLerp(partialTick,child.previousBodyYaw(),child.bodyYaw()))*Mth.DEG_TO_RAD;
-        // The first-toilet rear uses the same body-width offset and height as its physical
-        // land drop. In a hat this is the assistance point, before the child moves to the brim.
-        var target=firstToilet?new Vector3f(0,.04f,child.getBbWidth()*.55f)
-                :new Vector3f(childPresentation.x(),childPresentation.y(),childPresentation.z()).mul(childScale);
-        target.rotateY(childYaw)
-                .add((float)(childAt.x-parentAt.x),(float)(childAt.y-parentAt.y),(float)(childAt.z-parentAt.z))
-                .rotateY(-parentYaw).mul(16/Math.max(.001f,parentScale));
-        float blend=Overlays.careBlend(parent.careContactProgress());
-        boolean rim = !firstToilet && FamilyFeedingContact.atCanopyRim(parent,child);
-        model.setCareContact(target.x,target.y,target.z,blend,rim);
+    /** How far under the middle of the mouth a serving lies that is being given (blocks at her own size). */
+    private static final float ON_LIP=.035f;
+
+    /** The other body of a care act or a nuzzle, for the one that does it as well as for the one it is done to: where it is and what it plays ({@link YukkuriModel.Care}). */
+    private static void configureCare(YukkuriView body,float partialTick,YukkuriModel model) {
+        var other=body.careContact()?body.yukkuriView(body.carePartnerId()):body.cheekToCheek()?body.yukkuriView(body.nuzzlePartnerId()):PoseNeighbors.caregiver(body);
+        if(other==null){model.setCare(null);return;}
+        float own=body.getScale()*body.growthScale(),theirs=other.getScale()*other.growthScale();
+        float yaw=yaw(body,partialTick),peerYaw=yaw(other,partialTick);
+        var at=other.getPosition(partialTick).subtract(body.getPosition(partialTick)).toVector3f().rotateY(-yaw).mul(16/Math.max(.001f,own));
+        Vector3f mouth=null;
+        var lips=LivingPresentation.variants.get(other.assetId());
+        if(lips!=null&&body.careContact()&&FamilyFeedingContact.atCanopyRim(body,other))
+            mouth=new Vector3f(lips.x(),lips.y(),lips.z()).mul(16*theirs/own).rotateY(peerYaw-yaw).add(at);
+        model.setCare(new YukkuriModel.Care(YukkuriModel.get(other.assetId()),other.getAnimationId(),
+                Math.max(0,other.level().getGameTime()-other.getAnimationStartTick()+partialTick)/20f,theirs/own,peerYaw-yaw,at,mouth));
     }
+    private static float yaw(YukkuriView body,float partialTick){return (180-Mth.rotLerp(partialTick,body.previousBodyYaw(),body.bodyYaw()))*Mth.DEG_TO_RAD;}
 
     /** What the mouth of a tall body, or one with a belly, comes down to now: whatever it eats, drinks or takes, and for a tall one a partner it feeds, licks, rubs or is fed by; upright without one. */
     private static void configureBow(YukkuriView body,String behavior,float partialTick,YukkuriModel model) {
@@ -578,7 +566,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
         if(body.cheekToCheek())return;
         var at=body.getPosition(partialTick);
         float unit=16/Math.max(.001f,body.getScale()*body.growthScale());
-        boolean cares=body.careContactProgress()>0;
+        boolean cares=body.careContact();
         YukkuriView other=cares?body.yukkuriView(body.carePartnerId())
                 :behavior.equals(Behaviors.NUZZLE)||body.pairedContact()?body.yukkuriView(body.nuzzlePartnerId()):PoseNeighbors.caregiver(body);
         // Whoever is tended at the rear keeps standing as it is.

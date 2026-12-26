@@ -62,7 +62,7 @@ public final class LeafSwaddle implements CareGoal.Work {
     static final int OPEN_LIMIT = 1200;
     /** Leaves a parent still carries this long without any wrap task and without a dependent child in range are put down. */
     static final int CARRY_LIMIT = 2400;
-    static final int FOLD_TICKS = 60, WRAP_TICKS = 40, UNWRAP_TICKS = 30, CLEAN_TICKS = 40, REWRAP_TICKS = 30;
+    static final int FOLD_TICKS = 60;
     private static final int SEARCH_RADIUS = 12, LEAF_RADIUS = 8, REFUSAL_TICKS = 1200, PHASE_LIMIT = 300, GATHER_LIMIT = 900, SOIL_RETRY = 100;
 
     private enum Task { NONE, GATHER, FOLD, WRAP, UNWRAP, ASSIST, CLEAN, REWRAP }
@@ -288,11 +288,6 @@ public final class LeafSwaddle implements CareGoal.Work {
     public boolean caring() { return target != null && task.ordinal() >= Task.WRAP.ordinal(); }
     public boolean caringFor(YukkuriEntity child) { return caring() && child.getUUID().equals(target) && entity.careApproach().cooperatingWith(child); }
     public YukkuriEntity careTarget() { return person(target); }
-    public float contactProgress() {
-        int length = switch (task) { case WRAP -> WRAP_TICKS; case UNWRAP -> UNWRAP_TICKS; case CLEAN -> CLEAN_TICKS; case REWRAP -> REWRAP_TICKS;
-            case ASSIST -> ChildhoodLife.FIRST_TOILET_CONTACT_TICKS; default -> 1; };
-        return Math.min(1f, contactTicks / (float) length);
-    }
     /** The first carried leaf, shown in the mouth like other carried material. */
     private MouthOccupancy mouth() { return entity.component(YukkuriComponents.MOUTH); }
     private List<ItemStack> leaves() { return mouth().items(Purpose.SWADDLE); }
@@ -347,7 +342,7 @@ public final class LeafSwaddle implements CareGoal.Work {
     public String receiverActivity(YukkuriEntity child) {
         boolean touching = contactTicks > 0 && ChildhoodLife.toiletContact(entity, child);
         if (task == Task.ASSIST) return !touching ? Behaviors.FIRST_TOILET_WAIT
-                : contactTicks >= ChildhoodLife.FIRST_TOILET_CONTACT_TICKS ? Behaviors.GROUND_TOILET : Behaviors.FIRST_TOILET_STIMULATED;
+                : entity.careApproach().actDone() ? Behaviors.GROUND_TOILET : Behaviors.FIRST_TOILET_STIMULATED;
         return touching ? Behaviors.SWADDLE_RECEIVE : Behaviors.CARE_WAIT;
     }
 
@@ -521,7 +516,7 @@ public final class LeafSwaddle implements CareGoal.Work {
     }
 
     private void tickContact(YukkuriEntity child) {
-        var approach = entity.careApproach().tick(child, CareApproach.Kind.REAR);
+        var approach = entity.careApproach().tick(child, task == Task.ASSIST || task == Task.CLEAN ? CareAct.Work.LICK : CareAct.Work.TUCK);
         if (approach == CareApproach.Result.FAILED) { stop("approach_failed"); return; }
         if (approach != CareApproach.Result.CONTACT) { contactTicks = 0; return; }
         entity.careApproach().hold();
@@ -532,7 +527,7 @@ public final class LeafSwaddle implements CareGoal.Work {
         var life = child.life();
         switch (task) {
             case WRAP -> {
-                if (contactTicks < WRAP_TICKS) return;
+                if (!entity.careApproach().actOver()) return;
                 String used = describe(leaves());
                 wrap.putOn(entity, takeLeaves());
                 entity.family().careDecisions().complete(child, CareDecisionLedger.Need.SWADDLE);
@@ -543,7 +538,7 @@ public final class LeafSwaddle implements CareGoal.Work {
                 stop("done");
             }
             case UNWRAP -> {
-                if (contactTicks < UNWRAP_TICKS) return;
+                if (!entity.careApproach().actOver()) return;
                 double soiled = wrap.soil;
                 int leafCount = wrap.material.stream().mapToInt(ItemStack::getCount).sum();
                 int dropped = wrap.openForCare();
@@ -552,14 +547,14 @@ public final class LeafSwaddle implements CareGoal.Work {
                 next(canAssist(child) ? Task.ASSIST : Task.CLEAN);
             }
             case ASSIST -> {
-                if (contactTicks < ChildhoodLife.FIRST_TOILET_CONTACT_TICKS + ToiletContact.RELEASE_TICKS) return;
+                if (!entity.careApproach().released()) return;
                 float before = life.bowel();
                 if (!life.assistedRelease()) { stop("release_blocked"); return; }
                 GameplayLog.event(entity, "family", "leaf swaddle assisted toilet child={} bladder={} -> {}", target, before, life.bowel());
                 next(Task.CLEAN);
             }
             case CLEAN -> {
-                if (contactTicks < CLEAN_TICKS) return;
+                if (!entity.careApproach().actDone()) return;
                 float hygiene = life.hygiene(), unease = child.mind().unease();
                 life.changeHygiene(CLEAN_HYGIENE); child.mind().add(-2, "swaddle_cleaned");
                 life.personality().washed(entity.getUUID());
@@ -569,7 +564,7 @@ public final class LeafSwaddle implements CareGoal.Work {
                 else stop("done");
             }
             case REWRAP -> {
-                if (contactTicks < REWRAP_TICKS) return;
+                if (!entity.careApproach().actOver()) return;
                 wrap.open = false; wrap.openClock = 0; wrap.openAt = null;
                 child.mind().add(-1, "leaf_swaddle");
                 life.personality().experienced(Trait.FRIENDLINESS, 1, "rewrapped");
@@ -581,7 +576,7 @@ public final class LeafSwaddle implements CareGoal.Work {
         }
     }
 
-    private void next(Task phase) { task = phase; contactTicks = taskTicks = 0; }
+    private void next(Task phase) { task = phase; contactTicks = taskTicks = 0; entity.careApproach().nextAct(); }
 
     /** Pre-empted before or between contacts. */
     public void stop() { stop("preempted"); }

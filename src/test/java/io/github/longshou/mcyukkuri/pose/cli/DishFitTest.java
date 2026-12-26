@@ -54,7 +54,7 @@ class DishFitTest {
                         ceramic[tile * 4 + i] = new Vector3f(x + i % 2 - .5f, 0, z + i / 2 - .5f).rotateY(-yaw).div(scale);
                 }
                 for (float tick = 0; tick <= 32; tick += .5f) {
-                    model.sample(clip, tick / 20f, null);
+                    model.sample(clip, tick / 20f);
                     var fit = new DishFit();
                     fit.begin(target, model.mouth(), 1 / scale, Math.min(1, tick / firstContact));
                     var lip = new Vector3f[end - start];
@@ -127,7 +127,7 @@ class DishFitTest {
                     double reach = Math.hypot(stand.lipX() - stand.x(), stand.lipZ() - stand.z());
                     var target = new Vector3f(0, stand.perched() ? 0 : rim / scale, (float)(-reach / scale));
                     for (float tick = 0; tick <= 32; tick += 2f) {
-                        model.sample(clip, tick / 20f, null);
+                        model.sample(clip, tick / 20f);
                         var fit = new DishFit();
                         fit.begin(target, model.mouth(), 1 / scale, Math.min(1, tick / firstContact));
                         for (int i = mouthPart[0]; i < mouthPart[1]; i += 3) {

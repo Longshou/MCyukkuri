@@ -20,10 +20,8 @@ public final class Behaviors {
     public static final String BOAT_DRIFT = "boat_drift";
     public static final String BOAT_DRINK = "boat_drink";
     public static final String BOAT_EAT = "boat_eat";
-    public static final String BOAT_FEED_YOUNG = "boat_feed_young";
     public static final String BOAT_FLEE = "boat_flee";
     public static final String BOAT_GATHER = "boat_gather";
-    public static final String BOAT_NUZZLE = "boat_nuzzle";
     public static final String BOAT_PADDLE = "boat_paddle";
     public static final String BANK_BECKON = "bank_beckon";
     public static final String BOAT_PREPARE_CARRY = "boat_prepare_carry";

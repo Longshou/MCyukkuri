@@ -1033,8 +1033,7 @@ public final class DailyLife {
             return false;
         }
         if (current.pair == null) {
-            var pose = Pose.nuzzle(entity.growthScale() * entity.getScale() / (other.growthScale() * other.getScale()));
-            current.pair = new PairContact(other, entity, pose, ClipMarkers.of(pose.clip()).length());
+            current.pair = new PairContact(other, entity, Pose.LEFT, ClipMarkers.of(Pose.LEFT.clip()).length());
             GameplayLog.event(current.leader, "daily", "peer rub started partner={} mode={} lift={} moverAt={} anchorAt={}",
                     peer.getUUID(), rub.mode, Math.abs(entity.getY() - other.getY()), entity.position(), other.position());
         }

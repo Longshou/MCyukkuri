@@ -1,8 +1,7 @@
-"""Export this contact/defecation clip family only. No Java, game or UI launch."""
+"""Export the straining clips only. No Java, game or UI launch."""
 from pathlib import Path
 import argparse, hashlib, json, math, shutil, sys
 import numpy as np
-from PIL import Image
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[3]
 sys.path.insert(0,str(ROOT/'scripts'))
@@ -29,7 +28,7 @@ def keyed(entry):
 def build():
     cfg=json.loads((HERE/'recipe.json').read_text(encoding='utf8'));fits=placement_fit.load()
     ids=json.loads((ROOT/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json').read_text(encoding='utf8'))['models']
-    out={'format':1,'source':str((HERE/'recipe.json').relative_to(ROOT)).replace('\\','/'),'tongue':cfg['tongue'],
+    out={'format':1,'source':str((HERE/'recipe.json').relative_to(ROOT)).replace('\\','/'),
          'stool':{k:v for k,v in cfg['stool'].items() if k!='note'},'models':{}}
     for ident in ids:
         model=placement_fit.fitted(ROOT/f'src/main/resources/assets/mcyukkuri/yukkuri/{ident}.json',fits)
@@ -65,26 +64,13 @@ def build():
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');args=parser.parse_args()
     result=build();content=encode(result)
-    tongue=result['tongue'];assert tongue['placement']=='face_plane' and 'thickness' not in tongue
-    assert 0<=tongue['face_offset']<=.005 and tongue['profile'][0][0]==0 and tongue['profile'][-1][0]==1
-    assert all(0<w<=1 for t,w in tongue['profile'])
-    assert all(a[0]<b[0] for a,b in zip(tongue['profile'],tongue['profile'][1:]))
     stool=result['stool'];assert len(stool['inside_px'])==3 and abs(np.linalg.norm(stool['direction'])-1)<.01 and 0<stool['radius']<stool['length']
     if args.check:
         assert RESOURCE.read_text(encoding='utf8')==content,'Runtime differs from source'
         assert (SELECTED/'recipe.json').read_bytes()==(HERE/'recipe.json').read_bytes(),'Selected snapshot differs'
-        texture=Image.open(ROOT/'src/main/resources/assets/mcyukkuri/textures/entity/care_tongue.png').convert('RGBA')
-        assert texture.size==(16,16)
-        assert texture.getpixel((8,0))==tuple(result['tongue']['tip_rgba'])
-        assert texture.getpixel((8,8))==tuple(result['tongue']['rgba'])
     else:
         RESOURCE.write_text(content,encoding='utf8',newline='\n');SELECTED.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(HERE/'recipe.json',SELECTED/'recipe.json')
-        texture=Image.new('RGBA',(16,16),tuple(result['tongue']['rgba']))
-        for y in range(16):
-            for x in range(16):
-                if y<4:texture.putpixel((x,y),tuple(result['tongue']['tip_rgba']))
-        texture.save(ROOT/'src/main/resources/assets/mcyukkuri/textures/entity/care_tongue.png')
         manifest={'status':'pending_user_review','source':str(HERE.relative_to(ROOT)).replace('\\','/'),'runtime':str(RESOURCE.relative_to(ROOT)).replace('\\','/'),'sha256':hashlib.sha256(RESOURCE.read_bytes()).hexdigest(),'models':list(result['models']),'clips':list(next(iter(result['models'].values()))['clips'])}
         (SELECTED/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf8',newline='\n')
-    print(('Verified' if args.check else 'Exported')+f" {len(result['models'])} rigs x 7 clips; grounded samples, expression files and loop seams checked.")
+    print(('Verified' if args.check else 'Exported')+f" {len(result['models'])} rigs x {len(next(iter(result['models'].values()))['clips'])} clips; grounded samples, expression files and loop seams checked.")

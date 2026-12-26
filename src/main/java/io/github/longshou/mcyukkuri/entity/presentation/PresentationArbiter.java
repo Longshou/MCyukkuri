@@ -526,6 +526,9 @@ public final class PresentationArbiter {
             String said=e.woundComfort().activityFace();
             return comfort(e,said.isEmpty()?physicalFace(clipFace(clip,start)):from("activity",e.getBehaviorId(),said));
         }
+        // One in a care act shows the face of what its mouth and body are doing in it: licking, a small open mouth that gives or takes.
+        var act = e.careApproach().shown();
+        if (act != null && clip.equals(act.clip())) return comfort(e, physicalFace(clipFace(clip, start)));
         String linger=state.lingerFace();
         if(!linger.isEmpty()&&!angerOnFlight(e,linger))return comfort(e,from("linger",state.reactionEvent(),linger));
         if (source.equals("water_distress")) {
@@ -563,7 +566,7 @@ public final class PresentationArbiter {
                 && (e.life().energy() <= 25 || !e.getVariant().isPredator())) return baseline(weaknessBaseline(e));
         switch(e.getBehaviorId()){
             case Behaviors.TOILET,Behaviors.GROUND_TOILET,Behaviors.BOAT_TOILET,Behaviors.TOILET_ACCIDENT,
-                 Behaviors.FIRST_TOILET_ASSIST,Behaviors.FIRST_TOILET_WAIT,Behaviors.FIRST_TOILET_STIMULATED->{clip=e.getBehaviorId();start=e.getBehaviorStartTick();}
+                 Behaviors.FIRST_TOILET_WAIT->{clip=e.getBehaviorId();start=e.getBehaviorStartTick();}
         }
         if (!e.getMomentId().isEmpty() && clip.equals(e.getAnimationId())) {
             String selected = Moments.face(e.getMomentId(), (e.level().getGameTime()-e.getAnimationStartTick())/20f, "");
@@ -770,7 +773,7 @@ public final class PresentationArbiter {
 
     private static boolean continuingFamilyPose(YukkuriEntity e, String behavior) {
         if (e.family().flying() || e.family().awaitingLanding()
-                || e.family().careChewTicks() > 0 || e.family().careContactProgress() > 0) return true;
+                || e.family().careChewTicks() > 0 || e.careApproach().acting()) return true;
         if ((behavior.equals(Behaviors.PAIRING) || behavior.equals(Behaviors.PAIRING_ACCEPT))
                 && e.family().courtAnimationStart() >= 0) return true;
         return switch (behavior) {
@@ -1026,6 +1029,12 @@ public final class PresentationArbiter {
                 state.animationId(embrace);
                 state.animationStart(e.woundComfort().contactSince());
             }
+        }
+        // Two in a care act play its two clips on the one clock of their contact, whatever holds them there (the ground, a hull).
+        var act = state.requestedAction() == null ? e.careApproach().shown() : null;
+        if (act != null) {
+            state.animationId(act.clip());
+            state.animationStart(act.since());
         }
         // EcologyPresentation.expression reads this new behavior/start; keep fallback evaluation here.
         state.behavior(behavior);

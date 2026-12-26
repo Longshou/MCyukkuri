@@ -827,6 +827,7 @@
    "fits": [
     "affection",
     "asleep",
+    "chew",
     "content",
     "craving",
     "delight",
@@ -2024,10 +2025,12 @@
    "fits": [
     "confusion",
     "uneasy",
-    "attentive"
+    "attentive",
+    "hold",
+    "chew"
    ],
    "intensity": [
-    1,
+    0,
     1
    ],
    "forbid": [

@@ -523,7 +523,7 @@ import {buildTimeline, sampleTimeline, textureFace} from './preview/review/timel
 const {entry, clips, peerClips, data} = JSON.parse(readFileSync(0));
 const {track} = buildTimeline(entry, clips, data.momentClips);
 const peer = buildTimeline(entry.partner, peerClips, data.momentClips);
-const peaks = {feed_child: .20, snuggle_left: 2.40, sukkiri_pair_climax: 3.50};
+const peaks = {mouth_feed_press: 2.20, snuggle_left: 2.40, sukkiri_pair_climax: 3.50};
 const moments = track.flatMap(step => [step.start + 1e-6,
     step.start + (peaks[step.clip] ?? (step.end - step.start) / 2), step.end - .001]);
 const render = (sample, time) => ({action: sample.clip, time: sample.time,
