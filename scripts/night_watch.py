@@ -717,6 +717,7 @@ def collect_commit_artifacts(run_dir, commit, fp_store=bd.DEFAULT_STORE):
     hits = []
     floor_fails = []
     scene_runs = defaultdict(list)
+    metrics_by_scene = defaultdict(list)
     fps = []
     runs_root = run_dir / 'runs'
     if runs_root.is_dir():
@@ -731,6 +732,8 @@ def collect_commit_artifacts(run_dir, commit, fp_store=bd.DEFAULT_STORE):
                 res = json.loads(res_path.read_text(encoding='utf-8')) if res_path.is_file() else {}
                 seed = res.get('seed')
                 beh = json.loads(beh_path.read_text(encoding='utf-8'))
+                if isinstance(beh.get('metrics'), dict):
+                    metrics_by_scene[sid].append(beh['metrics'])
                 for h in beh.get('hits', ()):
                     enriched = dict(h, seed=seed, seed_tag=seed_tag, win=h.get('win') or sid)
                     hits.append(enriched)
@@ -756,12 +759,15 @@ def collect_commit_artifacts(run_dir, commit, fp_store=bd.DEFAULT_STORE):
     fp_path = None
     if fps:
         fp_path = bd.record_fingerprints(commit, fps, store=fp_store)
+    all_metrics = [m for items in metrics_by_scene.values() for m in items]
     hits_doc = dict(
         schema=1, commit=commit,
         scenes_covered=sorted(scene_runs.keys()),
         total_runs=sum(len(v) for v in scene_runs.values()),
         hits=hits,
         floor_failures=floor_fails,
+        metrics=br.merge_persistence_metrics(all_metrics) if all_metrics else None,
+        metrics_by_scene={sid: br.merge_persistence_metrics(items) for sid, items in sorted(metrics_by_scene.items())},
     )
     _write_json_atomic(run_dir / 'hits.json', hits_doc)
     return hits_doc, fp_path
@@ -1120,6 +1126,32 @@ def build_report(new_commit, new_worktree, new_run_dir, known_entries, base_comm
                     call_site='', rerun=cell_rerun,
                 ))
 
+    # Persistence & speech-repetition metrics (compared on scenes run in both commits when available).
+    metrics_summary = new_hits_doc.get('metrics')
+    metrics_by_scene = new_hits_doc.get('metrics_by_scene') or {}
+    metrics_compare = None
+    if base_commit and base_hits_loaded:
+        base_m_by_sc = base_doc.get('metrics_by_scene') or {}
+        shared_m = sorted(set(metrics_by_scene) & set(base_m_by_sc))
+        if shared_m:
+            b_agg = br.merge_persistence_metrics([base_m_by_sc[s] for s in shared_m])
+            n_agg = br.merge_persistence_metrics([metrics_by_scene[s] for s in shared_m])
+            def _slim(m):
+                return {k: v for k, v in m.items() if k != 'same_line_gap_ticks'}
+            metrics_compare = dict(
+                scenes=shared_m,
+                base=_slim(b_agg),
+                new=_slim(n_agg),
+                delta={
+                    k: n_agg[k] - b_agg[k]
+                    for k in ('drive_switches', 'drive_switches_under_3s', 'drive_back_and_forth_10s',
+                              'drive_null_graze', 'intent_interrupted_total', 'lines_shown', 'same_line_within_30s')
+                },
+            )
+    report_metrics = None
+    if isinstance(metrics_summary, dict):
+        report_metrics = {k: v for k, v in metrics_summary.items() if k != 'same_line_gap_ticks'}
+
     report = dict(
         schema=3,
         generated_at=time.strftime('%Y-%m-%d %H:%M:%S'),
@@ -1147,6 +1179,8 @@ def build_report(new_commit, new_worktree, new_run_dir, known_entries, base_comm
         moments_authoring=list(moments_issues or ()),
         matrix_summary=matrix_summary or {'ran': False, 'reason': 'skipped or unavailable'},
         matrix_findings=matrix_rows,
+        metrics=report_metrics,
+        metrics_compare=metrics_compare,
         not_run=list(skipped_info or ()),
     )
     return report
@@ -1413,6 +1447,26 @@ def render_html(report):
                     chg_open_li, '', '') if chg_open_li else ''
     bet_html = _sec('四、明显变少的问题', len(shrunk_by_rule),
                     better_open, '', bet_extra) if shrunk_by_rule else ''
+    metrics_html = ''
+    ms = report.get('metrics')
+    if isinstance(ms, dict):
+        mc = report.get('metrics_compare')
+        d = (mc or {}).get('delta') or {}
+        def _fmt_d(key):
+            if key not in d:
+                return ''
+            val = d[key]
+            return f'（{val:+d}）'
+        int_parts = [f'{k}={v}' for k, v in list((ms.get('intent_interrupted_by_kind') or {}).items())[:8]]
+        rep_parts = [f'{k}={v}' for k, v in list((ms.get('same_line_within_30s_by_line') or {}).items())[:8]]
+        m_items = [
+            _item('chg', '欲望切换', f'共 {ms["drive_switches"]} 次{_fmt_d("drive_switches")}，不足 3 秒 {ms["drive_switches_under_3s"]} 次{_fmt_d("drive_switches_under_3s")}，10 秒往返 {ms["drive_back_and_forth_10s"]} 次{_fmt_d("drive_back_and_forth_10s")}，null↔graze {ms["drive_null_graze"]} 次{_fmt_d("drive_null_graze")}'),
+            _item('chg', '意图被中断', f'共 {ms["intent_interrupted_total"]} 次{_fmt_d("intent_interrupted_total")}' + (f'：{"、".join(int_parts)}' if int_parts else '')),
+            _item('chg', '台词重复', f'显示 {ms["lines_shown"]} 句（{ms["lines_per_minute"]:g}/分），同体 30 秒重复 {ms["same_line_within_30s"]} 次{_fmt_d("same_line_within_30s")}'
+                  + (f'，中位间隔 {ms["same_line_median_gap_s"]:g} 秒' if ms.get('same_line_median_gap_s') is not None else '')
+                  + (f'：{"、".join(rep_parts)}' if rep_parts else '')),
+        ]
+        metrics_html = _sec('行为持续与台词重复统计', None, m_items)
 
     return f'''<!doctype html>
 <html lang="zh-CN">
@@ -1450,6 +1504,7 @@ def render_html(report):
 {sec2_html}
 {chg_html}
 {bet_html}
+{metrics_html}
 <div class="folds">{"".join(folds)}</div>
 </body>
 </html>

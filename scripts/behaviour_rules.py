@@ -2056,11 +2056,173 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
     return hits
 
 
+DRIVE_EVAL_RE = re.compile(r'drive evaluated .*?from=(\S+) to=(\S+)(?: top=\[(.*?)\])?')
+INTENT_END_RE = re.compile(r'^end id=(\S+) (?:result|outcome)=(\w+)')
+
+
+def compute_persistence_metrics(records):
+    """Measure drive switching, interrupted intents, and repeated lines across trace records (matching flips.py / lines2.py)."""
+    drive_by_u = defaultdict(list)
+    seen_drive = set()
+    ends = Counter()
+    seen_end = set()
+    said = {}
+    ticks_min = ticks_max = None
+
+    for r in records:
+        t = r.get('t')
+        u = r.get('u')
+        if t is None:
+            continue
+        t = int(t)
+        ticks_min = t if ticks_min is None else min(ticks_min, t)
+        ticks_max = t if ticks_max is None else max(ticks_max, t)
+        kind = r.get('k')
+        if kind == 'ev' and u:
+            msg = r.get('msg', '')
+            if 'drive evaluated ' in msg:
+                m = DRIVE_EVAL_RE.search(msg)
+                if m and (u, t) not in seen_drive:
+                    seen_drive.add((u, t))
+                    drive_by_u[u].append((t, m[1].split('@')[0], m[2].split('@')[0]))
+            elif r.get('cat') == 'intent':
+                m = INTENT_END_RE.match(msg)
+                if m and (u, t, m[1]) not in seen_end:
+                    seen_end.add((u, t, m[1]))
+                    ends[(m[1], m[2])] += 1
+        elif kind == 'pf' and u and r.get('shown'):
+            line = (r.get('facts') or {}).get('line')
+            if line:
+                said[(u, t, line)] = True
+
+    switches = 0
+    under_3s = 0
+    short_pairs = Counter()
+    back_forth = 0
+    null_graze = 0
+    for rows in drive_by_u.values():
+        rows.sort(key=lambda x: x[0])
+        for row in rows:
+            if (row[1] == 'null' and row[2] == 'forage:graze') or (row[1] == 'forage:graze' and row[2] == 'null'):
+                null_graze += 1
+        for a, b in zip(rows, rows[1:]):
+            dt = b[0] - a[0]
+            if b[1] != a[2] or a[2] == 'null' or b[2] == 'null' or dt > 2400:
+                continue
+            switches += 1
+            if dt < 60:
+                under_3s += 1
+                short_pairs[(a[2], b[2])] += 1
+        for a, b, c in zip(rows, rows[1:], rows[2:]):
+            if a[2] == c[2] != b[2] and c[0] - a[0] < 200:
+                back_forth += 1
+
+    ends_by_kind = defaultdict(dict)
+    interrupted_by_kind = Counter()
+    for (intent_id, outcome), count in ends.items():
+        ends_by_kind[intent_id][outcome] = count
+        if outcome == 'INTERRUPTED':
+            interrupted_by_kind[intent_id] += count
+
+    last_said = {}
+    rep_by_line = Counter()
+    rep_gaps = []
+    for u, t, line in sorted(said.keys(), key=lambda k: (k[1], k[0], k[2])):
+        prev = last_said.get((u, line))
+        if prev is not None and t - prev < 600:
+            rep_by_line[line] += 1
+            rep_gaps.append(t - prev)
+        last_said[(u, line)] = t
+
+    window_ticks = (ticks_max - ticks_min + 1) if ticks_min is not None else 0
+    rep_gaps_sorted = sorted(rep_gaps)
+    median_gap_s = None
+    if rep_gaps_sorted:
+        mid = len(rep_gaps_sorted) // 2
+        median_gap = rep_gaps_sorted[mid] if len(rep_gaps_sorted) % 2 else (rep_gaps_sorted[mid - 1] + rep_gaps_sorted[mid]) / 2
+        median_gap_s = round(median_gap / 20.0, 2)
+
+    return dict(
+        window_ticks=window_ticks,
+        drive_switches=switches,
+        drive_switches_under_3s=under_3s,
+        drive_back_and_forth_10s=back_forth,
+        drive_null_graze=null_graze,
+        drive_aborted_pairs=[[a, b, n] for (a, b), n in short_pairs.most_common(15)],
+        intent_interrupted_total=sum(interrupted_by_kind.values()),
+        intent_interrupted_by_kind=dict(interrupted_by_kind.most_common()),
+        intent_ends_by_kind={k: dict(v) for k, v in sorted(ends_by_kind.items())},
+        lines_shown=len(said),
+        lines_per_minute=round(len(said) / (window_ticks / 1200.0), 2) if window_ticks > 0 else 0.0,
+        same_line_within_30s=sum(rep_by_line.values()),
+        same_line_within_30s_by_line=dict(rep_by_line.most_common()),
+        same_line_median_gap_s=median_gap_s,
+        same_line_gap_ticks=rep_gaps_sorted,
+    )
+
+
+def merge_persistence_metrics(items):
+    """Aggregate per-window or per-run persistence metric dicts into one comparable summary."""
+    window_ticks = 0
+    switches = under_3s = back_forth = null_graze = lines = rep_30s = 0
+    short_pairs = Counter()
+    interrupted = Counter()
+    ends = defaultdict(Counter)
+    rep_lines = Counter()
+    gaps = []
+    for m in items:
+        if not isinstance(m, dict):
+            continue
+        window_ticks += int(m.get('window_ticks') or 0)
+        switches += int(m.get('drive_switches') or 0)
+        under_3s += int(m.get('drive_switches_under_3s') or 0)
+        back_forth += int(m.get('drive_back_and_forth_10s') or 0)
+        null_graze += int(m.get('drive_null_graze') or 0)
+        lines += int(m.get('lines_shown') or 0)
+        rep_30s += int(m.get('same_line_within_30s') or 0)
+        for row in m.get('drive_aborted_pairs') or ():
+            if isinstance(row, (list, tuple)) and len(row) == 3:
+                short_pairs[(str(row[0]), str(row[1]))] += int(row[2])
+        for k, v in (m.get('intent_interrupted_by_kind') or {}).items():
+            interrupted[str(k)] += int(v)
+        for k, outcomes in (m.get('intent_ends_by_kind') or {}).items():
+            if isinstance(outcomes, dict):
+                for r, v in outcomes.items():
+                    ends[str(k)][str(r)] += int(v)
+        for k, v in (m.get('same_line_within_30s_by_line') or {}).items():
+            rep_lines[str(k)] += int(v)
+        gaps.extend(int(g) for g in (m.get('same_line_gap_ticks') or ()))
+    gaps.sort()
+    median_gap_s = None
+    if gaps:
+        mid = len(gaps) // 2
+        median_gap = gaps[mid] if len(gaps) % 2 else (gaps[mid - 1] + gaps[mid]) / 2
+        median_gap_s = round(median_gap / 20.0, 2)
+    return dict(
+        window_ticks=window_ticks,
+        drive_switches=switches,
+        drive_switches_under_3s=under_3s,
+        drive_back_and_forth_10s=back_forth,
+        drive_null_graze=null_graze,
+        drive_aborted_pairs=[[a, b, n] for (a, b), n in short_pairs.most_common(15)],
+        intent_interrupted_total=sum(interrupted.values()),
+        intent_interrupted_by_kind=dict(interrupted.most_common()),
+        intent_ends_by_kind={k: dict(v) for k, v in sorted(ends.items())},
+        lines_shown=lines,
+        lines_per_minute=round(lines / (window_ticks / 1200.0), 2) if window_ticks > 0 else 0.0,
+        same_line_within_30s=rep_30s,
+        same_line_within_30s_by_line=dict(rep_lines.most_common()),
+        same_line_median_gap_s=median_gap_s,
+        same_line_gap_ticks=gaps,
+    )
+
+
 def analyze_records(records, raw='', issues=(), only=None, dense=False, smoke_reports=None, pres=None):
     """Analyze parsed trace records across windows; reuses smoke_checks.observations when not supplied."""
     pres = pres or presentation_data()
     all_hits = []
     windows = []
+    window_metrics = []
     by_scope = defaultdict(list)
     for r in records:
         by_scope[timeline.scope(r)].append(r)
@@ -2069,6 +2231,7 @@ def analyze_records(records, raw='', issues=(), only=None, dense=False, smoke_re
         if only is not None and win != only:
             continue
         windows.append(win)
+        window_metrics.append(compute_persistence_metrics(scoped))
         samples = timeline.states(scoped)
         is_dense = dense or any('animation' in r['state'] or 'face' in r['state'] for r in samples[:50])
         if smoke_reports is not None:
@@ -2095,6 +2258,7 @@ def analyze_records(records, raw='', issues=(), only=None, dense=False, smoke_re
         windows=windows,
         issues=list(issues),
         summary=dict(total=len(all_hits), by_severity=dict(by_sev), by_rule=dict(by_rule.most_common())),
+        metrics=merge_persistence_metrics(window_metrics),
         hits=all_hits,
     )
 

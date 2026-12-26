@@ -11,6 +11,7 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import behaviour_diff as bd
+import behaviour_rules as br
 import night_watch as nw
 
 
@@ -214,6 +215,47 @@ class NightWatchTest(unittest.TestCase):
                 bd.record_fingerprints('c', [{'schema': 1, 'scene': f's{i}', 'seed': i, 'win_start': 0, 'duration_ticks': 10, 'roles': {}}], store=fp_store)
             loaded = bd.load_commit_store('c', store=fp_store)
             self.assertEqual(len(loaded), 5)
+
+    def test_persistence_metrics_and_compare_delta(self):
+        records = [
+            {'k': 'ev', 't': 100, 'u': 'u1', 'cat': 'family', 'msg': 'drive evaluated gameTime=100 from=null to=family:land_search top=[land_search:80]'},
+            {'k': 'ev', 't': 120, 'u': 'u1', 'cat': 'person', 'msg': 'drive evaluated gameTime=120 from=family:land_search to=person:keep_off@p1 top=[keep_off@p1:85!urgent]'},
+            {'k': 'ev', 't': 140, 'u': 'u1', 'cat': 'family', 'msg': 'drive evaluated gameTime=140 from=person:keep_off@p1 to=family:land_search top=[land_search:80]'},
+            {'k': 'ev', 't': 200, 'u': 'u1', 'cat': 'forage', 'msg': 'drive evaluated gameTime=200 from=null to=forage:graze top=[graze:12]'},
+            {'k': 'ev', 't': 202, 'u': 'u1', 'cat': 'forage', 'msg': 'drive evaluated gameTime=202 from=forage:graze to=null top=[]'},
+            {'k': 'ev', 't': 120, 'u': 'u1', 'cat': 'intent', 'msg': 'end id=child_search result=INTERRUPTED reasons=[]'},
+            {'k': 'ev', 't': 150, 'u': 'u1', 'cat': 'intent', 'msg': 'end id=forage_plant outcome=EXHAUSTED reasons=[]'},
+            {'k': 'pf', 't': 100, 'u': 'u1', 'shown': True, 'facts': {'line': 'cold'}},
+            {'k': 'pf', 't': 240, 'u': 'u1', 'shown': True, 'facts': {'line': 'cold'}},
+            {'k': 'pf', 't': 1300, 'u': 'u1', 'shown': True, 'facts': {'line': 'cold'}},
+        ]
+        m = br.compute_persistence_metrics(records)
+        self.assertEqual(m['window_ticks'], 1201)
+        self.assertEqual(m['drive_switches'], 2)
+        self.assertEqual(m['drive_switches_under_3s'], 2)
+        self.assertEqual(m['drive_back_and_forth_10s'], 1)
+        self.assertEqual(m['drive_null_graze'], 2)
+        self.assertEqual(m['intent_interrupted_by_kind'], {'child_search': 1})
+        self.assertEqual(m['lines_shown'], 3)
+        self.assertEqual(m['same_line_within_30s'], 1)
+        self.assertEqual(m['same_line_median_gap_s'], 7.0)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Path(tmp) / 'nw'
+            fp_store = Path(tmp) / 'fps'
+            base_c, new_c = '1' * 40, '2' * 40
+            for c, metric in ((base_c, m), (new_c, br.compute_persistence_metrics(records[:1] + records[7:]))):
+                d = store / c / 'runs/s1'
+                d.mkdir(parents=True)
+                (d / 'sc_a.behaviour.json').write_text(json.dumps({'hits': [], 'metrics': metric}), encoding='utf-8')
+                (d / 'sc_a.result.json').write_text(json.dumps({'seed': 1, 'passed': True, 'failures': []}), encoding='utf-8')
+                nw.collect_commit_artifacts(store / c, c, fp_store=fp_store)
+            rep = nw.build_report(new_c, Path(tmp), store / new_c, [], base_commit=base_c, store=store, fp_store=fp_store)
+            self.assertEqual(rep['metrics_compare']['delta']['drive_switches_under_3s'], -2)
+            self.assertEqual(rep['metrics_compare']['delta']['intent_interrupted_total'], -1)
+            html = nw.render_html(rep)
+            self.assertIn('行为持续与台词重复统计', html)
+            self.assertIn('（-2）', html)
 
 
 if __name__ == '__main__':
