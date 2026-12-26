@@ -75,7 +75,12 @@ final class Tussle {
     /** The shared clock, ticked by one of the two; true once the match is decided and both have their breath back. */
     boolean tick() {
         long now = first.level().getGameTime();
-        if (restedAt != NEVER) return now >= restedAt;
+        if (restedAt != NEVER) {
+            if (now < restedAt) return false;
+            first.cancelReaction();
+            second.cancelReaction();
+            return true;
+        }
         if (clashAt != NEVER) {
             int t = (int) (now - clashAt);
             if (t == Clash.IMPACT) impact();
@@ -120,17 +125,17 @@ final class Tussle {
     /** A body's own part, on its own tick: its side of the running clash, or its panting when it is decided. */
     void act(YukkuriEntity body, MotorOwner feet) {
         var action = body.motor().current();
-        long left = (body == first ? firstPants : secondPants) - body.level().getGameTime();
         if (clashAt != NEVER && !(action instanceof Clash)) body.motor().run(feet, new Clash(body == first ? second : first, clashAt, middle, slide));
-        else if (left > 0 && !(action instanceof Breathe)) body.motor().run(feet, new Breathe((int) left));
+        else if (body.level().getGameTime() < restedAt && !(action instanceof Breathe))
+            body.motor().run(feet, new Breathe(body == first ? firstPants : secondPants, restedAt));
     }
 
-    /** It is decided and both stand: they pant and look at each other, the fitter one for the shorter time. */
+    /** It is decided and both stand: they pant and look at each other, the fitter one for the shorter time. The look ends with the match ({@link #tick}). */
     private void rest(long now) {
         firstPants = now + Breathe.ticks(first);
         secondPants = now + Breathe.ticks(second);
         restedAt = Math.max(firstPants, secondPants);
-        for (var body : new YukkuriEntity[]{first, second}) body.holdReaction(PANTING, "", (int) (restedAt - now) - 2);
+        for (var body : new YukkuriEntity[]{first, second}) body.holdReaction(PANTING, "", (int) (restedAt - now) + 5);
         GameplayLog.event(pusher, "social", "tussle decided loser={} rounds={}/{} fell={} winded={} breath={}/{}", pushed.getUUID(), round, ROUNDS,
                 fell, winded, firstPants - now, secondPants - now);
     }
@@ -151,6 +156,8 @@ final class Tussle {
         clashAt = NEVER;
         reeling = true;
         var p = pushed.life().personality();
+        // The set jaw is knocked off its face.
+        pushed.cancelReaction();
         lastFace = ContestOdds.sumoPushedFace(p.boldness(), p.selfControl(), lastFace, pushed.getRandom().nextDouble());
         GroupInteractionGoal.shove(pushed, pusher, speed, lastFace);
         brace(pusher);
