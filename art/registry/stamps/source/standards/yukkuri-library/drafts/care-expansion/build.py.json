@@ -11,7 +11,7 @@
     "standards/yukkuri-library/drafts/care-props/kit.py": "d52e5119c4b60325f81d40186a7eb4f362eeb978",
     "standards/yukkuri-library/drafts/care-props/shapes.py": "84db367e89b2904ef6482fd2f18a6902a7529ba1",
     "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
-    "standards/yukkuri-library/drafts/care-props/toys.py": "8d4b66e822e001e8b02f52559757b89bc861e033",
+    "standards/yukkuri-library/drafts/care-props/toys.py": "a77a39cfc4bc2e69d5eda1a724d4b85ee74bfe8a",
     "standards/yukkuri-library/drafts/item-icons/draw.py": "b7925def509a65461b1a801b96ed16197f320e6e",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
   },
@@ -21,7 +21,7 @@
       "art/props/item-icons/": "ff3f29d699376642cb76133164eb96089fd20b5c688040f011e737e60c36881d",
       "standards/yukkuri-library/drafts/block-props/": "7e9165f47e1b38d33cd507a000b1a1ce51ab68b8a9d82df68a54c34cdc2f758e",
       "standards/yukkuri-library/drafts/care-expansion/": "7b66dcfecabd416a01ff2a032d02fdaa38cb8f857e83d71b9f1a3693c0605aec",
-      "standards/yukkuri-library/drafts/care-props/": "05ebb1bdf6a061cda4c129920791f2100fef13eee0dc819081ddaec52b1a41b1",
+      "standards/yukkuri-library/drafts/care-props/": "d356f118b2f8b99dda159443d7fd99a6f420fa89a3c7253108762241e38ef12c",
       "standards/yukkuri-library/drafts/item-icons/": "4dfcb0c8c1d84b616d92cc82a9e3a5146233281e544bb8abda9550cb426a8bcf"
     }
   },
@@ -47,8 +47,8 @@
   "ledger": {
     "path": "art/props/care-expansion/manifest.json",
     "kind": "manifest_files",
-    "blob": "0e809e26454388ca0422693500e0b7d52e03c0cc",
-    "inputs_digest": "218058bf4e17c0552204474cb085b9a4716f37ebcbf81b229c84e22975f4e8cc",
-    "outputs_digest": "c97f53ef1cf7b15dd0e049abf040b47f732aa82a2758dcedc12cbc11d91299c3"
+    "blob": "ab4c481f4d5e1c31b34ee07c8a9c636c4f6ab724",
+    "inputs_digest": "4f68e00bd22156f707fe94cc2d80818b6de634309d92d1512cc3763e023c4fd0",
+    "outputs_digest": "0bc181046a517a2483ca3f4c4ac259ee8a4e249bfb6cea624462524286c07544"
   }
 }

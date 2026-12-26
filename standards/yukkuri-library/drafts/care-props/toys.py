@@ -1,11 +1,10 @@
-"""The shop toys as round props after their inventory icons: yarn ball, glass marble, Reimu and Marisa dolls.
+"""The shop toys as round props after their inventory icons: yarn ball, glass marble (two styles, MARBLE_STYLE ships), Reimu and Marisa dolls.
 
 Round things are modelled round: smooth ellipsoids, rings and strands (shapes.py) whose painted regions are laid out by
 where a mark sits on the ball (sphere_paint), at about two to three texels per unit so faces and strands read at play
 distance. Colours are the icons' own ramps (item-icons/draw.py). A dropped toy is drawn at its real size standing on its
 bottom (client/HouseScrapRenderer); the round ones (yarn ball, glass marble) spin about their centre by the ground distance
-they travel, the dolls stay upright and face -z. Each rests on a small flat base, is centred on x = z = 0 and reads from
-every side. Their atlases are square.
+they travel, the dolls stay upright on a small flat base and face -z. Each is centred on x = z = 0 and reads from every side. Their atlases are square.
 
 Units are 1/16 block, +y up. Nothing here copies Minecraft pixels.
 """
@@ -58,208 +57,161 @@ def ring(centre, radius, axis_turn, offset, lift=0.0, segs=20):
             for t in (2 * math.pi * k / segs for k in range(segs))]
 
 
-# =====================================================================================================================
-YARN_Y = 2.98
-YARN_BANDS = (
-    # (axis_turn, latitude_offset, half_width, r_out, (strand_a, strand_b, edge))
-    (turn(10, 0, 24),    0.00, 1.04, 3.10, (2, 1, 0)),
-    (turn(78, 0, -40),   0.10, 0.98, 3.18, (2, 3, 1)),
-    (turn(-48, 0, 56),  -0.10, 0.94, 3.26, (3, 2, 1)),
-    (turn(132, 0, 36),   0.18, 0.90, 3.34, (3, 4, 2)),
-    (turn(-18, 0, -68), -0.14, 0.84, 3.42, (4, 3, 2)),
-)
+# ---- balls that roll --------------------------------------------------------------------------------------------------
+# Both turn about their centre as they roll, so neither has a flat side, and their bounds stay centred on the ball.
+YARN_R = 3.33                        # over the topmost strands
+YARN_WINDS = (                       # turns of yarn in the order they were wound: axis, how far off the middle, tone
+    (turn(80, 0, 50), -.4, 1.5), (turn(-20, 0, 85), .8, 1.5), (turn(-60, 0, 40), .5, 2.0), (turn(30, 0, 100), -.9, 2.0),
+    (turn(120, 0, 62), .7, 2.5), (turn(10, 0, 68), -.7, 2.5), (turn(-30, 0, 14), .5, 3.0))
+STRANDS, STRAND_W, LAYER, RIDGE = 4, .8, .12, .13
 
 
-def _vadd(a, b): return [a[i] + b[i] for i in range(3)]
-def _vsub(a, b): return [a[i] - b[i] for i in range(3)]
-def _vcross(a, b): return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+def step(ramp, value):
+    """A ramp colour, half way to the next one where value ends in .5."""
+    value = max(0.0, min(len(ramp) - 1.0, round(value * 2) / 2))
+    a, b = rgb(ramp[int(value)]), rgb(ramp[min(len(ramp) - 1, int(value) + 1)])
+    return tuple(round(p + (q - p) * (value - int(value))) for p, q in zip(a, b))
 
 
-def _flat_quad(b, part, pts, uvs, outward_hint):
-    """Two flat-shaded triangles for a quad, with face normal oriented along outward_hint."""
-    e1, e2 = _vsub(pts[1], pts[0]), _vsub(pts[2], pts[0])
-    n = _vcross(e1, e2)
-    nl = math.sqrt(sum(c * c for c in n))
-    if nl < 1e-8:
-        return
-    n = [c / nl for c in n]
-    if _dot(n, outward_hint) < 0:
-        n = [-c for c in n]
-    for i0, i1, i2 in ((0, 1, 2), (0, 2, 3)):
-        b.p.tri(part, [pts[i0], pts[i1], pts[i2]], [n] * 3, None, uvs=[uvs[i0], uvs[i1], uvs[i2]])
+def _quad(b, part, pts, normals, uvs):
+    for tri in ((0, 1, 2), (0, 2, 3)):
+        b.p.tri(part, [pts[k] for k in tri], [normals[k] for k in tri], None, uvs=[uvs[k] for k in tri])
 
 
-def _wrap_band(b, part, centre, r_in, r_out, half_w, axis_turn, offset, key, img, segs=14, lat_steps=3, floor_y=0.0):
-    """A flat-shaded polygonal belt hugging a sphere across lat_steps latitude strips, with tucked side walls."""
-    axis = [axis_turn[i][1] for i in range(3)]
-    e1 = [axis_turn[i][0] for i in range(3)]
-    e2 = [axis_turn[i][2] for i in range(3)]
+def _strand(b, part, axes, offset, r, width, height, key, img, arc=(0, 2 * math.pi), segs=20, tuck=(0, 0)):
+    """One strand of yarn along a circle on the ball, a ridge `height` high; the twist of its two plies is painted.
+    `tuck` sinks its two edges, where no other strand lies beside it."""
     ox, oy = b.region(key, img, wrap=True)
-    W, H = img.size
+    w, h = img.size
+    e1, axis, e2 = ([axes[i][k] for i in range(3)] for k in range(3))
 
-    def pt(r, s, t):
-        rad = [math.cos(t) * e1[i] + math.sin(t) * e2[i] for i in range(3)]
-        rr = math.sqrt(max(0.05, r * r - s * s))
-        p = [centre[i] + axis[i] * s + rad[i] * rr for i in range(3)]
-        if p[1] < floor_y:
-            p[1] = floor_y
-        out = _unit([axis[i] * s + rad[i] * rr for i in range(3)])
-        return p, out
-
-    s_vals = [offset - half_w + 2 * half_w * j / lat_steps for j in range(lat_steps + 1)]
+    def ring_at(s, rad):
+        line = []
+        for k in range(segs + 1):
+            t = arc[0] + (arc[1] - arc[0]) * k / segs
+            out = [math.cos(t) * e1[i] + math.sin(t) * e2[i] for i in range(3)]
+            q = math.sqrt(max(.01, rad * rad - s * s))
+            line.append((out, [axis[i] * s + out[i] * q + (0, YARN_R, 0)[i] for i in range(3)]))
+        return line
+    low, crest, high = ring_at(offset - width / 2, r - tuck[0]), ring_at(offset, r + height), ring_at(offset + width / 2, r - tuck[1])
     for k in range(segs):
-        t0, t1 = 2 * math.pi * k / segs, 2 * math.pi * (k + 1) / segs
-        u0, u1 = ox + W * k / segs, ox + W * (k + 1) / segs
-        for j in range(lat_steps):
-            sa, sb = s_vals[j], s_vals[j + 1]
-            va, vb = oy + H * j / lat_steps, oy + H * (j + 1) / lat_steps
-            o00, n00 = pt(r_out, sa, t0)
-            o10, n10 = pt(r_out, sa, t1)
-            o11, n11 = pt(r_out, sb, t1)
-            o01, n01 = pt(r_out, sb, t0)
-            nmid = _unit([n00[c] + n10[c] + n11[c] + n01[c] for c in range(3)])
-            _flat_quad(b, part, [o00, o10, o11, o01], [(u0, va), (u1, va), (u1, vb), (u0, vb)], nmid)
-        s0, s1 = s_vals[0], s_vals[-1]
-        o00, _ = pt(r_out, s0, t0)
-        o10, _ = pt(r_out, s0, t1)
-        i00, _ = pt(r_in, s0, t0)
-        i10, _ = pt(r_in, s0, t1)
-        o01, _ = pt(r_out, s1, t0)
-        o11, _ = pt(r_out, s1, t1)
-        i01, _ = pt(r_in, s1, t0)
-        i11, _ = pt(r_in, s1, t1)
-        _flat_quad(b, part, [i00, i10, o10, o00], [(u0, oy), (u1, oy), (u1, oy + 1), (u0, oy + 1)], [-c for c in axis])
-        _flat_quad(b, part, [o01, o11, i11, i01], [(u0, oy + H - 1), (u1, oy + H - 1), (u1, oy + H), (u0, oy + H)], axis)
-
-
-def _square_strand(b, part, path, half_w, key, img):
-    """A thin flat-shaded 4-sided yarn tail along a polyline, resting flat on the ground."""
-    ox, oy = b.region(key, img, wrap=False)
-    W, H = img.size
-    n = len(path)
-    rings = []
-    for k, p in enumerate(path):
-        t = _unit(_vsub(path[min(k + 1, n - 1)], path[max(k - 1, 0)]))
-        up = (0.0, 1.0, 0.0) if abs(t[1]) < 0.85 else (1.0, 0.0, 0.0)
-        s = _unit(_vcross(t, up))
-        u = _unit(_vcross(s, t))
-        corners = [
-            [p[c] + (-s[c] + u[c]) * half_w for c in range(3)],
-            [p[c] + ( s[c] + u[c]) * half_w for c in range(3)],
-            [p[c] + ( s[c] - u[c]) * half_w for c in range(3)],
-            [p[c] + (-s[c] - u[c]) * half_w for c in range(3)],
-        ]
-        rings.append((corners, s, u))
-    for k in range(n - 1):
-        c0, s0, u0 = rings[k]
-        c1, s1, u1 = rings[k + 1]
-        v0, v1 = oy + H * k / (n - 1), oy + H * (k + 1) / (n - 1)
-        hints = (u0, s0, [-x for x in u0], [-x for x in s0])
-        for f in range(4):
-            f1 = (f + 1) % 4
-            fu0, fu1 = ox + W * f / 4, ox + W * (f + 1) / 4
-            _flat_quad(b, part, [c0[f], c0[f1], c1[f1], c1[f]], [(fu0, v0), (fu1, v0), (fu1, v1), (fu0, v1)], hints[f])
-    for end, toward in ((0, 1), (n - 1, n - 2)):
-        hint = _unit(_vsub(path[end], path[toward]))
-        c = rings[end][0]
-        _flat_quad(b, part, c, [(ox, oy), (ox + W, oy), (ox + W, oy + H), (ox, oy + H)], hint)
+        u0, u1 = ox + w * k / segs, ox + w * (k + 1) / segs
+        for side, sign, v0, v1 in ((low, -1, 0, h / 2), (high, 1, h, h / 2)):
+            n = [_unit([row[k + d][0][i] * lean + axis[i] * sign * (1.05 - lean) for i in range(3)])
+                 for row, d, lean in ((side, 0, .55), (side, 1, .55), (crest, 1, .95), (crest, 0, .95))]
+            _quad(b, part, [side[k][1], side[k + 1][1], crest[k + 1][1], crest[k][1]], n,
+                  [(u0, oy + v0), (u1, oy + v0), (u1, oy + v1), (u0, oy + v1)])
 
 
 def yarn_ball():
-    """The rolling toy: a flat-shaded low-poly ball of rose yarn (~6.8 across) built from five overlapping modelled wrap
-    bands hugging a calm core, with a short yarn-thin loose end lying flat on the ground inside the ball's footprint."""
+    """A ball of rose yarn (6.6 across): seven turns of four strands wound over one another, every strand a ridge with its plies
+    twisted, and the loose end laid over the last turn, thinning out at its tip."""
     b = Build('yarn_ball', square=True)
-    centre = (0.0, YARN_Y, 0.0)
-    core_img = sphere_paint(16, 8, lambda d: ROSE[2] if d[1] > -0.2 else ROSE[1])
-    ellipsoid(b, b.part('wound_core'), centre, (2.98, 2.98, 2.98), 'core', core_img, segs=16, rows=7,
-              floor=-2.98, flat=True)
-    bands = b.part('wrap_bands')
-    for idx, (axis, offset, half_w, r_out, (t_a, t_b, t_edge)) in enumerate(YARN_BANDS):
-        band_img = canvas(16, 6)
-        for u in range(16):
-            put(band_img, u, 0, ROSE[t_edge], False)
-            put(band_img, u, 1, ROSE[t_a], False)
-            put(band_img, u, 2, ROSE[t_b], False)
-            put(band_img, u, 3, ROSE[t_a], False)
-            put(band_img, u, 4, ROSE[t_b], False)
-            put(band_img, u, 5, ROSE[t_edge], False)
-        _wrap_band(b, bands, centre, 2.86, r_out, half_w, axis, offset, f'band{idx}', band_img, segs=16, lat_steps=3,
-                   floor_y=0.0)
-    tail_img = canvas(4, 6)
-    for v in range(6):
-        put(tail_img, 0, v, ROSE[3], False)
-        put(tail_img, 1, v, ROSE[2], False)
-        put(tail_img, 2, v, ROSE[1], False)
-        put(tail_img, 3, v, ROSE[2], False)
-    # Yarn-thin (0.22 wide) loose end emerging continuously from under the base and lying flat on y = 0.
-    tail = [(-0.80, 0.11, -0.80), (-1.90, 0.11, -1.55), (-2.75, 0.11, -1.65),
-            (-3.12, 0.11, -1.00), (-2.85, 0.11, -0.35)]
-    _square_strand(b, b.part('loose_thread'), tail, 0.11, 'tail', tail_img)
+    core = sphere_paint(24, 12, lambda d: step(ROSE, 1 if int((d[1] + 1) * 7) % 2 else .5))
+    ellipsoid(b, b.part('wound_core'), (0, YARN_R, 0), (2.48, 2.48, 2.48), 'core', core, segs=14, rows=7)
+    winds = b.part('wrap_bands')
+
+    def plies(tone, length=40):
+        return strip(length, 4, lambda u, v: step(ROSE, tone + (.5, .5, 0, 0)[(u + v) % 4] - (1 if v in (0, 3) else 0)))
+    top = YARN_R - RIDGE
+    for i, (axes, off, tone) in enumerate(YARN_WINDS):
+        r = top - LAYER * (len(YARN_WINDS) - 1 - i)
+        for k in range(STRANDS):
+            _strand(b, winds, axes, off + (k - (STRANDS - 1) / 2) * STRAND_W, r, STRAND_W, RIDGE, f'ply{tone}', plies(tone),
+                    tuck=(.3 if k == 0 else 0, .3 if k == STRANDS - 1 else 0))
+    end, axes = b.part('loose_thread'), turn(64, 0, -38)
+    for width, height, arc, segs in ((.8, RIDGE, (3.4, 5.9), 11), (.5, .1, (5.9, 6.1), 1), (.26, .06, (6.1, 6.3), 1)):   # it thins out at its tip
+        _strand(b, end, axes, 1.0, top, width, height, 'loose', plies(3.5, 20), arc=arc, segs=segs, tuck=(.3, .3))
     return b.finish()
+
+
+MARBLE_R = 2.15
+GLINTS = [_unit(v) for v in ((.46, .68, -.56), (-.55, .50, .67))]    # one to the front, one to the back
+
+
+def _glint(d):
+    """The light on the glass: a window of white and its thin echo."""
+    g = max(_dot(d, v) for v in GLINTS)
+    if g > .96:
+        return (255, 255, 255, 255)
+    if .87 < g < .905:
+        return (236, 248, 255, 170)
+    return None
+
+
+def cats_eye():
+    """A clear marble: three twisted vanes of coloured glass (amber, red, milk white) hang inside a pale blue ball."""
+    b = Build('glass_marble', square=True)
+    centre = (0.0, MARBLE_R, 0.0)
+    eye = b.part('cat_eye')
+    tilt = turn(20, 18, -25)
+    e1, ax, e2 = ([tilt[i][k] for i in range(3)] for k in range(3))
+    rows, cols = 9, 3
+    for vi, (ramp, lo, hi) in enumerate(((AMBER, 2, 4), (RED, 1.5, 3.5), (PAPER, 2.5, 4))):
+        img = canvas(6, 9)
+        for y in range(9):
+            for x in range(6):                                       # threads of paler glass run along a vane
+                put(img, x, y, step(ramp, hi if x in (1, 4) else lo + .5 if x % 2 else lo), False)
+        ox, oy = b.region(f'vane{vi}', img)
+        grid = []
+        for s in range(rows + 1):
+            t = -1 + 2 * s / rows
+            line = []
+            for c in range(cols + 1):
+                f = c / cols
+                a = 2 * math.pi * vi / 3 + 1.5 * t + .5 * f * f
+                rad = [math.cos(a) * e1[i] + math.sin(a) * e2[i] for i in range(3)]
+                nrm = [-math.sin(a) * e1[i] + math.cos(a) * e2[i] for i in range(3)]
+                q = f * 1.55 * math.sqrt(max(0.0, 1 - t * t)) + .06
+                line.append(([centre[i] + ax[i] * 1.72 * t + rad[i] * q for i in range(3)], nrm, (ox + 6 * f, oy + 9 * s / rows)))
+            grid.append(line)
+        for s in range(rows):
+            for c in range(cols):
+                q = [grid[s][c], grid[s][c + 1], grid[s + 1][c + 1], grid[s + 1][c]]
+                _quad(b, eye, [p[0] for p in q], [[abs(v) if i == 1 else v for i, v in enumerate(p[1])] for p in q], [p[2] for p in q])
+
+    def glass(d):
+        spot = _glint(d)
+        if spot:
+            return spot
+        return (120, 186, 240, 96) if abs(d[1]) > .8 else (150, 208, 250, 76) if abs(d[1]) > .45 else (176, 224, 255, 60)
+    ellipsoid(b, b.part('glass_shell', translucent=True), centre, (MARBLE_R,) * 3, 'glass', sphere_paint(32, 16, glass), segs=16, rows=8)
+    return b.finish()
+
+
+def swirl():
+    """An opaque marble: blue glass with milk-white and amber bands drawn out from pole to pole, under a clear skin."""
+    b = Build('glass_marble', square=True)
+    centre = (0.0, MARBLE_R, 0.0)
+    axes = turn(30, 20, -35)
+
+    def bands(d):
+        x, y, z = (sum(axes[i][k] * d[i] for i in range(3)) for k in range(3))
+        turns = (math.atan2(z, x) / (2 * math.pi) + .32 * y + .05 * math.sin(y * 5)) * 3 % 1
+        shade = .5 if lit(d) > .5 else -.5 if lit(d) < -.5 else 0
+        if turns < .20:
+            return step(PAPER, 4 + shade)
+        if turns < .27:
+            return step(AMBER, 3 + shade)
+        if turns < .42:
+            return step(AMBER, 2 + shade)
+        if turns < .48:
+            return step(PAPER, 3 + shade)
+        return step(MARBLE, (1 if turns > .93 or turns < .55 else .5) + shade)
+    ellipsoid(b, b.part('cat_eye'), centre, (MARBLE_R - .22,) * 3, 'bands', sphere_paint(32, 16, bands), segs=16, rows=8, rot=None)
+
+    def skin(d):
+        return _glint(d) or (190, 226, 252, 46)
+    ellipsoid(b, b.part('glass_shell', translucent=True), centre, (MARBLE_R,) * 3, 'glass', sphere_paint(32, 16, skin), segs=16, rows=8)
+    return b.finish()
+
+
+MARBLES = {'cats_eye': cats_eye, 'swirl': swirl}
+MARBLE_STYLE = 'cats_eye'            # the one that ships
 
 
 def glass_marble():
-    """The rolling marble: a flat-shaded low-poly translucent glass sphere (4.4 across) enclosing an opaque 3D amber-gold
-    cat's-eye swirl and topped with a crisp white specular glint."""
-    b = Build('glass_marble', square=True)
-    centre = (0.0, 2.1, 0.0)
-    # Part 0 (opaque): three crossed, twisted cat's-eye ribbon vanes suspended inside the glass.
-    swirl = b.part('cat_eye')
-    tilt = turn(20, 18, -25)
-    e1 = [tilt[i][0] for i in range(3)]
-    ax = [tilt[i][1] for i in range(3)]
-    e2 = [tilt[i][2] for i in range(3)]
-    vane_palettes = (
-        ('#ff700a', '#ffad22', '#fff4b8'),
-        ('#ff9018', '#ffd248', '#fffbe0'),
-        ('#ff700a', '#ffad22', '#fff4b8'),
-    )
-    steps = 8
-    for vi, (c_out, c_mid, c_in) in enumerate(vane_palettes):
-        vimg = canvas(4, 8)
-        for y in range(8):
-            put(vimg, 0, y, c_in, False)
-            put(vimg, 1, y, c_mid, False)
-            put(vimg, 2, y, c_mid, False)
-            put(vimg, 3, y, c_out, False)
-        ox, oy = b.region(f'vane{vi}', vimg, wrap=False)
-        base_a = vi * 2 * math.pi / 3
-        rings = []
-        for s in range(steps + 1):
-            t = -1.0 + 2.0 * s / steps
-            h = 1.50 * t
-            w = 1.28 * math.sqrt(max(0.0, 1.0 - t * t))
-            ang = base_a + 1.25 * t
-            rad = [math.cos(ang) * e1[c] + math.sin(ang) * e2[c] for c in range(3)]
-            nrm = [-math.sin(ang) * e1[c] + math.cos(ang) * e2[c] for c in range(3)]
-            p_in = [centre[c] + ax[c] * h for c in range(3)]
-            p_out = [centre[c] + ax[c] * h + rad[c] * max(0.12, w) for c in range(3)]
-            rings.append((p_in, p_out, nrm))
-        for s in range(steps):
-            a0, b0, n0 = rings[s]
-            a1, b1, n1 = rings[s + 1]
-            v0, v1 = oy + 8 * s / steps, oy + 8 * (s + 1) / steps
-            nmid = _unit([n0[c] + n1[c] for c in range(3)])
-            uvs = [(ox, v0), (ox + 4, v0), (ox + 4, v1), (ox, v1)]
-            _flat_quad(b, swirl, [a0, b0, b1, a1], uvs, nmid)
-            _flat_quad(b, swirl, [a0, a1, b1, b0], [(ox, v0), (ox, v1), (ox + 4, v1), (ox + 4, v0)], [-c for c in nmid])
-    # Part 1 (translucent): flat-shaded clear/sky-blue glass sphere with crisp specular highlight.
-    def glass(d):
-        g = _dot(d, _unit((0.46, 0.68, -0.56)))
-        if g > 0.945:
-            return (255, 255, 255, 245)                     # tight crisp white specular glint
-        if g > 0.87:
-            return (222, 244, 255, 160)                     # small pale glint halo
-        if _dot(d, _unit((-0.45, -0.50, 0.55))) > 0.92:
-            return (214, 240, 255, 145)                     # tiny opposite bounce glint
-        if d[1] > 0.65:
-            return (174, 226, 255, 76)                      # clear bright sky dome
-        if d[1] < -0.55:
-            return (68, 146, 224, 130)                      # deep sky-blue glass base
-        return (108, 192, 252, 62)                          # clear sky-blue glass body
-    ellipsoid(b, b.part('glass_shell', translucent=True), centre, (2.2, 2.2, 2.2), 'glass',
-              sphere_paint(24, 12, glass), segs=14, rows=7, floor=-2.1, flat=True)
-    return b.finish()
+    return MARBLES[MARBLE_STYLE]()
 
 
 # =====================================================================================================================

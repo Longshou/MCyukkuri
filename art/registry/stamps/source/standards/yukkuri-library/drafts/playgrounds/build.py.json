@@ -11,7 +11,12 @@
     "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
     "standards/yukkuri-library/drafts/item-icons/draw.py": "b7925def509a65461b1a801b96ed16197f320e6e",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484",
-    "standards/yukkuri-library/drafts/playgrounds/build.py": "fbf0b29ab65f5fe7e1b1bdf1f22e610fb46b236e"
+    "standards/yukkuri-library/drafts/playgrounds/build.py": "887bc08e578dcb528c3f7be089ae9f4735797549",
+    "standards/yukkuri-library/drafts/playgrounds/slide.py": "865fef852f208729bfdab2bc670c068fd6366db6",
+    "standards/yukkuri-library/drafts/playgrounds/surface.py": "dcb08fa3a4d9a4bb3bcf5b1e6d7f45a98d29f555",
+    "standards/yukkuri-library/drafts/playgrounds/trampoline.py": "d860de86d231ed5e85d33b815dafe7c65046f40d",
+    "standards/yukkuri-library/drafts/playgrounds/tub.py": "5599f90a99120d01ce31ed99a371cc5ab3599909",
+    "standards/yukkuri-library/drafts/playgrounds/tunnel.py": "a4968d8c05bbad79bd9b261359d76fbf8b2c91d9"
   },
   "inputs": {
     "files": {
@@ -56,8 +61,8 @@
       "standards/yukkuri-library/drafts/block-props/forage.py": "78dc0a494beacf03545b156504952050093f1f5f",
       "standards/yukkuri-library/drafts/block-props/preview.py": "f91f907e53c8437710a01b5b0f7c121ba7861f7d",
       "standards/yukkuri-library/drafts/item-icons/preview.py": "659f9d6d3ad1decd78b30f973fd39f1e817dff1b",
-      "standards/yukkuri-library/drafts/playgrounds/README.md": "bb9f14aed2060730073f699f36deed08ddb23343",
-      "standards/yukkuri-library/drafts/playgrounds/preview.py": "246cf4d366a62bd759cde61971ef10432c05e1e4"
+      "standards/yukkuri-library/drafts/playgrounds/README.md": "93d6e8d201068e158ad604a9350fcd0c0a3cf1d8",
+      "standards/yukkuri-library/drafts/playgrounds/preview.py": "fb7ea7e4d30b68379eff916cc46db955382bb8ff"
     }
   },
   "outputs": {
@@ -80,8 +85,8 @@
   "ledger": {
     "path": "art/props/playgrounds/manifest.json",
     "kind": "manifest_files",
-    "blob": "09ba6fefc1a17630b4944354d637b7335aab0ba2",
-    "inputs_digest": "36e5a8ed55030089f925e930efb6266b098405f0e8fba3903c0eabef8283235f",
-    "outputs_digest": "9fc7ee9b608938c60872fa892e6668dc91bafc9140f4b45cbbc9616f5bd21ba1"
+    "blob": "e9ca2b32c4ced932eb04ac715d7394d25f4e4ab8",
+    "inputs_digest": "89605bb705561f6e3704dcbabf03c8550f8d6cd484ee04d3ac562e7a37eecc39",
+    "outputs_digest": "0bb471692535c4a2a4470789303eccccc569dd174eefc176a141d0ae2f45eef6"
   }
 }

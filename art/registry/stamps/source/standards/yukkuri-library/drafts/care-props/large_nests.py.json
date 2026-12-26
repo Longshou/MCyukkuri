@@ -62,7 +62,7 @@
       "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
       "standards/yukkuri-library/drafts/block-props/forage.py": "78dc0a494beacf03545b156504952050093f1f5f",
       "standards/yukkuri-library/drafts/block-props/preview.py": "f91f907e53c8437710a01b5b0f7c121ba7861f7d",
-      "standards/yukkuri-library/drafts/care-props/README.md": "32835c1048cca12dd567c61cc74cda3ad55cfb11",
+      "standards/yukkuri-library/drafts/care-props/README.md": "edbeb56a49208f1c0458964a7d7343290adbadcb",
       "standards/yukkuri-library/drafts/care-props/bags.py": "0e7181b05f71ed3db0a3f7d61c7b1ddc9f48b6e4",
       "standards/yukkuri-library/drafts/care-props/build.py": "3e6241a1e8fad36270f5d34c5f462ffc35c4c0fb",
       "standards/yukkuri-library/drafts/care-props/goods.py": "2359ac7d6a8568a1be2ac25f7b75923f31f1aaae",
@@ -79,7 +79,7 @@
       "standards/yukkuri-library/drafts/care-props/preview_wild_nests.py": "09c1454d35a1203c046286240b5e3dce89fc428f",
       "standards/yukkuri-library/drafts/care-props/render_preview.py": "6a365d89e7680b2836ba82bb7a7a694a34aa9994",
       "standards/yukkuri-library/drafts/care-props/small.py": "095e7b33521753fa01983bf2fd01284d3fac3135",
-      "standards/yukkuri-library/drafts/care-props/toys.py": "8d4b66e822e001e8b02f52559757b89bc861e033",
+      "standards/yukkuri-library/drafts/care-props/toys.py": "a77a39cfc4bc2e69d5eda1a724d4b85ee74bfe8a",
       "standards/yukkuri-library/drafts/care-props/wear.py": "3c0d1dbd2a04971fa5470a496a7ce091873f987d",
       "standards/yukkuri-library/drafts/item-icons/preview.py": "659f9d6d3ad1decd78b30f973fd39f1e817dff1b"
     }
