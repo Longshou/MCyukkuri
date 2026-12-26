@@ -1868,7 +1868,7 @@ public final class FamilyLife {
             return List.of(familyOffer("seek_help",48,"seek_help"));
         if(exploring()&&!familyTravelling()&&!entity.life().hasUrgentNeed())return List.of();
         if(!entity.childhood().shouldStayWithParents())return List.of();
-        if(entity.getVehicle() instanceof YukkuriEntity)return List.of();
+        if(entity.getVehicle() instanceof YukkuriEntity || onHost())return List.of();
         // A baby a parent is coming to carry waits for the pickup, also on its way home: a walking baby slips the parent's mouth.
         if(ParentCarry.awaitsCarrier(entity)) {
             GameplayLog.limited(entity,"family","wait.carrier",1200,"baby waits for parent carry");
@@ -2653,6 +2653,7 @@ public final class FamilyLife {
             var home=earlyHomeStand();return home!=null&&needsBedReturn(home);
         }
         if (task == Task.FOLLOW && target != null) {
+            if (onHost()) return false;
             if (target == denialResponse()) return true;
             if (call.answeringBeckon()) return target.isAlive() && target.level() == entity.level();
             if (followingCall) return target.isAlive() && target.level() == entity.level() && entity.distanceToSqr(target) < 256;
