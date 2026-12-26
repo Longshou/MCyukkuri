@@ -113,6 +113,11 @@ public final class ExpeditionDrive extends DriveGoal {
     /** How the leader shows its pride (both the rally and the return): a cocky one struts (smug), the rest beam. */
     private String proudBand() { return traits().cocky() >= Temperament.LOW35 ? "proud" : "beaming"; }
     public boolean active() { return origin != null; }
+    /** True while standing for the rally opening beats (look, hop, proud, call, or the rally clip before stepping out). */
+    public boolean openingBeat() {
+        return active() && opening != null && (opening != Opening.APPROACH
+                || body.hasReaction() && body.reactionEntry().startsWith("joy.explore_rally"));
+    }
     public boolean separated() { return active() && "lost_captain".equals(homeward); }
     private boolean departing() {
         return now() <= answerAt || body.hasReaction() && body.reactionEntry().startsWith("joy.explore_depart");

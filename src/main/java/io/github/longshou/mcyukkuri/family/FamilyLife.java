@@ -683,7 +683,7 @@ public final class FamilyLife {
      * ({@code WoundComfort}). One behind glass is seen but not to be run to. Null when there is none; read-only.
      */
     public YukkuriEntity regained() {
-        if (adult()) return null;
+        if (adult() || exploring() && !entity.life().hasUrgentNeed()) return null;
         for (var id : caregiverIds()) {
             if (id == null || !call.calledFor(id) && !separation.justFound()) continue;
             if (level().getEntity(id) instanceof YukkuriEntity parent && parent.isAlive() && entity.distanceToSqr(parent) <= RUNS_IN * RUNS_IN
