@@ -23,6 +23,7 @@ import io.github.longshou.mcyukkuri.event.HomeClaimCommands;
 import io.github.longshou.mcyukkuri.mind.Naming;
 import io.github.longshou.mcyukkuri.settlement.SeasonCommands;
 import io.github.longshou.mcyukkuri.settlement.SettlementCommands;
+import io.github.longshou.mcyukkuri.status.PlaytestMarkService;
 import io.github.longshou.mcyukkuri.status.StatusCommands;
 
 /** Operator-only animation demonstrations. Ordinary entity behaviour requires no commands. */
@@ -40,6 +41,7 @@ public final class YukkuriCommands {
                 .then(BadgeSocialCommands.command())
                 .then(HouseholdCommands.command())
                 .then(StatusCommands.command())
+                .then(PlaytestMarkService.command())
                 .then(Naming.command())
                 .then(BodyCommands.command())
                 .then(SeasonCommands.command())

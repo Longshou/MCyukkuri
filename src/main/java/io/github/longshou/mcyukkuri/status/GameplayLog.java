@@ -75,6 +75,7 @@ public final class GameplayLog {
         System.arraycopy(values, 0, args, 7, values.length);
         MCYukkuri.LOGGER.info("[{}] {} #{} uuid={} t={} dim={} pos={} " + message, args);
         TraceRecorder.event(source, category, message, suppressed, values);
+        TraceRecorder.ringLog(source, category, message, values);
     }
 
     /** Repeated automatic refusals: stable per-entity keys, with suppressed count on the next emitted line. */
@@ -115,6 +116,7 @@ public final class GameplayLog {
         System.arraycopy(values, 0, args, 3, values.length);
         MCYukkuri.LOGGER.info("[{}] t={} dim={} " + message, args);
         TraceRecorder.world(level, category, message, suppressed, values);
+        TraceRecorder.ringWorldLog(level, category, message, values);
     }
 
     public static void worldLimited(ServerLevel level, String category, String key, int minTicks, String message, Object... values) {

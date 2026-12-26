@@ -187,7 +187,9 @@ final class ViewerScreen extends Screen {
             heading = tr("todo.summary", failed, todo.items().size() - failed, fresh, shortCommit(todo.since()), shortCommit(todo.until()));
             slots = todoSlots();
         }
-        summary = font.split(heading, right - left - 2 * PAD);
+        var lines = new ArrayList<>(font.split(heading, right - left - 2 * PAD));
+        lines.addAll(font.split(Component.translatable("mark.mcyukkuri.hint", PlaytestMarkClient.KEY.getTranslatedKeyMessage()), right - left - 2 * PAD));
+        summary = lines;
         listTop = 2 * PAD + BUTTON + 4 + summary.size() * LINE + PAD;
         contentHeight = slots.isEmpty() ? 0 : slots.get(slots.size() - 1).y() + PITCH;
     }
