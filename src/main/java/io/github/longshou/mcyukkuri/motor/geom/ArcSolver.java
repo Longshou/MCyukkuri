@@ -62,7 +62,7 @@ public final class ArcSolver {
      */
     public static Result lowest(Vec from,Vec to,double hopHeight,double hopReach,double scale,Clearance clearance,
                                 boolean visibleRise,boolean diagnose){
-        return lowest(from,to,hopHeight,hopReach,scale,Gait.hop(scale,1),clearance,visibleRise,diagnose);
+        return lowest(from,to,hopHeight,hopReach,scale,Gait.leap(scale,1),clearance,visibleRise,diagnose);
     }
 
     public static Result lowest(Vec from,Vec to,double hopHeight,double hopReach,double scale,double hopSpeed,

@@ -152,12 +152,13 @@ def _tuck_food(kind):
 def _tuck_body(kind, x, name, label):
     # At nutrition 50, every body is above BadgeArcPolicy.beggingHunger (< 50) so neighbours do not beg across the glass panes,
     # yet still wants both portions (LifeMeal.FULL = 75, first apple/beef reaches 70/65). Predators follow Diet.CARNIVORE (beef)
-    # and at boldness 0 want to hunt only below 45; at energy 40 (patrol needs above 45) they stay on the ground.
+    # and at boldness 0 want to hunt only below 45; at energy 45 (patrol needs above 45) they stay on the ground and keep arrival
+    # energy above PredatorNeeds.TIRED (35) after eating so return-to-roof does not hijack the walk to the second beef.
     predator = kind in ('remilia', 'flandre')
     backed = name == 'tuck_chen'
     return yk(kind, x, 2 if backed else 5, name, uuid=uid('wall_tuck', name), label=label, yaw=270 if backed else 180,
               lead=name == 'tuck_marisa', nutrition=50, boldness=0 if predator else 55,
-              energy=40 if predator else 95, social_wait=6000)
+              energy=45 if predator else 95, social_wait=6000)
 
 
 add('wall_tuck', 'forage', '贴墙收拢：辫子、翅膀、尾巴', '贴墙收拢：辫子、翅膀、尾巴',
