@@ -488,7 +488,6 @@
     "sumo_edge": "SC-10",
     "predator_boat": "PD-51",
     "thunder_captain": "PD-52",
-    "convoy_night_boat": "PD-53",
-    "carrion_guard_afloat": "PD-54"
+    "convoy_night_boat": "PD-53"
   }
 }
