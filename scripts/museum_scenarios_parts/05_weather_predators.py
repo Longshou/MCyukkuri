@@ -2105,3 +2105,74 @@ add(_loss, 'weather', '子油魔理沙探险目击同伴遇害', '同伴死亡�
                                 match=r'cause=(?:mob\b|generic internal=leak\b)',
                                 why='the hungry predator hunts and kills one exploring friend while the other witnesses and mourns')
                            for who in ('captain', 'scout')]))
+
+
+# ====================================================================================================== roof tactics (wp-predator-1227)
+def _verify_roof_hunt(pred_uuid, prey_uuid, expect_narrow=False):
+    def _verify(window):
+        cry_hunt = re.findall(
+            rf'\[predator\] \S+ #\d+ uuid={pred_uuid} [^\n]* beat=predator_(?:takeoff|chase|dive|search) face=(?:cry|open_cry|pressed_cry|side_teary|teary\w*|impact_teary)\b',
+            window)
+        if cry_hunt:
+            return f'predator wore a crying/teary face during hunt: {cry_hunt[0]}'
+        # Bound aerial circling: never loop indefinitely (open-air cap is 2 laps).
+        laps = re.findall(rf'\[predator\] \S+ #\d+ uuid={pred_uuid} [^\n]* aerial search leg=\d+ lap=(\d+)', window)
+        if any(int(lap) >= 2 for lap in laps):
+            return f'predator circled endlessly aloft: laps={laps}'
+        if expect_narrow:
+            probed = re.search(rf'\[predator\] \S+ #\d+ uuid={pred_uuid} [^\n]* roof probed [^\n]* fly_in=(true|false) walk_in=(true|false)', window)
+            if probed and probed[1] == 'true':
+                return f'closed hut 1-wide door gap must not be marked fly_in=true: {probed.group(0)}'
+        tactic = re.search(rf'\[predator\] \S+ #\d+ uuid={pred_uuid} [^\n]* roof tactic chosen tactic=(\w+)', window)
+        bite = re.search(rf'\[predator\] \S+ #\d+ uuid={pred_uuid} [^\n]* prey bite [^\n]* uuid={prey_uuid}', window)
+        if not tactic and not bite:
+            return 'predator neither chose a roof tactic nor bit the prey inside'
+        return None
+    return _verify
+
+
+_rs_pred, _rs_prey = uid('pred_roof_shed', 'pred'), uid('pred_roof_shed', 'prey')
+add('pred_roof_shed', 'weather', '棚顶下的猎物：捕食种判断钻入、守候或放弃', '棚顶下的猎物',
+    '四柱木棚下有只幼油，饿着的蕾米从外侧飞来：宽敞棚口能飞进追，或者看守、换目标、放弃；绝不哭脸绕飞。',
+    '约 1 分钟', [
+        # Four-post open nest shed matching life_woodland (half=3, height=3).
+        box(-3, 0, -3, -3, 2, -3, 'minecraft:oak_log[axis=y]'),
+        box(3, 0, -3, 3, 2, -3, 'minecraft:oak_log[axis=y]'),
+        box(-3, 0, 3, -3, 2, 3, 'minecraft:oak_log[axis=y]'),
+        box(3, 0, 3, 3, 2, 3, 'minecraft:oak_log[axis=y]'),
+        box(-3, 3, -3, 3, 3, 3, 'minecraft:oak_planks'),
+        *large_nest(-1, -1, 'mcyukkuri:large_yukkuri_nest'),
+        yk('patchouli', 0, 0, 'rs_prey', uuid=_rs_prey, stage='child', boldness=20, intelligence=60, nutrition=90, energy=95),
+        yk('remilia', 10, 0, 'rs_pred', uuid=_rs_pred, lead=True, yaw=90, boldness=65, intelligence=70,
+           self_control=45, nutrition=18, energy=90),
+    ],
+    env=DAY, spot='pred', vantage=(6, -12, 0, 8),
+    reads=[('读蕾米', f'yukkuri status {sel("rs_pred")} raw')],
+    smoke=dict(ticks=1800, expect=[],
+               forbid=[r'\[predator\][^\n]* beat=predator_(?:takeoff|chase|dive|search) face=(?:cry|open_cry|pressed_cry|teary\w*|impact_teary)\b'],
+               allow_fate=[dict(kind='death', who=f'uuid={_rs_prey} ',
+                                match=r'cause=(?:mob\b|generic internal=leak\b)',
+                                why='the hungry predator may enter the open shed and kill the prey inside')],
+               verify=_verify_roof_hunt(_rs_pred, _rs_prey, expect_narrow=False)))
+
+
+_rh_pred, _rh_prey = uid('pred_roof_hut', 'pred'), uid('pred_roof_hut', 'prey')
+add('pred_roof_hut', 'weather', '小屋门缝里的猎物：捕食种落地走入或守候', '小屋门缝里的猎物',
+    '四面封闭的小屋只在东侧留一格宽、两格高的门缝，屋里站着一只灵梦。饿着的芙兰判断飞不进去后，落地走入或守门。',
+    '约 1 分钟', [
+        # Closed hut (x=-3..1, z=-2..2), walls y=0..2, roof y=3, single 1x2 door gap at (1, 0..1, 0).
+        box(-3, 0, -2, 1, 2, 2, 'minecraft:oak_planks'),
+        box(-2, 0, -1, 0, 2, 1, 'minecraft:air'),
+        box(1, 0, 0, 1, 1, 0, 'minecraft:air'),
+        yk('reimu', -1, 0, 'rh_prey', uuid=_rh_prey, boldness=25, intelligence=60, nutrition=90, energy=95),
+        yk('flandre', 6, 0, 'rh_pred', uuid=_rh_pred, lead=True, yaw=90, boldness=65, intelligence=85,
+           self_control=40, nutrition=18, energy=90),
+    ],
+    env=DAY, spot='pred', vantage=(4, -10, 0, 8),
+    reads=[('读芙兰', f'yukkuri status {sel("rh_pred")} raw')],
+    smoke=dict(ticks=1800, expect=[],
+               forbid=[r'\[predator\][^\n]* beat=predator_(?:takeoff|chase|dive|search) face=(?:cry|open_cry|pressed_cry|teary\w*|impact_teary)\b'],
+               allow_fate=[dict(kind='death', who=f'uuid={_rh_prey} ',
+                                match=r'cause=(?:mob\b|generic internal=leak\b)',
+                                why='the hungry clever predator may land outside the door gap, walk in, and bite the prey')],
+               verify=_verify_roof_hunt(_rh_pred, _rh_prey, expect_narrow=True)))

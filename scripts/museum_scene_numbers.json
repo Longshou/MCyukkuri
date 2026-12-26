@@ -493,6 +493,8 @@
     "life_woodland": "WL-01",
     "life_pond": "PD-55",
     "life_park": "PK-26",
-    "life_riverbank": "PD-56"
+    "life_riverbank": "PD-56",
+    "pred_roof_shed": "WT-36",
+    "pred_roof_hut": "WT-37"
   }
 }
