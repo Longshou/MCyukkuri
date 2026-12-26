@@ -64,6 +64,12 @@ public final class DriveMath {
         return desire(desire) * w - c;
     }
 
+    /** Pure travel progress on {@code 0..1} from initial distance to remaining distance. */
+    public static double wayCovered(double startDist, double remainingDist) {
+        if (!Double.isFinite(startDist) || startDist <= 0.1 || !Double.isFinite(remainingDist)) return 0;
+        return Math.clamp(1.0 - remainingDist / startDist, 0, 1);
+    }
+
     /** Due once the next body-staggered interval since the last evaluation has elapsed, even if its tick was not polled. */
     public static boolean due(long gameTime, long evaluatedAt, int entityId) {
         if (evaluatedAt == Long.MIN_VALUE) return true;

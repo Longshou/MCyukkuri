@@ -288,6 +288,11 @@ public final class ChildhoodLife implements CareGoal.Work {
     /** Consecutive verified first-toilet contact ticks, for presentation only. */
     public int careProgress() { return task == Task.FIRST_TOILET ? entity.careApproach().contactTicks() : 0; }
     @Override public boolean inContact() { return careProgress() > 0; }
+    @Override public double progress() {
+        if (task == Task.FIRST_TOILET) return Math.clamp(careProgress() / (float) FIRST_TOILET_CONTACT_TICKS, 0, 1);
+        if (task == Task.CRAWL) return Math.clamp(taskTicks / (float) PRACTICE_TICKS, 0, 1);
+        return 0;
+    }
 
     /** Called only from the actual food-settlement step, never from a handoff or mouth presentation. */
     public void firstMealSwallowed() {

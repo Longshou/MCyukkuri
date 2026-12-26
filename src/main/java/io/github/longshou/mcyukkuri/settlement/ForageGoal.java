@@ -12,6 +12,7 @@ import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -60,6 +61,7 @@ public final class ForageGoal extends DriveGoal {
     private final YukkuriEntity entity;
     private BlockPos target;
     private BlockPos searchSpot;
+    private Vec3 walkStart;
     /** A plant whose walk stalled: the next search passes it over once, so the same tuft is not re-picked at once. */
     private BlockPos stalledPlant;
     private boolean running, finished;
@@ -135,7 +137,7 @@ public final class ForageGoal extends DriveGoal {
                 && !entity.groupInteraction().active() && entity.life().raidDen() == null
                 && !entity.settlement().duties().pit().penned() && EventHooks.canEntityGrief(level(), entity)
                 && grazes() && entity.life().canEat()
-                && (nutrition < HungerDrive.URGENT || entity.life().seeksFood(new ItemStack(Items.SHORT_GRASS)))
+                && (nutrition < HungerDrive.URGENT || entity.life().seeksFood(new ItemStack(Items.SHORT_GRASS)) && !entity.family().keepsToParent())
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !yieldsToMarch()
                 && !yieldsToBadgeBeg() && !entity.forageTrip().provisioningFirst();
     }
@@ -168,7 +170,11 @@ public final class ForageGoal extends DriveGoal {
                 () -> target == null ? "search" : "plant=" + target.toShortString()));
     }
 
-    @Override public boolean refusesWhenDeclined() { return scanMissed; }
+    @Override public double progress() {
+        if (!running || target == null || walkStart == null) return 0;
+        var dest = Vec3.atBottomCenterOf(target);
+        return DriveMath.wayCovered(walkStart.distanceTo(dest), entity.position().distanceTo(dest));
+    }
 
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         if (!prepare()) return false;
@@ -194,7 +200,8 @@ public final class ForageGoal extends DriveGoal {
     }
     private void scanFood() {
         long now = level().getGameTime();
-        if (now < scanAfter || !SearchBudget.take(level(), entity, Purpose.FORAGE)) return;
+        if (now < scanAfter) return;
+        if (!SearchBudget.take(level(), entity, Purpose.FORAGE)) { scanAfter = now + 20; return; }
         scanAfter = now + Math.max(1, Math.round(40 / MyonLife.forageScale(entity)));
         float n = entity.life().nutrition();
         double scale = MyonLife.forageScale(entity) * entity.life().personality().exploreMultiplier() * HungerDrive.reachScale(n);
@@ -373,7 +380,7 @@ public final class ForageGoal extends DriveGoal {
         scanMissed = target == null;
     }
     private void beginPrepared() {
-        running = true; finished = false; parked = 0; attendingHolder = false; faceHold.reset();
+        running = true; finished = false; parked = 0; attendingHolder = false; walkStart = entity.position(); faceHold.reset();
         GameplayLog.limited(entity,"forage","start",1200,"food search started target={} nutrition={}",target,entity.life().nutrition());
     }
     @Override public boolean stillValid() {
@@ -403,6 +410,7 @@ public final class ForageGoal extends DriveGoal {
             scanFood();
             if (target != null) {
                 attendingHolder = false;
+                walkStart = entity.position();
                 GameplayLog.event(entity,"forage","food found target={} elapsed={}",target,elapsed);
                 searchSpot = null; return;
             }

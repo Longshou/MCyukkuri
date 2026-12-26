@@ -89,7 +89,6 @@ public final class LeafSwaddle implements CareGoal.Work {
     private final CareScan scan = new CareScan();
     private int contactTicks, taskTicks, carryIdle;
     private long gatherRetryAt;
-    private boolean declined;
     private BlockPos refusedCarryDrop;
     private final Map<UUID, Long> refusedUntil = new HashMap<>();
 
@@ -351,7 +350,12 @@ public final class LeafSwaddle implements CareGoal.Work {
     private static boolean canAssist(YukkuriEntity child) { return child.life().bowel() >= 10 && !child.life().constipated(); }
 
     @Override public boolean inContact() { return contactTicks > 0; }
-    @Override public boolean refusesWhenDeclined() { return declined; }
+    @Override public double progress() {
+        if (caring()) return contactProgress();
+        if (task == Task.FOLD) return Math.clamp(taskTicks / (float) FOLD_TICKS, 0, 1);
+        if (task == Task.GATHER) return Math.clamp(leafCount() / (float) LEAVES_PER_WRAP, 0, 1);
+        return 0;
+    }
 
     @Override public List<Desire> offers() {
         if (active() || !ChildhoodLife.parentAvailable(entity) || entity.isPassenger()
@@ -382,12 +386,11 @@ public final class LeafSwaddle implements CareGoal.Work {
     }
 
     @Override public boolean startCare(String need, YukkuriEntity child) {
-        declined = false;
-        if (entity.family().hasUrgentlyHungryChild()) { declined = true; return false; }
+        if (entity.family().hasUrgentlyHungryChild()) return false;
         refusedUntil.entrySet().removeIf(entry -> entry.getValue() <= entity.level().getGameTime());
         if (need.equals("tend_wrap")) {
             var wrap = child.leafSwaddle();
-            if (!accepts(child, "care", wrap.soil > 0 || child.life().bowel() >= 70)) { declined = true; return false; }
+            if (!accepts(child, "care", wrap.soil > 0 || child.life().bowel() >= 70)) return false;
             begin(child, !wrap.open ? Task.UNWRAP : canAssist(child) ? Task.ASSIST : Task.CLEAN);
             GameplayLog.event(entity, "family", "leaf swaddle care start child={} open={} soil={} bladder={} hygiene={}",
                     target, wrap.open, wrap.soil, child.life().bowel(), child.life().hygiene());
@@ -395,7 +398,6 @@ public final class LeafSwaddle implements CareGoal.Work {
         }
         boolean gather = need.equals("gather_leaves");
         if (gather && !plants.find(entity.blockPosition(), LEAF_RADIUS, pos -> entity.level().getBlockState(pos).is(BlockTags.LEAVES))) {
-            declined = true;
             scan.defer(POLL_TICKS);
             if (plants.refused()) {
                 gatherRetryAt = entity.level().getGameTime() + 100;
@@ -408,7 +410,6 @@ public final class LeafSwaddle implements CareGoal.Work {
             return false;
         }
         if (!maker() || !entity.family().careDecisions().decide(child, CareDecisionLedger.Need.SWADDLE, false).accepted()) {
-            declined = true;
             scan.defer(POLL_TICKS);
             if (gather) plants.stop();
             return false;

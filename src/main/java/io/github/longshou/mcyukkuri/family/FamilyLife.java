@@ -33,6 +33,7 @@ import io.github.longshou.mcyukkuri.intent.Choreography;
 import io.github.longshou.mcyukkuri.intent.Conductor;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -201,6 +202,7 @@ public final class FamilyLife {
     private long lookedFrom=-1;
     private UUID searchChild;
     private boolean resumingSearch;
+    private Vec3 searchStart;
     private Vec3 reunionAt;
     /** The last steps between two who were lost to each other are run; she waits so long (ticks) for a young that comes running into her side. */
     private static final double RUN = 1.3;
@@ -2041,7 +2043,7 @@ public final class FamilyLife {
             case "stay_home" -> { task=Task.STAY_HOME;target=null;taskTicks=0;yield true; }
             case "migration_follow" -> { var escort=migrationEscort(); if(escort==null||withinFollowDistance(escort)||!followAdmits(escort))yield false;
                 target=escort;task=Task.FOLLOW;taskTicks=0;yield true; }
-            case "follow_parent" -> { var parent=closestParent(); if(parent==null||withinFollowDistance(parent)||heldBackFromFollow(parent)||!followAdmits(parent))yield false;
+            case "follow_parent" -> { var parent=closestParent(); if(parent==null||onHost()||ParentCarry.awaitsCarrier(entity)||earlyHomeStand()!=null||entity.distanceToSqr(parent)>=256||withinFollowDistance(parent)||heldBackFromFollow(parent)||!followAdmits(parent))yield false;
                 tether.edgeCue(tether.leash());target=parent;task=Task.FOLLOW;taskTicks=0;yield true; }
             case "fetch_hat" -> { choreHat=hatChore(); if(choreHat==null)yield false;task=Task.FETCH_HAT;taskTicks=0;yield true; }
             case "first_meal" -> feeding.startFirstMealCare();
@@ -2172,7 +2174,7 @@ public final class FamilyLife {
         if (!evidence.settled() || evidence.sight() == Sight.Line.GLASS || coldCry)
             headcount().episode(child).apart = true;
         entity.duty().replace(Kind.SEARCH,1400,0,coldCry ? "child_cold" : "child_lost",Kind.WATCH,Kind.RULES);
-        task=Task.SEARCH;searchChild=child;target=visibleChild(child);taskTicks=0;
+        task=Task.SEARCH;searchChild=child;target=visibleChild(child);taskTicks=0;searchStart=entity.position();
         searchAt=elsewhere?separation.nextPlace(child):seen;passedOver=elsewhere?seen:null;
         resumingSearch=call.missed(child)||wasApart;
         if(elsewhere)GameplayLog.event(entity,"family","child search goes on child={} at={} worry={}",child,GameplayLog.at(searchAt),call.worry());
@@ -2708,6 +2710,17 @@ public final class FamilyLife {
         var home=mother.habitat().shelter();
         if(FamilyData.ordinaryWildBurrow(mother,entity,home)&&!home.owns(entity.getUUID()))entity.habitat().choose(home);
     }
+    /** Pure progress through the active family task on {@code 0..1}. */
+    public double progress() {
+        if (task == Task.SEARCH && searchAt != null) {
+            if (lookedFrom >= 0) return 0.5 + 0.5 * Math.clamp((level().getGameTime() - lookedFrom) / (double) LOOK_ROUND, 0, 1);
+            return searchStart == null ? 0 : 0.5 * DriveMath.wayCovered(searchStart.distanceTo(searchAt), entity.position().distanceTo(searchAt));
+        }
+        if (task == Task.WAIT_CHILD) return Math.clamp(taskTicks / 600.0, 0, 1);
+        if (task == Task.FOLLOW && target != null) return Math.clamp(1.0 - entity.distanceTo(target) / 16.0, 0, 1);
+        return 0;
+    }
+
     public boolean canContinue() {
         if(courtship.concluding())return true;
         if(task==Task.NONE||entity.isPanicking()||entity.life().mealTicks()>0||entity.isCommandPlaying())return false;

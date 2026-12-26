@@ -25,11 +25,12 @@ public final class ExecutorGate<E> {
         /** Whether this executor can commit a new choice right now (false defers without revalidating, e.g. motor held by another owner). */
         default boolean canCommit() { return true; }
 
-        /** Whether a {@link #begin} that returns false is a refusal of this offer on the facts it was read on (it stays out of the
-         *  chooser until they change) rather than a deferral that may be offered again at once. */
-        default boolean refusesWhenDeclined() { return false; }
+        /** Whether a {@link #begin} that returns false is a refusal of this offer on the facts it was read on (default: true,
+         *  so it stays out of the chooser until those facts change). Override false only for transient deferrals waiting on another owner. */
+        default boolean refusesWhenDeclined() { return true; }
 
-        /** Revalidated winning offer: begin its work on the surviving tick. Return false to defer without committing. */
+        /** Revalidated winning offer: begin its work on the surviving tick (or before ending an incumbent during a cross-executor switch).
+         *  Return false to decline without committing; leave nothing committed on false. Avoid starting navigation here when advance runs right after. */
         boolean begin(Chooser.Offer<E> offer);
 
         /** Advance committed work one tick. */
@@ -69,6 +70,7 @@ public final class ExecutorGate<E> {
     private final Supplier<? extends Port<E>> source;
     private final Body<E> body;
     private long fullPassTick = Long.MIN_VALUE;
+    private Chooser.Offer<E> preStarted;
 
     public ExecutorGate(E executor, Supplier<? extends Port<E>> source, Body<E> body) {
         this.executor = executor;
@@ -136,7 +138,51 @@ public final class ExecutorGate<E> {
         return allowInterrupt;
     }
 
+    /** Pre-begins a cross-executor challenger before ending the incumbent so a declined begin keeps the incumbent alive. */
+    public Chooser.SwitchTry tryBegin(Chooser.Offer<E> offer) {
+        if (committed() || preStarted != null || !body.canCommit()) return Chooser.SwitchTry.DEFERRED;
+        if (!body.begin(offer)) {
+            boolean refused = body.refusesWhenDeclined();
+            if (refused) port().refuse(offer);
+            port().noteDeclined(offer, refused);
+            return Chooser.SwitchTry.DECLINED;
+        }
+        preStarted = offer;
+        return Chooser.SwitchTry.STARTED;
+    }
+
+    /** Ends a pre-begun challenger that never claimed its tick (e.g. blocked by a vanilla flag or incumbent failed first). */
+    public void cancelPending(String reason) {
+        if (preStarted == null) return;
+        preStarted = null;
+        body.end(reason);
+    }
+
     private void startWinner() {
+        if (preStarted != null) {
+            var offer = port().nextToStart(executor);
+            if (offer != null && offer.key().equals(preStarted.key())) {
+                var taken = preStarted;
+                preStarted = null;
+                port().commit(executor, taken);
+                advance();
+                return;
+            }
+            preStarted = null;
+            body.end("switch_aborted");
+            if (offer == null) return;
+            if (!body.canCommit()) return;
+            if (!body.begin(offer)) {
+                boolean refused = body.refusesWhenDeclined();
+                if (refused) port().refuse(offer);
+                port().noteDeclined(offer, refused);
+                port().urgent();
+                return;
+            }
+            port().commit(executor, offer);
+            advance();
+            return;
+        }
         if (!body.canCommit()) return;
         var offer = port().nextToStart(executor);
         if (offer == null) return;

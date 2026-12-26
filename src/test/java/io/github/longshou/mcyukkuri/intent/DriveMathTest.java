@@ -543,6 +543,10 @@ class DriveMathTest {
         assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 95, 1, Tier.URGENT, 93, Commitment.SOFT, stubborn));
         assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 96, 1, Tier.URGENT, 93, Commitment.HARD, stubborn));
         assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.URGENT, 93, 1, Tier.URGENT, 93, Commitment.HARD, stubborn));
+        assertEquals(0.0, DriveMath.wayCovered(0.0, 5.0), 1e-9);
+        assertEquals(0.0, DriveMath.wayCovered(10.0, 12.0), 1e-9);
+        assertEquals(0.6, DriveMath.wayCovered(10.0, 4.0), 1e-9);
+        assertEquals(1.0, DriveMath.wayCovered(10.0, 0.0), 1e-9);
     }
 
     @Test

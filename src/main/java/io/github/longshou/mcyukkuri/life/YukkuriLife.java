@@ -113,6 +113,7 @@ import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -227,6 +228,7 @@ public final class YukkuriLife {
     private Vec3 refusedServingFrom;
     /** Dry stand beside its large nest when it finds no room there tonight. */
     private Vec3 overflowSpot;
+    private Vec3 walkStart;
     private int pursuitTicks, queueTicks, queueBudget, winterNeedCheckAt;
     private boolean useBowlNicely;
     /** True while the body's current PUFF reaction is its own dish guard (a warn at an approacher or a claim on arrival). */
@@ -2069,8 +2071,12 @@ public final class YukkuriLife {
         // Asleep it says nothing: a line that waits for its turn is said before it settles down, as before a stroll.
         if (entity.hasDelayedLine()) return;
         if (!entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && mayLieDown() && entity.outing().restsHere()) want(out, Want.OUTING_REST, "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
-        if (mayRest())
-            want(out, Want.REST, "energy=" + Math.round(energy), band(energy), restTime(), temperature.unsafeSleep(), bedLook, comfortDue(), quietSite(entity.blockPosition()));
+        if (mayRest()) {
+            var here = entity.blockPosition();
+            want(out, Want.REST, "energy=" + Math.round(energy), band(energy), restTime(), temperature.unsafeSleep(),
+                    bedLook, comfortDue(), here, homeStand(), dryStand(here), restable(here),
+                    entity.family().homeCarryDue(), quietSite(here));
+        }
         if (canNap()) want(out, Want.NAP, "nap", band(energy));
     }
 
@@ -2290,7 +2296,7 @@ public final class YukkuriLife {
             }
             if (yieldsToComfort()) return false;
             var beside = findOverflowSpot(nest, false);
-            if (beside != null && walkable(beside)) { overflowSpot = beside; task = Task.HOME; pursuitTicks = 0; return true; }
+            if (beside != null && walkable(beside)) { overflowSpot = beside; walkStart = entity.position(); task = Task.HOME; pursuitTicks = 0; return true; }
         }
         var nestOccupancy = targetBlock == null ? null : FamilyNest.bedOccupancy(entity, targetBlock);
         boolean shared = nestOccupancy != null && FamilyNest.shared(entity,targetBlock);
@@ -2305,7 +2311,7 @@ public final class YukkuriLife {
                 || nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED)) {
             if (spentHere(entity.blockPosition())) targetBlock = null;
             else if (yieldsToComfort()) return false;
-            else { task = Task.HOME; pursuitTicks = 0; return true; }
+            else { walkStart = entity.position(); task = Task.HOME; pursuitTicks = 0; return true; }
         }
         // A slave in the open pit, or shop stock kept without a bed (the oni shop's pens), curls up where it stands at rest
         // time: dry ground is all it has.
@@ -2313,7 +2319,7 @@ public final class YukkuriLife {
                 && dryStand(entity.blockPosition()) && !level().isRainingAt(entity.blockPosition());
         if (targetBlock != null && !restsHere && settleIntoBed()) {
             if (targetBlock == null) return false;
-            task = Task.HOME; pursuitTicks = 0; return true;
+            walkStart = entity.position(); task = Task.HOME; pursuitTicks = 0; return true;
         }
         boolean shelteredPerch = homeProvider() == HomeProvider.PREDATOR && targetBlock == null && canFatigueRest();
         if (!quietSite(entity.blockPosition())) return false;
@@ -2385,10 +2391,57 @@ public final class YukkuriLife {
 
     /** The winter meal yields to a thirst, a full bowel or a cold that can really be answered. */
 
+    /** Pure progress through the active meal, rest or walk home on {@code 0..1}. */
+    public double progress() {
+        if (mealTicks() > 0) return Math.clamp(mealTicks() / (double) Math.max(1, meal.swallowTick()), 0, 1);
+        if (task == Task.SLEEP || task == Task.NAP) return Math.clamp(energy / 100.0, 0, 1);
+        if (walkStart != null && targetBlock != null) {
+            var dest = Vec3.atBottomCenterOf(targetBlock);
+            return DriveMath.wayCovered(walkStart.distanceTo(dest), entity.position().distanceTo(dest));
+        }
+        return 0;
+    }
+
+    /** Pure mirror of {@link #startRest()}'s cheap gates so {@code life:rest} is not offered only to be declined at begin. */
+    private boolean canRestNow() {
+        var here = entity.blockPosition();
+        if (entity.settlement().underway()) return dryStand(here) && restable(here);
+        boolean awaitsCarrier = ParentCarry.awaitsCarrier(entity);
+        if (awaitsCarrier && energy > 10) return false;
+        boolean penned = penned();
+        var bed = penned || awaitsCarrier ? null : homeStand();
+        if (bed != null && entity.family().homeCarryDue()) return false;
+        boolean bedRefused = bed != null && shutOut(bed);
+        if (bedRefused) {
+            var nest = FamilyNest.care(entity);
+            if (FamilyNest.onOverflowSpot(entity, nest) && !level().isRainingAt(here) && quietSite(here)) return true;
+            if (comfortDue()) return false;
+        }
+        var nestOccupancy = bed == null ? null : FamilyNest.bedOccupancy(entity, bed);
+        boolean shared = nestOccupancy != null && FamilyNest.shared(entity, bed);
+        var spot = nestOccupancy == null ? null : FamilyNest.restPosition(entity, bed);
+        boolean atPlace = spot != null && nestOccupancy == Occupancy.INSIDE_SUPPORTED && SurfaceApproach.at(entity, spot);
+        boolean restShort = bedRefused && SurfaceApproach.supportedGround(entity, entity.position()) && !level().isRainingAt(here);
+        boolean restsHere = restShort && nestOccupancy == Occupancy.PARTIAL || nestOccupancy == Occupancy.INSIDE_SUPPORTED
+                && (spot == null || entity.childhood().shouldStayWithParents() && (!shared || atPlace));
+        if (bedRefused && !restsHere) bed = null;
+        if (bed != null && !restsHere && ((shared ? !atPlace : entity.distanceToSqr(Vec3.atBottomCenterOf(bed)) > .16)
+                || !restable(here) || nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED)) {
+            if (!spentHere(here)) return !comfortDue();
+            bed = null;
+        }
+        if (bed != null) return quietSite(here);
+        boolean penSleep = (penned || entity.status().identity() == Identity.STOCK) && dryStand(here) && !level().isRainingAt(here);
+        boolean shelteredPerch = homeProvider() == HomeProvider.PREDATOR && canFatigueRest();
+        return quietSite(here) && (energy <= 10 || penSleep || restShort || spentHere(here)
+                || (shelteredPerch || entity.family().needsMash() && entity.childhood().landed()) && dryStand(here) && restable(here));
+    }
+
     /** Sleepy, and nothing keeps it from lying down now: what its want to rest is offered on. */
     boolean mayRest() {
         return !entity.inert() && !entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && wantsOrdinarySleep()
-                && (!temperature.unsafeSleep() || coldPaperSleepAllowed()) && (!ParentCarry.awaitsCarrier(entity) || energy <= 10);
+                && (!temperature.unsafeSleep() || coldPaperSleepAllowed()) && (!ParentCarry.awaitsCarrier(entity) || energy <= 10)
+                && canRestNow();
     }
     /** Whether the life sleep would accept this spot now (and stay asleep here), so another goal that holds it up (a prowl) lets go. */
     public boolean wantsRest() {

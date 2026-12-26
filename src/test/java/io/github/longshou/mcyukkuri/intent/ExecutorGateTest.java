@@ -33,6 +33,9 @@ class ExecutorGateTest {
 
         void attach(ExecutorGate.Port<Stub> port) { gate = new ExecutorGate<>(this, () -> port, this); }
 
+        Chooser.SwitchTry tryBegin(Chooser.Offer<Stub> offer) { return gate.tryBegin(offer); }
+        void cancelPending(String reason) { gate.cancelPending(reason); }
+
         @Override public boolean canCommit() { return canCommit; }
 
         @Override public boolean refusesWhenDeclined() { return refusesWhenDeclined; }
@@ -80,7 +83,10 @@ class ExecutorGateTest {
     }
 
     private static Chooser<Stub> wire(AtomicLong clock, AtomicBoolean motorBusy, Stub... stubs) {
-        var chooser = new Chooser<Stub>(s -> s.offers, d -> 1.0, s -> s.commitment, s -> s.valid, s -> s.busy, null);
+        var chooser = new Chooser<Stub>(s -> s.offers, d -> 1.0, s -> s.commitment, s -> s.valid, s -> s.busy, null,
+                (o, t) -> DriveMath.Hold.NEUTRAL,
+                offer -> offer.executor().tryBegin(offer),
+                stale -> stale.executor().cancelPending("switch_aborted"));
         chooser.bind(List.of(stubs));
         var port = port(chooser, clock, motorBusy);
         for (var s : stubs) s.attach(port);
@@ -400,5 +406,90 @@ class ExecutorGateTest {
                 () -> { canStartCalls.incrementAndGet(); return false; }));
         assertEquals(2, stillValidCalls.get());
         assertEquals(2, canStartCalls.get());
+    }
+
+    @Test
+    void defaultRefusesWhenDeclinedIsTrue() {
+        var plain = new ExecutorGate.Body<Stub>() {
+            @Override public boolean begin(Chooser.Offer<Stub> offer) { return false; }
+            @Override public ExecutorGate.Step advance() { return ExecutorGate.Step.DONE; }
+            @Override public void end(String reason) {}
+        };
+        assertTrue(plain.refusesWhenDeclined());
+    }
+
+    @Test
+    void declinedChallengerIsRefusedWithoutStoppingIncumbent() {
+        var clock = new AtomicLong(100);
+        var motorBusy = new AtomicBoolean(false);
+        var a = new Stub("a");
+        var b = new Stub("b");
+        b.refusesWhenDeclined = true;
+        b.acceptBegin = false;
+        String[] bWorld = {"spot1"};
+        var chooser = wire(clock, motorBusy, a, b);
+
+        a.offers = List.of(offer("family", "follow", null, 50, Tier.ORDINARY, () -> "w"));
+        assertTrue(a.gate.canUse(true));
+        a.gate.start();
+        a.gate.tick(true);
+        assertEquals("family:follow", chooser.held().key().toString());
+        a.log.clear();
+
+        // b beats a with an urgent offer, but b.begin() declines: b is refused on spot1 and a never stops.
+        b.offers = List.of(offer("life", "rest", null, 80, Tier.URGENT, () -> bWorld[0]));
+        chooser.urgent();
+        clock.set(110);
+        assertTrue(a.gate.canContinueToUse(true));
+        a.gate.tick(true);
+        assertTrue(a.gate.committed());
+        assertEquals("family:follow", chooser.held().key().toString());
+        assertEquals(List.of("tick"), a.log);
+        assertTrue(chooser.refusals().refused(new DriveMath.Key("life", "rest", null), "spot1"));
+
+        // Once b's facts change and b accepts, a ends once, b.begin() runs once, and b commits cleanly.
+        bWorld[0] = "spot2";
+        b.offers = List.of(offer("life", "rest", null, 80, Tier.URGENT, () -> bWorld[0]));
+        b.acceptBegin = true;
+        b.log.clear();
+        a.log.clear();
+        chooser.urgent();
+        clock.set(120);
+        assertFalse(a.gate.canContinueToUse(true));
+        a.gate.stop();
+        assertEquals(List.of("end:drive_switch:life:rest"), a.log);
+        assertTrue(b.gate.canUse(true));
+        b.gate.start();
+        b.gate.tick(true);
+        assertEquals("life:rest", chooser.held().key().toString());
+        assertEquals(List.of("begin:life:rest", "tick"), b.log);
+    }
+
+    @Test
+    void stalePendingSwitchIsCancelledOnNextTick() {
+        var clock = new AtomicLong(100);
+        var motorBusy = new AtomicBoolean(false);
+        var a = new Stub("a");
+        var b = new Stub("b");
+        var chooser = wire(clock, motorBusy, a, b);
+
+        a.offers = List.of(offer("family", "follow", null, 50, Tier.ORDINARY, () -> "w"));
+        assertTrue(a.gate.canUse(true));
+        a.gate.start();
+        a.gate.tick(true);
+
+        b.offers = List.of(offer("life", "rest", null, 80, Tier.URGENT, () -> "w"));
+        chooser.urgent();
+        clock.set(110);
+        assertFalse(a.gate.canContinueToUse(true));
+        a.gate.stop();
+        assertTrue(b.active, "b pre-began for the handoff");
+
+        // b never claimed tick 110; on tick 111 the stale handoff is cancelled cleanly.
+        b.offers = List.of();
+        clock.set(111);
+        assertFalse(b.gate.canUse(true));
+        assertFalse(b.active);
+        assertEquals(List.of("begin:life:rest", "end:switch_aborted"), b.log);
     }
 }
