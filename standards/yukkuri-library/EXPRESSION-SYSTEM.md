@@ -11,7 +11,9 @@
 - 单眼眨、单眼眯只适合一闪而过，长时间保持的脸两只眼都睁开。
 - 被打懵、惊呆用白眼。
 - 油库里不轻易噗咕，不拿它表示一般的生气。
-- 口水的颜色要和捕食种的牙分得开，只从张开的嘴里流。
+- 口水的颜色要和捕食种的牙分得开，只从张开的嘴里流：用泪的蓝，从舌头上漫过嘴唇挂下来，或从嘴角拉一道细线。
+- 戒备是皱着眉的焦急、担心、警惕，不是冒冷汗；赔笑是尴尬，不是卖萌。
+- 捕食种张开的嘴都有牙，每颗两三格，小圆嘴也画。
 - 眼睛以“亮闪闪”为准，凶的脸也要可爱。
 
 ## 2. 眼睛：固定的一家
@@ -28,7 +30,7 @@
 | --- | --- | --- |
 | 精神、感动、佩服 | 亮点放大，右下加一小点；像憧憬，不用在慌张、挨饿、讨好上 | `eye.bright` |
 | 往上看：仰望、求饶、忍泪 | 亮点移到顶上，下沿暖光加宽；不露下眼白；大亮点像憧憬，慌张和讨好不用 | `eye.look_up` |
-| 往旁边看：躲、找、斜眼盯 | 白边在一侧，亮点移到另一侧 | `eye.peek` |
+| 往旁边看：躲、找、斜眼盯 | 白边在一侧，亮点移到另一侧；看向身体自己的左边，盯人时身子要往右转开（`SurfaceApproach.glanceAt`） | `eye.peek`、`eye.side_lidded` |
 | 听动静 | 眼珠转到斜上方，两只朝同一边 | `eye.listen` |
 | 往下看：低落、害羞、看孩子 | 上面露一道眼白 | `eye.downcast` |
 | 垂眼望着一旁 | 略矮，外角留白 | `eye.side_glance_soft` |
@@ -59,8 +61,8 @@
 
 | 心情 | 1 有一点 | 2 看得清 | 3 很强 |
 | --- | --- | --- | --- |
-| 生气 | 噘嘴 `pout_kiss`* `pout_aside`*、撇嘴 `annoyed`、扭头闭眼 `hmph` | 张口 `angry`、小张口喊 `indignant_start` | 大张口吼 `guard_roar`、长嘴角红脸 `angry_stare` |
-| 害怕 | 小嘴 `confused_small`、低头 `concerned` | 唇发颤 `anxious_wait`、脸发青 `dread_for` | `afraid`、`horrified`、`surprise` |
+| 生气 | 噘嘴 `pout_small`* `pout_look_away`*、撇嘴 `annoyed`、扭头闭眼 `hmph` | 张口 `angry`、小张口喊 `indignant_start` | 大张口吼 `guard_roar`、长嘴角红脸 `angry_stare` |
+| 害怕 | 小嘴 `confused_small`、低头 `concerned`、提防 `wary_turned` `wary_squint` | 唇发颤 `anxious_wait`、脸发青 `dread_for` | `afraid`、`horrified`、`surprise` |
 | 伤心 | 垂眼 `disappointed` | 望着一旁 `forlorn`、含泪 `teary` | 张嘴哭 `open_cry`、闭眼哭 `cry` |
 | 高兴 | `quiet_content`、`closed_smile` | `open_smile`、`smug` | `happy`、`sparkle`、得意忘形 `gloating` |
 
@@ -79,9 +81,10 @@
 | 又气又羞 | 眉压低 | 红脸、眼看旁边、泪光、瘪嘴 | `humiliated` |
 | 嘴硬心虚 | 眉压低、张口 | 眼飘开、嘴角往下 | `bluster` |
 | 忍住不哭 | 泪光、瘪嘴 | 眼抬高 | `holding_tears` |
-| 赔笑 | 嘴角向上 | 眉内端抬起、红脸，嘴角是硬提的，加一滴汗或躲开的眼 | `fawn_stiff`* 等四种 |
+| 赔笑 | 嘴角向上 | 眉内端抬起、红脸，嘴角是硬提的，加一滴汗；躲开的眼更虚 | `fawn_stiff` `fawn_aside` |
+| 做错事装没事 | 小嘴撅起像吹口哨 | 一滴汗 | `feigned_innocence` |
 | 输得服气 | 亮眼、张口笑 | 眉内端抬起、红脸 | `good_loser` |
-| 恶心又想吃 | 眉拧紧、脸发青，或身子扭开、先闭眼 | 眼一直看着、口水 | `drawn_peek`* 等三种 |
+| 恶心又想吃 | 眉拧紧、脸发青，或身子扭开、先闭眼 | 眼一直看着、口水 | 先 `drawn_recoil` 后 `drawn_peek`、侧身 `drawn_peek`、`drawn_frown` |
 
 ## 5. 容易看混的
 
@@ -90,7 +93,7 @@
 | 怕出事／伤心／求饶 | 怕：脸没血色、看前面、嘴闭着发颤。伤心：往下看、有泪、嘴角垂。求饶：往上看、满泪、小张口 |
 | 看不起／困 | 看不起：亮点还在、眉平、嘴一条平线。困：眼闭或闭一只、嘴微张、有口水 |
 | 困惑／吃惊 | 困惑：不对称，眉一高一低、嘴偏一边，眼睛大小不变。吃惊：对称，白眼、张大嘴 |
-| 提防／心虚 | 提防：嘴抿紧、脸白、斜眼盯住不放。心虚：张着口没力气、眼飘开 |
+| 提防／心虚 | 提防：皱眉、嘴抿紧、斜眼盯住不放，身子转开。心虚：张着口没力气、眼飘开 |
 | 赌气／真生气 | 赌气：嘴往外噘、脸色平常。真生气：张口、红脸 |
 | 真笑／赔笑 | 真笑：眉舒展。赔笑：眉内端抬起、嘴线发颤、有汗珠 |
 
@@ -104,30 +107,30 @@
 
 ## 7. 符号
 
-头顶已有九种（汗滴、怒气、音符、惊叹、疑问、爱心、阴云、发抖、睡觉，`textures/emote/`），一步开头最多显示两秒，适合**事情发生的那一下**。画在脸上的跟着表情一起在，适合**一直带着的心情**。同一种心情只留一处来说，头顶和脸上不画两套（用户 2026-12-26）；具体怎么分工在“漫画符号”审阅页等用户定。
+同一种心情只留一处来说，头顶、太阳穴和粒子不画两套（用户 2026-12-26）。
 
-| 脸上的符号 | 画法 | 说什么 | 现状 |
+| 位置 | 说什么 | 有哪些 | 怎么指定 |
 | --- | --- | --- | --- |
-| 发青竖线 `blush.pallor` | 灰蓝短线，代替腮红 | 害怕、恶心 | 随“怕它出事”通过，已入库 |
-| 青筋 `vein`* | 太阳穴上四道红色弯折，13×12，压在头发外面 | 生气 | 待选；画在脸颊上不对（用户） |
-| 一滴汗 `sweat`* | 太阳穴一滴，7×11 | 尴尬、心虚、硬撑 | 待选 |
-| 甩出的汗 `spray`* | 头侧三滴，13×10 | 慌张的那一下 | 待选 |
+| 头顶，一步开头最多两秒 | 事情发生的那一下 | 惊叹 `exclaim`、疑问 `question`、音符 `note`、爱心 `heart`、睡觉 `zzz`、冷得发抖 `shiver` | 演出步的 `emote` |
+| 太阳穴，跟着脸一起在 | 一直带着的心情 | 青筋 `vein`＝生气；一滴汗 `sweat`＝尴尬、心虚、硬撑 | 登记表里那张脸的 `mark` |
+| 头侧，一步开头最多两秒 | 慌张的那一下 | 甩出的汗 `spray` | 演出步的 `emote` |
+| 脸颊 | 害怕、恶心 | 发青竖线 `blush.pallor` | 脸的部件 |
 
-太阳穴不在任何脸部贴图槽位里，带 `*` 的三种若通过，要给头部加一小块贴片，预览里是直接叠在画面上的。在眼睛上方垂竖线表示沉重的画法试过，像划痕，不用。
+太阳穴和头侧的标记画在 `emotes/emotes.py` 同一张图集里，不描边；`eye` 说贴哪只眼，`spot` 是离眼睛贴片左上角几格。游戏里它是贴在眼睛平面上的一小块贴片（`client/MomentEmote.mark`），往前抬 6 格以压在头发外面，随身体弯曲、鼓起。青筋不画在脸颊上（用户）；在眼睛上方垂竖线表示沉重的画法试过，像划痕，不用。
 
 一张脸最多一种。先把符号盖住，脸自己读得出方向，再加符号加强，不拿符号代替画错的脸。
 
 ## 8. 现用的脸在图上
 
-118 张标准脸（不算含泪的第二帧）里，表达心情的按格子排；身体状态、失神、尸体与专属脸不在图上。
+129 张标准脸（不算含泪的第二帧）里，表达心情的按格子排；身体状态、失神、尸体与专属脸不在图上。
 
 | | 冲上去 | 退开 | 垮下来 | 平平的 | 高兴 |
 | --- | --- | --- | --- | --- | --- |
 | 强 | `angry_stare` `guard_roar` `indignant_start` `puff_open` `puff` `impact` | `surprise` `horrified` | `cry` `open_cry` `blank_cry` `pin_cry` `tongue_cry` `pressed_cry` `squeezed_cry_tears` `impact_teary` `begging_mercy` `one_eye_peek` `puff_teary` `teary_tongue` | | `sparkle` `happy` `flushed_smile` `flushed_tongue` `gloating` |
-| 中 | `angry` `guard_tremble` `sneer` `cold_look` `envy` | `anxious_wait` `dread_for` `bluster` 与四张难吃脸 | `teary` `teary_frown` `side_teary` `squeezed_frown` `blank_frown` `pressed_teary` `humiliated` `holding_tears` `forlorn` `endure` `landing` `teary_pant` | `open_drool` | `open_smile` `good_loser` `proud_beam` `smug` `teary_smile` |
-| 弱 | `down_angry` `sulky_loser` `hmph` `annoyed` `speechless` `impatient` `grumpy_wake` | `confused_small` `concerned` `confused` `look_down` `blank_confused` `distaste` | `disappointed` `ashamed` `caught_mouthful` | `neutral` `thinking` `curious` `listening` `look_up_curious` `pursed` `mouth_full` `shy_peek` | `closed_smile` `satisfied` `quiet_content` `fond_look` `relieved` |
+| 中 | `angry` `guard_tremble` `sneer` `cold_look` `envy` | `anxious_wait` `dread_for` `bluster` `drawn_recoil` `drawn_peek` `drawn_frown` 与四张难吃脸 | `teary` `teary_frown` `side_teary` `squeezed_frown` `blank_frown` `pressed_teary` `humiliated` `holding_tears` `forlorn` `endure` `landing` `teary_pant` | `open_drool` `starved_white` | `open_smile` `good_loser` `proud_beam` `smug` `teary_smile` |
+| 弱 | `down_angry` `sulky_loser` `hmph` `annoyed` `speechless` `impatient` `grumpy_wake` | `confused_small` `concerned` `confused` `look_down` `blank_confused` `distaste` `wary_turned` `wary_squint` `fawn_stiff` `fawn_aside` `feigned_innocence` | `disappointed` `ashamed` `caught_mouthful` | `neutral` `thinking` `curious` `listening` `look_up_curious` `pursed` `mouth_full` `shy_peek` | `closed_smile` `satisfied` `quiet_content` `fond_look` `relieved` |
 
-**空的地方**：惊后的提防；赔笑、讨好；恶心又想吃；饿到发直；小惊喜（高兴只有星星眼一张够强）。伤心的强档最挤，十张里七张是张嘴大哭。
+**空的地方**：赌气的噘嘴、对不上数的“诶？”、饿得眼发直（草稿在挑）；小惊喜（高兴只有星星眼一张够强）。伤心的强档最挤，十张里七张是张嘴大哭。
 
 **在灵梦身上几乎分不出的**（同一画面逐像素比，数字越小越像；全部配对的中位数是 30，6 以下离三米分不清）：
 
@@ -149,7 +152,6 @@
 | `envy` `impatient` `grumpy_wake` | 平眼皮加大块眼白或厚眼皮，亮点很小 |
 | `endure` `blank_frown` `mouth_full_worried` | 白眼用在忍耐、求助、担心上，不是被打懵 |
 | `sukkiri_smug` | 波折的 W 嘴 |
-| `drool` `open_drool` `sleep` `sleepy` `waking` | 口水近白，和虎牙同色，和嘴接不上；草稿 `drool_joined`* 从嘴里漫过嘴唇，用泪的颜色 |
 
 ## 9. 依据
 

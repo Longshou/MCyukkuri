@@ -137,7 +137,7 @@ public final class Cannibalism extends DriveGoal {
     private int glance;
     /** Readable close-range carrion sequence: look around &amp; sniff -> speak temptation -> lower mouth -> bite. */
     private enum ProbePhase { NONE, LOOK_ROUND, TEMPT, OPEN_MOUTH }
-    private boolean stenchFlinched, lookPending;
+    private boolean stenchFlinched, lookPending, peeks;
     private ProbePhase probePhase = ProbePhase.NONE;
     private int flinchTicks, probeTotal, temptWait, temptReadTicks;
     private boolean temptAsked, temptSpoken, temptSettled;
@@ -321,7 +321,9 @@ public final class Cannibalism extends DriveGoal {
     /** Stench disgust face while pushing through corpse odor before chewing (yields to chewing's own reluctant moment). */
     public String activityFace() {
         if (!running || mode != Mode.CARRION || offeredBody || entity.life().mealTicks() > 0 || carrionStenchExcess <= 0) return "";
-        return StateOverrides.activity("carrion.stench", RemainsRot.desire(carrionStenchExcess) >= .45 ? "craving" : "");
+        var p = entity.life().personality();
+        return StateOverrides.activity("carrion.stench", RemainsRot.desire(carrionStenchExcess) < .45 ? ""
+                : CannibalDrive.drawnStyle(p.boldness(), p.selfControl()).equals("bold") ? "bold" : "craving");
     }
 
     /** Every tick from the entity. */
@@ -949,7 +951,7 @@ public final class Cannibalism extends DriveGoal {
         return EcologyMovement.reachable(entity, target.blockPosition());
     }
     private boolean enter(Mode next, String reason) {
-        mode = next; elapsed = 0; bites = 0; biteClock = 20; closeIn.breathe(20); lastReason = reason; hesitation = 0; arrived = false;
+        mode = next; elapsed = 0; bites = 0; biteClock = 20; closeIn.breathe(20); lastReason = reason; hesitation = 0; arrived = peeks = false;
         stenchFlinched = false; lookPending = false; probePhase = ProbePhase.NONE; flinchTicks = 0; probeTotal = 0;
         temptWait = 0; temptReadTicks = 0; temptAsked = false; temptSpoken = false; temptSettled = false;
         temptStyle = CannibalDrive.TemptStyle.PLAIN;
@@ -1123,7 +1125,8 @@ public final class Cannibalism extends DriveGoal {
             probeTotal = CannibalDrive.hurried(CannibalDrive.probeTicks(desire, p.selfControl()), haste);
             biteClock = probeTotal;
             temptWait = 0;
-            String band = desire >= .65 ? "high" : desire >= .45 ? "mid" : "low";
+            String band = desire >= .45 ? CannibalDrive.drawnStyle(p.boldness(), p.selfControl()) : "low";
+            peeks = band.equals("controlled");
             String lookLine = entity.speechIdle() ? "carrion_look" : "";
             lookPending = lookLine.isEmpty();
             var facts = Facts.of(lookLine).band(band);
@@ -1134,6 +1137,10 @@ public final class Cannibalism extends DriveGoal {
                     body.getUUID(), entity.position().distanceTo(body.position()), excess, desire, probeTotal, sniffFace, Performances.clip("sad.carrion_probe", facts), lookLine);
             emitAttemptCue(CannibalDrive.IntentCue.SNIFF);
             return;
+        }
+        if (peeks) {
+            if (probePhase == ProbePhase.LOOK_ROUND) SurfaceApproach.glanceAt(entity, body.position());
+            else SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), body.position()));
         }
         switch (probePhase) {
             case LOOK_ROUND -> {

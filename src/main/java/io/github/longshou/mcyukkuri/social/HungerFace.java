@@ -9,8 +9,8 @@ import java.util.List;
 /**
  * Staged face choice for hunger and food search (F9). Pure: no entity or world types.
  *
- * <p>Open-eyed drool is returned only when a specific food is actually perceived; the closed-eye
- * smiling {@code drool} is never used for hunger. Without perceived food, the body begins with a searching look chosen
+ * <p>Open-eyed drool is returned only when a specific food is actually perceived, and gives way to the rolled-up eyes of a body starved
+ * to its limit ({@link #starved}); the closed-eye smiling {@code drool} is never used for hunger. Without perceived food, the body begins with a searching look chosen
  * by its intelligence and temperament, and worsens through the stages of the {@code hunger} ladder (confused, frowning,
  * teary; registry data) as hunger, fruitless search time and unease grow, with band boundaries shifted by composure
  * (self-control, boldness, insistence). Low energy shows the tired face.
@@ -39,8 +39,9 @@ public final class HungerFace {
     private static final JsonObject HUNGER = FaceRules.ladderObject("hunger");
     private static final List<String> STAGES = FaceRules.strings(HUNGER.getAsJsonArray("stages"));
     private static final JsonObject LOOK = HUNGER.getAsJsonObject("look");
-    /** The face of a body that perceives food, and of a body with no energy left. */
-    private static final String PERCEIVED = HUNGER.get("perceived").getAsString(), TIRED = HUNGER.get("tired").getAsString();
+    /** The face of a body that perceives food, of one starved to its limit that perceives it, and of a body with no energy left. */
+    private static final String PERCEIVED = HUNGER.get("perceived").getAsString(), STARVED = HUNGER.get("starved").getAsString(),
+            TIRED = HUNGER.get("tired").getAsString();
 
     /** The face of a body with no energy left, and the worst stage of the ladder (what a hunger tell falls back to). */
     public static String tired() { return TIRED; }
@@ -63,6 +64,9 @@ public final class HungerFace {
         return Math.clamp(0.8 * calm + 0.2 * (1.0 - demand), 0.0, 1.0);
     }
 
+    /** Starved to its limit: food before its eyes makes it faint with greed. The less composed, the sooner (nutrition 8 down to 2). */
+    public static boolean starved(float nutrition, Temperament traits) { return nutrition <= 8 - 6 * composure(traits); }
+
     /** Continuous search strain from hunger below urgent, fruitless search duration and unease. */
     public static double strain(State s) {
         double hunger = Math.clamp((HungerDrive.URGENT - s.nutrition()) / HungerDrive.URGENT, 0.0, 1.0);
@@ -82,7 +86,7 @@ public final class HungerFace {
     /** Resolves the hunger / food-search face for the given state. Never returns {@code "drool"}. */
     public static String resolve(State s) {
         if (s.energy() < LOW_ENERGY) return TIRED;
-        if (s.perceivedFood()) return PERCEIVED;
+        if (s.perceivedFood()) return starved(s.nutrition(), s.traits()) ? STARVED : PERCEIVED;
         if (s.unease() >= DISTRESS_UNEASE) return STAGES.getLast();
         double shift = (composure(s.traits()) - 0.5) * SHIFT_SPAN;
         double load = strain(s);

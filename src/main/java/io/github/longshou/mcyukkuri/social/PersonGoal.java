@@ -151,7 +151,8 @@ public final class PersonGoal extends DriveGoal {
             }
             case WATCH -> {
                 watchedFor = person().stirredAt();
-                if (wary > .3) Performances.play(body, "fear.human_watch", Facts.of("").to(from));
+                if (wary > .3) Performances.play(body, "fear.human_watch",
+                        Facts.of("").to(from).band(body.life().personality().boldness() >= 50 ? "bold" : ""));
                 else if (body.life().personality().boldness() >= 50) Performances.play(body, "neutral.human_look", Facts.of("").to(from));
                 GameplayLog.event(body, "social", "human watch target={} wariness={} attitude={} ticks={}", from.getUUID(), round(wary),
                         person().attitude(), PersonMath.look(wary));
@@ -175,7 +176,7 @@ public final class PersonGoal extends DriveGoal {
         return switch (act) {
             case KEEP_OFF -> keepOff();
             case STAND_BY -> standBy();
-            case WATCH -> { facePerson(); yield ticks >= PersonMath.look(wary) ? Step.DONE : Step.RUNNING; }
+            case WATCH -> { watchPerson(); yield ticks >= PersonMath.look(wary) ? Step.DONE : Step.RUNNING; }
             case CHECK -> check();
         };
     }
@@ -293,6 +294,12 @@ public final class PersonGoal extends DriveGoal {
     private void facePerson() {
         body.getLookControl().setLookAt(from, 30, 30);
         if (!body.isPassenger()) SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), from.position()));
+    }
+
+    /** On its guard it looks at the person out of the corner of its eyes, half turned to go; at ease it faces them. */
+    private void watchPerson() {
+        if (wary > .3 && !body.isPassenger()) SurfaceApproach.glanceAt(body, from.position());
+        else facePerson();
     }
 
     private void still() { if (!body.isPassenger()) SurfaceApproach.halt(body); }
