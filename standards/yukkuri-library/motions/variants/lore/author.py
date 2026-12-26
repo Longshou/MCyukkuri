@@ -2829,18 +2829,7 @@ def family_braid_tracks(model, action, samples, keys, root, hat, c):
     if action=='boat_carry_young' and model['id'].startswith('marisa'):
         return [{'bone':i,'channel':'rotation','keys':[[round(t,8),*c['braid_fold']] for t in samples]}
                 for i,b in enumerate(model['bones']) if b['name'] in ('hand_left','hand_right')]
-    if action != 'aquatic_hat_care': return []
-    rig = hat['Rig'](model, root); metrics = json.loads(hat['METRICS'].read_text(encoding='utf-8'))
-    anchor = np.array(metrics['anchor_worn']); k = metrics['scale']['aquatic_marisa']
-    brim = anchor+k*(np.array(metrics['placements']['aquatic']['self']['grip_worn'])-anchor)-np.array([0., hat['lie'](c, k)[0], 0.])
-    laid = hat['Keys'](); offsets = []
-    for i, t in enumerate(samples):
-        a = smooth((t-.6)/.5)*(1-smooth((t-1.8)/.6))
-        chain = rig.chain(tuple(keys[ch][i][1:] for ch in ('position', 'rotation', 'scale')))
-        offset = np.array(c.get('braid_root_offset', [0, 0, 0]))*a; offsets.append([round(t, 8), *[round(float(v), 6) for v in offset]])
-        laid.add(t, **hat['lying'](np.linalg.inv(chain), (chain@np.r_[brim, 1])[:3], chain[:3, 1], rig,
-                                   hat['shares'](t, (.6, 1.1), (1.8, 2.4), len(rig.joints)), 25, offset=offset)[0])
-    return laid.braid(rig)+[{'bone': rig.braid, 'channel': 'position', 'keys': offsets}]
+    return hat['care_tracks'](model, root, samples, keys, c) if action == 'aquatic_hat_care' else []
 
 
 def pinned_press(t, d=2.4):
@@ -3160,8 +3149,7 @@ def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
             tracks, worst = (hat['compile_straighten'](model, cfg, root, ground, height, c) if c['hat']['role'] == 'straighten'
                              else hat['compile_hold'](model, cfg, root, ground, height, c) if 'phases' not in c or not c['phases']
                              else hat['compile_hat'](model, cfg, root, ground, height, name, c))
-            if isinstance(worst, dict) and 'ground' in worst:
-                print(f"  {name} ({ident}): hat lowest {worst['ground']:.2f} above her feet while it swings (carry phase)", flush=True)
+            print(f"  {name} ({ident}): the braid's lobes move apart to {worst['stretch']:.2f} of their length", flush=True)
             out[name] = {'duration': c['duration'], 'loop': c['loop'], 'tracks': tracks,
                          'expression_spans': faces(cfg, c, ident), 'expression_yield': cfg['expression_yield'],
                          **({'markers': dict(c['markers'])} if 'markers' in c else {})}

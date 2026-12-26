@@ -19,6 +19,8 @@ import braid_chain
 
 ROOT = Path(__file__).resolve().parents[5]
 METRICS = ROOT/'standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json'
+BASIN = ROOT/'src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json'
+ANCHOR = np.array(json.loads(METRICS.read_text(encoding='utf-8'))['anchor_worn'])  # the basin hat is drawn larger about this point
 
 
 def smooth(x):
@@ -102,11 +104,18 @@ class Rig:
         self.inner = chain[1:-1]; self.joints = np.array([B[i]['pivot'] for i in chain], float)
         assert B[self.hat]['parent'] == B[self.braid]['parent']
         self.parent = B[self.hat]['parent']
+        # only what the parts draw: the placement fit leaves the vertices it replaced behind, a brim higher up among them
         V = np.array(model['vertices']).reshape(-1, 8)[:, :3]; W = np.array(model['weights'])
         group = {self.hat} | {i for i, b in enumerate(B) if b['parent'] == self.hat}
-        self.hat_points = np.unique(np.round(V[[int(w[0]) in group for w in W]], 3), axis=0)
-        body = [i for p in model['parts'] if 'body_surface' in p['name'] for i in range(p['start'], p['start']+p['count'])]
-        self.body_lo, self.body_hi = V[body].min(0), V[body].max(0)
+        worn = [i for p in model['parts'] for i in range(p['start'], p['start']+p['count']) if int(W[i][0]) in group]
+        self.hat_points = np.unique(np.round(V[worn], 3), axis=0)
+        self.hang = (self.joints[1]-self.joints[0])/np.linalg.norm(self.joints[1]-self.joints[0])
+
+    def worn(self, variant, k):
+        """The points of the hat as she wears it, in the head's rest frame: her own, or the larger basin hat the game draws in its place."""
+        if variant == 'land': return self.hat_points
+        V = np.array(json.loads(BASIN.read_text(encoding='utf-8'))['vertices']).reshape(-1, 8)[:, :3]
+        return ANCHOR+k*(np.unique(np.round(V, 4), axis=0)-ANCHOR)
 
     def chain(self, root_pose):
         """World matrix of the hat/braid parent for a root (position, rotation, scale); other bones rest."""
@@ -154,64 +163,130 @@ def squashed(G, anchor, sigma):
     return G@S
 
 
-def bone_track(inv, G, pivot, sigma):
-    """Local position, rotation and scale of hat_follow so its world transform is G after a crown squash."""
-    L = inv@G; R = L[:3, :3]@np.diag([1, 1/sigma, 1])
-    # L(p) = R S p + L_t, and the bone gives R S (p - P) + P + pos
-    pos = L[:3, 3]+R@np.diag([1, sigma, 1])@pivot-pivot
-    return list(pos), to_euler(R), [1., sigma, 1.]
+def bone_track(inv, G, pivot, keep=None):
+    """Local position, rotation and scale of hat_follow that draw the hat as G, and the matrix they make (in the frame of its parent).
+
+    The bone hangs under her body: its own scale undoes a crouch as far as a scale along the hat's own axes can, and the point `keep`
+    of the hat (its pivot by default) lies exactly where G has it."""
+    L = inv@G; scale = np.linalg.norm(L[:3, :3], axis=0); u, _, v = np.linalg.svd(L[:3, :3]/scale); R = u@v
+    keep = pivot if keep is None else keep; pos = L[:3, :3]@keep+L[:3, 3]-R@(scale*(keep-pivot))-pivot
+    return list(pos), to_euler(R), list(scale), affine(R*scale, pos+pivot-R@(scale*pivot))
 
 
-def swing(g0, g1, centre, out, q):
-    """Grip path round the braid root: through a point out to the braid side, the reach blending."""
-    a, b, m = g0-centre, g1-centre, out
-    ra, rb = np.linalg.norm(a), np.linalg.norm(b)
-    def turn(u, v, x):
-        u, v = u/np.linalg.norm(u), v/np.linalg.norm(v); d = max(-1., min(1., float(u@v))); th = math.acos(d)
-        if th < 1e-6: return u
-        return (math.sin((1-x)*th)*u+math.sin(x*th)*v)/math.sin(th)
-    direction = turn(a, m, q/.5) if q < .5 else turn(m, b, (q-.5)/.5)
-    return centre+direction*(ra+(rb-ra)*q)
+def rotation(axis, degrees):
+    k = np.asarray(axis, float)/np.linalg.norm(axis); K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]]); a = math.radians(degrees)
+    return np.eye(3)+math.sin(a)*K+(1-math.cos(a))*K@K
 
 
-BRIM, BRAID = .5, 1.4  # half the thickness of the brim (of an unscaled hat) and of the braid lying on it
+def glide(keys, t):
+    """C1 through (time, values) keys, still at both ends and wherever two keys hold the same values."""
+    times = [k[0] for k in keys]; v = [np.asarray(k[1], float) for k in keys]; n = len(keys)
+    if t <= times[0]: return v[0]
+    if t >= times[-1]: return v[-1]
+    i = max(j for j in range(n-1) if times[j] <= t); h = times[i+1]-times[i]; s = (t-times[i])/h
+    def slope(j):
+        if j in (0, n-1): return np.zeros_like(v[j])
+        a, b = (v[j]-v[j-1])/(times[j]-times[j-1]), (v[j+1]-v[j])/(times[j+1]-times[j])
+        return np.where(a*b > 0, (v[j+1]-v[j-1])/(times[j+1]-times[j-1]), 0.)
+    return (2*s**3-3*s**2+1)*v[i]+(s**3-2*s**2+s)*h*slope(i)+(-2*s**3+3*s**2)*v[i+1]+(s**3-s**2)*h*slope(i+1)
 
 
-def lie(c, k):
-    """From the brim point to the middle of the braid on the worn hat, and on the hat set down (`lie_down`: that hat's own rim)."""
-    return BRIM*k+BRAID, c.get('lie_down', BRIM*k+BRAID)
-SLACK = .985  # the share of its length a braid spans that lies on the brim within its reach: all but straight
-TRAIL = .35  # how much later the root moves than the tail as the braid goes out to work, and how much later the tail as it falls back
+# How the tail closes round the brim of each hat: the last joint (hand_right_tip) out from the edge and up from it, on the crown side
+# (model units), how far the lobe before it and the tuft lean in over the brim from standing straight up beside it (degrees), and how
+# far the curve above keeps hanging from the root and comes up beside the edge, against each other. Fitted to the two brims along the
+# whole way of the hat, so that no lobe lies more than .07 deep in one.
+GRIP = {'land': (1.8, .44, -8.5, 47, 1.85, 2.15), 'aquatic': (2.18, .24, -9.6, 48.5, 1.2, 1.)}
+FAR, SHORT = 1.2, 1.5  # moved apart more than this, the tail holds the edge that much less far down instead, up to so many units
+# The same tail beside the edge, open, on its way round it and out again; and under the big brim, the tuft's end against it, pushing it up.
+BESIDE = {'land': (1.5, .2, -10, -4), 'aquatic': (2.5, .4, -14, -5)}
+UNDER = {'aquatic': (.28, -2.19, -76, -39)}
+# Free poses of the braid: the way it curls up to, in the head's frame, and every joint's turn in degrees, the root first and the tuft last.
+POSES = {
+    'cock': dict(toward=[.6, 0., .8], angles=[8, 8, 18, 30, 38, 40, 40]),
+    'open': dict(toward=[1., 0., -.1], angles=[26, 14, 14, 14, 12, 6, -8]),
+}
 
 
-def shares(t, reach, back, n):
-    """How far each of the braid's segments (root first, `n` with the tuft) is at work at `t`: out over `reach`, home over `back` (or never)."""
-    late = np.linspace(0, TRAIL, n)
-    out = [smooth((t-reach[0])/(reach[1]-reach[0])*(1+TRAIL)-TRAIL+x) for x in late]
-    return out if back is None else [w*(1-smooth((t-back[0])/(back[1]-back[0])*(1+TRAIL)-x)) for w, x in zip(out, late)]
+def brim_edge(rig, variant, k, spec):
+    """The edge of the worn hat's brim that the tail closes round, on the mesh she wears: its middle and the way it faces.
+
+    `out` is that way in degrees forward of her braid side, `along` how far along the edge, forward, from the middle of the hat."""
+    a = math.radians(spec['out']); out = np.array([math.cos(a), 0., -math.sin(a)]); points = rig.worn(variant, k)-[0., 0., ANCHOR[2]]
+    brim = points[points[:, 1] < points[:, 1].min()+2*k]; far = float((brim@out).max()); lip = brim[brim@out > far-.02*k, 1]
+    return np.array([0., (lip.min()+lip.max())/2, ANCHOR[2]])+out*far+np.array([-math.sin(a), 0., -math.cos(a)])*spec.get('along', 0.), out
 
 
-def lying(inv, target, up, rig, work, curl, edge=1., offset=np.zeros(3)):
-    """The braid lying on `target` (model space), `up` the way the brim faces away from it: joints, stretch and the turn of the tuft.
+def hooked(rig, edge, out, up, grip, holds=True):
+    """The braid with its tail closed round an edge: every joint's own turn and how far the lobes move apart.
 
-    `work` gives each segment's share of that against hanging free, root first and the tuft last. By the share `edge` the point lies at the
-    edge of the brim, which the braid may run past; farther in it would go through the brim, and curves to end on it.
-    `offset` moves the braid's root."""
-    rest = rig.joints+offset; bones = np.diff(rest, axis=0); lengths = np.linalg.norm(bones, axis=1); length = lengths.sum(); hang = bones/lengths[:, None]
-    local = (inv@np.r_[target, 1])[:3]-rest[0]; d = float(np.linalg.norm(local)); stretch = max(1., d/length)
-    if d >= length: ends = np.tile(local/d, (len(bones), 1))
-    else: ends = np.diff(braid_chain.arc(rest, rest[0]+local*(1+edge*max(0., SLACK*length/d-1))), axis=0)/lengths[:, None]
-    joints = [rest[0]]
-    for b, e, l, w in zip(hang, ends, lengths, work): joints.append(joints[-1]+braid_chain.partial(aim(b, e), w)@b*l*(1+(stretch-1)*w))
-    turns = braid_chain.rotations(rest, np.array(joints)); carried = np.linalg.multi_dot([*turns, np.eye(3)])
-    # the tuft lies flat on the brim, and past the edge it hooks up round it
-    along = (joints[-1]-joints[-2])/np.linalg.norm(joints[-1]-joints[-2]); through = inv[:3, :3]@up; past = edge*smooth((length-d)/2)
-    along = along-through*max(0., float(along@through))*(1-past); along /= np.linalg.norm(along)
-    round_ = through-along*(through@along); round_ /= max(np.linalg.norm(round_), 1e-6); hook = math.radians(curl)*past
-    tuft = aim(np.array([0., -1., 0.]), carried.T@(along*math.cos(hook)+round_*math.sin(hook)))
-    spread = [np.linalg.norm(b-a)/l-1 for a, b, l in zip(joints, joints[1:], lengths)]
-    return dict(braid_r=to_euler(turns[0]), tip_r=to_euler(braid_chain.partial(tuft, work[-1])), tip_p=spread[-1]*bones[-1], inner=[to_euler(R) for R in turns[1:]],
-                **{f'inner_{i}_p': e*b for i, (e, b) in enumerate(zip(spread, bones[:-1]))}), 1+max(spread)
+    `edge`, `out` (the way the edge faces) and `up` (to the crown side) are in the frame the braid hangs in. The tail is the same whatever
+    way the hat turns: the braid comes along the open side of the brim, passes the edge at half its own thickness and folds in over the
+    crown side (`grip`: GRIP). The lobes above run on one curve from the root, whose handles take up what the braid is longer than its
+    way. Where the way is much the longer one the tail closes less far round the edge; what is still missing the lobes give by moving
+    apart evenly, keeping their size. A tail that does not hold the brim (`holds`) only comes as near as the braid is long.
+    The square tuft lies flat on the brim and does not roll in its grip: the lobes above take that turn up between them."""
+    joints, stretch = laid(rig, edge, out, up, grip); limit, less = (FAR, np.array([0., -SHORT, 0., 0., 0., 0.])) if holds else (1.001, None); lo, hi = 0., 1.
+    if stretch > limit:
+        for _ in range(12):
+            mid = (lo+hi)/2
+            joints, stretch = laid(rig, edge, out, up, grip+less*mid) if holds else laid(rig, edge+(rig.joints[1]-edge)*mid, out, up, grip)
+            lo, hi = (mid, hi) if stretch > limit else (lo, mid)
+    bones = np.diff(rig.joints, axis=0); ways = [*np.diff(joints, axis=0), inward(out, up, grip[3])]; whole = []; above = np.eye(3)
+    for bone, way in zip([*bones, np.array([0., -1., 0.])], ways): above = aim(above@bone, way)@above; whole.append(above)
+    side = above@np.array([1., 0., 0.]); flat = np.cross(out, up); roll = math.degrees(math.atan2(float(np.cross(side, flat)@ways[-1]), float(side@flat)))
+    whole = [rotation(way, max(-90., min(90., roll))*i/(len(ways)-1))@R for i, (way, R) in enumerate(zip(ways, whole))]
+    return [a.T@b for a, b in zip([np.eye(3), *whole], whole)], np.linalg.norm(np.diff(joints, axis=0), axis=1)/np.linalg.norm(bones, axis=1)-1
+
+
+def inward(out, up, degrees):
+    """The way that leans in over the brim by this angle from standing straight up beside its edge."""
+    return math.cos(math.radians(degrees))*up-math.sin(math.radians(degrees))*out
+
+
+def laid(rig, edge, out, up, grip):
+    """The braid's joints from the root to the last one, held at `grip` from the edge, and how much longer their way is than the braid."""
+    lengths = np.linalg.norm(np.diff(rig.joints, axis=0), axis=1); upper = lengths[:-1]; root = rig.joints[0]
+    last = edge+grip[0]*out+grip[1]*up; q = np.linspace(0, 1, 160)[:, None]; stretch = 1.
+    def along(handle, end):
+        """The joints on the curve with these handles, every lobe the same share of its own length, and that share."""
+        points = (1-q)**3*root+3*(1-q)**2*q*(root+handle*grip[4]*rig.hang)+3*(1-q)*q*q*(end-handle*grip[5]*inward(out, up, grip[2]*.35))+q**3*end
+        run = np.r_[0., np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]; share = upper/upper.sum()
+        for _ in range(4):
+            at = np.r_[0., np.cumsum(share)]*run[-1]; joints = np.stack([np.interp(at, run, points[:, i]) for i in range(3)], 1)
+            ratio = np.linalg.norm(np.diff(joints, axis=0), axis=1)/upper; share = share/ratio; share /= share.sum()
+        return joints, float(ratio.mean())
+    for _ in range(8):  # the lobe on the edge moves out as far as the others
+        end = last-inward(out, up, grip[2])*lengths[-1]*stretch; lo, hi = .2*float(np.linalg.norm(end-root)), 12.
+        joints, way = along(lo, end)
+        if way < 1:
+            for _ in range(20):
+                mid = (lo+hi)/2; joints, way = along(mid, end); lo, hi = (mid, hi) if way < 1 else (lo, mid)
+        before, stretch = stretch, max(1., way)
+        if abs(stretch-before) < 1e-3: break
+    return np.vstack([joints, last]), stretch
+
+
+def worked(rig, t, keys, hook):
+    """The braid at `t` between its keys [time, pose, lead]: "rest", one of the POSES, or, at the brim as it is now, "hook" (closed round it),
+    "beside" (open, outside the edge) and "under" (against it from below).
+
+    It moves as a hand does, from its end: a key's time is the tuft's, and every joint above follows later, the root `lead` seconds
+    after it. With a negative lead (a braid let go) the root falls first and the tail trails behind."""
+    n = len(rig.joints)
+    def pose(name):
+        if name in hook: return hook[name]
+        if name == 'rest': return [np.eye(3)]*n, np.zeros(n-1)
+        axis = np.cross([0., -1., 0.], POSES[name]['toward']); return [rotation(axis, a) for a in POSES[name]['angles']], np.zeros(n-1)
+    turns, spread = [], np.zeros(n-1)
+    for i in range(n):
+        times = [k[0]+(k[2] if len(k) > 2 else 0.)*(1-i/(n-1)) for k in keys]
+        j = max([j for j, x in enumerate(times) if x <= t], default=-1); a = pose(keys[max(j, 0)][1]); b = pose(keys[min(j+1, len(keys)-1)][1])
+        q = smooth((t-times[j])/(times[j+1]-times[j])) if 0 <= j < len(keys)-1 else 0.
+        turns.append(a[0][i]@braid_chain.partial(a[0][i].T@b[0][i], q))
+        if i: spread[i-1] = a[1][i-1]*(1-q)+b[1][i-1]*q
+    bones = np.diff(rig.joints, axis=0)
+    return dict(braid_r=to_euler(turns[0]), tip_r=to_euler(turns[-1]), tip_p=spread[-1]*bones[-1], inner=[to_euler(R) for R in turns[1:-1]],
+                **{f'inner_{i}_p': e*b for i, (e, b) in enumerate(zip(spread, bones[:-1]))}), 1+float(spread.max())
 
 
 class Keys:
@@ -241,113 +316,89 @@ class Keys:
         return out+[{'bone': rig.tips[0], 'channel': 'position', 'keys': k['tip_p']}]
 
 
-def mother_clearance(metrics, variant, role, pts):
-    """How far the carried hat stays outside the swollen mother (a helper's clip only)."""
-    place = metrics['placements'][variant]
-    if role != 'helper': return 9.
-    p = place['helper']; Rinv = rot_y(math.radians(-p['angle'])); m = Rinv@(-np.array(p['at_mother']))
-    half = place['mother_half']; d = np.hypot(pts[:, 0]-m[0], pts[:, 2]-m[2])-half
-    tall = pts[:, 1] < 9.6*1.26+1
-    return float(d[tall].min()) if tall.any() else 9.
+class Hat:
+    """The hat of one clip: worn, set down as a cradle, and on its way between them, always held by one edge of its brim."""
+
+    def __init__(self, metrics, rig, c):
+        spec = c['hat']; self.rig = rig; self.variant = spec['variant']; self.way = c.get('way', [])
+        self.down, self.sigma, k, *_ = target_pose(metrics, self.variant, spec['role']); self.seat = brim_seat(metrics, self.variant)
+        self.edge, self.out = brim_edge(rig, self.variant, k, c['edge']); self.points = rig.worn(self.variant, k)
+        self.set = squashed(self.down, self.seat, self.sigma); self.floor = float(self.at(self.set, self.points)[:, 1].min())
+        # set down it is the worn hat turned half round a level axis; on the way its opening faces her
+        w, v = np.linalg.eigh((self.down[:3, :3]+self.down[:3, :3].T)/2); axis = v[:, np.argmax(w)]
+        crown = rotation(axis, 90)@np.array([0., 1., 0.]); self.axis = axis if crown@self.at(self.down, self.seat) > 0 else -axis
+
+    @staticmethod
+    def at(G, points): return np.asarray(points)@G[:3, :3].T+G[:3, 3]
+
+    def pose(self, q, head):
+        """The hat at `q` from set down (0) to worn on `head` (1), its crown pressed in as far as it is."""
+        if q <= 0: return self.set
+        if q >= 1: return head
+        ends = {'down': self.at(self.set, self.edge), 'worn': self.at(head, self.edge)}
+        turn, *edge = glide([(k[0], [k[1], *(ends[k[2]]+np.array(k[3] if len(k) > 3 else [0., 0., 0.], float))]) for k in self.way], q)
+        R = rotation(self.axis, turn)@braid_chain.partial(head[:3, :3], smooth(1-turn/90)); G = affine(R, np.array(edge)-R@self.edge)
+        # the soft crown stays pressed on the ground (or in the water) until the brim is high enough for all of it
+        low = lambda s: float(self.at(squashed(G, self.edge, s), self.points)[:, 1].min())
+        lo, hi = self.sigma, 1.
+        if turn < 90 or low(hi) >= self.floor: return G
+        for _ in range(24):
+            mid = (lo+hi)/2; lo, hi = (mid, hi) if low(mid) >= self.floor else (lo, mid)
+        return squashed(G, self.edge, lo)
+
+    def drawn(self, q, head):
+        """The hat at `q` on its bone (position, rotation, scale), and the braid at its edge: closed round it, open beside it, and under it."""
+        *track, L = bone_track(np.linalg.inv(head), self.pose(q, head), self.rig.pivot(self.rig.hat), self.edge)
+        R = L[:3, :3]/np.linalg.norm(L[:3, :3], axis=0); at = self.at(L, self.edge), R@self.out, R@np.array([0., 1., 0.]); grip = np.array(GRIP[self.variant])
+        open_ = {name: hooked(self.rig, *at, np.r_[pose[self.variant], grip[4:]], False) for name, pose in (('beside', BESIDE), ('under', UNDER)) if self.variant in pose}
+        return track, {'hook': hooked(self.rig, *at, grip), **open_}
+
+
+def reaching(c, share):
+    """Her body while she is out toward the set-down hat, as far as `share`: scale, rotation and shift (`reach_body`: pitch, yaw, roll, crouch, and the step she takes, to her braid side and back)."""
+    pitch, yaw, roll, crouch, *step = (v*share for v in c['reach_body'])
+    return [1+.5*crouch, 1-crouch, 1+.5*crouch], [pitch, yaw, roll], step
 
 
 def compile_hat(model, cfg, root, ground, height, name, c):
-    """Tracks for one hat clip: root, hat_follow (position, rotation, crown squash), braid and tuft (rotation, scale).
+    """Tracks for one hat clip: root, hat_follow (position, rotation, crown squash) and the braid.
 
-    The braid hooks the brim on the head, lifts the hat, swings it round its root out to its side and
-    turns it over above the place, then presses it down: the soft crown squashes as the game draws the
-    set-down hat while the braid slides to the brim point it holds, and with a `back` phase lets go.
-    `reverse` plays the same motion backwards to put the hat back on, the braid reaching out first."""
-    metrics = json.loads(METRICS.read_text(encoding='utf-8'))
-    rig = Rig(model, root); spec = c['hat']; variant, role = spec['variant'], spec['role']
-    end, sigma, k, grip_worn, rim = target_pose(metrics, variant, role)
-    anchor = np.array(metrics['anchor_worn']); seat = brim_seat(metrics, variant)
-    grip_local = anchor+k*(grip_worn-anchor)  # on the (scaled) hat, in rest coordinates
-    worn, down = lie(c, k); lie_local = grip_local+np.array([c.get('lie_out', 0.), -worn, 0.])  # where the braid lies on it
-    pv_hat, pv_braid = rig.pivot(rig.hat), rig.pivot(rig.braid)
-    d = c['duration']; reverse = spec.get('reverse', False); P = c['phases']
-    n = math.ceil(d/cfg['sample_seconds']); samples = [d*i/n for i in range(n+1)]
-    # it comes down onto the place from above and from beyond it (away from the catcher)
-    out = (end@np.r_[anchor, 1])[:3]; out[1] = 0; out = out/(np.linalg.norm(out)+1e-9)
-    above = end.copy(); above[:3, 3] += np.array([0, c['hover'], 0])+out*c.get('hover_out', 0.)
-
-    def root_motion(t):
-        s, r = [1., 1., 1.], [0., 0., 0.]
-        r[2] = c['side_lean']*bump(t/P['carry'][1]) if t < P['carry'][1] else 0.
-        if role == 'self':
-            a = smooth((t-P['carry'][0])/(P['carry'][1]-P['carry'][0]))*(1-smooth((t-P['back'][0])/(P['back'][1]-P['back'][0])))
-            r[0] = c['bow']*a; s = [1+.02*a, 1-.03*a, 1+.02*a]
-        else:
-            r[0] = c['bow']*bump((t-P['carry'][0])/(d-P['carry'][0]))
-        return s, r
-
-    def hat_world(t, base):
-        """Rigid hat transform in model space and the crown squash."""
-        if t < P['lift'][0]: return base, 1.
-        if t < P['lift'][1]:
-            q = smooth((t-P['lift'][0])/(P['lift'][1]-P['lift'][0])); m = base.copy(); m[:3, 3] += [0, c['lift']*q, 0]; return m, 1.
-        lifted = base.copy(); lifted[:3, 3] += [0, c['lift'], 0]
-        if t < P['carry'][1]:
-            q = smooth((t-P['carry'][0])/(P['carry'][1]-P['carry'][0]))
-            R = slerp(lifted[:3, :3], above[:3, :3], q)
-            g0 = lifted[:3, :3]@grip_local+lifted[:3, 3]; g1 = above[:3, :3]@grip_local+above[:3, 3]
-            centre = (base@np.r_[pv_braid, 1])[:3]  # round the braid root, out to its side, then over the place
-            return affine(R, swing(g0, g1, centre, np.array(c['swing_out']), q)-R@grip_local), 1.
-        q = smooth((t-P['settle'][0])/(P['settle'][1]-P['settle'][0]))
-        m = above.copy(); m[:3, 3] = above[:3, 3]+(end[:3, 3]-above[:3, 3])*q
-        return m, 1+(sigma-1)*q  # pressed down, the soft crown gives
-
-    def braid_target(t, G, sq):
-        on_hat = (squashed(G, seat, sq)@np.r_[lie_local, 1])[:3]
-        if t < P['settle'][0]: return on_hat, 1.
-        q = smooth((t-P['settle'][0])/(P['settle'][1]-P['settle'][0]))
-        target = on_hat+(rim+[0., down, 0.]-on_hat)*q  # from the brim it carried by to the rim it holds
-        return target, 1. if c.get('rim_edge', True) else 1-q
-
-    keys = Keys(); times = [d-t for t in samples] if reverse else samples
-    worst = dict(stretch=[9, 0], clear=9., mother=9., ground=99.)
-    for out_t, t in zip(samples, times):
-        s, r = root_motion(t)
-        pos = [0., ground(s, r), 0.]
-        parent = rig.chain((pos, r, s)); inv = np.linalg.inv(parent)
-        G, sq = hat_world(t, parent)
-        Gs = squashed(G, seat, sq)
-        hp, hr, hs = bone_track(inv, Gs, pv_hat, sq)
-        target, edge = braid_target(t, G, sq)
-        braid, sb = lying(inv, target, G[:3, 1], rig, shares(t, P['reach'], P.get('back'), len(rig.joints)), c['curl'], edge)
-        worst['stretch'] = [min(worst['stretch'][0], sb), max(worst['stretch'][1], sb)]
-        if P['lift'][1] <= t:  # the hat off the head: clear of the catcher's head and of the mother
-            pts = (Gs[:3, :3]@(anchor+k*(rig.hat_points-anchor)).T).T+Gs[:3, 3]
-            local = (inv@np.c_[pts, np.ones(len(pts))].T).T[:, :3]
-            lo, hi = rig.body_lo, rig.body_hi
-            depth = np.minimum.reduce([local[:, 0]-lo[0], hi[0]-local[:, 0], local[:, 1]-lo[1], hi[1]-local[:, 1], local[:, 2]-lo[2], hi[2]-local[:, 2]])
-            worst['clear'] = min(worst['clear'], float(-depth.max()))
-            if P['carry'][0] <= t <= P['carry'][1]:  # swinging round: the hat stays above her feet (no turn can sink it)
-                worst['ground'] = min(worst['ground'], float(pts[:, 1].min()))
-            if t < P['settle'][0]:  # set down, the near brim tucks under the mother's belly by design
-                worst['mother'] = min(worst['mother'], mother_clearance(metrics, variant, role, pts))
-        keys.add(out_t, root_p=pos, root_r=r, root_s=s, hat_p=hp, hat_r=hr, hat_s=hs, **braid)
-    return keys.tracks(root, rig), worst
+    The tail closes round the edge of the brim and carries the hat by it (`phases.carry`: from when to when, along `way`), turning it over
+    with its opening toward her, so that it comes over her head like a lid; `reverse` puts it on, otherwise she takes it off and sets it
+    down. `braid` holds the keys of the braid itself (worked), `phases.body` how far she is out toward the set-down hat."""
+    rig = Rig(model, root); hat = Hat(json.loads(METRICS.read_text(encoding='utf-8')), rig, c); d = c['duration']; n = math.ceil(d/cfg['sample_seconds'])
+    a, b = c['phases']['carry']; on = c['hat'].get('reverse', False); keys = Keys(); stretch = 1.
+    for t in (d*i/n for i in range(n+1)):
+        q = min(1., max(0., (t-a)/(b-a))); s, r, step = reaching(c, keyed(t, c['phases']['body']))
+        pos = [step[0], ground(s, r), step[1]]; (hp, hr, hs), grips = hat.drawn(q if on else 1-q, rig.chain((pos, r, s)))
+        braid, far = worked(rig, t, c['braid'], grips); stretch = max(stretch, far)
+        keys.add(t, root_p=pos, root_r=r, root_s=s, hat_p=hp, hat_r=hr, hat_s=hs, **braid)
+    return keys.tracks(root, rig), {'stretch': stretch}
 
 
 def compile_hold(model, cfg, root, ground, height, c):
-    """The helper holds the set-down hat's brim with the braid and cheers with each contraction."""
-    metrics = json.loads(METRICS.read_text(encoding='utf-8'))
-    rig = Rig(model, root); spec = c['hat']; end, sigma, k, _, rim = target_pose(metrics, spec['variant'], 'helper')
-    anchor = brim_seat(metrics, spec['variant'])
-    pv_hat = rig.pivot(rig.hat); d = c['duration']; n = math.ceil(d/cfg['sample_seconds']); samples = [d*i/n for i in range(n+1)]
-    keys = Keys(); worst = dict(stretch=[9, 0], clear=9., mother=9.); Gs = squashed(end, anchor, sigma)
-    for t in samples:
-        k_ = c['crouch']; s = [1+.5*k_, 1-k_, 1+.5*k_]; r = [c['lean'], 0., 0.]
+    """The helper keeps the set-down hat's brim in her braid and cheers with each contraction."""
+    rig = Rig(model, root); hat = Hat(json.loads(METRICS.read_text(encoding='utf-8')), rig, c); d = c['duration']; n = math.ceil(d/cfg['sample_seconds'])
+    keys = Keys(); stretch = 1.
+    for t in (d*i/n for i in range(n+1)):
+        s, r, step = reaching(c, 1.)
         if .3 <= t < 1.4: r[0] += c['nod']*bump(((t-.3)/.55) % 1)
         lift = .03*height*bump((t-1.8)/.6) if t >= 1.8 else 0.  # the birth: a little hop of joy
-        pos = [0., ground(s, r)+lift, 0.]
-        parent = rig.chain((pos, r, s)); inv = np.linalg.inv(parent)
-        hp, hr, hs = bone_track(inv, Gs, pv_hat, sigma)  # (in the game the set-down hat is its own entity)
-        braid, sy = lying(inv, rim+[0., lie(c, k)[1], 0.], end[:3, 1], rig, np.ones(len(rig.joints)), c['curl'], float(c.get('rim_edge', True)))
-        worst['stretch'] = [min(worst['stretch'][0], sy), max(worst['stretch'][1], sy)]
+        pos = [step[0], ground(s, r)+lift, step[1]]; (hp, hr, hs), grips = hat.drawn(0., rig.chain((pos, r, s)))  # (in the game the set-down hat is its own entity)
+        braid, far = worked(rig, t, [[0, 'hook']], grips); stretch = max(stretch, far)
         keys.add(t, root_p=pos, root_r=r, root_s=s, hat_p=hp, hat_r=hr, hat_s=hs, **braid)
-    return keys.tracks(root, rig), worst
+    return keys.tracks(root, rig), {'stretch': stretch}
+
+
+def care_tracks(model, root, samples, keys, c):
+    """The braid of a clip whose body is authored elsewhere (`keys`: its root track): the tail curls up against the big brim she wears."""
+    rig = Rig(model, root); hat = Hat(json.loads(METRICS.read_text(encoding='utf-8')), rig, dict(hat=dict(variant='aquatic', role='self'), edge=c['edge']))
+    laid_ = Keys()
+    for i, t in enumerate(samples):
+        _, grips = hat.drawn(1., rig.chain(tuple(keys[channel][i][1:] for channel in ('position', 'rotation', 'scale'))))
+        laid_.add(t, **worked(rig, t, c['braid'], grips)[0])
+    return laid_.braid(rig)
+
 
 def keyed(t, keys):
     """Smooth between (time, value) keys, held past either end."""
@@ -405,24 +456,24 @@ def compile_straighten(model, cfg, root, ground, height, c):
         return d/np.linalg.norm(d, axis=1)[:, None], length/lengths.sum()
 
     d = c['duration']; n = math.ceil(d/cfg['sample_seconds']); samples = [d*i/n for i in range(n+1)]
-    keys = Keys(); worst = dict(stretch=[9, 0], clear=9., mother=9.)
+    keys = Keys(); worst = dict(stretch=1.)
     for t in samples:
         tug = sum(bump((t-a)/(b-a)) for a, b in (P['pull'], P['pull_again']))
         r = [c['bow']*tug, 0., c['side_lean']*tug]; s = [1+.5*c['dip']*tug, 1-c['dip']*tug, 1+.5*c['dip']*tug]
         L = crooked(anchor, k, keyed(t, spec['pitch_keys']), keyed(t, spec['roll_keys']), spec)
         ends, sy = held(L); joints = [rest[0]]; whole = 0.
-        for i, (b, e) in enumerate(zip(hang, ends)):  # the root leads and the tail follows, out and back
-            late = spec['lag']*i/(len(ends)-1); whole = 1.
-            for sign, (a, z) in ((1, P['reach']), (-1, P['back'])):
+        for i, (b, e) in enumerate(zip(hang, ends)):  # out the tail leads and the root follows, back the root falls first and the tail trails
+            share = i/(len(ends)-1); whole = 1.
+            for sign, (a, z), late in ((1, P['reach'], spec['lag']*(1-share)), (-1, P['back'], spec['lag']*share)):
                 w = smooth((t-a-late)/(z-a-spec['lag'])); whole = whole*(w if sign > 0 else 1-w)
             joints.append(joints[-1]+braid_chain.partial(aim(b, e), whole)@b*lengths[i]*(1+(sy-1)*whole))
         Rb = braid_chain.rotations(rest, np.array(joints)); carried = np.linalg.multi_dot([*Rb, np.eye(3)])
         spread = [np.linalg.norm(np.subtract(b, a))/l-1 for a, b, l in zip(joints, joints[1:], lengths)]
-        worst['stretch'] = [min(worst['stretch'][0], 1+min(spread)), max(worst['stretch'][1], 1+max(spread))]
+        worst['stretch'] = max(worst['stretch'], 1+max(spread))
         # the tuft turns outside the edge: down, outward, up, and in over the top
         fold = math.radians(keyed(t, spec['tuft_keys'])); lean = braid_chain.partial(L[:3, :3], whole)
         tuft = aim(np.array([0., -1., 0.]), carried.T@lean@(radial*math.cos(fold)+up*math.sin(fold))) if fold > math.radians(-90) else np.eye(3)
-        hp, hr, hs = bone_track(np.eye(4), L, pv_hat, 1.)
+        hp, hr, hs, _ = bone_track(np.eye(4), L, pv_hat)
         keys.add(t, root_p=[0., ground(s, r), 0.], root_r=r, root_s=s, hat_p=hp, hat_r=hr, hat_s=hs, braid_r=to_euler(Rb[0]),
                  tip_r=to_euler(tuft), tip_p=spread[-1]*bones[-1], inner=[to_euler(R) for R in Rb[1:]],
                  **{f'inner_{i}_p': e*b for i, (e, b) in enumerate(zip(spread, bones[:-1]))})
