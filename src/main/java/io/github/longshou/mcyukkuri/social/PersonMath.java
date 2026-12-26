@@ -8,19 +8,35 @@ public final class PersonMath {
     /** {@code EASY}: a familiar one, or nobody to mind. */
     public enum Attitude { EASY, CURIOUS, WARY, KEEP_OFF, GUARD, INGRATIATE }
 
+    /** Stepwise stages of one person-near matter (distinct from growth stage). */
+    public enum Stage {
+        NOTICED, LOOKED, WARY, DRAW_BACK;
+        public String id() { return name().toLowerCase(java.util.Locale.ROOT); }
+    }
+
     /**
-     * @param wary     its wariness of this person now ({@link SocialDisposition#humanWariness}), 0-1
-     * @param quiet    how used it has grown to a person that does nothing, 0-1
-     * @param familiar the bond to this person, 0-1
-     * @param care     how much it has to look after near the person (its own young, its home), 0-1, weighed with its attachment
-     * @param offered  food in the person's hand, weighed with its hunger, 0-1
+     * @param wary      its wariness of this person now ({@link SocialDisposition#humanWariness}), 0-1
+     * @param quiet     how used it has grown to a person that does nothing, 0-1
+     * @param familiar  the bond to this person, 0-1
+     * @param care      how much it has to look after near the person (its own young, its home), 0-1, weighed with its attachment
+     * @param offered   food in the person's hand, weighed with its hunger, 0-1
+     * @param timid     how timid this body is, 0-1
+     * @param insolence how strongly it looks down on the person, 0-1
+     * @param harmed    true while this body remembers harm from this person
+     * @param owned     true for an owned/companion body (polite, does not beg strangers empty-handed)
      */
-    public record Reading(double wary, double quiet, double familiar, double bold, double curious, double care, double offered, double distance) {
+    public record Reading(double wary, double quiet, double familiar, double bold, double curious, double care, double offered,
+                          double distance, double timid, double insolence, boolean harmed, boolean owned) {
+        public Reading(double wary, double quiet, double familiar, double bold, double curious, double care, double offered, double distance) {
+            this(wary, quiet, familiar, bold, curious, care, offered, distance, 1 - bold, 0, false, false);
+        }
         double felt() { return wary * (1 - .55 * quiet); }
     }
 
     /** The attitude it already takes gives way only to one this much stronger, so a value on the edge does not flicker. */
     private static final double HOLD = .07;
+    /** Minimum ticks between calm upward stage steps so a peaceful arrival reads as noticed -> looked -> wary -> draw_back. */
+    public static final long STAGE_BEAT = 12;
     /** The least felt wariness or mindedness at which a body is treated as afraid of a person. */
     public static final double FEARED = .45;
     /** The room (blocks) the most wary body wants round itself. */
@@ -43,18 +59,52 @@ public final class PersonMath {
     static double want(Attitude a, Reading r) {
         double felt = r.felt();
         return switch (a) {
-            case EASY -> .22 + .75 * r.familiar - .45 * felt + .12 * r.quiet;
-            case CURIOUS -> .18 + .40 * r.curious - .55 * felt - .20 * r.quiet;
-            case WARY -> .12 + .50 * felt * (1 - .4 * r.familiar);
-            case KEEP_OFF -> .95 * felt - .22 * r.bold - .08;
+            case EASY -> .22 + .75 * r.familiar - .45 * felt + .12 * r.quiet - (r.harmed ? .25 : 0);
+            case CURIOUS -> .18 + .42 * r.curious - .55 * felt - .18 * r.quiet - (r.harmed ? .30 : 0);
+            case WARY -> .12 + .50 * felt * (1 - .4 * r.familiar) + (r.harmed ? .15 : 0);
+            case KEEP_OFF -> .95 * felt - .22 * r.bold - .08 - .18 * r.insolence;
             case GUARD -> r.care <= 0 ? -1 : r.care * (.25 + .60 * r.bold) + .15 * felt * r.care - .35 * r.familiar;
-            case INGRATIATE -> r.offered <= 0 ? -1 : .15 + .75 * r.offered - .30 * felt;
+            case INGRATIATE -> r.offered > 0 ? .15 + .75 * r.offered - .30 * felt
+                    : !r.owned && !r.harmed && r.timid >= .65 && felt >= .18 && felt < .68 ? .12 + .35 * r.timid * (1 - .3 * felt) : -1;
         };
+    }
+
+    /** Target stage implied by the attitude and pressure right now. */
+    public static Stage targetStage(Attitude attitude, double press) {
+        if (attitude == Attitude.KEEP_OFF || press > 0) return Stage.DRAW_BACK;
+        if (attitude == Attitude.WARY || attitude == Attitude.GUARD) return Stage.WARY;
+        if (attitude == Attitude.CURIOUS || attitude == Attitude.INGRATIATE) return Stage.LOOKED;
+        return Stage.NOTICED;
+    }
+
+    /** Advances the matter stage stepwise unless an urgent escalation (rush, strike, sent off) skips ahead. */
+    public static Stage advanceStage(Stage current, Attitude rawAttitude, double press, boolean urgent, long ticksInStage) {
+        Stage target = targetStage(rawAttitude, press);
+        if (current == null) return urgent ? target : Stage.NOTICED;
+        if (urgent) return target.ordinal() > current.ordinal() ? target : current;
+        if (target.ordinal() > current.ordinal()) {
+            return ticksInStage >= STAGE_BEAT ? Stage.values()[current.ordinal() + 1] : current;
+        }
+        if (target.ordinal() < current.ordinal()) {
+            return ticksInStage >= STAGE_BEAT * 2 ? Stage.values()[current.ordinal() - 1] : current;
+        }
+        return current;
+    }
+
+    /** Caps a raw attitude to match a stepwise stage so EASY does not snap straight to KEEP_OFF without first turning wary. */
+    public static Attitude stagedAttitude(Attitude raw, Stage stage) {
+        if (raw == Attitude.KEEP_OFF && stage.ordinal() < Stage.DRAW_BACK.ordinal())
+            return Attitude.WARY;
+        return raw;
     }
 
     /** How near (blocks) the person may come before it wants more room: nothing for a trusted one, most for the frightened. */
     public static double room(double wary, double quiet) {
-        return ROOM * SocialDisposition.ramp(wary, .35, .9) * (1 - .55 * quiet);
+        return ROOM * Temperament.ramp(wary, .35, .9) * (1 - .55 * quiet);
+    }
+
+    public static double room(double wary, double quiet, double marginScale) {
+        return room(wary, quiet) * Math.max(1, marginScale);
     }
 
     /**
@@ -63,7 +113,7 @@ public final class PersonMath {
      */
     public static double alert(double wary, double quiet, double distance) {
         double room = room(wary, quiet);
-        return Math.clamp(wary * (1 - .55 * quiet) * (1 - SocialDisposition.ramp(distance, room + 1, room + 1 + FADES)), 0, 1);
+        return Math.clamp(wary * (1 - .55 * quiet) * (1 - Temperament.ramp(distance, room + 1, room + 1 + FADES)), 0, 1);
     }
 
     /** What is left of a want while a person is on its mind: {@code openness} says how safe the body has to feel for that act. */
@@ -75,6 +125,11 @@ public final class PersonMath {
 
     /** Ticks a still person needs until the body is used to it: half a minute for a bold one, two and a half for a timid one. */
     public static int settling(double bold) { return (int) Math.round(3000 - 2400 * bold); }
+
+    /** Identity-scaled settling ticks: wild bodies warm up slowly, owned bodies sooner. */
+    public static int settling(double bold, Disposition.Group group) {
+        return (int) Math.round(settling(bold) * Disposition.settlingFactor(group));
+    }
 
     /** Advances habituation ticks only while the same person is perceived awake; absence or sleep cools it back toward zero. */
     public static long advanceQuiet(long quietTicks, long elapsed, boolean perceivedAwake, int settling) {

@@ -52,6 +52,42 @@ public final class DialogueStyle {
         return List.copyOf(new ArrayList<>(order));
     }
 
+    /**
+     * Preference chain built from an already-settled {@link io.github.longshou.mcyukkuri.social.Disposition.Tone} id so dialogue
+     * follows the exact same tone that selected the presentation row instead of re-deriving one independently.
+     */
+    public static List<String> forTone(String tone, Identity identity) {
+        String idTag = identityTag(identity);
+        Set<String> order = new LinkedHashSet<>();
+        switch (tone) {
+            case "welcoming" -> {
+                addTagged(order, idTag, "welcoming");
+                addTagged(order, idTag, "warm");
+                order.add("polite");
+            }
+            case "polite" -> {
+                addTagged(order, idTag, "polite");
+                order.add("warm");
+            }
+            case "timid" -> addTagged(order, idTag, "timid");
+            case "proud" -> addTagged(order, idTag, "proud");
+            case "insolent" -> {
+                addTagged(order, idTag, "insolent");
+                addTagged(order, idTag, "cocky");
+                addTagged(order, idTag, "proud");
+            }
+            case "careful" -> {
+                addTagged(order, idTag, "careful");
+                order.add("wary");
+                addTagged(order, idTag, "timid");
+            }
+            default -> addTagged(order, idTag, tone);
+        }
+        if (idTag != null) order.add(idTag);
+        order.add("plain");
+        return List.copyOf(new ArrayList<>(order));
+    }
+
     /** Legacy 3-style helper preserved for movement/claim callers. */
     public static String legacy(boolean subdued, boolean joy, Temperament t, float unease) {
         if (subdued) return "timid";
