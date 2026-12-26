@@ -853,13 +853,16 @@ public final class PresentationArbiter {
                 // An action that owns the body (a Grab lifting the young onto the brim, a climb) plays its own authored clip from
                 // its clock; the fright still sets the behaviour and the face below. In water the struggle clip stays the panic's.
                 var pose = water ? null : actionPose(e);
-                state.animation(pose != null ? pose.action()
+                YukkuriAction panicAction = pose != null ? pose.action()
                         : water ? waterStruggle(e)
                         : e.onGround() && e.species().catchingBreath() && e.getDeltaMovement().horizontalDistanceSqr() <= 0.000001
                         ? EcologyPresentation.catchBreath(e) : panicTicks > 100 || e.heeding() ? YukkuriAction.STARTLE
                         : e.isCrawling() && (e.body().weak() || e.body().footBurned()) ? YukkuriAction.WEAK_CRAWL
                         : BodyAbility.frail(e) && !BodyAbility.runsOnAdrenaline(e) ? YukkuriAction.FRAIL_WALK
-                        : e.runningGait(Behaviors.FLEE) ? YukkuriAction.RUN : YukkuriAction.WADDLE);
+                        : e.runningGait(Behaviors.FLEE) ? YukkuriAction.RUN : YukkuriAction.WADDLE;
+                if (pose == null && !water)
+                    panicAction = heldGait(e, panicAction, e.getDeltaMovement().horizontalDistanceSqr() > 0.000001 && e.onGround());
+                state.animation(panicAction);
                 if (pose != null) state.animationStart(pose.startTick());
             }
             // The frame retains the pre-decrement count used to choose the clip.
@@ -938,15 +941,20 @@ public final class PresentationArbiter {
         // Decide walk/idle by actual travel: any translation on the ground shows the walk clip even when pressed against a wall/body;
         // a walk already showing goes on through a pause on its way and only a few ticks of shuffle at its end (GaitHysteresis.showWalk). A facility movement is not the body's walk: the facility's declared behaviour keeps its own
         // clip for the whole movement.
-        boolean movingHere = m.distanceSquared() > 0.000001 && e.onGround();
-        boolean stopWalk = GaitHysteresis.showWalk(false, isWalkGait(e.getAnimationId()), stillTicks, travelling) && e.onGround()
-                && (stationary == YukkuriAction.IDLE || stationary == YukkuriAction.SWAGGER_IDLE
-                    || stationary == e.mind().feeling().idle());
+        boolean showingWalk = isWalkGait(e.getAnimationId());
+        boolean airborneStep = showingWalk && !e.onGround() && !e.isInWaterOrBubble() && !e.isPassenger()
+                && m.distanceSquared() > 0.000001 && stillTicks < GaitHysteresis.STOP_TICKS;
+        boolean movingHere = m.distanceSquared() > 0.000001 && e.onGround()
+                && (showingWalk || travelTicks >= WALK_HOLD || !GaitHysteresis.waitsToWalk(e.getAnimationId()));
+        boolean pauseAllowed = stationary == e.mind().feeling().idle()
+                || e.reactionAction() != stationary && GaitHysteresis.yieldsToPause(stationary.id());
+        boolean stopWalk = GaitHysteresis.showWalk(false, showingWalk, stillTicks, travelling) && pauseAllowed
+                && (e.onGround() || airborneStep);
         boolean showWalk = !e.coldStiff() && !e.life().isSleeping() && !e.playLife().inFacilityMovement()
                 && !e.component(YukkuriComponents.BODY_ROLL).tumbling()
                 && !behavior.equals(Behaviors.PROTECT_TAUNT)
                 && Pin.heldTicks(e) < 0 && ParentCarry.predatorHeldTicks(e) < 0 && (
-                movingHere || stopWalk);
+                movingHere || airborneStep || stopWalk);
         YukkuriAction action = state.requestedAction() != null ? state.requestedAction()
                 : pose != null ? pose.action()
                 : HomeClaim.declaring(e) ? e.reactionAction()
