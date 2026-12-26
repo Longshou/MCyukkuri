@@ -1,8 +1,8 @@
 # 普通走动的油菊摆动
 
-当前走动适配覆盖家油灵梦、家油魔理沙，以及普通灵梦、魔理沙、橙、爱丽丝和帕秋莉。制作配方在 [`scripts/runtime_waddle.py`](../../../scripts/runtime_waddle.py)，由 [`export_runtime_models.py`](../../../scripts/export_runtime_models.py) 导出；角色快照与来源指纹由 [provenance.json](provenance.json) 和 [`runtime-sources.json`](../../runtime-sources.json) 登记。
+本页的走动配方只用于家油灵梦与家油魔理沙：制作配方在 [`scripts/runtime_waddle.py`](../../../scripts/runtime_waddle.py)，由 [`export_runtime_models.py`](../../../scripts/export_runtime_models.py) `--house-only` 导出；快照与来源指纹见 [provenance.json](provenance.json) 和 [`runtime-sources.json`](../../runtime-sources.json)。普通角色的走动随[圆润运行包](../rounded-runtime/README.md)导出。
 
-家油身体、贴面头发和油菊绑定在连续身体截面上，故走动使用截面绕前侧支点扭转：底部约 ±10°，向上平滑减至 ±3°。五种普通角色保留臀部骨骼，走动平移和转角为原幅度的 1.6 倍，身体以 ±2° 反向跟随。左右完整周期为 1.2 秒。
+家油身体、贴面头发和油菊绑定在连续身体截面上，故走动使用截面绕前侧支点扭转：底部约 ±10°，向上平滑减至 ±3°。左右完整周期为 1.2 秒。
 
 服务器按 `aiStep` 中实际发生的水平位移选择走动，停止或离地时退出；明确指定的动作保持原优先级。家油搬运时身体保留步态，短辫与物品继续跟随搬运夹持姿势；拾取、放下和场景蠕动使用各自动作曲线。
 

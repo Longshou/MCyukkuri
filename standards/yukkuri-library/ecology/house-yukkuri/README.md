@@ -10,6 +10,6 @@
 
 `HEAD_OFFSET`、`HAT_OFFSET`、`RUMP_OFFSET`、`PENI_*` 和 `MAMU_*` 定义挂接与伸缩；脸部以 `FACE_ANCHOR` 为中心，`FACE_SCALE=0.33`。常态两个伸缩部件完全收回，切换观察对象、生活片段、重播和恢复场景会清除伸出状态；手动“收回”仍播放收回动画。控制只允许伸出一个部件，暂停生活片段时仍可操作。
 
-预览是独立渲染器和生态原型，尚未接入 Minecraft 实体、服务器 AI、游戏存档或多人同步。多对象生活路线由 JavaScript 驱动，不烘焙为单体动画；普通宠物入室不触发家油分类，普通种茎生和胎生不调用此模块。`.geo.json` 使用旧式 `poly_mesh` 交换格式，不能视作可直接运行的 Bedrock 或 GeckoLib 资源。
+本包的预览是独立渲染器和生态原型：多对象生活路线由 JavaScript 驱动，不烘焙为单体动画，`.geo.json` 使用旧式 `poly_mesh` 交换格式，不能直接当 Bedrock 或 GeckoLib 资源运行。游戏里的家油使用[适配快照](../../../../art/source/standard-runtime/README.md)，玩法见[家油生态](../../../../docs/features/wild-ecology.md#家油生态)。
 
 从仓库根目录运行 `python standards/yukkuri-library/ecology/house-yukkuri/build.py` 重建完整预览；只更新角色可用 `--characters-only`。`validate.py`、`verify-motion.cjs` 和 `verify-anatomy.cjs` 对应几何及动作数据检查。编辑源文件后重新构建，不直接改生成的 `assembled/` 和 `index.html`。

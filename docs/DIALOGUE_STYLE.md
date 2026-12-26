@@ -57,5 +57,6 @@
   - 性格与情绪细档：`cocky`（嚣张自利）、`polite`（敬畏礼貌，见于帕秋莉及高智／耐心的宠物）、`warm`（温厚关爱）、`proud`（喜悦／大胆）、`timid`（胆怯／低落／不安）、`plain`（默认平常）。
   - 情境与认知细档（`DialogueStyle.withContext`，仅在满足条件时启用，不作缺省兜底）：`hurt_bad`（重伤，`healthRatio <= 0.4`）、`with_young`（身旁或身上有在照顾的幼体）、`again`（近期已触发过同一事件）、`to_human`／`to_peer`／`to_predator`／`to_kin`／`to_mate`（按当次听者关系）、`clever`（高智）／`simple`（低智，`intelligence <= 35`）。
   - 身份标签：`pet`（宠物／居民伴侣／受管个体）、`stray`（流浪）、`wild`（野生家庭／聚落），支持组合标签（如 `pet_polite`、`stray_cocky`）。
+  - 对饲主的关系（`DialogueStyle.forRelation`）：对饲主说话时按关系优先 `hostile`（对饲主的重话只在这一支）、`wary`、`fond`；对别人说话时不选 `pet`／`pet_*`。
   - 同句 8 格内避重、最近 16 句去重，确保常见个体轮换出丰富多样的表达。
   - 演出代码已按数值选好一拍的样子并以它选句时（`WheelAnswers.show`：`invite_refuse`、`pet_praised`），台词的 `variant` 写这一拍的样子名（如 `pushback`、`relieved`），并留两句不带 `variant` 的中性句兜底，保证脸与话对得上。
