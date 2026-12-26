@@ -51,6 +51,7 @@ public final class ClientRegistration {
         if (System.getProperty(ViewerTodo.PROPERTY) != null) {
             modBus.addListener(RegisterKeyMappingsEvent.class, ViewerScreen::keys);
             NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, ViewerScreen::tick);
+            PlaytestMarkClient.hook(modBus);
         }
         MuseumMenuPayload.State.installClientReceiver(ViewerScreen::receiveState);
         CarrierPayload.Menu.installClientReceiver(CarrierScreen::open);

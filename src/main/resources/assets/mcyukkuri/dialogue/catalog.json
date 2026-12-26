@@ -74129,7 +74129,8 @@
       "protect_taunt"
     ],
     "ticks": 104,
-    "sound": "voice.original.myon.adult.retest_protect_taunt"
+    "sound": "voice.original.myon.adult.retest_protect_taunt",
+    "quirk": "kinbao"
   },
   {
     "id": "myon.baby.retest_protect_child_worry",
@@ -536796,8 +536797,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 163,
-    "sound": ""
+    "ticks": 105,
+    "sound": "voice.original.reimu.adult.rx_play_too_big_bold_1"
   },
   {
     "id": "reimu.adult.rx_play_too_big_bold_2",
@@ -536808,8 +536809,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 110,
+    "sound": "voice.original.reimu.adult.rx_play_too_big_bold_2"
   },
   {
     "id": "reimu.adult.rx_play_too_big_bold_3",
@@ -536820,8 +536821,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 175,
-    "sound": ""
+    "ticks": 100,
+    "sound": "voice.original.reimu.adult.rx_play_too_big_bold_3"
   },
   {
     "id": "reimu.juvenile.rx_play_too_big_bold_1",
@@ -536832,8 +536833,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 151,
-    "sound": ""
+    "ticks": 84,
+    "sound": "voice.original.reimu.juvenile.rx_play_too_big_bold_1"
   },
   {
     "id": "reimu.juvenile.rx_play_too_big_bold_2",
@@ -536844,8 +536845,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 151,
-    "sound": ""
+    "ticks": 88,
+    "sound": "voice.original.reimu.juvenile.rx_play_too_big_bold_2"
   },
   {
     "id": "marisa.adult.rx_play_too_big_bold_1",
@@ -536856,8 +536857,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 175,
-    "sound": ""
+    "ticks": 100,
+    "sound": "voice.original.marisa.adult.rx_play_too_big_bold_1"
   },
   {
     "id": "marisa.adult.rx_play_too_big_bold_2",
@@ -536868,8 +536869,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 179,
-    "sound": ""
+    "ticks": 108,
+    "sound": "voice.original.marisa.adult.rx_play_too_big_bold_2"
   },
   {
     "id": "marisa.adult.rx_play_too_big_bold_3",
@@ -536880,8 +536881,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 95,
+    "sound": "voice.original.marisa.adult.rx_play_too_big_bold_3"
   },
   {
     "id": "marisa.juvenile.rx_play_too_big_bold_1",
@@ -536892,8 +536893,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 167,
-    "sound": ""
+    "ticks": 87,
+    "sound": "voice.original.marisa.juvenile.rx_play_too_big_bold_1"
   },
   {
     "id": "marisa.juvenile.rx_play_too_big_bold_2",
@@ -536904,8 +536905,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 86,
+    "sound": "voice.original.marisa.juvenile.rx_play_too_big_bold_2"
   },
   {
     "id": "alice.adult.rx_play_too_big_bold_1",
@@ -536916,8 +536917,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 179,
-    "sound": ""
+    "ticks": 109,
+    "sound": "voice.original.alice.adult.rx_play_too_big_bold_1"
   },
   {
     "id": "alice.adult.rx_play_too_big_bold_2",
@@ -536928,8 +536929,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 130,
+    "sound": "voice.original.alice.adult.rx_play_too_big_bold_2"
   },
   {
     "id": "alice.adult.rx_play_too_big_bold_3",
@@ -536940,8 +536941,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 112,
+    "sound": "voice.original.alice.adult.rx_play_too_big_bold_3"
   },
   {
     "id": "alice.juvenile.rx_play_too_big_bold_1",
@@ -536952,8 +536953,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 163,
-    "sound": ""
+    "ticks": 93,
+    "sound": "voice.original.alice.juvenile.rx_play_too_big_bold_1"
   },
   {
     "id": "alice.juvenile.rx_play_too_big_bold_2",
@@ -536964,8 +536965,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 159,
-    "sound": ""
+    "ticks": 87,
+    "sound": "voice.original.alice.juvenile.rx_play_too_big_bold_2"
   },
   {
     "id": "patchouli.adult.rx_play_too_big_bold_1",
@@ -536976,8 +536977,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 118,
+    "sound": "voice.original.patchouli.adult.rx_play_too_big_bold_1"
   },
   {
     "id": "patchouli.adult.rx_play_too_big_bold_2",
@@ -536988,8 +536989,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 120,
+    "sound": "voice.original.patchouli.adult.rx_play_too_big_bold_2"
   },
   {
     "id": "patchouli.adult.rx_play_too_big_bold_3",
@@ -537000,8 +537001,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 124,
+    "sound": "voice.original.patchouli.adult.rx_play_too_big_bold_3"
   },
   {
     "id": "patchouli.juvenile.rx_play_too_big_bold_1",
@@ -537012,8 +537013,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 159,
-    "sound": ""
+    "ticks": 88,
+    "sound": "voice.original.patchouli.juvenile.rx_play_too_big_bold_1"
   },
   {
     "id": "patchouli.juvenile.rx_play_too_big_bold_2",
@@ -537024,8 +537025,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 163,
-    "sound": ""
+    "ticks": 90,
+    "sound": "voice.original.patchouli.juvenile.rx_play_too_big_bold_2"
   },
   {
     "id": "chen.adult.rx_play_too_big_bold_1",
@@ -537036,8 +537037,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 171,
-    "sound": ""
+    "ticks": 88,
+    "sound": "voice.original.chen.adult.rx_play_too_big_bold_1"
   },
   {
     "id": "chen.adult.rx_play_too_big_bold_2",
@@ -537048,8 +537049,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 99,
+    "sound": "voice.original.chen.adult.rx_play_too_big_bold_2"
   },
   {
     "id": "chen.adult.rx_play_too_big_bold_3",
@@ -537060,8 +537061,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 167,
-    "sound": ""
+    "ticks": 82,
+    "sound": "voice.original.chen.adult.rx_play_too_big_bold_3"
   },
   {
     "id": "chen.juvenile.rx_play_too_big_bold_1",
@@ -537072,8 +537073,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 147,
-    "sound": ""
+    "ticks": 69,
+    "sound": "voice.original.chen.juvenile.rx_play_too_big_bold_1"
   },
   {
     "id": "chen.juvenile.rx_play_too_big_bold_2",
@@ -537084,8 +537085,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 151,
-    "sound": ""
+    "ticks": 70,
+    "sound": "voice.original.chen.juvenile.rx_play_too_big_bold_2"
   },
   {
     "id": "myon.miyo.adult.rx_play_too_big_bold_1",
@@ -537096,8 +537097,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 163,
-    "sound": "",
+    "ticks": 107,
+    "sound": "voice.original.myon.miyo.adult.rx_play_too_big_bold_1",
     "quirk": "miyo"
   },
   {
@@ -537109,8 +537110,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 180,
-    "sound": "",
+    "ticks": 126,
+    "sound": "voice.original.myon.miyo.adult.rx_play_too_big_bold_2",
     "quirk": "miyo"
   },
   {
@@ -537122,8 +537123,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 180,
-    "sound": "",
+    "ticks": 119,
+    "sound": "voice.original.myon.miyo.adult.rx_play_too_big_bold_3",
     "quirk": "miyo"
   },
   {
@@ -537135,8 +537136,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 171,
-    "sound": "",
+    "ticks": 103,
+    "sound": "voice.original.myon.miyo.juvenile.rx_play_too_big_bold_1",
     "quirk": "miyo"
   },
   {
@@ -537148,8 +537149,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 147,
-    "sound": "",
+    "ticks": 85,
+    "sound": "voice.original.myon.miyo.juvenile.rx_play_too_big_bold_2",
     "quirk": "miyo"
   },
   {
@@ -537161,8 +537162,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 159,
-    "sound": "",
+    "ticks": 109,
+    "sound": "voice.original.myon.kinbao.adult.rx_play_too_big_bold_1",
     "quirk": "kinbao"
   },
   {
@@ -537174,8 +537175,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 171,
-    "sound": "",
+    "ticks": 116,
+    "sound": "voice.original.myon.kinbao.adult.rx_play_too_big_bold_2",
     "quirk": "kinbao"
   },
   {
@@ -537187,8 +537188,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 175,
-    "sound": "",
+    "ticks": 118,
+    "sound": "voice.original.myon.kinbao.adult.rx_play_too_big_bold_3",
     "quirk": "kinbao"
   },
   {
@@ -537200,8 +537201,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 159,
-    "sound": "",
+    "ticks": 101,
+    "sound": "voice.original.myon.kinbao.juvenile.rx_play_too_big_bold_1",
     "quirk": "kinbao"
   },
   {
@@ -537213,8 +537214,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 135,
-    "sound": "",
+    "ticks": 89,
+    "sound": "voice.original.myon.kinbao.juvenile.rx_play_too_big_bold_2",
     "quirk": "kinbao"
   },
   {
@@ -537226,8 +537227,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 140,
+    "sound": "voice.original.remilia.adult.rx_play_too_big_bold_1"
   },
   {
     "id": "remilia.adult.rx_play_too_big_bold_2",
@@ -537238,8 +537239,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 134,
+    "sound": "voice.original.remilia.adult.rx_play_too_big_bold_2"
   },
   {
     "id": "remilia.adult.rx_play_too_big_bold_3",
@@ -537250,8 +537251,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 171,
-    "sound": ""
+    "ticks": 134,
+    "sound": "voice.original.remilia.adult.rx_play_too_big_bold_3"
   },
   {
     "id": "remilia.juvenile.rx_play_too_big_bold_1",
@@ -537262,8 +537263,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 163,
-    "sound": ""
+    "ticks": 116,
+    "sound": "voice.original.remilia.juvenile.rx_play_too_big_bold_1"
   },
   {
     "id": "remilia.juvenile.rx_play_too_big_bold_2",
@@ -537274,8 +537275,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 147,
-    "sound": ""
+    "ticks": 106,
+    "sound": "voice.original.remilia.juvenile.rx_play_too_big_bold_2"
   },
   {
     "id": "flandre.adult.rx_play_too_big_bold_1",
@@ -537286,8 +537287,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 171,
-    "sound": ""
+    "ticks": 92,
+    "sound": "voice.original.flandre.adult.rx_play_too_big_bold_1"
   },
   {
     "id": "flandre.adult.rx_play_too_big_bold_2",
@@ -537298,8 +537299,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 163,
-    "sound": ""
+    "ticks": 80,
+    "sound": "voice.original.flandre.adult.rx_play_too_big_bold_2"
   },
   {
     "id": "flandre.adult.rx_play_too_big_bold_3",
@@ -537310,8 +537311,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 167,
-    "sound": ""
+    "ticks": 89,
+    "sound": "voice.original.flandre.adult.rx_play_too_big_bold_3"
   },
   {
     "id": "flandre.juvenile.rx_play_too_big_bold_1",
@@ -537322,8 +537323,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 163,
-    "sound": ""
+    "ticks": 82,
+    "sound": "voice.original.flandre.juvenile.rx_play_too_big_bold_1"
   },
   {
     "id": "flandre.juvenile.rx_play_too_big_bold_2",
@@ -537334,8 +537335,8 @@
     "events": [
       "play_too_big_bold"
     ],
-    "ticks": 147,
-    "sound": ""
+    "ticks": 72,
+    "sound": "voice.original.flandre.juvenile.rx_play_too_big_bold_2"
   },
   {
     "id": "reimu.adult.rx_play_too_big_vain_1",
@@ -537346,8 +537347,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 103,
+    "sound": "voice.original.reimu.adult.rx_play_too_big_vain_1"
   },
   {
     "id": "reimu.adult.rx_play_too_big_vain_2",
@@ -537358,8 +537359,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 114,
+    "sound": "voice.original.reimu.adult.rx_play_too_big_vain_2"
   },
   {
     "id": "reimu.adult.rx_play_too_big_vain_3",
@@ -537370,8 +537371,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 175,
-    "sound": ""
+    "ticks": 99,
+    "sound": "voice.original.reimu.adult.rx_play_too_big_vain_3"
   },
   {
     "id": "reimu.juvenile.rx_play_too_big_vain_1",
@@ -537382,8 +537383,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 123,
-    "sound": ""
+    "ticks": 73,
+    "sound": "voice.original.reimu.juvenile.rx_play_too_big_vain_1"
   },
   {
     "id": "reimu.juvenile.rx_play_too_big_vain_2",
@@ -537394,8 +537395,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 131,
-    "sound": ""
+    "ticks": 68,
+    "sound": "voice.original.reimu.juvenile.rx_play_too_big_vain_2"
   },
   {
     "id": "marisa.adult.rx_play_too_big_vain_1",
@@ -537406,8 +537407,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 112,
+    "sound": "voice.original.marisa.adult.rx_play_too_big_vain_1"
   },
   {
     "id": "marisa.adult.rx_play_too_big_vain_2",
@@ -537418,8 +537419,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 163,
-    "sound": ""
+    "ticks": 96,
+    "sound": "voice.original.marisa.adult.rx_play_too_big_vain_2"
   },
   {
     "id": "marisa.adult.rx_play_too_big_vain_3",
@@ -537430,8 +537431,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 114,
+    "sound": "voice.original.marisa.adult.rx_play_too_big_vain_3"
   },
   {
     "id": "marisa.juvenile.rx_play_too_big_vain_1",
@@ -537442,8 +537443,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 119,
-    "sound": ""
+    "ticks": 70,
+    "sound": "voice.original.marisa.juvenile.rx_play_too_big_vain_1"
   },
   {
     "id": "marisa.juvenile.rx_play_too_big_vain_2",
@@ -537454,8 +537455,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 103,
-    "sound": ""
+    "ticks": 56,
+    "sound": "voice.original.marisa.juvenile.rx_play_too_big_vain_2"
   },
   {
     "id": "alice.adult.rx_play_too_big_vain_1",
@@ -537466,8 +537467,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 120,
+    "sound": "voice.original.alice.adult.rx_play_too_big_vain_1"
   },
   {
     "id": "alice.adult.rx_play_too_big_vain_2",
@@ -537478,8 +537479,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 101,
+    "sound": "voice.original.alice.adult.rx_play_too_big_vain_2"
   },
   {
     "id": "alice.adult.rx_play_too_big_vain_3",
@@ -537490,8 +537491,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 88,
+    "sound": "voice.original.alice.adult.rx_play_too_big_vain_3"
   },
   {
     "id": "alice.juvenile.rx_play_too_big_vain_1",
@@ -537502,8 +537503,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 175,
-    "sound": ""
+    "ticks": 96,
+    "sound": "voice.original.alice.juvenile.rx_play_too_big_vain_1"
   },
   {
     "id": "alice.juvenile.rx_play_too_big_vain_2",
@@ -537514,8 +537515,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 139,
-    "sound": ""
+    "ticks": 77,
+    "sound": "voice.original.alice.juvenile.rx_play_too_big_vain_2"
   },
   {
     "id": "patchouli.adult.rx_play_too_big_vain_1",
@@ -537526,8 +537527,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 119,
+    "sound": "voice.original.patchouli.adult.rx_play_too_big_vain_1"
   },
   {
     "id": "patchouli.adult.rx_play_too_big_vain_2",
@@ -537538,8 +537539,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 125,
+    "sound": "voice.original.patchouli.adult.rx_play_too_big_vain_2"
   },
   {
     "id": "patchouli.adult.rx_play_too_big_vain_3",
@@ -537550,8 +537551,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 113,
+    "sound": "voice.original.patchouli.adult.rx_play_too_big_vain_3"
   },
   {
     "id": "patchouli.juvenile.rx_play_too_big_vain_1",
@@ -537562,8 +537563,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 95,
+    "sound": "voice.original.patchouli.juvenile.rx_play_too_big_vain_1"
   },
   {
     "id": "patchouli.juvenile.rx_play_too_big_vain_2",
@@ -537574,8 +537575,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 143,
-    "sound": ""
+    "ticks": 78,
+    "sound": "voice.original.patchouli.juvenile.rx_play_too_big_vain_2"
   },
   {
     "id": "chen.adult.rx_play_too_big_vain_1",
@@ -537586,8 +537587,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 96,
+    "sound": "voice.original.chen.adult.rx_play_too_big_vain_1"
   },
   {
     "id": "chen.adult.rx_play_too_big_vain_2",
@@ -537598,8 +537599,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 79,
+    "sound": "voice.original.chen.adult.rx_play_too_big_vain_2"
   },
   {
     "id": "chen.adult.rx_play_too_big_vain_3",
@@ -537610,8 +537611,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 85,
+    "sound": "voice.original.chen.adult.rx_play_too_big_vain_3"
   },
   {
     "id": "chen.juvenile.rx_play_too_big_vain_1",
@@ -537622,8 +537623,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 171,
-    "sound": ""
+    "ticks": 75,
+    "sound": "voice.original.chen.juvenile.rx_play_too_big_vain_1"
   },
   {
     "id": "chen.juvenile.rx_play_too_big_vain_2",
@@ -537634,8 +537635,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 69,
+    "sound": "voice.original.chen.juvenile.rx_play_too_big_vain_2"
   },
   {
     "id": "myon.miyo.adult.rx_play_too_big_vain_1",
@@ -537646,8 +537647,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": "",
+    "ticks": 121,
+    "sound": "voice.original.myon.miyo.adult.rx_play_too_big_vain_1",
     "quirk": "miyo"
   },
   {
@@ -537659,8 +537660,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": "",
+    "ticks": 115,
+    "sound": "voice.original.myon.miyo.adult.rx_play_too_big_vain_2",
     "quirk": "miyo"
   },
   {
@@ -537672,8 +537673,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": "",
+    "ticks": 120,
+    "sound": "voice.original.myon.miyo.adult.rx_play_too_big_vain_3",
     "quirk": "miyo"
   },
   {
@@ -537685,8 +537686,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 115,
-    "sound": "",
+    "ticks": 72,
+    "sound": "voice.original.myon.miyo.juvenile.rx_play_too_big_vain_1",
     "quirk": "miyo"
   },
   {
@@ -537698,8 +537699,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 159,
-    "sound": "",
+    "ticks": 87,
+    "sound": "voice.original.myon.miyo.juvenile.rx_play_too_big_vain_2",
     "quirk": "miyo"
   },
   {
@@ -537711,8 +537712,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 163,
-    "sound": "",
+    "ticks": 110,
+    "sound": "voice.original.myon.kinbao.adult.rx_play_too_big_vain_1",
     "quirk": "kinbao"
   },
   {
@@ -537724,8 +537725,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 171,
-    "sound": "",
+    "ticks": 108,
+    "sound": "voice.original.myon.kinbao.adult.rx_play_too_big_vain_2",
     "quirk": "kinbao"
   },
   {
@@ -537737,8 +537738,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 175,
-    "sound": "",
+    "ticks": 114,
+    "sound": "voice.original.myon.kinbao.adult.rx_play_too_big_vain_3",
     "quirk": "kinbao"
   },
   {
@@ -537750,8 +537751,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 111,
-    "sound": "",
+    "ticks": 74,
+    "sound": "voice.original.myon.kinbao.juvenile.rx_play_too_big_vain_1",
     "quirk": "kinbao"
   },
   {
@@ -537763,8 +537764,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 147,
-    "sound": "",
+    "ticks": 85,
+    "sound": "voice.original.myon.kinbao.juvenile.rx_play_too_big_vain_2",
     "quirk": "kinbao"
   },
   {
@@ -537776,8 +537777,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 154,
+    "sound": "voice.original.remilia.adult.rx_play_too_big_vain_1"
   },
   {
     "id": "remilia.adult.rx_play_too_big_vain_2",
@@ -537788,8 +537789,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 147,
-    "sound": ""
+    "ticks": 119,
+    "sound": "voice.original.remilia.adult.rx_play_too_big_vain_2"
   },
   {
     "id": "remilia.adult.rx_play_too_big_vain_3",
@@ -537800,8 +537801,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 163,
-    "sound": ""
+    "ticks": 130,
+    "sound": "voice.original.remilia.adult.rx_play_too_big_vain_3"
   },
   {
     "id": "remilia.juvenile.rx_play_too_big_vain_1",
@@ -537812,8 +537813,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 163,
-    "sound": ""
+    "ticks": 116,
+    "sound": "voice.original.remilia.juvenile.rx_play_too_big_vain_1"
   },
   {
     "id": "remilia.juvenile.rx_play_too_big_vain_2",
@@ -537824,8 +537825,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 139,
-    "sound": ""
+    "ticks": 106,
+    "sound": "voice.original.remilia.juvenile.rx_play_too_big_vain_2"
   },
   {
     "id": "flandre.adult.rx_play_too_big_vain_1",
@@ -537836,8 +537837,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 100,
+    "sound": "voice.original.flandre.adult.rx_play_too_big_vain_1"
   },
   {
     "id": "flandre.adult.rx_play_too_big_vain_2",
@@ -537848,8 +537849,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 127,
-    "sound": ""
+    "ticks": 66,
+    "sound": "voice.original.flandre.adult.rx_play_too_big_vain_2"
   },
   {
     "id": "flandre.adult.rx_play_too_big_vain_3",
@@ -537860,8 +537861,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 159,
-    "sound": ""
+    "ticks": 79,
+    "sound": "voice.original.flandre.adult.rx_play_too_big_vain_3"
   },
   {
     "id": "flandre.juvenile.rx_play_too_big_vain_1",
@@ -537872,8 +537873,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 151,
-    "sound": ""
+    "ticks": 79,
+    "sound": "voice.original.flandre.juvenile.rx_play_too_big_vain_1"
   },
   {
     "id": "flandre.juvenile.rx_play_too_big_vain_2",
@@ -537884,8 +537885,8 @@
     "events": [
       "play_too_big_vain"
     ],
-    "ticks": 99,
-    "sound": ""
+    "ticks": 49,
+    "sound": "voice.original.flandre.juvenile.rx_play_too_big_vain_2"
   },
   {
     "id": "reimu.adult.rx_play_too_big_timid_1",
@@ -537896,8 +537897,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 139,
-    "sound": ""
+    "ticks": 85,
+    "sound": "voice.original.reimu.adult.rx_play_too_big_timid_1"
   },
   {
     "id": "reimu.adult.rx_play_too_big_timid_2",
@@ -537908,8 +537909,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 159,
-    "sound": ""
+    "ticks": 99,
+    "sound": "voice.original.reimu.adult.rx_play_too_big_timid_2"
   },
   {
     "id": "reimu.adult.rx_play_too_big_timid_3",
@@ -537920,8 +537921,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 167,
-    "sound": ""
+    "ticks": 103,
+    "sound": "voice.original.reimu.adult.rx_play_too_big_timid_3"
   },
   {
     "id": "reimu.juvenile.rx_play_too_big_timid_1",
@@ -537932,8 +537933,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 159,
-    "sound": ""
+    "ticks": 88,
+    "sound": "voice.original.reimu.juvenile.rx_play_too_big_timid_1"
   },
   {
     "id": "reimu.juvenile.rx_play_too_big_timid_2",
@@ -537944,8 +537945,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 139,
-    "sound": ""
+    "ticks": 75,
+    "sound": "voice.original.reimu.juvenile.rx_play_too_big_timid_2"
   },
   {
     "id": "marisa.adult.rx_play_too_big_timid_1",
@@ -537956,8 +537957,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 147,
-    "sound": ""
+    "ticks": 90,
+    "sound": "voice.original.marisa.adult.rx_play_too_big_timid_1"
   },
   {
     "id": "marisa.adult.rx_play_too_big_timid_2",
@@ -537968,8 +537969,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 175,
-    "sound": ""
+    "ticks": 108,
+    "sound": "voice.original.marisa.adult.rx_play_too_big_timid_2"
   },
   {
     "id": "marisa.adult.rx_play_too_big_timid_3",
@@ -537980,8 +537981,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 159,
-    "sound": ""
+    "ticks": 97,
+    "sound": "voice.original.marisa.adult.rx_play_too_big_timid_3"
   },
   {
     "id": "marisa.juvenile.rx_play_too_big_timid_1",
@@ -537992,8 +537993,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 143,
-    "sound": ""
+    "ticks": 81,
+    "sound": "voice.original.marisa.juvenile.rx_play_too_big_timid_1"
   },
   {
     "id": "marisa.juvenile.rx_play_too_big_timid_2",
@@ -538004,8 +538005,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 139,
-    "sound": ""
+    "ticks": 71,
+    "sound": "voice.original.marisa.juvenile.rx_play_too_big_timid_2"
   },
   {
     "id": "alice.adult.rx_play_too_big_timid_1",
@@ -538016,8 +538017,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 159,
-    "sound": ""
+    "ticks": 91,
+    "sound": "voice.original.alice.adult.rx_play_too_big_timid_1"
   },
   {
     "id": "alice.adult.rx_play_too_big_timid_2",
@@ -538028,8 +538029,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 179,
-    "sound": ""
+    "ticks": 111,
+    "sound": "voice.original.alice.adult.rx_play_too_big_timid_2"
   },
   {
     "id": "alice.adult.rx_play_too_big_timid_3",
@@ -538040,8 +538041,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 143,
-    "sound": ""
+    "ticks": 81,
+    "sound": "voice.original.alice.adult.rx_play_too_big_timid_3"
   },
   {
     "id": "alice.juvenile.rx_play_too_big_timid_1",
@@ -538052,8 +538053,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 139,
-    "sound": ""
+    "ticks": 82,
+    "sound": "voice.original.alice.juvenile.rx_play_too_big_timid_1"
   },
   {
     "id": "alice.juvenile.rx_play_too_big_timid_2",
@@ -538064,8 +538065,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 111,
-    "sound": ""
+    "ticks": 66,
+    "sound": "voice.original.alice.juvenile.rx_play_too_big_timid_2"
   },
   {
     "id": "patchouli.adult.rx_play_too_big_timid_1",
@@ -538076,8 +538077,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 171,
-    "sound": ""
+    "ticks": 101,
+    "sound": "voice.original.patchouli.adult.rx_play_too_big_timid_1"
   },
   {
     "id": "patchouli.adult.rx_play_too_big_timid_2",
@@ -538088,8 +538089,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 175,
-    "sound": ""
+    "ticks": 101,
+    "sound": "voice.original.patchouli.adult.rx_play_too_big_timid_2"
   },
   {
     "id": "patchouli.adult.rx_play_too_big_timid_3",
@@ -538100,8 +538101,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 111,
+    "sound": "voice.original.patchouli.adult.rx_play_too_big_timid_3"
   },
   {
     "id": "patchouli.juvenile.rx_play_too_big_timid_1",
@@ -538112,8 +538113,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 123,
-    "sound": ""
+    "ticks": 73,
+    "sound": "voice.original.patchouli.juvenile.rx_play_too_big_timid_1"
   },
   {
     "id": "patchouli.juvenile.rx_play_too_big_timid_2",
@@ -538124,8 +538125,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 143,
-    "sound": ""
+    "ticks": 76,
+    "sound": "voice.original.patchouli.juvenile.rx_play_too_big_timid_2"
   },
   {
     "id": "chen.adult.rx_play_too_big_timid_1",
@@ -538136,8 +538137,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 147,
-    "sound": ""
+    "ticks": 71,
+    "sound": "voice.original.chen.adult.rx_play_too_big_timid_1"
   },
   {
     "id": "chen.adult.rx_play_too_big_timid_2",
@@ -538148,8 +538149,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 151,
-    "sound": ""
+    "ticks": 79,
+    "sound": "voice.original.chen.adult.rx_play_too_big_timid_2"
   },
   {
     "id": "chen.adult.rx_play_too_big_timid_3",
@@ -538160,8 +538161,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 91,
+    "sound": "voice.original.chen.adult.rx_play_too_big_timid_3"
   },
   {
     "id": "chen.juvenile.rx_play_too_big_timid_1",
@@ -538172,8 +538173,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 111,
-    "sound": ""
+    "ticks": 56,
+    "sound": "voice.original.chen.juvenile.rx_play_too_big_timid_1"
   },
   {
     "id": "chen.juvenile.rx_play_too_big_timid_2",
@@ -538184,8 +538185,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 119,
-    "sound": ""
+    "ticks": 60,
+    "sound": "voice.original.chen.juvenile.rx_play_too_big_timid_2"
   },
   {
     "id": "myon.miyo.adult.rx_play_too_big_timid_1",
@@ -538196,8 +538197,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 151,
-    "sound": "",
+    "ticks": 90,
+    "sound": "voice.original.myon.miyo.adult.rx_play_too_big_timid_1",
     "quirk": "miyo"
   },
   {
@@ -538209,8 +538210,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 159,
-    "sound": "",
+    "ticks": 103,
+    "sound": "voice.original.myon.miyo.adult.rx_play_too_big_timid_2",
     "quirk": "miyo"
   },
   {
@@ -538222,8 +538223,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 180,
-    "sound": "",
+    "ticks": 110,
+    "sound": "voice.original.myon.miyo.adult.rx_play_too_big_timid_3",
     "quirk": "miyo"
   },
   {
@@ -538235,8 +538236,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 127,
-    "sound": "",
+    "ticks": 78,
+    "sound": "voice.original.myon.miyo.juvenile.rx_play_too_big_timid_1",
     "quirk": "miyo"
   },
   {
@@ -538248,8 +538249,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 107,
-    "sound": "",
+    "ticks": 61,
+    "sound": "voice.original.myon.miyo.juvenile.rx_play_too_big_timid_2",
     "quirk": "miyo"
   },
   {
@@ -538261,8 +538262,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 139,
-    "sound": "",
+    "ticks": 94,
+    "sound": "voice.original.myon.kinbao.adult.rx_play_too_big_timid_1",
     "quirk": "kinbao"
   },
   {
@@ -538274,8 +538275,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 147,
-    "sound": "",
+    "ticks": 101,
+    "sound": "voice.original.myon.kinbao.adult.rx_play_too_big_timid_2",
     "quirk": "kinbao"
   },
   {
@@ -538287,8 +538288,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 167,
-    "sound": "",
+    "ticks": 104,
+    "sound": "voice.original.myon.kinbao.adult.rx_play_too_big_timid_3",
     "quirk": "kinbao"
   },
   {
@@ -538300,8 +538301,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 115,
-    "sound": "",
+    "ticks": 77,
+    "sound": "voice.original.myon.kinbao.juvenile.rx_play_too_big_timid_1",
     "quirk": "kinbao"
   },
   {
@@ -538313,8 +538314,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 103,
-    "sound": "",
+    "ticks": 68,
+    "sound": "voice.original.myon.kinbao.juvenile.rx_play_too_big_timid_2",
     "quirk": "kinbao"
   },
   {
@@ -538326,8 +538327,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 147,
-    "sound": ""
+    "ticks": 112,
+    "sound": "voice.original.remilia.adult.rx_play_too_big_timid_1"
   },
   {
     "id": "remilia.adult.rx_play_too_big_timid_2",
@@ -538338,8 +538339,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 112,
+    "sound": "voice.original.remilia.adult.rx_play_too_big_timid_2"
   },
   {
     "id": "remilia.adult.rx_play_too_big_timid_3",
@@ -538350,8 +538351,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 143,
-    "sound": ""
+    "ticks": 98,
+    "sound": "voice.original.remilia.adult.rx_play_too_big_timid_3"
   },
   {
     "id": "remilia.juvenile.rx_play_too_big_timid_1",
@@ -538362,8 +538363,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 123,
-    "sound": ""
+    "ticks": 88,
+    "sound": "voice.original.remilia.juvenile.rx_play_too_big_timid_1"
   },
   {
     "id": "remilia.juvenile.rx_play_too_big_timid_2",
@@ -538374,8 +538375,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 131,
-    "sound": ""
+    "ticks": 96,
+    "sound": "voice.original.remilia.juvenile.rx_play_too_big_timid_2"
   },
   {
     "id": "flandre.adult.rx_play_too_big_timid_1",
@@ -538386,8 +538387,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 135,
-    "sound": ""
+    "ticks": 72,
+    "sound": "voice.original.flandre.adult.rx_play_too_big_timid_1"
   },
   {
     "id": "flandre.adult.rx_play_too_big_timid_2",
@@ -538398,8 +538399,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 143,
-    "sound": ""
+    "ticks": 68,
+    "sound": "voice.original.flandre.adult.rx_play_too_big_timid_2"
   },
   {
     "id": "flandre.adult.rx_play_too_big_timid_3",
@@ -538410,8 +538411,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 127,
-    "sound": ""
+    "ticks": 72,
+    "sound": "voice.original.flandre.adult.rx_play_too_big_timid_3"
   },
   {
     "id": "flandre.juvenile.rx_play_too_big_timid_1",
@@ -538422,8 +538423,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 111,
-    "sound": ""
+    "ticks": 60,
+    "sound": "voice.original.flandre.juvenile.rx_play_too_big_timid_1"
   },
   {
     "id": "flandre.juvenile.rx_play_too_big_timid_2",
@@ -538434,8 +538435,8 @@
     "events": [
       "play_too_big_timid"
     ],
-    "ticks": 91,
-    "sound": ""
+    "ticks": 49,
+    "sound": "voice.original.flandre.juvenile.rx_play_too_big_timid_2"
   },
   {
     "id": "reimu.adult.rx_play_too_big_parent_1",
@@ -538446,8 +538447,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 130,
+    "sound": "voice.original.reimu.adult.rx_play_too_big_parent_1"
   },
   {
     "id": "reimu.adult.rx_play_too_big_parent_2",
@@ -538458,8 +538459,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 179,
-    "sound": ""
+    "ticks": 107,
+    "sound": "voice.original.reimu.adult.rx_play_too_big_parent_2"
   },
   {
     "id": "reimu.adult.rx_play_too_big_parent_3",
@@ -538470,8 +538471,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 175,
-    "sound": ""
+    "ticks": 100,
+    "sound": "voice.original.reimu.adult.rx_play_too_big_parent_3"
   },
   {
     "id": "marisa.adult.rx_play_too_big_parent_1",
@@ -538482,8 +538483,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 116,
+    "sound": "voice.original.marisa.adult.rx_play_too_big_parent_1"
   },
   {
     "id": "marisa.adult.rx_play_too_big_parent_2",
@@ -538494,8 +538495,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 171,
-    "sound": ""
+    "ticks": 105,
+    "sound": "voice.original.marisa.adult.rx_play_too_big_parent_2"
   },
   {
     "id": "marisa.adult.rx_play_too_big_parent_3",
@@ -538506,8 +538507,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 111,
+    "sound": "voice.original.marisa.adult.rx_play_too_big_parent_3"
   },
   {
     "id": "alice.adult.rx_play_too_big_parent_1",
@@ -538518,8 +538519,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 121,
+    "sound": "voice.original.alice.adult.rx_play_too_big_parent_1"
   },
   {
     "id": "alice.adult.rx_play_too_big_parent_2",
@@ -538530,8 +538531,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 108,
+    "sound": "voice.original.alice.adult.rx_play_too_big_parent_2"
   },
   {
     "id": "alice.adult.rx_play_too_big_parent_3",
@@ -538542,8 +538543,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 159,
-    "sound": ""
+    "ticks": 104,
+    "sound": "voice.original.alice.adult.rx_play_too_big_parent_3"
   },
   {
     "id": "patchouli.adult.rx_play_too_big_parent_1",
@@ -538554,8 +538555,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 125,
+    "sound": "voice.original.patchouli.adult.rx_play_too_big_parent_1"
   },
   {
     "id": "patchouli.adult.rx_play_too_big_parent_2",
@@ -538566,8 +538567,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 175,
-    "sound": ""
+    "ticks": 99,
+    "sound": "voice.original.patchouli.adult.rx_play_too_big_parent_2"
   },
   {
     "id": "patchouli.adult.rx_play_too_big_parent_3",
@@ -538578,8 +538579,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 159,
-    "sound": ""
+    "ticks": 91,
+    "sound": "voice.original.patchouli.adult.rx_play_too_big_parent_3"
   },
   {
     "id": "chen.adult.rx_play_too_big_parent_1",
@@ -538590,8 +538591,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 98,
+    "sound": "voice.original.chen.adult.rx_play_too_big_parent_1"
   },
   {
     "id": "chen.adult.rx_play_too_big_parent_2",
@@ -538602,8 +538603,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 90,
+    "sound": "voice.original.chen.adult.rx_play_too_big_parent_2"
   },
   {
     "id": "chen.adult.rx_play_too_big_parent_3",
@@ -538614,8 +538615,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 143,
-    "sound": ""
+    "ticks": 70,
+    "sound": "voice.original.chen.adult.rx_play_too_big_parent_3"
   },
   {
     "id": "myon.miyo.adult.rx_play_too_big_parent_1",
@@ -538626,8 +538627,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 180,
-    "sound": "",
+    "ticks": 119,
+    "sound": "voice.original.myon.miyo.adult.rx_play_too_big_parent_1",
     "quirk": "miyo"
   },
   {
@@ -538639,8 +538640,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 179,
-    "sound": "",
+    "ticks": 106,
+    "sound": "voice.original.myon.miyo.adult.rx_play_too_big_parent_2",
     "quirk": "miyo"
   },
   {
@@ -538652,8 +538653,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 171,
-    "sound": "",
+    "ticks": 115,
+    "sound": "voice.original.myon.miyo.adult.rx_play_too_big_parent_3",
     "quirk": "miyo"
   },
   {
@@ -538665,8 +538666,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 175,
-    "sound": "",
+    "ticks": 117,
+    "sound": "voice.original.myon.kinbao.adult.rx_play_too_big_parent_1",
     "quirk": "kinbao"
   },
   {
@@ -538678,8 +538679,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 159,
-    "sound": "",
+    "ticks": 101,
+    "sound": "voice.original.myon.kinbao.adult.rx_play_too_big_parent_2",
     "quirk": "kinbao"
   },
   {
@@ -538691,8 +538692,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 155,
-    "sound": "",
+    "ticks": 108,
+    "sound": "voice.original.myon.kinbao.adult.rx_play_too_big_parent_3",
     "quirk": "kinbao"
   },
   {
@@ -538704,8 +538705,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 167,
-    "sound": ""
+    "ticks": 131,
+    "sound": "voice.original.remilia.adult.rx_play_too_big_parent_1"
   },
   {
     "id": "remilia.adult.rx_play_too_big_parent_2",
@@ -538716,8 +538717,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 136,
+    "sound": "voice.original.remilia.adult.rx_play_too_big_parent_2"
   },
   {
     "id": "remilia.adult.rx_play_too_big_parent_3",
@@ -538728,8 +538729,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 127,
+    "sound": "voice.original.remilia.adult.rx_play_too_big_parent_3"
   },
   {
     "id": "flandre.adult.rx_play_too_big_parent_1",
@@ -538740,8 +538741,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 86,
+    "sound": "voice.original.flandre.adult.rx_play_too_big_parent_1"
   },
   {
     "id": "flandre.adult.rx_play_too_big_parent_2",
@@ -538752,8 +538753,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 93,
+    "sound": "voice.original.flandre.adult.rx_play_too_big_parent_2"
   },
   {
     "id": "flandre.adult.rx_play_too_big_parent_3",
@@ -538764,8 +538765,8 @@
     "events": [
       "play_too_big_parent"
     ],
-    "ticks": 175,
-    "sound": ""
+    "ticks": 85,
+    "sound": "voice.original.flandre.adult.rx_play_too_big_parent_3"
   },
   {
     "id": "reimu.adult.rx_late_birth_surprise_1",
@@ -538776,8 +538777,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 151,
-    "sound": ""
+    "ticks": 86,
+    "sound": "voice.original.reimu.adult.rx_late_birth_surprise_1"
   },
   {
     "id": "reimu.adult.rx_late_birth_surprise_2",
@@ -538788,8 +538789,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 96,
+    "sound": "voice.original.reimu.adult.rx_late_birth_surprise_2"
   },
   {
     "id": "reimu.adult.rx_late_birth_surprise_3",
@@ -538800,8 +538801,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 167,
-    "sound": ""
+    "ticks": 95,
+    "sound": "voice.original.reimu.adult.rx_late_birth_surprise_3"
   },
   {
     "id": "marisa.adult.rx_late_birth_surprise_1",
@@ -538812,8 +538813,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 139,
-    "sound": ""
+    "ticks": 79,
+    "sound": "voice.original.marisa.adult.rx_late_birth_surprise_1"
   },
   {
     "id": "marisa.adult.rx_late_birth_surprise_2",
@@ -538824,8 +538825,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 175,
-    "sound": ""
+    "ticks": 100,
+    "sound": "voice.original.marisa.adult.rx_late_birth_surprise_2"
   },
   {
     "id": "marisa.adult.rx_late_birth_surprise_3",
@@ -538836,8 +538837,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 167,
-    "sound": ""
+    "ticks": 100,
+    "sound": "voice.original.marisa.adult.rx_late_birth_surprise_3"
   },
   {
     "id": "alice.adult.rx_late_birth_surprise_1",
@@ -538848,8 +538849,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 147,
-    "sound": ""
+    "ticks": 80,
+    "sound": "voice.original.alice.adult.rx_late_birth_surprise_1"
   },
   {
     "id": "alice.adult.rx_late_birth_surprise_2",
@@ -538860,8 +538861,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 159,
-    "sound": ""
+    "ticks": 95,
+    "sound": "voice.original.alice.adult.rx_late_birth_surprise_2"
   },
   {
     "id": "alice.adult.rx_late_birth_surprise_3",
@@ -538872,8 +538873,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 163,
-    "sound": ""
+    "ticks": 95,
+    "sound": "voice.original.alice.adult.rx_late_birth_surprise_3"
   },
   {
     "id": "patchouli.adult.rx_late_birth_surprise_1",
@@ -538884,8 +538885,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 175,
-    "sound": ""
+    "ticks": 100,
+    "sound": "voice.original.patchouli.adult.rx_late_birth_surprise_1"
   },
   {
     "id": "patchouli.adult.rx_late_birth_surprise_2",
@@ -538896,8 +538897,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 151,
-    "sound": ""
+    "ticks": 78,
+    "sound": "voice.original.patchouli.adult.rx_late_birth_surprise_2"
   },
   {
     "id": "patchouli.adult.rx_late_birth_surprise_3",
@@ -538908,8 +538909,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 159,
-    "sound": ""
+    "ticks": 94,
+    "sound": "voice.original.patchouli.adult.rx_late_birth_surprise_3"
   },
   {
     "id": "chen.adult.rx_late_birth_surprise_1",
@@ -538920,8 +538921,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 159,
-    "sound": ""
+    "ticks": 69,
+    "sound": "voice.original.chen.adult.rx_late_birth_surprise_1"
   },
   {
     "id": "chen.adult.rx_late_birth_surprise_2",
@@ -538932,8 +538933,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 147,
-    "sound": ""
+    "ticks": 77,
+    "sound": "voice.original.chen.adult.rx_late_birth_surprise_2"
   },
   {
     "id": "chen.adult.rx_late_birth_surprise_3",
@@ -538944,8 +538945,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 74,
+    "sound": "voice.original.chen.adult.rx_late_birth_surprise_3"
   },
   {
     "id": "myon.miyo.adult.rx_late_birth_surprise_1",
@@ -538956,8 +538957,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 175,
-    "sound": "",
+    "ticks": 101,
+    "sound": "voice.original.myon.miyo.adult.rx_late_birth_surprise_1",
     "quirk": "miyo"
   },
   {
@@ -538969,8 +538970,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 151,
-    "sound": "",
+    "ticks": 103,
+    "sound": "voice.original.myon.miyo.adult.rx_late_birth_surprise_2",
     "quirk": "miyo"
   },
   {
@@ -538982,8 +538983,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 131,
-    "sound": "",
+    "ticks": 78,
+    "sound": "voice.original.myon.miyo.adult.rx_late_birth_surprise_3",
     "quirk": "miyo"
   },
   {
@@ -538995,8 +538996,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 139,
-    "sound": "",
+    "ticks": 93,
+    "sound": "voice.original.myon.kinbao.adult.rx_late_birth_surprise_1",
     "quirk": "kinbao"
   },
   {
@@ -539008,8 +539009,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 143,
-    "sound": "",
+    "ticks": 100,
+    "sound": "voice.original.myon.kinbao.adult.rx_late_birth_surprise_2",
     "quirk": "kinbao"
   },
   {
@@ -539021,8 +539022,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 127,
-    "sound": "",
+    "ticks": 80,
+    "sound": "voice.original.myon.kinbao.adult.rx_late_birth_surprise_3",
     "quirk": "kinbao"
   },
   {
@@ -539034,8 +539035,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 115,
-    "sound": ""
+    "ticks": 77,
+    "sound": "voice.original.remilia.adult.rx_late_birth_surprise_1"
   },
   {
     "id": "remilia.adult.rx_late_birth_surprise_2",
@@ -539046,8 +539047,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 171,
-    "sound": ""
+    "ticks": 138,
+    "sound": "voice.original.remilia.adult.rx_late_birth_surprise_2"
   },
   {
     "id": "remilia.adult.rx_late_birth_surprise_3",
@@ -539058,8 +539059,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 159,
-    "sound": ""
+    "ticks": 117,
+    "sound": "voice.original.remilia.adult.rx_late_birth_surprise_3"
   },
   {
     "id": "flandre.adult.rx_late_birth_surprise_1",
@@ -539070,8 +539071,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 131,
-    "sound": ""
+    "ticks": 63,
+    "sound": "voice.original.flandre.adult.rx_late_birth_surprise_1"
   },
   {
     "id": "flandre.adult.rx_late_birth_surprise_2",
@@ -539082,8 +539083,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 74,
+    "sound": "voice.original.flandre.adult.rx_late_birth_surprise_2"
   },
   {
     "id": "flandre.adult.rx_late_birth_surprise_3",
@@ -539094,8 +539095,8 @@
     "events": [
       "late_birth_surprise"
     ],
-    "ticks": 131,
-    "sound": ""
+    "ticks": 72,
+    "sound": "voice.original.flandre.adult.rx_late_birth_surprise_3"
   },
   {
     "id": "reimu.adult.rx_late_birth_overjoyed_1",
@@ -539106,8 +539107,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 129,
+    "sound": "voice.original.reimu.adult.rx_late_birth_overjoyed_1"
   },
   {
     "id": "reimu.adult.rx_late_birth_overjoyed_2",
@@ -539118,8 +539119,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 121,
+    "sound": "voice.original.reimu.adult.rx_late_birth_overjoyed_2"
   },
   {
     "id": "reimu.adult.rx_late_birth_overjoyed_3",
@@ -539130,8 +539131,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 95,
+    "sound": "voice.original.reimu.adult.rx_late_birth_overjoyed_3"
   },
   {
     "id": "marisa.adult.rx_late_birth_overjoyed_1",
@@ -539142,8 +539143,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 131,
+    "sound": "voice.original.marisa.adult.rx_late_birth_overjoyed_1"
   },
   {
     "id": "marisa.adult.rx_late_birth_overjoyed_2",
@@ -539154,8 +539155,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 121,
+    "sound": "voice.original.marisa.adult.rx_late_birth_overjoyed_2"
   },
   {
     "id": "marisa.adult.rx_late_birth_overjoyed_3",
@@ -539166,8 +539167,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 94,
+    "sound": "voice.original.marisa.adult.rx_late_birth_overjoyed_3"
   },
   {
     "id": "alice.adult.rx_late_birth_overjoyed_1",
@@ -539178,8 +539179,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 122,
+    "sound": "voice.original.alice.adult.rx_late_birth_overjoyed_1"
   },
   {
     "id": "alice.adult.rx_late_birth_overjoyed_2",
@@ -539190,8 +539191,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 114,
+    "sound": "voice.original.alice.adult.rx_late_birth_overjoyed_2"
   },
   {
     "id": "alice.adult.rx_late_birth_overjoyed_3",
@@ -539202,8 +539203,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 179,
-    "sound": ""
+    "ticks": 105,
+    "sound": "voice.original.alice.adult.rx_late_birth_overjoyed_3"
   },
   {
     "id": "patchouli.adult.rx_late_birth_overjoyed_1",
@@ -539214,8 +539215,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 133,
+    "sound": "voice.original.patchouli.adult.rx_late_birth_overjoyed_1"
   },
   {
     "id": "patchouli.adult.rx_late_birth_overjoyed_2",
@@ -539226,8 +539227,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 106,
+    "sound": "voice.original.patchouli.adult.rx_late_birth_overjoyed_2"
   },
   {
     "id": "patchouli.adult.rx_late_birth_overjoyed_3",
@@ -539238,8 +539239,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 163,
-    "sound": ""
+    "ticks": 96,
+    "sound": "voice.original.patchouli.adult.rx_late_birth_overjoyed_3"
   },
   {
     "id": "chen.adult.rx_late_birth_overjoyed_1",
@@ -539250,8 +539251,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 163,
-    "sound": ""
+    "ticks": 82,
+    "sound": "voice.original.chen.adult.rx_late_birth_overjoyed_1"
   },
   {
     "id": "chen.adult.rx_late_birth_overjoyed_2",
@@ -539262,8 +539263,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 179,
-    "sound": ""
+    "ticks": 89,
+    "sound": "voice.original.chen.adult.rx_late_birth_overjoyed_2"
   },
   {
     "id": "chen.adult.rx_late_birth_overjoyed_3",
@@ -539274,8 +539275,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 175,
-    "sound": ""
+    "ticks": 83,
+    "sound": "voice.original.chen.adult.rx_late_birth_overjoyed_3"
   },
   {
     "id": "myon.miyo.adult.rx_late_birth_overjoyed_1",
@@ -539286,8 +539287,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 171,
-    "sound": "",
+    "ticks": 108,
+    "sound": "voice.original.myon.miyo.adult.rx_late_birth_overjoyed_1",
     "quirk": "miyo"
   },
   {
@@ -539299,8 +539300,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 175,
-    "sound": "",
+    "ticks": 110,
+    "sound": "voice.original.myon.miyo.adult.rx_late_birth_overjoyed_2",
     "quirk": "miyo"
   },
   {
@@ -539312,8 +539313,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 135,
-    "sound": "",
+    "ticks": 89,
+    "sound": "voice.original.myon.miyo.adult.rx_late_birth_overjoyed_3",
     "quirk": "miyo"
   },
   {
@@ -539325,8 +539326,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 159,
-    "sound": "",
+    "ticks": 107,
+    "sound": "voice.original.myon.kinbao.adult.rx_late_birth_overjoyed_1",
     "quirk": "kinbao"
   },
   {
@@ -539338,8 +539339,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 135,
-    "sound": "",
+    "ticks": 94,
+    "sound": "voice.original.myon.kinbao.adult.rx_late_birth_overjoyed_2",
     "quirk": "kinbao"
   },
   {
@@ -539351,8 +539352,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 119,
-    "sound": "",
+    "ticks": 82,
+    "sound": "voice.original.myon.kinbao.adult.rx_late_birth_overjoyed_3",
     "quirk": "kinbao"
   },
   {
@@ -539364,8 +539365,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 179,
-    "sound": ""
+    "ticks": 139,
+    "sound": "voice.original.remilia.adult.rx_late_birth_overjoyed_1"
   },
   {
     "id": "remilia.adult.rx_late_birth_overjoyed_2",
@@ -539376,8 +539377,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 155,
+    "sound": "voice.original.remilia.adult.rx_late_birth_overjoyed_2"
   },
   {
     "id": "remilia.adult.rx_late_birth_overjoyed_3",
@@ -539388,8 +539389,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 141,
+    "sound": "voice.original.remilia.adult.rx_late_birth_overjoyed_3"
   },
   {
     "id": "flandre.adult.rx_late_birth_overjoyed_1",
@@ -539400,8 +539401,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 171,
-    "sound": ""
+    "ticks": 99,
+    "sound": "voice.original.flandre.adult.rx_late_birth_overjoyed_1"
   },
   {
     "id": "flandre.adult.rx_late_birth_overjoyed_2",
@@ -539412,8 +539413,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 80,
+    "sound": "voice.original.flandre.adult.rx_late_birth_overjoyed_2"
   },
   {
     "id": "flandre.adult.rx_late_birth_overjoyed_3",
@@ -539424,8 +539425,8 @@
     "events": [
       "late_birth_overjoyed"
     ],
-    "ticks": 159,
-    "sound": ""
+    "ticks": 78,
+    "sound": "voice.original.flandre.adult.rx_late_birth_overjoyed_3"
   },
   {
     "id": "reimu.adult.rx_late_birth_sorry_1",
@@ -539436,8 +539437,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 108,
+    "sound": "voice.original.reimu.adult.rx_late_birth_sorry_1"
   },
   {
     "id": "reimu.adult.rx_late_birth_sorry_2",
@@ -539448,8 +539449,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 119,
+    "sound": "voice.original.reimu.adult.rx_late_birth_sorry_2"
   },
   {
     "id": "reimu.adult.rx_late_birth_sorry_3",
@@ -539460,8 +539461,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 129,
+    "sound": "voice.original.reimu.adult.rx_late_birth_sorry_3"
   },
   {
     "id": "marisa.adult.rx_late_birth_sorry_1",
@@ -539472,8 +539473,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 133,
+    "sound": "voice.original.marisa.adult.rx_late_birth_sorry_1"
   },
   {
     "id": "marisa.adult.rx_late_birth_sorry_2",
@@ -539484,8 +539485,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 137,
+    "sound": "voice.original.marisa.adult.rx_late_birth_sorry_2"
   },
   {
     "id": "marisa.adult.rx_late_birth_sorry_3",
@@ -539496,8 +539497,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 118,
+    "sound": "voice.original.marisa.adult.rx_late_birth_sorry_3"
   },
   {
     "id": "alice.adult.rx_late_birth_sorry_1",
@@ -539508,8 +539509,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 117,
+    "sound": "voice.original.alice.adult.rx_late_birth_sorry_1"
   },
   {
     "id": "alice.adult.rx_late_birth_sorry_2",
@@ -539520,8 +539521,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 126,
+    "sound": "voice.original.alice.adult.rx_late_birth_sorry_2"
   },
   {
     "id": "alice.adult.rx_late_birth_sorry_3",
@@ -539532,8 +539533,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 123,
+    "sound": "voice.original.alice.adult.rx_late_birth_sorry_3"
   },
   {
     "id": "patchouli.adult.rx_late_birth_sorry_1",
@@ -539544,8 +539545,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 114,
+    "sound": "voice.original.patchouli.adult.rx_late_birth_sorry_1"
   },
   {
     "id": "patchouli.adult.rx_late_birth_sorry_2",
@@ -539556,8 +539557,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 101,
+    "sound": "voice.original.patchouli.adult.rx_late_birth_sorry_2"
   },
   {
     "id": "patchouli.adult.rx_late_birth_sorry_3",
@@ -539568,8 +539569,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 175,
-    "sound": ""
+    "ticks": 109,
+    "sound": "voice.original.patchouli.adult.rx_late_birth_sorry_3"
   },
   {
     "id": "chen.adult.rx_late_birth_sorry_1",
@@ -539580,8 +539581,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 171,
-    "sound": ""
+    "ticks": 85,
+    "sound": "voice.original.chen.adult.rx_late_birth_sorry_1"
   },
   {
     "id": "chen.adult.rx_late_birth_sorry_2",
@@ -539592,8 +539593,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 151,
-    "sound": ""
+    "ticks": 74,
+    "sound": "voice.original.chen.adult.rx_late_birth_sorry_2"
   },
   {
     "id": "chen.adult.rx_late_birth_sorry_3",
@@ -539604,8 +539605,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 92,
+    "sound": "voice.original.chen.adult.rx_late_birth_sorry_3"
   },
   {
     "id": "myon.miyo.adult.rx_late_birth_sorry_1",
@@ -539616,8 +539617,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": "",
+    "ticks": 144,
+    "sound": "voice.original.myon.miyo.adult.rx_late_birth_sorry_1",
     "quirk": "miyo"
   },
   {
@@ -539629,8 +539630,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": "",
+    "ticks": 134,
+    "sound": "voice.original.myon.miyo.adult.rx_late_birth_sorry_2",
     "quirk": "miyo"
   },
   {
@@ -539642,8 +539643,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 179,
-    "sound": "",
+    "ticks": 122,
+    "sound": "voice.original.myon.miyo.adult.rx_late_birth_sorry_3",
     "quirk": "miyo"
   },
   {
@@ -539655,8 +539656,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 163,
-    "sound": "",
+    "ticks": 116,
+    "sound": "voice.original.myon.kinbao.adult.rx_late_birth_sorry_1",
     "quirk": "kinbao"
   },
   {
@@ -539668,8 +539669,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": "",
+    "ticks": 124,
+    "sound": "voice.original.myon.kinbao.adult.rx_late_birth_sorry_2",
     "quirk": "kinbao"
   },
   {
@@ -539681,8 +539682,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 163,
-    "sound": "",
+    "ticks": 115,
+    "sound": "voice.original.myon.kinbao.adult.rx_late_birth_sorry_3",
     "quirk": "kinbao"
   },
   {
@@ -539694,8 +539695,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 149,
+    "sound": "voice.original.remilia.adult.rx_late_birth_sorry_1"
   },
   {
     "id": "remilia.adult.rx_late_birth_sorry_2",
@@ -539706,8 +539707,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 153,
+    "sound": "voice.original.remilia.adult.rx_late_birth_sorry_2"
   },
   {
     "id": "remilia.adult.rx_late_birth_sorry_3",
@@ -539718,8 +539719,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 143,
-    "sound": ""
+    "ticks": 117,
+    "sound": "voice.original.remilia.adult.rx_late_birth_sorry_3"
   },
   {
     "id": "flandre.adult.rx_late_birth_sorry_1",
@@ -539730,8 +539731,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 135,
-    "sound": ""
+    "ticks": 70,
+    "sound": "voice.original.flandre.adult.rx_late_birth_sorry_1"
   },
   {
     "id": "flandre.adult.rx_late_birth_sorry_2",
@@ -539742,8 +539743,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 98,
+    "sound": "voice.original.flandre.adult.rx_late_birth_sorry_2"
   },
   {
     "id": "flandre.adult.rx_late_birth_sorry_3",
@@ -539754,8 +539755,8 @@
     "events": [
       "late_birth_sorry"
     ],
-    "ticks": 167,
-    "sound": ""
+    "ticks": 89,
+    "sound": "voice.original.flandre.adult.rx_late_birth_sorry_3"
   },
   {
     "id": "reimu.adult.rx_late_birth_boast_1",
@@ -539766,8 +539767,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 105,
+    "sound": "voice.original.reimu.adult.rx_late_birth_boast_1"
   },
   {
     "id": "reimu.adult.rx_late_birth_boast_2",
@@ -539778,8 +539779,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 112,
+    "sound": "voice.original.reimu.adult.rx_late_birth_boast_2"
   },
   {
     "id": "reimu.adult.rx_late_birth_boast_3",
@@ -539790,8 +539791,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 163,
-    "sound": ""
+    "ticks": 107,
+    "sound": "voice.original.reimu.adult.rx_late_birth_boast_3"
   },
   {
     "id": "marisa.adult.rx_late_birth_boast_1",
@@ -539802,8 +539803,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 179,
-    "sound": ""
+    "ticks": 112,
+    "sound": "voice.original.marisa.adult.rx_late_birth_boast_1"
   },
   {
     "id": "marisa.adult.rx_late_birth_boast_2",
@@ -539814,8 +539815,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 171,
-    "sound": ""
+    "ticks": 99,
+    "sound": "voice.original.marisa.adult.rx_late_birth_boast_2"
   },
   {
     "id": "marisa.adult.rx_late_birth_boast_3",
@@ -539826,8 +539827,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 129,
+    "sound": "voice.original.marisa.adult.rx_late_birth_boast_3"
   },
   {
     "id": "alice.adult.rx_late_birth_boast_1",
@@ -539838,8 +539839,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 114,
+    "sound": "voice.original.alice.adult.rx_late_birth_boast_1"
   },
   {
     "id": "alice.adult.rx_late_birth_boast_2",
@@ -539850,8 +539851,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 118,
+    "sound": "voice.original.alice.adult.rx_late_birth_boast_2"
   },
   {
     "id": "alice.adult.rx_late_birth_boast_3",
@@ -539862,8 +539863,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 179,
-    "sound": ""
+    "ticks": 112,
+    "sound": "voice.original.alice.adult.rx_late_birth_boast_3"
   },
   {
     "id": "patchouli.adult.rx_late_birth_boast_1",
@@ -539874,8 +539875,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 117,
+    "sound": "voice.original.patchouli.adult.rx_late_birth_boast_1"
   },
   {
     "id": "patchouli.adult.rx_late_birth_boast_2",
@@ -539886,8 +539887,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 113,
+    "sound": "voice.original.patchouli.adult.rx_late_birth_boast_2"
   },
   {
     "id": "patchouli.adult.rx_late_birth_boast_3",
@@ -539898,8 +539899,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 155,
-    "sound": ""
+    "ticks": 87,
+    "sound": "voice.original.patchouli.adult.rx_late_birth_boast_3"
   },
   {
     "id": "chen.adult.rx_late_birth_boast_1",
@@ -539910,8 +539911,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 92,
+    "sound": "voice.original.chen.adult.rx_late_birth_boast_1"
   },
   {
     "id": "chen.adult.rx_late_birth_boast_2",
@@ -539922,8 +539923,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 83,
+    "sound": "voice.original.chen.adult.rx_late_birth_boast_2"
   },
   {
     "id": "chen.adult.rx_late_birth_boast_3",
@@ -539934,8 +539935,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 163,
-    "sound": ""
+    "ticks": 87,
+    "sound": "voice.original.chen.adult.rx_late_birth_boast_3"
   },
   {
     "id": "myon.miyo.adult.rx_late_birth_boast_1",
@@ -539946,8 +539947,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 180,
-    "sound": "",
+    "ticks": 134,
+    "sound": "voice.original.myon.miyo.adult.rx_late_birth_boast_1",
     "quirk": "miyo"
   },
   {
@@ -539959,8 +539960,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 151,
-    "sound": "",
+    "ticks": 102,
+    "sound": "voice.original.myon.miyo.adult.rx_late_birth_boast_2",
     "quirk": "miyo"
   },
   {
@@ -539972,8 +539973,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 175,
-    "sound": "",
+    "ticks": 109,
+    "sound": "voice.original.myon.miyo.adult.rx_late_birth_boast_3",
     "quirk": "miyo"
   },
   {
@@ -539985,8 +539986,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 180,
-    "sound": "",
+    "ticks": 122,
+    "sound": "voice.original.myon.kinbao.adult.rx_late_birth_boast_1",
     "quirk": "kinbao"
   },
   {
@@ -539998,8 +539999,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 143,
-    "sound": "",
+    "ticks": 98,
+    "sound": "voice.original.myon.kinbao.adult.rx_late_birth_boast_2",
     "quirk": "kinbao"
   },
   {
@@ -540011,8 +540012,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 135,
-    "sound": "",
+    "ticks": 92,
+    "sound": "voice.original.myon.kinbao.adult.rx_late_birth_boast_3",
     "quirk": "kinbao"
   },
   {
@@ -540024,8 +540025,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 180,
-    "sound": ""
+    "ticks": 151,
+    "sound": "voice.original.remilia.adult.rx_late_birth_boast_1"
   },
   {
     "id": "remilia.adult.rx_late_birth_boast_2",
@@ -540036,8 +540037,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 143,
-    "sound": ""
+    "ticks": 111,
+    "sound": "voice.original.remilia.adult.rx_late_birth_boast_2"
   },
   {
     "id": "remilia.adult.rx_late_birth_boast_3",
@@ -540048,8 +540049,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 167,
-    "sound": ""
+    "ticks": 123,
+    "sound": "voice.original.remilia.adult.rx_late_birth_boast_3"
   },
   {
     "id": "flandre.adult.rx_late_birth_boast_1",
@@ -540060,8 +540061,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 179,
-    "sound": ""
+    "ticks": 87,
+    "sound": "voice.original.flandre.adult.rx_late_birth_boast_1"
   },
   {
     "id": "flandre.adult.rx_late_birth_boast_2",
@@ -540072,8 +540073,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 151,
-    "sound": ""
+    "ticks": 86,
+    "sound": "voice.original.flandre.adult.rx_late_birth_boast_2"
   },
   {
     "id": "flandre.adult.rx_late_birth_boast_3",
@@ -540084,8 +540085,8 @@
     "events": [
       "late_birth_boast"
     ],
-    "ticks": 131,
-    "sound": ""
+    "ticks": 70,
+    "sound": "voice.original.flandre.adult.rx_late_birth_boast_3"
   },
   {
     "id": "cold.seek_warmth",

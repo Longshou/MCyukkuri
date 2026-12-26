@@ -13,8 +13,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
 /** What one body can do right now: the S/E/H/I/F formulas over {@link AbilityTable} coefficients and {@link AbilityModifier} factors; the host load L is 1 when a caller knows none. */
-public record BodyAbility(boolean canJump, double hopHeight, double hopReach, double hopSpeed, double stepUp, double walkSpeed,
-                          double turnRate, double swimSpeed, double climbRise, double grip, double scale) {
+public record BodyAbility(boolean canJump, double hopHeight, double hopReach, double hopSpeed, double leapSpeed, double stepUp,
+                          double walkSpeed, double turnRate, double swimSpeed, double climbRise, double grip, double scale) {
     /** A body that carries nothing: the host load factor L stays 1. */
     public static BodyAbility of(YukkuriEntity body) { return of(body, 0); }
 
@@ -23,8 +23,8 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
         AbilityMath.Values ability = values(body, load);
         double temperament = temperament(body);
         return new BodyAbility(ability.canJump(), ability.hopHeight(), ability.hopReach(), Gait.hop(ability.size(), temperament),
-                ability.stepUp(), Gait.walk(ability.walkSpeed(), temperament), ability.turnRate(),
-                Gait.swim(ability.swimSpeed(), temperament), ability.climbRise(), ability.grip(),
+                Gait.leap(ability.size(), temperament), ability.stepUp(), Gait.walk(ability.walkSpeed(), temperament),
+                ability.turnRate(), Gait.swim(ability.swimSpeed(), temperament), ability.climbRise(), ability.grip(),
                 ability.size());
     }
 

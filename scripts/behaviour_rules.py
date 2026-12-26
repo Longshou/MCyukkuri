@@ -106,7 +106,7 @@ RULES = {
         severity='high', tier='rule',
         source='playtest-1226 MD38 ("has it gone" while player near); brief false-claim rule',
         summary='Speaker makes a factual claim contradicted by its own trace knowledge (asks if threat is gone right after perceiving it, counts more children than exist, thanks without a prior gift/help).',
-        checks='Checks `shaken_check` vs recent perceived threat/player (`[-200, +40]` ticks) for the same `about` target; `count_children_<N>` vs known living children; `*_thanks` vs preceding meal/gift/care/pet/return in 120 ticks.',
+        checks='Checks `shaken_check` vs `st.seen`/`st.person` when present (or `[-200, +40]` ticks on legacy logs without perception snapshots) for the same `about` target; `count_children_<N>` vs known living children; `*_thanks` vs preceding meal/gift/care/pet/return in 120 ticks.',
     ),
     'wrong_occasion_line': dict(
         severity='high', tier='rule',
@@ -1057,15 +1057,17 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
             if ev == 'shaken_check':
                 course = _course_at(courses, u, st)
                 about = course['about'] if course else None
-                recent = [p for p in player_seen.get(u, ()) if -200 <= p[0] - st <= 40
+                st_now = _state_at(pos, pos_ticks, u, st)
+                fresh_sense = bool(st_now and st - st_now[0] <= 40 and (has_seen_field or has_person_field))
+                lo_seen = st_now[0] if fresh_sense else st - 200
+                recent = [p for p in player_seen.get(u, ()) if lo_seen <= p[0] <= st + 40
                           and 'event=shaken_check' not in p[2]
                           and (about is None or p[1] is None or p[1] == about)]
-                # Also check `st.seen` / future `st.person` and recent strike by same attacker.
-                st_now = _state_at(pos, pos_ticks, u, st)
+                # Also check `st.seen` / `st.person` and recent strike by same attacker (when no fresh perception snapshot supersedes it).
                 seen_now = _seen_at(st_now[2]) if st_now and st - st_now[0] <= 40 else set()
                 seen_match = bool(seen_now and (about is None or about in seen_now))
                 near_pl = _person_near(pl_by_u, pl_ticks, st_now[1] if st_now else None, st, max_dist=10.0) if (st_now and not has_seen_field) else None
-                recent_strike = [s for s in strikes.get(u, ()) if 0 <= st - s[0] <= 200
+                recent_strike = [s for s in strikes.get(u, ()) if lo_seen <= s[0] <= st
                                  and (about is None or s[1] == about)]
                 if recent:
                     pt, pabout, pmsg, pcall = recent[-1]

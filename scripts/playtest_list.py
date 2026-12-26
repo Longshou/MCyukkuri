@@ -559,13 +559,48 @@ def demo_needed(until=None, previews=None, notes=None):
     return needed
 
 
-def menu_payload(since=None, until=None):
-    """The in-game playtest list read from the current TODO: since defaults to the newest played session of another runtime
-    (none: nothing is fresh), until to the installed runtime commit. `verdicts` maps each listed scene to the record that
-    judges its card now (resolve_verdict); the inbox page shows that record under the row's own runtime verdict id."""
+def life_areas_catalog():
+    """The in-game scenes.json catalog: 「生活区」 only (other scenes stay reachable by /yukkuri go <number> and scripts)."""
+    import museum_scenarios as ms
+
+    by_id = {s.id: s for s in ms.S}
+    scenes = [dict(id=s.id, label=s.label, tag=s.tag, watch=s.menu_text)
+              for sid in ms.LIFE_AREAS if (s := by_id.get(sid)) is not None]
+    return dict(format=1, groups=[dict(title='生活区', fields=[dict(id='life', title='生活区', scenes=scenes)])])
+
+
+def menu_payload(since=None, until=None, cards_only=False):
+    """The playtest list read from the current TODO (or only open inbox playtest cards when ``cards_only=True`` for the
+    in-game playground menu): since defaults to the newest played session of another runtime (none: nothing is fresh),
+    until to the installed runtime commit. `verdicts` maps each listed scene to the record that judges its card now
+    (resolve_verdict); the inbox page shows that record under the row's own runtime verdict id."""
     import review_verdicts
 
     until = until or installed_commit()
+    records = review_verdicts.latest(ROOT/'.local/reports/verdicts.jsonl')
+    if cards_only:
+        scenes, numbers, field_order = load_museum()
+        order = {sid: i for i, sid in enumerate(sid for _, ids in field_order for sid in ids)}
+        watch = load_watch()
+        by_scene = {}
+        for sid, title in inbox_scenes(scenes, numbers):
+            r = by_scene.setdefault(sid, dict(status='已接入待试玩', title=scenes[sid][1],
+                                              watch=watch.get(sid, '') or title[:WATCH_MAX], fresh=True,
+                                              watch_only=watch_only(sid),
+                                              scenes=[dict(id=sid, label=scenes[sid][1], field=scenes[sid][0])]))
+            r['fresh'] = True
+        items = []
+        verdicts = {}
+        for sid, row in sorted(by_scene.items(), key=lambda pair: order[pair[0]]):
+            record = resolve_verdict(sid, records, until)
+            if record and record.get('verdict') == 'pass':
+                continue
+            if (scene := scene_named(sid)) and scene.steps:
+                row['watch'] = scene.menu_text
+            items.append(row)
+            if record:
+                verdicts[sid] = record
+        return dict(format=1, since=None, until=until, items=items, verdicts=verdicts)
     if since is None and (played := last_played(until)):
         since = played[1]
     current = todo_items((ROOT / 'docs/TODO.md').read_text(encoding='utf-8'))
@@ -574,7 +609,6 @@ def menu_payload(since=None, until=None):
     for row in items:  # what to do there says more than the short hint
         if (scene := scene_named(row['scenes'][0]['id'])).steps:
             row['watch'] = scene.menu_text
-    records = review_verdicts.latest(ROOT/'.local/reports/verdicts.jsonl')
     verdicts = {row['scenes'][0]['id']: record for row in items
                 if (record := resolve_verdict(row['scenes'][0]['id'], records, until))}
     return dict(format=1, since=since, until=until, items=items, verdicts=verdicts)
@@ -629,14 +663,10 @@ def main():
             print(f'分组待办条目无法单独判断修法，暂不补录：{"、".join(notes)}', file=sys.stderr)
         return
     if a.scenes_json:
-        import museum_scenarios  # registers the scenes on each field
-        from museum_fields import FIELDS, GROUPS
-        groups = [dict(title=title, fields=[
-            dict(id=f.id, title=f.title, scenes=[dict(id=s.id, label=s.label, tag=s.tag, watch=s.menu_text) for s in f.scenarios])
-            for f in FIELDS if f.group == group]) for group, title in GROUPS]
+        catalog = life_areas_catalog()
         a.scenes_json.parent.mkdir(parents=True, exist_ok=True)
-        a.scenes_json.write_text(json.dumps(dict(format=1, groups=groups), ensure_ascii=False) + '\n', encoding='utf-8')
-        print(f'catalog fields={len(FIELDS)} scenes={len(museum_scenarios.S)}')
+        a.scenes_json.write_text(json.dumps(catalog, ensure_ascii=False) + '\n', encoding='utf-8')
+        print(f'catalog life_areas={len(catalog["groups"][0]["fields"][0]["scenes"])}')
         if not a.menu_json:
             return
     since, played_from = a.since, '--since'
@@ -647,7 +677,7 @@ def main():
         elif not a.menu_json:
             sys.exit('no museum session of another runtime under .local/experimental-map/play-museum; pass --since <commit>')
     if a.menu_json:
-        payload = menu_payload(since, until)
+        payload = menu_payload(since, until, cards_only=True)
         rows = payload['items']
         a.menu_json.parent.mkdir(parents=True, exist_ok=True)
         a.menu_json.write_text(json.dumps(payload, ensure_ascii=False) + '\n', encoding='utf-8')

@@ -80,7 +80,9 @@ public final class HouseCrawlControl extends MoveControl {
                 || entity.life().wantsCrawl() || entity.treasure().wantsCrawl());
         // On a host's surface the host walk owns the crawl (Walk); here only the ground gait.
         if (!entity.isPassenger()) entity.syncCrawl(crawl);
-        lastRequestedSpeed = moving && !crawl ? requested : 0;
+        // Preserve the last gait pace across a 1-tick coast/re-path (requested == 0 while still moving); clear on crawl, new speed, or standstill.
+        lastRequestedSpeed = crawl ? 0 : moving && requested > 0 ? requested
+                : entity.getDeltaMovement().horizontalDistanceSqr() > 0.000001 ? lastRequestedSpeed : 0;
     }
 
     @Override protected float rotlerp(float from, float to, float maxTurn) {

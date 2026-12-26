@@ -13,7 +13,6 @@ import io.github.longshou.mcyukkuri.body.RemainsCause;
 import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
-import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -292,17 +291,11 @@ public final class Cannibalism extends DriveGoal {
         return eligibleBase() && !entity.bereaving() && !entity.isPanicking();
     }
     private boolean eligibleBase() { return able() && !entity.isCommandPlaying(); }
-    /** Fit to notice, watch, and warn about a corpse eater: sitting in a floating hull still allows eyes and voice. */
-    private boolean canNotice() {
+    private boolean able() {
         return entity.isAlive() && !entity.inert()
                 && !entity.profile().houseBody() && !entity.profile().dangerToYukkuri() && !entity.life().isSleeping()
                 && !entity.body().dying() && !entity.operations().active()
-                && (!entity.isPassenger() || DomainHooks.escapes(entity))
-                && !entity.playLife().active() && !entity.isInWaterOrBubble() && !entity.mind().nonYukkuri();
-    }
-    /** Fit to act ashore (eating, hunting, avoiding, guarding, witnessing): eaters and ground guards stay ashore. */
-    private boolean able() {
-        return canNotice() && !entity.isPassenger();
+                && !entity.isPassenger() && !entity.playLife().active() && !entity.isInWaterOrBubble() && !entity.mind().nonYukkuri();
     }
     /** True when another attacker (not {@code candidate}) recently dealt physical damage to this body. */
     private boolean struckByOther(@Nullable LivingEntity candidate) {
@@ -311,13 +304,9 @@ public final class Cannibalism extends DriveGoal {
         Entity attacker = source.getEntity() != null ? source.getEntity() : source.getDirectEntity();
         return attacker != null && attacker != candidate;
     }
-    /** Fit to watch and warn about {@code candidate}, ashore or seated in a floating hull. */
-    private boolean eligibleToWatch(@Nullable LivingEntity candidate) {
-        return canNotice() && !entity.isPanicking() && Pin.predatorHeld(entity) == null && !struckByOther(candidate);
-    }
     /** A body in flight, held by a predator or struck by another than {@code candidate} is not watching over anything. */
     private boolean eligibleForGuard(LivingEntity candidate) {
-        return eligibleToWatch(candidate) && !entity.isPassenger();
+        return able() && !entity.isPanicking() && Pin.predatorHeld(entity) == null && !struckByOther(candidate);
     }
     /** Prey never stands up to one of these over a body (user ruling 2026-12-24): it only looks on, or gets away by its own values. */
     private static boolean isPredator(@Nullable Entity candidate) {
@@ -347,7 +336,7 @@ public final class Cannibalism extends DriveGoal {
         if (heardBody != null) {
             long now = entity.level().getGameTime();
             if (now > heardUntil || active() || heardEater == null || !heardEater.isAlive() || !heardBody.isAlive()
-                    || !eligibleToWatch(heardEater)) {
+                    || !eligibleForGuard(heardEater)) {
                 clearHeardCue();
             } else {
                 entity.getLookControl().setLookAt(heardBody, 45, 45);
@@ -379,7 +368,7 @@ public final class Cannibalism extends DriveGoal {
                 }
             }
         }
-        if (active() || guardCooldown > 0 || !free() || !entity.family().adult() || !canNotice()
+        if (active() || guardCooldown > 0 || !free() || !entity.family().adult() || !able()
                 || entity.isPanicking() || Pin.predatorHeld(entity) != null) return;
         var corpses = level().getEntitiesOfClass(RemainsEntity.class, entity.getBoundingBox().inflate(12, 4, 12),
                 r -> r.isAlive() && entity.distanceToSqr(r) <= GUARD_RANGE_SQ && relatedCorpse(r) && CorpseFood.edible(r.data())
@@ -390,7 +379,7 @@ public final class Cannibalism extends DriveGoal {
                     y -> y != entity && y.isAlive() && y.family().adult() && y.distanceToSqr(corpse) <= WATCH_RANGE_SQ
                             && !y.life().isSleeping() && !y.body().dying() && !isPredator(y) && Senses.sees(entity, y));
             for (var suspect : nearby) {
-                if (!eligibleToWatch(suspect)) continue;
+                if (!eligibleForGuard(suspect)) continue;
                 var w = watches.computeIfAbsent(suspect.getUUID(), id -> new Watch(suspect, corpse, Senses.Via.SAW, now - WATCH_EVERY));
                 boolean counted = w.lastSeenTick == now; // beside two kin bodies it is still one stretch of lingering
                 w.eater = suspect; w.corpse = corpse; w.via = Senses.Via.SAW; w.lastSeenTick = now;
@@ -572,8 +561,8 @@ public final class Cannibalism extends DriveGoal {
 
     /** What this body itself perceived of a corpse eater at a kin body: its own memory of the sighting, which the guard and witness wants are read from. */
     private record Seen(LivingEntity eater, Entity corpse, Senses.Via via, boolean biting, long until) {}
-    /** A sighting stands for the bite cadence (a bite every 70 ticks renews it); a seated kin paddling ashore keeps it longer. */
-    private static final int SEEN_TICKS = 100, AFLOAT_SEEN_TICKS = 300;
+    /** A sighting stands for the bite cadence (a bite every 70 ticks renews it). */
+    private static final int SEEN_TICKS = 100;
     @Nullable private Seen seen;
 
     /**
@@ -582,7 +571,7 @@ public final class Cannibalism extends DriveGoal {
      */
     boolean onCarrionPerceived(LivingEntity candidate, Entity corpse, Senses.Via via, CannibalDrive.IntentCue cue) {
         if (candidate == null || candidate == entity || !candidate.isAlive() || corpse == null || !corpse.isAlive()) return false;
-        boolean baseEligible = !active() && guardCooldown == 0 && free() && entity.family().adult() && eligibleToWatch(candidate);
+        boolean baseEligible = !active() && guardCooldown == 0 && free() && entity.family().adult() && eligibleForGuard(candidate);
         if (!baseEligible) return false;
         boolean inRange = entity.distanceToSqr(corpse) <= GUARD_RANGE_SQ;
         if (via == Senses.Via.HEARD && inRange) entity.getLookControl().setLookAt(candidate, 30, 30);
@@ -654,14 +643,10 @@ public final class Cannibalism extends DriveGoal {
         boolean predator = isPredator(w.eater);
         boolean steps = CannibalDrive.stepsIn(suspicion, actAt, w.seenOpenMouth || w.seenBite);
         boolean willing = !predator && guardDrive(w.eater, w.corpse).willing();
-        int seenTicks = entity.isPassenger() ? AFLOAT_SEEN_TICKS : SEEN_TICKS;
         if (willing) {
             if (steps) {
                 if (seen == null || now > seen.until() || (w.seenBite && !seen.biting())) {
-                    seen = new Seen(w.eater, w.corpse, w.via, w.seenBite, now + seenTicks);
-                }
-                if (entity.isPassenger() && !w.warned && now >= warnCooldownUntil) {
-                    warnSuspect(w, now, p, priorShown, suspicion, warnAt, actAt);
+                    seen = new Seen(w.eater, w.corpse, w.via, w.seenBite, now + SEEN_TICKS);
                 }
                 return true;
             }
@@ -809,24 +794,6 @@ public final class Cannibalism extends DriveGoal {
     /** Whether guarding (running, or ready to start on a perceived cue) holds off ordinary sight-flight from {@code threat}; a predator is never stood up to. */
     public boolean holdsGroundFrom(@Nullable Entity threat) {
         return !isPredator(threat) && (guarding() || wouldGuard());
-    }
-    /** Where a kin sitting in a floating hull wants to go ashore to guard a kin corpse, or null. */
-    @Nullable public Vec3 corpseGuardAt() {
-        var s = afloatGuardSeen();
-        return s == null ? null : s.corpse().position();
-    }
-    /** Strength of the seated kin's urge to come ashore and guard that corpse (0 when none). */
-    public double corpseGuardWant() {
-        var s = afloatGuardSeen();
-        return s == null ? 0 : guardDrive(s.eater(), s.corpse()).strength();
-    }
-    @Nullable private Seen afloatGuardSeen() {
-        var s = seen;
-        if (s == null || !entity.isPassenger() || !DomainHooks.escapes(entity) || entity.level().getGameTime() > s.until()
-                || !s.eater().isAlive() || !s.corpse().isAlive() || active() || guardCooldown > 0 || !free()
-                || !entity.family().adult() || !eligibleToWatch(s.eater()) || isPredator(s.eater())
-                || entity.body().healthRatio() <= .2f || entity.life().energy() < 10) return null;
-        return guardDrive(s.eater(), s.corpse()).willing() ? s : null;
     }
     @Nullable private Desire guardOffer() {
         var s = seen;
@@ -1024,7 +991,7 @@ public final class Cannibalism extends DriveGoal {
         if (!ok || elapsed > limit()) return false;
         var watched = watchedBody();
         return switch (mode) {
-            case AVOID -> true;
+            case AVOID -> avoiding == null || avoiding.remains().isAlive();
             case CARRION -> body != null && body.isAlive() && mayEat(body);
             case REFUSE -> body != null && body.isAlive() && mayEat(body) && refuseEnd == null;
             case HUNT -> prey != null && prey.isAlive() && !prey.body().dying() && bites < 6 && entity.life().nutrition() < 30

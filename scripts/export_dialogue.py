@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from aquestalk_manifest import DEFAULT_MANIFEST, load_manifest
 from export_registry import shared_checkout
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,8 +40,7 @@ def outputs():
     native = {(r['file'], r['line']): r for r in corpus['entries']}
     original_path = ROOT / 'art/dialogue/species-original.json'
     authored = {r['id']:r for r in json.loads(original_path.read_text(encoding='utf-8'))['lines']} if original_path.exists() else {}
-    manifest_path = ROOT / 'art/audio/aquestalk/manifest.json'
-    voices = json.loads(manifest_path.read_text(encoding='utf-8'))['clips'] if manifest_path.exists() else {}
+    voices = load_manifest(DEFAULT_MANIFEST)['clips'] if DEFAULT_MANIFEST.exists() else {}
     catalog, sounds, files = [], {}, {}
     locales, anchors = {}, {}
 

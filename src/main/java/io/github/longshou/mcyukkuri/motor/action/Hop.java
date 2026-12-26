@@ -120,7 +120,8 @@ public final class Hop implements Action {
         var origin = body.position();
         var ability = BodyAbility.of(body);
         return target.subtract(origin).horizontalDistance()
-                <= ability.runningReach(runUp.horizontalDistance(), target.y - origin.y) + ArcSolver.REACH_SLACK;
+                <= ArcSolver.runningReach(ability.hopHeight(), ability.hopReach() + ArcSolver.REACH_SLACK,
+                        runUp.horizontalDistance(), target.y - origin.y, ability.hopSpeed());
     }
     /** Real ground contact, before the landing clip finishes recovering. */
     public boolean contacted() { return seatHost == null && completedLegs > 0; }
@@ -350,7 +351,7 @@ public final class Hop implements Action {
         var brim = wornBrim == null ? null : brimClearance(body, brimYaw);
         float startYaw = delay == 0 && travelTurn(body) ? body.yBodyRot : yaw;
         var result = runUp == null
-                ? ArcSolver.lowest(from, to, ability.hopHeight(), ability.hopReach(), ability.scale(), ability.hopSpeed(),
+                ? ArcSolver.lowest(from, to, ability.hopHeight(), ability.hopReach(), ability.scale(), ability.leapSpeed(),
                         points -> clear(body, start, anchor, hosts, points, delay, startYaw, yaw, brim), visibleRise, diagnose)
                 : ArcSolver.running(from, to, ability.hopHeight(), ability.hopReach(), vec(runUp), ability.hopSpeed(),
                         points -> clear(body, start, anchor, hosts, points, delay, yaw));
@@ -804,6 +805,7 @@ public final class Hop implements Action {
             exitBlocked.accept(body, outcome.reason());
     }
     @Override public boolean interruptible() { return !launched && recovery == 0; }
+    @Override public boolean brief() { return true; }
     @Override public boolean airborne() { return launched; }
     @Override public MotionPose pose() {
         if (legTurn != null) return legTurn.pose();

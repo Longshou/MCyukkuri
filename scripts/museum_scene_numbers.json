@@ -489,6 +489,9 @@
     "predator_boat": "PD-51",
     "thunder_captain": "PD-52",
     "convoy_night_boat": "PD-53",
-    "carrion_guard_afloat": "PD-54"
+    "life_woodland": "PT-14",
+    "life_pond": "PD-55",
+    "life_park": "PK-26",
+    "life_riverbank": "PD-56"
   }
 }

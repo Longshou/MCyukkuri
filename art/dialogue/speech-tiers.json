@@ -55955,6 +55955,7 @@
    "id": "myon.adult.retest_protect_taunt",
    "species": "myon",
    "age": "adult",
+   "quirk": "kinbao",
    "events": [
     "protect_taunt"
    ],

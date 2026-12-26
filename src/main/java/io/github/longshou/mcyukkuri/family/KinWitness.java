@@ -79,8 +79,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     private static final int REUNITED_TICKS = 1200;
     /** How long a parent on the way home waits for a young that has fallen behind before it goes back to it. */
     private static final int COMES_ON = 100;
-    /** The huddle lasts while the parent's fright is at its peak, within half a minute to a minute (F 「好一阵」). */
-    private static final int HUDDLE_MIN = 600, HUDDLE_MAX = 1200;
+    /** The huddle lasts while the parent's fright is at its peak, within 10 to 20 seconds (matching the player-patience trembling span). */
+    private static final int HUDDLE_MIN = 200, HUDDLE_MAX = 400;
     /** A plea beat repeats after its clip and a short breath; the huddle trembles every three seconds. */
     private static final int BEAT_GAP = 16, TREMBLE_EVERY = 60;
     /** Words in the huddle are occasional: each of the pair speaks again ten to twenty-five seconds after the last (its own hash picks the spot),
@@ -121,7 +121,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     private Vec3 aim;
     private long aimAt;
     /** This answer is to a blow, not to a grip; whether a seated body chose to stand up so it paddles ashore without waiting; the tick it was given. */
-    private boolean blow, stood;
+    private boolean blow, stood, callingAtKept;
     private long answeredAt = Long.MIN_VALUE;
     private YukkuriEntity answeredFor;
     /** Where the one it left was when it last knew, what it is worth to it and what it dares. */
@@ -275,14 +275,20 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     /** It is taken up with its kin (and able to act on it); one that only has the one it left on its mind is not. */
     public boolean engaged() { return phase != Phase.AWAY && active() && mobile(); }
 
+    /** Whether it wants to go back to the hurt kin (even before it dares to set out). */
+    public boolean seekingKin() { return phase == Phase.AWAY && wanted(); }
     /** Where it wants to go back to for the one it left, once it dares, and how much; null while it stays away. */
     public Vec3 goesBackTo() { return phase == Phase.AWAY && wanted() && dares() ? keptAt : null; }
     /** The hurt kin it wants to go back to, once it dares; null while staying away. */
     public YukkuriEntity awayKin() { return phase == Phase.AWAY && wanted() && dares() ? kin : null; }
     public double returnWant() { return KinStand.returnWant(worth, true); }
 
-    /** What it shows between its reactions: hidden from a danger it still has in mind, it cowers and watches. */
+    /** What it shows between its reactions: calling where it last saw kin, or hidden from a danger it still has in mind. */
     public String activity() {
+        if (callingAtKept) {
+            var call = body.family().callActivity();
+            return call != null ? call : Behaviors.CALL_LISTEN;
+        }
         return phase == Phase.AWAY && !back.active() && !body.isPassenger()
                 && (dangerFix() != null || heardAt != null && body.level().getGameTime() < heardUntil) ? Behaviors.THREAT_HIDE : null;
     }
@@ -560,6 +566,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         boolean sees = kin.isAlive() && Senses.sees(body, kin);
         if (sees) keptAt = kin.position();
         if (!dares()) {
+            stopCalling();
             if (back.active()) {
                 GameplayLog.event(body, "kin", "turns back body={} kin={} {}", body.getId(), kin.getUUID(), body.person().describe());
                 back.stop();
@@ -570,6 +577,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         }
         double flat = body.position().subtract(keptAt).horizontalDistance(), touch = (body.getBbWidth() + kin.getBbWidth()) / 2 + .3;
         if (sees && flat < touch + .4) {
+            stopCalling();
             GameplayLog.event(body, "kin", "came back body={} kin={} after={} health={}", body.getId(), kin.getUUID(), now - since, kin.getHealth());
             back.stop();
             phase = Phase.REUNION;
@@ -577,6 +585,19 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             since = nextBeat = now;
             SurfaceApproach.halt(body);
             return;
+        }
+        if (callingAtKept) {
+            if (sees) {
+                stopCalling();
+                returnTo = null;
+            } else {
+                body.getLookControl().setLookAt(keptAt.x, keptAt.y + .5, keptAt.z);
+                if (body.family().call().tickAbsence()) return;
+                callingAtKept = false;
+                GameplayLog.event(body, "kin", "found nobody where it left it body={} kin={} walk=CALLED after={}", body.getId(), kin.getUUID(), now - since);
+                end();
+                return;
+            }
         }
         // The less it dares, the oftener it stops on the way; near the hurt one it runs the last steps.
         if (flat > 3 && Math.floorMod(now - since, GO + PEEK) >= GO + (int) (PEEK * nerve)) {
@@ -596,12 +617,19 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         if (setsOut && walk == IntentRunner.Result.RUNNING) GameplayLog.event(body, "kin", "goes back body={} kin={} distance={} after={} worth={} {}",
                 body.getId(), kin.getUUID(), round(flat), now - since, round(worth), body.person().describe());
         if (walk == IntentRunner.Result.RUNNING || walk == IntentRunner.Result.INTERRUPTED) return;
-        if (++returnFails < 3) {
+        if (walk != IntentRunner.Result.DONE && ++returnFails < 3) {
             returnTo = null;
             return;
         }
-        GameplayLog.event(body, "kin", "found nobody where it left it body={} kin={} walk={} after={}", body.getId(), kin.getUUID(), walk, now - since);
-        end();
+        if (sees) {
+            if (++returnFails < 3) { returnTo = null; return; }
+            GameplayLog.event(body, "kin", "found nobody where it left it body={} kin={} walk={} after={}", body.getId(), kin.getUUID(), walk, now - since);
+            end();
+            return;
+        }
+        back.stop();
+        callingAtKept = true;
+        body.family().call().beginAbsence(kin.getUUID(), keptAt);
     }
 
     /** The attacker has gone from the struck one, or has let it be for a while. */
@@ -681,15 +709,15 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         if (!kin.onGround() || kin.operations().active() || (!resume && kin.pet().recoveringFromGrip())
                 || resume && (!Senses.sees(body, kin) || body.distanceToSqr(kin) > RANGE * RANGE)) {
             if (resume || now - since < REUNION_TICKS) {
-                walkBeside(kin, side, 1.15);
+                walkBeside(kin, side, 1.2);
                 return;
             }
             home("child_unsettled");
             return;
         }
-        // Whether it is let lick it or not, one that stood up for its kin goes to its side.
+        // Whether it is let lick it or not, one that stood up for its kin runs to its side.
         if (blow && !resume && now - since < REUNION_TICKS && !besideKin(side)) {
-            if (walkBeside(kin, side, 1) == SurfaceApproach.Result.BLOCKED) body.getLookControl().setLookAt(kin, 30, 30);
+            if (walkBeside(kin, side, 1.2) == SurfaceApproach.Result.BLOCKED) body.getLookControl().setLookAt(kin, 30, 30);
             return;
         }
         String cause = comfort.interruption();
@@ -892,13 +920,21 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         if (phase == Phase.HUDDLE && leader)
             GameplayLog.event(body, "kin", "huddle ended parent={} child={} settled={} course={}", body.getId(), kin.getUUID(), settled,
                     body.mind().feeling().describe());
+        stopCalling();
         back.stop();
         returnTo = null; returnAt = 0; returnFails = 0;
         phase = null; kin = null; actor = null; reaction = null; shove = null; reunited = null; blow = false; stood = false; keptAt = null; heardAt = null; heardUntil = 0;
         stage = shoves = 0; until = homeFrom = 0; settled = leader = waits = calledHome = fetching = wentBack = stays = false;
     }
 
+    private void stopCalling() {
+        if (!callingAtKept) return;
+        callingAtKept = false;
+        body.family().call().stop();
+    }
+
     private void stopMoving() {
+        stopCalling();
         body.motor().cancel(this, "kin_witness_ended");
         back.stop();
         returnTo = null; returnAt = 0;

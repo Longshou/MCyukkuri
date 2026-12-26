@@ -265,8 +265,8 @@ class EmotionCourseTest {
         float briefTicks = GriefBand.briefLength(briefC) * FaceRules.recovery(55, 40, 15);
         assertTrue(briefTicks >= 400f && briefTicks <= 1000f, "mate_brief grief ticks in 20-50s: " + briefTicks);
 
-        // Deep grief keeps the pre-existing course length lerp(2400, 12000, strength): last_words mate (0.573) ~ 7900 ticks, never the brief curve.
-        assertEquals(7900f, 2400f + 9600f * Bonds.Closeness.of(Lost.PARTNER, false, 0, 50, 50), 60f);
+        // Deep grief uses lerp(1200, 4400, strength) (player-patience scale): last_words mate (0.573) ~ 3034 ticks, never the brief curve.
+        assertEquals(3034f, Stage.length(Kind.GRIEF, Bonds.Closeness.of(Lost.PARTNER, false, 0, 50, 50), false, 50, 50, 50, 50, 0f, false), 40f);
 
         // Shallow grief stages never enter ONSET or PEAK (no MOURN peak cry), only EASING -> FADING.
         int len = Math.round(briefTicks);
@@ -338,5 +338,44 @@ class EmotionCourseTest {
         assertTrue(Stage.PEAK.blocksPetAftermath(Kind.GRIEF, true, 1));
         assertTrue(Stage.PEAK.blocksPetAftermath(Kind.TERROR, true, 0));
         assertTrue(Stage.EASING.blocksPetAftermath(Kind.TERROR, true, 2));
+    }
+
+    @Test
+    void courseLengthsMatchPlayerPatienceAndEasingStaysIdleLevel() {
+        // Ordinary blow terror (strength 0.6): avg ~62 s total and ~14 s peak trembling; timid <= ~21 s peak; bold shorter.
+        float terrorAvg = Stage.length(Kind.TERROR, .6f, false, 50, 50, 50, 50, 0f, false);
+        float terrorAvgPeak = (terrorAvg - EmotionCourse.ONSET_TICKS) * EmotionCourse.PEAK_END;
+        assertTrue(terrorAvg >= 1100f && terrorAvg <= 1350f, "avg terror total: " + terrorAvg);
+        assertTrue(terrorAvgPeak >= 240f && terrorAvgPeak <= 340f, "avg terror peak (~15s): " + terrorAvgPeak);
+
+        float terrorTimid = Stage.length(Kind.TERROR, .6f, false, 50, 40, 15, 50, 0f, false);
+        float terrorTimidPeak = (terrorTimid - EmotionCourse.ONSET_TICKS) * EmotionCourse.PEAK_END;
+        assertTrue(terrorTimidPeak >= 300f && terrorTimidPeak <= 420f, "timid terror peak: " + terrorTimidPeak);
+        assertTrue(terrorTimid > terrorAvg);
+
+        float terrorBold = Stage.length(Kind.TERROR, .6f, false, 50, 65, 85, 50, 0f, false);
+        assertTrue(terrorBold < terrorAvg);
+
+        float terrorPredator = Stage.length(Kind.TERROR, 1f, false, 50, 50, 50, 50, 0f, false);
+        float terrorMild = Stage.length(Kind.TERROR, .2f, false, 50, 50, 50, 50, 0f, false);
+        assertTrue(terrorPredator > terrorAvg && terrorMild < terrorAvg);
+
+        // Deep grief for lost mate/child (strength 1.0): avg peak ~40-60 s stillness; dependants shorten recovery.
+        float griefDeep = Stage.length(Kind.GRIEF, 1f, false, 50, 50, 50, 50, 0f, false);
+        float griefDeepPeak = (griefDeep - EmotionCourse.ONSET_TICKS) * EmotionCourse.PEAK_END;
+        assertTrue(griefDeepPeak >= 800f && griefDeepPeak <= 1200f, "deep grief peak (40-60s): " + griefDeepPeak);
+        float griefDep = Stage.length(Kind.GRIEF, 1f, false, 50, 50, 50, 50, 0f, true);
+        assertEquals(griefDeep * .7f, griefDep, 1f);
+
+        // Rage (strength 0.6): avg ~11 s peak sulk, quick-tempered ~16 s.
+        float rageAvg = Stage.length(Kind.RAGE, .6f, false, 50, 50, 50, 50, 0f, false);
+        float rageAvgPeak = (rageAvg - EmotionCourse.ONSET_TICKS) * EmotionCourse.PEAK_END;
+        float rageQuickPeak = (Stage.length(Kind.RAGE, .6f, false, 50, 20, 50, 20, 0f, false) - EmotionCourse.ONSET_TICKS) * EmotionCourse.PEAK_END;
+        assertTrue(rageAvgPeak >= 180f && rageAvgPeak <= 280f, "avg rage peak: " + rageAvgPeak);
+        assertTrue(rageQuickPeak >= 260f && rageQuickPeak <= 400f, "quick rage peak: " + rageQuickPeak);
+
+        // Non-rage easing stays idle-level (<= 16) so ordinary needs and roaming resume; rage peak keeps its brief sulk score.
+        assertTrue(Stage.easingWant(1f, 1.0, false) <= 16.0);
+        assertTrue(Stage.easingWant(0f, 0.0, true) >= 16.0);
     }
 }
