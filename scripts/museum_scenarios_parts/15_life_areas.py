@@ -168,7 +168,7 @@ add('life_woodland', 'grove', '林地', '林地生活区',
     '自由逛看（无脚本）', [
         *_wl_den_cmds,
         *_nest_shed(1, 9, half=3, height=3, large=True),
-        *_nest_shed(16, 1, half=2, height=3, large=False),
+        *_nest_shed(16, 1, half=3, height=3, large=True),
         # Shallow 3x3 drinking hole on the south-west clearing edge (safe 1-block depth).
         box(-9, -2, 9, -7, -2, 11, 'minecraft:gravel'),
         box(-9, -1, 9, -7, -1, 11, 'minecraft:water'),
@@ -201,13 +201,13 @@ add('life_woodland', 'grove', '林地', '林地生活区',
         yk('alice', -1, 11, 'wl_f2c', uuid=_wl_f2c, stage='child', childhood=CHILDHOOD_HOPPING,
            boldness=14, friendliness=65, attachment=78, kin=kin_of(Mother=_wl_f2m, Father=_wl_f2d), nutrition=90),
         # Family 3: elder Patchouli + calm brave Myon + child + baby (east hollow shelter).
-        yk_on_nest('patchouli', 16, 1, 'wl_f3e', uuid=_wl_f3e, fam=_ELDER_FAM, boldness=12, friendliness=86, attachment=88,
+        yk_on_nest('patchouli', 15, 0, 'wl_f3e', large=True, uuid=_wl_f3e, fam=_ELDER_FAM, boldness=12, friendliness=86, attachment=88,
                    intelligence=88, self_control=85, kin=kin_of(Partner=_wl_f3m), nutrition=92, energy=90),
-        yk('myon', 16, 4, 'wl_f3m', uuid=_wl_f3m, boldness=88, friendliness=68, attachment=62,
+        yk('myon', 16, 5, 'wl_f3m', uuid=_wl_f3m, boldness=88, friendliness=68, attachment=62,
            intelligence=55, self_control=82, kin=kin_of(Partner=_wl_f3e), nutrition=92, energy=95),
-        yk('myon', 16, 5, 'wl_f3c', uuid=_wl_f3c, stage='child', childhood=CHILDHOOD_HOPPING,
+        yk('myon', 15, 5, 'wl_f3c', uuid=_wl_f3c, stage='child', childhood=CHILDHOOD_HOPPING,
            boldness=45, friendliness=50, attachment=50, kin=kin_of(Mother=_wl_f3e, Father=_wl_f3m), nutrition=90),
-        yk('patchouli', 15, 4, 'wl_f3b', uuid=_wl_f3b, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+        yk('patchouli', 14, 5, 'wl_f3b', uuid=_wl_f3b, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
            boldness=18, friendliness=75, attachment=82, kin=kin_of(Mother=_wl_f3e, Father=_wl_f3m), nutrition=90),
         # Predator living at the eastern edge (well-fed so it perches/roams at first rather than rushing).
         yk_on_nest('remilia', 7, -9, 'wl_pred', aerie=True, dy=8, uuid=_wl_pred,
@@ -215,8 +215,8 @@ add('life_woodland', 'grove', '林地', '林地生活区',
     ],
     at_spawn=[
         *(home(n, *_wl_den_rel) for n in ('wl_f1m', 'wl_f1d', 'wl_f1b', 'wl_f1c')),
-        *(home(n, 0, 8) for n in ('wl_f2m', 'wl_f2d', 'wl_f2t', 'wl_f2c')),
-        *(home(n, 16, 1) for n in ('wl_f3e', 'wl_f3m', 'wl_f3c', 'wl_f3b')),
+        *(home(n, 0, 8) for n in ('wl_f2m', 'wl_f2d')),
+        *(home(n, 15, 0) for n in ('wl_f3e', 'wl_f3m', 'wl_f3b')),
         f'yukkuri scenario home {sel("wl_pred")} ~7 ~8 ~-9',
     ],
     env=DAY, spot=None, vantage=(0, 22, 180, 12), life_area=True, smoke=_life_smoke())
@@ -289,7 +289,7 @@ add('life_pond', 'pond', '池塘', '池塘生活区',
            boldness=30, friendliness=75, attachment=80, kin=kin_of(Mother=_lp_cm, Father=_lp_cd), nutrition=90),
     ],
     at_spawn=[
-        *(home(n, -11, -1) for n in ('lp_cm', 'lp_cd', 'lp_cc', 'lp_ct', 'lp_cb')),
+        *(home(n, -11, -1) for n in ('lp_cm', 'lp_cd', 'lp_cb')),
     ],
     env=DAY, vantage=(-16, 9, -108, 12), life_area=True, smoke=_life_smoke())
 
@@ -317,8 +317,7 @@ add('life_park', 'park', '街区公园', '街区公园生活区',
           for x0, z0 in ((-14, 10), (-26, -6))
           for dy in range(2) for dx in range(-1, 2)
           for x, z in ((x0 + dx, z0),)],
-        block(-23, 0, -19, 'mcyukkuri:yukkuri_nest'),
-        block(-21, 0, -19, 'mcyukkuri:yukkuri_nest'),
+        *large_nest(-23, -19, 'mcyukkuri:large_yukkuri_nest'),
         rolling_toy('mcyukkuri:yarn_ball', 3, -11, 'pk_yarn'),
         rolling_toy('mcyukkuri:glass_marble', 10, -11, 'pk_marble'),
         # Landmarks so the strolling residents roam through the park and along the street.
@@ -342,13 +341,13 @@ add('life_park', 'park', '街区公园', '街区公园生活区',
         yk('marisa', -3, -3, 'pk_baby_stray', uuid=_pk_ids['baby_stray'], stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
            boldness=55, friendliness=65, attachment=70, kin=kin_of(Mother=_pk_ids['marisa_bold']),
            nutrition=85, extra='YukkuriPet:{TownRoots:1b}'),
-        yk('reimu', -22, -17, 'pk_reimu_mom', uuid=_pk_ids['reimu_mom'],
-           boldness=12, friendliness=92, attachment=92, intelligence=60, self_control=80,
-           nutrition=90, energy=92, extra='YukkuriPet:{TownRoots:1b}'),
-        yk('reimu', -21, -17, 'pk_reimu_baby', uuid=_pk_ids['reimu_baby'], stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+        yk_on_nest('reimu', -23, -19, 'pk_reimu_mom', large=True, uuid=_pk_ids['reimu_mom'],
+                   boldness=12, friendliness=92, attachment=92, intelligence=60, self_control=80,
+                   nutrition=90, energy=92, extra='YukkuriPet:{TownRoots:1b}'),
+        yk('reimu', -21, -16, 'pk_reimu_baby', uuid=_pk_ids['reimu_baby'], stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
            boldness=20, friendliness=85, attachment=90, kin=kin_of(Mother=_pk_ids['reimu_mom']),
            nutrition=88, extra='YukkuriPet:{TownRoots:1b}'),
-        yk('reimu', -23, -17, 'pk_reimu_child', uuid=_pk_ids['reimu_child'], stage='child', childhood=CHILDHOOD_HOPPING,
+        yk('reimu', -23, -16, 'pk_reimu_child', uuid=_pk_ids['reimu_child'], stage='child', childhood=CHILDHOOD_HOPPING,
            boldness=24, friendliness=85, attachment=88, kin=kin_of(Mother=_pk_ids['reimu_mom']),
            nutrition=88, extra='YukkuriPet:{TownRoots:1b}'),
         yk('chen', 12, -12, 'pk_chen_bully', uuid=_pk_ids['chen_bully'],
@@ -371,7 +370,7 @@ add('life_park', 'park', '街区公园', '街区公园生活区',
            nutrition=88, energy=95, extra='YukkuriPet:{TownRoots:1b},YukkuriDailyLife:{Boredom:80,Affection:10}'),
     ],
     at_spawn=[
-        *(home(n, -22, -19) for n in ('pk_reimu_mom', 'pk_reimu_baby', 'pk_reimu_child')),
+        *(home(n, -23, -19) for n in ('pk_reimu_mom', 'pk_reimu_baby')),
     ],
     env=DAY, spot='gate', vantage=(0, 14, 180, 12), life_area=True, smoke=_life_smoke())
 
@@ -380,7 +379,7 @@ add('life_park', 'park', '街区公园', '街区公园生活区',
 _rb_pm, _rb_pd, _rb_pt = (uid('life_riverbank', k) for k in ('pm', 'pd', 'pt'))
 _rb_bm, _rb_bd, _rb_nb1, _rb_nb2, _rb_nb3 = (uid('life_riverbank', k) for k in ('bm', 'bd', 'nb1', 'nb2', 'nb3'))
 _rb_or, _rb_el = (uid('life_riverbank', k) for k in ('or', 'el'))
-_rb_am, _rb_ad, _rb_ac, _rb_ab = (uid('life_riverbank', k) for k in ('am', 'ad', 'ac', 'ab'))
+_rb_am, _rb_ad, _rb_ab = (uid('life_riverbank', k) for k in ('am', 'ad', 'ab'))
 _rb_px, _rb_pz = BY_ID['pond'].bank[0], BY_ID['pond'].bank[2]
 _rb_den_cmds, _rb_den_door = den(_rb_px - 11, _rb_pz + 13, half=2, length=4)
 _rb_den_rel = (_rb_den_door[0] - _rb_px, _rb_den_door[2] - _rb_pz)
@@ -393,12 +392,13 @@ add('life_riverbank', 'pond', '河岸混居', '河岸混居生活区',
         *_pond_kelp(every=4),
         *_nest_shed(-10, -1, half=3, height=3, large=True),
         *_nest_shed(-9, -13, half=3, height=3, large=True),
+        *_nest_shed(-19, 13, half=3, height=3, large=True),
         *_rb_den_cmds,
         *_meadow_food(-22, -20, -2, 18,
                       bushes=[(-15, -4), (-14, 4), (-5, -10), (-15, -16), (-6, 15), (-18, 10)], seed=523),
         box(-20, 0, 2, -13, 2, 8, 'minecraft:air'),
         *_life_board('life_riverbank', -16, 3, ['河岸混居生活区', '陆水邻里与孕妇', '新生幼崽 孤儿 老人', '草果水草自行维持'], facing='west'),
-        # Land Family 1: pregnant mother + bold caring father + teen.
+        # Land Family 1: pregnant mother + bold caring father + teen (13 living + 2 unborn <= localPopulationCap 16).
         yk_on_nest('reimu', -11, -2, 'rb_pm', large=True, uuid=_rb_pm, lead=True,
                    boldness=42, friendliness=90, attachment=90, intelligence=66, self_control=74,
                    kin=kin_of(Partner=_rb_pd), nutrition=100, energy=100),
@@ -407,7 +407,7 @@ add('life_riverbank', 'pond', '河岸混居', '河岸混居生活区',
            kin=kin_of(Partner=_rb_pm), nutrition=100, energy=100),
         yk('reimu', -9, 1, 'rb_pt', uuid=_rb_pt, stage='teen',
            boldness=62, friendliness=50, attachment=42, kin=kin_of(Mother=_rb_pm, Father=_rb_pd), nutrition=92, energy=92),
-        f'yukkuri scenario birth {sel("rb_pm")} {sel("rb_pd")} pregnant',
+        f'yukkuri scenario birth {sel("rb_pm")} {sel("rb_pd")} pregnant "0.14,0.16"',
         # Land Family 2: Alice + Chen + newborn brood (3 babies).
         yk_on_nest('alice', -10, -14, 'rb_bm', large=True, uuid=_rb_bm,
                    boldness=48, friendliness=86, attachment=94, intelligence=70, self_control=76,
@@ -421,12 +421,12 @@ add('life_riverbank', 'pond', '河岸混居', '河岸混居生活区',
            boldness=75, friendliness=55, attachment=60, kin=kin_of(Mother=_rb_bm, Father=_rb_bd), nutrition=90),
         yk('alice', -8, -11, 'rb_nb3', uuid=_rb_nb3, stage='baby', share=0.0, childhood=CHILDHOOD_CRAWLING_READY,
            boldness=45, friendliness=70, attachment=82, kin=kin_of(Mother=_rb_bm, Father=_rb_bd), nutrition=90),
-        # Orphan child & old Patchouli sharing the south-west earth den.
+        # Orphan child in the south-west earth den; old Patchouli in her own shelter beside it.
         yk('reimu', -11, 14, 'rb_or', uuid=_rb_or, stage='child', childhood=CHILDHOOD_HOPPING,
            boldness=16, friendliness=80, attachment=92, nutrition=85, energy=90),
-        yk('patchouli', -11, 16, 'rb_el', uuid=_rb_el, fam=_ELDER_FAM,
-           boldness=26, friendliness=84, attachment=66, intelligence=86, self_control=88, nutrition=90, energy=88),
-        # Water neighbours: aquatic Marisa family on hat boats.
+        yk_on_nest('patchouli', -20, 12, 'rb_el', large=True, uuid=_rb_el, fam=_ELDER_FAM,
+                   boldness=26, friendliness=84, attachment=66, intelligence=86, self_control=88, nutrition=90, energy=88),
+        # Water neighbours: aquatic Marisa family on hat boats (father solo so his hat stays well below its load limit).
         yk('marisa', bank_dx(0), 0, 'rb_am', uuid=_rb_am, aquatic=True, yaw=-90,
            boldness=76, friendliness=74, attachment=84,
            kin=kin_of(Partner=_rb_ad), nutrition=95, energy=95),
@@ -435,15 +435,14 @@ add('life_riverbank', 'pond', '河岸混居', '河岸混居生活区',
            kin=kin_of(Partner=_rb_am), nutrition=95, energy=95),
         yk('marisa', bank_dx(0) - 1, 0, 'rb_ab', uuid=_rb_ab, aquatic=True, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
            boldness=30, friendliness=72, attachment=80, kin=kin_of(Mother=_rb_am, Father=_rb_ad), nutrition=92),
-        yk('marisa', bank_dx(-4) - 1, -4, 'rb_ac', uuid=_rb_ac, aquatic=True, stage='child', childhood=CHILDHOOD_HOPPING,
-           boldness=60, friendliness=50, attachment=55, kin=kin_of(Mother=_rb_am, Father=_rb_ad), nutrition=92),
         afloat_now('rb_am', water_at(0, 5), True, sel('rb_ab'), food=6, stick=True),
-        afloat_now('rb_ad', water_at(-4, 11), True, sel('rb_ac'), food=6, stick=True),
+        afloat_now('rb_ad', water_at(-4, 11), True, food=6, stick=True),
     ],
     at_spawn=[
-        *(home(n, -11, -2) for n in ('rb_pm', 'rb_pd', 'rb_pt')),
+        *(home(n, -11, -2) for n in ('rb_pm', 'rb_pd')),
         *(home(n, -10, -14) for n in ('rb_bm', 'rb_bd', 'rb_nb1', 'rb_nb2', 'rb_nb3')),
-        *(home(n, *_rb_den_rel) for n in ('rb_or', 'rb_el')),
+        home('rb_or', *_rb_den_rel),
+        home('rb_el', -20, 12),
     ],
     env=DAY, vantage=(-19, 6, -98, 12), life_area=True, smoke=_life_smoke())
 
