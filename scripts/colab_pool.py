@@ -1773,6 +1773,8 @@ def run_generic_job(job, job_dir, tree, actual, timing):
     env['PYTHONUTF8'] = '1'
     env['PYTHONDONTWRITEBYTECODE'] = '1'
     env['MCY_PYTHON'] = sys.executable
+    env['REVIEW_PYTHON'] = sys.executable
+    env['POSE_PYTHON'] = sys.executable
     env['MCYUKKURI_PREVIEWS'] = str(previews_root)
     if node_bin:
         env['PATH'] = f'{node_bin}:{env.get("PATH", "")}'
