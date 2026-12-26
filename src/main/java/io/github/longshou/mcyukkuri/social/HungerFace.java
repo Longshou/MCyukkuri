@@ -40,7 +40,7 @@ public final class HungerFace {
     private static final List<String> STAGES = FaceRules.strings(HUNGER.getAsJsonArray("stages"));
     private static final JsonObject LOOK = HUNGER.getAsJsonObject("look");
     /** The face of a body that perceives food, of one starved to its limit that perceives it, and of a body with no energy left. */
-    private static final String PERCEIVED = HUNGER.get("perceived").getAsString(), STARVED = HUNGER.get("starved").getAsString(),
+    private static final String PERCEIVED = HUNGER.get("perceived").getAsString(), FAINT = HUNGER.get("starved").getAsString(),
             TIRED = HUNGER.get("tired").getAsString();
 
     /** The face of a body with no energy left, and the worst stage of the ladder (what a hunger tell falls back to). */
@@ -86,7 +86,7 @@ public final class HungerFace {
     /** Resolves the hunger / food-search face for the given state. Never returns {@code "drool"}. */
     public static String resolve(State s) {
         if (s.energy() < LOW_ENERGY) return TIRED;
-        if (s.perceivedFood()) return starved(s.nutrition(), s.traits()) ? STARVED : PERCEIVED;
+        if (s.perceivedFood()) return starved(s.nutrition(), s.traits()) ? FAINT : PERCEIVED;
         if (s.unease() >= DISTRESS_UNEASE) return STAGES.getLast();
         double shift = (composure(s.traits()) - 0.5) * SHIFT_SPAN;
         double load = strain(s);
