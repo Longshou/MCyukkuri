@@ -1,0 +1,29 @@
+{
+  "id": "gruff_care_held",
+  "label": "凶着脸，嘴抿着发颤",
+  "about": "压着眉、压着眼皮往下看孩子，脸有点红，嘴抿住了还在颤。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.downcast_lidded",
+    "brow": "brow.angry_strong",
+    "blush": "blush.happy",
+    "tear": "tear.none",
+    "mouth": "mouth.waver",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "drafts/face-parts/parts/b104cb73e4d2daffac0a.png",
+    "face_eye_right": "drafts/face-parts/parts/b104cb73e4d2daffac0a.png",
+    "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
+    "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
+    "face_blush_left": "expressions/parts/4f872d58d23bdb669e29.png",
+    "face_blush_right": "expressions/parts/1890bec72eaae44508bf.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "expressions/parts/7ffad101f0d0c6fa735b.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": false,
+  "status": "draft",
+  "origin": "project design"
+}

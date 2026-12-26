@@ -35,6 +35,8 @@ ART = {
                          '...ACCCCCBCA...', '....AEEEEEA....', '.....AAAAA.....'),
     # mouth.open_smile, with the drool of the wide oval mouth welling over the tongue.
     'mouth.eager_wet': mouth(2, '..AAAAAAAAAA..', '..AMMMMMMMMA..', '..AMMMMMMMMA..', '..AMTTTTTTMA..', '...ATTTTUTA...', '....ATTTUA....', '.....AAAUA....'),
+    # eye.downcast under a flat lid: cross without the brows, which a fringe hides; the glint and the white above the iris stay.
+    'eye.downcast_lidded': eye(3, '..AAAAAAAAAAA..', '...ABBBBBBBA...', '...ABCCCCCBA...', '...ACBBCCCCA...', '...ACCCCCCCA...', '...ACCCCCCDA...', '....AEEEEEA....', '.....AAAAA.....'),
 }
 # Pairs of parts that differ from side to side.
 PAIRS = {'eye.droop': ('eye.droop_l', 'eye.droop_r')}
@@ -42,11 +44,15 @@ PAIRS = {'eye.droop': ('eye.droop_l', 'eye.droop_r')}
 FACES = {
     'hungry_listless': ('饿得没精神', '眼皮往下耷拉，眼里只剩一点小光，嘴松松地张着。', 'droop', 'worry_calm', 'normal', 'none', 'limp', 'none'),
     'hungry_greedy': ('饿极了，看见吃的', '眼睛瞪到最大，嘴是平常张开的大小，淌一滴口水。', 'wide_dark', 'perked', 'normal', 'none', 'eager_wet', 'drop_low'),
+    # The harsh parent that cares.
+    'gruff_care_held': ('凶着脸，嘴抿着发颤', '压着眉、压着眼皮往下看孩子，脸有点红，嘴抿住了还在颤。', 'downcast_lidded', 'angry_strong', 'happy', 'none', 'waver', 'none'),
+    'gruff_care_mutter': ('凶着脸，小声嘟囔', '同样凶着看孩子，嘴软软地张开一点，像在嘟囔“真是的”。', 'downcast_lidded', 'angry_strong', 'happy', 'none', 'small_oval_soft', 'none'),
 }
 # Page -> [(what is asked for, the scene, the face shown there now, the proposals[, the one form it is about])]. A proposal is a face, `face@degrees` with the body
 # turned that far, or `face>face` for two beats after each other.
 PAGES = {
     'r7': [('饿极了，看见吃的', '饿了很久，忽然看见吃的。', 'open_drool', ['hungry_greedy'])],
+    'gruff': [('凶着脸，心里疼它', '孩子摔疼了在哭、走丢了刚找回来、或者在等它跟上来。这只亲油脾气凶，脸还凶着，其实心疼。', 'annoyed', ['gruff_care_held', 'gruff_care_mutter'])],
 }
 
 
