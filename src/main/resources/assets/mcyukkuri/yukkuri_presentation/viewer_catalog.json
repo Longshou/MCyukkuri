@@ -216,8 +216,6 @@
     ["boat_eat", "船上进食"],
     ["boat_drink", "船上饮水"],
     ["boat_board", "登船"],
-    ["boat_feed_young", "船上递食"],
-    ["boat_nuzzle", "船上亲昵"],
     ["aquatic_hat_care", "返岸理帽"],
     ["boat_cargo_stow", "把粮放进帽冠袋底"],
     ["boat_cargo_fetch", "从帽冠袋底取粮"],
