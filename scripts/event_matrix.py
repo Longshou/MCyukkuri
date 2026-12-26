@@ -168,7 +168,7 @@ def compatible(moment, event, body):
         return False
     if moment == 'carry_mouth' and body not in ('bold_kind', 'timid_kind', 'tall'):
         return False
-    if moment == 'carry_braid' and body not in ('bold_mean', 'timid_mean', 'deficient'):
+    if moment == 'carry_braid' and body not in ('bold_mean', 'timid_mean'):
         return False
     if event == 'spray_wears_off' and moment != 'drugged_sleep':
         return False
@@ -204,7 +204,7 @@ def _choose_body(moment, event, rng, body_counts):
     elif moment == 'carry_mouth':
         pool = ['bold_kind', 'timid_kind', 'tall']
     elif moment == 'carry_braid':
-        pool = ['bold_mean', 'timid_mean', 'deficient']
+        pool = ['bold_mean', 'timid_mean']
     elif moment in ('asleep_light', 'asleep_deep', 'drugged_sleep'):
         pool = ['bold_kind', 'timid_kind']
     elif moment == 'child_alone':
