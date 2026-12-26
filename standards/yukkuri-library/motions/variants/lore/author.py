@@ -1240,12 +1240,13 @@ def clip_snuggle(action, t, c, height):
     # cheeks. The cheek is the pivot of everything: it is brought in once (`near_keys`) to a point straight beside the feet and only
     # slides up and down there, so the partner's skin is met and never entered whatever the partner's kind and size. `rub_keys` are the
     # strokes, up for the partner on the right while the other goes down; the body swings and stretches behind the cheek.
+    # Cheek comes to cheek of another size too: a small one lifts its near side by leaning back (`lean`, degrees), a big one sinks down (`sink`, share of the height).
     side, near, rub = c['side'], keyed(t, c['near_keys']), c['side']*keyed(t, c['rub_keys'])
     swing = c['side']*keyed(t-c['swing_lag'], c['rub_keys'])
-    h = 1+c['stretch']*rub+c['breath']*sum(bump((t-a)/(b-a)) for a, b in c['breaths'])
+    h = 1+c['stretch']*rub-c['sink']*near+c['breath']*sum(bump((t-a)/(b-a)) for a, b in c['breaths'])
     s = [h**-.5, h, h**-.5]
     turn = keyed(t, c['turn_keys'])
-    r = [c['pitch']*near, -side*(c['turn']*turn+c['swing_yaw']*swing), side*c['swing_roll']*rub]
+    r = [c['pitch']*near, -side*(c['turn']*turn+c['swing_yaw']*swing), side*(c['swing_roll']*rub+c['lean']*near)]
     x, y, z = c['cheek']; angle = math.radians(c['turn'])
     cheek = TOOLS['euler'](r) @ (np.array(s)*[side*x, y, z])
     shift = [near*(side*(x*math.cos(angle)-z*math.sin(angle)+c['slide']*height)-cheek[0]), -near*(cheek[2]+c['root_z'])]

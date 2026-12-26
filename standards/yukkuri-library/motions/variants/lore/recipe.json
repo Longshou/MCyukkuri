@@ -7451,6 +7451,8 @@
       "stretch": 0.045,
       "breath": 0.012,
       "pitch": 0,
+      "lean": 0,
+      "sink": 0,
       "swing_roll": 4,
       "swing_yaw": 3.5,
       "swing_lag": 0.12,
@@ -7485,8 +7487,8 @@
       "lore": "Mirror of snuggle_right.",
       "triggers": ["a bonded pair's nuzzle (DailyLife.peerContact), partner on its left"]
     },
-    "snuggle_right_still": {"still": null, "lively": null, "base": "snuggle_right", "label": "贴脸蹭（同伴在右，小得多）", "pitch": -7, "rub_keys": [[1.6, 0], [7.6, 0]], "lore": "snuggle_right of one with a tiny partner: she looks down to it, holds still and only breathes against it; the game mixes it in by the two sizes (pose/SkinGap.part, user 2026-12-26: of a big and a small one the small one does the moving).", "triggers": ["snuggle_right, mixed in by the sizes"]},
-    "snuggle_right_lively": {"still": null, "lively": null, "base": "snuggle_right", "label": "贴脸蹭（同伴在右，大得多）", "pitch": 6, "stretch": 0.18, "rub_keys": [[1.5, 0], [1.95, 1], [2.5, -1], [3.05, 1], [3.6, -1], [4.15, 1], [4.7, 0], [5.6, 0], [6.05, 1], [6.6, -1], [7.1, 0.8], [7.6, 0]], "swing_roll": 7, "swing_yaw": 14, "approach_keys": {"near": [[1.4, 0], [2.0, 1], [7.3, 1], [7.9, 0]], "press": [[0, 0.05]]}, "lore": "snuggle_right of one with a huge partner: it looks up to it and does the rubbing, stretching along the big cheek; the game mixes it in by the two sizes.", "triggers": ["snuggle_right, mixed in by the sizes"]},
+    "snuggle_right_still": {"still": null, "lively": null, "base": "snuggle_right", "label": "贴脸蹭（同伴在右，小得多）", "pitch": -7, "sink": 0.1, "rub_keys": [[1.6, 0], [7.6, 0]], "lore": "snuggle_right of one with a tiny partner: she sinks down and looks to it, holds still and only breathes against it; the game mixes it in by the two sizes (pose/SkinGap.part, user 2026-12-26: of a big and a small one the small one does the moving).", "triggers": ["snuggle_right, mixed in by the sizes"]},
+    "snuggle_right_lively": {"still": null, "lively": null, "base": "snuggle_right", "label": "贴脸蹭（同伴在右，大得多）", "pitch": 6, "lean": 12, "stretch": 0.07, "swing_roll": 5, "swing_yaw": 5, "lore": "snuggle_right of one with a huge partner: it leans back until its cheek lies at the big one's and does the rubbing, in the same slow strokes as two of one size (user 2026-12-27: a half-grown young that hops and swings does not suit its build); the game mixes it in by the two sizes.", "triggers": ["snuggle_right, mixed in by the sizes"]},
     "snuggle_left_still": {"still": null, "lively": null, "base": "snuggle_right_still", "label": "贴脸蹭（同伴在左，小得多）", "side": -1, "lore": "Mirror of snuggle_right_still.", "triggers": ["snuggle_left, mixed in by the sizes"]},
     "snuggle_left_lively": {"still": null, "lively": null, "base": "snuggle_right_lively", "label": "贴脸蹭（同伴在左，大得多）", "side": -1, "lore": "Mirror of snuggle_right_lively.", "triggers": ["snuggle_left, mixed in by the sizes"]},
     "lunge_ram": {
