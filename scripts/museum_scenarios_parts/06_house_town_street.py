@@ -2489,8 +2489,9 @@ add('rump_dance', 'town', '展示臀部：愿意的宠物摇臀舞', '展示臀�
            skills={'wait': 5}, extra=_DANCE_DAILY),
         *own('rule_pet'), *for_visitor([close('rule_pet', 10)]), home('rule_pet', 0, -4),
         # Two blocks off: inside the all-round sight, so the dance is seen however the watcher's head sweeps.
+        # Owned by the same visitor so the night decision on noticing and sizing up strangers does not drive the housemate away.
         yk('marisa', 2, 1, 'dance_watch', uuid=uid('rump_dance', 'dance_watch'), yaw=90, nutrition=90, extra=_DANCE_BYSTANDER),
-        home('dance_watch', 2, 1)],
+        *own('dance_watch'), home('dance_watch', 2, 1)],
     env=DAY, vantage=_YARD_VIEW,
     late=[f'yukkuri scenario bond {sel("rule_pet")} {sel("dance_watch")}'],
     smoke=dict(ticks=700, commands=[*_DANCE_OWNER, *_DANCE_STAY,

@@ -279,7 +279,7 @@ add('care_attitude', 'meadow', '照料时的态度：洗涤与油粮', '照料�
         set_status('wash_shy', 'marks.dirt', 3),
         yk('marisa', 0, 0, 'grain_proud', nutrition=50, boldness=100, friendliness=0, self_control=0, picky=95, also=('care_subject',)),
         yk('marisa', 7, 0, 'grain_hungry', nutrition=29, boldness=100, friendliness=0, self_control=0, picky=95, also=('care_subject',)),
-        yk('chen', -5, 0, 'dirt_observer', friendliness=0, also=('care_subject',)),
+        yk('chen', -5, 0, 'dirt_observer', friendliness=0, yaw=90, also=('care_subject',)),
     ], give=['minecraft:spyglass', 'mcyukkuri:wash_cloth[minecraft:custom_data={Water:8}]',
              'mcyukkuri:oil_grain_budget 4', 'mcyukkuri:oil_grain_premium 2'], env=DAY, vantage=(0, 11),
     reads=[('读脏污、卫生和态度', 'yukkuri status @e[tag=scn_care_subject,distance=..20] raw')],

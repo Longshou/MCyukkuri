@@ -180,6 +180,11 @@
   - `event_matrix.py`：未做。`searching_child` 出生点与棚柱重叠；“捕食种来到”应从接近到能听见时起算，现在从出现起算会误判睡过头。
   - 云端冒烟打包：未做。`colab_pool.py` 每个任务都上传整条分支，应以 GitHub 上已有的提交为基准。
   - `sweet_lure_box` 掉落表引用了不存在的物品，启动时报一条解析错误（加工所道具，旧有）：未做。
+  - `boat_toilet`：部分接入，待冒烟确认。`Gait.hop` 下限由 `.24` 调回 `.36`（斜率 `.48`，成体不变、赤油仍慢于旧值），让会跳的幼体（含胆小者）从帽舱跳上帽檐时能达到自身 `hopReach`。
+  - `yard_owner_return`：部分接入，待冒烟确认。居民饲主回屋途中在视线内 3 格见自家宠物正在迎接（不在门洞中）时停步看向它（`HumanNpc`、`YukkuriSocial.welcoming`），不再走开导致蹭蹭中断。
+  - `rump_dance`：部分接入，待冒烟确认。开跳时让掉残留的日常让路提示（`yield_pass`、`yield_way`、`fear.give_way_notice`）；按「察觉、打量并习惯人类」决议将旁观魔理沙改为同主家养伙伴，避免陌生访客把它吓跑。
+  - `nutrition_age`、`wall_tuck`、`oni_shop`、`home_greedy`、`care_attitude`：部分接入，待冒烟确认。`nutrition_age` 按单句台词队列（`wp-one-line-queue-1224`）放宽为同时核验禁跳日志与随后说出的 `food_delight` 台词；`wall_tuck` 捕食种初始精力调到 `45`（仍不巡逻，饭后归巢余量高于 `TIRED=35`）；`oni_shop` 补静止橱窗顾客；`home_greedy` 将拒绝事件站位挪到屋内中央；`care_attitude` 让旁观橙初始朝西面朝脏灵梦。
+  - `kid_boat_play`、`rain_shelter_full`（长期通过率约四到六成且游玩少见，交用户查看，不反复修；`excited_leak`、`return_jealousy` 在 `280ed7d40c` 为正常随机掷骰）：未做。
 
 ## 流程与工具
 
