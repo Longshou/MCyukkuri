@@ -2739,7 +2739,7 @@ public final class YukkuriLife {
                                 entity.pet().lessons().performed(Ability.TOILET, false);
                                 if (entity.pet().isPet()) entity.mind().feeling().petAftermath(PetAftermath.Kind.TOILET, targetBlock);
                             }
-                            if(toiletAccident)Performances.play(entity, "sad.toilet_accident", Facts.of("")); // an accident is not relief
+                            if(toiletAccident)Performances.play(entity, "sad.toilet_accident", Facts.of("toilet_accident")); // an accident is not relief
                             else Performances.play(entity,"joy.toilet_done",Facts.of("toilet_done"));
                             if (toiletPit) {
                                 entity.settlement().society().pitExcreted();
@@ -3051,7 +3051,7 @@ public final class YukkuriLife {
         var away = fromDish();
         if (++queueTicks >= queueBudget) {
             var waiting = personality.temperament();
-            Performances.play(entity, "sad.dish_gave_up", Facts.of("").band(waiting.is(Gate.WARY) ? "wary" : "plain"));
+            Performances.play(entity, "sad.dish_gave_up", Facts.of("dish_wait_giveup").band(waiting.is(Gate.WARY) ? "wary" : "plain"));
             GameplayLog.event(entity, "meal", "dish wait gave_up supply={} guard={} waited={}", targetBlock, guard.getUUID(), queueTicks);
             refuseDishRoute("dish_guarded");
             return true;

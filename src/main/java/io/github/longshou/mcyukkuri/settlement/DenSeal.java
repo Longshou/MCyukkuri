@@ -632,7 +632,7 @@ public final class DenSeal {
                 if (!callers.isEmpty()) {
                     var danger = y.status().reactions().threat().evidence();
                     if (danger != null && danger.distanceSqr(y) <= 256) {
-                        Performances.play(y, "fear.den_sealed", Facts.of("afraid"));
+                        Performances.play(y, "fear.den_sealed", Facts.of("den_sealed_fear"));
                         refuse(screen, "afraid");
                         return false;
                     }

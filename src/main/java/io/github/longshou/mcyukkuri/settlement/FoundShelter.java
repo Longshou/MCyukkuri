@@ -1554,13 +1554,13 @@ public final class FoundShelter implements MotorOwner {
                     long exitDeadline = resident.life().yieldFoundShelter(target());
                     if (exitDeadline > now()) {
                         yieldingRival = rival;
-                        Performances.play(body, "anger.shelter_puff", Facts.of(""));
+                        Performances.play(body, "anger.shelter_puff", Facts.of("shelter_contest_puff"));
                         phase = Phase.WAIT; deadline = exitDeadline;
                         GameplayLog.event(body, "habitat", "found contest shelter={} outcome=wait rival={}", target(), rival);
                         return Step.ACTIVE;
                     }
                 }
-                Performances.play(resident, "anger.shelter_puff", Facts.of(""));
+                Performances.play(resident, "anger.shelter_puff", Facts.of("shelter_contest_puff"));
             }
             remember(target(), CONTEST_REST, "yield");
             stop(); return Step.ENDED;
@@ -1748,7 +1748,7 @@ public final class FoundShelter implements MotorOwner {
 
     public void removed(BlockPos pos, boolean wet) {
         if (wet) body.life().applyEnvironment(12, 0, 0);
-        Performances.play(body, "fear.shelter_removed", Facts.of(""));
+        Performances.play(body, "fear.shelter_removed", Facts.of("shelter_removed_fear"));
         if (targeting(pos)) stop();
     }
 

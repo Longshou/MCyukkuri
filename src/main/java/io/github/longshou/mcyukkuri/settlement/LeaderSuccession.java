@@ -291,7 +291,7 @@ public final class LeaderSuccession {
             }
         } else {
             member.mind().felt(EmotionEvent.FRIGHTENED);
-            Performances.play(member, "fear.leader_news", Facts.of("afraid"));
+            Performances.play(member, "fear.leader_news", Facts.of("leader_gone_fear"));
         }
         group.commons.note(((ServerLevel) member.level()).getGameTime(), "leader_news", member.getUUID(), source);
         data.setDirty();
