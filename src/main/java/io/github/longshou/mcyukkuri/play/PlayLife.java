@@ -966,19 +966,11 @@ public final class PlayLife {
         if (waypoint == entryAt + 1 && !PlayFit.fits(facility.kind().id, entity.getBbWidth(), entity.getBbHeight())) {
             Vec3 mouth = PlayGeometry.world(facility.getBlockPos(), facility.facing(),
                     0, 0, PlayFit.mouthZ(facility.kind().id, interiorLocal.getFirst().z));
-            if (entity.position().subtract(mouth).horizontalDistance() > entity.getBbWidth() / 2.0 + 1.0) {
-                var res = approachWalk.tick("play_approach", entity, target, 1.0,
-                        () -> entity.position().subtract(mouth).horizontalDistance() <= entity.getBbWidth() / 2.0 + 1.0,
-                        routeAroundOwner(target));
-                if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) {
-                    rememberSkip(refusedAt, facility.getBlockPos());
-                    stopReason = "unreachable";
-                    stop();
-                }
+            if (entity.position().subtract(mouth).horizontalDistance() <= entity.getBbWidth() / 2.0 + 1.0
+                    || distance <= 0.25) {
+                beginTooBigProbe();
                 return;
             }
-            beginTooBigProbe();
-            return;
         }
         // The facility's own route is no route of the navigation: pressed against a body on it, it asks the same way.
         if ((entity.horizontalCollision || entity.motor().contact.pushedThisTick(entity.level().getGameTime()))
