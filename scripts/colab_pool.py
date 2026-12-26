@@ -4036,8 +4036,10 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         verified_at = t_exec
         while True:
             if time.monotonic() > deadline:
-                if recording_started is None:
+                if job_kind == 'demo' and recording_started is None:
                     raise TimeoutError(f'Remote demo {job_id} did not start recording within {RECORDING_WAIT_S:.0f}s on {session_name}')
+                if job_kind == 'run':
+                    raise TimeoutError(f'Remote run {job_id} exceeded {timeout:.0f}s on {session_name}')
                 raise TimeoutError(f'Remote job {job_id} recorded for over {timeout:.0f}s on {session_name}; '
                                    f'finished scenes were downloaded')
             attempt_started = time.monotonic()
