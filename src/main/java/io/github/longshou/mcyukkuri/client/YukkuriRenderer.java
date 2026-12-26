@@ -412,6 +412,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             // the server's release at clip tick DROP_TICKS is the tick this prop hands over to the item.
             ToiletPresentation.renderStool(entity,behavior,behavior.equals(action)?clock*20:phaseTicks,pose,buffers,packedLight);
             var stemRoot=FamilyRenderer.visible(entity)?model.rootPose():null;
+            MomentEmote.mark(entity,expression,model,partialTick,pose,buffers,packedLight,overlay);
             if(entity.hasVisibleAccessory()||entity.hatMotion().equals("HAT_REMOVE")) model.renderBadge(entity.visibleMedal(),pose,buffers,packedLight,overlay);
             if(wear!=0)CareWearRenderer.render(model,wear,pose,buffers,packedLight,overlay);
             // The house body is too small for a rope; its lead still ends at the entity's leash offset.
