@@ -272,6 +272,9 @@ REFUSAL_RE = re.compile(r'\[action\] [^\n]*uuid=([0-9a-f-]+) [^\n]*\b(?:refused|
 DEATH_RE = re.compile(r'\bdeath settled into remains\b|\bcore hurt \(|\bdied\b|\bcategory=drowned\b')
 DROWN_RE = re.compile(r'category=drowned|drowning damage|suffocat.*water|\bdrowned\b', re.IGNORECASE)
 
+TRAIT_SLACK = 10  # experience of the warm-up may move a trait a little
+PREDATOR_HEARD = 4.0
+
 
 def _dist(p1, p2):
     if not p1 or not p2:
@@ -286,7 +289,7 @@ def _merge_state(prev, delta):
 
 
 def new_per_cell():
-    return defaultdict(lambda: {'st': defaultdict(list), 'pf': [], 'fs': [], 'ev': [], 'ch': [], 'life': [], 'speech': [], 'raw': [], 'refusals': Counter(), 'seen_seq': set()})
+    return defaultdict(lambda: {'st': defaultdict(list), 'traits': {}, 'pf': [], 'fs': [], 'ev': [], 'ch': [], 'life': [], 'speech': [], 'raw': [], 'refusals': Counter(), 'seen_seq': set()})
 
 
 def feed_log_chunk(per_cell, global_errors, log_text, uuid_to_cell):
@@ -319,6 +322,8 @@ def feed_log_chunk(per_cell, global_errors, log_text, uuid_to_cell):
                 prev = bucket['st'][role][-1][1] if bucket['st'][role] else {}
                 full = _merge_state(prev, st)
                 bucket['st'][role].append((t, full))
+            elif k == 'pr':
+                bucket['traits'][role] = rec.get('traits') or {}
             elif k == 'pf':
                 bucket['pf'].append((t, role, rec))
             elif k == 'fs':
@@ -478,6 +483,11 @@ def judge_cell(cell, bucket, control_record, global_errors, rules_hits=None):
         }
 
     # --- Floor checks ---
+    # The body on stage must be the one the cell names, or the cell says nothing about bold and timid.
+    born, wanted = bucket['traits'].get(role, {}), cell.get('traits', {})
+    off = [f'{name} {born[name]} for {value}' for name, value in wanted.items() if name in born and abs(born[name] - value) > TRAIT_SLACK]
+    if off:
+        reasons.append(('wrong', 'floor_wrong_body', ', '.join(off)))
     if global_errors:
         reasons.append(('wrong', 'floor_crash', global_errors[0][:100]))
 
@@ -568,6 +578,10 @@ def judge_cell(cell, bucket, control_record, global_errors, rules_hits=None):
         hp_drop_tick = next((t for t, s in during['st_timed'] if s.get('hp') is not None and s.get('hp') < pre_hp - 0.1), None)
     # Prefer real HP-drop tick, then recorded exact command blow tick, else nominal offset.
     impact_t = hp_drop_tick if hp_drop_tick is not None else (t_blow if t_blow is not None else nominal_impact_t)
+    if cell['event'] == 'predator_comes':
+        # It is let loose ten blocks away: a sleeper answers for it only once it is within hearing.
+        where = {t: s.get('p') for t, s in bucket['st'].get('predator', ())}
+        impact_t = next((t for t, s in during['st_timed'] if where.get(t) and _dist(where[t], s.get('p')) <= PREDATOR_HEARD), t_end)
     post_impact = [(t, s) for t, s in during['st_timed'] if t >= impact_t]
     was_asleep = bool(pre['st']) and bool(pre['st'][-1].get('sleeping'))
     hp_drop = (pre['st'][-1].get('hp', 0) - min((s.get('hp', 999) for s in during['st']), default=0)) if pre['st'] and during['st'] else 0

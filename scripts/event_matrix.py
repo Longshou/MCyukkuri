@@ -29,6 +29,7 @@ import uuid
 sys.dont_write_bytecode = True
 import event_matrix_judge as judge
 import headless_server as server
+from museum_dsl import personality
 import smoke_museum
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -452,7 +453,7 @@ def _yk_cmd(body_id, x, y, z, u_str, cell_id, role, *, stage_override=None, scal
     life = (
         f'Nutrition:{float(nutrition)}f,Energy:{float(energy)}f,Hygiene:90f,Bladder:0f,Urine:0f,Accessory:1b,'
         f'RestWait:{rest_wait},SocialWait:{social_wait},'
-        + ','.join(f'{k[0].upper() + k[1:]}:{v}' for k, v in traits.items())
+        + personality(**traits)
     )
     parts = [
         f'Tags:[{tags}]',
@@ -645,7 +646,8 @@ def _build_cell_setup(cell, cx, cz, slot, game_time=0):
         c1 = u('child')
         sight = (f'KnownYoung:[{{Child:{uuid_nbt(c1)},Maternal:1b,Dimension:"minecraft:overworld",'
                  f'X:{cx + 2.5}d,Y:{FEET}d,Z:{cz + 5.5}d,Heading:180f,Mode:"CLEAR",Tick:{game_time}L,Cry:-1L}}]')
-        setup.append(_yk_cmd(b, main_x - 1.5, main_y, main_z - 2.0, main_u, cid, 'main', energy=85, nutrition=85, extra=sight))
+        # Clear of the shed's south-east post (cx - 1, cz - 2).
+        setup.append(_yk_cmd(b, main_x - 1.5, main_y, main_z + 0.5, main_u, cid, 'main', energy=85, nutrition=85, extra=sight))
         setup.append(_yk_cmd('juvenile', cx + 3.5, main_y, cz - 3.5, c1, cid, 'child', stage_override='juvenile', energy=80, nutrition=80,
                              kin=f'Mother:{uuid_nbt(main_u)}'))
         late += [f'yukkuri scenario home {main_u} {cx - 3} {FEET} {cz - 4}', f'yukkuri scenario home {c1} {cx - 3} {FEET} {cz - 4}']
@@ -693,7 +695,8 @@ def _build_cell_setup(cell, cx, cz, slot, game_time=0):
         setup.append(_yk_cmd('bold_kind', stranger_x, bank_y, main_z + 0.5, su, cid, 'stranger', energy=85, nutrition=85))
     if e == 'peer_pushes':
         pu = u('peer')
-        peer_x = bank_x if is_pond else main_x + 1.4
+        # East of the searching mother stands the wall that hides her child.
+        peer_x = bank_x if is_pond else main_x - 3.0 if m == 'searching_child' else main_x + 1.4
         setup.append(_yk_cmd('bold_mean', peer_x, bank_y, main_z, pu, cid, 'peer', energy=90, nutrition=85))
         late.append(f'yukkuri scenario relate {main_u} {pu} -60')
     if e == 'predator_comes':
@@ -1052,7 +1055,7 @@ def run_batch(st, batch, batch_idx, worktree, controls_map, out_dir):
         main_u = metas[cid]['roles']['main']
         ctrl_key = (c['moment'], c['body'], c['seed'])
         ctrl_rec = None if c['event'] == 'control' else controls_map.get(ctrl_key)
-        rec = judge.judge_cell(timed, per_cell[cid], ctrl_rec, global_errors, rules_by_uuid.get(main_u))
+        rec = judge.judge_cell(dict(timed, traits=BODIES[timed['body']][5]), per_cell[cid], ctrl_rec, global_errors, rules_by_uuid.get(main_u))
         results.append(rec)
         if rec['verdict'] != 'ok':
             snip_dir = out_dir / 'nonok_logs'
