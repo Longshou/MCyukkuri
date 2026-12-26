@@ -333,7 +333,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     /** True while pressing a hunt, dive, or active prey search: never wears a crying or frightened face over the hunt. */
     public boolean pressingHunt() {
-        return menacing() && !animal.isInWaterOrBubble() && !animal.isOnFire() && !animal.isPanicking()
+        return menacing() && !animal.isInWaterOrBubble() && !animal.isOnFire() && !animal.fleeing()
                 && !animal.operations().active() && !animal.isLeashed() && !animal.isPassenger()
                 && !animal.mind().nonYukkuri() && hunting()
                 && (pursuing() || task == Task.SEARCH_PREY
