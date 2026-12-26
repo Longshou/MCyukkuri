@@ -170,26 +170,27 @@ S = [1.0+P*i for i in range(4)]
 E = S[-1]+P                                                 # 4.12: the last stroke is over, they lean on each other a moment
 
 
-def rubbing(yaw, lean, slide, stretch, roll, hop, push, near, faces, label, **more):
-    """One body of the pair. `yaw` turns the cheek to the other, `lean` bends to it; the strokes slide along the other's cheek (`slide`, a share of
-    the height), stretch up as they go and roll into it, with a hop where they turn round; `push` is a gentle press forward and back."""
-    strokes = dict(sway_keys=[], height_keys=[], roll_keys=[], yaw_keys=[], reach_keys=[], hops=[])
+def rubbing(yaw, lean, nod, slide, stretch, roll, push, near, faces, label, **more):
+    """One body of the pair, face to face with the other. `yaw` turns the cheek to it and rocks the cheek on it, `lean` bends to it; a stroke goes up
+    along the other's cheek (`stretch`, the head nodding up with it by `nod`) and rolls into it (`roll`), hardly sideways (`slide`, a share of the height) and never off it; `push` is a
+    gentle press forward and back."""
+    strokes = dict(sway_keys=[], pitch_keys=[], height_keys=[], roll_keys=[], yaw_keys=[], reach_keys=[])
     for i, t in enumerate(S):
         way = 1 if i % 2 else -1
         strokes['sway_keys'] += [[t, round(-way*slide, 3)], [t+.7*P, round(way*slide, 3)]]
         strokes['height_keys'] += [[t+.05*P, round(1-stretch*.55, 3)], [t+.6*P, round(1+stretch, 3)]]
+        if nod: strokes['pitch_keys'] += [[t+.05*P, lean-nod], [t+.6*P, lean+nod]]
         strokes['roll_keys'] += [[t+.1*P, round(-way*roll, 2)], [t+.65*P, round(way*roll, 2)]]
         strokes['yaw_keys'] += [[t+.1*P, round(yaw[0]-way*yaw[1], 2)], [t+.75*P, round(yaw[0]+way*yaw[1], 2)]]
         if i % 2: strokes['reach_keys'] += [[t+.1*P, 0], [t+.5*P, push], [t+.95*P, 0]]
-        if hop: strokes['hops'].append([round(t+q*P, 3) for q in (.62, .72, .98, 1.12)]+[hop, .06])
     return row(label, D, faces, dict(pitch_keys=[[.35, 4], [.95, lean], [E+.3, lean], [E+.8, 1]], height_keys=[[.35, 1.05], [E+.3, .985]], sway_keys=[[.6, 0], [E+.25, 0]],
                                      yaw_keys=[[.35, 0], [E+.3, yaw[0]], [E+.45, yaw[0]]], roll_keys=[[.6, 0], [E+.3, 0]], reach_keys=[[.95, 0], [E+.2, 0]]), strokes,
                near=[[.45, 0], [.98, near], [E+.45, near], [E+.85, 0]] if near else None, press=[[0, .1]], **more)
 
 
 CHEEK = [[0, .95, 'fond_look'], [.95, E+.5, 'closed_smile'], [E+.5, EASED, 'satisfied']]
-SMALL = dict(yaw=(-34, 40), lean=3, slide=.42, stretch=.17, roll=9, hop=.3, push=0, near=1)
-BIG = dict(yaw=(30, 0), lean=-7, slide=0, stretch=.012, roll=1.5, hop=0, push=.022, near=0)
+SMALL = dict(yaw=(0, 15), lean=5, nod=8, slide=.08, stretch=.16, roll=12, push=0, near=1)
+BIG = dict(yaw=(20, 0), lean=-7, nod=0, slide=0, stretch=.012, roll=1.5, push=.022, near=0)
 EVEN = {k: (tuple((a+b)/2 for a, b in zip(SMALL[k], BIG[k])) if isinstance(SMALL[k], tuple) else round((SMALL[k]+BIG[k])/2, 4)) for k in SMALL}
 LORE = ('すーりすーり (E06, N2). User 2026-12-26: rubbing the face is no cleaning but closeness, like a nuzzle; of a big and a small one the small '
         'one does the moving, of two alike both. ')
@@ -197,7 +198,7 @@ CLIPS['cheek_rub'] = rubbing(**EVEN, faces=CHEEK, label='面对面蹭脸', still
                              triggers=['CareAct: a parent and its young rub cheeks'])
 CLIPS['cheek_rub_still'] = rubbing(**BIG, faces=CHEEK, label='面对面蹭脸（对方小得多）', lore=LORE+'The big one: she turns her cheek to it, leans down, holds still and presses back a little.',
                                    triggers=['cheek_rub, mixed in by the sizes'])
-CLIPS['cheek_rub_lively'] = rubbing(**SMALL, faces=CHEEK, label='面对面蹭脸（对方大得多）', lore=LORE+'The small one: it slides along her cheek with one cheek, then the other, stretching and hopping a little.',
+CLIPS['cheek_rub_lively'] = rubbing(**SMALL, faces=CHEEK, label='面对面蹭脸（对方大得多）', lore=LORE+'User 2026-12-27: it faces her and rubs, no hopping from side to side. The small one: its face stays on her cheek and rubs up along it, nodding, stretching and rolling into it.',
                                     triggers=['cheek_rub, mixed in by the sizes'])
 
 
