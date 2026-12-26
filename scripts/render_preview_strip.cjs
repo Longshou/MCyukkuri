@@ -123,7 +123,6 @@ const posed=(clock,frame)=>{
   if(a.pose&&a.bow)a.pose.bow={anchor:living[a.id].mouth,y:0,toward:'GROUND'};
   if(a.pose)a.pose.leashLoop=a.leashSlot!=null?true:null;
   if(a.pose)a.pose.iceShell=a.iceSlot!=null?(Array.isArray(a.iceSchedule)?a.iceSchedule[frame]:(a.iceSpec||{growth:1,crack:0})):null;
-  if(a.pose)a.pose.hunger=a.hunger?.[frame]||null;
   if(a.pose)a.pose.blend=a.blendSchedule?a.blendSchedule[frame]:null;
   let phase=0;
   let selectedFace;
@@ -150,7 +149,6 @@ const posed=(clock,frame)=>{
    const out=p.translucent?translucent:vertices;
    for(let i=p.start;i<p.start+p.count;i++){
     const k=i*8,v=Array.from(raw.slice(k,k+8));
-    if(a.hunger)v[0]*=a.hungerWidth[a.hunger[frame]];
     for(let c=0;c<3;c++)v[c]=(a.prop?v[c]*(a.sizes?a.sizes[frame]:a.scale):v[c])+a.offset[c];
     const slot=job.slots[p.slot];
     v[3]=(slot.x+(v[3]-slot.low[0])*slot.size)/job.textureSize;
@@ -201,16 +199,6 @@ const posed=(clock,frame)=>{
     for(let c=0;c<3;c++)v[c]+=a.offset[c];
     v[3]=(slot.x+(v[3]-slot.low[0])*slot.size)/job.textureSize;v[4]=(slot.y+(v[4]-slot.low[1])*slot.size)/job.textureSize;
     (mesh===a.pose.bellyPaint?translucent:vertices).push(...v);
-   }
-  }
-  if(a.pose?.hungerMesh){
-   const slot=job.slots[a.hungerSlots[a.hunger[frame]]],mesh=a.pose.hungerMesh;
-   for(let k=0;k<mesh.length;k+=8){
-    const v=mesh.slice(k,k+8);
-    v[0]*=a.hungerWidth[a.hunger[frame]];
-    for(let c=0;c<3;c++)v[c]+=a.offset[c];
-    v[3]=(slot.x+Math.min(.9999,Math.max(0,v[3]))*slot.size)/job.textureSize;v[4]=(slot.y+Math.min(.9999,Math.max(0,v[4]))*slot.size)/job.textureSize;
-    translucent.push(...v);
    }
   }
   if(a.pose&&a.leashSlot!=null&&a.pose.leashMesh){

@@ -13,9 +13,9 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
         # them with one per listed form; --append continues the numbering; supports world-motion suffixes
         # `clip~turn|hop|walk` (pose/cli/PreviewMotion.java); writes generator meta
         # --scene FILE: staged takes side by side with their own draft clips, bodies and props; an actor may carry `faces`
-        # ([[second, face], ...], drafts included) and `hunger` (a step of HungerLook), a section `one_film` (all cameras in one)
+        # ([[second, face], ...], drafts included), a section `one_film` (all cameras in one)
     faces <topic> --pair "label|clip|old_face|new_face[|time]" [--model reimu marisa] [--before-rev REV]
-                    [--child SCALE] [--cover "image|caption"]   # new faces may be ids of drafts/face-parts: shown beside the face used there now; `face~2` hungry skin
+                    [--child SCALE] [--cover "image|caption"]   # new faces may be ids of drafts/face-parts: shown beside the face used there now
         [--decision Q] [--no-inbox] [--by "MODEL · EFFORT"]   # one verdict control per pair under its question; standard
         # before/after expression page with generator meta
     capture <topic> --source <view-dir> [--ticks A B --crop X Y W H --zoom Z] [--compare <dir>] [--decision Q]
@@ -416,38 +416,29 @@ def draft_face(model, data, path):
     return hair_swatches.stamp(model, atlas), patches
 
 
-def bare_face(face):
-    """The face id of `face+symbol` and `face~step`."""
-    return re.split('[+~]', face)[0]
-
-
 def face_stills(model, faces, args, stage, scale=None, camera=None, turn=0):
     """({face: image}, camera) of one resting body with every face in turn, drafts included, in a single render job. `face+symbol`
-    draws the overhead symbol above it, `face~step` the skin of that hunger step (body/HungerLook.java); the mark a face keeps
-    (registry `mark`) stands at its temple; the body is turned `turn` degrees."""
+    draws the overhead symbol above it, the mark a face keeps (registry `mark`) stands at its temple; the body is turned `turn` degrees."""
     a, _ = actor(model, None, 'idle', [0, 0, 0])
     if scale:
         a['scale'] = scale
     data, atlases = read(a['path']), []
     textures = ROOT/'src/main/resources/assets/mcyukkuri/textures/entity'/model
-    drawn = {face: composed_preset(bare_face(face), textures) for face in faces}
+    drawn = {face: composed_preset(face.partition('+')[0], textures) for face in faces}
     kept = read(ROOT/'standards/yukkuri-library/expressions/registry.json')['faces']
-    marks = {face: kept.get(bare_face(face), {}).get('mark') for face in faces}
+    marks = {face: kept.get(face.partition('+')[0], {}).get('mark') for face in faces}
     # The two faces between which only the eyes turn white give the place and the pixel size of the eyes on the still.
     gauge = ['neutral', 'blank_confused'] if any(marks.values()) or any('+' in face for face in faces) else []
     shown = [*faces, *gauge]
-    hunger = [int(face.partition('~')[2] or 0) for face in shown]
-    for face, step in zip(shown, hunger):
+    for face in shown:
         draft = drawn.get(face)
-        with Image.open(textures/('neutral.png' if draft else bare_face(face)+'.png')) as known:
-            atlases.append(hungry_skin(draft_face(model, data, draft)[0] if draft else known.convert('RGBA'), data, step))
+        with Image.open(textures/('neutral.png' if draft else face.partition('+')[0]+'.png')) as known:
+            atlases.append(draft_face(model, data, draft)[0] if draft else known.convert('RGBA'))
     a.update(clip='draft:faces', draftFace={}, faceSlots={f'{i}': i for i in range(len(shown))}, slots=[0],
              draftClip=dict(duration=len(shown), loop=False, tracks=[], expression_spans=[[i, i+1, f'{i}'] for i in range(len(shown))]))
-    a.update(hungry(hunger, len(shown)))
-    atlases.extend(hunger_texture(step).resize(atlases[0].size, Image.Resampling.NEAREST) for step in sorted(set(hunger)-{0}))
-    tile, columns = atlases[0].width, math.ceil(math.sqrt(len(atlases)))
+    tile, columns = atlases[0].width, math.ceil(math.sqrt(len(shown)))
     sheet_image = Image.new('RGBA', (tile*columns, tile*columns))
-    slots = [dict(x=i % columns*tile, y=i//columns*tile, size=tile, low=[0, 0]) for i in range(len(atlases))]
+    slots = [dict(x=i % columns*tile, y=i//columns*tile, size=tile, low=[0, 0]) for i in range(len(shown))]
     for atlas, slot in zip(atlases, slots):
         sheet_image.paste(atlas, (slot['x'], slot['y']))
     with tempfile.TemporaryDirectory(dir=stage) as directory:
@@ -472,45 +463,6 @@ def face_stills(model, faces, args, stage, scale=None, camera=None, turn=0):
             if '+' in face:
                 stills[i] = with_symbol(stills[i], face.partition('+')[2], eyes, overhead(model))
         return dict(zip(faces, stills)), read(work/'camera.json')
-
-
-def look_table(name, base):
-    """A row of numbers of body/HungerLook.java, one for each step."""
-    source = (ROOT/'src/main/java/io/github/longshou/mcyukkuri/body/HungerLook.java').read_text(encoding='utf-8')
-    values = re.search(name+r'\s*=\s*\{([^}]*)\}', source)[1].replace('f', '' if base == 10 else 'f').split(',')
-    return [float(value) if base == 10 else int(value, 16) for value in values]
-
-
-def hungry(steps, slot):
-    """What the renderer has to know of a body that shows this hunger step in each frame; its pictures lie from `slot` on."""
-    if not any(steps):
-        return {}
-    return dict(hunger=steps, hungerSlots={step: slot+i for i, step in enumerate(sorted(set(steps)-{0}))}, hungerWidth=look_table('WIDTH', 10))
-
-
-def hunger_texture(step):
-    with Image.open(ROOT/f'src/main/resources/assets/mcyukkuri/textures/props/body_wounds/hunger_{step}.png') as image:
-        return image.convert('RGBA')
-
-
-def hungry_skin(atlas, data, step):
-    """The atlas with the skin and the cheeks of a hungry body, tinted as the game tints those parts (body/HungerLook.java)."""
-    if not step:
-        return atlas
-    skin, blush = (look_table(name, 16)[step-1] for name in ('SKIN_TINT', 'BLUSH_TINT'))
-    from PIL import ImageChops
-    atlas = atlas.copy()
-    for part in data['parts']:
-        colour = skin if part['name'].endswith('body_surface') else blush if part['name'].startswith('face_blush') else None
-        if colour is None:
-            continue
-        # The back and the sides of a cheek card are not drawn, and lie on other things in the atlas.
-        drawn = [i for i in range(part['start'], part['start']+part['count']) if colour == skin or data['vertices'][i*8+7] < -.15]
-        uv = [data['vertices'][i*8+3+c]*atlas.width for i in drawn for c in range(2)]
-        box = [math.floor(min(uv[c::2])-.01) for c in range(2)]+[math.ceil(max(uv[c::2])+.01) for c in range(2)]
-        tint = Image.new('RGBA', (box[2]-box[0], box[3]-box[1]), (colour >> 16, colour >> 8 & 255, colour & 255, 255))
-        atlas.paste(ImageChops.multiply(atlas.crop(box), tint), box[:2])
-    return atlas
 
 
 def eye_boxes(open_eyes, white_eyes):
@@ -555,7 +507,7 @@ def composed_preset(face, textures):
 
 
 def draft_spec(proposal):
-    """`face`, `face~step` (hungry), `face@degrees` (the body turned) or `face>face` (two beats) -> [(face, degrees)]."""
+    """`face`, `face@degrees` (the body turned) or `face>face` (two beats) -> [(face, degrees)]."""
     return [(face, float(turn or 0)) for face, _, turn in (beat.partition('@') for beat in proposal.split('>'))]
 
 
@@ -599,7 +551,7 @@ def drafts(args, stage):
         columns, controls = [('now', f'现在用的<br><small>{now}</small>', old)], ''
         for proposal in new.split(','):
             number += 1
-            presets = [read(DRAFT_FACES/(bare_face(face)+'.json')) for face, _ in draft_spec(proposal)]
+            presets = [read(DRAFT_FACES/(face+'.json')) for face, _ in draft_spec(proposal)]
             title = '，'.join(preset['label'] for preset in presets)
             says = presets[0]['about'] or '前后两拍：先别过脸去，忍不住又瞟回来。'
             columns.append((str(number), f'<b>{number}. {E(title)}</b><br><small>{E(says)}</small>', proposal))
@@ -881,27 +833,20 @@ def scene_take(take, clips, times, args, views, stage):
             a['faceTrack'] = [[face for at, face in spec['faces'] if at <= t][-1] for t in times]
             faces |= set(a['faceTrack'])
         faces |= {frame for face in list(faces) for frame in library['animations'].get(face, {}).get('frames', [])}
-        folder, hunger = assets/'textures/entity'/model, spec.get('hunger', 0)
+        folder = assets/'textures/entity'/model
         a['draftFaces'] = {}
         a['faceSlots'] = {face: len(textures)+i for i, face in enumerate(sorted(faces))}
         a['slots'] = list(a['faceSlots'].values())
         for face in sorted(faces):
             path, draft = folder/f'{face}.png', composed_preset(face, folder)
-            if draft or hunger:
-                if draft:
-                    atlas, a['draftFaces'][face] = draft_face(model, read(a['path']), draft)
-                else:
-                    with Image.open(path) as known:
-                        atlas = known.convert('RGBA')
+            if draft:
+                atlas, a['draftFaces'][face] = draft_face(model, read(a['path']), draft)
                 (stage/'draft-textures').mkdir(exist_ok=True)   # a folder of its own: what lies in the stage goes to the page
                 handle, name = tempfile.mkstemp(suffix='.png', dir=stage/'draft-textures')
                 os.close(handle)
                 path = Path(name)
-                hungry_skin(atlas, read(a['path']), hunger).save(path)
+                atlas.save(path)
             textures.append((path, None, [0, 0], [1, 1]))
-        if hunger:   # how far its hunger shows in the skin (body/HungerLook.java)
-            a.update(hungry([hunger]*len(times), len(textures)))
-            textures.append((assets/f'textures/props/body_wounds/hunger_{hunger}.png', None, [0, 0], [1, 1]))
         if 'track' in spec:
             a['track'] = [linear(t, spec['track']) for t in times]
         if 'tends' in spec:   # the other body of a care pair (its index in the take)
@@ -1300,8 +1245,10 @@ def video(args, stage):
 
 def faces(args, stage):
     """Before/after runtime faces in the standard face-r6 layout: Reimu and Marisa rows, 改前 | 改后 columns.
-    Pairs whose new faces are all drafts are laid out by `drafts`."""
-    if all(len(fields := pair.split('|')) in (4, 5) and (DRAFT_FACES/(re.split('[,>@~]', fields[3].strip())[0]+'.json')).is_file() for pair in args.pair):
+    Pairs whose new faces are all drafts, and a page of pictures only (--cover), are laid out by `drafts`."""
+    if not args.pair and not args.cover:
+        raise ValueError('faces needs a --pair or a --cover')
+    if all(len(fields := pair.split('|')) in (4, 5) and (DRAFT_FACES/(re.split('[,>@]', fields[3].strip())[0]+'.json')).is_file() for pair in args.pair):
         return drafts(args, stage)
     rows = []
     for pair in args.pair:
@@ -2498,7 +2445,7 @@ def parser():
     commands.add_parser('verdicts', help='print the latest verdict per id as JSON')
     fp = commands.add_parser('faces', help='before/after runtime faces in the standard review layout (Reimu + Marisa)')
     fp.add_argument('topic', type=valid_topic)
-    fp.add_argument('--pair', action='append', required=True, metavar='LABEL|CLIP|BEFORE|AFTER[|TIME]')
+    fp.add_argument('--pair', action='append', default=[], metavar='LABEL|CLIP|BEFORE|AFTER[|TIME]')
     fp.add_argument('--model', nargs='+', default=['reimu', 'marisa'])
     fp.add_argument('--child', type=float, metavar='SCALE', help='draft faces: add the first model as a young one of this body scale')
     fp.add_argument('--cover', action='append', metavar='IMAGE|CAPTION[|TITLE]', help='draft faces: a picture above the tables; with a title it gets a verdict')
