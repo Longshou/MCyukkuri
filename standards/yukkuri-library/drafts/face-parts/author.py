@@ -50,9 +50,8 @@ ART = {
     # Lips pushed out, a small 3 lying open to the side; the other one turned away to one side.
     'mouth.pout_three': mouth(3, '......WWW.....', '.....W........', '......WW......', '.....W........', '......WWW.....'),
     'mouth.pout_aside': mouth(4, '...WWW........', '..W...W.......', '......W.......'),
-    # "Eh?": a small open triangle; lips just apart.
+    # "Eh?": a small open triangle.
     'mouth.eh': mouth(3, '......WW......', '.....WMMW.....', '....WMMMMW....', '....WWWWWW....'),
-    'mouth.apart': mouth(4, '......WW......', '.....WSSW.....', '......WW......'),
     'mouth.wah': mouth(2, '.....AAAA.....', '....AMMMMA....', '...AMMMMMMA...', '...AMTTTTMA...', '...AATTTTAA...', '.....AAAA.....'),
     'mouth.tiny_flat': mouth(5, '......WWW.....'),
     # Smiles that are only lifted corners.
@@ -103,7 +102,6 @@ FACES = {
     'pout_kiss': ('噘着嘴', '嘴往前撅成一个小“3”，眉毛压低。', 'neutral', 'angry_strong', 'normal', 'none', 'pout_three', 'none'),
     'pout_aside': ('扭开眼噘嘴', '眼睛和嘴都扭到一边，脸憋红了，不看你。', 'peek', 'angry_strong', 'flush', 'none', 'pout_aside', 'none'),
     'eh': ('诶？', '眼睛往旁边找，张着三角小嘴“诶？”。', 'peek', 'one_up', 'normal', 'none', 'eh', 'none'),
-    'counting_again': ('愣一下', '愣在那里，嘴只张开一点点，心里又数了一遍。', 'neutral', 'one_up', 'normal', 'none', 'apart', 'none'),
     'toppling': ('白眼“哇——”', '换成白眼，嘴改成圆张口，和现在的方嘴尖叫分开。', 'blank', 'worry_tall_calm', 'normal', 'none', 'wah', 'none'),
     # on guard after a fright
     'wary_sweat': ('冒着冷汗盯人', '脸上没了血色，冒一滴冷汗，斜眼盯住，大气不敢出：“你别过来。”', 'peek', 'knit_calm', 'none', 'none', 'tiny_flat', 'none', 'sweat'),
@@ -142,7 +140,7 @@ FACES = {
 PAGES = {
     'r3': [
         ('噘嘴赌气', '抢床输了、不给它吃，不服气，噘着嘴生闷气。小脾气，不是真发火。', 'down_angry', ['pout_kiss', 'pout_aside']),
-        ('咦，人呢', '回头数孩子，发现少了一个：还没着急，只是对不上数。', 'look_down', ['eh', 'counting_again']),
+        ('咦，人呢', '回头数孩子，发现少了一个：还没着急，只是对不上数。', 'look_down', ['eh']),
         ('站不稳了', '相扑被顶得往后仰、快要倒的那半秒。只出现一下。', 'surprise', ['toppling']),
     ],
     'complex': [
