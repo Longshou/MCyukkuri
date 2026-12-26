@@ -99,6 +99,7 @@ public final class TraceRecorder {
     static final double RING_RANGE = 32;
     private static final double RING_RANGE_SQR = RING_RANGE * RING_RANGE;
     private static final double RING_PERSON_RANGE_SQR = 48 * 48;
+    private static final int RING_HEAVY_TICKS = 10;
     private static final String[] DENSE_ONLY_KEYS = {"animation", "animationStart", "face", "pairPeer", "window_clip", "sukkiri", "stem"};
     private static final Map<UUID, ActorCache> ACTORS = new HashMap<>();
     private static final Map<UUID, PersonCache> PEOPLE = new HashMap<>();
@@ -164,7 +165,13 @@ public final class TraceRecorder {
         private final ServerLevel level;
         private final UUID uuid;
         private JsonObject profile;
+        private String lastForm;
+        private Object lastStage;
         private JsonObject lastState;
+        private long lastHeavyTick = Long.MIN_VALUE;
+        private UUID lastVehicle;
+        private Class<?> lastAttach;
+        private boolean lastCollision;
         private final SeenState seen = new SeenState();
 
         private RingActor(Entity entity) {
@@ -619,7 +626,6 @@ public final class TraceRecorder {
             else if ((entity instanceof ServerPlayer || entity instanceof HumanNpc) && nearAnyAnchor(entity, anchors, RING_PERSON_RANGE_SQR))
                 people.add((LivingEntity) entity);
         }
-        actors.sort(Comparator.comparing(Entity::getUUID));
         Set<UUID> seenPeopleNow = new HashSet<>();
         int added = 0;
         for (LivingEntity person : people) {
@@ -641,29 +647,136 @@ public final class TraceRecorder {
                 emitRing(level, id.toString(), "life", life, now, false);
                 added++;
             }
-            JsonObject profile = profile(y);
-            if (!profile.equals(cache.profile)) {
-                emitRing(level, id.toString(), "pr", profile, now, true);
-                cache.profile = profile;
-                added++;
+            Entity vehicle = y.getVehicle();
+            UUID vehicleId = vehicle == null ? null : vehicle.getUUID();
+            Class<?> attachClass = Attach.of(y).getClass();
+            boolean collision = y.horizontalCollision || y.verticalCollision;
+            boolean heavyDue = cache.lastState == null
+                    || cache.lastHeavyTick == Long.MIN_VALUE
+                    || now - cache.lastHeavyTick >= RING_HEAVY_TICKS && Math.floorMod(now + y.getId(), RING_HEAVY_TICKS) == 0
+                    || now - cache.lastHeavyTick >= RING_HEAVY_TICKS * 2L
+                    || !Objects.equals(vehicleId, cache.lastVehicle)
+                    || attachClass != cache.lastAttach
+                    || collision && !cache.lastCollision;
+            String form = y.assetId();
+            Object stage = y.family().stage();
+            if (cache.profile == null || heavyDue || stage != cache.lastStage || !form.equals(cache.lastForm)) {
+                JsonObject profile = profile(y);
+                if (!profile.equals(cache.profile)) {
+                    emitRing(level, id.toString(), "pr", profile, now, true);
+                    cache.profile = profile;
+                    added++;
+                }
+                cache.lastForm = form;
+                cache.lastStage = stage;
             }
-            JsonObject full = sharedDense.get(id);
-            if (full == null) full = yukkuriState(y, cache.seen, people, now, true);
+            cache.lastVehicle = vehicleId;
+            cache.lastAttach = attachClass;
+            cache.lastCollision = collision;
+
+            JsonObject shared = sharedDense.get(id);
             if (cache.lastState == null) {
+                JsonObject full = shared != null ? shared : yukkuriState(y, cache.seen, people, now, true);
                 emitRing(level, id.toString(), "st", full, now, true);
                 cache.lastState = full;
+                cache.lastHeavyTick = now;
                 added++;
-            } else {
+            } else if (shared != null || heavyDue) {
+                JsonObject full = shared != null ? shared : yukkuriState(y, cache.seen, people, now, true);
                 JsonObject delta = changedKeys(cache.lastState, full);
                 if (!delta.isEmpty()) {
                     emitRing(level, id.toString(), "st", delta, now, false);
                     cache.lastState = full;
                     added++;
                 }
+                cache.lastHeavyTick = now;
+            } else {
+                JsonObject delta = ringFastDelta(y, cache.lastState);
+                if (!delta.isEmpty()) {
+                    emitRing(level, id.toString(), "st", delta, now, false);
+                    cache.lastState = mergeShallow(cache.lastState, delta);
+                    added++;
+                }
             }
         }
         dropMissingRingActors(level, active, now);
         if (recordCost) RING_COST.record(System.nanoTime() - t0, actors.size(), added);
+    }
+
+    /** Fast per-tick delta for the ring: skips heavy block/goal/hold/frame reads while keeping motion and presentation sharp every tick. */
+    private static JsonObject ringFastDelta(YukkuriEntity entity, JsonObject prev) {
+        JsonObject delta = new JsonObject();
+        putInt(prev, delta, "tc", entity.tickCount);
+        putVec(prev, delta, "p", entity.position());
+        putVec(prev, delta, "v", entity.getDeltaMovement());
+        putFloat(prev, delta, "yaw", entity.getYRot());
+        putFloat(prev, delta, "by", entity.bodyYaw());
+        putFloat(prev, delta, "hy", entity.getYHeadRot());
+        putBool(prev, delta, "g", entity.onGround());
+        putBool(prev, delta, "hc", entity.horizontalCollision);
+        putBool(prev, delta, "vc", entity.verticalCollision);
+        putBool(prev, delta, "w", entity.isInWater());
+        putBool(prev, delta, "wr", entity.rawInWater());
+        putFloat(prev, delta, "hp", entity.getHealth());
+        putStr(prev, delta, "behavior", entity.getBehaviorId());
+        putStr(prev, delta, "animation", entity.getAnimationId());
+        putLong(prev, delta, "animationStart", entity.getAnimationStartTick());
+        putStr(prev, delta, "face", entity.getExpressionId());
+        putBool(prev, delta, "sleeping", entity.life().isSleeping());
+        putBool(prev, delta, "distress", entity.waterDistress().active());
+        putStr(prev, delta, "waterPhase", entity.waterDistress().phase().name());
+        putBool(prev, delta, "dep", entity.childhood().shouldStayWithParents());
+        putBool(prev, delta, "preg", entity.family().pregnant());
+        putBool(prev, delta, "lab", entity.family().laboring());
+        return delta;
+    }
+
+    private static JsonObject mergeShallow(JsonObject base, JsonObject delta) {
+        JsonObject out = new JsonObject();
+        for (String key : base.keySet()) out.add(key, base.get(key));
+        for (String key : delta.keySet()) out.add(key, delta.get(key));
+        return out;
+    }
+
+    private static void putInt(JsonObject prev, JsonObject delta, String key, int value) {
+        JsonElement old = prev.get(key);
+        if (old == null || !old.isJsonPrimitive() || old.getAsInt() != value) delta.addProperty(key, value);
+    }
+
+    private static void putLong(JsonObject prev, JsonObject delta, String key, long value) {
+        JsonElement old = prev.get(key);
+        if (old == null || !old.isJsonPrimitive() || old.getAsLong() != value) delta.addProperty(key, value);
+    }
+
+    private static void putFloat(JsonObject prev, JsonObject delta, String key, float value) {
+        JsonElement old = prev.get(key);
+        if (old == null || !old.isJsonPrimitive() || Float.compare(old.getAsFloat(), value) != 0) delta.addProperty(key, value);
+    }
+
+    private static void putBool(JsonObject prev, JsonObject delta, String key, boolean value) {
+        JsonElement old = prev.get(key);
+        if (old == null || !old.isJsonPrimitive() || old.getAsBoolean() != value) delta.addProperty(key, value);
+    }
+
+    private static void putStr(JsonObject prev, JsonObject delta, String key, String value) {
+        JsonElement old = prev.get(key);
+        if (value == null) {
+            if (old != null && !old.isJsonNull()) delta.add(key, JsonNull.INSTANCE);
+        } else if (old == null || !old.isJsonPrimitive() || !value.equals(old.getAsString())) {
+            delta.addProperty(key, value);
+        }
+    }
+
+    private static void putVec(JsonObject prev, JsonObject delta, String key, Vec3 value) {
+        JsonElement old = prev.get(key);
+        if (old != null && old.isJsonArray()) {
+            JsonArray arr = old.getAsJsonArray();
+            if (arr.size() == 3
+                    && Double.compare(arr.get(0).getAsDouble(), value.x) == 0
+                    && Double.compare(arr.get(1).getAsDouble(), value.y) == 0
+                    && Double.compare(arr.get(2).getAsDouble(), value.z) == 0) return;
+        }
+        delta.add(key, vec(value));
     }
 
     private static void dropMissingRingActors(ServerLevel level, Set<UUID> active, long now) {

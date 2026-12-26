@@ -220,7 +220,7 @@ public final class PlaytestMarkService {
     private static PendingMark create(ServerLevel level, ServerPlayer player, Vec3 pos, int lookedAtId, String source, String sentence) {
         loadViewerMeta();
         var server = level.getServer();
-        Path marksRoot = server.getServerDirectory().resolve(FOLDER);
+        Path marksRoot = server.getServerDirectory().toAbsolutePath().normalize().resolve(FOLDER);
         String id = allocateId(marksRoot);
         int number = allocateNumber(marksRoot);
         long now = level.getGameTime();
