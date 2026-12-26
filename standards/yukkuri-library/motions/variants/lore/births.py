@@ -37,7 +37,8 @@ VESSEL = json.loads((P.ASSETS.parents[4]/'standards/yukkuri-library/interactions
 CLIPS = ['idle', 'waddle', 'hop', 'brood', 'labor', 'postpartum', 'first_wake', 'hat_cradle', 'sleep', 'wake', 'bereaved', 'midwife',
          'boat_drift', 'boat_brood', 'boat_labor'] + [f'{c}{s}' for c in ('hat_off', 'hat_hold', 'hat_on', 'hat_off_self', 'hat_on_self') for s in ('', '_aq')]
 
-LASTS = {k: c['duration'] for k, c in json.loads((HERE/'recipe.json').read_text(encoding='utf-8'))['clips'].items() if 'duration' in c}  # how long each clip runs
+LORE = json.loads((HERE/'recipe.json').read_text(encoding='utf-8'))['clips']
+LASTS = {k: next(LORE[i]['duration'] for i in (k, LORE[k].get('base'), LORE.get(LORE[k].get('base'), {}).get('base')) if i and 'duration' in LORE[i]) for k in CLIPS if k in LORE}  # how long each clip runs
 
 
 def b64(fmt, values): return base64.b64encode(struct.pack(f'<{len(values)}{fmt}', *values)).decode()

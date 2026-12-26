@@ -182,6 +182,10 @@ def zh_labels():
         for fam in vc.get('families', ()):
             for cid, label in fam.get('clips', ()):
                 clip_names[cid] = label
+    # A clip kept in the library only (a second version shown for comparison) has its name in the recipe.
+    for cid, clip in read(ROOT / 'standards/yukkuri-library/motions/variants/lore/recipe.json')['clips'].items():
+        if 'library_only' in clip:
+            clip_names.setdefault(cid, clip.get('label', cid))
     fl_path = ASSETS / 'yukkuri_presentation/face_library.json'
     if fl_path.is_file():
         fl = read(fl_path)
@@ -825,6 +829,7 @@ def video(args, stage):
             if motion and motion not in WORLD_MOTIONS:
                 raise ValueError(f'Unknown world motion {motion!r}; use one of {", ".join(WORLD_MOTIONS)}')
             clip, face_override = spec.split('@', 1) if '@' in spec else (spec, args.face)
+            one_item, angles = getattr(args, 'one_item', False) and len(views) > 1, []
             for view in views:
                 row_html, col_before = [], False
                 for model in models:
@@ -871,8 +876,11 @@ def video(args, stage):
                     name = (f'{model}-{slug}' if multi or args.append else slug) + angle + '.mp4'
                     encode_video(frames, stage/name, args.fps)
                     m_zh = model_names.get(model, model) + (f'（{args.scale:g}×）' if getattr(args, 'scale', None) else '')
-                    row_html.append(f'<tr><td class="n">{E(m_zh)}</td><td>{video_tag(name)}</td></tr>')
+                    row_html.append(f'<tr><td class="n">{E(m_zh)}{f"<br>机位 {view[0]:g}°" if one_item else ""}</td><td>{video_tag(name)}</td></tr>')
                     rendered += 1
+                if one_item:  # every angle of the clip under one heading and one verdict
+                    angles += row_html
+                    row_html = angles if view is views[-1] else []
                 if row_html:
                     section_no += 1
                     clip_zh = clip_names_zh.get(clip, clip)
@@ -883,9 +891,9 @@ def video(args, stage):
                              + (f' + {partner_zh}' if partner_zh else '')
                              + (f' · {WORLD_MOTIONS[motion][0]}' if motion else '')
                              + (' · 近景' if args.camera else '')
-                             + (f' · 机位 {view[0]:g}°' if len(views) > 1 else ''))
+                             + (f' · 机位 {view[0]:g}°' if len(views) > 1 and not one_item else ''))
                     col_hdr = '改前 ｜ 改后' if col_before else '预览'
-                    caption = f'{"机位 %g°" % view[0] if view[0] else "正对机位"} · {args.fps} fps'
+                    caption = f'{"%d 个机位" % len(views) if one_item else "机位 %g°" % view[0] if view[0] else "正对机位"} · {args.fps} fps'
                     body += f'<h2>{section_no}. {E(label)}</h2><p>{E(caption)}</p><table><tr><th></th><th>{col_hdr}</th></tr>' + ''.join(row_html) + '</table>\n'
                     if not items:
                         body += verdict_control(args.topic, section_no, 'motion', f'{section_no}. {label}',
@@ -2147,6 +2155,8 @@ def parser():
     vd.add_argument('--scale', type=float, help='growth/body scale of --model (e.g. 0.45 for a child)')
     vd.add_argument('--view', type=float, nargs=2, action='append', metavar=('AZ', 'EL'),
                     help='camera azimuth/elevation (default 0 10); repeat for several camera angles of each clip')
+    vd.add_argument('--one-item', action='store_true',
+                    help='all --view angles of a --clip make one item with one verdict (without it, one item per angle)')
     vd.add_argument('--leash-loop', action='store_true', help='wrap the live-fitted vanilla lead rope loop around each model')
     vd.add_argument('--ice-shell', action='store_true', help='wrap the live-fitted bevelled cold-stiff ice shell around each model')
     vd.add_argument('--ice-crack', type=int, default=0, choices=(0, 1, 2, 3), help='chisel crack stage 0..3 on --ice-shell')

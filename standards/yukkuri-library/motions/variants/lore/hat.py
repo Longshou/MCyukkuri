@@ -1,11 +1,11 @@
 """Marisa's braid takes her hat off, sets it down turned over as a cradle, holds it, puts it back on and pulls it straight.
 
 Compiled into the Marisa model by author.compile_clips for the recipe's clips with a `hat` block.
-The hat (hat_follow, which carries the hat and its bow) moves as one rigid body turning about one
-brim point (hat_vessel.json `grip_worn`). The braid lies against the face of the brim there: as long as
-that is within its length it runs on past the edge, the tuft (hand_right_tip) hooked up round it, so the
-short thick braid never has to fold up to bring its end to her own brim; beyond its length its lobes move
-apart evenly and keep their size.
+The braid works from its end, as a tail or a hand does: the tuft curls first and closes round the outer edge of the brim, the
+bend runs up the braid from there, and the root follows last. In that grip the tail keeps its place on the brim whatever way the
+hat turns (GRIP), so it never cuts through it; the lobes above hang in one curve between it and the root and keep their length.
+The hat (hat_follow, which carries the hat and its bow) moves as one rigid body held by that edge (a clip's `edge` and `way`), its
+opening toward her.
 The hat ends where the game puts the cradle (hat_vessel.json `placements`): beside the helper
 when a Marisa catches for her mate, or before her own outlet when a mother catches alone. The
 aquatic variants carry her larger hat; the game scales the hat bone about `anchor_worn`, so the
@@ -53,33 +53,6 @@ def to_euler(R):
     else:
         x = math.atan2(-R[1, 2], R[1, 1]); z = 0.
     return [math.degrees(x), math.degrees(y), math.degrees(z)]
-
-
-def quat(R):
-    t = np.trace(R)
-    if t > 0:
-        s = math.sqrt(t+1)*2; q = [.25*s, (R[2, 1]-R[1, 2])/s, (R[0, 2]-R[2, 0])/s, (R[1, 0]-R[0, 1])/s]
-    elif R[0, 0] > R[1, 1] and R[0, 0] > R[2, 2]:
-        s = math.sqrt(1+R[0, 0]-R[1, 1]-R[2, 2])*2; q = [(R[2, 1]-R[1, 2])/s, .25*s, (R[0, 1]+R[1, 0])/s, (R[0, 2]+R[2, 0])/s]
-    elif R[1, 1] > R[2, 2]:
-        s = math.sqrt(1+R[1, 1]-R[0, 0]-R[2, 2])*2; q = [(R[0, 2]-R[2, 0])/s, (R[0, 1]+R[1, 0])/s, .25*s, (R[1, 2]+R[2, 1])/s]
-    else:
-        s = math.sqrt(1+R[2, 2]-R[0, 0]-R[1, 1])*2; q = [(R[1, 0]-R[0, 1])/s, (R[0, 2]+R[2, 0])/s, (R[1, 2]+R[2, 1])/s, .25*s]
-    q = np.array(q); return q/np.linalg.norm(q)
-
-
-def mat(q):
-    w, x, y, z = q
-    return np.array([[1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w)], [2*(x*y+z*w), 1-2*(x*x+z*z), 2*(y*z-x*w)], [2*(x*z-y*w), 2*(y*z+x*w), 1-2*(x*x+y*y)]])
-
-
-def slerp(A, B, q):
-    a, b = quat(A), quat(B); d = float(a@b)
-    if d < 0: b, d = -b, -d
-    if d > .9995: r = a+(b-a)*q
-    else:
-        th = math.acos(d); r = (math.sin((1-q)*th)*a+math.sin(q*th)*b)/math.sin(th)
-    return mat(r/np.linalg.norm(r))
 
 
 def aim(v, d):
@@ -143,8 +116,7 @@ def target_pose(metrics, variant, role):
     """Where the game sets the hat down (hat_vessel.json placements), in the catcher's model space.
 
     Returns the rigid transform that turns the unscaled worn hat over and puts its brim seat (brim_seat)
-    where the set-down hat's brim lies, the crown squash that presses it down as
-    the game draws it, the hat scale, the brim point the braid takes on the head, and the brim point it holds."""
+    where the set-down hat's brim lies, the crown squash that presses it down as the game draws it, and the hat scale."""
     place = metrics['placements'][variant]; k = place['scale']; p = place[role]
     anchor = brim_seat(metrics, variant)
     Mv = np.array([[0, 0, -1], [0, -1, 0], [-1, 0, 0]], float)  # worn -> vessel (build.worn_to_vessel)
@@ -153,8 +125,7 @@ def target_pose(metrics, variant, role):
     lift = np.array([0, (metrics['bowl']['freeboard'] if p['mode'] == 'bowl' else metrics['nest']['height'])*k, 0])
     R = Ry@Mv
     t = np.array(p['offset'])+Ry@lift-R@anchor
-    rim = np.array(p['offset'])+Ry@(np.array(p['rim'])*k+lift)
-    return affine(R, t), metrics['squash'][p['mode']], k, np.array(p['grip_worn']), rim
+    return affine(R, t), metrics['squash'][p['mode']], k
 
 
 def squashed(G, anchor, sigma):
@@ -324,7 +295,7 @@ class Hat:
 
     def __init__(self, metrics, rig, c):
         spec = c['hat']; self.rig = rig; self.variant = spec['variant']; self.way = c.get('way', [])
-        self.down, self.sigma, k, *_ = target_pose(metrics, self.variant, spec['role']); self.seat = brim_seat(metrics, self.variant)
+        self.down, self.sigma, k = target_pose(metrics, self.variant, spec['role']); self.seat = brim_seat(metrics, self.variant)
         self.edge, self.out = brim_edge(rig, self.variant, k, c['edge']); self.points = rig.worn(self.variant, k)
         self.set = squashed(self.down, self.seat, self.sigma); self.floor = float(self.at(self.set, self.points)[:, 1].min())
         # set down it is the worn hat turned half round a level axis; on the way its opening faces her
