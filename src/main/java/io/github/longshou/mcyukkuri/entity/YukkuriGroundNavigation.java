@@ -298,7 +298,6 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     @Override public void stop(){
         if (tickingBedWake) return;
         leaveRoute();
-        clearBedWake();
         bedBlocker = null;
         bedBlockerTick = -1000;
         contactPeer=null;
@@ -321,7 +320,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (bedWake == null) return false;
         long now = level.getGameTime();
         if (bedWakeTick == now) return true;
-        if (!actor.isAlive() || actor.isRemoved() || bedWakeSleeper == null || !bedWakeSleeper.isAlive() || bedWakeSleeper.isRemoved()) {
+        if (!actor.isAlive() || actor.isRemoved() || actor.life().isSleeping()
+                || bedWakeSleeper == null || !bedWakeSleeper.isAlive() || bedWakeSleeper.isRemoved()
+                || NestDoorway.leaving(actor) == null) {
             clearBedWake();
             return false;
         }
