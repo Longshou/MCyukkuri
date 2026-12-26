@@ -142,6 +142,39 @@ public final class PlayMotion {
         return false;
     }
 
+    /**
+     * Short head-first push straight at a facility's opening with no hop-up and no clipping: stops once the body's front
+     * touches collision geometry or reaches {@code stopDist} from {@code target}. Returns {@code true} while still turning
+     * or pushing forward, {@code false} once contact or {@code stopDist} is reached.
+     */
+    public static boolean probeOpening(YukkuriEntity body, Vec3 target, double stopDist) {
+        body.getNavigation().stop();
+        body.getMoveControl().setWantedPosition(body.getX(), body.getY(), body.getZ(), 0);
+        Vec3 delta = target.subtract(body.position()).multiply(1, 0, 1);
+        double dist = delta.length();
+        if (dist <= stopDist) {
+            Motor.velocity(body, new Vec3(0, body.getDeltaMovement().y, 0), "play_probe_stop");
+            return false;
+        }
+        float targetYaw = SurfaceApproach.yaw(body.position(), target);
+        Motor.face(body, targetYaw);
+        double yawGap = Math.abs(Mth.wrapDegrees(targetYaw - body.yBodyRot));
+        if (yawGap > TURN_FIRST_DEG) {
+            Motor.velocity(body, new Vec3(0, body.getDeltaMovement().y, 0), "play_turn");
+            return true;
+        }
+        double pace = Math.min(BodyAbility.of(body).walkSpeed() * 0.55, 0.06);
+        double speed = Math.min(pace, dist - stopDist);
+        Vec3 step = delta.scale(speed / dist);
+        if (blockedByGeometry(body, step)) {
+            Motor.velocity(body, new Vec3(0, body.getDeltaMovement().y, 0), "play_probe_stop");
+            return false;
+        }
+        body.motor().propulsion(step.x, 0, step.z, pace);
+        Motor.velocity(body, new Vec3(step.x, body.getDeltaMovement().y, step.z), "play_probe");
+        return true;
+    }
+
     /** Only a lip or rim in the world is hopped: a neighbour body in the way is left to contact and yielding. */
     private static boolean blockedByGeometry(YukkuriEntity body, Vec3 step) {
         return body.level().getBlockCollisions(body,

@@ -215,6 +215,7 @@ public final class FamilyLife {
     private final BirthAttendance birthAttendance;
     private final OfferingAttendance offeringAttendance;
     private final WelcomeAttendance welcomeAttendance;
+    private final LateFather.LandAttendance lateBirthAttendance;
     private TableauAttendee activeAttendee;
     /** The family anchor and comfort band of a dependent young, and the caring parent's glance at its young. */
     private final FamilyTether tether;
@@ -260,6 +261,7 @@ public final class FamilyLife {
         birthAttendance=new BirthAttendance(this);
         offeringAttendance=new OfferingAttendance(this);
         welcomeAttendance=new WelcomeAttendance(this);
+        lateBirthAttendance=new LateFather.LandAttendance(this);
         tether=new FamilyTether(this);
         glass=new GlassVigil(this);
         birth=new Conductor(entity,"Birth");
@@ -1334,12 +1336,18 @@ public final class FamilyLife {
         if(!(greeting() instanceof LiveBirth.Welcome hello)||entity.life().isSleeping()||!(level().getEntity(hello.baby()) instanceof YukkuriEntity baby)||!baby.isAlive())return;
         long since=level().getGameTime()-hello.tick();boolean hurt=baby.family().bumped(),mate=partner()!=null&&partner().equals(baby.family().mother());
         if(greetingSupported())entity.getLookControl().setLookAt(baby,20,20);
-        if(since==0&&mate&&!hurt)Performances.play(entity, "joy.meet_kin", Facts.of("caregiver"));
+        if(since==0&&mate&&!hurt){
+            var b=FamilyData.get(level()).brood(baby.family().birthId());
+            if(b!=null&&entity.getUUID().equals(b.father))FamilyData.get(level()).markFatherAtBirth(b);
+            Performances.play(entity, "joy.meet_kin", Facts.of("caregiver"));
+        }
         if(hurt&&since==6&&greetingSupported()){
             entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity, "fear.hurt_newborn", Facts.of("afraid"));BirthStaging.sweat(entity);
         }
         if(hurt&&since==6+MISS_SHOCK&&mate&&entity.distanceToSqr(baby)<256)comfort(baby);
         if(since==30&&!hurt&&answering()!=null){
+            var b=FamilyData.get(level()).brood(baby.family().birthId());
+            if(b!=null&&entity.getUUID().equals(b.father))FamilyData.get(level()).markFatherAtBirth(b);
             Performances.play(entity, "joy.family_together", Facts.of(""));boolean spoken=entity.speak(baby.family().firstWords());BirthStaging.affection(entity);
             GameplayLog.event(entity,"family","birth greeting child={} spoken={} host={}",baby.getUUID(),spoken,entity.getVehicle()==null?null:entity.getVehicle().getUUID());
         }
@@ -1800,7 +1808,7 @@ public final class FamilyLife {
         // as-is so a fresh admission (this body's own task, not yet held by this executor) picks it up at once, exactly as the
         // deleted first-match chain's own "task != NONE" first line did. Once held, wants() re-offers this same key every tick.
         // A passive errand gives way to a call this body itself perceives (its own decision, not a poke from the caller).
-        boolean callingErrand=errand()&&!searchDue()&&call.heard()==null&&(offeringAttendance.pick()!=null||birthAttendance.pick()!=null);
+        boolean callingErrand=errand()&&!searchDue()&&call.heard()==null&&(offeringAttendance.pick()!=null||birthAttendance.pick()!=null||lateBirthAttendance.pick()!=null);
         if(task!=Task.NONE&&!callingErrand)return List.of(familyOffer("resume",97,"resume_"+task.name().toLowerCase(Locale.ROOT)));
         if(comfortTicks>0&&adult())return List.of(familyOffer("comfort",97,"comfort"));
         if(offeringAttendance.hasRecipientCall())return List.of(familyOffer("attend_offering",95,"attend"));
@@ -1812,6 +1820,7 @@ public final class FamilyLife {
             var centre=offeringAttendance.pick();
             String kind="offering";
             if(centre==null){centre=birthAttendance.pick();kind="birth";}
+            if(centre==null){centre=lateBirthAttendance.pick();kind="late_birth";}
             if(centre==null){centre=welcomeAttendance.pick();kind="welcome";}
             if(centre!=null)return List.of(familyOffer("attend_"+kind,95,"attend"));
         }
@@ -1963,6 +1972,7 @@ public final class FamilyLife {
             case "catch_birth" -> beginCatchBirth();
             case "attend_offering" -> beginAttend(offeringAttendance);
             case "attend_birth" -> beginAttend(birthAttendance);
+            case "attend_late_birth" -> beginAttend(lateBirthAttendance);
             case "attend_welcome" -> beginAttend(welcomeAttendance);
             case "answer_denial" -> { var caller=denialResponse(); if(caller==null)yield false;
                 target=caller;task=Task.FOLLOW;taskTicks=0;yield true; }

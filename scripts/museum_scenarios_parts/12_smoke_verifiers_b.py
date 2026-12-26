@@ -1332,6 +1332,10 @@ def _pocket_rest_verify(window):
     sessions = [m for m in re.finditer(r'facility session ended kind=CERAMIC[^\n]*completed=true\b', window)]
     if not any(sat.start() < m.start() < stood.start() for m in sessions):
         return 'no tunnel session was completed while the keeper sat'
+    bold_id = _uuid_text('pocket_park_rest', 'rest_bold')
+    too_big = [m for m in re.finditer(rf'\[play\][^\n]*uuid={bold_id} [^\n]*too big at opening kind=CERAMIC\b', window)]
+    if not any(sat.start() < m.start() < stood.start() for m in too_big):
+        return 'the oversized pet did not probe and react at the tunnel opening while the keeper sat'
     return _verify_outing_pace(window)
 
 
