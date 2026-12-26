@@ -116,7 +116,6 @@
     "files": {}
   },
   "read_patterns": [
-    "scripts/export_motion_corrections.py",
     "src/main/resources/assets/mcyukkuri/textures/entity/alice/neutral.png",
     "src/main/resources/assets/mcyukkuri/textures/entity/chen/neutral.png",
     "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/neutral.png",
@@ -149,13 +148,11 @@
     "standards/yukkuri-library/expressions/registry.json",
     "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json",
     "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
-    "standards/yukkuri-library/interactions/toilet-contact/recipe.json",
     "standards/yukkuri-library/motion_library.py",
     "standards/yukkuri-library/motions/variants/contact-safe/recipe.json"
   ],
   "reads": {
     "files": {
-      "scripts/export_motion_corrections.py": "7152783225775484fc9ea43570724f55e34625db",
       "src/main/resources/assets/mcyukkuri/textures/entity/alice/neutral.png": "d8060aa88ebd0608054f98dd75dbc7b996b56d27",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/neutral.png": "19ca7ab0912b0e4b7256e37bd1b2eb429ab0c3d4",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/neutral.png": "19ca7ab0912b0e4b7256e37bd1b2eb429ab0c3d4",
@@ -209,10 +206,9 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "a580996b51583ec61270f271115d665f95990866",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
-      "standards/yukkuri-library/expressions/registry.json": "5278169cb190b104f778ff6065f5f5d86bc25bd1",
+      "standards/yukkuri-library/expressions/registry.json": "a168661ca41510fb3c7bd90a1d2b5832db50f3c4",
       "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json": "2fa9118e2b0dc29029b972e4abecc53d215c9420",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "a5b621db247a74492c3cc0e62dc0215fa4b3bdf9",
-      "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "7409a5e32adec1e9a7cb397b41caffe9b4fc2fab",
       "standards/yukkuri-library/motion_library.py": "60f799ab41b1774cee19214b17e5ec09d9dc51bf",
       "standards/yukkuri-library/motions/variants/contact-safe/recipe.json": "689a5ec5c43c40b276b33164eb3a4deda6ffce13"
     }
@@ -221,41 +217,37 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose": "5975859defcc",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
-    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "d8563cbab568",
-    "src/main/resources/assets/mcyukkuri/textures/entity/chen": "11e4c8473d65",
-    "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail": "46e7a7303ba9",
-    "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail": "46e7a7303ba9",
-    "src/main/resources/assets/mcyukkuri/textures/entity/flandre": "ff68bab67776",
-    "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa": "46e7a7303ba9",
-    "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu": "46e7a7303ba9",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "11e4c8473d65",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean": "46e7a7303ba9",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face": "46e7a7303ba9",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu": "46e7a7303ba9",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse": "46e7a7303ba9",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri": "11e4c8473d65",
-    "src/main/resources/assets/mcyukkuri/textures/entity/myon": "01a4b7943f0c",
-    "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye": "01a4b7943f0c",
-    "src/main/resources/assets/mcyukkuri/textures/entity/patchouli": "11e4c8473d65",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "11e4c8473d65",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean": "46e7a7303ba9",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu": "74c33cfefdd3",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face": "46e7a7303ba9",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse": "46e7a7303ba9",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa": "11e4c8473d65",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu": "74c33cfefdd3",
-    "src/main/resources/assets/mcyukkuri/textures/entity/remilia": "ff68bab67776",
-    "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
+    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "8e5ef9ea1b21",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen": "6451995f9184",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail": "a4cc8a50fdd2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail": "a4cc8a50fdd2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/flandre": "ceeffda46983",
+    "src/main/resources/assets/mcyukkuri/textures/entity/house_marisa": "a4cc8a50fdd2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/house_reimu": "a4cc8a50fdd2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "6451995f9184",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_bean": "a4cc8a50fdd2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_face": "a4cc8a50fdd2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_kotatsu": "a4cc8a50fdd2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_sparse": "a4cc8a50fdd2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri": "6451995f9184",
+    "src/main/resources/assets/mcyukkuri/textures/entity/myon": "c7ba42266da5",
+    "src/main/resources/assets/mcyukkuri/textures/entity/myon_redeye": "c7ba42266da5",
+    "src/main/resources/assets/mcyukkuri/textures/entity/patchouli": "6451995f9184",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "6451995f9184",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean": "a4cc8a50fdd2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu": "2e6ea7a8415d",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face": "a4cc8a50fdd2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse": "a4cc8a50fdd2",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa": "6451995f9184",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu": "2e6ea7a8415d",
+    "src/main/resources/assets/mcyukkuri/textures/entity/remilia": "ceeffda46983"
   },
   "producers": {
     "placement-fit": "fe2f49c6f76b13ae"
   },
-  "untraced": [
-    "java"
-  ],
   "input_slices": {
     "lore_recipe_slice": "69f48aae2dbc8ce244082df5f2a4bd3752868253053c0c9c5b1c2deac991e665",
-    "texture_names": "c84365903ab55c366f3cda92fe3c7a62e3f96a7f0a21abc19071ec3d4ffc0a8f"
+    "texture_names": "3b63e388186e05edbd6ae2ad9899ca64af7eb603b7a3bade1a5705f3095a23a6"
   },
   "output_slices": {
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "98537af6f41983a7576c7374cd89af4eee0eaffa10c4fc6b22471d56e8f60188"

@@ -1,0 +1,37 @@
+{
+  "id": "drawn_frown",
+  "label": "皱眉犯馋",
+  "group": "动作表情",
+  "recipe": {
+    "source": "expressions/parts/catalog.json",
+    "brow": "knit_calm",
+    "eye": "lidded_narrow",
+    "mouth": "slack_wet",
+    "blush": "pallor",
+    "tear": "none",
+    "effect": "drop"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/733b177e3e9ad30fcb07.png",
+    "face_eye_right": "expressions/parts/733b177e3e9ad30fcb07.png",
+    "face_brow_left": "expressions/parts/3dc19618d818cf7c83e1.png",
+    "face_brow_right": "expressions/parts/af8c8e5bcfdccd4652d9.png",
+    "face_blush_left": "expressions/parts/ad0be37f1e3af51a2124.png",
+    "face_blush_right": "expressions/parts/9aac3c918a8a8c005332.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "expressions/parts/eaff108e2993d956239d.png",
+    "face_effect_mouth": "expressions/parts/ddd1249cd8f17b264383.png"
+  },
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the shared eye, brow and mouth parts",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-26",
+    "card": "face-complex-r1.10"
+  }
+}

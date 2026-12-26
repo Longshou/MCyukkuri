@@ -137,10 +137,10 @@ def staged_performances(models):
 # EmotionWalkthroughTest.theShowcaseQuotesTheseTrajectories (not hand-picked): (title, bold phases, timid phases), each phase a face and
 # its ticks. The last phase of a story is where the face stays; it is shown for LAST_HOLD seconds.
 WALKTHROUGHS = (
-    ('笑着看孩子受伤', [('happy', 20), ('surprise', 100), ('afraid', 138), ('confused_small', 362)],
+    ('笑着看孩子受伤', [('happy', 20), ('surprise', 100), ('afraid', 138), ('wary_turned', 220), ('confused_small', 142)],
      [('happy', 20), ('surprise', 16), ('horrified', 357), ('teary', 227)]),
-    ('平静时一声雷', [('neutral', 20), ('surprise', 100), ('afraid', 84), ('confused_small', 249), ('neutral', 167)],
-     [('neutral', 20), ('surprise', 16), ('horrified', 84), ('afraid', 174), ('confused_small', 326)]),
+    ('平静时一声雷', [('neutral', 20), ('surprise', 100), ('afraid', 84), ('wary_turned', 133), ('confused_small', 116), ('neutral', 167)],
+     [('neutral', 20), ('surprise', 16), ('horrified', 84), ('afraid', 174), ('wary_turned', 277), ('confused_small', 49)]),
     ('哭着被亲油安慰', [('teary', 20), ('neutral', 10), ('teary_smile', 20), ('closed_smile', 47), ('neutral', 12), ('satisfied', 10),
                      ('closed_smile', 511)],
      [('teary', 20), ('neutral', 10), ('teary_smile', 20), ('closed_smile', 47), ('neutral', 53), ('satisfied', 10), ('closed_smile', 470)]),
@@ -334,9 +334,22 @@ def build_entries(catalog, items):
     assert len({entry['id'] for entry in entries}) == len(entries)
     return dict(entries=entries, models={model['id']: dict(
         name=model['name'], scale=model['formScale'], textures=model['textures'],
-        expressions=faces['models'][model['id']]['selectable']) for model in models},
-        momentClips=moment_clip_durations(), faceAnimations=faces['animations'],
+        expressions=faces['models'][model['id']]['selectable'], eyes=eye_corners(model['id'])) for model in models},
+        momentClips=moment_clip_durations(), faceAnimations=faces['animations'], faceMarks=faces['marks'],
         faceLabels={ident: ' · '.join(label) for ident, label in faces['labels'].items()})
+
+
+def eye_corners(ident):
+    """{left, right: vertices at the upper left, upper right and lower left corner of an eye card's front} (YukkuriModel.eyeCorners);
+    the player puts the marks at the temple by them. Empty for a form without eye cards."""
+    model = read(ASSETS/f'yukkuri/{ident}.json')
+    found = {}
+    for part in model['parts']:
+        side = part['name'].removeprefix('face_eye_')
+        if side in ('left', 'right'):
+            front = [(i, *model['vertices'][i*8+3:i*8+5]) for i in range(part['start'], part['start']+part['count']) if model['vertices'][i*8+7] < -.5]
+            found[side] = [min(front, key=key)[0] for key in (lambda p: p[1]+p[2], lambda p: p[2]-p[1], lambda p: p[1]-p[2])]
+    return found
 
 
 def write_entries(catalog, items, out):

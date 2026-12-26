@@ -91,16 +91,16 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose": "5975859defcc",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "11e4c8473d65",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "11e4c8473d65"
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "6451995f9184",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "6451995f9184"
   },
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
-    "ecology-expressions": "86a0437e0ac34df0",
+    "ecology-expressions": "740be171935668e4",
     "motion-corrections": "aed38938b21d11ff",
     "placement-fit": "fe2f49c6f76b13ae",
-    "predator-assets": "97de56cfac0b4e8f",
-    "rare-forms": "f77c0b28eae9dab8",
+    "predator-assets": "8cdc23fc46bb9b9c",
+    "rare-forms": "74412273eb1e119d",
     "subspecies": "384791b4e6d87a17"
   },
   "untraced": [
@@ -109,8 +109,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "073bd61abce4ebb96fd6be20745754a5cd201a73",
-    "inputs_digest": "f95d74df1bee5f065e6aaa874cc86d1fd9435aa56eb29c178672a4a74bb21934",
-    "outputs_digest": "0aa7b1ae0a17599f3db4633646903c5c34b956d22bdf7aec3cab6705b370c95f"
+    "blob": "cd65b10f2dd5608c05d331ac37bf2805c4497ce6",
+    "inputs_digest": "3634d4138e70e951731893aadee7d47fdfde959291e43fd71b5e9aeaf67eea25",
+    "outputs_digest": "a09e3477bfed85231c797aa483f71c0cb69aff7c1c5bc89de619e3bf88434ceb"
   }
 }

@@ -66,6 +66,7 @@ public record AnswerBeat(String face, String variant, String event, String inter
     public static final double COLD_ENOUGH_LO = 0.28, COLD_ENOUGH_HI = 0.38;
     public static final double PRAISE_BOLD_LO = 55.0, PRAISE_BOLD_HI = 66.0;
     public static final double PRAISE_ATT_LO = 44.0, PRAISE_ATT_HI = 56.0;
+    public static final double PRAISE_HIDE_LO = 55.0, PRAISE_HIDE_HI = 68.0;
     public static final double PRAISE_DEEP_LO = 0.28, PRAISE_DEEP_HI = 0.36;
 
     // Deterministic domain salts for individual range offsets (no shared random stream).
@@ -82,6 +83,7 @@ public record AnswerBeat(String face, String variant, String event, String inter
     private static final int DOMAIN_PRAISE_BOLD = 202;
     private static final int DOMAIN_PRAISE_ATT = 203;
     private static final int DOMAIN_PRAISE_DEEP = 204;
+    private static final int DOMAIN_PRAISE_HIDE = 205;
 
     /** Deterministic individual offset in {@code [-1, 1]} for one range domain (never touches any RNG). */
     static double domainOffset(long seed, int domainSalt) {
@@ -185,7 +187,7 @@ public record AnswerBeat(String face, String variant, String event, String inter
     }
 
     /**
-     * Plain praise that lands (E02): range-shifted split into {@code relieved} (bow), {@code proud} (puff proud),
+     * Plain praise that lands (E02): range-shifted split into {@code relieved} (bow), {@code proud} (puff proud), {@code aloof} (turns its eyes away and pouts),
      * {@code glad} (joy hop), and {@code shy} (shy smile), deepening on short-term repeats ({@code "warm"} bucket
      * {@code fBefore} in {@code 0.28..0.36}). Single bounded beat, returning cleanly to idle.
      */
@@ -200,6 +202,10 @@ public record AnswerBeat(String face, String variant, String event, String inter
                     YukkuriAction.BOW, deep ? 52 : 30);
         }
         if (s.boldness() >= boldCut && s.attachment() < attCut) {
+            // The self-controlled among the standoffish will not own to being pleased, until praise upon praise gets the better of it.
+            if (s.selfControl() >= shiftedCut(PRAISE_HIDE_LO, PRAISE_HIDE_HI, s.seed(), DOMAIN_PRAISE_HIDE, -attAux(s.friendliness())))
+                return new AnswerBeat(deep ? closedIfMouthFull("flushed_smile", mouthFull) : "pleased_aside", "aloof", "pet_praised", "caregiver",
+                        FaceRules.Tier.MEDIUM, YukkuriAction.SHY, deep ? 60 : 40);
             return new AnswerBeat(deep ? "sparkle" : "smug", "proud", "pet_praised", "caregiver", FaceRules.Tier.MEDIUM,
                     YukkuriAction.PROUD, deep ? 60 : 40);
         }

@@ -29,6 +29,8 @@ const actors=job.actors.map((a,index)=>{
  if(a.draftClip)model.clips={...model.clips,[a.clip]:a.draftClip};
  // A staged scene's own clips (preview.py video --scene), each actor on its own clock.
  if(a.draftClips)model.clips={...model.clips,...a.draftClips};
+ // Faces of a staged scene that the game does not know yet: the geometry patches of each.
+ if(a.draftFaces)model.expression_patches={...model.expression_patches,...a.draftFaces};
  const pose=a.prop?null:new RuntimePose(model,a.scale,revised(a.id,model),fits[a.id]);
  // A worn prop hat (the aquatic basin hat): the game hides the model's own hat and draws the prop on hat_follow at its form's size.
  if(pose&&a.hat){
@@ -126,16 +128,17 @@ const posed=(clock,frame)=>{
   let selectedFace;
   const clip=a.clipSchedule?a.clipSchedule[frame]:a.clip;
   if(a.pose){
-   const span=!a.face&&a.pose.expressionSpan(clip,t);
-   let face=a.face||span?.[2]||'neutral';
+   // A staged scene can say its faces itself: one per frame, on the clock of the scene.
+   const span=!a.face&&!a.faceTrack&&a.pose.expressionSpan(clip,t);
+   let face=a.faceTrack?.[frame]||a.face||span?.[2]||'neutral';
    const animation=a.draftFace?null:faces?.animations[face];
    if(animation){
-    const elapsed=Math.floor((animation.hold_last&&span?t-span[0]:t)*20),cycle=animation.frame_ticks.reduce((a,b)=>a+b,0);
+    const elapsed=Math.floor((animation.hold_last&&span?t-span[0]:a.faceTrack?job.times[frame]:t)*20),cycle=animation.frame_ticks.reduce((a,b)=>a+b,0);
     let tick=animation.hold_last?Math.min(elapsed,cycle-1):elapsed%cycle;
     while(tick>=animation.frame_ticks[phase])tick-=animation.frame_ticks[phase++];
     face=animation.frames[phase];
    }
-   if(faces&&!a.draftFace&&!faces.models[a.id].selectable.includes(face))throw Error('Unknown face id: '+face);
+   if(faces&&!a.draftFace&&!a.draftFaces?.[face]&&!faces.models[a.id].selectable.includes(face))throw Error('Unknown face id: '+face);
    if(a.face&&!faces)throw Error('Checkout has no face library: '+job.root);
    a.pose.expression(face);selectedFace=face;
   }

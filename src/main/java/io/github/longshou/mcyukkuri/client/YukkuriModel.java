@@ -667,6 +667,43 @@ public final class YukkuriModel {
     /** Size of her lips against a standard adult's (LipGrip.fit). */
     float mouthFit() { return mouthFit; }
 
+    /** An eye card of the last pose, in blocks: its upper left corner as the viewer sees it, and one of its pixels to the right and down. */
+    record EyeCard(Vector3f corner, Vector3f right, Vector3f down) {}
+
+    private final Map<String, int[]> eyeCorners = new HashMap<>();
+
+    /** The eye card as posed (it bends and swells with the face), or null on a form without one. */
+    EyeCard eyeCard(String part) {
+        var at = eyeCorners.computeIfAbsent(part, this::eyeCorners);
+        if (at.length == 0) return null;
+        Vector3f corner = new Vector3f(), right = new Vector3f(), down = new Vector3f();
+        skin(at[0], corner);
+        skin(at[1], right);
+        skin(at[2], down);
+        right.sub(corner).div(16 * EYE_COLUMNS);
+        down.sub(corner).div(16 * EYE_ROWS);
+        return new EyeCard(corner.div(16), right, down);
+    }
+
+    /** Pixels of an eye tile (standards/yukkuri-library/tools/face_palette.py SLOT_SIZES). */
+    private static final int EYE_COLUMNS = 15, EYE_ROWS = 12;
+
+    /** Vertices at the upper left, upper right and lower left corner of a card's front, told by the texture on it. */
+    private int[] eyeCorners(String name) {
+        for (var part : parts) if (part.name.equals(name)) {
+            int[] best = {-1, -1, -1};
+            float[] score = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
+            for (int i = part.start; i < part.start + part.count; i++) {
+                float u = restVertices[i * 8 + 3], v = restVertices[i * 8 + 4];
+                if (restVertices[i * 8 + 7] > -.5f) continue;
+                float[] here = {u + v, v - u, u - v};
+                for (int k = 0; k < 3; k++) if (here[k] < score[k]) { score[k] = here[k]; best[k] = i; }
+            }
+            return best[0] < 0 ? new int[0] : best;
+        }
+        return new int[0];
+    }
+
     Vector3f braidMealTip() {
         var root = java.util.Arrays.stream(bones).filter(bone -> bone.name().equals("hand_right")).findFirst().orElseThrow();
         int tip = -1;

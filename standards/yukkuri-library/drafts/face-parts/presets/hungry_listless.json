@@ -1,0 +1,29 @@
+{
+  "id": "hungry_listless",
+  "label": "饿得没精神",
+  "about": "眼皮往下耷拉，眼里只剩一点小光，嘴松松地张着。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.droop",
+    "brow": "brow.worry_calm",
+    "blush": "blush.normal",
+    "tear": "tear.none",
+    "mouth": "mouth.limp",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "drafts/face-parts/parts/5e00875122f03f1a7026.png",
+    "face_eye_right": "drafts/face-parts/parts/0f6934617ed4c657e2d7.png",
+    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
+    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "drafts/face-parts/parts/ce5099fda5b2b76a4e03.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design"
+}

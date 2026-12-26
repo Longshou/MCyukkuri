@@ -12,7 +12,8 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
         [--no-inbox] [--by "MODEL · EFFORT"]   # one verdict control per section under its question; --verdict-item replaces
         # them with one per listed form; --append continues the numbering; supports world-motion suffixes
         # `clip~turn|hop|walk` (pose/cli/PreviewMotion.java); writes generator meta
-        # --scene FILE: staged takes side by side with their own draft clips, bodies and props
+        # --scene FILE: staged takes side by side with their own draft clips, bodies and props; an actor may carry `faces`
+        # ([[second, face], ...], drafts included), a section `one_film` (all cameras in one)
     faces <topic> --pair "label|clip|old_face|new_face[|time]" [--model reimu marisa] [--before-rev REV]
                     [--child SCALE] [--cover "image|caption"]   # new faces may be ids of drafts/face-parts: shown beside the face used there now
         [--decision Q] [--no-inbox] [--by "MODEL · EFFORT"]   # one verdict control per pair under its question; standard
@@ -397,17 +398,15 @@ DRAFT_FACES = ROOT/'standards/yukkuri-library/drafts/face-parts/presets'
 
 def draft_face(model, data, path):
     """(atlas, geometry patches) of a preset not in the face library, as the exporter would file it: with the form's hair
-    swatches, and on a predator with fangs in an open mouth of its own or with the parts the draft drew for it (`predator_parts`)."""
+    swatches, and on a predator with fangs in an open mouth of its own."""
     import hair_swatches
     from runtime_face_library import compose_preset
     preset, library = read(path), next(p for p in path.parents if (p/'components').is_dir())
     row = read(library/'expressions/runtime.json')['models'][model]
     common = {e['name']: e for e in read(library/'components/common/face.json')['elements']}
     source = library/'subspecies/predator'
-    predator = model in read(source/'species.json')['variants']
-    drawn = preset.get('predator_parts', {}) if predator else {}
-    atlas, patches = compose_preset(data, dict(preset, parts=preset['parts'] | drawn), ROOT/row['neutral_source'], common, library=library)
-    if predator and preset.get('open_mouth') and 'face_mouth' not in drawn:
+    atlas, patches = compose_preset(data, preset, ROOT/row['neutral_source'], common, library=library)
+    if preset.get('open_mouth') and model in read(source/'species.json')['variants']:
         import runpy
         author = runpy.run_path(str(source/'author_species.py'))
         shared = read(source/'species.json')
@@ -419,14 +418,15 @@ def draft_face(model, data, path):
 
 def face_stills(model, faces, args, stage, scale=None, camera=None, turn=0):
     """({face: image}, camera) of one resting body with every face in turn, drafts included, in a single render job. `face+symbol`
-    draws the overhead symbol above it, a draft's `mark` stands beside its eyes; the body is turned `turn` degrees."""
+    draws the overhead symbol above it, the mark a face keeps (registry `mark`) stands at its temple; the body is turned `turn` degrees."""
     a, _ = actor(model, None, 'idle', [0, 0, 0])
     if scale:
         a['scale'] = scale
     data, atlases = read(a['path']), []
     textures = ROOT/'src/main/resources/assets/mcyukkuri/textures/entity'/model
     drawn = {face: composed_preset(face.partition('+')[0], textures) for face in faces}
-    marks = {face: read(path).get('mark') for face, path in drawn.items() if path}
+    kept = read(ROOT/'standards/yukkuri-library/expressions/registry.json')['faces']
+    marks = {face: kept.get(face.partition('+')[0], {}).get('mark') for face in faces}
     # The two faces between which only the eyes turn white give the place and the pixel size of the eyes on the still.
     gauge = ['neutral', 'blank_confused'] if any(marks.values()) or any('+' in face for face in faces) else []
     shown = [*faces, *gauge]
@@ -475,17 +475,14 @@ def eye_boxes(open_eyes, white_eyes):
 
 
 def with_mark(still, mark, eyes):
-    """A draft's mark in the face's own pixel size, `out` columns outwards and `up` rows above the outer upper corner of the eye."""
-    left, right = eyes
-    pixel = (left[2]-left[0]+right[2]-right[0])/22
-    icon = Image.new('RGBA', (len(mark['rows'][0]), len(mark['rows'])))
-    for y, row in enumerate(mark['rows']):
-        for x, key in enumerate(row):
-            if key != '.':
-                icon.putpixel((x, y), (*mark['colors'][key], 255))
-    icon = icon.resize((max(1, round(icon.width*pixel)), max(1, round(icon.height*pixel))), Image.Resampling.NEAREST)
-    x = left[0]-mark['out']*pixel-icon.width if mark['side'] == 'left' else right[2]+mark['out']*pixel
-    still.paste(icon, (round(x), round(left[1]-mark['up']*pixel-icon.height)), icon)
+    """A mark at the temple in the face's own pixel size, as the game lays it on the plane of the eye card (client/MomentEmote.java)."""
+    folder = ROOT/'standards/yukkuri-library/emotes/assembled'
+    row = next(icon for icon in read(folder/'emotes.json')['emotes'] if icon['id'] == mark)
+    eye, pixel = eyes[row['eye'] == 'right'], sum(e[2]-e[0] for e in eyes)/22
+    with Image.open(folder/f'{mark}.png') as icon:
+        icon = icon.convert('RGBA').resize((round(16*pixel),)*2, Image.Resampling.NEAREST)
+    # The white of the eye that turned white starts two columns and one row inside its card.
+    still.paste(icon, (round(eye[0]+(row['spot'][0]-2)*pixel), round(eye[1]+(row['spot'][1]-1)*pixel)), icon)
     return still
 
 
@@ -537,7 +534,7 @@ def drafts(args, stage):
                 camera = camera or seen
                 stills |= {(own, model, scale, face, turn): image for face, image in images.items()}
             cameras.setdefault(model, camera)
-    question, body, number = question_at(item_questions(args.decision), 0), '', 0
+    questions, body, number = item_questions(args.decision), '', 0
     for index, spec in enumerate(args.cover or [], 1):
         picture, caption, title = (spec.split('|')+['', ''])[:3]
         file = f'cover-{index}{Path(picture).suffix}'
@@ -546,7 +543,7 @@ def drafts(args, stage):
             number += 1
             body += f'<h2>{number}. {E(title)}</h2>'
         body += f'<p style="font-size:17px">{E(caption)}</p><img src="{file}" alt="{E(caption[:20])}" style="max-width:100%">\n'
-        body += verdict_control(args.topic, number, 'art', f'{number}. {title}', question) if title else ''
+        body += verdict_control(args.topic, number, 'art', f'{number}. {title}', question_at(questions, number-1)) if title else ''
     for scene, (label, _, old, new, own) in enumerate(rows, 1):
         name, _, about = label.partition(' / ')
         face, _, symbol = old.partition('+')
@@ -558,7 +555,7 @@ def drafts(args, stage):
             title = '，'.join(preset['label'] for preset in presets)
             says = presets[0]['about'] or '前后两拍：先别过脸去，忍不住又瞟回来。'
             columns.append((str(number), f'<b>{number}. {E(title)}</b><br><small>{E(says)}</small>', proposal))
-            controls += verdict_control(args.topic, number, 'art', f'{number}. {name}：{title}', question)
+            controls += verdict_control(args.topic, number, 'art', f'{number}. {name}：{title}', question_at(questions, number-1))
         body += (f'<h2>{E(name)}</h2><p style="font-size:17px">{E(about)}</p><table><tr><th></th>'
                  + ''.join(f'<th style="vertical-align:top;font-weight:400;max-width:{args.size[0]*len(draft_spec(proposal))}px">{title}</th>'
                            for _, title, proposal in columns) + '</tr>\n')
@@ -807,21 +804,23 @@ def scene_take(take, clips, times, args, views, stage):
         played |= {own[name]['pair'].get(way) for name in played & own.keys() if 'pair' in own[name] for way in ('still', 'lively')}   # mixed in by the two sizes
         a['draftClips'] = {name: dict(clip, tracks=[dict(t, bone=bones[t['bone']]) for t in clip['tracks']]) for name, clip in own.items() if name in played}
         schedule, clocks, blends, faces = [], [], [], {'neutral'}
+        shipped = {name: own.get(name) or resolved_clip(ROOT, model, name) for name in played}
         for t in times:
             at = 0.
             for index, (name, seconds, *start) in enumerate(spec['steps']):
                 if t < at+seconds or index == len(spec['steps'])-1:
                     break
                 at += seconds
-            clip = own.get(name) or resolved_clip(ROOT, model, name)
+            clip = shipped[name]
             clock = (start[0] if start else 0)+t-at
             schedule.append(name)
             clocks.append(clock % clip['duration'] if clip.get('loop') else min(clock, clip['duration']))
-            faces |= {face for _, _, face in clip.get('expression_spans', [])}
+            if 'faces' not in spec:
+                faces |= {face for _, _, face in clip.get('expression_spans', [])}
             weight = (t-at)*20/spec.get('blend', 4)
             if index and weight < 1:
                 before_name, before_seconds, *before_start = spec['steps'][index-1]
-                before = own.get(before_name) or resolved_clip(ROOT, model, before_name)
+                before = shipped[before_name]
                 last = (before_start[0] if before_start else 0)+before_seconds
                 blends.append(dict(action=before_name, time=last % before['duration'] if before.get('loop') else min(last, before['duration']),
                                    weight=weight))
@@ -830,11 +829,24 @@ def scene_take(take, clips, times, args, views, stage):
         a.update(clip=schedule[0], clipSchedule=schedule, clipTimes=clocks)
         if any(blends):
             a['blendSchedule'] = blends
+        if 'faces' in spec:   # [seconds, face], drafts included, on the clock of the scene
+            a['faceTrack'] = [[face for at, face in spec['faces'] if at <= t][-1] for t in times]
+            faces |= set(a['faceTrack'])
         faces |= {frame for face in list(faces) for frame in library['animations'].get(face, {}).get('frames', [])}
         folder = assets/'textures/entity'/model
+        a['draftFaces'] = {}
         a['faceSlots'] = {face: len(textures)+i for i, face in enumerate(sorted(faces))}
         a['slots'] = list(a['faceSlots'].values())
-        textures.extend((folder/f'{face}.png', None, [0, 0], [1, 1]) for face in sorted(faces))
+        for face in sorted(faces):
+            path, draft = folder/f'{face}.png', composed_preset(face, folder)
+            if draft:
+                atlas, a['draftFaces'][face] = draft_face(model, read(a['path']), draft)
+                (stage/'draft-textures').mkdir(exist_ok=True)   # a folder of its own: what lies in the stage goes to the page
+                handle, name = tempfile.mkstemp(suffix='.png', dir=stage/'draft-textures')
+                os.close(handle)
+                path = Path(name)
+                atlas.save(path)
+            textures.append((path, None, [0, 0], [1, 1]))
         if 'track' in spec:
             a['track'] = [linear(t, spec['track']) for t in times]
         if 'tends' in spec:   # the other body of a care pair (its index in the take)
@@ -870,7 +882,7 @@ def filmed_take(take, times, args, views):
 
 def scene(args, stage):
     """Staged scenes side by side (preview.py video --scene): a file holds the drafts' compiled clips and sections, each section
-    its takes in one picture, one row per camera, and one verdict control for every take that carries a question."""
+    its takes in one picture, one film per camera (with `one_film` all in one), and one verdict control for every take that carries a question."""
     body, number = '', getattr(args, 'verdict_start', 0)
     label_font = font(max(14, args.size[1]//22))
     for index, path in enumerate(args.scene, 1):
@@ -879,7 +891,7 @@ def scene(args, stage):
         for order, section in enumerate(data['sections'], 1):
             seconds = max(take['seconds'] for take in section['takes'])
             times = [i/args.fps for i in range(round(seconds*args.fps))]
-            rows = []
+            films = []
             with ThreadPoolExecutor(4) as pool:   # each take is a renderer process of its own
                 taken = list(pool.map(lambda take: filmed_take(take, times, args, section['views']) if 'video' in take
                                       else scene_take(take, clips, times, args, section['views'], stage), section['takes']))
@@ -892,9 +904,20 @@ def scene(args, stage):
                         frame.paste(image, (i*w, 0), image)
                         ImageDraw.Draw(frame).text((i*w+8, 6), take['label'], font=label_font, fill='#222', stroke_width=2, stroke_fill=REVIEW_BG)
                     frames.append(frame)
+                films.append((view['label'], frames))
+            if section.get('one_film'):   # the cameras under each other
+                stacked = []
+                for shown in zip(*(frames for _, frames in films)):
+                    frame = Image.new('RGB', (shown[0].width, sum(image.height for image in shown)))
+                    for i, image in enumerate(shown):
+                        frame.paste(image, (0, i*image.height))
+                    stacked.append(frame)
+                films = [('，'.join(label for label, _ in films), stacked)]
+            rows = []
+            for label, frames in films:
                 name = f'{section["id"]}-{len(rows)+1}.mp4'
                 encode_video(frames, stage/name, args.fps)
-                rows.append(f'<p>{E(view["label"])}</p><video autoplay loop muted controls preload="metadata" src="{E(name, quote=True)}"></video>')
+                rows.append(f'<p>{E(label)}</p><video autoplay loop muted controls preload="metadata" src="{E(name, quote=True)}"></video>')
             body += f'<h2>{E(section["title"])}</h2>' + ''.join(f'<p>{E(line)}</p>' for line in section.get('text', [])) + ''.join(rows)
             for take in section['takes']:
                 if 'question' in take:
@@ -1222,7 +1245,9 @@ def video(args, stage):
 
 def faces(args, stage):
     """Before/after runtime faces in the standard face-r6 layout: Reimu and Marisa rows, 改前 | 改后 columns.
-    Pairs whose new faces are all drafts are laid out by `drafts`."""
+    Pairs whose new faces are all drafts, and a page of pictures only (--cover), are laid out by `drafts`."""
+    if not args.pair and not args.cover:
+        raise ValueError('faces needs a --pair or a --cover')
     if all(len(fields := pair.split('|')) in (4, 5) and (DRAFT_FACES/(re.split('[,>@]', fields[3].strip())[0]+'.json')).is_file() for pair in args.pair):
         return drafts(args, stage)
     rows = []
@@ -1599,7 +1624,7 @@ def kit(args, stage):
         + E(' → '.join(step['clip'] for step in row['steps']))+'</li>' for ident, row in moments.items())+'</ul>'
     emotes = read(ASSETS/'textures/emote/emotes.json')
     shutil.copy2(ASSETS/'textures/emote/atlas.png',stage/'emotes.png')
-    body += '<h2>头顶符号</h2>'+media('emotes.png')+'<ul>'+''.join('<li>'+E(row['id']+'：'+row['meaning'])+'</li>' for row in emotes['emotes'])+'</ul>'
+    body += '<h2>头顶符号与太阳穴标记</h2>'+media('emotes.png')+'<ul>'+''.join('<li>'+E(row['id']+'：'+row['meaning'])+'</li>' for row in emotes['emotes'])+'</ul>'
     return body
 
 
@@ -2420,7 +2445,7 @@ def parser():
     commands.add_parser('verdicts', help='print the latest verdict per id as JSON')
     fp = commands.add_parser('faces', help='before/after runtime faces in the standard review layout (Reimu + Marisa)')
     fp.add_argument('topic', type=valid_topic)
-    fp.add_argument('--pair', action='append', required=True, metavar='LABEL|CLIP|BEFORE|AFTER[|TIME]')
+    fp.add_argument('--pair', action='append', default=[], metavar='LABEL|CLIP|BEFORE|AFTER[|TIME]')
     fp.add_argument('--model', nargs='+', default=['reimu', 'marisa'])
     fp.add_argument('--child', type=float, metavar='SCALE', help='draft faces: add the first model as a young one of this body scale')
     fp.add_argument('--cover', action='append', metavar='IMAGE|CAPTION[|TITLE]', help='draft faces: a picture above the tables; with a title it gets a verdict')
