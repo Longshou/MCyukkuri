@@ -10,8 +10,8 @@
 | 道具贴图 | `src/main/resources/assets/mcyukkuri/textures/props/<id>.png` | 生殖用馅的挤出网格直接复用 16×16 图标；口中份量使用图标色带像素图集 |
 | 物品入口 | `src/main/resources/assets/mcyukkuri/models/item/<id>.json` | 药品与瓶装消耗品为原版 `item/generated`；生殖用馅由 `PropModels` 动态渲染，沿用原版手持角度与 30° 固定展示 |
 | 合成 | `src/main/resources/data/mcyukkuri/recipe/<id>.json` | 游戏适配配方；一份产物 |
-| 口中份量 | 四件 `*_serving` 体素模型（方块风，图标色带） | 使用当前模型的嘴部挂点，与孕体变形同步 |
-| 新生食糜 | `food_mash_serving` 网格及贴图（`care-props/small.py`） | 亲油加工后与幼油受喂时显示柔软小团；原食材、份数和营养保留，不注册另一份食品 |
+| 口中份量 | 五件 `*_serving` 体素模型（方块风，图标色带） | 使用当前模型的嘴部挂点，与孕体变形同步 |
+| 新生食糜（各种食物嚼好后通用） | `food_mash_serving` 体素模型（方块风，金黄色） | 亲油嚼好后含在嘴里，喂的时候孩子从她嘴里接走；原食材、份数和营养保留，不注册另一份食品 |
 | 油粮粮粒 | `oil_grain_serving` 网格及贴图（`care-props/small.py`） | 食用或口衔油粮（廉价／普通／高级／超辣）时在嘴部显示散粒，不把整袋粮画进嘴里 |
 | 生殖投药 | `reproductive_filling` 挤出网格及贴图 | `LiveBirthRenderer.renderDose` 在 0.75× 下将管嘴（`y=0`）朝向后部；短时操作由服务器控制 |
 
