@@ -294,50 +294,7 @@ def curl_shape(limb, pose, partner):
     return {f: [float(np.interp(partner, at, row)) for row in zip(*(pose[k][f] for k in sizes))] for f in ('curl', 'front')}
 
 
-class Strand:
-    """A hanging strand of hair as its links root to tip, laid by the angles of each link: `curl` out of its hanging rest and `front`, the heading of
-    that turn (radians, see curl_tracks), in the frame of the head that carries it. A lock on one bone is a single link."""
-
-    def __init__(self, model, bones, side):
-        self.bones, self.side, n = bones, side, len(bones)
-        V = np.array(model['vertices']).reshape(-1, 8)[:, :3]; W = np.array(model['weights'])
-        pivots = np.array([model['bones'][b]['pivot'] for b in bones], float)
-        own = V[(W[:, 0] == bones[-1]) & (W[:, 2] < .5) | (W[:, 1] == bones[-1]) & (W[:, 2] >= .5)]
-        self.rest = np.vstack([pivots, own[int(np.argmax(np.linalg.norm(own-pivots[-1], axis=1)))]]); self.seg = np.diff(self.rest, axis=0)
-        run = np.concatenate([[0.], np.cumsum(np.linalg.norm(self.seg, axis=1))]); self.middle = (run[1:]+run[:-1])/2/run[-1]
-        order = {b: i for i, b in enumerate(bones)}; hair = np.array([i for i, w in enumerate(W) if int(w[0]) in order and int(w[1]) in order])
-        self.first, self.second = (np.array([order[int(x)] for x in W[hair, k]]) for k in (0, 1)); self.blend = W[hair, 2:3]; self.hair = V[hair]
-
-    def at(self, values): return np.interp(self.middle, CURL_STATIONS, values)
-
-    def laid(self, angles):
-        """The joints and the turn of each link relative to the one above."""
-        joints = [self.rest[0]]
-        for i, (c, f) in enumerate(angles):
-            turn = np.cross([0., -1., 0.], [self.side*math.cos(f), 0., -math.sin(f)])*c
-            joints.append(joints[-1]+matrix(turn)@self.seg[i])
-        joints = np.array(joints); return joints, braid_chain.rotations(self.rest, joints)
-
-    def points(self, M, pose):
-        """The laid hair under the matrix that carries the strand."""
-        joints, turns = pose; own, above = [], np.eye(3)
-        for i, R in enumerate(turns): above = above@R; own.append((self.hair-self.rest[i])@above.T+joints[i])
-        own = np.array(own); at = np.arange(len(self.hair)); return (own[self.first, at]*(1-self.blend)+own[self.second, at]*self.blend)@M[:3, :3].T+M[:3, 3]
-
-    def clear_of_ground(self, M, angles):
-        """The pose of these angles; where it would dip into the ground the lower links curl as much further as clears it, the root not at all."""
-        yields = np.clip((self.middle-.2)/.5, 0., 1.)  # the share of the links in clearing the ground: none at the root, whole from the middle down
-        further = lambda more: self.laid([(c+more*y, f) for (c, f), y in zip(angles, yields)])
-        lowest = lambda pose: float(self.points(M, pose)[:, 1].min()); pose = further(0.)
-        if lowest(pose) < -GROUND_TOUCH:
-            low, high = 0., math.radians(60.)
-            for _ in range(9):
-                half = (low+high)/2; low, high = (half, high) if lowest(further(half)) < -GROUND_TOUCH else (low, half)
-            pose = further(high)
-        return pose
-
-
-def curl_tracks(model, samples, limb, keys, side, head, partner=0., inward=0., root_bone=None, cheek=None):
+def curl_tracks(model, samples, limb, keys, side, head, partner=0., inward=0., root_bone=None):
     """Rotation tracks of a hair chain that moves as an animal's tail or a hand does, from its tip. A key is [t, "rest", lead] or
     [t, name of one of the limb's `poses`, lead]. A pose gives two angles at each of the CURL_STATIONS, and every segment of this
     strand takes them at its own middle, so one table serves strands of any links and length: `curl` is how far the segment is turned out of its hanging rest (degrees: 0 hangs, 90 points level away
@@ -348,56 +305,48 @@ def curl_tracks(model, samples, limb, keys, side, head, partner=0., inward=0., r
     the tip's: the root comes `lead` seconds later (a wanted movement: the tip goes first and the strand follows it) or earlier
     with a negative lead (a strand let go: it falls from above and the tip trails). Every segment glides through its own keys
     (`glide`) and the bones are turned onto the segments without twisting. Where the strand would dip into the ground (`head(t)` is
-    the matrix that carries it) its lower links curl as much further as clears it, the root not at all."""
+    the matrix that carries it) its lower links curl as much further as clears it, the root not at all. A lock on one bone swings as one link."""
     names = {b['name']: i for i, b in enumerate(model['bones'])}
-    strand = Strand(model, tail_chain(model, root_bone) if f'{root_bone or "hand_right"}_tip' in names else [names[root_bone]], side)
-    n = len(strand.bones); idx = np.arange(n); aside = limb.get('aside')
-    share = share_aside(model, strand, limb['poses'][aside], head, cheek) if aside else 1.
+    bones = tail_chain(model, root_bone) if f'{root_bone or "hand_right"}_tip' in names else [names[root_bone]]; n = len(bones); idx = np.arange(n)
+    V = np.array(model['vertices']).reshape(-1, 8)[:, :3]; W = np.array(model['weights'])
+    pivots = np.array([model['bones'][b]['pivot'] for b in bones], float)
+    own = V[(W[:, 0] == bones[-1]) & (W[:, 2] < .5) | (W[:, 1] == bones[-1]) & (W[:, 2] >= .5)]
+    rest = np.vstack([pivots, own[int(np.argmax(np.linalg.norm(own-pivots[-1], axis=1)))]]); seg = np.diff(rest, axis=0)
+    run = np.concatenate([[0.], np.cumsum(np.linalg.norm(seg, axis=1))]); middle = (run[1:]+run[:-1])/2/run[-1]
+    at = lambda values: np.interp(middle, CURL_STATIONS, values)
     posed = [(k[0], k[1], curl_shape(limb, limb['poses'][k[1]], partner)) for k in keys if k[1] != 'rest']; times, curl, front = [], [], []
     for t, name, *lead in keys:
         # A hanging strand heads nowhere: it leaves and meets rest on the heading of the pose nearest to it.
         _, near, pose = min(posed, key=lambda k: abs(k[0]-t))
         times.append(t+(lead[0] if lead else 0.)*(1-idx/max(1, n-1)))
-        curl.append(np.zeros(n) if name == 'rest' else strand.at(pose['curl'])*(share if name == aside else 1.))
-        front.append(strand.at(pose['front'])-inward*strand.middle*(near in limb.get('round', ())))
+        curl.append(np.zeros(n) if name == 'rest' else at(pose['curl'])); front.append(at(pose['front'])-inward*middle*(near in limb.get('round', ())))
     times, curl, front = np.array(times), np.radians(np.array(curl, float)), np.radians(np.array(front, float))
     if (np.diff(times, axis=0) <= 0).any(): raise ValueError(f'{model["id"]}: two curl keys of one segment meet')
-    rows, last = {b: [] for b in strand.bones}, {}
+    order = {b: i for i, b in enumerate(bones)}; hair = np.array([i for i, w in enumerate(W) if int(w[0]) in order and int(w[1]) in order])
+    first, second = (np.array([order[int(x)] for x in W[hair, k]]) for k in (0, 1)); blend = W[hair, 2:3]
+    yields = np.clip((middle-.2)/.5, 0., 1.)  # the share of the links in clearing the ground: none at the root, whole from the middle down
+    def laid(angles, further):
+        joints = [rest[0]]
+        for i, (c, f) in enumerate(angles):
+            turn = np.cross([0., -1., 0.], [side*math.cos(f), 0., -math.sin(f)])*(c+further*yields[i])
+            joints.append(joints[-1]+matrix(turn)@seg[i])
+        joints = np.array(joints); return joints, braid_chain.rotations(rest, joints)
+    def lowest(M, pose):
+        joints, turns = pose; own, above = [], np.eye(3)
+        for i, R in enumerate(turns): above = above@R; own.append((V[hair]-rest[i])@above.T+joints[i])
+        own = np.array(own); at = np.arange(len(hair)); P = own[first, at]*(1-blend)+own[second, at]*blend
+        return float((P@M[1, :3]+M[1, 3]).min())
+    rows, last = {b: [] for b in bones}, {}
     for t in samples:
-        pose = strand.clear_of_ground(np.asarray(head(t)), [(glide(times[:, i], curl[:, i], t), glide(times[:, i], front[:, i], t)) for i in idx])
-        for b, R in zip(strand.bones, pose[1]):
+        angles = [(glide(times[:, i], curl[:, i], t), glide(times[:, i], front[:, i], t)) for i in idx]; M = np.asarray(head(t)); pose = laid(angles, 0.)
+        if lowest(M, pose) < -GROUND_TOUCH:
+            low, high = 0., math.radians(60.)
+            for _ in range(9):
+                half = (low+high)/2; low, high = (half, high) if lowest(M, laid(angles, half)) < -GROUND_TOUCH else (low, half)
+            pose = laid(angles, high)
+        for b, R in zip(bones, pose[1]):
             last[b] = braid_chain.to_euler(R, last.get(b)); rows[b].append([round(t, 8), *[round(y, 5) for y in last[b]]])
-    return [{'bone': b, 'channel': 'rotation', 'keys': rows[b]} for b in strand.bones]
-
-
-ASIDE_BAND, ASIDE_TOUCH = .5, .1  # model units: the height in which a strand is held against the head's own hair, and how far it may reach past it
-
-
-def share_aside(model, strand, pose, head, cheek):
-    """How much of the `aside` pose of its clip a strand takes that hangs between two cheek to cheek: the least that brings all of it, over the whole of
-    the contact, no farther to the side than the other's cheek (`cheek`: the moments of the contact and how far beside the feet the two meet) and
-    the head's own hair at its height, or as near to that as the pose brings it. One share for the clip, so the strand lies still while they rub."""
-    curl, front = (np.radians(strand.at(pose[k])) for k in ('curl', 'front')); moments, meets = cheek
-    own = np.array(model['vertices']).reshape(-1, 8)[head_vertices(model), :3]; held = []
-    band = lambda P: np.maximum(P[:, 1]/ASIDE_BAND, 0).astype(int)+1
-    for t in moments:
-        M = np.asarray(head(t)); P = own@M[:3, :3].T+M[:3, 3]
-        reach = np.full(band(P).max()+3, float(meets)); np.maximum.at(reach, band(P), P[:, 0]*strand.side)
-        held.append((M, np.maximum(reach, np.maximum(np.roll(reach, 1), np.roll(reach, -1)))))
-    def past(share):
-        laid = strand.laid(list(zip(curl*share, front))); P = [strand.points(M, laid) for M, _ in held]
-        return max(float((p[:, 0]*strand.side-reach[np.minimum(band(p), len(reach)-1)]).max()) for p, (_, reach) in zip(P, held))
-    shares = np.linspace(0., 1., 41); left = np.array([past(q) for q in shares])
-    return float(shares[np.argmax(left <= max(left.min(), 0.)+ASIDE_TOUCH)])
-
-
-def head_vertices(model):
-    """The skin and the hair that sits on it: all that the head bone itself carries, no strand, bow, hat, wing or tail."""
-    on = {next(i for i, b in enumerate(model['bones']) if b['name'] == 'head')}
-    for i, b in enumerate(model['bones']):  # parents come before their children
-        if b['parent'] in on: on.add(i)
-    return np.array([i for p in model['parts'] if not p.get('anatomy') and not p['name'].startswith(('face_', 'puff_'))
-                     for i in range(p['start'], p['start']+p['count']) if int(model['weights'][i][0]) in on])
+    return [{'bone': b, 'channel': 'rotation', 'keys': rows[b]} for b in bones]
 
 
 def lock_tracks(model, root_bone, samples, duration, loop, swing, spec):

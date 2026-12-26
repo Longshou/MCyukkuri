@@ -9,21 +9,27 @@ import io.github.longshou.mcyukkuri.pose.Rig;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 /**
- * Two of one size side by side in the nuzzle, as a film draws them. Their cheeks meet half way between their feet: what hangs at a cheek lies
- * behind it and not in the other one, and a hat is pushed off the other head by one hand only ({@code pose/BrimTip}), so it stays on its own.
+ * Two of one size side by side in the nuzzle, as a film draws them. The braid or lock between them swings back out of the way before the cheeks
+ * meet: from its root, which stays where it grows, bending more and more toward the tip. It may still touch the other a little; it is never carried
+ * back hanging, as if cut off and set down behind. A hat is pushed off the other head by one hand only ({@code pose/BrimTip}), so it stays on its own.
  */
 class CheekToCheekTest {
     /** The cheeks lie together from here to here (seconds). */
     private static final float FROM = 2, TO = 7.4f;
-    /** Below the fringe (model units). Over it the hair of two heads that touch always meets. */
-    private static final float FRINGE = 6;
-    /** How far a strand may reach past the place where the cheeks meet and past the hair of its own head (model units), and how far a hat may lean
-     *  on its head (degrees). */
-    private static final float SUNK = .8f, LEAN = 18;
+    /** The height of the chins (model units): there the end of a hanging strand would show between the two. Nearer its root it may touch the other. */
+    private static final float CHIN = 3;
+    /** How far a strand may reach there past the place where the cheeks meet and past the hair of its own head (model units), and how far a hat
+     *  may lean on its head (degrees). */
+    private static final float SUNK = 1, LEAN = 18;
+    /** How far a root may stand off its place on the head, and from how far on a joint counts as carried away (model units). */
+    private static final float ROOTED = .01f, CARRIED = .75f;
+    /** What is carried away along its strand by an angle turns at least this share of it itself. */
+    private static final float TURNS = .35f;
 
     private record Body(String form, String id, JsonObject data, Rig.Bone[] bones) {
         private int bone(String name) {
@@ -65,11 +71,11 @@ class CheekToCheekTest {
         return new float[]{sunk, hat < 0 ? 0 : (float) Math.toDegrees(up(frame, hat).angle(up(frame, own.bone("features_squash"))))};
     }
 
-    /** The farthest of these parts to this side, below the fringe. */
+    /** The farthest of these parts to this side, up to the chins. */
     private static float reach(float[] vertices, List<int[]> parts, float sign) {
         float out = Float.NEGATIVE_INFINITY;
         for (var part : parts) for (int i = part[0]; i < part[0] + part[1]; i++)
-            if (vertices[i * 8 + 1] < FRINGE) out = Math.max(out, sign * vertices[i * 8]);
+            if (vertices[i * 8 + 1] < CHIN) out = Math.max(out, sign * vertices[i * 8]);
         return out;
     }
 
@@ -78,8 +84,61 @@ class CheekToCheekTest {
         return new Vector3f(rows.get(1).getAsFloat(), rows.get(5).getAsFloat(), rows.get(9).getAsFloat());
     }
 
+    private static Path assets() throws Exception {
+        return Path.of(CheekToCheekTest.class.getResource("/assets/mcyukkuri/yukkuri/reimu.json").toURI()).getParent().getParent();
+    }
+
+    /** The joints of the strand on this side, root to tip. */
+    private static List<Integer> joints(Body own, String side) {
+        var out = new ArrayList<Integer>();
+        for (int at = own.bone("hand_" + side); at >= 0; ) {
+            out.add(at);
+            int next = -1;
+            for (int i = 0; i < own.bones.length; i++) if (own.bones[i].parent == at) next = i;
+            at = next;
+        }
+        return out;
+    }
+
+    private static Matrix4f world(JsonObject frame, int bone) {
+        var rows = Rig.floats(frame.getAsJsonArray("world").get(bone).getAsJsonArray());
+        return new Matrix4f(rows[0], rows[4], rows[8], 0, rows[1], rows[5], rows[9], 0, rows[2], rows[6], rows[10], 0, rows[3], rows[7], rows[11], 1);
+    }
+
+    @Test void theStrandSwingsFromItsRoot() throws Exception {
+        var assets = assets();
+        var faults = new ArrayList<String>();
+        for (var pair : List.of(List.of("reimu", "marisa"), List.of("marisa", "patchouli"))) for (int k = 0; k < 2; k++) {
+            Body own = body(assets, pair.get(k)), other = body(assets, pair.get(1 - k));
+            String side = k == 0 ? "left" : "right";
+            var joints = joints(own, side);
+            float off = 0, least = Float.POSITIVE_INFINITY, when = 0;
+            for (float t = 0; t <= 9; t += .05f) {
+                var frame = frame(assets, own, other, "snuggle_" + side, t, k == 0 ? -22 : 22);
+                var head = world(frame, own.bone("features_squash")).invert();
+                Vector3f root = null;
+                for (int j = 0; j + 1 < joints.size(); j++) {
+                    var bone = own.bones[joints.get(j)];
+                    var below = own.bones[joints.get(j + 1)];
+                    var pose = new Matrix4f(head).mul(world(frame, joints.get(j)));
+                    Vector3f rest = new Vector3f(bone.x, bone.y, bone.z), hangs = new Vector3f(below.x, below.y, below.z).sub(rest);
+                    var at = pose.transformPosition(new Vector3f(rest));
+                    if (j == 0) { root = at; off = Math.max(off, at.distance(rest)); continue; }
+                    if (at.distance(rest) < CARRIED) continue;
+                    var top = new Vector3f(own.bones[joints.getFirst()].x, own.bones[joints.getFirst()].y, own.bones[joints.getFirst()].z);
+                    float carried = new Vector3f(at).sub(root).angle(new Vector3f(rest).sub(top)), turned = pose.transformDirection(new Vector3f(hangs)).angle(hangs);
+                    if (turned / carried < least) { least = turned / carried; when = t; }
+                }
+            }
+            String line = own.form + ": root off " + off + ", a link turns " + least + " of its way (at " + when + " s)";
+            System.out.println("Swing " + line);
+            if (off > ROOTED || least < TURNS) faults.add(line);
+        }
+        assertTrue(faults.isEmpty(), () -> "strands moved off their root or carried back hanging: " + faults);
+    }
+
     @Test void nothingGoesThroughTheOther() throws Exception {
-        var assets = Path.of(CheekToCheekTest.class.getResource("/assets/mcyukkuri/yukkuri/reimu.json").toURI()).getParent().getParent();
+        var assets = assets();
         var faults = new ArrayList<String>();
         for (var pair : List.of(List.of("reimu", "marisa"), List.of("marisa", "patchouli"), List.of("remilia", "reimu"))) {
             Body left = body(assets, pair.get(0)), right = body(assets, pair.get(1));

@@ -7458,8 +7458,8 @@
       "near_keys": [[0.2, 0], [1.8, 1], [7.4, 1], [9.0, 0]],
       "rub_keys": [[1.6, 0], [2.4, 1], [3.4, -0.85], [4.3, 0.7], [5.1, -0.1], [5.7, -0.1], [6.3, -0.6], [7.0, 0.25], [7.6, 0]],
       "breaths": [[4.9, 5.9]],
-      "curl_keys": [[0, "rest"], [0.1, "rest"], [1.6, "back", 0.2], [7.5, "back"], [8.8, "rest", -0.2]],
-      "curl_limb": {"aside": "back", "poses": {"back": {"curl": [40, 70, 75, 65, 50, 35, 25], "front": [-75, -75, -75, -75, -75, -75, -75]}, "out": {"curl": [3, 8, 14, 20, 25, 28, 30], "front": [-5, -5, -5, -5, -5, -5, -5]}}},
+      "curl_keys": [[0, "rest"], [0.1, "rest"], [1.4, "back", 0.25], [7.5, "back"], [8.8, "rest", -0.25]],
+      "curl_limb": {"any": true, "poses": {"back": {"curl": [8, 20, 36, 52, 66, 78, 86], "front": [-72, -72, -72, -72, -72, -72, -72]}, "out": {"curl": [3, 8, 14, 20, 25, 28, 30], "front": [-5, -5, -5, -5, -5, -5, -5]}}},
       "faces": [
         [0, 1.6, "open_smile"],
         [1.6, 6.9, "closed_smile"],
@@ -7468,7 +7468,7 @@
       "variants": {
         "patchouli": {
           "match": ["patchouli"],
-          "curl_keys": [[0, "rest"], [0.05, "rest"], [0.8, "out"], [1.7, "back", 0.2], [7.45, "back"], [8.2, "out"], [8.95, "rest"]]
+          "curl_keys": [[0, "rest"], [0.05, "rest"], [0.8, "out"], [1.6, "back", 0.25], [7.45, "back"], [8.2, "out"], [8.95, "rest"]]
         }
       },
       "lore": "Project design (user 2026-12-24: the nuzzle done the clever way, no model squeezed by its partner; wiki rub_nuzzle F14, L36, N2): two standing side by side turn to each other until the front corners of their cheeks, bare skin between fringe and side lock, meet straight between their feet. That point is the pivot: each strokes up while the other goes down, the body swinging and stretching a little behind the cheek, no two strokes alike, then a still moment with closed eyes, two small strokes, a last rest and a soft parting. The skin never passes the point, so the partner is met and not entered whatever its kind and size.",
