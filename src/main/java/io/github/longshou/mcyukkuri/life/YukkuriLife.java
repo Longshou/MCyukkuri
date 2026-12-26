@@ -266,7 +266,6 @@ public final class YukkuriLife {
     /** The holding face is shown this long before a body lets go where it stands (1.5 s: readable, far inside a tolerable hold). */
     private static final int URGE_TICKS = 30;
     private final HotFloorEscape hotFloor;
-    private final LedgeEscape ledgeEscape;
     private int starvingTicks, fatigueTicks, fatigueLength;
     private boolean observedNeedSlowness;
     private boolean napReady, fullFatigueSleep;
@@ -304,7 +303,6 @@ public final class YukkuriLife {
         personality = new YukkuriPersonality(entity);
         pickiness = Taste.innate(entity.getUUID());
         hotFloor = new HotFloorEscape(entity);
-        ledgeEscape = new LedgeEscape(entity);
     }
     public HotFloorEscape hotFloor() { return hotFloor; }
     SurfaceApproach approach() { return approach; }
@@ -1561,7 +1559,6 @@ public final class YukkuriLife {
         doses.tickSpray();
         doses.tickDrugSleep();
         if (!garbage.rummaging() && !meal.tickChew()) return;
-        ledgeEscape.tick();
         if (homeWait == 0) { homeWait = 200; if(maintainHome())homeWait=20; }
     }
 
