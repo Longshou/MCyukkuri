@@ -1,27 +1,27 @@
 {
   "id": "hungry_greedy",
-  "label": "见了吃的，激动坏了",
-  "about": "眼睛瞪到最大，同样张着大嘴淌口水。",
+  "label": "饿极了，看见吃的",
+  "about": "眼睛瞪到最大，嘴是平常张开的大小，淌一滴口水。",
   "recipe": {
     "source": "drafts/face-parts/author.py",
     "eye": "eye.wide_dark",
-    "brow": "brow.angry_strong",
+    "brow": "brow.perked",
     "blush": "blush.normal",
     "tear": "tear.none",
-    "mouth": "mouth.ravenous",
-    "effect": "effect.flood"
+    "mouth": "mouth.eager_wet",
+    "effect": "effect.drop_low"
   },
   "parts": {
     "face_eye_left": "drafts/face-parts/parts/3a8025ffee73c15f1c52.png",
     "face_eye_right": "drafts/face-parts/parts/3a8025ffee73c15f1c52.png",
-    "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
-    "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
+    "face_brow_left": "expressions/parts/55fb51b7a9747091a807.png",
+    "face_brow_right": "expressions/parts/d19cd4f75e4bbb50a85d.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "drafts/face-parts/parts/3b20d88466106c5bf0f5.png",
-    "face_effect_mouth": "drafts/face-parts/parts/2e0e1f616b2850cb2c77.png"
+    "face_mouth": "drafts/face-parts/parts/a4b6903fd12987d77ec6.png",
+    "face_effect_mouth": "expressions/parts/1c13c2ffa2566102c280.png"
   },
   "open_mouth": true,
   "status": "draft",

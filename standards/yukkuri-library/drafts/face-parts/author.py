@@ -31,31 +31,22 @@ ART = {
     'eye.droop_r': eye(4, '....AAA........', '...APPPAAA.....', '...APPPPPPAAA..', '...APPPPDPPA...', '...APPPPPPPA...', '....AHHHHHA....', '.....AAAAA.....'),
     'mouth.limp': mouth(4, '.....WWWW.....', '....WMMMMW....', '....WMTTMW....', '.....WWWW.....'),
     # As large as an eye gets (eye.sparkle), nothing in it but the food.
-    'eye.swirl': eye(1, '.....AAAAA.....', '....ACCCCCA....', '...ACBBBBBCA...', '..ACBCCCCCBCA..', '..ACBCBBBCBCA..', '..ACBCBCBCBCA..', '..ACBCBCCCBCA..', '..ACCBBBBBBCA..',
-                     '...ACCCCCCCA...', '....AEEEEEA....', '.....AAAAA.....'),
     'eye.wide_dark': eye(1, '.....AAAAA.....', '....ABBCCCA....', '...ABBBBCCCA...', '..ACBBBBCCCCA..', '..ACBBBCCCCCA..', '..ACCCCCCCCCA..', '..ACCCCCCCCCA..', '..ACCCCCCCBCA..',
                          '...ACCCCCBCA...', '....AEEEEEA....', '.....AAAAA.....'),
-    'mouth.ravenous': mouth(1, '.AAAAAAAAAAAA.', '.AMMMMMMMMMMA.', '.AMMMMMMMMMMA.', '.AMMTTTTTTMMA.', '.AUTTLTTTTTUA.', '.OUTTTTTTTTUO.', '..AAATTTTAAA..', '.....ATTA.....', '......AA......'),
-    'effect.flood': grid(14, 11, 4, '.O..........O.', 'OUO........OUO', 'OUO........OUO', 'OBO........OUO', '.O.........OBO', '............O.'),
-    # eye.peek turned to the other side.
-    'eye.peek_back': eye(2, '......AAA......', '.....ACCCA.....', '....ACBBCCA....', '...ACBBCCBBA...', '...ACCCCCBBA...', '...ACCCCCBBA...', '...ACCCCCCBA...', '....ADCCCCA....', '.....AEEEE.....', '......AAA......'),
+    # mouth.open_smile, with the drool of the wide oval mouth welling over the tongue.
+    'mouth.eager_wet': mouth(2, '..AAAAAAAAAA..', '..AMMMMMMMMA..', '..AMMMMMMMMA..', '..AMTTTTTTMA..', '...ATTTTUTA...', '....ATTTUA....', '.....AAAUA....'),
 }
 # Pairs of parts that differ from side to side.
 PAIRS = {'eye.droop': ('eye.droop_l', 'eye.droop_r')}
 # id: (label, what it says, eye, brow, blush, tear, mouth, effect)
 FACES = {
     'hungry_listless': ('饿得没精神', '眼皮往下耷拉，眼里只剩一点小光，嘴松松地张着。', 'droop', 'worry_calm', 'normal', 'none', 'limp', 'none'),
-    'hungry_crazed': ('见了吃的，饿疯了', '眼睛转成圈，大张着嘴，舌头伸出来，口水从两边往下淌。', 'swirl', 'angry_strong', 'normal', 'none', 'ravenous', 'flood'),
-    'hungry_greedy': ('见了吃的，激动坏了', '眼睛瞪到最大，同样张着大嘴淌口水。', 'wide_dark', 'angry_strong', 'normal', 'none', 'ravenous', 'flood'),
-    # Two halves of one look round: the eyes go ahead of the head.
-    'search_here': ('四处找', '焦急的脸，眼睛先往要看的那边转。', 'peek_back', 'worry_calm', 'normal', 'none', 'waver', 'none'),
-    'search_there': ('四处找', '转向另一边。', 'peek', 'worry_calm', 'normal', 'none', 'waver', 'none'),
+    'hungry_greedy': ('饿极了，看见吃的', '眼睛瞪到最大，嘴是平常张开的大小，淌一滴口水。', 'wide_dark', 'perked', 'normal', 'none', 'eager_wet', 'drop_low'),
 }
 # Page -> [(what is asked for, the scene, the face shown there now, the proposals[, the one form it is about])]. A proposal is a face, `face@degrees` with the body
 # turned that far, or `face>face` for two beats after each other.
 PAGES = {
-    'r6': [('很饿，没东西吃', '饿了很久，周围什么吃的都看不到。', 'teary', ['hungry_listless']),
-           ('很饿，看见吃的', '饿了很久，忽然看见吃的。', 'open_drool', ['hungry_crazed', 'hungry_greedy'])],
+    'r7': [('饿极了，看见吃的', '饿了很久，忽然看见吃的。', 'open_drool', ['hungry_greedy'])],
 }
 
 

@@ -62,7 +62,7 @@
 | 心情 | 1 有一点 | 2 看得清 | 3 很强 |
 | --- | --- | --- | --- |
 | 生气 | 噘嘴 `down_angry`、正经告诫 `admonish`、撇嘴 `annoyed`、扭头闭眼 `hmph` | 张口 `angry`、小张口喊 `indignant_start` | 大张口吼 `guard_roar`、长嘴角红脸 `angry_stare` |
-| 害怕 | 小嘴 `confused_small`、低头 `concerned`、提防 `wary_turned` `wary_squint` | 唇发颤 `anxious_wait`、脸发青 `dread_for` | `afraid`、`horrified`、`surprise` |
+| 害怕 | 小嘴 `confused_small`、低头 `concerned`、提防 `wary_turned` `wary_squint` | 唇发颤 `anxious_wait`、边找边看 `search_here` `search_there`、脸发青 `dread_for` | `afraid`、`horrified`、`surprise` |
 | 伤心 | 垂眼 `disappointed` | 望着一旁 `forlorn`、含泪 `teary` | 张嘴哭 `open_cry`、闭眼哭 `cry` |
 | 高兴 | `quiet_content`、`closed_smile` | `open_smile`、`smug` | `happy`、`sparkle`、得意忘形 `gloating` |
 
@@ -106,20 +106,7 @@
 - 四到六像素宽的小闭嘴（平线、短弧、双弯、小撇）离两三米就分不出来，不能靠它区分两种相反的心情；要么张口，要么加脸色、泪或视线。
 - 定稿前把新脸放在灵梦和 0.4 倍的小孩身上，按玩家两到四米看到的大小（脸宽约 100～200 像素，小孩减半），和同一格的现用脸并排看；不如现用的就丢掉。
 
-## 7. 饿在皮上
-
-饿的程度先看皮，再看脸（用户 2026-12-27）：皮上的细节在任何一张脸底下，饿得厉害就撑不住亮闪闪的大眼睛。
-
-| 级 | 皮 | 脸 |
-| --- | --- | --- |
-| 0 | 饱满，腮红是粉的 | 照常 |
-| 1 有点饿 | 皮没那么亮，腮红淡了，腮帮微微凹 | 找吃的几张脸 |
-| 2 很饿 | 皮发暗，腮帮凹进去，粉色没了，身子略窄 | 没东西吃无神，看见吃的发疯* |
-| 3 快饿死 | 皮更暗，凹得更深，身子更窄 | 同上；到极点看见吃的翻白眼 `starved_white` |
-
-皮的画法在 [hunger.py](../../art/props/body-marks/hunger.py)：两边对称的一块平色，边缘齐整，和脏（棕色斑点）、伤（红）分得开。级数按个体的营养走，带区间和回差（`body/HungerLook`）；鼓腮时不画凹陷。
-
-## 8. 符号
+## 7. 符号
 
 同一种心情只留一处来说，头顶、太阳穴和粒子不画两套（用户 2026-12-26）。
 
@@ -134,17 +121,17 @@
 
 一张脸最多一种。先把符号盖住，脸自己读得出方向，再加符号加强，不拿符号代替画错的脸。
 
-## 9. 现用的脸在图上
+## 8. 现用的脸在图上
 
-131 张标准脸（不算含泪的第二帧）里，表达心情的按格子排；身体状态、失神、尸体与专属脸不在图上。
+133 张标准脸（不算含泪的第二帧）里，表达心情的按格子排；身体状态、失神、尸体与专属脸不在图上。
 
 | | 冲上去 | 退开 | 垮下来 | 平平的 | 高兴 |
 | --- | --- | --- | --- | --- | --- |
 | 强 | `angry_stare` `guard_roar` `indignant_start` `puff_open` `puff` `impact` | `surprise` `horrified` | `cry` `open_cry` `blank_cry` `pin_cry` `tongue_cry` `pressed_cry` `squeezed_cry_tears` `impact_teary` `begging_mercy` `one_eye_peek` `puff_teary` `teary_tongue` | | `sparkle` `happy` `flushed_smile` `flushed_tongue` `gloating` |
-| 中 | `angry` `guard_tremble` `sneer` `cold_look` `envy` | `anxious_wait` `dread_for` `bluster` `drawn_recoil` `drawn_peek` `drawn_frown` 与四张难吃脸 | `teary` `teary_frown` `side_teary` `squeezed_frown` `blank_frown` `pressed_teary` `humiliated` `holding_tears` `forlorn` `endure` `landing` `teary_pant` | `open_drool` `starved_white` | `open_smile` `good_loser` `proud_beam` `smug` `teary_smile` |
+| 中 | `angry` `guard_tremble` `sneer` `cold_look` `envy` | `anxious_wait` `search_here` `search_there` `dread_for` `bluster` `drawn_recoil` `drawn_peek` `drawn_frown` 与四张难吃脸 | `teary` `teary_frown` `side_teary` `squeezed_frown` `blank_frown` `pressed_teary` `humiliated` `holding_tears` `forlorn` `endure` `landing` `teary_pant` | `open_drool` `starved_white` | `open_smile` `good_loser` `proud_beam` `smug` `teary_smile` |
 | 弱 | `down_angry` `admonish` `sulky_loser` `hmph` `annoyed` `speechless` `impatient` `grumpy_wake` | `confused_small` `concerned` `confused` `look_down` `blank_confused` `distaste` `wary_turned` `wary_squint` `fawn_stiff` `fawn_aside` `feigned_innocence` `pleased_aside` | `disappointed` `ashamed` `caught_mouthful` | `neutral` `thinking` `curious` `listening` `look_up_curious` `pursed` `mouth_full` `shy_peek` | `closed_smile` `satisfied` `quiet_content` `fond_look` `relieved` |
 
-**空的地方**：很饿、没东西吃的无神脸 `hungry_listless`*，很饿、看见吃的的发疯脸 `hungry_crazed`* `hungry_greedy`*，边转头边找的 `search_here`* `search_there`*（都在挑）；小惊喜（高兴只有星星眼一张够强）。伤心的强档最挤，十张里七张是张嘴大哭。
+**空的地方**：饿久了的无神脸 `hungry_listless`*，饿极了忽然看见吃的 `hungry_greedy`*（在挑）；小惊喜（高兴只有星星眼一张够强）。伤心的强档最挤，十张里七张是张嘴大哭。
 
 **在灵梦身上几乎分不出的**（同一画面逐像素比，数字越小越像；全部配对的中位数是 30，6 以下离三米分不清）：
 
@@ -167,7 +154,7 @@
 | `endure` `blank_frown` `mouth_full_worried` | 白眼用在忍耐、求助、担心上，不是被打懵 |
 | `sukkiri_smug` | 波折的 W 嘴 |
 
-## 10. 依据
+## 9. 依据
 
 各家说法一致的部分用在上面，只取道理，不取画：
 
