@@ -45,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
 public final class GroupInteractionGoal {
     private enum Kind { SUMO, BULLY, PROTECT, CONTEST }
     /** A bout nobody ticks (its goal never took the body) ends at this age in game ticks. */
-    private static final int STALE = 460;
+    private static final int STALE = 540;
     private static final class Bout {
         final YukkuriEntity first, second;
         final Kind kind;
@@ -195,11 +195,15 @@ public final class GroupInteractionGoal {
     }
     /** A predator and its prey settle nothing by puffing and shoving: neither stands up to nor gives way to the other. */
     private boolean huntsApart(YukkuriEntity peer) { return entity.profile().dangerToYukkuri()!=peer.profile().dangerToYukkuri(); }
-    /** The one shove of every bout, contest blow and jealous push: it throws {@code pushed} off its balance at {@code speed} blocks a step
-     *  ({@link BodyAbility#shoveSpeed}). A cue the pushed body reads: it totters off in its own deciding pass (takePush). */
-    static void shove(YukkuriEntity pushed, YukkuriEntity pusher, double speed) {
-        pushed.groupInteraction().push=new Stagger(pusher.position(),speed);
+    /** The one shove of every bout, contest blow and jealous push: it sends {@code pushed} off at {@code speed} blocks a step
+     *  ({@link BodyAbility#shoveSpeed}). A cue the pushed body reads: it slides off in its own deciding pass (takePush). */
+    static void shove(YukkuriEntity pushed, YukkuriEntity pusher, double speed) { shove(pushed, pusher, speed, ""); }
+    /** @param look the face it wears while it is tipped ("": the clip's own) */
+    static void shove(YukkuriEntity pushed, YukkuriEntity pusher, double speed, String look) {
+        pushed.groupInteraction().push=new Stagger(pusher.position(),speed,look);
     }
+    /** Shoved, and not yet standing level again. */
+    boolean unsteady() { return push!=null||entity.motor().tipped()>0; }
     /** The bout has become earnest: a contest, or a friendly sumo from its first shove on. */
     public boolean inEarnest() { return bout!=null&&(bout.contest!=null||bout.tussle!=null&&bout.tussle.rounds()>0); }
     private Stagger push;

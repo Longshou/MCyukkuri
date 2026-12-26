@@ -2066,6 +2066,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         long now = level().getGameTime();
         if (owner && rank == SpeechTurn.Rank.ADDRESSED) return speechTiming.ownerStart(now, ownerDwell());
         long own = speechTiming.nextStart(now, priority, urgent, event, freshCall);
+        // Nobody chats or answers while it is tipped off its balance; only a cry comes out.
+        if (priority <= 2) own = Math.max(own, now + motor().tipped());
         if (priority < 2) {
             long busy = nearbyBusyUntil(now, NEARBY_RADIUS, NEARBY_QUIET_TICKS);
             return busy > 0 ? Math.max(own, busy + NEARBY_QUIET_TICKS) : own;

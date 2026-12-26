@@ -37,7 +37,7 @@ public final class Contest {
     /** The loser's complaint and the winner's claim. */
     private static final int COMPLAIN_LINE = 30, COMPLAIN_END = 86;
     /** The declaration, then the shoving match ({@link Tussle}), which ends by itself; a match that cannot come together any more ends here. */
-    private static final int SUMO_START = 6, SUMO_FIRST_SHOVE = 48, SUMO_END = 380;
+    private static final int SUMO_START = 6, SUMO_FIRST_SHOVE = 48, SUMO_END = 450;
     /** The opening glare starts on tick one, published by tick two. Let its bridge finish before the warning. */
     private static final int ATTACK_THREAT = 2 + FaceRules.BRIDGE_HOLD;
     /**
@@ -270,6 +270,8 @@ public final class Contest {
             case ATTACK_DECIDE -> attack(t);
         }
         if (level == Level.PUFF_DECIDE && t >= foldAt) watchEyes();
+        // Whoever was knocked back stands again before the verdict.
+        if (t >= endAt && (first.groupInteraction().unsteady() || second.groupInteraction().unsteady())) endAt = t + 1;
         if (t < endAt) return false;
         if (facingOff() && rounds == 0) {
             GameplayLog.event(first, "social", "contest no_exchange prize={} level={} peer={} distance={}",
@@ -695,7 +697,7 @@ public final class Contest {
         deferredBeat(winner, YukkuriAction.PROUD, "contest_won", face, prize.winLine(), FaceRules.Tier.LONG, style, notBefore);
     }
 
-    /** The end of the match, as its loser has caught itself or sat down: the winner's claim, and the loser's own feeling about it. */
+    /** The end of the match, once both have their breath back: the winner's claim, and the loser's own feeling about it. */
     private void sumoEnd() {
         var lp = loser.life().personality();
         String endFace = ContestOdds.contestLoserFace(lp.boldness(), lp.selfControl(), lp.friendliness());

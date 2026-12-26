@@ -449,6 +449,12 @@ public final class PresentationArbiter {
         if(struckNow()&&!e.body().dying()){overrideNow=true;return physical(struckWound&&!struckFierce?"struck.wound":"struck.knock");}
         String clip=e.getAnimationId();
         long start=e.getAnimationStartTick();
+        // Tipped out of its upright stance (Action#tipped) the body wears the face of that, whatever it feels, says or suffers meanwhile.
+        if(e.motor().tipped()>0&&!e.body().dying()&&clip.equals(e.motor().current().pose().clip())){
+            overrideNow=true;
+            String look=e.motor().current().look();
+            return physicalFace(look.isEmpty()?clipFace(clip,start):from("clip",clip,look));
+        }
         // While the pane squashes the face (the clip's own span) the press's look stands: no mood, line or resting face changes it.
         if(!e.body().dying()&&e.motor().current() instanceof GlassPress press&&clip.equals(GlassPress.CLIP)
                 &&!ExpressionClips.sample(e.assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"").isEmpty()){
@@ -464,10 +470,8 @@ public final class PresentationArbiter {
         // The climax and its daze are the body's own state: their authored faces follow each other as drawn.
         if(YukkuriAction.sukkiri(clip)&&!e.body().dying()){overrideNow=true;
             return physicalFace(from("clip",clip,ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f)));}
-        // Two faces pressed together strain, and a body thumping down on its rump squeezes its eyes shut, whatever either feels.
-        if((YukkuriAction.SUMO_SHOVE.id().equals(clip)||YukkuriAction.STAGGER_SIT.id().equals(clip)
-                &&e.level().getGameTime()-start<ClipMarkers.of(clip).ticks("dazed"))&&!e.body().dying()){overrideNow=true;
-            return physicalFace(clipFace(clip,start));}
+        // Two faces pressed together strain, whatever either feels.
+        if(YukkuriAction.SUMO_SHOVE.id().equals(clip)&&!e.body().dying()){overrideNow=true;return physicalFace(clipFace(clip,start));}
         // Only ready and win lock the authored sumo face. The ready clip's playful grin is for the opening of a friendly sumo: in a
         // contest, and once shoves fall, the bout's own faces (focused, a glare, thrown off balance) outrank it.
         if(YukkuriAction.sumoFixedFace(clip)&&!e.body().dying()

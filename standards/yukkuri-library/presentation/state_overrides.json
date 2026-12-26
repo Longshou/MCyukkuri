@@ -57,7 +57,9 @@
     "agitation": {"priority": 170, "bypass": true}
   },
   "clip_faces": {
-    "stagger_sit": "landing",
+    "stagger": "surprise",
+    "stagger_catch": "surprise",
+    "stagger_sit": "surprise",
     "sumo_ready": "smug",
     "sumo_shove": "pursed",
     "sumo_win": "smug",

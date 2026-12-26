@@ -1191,7 +1191,7 @@ add('marisa_sumo', 'species', '魔理沙相扑，总赢帕琪和橙', '魔理沙
     env=DAY, spot='sumo', note=NEW, vantage=(0, 10))
 
 add('sumo_edge', 'species', '背后是水的相扑', '水边相扑',
-    '魔理沙和帕琪在水边相扑：帕琪背后是水，魔理沙背后是石墙。被推开的踉跄着往后退，退到水边再迈一步就要落水时一屁股坐下，撞到墙也就地坐下，谁也不会被推进水里',
+    '魔理沙和帕琪在水边相扑：帕琪背后是水，魔理沙背后是石墙。头两下只是往后一晃，最后一下才被推得远；滑到水边就一屁股坐住，撞到墙就停下，谁也不会被推进水里。分出胜负后两只先面对面喘一会儿，才得意或泄气',
     '首局立即；之后约 10–60 秒', [
         # One block of dry ground round either body: a bout opens nowhere narrower.
         box(3, -1, -3, 6, -1, 3, 'minecraft:water'), box(-4, 0, -3, -4, 0, 3, 'minecraft:cobblestone'),
