@@ -37,6 +37,7 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
 import argparse
 import base64
 from contextlib import contextmanager, nullcontext
+from functools import cache
 import html
 from html.parser import HTMLParser
 import json
@@ -942,6 +943,7 @@ def strip(args, stage):
     return body
 
 
+@cache   # a staged scene asks for every frame of every body
 def resolved_clip(root, model, clip):
     """Runtime clip payload after the loader's clip revisions."""
     assets = root/'src/main/resources/assets/mcyukkuri'

@@ -26,10 +26,12 @@ const actors=job.actors.map((a,index)=>{
  const model=read(a.path);
  if(!a.prop&&faces)model.expression_patches={...model.expression_patches,...faces.models[a.id].expression_patches};
  if(!a.prop&&a.draftFace)model.expression_patches={...model.expression_patches,[a.face]:a.draftFace};
- if(a.draftClip)model.clips={...model.clips,[a.clip]:a.draftClip};
- // A staged scene's own clips (preview.py video --scene), each actor on its own clock.
- if(a.draftClips)model.clips={...model.clips,...a.draftClips};
- const pose=a.prop?null:new RuntimePose(model,a.scale,revised(a.id,model),fits[a.id]);
+ // A draft clip, and a staged scene's own clips (preview.py video --scene), stand over the shipped ones of the same name.
+ const drafts={...(a.draftClip?{[a.clip]:a.draftClip}:{}),...a.draftClips};
+ model.clips={...model.clips,...drafts};
+ let revision=a.prop?null:revised(a.id,model);
+ if(revision)revision={...revision,clips:{...revision.clips,...drafts}};
+ const pose=a.prop?null:new RuntimePose(model,a.scale,revision,fits[a.id]);
  // A worn prop hat (the aquatic basin hat): the game hides the model's own hat and draws the prop on hat_follow at its form's size.
  if(pose&&a.hat){
   const {fit}=request({op:'prop',mesh:a.hat.mesh,form:a.hat.form});
