@@ -48,7 +48,7 @@ public final class PersonAwareness {
 
     private final YukkuriEntity body;
     private final ThreatEvidence evidence = new ThreatEvidence();
-    private Attitude attitude = Attitude.EASY;
+    private Attitude attitude = Attitude.EASY, rawAttitude = Attitude.EASY;
     private Stage stage = Stage.NOTICED;
     private String reason = "stranger_near";
     private String harmedKind = "";
@@ -164,6 +164,7 @@ public final class PersonAwareness {
         boolean continuous = awake && same && lastScanFound && prev.perceived() && now - seenAt <= LIVE;
         if (prev != null && !same) {
             minded = 0;
+            rawAttitude = Attitude.EASY;
             stage = Stage.NOTICED;
             stageAt = now;
             prevClosing = 0;
@@ -174,6 +175,7 @@ public final class PersonAwareness {
             reason = body.life().personality().relation(person.getUUID()).closeness() >= BondLevels.TRUST_AT_20
                     ? "known_near" : "stranger_near";
         } else if (prev == null) {
+            rawAttitude = Attitude.EASY;
             stage = Stage.NOTICED;
             stageAt = now;
             prevClosing = 0;
@@ -274,6 +276,7 @@ public final class PersonAwareness {
         stage = Stage.NOTICED;
         stageAt = -1;
         attitude = Attitude.EASY;
+        rawAttitude = Attitude.EASY;
     }
 
     private void judge() {
@@ -326,7 +329,8 @@ public final class PersonAwareness {
                 ramp(relation.closeness(), 0, Disposition.settleCloseness(group)),
                 t.boldness() / 100.0, t.curious(),
                 keeps * (.3 + .7 * t.attached()), offers ? 1 - ramp(body.life().nutrition(), 30, 90) : 0, distance,
-                t.timid(), disp.insolence(), harmed, group == Disposition.Group.OWNED), attitude);
+                t.timid(), disp.insolence(), harmed, group == Disposition.Group.OWNED), rawAttitude);
+        rawAttitude = raw;
         double pressRaw = Math.clamp((room() - distance) / Math.max(.01, room()), 0, 1);
         var nextStage = PersonMath.advanceStage(stage, raw, room() > 0 && raw == Attitude.KEEP_OFF ? pressRaw : 0,
                 urgent || (person != null && rushing), stageAt < 0 ? 0 : now - stageAt);
