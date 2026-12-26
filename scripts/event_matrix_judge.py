@@ -323,7 +323,7 @@ def feed_log_chunk(per_cell, global_errors, log_text, uuid_to_cell):
                 full = _merge_state(prev, st)
                 bucket['st'][role].append((t, full))
             elif k == 'pr':
-                bucket['traits'][role] = (rec.get('pr') or {}).get('traits') or {}
+                bucket['traits'][role] = rec.get('traits') or {}
             elif k == 'pf':
                 bucket['pf'].append((t, role, rec))
             elif k == 'fs':
