@@ -2058,15 +2058,17 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
 
 DRIVE_EVAL_RE = re.compile(r'drive evaluated .*?from=(\S+) to=(\S+)(?: top=\[(.*?)\])?')
 INTENT_END_RE = re.compile(r'^end id=(\S+) (?:result|outcome)=(\w+)')
+SPEECH_LINE_RE = re.compile(r'\[speech\] [^\n]*?uuid=([0-9a-f-]+) t=(\d+) [^\n]*? line event=(\S+) ')
 
 
-def compute_persistence_metrics(records):
-    """Measure drive switching, interrupted intents, and repeated lines across trace records (matching flips.py / lines2.py)."""
+def compute_persistence_metrics(records, raw=''):
+    """Measure drive churn (<3s drops, A->B->A, null<->graze), interrupted intents, pf line repeats, and spoken-line repeats."""
     drive_by_u = defaultdict(list)
     seen_drive = set()
     ends = Counter()
     seen_end = set()
     said = {}
+    spoken = {}
     ticks_min = ticks_max = None
 
     for r in records:
@@ -2094,6 +2096,12 @@ def compute_persistence_metrics(records):
             line = (r.get('facts') or {}).get('line')
             if line:
                 said[(u, t, line)] = True
+
+    if raw:
+        for m in SPEECH_LINE_RE.finditer(raw):
+            u, t, event = m.group(1), int(m.group(2)), m.group(3)
+            if (ticks_min is None or ticks_min <= t <= ticks_max) and event:
+                spoken[(u, t, event)] = True
 
     switches = 0
     under_3s = 0
@@ -2124,23 +2132,27 @@ def compute_persistence_metrics(records):
         if outcome == 'INTERRUPTED':
             interrupted_by_kind[intent_id] += count
 
-    last_said = {}
-    rep_by_line = Counter()
-    rep_gaps = []
-    for u, t, line in sorted(said.keys(), key=lambda k: (k[1], k[0], k[2])):
-        prev = last_said.get((u, line))
-        if prev is not None and t - prev < 600:
-            rep_by_line[line] += 1
-            rep_gaps.append(t - prev)
-        last_said[(u, line)] = t
+    def _repeat_stats(events):
+        last_seen = {}
+        by_line = Counter()
+        gaps = []
+        for u, t, line in sorted(events.keys(), key=lambda k: (k[1], k[0], k[2])):
+            prev = last_seen.get((u, line))
+            if prev is not None and t - prev < 600:
+                by_line[line] += 1
+                gaps.append(t - prev)
+            last_seen[(u, line)] = t
+        gaps.sort()
+        median_s = None
+        if gaps:
+            mid = len(gaps) // 2
+            med = gaps[mid] if len(gaps) % 2 else (gaps[mid - 1] + gaps[mid]) / 2
+            median_s = round(med / 20.0, 2)
+        return dict(by_line.most_common()), gaps, median_s
 
+    rep_by_line, rep_gaps_sorted, median_gap_s = _repeat_stats(said)
+    spoken_by_line, spoken_gaps_sorted, spoken_median_s = _repeat_stats(spoken)
     window_ticks = (ticks_max - ticks_min + 1) if ticks_min is not None else 0
-    rep_gaps_sorted = sorted(rep_gaps)
-    median_gap_s = None
-    if rep_gaps_sorted:
-        mid = len(rep_gaps_sorted) // 2
-        median_gap = rep_gaps_sorted[mid] if len(rep_gaps_sorted) % 2 else (rep_gaps_sorted[mid - 1] + rep_gaps_sorted[mid]) / 2
-        median_gap_s = round(median_gap / 20.0, 2)
 
     return dict(
         window_ticks=window_ticks,
@@ -2155,21 +2167,28 @@ def compute_persistence_metrics(records):
         lines_shown=len(said),
         lines_per_minute=round(len(said) / (window_ticks / 1200.0), 2) if window_ticks > 0 else 0.0,
         same_line_within_30s=sum(rep_by_line.values()),
-        same_line_within_30s_by_line=dict(rep_by_line.most_common()),
+        same_line_within_30s_by_line=rep_by_line,
         same_line_median_gap_s=median_gap_s,
         same_line_gap_ticks=rep_gaps_sorted,
+        spoken_lines=len(spoken),
+        spoken_same_line_within_30s=sum(spoken_by_line.values()),
+        spoken_same_line_within_30s_by_line=spoken_by_line,
+        spoken_same_line_median_gap_s=spoken_median_s,
+        spoken_same_line_gap_ticks=spoken_gaps_sorted,
     )
 
 
 def merge_persistence_metrics(items):
     """Aggregate per-window or per-run persistence metric dicts into one comparable summary."""
     window_ticks = 0
-    switches = under_3s = back_forth = null_graze = lines = rep_30s = 0
+    switches = under_3s = back_forth = null_graze = lines = rep_30s = spoken_lines = spoken_rep_30s = 0
     short_pairs = Counter()
     interrupted = Counter()
     ends = defaultdict(Counter)
     rep_lines = Counter()
+    spoken_rep_lines = Counter()
     gaps = []
+    spoken_gaps = []
     for m in items:
         if not isinstance(m, dict):
             continue
@@ -2180,6 +2199,8 @@ def merge_persistence_metrics(items):
         null_graze += int(m.get('drive_null_graze') or 0)
         lines += int(m.get('lines_shown') or 0)
         rep_30s += int(m.get('same_line_within_30s') or 0)
+        spoken_lines += int(m.get('spoken_lines') or 0)
+        spoken_rep_30s += int(m.get('spoken_same_line_within_30s') or 0)
         for row in m.get('drive_aborted_pairs') or ():
             if isinstance(row, (list, tuple)) and len(row) == 3:
                 short_pairs[(str(row[0]), str(row[1]))] += int(row[2])
@@ -2191,13 +2212,22 @@ def merge_persistence_metrics(items):
                     ends[str(k)][str(r)] += int(v)
         for k, v in (m.get('same_line_within_30s_by_line') or {}).items():
             rep_lines[str(k)] += int(v)
+        for k, v in (m.get('spoken_same_line_within_30s_by_line') or {}).items():
+            spoken_rep_lines[str(k)] += int(v)
         gaps.extend(int(g) for g in (m.get('same_line_gap_ticks') or ()))
+        spoken_gaps.extend(int(g) for g in (m.get('spoken_same_line_gap_ticks') or ()))
     gaps.sort()
+    spoken_gaps.sort()
     median_gap_s = None
     if gaps:
         mid = len(gaps) // 2
         median_gap = gaps[mid] if len(gaps) % 2 else (gaps[mid - 1] + gaps[mid]) / 2
         median_gap_s = round(median_gap / 20.0, 2)
+    spoken_median_s = None
+    if spoken_gaps:
+        mid = len(spoken_gaps) // 2
+        med = spoken_gaps[mid] if len(spoken_gaps) % 2 else (spoken_gaps[mid - 1] + spoken_gaps[mid]) / 2
+        spoken_median_s = round(med / 20.0, 2)
     return dict(
         window_ticks=window_ticks,
         drive_switches=switches,
@@ -2214,6 +2244,11 @@ def merge_persistence_metrics(items):
         same_line_within_30s_by_line=dict(rep_lines.most_common()),
         same_line_median_gap_s=median_gap_s,
         same_line_gap_ticks=gaps,
+        spoken_lines=spoken_lines,
+        spoken_same_line_within_30s=spoken_rep_30s,
+        spoken_same_line_within_30s_by_line=dict(spoken_rep_lines.most_common()),
+        spoken_same_line_median_gap_s=spoken_median_s,
+        spoken_same_line_gap_ticks=spoken_gaps,
     )
 
 
@@ -2231,7 +2266,7 @@ def analyze_records(records, raw='', issues=(), only=None, dense=False, smoke_re
         if only is not None and win != only:
             continue
         windows.append(win)
-        window_metrics.append(compute_persistence_metrics(scoped))
+        window_metrics.append(compute_persistence_metrics(scoped, raw))
         samples = timeline.states(scoped)
         is_dense = dense or any('animation' in r['state'] or 'face' in r['state'] for r in samples[:50])
         if smoke_reports is not None:

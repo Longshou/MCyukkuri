@@ -229,7 +229,12 @@ class NightWatchTest(unittest.TestCase):
             {'k': 'pf', 't': 240, 'u': 'u1', 'shown': True, 'facts': {'line': 'cold'}},
             {'k': 'pf', 't': 1300, 'u': 'u1', 'shown': True, 'facts': {'line': 'cold'}},
         ]
-        m = br.compute_persistence_metrics(records)
+        raw = (
+            '[speech] marisa #1 uuid=11111111-1111-1111-1111-111111111111 t=100 dim=minecraft:overworld pos=0, 64, 0 line event=cold line=a key=k until=140 voiceTier=adult shown=x\n'
+            '[speech] marisa #1 uuid=11111111-1111-1111-1111-111111111111 t=260 dim=minecraft:overworld pos=0, 64, 0 line event=cold line=a key=k until=300 voiceTier=adult shown=x\n'
+            '[speech] marisa #1 uuid=11111111-1111-1111-1111-111111111111 t=1200 dim=minecraft:overworld pos=0, 64, 0 line event=cold line=a key=k until=1240 voiceTier=adult shown=x\n'
+        )
+        m = br.compute_persistence_metrics(records, raw)
         self.assertEqual(m['window_ticks'], 1201)
         self.assertEqual(m['drive_switches'], 2)
         self.assertEqual(m['drive_switches_under_3s'], 2)
@@ -239,6 +244,9 @@ class NightWatchTest(unittest.TestCase):
         self.assertEqual(m['lines_shown'], 3)
         self.assertEqual(m['same_line_within_30s'], 1)
         self.assertEqual(m['same_line_median_gap_s'], 7.0)
+        self.assertEqual(m['spoken_lines'], 3)
+        self.assertEqual(m['spoken_same_line_within_30s'], 1)
+        self.assertEqual(m['spoken_same_line_median_gap_s'], 8.0)
 
         with tempfile.TemporaryDirectory() as tmp:
             store = Path(tmp) / 'nw'
