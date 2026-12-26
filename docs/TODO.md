@@ -175,8 +175,8 @@
 - 12-26 夜巡遗留：未做。完成标准：下列各场两颗种子都过，或规则改定后场景同步。
   - `pocket_park_rest`：未做。`ceramic_tunnel.json` 内沿间距（0.875）窄于成体灵梦碰撞箱（0.92），需加宽内沿或放宽 `PlayMotion` 净空。
   - `punishment`（`a3_freeze`）：部分接入。已改为确认无逃路后才僵住（先试逃、失败再僵），待冒烟确认。
-  - `hat_sever_tearful`：已接入待冒烟。改为仅在存在可认领的窝时才提出 `bed_claim`（`LifeHome.claimableBed` 只读查询）。
-  - `kin_stand_afloat`：已接入待冒烟。上岸找挨打伴侣到末次所见／听见处若看不见便呼唤（复用 `ChildCall.beginAbsence`），无人应答则结束并保持无聊值以便回船守望，不再长途追寻。
+  - `hat_sever_tearful`：已接入待试玩。改为仅在存在可认领的窝时才提出 `bed_claim`（`LifeHome.claimableBed` 只读查询）。
+  - `kin_stand_afloat`：已接入待试玩。上岸找挨打伴侣到末次所见／听见处若看不见便呼唤（复用 `ChildCall.beginAbsence`），无人应答则结束并保持无聊值以便回船守望，不再长途追寻。
   - `event_matrix.py`：未做。`searching_child` 出生点与棚柱重叠；“捕食种来到”应从接近到能听见时起算，现在从出现起算会误判睡过头。
   - 云端冒烟打包：未做。`colab_pool.py` 每个任务都上传整条分支，应以 GitHub 上已有的提交为基准。
   - `sweet_lure_box` 掉落表引用了不存在的物品，启动时报一条解析错误（加工所道具，旧有）：未做。
