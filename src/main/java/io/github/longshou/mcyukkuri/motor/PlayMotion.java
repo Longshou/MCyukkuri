@@ -12,6 +12,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -74,7 +75,8 @@ public final class PlayMotion {
         BlockPos pos = BlockPos.containing(candidate);
         if (!level.hasChunkAt(pos)) return false;
         if (!level.getFluidState(pos).isEmpty()) return false;
-        if (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) return false;
+        var below = level.getBlockState(pos.below());
+        if (!below.is(Blocks.DIRT_PATH) && !below.isFaceSturdy(level, pos.below(), Direction.UP)) return false;
         var box = body.getBoundingBox().move(candidate.subtract(body.position()));
         if (level.getBlockCollisions(body, box).iterator().hasNext()) return false;
         out.add(candidate);

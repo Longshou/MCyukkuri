@@ -96,7 +96,7 @@ public final class PlayLife {
     private PlayFit.Reaction probeReaction;
     private UUID probeYoung;
     private int probeTicks, probeAttempt;
-    private Vec3 probeMouth, probeBack;
+    private Vec3 probeMouth, probeBack, probeAside;
     private PlayBlockEntity facility, waitingFor;
     private BlockPos lastFacility;
     /** The station this body last won in a contest and the game time its win counts until (see {@link StationWin}). */
@@ -964,6 +964,19 @@ public final class PlayLife {
         }
         approachWalk.stop();
         if (waypoint == entryAt + 1 && !PlayFit.fits(facility.kind().id, entity.getBbWidth(), entity.getBbHeight())) {
+            Vec3 mouth = PlayGeometry.world(facility.getBlockPos(), facility.facing(),
+                    0, 0, PlayFit.mouthZ(facility.kind().id, interiorLocal.getFirst().z));
+            if (entity.position().subtract(mouth).horizontalDistance() > entity.getBbWidth() / 2.0 + 1.0) {
+                var res = approachWalk.tick("play_approach", entity, target, 1.0,
+                        () -> entity.position().subtract(mouth).horizontalDistance() <= entity.getBbWidth() / 2.0 + 1.0,
+                        routeAroundOwner(target));
+                if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) {
+                    rememberSkip(refusedAt, facility.getBlockPos());
+                    stopReason = "unreachable";
+                    stop();
+                }
+                return;
+            }
             beginTooBigProbe();
             return;
         }
@@ -1007,6 +1020,17 @@ public final class PlayLife {
         double mz = PlayFit.mouthZ(facility.kind().id, entry.z);
         probeMouth = PlayGeometry.world(facility.getBlockPos(), facility.facing(), 0, 0, mz);
         probeBack = route.get(entryAt);
+        double backZ = entry.z + (entry.z >= 0 ? 1.0 : -1.0);
+        int side = preferredSide(facility);
+        probeAside = probeBack;
+        for (int s : new int[]{side, -side}) {
+            Vec3 cand = PlayGeometry.world(facility.getBlockPos(), facility.facing(), s * 1.35, 0, backZ);
+            if (clearOfOthers(cand) && !entity.level().getBlockCollisions(entity,
+                    entity.getBoundingBox().move(cand.subtract(entity.position()))).iterator().hasNext()) {
+                probeAside = cand;
+                break;
+            }
+        }
         probe = Probe.PUSH;
         probeReaction = null;
         probeYoung = null;
@@ -1085,7 +1109,8 @@ public final class PlayLife {
                     probe = Probe.BACK_STEP;
                     probeTicks = 0;
                 } else {
-                    finishTooBig();
+                    probe = Probe.BACK_OFF;
+                    probeTicks = 0;
                 }
             }
             case BACK_STEP -> {
@@ -1100,14 +1125,15 @@ public final class PlayLife {
                 Performances.play(entity, "neutral.play_too_big_push", Facts.of(""));
             }
             case BACK_OFF -> {
-                double dist = probeBack.subtract(entity.position()).horizontalDistance();
+                Vec3 exit = probeReaction == PlayFit.Reaction.TIMID ? probeBack : probeAside;
+                double dist = exit.subtract(entity.position()).horizontalDistance();
                 if (dist > 0.35 && probeTicks < PROBE_BACK_OFF_MAX) {
-                    PlayMotion.routeStep(entity, probeBack, 0.75);
+                    PlayMotion.routeStep(entity, exit, 0.75);
                     return;
                 }
                 SurfaceApproach.stopWalking(entity);
                 entity.getLookControl().setLookAt(probeMouth.x, entity.getEyeY(), probeMouth.z, 30, 30);
-                if (probeTicks < PROBE_BACK_OFF_MIN) return;
+                if (probeReaction == PlayFit.Reaction.TIMID && probeTicks < PROBE_BACK_OFF_MIN) return;
                 finishTooBig();
             }
             case NONE -> finishTooBig();
@@ -1232,7 +1258,7 @@ public final class PlayLife {
         }
         approachWalk.stop();
         waypointDeadline = asideDeadline = 0;
-        probe = Probe.NONE; probeReaction = null; probeYoung = null; probeTicks = probeAttempt = 0; probeMouth = probeBack = null;
+        probe = Probe.NONE; probeReaction = null; probeYoung = null; probeTicks = probeAttempt = 0; probeMouth = probeBack = probeAside = null;
         springing = false; peakVoiced = false; playVoiced = false; stopReason = null;
         facility = null; route = List.of(); interiorLocal = List.of(); entryAt = 0; interiorAt = 0; asideAt = -1; soakAt = -1; soakTicks = 0; soakHurt = false; soakRule = null;
         if (!log) { gaveUp.clear(); refusedAt.clear(); tooBigAt.clear(); lastFacility = null; }
