@@ -109,7 +109,7 @@ public final class PersonAwareness {
     private int settling() { return PersonMath.settling(body.life().personality().boldness() / 100.0, SocialDisposition.group(body)); }
 
     private boolean minds() {
-        return !body.profile().houseBody() && !body.profile().dangerToYukkuri() && body.status().identity() != Identity.STOCK
+        return !body.profile().houseBody() && body.status().identity() != Identity.STOCK
                 && !body.settlement().society().slave() && !body.mind().nonYukkuri();
     }
 
@@ -251,6 +251,11 @@ public final class PersonAwareness {
     }
     /** It wants nothing to do with this person now. */
     public boolean shuns(LivingEntity person) { return attitude() == Attitude.KEEP_OFF && knows(person.getUUID()); }
+    /** True while this body is keeping off from a person it perceives right now. */
+    public boolean shunsPerceived() {
+        var fix = fix();
+        return fix != null && fix.perceived() && attitude() == Attitude.KEEP_OFF;
+    }
     /** True while this body is actively afraid of the person it has in mind. */
     public boolean afraid() { return PersonMath.afraid(attitude(), wary, quiet(), press()); }
 

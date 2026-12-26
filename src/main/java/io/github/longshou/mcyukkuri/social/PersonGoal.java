@@ -83,15 +83,18 @@ public final class PersonGoal extends DriveGoal {
 
     @Override protected boolean eligible() {
         return (Reactions.free(body) || Reactions.freeInHat(body)) && !body.isPanicking() && !body.isLeashed() && !body.life().isSleeping()
-                && !body.status().reactions().threat().responding() && !body.kinWitness().engaged();
+                && !body.status().reactions().threat().responding() && !body.kinWitness().engaged()
+                && !body.predator().hunting();
     }
 
     @Override protected List<Desire> wants() {
         var fix = person().fix();
         if (committed() && act != null) {
             var target = from != null ? from.getUUID() : fix == null ? null : fix.id();
-            // What it has begun it sees through: having its room again is not the moment it turns its back.
-            return target == null ? List.of() : List.of(offer(act, target, act == Act.KEEP_OFF ? Math.max(60, want(act)) : want(act)));
+            // What it has begun it sees through: having its room again is not the moment it turns its back,
+            // and a retreat already moving toward its stand stays urgent even if turning away drops perceived() for a scan.
+            boolean holdUrgent = act == Act.KEEP_OFF && stand != null;
+            return target == null ? List.of() : List.of(offer(act, target, act == Act.KEEP_OFF ? Math.max(60, want(act)) : want(act), holdUrgent));
         }
         var sender = body.isPassenger() ? null : person().sender();
         if (sender != null) return List.of(offer(Act.KEEP_OFF, sender.getUUID(), 88));
@@ -134,8 +137,9 @@ public final class PersonGoal extends DriveGoal {
         };
     }
 
-    private Desire offer(Act of, UUID target, double want) {
-        var tier = of == Act.KEEP_OFF && want >= PersonMath.keepOffWant(PersonMath.URGENT_PRESS) ? Tier.URGENT : Tier.ORDINARY;
+    private Desire offer(Act of, UUID target, double want) { return offer(of, target, want, false); }
+    private Desire offer(Act of, UUID target, double want, boolean holdUrgent) {
+        var tier = of == Act.KEEP_OFF && (holdUrgent || want >= PersonMath.keepOffWant(PersonMath.URGENT_PRESS)) ? Tier.URGENT : Tier.ORDINARY;
         return Desire.offer("person", of.name().toLowerCase(Locale.ROOT), target, want, 0, tier,
                 () -> List.of(body.blockPosition(), target), () -> person().describe());
     }
@@ -319,8 +323,17 @@ public final class PersonGoal extends DriveGoal {
             return Step.RUNNING;
         }
         // It has its room, or can get none: it keeps its eyes on the person a moment before it goes on with its day.
+        // If the person still presses inside its room, stay crouched or pick another stand without dropping to idle and restarting at once.
         facePerson();
-        return ++settled >= SETTLE ? Step.DONE : Step.RUNNING;
+        if (++settled < SETTLE) return Step.RUNNING;
+        var fix = person().fix();
+        if (fix != null && fix.perceived() && person().press() > 0 && ticks < WALK_LIMIT * 2) {
+            if (cowers) return Step.RUNNING;
+            settled = 0;
+            pickStand();
+            return Step.RUNNING;
+        }
+        return Step.DONE;
     }
 
     // ---- its young ----------------------------------------------------------------------------------------------------------------

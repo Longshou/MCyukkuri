@@ -36,6 +36,7 @@ final class Tussle {
     private long clashAt = Long.MIN_VALUE;
     private Vec3 middle, slide;
     private String lastFace = "";
+    private boolean awaitingRecovery;
 
     Tussle(YukkuriEntity first, YukkuriEntity second) {
         this.first = first;
@@ -106,8 +107,13 @@ final class Tussle {
         slide = pushed.position().subtract(pusher.position()).multiply(1, 0, 1).normalize().scale(speed * YIELD);
     }
 
-    /** A body's own part, on its own tick: it takes its side of the running clash. */
+    /** A body's own part, on its own tick: it takes its side of the running clash, and recovers its stance face once a stagger ends. */
     void act(YukkuriEntity body, MotorOwner feet) {
+        if (awaitingRecovery && round < ROUNDS && body == pushed && !staggering(body)) {
+            awaitingRecovery = false;
+            var own = body.life().personality();
+            body.forceReaction(ContestOdds.standoffFace(ContestOdds.Level.SUMO_DECIDE, own.boldness(), own.selfControl()), "", FaceRules.Tier.SHORT);
+        }
         if (clashAt == Long.MIN_VALUE || body.motor().current() instanceof Clash) return;
         body.motor().run(feet, new Clash(body == first ? second : first, clashAt, middle, slide));
     }
@@ -121,6 +127,7 @@ final class Tussle {
     private void give() {
         clashAt = Long.MIN_VALUE;
         GroupInteractionGoal.shove(pushed, pusher, speed);
+        awaitingRecovery = true;
         var p = pushed.life().personality();
         lastFace = ContestOdds.sumoPushedFace(p.boldness(), p.selfControl(), lastFace, pushed.getRandom().nextDouble());
         pushed.forceReaction(lastFace, "", FaceRules.Tier.SHORT);
