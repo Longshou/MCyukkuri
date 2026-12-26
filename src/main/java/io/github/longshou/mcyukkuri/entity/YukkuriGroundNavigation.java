@@ -1319,7 +1319,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         for (int i = 0; i < legs.size(); i++) length += legs.get(i).distanceTo(i == 0 ? start : legs.get(i - 1));
         if (!legs.isEmpty()) {
             blocker.getLookControl().setLookAt(walker, 30, 30);
-            var lookFacts = Facts.of("").band(deference > .5 ? "deferent" : "plain");
+            var lookFacts = Facts.of("").band(deference > .5 ? "deferent" : "plain")
+                    .reason(person ? "stranger_near" : "peer_stranger").phase("looked")
+                    .tone(SocialDisposition.tone(blocker, walker));
             String face = Performances.face("fear.give_way_notice", lookFacts);
             // A body a peer has just woken already showed how it takes it: no second, startled-looking notice over its answer.
             boolean shown = !blocker.life().wokenByPeer() && !blocker.hasReaction() && Performances.play(blocker, "fear.give_way_notice", lookFacts);
@@ -1350,6 +1352,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private static void refuse(YukkuriGroundNavigation nav, YukkuriEntity body, Entity walker, double deference,
                                String cause, RulesMath.Choice choice) {
         nav.passage = new Yield(walker.getUUID(), body.position(), List.of(), body.level().getGameTime(), 0, 0, true, deference, Vec3.ZERO);
+        if ("awe".equals(cause) && SocialDisposition.disposition(body, walker).insolence() >= .38) {
+            String tone = SocialDisposition.tone(body, walker);
+            Performances.play(body, "anger.territory_warn", Facts.of("puff").to(walker)
+                    .reason("insolent_stand").phase("draw_back").tone(tone));
+        }
         GameplayLog.event(body, "move", "action=give_way_refused walker={} walker_type={} beat=refused face=none line=none cause={} choice={} deference={}",
                 walker.getUUID(), walker.getType(), cause, choice == null ? "none" : choice, deference);
     }

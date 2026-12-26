@@ -48,7 +48,7 @@ public final class Performances {
         if (!ExpressionClips.hasClip(body.assetId(), Moments.clip(row))) fallback(body, semantic, row, family);
         fit(body, semantic, authored, family);
         boolean shown = body.showPerformance(semantic, row, face(semantic, facts), facts.line(), facts.listener(),
-                facts.onSpoken(), facts.priority(), speechDelay);
+                facts.onSpoken(), facts.priority(), speechDelay, facts.tone());
         TraceRecorder.performed(body, semantic, row, facts, shown);
         return shown;
     }

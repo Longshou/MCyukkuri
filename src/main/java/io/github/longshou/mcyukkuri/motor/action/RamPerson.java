@@ -14,7 +14,9 @@ import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.Running;
 import io.github.longshou.mcyukkuri.motor.TravelMode;
 import io.github.longshou.mcyukkuri.motor.geom.RamContact;
+import io.github.longshou.mcyukkuri.social.PersonAttack;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -74,10 +76,13 @@ public final class RamPerson implements Action {
             if (distance > Mth.square(reach.impact() * body.growthScale() * body.getScale() / 16 + Walk.STAND_ARRIVED)
                     || !body.hasLineOfSight(target) || target.position().subtract(body.position()).dot(direction) <= 0)
                 return Outcome.of(Reason.NO_CONTACT, distance, "person_moved_or_stroke_blocked");
-            // A territorial bump is a warning. Leave at least half a heart even on a wounded person.
+            // A territorial bump or strike on a person uses PersonAttack.DAMAGE (0.5 health); peer bumps remain 0.5 warning leaving half a heart.
             boolean peer = target instanceof YukkuriEntity;
-            float damage = hurts ? Math.clamp(target.getHealth() - 1, 0, peer ? .5f : 1) : 0;
+            boolean human = PunishmentReaction.isHuman(target);
+            boolean canHurt = hurts && (!human || body.person().canStrikePerson());
+            float damage = canHurt ? (human ? PersonAttack.DAMAGE : Math.clamp(target.getHealth() - 1, 0, peer ? .5f : PersonAttack.DAMAGE)) : 0;
             boolean hurt = damage > 0 && target.hurt(body.damageSources().mobAttack(body), damage);
+            if (human && canHurt) body.person().recordPersonStrike(PersonAttack.cooldownTicks(body.life().personality().temperament()));
             target.knockback(peer ? .20 : .25, -direction.x, -direction.z);
             target.hurtMarked = true;
             if (hurts) GameplayLog.event(body, "home-claim", "territory ram target={} damage={}", target.getUUID(), hurt ? damage : 0);

@@ -83,4 +83,26 @@ class PersonMathTest {
         // A fresh blow or rush resets quietTicks to 0.
         assertTrue(activeHarm(true, 0));
     }
+
+    @Test void stagesAdvanceStepwiseUnlessUrgentAndSettlingScalesByIdentity() {
+        assertEquals(Stage.NOTICED, advanceStage(null, Attitude.KEEP_OFF, .5, false, 0));
+        assertEquals(Stage.NOTICED, advanceStage(Stage.NOTICED, Attitude.KEEP_OFF, .5, false, 4));
+        assertEquals(Stage.LOOKED, advanceStage(Stage.NOTICED, Attitude.KEEP_OFF, .5, false, STAGE_BEAT));
+        assertEquals(Attitude.CURIOUS, stagedAttitude(Attitude.KEEP_OFF, Stage.LOOKED));
+        assertEquals(Stage.WARY, advanceStage(Stage.LOOKED, Attitude.KEEP_OFF, .5, false, STAGE_BEAT));
+        assertEquals(Attitude.WARY, stagedAttitude(Attitude.KEEP_OFF, Stage.WARY));
+        assertEquals(Stage.DRAW_BACK, advanceStage(Stage.WARY, Attitude.KEEP_OFF, .5, false, STAGE_BEAT));
+        assertEquals(Attitude.KEEP_OFF, stagedAttitude(Attitude.KEEP_OFF, Stage.DRAW_BACK));
+        assertEquals(Stage.DRAW_BACK, advanceStage(Stage.NOTICED, Attitude.KEEP_OFF, .5, true, 0));
+
+        assertTrue(settling(.5, Disposition.Group.WILD) > settling(.5, Disposition.Group.STRAY));
+        assertTrue(settling(.5, Disposition.Group.STRAY) > settling(.5, Disposition.Group.OWNED));
+
+        var timidEmpty = new Reading(.45, 0, 0, .15, .15, 0, 0, 4, 1.0, 0, false, false);
+        assertEquals(Attitude.INGRATIATE, attitude(timidEmpty, null));
+        var ownedEmpty = new Reading(.45, 0, 0, .15, .15, 0, 0, 4, 1.0, 0, false, true);
+        assertNotEquals(Attitude.INGRATIATE, attitude(ownedEmpty, null));
+        var harmed = new Reading(.30, 0, 0, .80, .80, 0, 0, 4, .10, 0, true, false);
+        assertNotEquals(Attitude.CURIOUS, attitude(harmed, null));
+    }
 }

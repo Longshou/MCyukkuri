@@ -827,22 +827,24 @@ public final class YukkuriSocial implements MotorOwner {
     private void reactToTool(LivingEntity person) {
         seenTools.add(person);
         var contact = SocialDisposition.contact(entity, person);
+        var thing = SocialDisposition.thingDisposition(entity, person, true);
+        String tone = SocialDisposition.tone(entity, person, Disposition.Target.THING, true);
         var p = personality();
         double toolFear = entity.pet().ownedBy(person.getUUID())
                 ? SocialDisposition.ownerDread(entity, person.getUUID()) * 100.0 : contact.fear();
         double appeal = SocialDisposition.confidence(contact.esteem()) * (1 - SocialDisposition.ramp(p.selfControl(), 35, 62))
                 * (1 - SocialDisposition.ramp(toolFear, 30, 65));
-        double caution = .30 * contact.wariness() + .50 * SocialDisposition.ramp(toolFear, 15, 60)
+        double caution = .30 * thing.guard() + .50 * SocialDisposition.ramp(toolFear, 15, 60)
                 + .45 * (1 - SocialDisposition.ramp(p.boldness(), 25, 55));
         boolean plead = appeal > .25 + caution;
         var clip = plead ? YukkuriAction.BEG : YukkuriAction.SHY;
         if (!plead) humanEscapeStand = CoverSearch.escapeStand(entity, person, 4, Set.of());
         duration = ClipMarkers.of(clip.id()).length();
-        if (plead) entity.showReaction(clip, "teary_smile", "tool_appease", person);
-        else Performances.play(entity, "fear.tool_seen", Facts.of("afraid").to(person));
-        GameplayLog.event(entity, "social", "tool response target={} tool={} choice={} appeal={} caution={} escape={}",
+        if (plead) entity.showReaction(clip, "teary_smile", "tool_appease", clip.durationTicks(), FaceRules.Tier.MEDIUM, person, tone);
+        else Performances.play(entity, "fear.tool_seen", Facts.of("afraid").to(person).reason("tool_in_hand").phase("wary").tone(tone));
+        GameplayLog.event(entity, "social", "tool response target={} tool={} choice={} tone={} appeal={} caution={} escape={}",
                 person.getUUID(), ((OperationToolItem) person.getMainHandItem().getItem()).tool().id,
-                plead ? "plead" : "withdraw", appeal, caution, humanEscapeStand);
+                plead ? "plead" : "withdraw", tone, appeal, caution, humanEscapeStand);
     }
 
     private boolean atHumanContact(Entity person) { return atContact(person, HUMAN_CONTACT); }
@@ -1068,9 +1070,11 @@ public final class YukkuriSocial implements MotorOwner {
             if (!greeted) {
                 greeted = true;
                 boolean afraid = personality().fear(target.getUUID()) > BondLevels.FEAR_AT_15;
+                String tone = SocialDisposition.tone(entity, target);
+                var facts = Facts.of(afraid ? "afraid" : "shy").to(target).reason("peer_stranger").phase("draw_back").tone(tone);
                 if (afraid) entity.mind().felt(EmotionEvent.FRIGHTENED);
-                if (afraid) Performances.play(entity, "fear.peer_retreat", Facts.of("afraid"));
-                else Performances.play(entity, "fear.peer_retreat_shy", Facts.of("shy"));
+                if (afraid) Performances.play(entity, "fear.peer_retreat", facts);
+                else Performances.play(entity, "fear.peer_retreat_shy", facts);
             }
             if (elapsed % 10 == 1) {
                 var route = entity.status().reactions().threat().flight().retreatRoute(target.position(), 5);
@@ -1239,12 +1243,16 @@ public final class YukkuriSocial implements MotorOwner {
         if (keeper && target instanceof Player && entity.pet().lessons().studyWithOwner()) return;
         String line = keeper || relation.closeness() >= BondLevels.TRUST_AT_20 ? "caregiver" : "hello";
         boolean visitor = visitor(target);
-        greetingBody(visitor ? "bow" : "greet");
-        if (wariness >= .18) Performances.play(entity, "fear.human_greeting_wary", Facts.of(line).to(target));
-        else Performances.play(entity, "joy.human_greeting", Facts.of(line).to(target));
+        String tone = SocialDisposition.tone(entity, target);
+        String reason = keeper || relation.closeness() >= BondLevels.TRUST_AT_20 ? "known_near" : "stranger_near";
+        boolean bow = visitor || SocialDisposition.group(entity) == Disposition.Group.OWNED && "polite".equals(tone);
+        greetingBody(bow ? "bow" : "greet");
+        var greetFacts = Facts.of(line).to(target).reason(reason).phase("approached").tone(tone);
+        if (wariness >= .18) Performances.play(entity, "fear.human_greeting_wary", greetFacts);
+        else Performances.play(entity, "joy.human_greeting", greetFacts);
         if (visitor) entity.pet().lessons().performed(Ability.GREETING, true);
-        GameplayLog.limited(entity, "social", "human_greeting", 200, "human greeting identity={} player={} line={} wariness={}", () -> new Object[]{
-                    entity.status().identity().id(), target.getUUID(), line, wariness});
+        GameplayLog.limited(entity, "social", "human_greeting", 200, "human greeting identity={} player={} line={} tone={} wariness={}", () -> new Object[]{
+                    entity.status().identity().id(), target.getUUID(), line, tone, wariness});
     }
 
     private void tickOwnerWelcome(double wariness) {
@@ -1322,7 +1330,9 @@ public final class YukkuriSocial implements MotorOwner {
         boolean keeper = entity.pet().ownedBy(target.getUUID());
         boolean demand = !keeper && entity.getRandom().nextDouble() < chance;
         String line = keeper ? "ask_food" : demand ? "human_food_demand" : "human_food_ask";
-        Performances.play(entity, "sad.beg_food", Facts.of("").band(demand ? "demand" : "ask"));
+        String tone = SocialDisposition.tone(entity, target);
+        Performances.play(entity, "sad.beg_food", Facts.of("").to(target).band(demand ? "demand" : "ask")
+                .reason("food_in_hand").phase("approached").tone(tone));
         if (entity.subspecies().congenital() != SubspeciesLife.Congenital.NORMAL) {
             GameplayLog.limited(entity, "social", "food_request_unsaid", 200, "human food request unvoiced target={}", target.getUUID());
             stop();
@@ -1397,10 +1407,11 @@ public final class YukkuriSocial implements MotorOwner {
     private String peerGreetingFace(YukkuriEntity peer) {
         var p = personality();
         var bond = p.relation(peer.getUUID());
-        double wary = SocialDisposition.wariness(entity, bond);
+        var answer = SocialDisposition.disposition(entity, peer, bond, Disposition.Target.PEER, false);
+        double wary = SocialDisposition.peerWariness(entity, peer, bond);
         if (wary >= .4) return "teary";
         double esteem = SocialDisposition.selfEsteem(entity);
-        if (SocialDisposition.insistence(p, esteem, wary, bond) >= .52) return "smug";
+        if (answer.insolence() >= .38 || SocialDisposition.insistence(p, esteem, wary, bond) >= .52) return "smug";
         return SocialDisposition.confidence(esteem) >= .55 || bond.closeness() >= BondLevels.AFFINITY_CLOSE
                 || Bonds.careKin(entity, peer) ? "happy" : "closed_smile";
     }
@@ -1523,7 +1534,9 @@ public final class YukkuriSocial implements MotorOwner {
     private void choosePeerApproach(Entity other) {
         protectContact(other);
         var bond = personality().relation(other.getUUID());
-        double wariness = SocialDisposition.wariness(entity, bond);
+        double wariness = other instanceof YukkuriEntity peer
+                ? SocialDisposition.peerWariness(entity, peer, bond)
+                : SocialDisposition.wariness(entity, bond);
         cautious = bond.closeness() > 0 && wariness >= .4;
         retreat = bond.closeness() <= 0 && wariness >= .62;
         observedDistance = entity.distanceTo(other);

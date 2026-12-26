@@ -1,6 +1,6 @@
 package io.github.longshou.mcyukkuri.settlement;
 
-import static io.github.longshou.mcyukkuri.social.SocialDisposition.ramp;
+import static io.github.longshou.mcyukkuri.social.Temperament.ramp;
 
 /**
  * How much of a daytime a village stray spends on the street. At a stroll start an off-spell stray draws a spell with a chance
