@@ -24,35 +24,52 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A body shoved off its balance: it totters backwards step by step ({@link Stumble}, its own footing on the ground it stands on), still
- * facing where the shove came from, until it catches itself or lands on its rump. The ground has its say: a wall behind it, or a brink
- * its next step would go over (water, a drop it cannot take), sits it down there. Nobody's order moves it meanwhile.
+ * A body shoved: it slides back on its sole ({@link Stumble}, its own footing on the ground it stands on), still facing where the shove
+ * came from. A shove within its footing only rocks it back a little; a harder one throws it off its balance: it tips far back and either
+ * throws itself forward again or lands on its rump. It has no feet to step with and cannot hang at such an angle, so the clip, not the
+ * way, says how long it is tipped, and until it stands level again nothing else moves it or changes its face ({@link #tipped}). A wall
+ * stops the slide; thrown towards a brink (water, a drop it cannot take) it sits down in front of it.
  */
 public final class Stagger implements Action {
     public static final String ID = "stagger";
-    /** Where it ended: still tottering, on its feet, or on its rump (thrown, against a wall, at a brink). */
-    private enum End { NONE, CAUGHT, THROWN, WALL, BRINK }
+    /** How far (blocks) apart the way back is looked at for a brink. */
+    private static final double LOOK = .25;
 
-    private static final ClipMarkers.Clip REEL = ClipMarkers.of(YukkuriAction.STAGGER.id());
+    private enum End {
+        ROCKED(YukkuriAction.STAGGER, "level", "level"), CAUGHT(YukkuriAction.STAGGER_CATCH, "brace", "level"), SAT(YukkuriAction.STAGGER_SIT, "sit", "up");
+
+        final YukkuriAction clip;
+        final ClipMarkers.Clip marks;
+        /** From when its rump or its forward throw brakes the slide, when it is level again, and when it may act. */
+        final int brace, level, free;
+
+        End(YukkuriAction clip, String brace, String free) {
+            this.clip = clip;
+            marks = ClipMarkers.of(clip.id());
+            this.brace = marks.ticks(brace);
+            level = marks.ticks("level");
+            this.free = marks.ticks(free);
+        }
+    }
 
     private final Vec3 from;
     private final double speed;
+    private final String look;
     private YukkuriEntity body;
-    private Vec3 away, origin, stepFrom;
-    private double[] steps;
-    private boolean falls;
-    private int step, tick;
-    private long poseStart;
-    private End end = End.NONE;
+    private Vec3 away, origin;
+    private double footing, pace, room;
+    private End end = End.ROCKED;
+    private String stopped = "slid_out";
+    private long started;
 
-    /** A shove from {@code from} that leaves this body {@code speed} blocks a step ({@link BodyAbility#shoveSpeed}). */
-    public Stagger(Vec3 from, double speed) { this.from = from; this.speed = speed; }
+    /** A shove from {@code from} that sends this body off at {@code speed} blocks a step ({@link BodyAbility#shoveSpeed}). */
+    public Stagger(Vec3 from, double speed) { this(from, speed, ""); }
 
-    /** Still tottering: neither caught nor down. */
-    public boolean reeling() { return end == End.NONE; }
+    /** @param look the face it wears while it is tipped ("": the clip's own) */
+    public Stagger(Vec3 from, double speed, String look) { this.from = from; this.speed = speed; this.look = look; }
 
-    /** It ended on its rump. */
-    public boolean down() { return end != End.NONE && end != End.CAUGHT; }
+    /** It ended on its rump, or will. */
+    public boolean down() { return end == End.SAT; }
 
     @Override public String id() { return ID; }
 
@@ -64,56 +81,54 @@ public final class Stagger implements Action {
     @Override public void start(YukkuriEntity body) {
         this.body = body;
         SurfaceApproach.halt(body);
-        origin = stepFrom = body.position();
+        started = body.level().getGameTime();
+        origin = body.position();
         Vec3 flat = origin.subtract(from).multiply(1, 0, 1);
         away = flat.lengthSqr() < 1E-6 ? body.getLookAngle().multiply(-1, 0, -1).normalize() : flat.normalize();
-        double footing = BodyAbility.footing(body);
-        steps = Stumble.steps(speed, footing);
-        falls = body.getRandom().nextDouble() < Stumble.fall(speed, footing);
-        // Which side it totters to first is the body's own chance.
-        poseStart = body.level().getGameTime() - (body.getRandom().nextBoolean() ? stepTicks() : 0);
+        footing = BodyAbility.footing(body);
+        pace = Stumble.launch(speed);
+        if (Stumble.thrown(speed, footing)) end = body.getRandom().nextDouble() < Stumble.fall(speed, footing) ? End.SAT : End.CAUGHT;
+        room = room(Stumble.way(speed, footing, end.brace));
+        if (Double.isFinite(room) && end == End.CAUGHT) end = End.SAT;
     }
 
-    private static int stepTicks() { return REEL.ticks("plant"); }
-
-    private YukkuriAction ending() { return end == End.CAUGHT ? YukkuriAction.STAGGER_CATCH : YukkuriAction.STAGGER_SIT; }
+    /** How far it is to a brink on its {@code way} back; infinite when the ground holds it all along. */
+    private double room(double way) {
+        Vec3 at = origin;
+        for (double gone = 0; gone < way; gone += LOOK) {
+            Vec3 next = origin.add(away.scale(Math.min(way, gone + LOOK)));
+            if (!SurfaceApproach.canSteerOver(body, next) || !SurfaceApproach.dryStep(body, at, next)) return gone;
+            at = next;
+        }
+        return Double.POSITIVE_INFINITY;
+    }
 
     @Override public Progress tick(YukkuriEntity body) {
         if (body.isPassenger() || body.isInWaterOrBubble()) return Outcome.of(Reason.NO_SUPPORT, 0, "off_the_floor");
+        int shown = shown();
         Motor.face(body, SurfaceApproach.yaw(body.position(), body.position().subtract(away)));
-        if (end == End.NONE) {
-            totter(body);
-            if (end == End.NONE) return new Running((steps.length - step) * stepTicks() - tick + YukkuriAction.STAGGER_SIT.durationTicks(), TravelMode.PASS);
-        }
-        SurfaceApproach.haltInput(body);
-        long shown = shown();
-        if (down() && shown == ClipMarkers.of(ending().id()).ticks("sit")) thump(body);
-        int length = ClipMarkers.of(ending().id()).length();
-        return shown >= length ? new Outcome.Done(end.name().toLowerCase(Locale.ROOT)) : new Running(length - shown, TravelMode.PASS);
+        if (pace > 0) slide(body, shown);
+        else SurfaceApproach.haltInput(body);
+        if (down() && shown == end.brace) thump(body);
+        return shown >= end.marks.length() ? new Outcome.Done(end.name().toLowerCase(Locale.ROOT)) : new Running(end.marks.length() - shown, TravelMode.PASS);
     }
 
-    /** One tick of the way back: each step starts only over ground that will hold it, and a step that gets nowhere has met a wall. */
-    private void totter(YukkuriEntity body) {
-        if (tick == 0) {
-            if (step == steps.length) { settle(body, falls ? End.THROWN : End.CAUGHT); return; }
-            stepFrom = body.position();
-            Vec3 to = stepFrom.add(away.scale(steps[step]));
-            if (!SurfaceApproach.canSteerOver(body, to) || !SurfaceApproach.dryStep(body, stepFrom, to)) { settle(body, End.BRINK); return; }
-        } else if (body.horizontalCollision) { settle(body, End.WALL); return; }
-        SurfaceApproach.stopWalking(body);
-        int length = stepTicks();
-        double share = Stumble.stride((tick + 1.0) / length) - Stumble.stride((double) tick / length);
-        Motor.velocity(body, away.scale(steps[step] * share).add(0, body.getDeltaMovement().y, 0), ID);
-        if (++tick == length) {
-            tick = 0;
-            step++;
-            ground(body, 2);
+    private void slide(YukkuriEntity body, int shown) {
+        double gone = origin.subtract(body.position()).horizontalDistance();
+        if (shown > 0 && body.horizontalCollision) stop(body, "wall");
+        else if (gone + pace > room) stop(body, "brink");
+        else {
+            SurfaceApproach.stopWalking(body);
+            Motor.velocity(body, away.scale(pace).add(0, body.getDeltaMovement().y, 0), ID);
+            if (shown % 3 == 0) ground(body, 2);
+            pace = Stumble.brake(pace, footing, shown >= end.brace);
         }
     }
 
-    private void settle(YukkuriEntity body, End how) {
-        end = how;
-        poseStart = body.level().getGameTime();
+    private void stop(YukkuriEntity body, String why) {
+        pace = 0;
+        stopped = why;
+        SurfaceApproach.halt(body);
     }
 
     private static void ground(YukkuriEntity body, int grains) {
@@ -127,23 +142,24 @@ public final class Stagger implements Action {
         body.level().playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.SLIME_BLOCK_FALL, SoundSource.NEUTRAL, .5f, 1.1f);
     }
 
-    private long shown() { return body.level().getGameTime() - poseStart; }
+    private int shown() { return (int) (body.level().getGameTime() - started); }
 
-    /** Off its feet nothing else moves it; once it stands again it may act, even while it still sways. */
-    @Override public boolean interruptible() {
-        return !reeling() && shown() >= ClipMarkers.of(ending().id()).ticks(down() ? "up" : "caught");
-    }
+    @Override public int tipped() { return Math.max(0, end.level - shown()); }
 
-    @Override public MotionPose pose() {
-        return end == End.NONE ? new MotionPose(YukkuriAction.STAGGER.id(), poseStart, true) : new MotionPose(ending().id(), poseStart, false);
-    }
+    @Override public String look() { return look; }
+
+    @Override public boolean blow() { return true; }
+
+    @Override public boolean interruptible() { return shown() >= end.free; }
+
+    @Override public MotionPose pose() { return new MotionPose(end.clip.id(), started, false); }
 
     @Override public String startDetail() {
-        return String.format(Locale.ROOT, "speed=%.2f steps=%d falls=%s", speed, steps.length, falls);
+        return String.format(Locale.ROOT, "speed=%.2f footings=%.1f end=%s room=%.2f", speed, speed / footing, end.name().toLowerCase(Locale.ROOT), room);
     }
 
     @Override public String endDetail(Outcome outcome) {
-        return String.format(Locale.ROOT, "end=%s steps=%d/%d moved=%.2f", end.name().toLowerCase(Locale.ROOT), step, steps.length,
-                origin.subtract(stepFrom).horizontalDistance());
+        return String.format(Locale.ROOT, "end=%s stopped=%s moved=%.2f", end.name().toLowerCase(Locale.ROOT), stopped,
+                origin.subtract(body.position()).horizontalDistance());
     }
 }

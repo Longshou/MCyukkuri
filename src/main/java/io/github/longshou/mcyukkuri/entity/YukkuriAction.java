@@ -240,14 +240,15 @@ public enum YukkuriAction {
     // F8 non-yukkuri syndrome (lore recipe non-yu family): motionless taut rigid lock-up and convulsive in-place seizure tremor.
     SEIZE_RIGID("seize_rigid"),
     SEIZE_TREMBLE("seize_tremble"),
-    // A bout's phases (lore recipe sumo family): the braced stance, one shove cheek to cheek (motor Clash), the winner's pose; and the
-    // body pushed off its balance (motor Stagger): the tottering steps, the catch, or down on its rump and up again.
+    // A bout's phases (lore recipe sumo family): the braced stance, one shove cheek to cheek (motor Clash), the winner's pose; the body
+    // that was shoved (motor Stagger): rocked back, thrown and caught, or down on its rump and up again; and both out of breath (motor Breathe).
     SUMO_READY("sumo_ready"),
     SUMO_SHOVE("sumo_shove"),
     SUMO_WIN("sumo_win"),
     STAGGER("stagger"),
     STAGGER_CATCH("stagger_catch"),
     STAGGER_SIT("stagger_sit"),
+    CATCH_BREATH("catch_breath"),
     // Knock-down onto the back (lore knockdown family): supine slide, one failed struggle per loop, the roll back up, and the braid
     // pulling a hat that was pushed back straight again.
     SUPINE_SLIDE("supine_slide"),

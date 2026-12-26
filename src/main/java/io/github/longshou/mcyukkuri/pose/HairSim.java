@@ -17,7 +17,7 @@ import org.joml.Vector3f;
  * The root particle plays the authored pose (the root drives); every other particle has inertia, gravity and air drag. Each joint
  * bends back toward the authored shape relative to its simulated parent with a per-joint frequency, and the bending part of the
  * relative velocity is damped near-critically or beyond, so a swing settles with almost no rebound while the lock moving with
- * the head is not damped at all. Each segment keeps the length the authored pose gives it (a body that squashes shortens its locks
+ * the head is not damped at all. Of what the body itself does (a turn, a hop) it feels only a share ({@link #FELT}). Each segment keeps the length the authored pose gives it (a body that squashes shortens its locks
  * with it, so the simulated lock is the drawn one), exactly, by follow-the-leader projection (only the child moves), and a
  * projection only removes stretching motion, so it never turns into bounce. A soft cone per joint is the only angle limit; the skinned body (its
  * horizontal rings, each riding the blend of its slice bones) and the floor push particles and segment middles out with friction.
@@ -37,6 +37,11 @@ public final class HairSim {
     private static final float FLOOR_AT = -5;
     /** Real gravity in model units (16 a block) per second squared. */
     static final float GRAVITY = 9.81f * 16;
+    /**
+     * The share of the body's own travel and turning the hair feels; for the rest it rides with the body. With all of it a lock flicks
+     * past its line at the end of every turn (user 12-26: 果冻效果太夸张了，特别是转身的时候总会弹一下).
+     */
+    static final float FELT = .3f;
     /** Share of a soft-cone excess turned back each substep. */
     static final float CONE_RETURN = .6f;
     /** Hair slides over the cheek: static and kinetic friction against the body. */
@@ -61,7 +66,7 @@ public final class HairSim {
      * pinned: how many particles after the root ride the authored pose exactly (the part of the lock that sits under the hair
      * mass, which the stand-off and the swing never move off it; the entries of the arrays for them are not used).
      * <p>
-     * The numbers are the light feel the user picked: joints near critical damping, a little rebound at the tip. The angle of a
+     * The numbers are the light feel the user picked: joints at critical damping, a hint of softness and no bounce. The angle of a
      * joint answers an acceleration of the body in proportion to 1 / its segment length, so a short tuft segment is stiffer than
      * the lock above it, never softer.
      */
@@ -72,7 +77,7 @@ public final class HairSim {
 
     /** Reimu's thin tied sideburn: lock_1..4, the paper tube (particle 5), the black tuft below it (6, 7) with a small built-in hook. */
     public static final Profile SIDEBURN = new Profile(
-            new float[]{12, 8, 6, 4.5f, 4, 7, 7}, new float[]{1, .95f, .9f, .9f, .9f, .85f, .85f},
+            new float[]{12, 8, 6, 4.5f, 4, 7, 7}, new float[]{1.2f, 1.15f, 1.1f, 1.1f, 1.1f, 1, 1},
             new float[]{12, 25, 30, 35, 25, 40, 40}, new float[]{0, 0, .01f, .015f, .015f, .01f, 0},
             1.5f, 1, 10, 8, 6, .7f, .5f, 2);
     /** Patchouli's thick cheek lock: stiff, small swing, stiff edgewise, grips the floor and buckles forward. */
@@ -125,7 +130,7 @@ public final class HairSim {
     // Scratch.
     private final Vector3f a = new Vector3f(), b = new Vector3f(), d = new Vector3f(), u = new Vector3f(), n = new Vector3f(),
             seg = new Vector3f(), rootVelocity = new Vector3f(), start = new Vector3f(), mid = new Vector3f(), before = new Vector3f();
-    private final Quaternionf q = new Quaternionf();
+    private final Quaternionf q = new Quaternionf(), turned = new Quaternionf();
     private final Matrix4f m = new Matrix4f();
     private final Vector3f[] authored, authoredBefore, drawn;
     /** Authored length of the segment above each particle at the current substep. */
@@ -328,6 +333,9 @@ public final class HairSim {
         boolean ready;
         float carry;
         private float size = 1, drop, amount, contraction;
+        /** Where the body's root stood and how it was turned at the last call. */
+        private final Vector3f bodyAt = new Vector3f();
+        private final Quaternionf bodyTurn = new Quaternionf();
         /** The skin of a pregnant body in the frame of its head, or null. */
         private Ring[] pregnant;
         State(Chain[] chains) {
@@ -398,10 +406,15 @@ public final class HairSim {
         for (int i = 0; i < chains.length; i++) targets(chains[i], world, s.target[i]);
         if (delta != null && s.ready) {
             if (Math.abs(delta.m30()) + Math.abs(delta.m31()) + Math.abs(delta.m32()) > RESTART_MOVE) s.ready = false;
-            else for (int i = 0; i < chains.length; i++) for (int k = 0; k < chains[i].rest.length; k++) {
-                delta.transformPosition(s.pos[i][k]); delta.transformPosition(s.last[i][k]); delta.transformDirection(s.vel[i][k]);
+            else {
+                move(s, delta);
+                delta.transformPosition(s.bodyAt);
+                s.bodyTurn.premul(delta.getNormalizedRotation(q));
             }
         }
+        if (s.ready) ride(s, world[root]);
+        s.bodyAt.set(world[root].m30(), world[root].m31(), world[root].m32());
+        world[root].getNormalizedRotation(s.bodyTurn);
         if (!s.ready || dt > RESTART_GAP || dt < 0) {
             for (int i = 0; i < chains.length; i++) for (int k = 0; k < chains[i].rest.length; k++) {
                 s.pos[i][k].set(s.target[i][k]); s.last[i][k].set(s.target[i][k]); s.vel[i][k].zero();
@@ -432,6 +445,20 @@ public final class HairSim {
                 integrate(chains[i], s, i, h);
             }
             for (int k = 0; k < count; k++) l[k].set(t[k]);
+        }
+    }
+
+    /** The hair goes along with what the body has done since the last call, but for the share it feels. */
+    private void ride(State s, Matrix4f body) {
+        body.getNormalizedRotation(turned).mul(s.bodyTurn.conjugate(q));
+        q.identity().slerp(turned, 1 - FELT);
+        a.set(body.m30(), body.m31(), body.m32()).sub(s.bodyAt).mul(1 - FELT).add(s.bodyAt);
+        move(s, m.translation(a).rotate(q).translate(-s.bodyAt.x, -s.bodyAt.y, -s.bodyAt.z));
+    }
+
+    private void move(State s, Matrix4f by) {
+        for (int i = 0; i < chains.length; i++) for (int k = 0; k < chains[i].rest.length; k++) {
+            by.transformPosition(s.pos[i][k]); by.transformPosition(s.last[i][k]); by.transformDirection(s.vel[i][k]);
         }
     }
 

@@ -586,24 +586,26 @@ def clip_sumo_ready(action, t, c, height):
 def clip_sumo_shove(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
     # One shove, cheek to cheek: sink back and wiggle the rear (0..launch), dart in with a small hop (..impact), flatten on the
-    # other's face and strain in two swelling heaves (..give), burst through as it gives way, then tip after it and right itself.
-    # From impact to give the front stays `reach` of the height before the resting face; the travel to the touch is the motor's
-    # (motor/action/Clash reads the same `reach`), so two of these clips meet skin to skin.
+    # other's face and strain in two swelling heaves (..give), burst through as it gives way and right itself. Both turn their heads
+    # the same way (`turn`), so each lays its cheek on the other's and the noses pass, and the pressed fronts push each other up a
+    # little (`rise`): leaning over instead, hair and hats meet long before the cheeks do. From impact to give only the heaves move
+    # the front; where two such fronts meet, hair and all, is measured on this clip (side_profile press) and is the motor's touch (Clash).
     m = c['markers']; L, I, G, S = m['launch'], m['impact'], m['give'], m['settled']; M = (I+G)/2; d = c['duration']
-    F, reach, fl = c['front_ratio'], c['reach'], c['flatten']
+    F, reach, fl, rise = c['front_ratio'], c['reach'], c['flatten'], c['rise']
     q = fl*keyed(t, [(0, 0), (I-.02, 0), (I+.06, 1), (I+.18, .62), (M, .92), (M+.1, .7), (G-.06, 1.15), (G+.06, 0), (d, 0)])
     up = keyed(t, [(0, 1), (L-.08, 1-c['crouch']), (L, 1-c['crouch']), (I-.03, 1.07), (I+.06, .95), (I+.18, .9), (M, .97), (M+.1, .89),
-                   (G-.06, .95), (G+.08, 1.09), (G+.26, .92), (S, 1), (d, 1)])
+                   (G-.06, .95), (G+.08, 1.05), (G+.26, .95), (S, 1), (d, 1)])
     s = [(1+.62*q)*up**-.5, (1+.1*q)*up, (1-q)*up**-.35]
     strain = keyed(t, [(0, 0), (I+.04, 0), (I+.16, .5), (G-.1, 1), (G+.04, 0), (d, 0)])
     wiggle = math.sin(2*math.pi*t/(L*.52))*keyed(t, [(0, 0), (L*.3, 1), (L*.75, 1), (L, 0)])
     grind, shudder = math.sin(2*math.pi*(t-I)/.44), math.sin(2*math.pi*9*t)
-    r = [keyed(t, [(0, 0), (L, 6), (I-.02, -9), (I+.06, -5), (M, -9), (G-.06, -11), (G+.1, -13), (G+.3, 4), (S, 0)]),
-         c['wiggle']*wiggle + 5*strain*grind, 2.2*wiggle + (4.5*grind + .9*shudder)*strain]
+    r = [keyed(t, [(0, 0), (L, 5), ((L+I)/2, -6), (I, .7*rise), (I+.1, rise), (M+.1, .8*rise), (G-.04, rise), (G+.1, -6), (G+.3, 2), (S, 0)]),
+         c['wiggle']*wiggle + c['turn']*keyed(t, [(0, 0), (L, 0), (I-.02, 1), (G, 1), (G+.24, 0), (d, 0)]) + 1.5*strain*grind,
+         2.2*wiggle + .8*shudder*strain]
     # The stretched front holds still on the other's face: what flattening takes off the front, the body behind it makes good.
     front = keyed(t, [(0, 0), (L, -c['draw_back']), (I, reach), (G-.02, reach), (G+.12, reach+c['follow']), (G+.34, .02), (S, 0)])
-    shift = [.012*height*strain*(grind+.4*shudder), -height*(front + F*(1-s[2])*keyed(t, [(0, 0), (L, 0), (I, 1), (G, 1), (G+.12, 0), (d, 0)]))]
-    lift = height*(.05*bump((t-L)/(I-.02-L)) + .035*bump((t-G-.02)/.24))
+    shift = [.006*height*strain*shudder, -height*(front + F*(1-s[2])*keyed(t, [(0, 0), (L, 0), (I, 1), (G, 1), (G+.12, 0), (d, 0)]))]
+    lift = height*(.05*bump((t-L)/(I-.02-L)) + .02*bump((t-G-.02)/.24))
     return s, r, lift, shift
 
 
