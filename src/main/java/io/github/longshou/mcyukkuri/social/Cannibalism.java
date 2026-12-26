@@ -1024,7 +1024,7 @@ public final class Cannibalism extends DriveGoal {
         if (!ok || elapsed > limit()) return false;
         var watched = watchedBody();
         return switch (mode) {
-            case AVOID -> true;
+            case AVOID -> avoiding == null || avoiding.remains().isAlive();
             case CARRION -> body != null && body.isAlive() && mayEat(body);
             case REFUSE -> body != null && body.isAlive() && mayEat(body) && refuseEnd == null;
             case HUNT -> prey != null && prey.isAlive() && !prey.body().dying() && bites < 6 && entity.life().nutrition() < 30
